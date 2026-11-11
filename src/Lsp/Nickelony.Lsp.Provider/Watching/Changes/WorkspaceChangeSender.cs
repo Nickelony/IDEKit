@@ -16,6 +16,8 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal sealed class WorkspaceChangeSender
 {
+	private static readonly WorkspaceFoldersSnapshot s_noFolders = new(Version: 0, [], []);
+
 	private readonly ILanguageServerClient? _client;
 	private readonly ProviderLifetime _disposal;
 	private readonly Action<long> _markConnectionUnhealthy;
@@ -25,7 +27,7 @@ internal sealed class WorkspaceChangeSender
 	private readonly string _providerDisplayName;
 	private readonly ILogger _logger;
 
-	private readonly Func<IReadOnlyList<string>> _workspaceRoots;
+	private readonly Func<WorkspaceFoldersSnapshot> _workspaceFolders;
 	private readonly DocumentIdentityPolicy _documentIdentity;
 
 	// The filter built for the watcher list of the last send; the client hands out the same list until a registration changes it.
@@ -35,14 +37,14 @@ internal sealed class WorkspaceChangeSender
 	/// <param name="isConfigurationPath">Reports whether a normalized changed path requires a settings refresh.</param>
 	/// <param name="providerDisplayName">The provider display name used in hook-containment diagnostics.</param>
 	/// <param name="logger">The logger instance.</param>
-	/// <param name="workspaceRoots">Reads the normalized workspace roots, which a registered string pattern is matched relative to.</param>
+	/// <param name="workspaceFolders">Reads the workspace folders as they stand, which a registered string pattern is matched relative to.</param>
 	/// <param name="documentIdentity">The identity whose case rule decides how a registered pattern matches a path.</param>
 	internal WorkspaceChangeSender(
 		WorkspaceChangeOwnerContext owner,
 		Func<string, bool> isConfigurationPath,
 		string providerDisplayName,
 		ILogger logger,
-		Func<IReadOnlyList<string>>? workspaceRoots = null,
+		Func<WorkspaceFoldersSnapshot>? workspaceFolders = null,
 		DocumentIdentityPolicy? documentIdentity = null
 	)
 	{
@@ -52,7 +54,7 @@ internal sealed class WorkspaceChangeSender
 		_isConfigurationPath = isConfigurationPath;
 		_providerDisplayName = providerDisplayName;
 		_logger = logger;
-		_workspaceRoots = workspaceRoots ?? (static () => []);
+		_workspaceFolders = workspaceFolders ?? (static () => s_noFolders);
 		_documentIdentity = documentIdentity ?? new DocumentIdentityPolicy();
 	}
 
@@ -74,7 +76,7 @@ internal sealed class WorkspaceChangeSender
 		var payloads = new List<FileEventPayload>(changes.Count);
 
 		RegisteredFileWatcherFilter? registeredWatchers = GetRegisteredWatcherFilter(client.NegotiatedCapabilities.FileWatchers);
-		IReadOnlyList<string> roots = registeredWatchers is null ? [] : _workspaceRoots();
+		IReadOnlyList<string> roots = registeredWatchers is null ? [] : _workspaceFolders().Paths;
 
 		for (int i = 0; i < changes.Count; i++)
 		{

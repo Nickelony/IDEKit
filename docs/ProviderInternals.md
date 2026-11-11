@@ -637,6 +637,10 @@ provider adds the part that talks to the server:
 - `WorkspaceChangeDispatcher` creates one `FileWatchSupervisor` per root and the shared
   `WorkspaceChangeForwarder` that forwards their changes to the server, and routes each change to the root
   with the longest matching prefix. An empty watch-specification list disables workspace watching entirely.
+- The dispatcher follows `ILanguageServerClient.WorkspaceFoldersChanged`. It keeps its roots in an array that a change
+  replaces, so a reader iterates the array it read without a lock. A folder that joins gets a supervisor, which starts
+  in the background once the roots have started and otherwise with them. A folder that leaves has its supervisor
+  disposed, and a path below it is outside every root from then on.
 - `FileWatchFailureConversion` turns a supervisor's `FileWatchFailure` into the `WorkspaceFileWatchFailure`
   that a host receives through `WorkspaceFileWatchFailed`, with the provider's wording and failure code. The
   payload is declared in `Provider.Abstractions`, because the provider contract raises the event.

@@ -64,14 +64,22 @@ internal sealed class InitializeParamsBuilder
 	/// and its capabilities are normalized again, whether it replaces them or edits them in place, so the factory cannot disable a capability rule
 	/// the client enforces.
 	/// </remarks>
-	internal InitializeParams Build()
+	internal InitializeParams Build() => Build(_roots.Snapshot);
+
+	/// <summary>Builds the initialize request payload for one snapshot of the workspace roots.</summary>
+	/// <param name="roots">The roots to advertise, which the caller keeps to learn what the server was told.</param>
+	/// <returns>The payload to send.</returns>
+	/// <remarks>
+	/// The roots can change while the handshake runs, so the payload reads this one snapshot throughout, and the host's factories see its paths.
+	/// </remarks>
+	internal InitializeParams Build(WorkspaceFoldersSnapshot roots)
 	{
 		var built = new InitializeParams(
 			ProcessId: Environment.ProcessId,
-			InitializationOptions: BuildInitializationOptionsPayload(),
-			RootUri: _roots.Folders.Count > 0 ? _roots.Folders[0].Uri : null,
-			WorkspaceFolders: _roots.Folders.Count > 0 ? _roots.Folders : null,
-			Capabilities: ClientCapabilitiesBuilder.Build(clientCapabilities: _clientCapabilitiesFactory(_roots.Paths), hooks: _hooks, logger: _logger, honorDynamicRegistration: _honorDynamicRegistration)
+			InitializationOptions: BuildInitializationOptionsPayload(roots.Paths),
+			RootUri: roots.Folders.Count > 0 ? roots.Folders[0].Uri : null,
+			WorkspaceFolders: roots.Folders.Count > 0 ? roots.Folders : null,
+			Capabilities: ClientCapabilitiesBuilder.Build(clientCapabilities: _clientCapabilitiesFactory(roots.Paths), hooks: _hooks, logger: _logger, honorDynamicRegistration: _honorDynamicRegistration)
 		)
 		{
 			Locale = _locale,
@@ -80,7 +88,7 @@ internal sealed class InitializeParamsBuilder
 		};
 
 		string capabilitiesBeforeFactory = built.Capabilities.ToJsonString();
-		InitializeParams customized = _initializeParametersFactory(_roots.Paths, built);
+		InitializeParams customized = _initializeParametersFactory(roots.Paths, built);
 
 		// The factory may have edited the capabilities it received in place, so the same object counts as unchanged only when its text is.
 		bool capabilitiesUnchanged =
@@ -97,9 +105,9 @@ internal sealed class InitializeParamsBuilder
 
 	/// <summary>Builds the initialization-options payload, normalizing member casing to the protocol's lower-camel convention.</summary>
 	/// <returns>The normalized initialization options, or <see langword="null"/> when the host supplied none.</returns>
-	private JsonNode? BuildInitializationOptionsPayload()
+	private JsonNode? BuildInitializationOptionsPayload(IReadOnlyList<string> rootPaths)
 	{
-		object? initializationOptions = _initializationOptionsFactory(_roots.Paths);
+		object? initializationOptions = _initializationOptionsFactory(rootPaths);
 		return initializationOptions is null ? null : JsonSerializer.SerializeToNode(initializationOptions, LspSerialization.ForPayloads());
 	}
 }

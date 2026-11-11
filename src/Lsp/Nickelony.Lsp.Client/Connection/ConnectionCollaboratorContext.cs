@@ -10,10 +10,9 @@ namespace Nickelony.Lsp.Client;
 /// <param name="CanAcceptServerMessagesForGeneration">Reports whether a connection generation still accepts server messages.</param>
 /// <param name="TryMarkConnectionUnhealthy">Marks one observed connection generation unhealthy and reports whether it was still current.</param>
 /// <param name="RaiseConnectionUnavailable">Raises the client connection-unavailable event for a lost ready connection.</param>
-/// <param name="WorkspaceFolders">
-/// The workspace folder descriptors advertised to the language server and used in the answers to server requests.
+/// <param name="Roots">
+/// The workspace roots of the client, which the answers to server requests and the diagnostics read as they stand when the message arrives.
 /// </param>
-/// <param name="WorkspaceRootsDisplayText">The comma-joined normalized workspace root paths used in diagnostics.</param>
 /// <param name="Lifetime">The lifetime of the owning client: its disposed state, its token and its disposal budget.</param>
 /// <param name="Hooks">The host delegates that receive the server messages the client does not surface by itself.</param>
 /// <param name="ServerOutput">The bounds on the lines, frames and log text that a server can make the client buffer or log.</param>
@@ -32,8 +31,7 @@ internal sealed record ConnectionCollaboratorContext(
 	Func<long, bool> CanAcceptServerMessagesForGeneration,
 	Func<long, bool> TryMarkConnectionUnhealthy,
 	Action<long> RaiseConnectionUnavailable,
-	IReadOnlyList<WorkspaceFolder> WorkspaceFolders,
-	string WorkspaceRootsDisplayText,
+	WorkspaceRoots Roots,
 	ClientLifetime Lifetime,
 	LanguageServerClientHooks Hooks,
 	LanguageServerOutputOptions ServerOutput,

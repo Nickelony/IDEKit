@@ -162,6 +162,28 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
   pattern and the file events the watcher wants. The provider forwards a change only when a watcher matches its path and
   kind, and forwards every change while the server registered none.
 
+## Workspace folders
+
+`ILanguageServerClient.WorkspaceFolders` holds the folders as one immutable snapshot with a version, and
+`AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync` change it at run time.
+
+- **A change publishes a new snapshot.** The version starts at `0` and grows by one for every folder that joins or
+  leaves. A call for a folder the client already holds, or does not hold, returns `false` and changes nothing.
+- **The event comes before the notification.** `WorkspaceFoldersChanged` runs synchronously after the change applied, so
+  a handler that follows the folders, as the provider's file watching does, has started no later than the server learns
+  of the change.
+- **The server hears of a change only if it asked.** A ready connection to a server whose `workspace.workspaceFolders`
+  capability sets `changeNotifications` receives `workspace/didChangeWorkspaceFolders`; any other connection receives
+  nothing.
+- **A restart advertises the folders as they stand.** The `initialize` request and the answer to
+  `workspace/workspaceFolders` read the current snapshot, so a server that restarts never sees a folder that left.
+- **A change made during the handshake reaches the server.** The handshake sends the folders that joined or left after
+  the `initialize` request was built, before it publishes readiness.
+- **Changes take turns.** One gate orders the changes and the notifications they cause, so the server hears of two
+  changes in the order they applied.
+- **A failed notification keeps the change.** A connection that fails while the notification goes out leaves the
+  folders as they are, because the next session carries them.
+
 ## Protocol wire shapes
 
 Every LSP DTO and its `JsonConverter` lives in the `Nickelony.Lsp.Protocol` package, one folder per feature, in
@@ -419,10 +441,10 @@ A malformed protocol payload follows a per-feature tolerance policy:
     `Volumes` or sets `FileDefault` to `LocalPathComparisonPolicy.CaseSensitive`.
   - A provider hands the client the `DocumentIdentity` of its own options, and a host that builds the client itself
     gives the client and the provider the same `DocumentIdentityPolicy` instance.
-- **Workspace folders are fixed at construction.** Each entry is validated: null, empty, whitespace-only, and
-  relative entries are rejected, and so are duplicates, by normalized-path identity. Every entry is advertised
-  through `workspace/workspaceFolders`, with the first as the primary `rootUri`, and the client never sends
-  `workspace/didChangeWorkspaceFolders`.
+- **Workspace folders start as the list the constructor takes.** Each entry is validated: null, empty,
+  whitespace-only, and relative entries are rejected, and so are duplicates, by normalized-path identity. Every entry
+  is advertised through `workspace/workspaceFolders`, with the first as the primary `rootUri`. A host that never calls
+  the [folder members](#workspace-folders) keeps that list for the life of the client.
 - **An empty list models a folderless session.** The list is valid, and `rootUri` and `workspaceFolders` are sent
   as `null`.
 - **Positions are UTF-16 code units.** The client advertises `general.positionEncodings: ["utf-16"]` and fails

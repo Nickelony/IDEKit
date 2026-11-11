@@ -24,6 +24,94 @@ public sealed class WorkspaceRootsTests
 	}
 
 	[TestMethod]
+	public void Add_AppendsTheRootAndPublishesTheNextVersion()
+	{
+		var roots = WorkspaceRoots.Create([TestPaths.Root], TestPaths.Identity);
+		WorkspaceFoldersSnapshot before = roots.Snapshot;
+
+		WorkspaceFoldersChangedEventArgs? change = roots.Add(TestPaths.SecondaryRoot);
+
+		Assert.IsNotNull(change);
+		Assert.AreSequenceEqual([LocalPath.Normalize(TestPaths.SecondaryRoot)], [.. change.AddedPaths]);
+		Assert.IsEmpty(change.RemovedPaths);
+		Assert.AreSame(before, change.Previous);
+		Assert.AreSame(roots.Snapshot, change.Snapshot);
+		Assert.AreEqual(before.Version + 1, roots.Snapshot.Version);
+		Assert.AreSequenceEqual([TestPaths.Root, TestPaths.SecondaryRoot], roots.Paths);
+		Assert.AreEqual("Secondary", roots.Folders[1].Name);
+		Assert.HasCount(1, before.Paths);
+	}
+
+	[TestMethod]
+	public void Add_ForARootThatTheIdentityTreatsAsHeld_ChangesNothing()
+	{
+		var roots = WorkspaceRoots.Create([TestPaths.Root], TestPaths.Identity);
+
+		Assert.IsNull(roots.Add(TestPaths.WithAlternateSeparators(TestPaths.Root)));
+		Assert.AreEqual(0, roots.Snapshot.Version);
+	}
+
+	[TestMethod]
+	public void Add_ForARootThatDiffersOnlyByCase_FollowsTheCaseRuleOfItsVolume()
+	{
+		string upper = Path.Combine(TestPaths.Root, "Data");
+		string lower = Path.Combine(TestPaths.Root, "data");
+
+		var insensitive = WorkspaceRoots.Create([upper], new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive });
+		var sensitive = WorkspaceRoots.Create([upper], new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive });
+
+		Assert.IsNull(insensitive.Add(lower));
+		Assert.IsNotNull(sensitive.Add(lower));
+	}
+
+	[TestMethod]
+	public void Add_ForAnInvalidPath_Throws()
+	{
+		var roots = WorkspaceRoots.Create([TestPaths.Root], TestPaths.Identity);
+
+		Assert.ThrowsExactly<ArgumentException>(() => roots.Add(" "));
+		Assert.ThrowsExactly<ArgumentException>(() => roots.Add("relative"));
+	}
+
+	[TestMethod]
+	public void Remove_DropsTheRootAndItsFolderAndKeepsTheOthersInOrder()
+	{
+		var roots = WorkspaceRoots.Create([TestPaths.Root, TestPaths.SecondaryRoot, Path.Combine(TestPaths.Root, "Nested")], TestPaths.Identity);
+
+		WorkspaceFoldersChangedEventArgs? change = roots.Remove(TestPaths.WithAlternateSeparators(TestPaths.SecondaryRoot));
+
+		Assert.IsNotNull(change);
+		Assert.AreSequenceEqual([LocalPath.Normalize(TestPaths.SecondaryRoot)], [.. change.RemovedPaths]);
+		Assert.AreSequenceEqual([TestPaths.Root, Path.Combine(TestPaths.Root, "Nested")], roots.Paths);
+		Assert.AreSequenceEqual(["Workspace", "Nested"], [.. roots.Folders.Select(static folder => folder.Name)]);
+		Assert.AreEqual(1, roots.Snapshot.Version);
+	}
+
+	[TestMethod]
+	public void Remove_ForARootTheSetDoesNotHold_ChangesNothing()
+	{
+		var roots = WorkspaceRoots.Create([TestPaths.Root], TestPaths.Identity);
+
+		Assert.IsNull(roots.Remove(TestPaths.SecondaryRoot));
+		Assert.AreEqual(0, roots.Snapshot.Version);
+	}
+
+	[TestMethod]
+	public void Difference_ListsTheFoldersByUriThatOnlyOneSnapshotHolds()
+	{
+		var roots = WorkspaceRoots.Create([TestPaths.Root], TestPaths.Identity);
+		WorkspaceFoldersSnapshot before = roots.Snapshot;
+
+		roots.Add(TestPaths.SecondaryRoot);
+		roots.Remove(TestPaths.Root);
+
+		(IReadOnlyList<WorkspaceFolder> added, IReadOnlyList<WorkspaceFolder> removed) = WorkspaceRoots.Difference(before, roots.Snapshot);
+
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(LocalPath.Normalize(TestPaths.SecondaryRoot))], [.. added.Select(static folder => folder.Uri)]);
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(LocalPath.Normalize(TestPaths.Root))], [.. removed.Select(static folder => folder.Uri)]);
+	}
+
+	[TestMethod]
 	public void Create_WithoutRoots_ModelsAFolderlessSession()
 	{
 		var roots = WorkspaceRoots.Create([], TestPaths.Identity);

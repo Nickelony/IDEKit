@@ -151,6 +151,89 @@ public sealed class WorkspaceChangeDispatcherTests
 	}
 
 	[TestMethod]
+	public async Task WorkspaceFoldersChanged_AFolderThatJoinsAfterTheRootsStarted_StartsItsWatcherAndRoutesItsChanges()
+	{
+		using var fixture = new TestHost([s_rootA]);
+		fixture.Watchers.UsePassiveWatcher(s_rootB);
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+		Assert.IsTrue(await fixture.Client.AddWorkspaceFolderAsync(s_rootB, CancellationToken.None).ConfigureAwait(false));
+
+		await TestPolling.UntilAsync(() => fixture.TrackerFor(s_rootB).CaptureCount == 1, TestPolling.DefaultTimeout, "The new root should capture its baseline.").ConfigureAwait(false);
+
+		FileChange change = Change(s_rootB, "b.test");
+		await fixture.DeliverAsync(s_rootB, change).ConfigureAwait(false);
+
+		Assert.AreSequenceEqual([s_rootA, s_rootB], [.. fixture.Dispatcher.RootPaths]);
+		Assert.AreSequenceEqual([Uri(change)], [.. fixture.ForwardedUris()]);
+		Assert.AreSequenceEqual([change], [.. fixture.TrackerFor(s_rootB).AppliedChanges]);
+	}
+
+	[TestMethod]
+	public async Task WorkspaceFoldersChanged_AFolderThatJoinsBeforeTheRootsStarted_WaitsForTheStart()
+	{
+		using var fixture = new TestHost([s_rootA]);
+
+		await fixture.Client.AddWorkspaceFolderAsync(s_rootB, CancellationToken.None).ConfigureAwait(false);
+
+		Assert.IsEmpty(fixture.Watchers.CreationsFor(s_rootB));
+		Assert.AreSequenceEqual([s_rootA, s_rootB], [.. fixture.Dispatcher.RootPaths]);
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		Assert.AreEqual(1, fixture.TrackerFor(s_rootB).CaptureCount);
+	}
+
+	[TestMethod]
+	public async Task WorkspaceFoldersChanged_AFolderThatLeaves_DisposesItsWatcherAndStopsRoutingToIt()
+	{
+		using var fixture = new TestHost([s_rootA, s_rootB]);
+		fixture.Watchers.UsePassiveWatcher(s_rootB);
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+		await fixture.Client.AddWorkspaceFolderAsync(s_rootA, CancellationToken.None).ConfigureAwait(false);
+		await fixture.Client.AddWorkspaceFolderAsync(s_rootB, CancellationToken.None).ConfigureAwait(false);
+
+		Assert.IsTrue(await fixture.Client.RemoveWorkspaceFolderAsync(s_rootB, CancellationToken.None).ConfigureAwait(false));
+
+		Assert.AreSequenceEqual([s_rootA], [.. fixture.Dispatcher.RootPaths]);
+		Assert.IsNull(fixture.Watchers.GetActiveWatcher(s_rootB));
+
+		// A path below the removed root is outside every root now, and it is forwarded as delivered.
+		FileChange change = Change(s_rootB, "gone.test");
+		await fixture.DeliverAsync(s_rootA, change).ConfigureAwait(false);
+
+		Assert.AreEqual(0, fixture.TrackerFor(s_rootB).ApplyCount);
+	}
+
+	[TestMethod]
+	public async Task WorkspaceFoldersChanged_WithoutWatchSpecifications_WatchesNothing()
+	{
+		using var fixture = new TestHost([s_rootA], hasWatchSpecifications: false);
+
+		await fixture.Client.AddWorkspaceFolderAsync(s_rootB, CancellationToken.None).ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		Assert.IsEmpty(fixture.Watchers.Creations);
+		Assert.IsEmpty(fixture.Dispatcher.RootPaths);
+	}
+
+	[TestMethod]
+	public async Task WorkspaceFoldersChanged_AfterDisposal_ChangesNothing()
+	{
+		var fixture = new TestHost([s_rootA]);
+		FakeLanguageServerClient client = fixture.Client;
+
+		fixture.Dispatcher.Dispose();
+		await client.AddWorkspaceFolderAsync(s_rootB, CancellationToken.None).ConfigureAwait(false);
+
+		Assert.IsEmpty(fixture.Dispatcher.RootPaths);
+		Assert.IsEmpty(fixture.Watchers.CreationsFor(s_rootB));
+
+		fixture.Dispose();
+	}
+
+	[TestMethod]
 	public async Task DispatchWorkspaceChangesAsync_ForwardsAChangeOfTheDeliveringRootAndAppliesItToItsTracker()
 	{
 		using var fixture = new TestHost();

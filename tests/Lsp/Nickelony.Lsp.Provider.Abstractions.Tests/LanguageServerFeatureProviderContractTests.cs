@@ -36,6 +36,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 			[typeof(ISemanticTokensSource)],
 			[typeof(ILanguageServerCapabilitiesSource)],
 			[typeof(IDocumentSynchronizationTarget)],
+			[typeof(IWorkspaceFolderTarget)],
 		];
 	}
 

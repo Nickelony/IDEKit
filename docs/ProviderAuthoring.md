@@ -212,7 +212,8 @@ apply only to a client that the provider creates.
 
 - The provider normalizes the workspace roots first, so an invalid list fails before a client exists. The
   first entry is the primary root (`rootUri`); every entry is advertised through `workspace/workspaceFolders`
-  and answered by the same callback.
+  and answered by the same callback. A host changes the roots later through `IWorkspaceFolderTarget`, and the
+  `SessionStartNotificationsFactory` of a profile gets the roots as they stand at each start.
 - A null, empty or whitespace server executable path yields no client, and the provider reports a persistent
   `StartupFailed` with the `MissingClientFailureMessage` of the profile. `StdioLanguageServerTransport` itself
   throws for such a path (`ArgumentNullException` for null, `ArgumentException` otherwise).
@@ -590,5 +591,5 @@ The client makes fixed choices a candidate language server must fit:
   (`NegotiatedCapabilities.SupportsPullDiagnostics`). Both delivery models feed the same diagnostic mapping
   and `DiagnosticsUpdated` event.
 - Dynamic registration is opt-in through `LanguageServerFeatureProviderOptions.HonorDynamicRegistration`
-  ([client guide](ClientGuide.md#dynamic-registration)), and the fixed multi-root set is covered in the
-  [client limitations](ClientGuide.md#limitations).
+  ([client guide](ClientGuide.md#dynamic-registration)), and the workspace folders that can change at run time are
+  in the [client guide](ClientGuide.md#workspace-folders).

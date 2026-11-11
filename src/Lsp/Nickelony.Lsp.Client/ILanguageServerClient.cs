@@ -31,6 +31,21 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </remarks>
 	NegotiatedServerCapabilities NegotiatedCapabilities { get; }
 
+	/// <summary>The workspace folders the client hosts, as one immutable snapshot with a version.</summary>
+	/// <remarks>
+	/// The snapshot starts as the folders the client was created with and changes
+	/// only through <see cref="AddWorkspaceFolderAsync"/> and <see cref="RemoveWorkspaceFolderAsync"/>. A server that restarts is told the folders
+	/// as they stand then.
+	/// </remarks>
+	WorkspaceFoldersSnapshot WorkspaceFolders { get; }
+
+	/// <summary>Raised after a workspace folder joined or left, and before the server is told.</summary>
+	/// <remarks>
+	/// The active client is the sender, and handlers run synchronously on the thread that changed the folders, so a handler returns promptly
+	/// and starts its work in the background. A handler that throws is logged and the later handlers still run.
+	/// </remarks>
+	event EventHandler<WorkspaceFoldersChangedEventArgs>? WorkspaceFoldersChanged;
+
 	/// <summary>Raised when the server publishes diagnostics for a document URI.</summary>
 	/// <remarks>
 	/// Each subscribed handler
@@ -145,6 +160,49 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// and raises <see cref="ConnectionUnavailable"/>; a failure with no ready session has nothing to invalidate, so no event is raised.
 	/// </exception>
 	Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken);
+
+	/// <summary>Adds a workspace folder and tells a server that asked for the notification.</summary>
+	/// <param name="directoryPath">The absolute path of the directory to add.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel waiting for local dispatch; a notification already handed to the connection may still be sent.
+	/// </param>
+	/// <returns><see langword="true"/> when the folder joined; <see langword="false"/> when the client already hosted it.</returns>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> is canceled before the change applies or the notification is dispatched.
+	/// </exception>
+	/// <exception cref="ArgumentException"><paramref name="directoryPath"/> is empty, whitespace-only or relative.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="directoryPath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The client was already disposed before the call started.</exception>
+	/// <remarks>
+	/// <para>
+	/// The folder joins <see cref="WorkspaceFolders"/> first, then <see cref="WorkspaceFoldersChanged"/> is raised,
+	/// then a ready connection to a server that wants <c>workspace/didChangeWorkspaceFolders</c> receives the notification. A client with no ready
+	/// connection sends nothing, and the next <c>initialize</c> request carries the folders as they stand. A connection that fails
+	/// while the notification goes out does not undo the change for the same reason.
+	/// </para>
+	/// <para>
+	/// Two roots are one folder when the document identity of <see cref="LanguageServerClientOptions.DocumentIdentity"/> treats
+	/// their paths as one. Calls take turns, so the server hears of the changes in the order they applied.
+	/// </para>
+	/// </remarks>
+	Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken);
+
+	/// <summary>Removes a workspace folder and tells a server that asked for the notification.</summary>
+	/// <param name="directoryPath">The absolute path of the directory to remove.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel waiting for local dispatch; a notification already handed to the connection may still be sent.
+	/// </param>
+	/// <returns><see langword="true"/> when the folder left; <see langword="false"/> when the client hosted no such folder.</returns>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> is canceled before the change applies or the notification is dispatched.
+	/// </exception>
+	/// <exception cref="ArgumentException"><paramref name="directoryPath"/> is empty, whitespace-only or relative.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="directoryPath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The client was already disposed before the call started.</exception>
+	/// <remarks>
+	/// The change otherwise behaves as <see cref="AddWorkspaceFolderAsync"/> describes.
+	/// </remarks>
+	Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken);
 
 	/// <summary>Sets the trace level of the language server, now and for every session the client starts afterwards.</summary>
 	/// <param name="value">The trace level the server reports at.</param>

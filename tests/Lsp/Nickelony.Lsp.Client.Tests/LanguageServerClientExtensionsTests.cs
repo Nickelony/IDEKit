@@ -229,6 +229,18 @@ public sealed class LanguageServerClientExtensionsTests
 
 		public NegotiatedServerCapabilities NegotiatedCapabilities => NegotiatedServerCapabilities.None;
 
+		public WorkspaceFoldersSnapshot WorkspaceFolders => new(Version: 0, [], []);
+
+		public event EventHandler<WorkspaceFoldersChangedEventArgs>? WorkspaceFoldersChanged
+		{
+			add { }
+			remove { }
+		}
+
+		public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+		public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken) => throw new NotSupportedException();
+
 		public event EventHandler<DiagnosticsPublishedEventArgs>? DiagnosticsPublished
 		{
 			add { }

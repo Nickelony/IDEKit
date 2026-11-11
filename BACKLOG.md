@@ -102,19 +102,6 @@ snapshot of its own so a rescan after an outage covers those files too.
 Done when a glob registered for a file the profile does not watch forwards that file's changes, and the supervisor
 goes away when the registration does, covered by a provider test.
 
-### CLIENT-2 - Workspace folder mutation
-**P2 · feature**
-
-The folder set is fixed at construction and `workspace/didChangeWorkspaceFolders` is never sent. Add an
-explicit folder-change API that updates the snapshot and notifies the server, keeping the fixed-set mode
-documented. The members go on `LanguageServerClient` and `LanguageServerFeatureProvider`, and on `ILanguageServerClient`
-and `ILanguageServerFeatureProvider` only as default members or on a sibling interface, because hosts and fakes implement
-both interfaces. The provider must add and remove watch supervisors in the same change, because it creates watch
-supervisors and snapshots per construction-time root.
-
-Done when adding or removing a folder sends `workspace/didChangeWorkspaceFolders` and updates the watch
-supervisors, covered by a client test.
-
 ### CLIENT-47 - File operations
 **P3 · feature**
 

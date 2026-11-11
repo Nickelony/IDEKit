@@ -129,6 +129,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 			SupportsFoldingRanges = capabilities.FoldingRangeProvider?.IsSupported == true,
 			SupportsSemanticTokensFull = supportsSemanticTokensFull,
 			SupportsPullDiagnostics = capabilities.DiagnosticProvider?.IsSupported == true,
+			SupportsWorkspaceFolderChanges = capabilities.Workspace is WorkspaceCapability { WorkspaceFolders: WorkspaceFoldersCapability { ChangeNotifications: true } },
 			DiagnosticIdentifiers = capabilities.DiagnosticProvider is { IsSupported: true } diagnostics ? [diagnostics.Identifier] : [],
 		};
 	}

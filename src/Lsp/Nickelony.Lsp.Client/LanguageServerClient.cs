@@ -23,7 +23,13 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	public NegotiatedServerCapabilities NegotiatedCapabilities => Composition.State.Capabilities;
 
 	/// <inheritdoc/>
+	public WorkspaceFoldersSnapshot WorkspaceFolders => Composition.Roots.Snapshot;
+
+	/// <inheritdoc/>
 	public event EventHandler<ConnectionUnavailableEventArgs>? ConnectionUnavailable;
+
+	/// <inheritdoc/>
+	public event EventHandler<WorkspaceFoldersChangedEventArgs>? WorkspaceFoldersChanged;
 
 	/// <inheritdoc/>
 	public event EventHandler<DiagnosticsPublishedEventArgs>? DiagnosticsPublished
@@ -103,6 +109,14 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	}
 
 	/// <inheritdoc/>
+	public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken) =>
+		ChangeWorkspaceFoldersAsync(directoryPath, static (roots, path) => roots.Add(path), cancellationToken);
+
+	/// <inheritdoc/>
+	public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken) =>
+		ChangeWorkspaceFoldersAsync(directoryPath, static (roots, path) => roots.Remove(path), cancellationToken);
+
+	/// <inheritdoc/>
 	public async Task SetTraceAsync(TraceValue value, CancellationToken cancellationToken)
 	{
 		Composition.Lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
@@ -129,6 +143,90 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 		ArgumentNullException.ThrowIfNull(parameters);
 
 		return await Composition.Sender.SendRequestAsync<TResult>(method, parameters, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>Applies one change of the workspace folders, raises the event for it and tells the server.</summary>
+	/// <param name="directoryPath">The directory the change names.</param>
+	/// <param name="apply">Applies the change to the roots and returns it, or <see langword="null"/> when it changes nothing.</param>
+	/// <param name="cancellationToken">A token that can cancel the change.</param>
+	/// <returns><see langword="true"/> when the roots changed; otherwise, <see langword="false"/>.</returns>
+	private async Task<bool> ChangeWorkspaceFoldersAsync(
+		string directoryPath,
+		Func<WorkspaceRoots, string, WorkspaceFoldersChangedEventArgs?> apply,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(directoryPath);
+
+		Composition.Lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
+
+		WorkspaceRoots roots = Composition.Roots;
+
+		await roots.ChangeGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+		try
+		{
+			if (apply(roots, directoryPath) is not { } change)
+				return false;
+
+			RaiseWorkspaceFoldersChanged(change);
+			await NotifyWorkspaceFoldersChangedAsync(change, cancellationToken).ConfigureAwait(false);
+
+			return true;
+		}
+		finally
+		{
+			roots.ChangeGate.Release();
+		}
+	}
+
+	/// <summary>Sends <c>workspace/didChangeWorkspaceFolders</c> to a ready connection whose server asked for it.</summary>
+	/// <param name="change">The change that applied.</param>
+	/// <param name="cancellationToken">A token that can cancel waiting for local dispatch.</param>
+	private async Task NotifyWorkspaceFoldersChangedAsync(WorkspaceFoldersChangedEventArgs change, CancellationToken cancellationToken)
+	{
+		if (!IsReady || !NegotiatedCapabilities.SupportsWorkspaceFolderChanges)
+			return;
+
+		(IReadOnlyList<WorkspaceFolder> added, IReadOnlyList<WorkspaceFolder> removed) = WorkspaceRoots.Difference(change.Previous, change.Snapshot);
+
+		try
+		{
+			await Composition
+				.Sender.SendNotificationAsync(
+					LspMethodNames.DidChangeWorkspaceFolders,
+					new DidChangeWorkspaceFoldersParams(new WorkspaceFoldersChangeEventPayload(added, removed)),
+					cancellationToken
+				)
+				.ConfigureAwait(false);
+		}
+		catch (LanguageServerConnectionUnavailableException exception)
+		{
+			// The folders already changed, and the session that replaces this one is told them in its initialize request.
+			_logger.LogDebug(exception, "The workspace folder change was not sent because the connection is unavailable; the next session carries it.");
+		}
+	}
+
+	/// <summary>Notifies subscribers that the workspace folders changed.</summary>
+	/// <param name="change">The change that applied.</param>
+	private void RaiseWorkspaceFoldersChanged(WorkspaceFoldersChangedEventArgs change)
+	{
+		EventHandler<WorkspaceFoldersChangedEventArgs>? handlers = WorkspaceFoldersChanged;
+
+		if (handlers is null)
+			return;
+
+		foreach (EventHandler<WorkspaceFoldersChangedEventArgs> handler in handlers.GetInvocationList().Cast<EventHandler<WorkspaceFoldersChangedEventArgs>>())
+		{
+			try
+			{
+				handler(this, change);
+			}
+			catch (Exception exception)
+			{
+				_logger.LogWarning(exception, "Language server workspace-folders subscriber threw; later subscribers will still be notified.");
+			}
+		}
 	}
 
 	/// <summary>Notifies subscribers that one active ready connection was lost.</summary>

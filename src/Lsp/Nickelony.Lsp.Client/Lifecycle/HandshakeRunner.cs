@@ -14,7 +14,7 @@ internal sealed class HandshakeRunner
 {
 	private readonly ConnectionState _state;
 	private readonly ILogger _logger;
-	private readonly string _workspaceRootsDisplayText;
+	private readonly WorkspaceRoots _roots;
 	private readonly ProtocolSender _protocolSender;
 	private readonly SettingsSnapshotCache _settingsCache;
 	private readonly InitializeParamsBuilder _initializeParamsBuilder;
@@ -38,7 +38,7 @@ internal sealed class HandshakeRunner
 	{
 		_state = context.State;
 		_logger = context.Logger;
-		_workspaceRootsDisplayText = context.WorkspaceRootsDisplayText;
+		_roots = context.Roots;
 		_protocolSender = protocolSender;
 		_settingsCache = settingsCache;
 		_initializeParamsBuilder = initializeParamsBuilder;
@@ -58,7 +58,9 @@ internal sealed class HandshakeRunner
 	/// <returns><see langword="true"/> when the session is ready after the handshake; otherwise, <see langword="false"/>.</returns>
 	internal async Task<bool> RunAsync(ConnectionSession session, CancellationToken initializeCancellationToken, CancellationToken cancellationToken)
 	{
-		InitializeParams initializeParameters = _initializeParamsBuilder.Build();
+		// The roots can change while the handshake runs, so the server is told what the request carried and learns the rest afterwards.
+		WorkspaceFoldersSnapshot advertisedRoots = _roots.Snapshot;
+		InitializeParams initializeParameters = _initializeParamsBuilder.Build(advertisedRoots);
 		TraceValue initializedTraceLevel = initializeParameters.Trace ?? TraceValue.Off;
 
 		InitializeResponse? initializeResponse = await _protocolSender
@@ -106,7 +108,7 @@ internal sealed class HandshakeRunner
 			)
 			.ConfigureAwait(false);
 
-		_state.MarkCapabilityReadyForGeneration(session.ConnectionGeneration);
+		await MarkReadyAsync(session, advertisedRoots, cancellationToken).ConfigureAwait(false);
 
 		// A level that the host set after the request took its trace member was kept and sent nowhere, because the session was not ready. The
 		// session is ready now, so a later change sends itself, and the check comes after the readiness so that no change falls between the two.
@@ -130,7 +132,7 @@ internal sealed class HandshakeRunner
 			_logger.LogWarning(
 				"Language server connection generation {Generation} for workspace '{Workspace}' was invalidated while initialization was completing; tearing down the session and leaving the client not ready.",
 				session.ConnectionGeneration,
-				_workspaceRootsDisplayText
+				_roots.DisplayText
 			);
 
 			return false;
@@ -142,5 +144,48 @@ internal sealed class HandshakeRunner
 		);
 
 		return true;
+	}
+
+	/// <summary>Publishes readiness and tells the server of the folders that joined or left since the initialize request.</summary>
+	/// <param name="session">The session that completed the handshake.</param>
+	/// <param name="advertisedRoots">The roots the initialize request carried.</param>
+	/// <param name="cancellationToken">A token that can cancel the notification.</param>
+	/// <remarks>
+	/// A folder change made while the session was not ready sent nothing, so this step sends it. It holds the change gate while it compares
+	/// and publishes readiness, so a change either applied before the comparison and is sent here, or applies after readiness and sends
+	/// its own notification, and the server never hears of a change twice.
+	/// </remarks>
+	private async Task MarkReadyAsync(ConnectionSession session, WorkspaceFoldersSnapshot advertisedRoots, CancellationToken cancellationToken)
+	{
+		await _roots.ChangeGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+		try
+		{
+			WorkspaceFoldersSnapshot current = _roots.Snapshot;
+
+			if (current.Version != advertisedRoots.Version && _state.Capabilities.SupportsWorkspaceFolderChanges)
+			{
+				(IReadOnlyList<WorkspaceFolder> added, IReadOnlyList<WorkspaceFolder> removed) = WorkspaceRoots.Difference(advertisedRoots, current);
+
+				if (added.Count > 0 || removed.Count > 0)
+				{
+					await _protocolSender
+						.SendNotificationCoreAsync(
+							session,
+							method: LspMethodNames.DidChangeWorkspaceFolders,
+							parameters: new DidChangeWorkspaceFoldersParams(new WorkspaceFoldersChangeEventPayload(added, removed)),
+							disposedAccess: DisposedAccessPolicy.Enforce,
+							cancellationToken
+						)
+						.ConfigureAwait(false);
+				}
+			}
+
+			_state.MarkCapabilityReadyForGeneration(session.ConnectionGeneration);
+		}
+		finally
+		{
+			_roots.ChangeGate.Release();
+		}
 	}
 }

@@ -13,7 +13,8 @@ public sealed partial class LanguageServerFeatureProvider
 		ISignatureHelpTriggerCharacters,
 		ICodeActionResolver,
 		ICodeActionCommandRunner,
-		IWorkspaceSymbolResolver
+		IWorkspaceSymbolResolver,
+		IWorkspaceFolderTarget
 {
 	/// <inheritdoc/>
 	/// <remarks>
@@ -213,5 +214,19 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(command);
 		return Composition.CodeActions.TryRunAsync(command, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(directoryPath);
+		return IsDisposed || _client is not { } client ? Task.FromResult(false) : client.AddWorkspaceFolderAsync(directoryPath, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(directoryPath);
+		return IsDisposed || _client is not { } client ? Task.FromResult(false) : client.RemoveWorkspaceFolderAsync(directoryPath, cancellationToken);
 	}
 }

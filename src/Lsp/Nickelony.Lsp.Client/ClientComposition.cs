@@ -38,6 +38,8 @@ internal sealed class ClientComposition
 		ILogger logger
 	)
 	{
+		Roots = workspaceRoots;
+
 		State = new ConnectionState(options.RequireTextDocumentSynchronization, new DynamicCapabilityMerger(logger));
 
 		TraceLevel = new ClientTraceState(options.Trace);
@@ -55,8 +57,7 @@ internal sealed class ClientComposition
 			CanAcceptServerMessagesForGeneration: serverMessageGate ?? State.CanAcceptServerMessagesForGeneration,
 			tryMarkConnectionUnhealthy,
 			raiseConnectionUnavailable,
-			WorkspaceFolders: workspaceRoots.Folders,
-			WorkspaceRootsDisplayText: workspaceRoots.DisplayText,
+			Roots: workspaceRoots,
 			Lifetime,
 			hooks,
 			ServerOutput: options.ServerOutput,
@@ -162,6 +163,9 @@ internal sealed class ClientComposition
 			logger
 		);
 	}
+
+	/// <summary>The workspace roots of the client, which a restart advertises as they stand.</summary>
+	internal WorkspaceRoots Roots { get; }
 
 	/// <summary>The published connection state behind the public capability surface.</summary>
 	internal ConnectionState State { get; }

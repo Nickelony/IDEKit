@@ -24,7 +24,7 @@ internal sealed class ClientRpcTarget
 	private readonly ServerMessageRouter _serverMessageRouter;
 	private readonly SettingsSnapshotCache _settingsSnapshotCache;
 	private readonly ILogger _logger;
-	private readonly IReadOnlyList<WorkspaceFolder> _workspaceFolders;
+	private readonly WorkspaceRoots _roots;
 	private readonly LanguageServerClientHooks _hooks;
 	private readonly CancellationToken _lifetimeToken;
 	private readonly int? _maxLoggedTextCharacters;
@@ -50,7 +50,7 @@ internal sealed class ClientRpcTarget
 		_serverMessageRouter = serverMessageRouter;
 		_settingsSnapshotCache = settingsSnapshotCache;
 		_logger = context.Logger;
-		_workspaceFolders = context.WorkspaceFolders;
+		_roots = context.Roots;
 		_hooks = context.Hooks;
 		_lifetimeToken = context.Lifetime.Token;
 		_maxLoggedTextCharacters = context.ServerOutput.MaxLoggedTextCharacters;
@@ -86,7 +86,7 @@ internal sealed class ClientRpcTarget
 		if (!_canAcceptServerMessagesForGeneration(_connectionGeneration))
 			return [];
 
-		return [.. _workspaceFolders];
+		return [.. _roots.Folders];
 	}
 
 	/// <summary>Acknowledges a semantic tokens refresh request and notifies the owner.</summary>

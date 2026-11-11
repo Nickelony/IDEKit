@@ -236,6 +236,34 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public bool ThrowIOExceptionAfterWatchedFilesNotificationGateRelease { get; set; }
 	public List<bool> StartCancellationTokenCanBeCanceled { get; } = [];
 
+	public WorkspaceFoldersSnapshot WorkspaceFolders { get; private set; } = new(Version: 0, [], []);
+
+	public event EventHandler<WorkspaceFoldersChangedEventArgs>? WorkspaceFoldersChanged;
+
+	public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken)
+	{
+		if (WorkspaceFolders.Paths.Contains(directoryPath))
+			return Task.FromResult(false);
+
+		WorkspaceFoldersSnapshot previous = WorkspaceFolders;
+		WorkspaceFolders = new WorkspaceFoldersSnapshot(previous.Version + 1, [.. previous.Paths, directoryPath], [.. previous.Folders, new WorkspaceFolder(directoryPath, directoryPath)]);
+		WorkspaceFoldersChanged?.Invoke(this, new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [directoryPath], removedPaths: []));
+
+		return Task.FromResult(true);
+	}
+
+	public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken)
+	{
+		if (!WorkspaceFolders.Paths.Contains(directoryPath))
+			return Task.FromResult(false);
+
+		WorkspaceFoldersSnapshot previous = WorkspaceFolders;
+		WorkspaceFolders = new WorkspaceFoldersSnapshot(previous.Version + 1, [.. previous.Paths.Where(path => path != directoryPath)], [.. previous.Folders.Where(folder => folder.Uri != directoryPath)]);
+		WorkspaceFoldersChanged?.Invoke(this, new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [], removedPaths: [directoryPath]));
+
+		return Task.FromResult(true);
+	}
+
 	public event EventHandler<DiagnosticsPublishedEventArgs>? DiagnosticsPublished;
 
 	public event EventHandler? SemanticTokensRefreshRequested;

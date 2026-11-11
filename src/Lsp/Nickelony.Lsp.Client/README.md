@@ -67,7 +67,7 @@ channel, such as one the host already spawned.
 - **A payload built from the host's own DTO needs the protocol casing.** The records of `Nickelony.Lsp.Protocol`
   declare their wire names, so serialize any other payload with
   `LspSerialization.ForPayloads()` before sending it.
-- **Positions are UTF-16 code units**, workspace folders are fixed at construction time, and dynamic registration is opt-in through `LanguageServerClientOptions.HonorDynamicRegistration`.
+- **Positions are UTF-16 code units**, workspace folders change through `AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync`, and dynamic registration is opt-in through `LanguageServerClientOptions.HonorDynamicRegistration`.
 
 The [client guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md) owns the transport seam, capability negotiation, the protocol wire-shape conventions, and the full limitation list. The [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md) owns the lifecycle, threading, restart, failure-classification, and disposal contract. The [sample hosts](https://github.com/Nickelony/Toolkit/blob/main/samples/README.md) drive the Lua and Roslyn providers, which run over this client.
 

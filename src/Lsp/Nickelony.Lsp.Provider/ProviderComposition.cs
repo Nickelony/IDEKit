@@ -200,7 +200,7 @@ internal sealed class ProviderComposition
 			isConfigurationPath: profile.Hooks.IsConfigurationPath,
 			providerDisplayName,
 			logger,
-			workspaceRoots: () => workspaceRootDirectoryPaths,
+			workspaceFolders: () => client?.WorkspaceFolders ?? new WorkspaceFoldersSnapshot(Version: 0, [], []),
 			documentIdentity: options.DocumentIdentity
 		);
 

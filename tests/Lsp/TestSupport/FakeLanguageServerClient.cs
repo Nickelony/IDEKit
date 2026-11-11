@@ -198,7 +198,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsPullDiagnostics { get; set; }
 
-	/// <summary>The diagnostic sources <see cref="NegotiatedCapabilities"/> reports; empty reports none, as a server with one unnamed source does.</summary>
+	/// <summary>
+	/// The diagnostic sources <see cref="NegotiatedCapabilities"/> reports; empty reports none, as a server with one unnamed source does.
+	/// </summary>
 	public IReadOnlyList<string?> DiagnosticIdentifiers { get; set; } = [];
 
 	/// <summary>The file watchers <see cref="NegotiatedCapabilities"/> reports as registered by the server.</summary>
@@ -234,6 +236,38 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			DiagnosticIdentifiers = DiagnosticIdentifiers,
 			FileWatchers = FileWatchers,
 		};
+
+	/// <inheritdoc/>
+	public WorkspaceFoldersSnapshot WorkspaceFolders { get; private set; } = new(Version: 0, [], []);
+
+	/// <inheritdoc/>
+	public event EventHandler<WorkspaceFoldersChangedEventArgs>? WorkspaceFoldersChanged;
+
+	/// <inheritdoc/>
+	public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken)
+	{
+		if (WorkspaceFolders.Paths.Contains(directoryPath))
+			return Task.FromResult(false);
+
+		WorkspaceFoldersSnapshot previous = WorkspaceFolders;
+		WorkspaceFolders = new WorkspaceFoldersSnapshot(previous.Version + 1, [.. previous.Paths, directoryPath], [.. previous.Folders, new WorkspaceFolder(directoryPath, directoryPath)]);
+		WorkspaceFoldersChanged?.Invoke(this, new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [directoryPath], removedPaths: []));
+
+		return Task.FromResult(true);
+	}
+
+	/// <inheritdoc/>
+	public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken)
+	{
+		if (!WorkspaceFolders.Paths.Contains(directoryPath))
+			return Task.FromResult(false);
+
+		WorkspaceFoldersSnapshot previous = WorkspaceFolders;
+		WorkspaceFolders = new WorkspaceFoldersSnapshot(previous.Version + 1, [.. previous.Paths.Where(path => path != directoryPath)], [.. previous.Folders.Where(folder => folder.Uri != directoryPath)]);
+		WorkspaceFoldersChanged?.Invoke(this, new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [], removedPaths: [directoryPath]));
+
+		return Task.FromResult(true);
+	}
 
 	/// <inheritdoc/>
 	public event EventHandler<DiagnosticsPublishedEventArgs>? DiagnosticsPublished;

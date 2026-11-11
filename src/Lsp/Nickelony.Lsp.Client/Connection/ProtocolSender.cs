@@ -32,7 +32,7 @@ internal sealed class ProtocolSender
 	private readonly SettingsSnapshotCache _settingsCache;
 	private readonly BackgroundTaskObserver _backgroundTaskObserver;
 	private readonly ILogger _logger;
-	private readonly string _workspaceRootsDisplayText;
+	private readonly WorkspaceRoots _roots;
 	private readonly ClientLifetime _lifetime;
 	private readonly Func<long, bool> _tryMarkConnectionUnhealthy;
 
@@ -47,7 +47,7 @@ internal sealed class ProtocolSender
 		_settingsCache = settingsCache;
 		_backgroundTaskObserver = backgroundTaskObserver;
 		_logger = context.Logger;
-		_workspaceRootsDisplayText = context.WorkspaceRootsDisplayText;
+		_roots = context.Roots;
 		_lifetime = context.Lifetime;
 		_tryMarkConnectionUnhealthy = context.TryMarkConnectionUnhealthy;
 	}
@@ -321,7 +321,7 @@ internal sealed class ProtocolSender
 			innerException,
 			"Language server request '{Method}' for workspace '{Workspace}' was rejected with error code {ErrorCode} on connection generation {Generation}.",
 			method,
-			_workspaceRootsDisplayText,
+			_roots.DisplayText,
 			errorCode,
 			session.ConnectionGeneration
 		);
@@ -347,7 +347,7 @@ internal sealed class ProtocolSender
 				operationKind,
 				method,
 				connectionGeneration,
-				_workspaceRootsDisplayText
+				_roots.DisplayText
 			);
 
 			return;
@@ -359,7 +359,7 @@ internal sealed class ProtocolSender
 			operationKind,
 			method,
 			connectionGeneration,
-			_workspaceRootsDisplayText
+			_roots.DisplayText
 		);
 	}
 
@@ -381,7 +381,7 @@ internal sealed class ProtocolSender
 				operationKind,
 				method,
 				connectionGeneration,
-				_workspaceRootsDisplayText
+				_roots.DisplayText
 			);
 
 			return;
@@ -393,7 +393,7 @@ internal sealed class ProtocolSender
 			operationKind,
 			method,
 			connectionGeneration,
-			_workspaceRootsDisplayText
+			_roots.DisplayText
 		);
 	}
 

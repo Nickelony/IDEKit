@@ -145,7 +145,8 @@ like `.luarc.json~` does not trigger a reload.
 - **The profile probes an unresponsive server with `ResponsivenessProbe.UnknownRequest`**, because LuaLS has no
   request that only answers. When requests keep timing out, the provider restarts the server, and a LuaLS that
   answers the probe gets the graceful shutdown while one that does not is terminated.
-- **Workspace folders are fixed at construction**; `workspace/didChangeWorkspaceFolders` is not sent.
+- **Workspace folders change through the provider**: `AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync` send
+  `workspace/didChangeWorkspaceFolders` to a server that asked for it.
 - **A rename edit that contains resource operations** (file create, rename, or delete) is dropped whole instead of
   being applied partially, because the shared workspace-edit model represents text edits only.
 - **Documents must be on disk.** The Lua profile keeps `DocumentSchemes` at `file`, so a call about an untitled or

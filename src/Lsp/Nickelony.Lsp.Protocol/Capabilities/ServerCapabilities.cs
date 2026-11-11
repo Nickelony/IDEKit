@@ -58,6 +58,9 @@ public sealed record ServerCapabilities
 	public DiagnosticProviderCapability? DiagnosticProvider { get; init; }
 
 	/// <summary>The position encoding the server selected for this session, when it advertised one.</summary>
+	[JsonPropertyName("workspace")]
+	public WorkspaceCapability? Workspace { get; init; }
+
 	[JsonPropertyName("positionEncoding")]
 	public string? PositionEncoding { get; init; }
 }

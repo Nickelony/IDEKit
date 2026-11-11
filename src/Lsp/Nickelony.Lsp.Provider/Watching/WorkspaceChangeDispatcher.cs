@@ -27,12 +27,16 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	private readonly WorkspaceChangeSender _sender;
 
 	private readonly DocumentUriComparer _pathComparer;
-	private readonly FileWatchSupervisor[] _watchSupervisors;
 	private readonly WorkspaceChangeForwarder _workspaceChangeForwarder;
-
-	// One flag per supervisor, set when the forwarder collapsed buffered changes of its root; the next replay rescans each flagged root.
-	private readonly int[] _rescanRequested;
+	private readonly WorkspaceChangeDispatcherContext _context;
 	private readonly Action<Task, string> _observeBackgroundTask;
+	private readonly object _rootsGate = new();
+
+	// The watch of every root. A root that joins or leaves replaces the array, so a reader iterates the array it read without a lock.
+	private RootWatchState[] _roots;
+
+	// Set once the roots were started, so a root that joins afterwards starts at once instead of waiting for a restart of the provider.
+	private bool _watchingStarted;
 
 	/// <param name="context">The dispatcher context: workspace roots, watch specifications, watcher factory, change sender, and log identity.</param>
 	internal WorkspaceChangeDispatcher(WorkspaceChangeDispatcherContext context)
@@ -46,47 +50,12 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 		_client = context.Owner.Client;
 		_disposal = context.Owner.Disposal;
 		_observeBackgroundTask = context.ObserveBackgroundTask;
+		_context = context;
 
 		// An empty specification list disables workspace watching: no watch supervisor is created, no snapshot is
 		// tracked, and no replay is produced. A language package that needs no watching passes an empty list
 		// to the provider constructor.
-		if (context.WatchSpecifications.Count == 0)
-		{
-			_watchSupervisors = [];
-		}
-		else
-		{
-			_watchSupervisors = new FileWatchSupervisor[context.WorkspaceRootDirectoryPaths.Count];
-
-			for (int i = 0; i < context.WorkspaceRootDirectoryPaths.Count; i++)
-			{
-				_watchSupervisors[i] = new FileWatchSupervisor(
-					new FileWatchSupervisorSpecification(
-						RootFolderPath: context.WorkspaceRootDirectoryPaths[i],
-						DisplayName: context.ProviderDisplayName,
-						WatchSpecifications: context.WatchSpecifications,
-						FileWatcherFactory: context.FileWatcherFactory,
-						FileSnapshotTrackerFactory: context.FileSnapshotTrackerFactory
-					),
-
-					new FileWatchSupervisorHooks
-					{
-						IsEnabled = () => _client is not null,
-						IsDisposed = () => _disposal.IsDisposed,
-
-						ReportFailure = failure =>
-							context.Owner.RaiseWorkspaceFileWatchFailed(
-								FileWatchFailureConversion.ToWorkspaceFileWatchFailure(failure, context.ProviderDisplayName)
-							),
-
-						DispatchAsync = DispatchWorkspaceChangesAsync,
-						ObserveBackgroundTask = context.ObserveBackgroundTask,
-					},
-
-					_logger
-				);
-			}
-		}
+		_roots = context.WatchSpecifications.Count == 0 ? [] : [.. context.WorkspaceRootDirectoryPaths.Select(CreateRootWatch)];
 
 		_workspaceChangeForwarder = new WorkspaceChangeForwarder(
 			new WorkspaceChangeForwarderContext(
@@ -100,8 +69,12 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 			)
 		);
 
-		_rescanRequested = new int[_watchSupervisors.Length];
+		if (_client is not null)
+			_client.WorkspaceFoldersChanged += HandleWorkspaceFoldersChanged;
 	}
+
+	/// <summary>The normalized paths of the roots the dispatcher watches now.</summary>
+	internal IReadOnlyList<string> RootPaths => [.. Volatile.Read(ref _roots).Select(static root => root.Supervisor.RootFolderPath)];
 
 	/// <inheritdoc/>
 	public async Task RestoreWorkspaceWatchingAsync(CancellationToken cancellationToken)
@@ -120,8 +93,10 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	/// </remarks>
 	internal async Task EnsureWorkspaceFileWatcherStartedAsync(CancellationToken cancellationToken)
 	{
-		for (int i = 0; i < _watchSupervisors.Length; i++)
-			await _watchSupervisors[i].EnsureWatcherStartedAsync(cancellationToken).ConfigureAwait(false);
+		Volatile.Write(ref _watchingStarted, true);
+
+		foreach (RootWatchState root in Volatile.Read(ref _roots))
+			await root.Supervisor.EnsureWatcherStartedAsync(cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>Forwards a coalesced batch of already-normalized external workspace changes to the language server.</summary>
@@ -195,8 +170,19 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 		// Disposal-order invariant: every watcher and the forwarding buffer are stopped before the owner
 		// disposes the language-server client, so a queued dispatch never observes a half-disposed
 		// connection. The dispatcher is always disposed before the provider's client.
-		for (int i = 0; i < _watchSupervisors.Length; i++)
-			_watchSupervisors[i].Dispose();
+		if (_client is not null)
+			_client.WorkspaceFoldersChanged -= HandleWorkspaceFoldersChanged;
+
+		RootWatchState[] roots;
+
+		lock (_rootsGate)
+		{
+			roots = _roots;
+			_roots = [];
+		}
+
+		foreach (RootWatchState root in roots)
+			root.Supervisor.Dispose();
 
 		_workspaceChangeForwarder.Dispose();
 	}
@@ -210,6 +196,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	private void ApplyTrackedChangesToOwningSupervisors(IReadOnlyList<FileChange> changes)
 	{
 		Dictionary<FileWatchSupervisor, List<FileChange>>? ownedChanges = null;
+		int rootCount = Volatile.Read(ref _roots).Length;
 
 		for (int i = 0; i < changes.Count; i++)
 		{
@@ -219,7 +206,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 			if (owningSupervisor is null)
 				continue;
 
-			ownedChanges ??= new Dictionary<FileWatchSupervisor, List<FileChange>>(_watchSupervisors.Length);
+			ownedChanges ??= new Dictionary<FileWatchSupervisor, List<FileChange>>(rootCount);
 
 			if (!ownedChanges.TryGetValue(owningSupervisor, out List<FileChange>? supervisorChanges))
 			{
@@ -279,12 +266,10 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 		for (int i = 0; i < changes.Count; i++)
 		{
-			int index = FindOwningSupervisor(changes[i].FilePath) is { } owningSupervisor ? Array.IndexOf(_watchSupervisors, owningSupervisor) : -1;
-
-			if (index < 0)
-				droppedCount++;
+			if (FindOwningRoot(changes[i].FilePath) is { } owningRoot)
+				owningRoot.RequestRescan();
 			else
-				Volatile.Write(ref _rescanRequested[index], 1);
+				droppedCount++;
 		}
 
 		_logger.LogWarning(
@@ -303,35 +288,153 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	/// </remarks>
 	private void StartRequestedRescans()
 	{
-		for (int i = 0; i < _watchSupervisors.Length; i++)
+		foreach (RootWatchState root in Volatile.Read(ref _roots))
 		{
-			if (Interlocked.Exchange(ref _rescanRequested[i], 0) != 0)
-				_observeBackgroundTask(_watchSupervisors[i].RescanAsync(_disposal.Token), $"{_providerDisplayName} workspace rescan");
+			if (root.TakeRescanRequest())
+				_observeBackgroundTask(root.Supervisor.RescanAsync(_disposal.Token), $"{_providerDisplayName} workspace rescan");
 		}
 	}
 
 	/// <summary>Finds the supervisor that owns a normalized path: the supervisor whose root is the longest prefix of the path.</summary>
 	/// <param name="normalizedPath">The normalized path to route.</param>
 	/// <returns>The owning supervisor, or <see langword="null"/> when no root contains the path.</returns>
-	private FileWatchSupervisor? FindOwningSupervisor(string normalizedPath)
+	private FileWatchSupervisor? FindOwningSupervisor(string normalizedPath) => FindOwningRoot(normalizedPath)?.Supervisor;
+
+	/// <summary>Finds the root that owns a normalized path: the root whose folder is the longest prefix of the path.</summary>
+	/// <param name="normalizedPath">The normalized path to route.</param>
+	/// <returns>The owning root, or <see langword="null"/> when no root contains the path.</returns>
+	private RootWatchState? FindOwningRoot(string normalizedPath)
 	{
-		FileWatchSupervisor? owningSupervisor = null;
+		RootWatchState? owningRoot = null;
 		int longestRootLength = -1;
 
-		for (int i = 0; i < _watchSupervisors.Length; i++)
+		foreach (RootWatchState root in Volatile.Read(ref _roots))
 		{
-			FileWatchSupervisor supervisor = _watchSupervisors[i];
+			string rootFolderPath = root.Supervisor.RootFolderPath;
 
-			if (
-				supervisor.RootFolderPath.Length > longestRootLength
-				&& _pathComparer.IsDirectoryOrDescendant(normalizedPath, supervisor.RootFolderPath)
-			)
+			if (rootFolderPath.Length > longestRootLength && _pathComparer.IsDirectoryOrDescendant(normalizedPath, rootFolderPath))
 			{
-				owningSupervisor = supervisor;
-				longestRootLength = supervisor.RootFolderPath.Length;
+				owningRoot = root;
+				longestRootLength = rootFolderPath.Length;
 			}
 		}
 
-		return owningSupervisor;
+		return owningRoot;
+	}
+
+	/// <summary>
+	/// Follows the workspace folders of the client: starts the watch of a folder that joined and disposes the watch of one that left.
+	/// </summary>
+	/// <param name="sender">The client.</param>
+	/// <param name="change">The change of the folders.</param>
+	/// <remarks>
+	/// The handler returns at once. A watch that joins after the roots started starts in the background, because capturing its baseline snapshot
+	/// takes as long as the folder is large. Watching that the specification list disabled stays disabled.
+	/// </remarks>
+	private void HandleWorkspaceFoldersChanged(object? sender, WorkspaceFoldersChangedEventArgs change)
+	{
+		if (_disposal.IsDisposed || _context.WatchSpecifications.Count == 0)
+			return;
+
+		foreach (string removedPath in change.RemovedPaths)
+			RemoveRoot(removedPath);
+
+		foreach (string addedPath in change.AddedPaths)
+			AddRoot(addedPath);
+	}
+
+	private void AddRoot(string normalizedPath)
+	{
+		RootWatchState root;
+
+		lock (_rootsGate)
+		{
+			if (_disposal.IsDisposed || IndexOfRoot(_roots, normalizedPath) >= 0)
+				return;
+
+			root = CreateRootWatch(normalizedPath);
+			_roots = [.. _roots, root];
+		}
+
+		if (Volatile.Read(ref _watchingStarted))
+			_observeBackgroundTask(root.Supervisor.EnsureWatcherStartedAsync(_disposal.Token), $"{_providerDisplayName} workspace watcher");
+	}
+
+	private void RemoveRoot(string normalizedPath)
+	{
+		RootWatchState root;
+
+		lock (_rootsGate)
+		{
+			int index = IndexOfRoot(_roots, normalizedPath);
+
+			if (index < 0)
+				return;
+
+			root = _roots[index];
+			_roots = [.. _roots.Where((_, i) => i != index)];
+		}
+
+		root.Supervisor.Dispose();
+	}
+
+	private int IndexOfRoot(RootWatchState[] roots, string normalizedPath)
+	{
+		var target = DocumentUri.FromLocalPath(normalizedPath);
+
+		for (int i = 0; i < roots.Length; i++)
+		{
+			if (_pathComparer.Equals(DocumentUri.FromLocalPath(roots[i].Supervisor.RootFolderPath), target))
+				return i;
+		}
+
+		return -1;
+	}
+
+	private RootWatchState CreateRootWatch(string rootFolderPath)
+	{
+		var supervisor = new FileWatchSupervisor(
+			new FileWatchSupervisorSpecification(
+				rootFolderPath,
+				DisplayName: _context.ProviderDisplayName,
+				WatchSpecifications: _context.WatchSpecifications,
+				FileWatcherFactory: _context.FileWatcherFactory,
+				FileSnapshotTrackerFactory: _context.FileSnapshotTrackerFactory
+			),
+
+			new FileWatchSupervisorHooks
+			{
+				IsEnabled = () => _client is not null,
+				IsDisposed = () => _disposal.IsDisposed,
+
+				ReportFailure = failure =>
+					_context.Owner.RaiseWorkspaceFileWatchFailed(
+						FileWatchFailureConversion.ToWorkspaceFileWatchFailure(failure, _context.ProviderDisplayName)
+					),
+
+				DispatchAsync = DispatchWorkspaceChangesAsync,
+				ObserveBackgroundTask = _context.ObserveBackgroundTask,
+			},
+
+			_logger
+		);
+
+		return new RootWatchState(supervisor);
+	}
+
+	/// <summary>The watch supervisor of one root, with the flag that asks the next replay to rescan it.</summary>
+	/// <param name="supervisor">The supervisor that watches the root.</param>
+	/// <remarks>
+	/// The forwarder sets the flag when it collapsed buffered changes of the root; the next replay rescans each flagged root.
+	/// </remarks>
+	private sealed class RootWatchState(FileWatchSupervisor supervisor)
+	{
+		private int _rescanRequested;
+
+		internal FileWatchSupervisor Supervisor { get; } = supervisor;
+
+		internal void RequestRescan() => Volatile.Write(ref _rescanRequested, 1);
+
+		internal bool TakeRescanRequest() => Interlocked.Exchange(ref _rescanRequested, 0) != 0;
 	}
 }

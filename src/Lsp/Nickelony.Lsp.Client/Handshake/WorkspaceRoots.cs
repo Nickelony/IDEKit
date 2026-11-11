@@ -3,24 +3,45 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>The normalized workspace roots of one client, with the workspace folders advertised for them.</summary>
+/// <summary>The normalized workspace roots of one client as a versioned set, with the workspace folders advertised for them.</summary>
+/// <remarks>
+/// <para>
+/// The client, its handshake and its RPC target read the set as it stands when they need it, so a restart starts the next session with the roots
+/// as they are then. Each change replaces the immutable snapshot under one lock and bumps its version, so a reader never sees a path list
+/// beside the folder list of another version.
+/// </para>
+/// <para>
+/// <see cref="ChangeGate"/> orders the changes against the notifications they cause, because the order in which the server learns of two changes
+/// must be the order in which they applied.
+/// </para>
+/// </remarks>
 internal sealed class WorkspaceRoots
 {
-	private WorkspaceRoots(IReadOnlyList<string> paths, IReadOnlyList<WorkspaceFolder> folders)
+	private readonly DocumentIdentityPolicy _identity;
+	private readonly object _syncRoot = new();
+
+	private WorkspaceFoldersSnapshot _snapshot;
+
+	private WorkspaceRoots(DocumentIdentityPolicy identity, WorkspaceFoldersSnapshot snapshot)
 	{
-		Paths = paths;
-		Folders = folders;
-		DisplayText = string.Join(", ", paths);
+		_identity = identity;
+		_snapshot = snapshot;
 	}
 
-	/// <summary>The normalized root directory paths, in the caller's order.</summary>
-	internal IReadOnlyList<string> Paths { get; }
+	/// <summary>Admits one change and its notification at a time, in the order the changes apply.</summary>
+	internal SemaphoreSlim ChangeGate { get; } = new(1, 1);
+
+	/// <summary>The roots as they stand now.</summary>
+	internal WorkspaceFoldersSnapshot Snapshot => Volatile.Read(ref _snapshot);
+
+	/// <summary>The normalized root directory paths, in the order the roots joined.</summary>
+	internal IReadOnlyList<string> Paths => Snapshot.Paths;
 
 	/// <summary>The workspace folders advertised to the server, one per root in the same order.</summary>
-	internal IReadOnlyList<WorkspaceFolder> Folders { get; }
+	internal IReadOnlyList<WorkspaceFolder> Folders => Snapshot.Folders;
 
 	/// <summary>The roots as one text for log messages.</summary>
-	internal string DisplayText { get; }
+	internal string DisplayText => string.Join(", ", Snapshot.Paths);
 
 	/// <summary>Normalizes the host's root directory paths and derives the workspace folders for them.</summary>
 	/// <param name="workspaceRootDirectoryPaths">The host's root directories, or an empty list for a folderless session.</param>
@@ -37,10 +58,104 @@ internal sealed class WorkspaceRoots
 		var folders = new WorkspaceFolder[normalizedPaths.Length];
 
 		for (int i = 0; i < normalizedPaths.Length; i++)
-			folders[i] = new WorkspaceFolder(FileUriConversion.FromPath(normalizedPaths[i]), GetFolderName(normalizedPaths[i]));
+			folders[i] = CreateFolder(normalizedPaths[i]);
 
-		return new WorkspaceRoots(Array.AsReadOnly(normalizedPaths), Array.AsReadOnly(folders));
+		return new WorkspaceRoots(identity, new WorkspaceFoldersSnapshot(Version: 0, Array.AsReadOnly(normalizedPaths), Array.AsReadOnly(folders)));
 	}
+
+	/// <summary>Adds a root unless the set already holds it.</summary>
+	/// <param name="directoryPath">The root directory to add.</param>
+	/// <returns>The change that was applied, or <see langword="null"/> when the set already held the root.</returns>
+	/// <exception cref="ArgumentException"><paramref name="directoryPath"/> is empty, whitespace-only or relative.</exception>
+	/// <exception cref="NotSupportedException">The path uses a form the host cannot normalize.</exception>
+	/// <exception cref="PathTooLongException">The path exceeds the host path-length limit.</exception>
+	internal WorkspaceFoldersChangedEventArgs? Add(string directoryPath)
+	{
+		string normalizedPath = LocalPath.NormalizeRoots([directoryPath], _identity, nameof(directoryPath))[0];
+
+		lock (_syncRoot)
+		{
+			WorkspaceFoldersSnapshot before = _snapshot;
+
+			if (IndexOf(before.Paths, normalizedPath) >= 0)
+				return null;
+
+			WorkspaceFolder folder = CreateFolder(normalizedPath);
+
+			var after = new WorkspaceFoldersSnapshot(
+				before.Version + 1,
+				Array.AsReadOnly<string>([.. before.Paths, normalizedPath]),
+				Array.AsReadOnly<WorkspaceFolder>([.. before.Folders, folder])
+			);
+
+			Volatile.Write(ref _snapshot, after);
+
+			return new WorkspaceFoldersChangedEventArgs(previous: before, snapshot: after, addedPaths: [normalizedPath], removedPaths: []);
+		}
+	}
+
+	/// <summary>Removes a root when the set holds it.</summary>
+	/// <param name="directoryPath">The root directory to remove.</param>
+	/// <returns>The change that was applied, or <see langword="null"/> when the set did not hold the root.</returns>
+	/// <exception cref="ArgumentException"><paramref name="directoryPath"/> is empty, whitespace-only or relative.</exception>
+	/// <exception cref="NotSupportedException">The path uses a form the host cannot normalize.</exception>
+	/// <exception cref="PathTooLongException">The path exceeds the host path-length limit.</exception>
+	internal WorkspaceFoldersChangedEventArgs? Remove(string directoryPath)
+	{
+		string normalizedPath = LocalPath.NormalizeRoots([directoryPath], _identity, nameof(directoryPath))[0];
+
+		lock (_syncRoot)
+		{
+			WorkspaceFoldersSnapshot before = _snapshot;
+			int index = IndexOf(before.Paths, normalizedPath);
+
+			if (index < 0)
+				return null;
+
+			string removedPath = before.Paths[index];
+
+			var after = new WorkspaceFoldersSnapshot(
+				before.Version + 1,
+				Array.AsReadOnly<string>([.. before.Paths.Where((_, i) => i != index)]),
+				Array.AsReadOnly<WorkspaceFolder>([.. before.Folders.Where((_, i) => i != index)])
+			);
+
+			Volatile.Write(ref _snapshot, after);
+
+			return new WorkspaceFoldersChangedEventArgs(previous: before, snapshot: after, addedPaths: [], removedPaths: [removedPath]);
+		}
+	}
+
+	/// <summary>Finds the folders that joined and left between two snapshots.</summary>
+	/// <param name="before">The snapshot the server last learned.</param>
+	/// <param name="after">The snapshot to bring it to.</param>
+	/// <returns>The folders only <paramref name="after"/> holds and the folders only <paramref name="before"/> holds, compared by URI.</returns>
+	internal static (IReadOnlyList<WorkspaceFolder> Added, IReadOnlyList<WorkspaceFolder> Removed) Difference(
+		WorkspaceFoldersSnapshot before,
+		WorkspaceFoldersSnapshot after
+	)
+	{
+		HashSet<string> beforeUris = [.. before.Folders.Select(static folder => folder.Uri)];
+		HashSet<string> afterUris = [.. after.Folders.Select(static folder => folder.Uri)];
+
+		return ([.. after.Folders.Where(folder => !beforeUris.Contains(folder.Uri))], [.. before.Folders.Where(folder => !afterUris.Contains(folder.Uri))]);
+	}
+
+	private int IndexOf(IReadOnlyList<string> paths, string normalizedPath)
+	{
+		var target = DocumentUri.FromLocalPath(normalizedPath);
+
+		for (int i = 0; i < paths.Count; i++)
+		{
+			if (_identity.Comparer.Equals(DocumentUri.FromLocalPath(paths[i]), target))
+				return i;
+		}
+
+		return -1;
+	}
+
+	private static WorkspaceFolder CreateFolder(string normalizedPath) =>
+		new(FileUriConversion.FromPath(normalizedPath), GetFolderName(normalizedPath));
 
 	/// <summary>Derives the workspace-folder display name from the normalized workspace root path.</summary>
 	/// <param name="workspaceRootDirectoryPath">The normalized workspace root path.</param>

@@ -372,6 +372,13 @@ Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.DidChangeWatched
 Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.Equals(Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload other) -> bool
 Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.Watchers.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileSystemWatcherPayload>?
 Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.Watchers.init -> void
+Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams
+Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.Deconstruct(out Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload Event) -> void
+Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.DidChangeWorkspaceFoldersParams() -> void
+Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.DidChangeWorkspaceFoldersParams(Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload Event) -> void
+Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.Equals(Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams other) -> bool
+Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.Event.get -> Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload
+Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.Event.init -> void
 Nickelony.Lsp.Protocol.DidCloseTextDocumentParams
 Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument) -> void
 Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.DidCloseTextDocumentParams() -> void
@@ -817,6 +824,8 @@ Nickelony.Lsp.Protocol.ServerCapabilities.SignatureHelpProvider.get -> Nickelony
 Nickelony.Lsp.Protocol.ServerCapabilities.SignatureHelpProvider.init -> void
 Nickelony.Lsp.Protocol.ServerCapabilities.TextDocumentSync.get -> Nickelony.Lsp.Protocol.TextDocumentSyncCapability?
 Nickelony.Lsp.Protocol.ServerCapabilities.TextDocumentSync.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.Workspace.get -> Nickelony.Lsp.Protocol.WorkspaceCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.Workspace.init -> void
 Nickelony.Lsp.Protocol.ServerCapabilities.WorkspaceSymbolProvider.get -> Nickelony.Lsp.Protocol.WorkspaceSymbolProviderCapability?
 Nickelony.Lsp.Protocol.ServerCapabilities.WorkspaceSymbolProvider.init -> void
 Nickelony.Lsp.Protocol.SetTraceParams
@@ -1085,6 +1094,12 @@ Nickelony.Lsp.Protocol.WorkDoneProgressPayload.Percentage.init -> void
 Nickelony.Lsp.Protocol.WorkDoneProgressPayload.Title.get -> string?
 Nickelony.Lsp.Protocol.WorkDoneProgressPayload.Title.init -> void
 Nickelony.Lsp.Protocol.WorkDoneProgressPayload.WorkDoneProgressPayload(string! Kind, string? Title, string? Message, int? Percentage) -> void
+Nickelony.Lsp.Protocol.WorkspaceCapability
+Nickelony.Lsp.Protocol.WorkspaceCapability.<Clone>$() -> Nickelony.Lsp.Protocol.WorkspaceCapability!
+Nickelony.Lsp.Protocol.WorkspaceCapability.Equals(Nickelony.Lsp.Protocol.WorkspaceCapability? other) -> bool
+Nickelony.Lsp.Protocol.WorkspaceCapability.WorkspaceCapability() -> void
+Nickelony.Lsp.Protocol.WorkspaceCapability.WorkspaceFolders.get -> Nickelony.Lsp.Protocol.WorkspaceFoldersCapability?
+Nickelony.Lsp.Protocol.WorkspaceCapability.WorkspaceFolders.init -> void
 Nickelony.Lsp.Protocol.WorkspaceChangePayload
 Nickelony.Lsp.Protocol.WorkspaceChangePayload.WorkspaceChangePayload() -> void
 Nickelony.Lsp.Protocol.WorkspaceChangePayload.WorkspaceChangePayload(Nickelony.Lsp.Protocol.WorkspaceChangePayload! original) -> void
@@ -1146,6 +1161,24 @@ Nickelony.Lsp.Protocol.WorkspaceFolder.Uri.get -> string!
 Nickelony.Lsp.Protocol.WorkspaceFolder.Uri.init -> void
 Nickelony.Lsp.Protocol.WorkspaceFolder.WorkspaceFolder() -> void
 Nickelony.Lsp.Protocol.WorkspaceFolder.WorkspaceFolder(string! Uri, string! Name) -> void
+Nickelony.Lsp.Protocol.WorkspaceFoldersCapability
+Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.ChangeNotifications.get -> bool
+Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.ChangeNotifications.init -> void
+Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.Deconstruct(out bool Supported, out bool ChangeNotifications) -> void
+Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.Equals(Nickelony.Lsp.Protocol.WorkspaceFoldersCapability other) -> bool
+Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.Supported.get -> bool
+Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.Supported.init -> void
+Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.WorkspaceFoldersCapability() -> void
+Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.WorkspaceFoldersCapability(bool Supported, bool ChangeNotifications) -> void
+Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload
+Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.Added.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceFolder>!
+Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.Added.init -> void
+Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceFolder>! Added, out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceFolder>! Removed) -> void
+Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.Equals(Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload other) -> bool
+Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.Removed.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceFolder>!
+Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.Removed.init -> void
+Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.WorkspaceFoldersChangeEventPayload() -> void
+Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.WorkspaceFoldersChangeEventPayload(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceFolder>! Added, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceFolder>! Removed) -> void
 Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload
 Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload.Deconstruct(out bool? Overwrite, out bool? IgnoreIfExists, out bool? IgnoreIfNotExists, out bool? Recursive) -> void
 Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload.Equals(Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload other) -> bool
@@ -1218,6 +1251,7 @@ const Nickelony.Lsp.Protocol.LspMethodNames.DiagnosticRefresh = "workspace/diagn
 const Nickelony.Lsp.Protocol.LspMethodNames.DidChange = "textDocument/didChange" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DidChangeConfiguration = "workspace/didChangeConfiguration" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DidChangeWatchedFiles = "workspace/didChangeWatchedFiles" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.DidChangeWorkspaceFolders = "workspace/didChangeWorkspaceFolders" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DidClose = "textDocument/didClose" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DidOpen = "textDocument/didOpen" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DidSave = "textDocument/didSave" -> string!
@@ -1307,6 +1341,7 @@ override Nickelony.Lsp.Protocol.DidChangeConfigurationParams.GetHashCode() -> in
 override Nickelony.Lsp.Protocol.DidChangeTextDocumentParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.GetHashCode() -> int
@@ -1402,6 +1437,9 @@ override Nickelony.Lsp.Protocol.WindowMessageParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkDoneProgressPayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.WorkDoneProgressPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkDoneProgressPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.WorkspaceCapability.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.WorkspaceCapability.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.WorkspaceCapability.ToString() -> string!
 override Nickelony.Lsp.Protocol.WorkspaceChangePayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.WorkspaceChangePayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkspaceChangePayload.ToString() -> string!
@@ -1413,6 +1451,8 @@ override Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.ToString() -> str
 override Nickelony.Lsp.Protocol.WorkspaceEditChangeAnnotationPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkspaceEditPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkspaceFolder.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkspaceSymbolLocationPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkspaceSymbolParams.GetHashCode() -> int
@@ -1488,6 +1528,8 @@ static Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.operator !=(Nickelony.
 static Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.operator ==(Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams left, Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams right) -> bool
 static Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.operator !=(Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload left, Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload right) -> bool
 static Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.operator ==(Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload left, Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload right) -> bool
+static Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.operator !=(Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams left, Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams right) -> bool
+static Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.operator ==(Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams left, Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams right) -> bool
 static Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.operator !=(Nickelony.Lsp.Protocol.DidCloseTextDocumentParams left, Nickelony.Lsp.Protocol.DidCloseTextDocumentParams right) -> bool
 static Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.operator ==(Nickelony.Lsp.Protocol.DidCloseTextDocumentParams left, Nickelony.Lsp.Protocol.DidCloseTextDocumentParams right) -> bool
 static Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.operator !=(Nickelony.Lsp.Protocol.DidOpenTextDocumentParams left, Nickelony.Lsp.Protocol.DidOpenTextDocumentParams right) -> bool
@@ -1627,6 +1669,8 @@ static Nickelony.Lsp.Protocol.WindowMessageParams.operator !=(Nickelony.Lsp.Prot
 static Nickelony.Lsp.Protocol.WindowMessageParams.operator ==(Nickelony.Lsp.Protocol.WindowMessageParams left, Nickelony.Lsp.Protocol.WindowMessageParams right) -> bool
 static Nickelony.Lsp.Protocol.WorkDoneProgressPayload.operator !=(Nickelony.Lsp.Protocol.WorkDoneProgressPayload? left, Nickelony.Lsp.Protocol.WorkDoneProgressPayload? right) -> bool
 static Nickelony.Lsp.Protocol.WorkDoneProgressPayload.operator ==(Nickelony.Lsp.Protocol.WorkDoneProgressPayload? left, Nickelony.Lsp.Protocol.WorkDoneProgressPayload? right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceCapability.operator !=(Nickelony.Lsp.Protocol.WorkspaceCapability? left, Nickelony.Lsp.Protocol.WorkspaceCapability? right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceCapability.operator ==(Nickelony.Lsp.Protocol.WorkspaceCapability? left, Nickelony.Lsp.Protocol.WorkspaceCapability? right) -> bool
 static Nickelony.Lsp.Protocol.WorkspaceChangePayload.operator !=(Nickelony.Lsp.Protocol.WorkspaceChangePayload? left, Nickelony.Lsp.Protocol.WorkspaceChangePayload? right) -> bool
 static Nickelony.Lsp.Protocol.WorkspaceChangePayload.operator ==(Nickelony.Lsp.Protocol.WorkspaceChangePayload? left, Nickelony.Lsp.Protocol.WorkspaceChangePayload? right) -> bool
 static Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.operator !=(Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload left, Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload right) -> bool
@@ -1641,6 +1685,10 @@ static Nickelony.Lsp.Protocol.WorkspaceEditPayload.operator !=(Nickelony.Lsp.Pro
 static Nickelony.Lsp.Protocol.WorkspaceEditPayload.operator ==(Nickelony.Lsp.Protocol.WorkspaceEditPayload left, Nickelony.Lsp.Protocol.WorkspaceEditPayload right) -> bool
 static Nickelony.Lsp.Protocol.WorkspaceFolder.operator !=(Nickelony.Lsp.Protocol.WorkspaceFolder left, Nickelony.Lsp.Protocol.WorkspaceFolder right) -> bool
 static Nickelony.Lsp.Protocol.WorkspaceFolder.operator ==(Nickelony.Lsp.Protocol.WorkspaceFolder left, Nickelony.Lsp.Protocol.WorkspaceFolder right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.operator !=(Nickelony.Lsp.Protocol.WorkspaceFoldersCapability left, Nickelony.Lsp.Protocol.WorkspaceFoldersCapability right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.operator ==(Nickelony.Lsp.Protocol.WorkspaceFoldersCapability left, Nickelony.Lsp.Protocol.WorkspaceFoldersCapability right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.operator !=(Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload left, Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.operator ==(Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload left, Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload right) -> bool
 static Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload.operator !=(Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload left, Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload right) -> bool
 static Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload.operator ==(Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload left, Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload right) -> bool
 static Nickelony.Lsp.Protocol.WorkspaceSymbolLocationPayload.operator !=(Nickelony.Lsp.Protocol.WorkspaceSymbolLocationPayload left, Nickelony.Lsp.Protocol.WorkspaceSymbolLocationPayload right) -> bool
@@ -1701,6 +1749,8 @@ virtual Nickelony.Lsp.Protocol.WorkspaceChangePayload.PrintMembers(System.Text.S
 ~override Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.Equals(object obj) -> bool
@@ -1807,6 +1857,10 @@ virtual Nickelony.Lsp.Protocol.WorkspaceChangePayload.PrintMembers(System.Text.S
 ~override Nickelony.Lsp.Protocol.WorkspaceEditPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.WorkspaceFolder.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.WorkspaceFolder.ToString() -> string
+~override Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.WorkspaceFoldersCapability.ToString() -> string
+~override Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.WorkspaceSymbolLocationPayload.Equals(object obj) -> bool
