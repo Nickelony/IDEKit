@@ -139,8 +139,12 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting.FormattingService.Formatt
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.AnchorAtPointer.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.AnchorAtPointer.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.HoverPresentationOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.KeepOpenOverPopup.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.KeepOpenOverPopup.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.Theme.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups.FeaturePopupTheme!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.Theme.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresenter

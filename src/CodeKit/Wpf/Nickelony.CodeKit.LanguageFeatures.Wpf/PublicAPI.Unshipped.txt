@@ -177,8 +177,12 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting.FormattingService.FormattingSe
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions!
+Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.AnchorAtPointer.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.AnchorAtPointer.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.HoverPresentationOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.KeepOpenOverPopup.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.KeepOpenOverPopup.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.Theme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme!
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.Theme.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter

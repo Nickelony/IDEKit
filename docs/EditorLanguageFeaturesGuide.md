@@ -239,6 +239,11 @@ The presenters own the details every host gets wrong:
   the offset the controller targets, and the signature popup anchors at the offset of its request.
 - The anchor follows an edit before it and the view's scrolling, and an Avalonia popup whose line scrolls out of
   view stays against the nearest edge of the text area.
+- `HoverPresentationOptions.KeepOpenOverPopup` lets the pointer move onto the hover popup to select its text or
+  follow a link in it: a hide that arrives while the pointer crosses waits a short grace, every decision that arrives
+  while the pointer is over the popup leaves it as it is, and it closes once the pointer has left both the popup and
+  the text. `HoverPresentationOptions.AnchorAtPointer` opens the popup under the pointer instead of under the
+  hovered range, and the popup then stays where it opened when the view scrolls. Both default to `false`.
 - A popup closes on Esc, when the text area loses keyboard focus, when its window deactivates and when the text
   area replaces its document, and a show while the window is inactive shows nothing.
 - Any change of the text, typed, deleted, pasted or applied from another view, closes the hover popup and leaves

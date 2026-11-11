@@ -50,6 +50,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 /// </remarks>
 internal sealed class FeaturePopupPresenter : IDisposable
 {
+	// The height of a pointer arrow, in device-independent units, which a popup anchored at the pointer leaves clear.
+	private const double PointerHeight = 20;
+
 	private readonly TextArea _textArea;
 	private readonly bool _closesOnTextChange;
 	private readonly Border _frame = new();
@@ -73,13 +76,31 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 		// A popup the toolkit closes by itself counts as a close on its own.
 		Popup.Closed += (_, _) => Close(raiseDismissed: true);
+
+#if AVALONIAEDIT
+		_frame.PointerEntered += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+		_frame.PointerExited += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+#else
+		_frame.MouseEnter += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+		_frame.MouseLeave += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+#endif // AVALONIAEDIT
 	}
 
 	/// <summary>Raised when the popup closed on its own, and not through <see cref="Hide"/>.</summary>
 	internal event EventHandler? Dismissed;
 
+	/// <summary>Raised when the pointer enters or leaves the popup.</summary>
+	internal event EventHandler? PointerOverChanged;
+
 	/// <summary>Whether the popup is open, from the show that opened it until it closes.</summary>
 	internal bool IsOpen { get; private set; }
+
+	/// <summary>Whether the pointer is over the frame of the popup.</summary>
+#if AVALONIAEDIT
+	internal bool IsPointerOver => _frame.IsPointerOver;
+#else
+	internal bool IsPointerOver => _frame.IsMouseOver;
+#endif // AVALONIAEDIT
 
 	/// <summary>The toolkit popup, which a test reads for its placement and its logical parent.</summary>
 	internal Popup Popup { get; }
@@ -122,7 +143,17 @@ internal sealed class FeaturePopupPresenter : IDisposable
 	/// <see langword="true"/> when the popup shows the content; <see langword="false"/> when <see cref="CanShow"/> refused, which hides the popup,
 	/// or when the toolkit refused to open it.
 	/// </returns>
-	internal bool Show(PopupContent content, int anchorOffset)
+	internal bool Show(PopupContent content, int anchorOffset) => Show(content, anchorOffset, pointerAnchor: null);
+
+	/// <summary>
+	/// Shows the content under a point of the text area, such as the pointer, which the popup does not follow when the view scrolls.
+	/// </summary>
+	/// <param name="content">The content to show.</param>
+	/// <param name="pointerAnchor">The point in the coordinates of the text area.</param>
+	/// <returns>The same result as <see cref="Show(PopupContent, int)"/>.</returns>
+	internal bool Show(PopupContent content, Point pointerAnchor) => Show(content, anchorOffset: null, pointerAnchor);
+
+	private bool Show(PopupContent content, int? anchorOffset, Point? pointerAnchor)
 	{
 		if (!CanShow())
 		{
@@ -133,9 +164,9 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		TextDocument document = _textArea.Document!;
 
 		_frame.Child = content;
-		_anchor = document.CreateAnchor(Math.Clamp(anchorOffset, 0, document.TextLength));
+		_anchor = anchorOffset is { } offset ? document.CreateAnchor(Math.Clamp(offset, 0, document.TextLength)) : null;
 
-		PopupSeam.SetAnchor(Popup, AnchorBelow(document, _anchor.Offset));
+		PopupSeam.SetAnchor(Popup, _anchor is { } anchor ? AnchorBelow(document, anchor.Offset) : AnchorBelow(pointerAnchor ?? default));
 
 		if (IsOpen)
 			return true;
@@ -218,6 +249,9 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		if (IsOpen && _anchor is not null && _textArea.Document is { } document)
 			PopupSeam.SetAnchor(Popup, AnchorBelow(document, _anchor.Offset));
 	}
+
+	// The pointer keeps its own height clear, so the popup opens under the arrow and not over it.
+	private static Rect AnchorBelow(Point pointer) => new(pointer, new Size(1, PointerHeight));
 
 	private Rect AnchorBelow(TextDocument document, int offset)
 	{

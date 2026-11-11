@@ -32,4 +32,23 @@ public sealed record HoverPresentationOptions
 		get => _theme;
 		init => _theme = value ?? throw new ArgumentNullException(nameof(Theme));
 	}
+
+	/// <summary>
+	/// Whether the popup stays open while the pointer is over it, so a host's hover can hold links or text to select;
+	/// defaults to <see langword="false"/>, which closes the popup once the pointer rests off the hovered text.
+	/// </summary>
+	/// <remarks>
+	/// The popup closes a short while after the pointer left both the text and the popup, and a pointer that moves from the text onto the popup
+	/// within that while keeps it. Every hover decision that arrives while the pointer is over the popup leaves the popup as it is.
+	/// </remarks>
+	public bool KeepOpenOverPopup { get; init; }
+
+	/// <summary>
+	/// Whether the popup opens under the pointer, and not under the start of the hovered range; defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// A popup anchored at the pointer stays where it opened when the view scrolls. A show before the pointer moved over the text area anchors
+	/// at the range, because the pointer has no position yet.
+	/// </remarks>
+	public bool AnchorAtPointer { get; init; }
 }

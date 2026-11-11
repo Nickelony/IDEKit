@@ -911,18 +911,6 @@ Done when the Avalonia binding shows a completion tooltip through the members ab
 renders as the built element in it, and the opt-in single-owner mode leaves `Description` unchanged for a
 host that does not select it.
 
-### EDITOR-139 - A hover popup the pointer can enter, and a pointer anchor
-**P3 · feature**
-
-The hover popup closes when the pointer leaves the text area and does not track the pointer over itself, and
-`HoverPresenter` anchors it below the line of the hover range, not at the pointer. A host whose hovers hold links or
-text to select must replace the presenter. Add init-only members to `HoverPresentationOptions`, one that keeps the popup
-open while the pointer is over it and one that anchors it at the pointer, both defaulting to today's behavior. A drive of
-both sample heads decides first whether moving the pointer onto the popup counts as leaving the text area.
-
-Done when a drive of both sample heads moves the pointer from a hover target onto the popup and reads it, the popup
-closes once the pointer leaves both, and a test pins each default.
-
 ### EDITOR-144 - The placeholder text of a Markdown image is an option
 **P4 · feature**
 

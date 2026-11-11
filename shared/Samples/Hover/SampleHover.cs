@@ -54,7 +54,7 @@ internal sealed class SampleHover : IDisposable
 	{
 		_findDiagnostic = findDiagnostic;
 		_theme = theme;
-		_presenter = new HoverPresenter(editor.TextArea, BuildContent, new HoverPresentationOptions { Theme = PopupTheme(theme) });
+		_presenter = new HoverPresenter(editor.TextArea, BuildContent, new HoverPresentationOptions { Theme = PopupTheme(theme), KeepOpenOverPopup = true });
 
 		_controller = HoverControllerFactory.Create(
 			textArea: editor.TextArea,

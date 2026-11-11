@@ -383,6 +383,94 @@ public sealed class HoverPresenterTests
 		Assert.IsFalse(host.Presenter.IsOpen);
 	}
 
+	[TestMethod]
+	public void PresentationOptions_Default_KeepsNeitherThePopupOverThePointerNorAnAnchorAtIt()
+	{
+		Assert.IsFalse(HoverPresentationOptions.Default.KeepOpenOverPopup);
+		Assert.IsFalse(HoverPresentationOptions.Default.AnchorAtPointer);
+	}
+
+	[TestMethod]
+	public void Show_NothingToShow_ClosesAnOpenPopupAtOnceByDefault()
+	{
+		using var host = new PresenterHost();
+
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+		host.Presenter.Show(null, null, null);
+
+		Assert.IsFalse(host.Presenter.IsOpen);
+	}
+
+	[TestMethod]
+	public void Show_NothingToShow_KeepOpenOverPopup_ClosesTheOpenPopupOnlyAfterTheGrace()
+	{
+		using var host = new PresenterHost(presentation: new HoverPresentationOptions { KeepOpenOverPopup = true });
+
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+		host.Presenter.Show(null, null, null);
+
+		// The pointer may be crossing to the popup, so the hide waits, and a pointer that never arrives closes the popup.
+		Assert.IsTrue(host.Presenter.IsOpen);
+
+		DispatcherTestHelpers.PumpUntil(() => !host.Presenter.IsOpen);
+	}
+
+	[TestMethod]
+	public void Show_ContentAfterAPendingHide_KeepOpenOverPopup_KeepsThePopupOpen()
+	{
+		using var host = new PresenterHost(presentation: new HoverPresentationOptions { KeepOpenOverPopup = true });
+
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+		host.Presenter.Show(null, null, null);
+		host.Presenter.Show(new HoverInformation("other"), null, 3);
+
+		DispatcherTestHelpers.PumpUntilIdle();
+		Thread.Sleep(400);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsTrue(host.Presenter.IsOpen);
+	}
+
+	[TestMethod]
+	public void Hide_KeepOpenOverPopup_ClosesAtOnce()
+	{
+		using var host = new PresenterHost(presentation: new HoverPresentationOptions { KeepOpenOverPopup = true });
+
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+		host.Presenter.Hide();
+
+		Assert.IsFalse(host.Presenter.IsOpen);
+	}
+
+	[TestMethod]
+	public void Show_AfterAPointerMove_AnchorAtPointer_AnchorsUnderThePointerAndNotAtTheRange()
+	{
+		using var host = new PresenterHost(presentation: new HoverPresentationOptions { AnchorAtPointer = true });
+
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+		Rect beforeAnyMove = host.Anchor;
+
+		TestHoverPointerEvents.RaiseMoved(host.Editor.TextArea);
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+
+		// Before the pointer moved, the popup anchors at the range, a one-unit rectangle; at the pointer, it leaves the pointer's height clear.
+		Assert.IsLessThan(host.Anchor.Height, beforeAnyMove.Height);
+	}
+
+	[TestMethod]
+	public void Show_AfterAPointerMove_ByDefault_StillAnchorsAtTheRange()
+	{
+		using var host = new PresenterHost();
+
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+		Rect atRange = host.Anchor;
+
+		TestHoverPointerEvents.RaiseMoved(host.Editor.TextArea);
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+
+		Assert.AreEqual(atRange, host.Anchor);
+	}
+
 	/// <summary>Reports a warning on the word "third" of the text it is asked about.</summary>
 	private sealed class ThirdWordProvider : IDiagnosticsProvider
 	{

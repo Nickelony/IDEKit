@@ -1,15 +1,20 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIAEDIT
+using Avalonia;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using PopupContent = Avalonia.Controls.Control;
 #else
+using System.Windows;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PopupContent = System.Windows.UIElement;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -33,11 +38,25 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// The popup takes the text area as its logical parent where the toolkit needs one to style the content, so a code block of the content renders.
 /// The presenter must be created and used on the text area's thread, and the host disposes it with the editor.
 /// </para>
+/// <para>
+/// <see cref="HoverPresentationOptions.KeepOpenOverPopup"/> lets the pointer move onto the popup,
+/// and <see cref="HoverPresentationOptions.AnchorAtPointer"/> opens the popup under the pointer.
+/// </para>
 /// </remarks>
 public sealed class HoverPresenter : IDisposable
 {
+	// A hide waits this long for the pointer to reach the popup, which a pointer crossing from the hovered text onto the popup needs.
+	private static readonly TimeSpan s_hideGrace = TimeSpan.FromMilliseconds(250);
+
 	private readonly Func<HoverInformation?, Diagnostic?, PopupContent?> _buildContent;
+	private readonly TextArea _textArea;
+	private readonly DispatcherDebouncer? _graceHide;
+	private readonly IDisposable? _pointerSubscription;
+
 	private FeaturePopupTheme _theme;
+
+	// The latest pointer position over the text area, which an anchor at the pointer reads.
+	private Point? _pointer;
 
 	/// <param name="textArea">The text area whose hovers the popup shows.</param>
 	/// <param name="buildContent">
@@ -55,9 +74,22 @@ public sealed class HoverPresenter : IDisposable
 		ArgumentNullException.ThrowIfNull(textArea);
 		ArgumentNullException.ThrowIfNull(buildContent);
 
+		presentation ??= HoverPresentationOptions.Default;
+
 		_buildContent = buildContent;
+		_textArea = textArea;
+
 		Popup = new FeaturePopupPresenter(textArea, closesOnTextChange: true);
-		_theme = (presentation ?? HoverPresentationOptions.Default).Theme;
+		_theme = presentation.Theme;
+
+		if (presentation.KeepOpenOverPopup)
+		{
+			_graceHide = new DispatcherDebouncer(s_hideGrace, UiDispatcher.From(textArea.Dispatcher));
+			Popup.PointerOverChanged += HandlePopupPointerOverChanged;
+		}
+
+		if (presentation.AnchorAtPointer)
+			_pointerSubscription = HoverSeam.SubscribePointer(textArea, moved: position => _pointer = position, left: () => _pointer = null);
 
 		ApplyTheme();
 	}
@@ -92,28 +124,91 @@ public sealed class HoverPresenter : IDisposable
 	/// </remarks>
 	public void Show(HoverInformation? information, Diagnostic? diagnostic, int? offset)
 	{
+		// A pointer over the popup keeps it as it is, because the text under the popup is not what the pointer addresses.
+		if (_graceHide is not null && Popup.IsOpen && Popup.IsPointerOver)
+			return;
+
 		int? anchorOffset = information?.Range?.Offset ?? diagnostic?.Range.Offset ?? offset;
 
-		if ((information is null && diagnostic is null) || anchorOffset is not { } anchor || !Popup.CanShow())
+		if (!Popup.CanShow())
 		{
 			Hide();
+			return;
+		}
+
+		if ((information is null && diagnostic is null) || anchorOffset is not { } anchor)
+		{
+			HideAfterGrace();
 			return;
 		}
 
 		if (_buildContent(information, diagnostic) is not { } content)
 		{
+			HideAfterGrace();
+			return;
+		}
+
+		_graceHide?.Cancel();
+
+		if (_pointer is { } pointer)
+			Popup.Show(content, pointer);
+		else
+			Popup.Show(content, anchor);
+	}
+
+	/// <summary>Closes the popup; a call while it is closed does nothing.</summary>
+	public void Hide()
+	{
+		_graceHide?.Cancel();
+		Popup.Hide();
+	}
+
+	/// <inheritdoc/>
+	public void Dispose()
+	{
+		_graceHide?.Dispose();
+		_pointerSubscription?.Dispose();
+		Popup.Dispose();
+	}
+
+	// A hide that the controller asks for while the pointer crosses to the popup waits for the pointer, and closes the popup when it never arrives.
+	private void HideAfterGrace()
+	{
+		if (_graceHide is null || !Popup.IsOpen)
+		{
 			Hide();
 			return;
 		}
 
-		Popup.Show(content, anchor);
+		_graceHide.Arm(() =>
+		{
+			if (!Popup.IsPointerOver)
+				Hide();
+		});
 	}
 
-	/// <summary>Closes the popup; a call while it is closed does nothing.</summary>
-	public void Hide() => Popup.Hide();
+	// A pointer that left the popup for the text lets the next hover decision settle the popup; a pointer that left both closes it after the grace.
+	private void HandlePopupPointerOverChanged(object? sender, EventArgs e)
+	{
+		if (Popup.IsPointerOver)
+		{
+			_graceHide?.Cancel();
+			return;
+		}
 
-	/// <inheritdoc/>
-	public void Dispose() => Popup.Dispose();
+		_graceHide?.Arm(() =>
+		{
+			if (!Popup.IsPointerOver && !IsPointerOverTextArea())
+				Hide();
+		});
+	}
+
+	private bool IsPointerOverTextArea() =>
+#if AVALONIAEDIT
+		_textArea.IsPointerOver;
+#else
+		_textArea.IsMouseOver;
+#endif // AVALONIAEDIT
 
 	private void ApplyTheme()
 	{
