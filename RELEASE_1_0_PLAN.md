@@ -293,12 +293,13 @@ binding surface and a sample.
   `24f305cfe..6a2839708` (the `Nickelony.Toolkit.TextDiff` leaf with a time-bounded line diff, word diff, hunk
   edits and a three-way merge; the diff and merge panels in both bindings; compare and merge in the samples).
   The side editors of the merge view do not scroll together yet.
-- [ ] **5.5 (WS-56, WS-24)** An editor-backed document view in each binding; per-view dispatch affinity.
+- [x] **5.5 (WS-56, WS-24)** An editor-backed document view in each binding; per-view dispatch affinity.
   Status: WS-56 is done in `203d13fe5` (`EditorDocumentView` in the new `Nickelony.CodeKit.Documents.Views.Wpf` and
   `.Avalonia` adapter packages, because an editor binding must not reference the document store; the samples use
-  them). WS-24 is left open: every collaborator of the coordinator runs the views of one document in a single
-  dispatched action, so a dispatcher per view needs each of those sections partitioned by dispatcher and a
-  per-view serialization rule across about a dozen collaborators, which is a change of its own to the coordinator.
+  them). WS-24 is done in `3d3264caa` (a view that implements `IDocumentDispatcherView`, as `DocumentTextViewBase`
+  does, gets each call and each read of its state as one action on its own dispatcher, awaited as a call that
+  completes later, while the coordinator's state stays on its dispatcher; ten tests put two views on two
+  dispatchers and race into each window, and nine fail without the routing).
 - [x] **5.6 (WS-49, WS-66)** Commit the unattached documents an apply changed; connect a file-change batch to
   the reload coordinator. Status: `2094171da` (`WorkspaceEditApplierOptions.CommitsUnattachedDocuments` with
   `CommittedDocuments` and `FailedCommits` on the result; `FileReloadCoordinatorExtensions` in `Nickelony.CodeKit.Documents`,
