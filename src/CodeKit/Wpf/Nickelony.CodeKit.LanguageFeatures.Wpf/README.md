@@ -77,6 +77,8 @@ bool opened = await completion.RequestAsync();
 - `FoldingControllerFactory` folds a document in the folding margin of the editor: it installs the editor's own
   folding manager, asks an `IFoldingRangeProvider` after each edit settles, and keeps the folds the user collapsed
   while the next answer holds them.
+- `BreadcrumbsControllerFactory` shows the symbol path of the caret in a `BreadcrumbBar`, over the symbols that a
+  `DocumentSymbolControllerFactory` controller keeps; each segment lists its sibling symbols, and picking one moves the caret.
 - The [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md)
   owns the [typing triggers](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#typing-triggers),
   the request-coordination semantics, the completion window sizing and tooltip rules, the refresh behavior,

@@ -5,12 +5,14 @@ using Nickelony.Testing;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Folding;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Folding;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
@@ -56,6 +58,7 @@ public sealed class SampleLuaFoldingIntegrationTests
 				editor,
 				features: SampleLanguageFeatures.FromServer(server),
 				documentId: filePath,
+				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask

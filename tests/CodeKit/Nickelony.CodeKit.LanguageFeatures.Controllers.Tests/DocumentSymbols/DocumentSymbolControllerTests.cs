@@ -1,0 +1,179 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
+
+[TestClass]
+public sealed class DocumentSymbolControllerTests
+{
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("symbols-test.lua");
+	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300.0);
+
+	private static readonly DocumentSymbol s_symbol = new("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 12));
+
+	[TestMethod]
+	public void Creation_AsksOnceOnTheNextDispatcherTurn_AndPublishesTheSymbolsWithTheirLineMap()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		Assert.AreEqual(0, host.Provider.CallCount);
+		Assert.AreSame(DocumentSymbolSnapshot.Empty, controller.Snapshot);
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		Assert.AreEqual(1, host.Provider.CallCount);
+		Assert.AreEqual(new DocumentSymbolRequest(DocumentUri, host.Text, filterText: string.Empty), host.Provider.Requests[0]);
+		Assert.AreSame(s_symbol, Assert.ContainsSingle(controller.Snapshot.Symbols));
+		Assert.AreEqual(2, controller.Snapshot.Lines.LineCount);
+	}
+
+	[TestMethod]
+	public void HandleTextChanged_RepeatedEdits_AskOnceAfterTheTextSettles()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntilIdle();
+
+		for (int keystroke = 0; keystroke < 5; keystroke++)
+		{
+			host.Text += "x";
+			controller.HandleTextChanged();
+			host.Dispatcher.Advance(TimeSpan.FromMilliseconds(100.0));
+		}
+
+		Assert.AreEqual(1, host.Provider.CallCount);
+
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.Provider.CallCount == 2);
+
+		Assert.AreEqual("function f()\nendxxxxx", host.Provider.Requests[1].DocumentText);
+	}
+
+	[TestMethod]
+	public void AnswerArrivingAfterAnEdit_IsDropped()
+	{
+		using var host = new Host();
+		host.Provider.Gate = new TaskCompletionSource<bool>();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Provider.CallCount == 1);
+
+		host.Text = "changed";
+		controller.HandleTextChanged();
+		host.Provider.Gate.TrySetResult(true);
+		host.Dispatcher.PumpUntilIdle();
+		Thread.Sleep(50);
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreEqual(0, host.ChangedCount);
+		Assert.IsEmpty(controller.Snapshot.Symbols);
+	}
+
+	[TestMethod]
+	public void FailedRequest_KeepsTheSymbolsOnShow_AndLogsTheFailure()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		host.Provider.Failure = () => new InvalidOperationException("boom");
+		host.Text += "x";
+
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1070));
+
+		Assert.AreSame(s_symbol, Assert.ContainsSingle(controller.Snapshot.Symbols));
+		Assert.AreEqual(1, host.ChangedCount);
+	}
+
+	[TestMethod]
+	public void HandleDocumentReplaced_ClearsTheSnapshot_AndAsksNothingMore()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		controller.HandleDocumentReplaced();
+
+		Assert.IsEmpty(controller.Snapshot.Symbols);
+		Assert.AreEqual(2, host.ChangedCount);
+
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreEqual(1, host.Provider.CallCount);
+	}
+
+	[TestMethod]
+	public void Dispose_CallsTheDetachHookOnce()
+	{
+		using var host = new Host();
+		DocumentSymbolController controller = host.Create();
+
+		controller.Dispose();
+		controller.Dispose();
+
+		Assert.AreEqual(1, host.DetachCount);
+	}
+
+	[TestMethod]
+	public void Creation_NullArguments_Throw()
+	{
+		using var host = new Host();
+		var hooks = new DocumentSymbolControllerHooks(() => string.Empty);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSymbolController(documentUri: null!, provider: host.Provider, hooks, dispatcher: host.Dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSymbolController(DocumentUri, provider: null!, hooks, dispatcher: host.Dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSymbolController(DocumentUri, provider: host.Provider, hooks, dispatcher: null!));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new DocumentSymbolController(DocumentUri, provider: host.Provider, hooks: default, dispatcher: host.Dispatcher)
+		);
+	}
+
+	private sealed class Host : IDisposable
+	{
+		internal FakePumpedDispatcher Dispatcher { get; } = new(installSynchronizationContext: true);
+
+		internal RecordingDocumentSymbolProvider Provider { get; } = new(s_symbol);
+
+		internal RecordingLogger Logger { get; } = new();
+
+		internal string Text { get; set; } = "function f()\nend";
+
+		internal int ChangedCount { get; private set; }
+
+		internal int DetachCount { get; private set; }
+
+		internal DocumentSymbolController Create()
+		{
+			var controller = new DocumentSymbolController(
+				DocumentUri,
+				Provider,
+				hooks: new DocumentSymbolControllerHooks(GetText: () => Text, Detach: () => DetachCount++),
+				Dispatcher,
+				options: DocumentSymbolControllerOptions.Default with { SettleDelay = s_settleDelay },
+				Logger
+			);
+
+			controller.Changed += (_, _) => ChangedCount++;
+
+			return controller;
+		}
+
+		public void Dispose()
+		{
+			Logger.Dispose();
+			Dispatcher.Dispose();
+		}
+	}
+}

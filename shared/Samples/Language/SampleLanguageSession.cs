@@ -1,14 +1,19 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentSymbols;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentSymbols;
 #endif
 
 namespace Nickelony.Samples;
@@ -27,6 +32,7 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <param name="editor">The editor control the session serves.</param>
 	/// <param name="features">The language-feature contracts that answer the editor's requests.</param>
 	/// <param name="documentId">The identity of the edited document: its local file path.</param>
+	/// <param name="breadcrumbBar">The bar of the editor that the session fills with the symbol path, and empties and hides on disposal.</param>
 	/// <param name="theme">The look of the popups, the windows and the menus.</param>
 	/// <param name="hoverDelay">How long the pointer rests over a name before its hover shows.</param>
 	/// <param name="applyEditAsync">Applies a code action's edit to every document it names.</param>
@@ -38,6 +44,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		TextEditor editor,
 		SampleLanguageFeatures features,
 		string documentId,
+		BreadcrumbBar breadcrumbBar,
 		SampleTheme theme,
 		TimeSpan hoverDelay,
 		Func<WorkspaceEdit, Task> applyEditAsync,
@@ -102,6 +109,17 @@ internal sealed class SampleLanguageSession : IDisposable
 		References = new SampleReferenceSearch(editor, features.References, _documentUri);
 		Outline = new SampleOutline(editor, features.DocumentSymbols, _documentUri);
 
+		// The features that read the symbols of the document share one controller, so one request asks for them.
+		if (features.DocumentSymbols is { } documentSymbols)
+		{
+			Symbols = DocumentSymbolControllerFactory.Create(textArea: editor.TextArea, documentUri: _documentUri, provider: documentSymbols, logger: logger);
+			Breadcrumbs = new SampleBreadcrumbs(editor, bar: breadcrumbBar, Symbols, theme, logger);
+		}
+		else
+		{
+			SampleBreadcrumbs.SetShown(breadcrumbBar, false);
+		}
+
 		Folding = features.Folding is null ? null : new SampleFolding(editor, provider: features.Folding, documentUri: _documentUri, theme, logger);
 
 		Formatting = new SampleFormatting(editor, features.Formatting, _documentUri);
@@ -130,6 +148,12 @@ internal sealed class SampleLanguageSession : IDisposable
 	internal SampleReferenceSearch References { get; }
 
 	internal SampleOutline Outline { get; }
+
+	/// <summary>The symbols that the features of the document share, or <see langword="null"/> when the features answer no symbols.</summary>
+	private DocumentSymbolController? Symbols { get; }
+
+	/// <summary>The bar of the symbol path above the editor, or <see langword="null"/> when the features answer no symbols.</summary>
+	internal SampleBreadcrumbs? Breadcrumbs { get; }
 
 	/// <summary>The folding margin, or <see langword="null"/> when the features answer no folding range.</summary>
 	internal SampleFolding? Folding { get; }
@@ -178,10 +202,13 @@ internal sealed class SampleLanguageSession : IDisposable
 		CodeActions?.ApplyTheme(theme);
 		SemanticTokens?.ApplyTheme(theme);
 		Folding?.ApplyTheme(theme);
+		Breadcrumbs?.ApplyTheme(theme);
 	}
 
 	public void Dispose()
 	{
+		Breadcrumbs?.Dispose();
+		Symbols?.Dispose();
 		Folding?.Dispose();
 		Outline.Dispose();
 		Definitions.Dispose();

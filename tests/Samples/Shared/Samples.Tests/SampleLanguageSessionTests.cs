@@ -10,6 +10,7 @@ using Nickelony.Lsp.Provider;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Folding;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 using Nickelony.Testing;
 
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -17,6 +18,7 @@ namespace Nickelony.Samples.Avalonia.Tests;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Folding;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
@@ -39,6 +41,7 @@ public sealed class SampleLanguageSessionTests
 				editor,
 				features: SampleLanguageFeatures.CreateLua(openDocuments: () => []),
 				documentId: TempFile("pull-test.lua"),
+				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -83,6 +86,7 @@ public sealed class SampleLanguageSessionTests
 				},
 
 				documentId: TempFile("push-test.lua"),
+				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -113,6 +117,7 @@ public sealed class SampleLanguageSessionTests
 				editor,
 				features: SampleLanguageFeatures.None,
 				documentId: TempFile("notes.txt"),
+				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -134,6 +139,7 @@ public sealed class SampleLanguageSessionTests
 				editor,
 				features: SampleLanguageFeatures.CreateMarkdown(),
 				documentId: TempFile("folding-test.md"),
+				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -168,6 +174,7 @@ public sealed class SampleLanguageSessionTests
 				},
 
 				documentId: TempFile("folding-server.lua"),
+				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -204,6 +211,7 @@ public sealed class SampleLanguageSessionTests
 				editor,
 				features: SampleLanguageFeatures.None,
 				documentId: TempFile("notes.txt"),
+				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -232,6 +240,7 @@ public sealed class SampleLanguageSessionTests
 				editor,
 				features,
 				documentId: TempFile("format-test.lua"),
+				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask

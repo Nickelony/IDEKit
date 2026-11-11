@@ -183,6 +183,16 @@ Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.String = 1
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Struct = 23 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.TypeParameter = 26 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Variable = 13 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPath
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Deconstruct(out Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol! Symbol, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>! Siblings) -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.DocumentSymbolPathSegment() -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.DocumentSymbolPathSegment(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol! Symbol, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>! Siblings) -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Equals(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment other) -> bool
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Siblings.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>!
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Siblings.init -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Symbol.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Symbol.init -> void
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest!
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.DocumentSymbolRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, string! filterText) -> void
@@ -564,6 +574,7 @@ override Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.GetHashCode()
 override Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.ToString() -> string!
@@ -710,6 +721,9 @@ static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticSegmentConversio
 static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest? left, Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest? left, Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolFilter.FilterByName(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>! symbols, string! filterText) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPath.Find(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>! symbols, int offset) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment>!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.operator !=(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment left, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.operator ==(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment left, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest? left, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest? left, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.operator !=(Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit? left, Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit? right) -> bool
@@ -791,4 +805,6 @@ virtual Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionDiscriminator.Eq
 virtual Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionDiscriminator.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection.Equals(object obj) -> bool

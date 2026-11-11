@@ -5,9 +5,11 @@ using Nickelony.CodeKit.LanguageFeatures.Navigation;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 #endif
 
 namespace Nickelony.Samples;
@@ -58,6 +60,7 @@ internal sealed class SampleEditorSession : IDisposable
 		_hoverDelay = hoverDelay;
 		_highlighting = CreateHighlighter(editor, Kind, theme);
 
+		Breadcrumbs = new BreadcrumbBar { FontSize = 12.0 };
 		Editing = new SampleEditingFeatures(editor, Kind);
 		Search = new SampleSearch(editor);
 		LineStatus = new SampleLineStatus(editor, bookmarkStore);
@@ -87,6 +90,9 @@ internal sealed class SampleEditorSession : IDisposable
 	internal SampleIndentationGuides IndentationGuides { get; }
 
 	internal SampleBracketPairs BracketPairs { get; }
+
+	/// <summary>The bar of the symbol path, which the window puts above the editor and the language session fills.</summary>
+	internal BreadcrumbBar Breadcrumbs { get; }
 
 	internal SampleLanguageSession Language { get; private set; }
 
@@ -176,6 +182,7 @@ internal sealed class SampleEditorSession : IDisposable
 			Editor,
 			features,
 			DocumentId,
+			breadcrumbBar: Breadcrumbs,
 			theme: _theme,
 			hoverDelay: _hoverDelay,
 			applyEditAsync: _applyEditAsync,

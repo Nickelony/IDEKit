@@ -1,4 +1,15 @@
 #nullable enable
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.BreadcrumbBar() -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.Path.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment>!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.Separator.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.Separator.set -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.ShowPath(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment>! path) -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.SymbolPicked -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.SymbolPickedEventArgs!>?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbsControllerFactory
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.SymbolPickedEventArgs
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.SymbolPickedEventArgs.Symbol.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.SymbolPickedEventArgs.SymbolPickedEventArgs(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol! symbol) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMargin
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMargin.IndicatorPressed -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.IndicatorPressedEventArgs!>?
@@ -116,6 +127,7 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowTheme.Equ
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowTheme.Foreground.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowTheme.Foreground.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics.DiagnosticsControllerFactory
+Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentSymbols.DocumentSymbolControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing.TextEditorWorkspaceEditExtensions
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding.FoldingControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting.FormattingService
@@ -197,6 +209,7 @@ override Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups.FeaturePopupTheme.To
 override Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp.SignatureHelpPresentationOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp.SignatureHelpPresentationOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp.SignatureHelpPresentationOptions.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbsControllerFactory.Create(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController! symbols, Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar! bar, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs.BreadcrumbsController!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionControllerFactory.Create(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.CodeActions.ICodeActionProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks hooks, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.Default.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.operator !=(Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme? left, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme? right) -> bool
@@ -212,6 +225,7 @@ static Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowTh
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowTheme.operator !=(Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowTheme? left, Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowTheme? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowTheme.operator ==(Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowTheme? left, Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowTheme? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics.DiagnosticsControllerFactory.Create(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsProvider? provider, Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource? source, System.Action<Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer!>? configureRenderer = null, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentSymbols.DocumentSymbolControllerFactory.Create(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing.TextEditorWorkspaceEditExtensions.ApplyDocumentEdits(this AvaloniaEdit.TextEditor! textEditor, Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit! edit, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.LanguageFeatures.Editing.TextEditConversionOutcome
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding.FoldingControllerFactory.Create(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.Folding.IFoldingRangeProvider! provider, System.Action<Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin!>? configureMargin = null, Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingController!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverControllerFactory.Create(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.Hover.IHoverProvider? provider, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks! hooks, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController!

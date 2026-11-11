@@ -30,8 +30,12 @@ public sealed class MarkdownHeadingSymbolProviderTests
 		DocumentSymbol oneA = outline[0].Children[0];
 
 		Assert.AreEqual(DocumentSymbolKind.String, oneA.Kind);
-		Assert.AreEqual("## One A", oneA.Range?.GetText(text));
 		Assert.AreEqual("## One A", oneA.SelectionRange?.GetText(text));
+
+		// The range is the section: it runs to the next heading of the same or a higher level and holds the headings below.
+		Assert.AreEqual("## One A\n\n### One A1\n\n", oneA.Range?.GetText(text));
+		Assert.AreEqual("### One A1\n\n", oneA.Children[0].Range?.GetText(text));
+		Assert.AreEqual("# Two\n\nSetext two\n----------\n", outline[1].Range?.GetText(text));
 	}
 
 	[TestMethod]
@@ -42,7 +46,7 @@ public sealed class MarkdownHeadingSymbolProviderTests
 		DocumentSymbol heading = (await OutlineOfAsync(text)).Single();
 
 		Assert.AreEqual("Title", heading.SelectionRange?.GetText(text));
-		Assert.AreEqual("Title\n=====", heading.Range?.GetText(text));
+		Assert.AreEqual("Title\n=====\n\ntext", heading.Range?.GetText(text));
 	}
 
 	[TestMethod]
@@ -63,7 +67,7 @@ public sealed class MarkdownHeadingSymbolProviderTests
 		IReadOnlyList<DocumentSymbol> outline = await OutlineOfAsync(text);
 
 		Assert.AreEqual("Quoted\nListed\nLast\n", Describe(outline));
-		Assert.AreEqual("# Listed", outline[1].Range?.GetText(text));
+		Assert.AreEqual("# Listed\n\n| A |\n| --- |\n| b |\n\n", outline[1].Range?.GetText(text));
 	}
 
 	[TestMethod]
@@ -80,7 +84,8 @@ public sealed class MarkdownHeadingSymbolProviderTests
 
 		DocumentSymbol two = (await OutlineOfAsync(text)).Single().Children.Single();
 
-		Assert.AreEqual("## Two", two.Range?.GetText(text));
+		Assert.AreEqual("## Two\r\n", two.Range?.GetText(text));
+		Assert.AreEqual("## Two", two.SelectionRange?.GetText(text));
 	}
 
 	[TestMethod]

@@ -31,6 +31,7 @@ public sealed class SliceGuardTests
 	// A namespace directly below an editor binding root that Text, Editor and LanguageFeatures do not name, keyed by its last segment.
 	private static readonly AllowList s_bindingOnlySlices = new(
 		"binding-only slices",
+		("Breadcrumbs", "The bar and the factory that show the symbol path of a caret, which exist only against an engine's controls."),
 		("Popups", "The frame theme that the hover and signature-help presenters share, which exists only against an engine's brushes."),
 		("Rendering", "Text-run styling types that exist only against an engine's rendering types.")
 	);

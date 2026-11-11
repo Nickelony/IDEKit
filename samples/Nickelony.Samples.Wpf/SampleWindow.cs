@@ -488,13 +488,26 @@ internal sealed class SampleWindow : Window
 		_groups.ColumnDefinitions[2].Width = isShown ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
 	}
 
+	// The bar of the symbol path sits above the editor, and it is hidden while the pane has no symbols.
+	private static DockPanel CreatePaneContent(SamplePane pane)
+	{
+		var content = new DockPanel();
+
+		DockPanel.SetDock(pane.Session.Breadcrumbs, Dock.Top);
+
+		content.Children.Add(pane.Session.Breadcrumbs);
+		content.Children.Add(pane.Editor);
+
+		return content;
+	}
+
 	private TabItem CreateTab(object item)
 	{
 		var tab = new TabItem { Tag = item };
 
 		if (item is SamplePane pane)
 		{
-			tab.Content = pane.Editor;
+			tab.Content = CreatePaneContent(pane);
 			pane.Editor.ContextMenu = CreateEditorMenu(pane.Editor);
 
 			// A right press puts the caret under the pointer before the menu opens, unless it lands inside the selection, so Cut and Copy keep

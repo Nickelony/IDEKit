@@ -818,6 +818,40 @@ using FoldingController folding = FoldingControllerFactory.Create(
 - A host with its own editor drives `FoldingController` directly: it supplies the text and the folds' display
   through `FoldingControllerHooks` and reports each edit through `HandleTextChanged`.
 
+## Document symbols and breadcrumbs
+
+`DocumentSymbolControllerFactory.Create` keeps the symbols of one document current. It asks an
+`IDocumentSymbolProvider` once on the dispatcher turn after its creation and again after each edit settles, and it
+publishes the last answer as `DocumentSymbolController.Snapshot`, a `DocumentSymbolSnapshot` that holds the symbols with
+the line map of the text they describe, and raises `Changed`. The features that read the symbols of a document share one controller and so one request.
+
+`BreadcrumbsControllerFactory.Create` shows the symbol path of the caret in a `BreadcrumbBar`. It takes the controller of
+the symbols, so the bar adds no request of its own.
+
+```csharp
+using DocumentSymbolController symbols = DocumentSymbolControllerFactory.Create(editor.TextArea, documentUri, provider);
+using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(editor.TextArea, symbols, bar);
+```
+
+- `DocumentSymbolPath.Find` builds the path: the chain of nested symbols whose `Range` contains the offset, from the
+  outermost to the innermost, with the symbols of each level as the segment's siblings. A range contains both of its
+  ends, so a caret right behind a symbol is still inside it. A symbol without a range contains nothing and hides its
+  children.
+- The controller recomputes the path after each caret move that the host reports and after each new answer, and it shows
+  the path only when the chain of symbols changed, so a caret that moves within one symbol redraws nothing.
+- Each segment opens a list of its siblings, with the symbol of the segment in bold. Picking one selects the name of that
+  symbol (`SelectionRange`, or `Range` without one) and focuses the editor. A symbol without a range cannot be picked. A
+  host that runs its own navigation handles `BreadcrumbBar.SymbolPicked` and reads `SymbolPickedEventArgs.Symbol`.
+- The offsets of an answer address the text it was asked about, so between an edit and the answer to it the path is
+  that of the older text. An answer that arrives after an edit is dropped, a failing request keeps the symbols on show and
+  logs, and a provider that answers `null` keeps them without a log entry.
+- A provider whose `Range` covers only the declaration line shows a path only while the caret is on that line. A language
+  server answers the whole symbol, and the sample's Markdown provider answers the whole section.
+- A segment takes the bar's foreground, font and font size when `ShowPath` builds it, so a host that changes the look
+  calls `ShowPath(bar.Path)` again.
+- The controller serves one document, like the others: when the text area replaces its document the symbols clear, and
+  a host creates the controllers again.
+
 ## Code actions
 
 `CodeActionController` is host-driven and engine-free: the host's `BuildRequest` hook builds a

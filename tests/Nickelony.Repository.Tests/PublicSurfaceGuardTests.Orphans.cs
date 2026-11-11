@@ -383,6 +383,21 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.LanguageFeatures.Controllers: DocumentSymbolSnapshot",
+			"scenario: A host that draws its own outline or path of the caret reads the symbols and their line map from DocumentSymbolController.Snapshot (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Wpf: SymbolPickedEventArgs",
+			"scenario: A host that runs its own navigation handles SymbolPicked on the breadcrumb bar and reads the symbol from the arguments (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Avalonia: SymbolPickedEventArgs",
+			"scenario: A host that runs its own navigation handles SymbolPicked on the breadcrumb bar and reads the symbol from the arguments (EditorLanguageFeaturesGuide)."
+		),
+
+		(
 			"CodeKit.LanguageFeatures.Controllers: CodeActionExecutionOutcome",
 			"scenario: A host with its own menu or key command reads the outcome of ExecuteActionAsync to tell the user why nothing changed (EditorLanguageFeaturesGuide)."
 		),
