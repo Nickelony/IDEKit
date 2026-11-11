@@ -36,12 +36,14 @@ public sealed class JsonQuickPickRecentStoreTests
 
 		using (var host = new QuickPickTestHost(ProviderOf("a", "b", "c")))
 		{
-			QuickPickController controller = host.CreateController(recentStore: JsonQuickPickRecentStore.Create(path));
+			var store = new SavedRecentStore(JsonQuickPickRecentStore.Create(path));
+			QuickPickController controller = host.CreateController(recentStore: store);
 
 			AcceptKey(host, controller, "a");
 			AcceptKey(host, controller, "c");
 
-			host.Dispatcher.PumpUntil(() => File.Exists(path) && File.ReadAllText(path).Contains("\"c\"", StringComparison.Ordinal));
+			// The test reads the file only after the save returned, because a read that meets the replace of the file throws.
+			host.Dispatcher.PumpUntil(() => store.LastSavedPrefixKeys == "c,a");
 		}
 
 		IReadOnlyDictionary<string, IReadOnlyList<string>> kept = await JsonQuickPickRecentStore.Create(path).LoadAsync(Token);
@@ -91,4 +93,27 @@ public sealed class JsonQuickPickRecentStoreTests
 
 	[TestMethod]
 	public void Constructor_WithoutAStore_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new JsonQuickPickRecentStore(null!));
+
+	/// <summary>Forwards to a store and notes the keys of the mode ">" of the last snapshot whose save returned.</summary>
+	private sealed class SavedRecentStore(IQuickPickRecentStore inner) : IQuickPickRecentStore
+	{
+		private volatile string? _lastSavedPrefixKeys;
+
+		public string? LastSavedPrefixKeys => _lastSavedPrefixKeys;
+
+		public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken)
+		{
+			return inner.LoadAsync(cancellationToken);
+		}
+
+		public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken)
+		{
+			string? keys = keysByPrefix.TryGetValue(">", out IReadOnlyList<string>? value) ? string.Join(',', value) : null;
+			bool saved = await inner.SaveAsync(keysByPrefix, cancellationToken).ConfigureAwait(false);
+
+			_lastSavedPrefixKeys = keys;
+
+			return saved;
+		}
+	}
 }
