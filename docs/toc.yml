@@ -38,6 +38,8 @@
       href: QuickPickGuide.md
     - name: Fuzzy matching
       href: FuzzyMatchingGuide.md
+    - name: Message box
+      href: MessageBoxGuide.md
     - name: Localization
       href: LocalizationGuide.md
     - name: Operations and progress

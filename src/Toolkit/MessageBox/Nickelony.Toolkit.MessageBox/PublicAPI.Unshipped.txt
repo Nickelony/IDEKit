@@ -1,0 +1,97 @@
+#nullable enable
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Content.get -> object!
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Content.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Deconstruct(out object! Content, out TOutcome Outcome, out Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles Roles, out string? StyleKey) -> void
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Equals(Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> other) -> bool
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.MessageBoxButton() -> void
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.MessageBoxButton(object! Content, TOutcome Outcome, Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles Roles = Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles.None, string? StyleKey = null) -> void
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Outcome.get -> TOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Outcome.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Roles.get -> Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Roles.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.StyleKey.get -> string?
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.StyleKey.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxButtonFactory
+Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles
+Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles.Cancel = 2 -> Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles
+Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles.Default = 1 -> Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles
+Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles.None = 0 -> Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles
+Nickelony.Toolkit.MessageBox.MessageBoxButtons
+Nickelony.Toolkit.MessageBox.MessageBoxButtons.AbortRetryIgnore = 2 -> Nickelony.Toolkit.MessageBox.MessageBoxButtons
+Nickelony.Toolkit.MessageBox.MessageBoxButtons.CancelTryContinue = 6 -> Nickelony.Toolkit.MessageBox.MessageBoxButtons
+Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK = 0 -> Nickelony.Toolkit.MessageBox.MessageBoxButtons
+Nickelony.Toolkit.MessageBox.MessageBoxButtons.OKCancel = 1 -> Nickelony.Toolkit.MessageBox.MessageBoxButtons
+Nickelony.Toolkit.MessageBox.MessageBoxButtons.RetryCancel = 5 -> Nickelony.Toolkit.MessageBox.MessageBoxButtons
+Nickelony.Toolkit.MessageBox.MessageBoxButtons.YesNo = 4 -> Nickelony.Toolkit.MessageBox.MessageBoxButtons
+Nickelony.Toolkit.MessageBox.MessageBoxButtons.YesNoCancel = 3 -> Nickelony.Toolkit.MessageBox.MessageBoxButtons
+Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton
+Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.Button1 = 0 -> Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton
+Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.Button2 = 1 -> Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton
+Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.Button3 = 2 -> Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton
+Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None = -1 -> Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton
+Nickelony.Toolkit.MessageBox.MessageBoxIcon
+Nickelony.Toolkit.MessageBox.MessageBoxIcon.Error = 2 -> Nickelony.Toolkit.MessageBox.MessageBoxIcon
+Nickelony.Toolkit.MessageBox.MessageBoxIcon.Information = 4 -> Nickelony.Toolkit.MessageBox.MessageBoxIcon
+Nickelony.Toolkit.MessageBox.MessageBoxIcon.None = 0 -> Nickelony.Toolkit.MessageBox.MessageBoxIcon
+Nickelony.Toolkit.MessageBox.MessageBoxIcon.Question = 1 -> Nickelony.Toolkit.MessageBox.MessageBoxIcon
+Nickelony.Toolkit.MessageBox.MessageBoxIcon.Warning = 3 -> Nickelony.Toolkit.MessageBox.MessageBoxIcon
+Nickelony.Toolkit.MessageBox.MessageBoxLabels
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.<Clone>$() -> Nickelony.Toolkit.MessageBox.MessageBoxLabels!
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Abort.get -> string!
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Abort.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Cancel.get -> string!
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Cancel.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Continue.get -> string!
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Continue.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Equals(Nickelony.Toolkit.MessageBox.MessageBoxLabels? other) -> bool
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Ignore.get -> string!
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Ignore.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.MessageBoxLabels() -> void
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.No.get -> string!
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.No.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.OK.get -> string!
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.OK.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Retry.get -> string!
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Retry.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.TryAgain.get -> string!
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.TryAgain.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Yes.get -> string!
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Yes.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxOutcome.Abort = 3 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxOutcome.Cancel = 2 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxOutcome.Continue = 9 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxOutcome.Ignore = 5 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxOutcome.No = 7 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxOutcome.None = 0 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxOutcome.OK = 1 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxOutcome.Retry = 4 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxOutcome.TryAgain = 8 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxOutcome.Yes = 6 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions
+Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.<Clone>$() -> Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions!
+Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.Equals(Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions? other) -> bool
+Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.Labels.get -> Nickelony.Toolkit.MessageBox.MessageBoxLabels!
+Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.Labels.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.MessageBoxWindowOptions() -> void
+Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.PlaysSound.get -> bool
+Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.PlaysSound.init -> void
+override Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.GetHashCode() -> int
+override Nickelony.Toolkit.MessageBox.MessageBoxLabels.Equals(object? obj) -> bool
+override Nickelony.Toolkit.MessageBox.MessageBoxLabels.GetHashCode() -> int
+override Nickelony.Toolkit.MessageBox.MessageBoxLabels.ToString() -> string!
+override Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.GetHashCode() -> int
+override Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.ToString() -> string!
+static Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.operator !=(Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> left, Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> right) -> bool
+static Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.operator ==(Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> left, Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> right) -> bool
+static Nickelony.Toolkit.MessageBox.MessageBoxButtonFactory.Create(Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.MessageBoxLabels? labels = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>>!
+static Nickelony.Toolkit.MessageBox.MessageBoxLabels.Default.get -> Nickelony.Toolkit.MessageBox.MessageBoxLabels!
+static Nickelony.Toolkit.MessageBox.MessageBoxLabels.operator !=(Nickelony.Toolkit.MessageBox.MessageBoxLabels? left, Nickelony.Toolkit.MessageBox.MessageBoxLabels? right) -> bool
+static Nickelony.Toolkit.MessageBox.MessageBoxLabels.operator ==(Nickelony.Toolkit.MessageBox.MessageBoxLabels? left, Nickelony.Toolkit.MessageBox.MessageBoxLabels? right) -> bool
+static Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.Default.get -> Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions!
+static Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.operator !=(Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions? left, Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions? right) -> bool
+static Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions.operator ==(Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions? left, Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions? right) -> bool
+~override Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Equals(object obj) -> bool
+~override Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.ToString() -> string

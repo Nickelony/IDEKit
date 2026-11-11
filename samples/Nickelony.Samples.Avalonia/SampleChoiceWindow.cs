@@ -9,7 +9,7 @@ namespace Nickelony.Samples.Avalonia;
 /// A question with a row of answers, which closes with the index of the chosen answer, or with <see langword="null"/> when closed without one.
 /// </summary>
 /// <remarks>
-/// Avalonia ships no message box, so this window asks what the WPF head asks through <c>MessageBox</c>.
+/// The agent bridge asks through it instead of through a message box, because the window closes itself when the bridge stops waiting.
 /// </remarks>
 internal sealed class SampleChoiceWindow : Window
 {

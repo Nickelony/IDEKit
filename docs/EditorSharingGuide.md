@@ -129,6 +129,7 @@ compiles the `#else` branch:
 - `AVALONIAQUICKPICK` selects them for the window under `shared/QuickPick/`, which both toolkits compile.
 - `AVALONIAASYNCCOORDINATION` selects them for the one source of `UiDispatcher` under `shared/AsyncCoordination/`.
 - `AVALONIACOMMANDS` selects them for the one source of `CommandSurfaceEmitter` under `shared/Commands/`.
+- `AVALONIAMESSAGEBOX` selects them for the one source of `MessageBoxWindow` under `shared/MessageBox/`.
 - `AVALONIALOCALIZATION` selects them for the one source of `LocalizeExtension` under `shared/Localization/`.
 
 None of these projects states an editor engine, because they reference no editor.

@@ -1761,23 +1761,6 @@ backslash on the Linux leg of the CI job. Additive.
 
 Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the Windows behavior is unchanged.
 
-## New Toolkit packages
-
-### MSGBOX-1 - Bring the message box libraries into Toolkit
-**P3 · feature**
-
-Two standalone message box libraries, one for WPF and one for Avalonia, carry the same enums (buttons, default
-button, icon, result, special-button role), a window helper and one window each, under different type names.
-Move them into the `Toolkit` family as `Nickelony.Toolkit.MessageBox` for the enums and the result model,
-which references no UI framework, plus `Nickelony.Toolkit.MessageBox.Wpf` and `.Avalonia` for the windows,
-built from one shared source through the `AdapterEngine` mechanism. Use one set of type names, target the
-net8.0 floor, register the packages with the engine rules of `Directory.Build.targets`, and keep it a message
-box, not a dialog-service framework. Additive.
-
-Done when both windows show the same message and return the same results from one shared source, a test covers
-the mapping of the buttons, the default button and the close or Escape result, and both sample heads can show
-one.
-
 ## Shell integration packages
 
 ### SHELL-1 - File association and executable icons as Toolkit packages

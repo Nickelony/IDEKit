@@ -17,6 +17,8 @@ using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands.Surface.Avalonia;
+using Nickelony.Toolkit.MessageBox;
+using Nickelony.Toolkit.MessageBox.Avalonia;
 using Nickelony.Toolkit.KeyBindings.Avalonia;
 using Nickelony.Toolkit.TextFiles;
 
@@ -918,12 +920,20 @@ internal sealed class SampleWindow : Window
 
 	private async Task<SampleSaveDecision> AskToSaveAsync(string question, string saveCaption)
 	{
-		int? answer = await new SampleChoiceWindow("Unsaved changes", question, saveCaption, "_Don't save", "Cancel").ShowDialog<int?>(this);
+		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+			owner: this,
+			message: question,
+			caption: "Unsaved changes",
+			buttons: MessageBoxButtons.YesNoCancel,
+			icon: MessageBoxIcon.Question,
+			defaultButton: MessageBoxDefaultButton.Button1,
+			options: MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.Default with { Yes = saveCaption, No = "_Don't save" } }
+		);
 
 		return answer switch
 		{
-			0 => SampleSaveDecision.Save,
-			1 => SampleSaveDecision.Discard,
+			MessageBoxOutcome.Yes => SampleSaveDecision.Save,
+			MessageBoxOutcome.No => SampleSaveDecision.Discard,
 			_ => SampleSaveDecision.Cancel,
 		};
 	}
@@ -1058,8 +1068,14 @@ internal sealed class SampleWindow : Window
 
 			case SampleDialogKind.DeleteEntry when path is not null:
 				if (
-					await new SampleChoiceWindow("Delete", $"Move {Path.GetFileName(path)} to the trash?", "_Delete", "Cancel").ShowDialog<int?>(this)
-					== 0
+					await MessageBoxWindow.ShowAsync(
+						owner: this,
+						message: $"Move {Path.GetFileName(path)} to the trash?",
+						caption: "Delete",
+						buttons: MessageBoxButtons.OKCancel,
+						icon: MessageBoxIcon.Warning,
+						options: MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.Default with { OK = "_Delete" } }
+					) == MessageBoxOutcome.OK
 				)
 				{
 					await Workbench.Entries.DeleteEntryAsync(path);

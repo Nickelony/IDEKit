@@ -55,6 +55,9 @@ internal static class RepositoryModel
 	/// <summary>The folder below which each subfolder is one shared test tree of the UI-dispatcher adapter packages.</summary>
 	internal const string AsyncCoordinationSharedTreesFolder = "tests/Toolkit/AsyncCoordination/Shared";
 
+	/// <summary>The folder below which each subfolder is one shared test tree of the message box adapter packages.</summary>
+	internal const string MessageBoxSharedTreesFolder = "tests/Toolkit/MessageBox/Shared";
+
 	/// <summary>The folder below which each subfolder is one shared test tree of the command-surface adapter packages.</summary>
 	internal const string CommandsSharedTreesFolder = "tests/Toolkit/Commands/Shared";
 
@@ -75,6 +78,7 @@ internal static class RepositoryModel
 		AsyncCoordinationSharedTreesFolder,
 		LocalizationSharedTreesFolder,
 		CommandsSharedTreesFolder,
+		MessageBoxSharedTreesFolder,
 		KeyBindingsSharedTreesFolder,
 		SamplesSharedTreesFolder,
 	];
@@ -107,6 +111,7 @@ internal static class RepositoryModel
 		),
 
 		new(Folder: "shared/Commands", Kind: SharedHomeKind.Commands, Namespace: "Nickelony.Toolkit.Commands.Surface.{Engine}", FolderDerived: false),
+		new(Folder: "shared/MessageBox", Kind: SharedHomeKind.MessageBox, Namespace: "Nickelony.Toolkit.MessageBox.{Engine}", FolderDerived: false),
 
 		new(
 			Folder: "shared/Localization",
@@ -156,6 +161,13 @@ internal static class RepositoryModel
 			Folder: $"{AsyncCoordinationSharedTreesFolder}/Dispatcher.Tests",
 			Kind: SharedHomeKind.AsyncCoordination,
 			Namespace: "Nickelony.Toolkit.AsyncCoordination.{Engine}.Tests",
+			FolderDerived: false
+		),
+
+		new(
+			Folder: $"{MessageBoxSharedTreesFolder}/Window.Tests",
+			Kind: SharedHomeKind.MessageBox,
+			Namespace: "Nickelony.Toolkit.MessageBox.{Engine}.Tests",
 			FolderDerived: false
 		),
 

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral model of a message box: the preset button sets, icons and outcomes of the Windows message box, the host's own buttons with the keys they answer, and the factory that maps a preset set to its buttons.</Description>
+		<PackageTags>messagebox;dialog;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+</Project>

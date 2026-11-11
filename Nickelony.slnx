@@ -76,6 +76,12 @@
 		<Project Path="src/Toolkit/Localization/Nickelony.Toolkit.Localization/Nickelony.Toolkit.Localization.csproj" />
 	</Folder>
 
+	<Folder Name="/src/Toolkit/MessageBox/">
+		<Project Path="src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Avalonia/Nickelony.Toolkit.MessageBox.Avalonia.csproj" />
+		<Project Path="src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Wpf/Nickelony.Toolkit.MessageBox.Wpf.csproj" />
+		<Project Path="src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox/Nickelony.Toolkit.MessageBox.csproj" />
+	</Folder>
+
 	<Folder Name="/src/Toolkit/QuickPick/">
 		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/Nickelony.Toolkit.QuickPick.Avalonia.csproj" />
 		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands/Nickelony.Toolkit.QuickPick.Commands.csproj" />
@@ -177,6 +183,12 @@
 		<Project Path="tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Avalonia.Tests/Nickelony.Toolkit.Localization.Avalonia.Tests.csproj" />
 		<Project Path="tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests/Nickelony.Toolkit.Localization.Tests.csproj" />
 		<Project Path="tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Wpf.Tests/Nickelony.Toolkit.Localization.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/MessageBox/">
+		<Project Path="tests/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Avalonia.Tests/Nickelony.Toolkit.MessageBox.Avalonia.Tests.csproj" />
+		<Project Path="tests/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Tests/Nickelony.Toolkit.MessageBox.Tests.csproj" />
+		<Project Path="tests/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Wpf.Tests/Nickelony.Toolkit.MessageBox.Wpf.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/QuickPick/">

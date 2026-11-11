@@ -1,0 +1,6 @@
+#nullable enable
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.ButtonStyleKey.get -> string!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.ShowAsync(System.Windows.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.ShowAsync<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions? options) -> System.Threading.Tasks.Task<TOutcome>!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.WindowStyleKey.get -> string!

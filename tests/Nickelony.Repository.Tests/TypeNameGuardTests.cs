@@ -294,6 +294,9 @@ public sealed class TypeNameGuardTests
 		("KeyCode", "The key code enumeration, named as the toolkits name theirs."),
 		("LanguageServerFeatureProviderState", "A State word of the table: the condition of one owner."),
 		("OperationState", "A State word of the table: where one operation stands, which is its condition and not the classification of a finished call."),
+		("MessageBoxButtons", "The Windows and Windows Forms name of the preset button sets of a message box."),
+		("MessageBoxDefaultButton", "Names the property the value sets: which preset button answers Enter."),
+		("MessageBoxIcon", "The Windows and Windows Forms name of the icons of a message box."),
 		("MarkdownColumnAlignment", "Names the property the value sets: the alignment of a table column."),
 		("MarkdownFlowDirection", "Names the property the value sets: the flow direction of the rendered text."),
 		("RoslynLanguage", "Names the property the value sets: the language a Roslyn profile serves."),
@@ -336,6 +339,11 @@ public sealed class TypeNameGuardTests
 	// A public ...Outcome enum whose zero value is not Unknown, keyed by the enum name.
 	private static readonly AllowList s_outcomeZeroValues = new(
 		"outcome zero values",
+
+		(
+			"MessageBoxOutcome",
+			"A message box that closes without a choice answers None, which is the natural answer for a window nobody answered, and no code reads it as a success."
+		),
 
 		(
 			"KeyStrokeDispatchOutcome",

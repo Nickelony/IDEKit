@@ -11,6 +11,8 @@ using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands.Surface.Wpf;
+using Nickelony.Toolkit.MessageBox;
+using Nickelony.Toolkit.MessageBox.Wpf;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Samples.Wpf;
@@ -913,42 +915,29 @@ internal sealed class SampleWindow : Window
 		);
 	}
 
-	private Task<SampleSaveDecision> DecideSaveAllAsync(IReadOnlyList<SamplePane> panes)
+	private Task<SampleSaveDecision> DecideSaveAllAsync(IReadOnlyList<SamplePane> panes) =>
+		AskToSaveAsync($"Save the changes to {panes.Count} documents?", "_Save all");
+
+	private Task<SampleSaveDecision> DecideSaveAsync(SamplePane pane) => AskToSaveAsync($"Save the changes to {pane.Title}?", "_Save");
+
+	private async Task<SampleSaveDecision> AskToSaveAsync(string question, string saveCaption)
 	{
-		MessageBoxResult answer = MessageBox.Show(
+		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 			owner: this,
-			messageBoxText: $"Save the changes to {panes.Count} documents?",
+			message: question,
 			caption: "Unsaved changes",
-			button: MessageBoxButton.YesNoCancel
+			buttons: MessageBoxButtons.YesNoCancel,
+			icon: MessageBoxIcon.Question,
+			defaultButton: MessageBoxDefaultButton.Button1,
+			options: MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.Default with { Yes = saveCaption, No = "_Don't save" } }
 		);
 
-		return Task.FromResult(
-			answer switch
-			{
-				MessageBoxResult.Yes => SampleSaveDecision.Save,
-				MessageBoxResult.No => SampleSaveDecision.Discard,
-				_ => SampleSaveDecision.Cancel,
-			}
-		);
-	}
-
-	private Task<SampleSaveDecision> DecideSaveAsync(SamplePane pane)
-	{
-		MessageBoxResult answer = MessageBox.Show(
-			owner: this,
-			messageBoxText: $"Save the changes to {pane.Title}?",
-			caption: "Unsaved changes",
-			button: MessageBoxButton.YesNoCancel
-		);
-
-		return Task.FromResult(
-			answer switch
-			{
-				MessageBoxResult.Yes => SampleSaveDecision.Save,
-				MessageBoxResult.No => SampleSaveDecision.Discard,
-				_ => SampleSaveDecision.Cancel,
-			}
-		);
+		return answer switch
+		{
+			MessageBoxOutcome.Yes => SampleSaveDecision.Save,
+			MessageBoxOutcome.No => SampleSaveDecision.Discard,
+			_ => SampleSaveDecision.Cancel,
+		};
 	}
 
 	// A document without a file is saved in the open folder, and a file keeps its folder; the name is the one the tab shows.
@@ -1082,12 +1071,14 @@ internal sealed class SampleWindow : Window
 
 			case SampleDialogKind.DeleteEntry when path is not null:
 				if (
-					MessageBox.Show(
+					await MessageBoxWindow.ShowAsync(
 						owner: this,
-						messageBoxText: $"Move {Path.GetFileName(path)} to the trash?",
+						message: $"Move {Path.GetFileName(path)} to the trash?",
 						caption: "Delete",
-						button: MessageBoxButton.OKCancel
-					) == MessageBoxResult.OK
+						buttons: MessageBoxButtons.OKCancel,
+						icon: MessageBoxIcon.Warning,
+						options: MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.Default with { OK = "_Delete" } }
+					) == MessageBoxOutcome.OK
 				)
 				{
 					await Workbench.Entries.DeleteEntryAsync(path);

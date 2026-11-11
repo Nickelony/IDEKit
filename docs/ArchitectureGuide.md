@@ -339,6 +339,9 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `Nickelony.Toolkit.Commands` only and takes the shortcut text as a hook, so `Commands` and `KeyBindings` still reach
   neither the other. The `CommandSurfaceEmitter` of `Nickelony.Toolkit.Commands.Surface.Wpf` and
   `Nickelony.Toolkit.Commands.Surface.Avalonia` is one source that both compile.
+- The outcomes, button sets and button roles of a message box are in `Nickelony.Toolkit.MessageBox`, which references no UI
+  framework. The `MessageBoxWindow` of `Nickelony.Toolkit.MessageBox.Wpf` and `Nickelony.Toolkit.MessageBox.Avalonia` is one
+  source that both compile, so both windows answer by the same roles.
 - The lookup of localized strings, with its fallback chain, plural forms, reports and key check, is in
   `Nickelony.Toolkit.Localization`. The `Localize` markup extension of `Nickelony.Toolkit.Localization.Wpf` and
   `Nickelony.Toolkit.Localization.Avalonia` is one source that both compile, so a host with no code editor takes

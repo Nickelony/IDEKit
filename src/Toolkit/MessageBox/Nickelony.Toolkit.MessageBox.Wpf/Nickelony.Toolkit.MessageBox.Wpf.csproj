@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<Description>WPF message box window for Nickelony.Toolkit.MessageBox: the system icons, preset or custom buttons, an owner found for the caller, the sound of the icon, and theme styles by key.</Description>
+		<PackageTags>wpf;messagebox;dialog;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Wpf</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.MessageBox\Nickelony.Toolkit.MessageBox.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.MessageBox.Wpf.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The window is one source with the Avalonia package; the AVALONIAMESSAGEBOX define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\MessageBox\**\*.cs" LinkBase="." />
+	</ItemGroup>
+</Project>

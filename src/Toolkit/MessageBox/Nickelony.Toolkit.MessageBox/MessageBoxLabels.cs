@@ -1,0 +1,94 @@
+namespace Nickelony.Toolkit.MessageBox;
+
+/// <summary>The texts of the preset buttons, which a host replaces to translate them.</summary>
+/// <remarks>
+/// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text validates itself when assigned.
+/// A text may mark an access key with an underscore.
+/// </remarks>
+public sealed record MessageBoxLabels
+{
+	private string _ok = "OK";
+	private string _yes = "Yes";
+	private string _no = "No";
+	private string _abort = "Abort";
+	private string _retry = "Retry";
+	private string _ignore = "Ignore";
+	private string _cancel = "Cancel";
+	private string _tryAgain = "Try Again";
+	private string _continue = "Continue";
+
+	/// <summary>The English texts.</summary>
+	public static MessageBoxLabels Default { get; } = new();
+
+	/// <summary>The text of the OK button; the default is "OK".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string OK
+	{
+		get => _ok;
+		init => _ok = value ?? throw new ArgumentNullException(nameof(OK));
+	}
+
+	/// <summary>The text of the Yes button; the default is "Yes".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string Yes
+	{
+		get => _yes;
+		init => _yes = value ?? throw new ArgumentNullException(nameof(Yes));
+	}
+
+	/// <summary>The text of the No button; the default is "No".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string No
+	{
+		get => _no;
+		init => _no = value ?? throw new ArgumentNullException(nameof(No));
+	}
+
+	/// <summary>The text of the Abort button; the default is "Abort".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string Abort
+	{
+		get => _abort;
+		init => _abort = value ?? throw new ArgumentNullException(nameof(Abort));
+	}
+
+	/// <summary>The text of the Retry button; the default is "Retry".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string Retry
+	{
+		get => _retry;
+		init => _retry = value ?? throw new ArgumentNullException(nameof(Retry));
+	}
+
+	/// <summary>The text of the Ignore button; the default is "Ignore".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string Ignore
+	{
+		get => _ignore;
+		init => _ignore = value ?? throw new ArgumentNullException(nameof(Ignore));
+	}
+
+	/// <summary>The text of the Cancel button; the default is "Cancel".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string Cancel
+	{
+		get => _cancel;
+		init => _cancel = value ?? throw new ArgumentNullException(nameof(Cancel));
+	}
+
+	/// <summary>The text of the Try Again button; the default is "Try Again".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string TryAgain
+	{
+		get => _tryAgain;
+		init => _tryAgain = value ?? throw new ArgumentNullException(nameof(TryAgain));
+	}
+
+	/// <summary>The text of the Continue button; the default is "Continue".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string Continue
+	{
+		get => _continue;
+		init => _continue = value ?? throw new ArgumentNullException(nameof(Continue));
+	}
+}
