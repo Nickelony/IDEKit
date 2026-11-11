@@ -155,16 +155,19 @@ Toolkit:
   `Created` dispatch are defects today).
 - [ ] **2.4 (PROVIDER-62)** Retry a request under its document's path after a rename.
 - [ ] **2.5 (PROVIDER-59, PROVIDER-60)** Report and retry a missing watch root; default watcher factories.
-- [ ] **2.6 (PROC-1, PROC-6, PROC-7)** Descendant lifetime binding; split `WindowsJobObject`; the non-Windows
-  child-process lifetime guard.
+- [x] **2.6 (PROC-1, PROC-6, PROC-7)** Descendant lifetime binding; split `WindowsJobObject`; the non-Windows
+  child-process lifetime guard. Status: `e0df641c` (the `Nickelony.Toolkit.Subprocess.Windows` package),
+  `95dc9a77` (the descendants end with the run), `a5aa9b91` (the POSIX watchdog guard; its tests need a Linux or
+  macOS run).
 - [ ] **2.7 (ATOMIC-1, WS-2, WS-67)** The staged file takes the destination's mode; alias canonicalization on
-  Windows and macOS; the cloud placeholders of a synced folder.
+  Windows and macOS; the cloud placeholders of a synced folder. Status: ATOMIC-1 is done (`f7d516ca`; its Unix tests need a
+  Linux or macOS run); WS-2 and WS-67 are open.
 - [ ] **2.8 (WS-60)** Run the file-link tests of the store and the atomic writer.
 - [ ] **2.9 (CLIENT-37, CLIENT-48, CLIENT-52)** `TimeProvider` for the request timeout; the server's own
   trace; the recent wire traffic for a hang report.
 - [ ] **2.10 (ROSLYN-2)** Check the line breaks Roslyn counts.
-- [ ] **2.11 (EDITOR-28, KEYS-34)** Wide rendered Markdown content; forget the consumed press when focus
-  moves.
+- [x] **2.11 (EDITOR-28, KEYS-34)** Wide rendered Markdown content; forget the consumed press when focus
+  moves. Status: `0a34b3d2` (opt-in horizontal scroll) and `088da53c`.
 - [ ] **2.12** Phase gate and Opus review.
 
 ### Phase 3 - Every LSP feature a host expects
