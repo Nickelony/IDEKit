@@ -5,4 +5,8 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Represents the semantic tokens full capability advertised by the server.</summary>
 /// <param name="IsSupported">Whether full semantic token requests are supported.</param>
 [JsonConverter(typeof(SemanticTokensFullPayloadJsonConverter))]
-public readonly record struct SemanticTokensFullPayload(bool IsSupported);
+public readonly record struct SemanticTokensFullPayload(bool IsSupported)
+{
+	/// <summary>Whether the server answers <c>textDocument/semanticTokens/full/delta</c> with edits to a previous token set.</summary>
+	public bool Delta { get; init; }
+}

@@ -329,7 +329,14 @@ The provider's code-action request sends the cached diagnostics as the context f
 profile with a policy gets the server's quick fixes. A profile without one sends an empty context, and a
 server that derives its quick fixes from that context offers none.
 
-The provider caches semantic tokens against the tracked document version, and it rejects a stale token set.
+The provider caches semantic tokens against the tracked document version, and it rejects a stale token set. A server that
+answers `textDocument/semanticTokens/full/delta` is asked for the edits to the token stream it last sent, so an edit of a
+large document costs the changed part of the stream and not the whole of it; a server that answers no deltas, a restart,
+and a delta whose edits do not fit the stored stream all fall back to a full request. A host that colors only what a reader
+sees calls `RequestSemanticTokensForRangeAsync` of `ISemanticTokenRangeTarget` with the offsets of the visible part: the range
+tokens arrive through the same `SemanticTokensUpdated` event, stamped with the version they were computed for, and the refresh
+of the whole document that follows replaces them. A range result never replaces the tokens of a full or delta result for the
+same or a newer version.
 
 The provider chooses the change payload from the negotiated `TextDocumentSyncKind` (incremental when
 accepted, full otherwise), keeps request-driven synchronization from triggering refreshes, and

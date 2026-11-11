@@ -373,6 +373,38 @@ public static class LanguageServerClientExtensions
 		return client.SendRequestAsync<SemanticTokensResponse?>(LspMethodNames.SemanticTokensFull, parameters, cancellationToken);
 	}
 
+	/// <summary>Sends <c>textDocument/semanticTokens/full/delta</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the result id of the token set the client holds.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The edits or the new tokens, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<SemanticTokensDeltaResponse?> RequestSemanticTokensDeltaAsync(
+		this ILanguageServerClient client,
+		SemanticTokensDeltaParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<SemanticTokensDeltaResponse?>(LspMethodNames.SemanticTokensFullDelta, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>textDocument/semanticTokens/range</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the range to tokenize.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The encoded tokens of the range, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<SemanticTokensResponse?> RequestSemanticTokensRangeAsync(
+		this ILanguageServerClient client,
+		SemanticTokensRangeParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<SemanticTokensResponse?>(LspMethodNames.SemanticTokensRange, parameters, cancellationToken);
+	}
+
 	/// <summary>Sends <c>textDocument/diagnostic</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document and the identifier of the previous report.</param>

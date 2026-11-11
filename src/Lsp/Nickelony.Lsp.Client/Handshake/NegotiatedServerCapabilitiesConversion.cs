@@ -104,10 +104,14 @@ internal static class NegotiatedServerCapabilitiesConversion
 		IReadOnlyList<string> semanticTokenModifiers = s_emptyCapabilityList;
 
 		bool supportsSemanticTokensFull = false;
+		bool supportsSemanticTokensDelta = false;
+		bool supportsSemanticTokensRange = false;
 
 		if (capabilities.SemanticTokensProvider is { } semanticTokensProvider)
 		{
 			supportsSemanticTokensFull = semanticTokensProvider.Full?.IsSupported == true;
+			supportsSemanticTokensDelta = supportsSemanticTokensFull && semanticTokensProvider.Full?.Delta == true;
+			supportsSemanticTokensRange = semanticTokensProvider.Range?.IsSupported == true;
 
 			if (semanticTokensProvider.Legend is { } legend)
 			{
@@ -152,6 +156,8 @@ internal static class NegotiatedServerCapabilitiesConversion
 			SignatureHelpRetriggerCharacters = Array.AsReadOnly(capabilities.SignatureHelpProvider?.RetriggerCharacters.ToArray() ?? []),
 			SupportsFoldingRanges = capabilities.FoldingRangeProvider?.IsSupported == true,
 			SupportsSemanticTokensFull = supportsSemanticTokensFull,
+			SupportsSemanticTokensDelta = supportsSemanticTokensDelta,
+			SupportsSemanticTokensRange = supportsSemanticTokensRange,
 			SupportsPullDiagnostics = capabilities.DiagnosticProvider?.IsSupported == true,
 			FileOperations = ReadFileOperations(capabilities.Workspace?.FileOperations),
 			SupportsWorkspaceFolderChanges = capabilities.Workspace is WorkspaceCapability { WorkspaceFolders: WorkspaceFoldersCapability { ChangeNotifications: true } },

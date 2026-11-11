@@ -118,19 +118,6 @@ between incremental delivery and batching.
 
 Done when a profile of a 10k-diagnostic burst decides between incremental delivery and batching.
 
-### CLIENT-25 - Semantic-token deltas and ranges
-**P2 · feature**
-
-The client requests `textDocument/semanticTokens/full` only, so each edit of a large document costs a full
-token set. Request `textDocument/semanticTokens/full/delta` and apply the returned edits to the previous set,
-and request `textDocument/semanticTokens/range` for the visible lines of a document whose full set is slow.
-The request paths and the capability surface come with it, as init-only members and never as a positional
-parameter of `SemanticTokensFullPayload`. The range request pairs with EDITOR-19: Passenger asks for the drawn
-range after a 300 ms settle and for the whole document after 2 s idle (`SemanticHighlighter`).
-
-Done when the client requests deltas and applies the returned edits, a range request colors the visible lines first,
-and tests cover both.
-
 ### CLIENT-32 - `System.Text.Json` source generation
 **P3 · perf**
 

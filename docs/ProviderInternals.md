@@ -255,6 +255,21 @@ The edit a `will` request answers is parsed like every other workspace edit, so 
 whole. A `did` notification that fails on the connection marks it unavailable and still completes, because the operation
 already happened.
 
+## Semantic-token deltas and ranges
+
+`SemanticTokensSource` keeps, for each document, the last token stream the server answered and its result id, stamped with the
+connection generation. A refresh sends `textDocument/semanticTokens/full/delta` with that result id while the server answers
+deltas and the stored stream belongs to the current generation, and applies the returned edits to the stored stream with
+`TryApplyEdits`, whose edits must be ordered, disjoint and inside the stream. A server that answers a delta with a new token
+set replaces the stream. A delta that fails, answers nothing or sends edits that do not fit drops the stream, so the retry asks
+for the full set. The stream is kept even when the tracker declines the decoded tokens as stale, because the next delta names
+that result id.
+
+A range request runs on a coordinator of its own, so a newer range request cancels only an earlier range request and never the
+refresh of the whole document. The source remembers the highest document version whose full or delta result the tracker
+adopted, and a range result for that version or an older one is dropped, because it covers less. Closing a document and
+the invalidation of its server copy clear the stream and the version, and a new connection generation makes a stored stream unusable.
+
 ## Provider state
 
 The table lists how the provider enters each `LanguageServerFeatureProviderState` value, and which methods

@@ -153,6 +153,15 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server supports full semantic token requests.</summary>
 	public bool SupportsSemanticTokensFull { get; init; }
 
+	/// <summary>Indicates whether the server answers <c>textDocument/semanticTokens/full/delta</c> with edits to a previous token set.</summary>
+	/// <remarks>
+	/// It is <see langword="false"/> whenever <see cref="SupportsSemanticTokensFull"/> is.
+	/// </remarks>
+	public bool SupportsSemanticTokensDelta { get; init; }
+
+	/// <summary>Indicates whether the server answers <c>textDocument/semanticTokens/range</c> with the tokens of one range.</summary>
+	public bool SupportsSemanticTokensRange { get; init; }
+
 	/// <summary>Indicates whether the server supports pull diagnostics (<c>textDocument/diagnostic</c>).</summary>
 	public bool SupportsPullDiagnostics { get; init; }
 
@@ -222,6 +231,8 @@ public sealed record NegotiatedServerCapabilities
 			&& SignatureHelpRetriggerCharacters.SequenceEqual(other.SignatureHelpRetriggerCharacters)
 			&& SupportsFoldingRanges == other.SupportsFoldingRanges
 			&& SupportsSemanticTokensFull == other.SupportsSemanticTokensFull
+			&& SupportsSemanticTokensDelta == other.SupportsSemanticTokensDelta
+			&& SupportsSemanticTokensRange == other.SupportsSemanticTokensRange
 			&& SupportsPullDiagnostics == other.SupportsPullDiagnostics
 			&& SupportsWorkspaceFolderChanges == other.SupportsWorkspaceFolderChanges
 			&& FileOperations.Equals(other.FileOperations)
@@ -272,6 +283,8 @@ public sealed record NegotiatedServerCapabilities
 
 		hash.Add(SupportsFoldingRanges);
 		hash.Add(SupportsSemanticTokensFull);
+		hash.Add(SupportsSemanticTokensDelta);
+		hash.Add(SupportsSemanticTokensRange);
 		hash.Add(SupportsPullDiagnostics);
 		hash.Add(SupportsWorkspaceFolderChanges);
 		hash.Add(FileOperations);

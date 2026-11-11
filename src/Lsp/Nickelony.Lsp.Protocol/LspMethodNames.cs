@@ -83,6 +83,8 @@ public static class LspMethodNames
 	// The method under which a server registers its semantic-token provider dynamically; the requests use the full and range methods.
 	public const string SemanticTokens = "textDocument/semanticTokens";
 	public const string SemanticTokensFull = "textDocument/semanticTokens/full";
+	public const string SemanticTokensFullDelta = "textDocument/semanticTokens/full/delta";
+	public const string SemanticTokensRange = "textDocument/semanticTokens/range";
 	public const string DocumentDiagnostic = "textDocument/diagnostic";
 	public const string WillSaveWaitUntil = "textDocument/willSaveWaitUntil";
 }

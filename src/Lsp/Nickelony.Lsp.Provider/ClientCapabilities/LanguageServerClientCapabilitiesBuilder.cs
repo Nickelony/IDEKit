@@ -222,9 +222,8 @@ public static class LanguageServerClientCapabilitiesBuilder
 
 		textDocument["semanticTokens"] = new JsonObject
 		{
-			// The client implements full semantic-token requests only (a boolean capability, no result ids), so
-			// it does not advertise a delta capability it could never exercise.
-			["requests"] = new JsonObject { ["range"] = false, ["full"] = true },
+			// The provider asks for the tokens of a visible range first, and for the whole document as a delta of the set it holds.
+			["requests"] = new JsonObject { ["range"] = true, ["full"] = new JsonObject { ["delta"] = true } },
 			["tokenTypes"] = ToJsonArray(s_supportedSemanticTokenTypes),
 			["tokenModifiers"] = tokenModifiers,
 			["formats"] = new JsonArray("relative"),

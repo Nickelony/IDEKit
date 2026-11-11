@@ -76,6 +76,24 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	}
 
 	[TestMethod]
+	[DataRow("""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "full": { "delta": true }, "range": true } }""", true, true, true)]
+	[DataRow("""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "full": true, "range": { } } }""", true, false, true)]
+	[DataRow("""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "range": true } }""", false, false, true)]
+	[DataRow("""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "full": { "delta": false }, "range": false } }""", true, false, false)]
+	[DataRow("""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "full": false, "range": true } }""", false, false, true)]
+	public void FromInitializeResponse_ReadsTheSemanticTokenRequests(string capabilitiesJson, bool expectedFull, bool expectedDelta, bool expectedRange)
+	{
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
+			Response(capabilitiesJson),
+			requireTextDocumentSynchronization: false
+		);
+
+		Assert.AreEqual(expectedFull, negotiated.SupportsSemanticTokensFull);
+		Assert.AreEqual(expectedDelta, negotiated.SupportsSemanticTokensDelta);
+		Assert.AreEqual(expectedRange, negotiated.SupportsSemanticTokensRange);
+	}
+
+	[TestMethod]
 	public void FromInitializeResponse_NullResponse_ThrowsNotSupportedException()
 	{
 		Assert.ThrowsExactly<NotSupportedException>(() =>

@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
@@ -16,6 +18,12 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	private readonly DocumentOperationScheduler _scheduler;
 	private readonly ProviderEvents _events;
 
+	// The last token stream the server answered for each document, with the result id that the next delta request names as its previous result.
+	private readonly ConcurrentDictionary<DocumentUri, TokenStream> _streams;
+
+	// The highest document version whose full or delta result the tracker adopted, which a range result must not overwrite.
+	private readonly ConcurrentDictionary<DocumentUri, int> _fullVersions;
+
 	/// <param name="context">The client, the tracked documents and the logger the provider shares.</param>
 	/// <param name="requestRunner">The runner that sends each refresh request under the timeout and restart policy.</param>
 	/// <param name="scheduler">The scheduler whose active context a detached refresh must not inherit.</param>
@@ -26,6 +34,20 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		_requestRunner = requestRunner;
 		_scheduler = scheduler;
 		_events = events;
+		_streams = new ConcurrentDictionary<DocumentUri, TokenStream>(context.Options.DocumentIdentity.Comparer);
+		_fullVersions = new ConcurrentDictionary<DocumentUri, int>(context.Options.DocumentIdentity.Comparer);
+
+		RangeRequests = new PerDocumentRequestCoordinator(
+			documents: context.Documents,
+			disposal: context.Disposal,
+			maxConcurrentRequests: PerDocumentRequestCoordinator.DefaultMaxConcurrentRequests,
+			requestKind: "semantic tokens range",
+			cachedNoun: "tokens",
+			providerDisplayName: context.ProviderDisplayName,
+			options: context.Options,
+			timeProvider: context.TimeProvider,
+			logger: context.Logger
+		);
 
 		Requests = new PerDocumentRequestCoordinator(
 			documents: context.Documents,
@@ -49,6 +71,11 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 
 	/// <summary>The runner of the per-document refreshes, for tests that drive its admission.</summary>
 	internal PerDocumentRequestCoordinator Requests { get; }
+
+	/// <summary>
+	/// The coordinator of the range requests, apart from <see cref="Requests"/> so a range request never cancels a refresh of the whole document.
+	/// </summary>
+	internal PerDocumentRequestCoordinator RangeRequests { get; }
 
 	/// <inheritdoc/>
 	public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri)
@@ -105,10 +132,24 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 
 	/// <summary>Cancels the in-flight refresh for one document.</summary>
 	/// <param name="documentUri">The document.</param>
-	public void Cancel(DocumentUri documentUri) => Requests.Cancel(documentUri);
+	public void Cancel(DocumentUri documentUri)
+	{
+		_streams.TryRemove(documentUri, out _);
+		_fullVersions.TryRemove(documentUri, out _);
+
+		RangeRequests.Cancel(documentUri);
+		Requests.Cancel(documentUri);
+	}
 
 	/// <summary>Cancels every in-flight refresh.</summary>
-	public void CancelAll() => Requests.CancelAll();
+	public void CancelAll()
+	{
+		_streams.Clear();
+		_fullVersions.Clear();
+
+		RangeRequests.CancelAll();
+		Requests.CancelAll();
+	}
 
 	private async Task RefreshTrackedAsync(CancellationToken cancellationToken)
 	{
@@ -155,7 +196,8 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		CancellationToken cancellationToken
 	)
 	{
-		SemanticTokensResponse? response = await SendRequestAsync(document, cancellationToken).ConfigureAwait(false);
+		long connectionGeneration = client.ConnectionGeneration;
+		(int[]? data, string? resultId) = await RequestStreamAsync(document, capabilities, connectionGeneration, cancellationToken).ConfigureAwait(false);
 
 		if (_context.Disposal.IsDisposed || cancellationToken.IsCancellationRequested)
 			return true;
@@ -167,7 +209,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		if (capabilities != client.NegotiatedCapabilities)
 			return true;
 
-		if (response?.Data is not { } data)
+		if (data is null)
 		{
 			_context.Logger.LogDebug(
 				"{DisplayName} semantic tokens response for '{DocumentUri}' did not contain a token stream; keeping the previously cached tokens.",
@@ -186,10 +228,16 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 			lineTerminators: _context.LineTerminators
 		);
 
+		// The stream and its result id are kept even when the tracker declines the tokens below: the next delta request names this result id,
+		// and the server answers with edits to exactly this stream.
+		RememberStream(documentUri: document.DocumentUri, connectionGeneration, resultId, data);
+
 		// Store and announce only when the decoded tokens match the currently tracked document version;
 		// otherwise, the payload was decoded against a stale snapshot, and the newer version refreshes on its own.
 		if (!_context.Documents.TryStoreSemanticTokens(document.DocumentUri, document.Version, semanticTokens))
 			return true;
+
+		_fullVersions.AddOrUpdate(document.DocumentUri, document.Version, (_, known) => Math.Max(known, document.Version));
 
 		// Deliberate divergence from the diagnostics path: the version-fenced cache snapshots what it stores, so
 		// the list raised here is the freshly decoded one rather than the stored instance, whereas the
@@ -202,6 +250,197 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	// A server that advertises full semantic tokens without a token-type legend cannot have its token stream decoded.
 	private static bool SupportsSemanticTokens(NegotiatedServerCapabilities capabilities) =>
 		capabilities.SupportsSemanticTokensFull && capabilities.SemanticTokenTypes.Count > 0;
+
+	/// <summary>Asks the server for the token stream of a document, as a delta of the stream it holds when the server answers deltas.</summary>
+	/// <param name="document">The tracked document snapshot.</param>
+	/// <param name="capabilities">The negotiated capabilities the request starts from.</param>
+	/// <param name="connectionGeneration">The connection generation the request starts on.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>
+	/// The complete token stream and its result id, or a <see langword="null"/> stream when the server answered nothing usable. A delta that fails
+	/// drops the stored stream, so the retry asks for the full set.
+	/// </returns>
+	private async Task<(int[]? Data, string? ResultId)> RequestStreamAsync(
+		MirroredDocumentSnapshot document,
+		NegotiatedServerCapabilities capabilities,
+		long connectionGeneration,
+		CancellationToken cancellationToken
+	)
+	{
+		if (
+			capabilities.SupportsSemanticTokensDelta
+			&& _streams.TryGetValue(document.DocumentUri, out TokenStream? previous)
+			&& previous.ConnectionGeneration == connectionGeneration
+		)
+		{
+			SemanticTokensDeltaResponse? delta = await _requestRunner
+				.SendAsync(
+					ServerRequest.Create(
+						LspMethodNames.SemanticTokensFullDelta,
+						new SemanticTokensDeltaParams(new TextDocumentIdentifier(document.DocumentUri.ToString()), previous.ResultId),
+						LanguageServerClientExtensions.RequestSemanticTokensDeltaAsync
+					),
+
+					fallbackValue: null,
+					cancellationToken
+				)
+				.ConfigureAwait(false);
+
+			if (delta is { } answer)
+			{
+				if (answer.Data is { } replacement)
+					return ([.. replacement], answer.ResultId);
+
+				if (answer.Edits is { } edits && TryApplyEdits(previous.Data, edits, out int[] merged))
+					return (merged, answer.ResultId);
+			}
+
+			// A delta that the server rejected, answered nothing for, or sent edits for that do not fit the stored stream has no use, and the
+			// stream it was computed against may be gone: the retry asks for the full set.
+			_streams.TryRemove(new KeyValuePair<DocumentUri, TokenStream>(document.DocumentUri, previous));
+
+			return (null, null);
+		}
+
+		SemanticTokensResponse? response = await SendRequestAsync(document, cancellationToken).ConfigureAwait(false);
+
+		return (response?.Data, response?.ResultId);
+	}
+
+	private void RememberStream(DocumentUri documentUri, long connectionGeneration, string? resultId, int[] data)
+	{
+		// A server that gave no result id cannot be asked for a delta.
+		if (string.IsNullOrEmpty(resultId))
+			_streams.TryRemove(documentUri, out _);
+		else
+			_streams[documentUri] = new TokenStream(connectionGeneration, resultId, data);
+	}
+
+	/// <summary>Applies the edits of a delta to the previous token stream.</summary>
+	/// <param name="previous">The stream the delta was computed against.</param>
+	/// <param name="edits">The edits, whose starts and counts index <paramref name="previous"/>.</param>
+	/// <param name="result">Receives the edited stream.</param>
+	/// <returns>
+	/// <see langword="true"/> when the edits are ordered, disjoint and inside the stream; otherwise, <see langword="false"/>, because an edit
+	/// that does not fit means the server and the client disagree about the stream.
+	/// </returns>
+	internal static bool TryApplyEdits(int[] previous, IReadOnlyList<SemanticTokensEditPayload> edits, out int[] result)
+	{
+		var merged = new List<int>(previous.Length);
+		int cursor = 0;
+
+		foreach (SemanticTokensEditPayload edit in edits.OrderBy(static edit => edit.Start))
+		{
+			if (edit.Start < cursor || edit.DeleteCount < 0 || (long)edit.Start + edit.DeleteCount > previous.Length)
+			{
+				result = [];
+				return false;
+			}
+
+			merged.AddRange(new ArraySegment<int>(previous, cursor, edit.Start - cursor));
+
+			if (edit.Data is { } inserted)
+				merged.AddRange(inserted);
+
+			cursor = edit.Start + edit.DeleteCount;
+		}
+
+		merged.AddRange(new ArraySegment<int>(previous, cursor, previous.Length - cursor));
+		result = [.. merged];
+
+		return true;
+	}
+
+	/// <summary>Requests the tokens of one range of a tracked document, so the lines a reader sees color before the whole document does.</summary>
+	/// <param name="documentUri">The document.</param>
+	/// <param name="startOffset">The offset where the range starts, clamped to the document.</param>
+	/// <param name="endOffset">The offset where the range ends, clamped to the document.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>A task that completes once the tokens were stored or the request was skipped.</returns>
+	/// <remarks>
+	/// A document that the provider does not track, a server that answers no range request, and a token legend that is empty skip the request.
+	/// A range result never replaces the tokens of a full or delta result for the same version, because it covers less. It supersedes only an earlier
+	/// range request of the same document.
+	/// </remarks>
+	internal async Task RequestRangeAsync(DocumentUri documentUri, int startOffset, int endOffset, CancellationToken cancellationToken)
+	{
+		if (_context.Disposal.IsDisposed || _context.Client is not { } client || !_context.AcceptsDocument(documentUri, "Semantic-token range request"))
+			return;
+
+		NegotiatedServerCapabilities capabilities = client.NegotiatedCapabilities;
+
+		if (!capabilities.SupportsSemanticTokensRange || capabilities.SemanticTokenTypes.Count == 0)
+			return;
+
+		if (_context.Documents.GetDocumentSnapshot(documentUri) is not { } document)
+			return;
+
+		await RangeRequests
+			.RunAsync(
+				document,
+				token => RequestRangeAndStoreAsync(document, client, capabilities, startOffset, endOffset, cancellationToken: token),
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+	}
+
+	private async Task<bool> RequestRangeAndStoreAsync(
+		MirroredDocumentSnapshot document,
+		ILanguageServerClient client,
+		NegotiatedServerCapabilities capabilities,
+		int startOffset,
+		int endOffset,
+		CancellationToken cancellationToken
+	)
+	{
+		var requested = new RequestedDocument(document.DocumentUri, document.Content, _context.LineTerminators);
+
+		int start = Math.Clamp(startOffset, 0, document.Content.Length);
+		int end = Math.Clamp(endOffset, start, document.Content.Length);
+
+		var range = new RangePayload(
+			ProtocolPositionConversion.ToProtocolPosition(requested.LineMap.GetPosition(start)),
+			ProtocolPositionConversion.ToProtocolPosition(requested.LineMap.GetPosition(end))
+		);
+
+		SemanticTokensResponse? response = await _requestRunner
+			.SendAsync(
+				ServerRequest.Create(
+					LspMethodNames.SemanticTokensRange,
+					new SemanticTokensRangeParams(new TextDocumentIdentifier(document.DocumentUri.ToString()), range),
+					LanguageServerClientExtensions.RequestSemanticTokensRangeAsync
+				),
+
+				fallbackValue: null,
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+
+		if (_context.Disposal.IsDisposed || cancellationToken.IsCancellationRequested || capabilities != client.NegotiatedCapabilities)
+			return true;
+
+		if (response?.Data is not { } data)
+			return false;
+
+		// The tokens of a range cover less than the tokens of the document, so they never replace a result of the same or a newer version.
+		if (_fullVersions.TryGetValue(document.DocumentUri, out int fullVersion) && fullVersion >= document.Version)
+			return true;
+
+		IReadOnlyList<SemanticToken> semanticTokens = SemanticTokensDecoder.Decode(
+			data,
+			content: document.Content,
+			tokenTypes: capabilities.SemanticTokenTypes,
+			tokenModifiers: capabilities.SemanticTokenModifiers,
+			lineTerminators: _context.LineTerminators
+		);
+
+		if (_context.Documents.TryStoreSemanticTokens(document.DocumentUri, document.Version, semanticTokens))
+			_events.RaiseSemanticTokensUpdated(document.HostDocumentUri, semanticTokens, document.Version);
+
+		return true;
+	}
+
+	private sealed record TokenStream(long ConnectionGeneration, string ResultId, int[] Data);
 
 	private Task<SemanticTokensResponse?> SendRequestAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
 	{

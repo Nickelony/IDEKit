@@ -16,7 +16,8 @@ public sealed partial class LanguageServerFeatureProvider
 		IWorkspaceSymbolResolver,
 		IWorkspaceFolderTarget,
 		IWillSaveTarget,
-		IFileOperationTarget
+		IFileOperationTarget,
+		ISemanticTokenRangeTarget
 {
 	/// <inheritdoc/>
 	/// <remarks>
@@ -248,6 +249,13 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(files);
 		return Composition.FileOperations.SendDidRunAsync(kind, files, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	public Task RequestSemanticTokensForRangeAsync(DocumentUri documentUri, int startOffset, int endOffset, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+		return Composition.SemanticTokensSource.RequestRangeAsync(documentUri, startOffset, endOffset, cancellationToken);
 	}
 
 	/// <inheritdoc/>

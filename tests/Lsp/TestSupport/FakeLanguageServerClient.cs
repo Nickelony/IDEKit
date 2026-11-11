@@ -202,6 +202,12 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsSemanticTokensFull { get; set; }
 
+	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server answers semantic-token deltas.</summary>
+	public bool SupportsSemanticTokensDelta { get; set; }
+
+	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server answers semantic-token range requests.</summary>
+	public bool SupportsSemanticTokensRange { get; set; }
+
 	public bool SupportsPullDiagnostics { get; set; }
 
 	/// <summary>
@@ -243,6 +249,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsSignatureHelp = SupportsSignatureHelp,
 			SupportsFoldingRanges = SupportsFoldingRanges,
 			SupportsSemanticTokensFull = SupportsSemanticTokensFull,
+			SupportsSemanticTokensDelta = SupportsSemanticTokensDelta,
+			SupportsSemanticTokensRange = SupportsSemanticTokensRange,
 			SupportsPullDiagnostics = SupportsPullDiagnostics,
 			DiagnosticIdentifiers = DiagnosticIdentifiers,
 			FileWatchers = FileWatchers,

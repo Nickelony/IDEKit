@@ -48,16 +48,16 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
-	public void Create_DefaultOptions_AdvertiseFullSemanticTokenRequestsOnly()
+	public void Create_DefaultOptions_AdvertiseRangeAndDeltaSemanticTokenRequests()
 	{
 		JsonElement requests = Build(LanguageServerClientCapabilitiesOptions.Default)
 			.GetProperty("textDocument")
 			.GetProperty("semanticTokens")
 			.GetProperty("requests");
 
-		// The provider consumes full semantic-token requests only, so it advertises neither range nor delta requests.
-		Assert.IsTrue(requests.GetProperty("full").GetBoolean());
-		Assert.IsFalse(requests.GetProperty("range").GetBoolean());
+		// The provider asks for the visible range first and for the whole document as a delta of the set it holds.
+		Assert.IsTrue(requests.GetProperty("full").GetProperty("delta").GetBoolean());
+		Assert.IsTrue(requests.GetProperty("range").GetBoolean());
 	}
 
 	[TestMethod]

@@ -31,10 +31,9 @@ internal sealed class SemanticTokensFullPayloadJsonConverter : JsonConverter<Sem
 
 	private static SemanticTokensFullPayload ReadObject(ref Utf8JsonReader reader)
 	{
-		// The object form carries only an optional `delta` flag, which this client ignores; its presence means
-		// full requests are supported.
-		reader.Skip();
-		return new SemanticTokensFullPayload(true);
+		// The object form carries only an optional `delta` flag; its presence means full requests are supported.
+		using var document = JsonDocument.ParseValue(ref reader);
+		return new SemanticTokensFullPayload(true) { Delta = JsonElementReader.GetBoolean(document.RootElement, "delta") == true };
 	}
 
 	private static SemanticTokensFullPayload ReadUnsupported(ref Utf8JsonReader reader)

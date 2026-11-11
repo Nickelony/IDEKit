@@ -849,8 +849,41 @@ Nickelony.Lsp.Protocol.SaveOptionsPayload.Equals(Nickelony.Lsp.Protocol.SaveOpti
 Nickelony.Lsp.Protocol.SaveOptionsPayload.IncludeText.get -> bool
 Nickelony.Lsp.Protocol.SaveOptionsPayload.IncludeText.init -> void
 Nickelony.Lsp.Protocol.SaveOptionsPayload.SaveOptionsPayload() -> void
+Nickelony.Lsp.Protocol.SemanticTokensDeltaParams
+Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out string! PreviousResultId) -> void
+Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.Equals(Nickelony.Lsp.Protocol.SemanticTokensDeltaParams other) -> bool
+Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.PreviousResultId.get -> string!
+Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.PreviousResultId.init -> void
+Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.SemanticTokensDeltaParams() -> void
+Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.SemanticTokensDeltaParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, string! PreviousResultId) -> void
+Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse
+Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.Data.get -> System.Collections.Generic.IReadOnlyList<int>?
+Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.Data.init -> void
+Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.Deconstruct(out string? ResultId, out System.Collections.Generic.IReadOnlyList<int>? Data, out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.SemanticTokensEditPayload>? Edits) -> void
+Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.Edits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.SemanticTokensEditPayload>?
+Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.Edits.init -> void
+Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.Equals(Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse other) -> bool
+Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.ResultId.get -> string?
+Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.ResultId.init -> void
+Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.SemanticTokensDeltaResponse() -> void
+Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.SemanticTokensDeltaResponse(string? ResultId, System.Collections.Generic.IReadOnlyList<int>? Data, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.SemanticTokensEditPayload>? Edits) -> void
+Nickelony.Lsp.Protocol.SemanticTokensEditPayload
+Nickelony.Lsp.Protocol.SemanticTokensEditPayload.Data.get -> System.Collections.Generic.IReadOnlyList<int>?
+Nickelony.Lsp.Protocol.SemanticTokensEditPayload.Data.init -> void
+Nickelony.Lsp.Protocol.SemanticTokensEditPayload.Deconstruct(out int Start, out int DeleteCount, out System.Collections.Generic.IReadOnlyList<int>? Data) -> void
+Nickelony.Lsp.Protocol.SemanticTokensEditPayload.DeleteCount.get -> int
+Nickelony.Lsp.Protocol.SemanticTokensEditPayload.DeleteCount.init -> void
+Nickelony.Lsp.Protocol.SemanticTokensEditPayload.Equals(Nickelony.Lsp.Protocol.SemanticTokensEditPayload other) -> bool
+Nickelony.Lsp.Protocol.SemanticTokensEditPayload.SemanticTokensEditPayload() -> void
+Nickelony.Lsp.Protocol.SemanticTokensEditPayload.SemanticTokensEditPayload(int Start, int DeleteCount, System.Collections.Generic.IReadOnlyList<int>? Data) -> void
+Nickelony.Lsp.Protocol.SemanticTokensEditPayload.Start.get -> int
+Nickelony.Lsp.Protocol.SemanticTokensEditPayload.Start.init -> void
 Nickelony.Lsp.Protocol.SemanticTokensFullPayload
 Nickelony.Lsp.Protocol.SemanticTokensFullPayload.Deconstruct(out bool IsSupported) -> void
+Nickelony.Lsp.Protocol.SemanticTokensFullPayload.Delta.get -> bool
+Nickelony.Lsp.Protocol.SemanticTokensFullPayload.Delta.init -> void
 Nickelony.Lsp.Protocol.SemanticTokensFullPayload.Equals(Nickelony.Lsp.Protocol.SemanticTokensFullPayload other) -> bool
 Nickelony.Lsp.Protocol.SemanticTokensFullPayload.IsSupported.get -> bool
 Nickelony.Lsp.Protocol.SemanticTokensFullPayload.IsSupported.init -> void
@@ -876,12 +909,25 @@ Nickelony.Lsp.Protocol.SemanticTokensProviderCapability.Full.get -> Nickelony.Ls
 Nickelony.Lsp.Protocol.SemanticTokensProviderCapability.Full.init -> void
 Nickelony.Lsp.Protocol.SemanticTokensProviderCapability.Legend.get -> Nickelony.Lsp.Protocol.SemanticTokensLegendPayload?
 Nickelony.Lsp.Protocol.SemanticTokensProviderCapability.Legend.init -> void
+Nickelony.Lsp.Protocol.SemanticTokensProviderCapability.Range.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.SemanticTokensProviderCapability.Range.init -> void
 Nickelony.Lsp.Protocol.SemanticTokensProviderCapability.SemanticTokensProviderCapability() -> void
+Nickelony.Lsp.Protocol.SemanticTokensRangeParams
+Nickelony.Lsp.Protocol.SemanticTokensRangeParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out Nickelony.Lsp.Protocol.RangePayload Range) -> void
+Nickelony.Lsp.Protocol.SemanticTokensRangeParams.Equals(Nickelony.Lsp.Protocol.SemanticTokensRangeParams other) -> bool
+Nickelony.Lsp.Protocol.SemanticTokensRangeParams.Range.get -> Nickelony.Lsp.Protocol.RangePayload
+Nickelony.Lsp.Protocol.SemanticTokensRangeParams.Range.init -> void
+Nickelony.Lsp.Protocol.SemanticTokensRangeParams.SemanticTokensRangeParams() -> void
+Nickelony.Lsp.Protocol.SemanticTokensRangeParams.SemanticTokensRangeParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.RangePayload Range) -> void
+Nickelony.Lsp.Protocol.SemanticTokensRangeParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.SemanticTokensRangeParams.TextDocument.init -> void
 Nickelony.Lsp.Protocol.SemanticTokensResponse
 Nickelony.Lsp.Protocol.SemanticTokensResponse.Data.get -> int[]?
 Nickelony.Lsp.Protocol.SemanticTokensResponse.Data.init -> void
 Nickelony.Lsp.Protocol.SemanticTokensResponse.Deconstruct(out int[]? Data) -> void
 Nickelony.Lsp.Protocol.SemanticTokensResponse.Equals(Nickelony.Lsp.Protocol.SemanticTokensResponse other) -> bool
+Nickelony.Lsp.Protocol.SemanticTokensResponse.ResultId.get -> string?
+Nickelony.Lsp.Protocol.SemanticTokensResponse.ResultId.init -> void
 Nickelony.Lsp.Protocol.SemanticTokensResponse.SemanticTokensResponse() -> void
 Nickelony.Lsp.Protocol.SemanticTokensResponse.SemanticTokensResponse(int[]? Data) -> void
 Nickelony.Lsp.Protocol.ServerCapabilities
@@ -1391,6 +1437,8 @@ const Nickelony.Lsp.Protocol.LspMethodNames.RegisterCapability = "client/registe
 const Nickelony.Lsp.Protocol.LspMethodNames.Rename = "textDocument/rename" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.SemanticTokens = "textDocument/semanticTokens" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.SemanticTokensFull = "textDocument/semanticTokens/full" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.SemanticTokensFullDelta = "textDocument/semanticTokens/full/delta" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.SemanticTokensRange = "textDocument/semanticTokens/range" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.SemanticTokensRefresh = "workspace/semanticTokens/refresh" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.SetTrace = "$/setTrace" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.ShowDocument = "window/showDocument" -> string!
@@ -1532,10 +1580,14 @@ override Nickelony.Lsp.Protocol.RenameFilesParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.RenameParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.RenameProviderCapability.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SaveOptionsPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.SemanticTokensEditPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SemanticTokensFullPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SemanticTokensLegendPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SemanticTokensParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SemanticTokensProviderCapability.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.SemanticTokensRangeParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SemanticTokensResponse.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ServerCapabilities.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.ServerCapabilities.GetHashCode() -> int
@@ -1765,6 +1817,12 @@ static Nickelony.Lsp.Protocol.RenameProviderCapability.operator !=(Nickelony.Lsp
 static Nickelony.Lsp.Protocol.RenameProviderCapability.operator ==(Nickelony.Lsp.Protocol.RenameProviderCapability left, Nickelony.Lsp.Protocol.RenameProviderCapability right) -> bool
 static Nickelony.Lsp.Protocol.SaveOptionsPayload.operator !=(Nickelony.Lsp.Protocol.SaveOptionsPayload left, Nickelony.Lsp.Protocol.SaveOptionsPayload right) -> bool
 static Nickelony.Lsp.Protocol.SaveOptionsPayload.operator ==(Nickelony.Lsp.Protocol.SaveOptionsPayload left, Nickelony.Lsp.Protocol.SaveOptionsPayload right) -> bool
+static Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.operator !=(Nickelony.Lsp.Protocol.SemanticTokensDeltaParams left, Nickelony.Lsp.Protocol.SemanticTokensDeltaParams right) -> bool
+static Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.operator ==(Nickelony.Lsp.Protocol.SemanticTokensDeltaParams left, Nickelony.Lsp.Protocol.SemanticTokensDeltaParams right) -> bool
+static Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.operator !=(Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse left, Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse right) -> bool
+static Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.operator ==(Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse left, Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse right) -> bool
+static Nickelony.Lsp.Protocol.SemanticTokensEditPayload.operator !=(Nickelony.Lsp.Protocol.SemanticTokensEditPayload left, Nickelony.Lsp.Protocol.SemanticTokensEditPayload right) -> bool
+static Nickelony.Lsp.Protocol.SemanticTokensEditPayload.operator ==(Nickelony.Lsp.Protocol.SemanticTokensEditPayload left, Nickelony.Lsp.Protocol.SemanticTokensEditPayload right) -> bool
 static Nickelony.Lsp.Protocol.SemanticTokensFullPayload.operator !=(Nickelony.Lsp.Protocol.SemanticTokensFullPayload left, Nickelony.Lsp.Protocol.SemanticTokensFullPayload right) -> bool
 static Nickelony.Lsp.Protocol.SemanticTokensFullPayload.operator ==(Nickelony.Lsp.Protocol.SemanticTokensFullPayload left, Nickelony.Lsp.Protocol.SemanticTokensFullPayload right) -> bool
 static Nickelony.Lsp.Protocol.SemanticTokensLegendPayload.operator !=(Nickelony.Lsp.Protocol.SemanticTokensLegendPayload left, Nickelony.Lsp.Protocol.SemanticTokensLegendPayload right) -> bool
@@ -1773,6 +1831,8 @@ static Nickelony.Lsp.Protocol.SemanticTokensParams.operator !=(Nickelony.Lsp.Pro
 static Nickelony.Lsp.Protocol.SemanticTokensParams.operator ==(Nickelony.Lsp.Protocol.SemanticTokensParams left, Nickelony.Lsp.Protocol.SemanticTokensParams right) -> bool
 static Nickelony.Lsp.Protocol.SemanticTokensProviderCapability.operator !=(Nickelony.Lsp.Protocol.SemanticTokensProviderCapability left, Nickelony.Lsp.Protocol.SemanticTokensProviderCapability right) -> bool
 static Nickelony.Lsp.Protocol.SemanticTokensProviderCapability.operator ==(Nickelony.Lsp.Protocol.SemanticTokensProviderCapability left, Nickelony.Lsp.Protocol.SemanticTokensProviderCapability right) -> bool
+static Nickelony.Lsp.Protocol.SemanticTokensRangeParams.operator !=(Nickelony.Lsp.Protocol.SemanticTokensRangeParams left, Nickelony.Lsp.Protocol.SemanticTokensRangeParams right) -> bool
+static Nickelony.Lsp.Protocol.SemanticTokensRangeParams.operator ==(Nickelony.Lsp.Protocol.SemanticTokensRangeParams left, Nickelony.Lsp.Protocol.SemanticTokensRangeParams right) -> bool
 static Nickelony.Lsp.Protocol.SemanticTokensResponse.operator !=(Nickelony.Lsp.Protocol.SemanticTokensResponse left, Nickelony.Lsp.Protocol.SemanticTokensResponse right) -> bool
 static Nickelony.Lsp.Protocol.SemanticTokensResponse.operator ==(Nickelony.Lsp.Protocol.SemanticTokensResponse left, Nickelony.Lsp.Protocol.SemanticTokensResponse right) -> bool
 static Nickelony.Lsp.Protocol.ServerCapabilities.operator !=(Nickelony.Lsp.Protocol.ServerCapabilities? left, Nickelony.Lsp.Protocol.ServerCapabilities? right) -> bool
@@ -1980,6 +2040,12 @@ virtual Nickelony.Lsp.Protocol.WorkspaceChangePayload.PrintMembers(System.Text.S
 ~override Nickelony.Lsp.Protocol.RenameProviderCapability.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SaveOptionsPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.SaveOptionsPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.SemanticTokensDeltaParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse.ToString() -> string
+~override Nickelony.Lsp.Protocol.SemanticTokensEditPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.SemanticTokensEditPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SemanticTokensFullPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.SemanticTokensFullPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SemanticTokensLegendPayload.Equals(object obj) -> bool
@@ -1988,6 +2054,8 @@ virtual Nickelony.Lsp.Protocol.WorkspaceChangePayload.PrintMembers(System.Text.S
 ~override Nickelony.Lsp.Protocol.SemanticTokensParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SemanticTokensProviderCapability.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.SemanticTokensProviderCapability.ToString() -> string
+~override Nickelony.Lsp.Protocol.SemanticTokensRangeParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.SemanticTokensRangeParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SemanticTokensResponse.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.SemanticTokensResponse.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SetTraceParams.Equals(object obj) -> bool
