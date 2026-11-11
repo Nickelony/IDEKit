@@ -466,7 +466,9 @@ each change, and the source calls the analysis once the project has been quiet f
   list, entry or task, or cancels itself without a request is logged, and the source raises nothing for it. The set
   that stays describes the text of the last successful analysis.
 - **Disposal is final.** `Dispose` runs on the dispatcher thread, cancels the pending and the running analysis, and
-  the source raises nothing afterwards.
+  the source raises nothing afterwards. `Dispose` does not wait for a hook that ignores its token, so a host that
+  releases what the hook reads, such as a compiler or a file handle, awaits `DisposeAsync` instead: its task completes
+  once the last call of the hook returned.
 
 The source has no analysis until the first `HandleProjectChanged`, so a host calls it once when it opens the
 project. The adapter below wraps a compiler that reads unsaved text and reports a path, a one-based line, a

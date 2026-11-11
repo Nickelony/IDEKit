@@ -27,7 +27,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// and <see cref="Dispose"/> from it. <see cref="GetDiagnostics"/> and the event subscription are safe from any thread.
 /// </para>
 /// </remarks>
-public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisposable
+public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisposable, IAsyncDisposable
 {
 	[LoggerMessage(
 		EventId = 1052,
@@ -139,6 +139,25 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 
 		_isStartPending = false;
 		_current = new Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs>(_documentUriComparer);
+	}
+
+	/// <summary>
+	/// Disposes the source like <see cref="Dispose"/>, then waits until the analysis that was running has returned from the host hook.
+	/// </summary>
+	/// <returns>A task that completes once no call of the hook is left, which a host awaits before it releases what the hook reads.</returns>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the source's dispatcher thread, and the source is not disposed yet.
+	/// </exception>
+	/// <remarks>
+	/// The hook sees its token canceled at once, and a hook that ignores it keeps the task pending until it returns. A source that was disposed
+	/// earlier waits for the call that was still running at that time.
+	/// </remarks>
+	public async ValueTask DisposeAsync()
+	{
+		Dispose();
+
+		if (_running is { } running)
+			await running.ConfigureAwait(false);
 	}
 
 	private void StartAnalysis()

@@ -909,17 +909,6 @@ public, because the builder is in `LanguageFeatures.Controllers`, `DocumentSymbo
 An unknown identifier allocates a fresh instance per call; the equality-based design makes this harmless, but a parse-heavy provider could
 intern non-well-known results if profiling justifies it.
 
-### INTEL-30 - Wait for the last run of `ProjectDiagnosticsSource`
-**P3 · feature**
-
-`ProjectDiagnosticsSource.Dispose` stops the pending and the running analysis at once, but it does not wait for the call of the host
-hook that is running: the call ends when the hook returns. A host that releases what the hook reads (a compiler, a file handle) right
-after `Dispose` cannot tell when the last call is over. Add `DisposeAsync` or a task that completes when the last call returned, on top of
-the task the source already keeps for the run in flight. Additive: `Dispose` keeps its behavior.
-
-Done when a test disposes a source whose hook ignores its token and holds, shows that the new member stays pending, and shows that it
-completes once the hook returns.
-
 ### INTEL-31 - Inline completions
 **P3 · feature**
 

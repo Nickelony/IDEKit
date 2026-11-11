@@ -255,6 +255,43 @@ public sealed class ProjectDiagnosticsSourceTests
 	}
 
 	[TestMethod]
+	public async Task DisposeAsync_AHookThatIgnoresItsToken_StaysPendingUntilTheHookReturns()
+	{
+		using var host = new Host();
+		using ProjectDiagnosticsSource source = host.Create();
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
+
+		PendingAnalysis analysis = host.StartHeldAnalysis(source, expectedRuns: 2);
+
+		ValueTask disposal = source.DisposeAsync();
+
+		// The hook sees its token canceled and holds on, so the host cannot release what the hook reads yet.
+		Assert.IsTrue(analysis.Token.IsCancellationRequested);
+
+		await Task.Delay(100);
+
+		Assert.IsFalse(disposal.IsCompleted);
+
+		analysis.Complete(Result((s_firstId, [s_firstChanged])));
+
+		await disposal.AsTask().WaitAsync(TimeSpan.FromSeconds(5.0));
+
+		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
+	}
+
+	[TestMethod]
+	public async Task DisposeAsync_NoAnalysisRunning_CompletesAtOnce()
+	{
+		using var host = new Host();
+		using ProjectDiagnosticsSource source = host.Create();
+
+		await source.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5.0));
+
+		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
+	}
+
+	[TestMethod]
 	public void SubscriberThatDisposesTheSource_IsTheLastOneCalled()
 	{
 		using var host = new Host();
