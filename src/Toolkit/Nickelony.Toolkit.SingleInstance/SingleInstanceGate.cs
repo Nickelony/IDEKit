@@ -15,6 +15,11 @@ namespace Nickelony.Toolkit.SingleInstance;
 /// the next start out. A later instance calls <see cref="SendAsync"/> and then exits.
 /// </para>
 /// <para>
+/// The lock file lives in a folder of the user that nobody else enters: below the runtime folder of the user (<c>XDG_RUNTIME_DIR</c>)
+/// when there is one, and otherwise below the local application data folder. On Unix the folder and the file are created readable
+/// by their owner alone, and one that another user owns is refused.
+/// </para>
+/// <para>
 /// The pipe admits the current user alone, as <see cref="UserPipe"/> says, and the owner reads one bounded message per connection, so a peer
 /// that sends garbage costs one refused message. Another user on the same machine has a pipe and a lock of its own.
 /// </para>
@@ -79,7 +84,9 @@ public sealed class SingleInstanceGate : IDisposable
 	/// over with <see cref="SendAsync(string, IReadOnlyList{string}, CancellationToken)"/> and exits.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="appName"/> breaks the rules of <see cref="UserPipe.ValidateName"/>.</exception>
-	/// <exception cref="UnauthorizedAccessException">The lock file of the current user cannot be created.</exception>
+	/// <exception cref="UnauthorizedAccessException">
+	/// The user has no folder for the lock file, the lock folder or file cannot be created, or another user owns it.
+	/// </exception>
 	/// <remarks>
 	/// The owner listens before this call returns, so a later instance that starts at once finds it.
 	/// </remarks>
@@ -98,7 +105,7 @@ public sealed class SingleInstanceGate : IDisposable
 		UserPipe.ValidateName(appName, nameof(appName));
 
 		string pipeName = UserPipe.PipeName(PipePrefix, appName);
-		FileStream? lockFile = OpenLock(pipeName);
+		FileStream? lockFile = InstanceLockFolder.OpenLock(pipeName);
 
 		if (lockFile is null)
 			return false;
@@ -201,21 +208,6 @@ public sealed class SingleInstanceGate : IDisposable
 
 		if (arguments.Any(argument => Encoding.UTF8.GetByteCount(argument) > MaxArgumentBytes))
 			throw new ArgumentException($"An argument holds at most {MaxArgumentBytes} bytes.", nameof(arguments));
-	}
-
-	// The operating system holds the lock for the life of the process, whichever way the process ends.
-	private static FileStream? OpenLock(string pipeName)
-	{
-		string path = Path.Combine(Path.GetTempPath(), $"{pipeName}.lock");
-
-		try
-		{
-			return new FileStream(path, mode: FileMode.OpenOrCreate, access: FileAccess.ReadWrite, share: FileShare.None);
-		}
-		catch (IOException)
-		{
-			return null;
-		}
 	}
 
 	private async Task ListenAsync(NamedPipeServerStream firstServer, CancellationToken cancellationToken)
