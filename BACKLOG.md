@@ -340,17 +340,6 @@ models differ, because the provider raises synchronously and stops at a handler 
 while the client queues one drain per subscriber, so the move waits for a change that touches one of the raise
 paths.
 
-### PROVIDER-18 - Document-identity redesign
-**P3 · feature · trigger-gated**
-
-The provider keys every document by a `DocumentUri` under one `DocumentIdentityPolicy`,
-`LanguageServerFeatureProviderOptions.DocumentIdentity`, which defaults to the platform's case rule. It serves the schemes
-`LanguageServerProfile.DocumentSchemes` lists, `file` by default, and a case-only rename is a rename exactly where the volume that
-holds the file is case-sensitive. The document store tracks an untitled document that has no file, and a save-as gives
-it one. Trigger: the first host that needs that identity, or a case-policy incident. The work spans the `Lsp`
-packages (Client + Provider + language packages), and the new identities come as new members and types beside the local-path
-identity, so a document identified by its local path keeps that identity and its behavior.
-
 ### PROVIDER-19 - Diagnostics for never-opened documents
 **P3 · feature**
 
@@ -425,16 +414,16 @@ raises none, and no Linux or macOS run has shown which case holds.
 Done when a Linux and a macOS run of the `Integration` category shows the test passing, or shows the platform raising
 no error and the supervisor then checks the existence of its root itself.
 
-### PROVIDER-62 - Send the retry of a request under the path its document has after a rename
+### PROVIDER-62 - Send the retry of a request under the URI its document has after a rename
 **P4 · bug**
 
 `DocumentRequestPipeline` builds the request parameters once, from the document URI the request started with.
 When a rename lands while the request is in flight and the connection drops, the restart reopens the record
-under its new path, and the runner's single retry sends the old URI, which the new connection does not hold
+under its new `DocumentUri`, and the runner's single retry sends the old one, which the new connection does not hold
 open.
 
 Done when a test renames a document while a request on it is held at the server, cuts the connection, and
-reads the URI of the retried request, which is the URI of the new path.
+reads the URI of the retried request, which is the URI of the renamed document.
 
 ### PROVIDER-63 - Cap the restarts of a server that keeps dying
 **P2 · feature · pre-1.0**
@@ -706,8 +695,8 @@ Done when a test reads the four settings for files under nested `.editorconfig` 
 **P3 · feature**
 
 8.3 short names and NFC/NFD spellings still produce a second tracked document for one file, because the identity is the
-normalized spelling of the path, which `LocalPath` documents as keeping its casing and as not Unicode-normalized. An optional
-alias normalization profile would ride a future path-policy seam, off by default.
+`DocumentUri` of the normalized path, which `LocalPath` documents as keeping its casing and as not Unicode-normalized.
+An optional alias normalization profile would ride a new member of `DocumentIdentityPolicy`, off by default.
 
 ### WS-4 - Async local file-system I/O
 **P3 · perf · watch**

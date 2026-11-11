@@ -191,9 +191,11 @@ internal sealed class SampleKeyBindings
 		return
 		[
 			Descriptor(SampleCommandIds.NewFile, primary.Stroke(KeyCode.N)),
+			Descriptor(SampleCommandIds.NewFileInFolder),
 			Descriptor(SampleCommandIds.NewFolder),
 			Descriptor(SampleCommandIds.OpenSettings),
 			Descriptor(SampleCommandIds.Save, primary.Stroke(KeyCode.S)),
+			Descriptor(SampleCommandIds.SaveAs, primary.Stroke(KeyCode.S, KeyModifiers.Alt)),
 			Descriptor(SampleCommandIds.SaveAll, primary.Stroke(KeyCode.S, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.Revert),
 			Descriptor(SampleCommandIds.CloseTab, primary.Stroke(KeyCode.W)),

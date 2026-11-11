@@ -25,6 +25,8 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SampleDocuments : IAsyncDisposable
 {
+	private const string UntitledPrefix = "untitled:";
+
 	// One options value serves the store, the file system and the coordinator, so the path comparison cannot drift between them.
 
 	private readonly DocumentStore _store;
@@ -89,11 +91,23 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>The comparison that decides whether two document URIs name one document.</summary>
 	internal static DocumentUriComparer UriComparer => Identity.Comparer;
 
-	/// <summary>Names the document of a file by its URI.</summary>
-	internal static DocumentUri UriOf(string path) => DocumentUri.FromLocalPath(path);
+	/// <summary>Names a document by its URI: the document of a file by its path, an untitled document by the text of its URI.</summary>
+	internal static DocumentUri UriOf(string documentId)
+	{
+		return IsUntitled(documentId) && DocumentUri.TryParse(documentId, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? untitled)
+			? untitled
+			: DocumentUri.FromLocalPath(documentId);
+	}
 
 	/// <summary>The local path of a store document, or the text of its URI for a document without a file.</summary>
 	internal static string PathOf(DocumentUri documentUri) => documentUri.LocalPath ?? documentUri.ToString();
+
+	/// <summary>Whether the identity of a document is the URI of an untitled document and not the path of a file.</summary>
+	internal static bool IsUntitled(string documentId) => documentId.StartsWith(UntitledPrefix, StringComparison.Ordinal);
+
+	/// <summary>The name a tab shows for a document: the file name, or the name of an untitled document.</summary>
+	internal static string DisplayNameOf(string documentId) =>
+		IsUntitled(documentId) ? Uri.UnescapeDataString(documentId[UntitledPrefix.Length..]) : Path.GetFileName(documentId);
 
 	/// <summary>
 	/// Raised on the UI thread after the text, the identity or the views of a document changed, for example when a view published its text.
@@ -141,18 +155,33 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		throw new IOException($"{result.Outcome}{(code is null ? string.Empty : $" ({code})")}: the store could not open {path}.");
 	}
 
+	/// <summary>Creates an untitled document in the store and returns its identity, the text of its URI.</summary>
+	/// <exception cref="IOException">The store could not create the document.</exception>
+	internal string CreateUntitled()
+	{
+		DocumentOpenResult created = _store.CreateUntitled(string.Empty, SampleEncodings.OpenOptions);
+
+		return created.Snapshot is { } snapshot
+			? snapshot.DocumentUri.ToString()
+			: throw new IOException($"{created.Outcome}: the store could not create an untitled document.");
+	}
+
 	/// <summary>
-	/// Attaches a view of an editor to the document of a file, so the coordinator keeps the two in step; one document takes any number of views.
+	/// Attaches a view of an editor to a document, so the coordinator keeps the two in step; one document takes any number of views.
 	/// </summary>
+	/// <param name="documentId">The path of the file, which the store opens when it does not track it yet, or the URI of an untitled document.</param>
+	/// <param name="view">The view to attach.</param>
 	/// <remarks>
 	/// Call it on the UI thread.
 	/// </remarks>
-	internal async Task AttachAsync(string path, IDocumentView view)
+	internal async Task AttachAsync(string documentId, IDocumentView view)
 	{
-		DocumentViewCoordinatorOpenResult result = await _coordinator.OpenWithViewAsync(path, SampleEncodings.OpenOptions, view);
+		DocumentViewCoordinatorOpenResult result = IsUntitled(documentId)
+			? await _coordinator.AttachViewAsync(UriOf(documentId), view)
+			: await _coordinator.OpenWithViewAsync(documentId, SampleEncodings.OpenOptions, view);
 
 		if (result.Outcome is not (DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen))
-			throw new IOException($"The view of {path} could not be attached: {result.Outcome}.");
+			throw new IOException($"The view of {documentId} could not be attached: {result.Outcome}.");
 	}
 
 	/// <summary>Detaches a view, which leaves the document in the store, so a tab opened again shows the same text.</summary>
@@ -269,6 +298,34 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		return committed.StoreResult;
 	}
 
+	/// <summary>
+	/// Writes a document to a new file after the views published the text they hold, and the document, with every view of it, takes that file.
+	/// </summary>
+	/// <param name="documentId">The path or the untitled URI of the document to save.</param>
+	/// <param name="newPath">The file to write, which must not exist.</param>
+	/// <returns>
+	/// The save-as result, or <see langword="null"/> when a view held back its text or the document is not tracked.
+	/// </returns>
+	/// <remarks>
+	/// Call it on the UI thread. An untitled document keeps its <see cref="DocumentKey"/>, so every view of it follows the file, and the new file
+	/// raises <see cref="FilesChanged"/>.
+	/// </remarks>
+	internal async Task<DocumentSaveAsResult?> SaveAsAsync(string documentId, string newPath)
+	{
+		DocumentViewCoordinatorPublicationResult published = await _coordinator.PublishPendingEditsAsync(UriOf(documentId));
+
+		if (published.Snapshot is not { } current)
+			return null;
+
+		DocumentSaveAsResult saved = (await _coordinator.SaveAsAsync(new DocumentSaveAsRequest(current.Identity, current.OnDiskStamp, newPath))).StoreResult;
+
+		// The new file is in the folder before the watcher reports it, so the explorer can show and select it at once.
+		if (saved.Outcome == DocumentSaveAsOutcome.SavedAs)
+			FilesChanged?.Invoke(this, EventArgs.Empty);
+
+		return saved;
+	}
+
 	/// <summary>Reads a file again with an encoding, in every view of it, after the views published the text they hold.</summary>
 	/// <returns>The reload result, or <see langword="null"/> when a view held back its text or the document is not tracked.</returns>
 	/// <remarks>
@@ -348,10 +405,15 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		return replaced.ChangedDocumentUris.Count;
 	}
 
-	// Stops tracking a saved file; a file that a view shows or that has unsaved changes stays tracked, and so does one that is not tracked.
-	private async Task ReleaseAsync(string path)
+	/// <summary>
+	/// Stops tracking a document; one that a view shows or that has unsaved changes stays tracked, and so does one that is not tracked.
+	/// </summary>
+	/// <remarks>
+	/// An untitled document whose last tab closed is released, so its name is free for the next one.
+	/// </remarks>
+	internal async Task ReleaseAsync(string documentId)
 	{
-		if (_store.TryGetSnapshot(UriOf(path), out DocumentSnapshot? current))
+		if (_store.TryGetSnapshot(UriOf(documentId), out DocumentSnapshot? current))
 			await _coordinator.ReleaseAsync(new DocumentReleaseRequest(current.Identity));
 	}
 

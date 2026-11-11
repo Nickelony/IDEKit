@@ -4,10 +4,13 @@ namespace Nickelony.Samples;
 internal static class SampleCommandIds
 {
 	internal const string NewFile = "file.newFile";
+	internal const string NewFileInFolder = "file.newFileInFolder";
 	internal const string NewFolder = "file.newFolder";
 	internal const string OpenFile = "file.open";
 	internal const string OpenSettings = "file.openSettings";
 	internal const string Save = "file.save";
+	internal const string SaveAs = "file.saveAs";
+	internal const string SaveAsTo = "file.saveAsTo";
 	internal const string SaveAll = "file.saveAll";
 	internal const string Revert = "file.revert";
 	internal const string CloseTab = "file.closeTab";

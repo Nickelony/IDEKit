@@ -1,5 +1,6 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -167,6 +168,17 @@ internal sealed class SampleTabs
 	/// </remarks>
 	internal async Task<SamplePane> OpenAsync(string path, bool activate = true, TextEncoding? encoding = null)
 	{
+		// An untitled document has no file to open: its tab is the only way to show it.
+		if (SampleDocuments.IsUntitled(path))
+		{
+			SamplePane untitled = Panes.Find(path) ?? throw new IOException($"{SampleDocuments.DisplayNameOf(path)} is not open.");
+
+			if (activate)
+				ActivePane = untitled;
+
+			return untitled;
+		}
+
 		path = Path.GetFullPath(path);
 
 		if (Panes.Find(path) is not { } pane)
@@ -185,13 +197,41 @@ internal sealed class SampleTabs
 		return pane;
 	}
 
+	/// <summary>Creates an untitled document and shows it in a new tab, which becomes the active one.</summary>
+	/// <remarks>
+	/// The document has no file until a save as gives it one, and its tab closes with the document: the persister releases it.
+	/// </remarks>
+	internal async Task<SamplePane> NewUntitledAsync()
+	{
+		string documentId = _documents.CreateUntitled();
+		SamplePane pane = CreatePane(documentId, text: string.Empty, instance: 1);
+
+		try
+		{
+			await _documents.AttachAsync(documentId, pane.View);
+		}
+		catch
+		{
+			DisposePane(pane);
+			await _documents.ReleaseAsync(documentId);
+
+			throw;
+		}
+
+		Panes.Add(pane);
+		TabsChanged?.Invoke(this, EventArgs.Empty);
+		ActivePane = pane;
+
+		return pane;
+	}
+
 	/// <summary>Shows a row of a list: it opens the file of the row when no tab shows it, activates its pane and selects the row's range.</summary>
 	/// <returns><see langword="true"/> when the file could be shown; otherwise, <see langword="false"/>.</returns>
 	internal async Task<bool> NavigateToAsync(SampleLocation location)
 	{
 		if (!File.Exists(location.DocumentId) && Panes.Find(location.DocumentId) is null)
 		{
-			_statusBar.Report($"{Path.GetFileName(location.DocumentId)} does not exist");
+			_statusBar.Report($"{SampleDocuments.DisplayNameOf(location.DocumentId)} does not exist");
 			return false;
 		}
 
@@ -206,7 +246,7 @@ internal sealed class SampleTabs
 		var selection = new TextRange(start, Math.Clamp(location.Range.Length, 0, length - start));
 
 		pane.Editor.TextArea.ApplyLocation(
-			new NavigationLocation(DocumentUri: DocumentUri.FromLocalPath(pane.FilePath), CaretOffset: start, selection, PreferredDocumentLine: null)
+			new NavigationLocation(DocumentUri: SampleDocuments.UriOf(pane.FilePath), CaretOffset: start, selection, PreferredDocumentLine: null)
 		);
 
 		NavigatedPane = pane;
@@ -299,19 +339,28 @@ internal sealed class SampleTabs
 		if (string.IsNullOrWhiteSpace(path))
 			return RequirePane();
 
-		string fullPath;
+		// An untitled document has no path, so a caller names it by the URI that the commands answer.
+		if (SampleDocuments.IsUntitled(path))
+			return Panes.Find(path) ?? throw new CommandUnavailableException($"{path} is not open.");
 
+		string fullPath = ResolvePath(path);
+
+		return Panes.Find(fullPath)
+			?? throw new CommandUnavailableException($"{fullPath} is not open. Open it with {SampleCommandIds.OpenFile} first.");
+	}
+
+	/// <summary>Resolves a path that a caller gave against the open folder.</summary>
+	/// <exception cref="CommandInvalidArgumentsException">The path is not a valid path.</exception>
+	internal string ResolvePath(string path)
+	{
 		try
 		{
-			fullPath = Path.GetFullPath(path, _root);
+			return Path.GetFullPath(path, _root);
 		}
 		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
 		{
 			throw new CommandInvalidArgumentsException($"{path} is not a valid path.", exception);
 		}
-
-		return Panes.Find(fullPath)
-			?? throw new CommandUnavailableException($"{fullPath} is not open. Open it with {SampleCommandIds.OpenFile} first.");
 	}
 
 	internal async Task<OpenedFile> SplitTabAsync(DocumentArguments arguments)
@@ -330,6 +379,14 @@ internal sealed class SampleTabs
 		MarkdownPreviewView preview = await OpenPreviewCoreAsync(pane);
 
 		return new OpenedFile(pane.FilePath, preview.Title);
+	}
+
+	/// <summary>Makes the panes of a document that took another file follow it now, instead of when the view callback reaches the dispatcher.</summary>
+	/// <param name="documentKey">The key of the document, which a rename and a save as keep.</param>
+	internal void FollowRenamedDocument(DocumentKey documentKey)
+	{
+		foreach (SamplePane pane in Panes.Where(pane => pane.View.DocumentKey == documentKey).ToList())
+			FollowRename(pane);
 	}
 
 	/// <summary>Removes the tab of a pane and disposes it, and activates the tab that takes its place.</summary>
@@ -470,7 +527,7 @@ internal sealed class SampleTabs
 		pane.View.KeepViewText();
 
 		_statusBar.Report(
-			$"{Path.GetFileName(pane.FilePath)}: two views changed the same lines, and the later change replaced the side of the other view"
+			$"{pane.Title}: two views changed the same lines, and the later change replaced the side of the other view"
 		);
 	}
 

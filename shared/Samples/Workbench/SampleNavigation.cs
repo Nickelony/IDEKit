@@ -138,7 +138,7 @@ internal sealed class SampleNavigation
 		TextRange target = problems[Math.Max(next, 0)];
 
 		pane.Editor.TextArea.ApplyLocation(
-			new NavigationLocation(DocumentUri: DocumentUri.FromLocalPath(pane.FilePath), CaretOffset: target.Offset, Selection: target, PreferredDocumentLine: null)
+			new NavigationLocation(DocumentUri: SampleDocuments.UriOf(pane.FilePath), CaretOffset: target.Offset, Selection: target, PreferredDocumentLine: null)
 		);
 
 		return true;

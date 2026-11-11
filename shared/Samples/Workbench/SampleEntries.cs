@@ -41,8 +41,9 @@ internal sealed class SampleEntries
 		_statusBar = statusBar;
 	}
 
-	/// <summary>Returns the folder of the active document, or the open folder when no tab is open.</summary>
-	internal string ActiveFolder() => _tabs.ActivePane is { } pane ? Path.GetDirectoryName(pane.FilePath) ?? _root : _root;
+	/// <summary>Returns the folder of the active document, or the open folder when no tab is open or the document has no file.</summary>
+	internal string ActiveFolder() =>
+		_tabs.ActivePane is { IsUntitled: false } pane ? Path.GetDirectoryName(pane.FilePath) ?? _root : _root;
 
 	/// <summary>Creates an empty file in a folder and opens it.</summary>
 	internal async Task CreateFileAsync(string folder, string name)

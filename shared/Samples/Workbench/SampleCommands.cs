@@ -89,6 +89,7 @@ internal sealed partial class SampleCommands : IDisposable
 			.. MenuCommands.Select(command => command.Descriptor),
 			openFile,
 			CreateRenameToCommand(),
+			operations.CreateSaveAsToCommand(),
 			.. edits.CreateCommands(),
 			.. queries.CreateCommands(),
 		]);
@@ -235,6 +236,29 @@ internal sealed partial class SampleCommands : IDisposable
 			throw new InvalidOperationException($"No command has the id of these key bindings: {string.Join(", ", unknown)}.");
 	}
 
+	// The command that opens a tab for a document that has no file yet. It answers the URI of the document, which the commands that act on a
+	// document accept as its path until a save as gives it a file.
+	private CommandDescriptor CreateNewFileCommand()
+	{
+		return CommandDescriptor
+			.Create<OpenedFile>(
+				SampleCommandIds.NewFile,
+				CommandKind.Action,
+
+				async (_, _) =>
+				{
+					SamplePane pane = await _tabs.NewUntitledAsync();
+					return new OpenedFile(pane.FilePath, pane.Title);
+				}
+			)
+			.WithTitle("New file")
+			.WithCategory("File")
+			.WithDescription(
+				"Opens a new untitled document in a tab and makes it the active document. It has no file, so the answer names it by an untitled URI, "
+					+ "which the other document commands take as the path. Give it a file with file.saveAsTo."
+			);
+	}
+
 	// The command that shows a file in a tab. It takes the file as an argument, so a key or the palette cannot run it, and the menu runs the
 	// preset of it that names the settings file. The explorer and the quick open run it with the file they picked.
 	private CommandDescriptor CreateOpenFileCommand()
@@ -378,9 +402,11 @@ internal sealed partial class SampleCommands : IDisposable
 #pragma warning disable IDE0200
 		return
 		[
+			new SampleCommand(Descriptor: CreateNewFileCommand(), Caption: "_New file", Menu: "_File", RunsAnywhere: true),
+
 			Command(
-				id: SampleCommandIds.NewFile,
-				caption: "_New file...",
+				id: SampleCommandIds.NewFileInFolder,
+				caption: "New file in _folder...",
 				menu: "_File",
 				run: () => RequestDialog(SampleDialogKind.NewFile, _entries.ActiveFolder()),
 				kind: CommandKind.Interactive,
@@ -409,6 +435,17 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			new SampleCommand(Descriptor: _operations.CreateSaveCommand(), Caption: "_Save", Menu: "_File", BeginsGroup: true, RunsAnywhere: true),
+
+			Command(
+				id: SampleCommandIds.SaveAs,
+				caption: "Sa_ve as...",
+				menu: "_File",
+				run: _operations.SaveAsWithPromptAsync,
+				kind: CommandKind.Interactive,
+				runsAnywhere: true,
+				availability: _tabs.FindNoDocumentReason
+			),
+
 			new SampleCommand(Descriptor: _operations.CreateSaveAllCommand(), Caption: "Save _all", Menu: "_File", RunsAnywhere: true),
 
 			Command<DocumentArguments, ChangedDocument>(

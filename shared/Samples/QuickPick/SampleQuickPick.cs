@@ -237,7 +237,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 		return tabs.ActivePane is { Session.Features.DocumentSymbols: { } provider } pane
 			? new SymbolDocumentDescriptor(
 				provider,
-				documentUri: DocumentUri.FromLocalPath(pane.FilePath),
+				documentUri: SampleDocuments.UriOf(pane.FilePath),
 				documentText: pane.Editor.Text,
 				target: new TextEditorNavigationTarget(pane.Editor)
 			)
@@ -263,7 +263,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 	}
 
 	private static IReadOnlyList<OpenTabDescriptor> ListOpenEditors(SampleTabs tabs) =>
-		[.. tabs.Panes.Select(pane => new OpenTabDescriptor(pane.Title, DocumentUri.FromLocalPath(pane.FilePath), pane.View.IsDirty) { Tag = pane })];
+		[.. tabs.Panes.Select(pane => new OpenTabDescriptor(pane.Title, SampleDocuments.UriOf(pane.FilePath), pane.View.IsDirty) { Tag = pane })];
 
 	private static void ActivateEditor(SampleTabs tabs, OpenTabDescriptor editor)
 	{

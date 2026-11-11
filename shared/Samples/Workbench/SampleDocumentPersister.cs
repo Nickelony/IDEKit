@@ -1,3 +1,4 @@
+using System.IO;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
@@ -47,12 +48,22 @@ internal sealed class SampleDocumentPersister
 	internal Func<IReadOnlyList<SamplePane>, Task<SampleSaveDecision>> DecideSaveAllAsync { get; set; } =
 		_ => Task.FromResult(SampleSaveDecision.Discard);
 
+	/// <summary>
+	/// Asks for the file that a document without one is saved as; the window shows the question, and without one no file is chosen.
+	/// </summary>
+	/// <remarks>
+	/// A save, a save all and the question of a closing tab route an untitled document here. The answer is a path, or <see langword="null"/> when
+	/// the person canceled, and the document stays untitled then.
+	/// </remarks>
+	internal Func<SamplePane, Task<string?>> ChooseSavePathAsync { get; set; } = _ => Task.FromResult<string?>(null);
+
 	/// <summary>Writes the pane's text to its file and makes it the baseline of the change markers.</summary>
 	/// <param name="pane">The pane whose document is saved.</param>
 	/// <param name="format">The encoding and the byte-order mark to save with, or <see langword="null"/> to keep those of the document.</param>
 	/// <returns><see langword="true"/> when the file was written; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// Saving the settings file applies its values. A save that fails reports the outcome and the failure code of the store.
+	/// Saving the settings file applies its values. A save that fails reports the outcome and the failure code of the store. A document without a
+	/// file is saved as the file that <see cref="ChooseSavePathAsync"/> answers.
 	/// </remarks>
 	internal async Task<bool> SaveAsync(SamplePane? pane, TextFileFormat? format = null)
 	{
@@ -70,6 +81,9 @@ internal sealed class SampleDocumentPersister
 	// Answers why the file was not written, or null when it was, so a caller chooses how the failure reaches the user.
 	internal async Task<string?> WriteAsync(SamplePane pane, TextFileFormat? format = null)
 	{
+		if (pane.IsUntitled)
+			return await WriteUntitledAsync(pane);
+
 		// A Markdown line that ends in two spaces breaks, so the trimming leaves Markdown alone.
 		if (_tabs.Settings.TrimTrailingWhitespace && pane.Session.Kind != SampleDocumentKind.Markdown)
 			pane.Session.Editing.TrimTrailingWhitespace();
@@ -102,6 +116,58 @@ internal sealed class SampleDocumentPersister
 		_statusBar.NotifyFormatChanged();
 
 		return null;
+	}
+
+	/// <summary>Writes the pane's text to a file that does not exist yet, and the document, with every tab that shows it, takes that file.</summary>
+	/// <param name="pane">The pane whose document is saved.</param>
+	/// <param name="path">The full path of the file to write.</param>
+	/// <returns>Why the file was not written, or <see langword="null"/> when it was.</returns>
+	/// <remarks>
+	/// The write is atomic and keeps the file of a document that had one, so only the new file holds the text. The tabs follow at once: their
+	/// title, path and language session are those of the new file when the call returns.
+	/// </remarks>
+	internal async Task<string?> WriteAsAsync(SamplePane pane, string path)
+	{
+		string title = pane.Title;
+		string newName = Path.GetFileName(path);
+
+		// A Markdown line that ends in two spaces breaks, so the trimming leaves Markdown alone.
+		if (_tabs.Settings.TrimTrailingWhitespace && SampleFiles.KindOf(path) != SampleDocumentKind.Markdown)
+			pane.Session.Editing.TrimTrailingWhitespace();
+
+		DocumentSaveAsResult? saved = await _documents.SaveAsAsync(pane.FilePath, path);
+
+		if (saved is not { Outcome: DocumentSaveAsOutcome.SavedAs, Snapshot: { } written })
+		{
+			_statusBar.NotifyFormatChanged();
+			return $"Could not save {title} as {newName}: {Describe(saved?.Outcome, saved?.Failure)}";
+		}
+
+		_tabs.FollowRenamedDocument(written.DocumentKey);
+
+		foreach (SamplePane view in _tabs.Panes.Where(view => view.View.DocumentKey == written.DocumentKey))
+			view.Session.LineStatus.MarkSaved(written.Content);
+
+		_statusBar.Report($"Saved {title} as {newName}");
+		_statusBar.NotifyFormatChanged();
+
+		return null;
+	}
+
+	/// <summary>Asks for a file and saves the active document as it, as the Save as command of the menu does.</summary>
+	/// <exception cref="CommandUnavailableException">No tab is open, or the file was not written.</exception>
+	/// <remarks>
+	/// A canceled question completes the command and changes nothing.
+	/// </remarks>
+	internal async Task SaveAsWithPromptAsync()
+	{
+		SamplePane pane = _tabs.RequirePane();
+
+		if (await ChooseSavePathAsync(pane) is not { } path)
+			return;
+
+		if (await WriteAsAsync(pane, path) is { } failure)
+			throw new CommandUnavailableException(failure);
 	}
 
 	/// <summary>Saves every document with unsaved changes, and answers the files it wrote.</summary>
@@ -226,6 +292,33 @@ internal sealed class SampleDocumentPersister
 			);
 	}
 
+	// The command that the Save as window runs once it has collected the file. The command that opens the window is Interactive, and this one is an
+	// Action that a script or an agent can run, because a command never opens a window itself.
+	internal CommandDescriptor CreateSaveAsToCommand()
+	{
+		return CommandDescriptor
+			.Create<SaveAsToArguments, SavedFile>(
+				SampleCommandIds.SaveAsTo,
+				CommandKind.Action,
+
+				async (arguments, _, _) =>
+				{
+					SamplePane pane = _tabs.RequireDocument(arguments.Path);
+
+					if (await WriteAsAsync(pane, _tabs.ResolvePath(arguments.ToPath)) is { } failure)
+						throw new CommandUnavailableException(failure);
+
+					return new SavedFile(pane.FilePath, _documents.GetVersion(pane.FilePath));
+				}
+			)
+			.WithTitle("Save as to")
+			.WithCategory("File")
+			.WithDescription(
+				"Writes an open document to a new file, and the document takes that file: its tab, path and language features follow. Call it to give an untitled "
+					+ "document a file, and read the path from the answer. The file must not exist, and a failure is unavailable, with the reason."
+			);
+	}
+
 	internal CommandDescriptor CreateSaveAllCommand()
 	{
 		return CommandDescriptor
@@ -277,7 +370,19 @@ internal sealed class SampleDocumentPersister
 
 		_tabs.RemovePane(pane);
 
+		// An untitled document has nothing to reopen, so its last tab takes the document away, and its name is free again.
+		if (isLastView && pane.IsUntitled)
+			await _documents.ReleaseAsync(pane.FilePath);
+
 		return null;
+	}
+
+	// An untitled document is saved as the file the window chooses for it; with no choice it stays untitled and the tab stays open.
+	private async Task<string?> WriteUntitledAsync(SamplePane pane)
+	{
+		return await ChooseSavePathAsync(pane) is { } path
+			? await WriteAsAsync(pane, path)
+			: $"Could not save {pane.Title}: no file was chosen. Run {SampleCommandIds.SaveAsTo} with a path to give it one.";
 	}
 
 	private void ApplyDiskText(string path, string text)

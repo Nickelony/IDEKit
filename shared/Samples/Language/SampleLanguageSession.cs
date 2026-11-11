@@ -47,7 +47,7 @@ internal sealed class SampleLanguageSession : IDisposable
 	{
 		_editor = editor;
 		_features = features;
-		_documentUri = DocumentUri.FromLocalPath(documentId);
+		_documentUri = SampleDocuments.UriOf(documentId);
 		_theme = theme;
 		_logger = logger;
 

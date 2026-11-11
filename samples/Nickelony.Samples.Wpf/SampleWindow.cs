@@ -89,6 +89,7 @@ internal sealed class SampleWindow : Window
 
 		Workbench.Persister.DecideSaveAsync = DecideSaveAsync;
 		Workbench.Persister.DecideSaveAllAsync = DecideSaveAllAsync;
+		Workbench.Persister.ChooseSavePathAsync = ChooseSavePathAsync;
 		Workbench.AgentBridge.ApproveAsync = ApproveAgentRunAsync;
 
 		Subscribe();
@@ -567,7 +568,9 @@ internal sealed class SampleWindow : Window
 			if (_tabItems.TryGetValue(pane, out TabItem? tab))
 				(_tabsBeside.Items.Contains(tab) ? _tabsBeside : _tabs).SelectedItem = tab;
 
-			RevealInExplorer(pane.FilePath);
+			// A document without a file is in no folder.
+			if (!pane.IsUntitled)
+				RevealInExplorer(pane.FilePath);
 		}
 
 		ShowCaret();
@@ -962,6 +965,21 @@ internal sealed class SampleWindow : Window
 				_ => SampleSaveDecision.Cancel,
 			}
 		);
+	}
+
+	// A document without a file is saved in the open folder, and a file keeps its folder; the name is the one the tab shows.
+	private Task<string?> ChooseSavePathAsync(SamplePane pane)
+	{
+		string folder = pane.IsUntitled ? Workbench.Files.Root : Path.GetDirectoryName(pane.FilePath) ?? Workbench.Files.Root;
+
+		string? name = new SampleInputWindow(
+			title: "Save as",
+			prompt: $"File name in {Path.GetFileName(folder)}",
+			accept: "_Save",
+			initialText: SampleDocuments.DisplayNameOf(pane.FilePath)
+		).Ask(this)?.Trim();
+
+		return Task.FromResult(string.IsNullOrEmpty(name) ? null : Path.Combine(folder, name));
 	}
 
 	private async Task OpenAsync(SampleDialogKind dialog, string? path)

@@ -124,7 +124,8 @@ public sealed class SampleCommandTests
 				foreach (
 					string id in new[]
 					{
-						SampleCommandIds.NewFile,
+						SampleCommandIds.NewFileInFolder,
+						SampleCommandIds.SaveAs,
 						SampleCommandIds.Rename,
 						SampleCommandIds.FindAndReplace,
 						SampleCommandIds.KeyBindings,
@@ -141,7 +142,9 @@ public sealed class SampleCommandTests
 				foreach (
 					string id in new[]
 					{
+						SampleCommandIds.NewFile,
 						SampleCommandIds.Save,
+						SampleCommandIds.SaveAsTo,
 						SampleCommandIds.Format,
 						SampleCommandIds.ToggleTheme,
 						SampleCommandIds.OpenFile,

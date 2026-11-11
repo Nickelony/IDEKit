@@ -1,4 +1,3 @@
-using System.IO;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 #else
@@ -16,9 +15,15 @@ namespace Nickelony.Samples;
 /// <param name="Instance">Which view of the document the pane is: the first one, or a later one that a split opened.</param>
 internal sealed record SamplePane(TextEditor Editor, SampleEditorSession Session, EditorDocumentView View, int Instance = 1)
 {
-	/// <summary>The local path of the file the editor shows, which follows a rename.</summary>
+	/// <summary>
+	/// The local path of the file the editor shows, or the URI of its untitled document, which follows a rename and a save as.
+	/// </summary>
 	internal string FilePath => Session.DocumentId;
 
-	/// <summary>The file name, which the tab header shows, with the number of the view for a split.</summary>
-	internal string Title => Instance == 1 ? Path.GetFileName(FilePath) : $"{Path.GetFileName(FilePath)} ({Instance})";
+	/// <summary>Whether the editor shows a document that has no file yet.</summary>
+	internal bool IsUntitled => SampleDocuments.IsUntitled(FilePath);
+
+	/// <summary>The file name or the name of the untitled document, which the tab header shows, with the number of the view for a split.</summary>
+	internal string Title =>
+		Instance == 1 ? SampleDocuments.DisplayNameOf(FilePath) : $"{SampleDocuments.DisplayNameOf(FilePath)} ({Instance})";
 }

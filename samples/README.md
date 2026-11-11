@@ -76,6 +76,7 @@ A right-click in an editor offers the language commands of the menus.
 | --- | --- | --- | --- |
 | Opening and saving through the view coordinator, with a question for unsaved changes on close | Edit a tab, then close it | [`Documents/SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs), [`Documents/EditorDocumentView`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/EditorDocumentView.cs) | `DocumentViewCoordinator`, `DocumentTextViewBase`, `PublishPendingEditsAsync` |
 | Two editors of one document, kept in step | Choose **View > Split editor**, then type in either one | [`Workbench/SampleTabs`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleTabs.cs) | `DocumentViewCoordinator.OpenWithViewAsync` |
+| An untitled document: a tab with no file that splits like any other, takes the file of a save or a save as, and asks about its unsaved text on close | Choose **File > New file** (Ctrl+N), type, split the tab, then choose **File > Save as** and name the file: both tabs take its name; or close the changed tab and answer the question | [`Workbench/SampleTabs`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleTabs.cs), [`Workbench/SampleDocumentPersister`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleDocumentPersister.cs) | `IDocumentStore.CreateUntitled`, `DocumentViewCoordinator.AttachViewAsync`, `SaveAsAsync` |
 | One language-server copy of a document however many tabs show it | Start the Lua server, split a Lua tab, close the first tab, then type an error in the other; its diagnostic still updates | [`Workbench/SampleServerSet`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleServerSet.cs), [`Documents/SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) | `DocumentSynchronizer` |
 | A save that the language server hears of | Start the Lua server, open a second Lua file that calls a global the first one defines, rename the global in the first file, then choose **File > Save**; the server diagnoses the second file a few seconds later, and a change without a save does not make it | [`Documents/SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) | `DocumentSynchronizer`, `IDocumentSynchronizationTarget.SaveDocument` |
 | A Markdown preview as a read-only view of the document | Open `README.md` and choose **View > Open preview** | [`Documents/MarkdownPreviewView`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/MarkdownPreviewView.cs) | `IDocumentView`, `MarkdownRenderer` |
@@ -84,6 +85,9 @@ A right-click in an editor offers the language commands of the menus.
 | Reloading a file that changed on disk | Change `sample.lua` in another editor | [`Documents/SampleFileReloader`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleFileReloader.cs) | `FileWatchSupervisor`, `FileReloadCoordinator`, `DocumentViewReloadHooksFactory` |
 
 Split views and previews open in a second editor group beside the first, so an edit shows in both at once.
+
+The Lua and Roslyn profiles list the `file` scheme only, so a language server hears of an untitled document when a save
+as gives it a file, and not before.
 
 ### Editing and the workbench
 

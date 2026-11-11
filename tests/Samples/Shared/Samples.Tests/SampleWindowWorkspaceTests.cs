@@ -1,4 +1,5 @@
 using System.IO;
+using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.KeyBindings;
 #if AVALONIAEDIT
 using Avalonia.Media;
@@ -505,6 +506,42 @@ public sealed class SampleWindowWorkspaceTests
 				Assert.AreEqual(message, SampleWindowTestHelpers.StatusLineToolTip(window));
 
 				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task SaveAs_OfAnUntitledTab_SelectsTheNewFileInTheExplorer_AndLeavesOneTab()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWindowAsync(
+			directory,
+
+			async window =>
+			{
+				string? selected = SampleWindowTestHelpers.SelectedExplorerPath(window);
+				int tabs = window.Workbench.Tabs.Panes.Count;
+				string path = Path.Combine(directory.Path, "fresh.lua");
+
+				CommandRunResult created = await window.Workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.NewFile));
+				SamplePane pane = window.Workbench.Tabs.Panes.Find(created.ReadValue<OpenedFile>()!.Path)!;
+
+				// An untitled document is in no folder, so the explorer keeps its selection.
+				Assert.AreEqual(selected, SampleWindowTestHelpers.SelectedExplorerPath(window));
+				Assert.AreSame(pane, window.Workbench.Tabs.ActivePane);
+
+				pane.Editor.Text = "print(1)";
+
+				CommandRunResult saved = await window.Workbench.Commands.Runner.RunAsync(
+					CommandRunRequest.Create(SampleCommandIds.SaveAsTo, new SaveAsToArguments(path))
+				);
+
+				Assert.AreEqual(CommandRunOutcome.Completed, saved.Outcome, saved.Message);
+				Assert.AreEqual(path, pane.FilePath);
+				Assert.AreEqual("fresh.lua", pane.Title);
+				Assert.AreEqual(tabs + 1, window.Workbench.Tabs.Panes.Count);
+				Assert.AreEqual(path, SampleWindowTestHelpers.SelectedExplorerPath(window));
 			}
 		);
 	}

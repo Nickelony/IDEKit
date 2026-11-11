@@ -113,13 +113,16 @@ internal sealed class SampleTabsPersister
 		StringComparer comparer = _files.State.PathComparison.Comparer;
 		List<string> keys = [];
 
-		foreach (SamplePane pane in _tabs.Panes)
+		foreach (SamplePane pane in _tabs.Panes.Where(pane => !pane.IsUntitled))
 		{
 			if (_files.State.TryGetKey(pane.FilePath, out string key) && !keys.Contains(key, comparer))
 				keys.Add(key);
 		}
 
-		string? active = _tabs.ActivePane is { } activePane && _files.State.TryGetKey(activePane.FilePath, out string activeKey) ? activeKey : null;
+		string? active =
+			_tabs.ActivePane is { IsUntitled: false } activePane && _files.State.TryGetKey(activePane.FilePath, out string activeKey)
+				? activeKey
+				: null;
 
 		return new SampleTabsState(SampleTabsState.CurrentVersion, keys, active);
 	}

@@ -175,6 +175,9 @@ internal sealed class SamplePanels
 	// A file outside the sample folder keeps its full path.
 	private string DisplayName(string path)
 	{
+		if (SampleDocuments.IsUntitled(path))
+			return SampleDocuments.DisplayNameOf(path);
+
 		return LocalPath.TryGetRelativePathWithSlashes(
 			normalizedPath: path,
 			normalizedDirectory: _root,
