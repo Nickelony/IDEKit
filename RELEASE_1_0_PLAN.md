@@ -227,7 +227,9 @@ binding surface and a sample.
 ### Phase 4 - The editing experience
 
 - [ ] **4.1 (EDITOR-19)** Carry semantic tokens through edits and redraw only what changed (the carry half).
-- [ ] **4.2 (EDITOR-147)** Keep the TextMate colors of an edited line until the new pass lands. Status: not started.
+- [x] **4.2 (EDITOR-147)** Keep the TextMate colors of an edited line until the new pass lands. Status: closed
+  without a change, as the entry allows (`14ce88e65`): a probe in the paint path of the WPF sample saw
+  no invalid line painted while typing, on Enter, or on opening a block comment, also under a heavy CPU load.
 - [x] **4.3 new** Bracket-pair colors and the matching-bracket highlight. Status: `6b48de7e7`.
 - [x] **4.4 new** Indent guides, with the active scope's guide marked. Status: `d2b55bdd9` (the renderer existed;
   this adds the active scope's guide).
