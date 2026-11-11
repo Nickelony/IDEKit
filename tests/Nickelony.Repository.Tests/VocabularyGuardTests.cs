@@ -57,8 +57,6 @@ public sealed class VocabularyGuardTests
 				"Side"
 			),
 
-			.. Nouns("The editor term for the changes a rename shows before the edit applies, which no suffix of the table names.", "Preview"),
-
 			.. Nouns(
 				"The parts of a Windows executable that the icon packages read and rewrite, named as the PE format names them: an icon image, and a directory and a leaf of the resource tree.",
 				"Directory",
@@ -100,7 +98,7 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
-				"The parts of a tree list view: the neutral form of an event of a toolkit, the layer drawn over the rows, the preview that follows the pointer, the elements of one row, and the point of the native cursor.",
+				"The parts of a tree list view: the neutral form of an event of a toolkit, the layer drawn over the rows, the preview that follows the pointer and the editor term for the changes a rename shows before the edit applies, the elements of one row, and the point of the native cursor.",
 				"Input",
 				"Overlay",
 				"Point",
