@@ -776,17 +776,6 @@ guide.
 Done when both bindings ship the factory, the sample uses it, and a test pins the subscription, the disposal and the
 document swap.
 
-### EDITOR-24 - In-place code-action menu refresh
-**P3 · feature**
-
-A newer publish closes an open menu (newest-evaluation-wins). Closing is the safe default and stays the
-default. Re-opening the menu in place with refreshed items, preserving the anchor and the user's position, is
-a UX refinement behind an opt-in option on `CodeActionMenuOptions`, to consider only if a host reports the
-close as disruptive.
-
-Done when the opt-in option refreshes an open menu in place, and a menu without it still closes on a newer
-publish, covered by a test.
-
 ### EDITOR-29 - Optional document cache
 **P4 · perf · measurement-gated**
 

@@ -62,6 +62,7 @@ public sealed class CodeActionPresenter : IDisposable
 
 	// The action set the open menu was created for; compared by reference, because every publish creates a new snapshot.
 	private IReadOnlyList<CodeAction>? _shownActions;
+	private Point? _shownAnchor;
 	private bool _isDisposed;
 
 	/// <param name="textArea">The text area the margin and the menu belong to.</param>
@@ -205,6 +206,7 @@ public sealed class CodeActionPresenter : IDisposable
 		bool opened = _menu.TryOpen(actions, anchor, invoked: InvokeAction);
 
 		_shownActions = opened ? actions : null;
+		_shownAnchor = opened ? anchor : null;
 
 		// A host hook that runs while the menu opens can replace or clear the controller's set before the menu is tracked, which the change
 		// handler cannot see, so the opened menu is checked against the current set once more.
@@ -290,7 +292,18 @@ public sealed class CodeActionPresenter : IDisposable
 			return;
 
 		if (_menu.IsOpen && !ReferenceEquals(_shownActions, _controller.Actions))
-			_menu.Close();
+		{
+			if (_menuOptions.RefreshesOpenMenu && _controller.HasActions && _shownAnchor is { } anchor)
+			{
+				// The refreshed set opens where the stale one was, so the menu keeps its place and only its items change.
+				_menu.Close();
+				_ = TryOpenMenu(GetIndicatorLineNumber(), anchor);
+			}
+			else
+			{
+				_menu.Close();
+			}
+		}
 
 		// A closed menu presents no set, whether it closed by itself or this call closed it, so the presenter releases the set and its payloads.
 		if (!_menu.IsOpen)

@@ -913,6 +913,10 @@ is customizable through `CodeActionMenuHooks.ConfigureMenu`, and each created it
 returns it from `CodeActionPresentationOptions.MenuFactory`; the presenter then drives that menu in place of the
 context menu, keeps the anchoring and the stale-set closing, and disposes it with the presenter.
 
+A newer published set closes an open menu by default, because its items present the older set. A host that finds the
+close disruptive sets `CodeActionMenuOptions.RefreshesOpenMenu`: the presenter then re-opens the menu at the same
+anchor with the new items, and a set that is empty still closes it.
+
 The margin's left-press gesture is the library default: a host that owns the gesture sets
 `CodeActionMargin.OpensOnLeftClick` to `false` and opens the menu itself. `CodeActionMargin.IndicatorPressed`
 reports the line, the margin position and the menu anchor of each press on the indicator in an

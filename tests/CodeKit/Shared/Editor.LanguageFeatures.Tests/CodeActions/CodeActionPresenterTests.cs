@@ -473,6 +473,56 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
+	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_ReopensTheMenuAtTheSameAnchorWithTheNewItems()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		ContextMenu staleMenu = host.Menus[^1];
+		var staleOffsets = new Point(staleMenu.HorizontalOffset, staleMenu.VerticalOffset);
+		CodeAction replacement = CodeActionPresenterTestHost.CreateItem("Extract expression");
+
+		host.RequestCodeActionsAsync = (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([replacement]);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		Assert.IsTrue(presenter.IsMenuOpen);
+
+		ContextMenu refreshed = host.Menus[^1];
+
+		Assert.AreEqual(staleOffsets, new Point(refreshed.HorizontalOffset, refreshed.VerticalOffset));
+		Assert.AreSame(replacement, controller.Actions[0]);
+	}
+
+	[TestMethod]
+	public void RequestAsync_EmptyResultWithRefreshesOpenMenu_StillClosesTheOpenMenu()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		host.RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([]);
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		Assert.IsFalse(presenter.IsMenuOpen);
+	}
+
+	[TestMethod]
 	public void RequestAsync_EmptyResult_ClosesTheOpenMenu()
 	{
 		using var host = new CodeActionPresenterTestHost

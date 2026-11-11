@@ -59,5 +59,14 @@ public sealed record CodeActionMenuOptions
 		init => _marginAnchorYOffset = NumericValidation.FiniteNonNegative(value, nameof(MarginAnchorYOffset));
 	}
 
+	/// <summary>
+	/// Whether a newer published set of actions re-opens an open menu in place, at the same anchor,
+	/// instead of closing it; defaults to <see langword="false"/>, so a newer set closes the menu.
+	/// </summary>
+	/// <remarks>
+	/// A menu that the new set empties closes either way. The refreshed menu starts with no highlighted item.
+	/// </remarks>
+	public bool RefreshesOpenMenu { get; init; }
+
 	public static CodeActionMenuOptions Default { get; } = new();
 }

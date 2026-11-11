@@ -11,6 +11,9 @@ public sealed class CodeActionMenuOptionsTests
 	public void Default_PinsTheThreeHundredTwentyUnitMenuCap() => Assert.AreEqual(320.0, CodeActionMenuOptions.Default.MaxHeight);
 
 	[TestMethod]
+	public void Default_ClosesAnOpenMenuOnANewerSet() => Assert.IsFalse(CodeActionMenuOptions.Default.RefreshesOpenMenu);
+
+	[TestMethod]
 	public void MaxHeight_Negative_Throws() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CodeActionMenuOptions.Default with { MaxHeight = -1.0 });
 

@@ -63,6 +63,8 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.MarginAnchorYOffset.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.MaxHeight.get -> double
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.MaxHeight.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.RefreshesOpenMenu.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.RefreshesOpenMenu.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.CaretOffset.get -> int
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.CodeActionSelection(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, Nickelony.CodeKit.Text.TextRange range) -> void
