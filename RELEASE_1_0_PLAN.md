@@ -276,10 +276,14 @@ binding surface and a sample.
 
 - [x] **5.1 (EDITOR-135)** The find controller and the find bar. Status: `3389d58cd` (`FindController` in
   `Nickelony.CodeKit.Editor`; a `FindBar` and a `FindMatchRenderer` in each binding over one shared body; the
-  samples show the bar in place of the find window, and a drive of both heads showed the highlights, the counter,
-  replace and the selection scope).
+  samples show the bar in place of the find window, and a drive of both heads showed the highlights, the
+  counter, replace and the selection scope).
 - [ ] **5.2 (WS-50)** Find in files.
-- [ ] **5.3 (EDITOR-133, EDITOR-134)** The overview ruler and the minimap.
+- [x] **5.3 (EDITOR-133, EDITOR-134)** The overview ruler and the minimap. Status: `e2b2c41e4`
+  (`OverviewRuler` in each binding over one shared body, `OverviewRulerOperations` and `MinimapSurface` in
+  `Nickelony.CodeKit.Editor`, and `TextMateHighlightingSession` as the color source of the minimap; the samples
+  show both, and a drive of both heads showed the marks by lane, the colored minimap, a click on the strip
+  scrolling the editor and a drag on the minimap).
 - [ ] **5.4 (V2-6, D8)** The diff and merge package, with an intra-line word diff.
 - [ ] **5.5 (WS-56, WS-24)** An editor-backed document view in each binding; per-view dispatch affinity.
 - [ ] **5.6 (WS-49, WS-66)** Commit the unattached documents an apply changed; connect a file-change batch to
