@@ -148,10 +148,9 @@ CodeKit:
 - [x] **1.10 (INTEL-3, INTEL-4, INTEL-5)** Snippet-expander pluggability; the outline builder factory; the
   unset state of `InsertText` and `FilterText`. Status: `4a0dfb9c` (INTEL-5), `95687b4b` (INTEL-4), `a94a519e`
   (INTEL-3).
-- [ ] **1.11 (WS-29, WS-23, WS-11, WS-17)** The async view contract as the contract, not a sibling; the
-  view-issue reason; store-level document defaults; `IDocumentFileSystem.CreateDirectoryAsync`. Status: WS-23
-  (`4b84a260`), WS-11 (`4343c306`) and WS-17 (`fcdcaa04`) are done; WS-29 is open, specified in its entry, and
-  runs in the main tree after 1.1.
+- [x] **1.11 (WS-29, WS-23, WS-11, WS-17)** The async view contract as the contract, not a sibling; the
+  view-issue reason; store-level document defaults; `IDocumentFileSystem.CreateDirectoryAsync`. Status:
+  `4b84a260` (WS-23), `4343c306` (WS-11), `fcdcaa04` (WS-17), `813f2954` (WS-29).
 
 Toolkit:
 
