@@ -91,7 +91,7 @@ jobs:
           dotnet build tests/Toolkit/Nickelony.Toolkit.UserPipes.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileAssociation.Tests
-          dotnet build tests/Toolkit/Nickelony.Toolkit.ExecutableIcons.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.Icons.Tests
           dotnet build tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Tests
           dotnet build tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests
           dotnet build tests/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Tests
@@ -231,9 +231,9 @@ jobs:
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.FileAssociation.Tests --no-build --filter "$TEST_FILTER"
 
-      - name: Test ExecutableIcons
+      - name: Test Icons
         if: success() || failure()
-        run: dotnet test tests/Toolkit/Nickelony.Toolkit.ExecutableIcons.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.Icons.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Localization
         if: success() || failure()

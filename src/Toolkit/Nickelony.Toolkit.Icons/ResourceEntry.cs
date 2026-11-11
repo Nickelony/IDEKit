@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.ExecutableIcons;
+namespace Nickelony.Toolkit.Icons;
 
 /// <summary>One entry of a resource directory: a sub-directory, or a payload at the last level.</summary>
 internal sealed class ResourceEntry

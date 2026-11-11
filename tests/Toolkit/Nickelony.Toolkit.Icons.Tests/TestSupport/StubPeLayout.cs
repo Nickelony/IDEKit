@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.ExecutableIcons.Tests;
+namespace Nickelony.Toolkit.Icons.Tests;
 
 /// <summary>Chooses the optional parts of a built PE image.</summary>
 internal sealed class StubPeLayout

@@ -365,7 +365,7 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   [single-instance gate](SingleInstanceGuide.md) of `Nickelony.Toolkit.SingleInstance` build their pipes with it, so the
   rule that admits one user exists once.
 - The association of a file extension with an application for the current user is in `Nickelony.Toolkit.FileAssociation`,
-  and the application icon of a Windows executable is read and replaced in `Nickelony.Toolkit.ExecutableIcons`; the
+  and the application icon of a Windows executable is read and replaced in `Nickelony.Toolkit.Icons`; the
   [shell integration guide](ShellIntegrationGuide.md) owns both. They are two packages because a host that sets an
   association takes no PE parser, and a host that replaces an icon takes no registry or desktop-entry code.
 - The exclusion of files and folders by gitignore-like globs and the walk of the files below a root folder are in

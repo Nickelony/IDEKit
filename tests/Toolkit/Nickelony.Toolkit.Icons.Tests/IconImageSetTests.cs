@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.ExecutableIcons.Tests;
+namespace Nickelony.Toolkit.Icons.Tests;
 
 /// <summary>Covers the construction rules of an icon and the choice of the image to show at a size.</summary>
 [TestClass]

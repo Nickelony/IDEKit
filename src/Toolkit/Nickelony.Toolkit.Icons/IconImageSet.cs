@@ -1,6 +1,6 @@
 using System.Collections;
 
-namespace Nickelony.Toolkit.ExecutableIcons;
+namespace Nickelony.Toolkit.Icons;
 
 /// <summary>The images of one icon, in the order the icon stores them.</summary>
 public sealed class IconImageSet : IReadOnlyList<IconImage>

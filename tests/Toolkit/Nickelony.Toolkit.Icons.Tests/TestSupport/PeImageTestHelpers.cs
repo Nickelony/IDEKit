@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Reflection.PortableExecutable;
 
-namespace Nickelony.Toolkit.ExecutableIcons.Tests;
+namespace Nickelony.Toolkit.Icons.Tests;
 
 /// <summary>Builds small PE32+ images with a known layout and reads their parts back, so a rewrite can be checked byte by byte.</summary>
 internal static class PeImageTestHelpers

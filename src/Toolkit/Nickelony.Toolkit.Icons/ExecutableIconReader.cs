@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.ExecutableIcons;
+namespace Nickelony.Toolkit.Icons;
 
 /// <summary>Reads the application icon of a Windows executable from its resources, on any platform.</summary>
 /// <remarks>

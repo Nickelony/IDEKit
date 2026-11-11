@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Nickelony.Toolkit.ExecutableIcons.Tests;
+namespace Nickelony.Toolkit.Icons.Tests;
 
 /// <summary>Covers real Windows executables, which carry the resource layouts of a linker and not those of a test image.</summary>
 [TestClass]

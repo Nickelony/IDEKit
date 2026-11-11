@@ -1,0 +1,25 @@
+﻿#nullable enable
+Nickelony.Toolkit.Icons.ExecutableIconReader
+Nickelony.Toolkit.Icons.ExecutableIconWriter
+Nickelony.Toolkit.Icons.IconFileCodec
+Nickelony.Toolkit.Icons.IconImage
+Nickelony.Toolkit.Icons.IconImage.BitsPerPixel.get -> int
+Nickelony.Toolkit.Icons.IconImage.Data.get -> System.ReadOnlyMemory<byte>
+Nickelony.Toolkit.Icons.IconImage.Height.get -> int
+Nickelony.Toolkit.Icons.IconImage.IconImage(int width, int height, int bitsPerPixel, System.ReadOnlyMemory<byte> data) -> void
+Nickelony.Toolkit.Icons.IconImage.IsPng.get -> bool
+Nickelony.Toolkit.Icons.IconImage.Width.get -> int
+Nickelony.Toolkit.Icons.IconImageSet
+Nickelony.Toolkit.Icons.IconImageSet.Count.get -> int
+Nickelony.Toolkit.Icons.IconImageSet.FindBestFit(int size) -> Nickelony.Toolkit.Icons.IconImage!
+Nickelony.Toolkit.Icons.IconImageSet.GetEnumerator() -> System.Collections.Generic.IEnumerator<Nickelony.Toolkit.Icons.IconImage!>!
+Nickelony.Toolkit.Icons.IconImageSet.IconImageSet(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.Icons.IconImage!>! images) -> void
+Nickelony.Toolkit.Icons.IconImageSet.this[int index].get -> Nickelony.Toolkit.Icons.IconImage!
+static Nickelony.Toolkit.Icons.ExecutableIconReader.Read(System.ReadOnlySpan<byte> image) -> Nickelony.Toolkit.Icons.IconImageSet?
+static Nickelony.Toolkit.Icons.ExecutableIconReader.Read(string! path) -> Nickelony.Toolkit.Icons.IconImageSet?
+static Nickelony.Toolkit.Icons.ExecutableIconWriter.Replace(System.ReadOnlySpan<byte> image, Nickelony.Toolkit.Icons.IconImageSet! icon) -> byte[]!
+static Nickelony.Toolkit.Icons.ExecutableIconWriter.ReplaceAsync(string! path, Nickelony.Toolkit.Icons.IconImageSet! icon, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Nickelony.Toolkit.Icons.IconFileCodec.Decode(System.ReadOnlySpan<byte> icoBytes) -> Nickelony.Toolkit.Icons.IconImageSet!
+static Nickelony.Toolkit.Icons.IconFileCodec.Encode(Nickelony.Toolkit.Icons.IconImageSet! images) -> byte[]!
+static Nickelony.Toolkit.Icons.IconImage.MaxSize.get -> int
+static Nickelony.Toolkit.Icons.IconImageSet.MaxCount.get -> int

@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Nickelony.Toolkit.ExecutableIcons;
+namespace Nickelony.Toolkit.Icons;
 
 /// <summary>Builds an <see cref="IconImage"/> from the directory fields of an ICO file or of a group icon resource.</summary>
 internal static class IconImageFactory

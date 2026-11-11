@@ -52,12 +52,12 @@ public sealed class PublicCollectionGuardTests
 		"public collections",
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.ExecutableIcons/ExecutableIconWriter.cs: ExecutableIconWriter.Replace",
+			"src/Toolkit/Nickelony.Toolkit.Icons/ExecutableIconWriter.cs: ExecutableIconWriter.Replace",
 			"The method hands the caller the bytes of a new file in an array that the caller owns."
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.ExecutableIcons/IconFileCodec.cs: IconFileCodec.Encode",
+			"src/Toolkit/Nickelony.Toolkit.Icons/IconFileCodec.cs: IconFileCodec.Encode",
 			"The method hands the caller the bytes of a new file in an array that the caller owns."
 		),
 

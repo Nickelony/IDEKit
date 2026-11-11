@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.ExecutableIcons.Tests;
+namespace Nickelony.Toolkit.Icons.Tests;
 
 /// <summary>Covers which icon the reader returns and how it refuses what is no executable.</summary>
 [TestClass]

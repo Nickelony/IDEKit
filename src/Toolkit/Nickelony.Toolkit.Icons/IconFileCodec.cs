@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Nickelony.Toolkit.ExecutableIcons;
+namespace Nickelony.Toolkit.Icons;
 
 /// <summary>Converts an <see cref="IconImageSet"/> to and from the bytes of an ICO file.</summary>
 public static class IconFileCodec

@@ -1,7 +1,7 @@
 # Shell integration guide
 
 `Nickelony.Toolkit.FileAssociation` associates a file extension with an application for the current user, and
-`Nickelony.Toolkit.ExecutableIcons` reads and replaces the application icon of a Windows executable. Neither needs
+`Nickelony.Toolkit.Icons` reads and replaces the application icon of a Windows executable. Neither needs
 administrator rights, and neither calls `System.Drawing.Common`. This guide owns the per-platform behavior of the
 association and the rewrite rules of the icon.
 
@@ -93,7 +93,7 @@ plist. `GetAssociatedExecutable` returns `null`, because macOS offers no query b
 ## Executable icons
 
 ```csharp
-using Nickelony.Toolkit.ExecutableIcons;
+using Nickelony.Toolkit.Icons;
 
 IconImageSet? icon = ExecutableIconReader.Read(@"C:\Games\PLAY.exe");
 IconImage image = icon!.FindBestFit(48);

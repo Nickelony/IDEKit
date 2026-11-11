@@ -98,27 +98,27 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.ExecutableIcons: ExecutableIconReader",
+			"Toolkit.Icons: ExecutableIconReader",
 			"scenario: A launcher tool shows the icon of a game executable by reading its images from the file (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.ExecutableIcons: ExecutableIconWriter",
+			"Toolkit.Icons: ExecutableIconWriter",
 			"scenario: A project setup tool stamps the icon of a game onto the launcher executable it copies into a project (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.ExecutableIcons: IconFileCodec",
+			"Toolkit.Icons: IconFileCodec",
 			"scenario: A host converts the images of an executable to an .ico file, or reads an .ico file to stamp onto one (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.ExecutableIcons: IconImage",
+			"Toolkit.Icons: IconImage",
 			"scenario: A host decodes the PNG or bitmap bytes of one image of an icon with the imaging library it already uses (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.ExecutableIcons: IconImageSet",
+			"Toolkit.Icons: IconImageSet",
 			"scenario: A host picks the image of an icon that fits a size, or lists every image of it (ShellIntegrationGuide)."
 		),
 

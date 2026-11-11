@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.AtomicFiles;
 
-namespace Nickelony.Toolkit.ExecutableIcons;
+namespace Nickelony.Toolkit.Icons;
 
 /// <summary>Replaces the application icon of a Windows executable by rewriting its resource section, on any platform.</summary>
 /// <remarks>

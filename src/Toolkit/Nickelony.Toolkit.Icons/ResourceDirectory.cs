@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
-namespace Nickelony.Toolkit.ExecutableIcons;
+namespace Nickelony.Toolkit.Icons;
 
 /// <summary>A directory of the resource tree of a PE image, which has three levels: the type, the name and the language.</summary>
 /// <remarks>

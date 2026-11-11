@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.ExecutableIcons;
+namespace Nickelony.Toolkit.Icons;
 
 /// <summary>One image of an icon, stored the way an ICO file and a PE resource store it.</summary>
 /// <remarks>

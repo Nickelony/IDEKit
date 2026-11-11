@@ -1,8 +1,8 @@
-# Nickelony.Toolkit.ExecutableIcons
+# Nickelony.Toolkit.Icons
 
 **Reads and replaces the application icon of a Windows executable** on any platform, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: the images come back as the bytes of an ICO file, and a replacement rewrites the resource section of the PE image in managed code, so there is no `System.Drawing.Common` reference and no Windows API call.
 
-[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.ExecutableIcons.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.ExecutableIcons)
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Icons.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Icons)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
@@ -11,11 +11,11 @@ The package parses the PE image itself, so it also reads an executable that was 
 ## Getting started
 
 ```sh
-dotnet add package Nickelony.Toolkit.ExecutableIcons --prerelease
+dotnet add package Nickelony.Toolkit.Icons --prerelease
 ```
 
 ```csharp
-using Nickelony.Toolkit.ExecutableIcons;
+using Nickelony.Toolkit.Icons;
 
 // Read: pick the image for a size, or write the whole icon as an .ico file.
 IconImageSet? icon = ExecutableIconReader.Read(@"C:\Games\PLAY.exe");

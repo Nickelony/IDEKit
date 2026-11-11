@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Nickelony.Toolkit.ExecutableIcons;
+namespace Nickelony.Toolkit.Icons;
 
 /// <summary>Reads and replaces the application icon in the resource tree of a PE image.</summary>
 /// <remarks>
