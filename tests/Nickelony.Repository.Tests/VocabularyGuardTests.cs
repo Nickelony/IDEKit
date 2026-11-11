@@ -68,6 +68,7 @@ public sealed class VocabularyGuardTests
 				"The Win32 structures that the shell lookup of a file icon fills or passes, named for the Windows structure: the file information of the shell, the icon information and the header of a bitmap.",
 				"Info"
 			),
+
 			.. Nouns("The domain's own term for the lookup of translated strings, as IStringLocalizer names it.", "Localizer"),
 			.. Nouns("What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.", "Recorder"),
 
