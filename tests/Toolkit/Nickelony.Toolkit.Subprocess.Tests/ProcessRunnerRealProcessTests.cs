@@ -261,37 +261,43 @@ public sealed class ProcessRunnerRealProcessTests
 	public void Run_RedirectedOutputExceedingPipeBuffer_DrainsWhileRunningAndReturnsFullOutput()
 	{
 		// A child writing more than the operating-system pipe buffer (4-64 KB) deadlocks when the
-		// runner waits for exit before reading the redirected streams.
+		// runner waits for exit before reading the redirected streams. The child prints a file, so its
+		// speed does not depend on how much CPU a shell loop gets on a busy machine.
 		const int lineCount = 20_000;
 		const string payload = "0123456789012345678901234567890123456789012345678901234567890123";
 
-		string rawArguments = OperatingSystem.IsWindows()
-			? $"/c \"for /L %i in (1,1,{lineCount}) do @echo {payload}\""
-			: "-c \"i=0; while [ $i -lt " + lineCount + " ]; do echo " + payload + "; i=$((i+1)); done\"";
+		string payloadFile = WritePayloadFile("stdout", payload, lineCount);
 
-		var runner = new ProcessRunner();
+		try
+		{
+			var runner = new ProcessRunner();
 
-		ProcessRunResult result = runner.Run(
-			TestRequests.Default with
-			{
-				FileName = TestCommands.ShellFileName,
-				RawArguments = rawArguments,
-				RedirectStandardOutput = true,
-				Timeout = TimeSpan.FromSeconds(30),
-			},
+			ProcessRunResult result = runner.Run(
+				TestRequests.Default with
+				{
+					FileName = TestCommands.ShellFileName,
+					RawArguments = TestCommands.PrintFile(payloadFile),
+					RedirectStandardOutput = true,
+					Timeout = TimeSpan.FromSeconds(30),
+				},
 
-			TestContext.CancellationToken
-		);
+				TestContext.CancellationToken
+			);
 
-		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome, "The run did not exit; the child most likely blocked on a full output pipe.");
-		Assert.AreEqual(0, result.ExitCode);
-		Assert.IsNotNull(result.StandardOutput);
+			Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome, "The run did not exit; the child most likely blocked on a full output pipe.");
+			Assert.AreEqual(0, result.ExitCode);
+			Assert.IsNotNull(result.StandardOutput);
 
-		Assert.IsGreaterThan(
-			100_000,
-			result.StandardOutput.Length,
-			$"Expected more than 100,000 captured characters but got {result.StandardOutput.Length}."
-		);
+			Assert.IsGreaterThan(
+				100_000,
+				result.StandardOutput.Length,
+				$"Expected more than 100,000 captured characters but got {result.StandardOutput.Length}."
+			);
+		}
+		finally
+		{
+			File.Delete(payloadFile);
+		}
 	}
 
 	[TestMethod]
