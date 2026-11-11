@@ -45,6 +45,7 @@
 		<Project Path="src/Toolkit/Nickelony.Toolkit.LocalPaths/Nickelony.Toolkit.LocalPaths.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Operations/Nickelony.Toolkit.Operations.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.SingleInstance/Nickelony.Toolkit.SingleInstance.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.SpacedPanels.Wpf/Nickelony.Toolkit.SpacedPanels.Wpf.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Subprocess/Nickelony.Toolkit.Subprocess.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Subprocess.Windows/Nickelony.Toolkit.Subprocess.Windows.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.TextFiles/Nickelony.Toolkit.TextFiles.csproj" />
@@ -157,6 +158,7 @@
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests/Nickelony.Toolkit.LocalPaths.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Operations.Tests/Nickelony.Toolkit.Operations.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests/Nickelony.Toolkit.SingleInstance.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.SpacedPanels.Wpf.Tests/Nickelony.Toolkit.SpacedPanels.Wpf.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests/Nickelony.Toolkit.Subprocess.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Subprocess.Windows.Tests/Nickelony.Toolkit.Subprocess.Windows.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.TextFiles.Tests/Nickelony.Toolkit.TextFiles.Tests.csproj" />

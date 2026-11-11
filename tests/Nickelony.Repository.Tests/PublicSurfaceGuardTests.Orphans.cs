@@ -13,6 +13,31 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.SpacedPanels.Wpf: SpacedGrid",
+			"scenario: A WPF form lays out its labels and fields in a grid whose rows and columns are separated by a gap, with the definitions written as a string (SpacedPanelsGuide)."
+		),
+
+		(
+			"Toolkit.SpacedPanels.Wpf: SpacedStackPanel",
+			"scenario: A WPF dialog stacks its buttons with a gap that a collapsed button does not leave behind (SpacedPanelsGuide)."
+		),
+
+		(
+			"Toolkit.SpacedPanels.Wpf: SpacedDockPanel",
+			"scenario: A WPF window docks a toolbar, a status bar and a tree around its content with a gap between them (SpacedPanelsGuide)."
+		),
+
+		(
+			"Toolkit.SpacedPanels.Wpf: SpacedUniformGrid",
+			"scenario: A WPF page shows equal cells of buttons or tiles with a gap between the rows and the columns (SpacedPanelsGuide)."
+		),
+
+		(
+			"Toolkit.SpacedPanels.Wpf: SpacedWrapPanel",
+			"scenario: A WPF page wraps a set of chips or buttons into lines with a gap between the items and between the lines (SpacedPanelsGuide)."
+		),
+
+		(
 			"Toolkit.KeyBindings: KeyBindingServiceCreateResult",
 			"scenario: A host starts its key bindings from an empty document when the loaded document cannot be applied, without a try block (KeyBindingsGuide)."
 		),

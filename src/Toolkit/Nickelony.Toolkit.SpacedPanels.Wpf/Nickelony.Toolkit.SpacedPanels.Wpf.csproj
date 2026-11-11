@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<Description>WPF layout panels whose spacing matches the native spacing of Avalonia 12: a grid with row and column spacing, a stack panel, a dock panel, a uniform grid and a wrap panel that put a gap between visible children only.</Description>
+		<PackageTags>wpf;layout;panel;grid;stackpanel;spacing;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Wpf</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.SpacedPanels.Wpf.Tests" />
+	</ItemGroup>
+</Project>

@@ -40,6 +40,8 @@
       href: FuzzyMatchingGuide.md
     - name: Message box
       href: MessageBoxGuide.md
+    - name: Spaced panels
+      href: SpacedPanelsGuide.md
     - name: Localization
       href: LocalizationGuide.md
     - name: Operations and progress

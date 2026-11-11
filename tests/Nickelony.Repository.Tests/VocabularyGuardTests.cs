@@ -76,6 +76,13 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
+				"The WPF layout panels of the spaced panels package, named as the layout panels of WPF and Avalonia are: a grid or a panel with a gap between its children, and the gap itself.",
+				"Grid",
+				"Panel",
+				"Spacing"
+			),
+
+			.. Nouns(
 				"The menus and toolbars of a command catalog, named for what a person sees: a surface, a menu, a toolbar and the separator between two groups.",
 				"Menu",
 				"Separator",

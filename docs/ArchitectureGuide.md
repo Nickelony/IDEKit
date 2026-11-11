@@ -342,6 +342,8 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The outcomes, button sets and button roles of a message box are in `Nickelony.Toolkit.MessageBox`, which references no UI
   framework. The `MessageBoxWindow` of `Nickelony.Toolkit.MessageBox.Wpf` and `Nickelony.Toolkit.MessageBox.Avalonia` is one
   source that both compile, so both windows answer by the same roles.
+- The spacing panels of `Nickelony.Toolkit.SpacedPanels.Wpf` reference no other package and have no Avalonia counterpart,
+  because Avalonia 12 spaces its grid, stack, dock, uniform and wrap panels natively with the same property names.
 - The lookup of localized strings, with its fallback chain, plural forms, reports and key check, is in
   `Nickelony.Toolkit.Localization`. The `Localize` markup extension of `Nickelony.Toolkit.Localization.Wpf` and
   `Nickelony.Toolkit.Localization.Avalonia` is one source that both compile, so a host with no code editor takes

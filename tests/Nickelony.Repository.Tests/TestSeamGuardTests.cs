@@ -28,6 +28,16 @@ public sealed class TestSeamGuardTests
 		),
 
 		(
+			"src/Toolkit/Nickelony.Toolkit.SpacedPanels.Wpf/SpacedGrid.cs: SpacedGrid.s_unspacedPassDepth",
+			"A thread-static counter of the grids whose base arrange is running on this thread, which no test sets and which keeps nested grids from repeating the arrange of every level."
+		),
+
+		(
+			"src/Toolkit/Nickelony.Toolkit.SpacedPanels.Wpf/SpacedGrid.cs: SpacedGrid.s_skippedGrids",
+			"A thread-static list of the nested grids that skipped their arrange during that pass, which the outer grid empties before it arranges its children."
+		),
+
+		(
 			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/Localizer.cs: Localizer.Default",
 			"The instance that the markup extension of an XAML file reads, which a host sets once before the XAML loads because the extension cannot take a constructor argument."
 		),

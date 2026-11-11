@@ -95,6 +95,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.AsyncCoordination.{Engine}", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.MessageBox", []),
 		("Toolkit.MessageBox.{Engine}", ["Toolkit.MessageBox"]),
+		("Toolkit.SpacedPanels.Wpf", []),
 		("Toolkit.Localization", []),
 		("Toolkit.Localization.{Engine}", ["Toolkit.Localization"]),
 		("Toolkit.Settings", ["Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.LocalPaths"]),

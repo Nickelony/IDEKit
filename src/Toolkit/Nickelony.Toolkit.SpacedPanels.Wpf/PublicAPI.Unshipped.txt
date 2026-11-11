@@ -1,0 +1,45 @@
+#nullable enable
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedDockPanel
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedDockPanel.HorizontalSpacing.get -> double
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedDockPanel.HorizontalSpacing.set -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedDockPanel.SpacedDockPanel() -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedDockPanel.VerticalSpacing.get -> double
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedDockPanel.VerticalSpacing.set -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedGrid
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedGrid.ColumnDefinitions.get -> System.Windows.Controls.ColumnDefinitionCollection!
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedGrid.ColumnDefinitions.set -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedGrid.ColumnSpacing.get -> double
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedGrid.ColumnSpacing.set -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedGrid.RowDefinitions.get -> System.Windows.Controls.RowDefinitionCollection!
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedGrid.RowDefinitions.set -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedGrid.RowSpacing.get -> double
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedGrid.RowSpacing.set -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedGrid.SpacedGrid() -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedStackPanel
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedStackPanel.Orientation.get -> System.Windows.Controls.Orientation
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedStackPanel.Orientation.set -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedStackPanel.SpacedStackPanel() -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedStackPanel.Spacing.get -> double
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedStackPanel.Spacing.set -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedUniformGrid
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedUniformGrid.ColumnSpacing.get -> double
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedUniformGrid.ColumnSpacing.set -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedUniformGrid.RowSpacing.get -> double
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedUniformGrid.RowSpacing.set -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedUniformGrid.SpacedUniformGrid() -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedWrapPanel
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedWrapPanel.ItemSpacing.get -> double
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedWrapPanel.ItemSpacing.set -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedWrapPanel.LineSpacing.get -> double
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedWrapPanel.LineSpacing.set -> void
+Nickelony.Toolkit.SpacedPanels.Wpf.SpacedWrapPanel.SpacedWrapPanel() -> void
+static readonly Nickelony.Toolkit.SpacedPanels.Wpf.SpacedDockPanel.HorizontalSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.SpacedPanels.Wpf.SpacedDockPanel.VerticalSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.SpacedPanels.Wpf.SpacedGrid.ColumnSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.SpacedPanels.Wpf.SpacedGrid.RowSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.SpacedPanels.Wpf.SpacedStackPanel.OrientationProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.SpacedPanels.Wpf.SpacedStackPanel.SpacingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.SpacedPanels.Wpf.SpacedUniformGrid.ColumnSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.SpacedPanels.Wpf.SpacedUniformGrid.RowSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.SpacedPanels.Wpf.SpacedWrapPanel.ItemSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.SpacedPanels.Wpf.SpacedWrapPanel.LineSpacingProperty -> System.Windows.DependencyProperty!
