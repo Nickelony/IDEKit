@@ -53,7 +53,6 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 			// unsynchronized and is reported on the result.
 			List<DocumentViewSynchronizationIssue> releaseIssues = [];
 			await ReleaseAsync(leases.EnteredLeases, releaseIssues).ConfigureAwait(false);
-			leases.MarkReleased();
 
 			return plan.CreateResult(result, releaseIssues);
 		}
@@ -76,8 +75,6 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 				}
 			)
 			.ConfigureAwait(false);
-
-		leases.MarkReleased();
 
 		return plan.CreateResult(result, failedViewIssues);
 	}
@@ -119,7 +116,6 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 								return;
 
 							Release(section, enteredLeases, issues);
-							enteredLeases.Clear();
 						}
 					);
 
@@ -130,7 +126,6 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 
 							issues.AddRange(blockingIssues);
 							Release(section, enteredLeases, issues);
-							enteredLeases.Clear();
 						}
 					);
 				}
@@ -151,7 +146,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 
 	/// <summary>Releases the lease of every view; runs inside a dispatched action.</summary>
 	/// <param name="section">The section whose dispatched action runs the call, and which continues after a release that completes later.</param>
-	/// <param name="views">The leased views.</param>
+	/// <param name="views">The leased views, which leave the list one at a time as their releases start.</param>
 	/// <param name="failedViewIssues">Receives an issue for each lease whose release failed, or <see langword="null"/> to report none.</param>
 	/// <param name="recordState">
 	/// <see langword="true"/> to record a release failure as unsynchronized view state because the view stays attached after the operation;
@@ -159,13 +154,18 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 	/// </param>
 	internal void Release(
 		ViewSection section,
-		IEnumerable<IDocumentDeleteLeaseView> views,
+		List<IDocumentDeleteLeaseView> views,
 		List<DocumentViewSynchronizationIssue>? failedViewIssues = null,
 		bool recordState = true
 	)
 	{
-		foreach (IDocumentDeleteLeaseView view in views)
+		// A lease leaves the list before its release starts, so a fault later in the operation cannot release it a second time.
+		while (views.Count > 0)
 		{
+			IDocumentDeleteLeaseView view = views[0];
+
+			views.RemoveAt(0);
+
 			section.Call(
 				ReleaseLeaseAsync(view),
 

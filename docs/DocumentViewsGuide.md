@@ -402,7 +402,8 @@ suspending live updates while the move runs. A view without the capability is sk
 state that one of those operations would lose.
 
 When a view rejects the lease, the operation is reported as `Blocked` before the store is reached; entered
-leases are always released, including when the operation throws.
+leases are always released, including when the operation throws, and a lease whose release started is not
+released again.
 
 A lease-release failure is reported as an unsynchronized issue on the result, and it is also recorded as
 unsynchronized view state unless the operation closes the view anyway.

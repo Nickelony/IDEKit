@@ -215,7 +215,7 @@ public sealed class DeleteLeaseCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task Scope_AfterMarkReleased_ReleasesNothingOnExit()
+	public async Task Scope_AfterTheLeasesWereReleased_ReleasesNothingOnExit()
 	{
 		var fixture = new TestHost();
 
@@ -223,11 +223,61 @@ public sealed class DeleteLeaseCoordinatorTests
 		DeleteLeaseSet scope = new(fixture.Leases);
 
 		await fixture.Leases.EnterAsync([view], scope.EnteredLeases).ConfigureAwait(false);
+		await fixture.Leases.ReleaseAsync(scope.EnteredLeases, failedViewIssues: []).ConfigureAwait(false);
 
-		scope.MarkReleased();
+		Assert.IsEmpty(scope.EnteredLeases);
+
 		await scope.DisposeAsync().ConfigureAwait(false);
 
-		Assert.AreEqual(0, view.ReleaseLeaseCount);
+		Assert.AreEqual(1, view.ReleaseLeaseCount);
+	}
+
+	[TestMethod]
+	public async Task Release_TakesEachLeaseOutOfTheListWhenItsReleaseStarts_SoALaterFaultReleasesNothingTwice()
+	{
+		var fixture = new TestHost();
+
+		FakeLeaseDocumentView first = fixture.Register(new FakeLeaseDocumentView("a"));
+		FakeLeaseDocumentView second = fixture.Register(new FakeLeaseDocumentView("b"));
+
+		List<IDocumentDeleteLeaseView> held = [first, second];
+		int heldWhenTheSecondStarts = -1;
+
+		second.OnReleaseLease = () => heldWhenTheSecondStarts = held.Count;
+
+		await fixture.Leases.ReleaseAsync(held, failedViewIssues: []).ConfigureAwait(false);
+
+		Assert.AreEqual(0, heldWhenTheSecondStarts, "The second lease left the list before its release started.");
+		Assert.IsEmpty(held);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_WhenTheDispatcherFaultsAfterTheReleaseRan_DoesNotReleaseTheLeasesAgain()
+	{
+		FakeLeaseDocumentView? view = null;
+		bool faulted = false;
+
+		var fixture = new TestHost(action =>
+		{
+			action();
+
+			if (view is not { ReleaseLeaseCount: > 0 } || faulted)
+				return Task.CompletedTask;
+
+			faulted = true;
+			throw new InvalidOperationException("The dispatcher failed after the action.");
+		});
+
+		view = fixture.Register(new FakeLeaseDocumentView("a"));
+
+		await Assert
+			.ThrowsExactlyAsync<InvalidOperationException>(() =>
+				fixture.Leases.RunAsync(PlanFor(views: [view], log: [], release: DeleteLeaseReleaseMode.BeforeViewUpdates))
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(1, view.EnterLeaseCount);
+		Assert.AreEqual(1, view.ReleaseLeaseCount);
 	}
 
 	[TestMethod]

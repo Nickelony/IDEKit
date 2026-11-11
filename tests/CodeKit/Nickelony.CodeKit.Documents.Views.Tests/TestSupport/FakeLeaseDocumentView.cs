@@ -15,6 +15,9 @@ internal sealed class FakeLeaseDocumentView(string viewId = "view") : FakeDocume
 
 	public int ReleaseLeaseCount { get; private set; }
 
+	/// <summary>Runs when <see cref="ReleaseDeleteLeaseAsync"/> starts, so a test observes the state of the coordinator at that moment.</summary>
+	public Action? OnReleaseLease { get; set; }
+
 	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync()
 	{
 		EnterLeaseCount++;
@@ -27,6 +30,7 @@ internal sealed class FakeLeaseDocumentView(string viewId = "view") : FakeDocume
 	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync()
 	{
 		ReleaseLeaseCount++;
+		OnReleaseLease?.Invoke();
 
 		return ThrowOnReleaseLease
 			? throw new InvalidOperationException("The lease release failed.")
