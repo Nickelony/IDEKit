@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -9,7 +10,8 @@ namespace Nickelony.CodeKit.Documents.Tests;
 /// </summary>
 internal class StoreCollaboratorsTestHost : StoreTestHost
 {
-	internal StoreCollaboratorsTestHost()
+	internal StoreCollaboratorsTestHost(DocumentIdentityPolicy? identity = null)
+		: base(identity ?? new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive })
 	{
 		Lifetime = new StoreLifetime();
 		Hooks = new DocumentStoreTestHooks();

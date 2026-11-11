@@ -86,9 +86,9 @@ the process current directory would bind document identity to ambient process st
 
 The platform value is an operating-system assumption, not a probe of the volume. On a case-sensitive macOS
 volume, set `FileDefault` of the policy to `LocalPathComparisonPolicy.CaseSensitive`, or declare the volume in
-`Volumes`; on a case-insensitive Linux volume, set it to `LocalPathComparisonPolicy.CaseInsensitive`. Pass that one
-`DocumentStoreOptions` value to the store, pass its `FileDefault` to the file system and to the quick-pick file list,
-and give the reload coordinator the store, so the comparison cannot drift between them:
+`Volumes`; on a case-insensitive Linux volume, set it to `LocalPathComparisonPolicy.CaseInsensitive`. Pass that
+one `DocumentStoreOptions` value to the store, pass its `DocumentIdentity` to the file system and its `FileDefault`
+to the quick-pick file list, and give the reload coordinator the store, so the comparison cannot drift between them:
 
 ```csharp
 var options = new DocumentStoreOptions
@@ -96,12 +96,23 @@ var options = new DocumentStoreOptions
     DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
 };
 
-await using var store = new DocumentStore(new LocalDocumentFileSystem(options.DocumentIdentity.FileDefault), options);
+await using var store = new DocumentStore(new LocalDocumentFileSystem(options.DocumentIdentity), options);
 ```
 
-`LocalDocumentFileSystem` takes the path policy alone and follows the operating system when it gets `null`. A reload
-coordinator, a view coordinator and the other consumers of a store read `store.Options` instead. The store decides
-which tracked documents lie under a directory by `FileDefault`, because a directory operation works on paths.
+`LocalDocumentFileSystem` takes the policy and follows the operating system when it gets `null`. A reload
+coordinator, a view coordinator and the other consumers of a store read `store.Options` instead.
+
+Every decision about a path reads the volume that holds it: whether two spellings are one document, which tracked
+documents lie under a directory, and whether a move that only changes case is a rename. A directory that holds a
+nested volume with another rule contains the documents of that volume, each read by the rule of its own volume.
+
+- **A case-only rename on a case-sensitive volume is a rename.** The document keeps its `DocumentKey` and takes a
+  new identity, so the old spelling is free to open again.
+- **A case-only rename on a case-insensitive volume keeps the identity.** Either spelling finds the document, and
+  the document takes the new spelling as its display path.
+- **A directory rename that gathers two documents into one identity is refused.** A case-sensitive volume can hold
+  two documents that differ only by case, and the case-insensitive volume that receives them would name them as one.
+  The store then reports `DocumentDirectoryRenameOutcome.DestinationInUse` and moves nothing.
 
 ### Document scope
 
@@ -457,9 +468,9 @@ detects a rewrite that keeps the previous last-write time (a coarse timestamp or
 
 ### Case-only moves
 
-Construct the file system with the `DocumentIdentity.FileDefault` of the `DocumentStoreOptions` that the store uses. A
-case-insensitive policy routes a case-only move through an intermediate path because the destination resolves
-to the source file; a case-sensitive policy treats the spellings as distinct paths.
+Construct the file system with the `DocumentIdentity` of the `DocumentStoreOptions` that the store uses. A move on a
+case-insensitive volume routes a case-only move through an intermediate path because the destination resolves
+to the source file; a move on a case-sensitive volume treats the spellings as distinct paths.
 
 ### Sharing and lock violations
 

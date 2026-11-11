@@ -245,7 +245,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_ThePathComparisonOfTheOptionsDecidesWhichDocumentsAreTheSame()
+	public async Task GetItemsAsync_TheDocumentIdentityOfTheOptionsDecidesWhichDocumentsAreTheSame()
 	{
 		var upper = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("Util.lua"), line: 3));
 		var lower = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("util.lua"), line: 3));
@@ -253,19 +253,46 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root] };
 
 		IReadOnlyList<QuickPickItem> ignoringCase = await ListAsync(
-			ProviderOver([upper, lower], options: options with { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }),
+			ProviderOver([upper, lower], options: options with { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }),
 			"u",
 			TestContext.CancellationToken
 		);
 
 		IReadOnlyList<QuickPickItem> matchingCase = await ListAsync(
-			ProviderOver([upper, lower], options: options with { PathComparison = LocalPathComparisonPolicy.CaseSensitive }),
+			ProviderOver([upper, lower], options: options with { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }),
 			"u",
 			TestContext.CancellationToken
 		);
 
 		Assert.HasCount(1, ignoringCase);
 		Assert.HasCount(2, matchingCase);
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_TheVolumeOfEachDocumentDecidesWhichResultsNameOneDocument()
+	{
+		var identity = new DocumentIdentityPolicy
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [InRoot("cs")] = LocalPathComparisonPolicy.CaseSensitive },
+		};
+
+		var upper = new RecordingWorkspaceSymbolProvider(
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("Util.lua"), line: 3),
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("cs", "Util.lua"), line: 3)
+		);
+
+		var lower = new RecordingWorkspaceSymbolProvider(
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("util.lua"), line: 3),
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("cs", "util.lua"), line: 3)
+		);
+
+		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root], DocumentIdentity = identity };
+
+		IReadOnlyList<QuickPickItem> items = await ListAsync(ProviderOver([upper, lower], options: options), "u", TestContext.CancellationToken);
+
+		// The default region reads the two spellings as one document, and the case-sensitive volume keeps them apart.
+		Assert.HasCount(3, items);
 	}
 
 	[TestMethod]

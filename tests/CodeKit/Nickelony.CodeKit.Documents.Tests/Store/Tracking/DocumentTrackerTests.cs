@@ -14,12 +14,10 @@ public sealed class DocumentTrackerTests
 	private sealed class TestHost
 	{
 		internal TestHost(LocalPathComparisonPolicy? pathComparison = null)
-		{
-			Tracker = new DocumentTracker(
-				SyncRoot,
-				new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive } }
-			);
-		}
+			: this(new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }) { }
+
+		internal TestHost(DocumentIdentityPolicy identity) =>
+			Tracker = new DocumentTracker(SyncRoot, new DocumentStoreOptions { DocumentIdentity = identity });
 
 		internal object SyncRoot { get; } = new();
 
@@ -144,6 +142,98 @@ public sealed class DocumentTrackerTests
 		fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId)));
 
 		Assert.AreEqual(documentId, Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("dIR")))).DocumentUri.LocalPath);
+	}
+
+	[TestMethod]
+	public void CollectDescendants_OfADirectoryAboveANestedVolume_HoldsTheDocumentsOfBothVolumes()
+	{
+		var fixture = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
+
+		string[] documentIds = [PathOf("Tree", "root.lua"), PathOf("Tree", "cs", "B.lua"), PathOf("Tree", "cs", "b.lua"), PathOf("elsewhere", "c.lua")];
+
+		foreach (string documentId in documentIds)
+			fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId)));
+
+		// The directory is spelled in the case of the default rule, which reads the name of the nested volume however it is written, and the two
+		// documents of the volume that differ only by case are two documents there.
+		string[] found = [.. fixture.Locked(tracker => tracker.CollectDescendants(PathOf("TREE"))).Select(document => document.FilePath)];
+
+		Assert.HasCount(3, found);
+		Assert.Contains(PathOf("Tree", "cs", "B.lua"), found);
+		Assert.Contains(PathOf("Tree", "cs", "b.lua"), found);
+		Assert.DoesNotContain(PathOf("elsewhere", "c.lua"), found);
+	}
+
+	[TestMethod]
+	public void CollectDescendants_OfADirectoryInsideACaseSensitiveVolume_LeavesTheCaseVariantAlone()
+	{
+		var fixture = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
+
+		string inside = PathOf("Tree", "cs", "Src", "a.lua");
+		string variant = PathOf("Tree", "cs", "SRC", "b.lua");
+
+		foreach (string documentId in new[] { inside, variant })
+			fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId)));
+
+		Assert.AreEqual(inside, Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("TREE", "cs", "Src")))).FilePath);
+		Assert.AreEqual(variant, Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("Tree", "CS", "SRC")))).FilePath);
+	}
+
+	[TestMethod]
+	public void CollectDescendants_OfADirectoryInsideACaseInsensitiveVolume_HoldsTheCaseVariantSpellings()
+	{
+		var fixture = new TestHost(InsensitiveVolumeBelowSensitiveDefault());
+
+		foreach (string documentId in new[] { PathOf("ci", "Src", "a.lua"), PathOf("ci", "SRC", "b.lua"), PathOf("plain", "Src", "a.lua"), PathOf("plain", "SRC", "b.lua") })
+			fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId)));
+
+		Assert.HasCount(2, fixture.Locked(tracker => tracker.CollectDescendants(PathOf("ci", "src"))));
+
+		// The default rule is case-sensitive, so the same two spellings outside the volume are two folders.
+		Assert.AreEqual(PathOf("plain", "Src", "a.lua"), Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("plain", "Src")))).FilePath);
+	}
+
+	[TestMethod]
+	public void FindDirectoryOperationUnder_ReadsEachPathByTheCaseRuleOfItsVolume()
+	{
+		var fixture = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
+		DirectoryOperationReservation operation = CreateDirectoryOperation("Tree");
+
+		fixture.Locked(tracker => tracker.BeginDirectoryOperation(operation, []));
+
+		Assert.AreSame(operation, fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("tree", "OTHER", "a.lua"))));
+		Assert.AreSame(operation, fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("tree", "CS", "a.lua"))));
+
+		var inside = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
+		DirectoryOperationReservation insideOperation = new(PathOf("Tree", "cs", "Src"));
+
+		inside.Locked(tracker => tracker.BeginDirectoryOperation(insideOperation, []));
+
+		Assert.AreSame(insideOperation, inside.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("TREE", "CS", "Src", "a.lua"))));
+		Assert.IsNull(inside.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("Tree", "cs", "SRC", "a.lua"))));
+	}
+
+	[TestMethod]
+	public void BeginDirectoryOperation_CollectsTheReservationsOfEachVolumeByItsOwnRule()
+	{
+		var fixture = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
+
+		OpenReservation inside = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("Tree", "cs", "Src", "a.lua"))));
+
+		DestinationReservation destinationInside = fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(PathOf("Tree", "cs", "Src", "b.lua"))));
+		DestinationReservation variant = fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(PathOf("Tree", "cs", "SRC", "c.lua"))));
+
+		OpenReservation outside = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("Tree", "other", "d.lua"))));
+
+		var pending = new List<Task>();
+
+		fixture.Locked(tracker => tracker.BeginDirectoryOperation(new DirectoryOperationReservation(PathOf("Tree", "cs", "Src")), pending));
+
+		Assert.HasCount(2, pending);
+		Assert.Contains(inside.Completion.Task, pending);
+		Assert.Contains(destinationInside.Completion.Task, pending);
+		Assert.DoesNotContain(variant.Completion.Task, pending);
+		Assert.DoesNotContain(outside.Completion.Task, pending);
 	}
 
 	[TestMethod]
@@ -503,4 +593,24 @@ public sealed class DocumentTrackerTests
 	}
 
 	private static DirectoryOperationReservation CreateDirectoryOperation(string directoryName) => new(PathOf(directoryName));
+
+	// A case-insensitive default over a tree that holds a case-sensitive volume.
+	private static DocumentIdentityPolicy SensitiveVolumeBelowInsensitiveDefault()
+	{
+		return new()
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("Tree", "cs")] = LocalPathComparisonPolicy.CaseSensitive },
+		};
+	}
+
+	// A case-sensitive default over a folder that holds a case-insensitive volume.
+	private static DocumentIdentityPolicy InsensitiveVolumeBelowSensitiveDefault()
+	{
+		return new()
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("ci")] = LocalPathComparisonPolicy.CaseInsensitive },
+		};
+	}
 }

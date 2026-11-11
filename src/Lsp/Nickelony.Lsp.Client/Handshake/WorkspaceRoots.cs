@@ -32,22 +32,12 @@ internal sealed class WorkspaceRoots
 	/// <exception cref="PathTooLongException">A root exceeds the host path-length limit.</exception>
 	internal static WorkspaceRoots Create(IReadOnlyList<string> workspaceRootDirectoryPaths, DocumentIdentityPolicy identity)
 	{
-		// The list validates every entry and rejects an exact repeat; the policy then rejects the roots that one volume treats as one folder.
-		string[] normalizedPaths =
-		[
-			.. LocalPath.NormalizeRoots(workspaceRootDirectoryPaths, LocalPathComparisonPolicy.CaseSensitive, nameof(workspaceRootDirectoryPaths)),
-		];
+		string[] normalizedPaths = [.. LocalPath.NormalizeRoots(workspaceRootDirectoryPaths, identity, nameof(workspaceRootDirectoryPaths))];
 
 		var folders = new WorkspaceFolder[normalizedPaths.Length];
-		var seen = new HashSet<DocumentUri>(identity.Comparer);
 
 		for (int i = 0; i < normalizedPaths.Length; i++)
-		{
-			if (!seen.Add(DocumentUri.FromLocalPath(normalizedPaths[i])))
-				throw new ArgumentException($"The root folder list contains the duplicate path '{normalizedPaths[i]}'.", nameof(workspaceRootDirectoryPaths));
-
 			folders[i] = new WorkspaceFolder(FileUriConversion.FromPath(normalizedPaths[i]), GetFolderName(normalizedPaths[i]));
-		}
 
 		return new WorkspaceRoots(Array.AsReadOnly(normalizedPaths), Array.AsReadOnly(folders));
 	}

@@ -47,7 +47,7 @@ public sealed class DocumentStoreReloadRaceTests
 			MoveDirectory: FileSystemPrimitives.Default.MoveDirectory
 		);
 
-		await using var store = new DocumentStore(new LocalDocumentFileSystem(pathComparison: null, primitives));
+		await using var store = new DocumentStore(new LocalDocumentFileSystem(documentIdentity: null, primitives));
 
 		DocumentSnapshot initial = (await store.OpenAsync(path, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 

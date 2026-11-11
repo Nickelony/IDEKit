@@ -14,10 +14,10 @@ public sealed class FileMoverTests
 	public required TestContext TestContext { get; set; }
 
 	private static FileMover CaseSensitiveMover(FileSystemPrimitives? primitives = null) =>
-		new(LocalPathComparisonPolicy.CaseSensitive, primitives ?? Primitives());
+		new(new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }.Comparer, primitives ?? Primitives());
 
 	private static FileMover CaseInsensitiveMover(FileSystemPrimitives? primitives = null) =>
-		new(LocalPathComparisonPolicy.CaseInsensitive, primitives ?? Primitives());
+		new(new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer, primitives ?? Primitives());
 
 	private async Task<(string Path, FileStamp Stamp)> FileAsync(TemporaryDirectory temp, string name, string text)
 	{

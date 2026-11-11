@@ -35,11 +35,12 @@ a `with` expression; each property validates its value when it is assigned and t
 
 `DocumentIdentity` is the one `DocumentIdentityPolicy` under which the provider decides that two spellings of a
 document URI are one document: the tracked documents, the per-document lanes and request keys, the pending
-closes and the held refreshes all take its `Comparer`, and the workspace change buffers take its `FileDefault`.
-A host with a case-sensitive store sets `FileDefault` to `LocalPathComparisonPolicy.CaseSensitive`, or declares
-the volume in `Volumes`, because the platform default is an operating-system assumption, not a probe of the
-volume. The provider hands the same instance to the client it creates, and the client rejects duplicate workspace
-roots and coalesces its diagnostics payloads under it. A host that builds the client itself sets
+closes and the held refreshes all take its `Comparer`, and the workspace watchers and change buffers take its
+`FileDefault`. A host with a case-sensitive store sets `FileDefault` to `LocalPathComparisonPolicy.CaseSensitive`,
+or declares the volume in `Volumes`, because the platform default is an operating-system assumption, not a probe
+of the volume. A case-only rename is a rename exactly where the volume that holds the file is case-sensitive.
+The provider hands the same instance to the client it creates, and the client rejects duplicate workspace roots
+and coalesces its diagnostics payloads under it. A host that builds the client itself sets
 `LanguageServerClientOptions.DocumentIdentity` to that instance.
 
 `FileUriAuthority` decides what a server's `file://server/share/...` URI becomes. The default `LocalOnly` drops the

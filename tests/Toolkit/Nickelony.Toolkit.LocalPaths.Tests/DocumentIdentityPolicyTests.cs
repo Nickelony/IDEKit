@@ -285,6 +285,12 @@ public sealed class DocumentIdentityPolicyTests
 		Assert.AreEqual("untitled:Untitled-1", unsaved.ToString());
 		Assert.AreEqual("untitled:My%20file", DocumentUri.Untitled("My file").ToString());
 		Assert.AreEqual("Scratch", titles[DocumentUri.Untitled("Untitled-1")]);
+
+		DocumentUriComparer comparer = identity.Comparer;
+
+		Assert.IsTrue(comparer.IsDirectoryOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL"));
+		Assert.IsTrue(comparer.IsDirectoryOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL\Src"));
+		Assert.IsFalse(comparer.IsDirectoryOrDescendant(@"C:\wsl\SRC\A.cs", @"C:\wsl\Src"));
 	}
 
 	private static DocumentUri Doc(params string[] segments) => DocumentUri.FromLocalPath(Path.Combine(s_root, Path.Combine(segments)));

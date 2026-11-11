@@ -12,6 +12,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 public sealed record OpenEditorsQuickPickOptions
 {
 	private IReadOnlyList<string> _rootPaths = [];
+	private DocumentIdentityPolicy _documentIdentity = new();
 
 	private string _name = "Open editors";
 	private string _placeholder = "Select an open editor to switch to";
@@ -64,8 +65,13 @@ public sealed record OpenEditorsQuickPickOptions
 		}
 	}
 
-	/// <summary>The comparison that decides which roots hold a document.</summary>
-	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;
+	/// <summary>The policy that decides which roots hold a document, by the case rule of the volume that holds each folder.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public DocumentIdentityPolicy DocumentIdentity
+	{
+		get => _documentIdentity;
+		init => _documentIdentity = value ?? throw new ArgumentNullException(nameof(DocumentIdentity));
+	}
 
 	/// <summary>The text shown at the right edge of a row whose document has unsaved changes, or <see langword="null"/> to show none.</summary>
 	/// <remarks>

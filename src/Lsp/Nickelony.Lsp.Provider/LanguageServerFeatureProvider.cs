@@ -31,11 +31,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
 	/// <param name="workspaceRootDirectoryPaths">
-	/// The root directories
-	/// of the current workspace; every entry is watched for external changes. Entries may be nested, but duplicates are rejected by normalized-path
-	/// identity under the <see cref="DocumentIdentityPolicy.FileDefault"/> of <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/>.
-	/// Every entry must be a fully qualified local directory path, and the first is the primary root of the session. An empty list models
-	/// a folderless provider: no root is watched, so external-change discovery is the host's responsibility.
+	/// The root directories of the current workspace; every entry is watched for external changes. Entries may be nested, but a duplicate is rejected
+	/// when <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/> treats two normalized entries as one folder, by the case rule
+	/// of the volume that holds them. Every entry must be a fully qualified local directory path, and the first is the primary root of the session.
+	/// An empty list models a folderless provider: no root is watched, so external-change discovery is the host's responsibility.
 	/// </param>
 	/// <param name="serverExecutablePath">
 	/// The language server executable path. A <see langword="null"/> or whitespace-only path leaves the language features unavailable.
@@ -142,10 +141,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 			LanguageServerFeatureProviderOptions providerOptions = options ?? LanguageServerFeatureProviderOptions.Default;
 
-			IReadOnlyList<string> normalizedWorkspaceRootDirectoryPaths = LocalPath.NormalizeRoots(
-				workspaceRootDirectoryPaths,
-				providerOptions.DocumentIdentity.FileDefault
-			);
+			IReadOnlyList<string> normalizedWorkspaceRootDirectoryPaths = LocalPath.NormalizeRoots(workspaceRootDirectoryPaths, providerOptions.DocumentIdentity);
 
 			// Validate the specification content here, not only in the tracker: the tracker is created lazily, so a
 			// constructor argument contract must be enforced by the constructor that documents it.
@@ -417,8 +413,9 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <inheritdoc/>
 	/// <remarks>
 	/// <para>
-	/// A case-only rename refers to the same document under this provider's document identity (by default on Windows and macOS)
-	/// and is therefore a deliberate no-op, so a directory rename that only changes casing cannot be expressed through this member.
+	/// A case-only rename refers to the same document under this provider's document identity when the volume that holds the file is case-insensitive
+	/// (by default on Windows and macOS) and is therefore a deliberate no-op, so a directory rename that only changes casing cannot be expressed
+	/// through this member there. On a volume that the identity declares case-sensitive, a case-only rename is a rename like any other.
 	/// </para>
 	/// <para>
 	/// The specification has no rename of an open document, so a rename between two served schemes reaches the server
@@ -527,7 +524,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		// folderless provider, matching a folderless client session.
 		IReadOnlyList<string> normalizedRoots = LocalPath.NormalizeRoots(
 			workspaceRootDirectoryPaths,
-			LanguageServerFeatureProviderOptions.DocumentIdentityOf(providerOptions).FileDefault
+			LanguageServerFeatureProviderOptions.DocumentIdentityOf(providerOptions)
 		);
 
 		if (string.IsNullOrWhiteSpace(serverExecutablePath))

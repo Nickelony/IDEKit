@@ -143,6 +143,32 @@ public sealed class OpenEditorsQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public void Open_TheVolumeOfTheFolderDecidesWhichRootHoldsIt()
+	{
+		string root = Path.Combine(Path.GetTempPath(), "work");
+
+		var identity = new DocumentIdentityPolicy
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [Path.Combine(root, "cs")] = LocalPathComparisonPolicy.CaseSensitive },
+		};
+
+		OpenTabDescriptor[] editors =
+		[
+			new("a.cs", DocumentUri.FromLocalPath(Path.Combine(root, "cs", "Src", "sub", "a.cs")), false),
+			new("b.cs", DocumentUri.FromLocalPath(Path.Combine(root, "cs", "SRC", "sub", "b.cs")), false),
+		];
+
+		// The root is spelled in another case, which the default rule reads as the same folder. Below the case-sensitive volume the folder SRC is not the root Src.
+		var options = new OpenEditorsQuickPickOptions { RootPaths = [Path.Combine(root.ToUpperInvariant(), "cs", "Src")], DocumentIdentity = identity };
+		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }, options));
+
+		host.Controller.Open("edt ");
+
+		Assert.AreSequenceEqual(["sub", Path.Combine(path1: root, path2: "cs", path3: "SRC", path4: "sub")], host.Controller.State.Rows.Select(row => row.Item!.Description));
+	}
+
+	[TestMethod]
 	public void Open_SeveralRoots_PutTheNameOfTheRootInFrontOfTheFolder()
 	{
 		string first = Path.Combine(Path.GetTempPath(), "work");

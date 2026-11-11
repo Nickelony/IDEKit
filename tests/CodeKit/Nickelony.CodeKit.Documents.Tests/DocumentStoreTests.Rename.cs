@@ -977,7 +977,7 @@ public sealed partial class DocumentStoreTests
 		int moveCount = 0;
 
 		var fileSystem = new LocalDocumentFileSystem(
-			options.DocumentIdentity.FileDefault,
+			options.DocumentIdentity,
 
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives

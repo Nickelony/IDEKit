@@ -270,7 +270,13 @@ that boundary reads a `DocumentUri`.
   seen with, or last renamed to, so it holds the document under one URI. An event carries the URI the host
   last opened or renamed the document with.
 - **A workspace root and a configuration path stay local paths.** Both name something on disk, never a
-  document.
+  document. The policy still checks the roots for duplicates, so two roots that differ only by case are one
+  folder on a case-insensitive volume and two folders on a case-sensitive one.
+- **The volume of a file decides a case-only rename.** `RenameDocument` asks the comparer whether the two URIs
+  name one document, so the rename is a no-op on a case-insensitive volume and a close followed by an open on a
+  case-sensitive one.
+- **Watching reads `FileDefault` alone.** The watchers, the snapshots and the change buffers compare file paths
+  under the default rule, whatever volumes the policy declares.
 
 ### Schemes and the server selector
 

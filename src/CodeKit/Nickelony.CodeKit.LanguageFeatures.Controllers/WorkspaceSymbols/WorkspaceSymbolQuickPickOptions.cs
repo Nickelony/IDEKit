@@ -12,6 +12,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 public sealed record WorkspaceSymbolQuickPickOptions
 {
 	private IReadOnlyList<string> _rootPaths = [];
+	private DocumentIdentityPolicy _documentIdentity = new();
 	private TimeSpan _queryDebounceDelay = TimeSpan.FromMilliseconds(200.0);
 
 	private string _name = "Go to symbol in workspace";
@@ -42,8 +43,13 @@ public sealed record WorkspaceSymbolQuickPickOptions
 		}
 	}
 
-	/// <summary>The comparison that decides which roots hold a document, and which documents are one.</summary>
-	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;
+	/// <summary>The policy that decides which roots hold a document, and which results name one document.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public DocumentIdentityPolicy DocumentIdentity
+	{
+		get => _documentIdentity;
+		init => _documentIdentity = value ?? throw new ArgumentNullException(nameof(DocumentIdentity));
+	}
 
 	/// <summary>How long typed text rests before the mode asks the servers; the default is 200 milliseconds, as in VS Code.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>

@@ -23,7 +23,6 @@ internal sealed class DirectoryOperationRunner
 	private readonly DocumentTracker _tracker;
 	private readonly OperationGate _operationGate;
 	private readonly DocumentStoreTestHooks _testHooks;
-	private readonly LocalPathComparisonPolicy _pathComparison;
 	private readonly DocumentUriComparer _comparer;
 	private readonly IDocumentFileSystem _fileSystem;
 	private readonly StampedFileWorker _io;
@@ -34,8 +33,7 @@ internal sealed class DirectoryOperationRunner
 	/// <param name="operationGate">The gate that registers the operation and releases the reservations.</param>
 	/// <param name="testHooks">The hooks a test uses to hold the operation at its interleaving points.</param>
 	/// <param name="options">
-	/// The document store options whose identity policy decides whether two URIs name one document, and whose file default decides which paths lie
-	/// under a directory.
+	/// The document store options whose identity policy decides whether two URIs name one document, and which paths lie under a directory.
 	/// </param>
 	/// <param name="fileSystem">The file system that moves and deletes the directory.</param>
 	/// <param name="io">The file work that scans the descendant stamps and resolves the moved stamps.</param>
@@ -55,7 +53,6 @@ internal sealed class DirectoryOperationRunner
 		_tracker = tracker;
 		_operationGate = operationGate;
 		_testHooks = testHooks;
-		_pathComparison = options.DocumentIdentity.FileDefault;
 		_comparer = options.DocumentIdentity.Comparer;
 		_fileSystem = fileSystem;
 		_io = io;
@@ -158,6 +155,11 @@ internal sealed class DirectoryOperationRunner
 	{
 		List<DocumentUri> destinationUris = ComputeRebasedDestinations(documents, sourceDirectoryId, destinationDirectoryId);
 
+		// Two documents that a case-sensitive volume tells apart can name one document in the volume that receives them, and the move would
+		// leave the table with one of them.
+		if (destinationUris.Distinct(_comparer).Count() != destinationUris.Count)
+			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationInUse, CreateSnapshots(documents));
+
 		// The move relocates the whole subtree, so the destination is scoped as a subtree, not
 		// per rebased document: any tracked document outside the moving set at or below the destination
 		// directory is a collision.
@@ -165,7 +167,7 @@ internal sealed class DirectoryOperationRunner
 
 		foreach (LogicalDocument tracked in _tracker.Documents)
 		{
-			if (!movingDocuments.Contains(tracked) && LocalPath.IsDirectoryOrDescendant(tracked.FilePath, destinationDirectoryId, _pathComparison))
+			if (!movingDocuments.Contains(tracked) && _comparer.IsDirectoryOrDescendant(tracked.FilePath, destinationDirectoryId))
 				return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationInUse, CreateSnapshots(documents));
 		}
 
@@ -261,20 +263,19 @@ internal sealed class DirectoryOperationRunner
 		List<DocumentUri> destinationUris = new(documents.Count);
 
 		foreach (LogicalDocument document in documents)
-		{
-			destinationUris.Add(
-				DocumentUri.FromLocalPath(
-					LocalPath.Rebase(
-						normalizedPath: document.FilePath,
-						normalizedSourceDirectory: sourceDirectoryId,
-						destinationDirectory: destinationDirectoryId,
-						comparison: _pathComparison
-					)
-				)
-			);
-		}
+			destinationUris.Add(DocumentUri.FromLocalPath(Rebase(document.FilePath, sourceDirectoryId, destinationDirectoryId)));
 
 		return destinationUris;
+	}
+
+	// Moves the path of a collected document from the source directory onto the destination. The collection used the same containment, by the case
+	// rule of the volume that holds each document, so a path outside the source directory is a bug of the caller.
+	private string Rebase(string documentPath, string sourceDirectoryId, string destinationDirectory)
+	{
+		if (!_comparer.TryGetRelativePath(documentPath, sourceDirectoryId, out string relativePath))
+			throw new InvalidOperationException($"The document '{documentPath}' is neither '{sourceDirectoryId}' nor beneath it.");
+
+		return Path.Combine(destinationDirectory, relativePath);
 	}
 
 	/// <summary>Deletes a directory recursively and stops tracking every document under it.</summary>
@@ -628,12 +629,7 @@ internal sealed class DirectoryOperationRunner
 			{
 				LogicalDocument document = documents[index];
 
-				string destinationPath = LocalPath.Rebase(
-					normalizedPath: document.FilePath,
-					normalizedSourceDirectory: sourceDirectoryId,
-					destinationDirectory: request.DestinationDirectoryPath,
-					comparison: _pathComparison
-				);
+				string destinationPath = Rebase(document.FilePath, sourceDirectoryId, request.DestinationDirectoryPath);
 
 				document.Retarget(destinationUris[index], destinationPath, movedStamps[index]);
 				rebasedDocuments[document.DocumentUri] = document;

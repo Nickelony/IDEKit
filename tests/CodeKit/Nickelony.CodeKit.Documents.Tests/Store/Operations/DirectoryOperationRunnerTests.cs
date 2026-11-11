@@ -14,7 +14,10 @@ public sealed class DirectoryOperationRunnerTests
 	private sealed class TestHost : StoreTestHost
 	{
 		internal TestHost(LocalPathComparisonPolicy? pathComparison = null)
-			: base(pathComparison)
+			: this(new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }) { }
+
+		internal TestHost(DocumentIdentityPolicy identity)
+			: base(identity)
 		{
 			Lifetime = new StoreLifetime();
 			Hooks = new DocumentStoreTestHooks();
@@ -62,6 +65,26 @@ public sealed class DirectoryOperationRunnerTests
 	public required TestContext TestContext { get; set; }
 
 	private static string PathOf(params string[] segments) => Path.Combine([s_root, .. segments]);
+
+	// A case-insensitive default over a tree that holds a case-sensitive volume.
+	private static DocumentIdentityPolicy SensitiveVolumeBelowInsensitiveDefault()
+	{
+		return new()
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("tree", "cs")] = LocalPathComparisonPolicy.CaseSensitive },
+		};
+	}
+
+	// A case-sensitive default over a folder that holds a case-insensitive volume.
+	private static DocumentIdentityPolicy InsensitiveVolumeBelowSensitiveDefault()
+	{
+		return new()
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("ci")] = LocalPathComparisonPolicy.CaseInsensitive },
+		};
+	}
 
 	private static FileStamp StampOf(string hash) => new(Exists: true, Length: 1, LastWriteTimeUtc: DateTime.UnixEpoch, ContentHash: hash);
 
@@ -562,6 +585,85 @@ public sealed class DirectoryOperationRunnerTests
 	}
 
 	[TestMethod]
+	public async Task RenameAsync_OfADirectoryAboveANestedCaseSensitiveVolume_RebasesTheDocumentsOfBothVolumes()
+	{
+		var fixture = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
+
+		LogicalDocument outside = fixture.Add("tree", "a.txt");
+		LogicalDocument inside = fixture.Add("tree", "cs", "B.txt");
+		LogicalDocument sibling = fixture.Add("treeother", "c.txt");
+
+		// The request spells the folder in another case, which the default rule reads as the same folder, and the volume keeps the case of the document.
+		DocumentDirectoryRenameResult result = await RenameAsync(fixture, "TREE", "moved").ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(PathOf("moved", "a.txt"), outside.DocumentUri.LocalPath);
+		Assert.AreEqual(PathOf("moved", "cs", "B.txt"), inside.DocumentUri.LocalPath);
+		Assert.AreEqual(PathOf("treeother", "c.txt"), sibling.DocumentUri.LocalPath);
+
+		fixture.AssertReleased(PathOf("TREE"), outside, inside, sibling);
+	}
+
+	[TestMethod]
+	public async Task RenameAsync_OfADirectoryInsideACaseSensitiveVolume_LeavesTheCaseVariantSiblingWhereItIs()
+	{
+		var fixture = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
+
+		LogicalDocument moving = fixture.Add("tree", "cs", "Src", "a.txt");
+		LogicalDocument variant = fixture.Add("tree", "cs", "SRC", "b.txt");
+
+		DocumentDirectoryRenameResult result = await RenameAsync(fixture, Path.Combine("tree", "cs", "Src"), Path.Combine("tree", "cs", "dest")).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(PathOf("tree", "cs", "dest", "a.txt"), moving.DocumentUri.LocalPath);
+		Assert.AreEqual(PathOf("tree", "cs", "SRC", "b.txt"), variant.DocumentUri.LocalPath);
+		Assert.AreEqual(moving.DocumentUri, Assert.ContainsSingle(result.Snapshots).DocumentUri);
+
+		fixture.AssertReleased(PathOf("tree", "cs", "Src"), moving, variant);
+	}
+
+	[TestMethod]
+	public async Task RenameAsync_OfADirectoryInsideACaseInsensitiveVolume_MovesEverySpellingOfTheFolder()
+	{
+		var fixture = new TestHost(InsensitiveVolumeBelowSensitiveDefault());
+
+		LogicalDocument first = fixture.Add("ci", "Src", "a.txt");
+		LogicalDocument second = fixture.Add("ci", "SRC", "b.txt");
+		LogicalDocument outside = fixture.Add("plain", "Src", "c.txt");
+		LogicalDocument outsideVariant = fixture.Add("plain", "SRC", "d.txt");
+
+		DocumentDirectoryRenameResult result = await RenameAsync(fixture, Path.Combine("ci", "src"), Path.Combine("ci", "dest")).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(PathOf("ci", "dest", "a.txt"), first.DocumentUri.LocalPath);
+		Assert.AreEqual(PathOf("ci", "dest", "b.txt"), second.DocumentUri.LocalPath);
+		Assert.AreEqual(PathOf("plain", "Src", "c.txt"), outside.DocumentUri.LocalPath);
+		Assert.AreEqual(PathOf("plain", "SRC", "d.txt"), outsideVariant.DocumentUri.LocalPath);
+
+		fixture.AssertReleased(PathOf("ci", "src"), first, second, outside, outsideVariant);
+	}
+
+	[TestMethod]
+	public async Task RenameAsync_WhenTwoDocumentsWouldTakeOneIdentityInTheVolumeOfTheDestination_ReportsDestinationInUse()
+	{
+		var fixture = new TestHost(InsensitiveVolumeBelowSensitiveDefault());
+
+		// The default rule tells the two spellings apart, and the case-insensitive volume that receives them does not.
+		LogicalDocument lower = fixture.Add("plain", "Src", "a.txt");
+		LogicalDocument upper = fixture.Add("plain", "Src", "A.txt");
+
+		DocumentDirectoryRenameResult result = await RenameAsync(fixture, "plain", Path.Combine("ci", "moved")).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationInUse, result.Outcome);
+		Assert.HasCount(2, result.Snapshots);
+		Assert.IsEmpty(fixture.FileSystem.Calls);
+		Assert.AreEqual(PathOf("plain", "Src", "a.txt"), lower.DocumentUri.LocalPath);
+		Assert.AreEqual(PathOf("plain", "Src", "A.txt"), upper.DocumentUri.LocalPath);
+
+		fixture.AssertReleased(PathOf("plain"), lower, upper);
+	}
+
+	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
 	public async Task RenameAsync_WhenTheCallerCancelsWhileWaitingForAnOpen_ReportsCanceledWithTheTrackedDescendants()
 	{
@@ -772,6 +874,45 @@ public sealed class DirectoryOperationRunnerTests
 		Assert.AreSequenceEqual(expectedCalls, fixture.FileSystem.Calls);
 
 		fixture.AssertReleased(PathOf("src"), first, nested, sibling);
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_OfADirectoryAboveANestedCaseSensitiveVolume_RemovesTheDocumentsOfBothVolumes()
+	{
+		var fixture = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
+
+		LogicalDocument outside = fixture.Add("tree", "a.txt");
+		LogicalDocument inside = fixture.Add("tree", "cs", "B.txt");
+		LogicalDocument insideVariant = fixture.Add("tree", "cs", "b.txt");
+		LogicalDocument sibling = fixture.Add("treeother", "c.txt");
+
+		DocumentDirectoryDeleteResult result = await DeleteAsync(fixture, "TREE").ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.Outcome);
+		Assert.HasCount(3, result.Snapshots);
+		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(inside.DocumentUri, out _)));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(insideVariant.DocumentUri, out _)));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(sibling.DocumentUri, out _)));
+
+		fixture.AssertReleased(PathOf("TREE"), outside, inside, insideVariant, sibling);
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_OfADirectoryInsideACaseSensitiveVolume_KeepsTheCaseVariantSibling()
+	{
+		var fixture = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
+
+		LogicalDocument deleted = fixture.Add("tree", "cs", "Src", "a.txt");
+		LogicalDocument variant = fixture.Add("tree", "cs", "SRC", "b.txt");
+
+		DocumentDirectoryDeleteResult result = await DeleteAsync(fixture, Path.Combine("tree", "cs", "Src")).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.Outcome);
+		Assert.AreEqual(deleted.DocumentUri, Assert.ContainsSingle(result.Snapshots).DocumentUri);
+		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(deleted.DocumentUri, out _)));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(variant.DocumentUri, out _)));
+
+		fixture.AssertReleased(PathOf("tree", "cs", "Src"), deleted, variant);
 	}
 
 	[TestMethod]

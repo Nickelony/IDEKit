@@ -18,20 +18,20 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 	private readonly FileMover _mover;
 	private readonly FileDeleter _deleter;
 
-	/// <param name="pathComparison">
-	/// The comparison that describes the target file system. It decides how a case-only
-	/// move (for example <c>document.txt</c> to <c>Document.txt</c>) is handled: a case-insensitive policy routes the move through a temporary
-	/// intermediate path because the destination resolves to the source file, while a case-sensitive policy treats the destination spelling
-	/// as a distinct path. The default follows the operating system; supply the <c>DocumentIdentity.FileDefault</c> of the options that the document
-	/// store and the reload coordinator use when the file system's semantics differ from it.
+	/// <param name="documentIdentity">
+	/// The policy that describes the target file system. It decides how a case-only
+	/// move (for example <c>document.txt</c> to <c>Document.txt</c>) is handled: on a case-insensitive volume the move goes through a temporary
+	/// intermediate path because the destination resolves to the source file, while on a case-sensitive volume the destination spelling
+	/// is a distinct path. The default is the case rule of the operating system; supply the <c>DocumentIdentity</c> of the options that the document
+	/// store and the reload coordinator use when the volumes differ from it.
 	/// </param>
-	public LocalDocumentFileSystem(LocalPathComparisonPolicy? pathComparison = null)
-		: this(pathComparison, FileSystemPrimitives.Default) { }
+	public LocalDocumentFileSystem(DocumentIdentityPolicy? documentIdentity = null)
+		: this(documentIdentity, FileSystemPrimitives.Default) { }
 
-	internal LocalDocumentFileSystem(LocalPathComparisonPolicy? pathComparison, FileSystemPrimitives primitives)
+	internal LocalDocumentFileSystem(DocumentIdentityPolicy? documentIdentity, FileSystemPrimitives primitives)
 	{
 		_writer = new StampedFileWriter(primitives);
-		_mover = new FileMover(pathComparison ?? LocalPathComparisonPolicy.ForCurrentPlatform, primitives);
+		_mover = new FileMover((documentIdentity ?? new DocumentIdentityPolicy()).Comparer, primitives);
 		_deleter = new FileDeleter(primitives);
 	}
 
@@ -74,7 +74,7 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A case-only move on a case-insensitive target uses a temporary intermediate path, so the file is briefly moved
+	/// A case-only move on a case-insensitive volume uses a temporary intermediate path, so the file is briefly moved
 	/// to it before it receives the requested spelling. When the rollback move of that path also fails, the file can be left at the intermediate path
 	/// and the failure is reported as <see cref="FileMoveOutcome.MoveStateUnknown"/>, with an exception that aggregates the original move failure
 	/// and the rollback failure.
@@ -108,7 +108,7 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 	/// <remarks>
 	/// The returned task may complete synchronously: a move whose first attempt succeeds or fails for good can finish
 	/// before the call returns, and a retry after a sharing or lock violation completes it later. <paramref name="cancellationToken"/> is observed
-	/// before the move starts and during the delay before a retry. A case-only move on a case-insensitive target uses a temporary intermediate path
+	/// before the move starts and during the delay before a retry. A case-only move on a case-insensitive volume uses a temporary intermediate path
 	/// like <see cref="MoveAsync(string, string, FileStamp, CancellationToken)"/>.
 	/// </remarks>
 	public Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken = default)

@@ -22,7 +22,6 @@ namespace Nickelony.CodeKit.Documents;
 internal sealed class DocumentTracker
 {
 	private readonly object _syncRoot;
-	private readonly LocalPathComparisonPolicy _pathComparison;
 	private readonly DocumentUriComparer _comparer;
 	private readonly Dictionary<DocumentUri, LogicalDocument> _documents;
 	private readonly Dictionary<DocumentUri, OpenReservation> _openReservations;
@@ -37,7 +36,6 @@ internal sealed class DocumentTracker
 		DocumentUriComparer comparer = options.DocumentIdentity.Comparer;
 
 		_syncRoot = syncRoot;
-		_pathComparison = options.DocumentIdentity.FileDefault;
 		_comparer = comparer;
 		_documents = new Dictionary<DocumentUri, LogicalDocument>(comparer);
 		_openReservations = new Dictionary<DocumentUri, OpenReservation>(comparer);
@@ -111,7 +109,7 @@ internal sealed class DocumentTracker
 
 		foreach (LogicalDocument document in _documents.Values)
 		{
-			if (LocalPath.IsDirectoryOrDescendant(document.FilePath, directoryId, _pathComparison))
+			if (_comparer.IsDirectoryOrDescendant(document.FilePath, directoryId))
 				descendants.Add(document);
 		}
 
@@ -248,7 +246,7 @@ internal sealed class DocumentTracker
 			if (ReferenceEquals(directoryOperation, except))
 				continue;
 
-			if (LocalPath.IsDirectoryOrDescendant(normalizedPath, directoryOperation.DirectoryId, _pathComparison))
+			if (_comparer.IsDirectoryOrDescendant(normalizedPath, directoryOperation.DirectoryId))
 				return directoryOperation;
 		}
 
@@ -275,13 +273,13 @@ internal sealed class DocumentTracker
 
 		foreach (KeyValuePair<DocumentUri, OpenReservation> entry in _openReservations)
 		{
-			if (entry.Key.LocalPath is { } path && LocalPath.IsDirectoryOrDescendant(path, directoryId, _pathComparison))
+			if (entry.Key.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, directoryId))
 				pendingReservations.Add(entry.Value.Completion.Task);
 		}
 
 		foreach (KeyValuePair<DocumentUri, DestinationReservation> entry in _destinationReservations)
 		{
-			if (entry.Key.LocalPath is { } path && LocalPath.IsDirectoryOrDescendant(path, directoryId, _pathComparison))
+			if (entry.Key.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, directoryId))
 				pendingReservations.Add(entry.Value.Completion.Task);
 		}
 	}

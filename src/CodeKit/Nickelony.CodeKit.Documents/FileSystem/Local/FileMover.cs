@@ -4,21 +4,21 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
-/// <summary>Moves a local file or directory, and routes a case-only move on a case-insensitive target through an intermediate path.</summary>
+/// <summary>Moves a local file or directory, and routes a case-only move on a case-insensitive volume through an intermediate path.</summary>
 /// <remarks>
 /// A file move checks its expected stamp and a free destination before it runs, and again before each retry. A case-only move on a case-insensitive
-/// target cannot be rejected as an existing destination, because the destination resolves to the source file, so the item is moved to a temporary
+/// volume cannot be rejected as an existing destination, because the destination resolves to the source file, so the item is moved to a temporary
 /// intermediate path first. When the rollback of that move also fails, the item can stay at the intermediate path and the failure is reported
 /// as an unknown move state.
 /// </remarks>
 internal sealed class FileMover
 {
-	private readonly LocalPathComparisonPolicy _pathComparison;
+	private readonly DocumentUriComparer _comparer;
 	private readonly FileSystemPrimitives _primitives;
 
-	internal FileMover(LocalPathComparisonPolicy pathComparison, FileSystemPrimitives primitives)
+	internal FileMover(DocumentUriComparer comparer, FileSystemPrimitives primitives)
 	{
-		_pathComparison = pathComparison;
+		_comparer = comparer;
 		_primitives = primitives;
 	}
 
@@ -213,25 +213,19 @@ internal sealed class FileMover
 	}
 
 	// A case-only move targets a path that differs from the source only in casing. On a
-	// case-insensitive file system the destination resolves to the source file, so the move needs the
+	// case-insensitive volume the destination resolves to the source file, so the move needs the
 	// intermediate-path strategy instead of being rejected as an existing destination; on a
-	// case-sensitive file system it is an ordinary move and an existing variant is a real collision.
-	// Separator spelling and a trailing separator are normalized before the comparison so the same
+	// case-sensitive volume it is an ordinary move and an existing variant is a real collision.
+	// The comparer decides by the volume that holds the path, and the paths are normalized first so the same
 	// move is detected even when the caller spelled the two paths differently.
 	private bool IsCaseOnlyMove(string sourcePath, string destinationPath)
 	{
-		if (!_pathComparison.IgnoreCase)
+		if (!LocalPath.TryNormalize(sourcePath, out string normalizedSource) || !LocalPath.TryNormalize(destinationPath, out string normalizedDestination))
 			return false;
 
-		string normalizedSource = NormalizeSeparatorSpelling(sourcePath);
-		string normalizedDestination = NormalizeSeparatorSpelling(destinationPath);
-
-		return string.Equals(normalizedSource, normalizedDestination, StringComparison.OrdinalIgnoreCase)
-			&& !string.Equals(normalizedSource, normalizedDestination, StringComparison.Ordinal);
+		return !string.Equals(normalizedSource, normalizedDestination, StringComparison.Ordinal)
+			&& _comparer.Equals(DocumentUri.FromLocalPath(normalizedSource), DocumentUri.FromLocalPath(normalizedDestination));
 	}
-
-	private static string NormalizeSeparatorSpelling(string path) =>
-		Path.TrimEndingDirectorySeparator(path.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar));
 
 	// Moves a file or directory, routing a case-only move on a case-insensitive target through a temporary intermediate path
 	// so the destination can be recreated with its new spelling. The move and exists delegates keep the file and directory

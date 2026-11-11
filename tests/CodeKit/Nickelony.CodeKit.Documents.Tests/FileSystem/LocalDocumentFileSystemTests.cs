@@ -9,6 +9,8 @@ namespace Nickelony.CodeKit.Documents.Tests;
 [TestClass]
 public sealed partial class LocalDocumentFileSystemTests
 {
+	private static DocumentIdentityPolicy CaseInsensitiveIdentity { get; } = new() { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_MissingDestinationDirectory_ReportsFailed()
 	{
@@ -139,7 +141,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		// an existing destination, while a case-sensitive volume performs an ordinary rename.
 		bool volumeResolvesCaseVariants = File.Exists(Path.Combine(directory, "SCRIPT.lua"));
 
-		var caseSensitive = new LocalDocumentFileSystem(LocalPathComparisonPolicy.CaseSensitive);
+		var caseSensitive = new LocalDocumentFileSystem(new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive });
 
 		FileStamp sourceStamp = await caseSensitive.CaptureStampAsync(sourcePath, CancellationToken.None);
 
@@ -160,7 +162,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			File.WriteAllText(sourcePath, "content");
 		}
 
-		var caseInsensitive = new LocalDocumentFileSystem(LocalPathComparisonPolicy.CaseInsensitive);
+		var caseInsensitive = new LocalDocumentFileSystem(new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive });
 
 		FileStamp resetStamp = await caseInsensitive.CaptureStampAsync(sourcePath, CancellationToken.None);
 
@@ -191,7 +193,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		File.WriteAllText(Path.Combine(sourcePath, "one.lua"), "content");
 		string destinationPath = Path.Combine(directory, "folder");
 
-		var caseInsensitive = new LocalDocumentFileSystem(LocalPathComparisonPolicy.CaseInsensitive);
+		var caseInsensitive = new LocalDocumentFileSystem(new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive });
 
 		FileMoveResult moved = await caseInsensitive.MoveDirectoryAsync(sourcePath, destinationPath, CancellationToken.None);
 
@@ -710,7 +712,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		var moves = new List<(string Source, string Destination)>();
 
 		var fileSystem = new LocalDocumentFileSystem(
-			LocalPathComparisonPolicy.CaseInsensitive,
+			CaseInsensitiveIdentity,
 
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
@@ -748,6 +750,96 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
+	public async Task LocalDocumentFileSystem_MoveAsync_CaseOnlyMoveOnACaseInsensitiveVolumeBelowACaseSensitiveDefault_UsesTheIntermediatePath()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string sourcePath = Path.Combine(temp.Path, "Script.lua");
+		string destinationPath = Path.Combine(temp.Path, "script.lua");
+
+		File.WriteAllText(sourcePath, "content");
+
+		// The default rule is case-sensitive and the volume that holds the folder is not, so the volume decides. The substituted move records
+		// the route and performs no I/O, so the assertion is volume-independent.
+		var identity = new DocumentIdentityPolicy
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [temp.Path] = LocalPathComparisonPolicy.CaseInsensitive },
+		};
+
+		var moves = new List<(string Source, string Destination)>();
+		LocalDocumentFileSystem fileSystem = CreateRecordingFileSystem(identity, moves);
+
+		FileStamp sourceStamp = await fileSystem.CaptureStampAsync(sourcePath, CancellationToken.None);
+
+		FileMoveResult result = await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp: sourceStamp, cancellationToken: CancellationToken.None);
+
+		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
+		Assert.HasCount(2, moves);
+		Assert.AreEqual(sourcePath, moves[0].Source);
+		Assert.AreEqual(moves[0].Destination, moves[1].Source);
+		Assert.AreEqual(destinationPath, moves[1].Destination);
+	}
+
+	[TestMethod]
+	public async Task LocalDocumentFileSystem_MoveAsync_CaseOnlyMoveOnACaseSensitiveVolumeBelowACaseInsensitiveDefault_IsAnOrdinaryMove()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string sourcePath = Path.Combine(temp.Path, "Script.lua");
+		string destinationPath = Path.Combine(temp.Path, "script.lua");
+
+		File.WriteAllText(sourcePath, "content");
+
+		// The same two names take the intermediate path under the default rule alone. The volume is case-sensitive, so the destination spelling
+		// is another path: the move is ordinary, and the host file system alone decides whether that path is free.
+		bool hostResolvesCaseVariants = File.Exists(destinationPath);
+
+		var identity = new DocumentIdentityPolicy
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [temp.Path] = LocalPathComparisonPolicy.CaseSensitive },
+		};
+
+		var moves = new List<(string Source, string Destination)>();
+		LocalDocumentFileSystem fileSystem = CreateRecordingFileSystem(identity, moves);
+
+		FileStamp sourceStamp = await fileSystem.CaptureStampAsync(sourcePath, CancellationToken.None);
+
+		FileMoveResult result = await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp: sourceStamp, cancellationToken: CancellationToken.None);
+
+		Assert.AreEqual(hostResolvesCaseVariants ? FileMoveOutcome.DestinationExists : FileMoveOutcome.Moved, result.Outcome);
+
+		if (!hostResolvesCaseVariants)
+		{
+			Assert.HasCount(1, moves);
+			Assert.AreEqual((sourcePath, destinationPath), moves[0]);
+		}
+		else
+		{
+			Assert.IsEmpty(moves);
+		}
+	}
+
+	private static LocalDocumentFileSystem CreateRecordingFileSystem(DocumentIdentityPolicy identity, List<(string Source, string Destination)> moves)
+	{
+		return new(
+			identity,
+
+			new FileSystemPrimitives(
+				Atomic: new AtomicFilePrimitives
+				{
+					ReplaceFile = static (_, _) => throw new InvalidOperationException("A rename never replaces a file."),
+					MoveFile = (source, destination) => moves.Add((source, destination)),
+					DeleteFile = File.Delete,
+				},
+
+				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file rename never moves a directory.")
+			)
+		);
+	}
+
+	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveDirectoryAsync_CaseOnlyMoveWithAlternateSeparatorSpelling_UsesTheIntermediatePath()
 	{
 		using var temp = new TemporaryDirectory();
@@ -762,7 +854,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		var moves = new List<(string Source, string Destination)>();
 
 		var fileSystem = new LocalDocumentFileSystem(
-			LocalPathComparisonPolicy.CaseInsensitive,
+			CaseInsensitiveIdentity,
 
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
@@ -811,7 +903,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		string? intermediatePath = null;
 
 		var fileSystem = new LocalDocumentFileSystem(
-			LocalPathComparisonPolicy.CaseInsensitive,
+			CaseInsensitiveIdentity,
 
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
@@ -885,7 +977,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		string? intermediatePath = null;
 
 		var fileSystem = new LocalDocumentFileSystem(
-			LocalPathComparisonPolicy.CaseInsensitive,
+			CaseInsensitiveIdentity,
 
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives

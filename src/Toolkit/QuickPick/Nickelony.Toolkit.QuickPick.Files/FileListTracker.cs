@@ -73,7 +73,7 @@ internal sealed class FileListTracker : IDisposable
 	{
 		PathComparison = pathComparison;
 
-		_roots = [.. LocalPath.NormalizeRoots(rootPaths, pathComparison)];
+		_roots = [.. LocalPath.NormalizeRoots(rootPaths, new DocumentIdentityPolicy { FileDefault = pathComparison })];
 		_filter = filter;
 		_maxFileCount = maxFileCount;
 		_enumerate = enumerate;

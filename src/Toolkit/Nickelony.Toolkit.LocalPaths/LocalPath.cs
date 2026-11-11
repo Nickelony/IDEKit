@@ -53,37 +53,39 @@ public static class LocalPath
 		}
 	}
 
-	/// <summary>Validates and normalizes a list of root folders.</summary>
+	/// <summary>Validates and normalizes a list of root folders, rejecting the roots that one volume treats as one folder.</summary>
 	/// <param name="rootPaths">The root folders to normalize.</param>
-	/// <param name="comparison">The policy that decides which roots are duplicates.</param>
+	/// <param name="identity">The policy that decides which roots are duplicates, by the case rule of the volume that holds each root.</param>
 	/// <param name="rootPathsExpression">
 	/// The argument expression of <paramref name="rootPaths"/>, which the compiler supplies and the exceptions report as the parameter name,
 	/// so a constructor that forwards its own parameter reports that parameter. A caller omits it.
 	/// </param>
 	/// <returns>The normalized root paths in caller order, which preserve the caller's casing.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="rootPaths"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="rootPaths"/> or <paramref name="identity"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="rootPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative, or duplicate entry,
-	/// where duplicates follow <paramref name="comparison"/>.
+	/// where duplicates follow <paramref name="identity"/>.
 	/// </exception>
 	/// <exception cref="NotSupportedException">
 	/// An entry names a stream or a device on Windows, as <see cref="Normalize(string)"/> rejects.
 	/// </exception>
 	/// <remarks>
-	/// An empty list is valid and names no root folder.
+	/// Two roots that differ only by case are one folder on a volume that the policy declares case-insensitive and two folders on a volume
+	/// that it declares case-sensitive. An empty list is valid and names no root folder.
 	/// </remarks>
 	public static IReadOnlyList<string> NormalizeRoots(
 		IReadOnlyList<string> rootPaths,
-		LocalPathComparisonPolicy comparison,
+		DocumentIdentityPolicy identity,
 		[CallerArgumentExpression(nameof(rootPaths))] string? rootPathsExpression = null
 	)
 	{
+		ArgumentNullException.ThrowIfNull(rootPaths, rootPathsExpression ?? nameof(rootPaths));
+		ArgumentNullException.ThrowIfNull(identity);
+
 		string paramName = rootPathsExpression ?? nameof(rootPaths);
 
-		ArgumentNullException.ThrowIfNull(rootPaths, paramName);
-
 		string[] normalizedRootPaths = new string[rootPaths.Count];
-		var seenRootPaths = new HashSet<string>(comparison.Comparer);
+		var seenRootPaths = new HashSet<DocumentUri>(identity.Comparer);
 
 		for (int i = 0; i < rootPaths.Count; i++)
 		{
@@ -97,7 +99,7 @@ public static class LocalPath
 
 			string normalizedRootPath = Normalize(rootPath, paramName);
 
-			if (!seenRootPaths.Add(normalizedRootPath))
+			if (!seenRootPaths.Add(DocumentUri.FromLocalPath(normalizedRootPath)))
 				throw new ArgumentException($"The root folder list contains the duplicate path '{normalizedRootPath}'.", paramName);
 
 			normalizedRootPaths[i] = normalizedRootPath;
@@ -264,7 +266,7 @@ public static class LocalPath
 			ArgumentNullException.ThrowIfNull(root, nameof(normalizedRoots));
 
 			if (
-				!TryGetRelativePathWithSlashes(
+				TryGetRelativePathWithSlashes(
 					normalizedPath: normalizedFolder,
 					normalizedDirectory: root,
 					comparison,
@@ -272,23 +274,65 @@ public static class LocalPath
 				)
 			)
 			{
-				continue;
+				return DescribeBelow(normalizedRoots, root, below);
 			}
-
-			if (normalizedRoots.Count > 1)
-			{
-				string rootName = Path.GetFileName(root);
-
-				if (rootName.Length == 0)
-					rootName = root;
-
-				return below.Length == 0 ? rootName : $"{rootName}/{below}";
-			}
-
-			return below.Length == 0 ? null : below;
 		}
 
 		return normalizedFolder;
+	}
+
+	/// <summary>
+	/// Describes a folder by its path below the root folder that holds it, reading each folder name by the rule of the volume that holds it.
+	/// </summary>
+	/// <param name="normalizedRoots">The normalized root folders.</param>
+	/// <param name="normalizedFolder">The normalized folder to describe.</param>
+	/// <param name="comparer">The comparer that decides whether the folder lies below a root.</param>
+	/// <returns>
+	/// The path below the first root that holds the folder, written with slashes, with the name of the root in front when there are several roots.
+	/// A root itself is <see langword="null"/> when there is one root and its name when there are several. A folder that no root holds
+	/// is its normalized path.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="normalizedRoots"/>, an entry of it, <paramref name="normalizedFolder"/> or <paramref name="comparer"/>
+	/// is <see langword="null"/>.
+	/// </exception>
+	public static string? DescribeFolder(IReadOnlyList<string> normalizedRoots, string normalizedFolder, DocumentUriComparer comparer)
+	{
+		ArgumentNullException.ThrowIfNull(normalizedRoots);
+		ArgumentNullException.ThrowIfNull(normalizedFolder);
+		ArgumentNullException.ThrowIfNull(comparer);
+
+		foreach (string root in normalizedRoots)
+		{
+			ArgumentNullException.ThrowIfNull(root, nameof(normalizedRoots));
+
+			if (comparer.TryGetRelativePath(normalizedPath: normalizedFolder, normalizedDirectory: root, relativePath: out string below))
+			{
+				if (Path.DirectorySeparatorChar != '/')
+					below = below.Replace(Path.DirectorySeparatorChar, '/');
+
+				return DescribeBelow(normalizedRoots, root, below);
+			}
+		}
+
+		return normalizedFolder;
+	}
+
+	// The description of a folder that a root holds: the name of the root leads when there are several roots, and the root itself has none
+	// when it is the only one.
+	private static string? DescribeBelow(IReadOnlyList<string> normalizedRoots, string root, string below)
+	{
+		if (normalizedRoots.Count > 1)
+		{
+			string rootName = Path.GetFileName(root);
+
+			if (rootName.Length == 0)
+				rootName = root;
+
+			return below.Length == 0 ? rootName : $"{rootName}/{below}";
+		}
+
+		return below.Length == 0 ? null : below;
 	}
 
 	// Normalizes a path and reports paramName in the exceptions, so a list of roots names the caller's own parameter.

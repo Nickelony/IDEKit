@@ -108,7 +108,7 @@ public sealed class OpenEditorsQuickPickProvider : IQuickPickProvider
 			return null;
 
 		return LocalPath.TryNormalize(folder, out string normalized)
-			? LocalPath.DescribeFolder(_options.RootPaths, normalized, _options.PathComparison)
+			? LocalPath.DescribeFolder(_options.RootPaths, normalized, _options.DocumentIdentity.Comparer)
 			: folder;
 	}
 }

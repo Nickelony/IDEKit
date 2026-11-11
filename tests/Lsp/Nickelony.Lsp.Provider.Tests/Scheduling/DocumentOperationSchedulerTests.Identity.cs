@@ -116,6 +116,151 @@ public sealed partial class DocumentOperationSchedulerTests
 	}
 
 	[TestMethod]
+	public async Task EnqueuePerDocumentAsync_InAPolicyWithBothKindsOfVolume_SharesALaneOnlyWhereTheVolumeIgnoresCase()
+	{
+		string sensitiveVolume = Path.Combine(TestPaths.Root, "Sensitive");
+		string insensitiveVolume = Path.Combine(TestPaths.Root, "Insensitive");
+
+		DocumentOperationScheduler scheduler = CreateSchedulerFor(MixedVolumes(sensitiveVolume, insensitiveVolume));
+
+		await AssertSharesALaneAsync(scheduler, firstPath: Path.Combine(insensitiveVolume, "a.ext"), secondPath: Path.Combine(insensitiveVolume, "A.EXT"), expectedShared: true);
+		await AssertSharesALaneAsync(scheduler, firstPath: Path.Combine(sensitiveVolume, "a.ext"), secondPath: Path.Combine(sensitiveVolume, "A.EXT"), expectedShared: false);
+
+		// The folder above a volume resolves the name of its root, so a spelling of the root in another case leads into the same volume.
+		await AssertSharesALaneAsync(scheduler, firstPath: Path.Combine(sensitiveVolume, "a.ext"), secondPath: Path.Combine(sensitiveVolume.ToUpperInvariant(), "a.ext"), expectedShared: true);
+		await AssertSharesALaneAsync(scheduler, firstPath: Path.Combine(sensitiveVolume, "a.ext"), secondPath: Path.Combine(sensitiveVolume.ToUpperInvariant(), "A.EXT"), expectedShared: false);
+	}
+
+	[TestMethod]
+	public void ReserveCall_ForSpellingsAcrossTwoVolumes_SortsThemByTheComparerThatKeysTheLanes()
+	{
+		string sensitiveVolume = Path.Combine(TestPaths.Root, "Sensitive");
+		string insensitiveVolume = Path.Combine(TestPaths.Root, "Insensitive");
+
+		DocumentIdentityPolicy identity = MixedVolumes(sensitiveVolume, insensitiveVolume);
+		DocumentOperationScheduler scheduler = CreateSchedulerFor(identity);
+
+		DocumentUri[] spellings =
+		[
+			DocumentUri.FromLocalPath(Path.Combine(sensitiveVolume, "a.ext")),
+			DocumentUri.FromLocalPath(Path.Combine(sensitiveVolume, "A.EXT")),
+			DocumentUri.FromLocalPath(Path.Combine(insensitiveVolume, "a.ext")),
+			DocumentUri.FromLocalPath(Path.Combine(insensitiveVolume, "A.EXT")),
+			DocumentUri.FromLocalPath(Path.Combine(sensitiveVolume.ToUpperInvariant(), "b.ext")),
+			DocumentUri.FromLocalPath(Path.Combine(sensitiveVolume, "b.ext")),
+			DocumentUri.FromLocalPath(TestPaths.Script("c.ext")),
+			DocumentUri.FromLocalPath(TestPaths.Script("C.EXT")),
+		];
+
+		var reservations = new List<CallOrderTracker.CallReservation>();
+
+		foreach (DocumentUri left in spellings)
+		{
+			foreach (DocumentUri right in spellings)
+			{
+				CallOrderTracker.CallReservation reservation = scheduler.ReserveCall(left, right);
+				CallOrderTracker.CallReservation reversed = scheduler.ReserveCall(right, left);
+
+				reservations.Add(reservation);
+				reservations.Add(reversed);
+
+				DocumentUri[] claimed = reservation.Documents;
+
+				if (identity.Comparer.Equals(left, right))
+				{
+					Assert.HasCount(1, claimed, "Two spellings of one document claim one lane.");
+					continue;
+				}
+
+				Assert.HasCount(2, claimed);
+				Assert.IsLessThan(0, identity.Comparer.Compare(claimed[0], claimed[1]), "The claimed documents follow the order of the comparer.");
+				Assert.IsTrue(identity.Comparer.Equals(claimed[0], reversed.Documents[0]));
+				Assert.IsTrue(identity.Comparer.Equals(claimed[1], reversed.Documents[1]));
+			}
+		}
+
+		foreach (CallOrderTracker.CallReservation reservation in reservations)
+			reservation.Complete();
+	}
+
+	[TestMethod]
+	public async Task EnqueueExclusivePerDocumentAsync_ForRenamesBetweenTwoVolumes_NeverDeadlocksOrOverlapsOnALane()
+	{
+		string sensitiveVolume = Path.Combine(TestPaths.Root, "Sensitive");
+		string insensitiveVolume = Path.Combine(TestPaths.Root, "Insensitive");
+
+		DocumentIdentityPolicy identity = MixedVolumes(sensitiveVolume, insensitiveVolume);
+		DocumentOperationScheduler scheduler = CreateSchedulerFor(identity);
+
+		// The insensitive volume holds one document in two spellings, and the sensitive volume holds two documents.
+		DocumentUri[] insensitive =
+		[
+			DocumentUri.FromLocalPath(Path.Combine(insensitiveVolume, "rename.ext")),
+			DocumentUri.FromLocalPath(Path.Combine(insensitiveVolume, "RENAME.EXT")),
+		];
+
+		DocumentUri[] sensitive =
+		[
+			DocumentUri.FromLocalPath(Path.Combine(sensitiveVolume, "rename.ext")),
+			DocumentUri.FromLocalPath(Path.Combine(sensitiveVolume, "RENAME.EXT")),
+		];
+
+		var laneOf = new Dictionary<DocumentUri, int>(identity.Comparer);
+
+		foreach (DocumentUri uri in insensitive.Concat(sensitive))
+			laneOf.TryAdd(uri, laneOf.Count);
+
+		Assert.HasCount(3, laneOf, "The volumes must disagree about the case, or the lanes below prove little.");
+
+		var occupancy = new int[laneOf.Count];
+		int overlaps = 0;
+
+		async Task<bool> OccupyAsync(DocumentUri uri)
+		{
+			int lane = laneOf[uri];
+
+			if (Interlocked.Increment(ref occupancy[lane]) > 1)
+				Interlocked.Increment(ref overlaps);
+
+			await Task.Yield();
+
+			Interlocked.Decrement(ref occupancy[lane]);
+			return true;
+		}
+
+		var operations = new List<Task>();
+
+		for (int i = 0; i < 200; i++)
+		{
+			DocumentUri source = insensitive[i % 2];
+			DocumentUri destination = sensitive[(i / 2) % 2];
+
+			async Task<bool> RenameAsync(CancellationToken _)
+			{
+				await OccupyAsync(source).ConfigureAwait(false);
+				return await OccupyAsync(destination).ConfigureAwait(false);
+			}
+
+			// The rename runs in both directions between the two volumes, with per-document work on each lane around it.
+			operations.Add(
+				i % 3 == 0
+					? scheduler.EnqueueExclusivePerDocumentAsync(firstDocumentUri: destination, secondDocumentUri: source, operation: RenameAsync, cancellationToken: CancellationToken.None)
+					: scheduler.EnqueueExclusivePerDocumentAsync(firstDocumentUri: source, secondDocumentUri: destination, operation: RenameAsync, cancellationToken: CancellationToken.None)
+			);
+
+			DocumentUri aroundInsensitive = insensitive[(i + 1) % 2];
+			DocumentUri aroundSensitive = sensitive[(i + 1) % 2];
+
+			operations.Add(scheduler.EnqueuePerDocumentAsync(aroundInsensitive, _ => OccupyAsync(aroundInsensitive), CancellationToken.None));
+			operations.Add(scheduler.EnqueuePerDocumentAsync(aroundSensitive, _ => OccupyAsync(aroundSensitive), CancellationToken.None));
+		}
+
+		await Task.WhenAll(operations).WaitAsync(s_identityTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual(0, overlaps, "Two operations ran on one lane at the same time.");
+	}
+
+	[TestMethod]
 	public void ReserveCall_ForARenameInBothDirections_ClaimsTheDocumentsInOneOrder()
 	{
 		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseSensitiveIdentity);
@@ -233,6 +378,21 @@ public sealed partial class DocumentOperationSchedulerTests
 		await Task.WhenAll(operations).WaitAsync(s_identityTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreEqual(0, overlaps, "Two operations ran on one document at the same time.");
+	}
+
+	// A case-insensitive default over one case-sensitive and one case-insensitive volume.
+	private static DocumentIdentityPolicy MixedVolumes(string sensitiveVolume, string insensitiveVolume)
+	{
+		return new()
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy>
+			{
+				[sensitiveVolume] = LocalPathComparisonPolicy.CaseSensitive,
+				[insensitiveVolume] = LocalPathComparisonPolicy.CaseInsensitive,
+			},
+		};
 	}
 
 	private static async Task AssertSharesALaneAsync(DocumentOperationScheduler scheduler, string firstPath, string secondPath, bool expectedShared)

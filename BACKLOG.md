@@ -345,9 +345,9 @@ paths.
 
 The provider keys every document by a `DocumentUri` under one `DocumentIdentityPolicy`,
 `LanguageServerFeatureProviderOptions.DocumentIdentity`, which defaults to the platform's case rule. It serves the schemes
-`LanguageServerProfile.DocumentSchemes` lists, `file` by default, and a case-only rename is a no-op whatever the case rule of the
-volume. The document store keeps no document that has no file, and a mix of case-sensitive and case-insensitive volumes under one
-provider is open work. Trigger: the first host that needs one of those identities, or a case-policy incident. The work spans the `Lsp`
+`LanguageServerProfile.DocumentSchemes` lists, `file` by default, and a case-only rename is a rename exactly where the volume that
+holds the file is case-sensitive. The document store keeps no document that has no file. Trigger: the first host that needs
+that identity, or a case-policy incident. The work spans the `Lsp`
 packages (Client + Provider + language packages), and the new identities come as new members and types beside the local-path
 identity, so a document identified by its local path keeps that identity and its behavior.
 
@@ -447,6 +447,21 @@ already uses, which lasts until the provider is recreated. Passenger allows 3 re
 
 Done when a fake server that dies after each start stops being restarted at the cap and the provider reports
 the failed state.
+
+### PROVIDER-64 - Read workspace file paths under the case rule of their volume
+**P3 · design**
+
+The workspace watchers, the snapshot trackers and the change buffers of the provider compare file paths under the
+`FileDefault` of `LanguageServerFeatureProviderOptions.DocumentIdentity`, whatever volumes the policy declares, while the
+documents, the lanes, the roots and the store's directory operations read the volume that holds each path. Below a
+case-insensitive default, a case-sensitive volume therefore coalesces two files that differ only by case into one change, and
+a watch specification matches their names without regard to case. The `Nickelony.Toolkit.FileWatching` types take one
+`LocalPathComparisonPolicy`, so the change either gives each root the policy of its volume or has the types take a path
+comparer that the identity supplies. The file list of the quick pick, the file enumeration filters and the keys of the workspace
+state take one `LocalPathComparisonPolicy` as well and need the same decision.
+
+Done when a test with a case-sensitive volume below a case-insensitive default reports two changes for two files that differ
+only by case, and a watch specification matches a file name by the rule of the volume that holds the file.
 
 ## Nickelony.Lsp.Lua
 

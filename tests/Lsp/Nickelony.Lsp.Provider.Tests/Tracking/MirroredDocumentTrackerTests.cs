@@ -466,6 +466,67 @@ public sealed partial class MirroredDocumentTrackerTests
 	}
 
 	[TestMethod]
+	public void Rename_CaseOnlyDifferenceInATrackerWithBothKindsOfVolume_FollowsTheVolumeOfEachFile()
+	{
+		string sensitiveVolume = TestPaths.Script("cs");
+
+		var identity = new DocumentIdentityPolicy
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [sensitiveVolume] = LocalPathComparisonPolicy.CaseSensitive },
+		};
+
+		var tracker = new MirroredDocumentTracker(identity);
+
+		string insensitiveOld = LocalPath.Normalize(TestPaths.Script("Case.ext"));
+		string insensitiveNew = LocalPath.Normalize(TestPaths.Script("CASE.ext"));
+		string sensitiveOld = LocalPath.Normalize(Path.Combine(sensitiveVolume, "Case.ext"));
+		string sensitiveNew = LocalPath.Normalize(Path.Combine(sensitiveVolume, "CASE.ext"));
+
+		tracker.Synchronize(insensitiveOld, "return 1", leases: DocumentLeaseKinds.Open);
+		tracker.Synchronize(sensitiveOld, "return 1", leases: DocumentLeaseKinds.Open);
+
+		MirroredDocumentRenameResult insensitive = tracker.Rename(insensitiveOld, insensitiveNew, "return 1");
+		MirroredDocumentRenameResult sensitive = tracker.Rename(sensitiveOld, sensitiveNew, "return 1");
+
+		Assert.AreEqual(MirroredDocumentRenameOutcome.DocumentsEquivalent, insensitive.Outcome);
+		Assert.IsNull(insensitive.Directive);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, sensitive.Outcome);
+		Assert.IsNotNull(sensitive.Directive);
+
+		Assert.IsNull(tracker.GetDocumentSnapshot(sensitiveOld));
+		Assert.IsNotNull(tracker.GetDocumentSnapshot(sensitiveNew));
+		Assert.IsNotNull(tracker.GetDocumentSnapshot(insensitiveOld));
+	}
+
+	[TestMethod]
+	public void Rename_OntoTheCaseVariantOfAnotherTrackedDocument_IsRefusedOnlyWhereTheVolumeCallsThemOne()
+	{
+		string volume = TestPaths.Script("ci");
+
+		var identity = new DocumentIdentityPolicy
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseInsensitive },
+		};
+
+		var tracker = new MirroredDocumentTracker(identity);
+
+		string insideSource = LocalPath.Normalize(Path.Combine(volume, "source.ext"));
+		string insideOccupant = LocalPath.Normalize(Path.Combine(volume, "Target.ext"));
+		string insideTarget = LocalPath.Normalize(Path.Combine(volume, "TARGET.ext"));
+		string outsideSource = LocalPath.Normalize(TestPaths.Script("source.ext"));
+		string outsideOccupant = LocalPath.Normalize(TestPaths.Script("Target.ext"));
+		string outsideTarget = LocalPath.Normalize(TestPaths.Script("TARGET.ext"));
+
+		foreach (string path in new[] { insideSource, insideOccupant, outsideSource, outsideOccupant })
+			tracker.Synchronize(path, "return 1", leases: DocumentLeaseKinds.Open);
+
+		Assert.AreEqual(MirroredDocumentRenameOutcome.DestinationTracked, tracker.Rename(insideSource, insideTarget, "return 1").Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, tracker.Rename(outsideSource, outsideTarget, "return 1").Outcome);
+	}
+
+	[TestMethod]
 	public void Synchronize_AndLookup_NormalizeEquivalentPaths()
 	{
 		string canonicalFilePath = Path.Combine(

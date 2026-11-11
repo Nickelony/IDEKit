@@ -74,14 +74,81 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 		return string.CompareOrdinal(GetKey(x), GetKey(y));
 	}
 
-	private string GetKey(DocumentUri uri)
+	/// <summary>
+	/// Determines whether a local path is a directory itself or lies beneath it, by the case rule of the volume that holds each part.
+	/// </summary>
+	/// <param name="normalizedPath">The normalized path to test.</param>
+	/// <param name="normalizedDirectory">The normalized directory, which ends in a separator only when it is a drive root.</param>
+	/// <returns>
+	/// <see langword="true"/> when the path equals the directory or continues it past a directory separator; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="normalizedPath"/> or <paramref name="normalizedDirectory"/> is <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// Each folder name is compared by the rule of the volume that holds it. A directory inside a case-sensitive volume therefore holds no document
+	/// under a case variant of its name, and a directory above a nested volume holds the documents of that volume, wherever the enclosing rule reads
+	/// the nested root. A sibling that shares a name prefix with the directory is not beneath it.
+	/// </remarks>
+	public bool IsDirectoryOrDescendant(string normalizedPath, string normalizedDirectory)
 	{
-		if (uri.LocalPath is not { } path)
-			return uri.ToString();
+		ArgumentNullException.ThrowIfNull(normalizedPath);
+		ArgumentNullException.ThrowIfNull(normalizedDirectory);
 
+		return IsKeyBeneath(GetPathKey(normalizedPath), GetPathKey(normalizedDirectory));
+	}
+
+	/// <summary>Gets the part of a local path below a directory, under the case rule of the volume that holds each part.</summary>
+	/// <param name="normalizedPath">The normalized path to measure.</param>
+	/// <param name="normalizedDirectory">The normalized directory, which ends in a separator only when it is a drive root.</param>
+	/// <param name="relativePath">
+	/// The path below the directory, written with the separators of the platform and the casing of the path, which is empty when the path
+	/// is the directory itself and when the method returns <see langword="false"/>.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the path equals the directory
+	/// or lies beneath it, as <see cref="IsDirectoryOrDescendant"/> decides; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="normalizedPath"/> or <paramref name="normalizedDirectory"/> is <see langword="null"/>.
+	/// </exception>
+	public bool TryGetRelativePath(string normalizedPath, string normalizedDirectory, out string relativePath)
+	{
+		ArgumentNullException.ThrowIfNull(normalizedPath);
+		ArgumentNullException.ThrowIfNull(normalizedDirectory);
+
+		relativePath = string.Empty;
+
+		string directoryKey = GetPathKey(normalizedDirectory);
+
+		if (!IsKeyBeneath(GetPathKey(normalizedPath), directoryKey))
+			return false;
+
+		// A key folds each character to one character, so the directory takes as many characters of the path as it has of its own.
+		if (normalizedPath.Length > normalizedDirectory.Length)
+			relativePath = normalizedPath[(Path.EndsInDirectorySeparator(normalizedDirectory) ? normalizedDirectory.Length : normalizedDirectory.Length + 1)..];
+
+		return true;
+	}
+
+	private string GetKey(DocumentUri uri) => uri.LocalPath is { } path ? FileKeyPrefix + GetPathKey(path) : uri.ToString();
+
+	private string GetPathKey(string path)
+	{
 		VolumeEntry entry = Descend(_defaultEntry, path, out string below);
+		return below.Length == 0 ? entry.Prefix : Join(entry.Prefix, Fold(below, entry.Comparison));
+	}
 
-		return FileKeyPrefix + (below.Length == 0 ? entry.Prefix : Join(entry.Prefix, Fold(below, entry.Comparison)));
+	// A drive root already ends with its separator, and any other directory needs one right after it, so a sibling that shares its name prefix
+	// cannot match.
+	private static bool IsKeyBeneath(string pathKey, string directoryKey)
+	{
+		if (!pathKey.StartsWith(directoryKey, StringComparison.Ordinal))
+			return false;
+
+		return pathKey.Length == directoryKey.Length
+			|| Path.EndsInDirectorySeparator(directoryKey)
+			|| pathKey[directoryKey.Length] == Path.DirectorySeparatorChar;
 	}
 
 	// Finds the innermost volume that contains the path, or the default entry outside every volume, and returns what is left of the path below its root.

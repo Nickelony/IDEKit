@@ -10,7 +10,6 @@ internal sealed class DocumentSnapshotReader
 	private readonly object _syncRoot;
 	private readonly DocumentTracker _tracker;
 	private readonly OperationGate _operationGate;
-	private readonly LocalPathComparisonPolicy _pathComparison;
 	private readonly DocumentUriComparer _comparer;
 
 	/// <param name="syncRoot">The store's lock, which orders the tracked documents.</param>
@@ -24,7 +23,6 @@ internal sealed class DocumentSnapshotReader
 		_syncRoot = syncRoot;
 		_tracker = tracker;
 		_operationGate = operationGate;
-		_pathComparison = options.DocumentIdentity.FileDefault;
 		_comparer = options.DocumentIdentity.Comparer;
 	}
 
@@ -107,7 +105,7 @@ internal sealed class DocumentSnapshotReader
 
 			foreach (LogicalDocument document in _tracker.Documents)
 			{
-				if (LocalPath.IsDirectoryOrDescendant(document.FilePath, normalizedDirectoryPath, _pathComparison))
+				if (_comparer.IsDirectoryOrDescendant(document.FilePath, normalizedDirectoryPath))
 					snapshots.Add(CreateSnapshot(document));
 			}
 		}

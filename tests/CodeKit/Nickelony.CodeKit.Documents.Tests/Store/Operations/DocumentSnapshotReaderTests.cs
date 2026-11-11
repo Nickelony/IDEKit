@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -49,6 +50,37 @@ public sealed class DocumentSnapshotReaderTests
 			[PathOf("src", "a.txt"), PathOf("src", "b.txt"), PathOf("src", "sub", "c.txt")],
 			snapshots.Select(snapshot => snapshot.DocumentUri.LocalPath)
 		);
+	}
+
+	[TestMethod]
+	public void GetSnapshotsUnderDirectory_ReadsEachDocumentByTheCaseRuleOfItsVolume()
+	{
+		var identity = new DocumentIdentityPolicy
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("src", "cs")] = LocalPathComparisonPolicy.CaseSensitive },
+		};
+
+		var host = new StoreCollaboratorsTestHost(identity);
+
+		host.AddDocument(PathOf("src", "a.txt"));
+		host.AddDocument(PathOf("src", "cs", "Sub", "b.txt"));
+		host.AddDocument(PathOf("src", "cs", "SUB", "c.txt"));
+		host.AddDocument(PathOf("srcother", "d.txt"));
+
+		// The folder above the volume is read by the default rule, so its spelling in another case still holds the volume.
+		Assert.AreSequenceEqual(
+			[PathOf("src", "a.txt"), PathOf("src", "cs", "SUB", "c.txt"), PathOf("src", "cs", "Sub", "b.txt")],
+			host.Reader.GetSnapshotsUnderDirectory(PathOf("SRC")).Select(snapshot => snapshot.DocumentUri.LocalPath).Order(StringComparer.Ordinal)
+		);
+
+		// Inside the volume the directory is read by the rule of the volume, which tells the two spellings of Sub apart.
+		Assert.AreEqual(
+			PathOf("src", "cs", "Sub", "b.txt"),
+			Assert.ContainsSingle(host.Reader.GetSnapshotsUnderDirectory(PathOf("SRC", "CS", "Sub"))).DocumentUri.LocalPath
+		);
+
+		Assert.IsEmpty(host.Reader.GetSnapshotsUnderDirectory(PathOf("src", "CS", "sub")));
 	}
 
 	[TestMethod]

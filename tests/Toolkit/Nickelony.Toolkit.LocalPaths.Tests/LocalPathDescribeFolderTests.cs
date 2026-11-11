@@ -52,6 +52,40 @@ public sealed class LocalPathDescribeFolderTests
 	}
 
 	[TestMethod]
+	public void DescribeFolder_WithAComparer_ReadsEachFolderNameByTheRuleOfItsVolume()
+	{
+		string volume = Path.Combine(s_work, "cs");
+
+		DocumentUriComparer comparer = new DocumentIdentityPolicy
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseSensitive },
+		}.Comparer;
+
+		string[] roots = [Path.Combine(s_work.ToUpperInvariant(), "cs", "Src")];
+
+		// The default rule reads the spelling of the volume root, and the volume tells Src and SRC apart.
+		Assert.AreEqual("deep", LocalPath.DescribeFolder(roots, Path.Combine(volume, "Src", "deep"), comparer));
+		Assert.IsNull(LocalPath.DescribeFolder(roots, Path.Combine(volume, "Src"), comparer));
+
+		string variant = Path.Combine(volume, "SRC", "deep");
+
+		Assert.AreEqual(variant, LocalPath.DescribeFolder(roots, variant, comparer));
+		Assert.AreEqual("SRC/deep", LocalPath.DescribeFolder([s_work], Path.Combine(s_work, "SRC", "deep"), comparer));
+	}
+
+	[TestMethod]
+	public void DescribeFolder_WithAComparer_NullArguments_Throw()
+	{
+		DocumentUriComparer comparer = new DocumentIdentityPolicy().Comparer;
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.DescribeFolder([s_work], s_work, (DocumentUriComparer)null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.DescribeFolder(null!, s_work, comparer));
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.DescribeFolder([s_work], null!, comparer));
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.DescribeFolder([null!], s_work, comparer));
+	}
+
+	[TestMethod]
 	public void DescribeFolder_NullArguments_Throw()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.DescribeFolder(null!, s_work, s_comparison));

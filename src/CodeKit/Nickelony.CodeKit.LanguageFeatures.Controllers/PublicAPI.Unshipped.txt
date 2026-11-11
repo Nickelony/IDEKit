@@ -520,8 +520,8 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOp
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Name.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Name.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.OpenEditorsQuickPickOptions() -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.PathComparison.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.DocumentIdentity.get -> Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.DocumentIdentity.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Placeholder.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Placeholder.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.RootPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -593,8 +593,8 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQ
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Name.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Name.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
-Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.PathComparison.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.DocumentIdentity.get -> Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.DocumentIdentity.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Placeholder.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Placeholder.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.QueryDebounceDelay.get -> System.TimeSpan

@@ -421,7 +421,9 @@ folder of the document and the unsaved text, and a query matches the title and t
 
 The folder is shown below the root folder that holds the document, with the name of the root folder in front when there
 are several root folders, as the files mode shows it: `OpenEditorsQuickPickOptions.RootPaths` names the roots, and a
-document outside them shows the folder of its own path. `UnsavedText` and the icon key work as in the files mode.
+document outside them shows the folder of its own path. `OpenEditorsQuickPickOptions.DocumentIdentity` decides, by the
+case rule of the volume that holds the folder, whether a root holds it. `UnsavedText` and the icon key work as in the
+files mode.
 
 Accepting a row calls `activate` with the `OpenTabDescriptor` of the tab, whose `Tag` the host set to find the tab again.
 The descriptor is a type of `Nickelony.Toolkit.QuickPick`, so the files mode takes the same list of tabs.
@@ -555,6 +557,9 @@ callback of the files mode, whose doc names the threads it runs on.
 - **The rows.** A row shows the name of the symbol, and as the description the name of the symbol that contains it and
   the path of its document below its workspace root, joined by `ContainerSeparator`, and the kind as the icon key.
 - **`WorkspaceSymbolQuickPickOptions.RootPaths` names the roots**, and a document outside them shows its own path.
+- **`WorkspaceSymbolQuickPickOptions.DocumentIdentity` decides which results name one document**, and which roots hold
+  a document. A host gives it the `DocumentIdentityPolicy` of its provider and store, so a case-sensitive volume keeps
+  two results that differ only by case apart.
 - **The accept.** Accepting a row passes the symbol to `openAsync` on the dispatcher thread. A symbol without a range
   goes through the `IWorkspaceSymbolResolver` of the provider that listed it first, when that provider implements the
   contract.

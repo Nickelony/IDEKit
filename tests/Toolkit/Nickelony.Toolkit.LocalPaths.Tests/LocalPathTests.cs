@@ -5,6 +5,8 @@ public sealed class LocalPathTests
 {
 	private static readonly string s_directory = Path.Combine(Path.GetTempPath(), "LocalPathTests");
 
+	private static DocumentIdentityPolicy Identity(LocalPathComparisonPolicy fileDefault) => new() { FileDefault = fileDefault };
+
 	[TestMethod]
 	public void Normalize_FullyQualifiedPath_TrimsTheTrailingSeparatorAndUnifiesSeparators()
 	{
@@ -120,7 +122,7 @@ public sealed class LocalPathTests
 
 	[TestMethod]
 	public void NormalizeRoots_EmptyList_ModelsAFolderlessSession() =>
-		Assert.IsEmpty(LocalPath.NormalizeRoots([], LocalPathComparisonPolicy.ForCurrentPlatform));
+		Assert.IsEmpty(LocalPath.NormalizeRoots([], new DocumentIdentityPolicy()));
 
 	[TestMethod]
 	public void NormalizeRoots_NormalizesEachRootAndKeepsCallerOrder()
@@ -128,19 +130,48 @@ public sealed class LocalPathTests
 		string first = Path.Combine(s_directory, "Second") + Path.DirectorySeparatorChar;
 		string second = Path.Combine(s_directory, "First");
 
-		IReadOnlyList<string> roots = LocalPath.NormalizeRoots([first, second], LocalPathComparisonPolicy.ForCurrentPlatform);
+		IReadOnlyList<string> roots = LocalPath.NormalizeRoots([first, second], new DocumentIdentityPolicy());
 
 		Assert.AreSequenceEqual([LocalPath.Normalize(first), LocalPath.Normalize(second)], [.. roots]);
 	}
 
 	[TestMethod]
-	public void NormalizeRoots_DuplicatesFollowTheComparisonPolicy()
+	public void NormalizeRoots_DuplicatesFollowTheIdentityPolicy()
 	{
 		string lower = Path.Combine(s_directory, "root");
 		string upper = Path.Combine(s_directory, "ROOT");
 
-		Assert.ThrowsExactly<ArgumentException>(() => LocalPath.NormalizeRoots([lower, upper], LocalPathComparisonPolicy.CaseInsensitive));
-		Assert.HasCount(2, LocalPath.NormalizeRoots([lower, upper], LocalPathComparisonPolicy.CaseSensitive));
+		Assert.ThrowsExactly<ArgumentException>(() => LocalPath.NormalizeRoots([lower, upper], Identity(LocalPathComparisonPolicy.CaseInsensitive)));
+		Assert.HasCount(2, LocalPath.NormalizeRoots([lower, upper], Identity(LocalPathComparisonPolicy.CaseSensitive)));
+	}
+
+	[TestMethod]
+	public void NormalizeRoots_DuplicatesFollowTheVolumeThatHoldsTheRoots()
+	{
+		string volume = Path.Combine(s_directory, "volume");
+
+		string insideLower = Path.Combine(volume, "root");
+		string insideUpper = Path.Combine(volume, "ROOT");
+		string outsideLower = Path.Combine(s_directory, "root");
+		string outsideUpper = Path.Combine(s_directory, "ROOT");
+
+		DocumentIdentityPolicy insensitiveWithASensitiveVolume = new()
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseSensitive },
+		};
+
+		Assert.HasCount(2, LocalPath.NormalizeRoots([insideLower, insideUpper], insensitiveWithASensitiveVolume));
+		Assert.ThrowsExactly<ArgumentException>(() => LocalPath.NormalizeRoots([outsideLower, outsideUpper], insensitiveWithASensitiveVolume));
+
+		DocumentIdentityPolicy sensitiveWithAnInsensitiveVolume = new()
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseInsensitive },
+		};
+
+		Assert.ThrowsExactly<ArgumentException>(() => LocalPath.NormalizeRoots([insideLower, insideUpper], sensitiveWithAnInsensitiveVolume));
+		Assert.HasCount(2, LocalPath.NormalizeRoots([outsideLower, outsideUpper], sensitiveWithAnInsensitiveVolume));
 	}
 
 	[TestMethod]
@@ -149,14 +180,14 @@ public sealed class LocalPathTests
 		string root = Path.Combine(s_directory, "root");
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			LocalPath.NormalizeRoots([root, root + Path.DirectorySeparatorChar], LocalPathComparisonPolicy.CaseSensitive)
+			LocalPath.NormalizeRoots([root, root + Path.DirectorySeparatorChar], Identity(LocalPathComparisonPolicy.CaseSensitive))
 		);
 	}
 
 	[TestMethod]
 	public void NormalizeRoots_NullBlankOrRelativeEntry_ThrowsArgumentException()
 	{
-		LocalPathComparisonPolicy policy = LocalPathComparisonPolicy.ForCurrentPlatform;
+		DocumentIdentityPolicy policy = new();
 
 		Assert.ThrowsExactly<ArgumentException>(() => LocalPath.NormalizeRoots([null!], policy));
 		Assert.ThrowsExactly<ArgumentException>(() => LocalPath.NormalizeRoots(["  "], policy));
@@ -165,12 +196,16 @@ public sealed class LocalPathTests
 
 	[TestMethod]
 	public void NormalizeRoots_NullList_ThrowsArgumentNullException() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.NormalizeRoots(null!, LocalPathComparisonPolicy.ForCurrentPlatform));
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.NormalizeRoots(null!, new DocumentIdentityPolicy()));
+
+	[TestMethod]
+	public void NormalizeRoots_NullIdentity_ThrowsArgumentNullException() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.NormalizeRoots([s_directory], null!));
 
 	[TestMethod]
 	public void NormalizeRoots_InvalidArguments_NameTheCallersExpression()
 	{
-		LocalPathComparisonPolicy policy = LocalPathComparisonPolicy.ForCurrentPlatform;
+		DocumentIdentityPolicy policy = new();
 
 		IReadOnlyList<string> rootFolders = ["relative/root"];
 		IReadOnlyList<string> missingRoots = null!;

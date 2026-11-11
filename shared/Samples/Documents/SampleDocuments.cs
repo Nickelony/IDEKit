@@ -47,7 +47,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		string? ignoredFolderPath = null
 	)
 	{
-		_store = new DocumentStore(new TrashDocumentFileSystem(new LocalDocumentFileSystem(PathComparison), trashRoot), Options);
+		_store = new DocumentStore(new TrashDocumentFileSystem(new LocalDocumentFileSystem(Identity), trashRoot), Options);
 		_coordinator = new DocumentViewCoordinator(_store, dispatcher);
 		_coordinator.AttachedDocumentChanged += (_, _) => DocumentChanged?.Invoke(this, EventArgs.Empty);
 

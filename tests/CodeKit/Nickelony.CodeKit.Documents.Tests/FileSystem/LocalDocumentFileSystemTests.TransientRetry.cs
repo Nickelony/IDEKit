@@ -999,7 +999,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	)
 	{
 		return new LocalDocumentFileSystem(
-			pathComparison,
+			pathComparison is { } policy ? new DocumentIdentityPolicy { FileDefault = policy } : null,
 
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives

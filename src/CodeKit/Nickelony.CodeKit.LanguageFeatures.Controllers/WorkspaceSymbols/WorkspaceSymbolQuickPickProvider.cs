@@ -82,7 +82,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 		if (name.Length == 0)
 			return [];
 
-		var merger = new WorkspaceSymbolMerger(_getProviders(), new DocumentIdentityPolicy { FileDefault = _options.PathComparison }.Comparer);
+		var merger = new WorkspaceSymbolMerger(_getProviders(), _options.DocumentIdentity.Comparer);
 
 		// The wait resumes on the dispatcher thread, so the failures below reach the host there, one after another and in the order of the providers.
 		WorkspaceSymbolMergeResult merged = await merger.MergeAsync(new WorkspaceSymbolRequest(name), cancellationToken).ConfigureAwait(true);
@@ -166,7 +166,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 		if (string.IsNullOrEmpty(folder))
 			return fileName;
 
-		string? described = LocalPath.DescribeFolder(_options.RootPaths, folder, _options.PathComparison);
+		string? described = LocalPath.DescribeFolder(_options.RootPaths, folder, _options.DocumentIdentity.Comparer);
 
 		return string.IsNullOrEmpty(described) ? fileName : $"{described}/{fileName}";
 	}

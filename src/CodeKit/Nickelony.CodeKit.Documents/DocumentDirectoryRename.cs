@@ -34,7 +34,7 @@ public enum DocumentDirectoryRenameOutcome
 
 	DestinationExists = 6,
 
-	/// <summary>A tracked document already uses a destination identity.</summary>
+	/// <summary>A tracked document already uses a destination identity, or two moving documents would take the same one.</summary>
 	DestinationInUse = 7,
 
 	/// <summary>

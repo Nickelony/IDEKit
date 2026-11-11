@@ -134,6 +134,52 @@ public sealed class DocumentUriComparerTests
 	}
 
 	[TestMethod]
+	[DataRow(20261110)]
+	[DataRow(1)]
+	[DataRow(7919)]
+	public void Containment_MatchesAFolderByFolderWalkOfTheDeclaredVolumes_AndTheRelativePathNamesTheSameDocument(int seed)
+	{
+		Random random = new(seed);
+
+		string[] paths = [.. GenerateUris(random).Select(uri => uri.LocalPath).OfType<string>()];
+		string[] directories = [.. paths.SelectMany(Ancestors).Distinct(StringComparer.Ordinal)];
+
+		int contained = 0;
+
+		for (int policyIndex = 0; policyIndex < PolicyCount; policyIndex++)
+		{
+			DocumentIdentityPolicy policy = GeneratePolicy(random);
+			string description = Describe(policy);
+
+			foreach (string directory in directories)
+			{
+				foreach (string path in paths)
+				{
+					string context = $"{description} | {directory} | {path}";
+					bool expected = WalkContains(policy, directory, path);
+
+					Assert.AreEqual(expected, policy.Comparer.IsDirectoryOrDescendant(path, directory), context);
+					Assert.AreEqual(expected, policy.Comparer.TryGetRelativePath(path, directory, out string relativePath), context);
+
+					if (!expected)
+					{
+						Assert.AreEqual(string.Empty, relativePath, context);
+						continue;
+					}
+
+					contained++;
+
+					// The directory and the part below it name the path again, in whatever case the volumes treat as the same.
+					DocumentUri rebuilt = DocumentUri.FromLocalPath(relativePath.Length == 0 ? directory : Path.Combine(directory, relativePath));
+					Assert.IsTrue(policy.Comparer.Equals(rebuilt, DocumentUri.FromLocalPath(path)), context);
+				}
+			}
+		}
+
+		Assert.IsGreaterThan(200, contained, "The generated paths must lie below the generated directories, or the comparisons above prove little.");
+	}
+
+	[TestMethod]
 	public void TheGeneratedUris_ContainDocumentsThatDifferOnlyInCase()
 	{
 		Random random = new(20261110);
@@ -249,9 +295,11 @@ public sealed class DocumentUriComparerTests
 		string[] firstFolders = Folders(firstPath);
 		string[] secondFolders = Folders(secondPath);
 
-		if (firstFolders.Length != secondFolders.Length)
-			return false;
+		return firstFolders.Length == secondFolders.Length && WalkFoldersEqual(policy, firstFolders, secondFolders);
+	}
 
+	private static bool WalkFoldersEqual(DocumentIdentityPolicy policy, string[] firstFolders, string[] secondFolders)
+	{
 		(string[] Folders, LocalPathComparisonPolicy Rule)[] volumes = [.. policy.Volumes.Select(volume => (Folders(volume.Key), volume.Value))];
 		List<StringComparison> comparisons = [];
 		StringComparison current = policy.FileDefault.Comparison;
@@ -271,6 +319,22 @@ public sealed class DocumentUriComparerTests
 		}
 
 		return true;
+	}
+
+	private static IEnumerable<string> Ancestors(string path)
+	{
+		for (string? directory = path; directory is not null; directory = Path.GetDirectoryName(directory))
+			yield return directory;
+	}
+
+	// The reference for containment: the folders of the directory are a prefix of the folders of the path, and each pair of folders is equal
+	// under the rule in force at that depth, which the walk of equality decides.
+	private static bool WalkContains(DocumentIdentityPolicy policy, string directory, string path)
+	{
+		string[] directoryFolders = Folders(directory);
+		string[] pathFolders = Folders(path);
+
+		return directoryFolders.Length <= pathFolders.Length && WalkFoldersEqual(policy, directoryFolders, pathFolders[..directoryFolders.Length]);
 	}
 
 	private static string[] Folders(string path)
