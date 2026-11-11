@@ -95,8 +95,9 @@ feeds it with the pointer.
   quarters, and an expanded container turns its lower band into a first-child drop. A sorted tree, such as a file
   tree, accepts only a drop inside a container, and a drop on a leaf goes to its parent.
 - **The policy decides and works.** `ITreeListDropPolicy.Decide` answers from an offer on every pointer move, and
-  `DropAsync` carries out an accepted drop and returns a `TransferResult` with the keys to select. The coordinator
-  refuses a drop on a dragged item or below it before it asks, and refuses an effect that the source does not allow.
+  `DropAsync` carries out an accepted drop and returns a `TransferResult` with the keys to select; a result with no
+  keys leaves the selection alone. The coordinator refuses a drop on a dragged item or below it before it asks, and
+  refuses an effect that the source does not allow.
 - **A drop has one effect.** `TransferEffects` is a set for what the source and the system allow and one flag for a
   decision, because the operating system applies its own modifier rules to a set. `TransferEffectOperations.Choose`
   picks the effect from the allowed set and the keys held down, with the copy key of the platform in the options.
@@ -106,7 +107,8 @@ feeds it with the pointer.
 - **The hub holds the drag.** `TreeListDragHub` is an instance a host shares among the trees, windows and tests that
   exchange items; two trees with two hubs stay apart. Data in the operating system carries a `TreeListDragDescriptor`
   of a few fields, and the hub resolves it to the typed session of the same process. A descriptor of another process
-  or of an ended session leaves files and text only.
+  or of an ended session leaves files and text only. The next drag may begin as soon as the drag of the operating system
+  ended, while the work behind the earlier drop still runs.
 - **The source learns the result.** `HandleDragCompleted` runs when the work behind a drop ends, possibly seconds
   after the operating system ended the drag. For a target in another application only the effect that the system
   reported is known, and a source deletes nothing because the system reported a move.

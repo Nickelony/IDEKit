@@ -152,6 +152,7 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		if (!session.IsHandled)
 			session.Complete(effect == TransferEffects.None ? TransferResult.Canceled() : TransferResult.Completed(effect, newKeys: []));
 
+		Hub.Release(session);
 		EndWhenCompleted(session);
 	}
 
@@ -224,6 +225,7 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		{
 			_session = null;
 			session.Complete(TransferResult.Canceled());
+			Hub.Release(session);
 			EndWhenCompleted(session);
 		}
 	}
@@ -418,7 +420,10 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 			result = TransferResult.Failed(exception.Message);
 		}
 
-		_controller.SelectTransferred(result.NewKeys);
+		// A drop that brought nothing in leaves the selection of the target alone.
+		if (result.NewKeys.Count > 0)
+			_controller.SelectTransferred(result.NewKeys);
+
 		session?.Complete(result);
 
 		return result;

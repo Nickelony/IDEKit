@@ -246,6 +246,7 @@ public sealed class TreeListViewTests
 		TreeListDragHub hub = new();
 		ViewTestHost? source = null;
 		ViewTestHost target = new([new FakeViewNode("existing")], hub);
+		Task<TransferResult>? completion = null;
 
 		source = new ViewTestHost(
 			Flat(5),
@@ -253,6 +254,8 @@ public sealed class TreeListViewTests
 
 			startDrag: request =>
 			{
+				completion = request.Session.Completion;
+
 				TreeListDropInput over = new(DescriptorText: request.DescriptorText, Files: [], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
 
 				TransferEffects effect = target.View.HandleDragOver(over);
@@ -268,13 +271,12 @@ public sealed class TreeListViewTests
 		{
 			source.Press(2);
 			source.View.HandleMoved(ViewTestHost.Pointer(100.0, ViewTestHost.RowY(2) + 50.0));
-			Task<TransferResult> completion = source.Hub.Active!.Completion;
 
 			DispatcherTestHelpers.PumpUntil(() => target.Policy.Dropped.Count == 1 || source.Faults.Count > 0 || target.Faults.Count > 0);
 			Assert.IsEmpty(source.Faults.Concat(target.Faults), string.Join("; ", source.Faults.Concat(target.Faults).Select(fault => fault.Message)));
-			DispatcherTestHelpers.PumpUntil(() => completion.IsCompleted);
+			DispatcherTestHelpers.PumpUntil(() => completion!.IsCompleted);
 
-			TransferResult result = completion.Result;
+			TransferResult result = completion!.Result;
 
 			Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
 			Assert.HasCount(1, target.Policy.Dropped);

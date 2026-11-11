@@ -15,6 +15,9 @@ internal sealed class ScriptedDragPolicy : ITreeListDragSourcePolicy<FakeNode, s
 
 	public Func<DropOffer<FakeNode, string>, TransferResult> DropAnswer { get; set; } = _ => TransferResult.Completed(TransferEffects.Move, []);
 
+	/// <summary>The work of a drop that ends when the test says so; when set, it replaces <see cref="DropAnswer"/>.</summary>
+	public Func<Task<TransferResult>>? DropWork { get; set; }
+
 	public List<DropOffer<FakeNode, string>> Decided { get; } = [];
 
 	public List<DropOffer<FakeNode, string>> Dropped { get; } = [];
@@ -38,6 +41,6 @@ internal sealed class ScriptedDragPolicy : ITreeListDragSourcePolicy<FakeNode, s
 	public Task<TransferResult> DropAsync(DropOffer<FakeNode, string> offer, DropDecision decision, CancellationToken cancellationToken)
 	{
 		Dropped.Add(offer);
-		return Task.FromResult(DropAnswer(offer));
+		return DropWork is { } work ? work() : Task.FromResult(DropAnswer(offer));
 	}
 }

@@ -368,6 +368,38 @@ public sealed class TreeListDragCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task HandleDragFinished_WhileTheWorkOfTheDropRuns_FreesTheHubForTheNextDrag()
+	{
+		using TreeListTestHost host = CreateHost();
+		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
+
+		TaskCompletionSource<TransferResult> work = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		_policy.DropWork = () => work.Task;
+
+		host.Controller.SelectRow(2, InputModifiers.None);
+		coordinator.HandlePress(2, InputModifiers.None);
+
+		TreeListDragRequest first = coordinator.StartDrag()!;
+		TreeListDragPayload payload = _hub.ReadPayload(first.DescriptorText, [], null);
+
+		TreeListDropResult drop = coordinator.HandleDrop(payload, hit: new TreeListHit(RowIndex: 1, YFraction: 0.5, XOffset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both);
+		coordinator.HandleDragFinished(drop.Effect);
+
+		Assert.IsNull(_hub.Active);
+		Assert.IsTrue(_hub.TryGetSession(first.Session.SessionId, out _));
+
+		host.Controller.SelectRow(3, InputModifiers.None);
+		coordinator.HandlePress(3, InputModifiers.None);
+
+		Assert.IsNotNull(coordinator.StartDrag());
+
+		work.SetResult(TransferResult.Completed(TransferEffects.Move, []));
+		_ = await drop.Completion;
+
+		await TestPolling.UntilAsync(() => !_hub.TryGetSession(first.Session.SessionId, out _), TestPolling.DefaultTimeout);
+	}
+
+	[TestMethod]
 	public async Task HandleDrop_SelectsTheKeysThatTheTargetReports()
 	{
 		using TreeListTestHost host = CreateHost();
@@ -379,6 +411,27 @@ public sealed class TreeListDragCoordinatorTests
 		_ = await drop.Completion;
 
 		CollectionAssert.AreEqual(new[] { "c", "d" }, host.Controller.SelectedKeys.ToArray());
+	}
+
+	[TestMethod]
+	public async Task HandleDrop_ThatReportsNoKeys_KeepsTheSelectionOfTheTarget()
+	{
+		using TreeListTestHost host = CreateHost();
+		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
+
+		host.Controller.SelectRow(2, InputModifiers.None);
+
+		TreeListHit hit = new(RowIndex: 0, YFraction: 0.5, XOffset: 10.0, SegmentIndex: -1);
+
+		foreach (TransferResult answer in new[] { TransferResult.Canceled(), TransferResult.Failed("disk full"), TransferResult.Completed(TransferEffects.Copy, []) })
+		{
+			_policy.DropAnswer = _ => answer;
+
+			TreeListDropResult drop = coordinator.HandleDrop(payload: ExternalFiles("x"), hit, modifiers: InputModifiers.None, allowedEffects: Both);
+			_ = await drop.Completion;
+
+			CollectionAssert.AreEqual(new[] { "c" }, host.Controller.SelectedKeys.ToArray(), answer.Outcome.ToString());
+		}
 	}
 
 	[TestMethod]

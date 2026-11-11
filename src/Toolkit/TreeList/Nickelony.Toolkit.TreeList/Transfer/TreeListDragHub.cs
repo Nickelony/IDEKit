@@ -8,7 +8,8 @@ namespace Nickelony.Toolkit.TreeList;
 /// <remarks>
 /// <para>
 /// The hub is an instance a host creates and gives to the trees that exchange items; no static state decides who can talk to whom, so two windows
-/// with two hubs and the tests of one process stay apart. One drag runs at a time, because there is one pointer.
+/// with two hubs and the tests of one process stay apart. One drag runs at a time, because there is one pointer; the next may begin as soon
+/// as the drag of the operating system ended, while the work behind the drop still runs and its session is still found by its id.
 /// </para>
 /// <para>
 /// The members are safe to call from any thread, because a session ends on the thread that completed its work.
@@ -88,6 +89,20 @@ public sealed class TreeListDragHub
 
 		Changed?.Invoke(this, EventArgs.Empty);
 		return true;
+	}
+
+	// The drag of the operating system ended, so the next drag may begin while the work behind the drop still runs.
+	internal void Release(TreeListDragSession session)
+	{
+		lock (_syncRoot)
+		{
+			if (_active != session)
+				return;
+
+			_active = null;
+		}
+
+		Changed?.Invoke(this, EventArgs.Empty);
 	}
 
 	internal void End(TreeListDragSession session)
