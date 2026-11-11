@@ -85,6 +85,23 @@ public sealed class StickyScrollControllerFactoryTests
 	}
 
 	[TestMethod]
+	public void Strip_WithAFractionalRowHeight_IsAsHighAsItsRowsOfTheTextTheyCover()
+	{
+		// A text line of the view is rarely a whole number of pixels high, and a row that a layout pass rounds up to the next pixel makes the strip cover
+		// more than the lines the headers stand for, so the line below the last row, which the click on a header reveals, is cut.
+		const double LineHeight = 19.0154;
+
+		var strip = new StickyScrollStrip { RowHeight = LineHeight };
+		var symbol = new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
+
+		strip.ShowHeaders([new(symbol, 0, "function f()"), new(symbol, 1, "\tinner"), new(symbol, 2, "\t\tdeeper")]);
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(strip);
+
+		Assert.AreEqual(3 * LineHeight, strip.DesiredSize.Height, 0.001);
+	}
+
+	[TestMethod]
 	public void HeaderClickedEventArgs_CarryTheHeader_AndRejectNull()
 	{
 		var header = new StickyScrollHeader(new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5)), 0, "function f()");

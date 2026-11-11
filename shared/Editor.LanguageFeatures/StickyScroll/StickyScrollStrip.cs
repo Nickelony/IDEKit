@@ -25,9 +25,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 /// <summary>The rows of the pinned header lines, which a text view shows over its first lines.</summary>
 /// <remarks>
 /// <para>
-/// A row is as high as a text line and shows the text of its header line in the font of the editor, so the rows cover the first lines
-/// of the view exactly. The strip is opaque, because the text it covers must not show through: <c>Background</c> is the editor background by default,
-/// and a host that changes the editor background assigns it as well.
+/// A row is as high as a text line and shows the text of its header line in the font of the editor, so the rows
+/// cover the first lines of the view exactly, also when a line is not a whole number of pixels high. The strip is opaque, because the text it covers
+/// must not show through: <c>Background</c> is the editor background by default, and a host that changes the editor background assigns it as well.
 /// </para>
 /// <para>
 /// The strip must be created and used on the thread that owns the text view. Its rows do not take keyboard focus.
@@ -50,6 +50,12 @@ public sealed class StickyScrollStrip : Border
 	{
 		Child = _rows;
 		VerticalAlignment = VerticalAlignment.Top;
+
+#if AVALONIAEDIT
+		// A text line is rarely a whole number of pixels high, and a layout pass that rounds each row up to the next pixel would make the strip cover
+		// more than the lines its rows stand for, so the line below the last row, which a click on a header scrolls into place, would be cut.
+		UseLayoutRounding = false;
+#endif // AVALONIAEDIT
 
 		SetShown(false);
 	}
