@@ -321,13 +321,15 @@ binding surface and a sample.
   `ColumnSpacing` and `Spacing`; no Avalonia package, since Avalonia spaces its grid and stack natively. An
   Opus review of the DarkUI.WPF implementation comes first. Status: `4177ec193`
   (`Nickelony.Toolkit.SpacedPanels.Wpf`, with Avalonia's string shorthand for the grid definitions).
-- [ ] **6.11 new (owner, 2026-11-12)** Icons on every platform, at parity with the owner's `IconUtilities`:
+- [x] **6.11 new (owner, 2026-11-12)** Icons on every platform, at parity with the owner's `IconUtilities`:
   the icon of any file (the shell's lookup on Windows with its four sizes, `NSWorkspace` on macOS, the MIME
   type and icon theme on Linux) as image bytes a host turns into `System.Drawing.Icon`, a WPF or an Avalonia
   image; one call that sets an application's icon the native way (the `.exe` icon group on Windows, an `.icns`
   in the bundle with `CFBundleIconFile` on macOS, one PNG per size in the `hicolor` theme and the `.desktop`
   `Icon=` on Linux); an `.icns` encoder and a PNG encoder beside the `.ico` codec. A parity table against
-  `IconUtilities` is the acceptance check.
+  `IconUtilities` is the acceptance check. Status: `e60be7b51..29cf66814` (the package is
+  `Nickelony.Toolkit.Icons`; pixel parity with `IconUtilities`; every Opus review finding fixed; macOS and
+  Linux paths wait for a CI run).
 - [ ] **6.12 new (owner, 2026-11-12)** The `TreeList` family: `Nickelony.Toolkit.TreeList` (a generic tree and
   list model for any items: expand state, selection, keyboard, inline edit, drag-and-drop plans across trees,
   windows and the OS, undo), `TreeList.Files` (the file source: JetBrains-style `a/b/c.txt` creation, name
