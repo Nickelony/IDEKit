@@ -225,7 +225,7 @@ binding surface and a sample.
 
 - [ ] **4.1 (EDITOR-19)** Carry semantic tokens through edits and redraw only what changed (the carry half).
 - [ ] **4.2 (EDITOR-147)** Keep the TextMate colors of an edited line until the new pass lands.
-- [ ] **4.3 new** Bracket-pair colors and the matching-bracket highlight.
+- [x] **4.3 new** Bracket-pair colors and the matching-bracket highlight. Status: `6b48de7e7`.
 - [ ] **4.4 new** Indent guides, with the active scope's guide marked.
 - [ ] **4.5 new** Breadcrumbs: the symbol path of the caret from the document symbols, with a pick per
   segment.
