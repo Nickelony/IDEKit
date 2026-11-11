@@ -144,7 +144,15 @@ public sealed class FileOperationService
 		}
 
 		History.Record(
-			new FileOperationUndoEntry(forward: plan with { Steps = result.CompletedSteps }, inverse, runner: _runner, fileSystem: _fileSystem, changed: RaiseFoldersChanged, copies)
+			new FileOperationUndoEntry(
+				forward: plan with { Steps = result.CompletedSteps },
+				inverse,
+				runner: _runner,
+				fileSystem: _fileSystem,
+				changed: RaiseFoldersChanged,
+				pathComparer: Planner.NamePolicy.Comparison.Comparer,
+				copies
+			)
 		);
 	}
 

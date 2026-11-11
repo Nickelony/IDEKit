@@ -88,6 +88,53 @@ public sealed class FileOperationServiceTests
 	}
 
 	[TestMethod]
+	public async Task UndoAsync_OfARenameThatOnlyChangedTheCase_RestoresTheSpellingAndRedoChangesItAgain()
+	{
+		FileOperationService service = CreateService();
+		string file = _tree.AddFile("a.txt");
+
+		_ = await service.RenameAsync(file, "A.txt", CancellationToken.None);
+
+		Assert.IsTrue(service.History.CanUndo(out string? reason), reason);
+
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
+		CollectionAssert.AreEqual(new[] { "a.txt" }, _tree.Paths().ToArray());
+
+		UndoResult redo = await service.History.RedoAsync();
+
+		Assert.AreEqual(UndoOutcome.Applied, redo.Outcome);
+		CollectionAssert.AreEqual(new[] { "A.txt" }, _tree.Paths().ToArray());
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfACaseOnlyRenameWhoseItemWasDeletedOutside_IsRefusedWithoutNamingTheTemporaryName()
+	{
+		FileOperationService service = CreateService();
+		string file = _tree.AddFile("a.txt");
+
+		_ = await service.RenameAsync(file, "A.txt", CancellationToken.None);
+		_tree.Delete(_tree.PathOf("A.txt"), onlyIfEmpty: false);
+
+		Assert.IsFalse(service.History.CanUndo(out string? reason));
+		Assert.AreEqual("\"A.txt\" is gone.", reason);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfARenameWhoseOldNameWasTakenMeanwhile_IsRefused()
+	{
+		FileOperationService service = CreateService();
+		string file = _tree.AddFile("a.txt");
+
+		_ = await service.RenameAsync(file, "b.txt", CancellationToken.None);
+		_ = _tree.AddFile("a.txt");
+
+		Assert.IsFalse(service.History.CanUndo(out string? reason));
+		Assert.AreEqual("\"a.txt\" already exists.", reason);
+	}
+
+	[TestMethod]
 	public async Task TransferAsync_MovesAndUndoMovesBack()
 	{
 		FileOperationService service = CreateService();
