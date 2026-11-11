@@ -51,6 +51,16 @@ Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.IsStopping.get
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.StopGate(object! syncRoot) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.ThrowIfStopping(object! owner) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.TryStop(System.Func<System.Collections.Generic.IReadOnlyList<TOperation!>!, System.Threading.Tasks.Task!>! createStopTask, out System.Threading.Tasks.Task! stopTask) -> bool
+Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher
+Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.CheckAccess() -> bool
+Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.DedicatedThreadDispatcher(string? threadName = null, System.TimeProvider? timeProvider = null) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Dispose() -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Invoke(System.Action! callback) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
+Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
+Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.VerifyAccess() -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer
 Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.Arm(System.Action! callback) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.Arm(System.Action! callback, System.TimeSpan delay) -> void

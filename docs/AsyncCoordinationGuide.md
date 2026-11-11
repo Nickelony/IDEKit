@@ -22,7 +22,13 @@ with `new SynchronizationContextDispatcher()`: the creating thread is the dispat
 `Invoke` from another thread posts to the context and waits, so it runs on the dispatcher thread whether or not the
 context overrides `Send`. `InvokeAsync` posts to the context and returns a task that completes after the callback ran.
 
-The adapters and `SynchronizationContextDispatcher` follow the shutdown rule of
+A console host or a test with no thread that pumps takes `DedicatedThreadDispatcher` instead: `new DedicatedThreadDispatcher()`
+starts a background thread that runs the queued work one item at a time in order, and an `await` that resumes there
+returns to that thread. `Dispose` runs the work queued before the call, ends the thread and waits for it for up to five
+seconds; called from a callback on the thread, it ends the thread without waiting for itself. A callback that throws
+ends the thread and the process, as on a UI thread.
+
+The adapters, `SynchronizationContextDispatcher` and `DedicatedThreadDispatcher` follow the shutdown rule of
 [`IUiDispatcher`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Threading/IUiDispatcher.cs).
 
 ## Request coordination

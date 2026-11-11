@@ -383,6 +383,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.AsyncCoordination: DedicatedThreadDispatcher",
+			"scenario: A console host or a test that has no thread with a pump creates the dispatcher and passes it to the component that marshals to a UI thread (AsyncCoordinationGuide)."
+		),
+
+		(
 			"CodeKit.LanguageFeatures.Controllers: DocumentSymbolSnapshot",
 			"scenario: A host that draws its own outline or path of the caret reads the symbols and their line map from DocumentSymbolController.Snapshot (EditorLanguageFeaturesGuide)."
 		),
