@@ -788,15 +788,14 @@ person types against a slow server no new colors land until the typing pauses, a
 shifting the previous set by its anchors. `SemanticTokensColorizer` also clips multi-line tokens to their
 start line, needs `Rebuild()` after a theme change, and redraws the whole text view for every set.
 
-Put the document version a set was computed for on `ISemanticTokensSource` and
-`SemanticTokensUpdatedEventArgs`, so the source stores a late set instead of dropping it and the colorizer
+`ISemanticTokensSource` and `SemanticTokensUpdatedEventArgs` carry the document version a set was computed for. What
+remains is the carry: the source stores a late set instead of dropping it and the colorizer
 maps it through the edits made since. A span that an edit crosses is dropped, a span grows only when the typed
 text is word characters, and past a bounded number of edits the colorizer waits for a fresh set. Redraw only
 the range whose colors changed, and resolve styles at paint time behind an opt-in option so a theme switch
 needs no `Rebuild()`. Passenger (`Zaneris/passenger`, MIT) does the mapping in `CarriedSpans`, and a layer
 beside it finds the range whose colors changed; `CarriedSpans` is about 100 lines of range arithmetic, and a
-port keeps its license notice. The version goes on the contract before 1.0, because after publication it can
-only arrive as a sibling interface.
+port keeps its license notice.
 
 Done when a set that arrives after further typing paints at the right offsets, a span that an edit crosses is
 dropped, a theme switch needs no `Rebuild()`, and a set that changes one line redraws only that line, covered

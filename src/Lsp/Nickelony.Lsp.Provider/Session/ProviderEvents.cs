@@ -92,11 +92,11 @@ internal sealed class ProviderEvents
 		);
 	}
 
-	internal void RaiseSemanticTokensUpdated(DocumentUri documentUri, IReadOnlyList<SemanticToken> semanticTokens)
+	internal void RaiseSemanticTokensUpdated(DocumentUri documentUri, IReadOnlyList<SemanticToken> semanticTokens, int version)
 	{
 		Raise<EventHandler<SemanticTokensUpdatedEventArgs>>(
 			() => _semanticTokensUpdated,
-			handler => handler(_sender, new SemanticTokensUpdatedEventArgs(documentUri, semanticTokens)),
+			handler => handler(_sender, new SemanticTokensUpdatedEventArgs(documentUri, semanticTokens, version)),
 			"Semantic-token subscriber"
 		);
 	}

@@ -10,7 +10,7 @@ public sealed class SemanticTokensUpdatedEventArgsTests
 {
 	[TestMethod]
 	public void Constructor_NullElement_ThrowsArgumentException() =>
-		Assert.ThrowsExactly<ArgumentException>(() => new SemanticTokensUpdatedEventArgs(TestDocumentUris.Of("a.lua"), [null!]));
+		Assert.ThrowsExactly<ArgumentException>(() => new SemanticTokensUpdatedEventArgs(TestDocumentUris.Of("a.lua"), [null!], version: 1));
 
 	private static readonly DocumentUri s_documentUri = TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "ls-language-features-semantic-tokens", "test.test"));
 
@@ -22,7 +22,7 @@ public sealed class SemanticTokensUpdatedEventArgsTests
 
 		List<SemanticToken> sourceTokens = [originalToken];
 
-		var eventArgs = new SemanticTokensUpdatedEventArgs(s_documentUri, sourceTokens);
+		var eventArgs = new SemanticTokensUpdatedEventArgs(s_documentUri, sourceTokens, version: 1);
 
 		sourceTokens[0] = replacementToken;
 		sourceTokens.Add(replacementToken);
@@ -37,10 +37,21 @@ public sealed class SemanticTokensUpdatedEventArgsTests
 	public void Constructor_EmptySourceList_StaysEmpty()
 	{
 		var sourceTokens = new List<SemanticToken>();
-		var eventArgs = new SemanticTokensUpdatedEventArgs(s_documentUri, sourceTokens);
+		var eventArgs = new SemanticTokensUpdatedEventArgs(s_documentUri, sourceTokens, version: 1);
 
 		sourceTokens.Add(new SemanticToken(new TextRange(0, 6), "variable"));
 
 		Assert.IsEmpty(eventArgs.SemanticTokens);
+	}
+
+	[TestMethod]
+	public void Constructor_NegativeVersion_ThrowsArgumentOutOfRangeException() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new SemanticTokensUpdatedEventArgs(s_documentUri, [], version: -1));
+
+	[TestMethod]
+	public void Version_IsTheVersionTheTokensWereComputedFor()
+	{
+		var eventArgs = new SemanticTokensUpdatedEventArgs(s_documentUri, [], version: 7);
+		Assert.AreEqual(7, eventArgs.Version);
 	}
 }

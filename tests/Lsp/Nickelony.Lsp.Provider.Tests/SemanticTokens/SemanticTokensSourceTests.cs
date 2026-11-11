@@ -63,6 +63,9 @@ public sealed class SemanticTokensSourceTests
 		Assert.AreEqual(new TextRange(0, 5), token.Range);
 		Assert.AreEqual("keyword", token.Type);
 		Assert.AreEqual(token, Assert.ContainsSingle(fixture.Documents.GetSemanticTokens(filePath)));
+		Assert.IsGreaterThan(0, document.Version);
+		Assert.AreEqual(document.Version, raised[0].Version);
+		Assert.AreEqual(document.Version, source.GetSemanticTokensVersion(TestDocumentUris.Of(filePath)));
 	}
 
 	[TestMethod]
@@ -101,10 +104,12 @@ public sealed class SemanticTokensSourceTests
 		SemanticTokensSource source = CreateSource(fixture);
 
 		Assert.IsEmpty(source.GetSemanticTokens(TestDocumentUris.NonFile));
+		Assert.AreEqual(0, source.GetSemanticTokensVersion(TestDocumentUris.NonFile));
 
 		fixture.Disposal.Signal();
 
 		Assert.IsEmpty(source.GetSemanticTokens(TestDocumentUris.Of(TestPaths.Script("a.lua"))));
+		Assert.AreEqual(0, source.GetSemanticTokensVersion(TestDocumentUris.Of(TestPaths.Script("a.lua"))));
 	}
 
 	[TestMethod]
@@ -124,5 +129,6 @@ public sealed class SemanticTokensSourceTests
 
 		Assert.AreEqual(TestDocumentUris.Of(newPath).ToString(), eventArguments.DocumentUri.ToString());
 		Assert.IsEmpty(eventArguments.SemanticTokens);
+		Assert.AreEqual(0, eventArguments.Version);
 	}
 }

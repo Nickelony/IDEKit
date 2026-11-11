@@ -51,4 +51,14 @@ public sealed partial class LanguageServerFeatureProvider
 		ArgumentNullException.ThrowIfNull(documentUri);
 		return Composition.SemanticTokensSource.GetSemanticTokens(documentUri);
 	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// A document the session holds no tokens for, or a URI whose scheme the profile does not serve, reads <c>0</c>.
+	/// </remarks>
+	public int GetSemanticTokensVersion(DocumentUri documentUri)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+		return Composition.SemanticTokensSource.GetSemanticTokensVersion(documentUri);
+	}
 }

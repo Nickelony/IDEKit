@@ -19,6 +19,20 @@ internal static class MirroredDocumentTrackerSemanticTokensExtensions
 		);
 	}
 
+	/// <summary>Returns the document version the cached semantic tokens were computed for.</summary>
+	/// <param name="documents">The tracker of the documents.</param>
+	/// <param name="documentUri">The URI of the document.</param>
+	/// <returns>The version, or <c>0</c> when none are stored.</returns>
+	internal static int GetSemanticTokensVersion(this MirroredDocumentTracker documents, DocumentUri documentUri)
+	{
+		return documents.ReadPayload<VersionFencedCache<SemanticToken>, int>(
+			documentUri,
+			slot: s_slot,
+			read: static cache => cache.Version,
+			fallbackValue: 0
+		);
+	}
+
 	/// <summary>Stores semantic tokens when they are not stale for the tracked document version.</summary>
 	/// <param name="documents">The tracker of the documents.</param>
 	/// <param name="documentUri">The URI of the document.</param>

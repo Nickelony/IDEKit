@@ -47,7 +47,7 @@ public sealed class ProviderEventsTests
 		gate.StartupFailed += (_, _) => raised.Add("startup failure");
 		gate.WorkspaceFileWatchFailed += (_, _) => raised.Add("watcher failure");
 
-		gate.RaiseSemanticTokensUpdated(TestDocumentUris.Of("file.lua"), []);
+		gate.RaiseSemanticTokensUpdated(TestDocumentUris.Of("file.lua"), [], version: 1);
 		gate.RaiseWorkspaceFileWatchFailed(new WorkspaceFileWatchFailure(ProviderFailureCodes.FileWatchStartFailed, "failed"));
 		gate.RaiseCapabilitiesChanged();
 		gate.RaiseStartupFailed(new StartupFailure(ProviderFailureCodes.StartFailed, "failed", isPersistent: false));

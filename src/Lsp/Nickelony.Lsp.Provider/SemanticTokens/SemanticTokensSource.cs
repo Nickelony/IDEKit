@@ -63,6 +63,18 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	}
 
 	/// <inheritdoc/>
+	public int GetSemanticTokensVersion(DocumentUri documentUri)
+	{
+		if (_context.Disposal.IsDisposed)
+			return 0;
+
+		if (!_context.AcceptsDocument(documentUri, "Semantic-token version read"))
+			return 0;
+
+		return _context.Documents.GetSemanticTokensVersion(documentUri);
+	}
+
+	/// <inheritdoc/>
 	public void Trigger(MirroredDocumentSnapshot document)
 	{
 		_scheduler.RunDetachedFromActiveContext(() =>
@@ -82,8 +94,14 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 
 	/// <summary>Raises <see cref="SemanticTokensUpdated"/> with the tokens cached for a document that is renamed to a new URI.</summary>
 	/// <param name="documentUri">The URI the document is renamed to.</param>
-	public void RaiseUpdatedForRename(DocumentUri documentUri) =>
-		_events.RaiseSemanticTokensUpdated(_context.Documents.GetHostDocumentUri(documentUri), _context.Documents.GetSemanticTokens(documentUri));
+	public void RaiseUpdatedForRename(DocumentUri documentUri)
+	{
+		_events.RaiseSemanticTokensUpdated(
+			_context.Documents.GetHostDocumentUri(documentUri),
+			_context.Documents.GetSemanticTokens(documentUri),
+			_context.Documents.GetSemanticTokensVersion(documentUri)
+		);
+	}
 
 	/// <summary>Cancels the in-flight refresh for one document.</summary>
 	/// <param name="documentUri">The document.</param>
@@ -176,7 +194,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		// the list raised here is the freshly decoded one rather than the stored instance, whereas the
 		// diagnostics source raises the very snapshot the tracker adopts. Each is a stable read-only view
 		// for a subscriber, and neither lets a later store mutate what was already raised.
-		_events.RaiseSemanticTokensUpdated(document.HostDocumentUri, semanticTokens);
+		_events.RaiseSemanticTokensUpdated(document.HostDocumentUri, semanticTokens, document.Version);
 		return true;
 	}
 

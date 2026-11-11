@@ -62,7 +62,9 @@ public sealed class SemanticTokensSourceExtensionsTests
 			return documentUri == TestDocumentUris.Of("a.lua") ? [current] : [];
 		}
 
+		public int GetSemanticTokensVersion(DocumentUri documentUri) => 0;
+
 		internal void Raise(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens) =>
-			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens));
+			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens, version: 1));
 	}
 }
