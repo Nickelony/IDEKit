@@ -26,6 +26,7 @@ Nickelony.Toolkit.TreeList.DropDecision.Hint.get -> string?
 Nickelony.Toolkit.TreeList.DropDecision.Hint.init -> void
 Nickelony.Toolkit.TreeList.DropDecision.IsAccepted.get -> bool
 Nickelony.Toolkit.TreeList.DropDecision.Reason.get -> string?
+Nickelony.Toolkit.TreeList.DropIndexOperations
 Nickelony.Toolkit.TreeList.DropIndicatorKind
 Nickelony.Toolkit.TreeList.DropIndicatorKind.Line = 1 -> Nickelony.Toolkit.TreeList.DropIndicatorKind
 Nickelony.Toolkit.TreeList.DropIndicatorKind.None = 0 -> Nickelony.Toolkit.TreeList.DropIndicatorKind
@@ -626,6 +627,8 @@ static Nickelony.Toolkit.TreeList.DropDecision.Accept(Nickelony.Toolkit.TreeList
 static Nickelony.Toolkit.TreeList.DropDecision.operator !=(Nickelony.Toolkit.TreeList.DropDecision? left, Nickelony.Toolkit.TreeList.DropDecision? right) -> bool
 static Nickelony.Toolkit.TreeList.DropDecision.operator ==(Nickelony.Toolkit.TreeList.DropDecision? left, Nickelony.Toolkit.TreeList.DropDecision? right) -> bool
 static Nickelony.Toolkit.TreeList.DropDecision.Reject(string? reason = null) -> Nickelony.Toolkit.TreeList.DropDecision!
+static Nickelony.Toolkit.TreeList.DropIndexOperations.GetInsertionIndex(int insertIndex, System.Collections.Generic.IEnumerable<int>! sourceIndexes) -> int
+static Nickelony.Toolkit.TreeList.DropIndexOperations.IsNoOp(int insertIndex, System.Collections.Generic.IEnumerable<int>! sourceIndexes) -> bool
 static Nickelony.Toolkit.TreeList.DropOffer<TItem, TKey>.operator !=(Nickelony.Toolkit.TreeList.DropOffer<TItem, TKey>? left, Nickelony.Toolkit.TreeList.DropOffer<TItem, TKey>? right) -> bool
 static Nickelony.Toolkit.TreeList.DropOffer<TItem, TKey>.operator ==(Nickelony.Toolkit.TreeList.DropOffer<TItem, TKey>? left, Nickelony.Toolkit.TreeList.DropOffer<TItem, TKey>? right) -> bool
 static Nickelony.Toolkit.TreeList.DropPosition.operator !=(Nickelony.Toolkit.TreeList.DropPosition? left, Nickelony.Toolkit.TreeList.DropPosition? right) -> bool

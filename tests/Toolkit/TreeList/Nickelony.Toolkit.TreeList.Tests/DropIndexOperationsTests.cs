@@ -29,4 +29,11 @@ public sealed class DropIndexOperationsTests
 
 	[TestMethod]
 	public void IsNoOp_WithoutSources_IsTrue() => Assert.IsTrue(DropIndexOperations.IsNoOp(2, []));
+
+	[TestMethod]
+	public void TheMembers_RejectNoSources()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => DropIndexOperations.GetInsertionIndex(2, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DropIndexOperations.IsNoOp(2, null!));
+	}
 }

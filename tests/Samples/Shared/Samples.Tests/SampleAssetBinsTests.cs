@@ -15,6 +15,44 @@ public sealed class SampleAssetBinsTests
 {
 	private const TransferEffects MoveOrCopy = TransferEffects.Move | TransferEffects.Copy;
 
+	// Copies the first two models into the slots, which then hold "Existing slot", "Lara" and "Wolf" under the ids 10, 11 and 12.
+	private static async Task CopyTwoModelsAsync(SampleWorkbench workbench)
+	{
+		SampleAssetBins bins = workbench.Assets;
+
+		bins.Models.SelectRow(0, InputModifiers.None);
+		bins.Models.SelectRow(1, InputModifiers.Shift);
+
+		bins.ModelsDrag.HandlePress(1, InputModifiers.None);
+
+		TreeListDragRequest request = bins.ModelsDrag.StartDrag()!;
+		TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+		TreeListDropResult drop = bins.SlotsDrag.HandleDrop(payload, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+
+		bins.ModelsDrag.HandleDragFinished(drop.Effect);
+		_ = await drop.Completion;
+	}
+
+	// Drags the slots at these rows within the slot list and drops them where the pointer is, as the user does with the mouse.
+	private static async Task<TransferResult> DragSlotsAsync(SampleWorkbench workbench, int[] rows, TreeListHit target)
+	{
+		SampleAssetBins bins = workbench.Assets;
+
+		bins.Slots.SelectRow(rows[0], InputModifiers.None);
+
+		foreach (int row in rows.Skip(1))
+			bins.Slots.SelectRow(row, InputModifiers.Control);
+
+		bins.SlotsDrag.HandlePress(rows[^1], InputModifiers.None);
+
+		TreeListDragRequest request = bins.SlotsDrag.StartDrag()!;
+		TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+		TreeListDropResult drop = bins.SlotsDrag.HandleDrop(payload, hit: target, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+
+		bins.SlotsDrag.HandleDragFinished(drop.Effect);
+		return await drop.Completion;
+	}
+
 	[TestMethod]
 	public async Task DroppingModelsOnTheSlots_CopiesThemUnderFreeIds_AndSelectsTheNewKeys()
 	{
@@ -80,6 +118,74 @@ public sealed class SampleAssetBinsTests
 				_ = await drop.Completion;
 
 				CollectionAssert.AreEqual(new[] { "Bear", "Existing slot" }, bins.SlotItems.Select(slot => slot.Label).ToArray());
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task DraggingASlotWithinTheSlots_ReordersThemAndSelectsTheMovedOnes()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SampleAssetBins bins = workbench.Assets;
+
+				await CopyTwoModelsAsync(workbench);
+
+				CollectionAssert.AreEqual(new[] { "Existing slot", "Lara", "Wolf" }, bins.SlotItems.Select(slot => slot.Label).ToArray());
+
+				// Wolf goes above the first slot, and then the first two slots go below the last one.
+				TransferResult first = await DragSlotsAsync(workbench, rows: [2], target: new TreeListHit(RowIndex: 0, YFraction: 0.1, XOffset: 20.0, SegmentIndex: -1));
+
+				Assert.AreEqual(TransferOutcome.Completed, first.Outcome);
+				Assert.AreEqual(TransferEffects.Move, first.Effect);
+
+				CollectionAssert.AreEqual(new[] { "Wolf", "Existing slot", "Lara" }, bins.SlotItems.Select(slot => slot.Label).ToArray());
+				CollectionAssert.AreEqual(new[] { 12 }, bins.Slots.SelectedKeys.ToArray());
+
+				TransferResult second = await DragSlotsAsync(workbench, rows: [0, 1], target: new TreeListHit(RowIndex: 2, YFraction: 0.9, XOffset: 20.0, SegmentIndex: -1));
+
+				Assert.AreEqual(TransferOutcome.Completed, second.Outcome);
+
+				CollectionAssert.AreEqual(new[] { "Lara", "Wolf", "Existing slot" }, bins.SlotItems.Select(slot => slot.Label).ToArray());
+				CollectionAssert.AreEqual(new[] { 12, 10 }, bins.Slots.SelectedKeys.ToArray());
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task DraggingASlotToWhereItIs_IsRefusedAsNothingToDo()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SampleAssetBins bins = workbench.Assets;
+
+				await CopyTwoModelsAsync(workbench);
+
+				bins.Slots.SelectRow(1, InputModifiers.None);
+				bins.SlotsDrag.HandlePress(1, InputModifiers.None);
+
+				TreeListDragRequest request = bins.SlotsDrag.StartDrag()!;
+				TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+
+				// The lower half of the slot above the dragged one, and the upper half of the slot below it, both land where the slot is.
+				TransferEffects belowTheSlotAbove = bins.SlotsDrag.HandleDragOver(payload, hit: new TreeListHit(RowIndex: 0, YFraction: 0.9, XOffset: 20.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+				TransferEffects aboveTheSlotBelow = bins.SlotsDrag.HandleDragOver(payload, hit: new TreeListHit(RowIndex: 2, YFraction: 0.1, XOffset: 20.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+
+				bins.SlotsDrag.HandleDragFinished(TransferEffects.None);
+				_ = await request.Session.Completion;
+
+				Assert.AreEqual(TransferEffects.None, belowTheSlotAbove);
+				Assert.AreEqual(TransferEffects.None, aboveTheSlotBelow);
 			}
 		);
 	}

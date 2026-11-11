@@ -96,6 +96,8 @@ feeds it with the pointer.
   with a `DropPlacementKind`. A reorderable tree splits a leaf at half its height and a container at a quarter and three
   quarters, and an expanded container turns its lower band into a first-child drop. A sorted tree, such as a file
   tree, accepts only a drop inside a container, and a drop on a leaf goes to its parent.
+- **A reorder inside one list does its index arithmetic with `DropIndexOperations`.** `GetInsertionIndex` gives the
+  index to insert at once the moved items are removed, and `IsNoOp` recognizes a drop that leaves the list as it is.
 - **The policy decides and works.** `ITreeListDropPolicy.Decide` answers from an offer on every pointer move, and
   `DropAsync` carries out an accepted drop and returns a `TransferResult` with the keys to select; a result with no
   keys leaves the selection alone. The coordinator refuses a drop on a dragged item or below it before it asks, and
