@@ -36,7 +36,7 @@ public sealed record ServerCapabilities
 	public SupportedCapability? ReferencesProvider { get; init; }
 
 	[JsonPropertyName("renameProvider")]
-	public SupportedCapability? RenameProvider { get; init; }
+	public RenameProviderCapability? RenameProvider { get; init; }
 
 	[JsonPropertyName("documentFormattingProvider")]
 	public SupportedCapability? DocumentFormattingProvider { get; init; }

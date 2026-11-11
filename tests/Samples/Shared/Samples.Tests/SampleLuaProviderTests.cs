@@ -104,6 +104,35 @@ public sealed class SampleLuaProviderTests
 	}
 
 	[TestMethod]
+	public async Task PrepareRename_OnTheMemberOfADottedName_SelectsTheMemberAlone()
+	{
+		const string module = "local util = {}\nfunction util.shout(text)\nend";
+		var provider = new IdentifierRenameProvider(() => []);
+
+		int offset = module.IndexOf("shout", StringComparison.Ordinal) + 2;
+
+		RenamePreparation? preparation = await provider.PrepareRenameAsync(
+			new RenamePreparationRequest(TestDocumentUris.Of(TempFile("lib.lua")), module, offset)
+		);
+
+		Assert.IsNotNull(preparation);
+		Assert.AreEqual("shout", preparation.Placeholder);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 14), new TextPosition(1, 19)), preparation.Range);
+	}
+
+	[TestMethod]
+	public async Task PrepareRename_OffAnyName_NamesNoSymbol()
+	{
+		var provider = new IdentifierRenameProvider(() => []);
+
+		RenamePreparation? preparation = await provider.PrepareRenameAsync(
+			new RenamePreparationRequest(TestDocumentUris.Of(TempFile("lib.lua")), "  ", 1)
+		);
+
+		Assert.IsNull(preparation);
+	}
+
+	[TestMethod]
 	public async Task Rename_OfTheQualifierOfADottedName_KeepsTheMember()
 	{
 		const string module = "local util = {}\nfunction util.shout(text)\nend\nreturn util";

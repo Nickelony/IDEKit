@@ -151,7 +151,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 			},
 
 			["references"] = new JsonObject { ["dynamicRegistration"] = false },
-			["rename"] = new JsonObject { ["dynamicRegistration"] = false, ["prepareSupport"] = false },
+			["rename"] = new JsonObject { ["dynamicRegistration"] = false, ["prepareSupport"] = true },
 			["formatting"] = new JsonObject { ["dynamicRegistration"] = false },
 
 			// The folding margin folds whole lines, so the server leaves out the character members, and the provider reads the kinds the model

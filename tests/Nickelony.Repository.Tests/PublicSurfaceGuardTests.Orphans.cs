@@ -476,6 +476,19 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host reads the capabilities of a provider through it after CapabilitiesChanged (ProviderAuthoring)."
 		),
 
+		(
+			"CodeKit.LanguageFeatures: RenamePreview",
+			"scenario: A host shows the changes of a rename to the user before it applies the edit (DocumentViewsGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures: RenamePreviewBuilder",
+			"scenario: A host builds the preview of a rename edit from the texts of the documents it names (DocumentViewsGuide)."
+		),
+
+		("CodeKit.LanguageFeatures: RenamePreviewChange", "scenario: A host lists the changes of a RenamePreviewDocument (DocumentViewsGuide)."),
+		("CodeKit.LanguageFeatures: RenamePreviewDocument", "scenario: A host lists the documents of a RenamePreview (DocumentViewsGuide)."),
+		("Lsp.Protocol: RenameProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: CodeActionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: CodeDescriptionPayload", "wire: A host reads the wire record through a Client event or a request result."),

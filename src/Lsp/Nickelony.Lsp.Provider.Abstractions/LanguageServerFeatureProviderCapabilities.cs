@@ -41,6 +41,13 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>Indicates whether the server advertises rename.</summary>
 	public bool SupportsRename { get; init; }
 
+	/// <summary>Indicates whether the server advertises the check that precedes a rename.</summary>
+	/// <remarks>
+	/// A host asks the provider to prepare a rename whatever this flag says: a server without it is answered with the identifier at the offset.
+	/// The flag tells a host whether the server vets the position.
+	/// </remarks>
+	public bool SupportsPrepareRename { get; init; }
+
 	/// <summary>Indicates whether the server advertises completion.</summary>
 	public bool SupportsCompletion { get; init; }
 
@@ -89,6 +96,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 			&& SupportsSignatureHelp == other.SupportsSignatureHelp
 			&& SupportsReferences == other.SupportsReferences
 			&& SupportsRename == other.SupportsRename
+			&& SupportsPrepareRename == other.SupportsPrepareRename
 			&& SupportsCompletion == other.SupportsCompletion
 			&& SupportsCodeActions == other.SupportsCodeActions
 			&& SupportsDocumentSymbols == other.SupportsDocumentSymbols
@@ -111,6 +119,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 		hash.Add(SupportsSignatureHelp);
 		hash.Add(SupportsReferences);
 		hash.Add(SupportsRename);
+		hash.Add(SupportsPrepareRename);
 		hash.Add(SupportsCompletion);
 		hash.Add(SupportsCodeActions);
 		hash.Add(SupportsDocumentSymbols);

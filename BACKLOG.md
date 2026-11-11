@@ -518,14 +518,6 @@ the right position, or the Roslyn profile converts positions where it does not.
 
 ## Nickelony.Lsp.Provider.Abstractions
 
-### ABS-3 - Rename validation seam
-**P3 · feature**
-
-The contract returns `null` for an invalid replacement name and documents blank names as invalid. A
-prepare-rename step (validate and fetch the placeholder before the host prompts) is worth adding only when a
-host UX requires it, as an `IRenameProvider` member with a default implementation or on a sibling interface,
-so an existing provider compiles unchanged.
-
 ### ABS-6 - Measure the full-text-per-request hand-off
 **P3 · perf · measurement-gated**
 

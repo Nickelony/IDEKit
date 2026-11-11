@@ -79,6 +79,34 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	}
 
 	[TestMethod]
+	public async Task PrepareRenameAsync_SendsAPrepareRenameRequest()
+	{
+		using FakeLanguageServerClient client = CreateClient();
+		client.SupportsPrepareRename = true;
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		await provider.PrepareRenameAsync(new RenamePreparationRequest(TestDocumentUris.Of(s_filePath), Content, symbolOffset: 6));
+
+		Assert.Contains(LspMethodNames.PrepareRename, client.GetSentMethodNames());
+	}
+
+	[TestMethod]
+	public async Task PrepareRenameAsync_ForAServerWithoutPrepareProvider_AnswersTheIdentifierWithoutAskingTheServer()
+	{
+		using FakeLanguageServerClient client = CreateClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		RenamePreparation? preparation = await provider.PrepareRenameAsync(
+			new RenamePreparationRequest(TestDocumentUris.Of(s_filePath), Content, symbolOffset: 6)
+		);
+
+		Assert.IsNotNull(preparation);
+		Assert.AreEqual("a", preparation.Placeholder);
+		Assert.DoesNotContain(LspMethodNames.PrepareRename, client.GetSentMethodNames());
+	}
+
+	[TestMethod]
 	public async Task GetFormattingEditsAsync_SendsAFormattingRequest()
 	{
 		var request = new FormattingRequest(TestDocumentUris.Of(s_filePath), Content, new FormattingOptions { TabSize = 4, InsertSpaces = true });
@@ -118,6 +146,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDefinitionAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetReferencesAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetRenameEditsAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareRenameAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetFormattingEditsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetSignatureHelpAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDocumentSymbolsAsync(null!));

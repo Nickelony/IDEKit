@@ -63,6 +63,133 @@ public sealed class RenameProviderTests
 		Assert.IsTrue(gate(supported));
 	}
 
+	private static RenamePreparationRequest PreparationRequest(int symbolOffset = 18) =>
+		new(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolOffset);
+
+	[TestMethod]
+	public async Task PrepareRenameAsync_SendsThePrepareRenameRequestAtTheSymbolPosition()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline();
+
+		await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).PrepareRenameAsync(PreparationRequest(), CancellationToken.None);
+
+		RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
+
+		Assert.AreEqual(LspMethodNames.PrepareRename, request.Method);
+		Assert.AreEqual(new TextPosition(1, 6), request.Position);
+		Assert.IsFalse(request.Parameters.TryGetProperty("newName", out _));
+		Assert.AreEqual(1, request.Parameters.GetProperty("position").GetProperty("line").GetInt32());
+		Assert.IsNull(request.FallbackValue);
+	}
+
+	[TestMethod]
+	public async Task PrepareRenameAsync_GatesTheRequestOnThePrepareRenameCapability_AndAnswersTheIdentifierWhereRenameIsSupported()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline();
+
+		await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).PrepareRenameAsync(PreparationRequest(), CancellationToken.None);
+
+		RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
+
+		Assert.IsNotNull(request.SupportsRequest);
+		Assert.IsNotNull(request.UnsupportedValue);
+
+		using var prepares = new FakeLanguageServerClient { SupportsRename = true, SupportsPrepareRename = true };
+		using var renamesOnly = new FakeLanguageServerClient { SupportsRename = true, SupportsPrepareRename = false };
+		using var neither = new FakeLanguageServerClient { SupportsRename = false, SupportsPrepareRename = false };
+
+		Assert.IsTrue(request.SupportsRequest(prepares));
+		Assert.IsFalse(request.SupportsRequest(renamesOnly));
+
+		// The server cannot vet the position, so the provider offers the identifier, as the specification's default behavior does.
+		var word = (RenamePreparation?)request.UnsupportedValue(renamesOnly);
+
+		Assert.IsNotNull(word);
+		Assert.AreEqual("a", word.Placeholder);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 6), new TextPosition(1, 7)), word.Range);
+
+		Assert.IsNull(request.UnsupportedValue(neither));
+	}
+
+	[TestMethod]
+	public async Task PrepareRenameAsync_AServerRangeWithAPlaceholder_CarriesBoth()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline
+		{
+			Response = new PrepareRenameResponse
+			{
+				Range = new RangePayload(new PositionPayload(1, 6), new PositionPayload(1, 7)),
+				Placeholder = "variable a",
+			},
+		};
+
+		RenamePreparation? preparation = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).PrepareRenameAsync(
+			PreparationRequest(),
+			CancellationToken.None
+		);
+
+		Assert.IsNotNull(preparation);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 6), new TextPosition(1, 7)), preparation.Range);
+		Assert.AreEqual("variable a", preparation.Placeholder);
+	}
+
+	[TestMethod]
+	public async Task PrepareRenameAsync_AServerRangeWithoutAPlaceholder_UsesTheTextOfTheRange()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline
+		{
+			Response = new PrepareRenameResponse { Range = new RangePayload(new PositionPayload(0, 6), new PositionPayload(0, 7)) },
+		};
+
+		RenamePreparation? preparation = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).PrepareRenameAsync(
+			PreparationRequest(symbolOffset: 6),
+			CancellationToken.None
+		);
+
+		Assert.IsNotNull(preparation);
+		Assert.AreEqual("a", preparation.Placeholder);
+	}
+
+	[TestMethod]
+	public async Task PrepareRenameAsync_TheDefaultBehaviorAnswer_UsesTheIdentifierAtTheOffset()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline { Response = new PrepareRenameResponse { DefaultBehavior = true } };
+
+		RenamePreparation? preparation = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).PrepareRenameAsync(
+			PreparationRequest(),
+			CancellationToken.None
+		);
+
+		Assert.IsNotNull(preparation);
+		Assert.AreEqual("a", preparation.Placeholder);
+	}
+
+	[TestMethod]
+	public async Task PrepareRenameAsync_AnAnswerWithoutAUsableRange_NamesNoSymbol()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline { Response = new PrepareRenameResponse() };
+
+		RenamePreparation? preparation = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).PrepareRenameAsync(
+			PreparationRequest(),
+			CancellationToken.None
+		);
+
+		Assert.IsNull(preparation);
+	}
+
+	[TestMethod]
+	public async Task PrepareRenameAsync_WithoutAResponse_ReturnsNull()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline();
+
+		RenamePreparation? preparation = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).PrepareRenameAsync(
+			PreparationRequest(),
+			CancellationToken.None
+		);
+
+		Assert.IsNull(preparation);
+	}
+
 	[TestMethod]
 	public async Task GetRenameEditsAsync_WhenTheRequestNamesTheDocumentThroughAnUnnormalizedPath_CarriesTheRequestsIdentifier()
 	{

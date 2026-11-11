@@ -55,6 +55,9 @@ internal sealed class SampleNavigation
 		if (string.IsNullOrWhiteSpace(newName))
 			throw new CommandUnavailableException("The new name is empty.");
 
+		if (await pane.Session.Language.Rename.PrepareAsync() is null)
+			throw new CommandUnavailableException("There is no symbol to rename at the caret.");
+
 		if (await pane.Session.Language.Rename.RequestEditsAsync(newName.Trim()) is not { } edit)
 			throw new CommandUnavailableException("There is no symbol to rename at the caret.");
 

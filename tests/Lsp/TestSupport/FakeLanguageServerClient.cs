@@ -171,6 +171,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsRename { get; set; }
 
+	public bool SupportsPrepareRename { get; set; }
+
 	public bool SupportsFormatting { get; set; }
 
 	public bool SupportsHover { get; set; }
@@ -204,6 +206,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsCodeActionResolve = SupportsCodeActionResolve,
 			SupportsReferences = SupportsReferences,
 			SupportsRename = SupportsRename,
+			SupportsPrepareRename = SupportsPrepareRename,
 			SupportsFormatting = SupportsFormatting,
 			SupportsHover = SupportsHover,
 			SupportsDefinition = SupportsDefinition,
@@ -367,6 +370,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		SupportsCodeActionResolve = false;
 		SupportsReferences = false;
 		SupportsRename = false;
+		SupportsPrepareRename = false;
 		SupportsFormatting = false;
 		SupportsHover = false;
 		SupportsDefinition = false;

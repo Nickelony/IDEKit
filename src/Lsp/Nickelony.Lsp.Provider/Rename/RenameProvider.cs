@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Rename;
+using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
@@ -11,6 +12,37 @@ namespace Nickelony.Lsp.Provider;
 /// </param>
 internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, ProviderContext context) : IRenameProvider
 {
+	/// <inheritdoc/>
+	/// <remarks>
+	/// A server that advertises <c>prepareProvider</c> answers the question, and a <see langword="null"/> answer, a rejection or an unusable answer
+	/// reads as a symbol that cannot be renamed. A server that supports rename without <c>prepareProvider</c> cannot be asked, so the preparation
+	/// is the identifier at the offset, which is the default behavior that the specification gives a client. A server that supports no rename
+	/// prepares nothing.
+	/// </remarks>
+	public async Task<RenamePreparation?> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default)
+	{
+		return await pipeline
+			.SendAsync(
+				documentUri: request.DocumentUri,
+				documentText: request.DocumentText,
+
+				request: new DocumentRequestDescriptor<PrepareRenameResponse?, RenamePreparation?>(
+					method: LspMethodNames.PrepareRename,
+					buildParameters: (textDocument, position, _) => new TextDocumentPositionParams(textDocument, position),
+					parseResponse: (response, document) => ParsePreparation(response, request, document),
+					fallbackValue: null,
+					supportsRequest: static client => client.NegotiatedCapabilities.SupportsPrepareRename,
+					offset: request.SymbolOffset,
+
+					unsupportedValue: client =>
+						client.NegotiatedCapabilities.SupportsRename ? RenamePreparation.FromWordAt(request.DocumentText, request.SymbolOffset) : null
+				),
+
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+	}
+
 	/// <inheritdoc/>
 	public async Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
 	{
@@ -50,5 +82,24 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 				cancellationToken
 			)
 			.ConfigureAwait(false);
+	}
+
+	private static RenamePreparation? ParsePreparation(PrepareRenameResponse? response, RenamePreparationRequest request, RequestedDocument document)
+	{
+		if (response is null)
+			return null;
+
+		if (response.DefaultBehavior)
+			return RenamePreparation.FromWordAt(request.DocumentText, request.SymbolOffset);
+
+		if (
+			!ProtocolRangeConversion.TryGetTextPositionRange(response.Range, out TextPositionRange range)
+			|| !document.LineMap.TryGetOffsets(range, out TextRange offsetRange)
+		)
+		{
+			return null;
+		}
+
+		return new RenamePreparation(range, response.Placeholder ?? request.DocumentText.Substring(offsetRange.Offset, offsetRange.Length));
 	}
 }

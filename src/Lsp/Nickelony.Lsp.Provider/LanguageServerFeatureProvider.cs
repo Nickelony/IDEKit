@@ -238,6 +238,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 				SupportsSignatureHelp = negotiated.SupportsSignatureHelp,
 				SupportsReferences = negotiated.SupportsReferences,
 				SupportsRename = negotiated.SupportsRename,
+				SupportsPrepareRename = negotiated.SupportsPrepareRename,
 				SupportsCompletion = negotiated.SupportsCompletion,
 				SupportsCodeActions = negotiated.SupportsCodeActions,
 				SupportsDocumentSymbols = negotiated.SupportsDocumentSymbols,

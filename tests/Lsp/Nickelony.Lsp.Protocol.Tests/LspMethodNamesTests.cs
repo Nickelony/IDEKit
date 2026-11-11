@@ -52,6 +52,7 @@ public sealed class LspMethodNamesTests
 			(LspMethodNames.Hover, "textDocument/hover"),
 			(LspMethodNames.Definition, "textDocument/definition"),
 			(LspMethodNames.References, "textDocument/references"),
+			(LspMethodNames.PrepareRename, "textDocument/prepareRename"),
 			(LspMethodNames.Rename, "textDocument/rename"),
 			(LspMethodNames.SignatureHelp, "textDocument/signatureHelp"),
 			(LspMethodNames.FoldingRange, "textDocument/foldingRange"),

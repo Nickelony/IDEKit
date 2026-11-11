@@ -22,6 +22,29 @@ internal sealed class IdentifierRenameProvider : IRenameProvider
 	/// </param>
 	internal IdentifierRenameProvider(Func<IReadOnlyList<(string DocumentId, string Text)>> openDocuments) => _openDocuments = openDocuments;
 
+	public Task<RenamePreparation?> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default)
+	{
+		string text = request.DocumentText;
+
+		if (IdentifierScanner.FindSymbolPath(text, request.SymbolOffset) is { } path)
+		{
+			foreach (TextRange segment in IdentifierScanner.FindSegments(text, path))
+			{
+				if (segment.Offset <= request.SymbolOffset && request.SymbolOffset <= segment.EndOffset)
+				{
+					var preparation = new RenamePreparation(
+						TextLineMap.Build(text).GetPositionRange(segment),
+						text.Substring(segment.Offset, segment.Length)
+					);
+
+					return Task.FromResult<RenamePreparation?>(preparation);
+				}
+			}
+		}
+
+		return Task.FromResult<RenamePreparation?>(null);
+	}
+
 	public Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
 	{
 		if (IdentifierScanner.FindSymbolPath(request.DocumentText, request.SymbolOffset) is not { } path)

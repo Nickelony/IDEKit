@@ -573,6 +573,16 @@ Nickelony.Lsp.Protocol.PositionPayload.Line.get -> int
 Nickelony.Lsp.Protocol.PositionPayload.Line.init -> void
 Nickelony.Lsp.Protocol.PositionPayload.PositionPayload() -> void
 Nickelony.Lsp.Protocol.PositionPayload.PositionPayload(int Line, int Character) -> void
+Nickelony.Lsp.Protocol.PrepareRenameResponse
+Nickelony.Lsp.Protocol.PrepareRenameResponse.<Clone>$() -> Nickelony.Lsp.Protocol.PrepareRenameResponse!
+Nickelony.Lsp.Protocol.PrepareRenameResponse.DefaultBehavior.get -> bool
+Nickelony.Lsp.Protocol.PrepareRenameResponse.DefaultBehavior.init -> void
+Nickelony.Lsp.Protocol.PrepareRenameResponse.Equals(Nickelony.Lsp.Protocol.PrepareRenameResponse? other) -> bool
+Nickelony.Lsp.Protocol.PrepareRenameResponse.Placeholder.get -> string?
+Nickelony.Lsp.Protocol.PrepareRenameResponse.Placeholder.init -> void
+Nickelony.Lsp.Protocol.PrepareRenameResponse.PrepareRenameResponse() -> void
+Nickelony.Lsp.Protocol.PrepareRenameResponse.Range.get -> Nickelony.Lsp.Protocol.RangePayload?
+Nickelony.Lsp.Protocol.PrepareRenameResponse.Range.init -> void
 Nickelony.Lsp.Protocol.ProgressParams
 Nickelony.Lsp.Protocol.ProgressParams.<Clone>$() -> Nickelony.Lsp.Protocol.ProgressParams!
 Nickelony.Lsp.Protocol.ProgressParams.Deconstruct(out string! Token, out Nickelony.Lsp.Protocol.WorkDoneProgressPayload! Value) -> void
@@ -635,6 +645,15 @@ Nickelony.Lsp.Protocol.RenameParams.RenameParams() -> void
 Nickelony.Lsp.Protocol.RenameParams.RenameParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.PositionPayload Position, string! NewName) -> void
 Nickelony.Lsp.Protocol.RenameParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
 Nickelony.Lsp.Protocol.RenameParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.RenameProviderCapability
+Nickelony.Lsp.Protocol.RenameProviderCapability.Deconstruct(out bool IsSupported, out bool? PrepareProvider) -> void
+Nickelony.Lsp.Protocol.RenameProviderCapability.Equals(Nickelony.Lsp.Protocol.RenameProviderCapability other) -> bool
+Nickelony.Lsp.Protocol.RenameProviderCapability.IsSupported.get -> bool
+Nickelony.Lsp.Protocol.RenameProviderCapability.IsSupported.init -> void
+Nickelony.Lsp.Protocol.RenameProviderCapability.PrepareProvider.get -> bool?
+Nickelony.Lsp.Protocol.RenameProviderCapability.PrepareProvider.init -> void
+Nickelony.Lsp.Protocol.RenameProviderCapability.RenameProviderCapability() -> void
+Nickelony.Lsp.Protocol.RenameProviderCapability.RenameProviderCapability(bool IsSupported, bool? PrepareProvider) -> void
 Nickelony.Lsp.Protocol.SaveOptionsPayload
 Nickelony.Lsp.Protocol.SaveOptionsPayload.Equals(Nickelony.Lsp.Protocol.SaveOptionsPayload other) -> bool
 Nickelony.Lsp.Protocol.SaveOptionsPayload.IncludeText.get -> bool
@@ -700,7 +719,7 @@ Nickelony.Lsp.Protocol.ServerCapabilities.PositionEncoding.get -> string?
 Nickelony.Lsp.Protocol.ServerCapabilities.PositionEncoding.init -> void
 Nickelony.Lsp.Protocol.ServerCapabilities.ReferencesProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
 Nickelony.Lsp.Protocol.ServerCapabilities.ReferencesProvider.init -> void
-Nickelony.Lsp.Protocol.ServerCapabilities.RenameProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.RenameProvider.get -> Nickelony.Lsp.Protocol.RenameProviderCapability?
 Nickelony.Lsp.Protocol.ServerCapabilities.RenameProvider.init -> void
 Nickelony.Lsp.Protocol.ServerCapabilities.SemanticTokensProvider.get -> Nickelony.Lsp.Protocol.SemanticTokensProviderCapability?
 Nickelony.Lsp.Protocol.ServerCapabilities.SemanticTokensProvider.init -> void
@@ -1073,6 +1092,7 @@ const Nickelony.Lsp.Protocol.LspMethodNames.Hover = "textDocument/hover" -> stri
 const Nickelony.Lsp.Protocol.LspMethodNames.Initialize = "initialize" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.Initialized = "initialized" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.LogMessage = "window/logMessage" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.PrepareRename = "textDocument/prepareRename" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.Progress = "$/progress" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.PublishDiagnostics = "textDocument/publishDiagnostics" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.References = "textDocument/references" -> string!
@@ -1167,6 +1187,9 @@ override Nickelony.Lsp.Protocol.ParameterInformationPayload.Equals(object? obj) 
 override Nickelony.Lsp.Protocol.ParameterInformationPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ParameterInformationPayload.ToString() -> string!
 override Nickelony.Lsp.Protocol.PositionPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.PrepareRenameResponse.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.PrepareRenameResponse.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.PrepareRenameResponse.ToString() -> string!
 override Nickelony.Lsp.Protocol.ProgressParams.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.ProgressParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ProgressParams.ToString() -> string!
@@ -1177,6 +1200,7 @@ override Nickelony.Lsp.Protocol.RangePayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ReferenceContextPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ReferenceParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.RenameParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.RenameProviderCapability.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SaveOptionsPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SemanticTokensFullPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SemanticTokensLegendPayload.GetHashCode() -> int
@@ -1333,6 +1357,8 @@ static Nickelony.Lsp.Protocol.PositionPayload.operator <=(Nickelony.Lsp.Protocol
 static Nickelony.Lsp.Protocol.PositionPayload.operator ==(Nickelony.Lsp.Protocol.PositionPayload left, Nickelony.Lsp.Protocol.PositionPayload right) -> bool
 static Nickelony.Lsp.Protocol.PositionPayload.operator >(Nickelony.Lsp.Protocol.PositionPayload left, Nickelony.Lsp.Protocol.PositionPayload right) -> bool
 static Nickelony.Lsp.Protocol.PositionPayload.operator >=(Nickelony.Lsp.Protocol.PositionPayload left, Nickelony.Lsp.Protocol.PositionPayload right) -> bool
+static Nickelony.Lsp.Protocol.PrepareRenameResponse.operator !=(Nickelony.Lsp.Protocol.PrepareRenameResponse? left, Nickelony.Lsp.Protocol.PrepareRenameResponse? right) -> bool
+static Nickelony.Lsp.Protocol.PrepareRenameResponse.operator ==(Nickelony.Lsp.Protocol.PrepareRenameResponse? left, Nickelony.Lsp.Protocol.PrepareRenameResponse? right) -> bool
 static Nickelony.Lsp.Protocol.ProgressParams.operator !=(Nickelony.Lsp.Protocol.ProgressParams? left, Nickelony.Lsp.Protocol.ProgressParams? right) -> bool
 static Nickelony.Lsp.Protocol.ProgressParams.operator ==(Nickelony.Lsp.Protocol.ProgressParams? left, Nickelony.Lsp.Protocol.ProgressParams? right) -> bool
 static Nickelony.Lsp.Protocol.PublishDiagnosticsParams.operator !=(Nickelony.Lsp.Protocol.PublishDiagnosticsParams? left, Nickelony.Lsp.Protocol.PublishDiagnosticsParams? right) -> bool
@@ -1345,6 +1371,8 @@ static Nickelony.Lsp.Protocol.ReferenceParams.operator !=(Nickelony.Lsp.Protocol
 static Nickelony.Lsp.Protocol.ReferenceParams.operator ==(Nickelony.Lsp.Protocol.ReferenceParams left, Nickelony.Lsp.Protocol.ReferenceParams right) -> bool
 static Nickelony.Lsp.Protocol.RenameParams.operator !=(Nickelony.Lsp.Protocol.RenameParams left, Nickelony.Lsp.Protocol.RenameParams right) -> bool
 static Nickelony.Lsp.Protocol.RenameParams.operator ==(Nickelony.Lsp.Protocol.RenameParams left, Nickelony.Lsp.Protocol.RenameParams right) -> bool
+static Nickelony.Lsp.Protocol.RenameProviderCapability.operator !=(Nickelony.Lsp.Protocol.RenameProviderCapability left, Nickelony.Lsp.Protocol.RenameProviderCapability right) -> bool
+static Nickelony.Lsp.Protocol.RenameProviderCapability.operator ==(Nickelony.Lsp.Protocol.RenameProviderCapability left, Nickelony.Lsp.Protocol.RenameProviderCapability right) -> bool
 static Nickelony.Lsp.Protocol.SaveOptionsPayload.operator !=(Nickelony.Lsp.Protocol.SaveOptionsPayload left, Nickelony.Lsp.Protocol.SaveOptionsPayload right) -> bool
 static Nickelony.Lsp.Protocol.SaveOptionsPayload.operator ==(Nickelony.Lsp.Protocol.SaveOptionsPayload left, Nickelony.Lsp.Protocol.SaveOptionsPayload right) -> bool
 static Nickelony.Lsp.Protocol.SemanticTokensFullPayload.operator !=(Nickelony.Lsp.Protocol.SemanticTokensFullPayload left, Nickelony.Lsp.Protocol.SemanticTokensFullPayload right) -> bool
@@ -1505,6 +1533,8 @@ virtual Nickelony.Lsp.Protocol.CompletionTextEditPayload.PrintMembers(System.Tex
 ~override Nickelony.Lsp.Protocol.ReferenceParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.RenameParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.RenameParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.RenameProviderCapability.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.RenameProviderCapability.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SaveOptionsPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.SaveOptionsPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SemanticTokensFullPayload.Equals(object obj) -> bool

@@ -162,6 +162,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public IReadOnlyList<string> ExecuteCommands { get; set; } = [];
 	public bool SupportsReferences { get; set; } = true;
 	public bool SupportsRename { get; set; } = true;
+	public bool SupportsPrepareRename { get; set; }
 	public bool SupportsFormatting { get; set; } = true;
 	public bool SupportsHover { get; set; } = true;
 	public bool SupportsDefinition { get; set; } = true;
@@ -194,6 +195,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 				ExecuteCommands = ExecuteCommands,
 				SupportsReferences = SupportsReferences,
 				SupportsRename = SupportsRename,
+				SupportsPrepareRename = SupportsPrepareRename,
 				SupportsFormatting = SupportsFormatting,
 				SupportsHover = SupportsHover,
 				SupportsDefinition = SupportsDefinition,

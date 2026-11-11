@@ -119,6 +119,19 @@ public sealed class ServerCapabilitiesTests
 	}
 
 	[TestMethod]
+	[DataRow("true", true, null, DisplayName = "Boolean")]
+	[DataRow("false", false, null, DisplayName = "Declined")]
+	[DataRow("{}", true, null, DisplayName = "Options without prepare")]
+	[DataRow("""{ "prepareProvider": true }""", true, true, DisplayName = "Prepare advertised")]
+	[DataRow("""{ "prepareProvider": false }""", true, false, DisplayName = "Prepare declined")]
+	[DataRow("""{ "prepareProvider": "yes" }""", true, null, DisplayName = "Malformed prepare flag")]
+	public void Deserialize_RenameProvider_ReadsTheBooleanAndTheOptionsForms(string json, bool expectedSupported, bool? expectedPrepare)
+	{
+		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>($$"""{ "renameProvider": {{json}} }""");
+		Assert.AreEqual(new RenameProviderCapability(expectedSupported, expectedPrepare), capabilities.RenameProvider);
+	}
+
+	[TestMethod]
 	public void Deserialize_SemanticTokensProviderWithoutALegend_LeavesTheLegendNull()
 	{
 		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "semanticTokensProvider": { "full": true } }""");

@@ -193,6 +193,24 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 
 	[TestMethod]
 	[DataRow("""{ "textDocumentSync": 2 }""", false, false, DisplayName = "Not advertised")]
+	[DataRow("""{ "textDocumentSync": 2, "renameProvider": false }""", false, false, DisplayName = "Declined")]
+	[DataRow("""{ "textDocumentSync": 2, "renameProvider": true }""", true, false, DisplayName = "Advertised as a boolean")]
+	[DataRow("""{ "textDocumentSync": 2, "renameProvider": {} }""", true, false, DisplayName = "Advertised without prepare")]
+	[DataRow("""{ "textDocumentSync": 2, "renameProvider": { "prepareProvider": false } }""", true, false, DisplayName = "Prepare declined")]
+	[DataRow("""{ "textDocumentSync": 2, "renameProvider": { "prepareProvider": true } }""", true, true, DisplayName = "Advertised with prepare")]
+	public void FromInitializeResponse_RenameProvider_SetsTheRenameAndThePrepareFlags(string capabilities, bool expectedRename, bool expectedPrepare)
+	{
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
+			Response(capabilities),
+			requireTextDocumentSynchronization: true
+		);
+
+		Assert.AreEqual(expectedRename, negotiated.SupportsRename);
+		Assert.AreEqual(expectedPrepare, negotiated.SupportsPrepareRename);
+	}
+
+	[TestMethod]
+	[DataRow("""{ "textDocumentSync": 2 }""", false, false, DisplayName = "Not advertised")]
 	[DataRow("""{ "textDocumentSync": 2, "workspaceSymbolProvider": false }""", false, false, DisplayName = "Declined")]
 	[DataRow("""{ "textDocumentSync": 2, "workspaceSymbolProvider": true }""", true, false, DisplayName = "Advertised as a boolean")]
 	[DataRow("""{ "textDocumentSync": 2, "workspaceSymbolProvider": {} }""", true, false, DisplayName = "Advertised without resolve")]

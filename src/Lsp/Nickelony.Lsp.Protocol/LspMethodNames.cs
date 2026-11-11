@@ -64,6 +64,7 @@ public static class LspMethodNames
 	public const string Hover = "textDocument/hover";
 	public const string Definition = "textDocument/definition";
 	public const string References = "textDocument/references";
+	public const string PrepareRename = "textDocument/prepareRename";
 	public const string Rename = "textDocument/rename";
 	public const string SignatureHelp = "textDocument/signatureHelp";
 	public const string FoldingRange = "textDocument/foldingRange";

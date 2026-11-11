@@ -10,6 +10,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		SupportsSignatureHelp = true,
 		SupportsReferences = true,
 		SupportsRename = true,
+		SupportsPrepareRename = true,
 		SupportsCompletion = true,
 		SupportsCodeActions = true,
 		SupportsDocumentSymbols = true,
@@ -29,6 +30,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.IsFalse(none.SupportsSignatureHelp);
 		Assert.IsFalse(none.SupportsReferences);
 		Assert.IsFalse(none.SupportsRename);
+		Assert.IsFalse(none.SupportsPrepareRename);
 		Assert.IsFalse(none.SupportsCompletion);
 		Assert.IsFalse(none.SupportsCodeActions);
 		Assert.IsFalse(none.SupportsDocumentSymbols);
@@ -68,6 +70,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsSignatureHelp = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsReferences = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsRename = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsPrepareRename = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsCompletion = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsCodeActions = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsDocumentSymbols = false });
@@ -114,6 +117,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 			SupportsSignatureHelp = true,
 			SupportsReferences = true,
 			SupportsRename = true,
+			SupportsPrepareRename = true,
 			SupportsCompletion = true,
 			SupportsCodeActions = true,
 			SupportsDocumentSymbols = true,

@@ -499,6 +499,30 @@ var edits = new WorkspaceEditApplier(
 WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
 ```
 
+A host that wants the user to see a rename before it applies shows a `RenamePreview`. `IRenameProvider` first
+answers `PrepareRenameAsync` with the range and the placeholder of the symbol, or `null` when the position cannot be
+renamed, so the user learns that before typing a name. `RenamePreviewBuilder.Build` then turns the edit of
+`GetRenameEditsAsync` and the current text of each document into the model:
+
+```csharp
+RenamePreparation? symbol = await renames.PrepareRenameAsync(new RenamePreparationRequest(uri, text, caretOffset));
+
+if (symbol is not null && await renames.GetRenameEditsAsync(new RenameRequest(uri, text, caretOffset, newName)) is { } edit)
+{
+    RenamePreview preview = RenamePreviewBuilder.Build(edit, documentUri => store.TryGetSnapshot(documentUri, out var snapshot) ? snapshot.Content : null);
+
+    foreach (RenamePreviewDocument document in preview.Documents)
+    {
+        foreach (RenamePreviewChange change in document.Changes)
+            Console.WriteLine($"{document.DocumentUri}: {change.OriginalLine} -> {change.ResultLine}");
+    }
+}
+```
+
+A change carries the replaced text, the replacement, the line it starts on, and that line with the change applied
+alone. A document whose text the callback cannot give still lists its changes, with `null` for the original text and
+the lines. The model applies nothing; the applier below applies the edit once the user accepts it.
+
 Use the applier when the documents live in the store. A host with no store applies the edits that name one editor's
 document with `TextEditorWorkspaceEditExtensions.ApplyDocumentEdits` of the `Nickelony.CodeKit.LanguageFeatures.Wpf` and
 `Nickelony.CodeKit.LanguageFeatures.Avalonia` packages. That call edits the one editor directly, skips the edits of every other document and checks no store

@@ -400,7 +400,10 @@ provider publishes the flags a host decides on as one `Capabilities` snapshot
 (`LanguageServerFeatureProviderCapabilities`), which reads as `None` while the provider is not available and
 which `CapabilitiesChanged` announces. The pipeline gates each request at dispatch time with the client flag
 (the request descriptor's `SupportsRequest` gate) and returns the feature's documented empty/fallback value
-when the gate fails; a `null` gate leaves the request ungated.
+when the gate fails; a `null` gate leaves the request ungated. A descriptor whose `UnsupportedValue` is set creates
+the result for a connected server that fails the gate, in place of the fallback value. Prepare rename uses it: a
+server that supports rename without `prepareProvider` cannot vet a position, so the provider answers the identifier
+at the offset, and a `null` answer from a server that does advertise it stays "not renameable".
 
 The snapshot carries one `Supports...` flag for each feature a host can offer or hide, so a host consults
 availability before it shows the feature. Some requests are gated on the flag, such as references and rename, and

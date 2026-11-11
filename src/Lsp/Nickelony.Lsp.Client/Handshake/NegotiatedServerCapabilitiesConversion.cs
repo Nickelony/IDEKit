@@ -95,6 +95,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 			ExecuteCommands = Array.AsReadOnly(capabilities.ExecuteCommandProvider?.Commands?.ToArray() ?? []),
 			SupportsReferences = capabilities.ReferencesProvider?.IsSupported == true,
 			SupportsRename = capabilities.RenameProvider?.IsSupported == true,
+			SupportsPrepareRename = capabilities.RenameProvider is { IsSupported: true, PrepareProvider: true },
 			SupportsFormatting = capabilities.DocumentFormattingProvider?.IsSupported == true,
 			SupportsHover = capabilities.HoverProvider?.IsSupported == true,
 			SupportsDefinition = capabilities.DefinitionProvider?.IsSupported == true,

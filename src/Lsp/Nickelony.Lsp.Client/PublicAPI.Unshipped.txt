@@ -148,6 +148,8 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsFormatting.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsFormatting.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsHover.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsHover.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsPrepareRename.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsPrepareRename.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsPullDiagnostics.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsPullDiagnostics.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsReferences.get -> bool

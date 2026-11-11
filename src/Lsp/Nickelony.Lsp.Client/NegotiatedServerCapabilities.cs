@@ -108,6 +108,13 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server supports <c>textDocument/rename</c>.</summary>
 	public bool SupportsRename { get; init; }
 
+	/// <summary>Indicates whether the server supports <c>textDocument/prepareRename</c>.</summary>
+	/// <remarks>
+	/// It is <see langword="false"/> whenever <see cref="SupportsRename"/> is, because only the object form of the <c>renameProvider</c> capability
+	/// can advertise it.
+	/// </remarks>
+	public bool SupportsPrepareRename { get; init; }
+
 	/// <summary>Indicates whether the server supports <c>textDocument/formatting</c>.</summary>
 	public bool SupportsFormatting { get; init; }
 
@@ -166,6 +173,7 @@ public sealed record NegotiatedServerCapabilities
 			&& ExecuteCommands.SequenceEqual(other.ExecuteCommands)
 			&& SupportsReferences == other.SupportsReferences
 			&& SupportsRename == other.SupportsRename
+			&& SupportsPrepareRename == other.SupportsPrepareRename
 			&& SupportsFormatting == other.SupportsFormatting
 			&& SupportsHover == other.SupportsHover
 			&& SupportsDefinition == other.SupportsDefinition
@@ -205,6 +213,7 @@ public sealed record NegotiatedServerCapabilities
 
 		hash.Add(SupportsReferences);
 		hash.Add(SupportsRename);
+		hash.Add(SupportsPrepareRename);
 		hash.Add(SupportsFormatting);
 		hash.Add(SupportsHover);
 		hash.Add(SupportsDefinition);
