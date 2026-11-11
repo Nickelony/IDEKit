@@ -211,7 +211,8 @@ public sealed record LanguageServerClientOptions
 	/// <para>
 	/// The first argument holds the normalized workspace root directory paths in caller order;
 	/// the second holds the parameters that the other options produced, so the hook adjusts them with a <c>with</c> expression. The client normalizes
-	/// a <see cref="InitializeParams.Capabilities"/> object that the hook replaces, so the hook cannot disable a capability rule the client enforces.
+	/// the <see cref="InitializeParams.Capabilities"/> object that the hook returns, whether the hook replaced it or edited it in place, so the hook
+	/// cannot disable a capability rule the client enforces.
 	/// </para>
 	/// <para>
 	/// A hook that throws fails the start with that exception. The hook may run on a background connection thread during startup.

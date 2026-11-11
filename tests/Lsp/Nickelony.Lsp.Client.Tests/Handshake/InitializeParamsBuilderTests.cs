@@ -465,6 +465,31 @@ public sealed class InitializeParamsBuilderTests
 	}
 
 	[TestMethod]
+	public void Build_NormalizesTheCapabilitiesThatTheParametersFactoryChangesInPlace()
+	{
+		InitializeParams initializeParams = Build(
+			[TestPaths.Root],
+
+			LanguageServerClientOptions.Default with
+			{
+				InitializeParametersFactory = static (_, parameters) =>
+				{
+					// The factory edits the object it received and returns the parameters as they came.
+					parameters.Capabilities["textDocument"] = JsonNode.Parse("""{"rename":{"dynamicRegistration":true}}""");
+					parameters.Capabilities["general"] = JsonNode.Parse("""{"positionEncodings":["utf-32"]}""");
+
+					return parameters;
+				},
+			}
+		);
+
+		JsonElement capabilities = ToElement(initializeParams.Capabilities);
+
+		Assert.IsFalse(capabilities.GetProperty("textDocument").GetProperty("rename").GetProperty("dynamicRegistration").GetBoolean());
+		Assert.AreEqual("utf-16", capabilities.GetProperty("general").GetProperty("positionEncodings")[0].GetString());
+	}
+
+	[TestMethod]
 	public void Build_WhenTheParametersFactoryThrows_PropagatesTheException()
 	{
 		LanguageServerClientOptions options = LanguageServerClientOptions.Default with

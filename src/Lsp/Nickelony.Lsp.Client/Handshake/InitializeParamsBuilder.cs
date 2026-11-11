@@ -57,7 +57,8 @@ internal sealed class InitializeParamsBuilder
 	/// <remarks>
 	/// The initialization options are serialized with the protocol serializer options, which apply the lower-camel naming policy, so a host
 	/// DTO with PascalCase members does not ship mixed casing next to the normalized client capabilities. The host's parameters factory runs last,
-	/// and capabilities it replaces are normalized, so the factory cannot disable a capability rule the client enforces.
+	/// and its capabilities are normalized again, whether it replaces them or edits them in place, so the factory cannot disable a capability rule
+	/// the client enforces.
 	/// </remarks>
 	internal InitializeParams Build()
 	{
@@ -74,9 +75,15 @@ internal sealed class InitializeParamsBuilder
 			Trace = _traceLevel.Value is TraceValue.Off ? null : _traceLevel.Value,
 		};
 
+		string capabilitiesBeforeFactory = built.Capabilities.ToJsonString();
 		InitializeParams customized = _initializeParametersFactory(_roots.Paths, built);
 
-		return ReferenceEquals(customized.Capabilities, built.Capabilities)
+		// The factory may have edited the capabilities it received in place, so the same object counts as unchanged only when its text is.
+		bool capabilitiesUnchanged =
+			ReferenceEquals(customized.Capabilities, built.Capabilities)
+			&& string.Equals(built.Capabilities.ToJsonString(), capabilitiesBeforeFactory, StringComparison.Ordinal);
+
+		return capabilitiesUnchanged
 			? customized
 			: customized with
 			{

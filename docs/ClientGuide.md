@@ -132,7 +132,8 @@ serialize to a JSON object is replaced by an empty one with a logged warning.
 `Locale` and `ClientInfo` of `LanguageServerClientOptions` fill the `locale` and `clientInfo` members of `initialize`,
 and the wire omits each when it is unset. `InitializeParametersFactory` receives the workspace roots and the built
 parameters, and returns the parameters to send, so a host adds a member that no option names with a `with` expression.
-The client normalizes a capabilities object that the factory replaces.
+The client normalizes the capabilities object that the factory returns, whether the factory replaced it or edited it in
+place.
 
 ## Protocol wire shapes
 
