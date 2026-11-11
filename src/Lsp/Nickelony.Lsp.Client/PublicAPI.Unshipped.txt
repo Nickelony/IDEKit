@@ -54,6 +54,8 @@ Nickelony.Lsp.Client.LanguageServerClientOptions
 Nickelony.Lsp.Client.LanguageServerClientOptions.<Clone>$() -> Nickelony.Lsp.Client.LanguageServerClientOptions!
 Nickelony.Lsp.Client.LanguageServerClientOptions.ClientCapabilitiesFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, object?>!
 Nickelony.Lsp.Client.LanguageServerClientOptions.ClientCapabilitiesFactory.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.ClientInfo.get -> Nickelony.Lsp.Protocol.ClientInfoPayload?
+Nickelony.Lsp.Client.LanguageServerClientOptions.ClientInfo.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.DisposeWaitTimeout.get -> System.TimeSpan
 Nickelony.Lsp.Client.LanguageServerClientOptions.DisposeWaitTimeout.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.DocumentIdentity.get -> Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy!
@@ -61,9 +63,13 @@ Nickelony.Lsp.Client.LanguageServerClientOptions.DocumentIdentity.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.Equals(Nickelony.Lsp.Client.LanguageServerClientOptions? other) -> bool
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, object?>!
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsFactory.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeParametersFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, Nickelony.Lsp.Protocol.InitializeParams, Nickelony.Lsp.Protocol.InitializeParams>!
+Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeParametersFactory.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeRequestTimeout.get -> System.TimeSpan
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeRequestTimeout.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.LanguageServerClientOptions() -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.Locale.get -> string?
+Nickelony.Lsp.Client.LanguageServerClientOptions.Locale.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.get -> bool
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.ServerOutput.get -> Nickelony.Lsp.Client.LanguageServerOutputOptions!

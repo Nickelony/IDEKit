@@ -17,6 +17,9 @@ public sealed class InitializeParamsBuilderTests
 			roots: WorkspaceRoots.Create(workspaceRootDirectoryPaths, TestPaths.Identity),
 			initializationOptionsFactory: effectiveOptions.InitializationOptionsFactory,
 			clientCapabilitiesFactory: effectiveOptions.ClientCapabilitiesFactory,
+			locale: effectiveOptions.Locale,
+			clientInfo: effectiveOptions.ClientInfo,
+			initializeParametersFactory: effectiveOptions.InitializeParametersFactory,
 			hooks: new LanguageServerClientHooks(),
 			logger: logger ?? NullLogger.Instance
 		);
@@ -360,6 +363,104 @@ public sealed class InitializeParamsBuilderTests
 
 		Assert.AreEqual(JsonValueKind.Array, wire.GetProperty("workspaceFolders").ValueKind);
 		Assert.AreEqual("Workspace", wire.GetProperty("workspaceFolders")[0].GetProperty("name").GetString());
+	}
+
+	[TestMethod]
+	public void Serialization_WithoutLocaleAndClientInfo_OmitsBothMembers()
+	{
+		JsonElement wire = JsonSerializer.SerializeToElement(Build([TestPaths.Root]));
+
+		Assert.IsFalse(wire.TryGetProperty("locale", out _));
+		Assert.IsFalse(wire.TryGetProperty("clientInfo", out _));
+	}
+
+	[TestMethod]
+	public void Build_SendsTheLocaleAndClientInfoOfTheOptions()
+	{
+		InitializeParams initializeParams = Build(
+			[TestPaths.Root],
+
+			LanguageServerClientOptions.Default with
+			{
+				Locale = "de-DE",
+				ClientInfo = new ClientInfoPayload("Example Host", "1.2.3"),
+			}
+		);
+
+		JsonElement wire = JsonSerializer.SerializeToElement(initializeParams);
+
+		Assert.AreEqual("de-DE", wire.GetProperty("locale").GetString());
+		Assert.AreEqual("Example Host", wire.GetProperty("clientInfo").GetProperty("name").GetString());
+		Assert.AreEqual("1.2.3", wire.GetProperty("clientInfo").GetProperty("version").GetString());
+	}
+
+	[TestMethod]
+	public void Serialization_OfAClientInfoWithoutVersion_OmitsTheVersion()
+	{
+		JsonElement wire = JsonSerializer.SerializeToElement(new ClientInfoPayload("Example Host"));
+
+		Assert.AreEqual("Example Host", wire.GetProperty("name").GetString());
+		Assert.IsFalse(wire.TryGetProperty("version", out _));
+	}
+
+	[TestMethod]
+	public void Build_PassesTheRootsAndTheBuiltParametersToTheParametersFactory()
+	{
+		IReadOnlyList<string>? seenRoots = null;
+		InitializeParams? seenParameters = null;
+
+		InitializeParams initializeParams = Build(
+			[TestPaths.Root],
+
+			LanguageServerClientOptions.Default with
+			{
+				Locale = "fr-FR",
+
+				InitializeParametersFactory = (roots, parameters) =>
+				{
+					seenRoots = roots;
+					seenParameters = parameters;
+
+					return parameters with { InitializationOptions = JsonNode.Parse("""{"fromHook":true}""") };
+				},
+			}
+		);
+
+		Assert.AreEqual(TestPaths.Root, seenRoots![0]);
+		Assert.AreEqual("fr-FR", seenParameters!.Value.Locale);
+		Assert.IsTrue(ToElement(initializeParams.InitializationOptions).GetProperty("fromHook").GetBoolean());
+	}
+
+	[TestMethod]
+	public void Build_NormalizesTheCapabilitiesThatTheParametersFactoryReturns()
+	{
+		InitializeParams initializeParams = Build(
+			[TestPaths.Root],
+
+			LanguageServerClientOptions.Default with
+			{
+				InitializeParametersFactory = static (_, parameters) =>
+					parameters with
+					{
+						Capabilities = JsonNode.Parse("""{"textDocument":{"rename":{"dynamicRegistration":true}}}""")!.AsObject(),
+					},
+			}
+		);
+
+		JsonElement capabilities = ToElement(initializeParams.Capabilities);
+
+		Assert.IsFalse(capabilities.GetProperty("textDocument").GetProperty("rename").GetProperty("dynamicRegistration").GetBoolean());
+	}
+
+	[TestMethod]
+	public void Build_WhenTheParametersFactoryThrows_PropagatesTheException()
+	{
+		LanguageServerClientOptions options = LanguageServerClientOptions.Default with
+		{
+			InitializeParametersFactory = static (_, _) => throw new InvalidOperationException("hook failed"),
+		};
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => Build([TestPaths.Root], options));
 	}
 
 	[TestMethod]

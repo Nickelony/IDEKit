@@ -49,6 +49,15 @@ Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload.Id.get -> string?
 Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload.Id.init -> void
 Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload.Method.get -> string?
 Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload.Method.init -> void
+Nickelony.Lsp.Protocol.ClientInfoPayload
+Nickelony.Lsp.Protocol.ClientInfoPayload.ClientInfoPayload() -> void
+Nickelony.Lsp.Protocol.ClientInfoPayload.ClientInfoPayload(string! Name, string? Version = null) -> void
+Nickelony.Lsp.Protocol.ClientInfoPayload.Deconstruct(out string! Name, out string? Version) -> void
+Nickelony.Lsp.Protocol.ClientInfoPayload.Equals(Nickelony.Lsp.Protocol.ClientInfoPayload other) -> bool
+Nickelony.Lsp.Protocol.ClientInfoPayload.Name.get -> string!
+Nickelony.Lsp.Protocol.ClientInfoPayload.Name.init -> void
+Nickelony.Lsp.Protocol.ClientInfoPayload.Version.get -> string?
+Nickelony.Lsp.Protocol.ClientInfoPayload.Version.init -> void
 Nickelony.Lsp.Protocol.CodeActionContextPayload
 Nickelony.Lsp.Protocol.CodeActionContextPayload.CodeActionContextPayload() -> void
 Nickelony.Lsp.Protocol.CodeActionContextPayload.CodeActionContextPayload(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DiagnosticPayload!>! Diagnostics, System.Collections.Generic.IReadOnlyList<string!>? Only = null) -> void
@@ -487,12 +496,16 @@ Nickelony.Lsp.Protocol.HoverResponse.Range.init -> void
 Nickelony.Lsp.Protocol.InitializeParams
 Nickelony.Lsp.Protocol.InitializeParams.Capabilities.get -> System.Text.Json.Nodes.JsonObject!
 Nickelony.Lsp.Protocol.InitializeParams.Capabilities.init -> void
+Nickelony.Lsp.Protocol.InitializeParams.ClientInfo.get -> Nickelony.Lsp.Protocol.ClientInfoPayload?
+Nickelony.Lsp.Protocol.InitializeParams.ClientInfo.init -> void
 Nickelony.Lsp.Protocol.InitializeParams.Deconstruct(out int ProcessId, out System.Text.Json.Nodes.JsonNode? InitializationOptions, out string? RootUri, out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceFolder>? WorkspaceFolders, out System.Text.Json.Nodes.JsonObject! Capabilities) -> void
 Nickelony.Lsp.Protocol.InitializeParams.Equals(Nickelony.Lsp.Protocol.InitializeParams other) -> bool
 Nickelony.Lsp.Protocol.InitializeParams.InitializationOptions.get -> System.Text.Json.Nodes.JsonNode?
 Nickelony.Lsp.Protocol.InitializeParams.InitializationOptions.init -> void
 Nickelony.Lsp.Protocol.InitializeParams.InitializeParams() -> void
 Nickelony.Lsp.Protocol.InitializeParams.InitializeParams(int ProcessId, System.Text.Json.Nodes.JsonNode? InitializationOptions, string? RootUri, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceFolder>? WorkspaceFolders, System.Text.Json.Nodes.JsonObject! Capabilities) -> void
+Nickelony.Lsp.Protocol.InitializeParams.Locale.get -> string?
+Nickelony.Lsp.Protocol.InitializeParams.Locale.init -> void
 Nickelony.Lsp.Protocol.InitializeParams.ProcessId.get -> int
 Nickelony.Lsp.Protocol.InitializeParams.ProcessId.init -> void
 Nickelony.Lsp.Protocol.InitializeParams.RootUri.get -> string?
@@ -1116,6 +1129,7 @@ override Nickelony.Lsp.Protocol.CapabilityRegistrationParams.GetHashCode() -> in
 override Nickelony.Lsp.Protocol.CapabilityRegistrationPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.ClientInfoPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CodeActionContextPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CodeActionDisabledPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CodeActionParams.GetHashCode() -> int
@@ -1263,6 +1277,8 @@ static Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.operator !=(Nickelo
 static Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.operator ==(Nickelony.Lsp.Protocol.CapabilityUnregistrationParams left, Nickelony.Lsp.Protocol.CapabilityUnregistrationParams right) -> bool
 static Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload.operator !=(Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload left, Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload right) -> bool
 static Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload.operator ==(Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload left, Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload right) -> bool
+static Nickelony.Lsp.Protocol.ClientInfoPayload.operator !=(Nickelony.Lsp.Protocol.ClientInfoPayload left, Nickelony.Lsp.Protocol.ClientInfoPayload right) -> bool
+static Nickelony.Lsp.Protocol.ClientInfoPayload.operator ==(Nickelony.Lsp.Protocol.ClientInfoPayload left, Nickelony.Lsp.Protocol.ClientInfoPayload right) -> bool
 static Nickelony.Lsp.Protocol.CodeActionContextPayload.operator !=(Nickelony.Lsp.Protocol.CodeActionContextPayload left, Nickelony.Lsp.Protocol.CodeActionContextPayload right) -> bool
 static Nickelony.Lsp.Protocol.CodeActionContextPayload.operator ==(Nickelony.Lsp.Protocol.CodeActionContextPayload left, Nickelony.Lsp.Protocol.CodeActionContextPayload right) -> bool
 static Nickelony.Lsp.Protocol.CodeActionDisabledPayload.operator !=(Nickelony.Lsp.Protocol.CodeActionDisabledPayload left, Nickelony.Lsp.Protocol.CodeActionDisabledPayload right) -> bool
@@ -1465,6 +1481,8 @@ virtual Nickelony.Lsp.Protocol.CompletionTextEditPayload.PrintMembers(System.Tex
 ~override Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.ClientInfoPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.ClientInfoPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.CodeActionContextPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.CodeActionContextPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.CodeActionDisabledPayload.Equals(object obj) -> bool

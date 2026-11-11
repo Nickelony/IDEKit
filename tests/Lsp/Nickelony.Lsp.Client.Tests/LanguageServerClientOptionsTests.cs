@@ -109,4 +109,17 @@ public sealed class LanguageServerClientOptionsTests
 
 		Assert.AreEqual("InitializationOptionsFactory", exception.ParamName);
 	}
+
+	[TestMethod]
+	public void InitializeParametersFactory_RejectsNull()
+	{
+		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
+			LanguageServerClientOptions.Default with
+			{
+				InitializeParametersFactory = null!,
+			}
+		);
+
+		Assert.AreEqual("InitializeParametersFactory", exception.ParamName);
+	}
 }

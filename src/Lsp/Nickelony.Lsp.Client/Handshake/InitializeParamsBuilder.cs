@@ -12,6 +12,10 @@ internal sealed class InitializeParamsBuilder
 	private readonly Func<IReadOnlyList<string>, object?> _initializationOptionsFactory;
 	private readonly Func<IReadOnlyList<string>, object?> _clientCapabilitiesFactory;
 
+	private readonly string? _locale;
+	private readonly ClientInfoPayload? _clientInfo;
+	private readonly Func<IReadOnlyList<string>, InitializeParams, InitializeParams> _initializeParametersFactory;
+
 	private readonly LanguageServerClientHooks _hooks;
 
 	private readonly ILogger _logger;
@@ -19,12 +23,18 @@ internal sealed class InitializeParamsBuilder
 	/// <param name="roots">The workspace roots that the request advertises and that the providers receive.</param>
 	/// <param name="initializationOptionsFactory">Supplies the host's initialization options for the roots.</param>
 	/// <param name="clientCapabilitiesFactory">Supplies the host's client capabilities for the roots.</param>
+	/// <param name="locale">The locale to send, or <see langword="null"/> to send none.</param>
+	/// <param name="clientInfo">The client name and version to send, or <see langword="null"/> to send none.</param>
+	/// <param name="initializeParametersFactory">Receives the built parameters and returns the parameters to send.</param>
 	/// <param name="hooks">The host hooks, whose presence decides the capabilities that the client handles itself.</param>
 	/// <param name="logger">The logger for the payloads that cannot be sent as supplied.</param>
 	internal InitializeParamsBuilder(
 		WorkspaceRoots roots,
 		Func<IReadOnlyList<string>, object?> initializationOptionsFactory,
 		Func<IReadOnlyList<string>, object?> clientCapabilitiesFactory,
+		string? locale,
+		ClientInfoPayload? clientInfo,
+		Func<IReadOnlyList<string>, InitializeParams, InitializeParams> initializeParametersFactory,
 		LanguageServerClientHooks hooks,
 		ILogger logger
 	)
@@ -32,24 +42,41 @@ internal sealed class InitializeParamsBuilder
 		_roots = roots;
 		_initializationOptionsFactory = initializationOptionsFactory;
 		_clientCapabilitiesFactory = clientCapabilitiesFactory;
+		_locale = locale;
+		_clientInfo = clientInfo;
+		_initializeParametersFactory = initializeParametersFactory;
 		_hooks = hooks;
 		_logger = logger;
 	}
 
 	/// <summary>Builds the initialize request payload for the configured workspace roots.</summary>
 	/// <remarks>
-	/// The initialization options are serialized with the protocol serializer options, which apply the lower-camel naming policy, so a host DTO
-	/// with PascalCase members does not ship mixed casing next to the normalized client capabilities.
+	/// The initialization options are serialized with the protocol serializer options, which apply the lower-camel naming policy, so a host
+	/// DTO with PascalCase members does not ship mixed casing next to the normalized client capabilities. The host's parameters factory runs last,
+	/// and capabilities it replaces are normalized, so the factory cannot switch off a capability rule the client enforces.
 	/// </remarks>
 	internal InitializeParams Build()
 	{
-		return new InitializeParams(
+		var built = new InitializeParams(
 			ProcessId: Environment.ProcessId,
 			InitializationOptions: BuildInitializationOptionsPayload(),
 			RootUri: _roots.Folders.Count > 0 ? _roots.Folders[0].Uri : null,
 			WorkspaceFolders: _roots.Folders.Count > 0 ? _roots.Folders : null,
 			Capabilities: ClientCapabilitiesBuilder.Build(_clientCapabilitiesFactory(_roots.Paths), _hooks, _logger)
-		);
+		)
+		{
+			Locale = _locale,
+			ClientInfo = _clientInfo,
+		};
+
+		InitializeParams customized = _initializeParametersFactory(_roots.Paths, built);
+
+		return ReferenceEquals(customized.Capabilities, built.Capabilities)
+			? customized
+			: customized with
+			{
+				Capabilities = ClientCapabilitiesBuilder.Build(customized.Capabilities, _hooks, _logger),
+			};
 	}
 
 	/// <summary>Builds the initialization-options payload, normalizing member casing to the protocol's lower-camel convention.</summary>

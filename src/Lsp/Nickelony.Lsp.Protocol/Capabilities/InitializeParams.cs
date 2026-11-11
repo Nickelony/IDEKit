@@ -10,7 +10,8 @@ namespace Nickelony.Lsp.Protocol;
 /// <param name="WorkspaceFolders">The workspace folders in the caller's order, or <see langword="null"/> for a folderless session.</param>
 /// <param name="Capabilities">The client capabilities after the client enforced the ones it cannot honor.</param>
 /// <remarks>
-/// A member that is <see langword="null"/> is written as a JSON <c>null</c>, which the protocol allows for each of them.
+/// A positional member that is <see langword="null"/> is written as a JSON <c>null</c>, which the protocol allows
+/// for each of them. An optional member (<see cref="Locale"/> and <see cref="ClientInfo"/>) is omitted from the wire when it is unset.
 /// </remarks>
 public readonly record struct InitializeParams(
 	[property: JsonPropertyName("processId")] int ProcessId,
@@ -18,4 +19,15 @@ public readonly record struct InitializeParams(
 	[property: JsonPropertyName("rootUri")] string? RootUri,
 	[property: JsonPropertyName("workspaceFolders")] IReadOnlyList<WorkspaceFolder>? WorkspaceFolders,
 	[property: JsonPropertyName("capabilities")] JsonObject Capabilities
-);
+)
+{
+	/// <summary>The locale of the user interface as a language tag such as <c>en-US</c>, or <see langword="null"/> to send none.</summary>
+	[JsonPropertyName("locale")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public string? Locale { get; init; }
+
+	/// <summary>The name and version of the client, or <see langword="null"/> to send none.</summary>
+	[JsonPropertyName("clientInfo")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public ClientInfoPayload? ClientInfo { get; init; }
+}

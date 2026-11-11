@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Nickelony.Lsp.Protocol;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Client;
@@ -50,6 +51,8 @@ public sealed record LanguageServerClientOptions
 
 	private Func<IReadOnlyList<string>, object?> _clientCapabilitiesFactory = static _ => new { };
 	private Func<IReadOnlyList<string>, object?> _initializationOptionsFactory = static _ => new { };
+
+	private Func<IReadOnlyList<string>, InitializeParams, InitializeParams> _initializeParametersFactory = static (_, parameters) => parameters;
 
 	private Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>> _sessionStartNotificationsFactory = static (
 		_,
@@ -156,6 +159,36 @@ public sealed record LanguageServerClientOptions
 	{
 		get => _initializationOptionsFactory;
 		init => _initializationOptionsFactory = value ?? throw new ArgumentNullException(nameof(InitializationOptionsFactory));
+	}
+
+	/// <summary>
+	/// The locale of the user interface as a language tag such as <c>en-US</c>, sent as <c>locale</c> in <c>initialize</c>; defaults to none.
+	/// </summary>
+	public string? Locale { get; init; }
+
+	/// <summary>The name and version of the host application, sent as <c>clientInfo</c> in <c>initialize</c>; defaults to none.</summary>
+	public ClientInfoPayload? ClientInfo { get; init; }
+
+	/// <summary>
+	/// The hook that receives the built <c>initialize</c> parameters and returns the parameters to send; defaults to a hook that returns
+	/// them unchanged.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// The first argument holds the normalized workspace root directory paths in caller order;
+	/// the second holds the parameters that the other options produced, so the hook adjusts them with a <c>with</c> expression. The client normalizes
+	/// a <see cref="InitializeParams.Capabilities"/> object that the hook replaces, so the hook cannot switch off a capability rule
+	/// the client enforces.
+	/// </para>
+	/// <para>
+	/// A hook that throws fails the start with that exception. The hook may run on a background connection thread during startup.
+	/// </para>
+	/// </remarks>
+	public Func<IReadOnlyList<string>, InitializeParams, InitializeParams> InitializeParametersFactory
+	{
+		get => _initializeParametersFactory;
+		init => _initializeParametersFactory = value ?? throw new ArgumentNullException(nameof(InitializeParametersFactory));
 	}
 
 	/// <summary>

@@ -116,6 +116,9 @@ internal sealed class ClientComposition
 				roots: workspaceRoots,
 				initializationOptionsFactory: options.InitializationOptionsFactory,
 				clientCapabilitiesFactory: options.ClientCapabilitiesFactory,
+				locale: options.Locale,
+				clientInfo: options.ClientInfo,
+				initializeParametersFactory: options.InitializeParametersFactory,
 				hooks,
 				logger
 			),

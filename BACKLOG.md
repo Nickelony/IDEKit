@@ -169,16 +169,6 @@ field when a consumer needs it (LuaLS and the Roslyn language server are the sup
 Done when each field above is modeled as a new member or type, or is listed as unmodeled in the limitation
 list of `docs/ClientGuide.md`.
 
-### CLIENT-8 - Initialize payload extension seam
-**P2 · feature**
-
-The payload stays closed to `locale`, `clientInfo`, `trace` and extra members. Add an
-`InitializeParametersFactory`-style hook plus optional `Locale`/`ClientInfo` options when a host needs them.
-`InitializeParamsBuilder` builds the `InitializeParams` record, so the hook joins it and the record gains the members as
-init-only properties that the wire omits when unset. The hook and the options go on `LanguageServerClientOptions`.
-
-Done when a host can supply initialize parameters through a hook, covered by a client test.
-
 ### CLIENT-12 - Remaining host-flavored knobs
 **P3 · feature · trigger-gated**
 

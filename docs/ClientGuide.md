@@ -120,6 +120,11 @@ The `initialize` payload is normalized to the capabilities the client services:
 A `ClientCapabilitiesFactory` that returns `null` yields an empty capabilities object, and a payload that does not
 serialize to a JSON object is replaced by an empty one with a logged warning.
 
+`Locale` and `ClientInfo` of `LanguageServerClientOptions` fill the `locale` and `clientInfo` members of `initialize`,
+and the wire omits each when it is unset. `InitializeParametersFactory` receives the workspace roots and the built
+parameters, and returns the parameters to send, so a host adds a member that no option names with a `with` expression.
+The client normalizes a capabilities object that the factory replaces.
+
 ## Protocol wire shapes
 
 Every LSP DTO and its `JsonConverter` lives in the `Nickelony.Lsp.Protocol` package, one folder per feature, in
