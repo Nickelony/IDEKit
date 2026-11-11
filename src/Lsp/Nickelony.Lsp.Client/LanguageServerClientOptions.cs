@@ -49,6 +49,8 @@ public sealed record LanguageServerClientOptions
 
 	private LanguageServerOutputOptions _serverOutput = LanguageServerOutputOptions.Default;
 
+	private HangReportOptions _hangReport = HangReportOptions.Default;
+
 	private Func<IReadOnlyList<string>, object?> _clientCapabilitiesFactory = static _ => new { };
 	private Func<IReadOnlyList<string>, object?> _initializationOptionsFactory = static _ => new { };
 
@@ -270,6 +272,16 @@ public sealed record LanguageServerClientOptions
 	{
 		get => _serverOutput;
 		init => _serverOutput = value ?? throw new ArgumentNullException(nameof(ServerOutput));
+	}
+
+	/// <summary>
+	/// The report that the client logs when a request waits too long for the server's answer; defaults to <see cref="HangReportOptions.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public HangReportOptions HangReport
+	{
+		get => _hangReport;
+		init => _hangReport = value ?? throw new ArgumentNullException(nameof(HangReport));
 	}
 
 	internal static TimeSpan ValidateTimeout(TimeSpan value, string propertyName)

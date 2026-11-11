@@ -107,7 +107,8 @@ internal sealed class ClientComposition
 			StandardErrorReader,
 			handleProcessExited: Supervisor.HandleProcessExited,
 			handleJsonRpcDisconnected: Supervisor.HandleJsonRpcDisconnected,
-			handleServerOutputLimit: Supervisor.HandleServerOutputLimit
+			handleServerOutputLimit: Supervisor.HandleServerOutputLimit,
+			hangReport: options.HangReport
 		);
 
 		Handshake = new HandshakeRunner(

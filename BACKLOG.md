@@ -268,18 +268,6 @@ an init-only `ResponsivenessProbe` to `LanguageServerProfileHooks`, default `nul
 
 Done when a profile that sets the probe reaches the client options, covered by a provider test.
 
-### CLIENT-52 - Keep the recent wire traffic for a hang report
-**P3 · diagnosability**
-
-When a request hangs, the log says that it timed out but not what the client and the server last said. Keep
-the last messages in each direction and the server requests not yet answered, and write them to the log when a
-request waits past a bound. Tap at `TolerantHeaderDelimitedMessageHandler`, which already sees each whole
-message, and cut each message at `MaxLoggedTextCharacters`. Passenger keeps 16 messages each way and writes
-them out after 30 s (`CountedMessages`, `TracedStream`). CLIENT-48 covers the server's own trace, not this
-one. Additive: an init-only option of `LanguageServerClientOptions`.
-
-Done when a fake server that stops answering produces one bounded log entry with its last messages.
-
 ## Nickelony.Lsp.Provider
 
 ### PROVIDER-14 - Nested-root ownership index

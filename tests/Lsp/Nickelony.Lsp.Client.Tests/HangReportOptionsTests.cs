@@ -1,0 +1,38 @@
+namespace Nickelony.Lsp.Client.Tests;
+
+[TestClass]
+public sealed class HangReportOptionsTests
+{
+	[TestMethod]
+	public void Default_KeepsSixteenMessagesEachWayAndReportsAfterThirtySeconds()
+	{
+		Assert.AreEqual(16, HangReportOptions.Default.RecentMessagesPerDirection);
+		Assert.AreEqual(TimeSpan.FromSeconds(30), HangReportOptions.Default.RequestWaitBound);
+		Assert.AreEqual(2048, HangReportOptions.Default.MaxMessageCharacters);
+	}
+
+	[TestMethod]
+	public void RecentMessagesPerDirection_AcceptsZeroAndRejectsANegativeCount()
+	{
+		Assert.AreEqual(0, (HangReportOptions.Default with { RecentMessagesPerDirection = 0 }).RecentMessagesPerDirection);
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => HangReportOptions.Default with { RecentMessagesPerDirection = -1 });
+	}
+
+	[TestMethod]
+	public void MaxMessageCharacters_RejectsZero() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => HangReportOptions.Default with { MaxMessageCharacters = 0 });
+
+	[TestMethod]
+	public void RequestWaitBound_RejectsAZeroAndAnInfiniteTime()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => HangReportOptions.Default with { RequestWaitBound = TimeSpan.Zero });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => HangReportOptions.Default with { RequestWaitBound = Timeout.InfiniteTimeSpan });
+	}
+
+	[TestMethod]
+	public void TheClientOptions_RejectANullReportAndDefaultToTheDefaultReport()
+	{
+		Assert.AreSame(HangReportOptions.Default, LanguageServerClientOptions.Default.HangReport);
+		Assert.ThrowsExactly<ArgumentNullException>(() => LanguageServerClientOptions.Default with { HangReport = null! });
+	}
+}

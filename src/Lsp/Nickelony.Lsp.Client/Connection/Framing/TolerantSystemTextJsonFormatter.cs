@@ -17,10 +17,39 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 internal sealed class TolerantSystemTextJsonFormatter : SystemTextJsonFormatter, IJsonRpcMessageTextFormatter
 {
+	/// <summary>
+	/// The tracker that receives the encoded form of every message the formatter reads and writes, or <see langword="null"/> for none.
+	/// </summary>
+	internal WireTrafficTracker? WireTraffic { get; init; }
+
 	JsonRpcMessage IJsonRpcMessageFormatter.Deserialize(ReadOnlySequence<byte> contentBuffer) =>
 		((IJsonRpcMessageTextFormatter)this).Deserialize(contentBuffer, Encoding);
 
 	JsonRpcMessage IJsonRpcMessageTextFormatter.Deserialize(ReadOnlySequence<byte> contentBuffer, Encoding encoding)
+	{
+		JsonRpcMessage message = DeserializeTolerantly(contentBuffer, encoding);
+		WireTraffic?.RecordReceived(message, contentBuffer, encoding);
+
+		return message;
+	}
+
+	void IJsonRpcMessageFormatter.Serialize(IBufferWriter<byte> bufferWriter, JsonRpcMessage message)
+	{
+		if (WireTraffic is not { } wireTraffic)
+		{
+			Serialize(bufferWriter, message);
+			return;
+		}
+
+		// The tracker reads the encoded form, so the message is encoded once into a buffer that the writer and the tracker then share.
+		var encoded = new ArrayBufferWriter<byte>();
+		Serialize(encoded, message);
+
+		bufferWriter.Write(encoded.WrittenSpan);
+		wireTraffic.RecordSent(message, new ReadOnlySequence<byte>(encoded.WrittenMemory), Encoding);
+	}
+
+	private JsonRpcMessage DeserializeTolerantly(ReadOnlySequence<byte> contentBuffer, Encoding encoding)
 	{
 		// The rewrite runs only for a frame the base formatter rejected, so a well-formed message costs nothing extra.
 		try

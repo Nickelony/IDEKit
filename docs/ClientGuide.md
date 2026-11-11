@@ -336,6 +336,23 @@ A server decides how long its lines and its frames are, so `LanguageServerOutput
 - A host that drives a provider sets the same bounds in `LanguageServerFeatureProviderOptions.ServerOutput`, which
   the provider hands to the client it creates.
 
+## Hang report
+
+A request that waits too long for the server's answer makes the client log one warning that names what happened
+on the wire. `LanguageServerClientOptions.HangReport` (a `HangReportOptions`) tunes it:
+
+- The client keeps the last `RecentMessagesPerDirection` messages it sent and received on each session, and
+  the requests of either side that have no answer yet. The default is 16 messages each way, and zero turns the
+  report off.
+- A request that has waited `RequestWaitBound` (30 seconds by default) makes the client log the waiting requests,
+  with the time each has waited, and the kept messages, with the time since each. The entry is one log call.
+- The report cuts each message at the smaller of `MaxMessageCharacters` and
+  `ServerOutput.MaxLoggedTextCharacters`, and a cut message states its size in bytes.
+- A session reports again only when a different request has become the oldest waiting one, so a server that never
+  answers produces one entry and not one per request.
+- The kept messages include the content of the documents that notifications carry, up to the cut, so a host that must
+  keep such text out of its log sets `RecentMessagesPerDirection` to zero.
+
 ## Malformed-payload tolerance
 
 A malformed protocol payload follows a per-feature tolerance policy:

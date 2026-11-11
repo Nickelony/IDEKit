@@ -5,6 +5,16 @@ Nickelony.Lsp.Client.ConnectionUnavailableEventArgs.ConnectionUnavailableEventAr
 Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs
 Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs.DiagnosticsPublishedEventArgs(Nickelony.Lsp.Protocol.PublishDiagnosticsParams! parameters) -> void
 Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs.Parameters.get -> Nickelony.Lsp.Protocol.PublishDiagnosticsParams!
+Nickelony.Lsp.Client.HangReportOptions
+Nickelony.Lsp.Client.HangReportOptions.<Clone>$() -> Nickelony.Lsp.Client.HangReportOptions!
+Nickelony.Lsp.Client.HangReportOptions.Equals(Nickelony.Lsp.Client.HangReportOptions? other) -> bool
+Nickelony.Lsp.Client.HangReportOptions.HangReportOptions() -> void
+Nickelony.Lsp.Client.HangReportOptions.MaxMessageCharacters.get -> int
+Nickelony.Lsp.Client.HangReportOptions.MaxMessageCharacters.init -> void
+Nickelony.Lsp.Client.HangReportOptions.RecentMessagesPerDirection.get -> int
+Nickelony.Lsp.Client.HangReportOptions.RecentMessagesPerDirection.init -> void
+Nickelony.Lsp.Client.HangReportOptions.RequestWaitBound.get -> System.TimeSpan
+Nickelony.Lsp.Client.HangReportOptions.RequestWaitBound.init -> void
 Nickelony.Lsp.Client.ILanguageServerClient
 Nickelony.Lsp.Client.ILanguageServerClient.ConnectionGeneration.get -> long
 Nickelony.Lsp.Client.ILanguageServerClient.ConnectionUnavailable -> System.EventHandler<Nickelony.Lsp.Client.ConnectionUnavailableEventArgs!>?
@@ -68,6 +78,8 @@ Nickelony.Lsp.Client.LanguageServerClientOptions.DisposeWaitTimeout.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.DocumentIdentity.get -> Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy!
 Nickelony.Lsp.Client.LanguageServerClientOptions.DocumentIdentity.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.Equals(Nickelony.Lsp.Client.LanguageServerClientOptions? other) -> bool
+Nickelony.Lsp.Client.LanguageServerClientOptions.HangReport.get -> Nickelony.Lsp.Client.HangReportOptions!
+Nickelony.Lsp.Client.LanguageServerClientOptions.HangReport.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, object?>!
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsFactory.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeParametersFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, Nickelony.Lsp.Protocol.InitializeParams, Nickelony.Lsp.Protocol.InitializeParams>!
@@ -218,6 +230,9 @@ Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ServerArguments.init ->
 Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ServerWorkingDirectory.get -> string?
 Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ServerWorkingDirectory.init -> void
 Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.StdioLanguageServerTransportOptions() -> void
+override Nickelony.Lsp.Client.HangReportOptions.Equals(object? obj) -> bool
+override Nickelony.Lsp.Client.HangReportOptions.GetHashCode() -> int
+override Nickelony.Lsp.Client.HangReportOptions.ToString() -> string!
 override Nickelony.Lsp.Client.LanguageServerClientOptions.Equals(object? obj) -> bool
 override Nickelony.Lsp.Client.LanguageServerClientOptions.GetHashCode() -> int
 override Nickelony.Lsp.Client.LanguageServerClientOptions.ToString() -> string!
@@ -240,6 +255,9 @@ override Nickelony.Lsp.Client.StdioLanguageServerTransport.ToString() -> string!
 override Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.Equals(object? obj) -> bool
 override Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.GetHashCode() -> int
 override Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ToString() -> string!
+static Nickelony.Lsp.Client.HangReportOptions.Default.get -> Nickelony.Lsp.Client.HangReportOptions!
+static Nickelony.Lsp.Client.HangReportOptions.operator !=(Nickelony.Lsp.Client.HangReportOptions? left, Nickelony.Lsp.Client.HangReportOptions? right) -> bool
+static Nickelony.Lsp.Client.HangReportOptions.operator ==(Nickelony.Lsp.Client.HangReportOptions? left, Nickelony.Lsp.Client.HangReportOptions? right) -> bool
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.ExecuteCommandAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.ExecuteCommandParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Text.Json.JsonElement?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.PrepareRenameAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.TextDocumentPositionParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.PrepareRenameResponse?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestCodeActionsAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.CodeActionParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.CodeActionResponse?>!

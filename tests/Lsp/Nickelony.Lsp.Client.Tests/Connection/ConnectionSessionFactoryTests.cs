@@ -21,7 +21,8 @@ public sealed class ConnectionSessionFactoryTests
 			standardErrorReader: host.StandardErrorReader,
 			handleProcessExited: failures.HandleProcessExited,
 			handleJsonRpcDisconnected: failures.HandleJsonRpcDisconnected,
-			handleServerOutputLimit: failures.HandleServerOutputLimit
+			handleServerOutputLimit: failures.HandleServerOutputLimit,
+			hangReport: HangReportOptions.Default
 		);
 	}
 

@@ -24,6 +24,7 @@ internal sealed class ConnectionSessionFactory
 	private readonly Action<ConnectionSession, JsonRpcDisconnectedEventArgs> _handleJsonRpcDisconnected;
 	private readonly Action<ConnectionSession, ServerOutputLimitException> _handleServerOutputLimit;
 	private readonly int? _maxFrameBytes;
+	private readonly HangReportOptions _hangReport;
 
 	private readonly Lazy<JsonSerializerOptions> _serializerOptions;
 
@@ -34,6 +35,7 @@ internal sealed class ConnectionSessionFactory
 	/// <param name="handleProcessExited">Handles the exit of the server process of a session with its JSON-RPC instance attached.</param>
 	/// <param name="handleJsonRpcDisconnected">Handles the disconnection of the JSON-RPC instance of an attached session.</param>
 	/// <param name="handleServerOutputLimit">Handles a server of a session that exceeds a bound while the standard-error reader reads it.</param>
+	/// <param name="hangReport">Decides whether the handler of a session keeps its messages for a hang report, and how many.</param>
 	internal ConnectionSessionFactory(
 		ConnectionCollaboratorContext context,
 		ServerMessageRouter serverMessageRouter,
@@ -41,9 +43,11 @@ internal sealed class ConnectionSessionFactory
 		StandardErrorReader standardErrorReader,
 		Action<ConnectionSession> handleProcessExited,
 		Action<ConnectionSession, JsonRpcDisconnectedEventArgs> handleJsonRpcDisconnected,
-		Action<ConnectionSession, ServerOutputLimitException> handleServerOutputLimit
+		Action<ConnectionSession, ServerOutputLimitException> handleServerOutputLimit,
+		HangReportOptions hangReport
 	)
 	{
+		_hangReport = hangReport;
 		_context = context;
 		_connectionState = context.State;
 		_serverMessageRouter = serverMessageRouter;
@@ -141,7 +145,15 @@ internal sealed class ConnectionSessionFactory
 		Action<ServerOutputLimitException>? limitExceeded = null
 	)
 	{
-		var formatter = new TolerantSystemTextJsonFormatter { JsonSerializerOptions = _serializerOptions.Value };
+		// The formatter sees the encoded form of every message, so it feeds the tracker of the hang report.
+		var formatter = new TolerantSystemTextJsonFormatter
+		{
+			JsonSerializerOptions = _serializerOptions.Value,
+
+			WireTraffic = _hangReport.RecentMessagesPerDirection > 0
+				? new WireTrafficTracker(options: _hangReport, maxLoggedTextCharacters: _context.ServerOutput.MaxLoggedTextCharacters, connectionGeneration, timeProvider: TimeProvider.System, logger: _logger)
+				: null,
+		};
 
 		Stream boundedReadStream = _maxFrameBytes is { } maximum ? new FrameBoundedReadStream(readStream, maximum, limitExceeded) : readStream;
 

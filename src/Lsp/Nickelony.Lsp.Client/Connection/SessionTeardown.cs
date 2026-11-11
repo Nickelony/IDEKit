@@ -168,6 +168,8 @@ internal sealed class SessionTeardown
 		{
 			Task outboundDrained = session.MessageHandler?.OutboundDrained ?? Task.CompletedTask;
 
+			(session.MessageHandler?.Formatter as TolerantSystemTextJsonFormatter)?.WireTraffic?.Dispose();
+
 			try
 			{
 				session.JsonRpc?.Dispose();
