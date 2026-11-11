@@ -11,6 +11,62 @@ public sealed class LanguageServerClientHangReportTests
 
 	[TestMethod]
 	[Timeout(180000, CooperativeCancellation = true)]
+	public async Task AnUnresponsiveMark_LogsTheWaitingRequestsEvenThoughTheBoundHasNotPassed()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		string logFile = NewLogFile();
+
+		LanguageServerClient client = CreateHangingClient(logger, logFile);
+
+		try
+		{
+			await StartAsync(client).ConfigureAwait(false);
+
+			Task hung = client.SendRequestAsync<object?>("example/echo", new { value = "ping" }, CancellationToken.None);
+			await WaitForServerToReadAsync(logFile, "example/echo").ConfigureAwait(false);
+
+			Assert.IsTrue(client.TryMarkConnectionUnresponsive(client.ConnectionGeneration));
+
+			string report = Assert.ContainsSingle(ReportsOf(logger));
+
+			Assert.Contains("the request 'example/echo'", report);
+			Assert.Contains("marked unresponsive", report);
+
+			await EndSessionAsync(client).ConfigureAwait(false);
+			_ = await Assert.ThrowsAsync<Exception>(() => hung).ConfigureAwait(false);
+		}
+		finally
+		{
+			await EndSessionAsync(client).ConfigureAwait(false);
+		}
+	}
+
+	[TestMethod]
+	[Timeout(180000, CooperativeCancellation = true)]
+	public async Task ATeardownWithARequestStillWaiting_LogsItBeforeTheSessionEnds()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		string logFile = NewLogFile();
+
+		LanguageServerClient client = CreateHangingClient(logger, logFile);
+
+		await StartAsync(client).ConfigureAwait(false);
+
+		Task hung = client.SendRequestAsync<object?>("example/echo", new { value = "ping" }, CancellationToken.None);
+		await WaitForServerToReadAsync(logFile, "example/echo").ConfigureAwait(false);
+
+		await client.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(45), TestContext.CancellationToken).ConfigureAwait(false);
+
+		string report = Assert.ContainsSingle(ReportsOf(logger));
+
+		Assert.Contains("the request 'example/echo'", report);
+		Assert.Contains("torn down", report);
+
+		_ = await Assert.ThrowsAsync<Exception>(() => hung).ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	[Timeout(180000, CooperativeCancellation = true)]
 	public async Task AServerThatStopsAnswering_ProducesOneBoundedLogEntryWithItsLastMessages()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
@@ -86,5 +142,75 @@ public sealed class LanguageServerClientHangReportTests
 			_ = client.TryMarkConnectionUnresponsive(client.ConnectionGeneration);
 			await client.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(45), TestContext.CancellationToken).ConfigureAwait(false);
 		}
+	}
+
+	private static string NewLogFile() => Path.Combine(Path.GetTempPath(), $"fake-server-log-{Guid.NewGuid():N}.txt");
+
+	private static List<string> ReportsOf(RecordingLogger logger) =>
+		[.. logger.Logs.Where(static log => log.Contains("has waited", StringComparison.Ordinal))];
+
+	// The report bound stays at its default, so a report in these tests comes from the mark or the teardown and not from the timer.
+	private static LanguageServerClient CreateHangingClient(RecordingLogger logger, string logFile)
+	{
+		return new LanguageServerClient(
+			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+
+			transport: new StdioLanguageServerTransport(
+				"dotnet",
+
+				new StdioLanguageServerTransportOptions
+				{
+					ServerArguments =
+					[
+						LanguageServerClientRealProcessTests.GetFakeServerAssemblyPath(),
+						"--capabilities",
+						"""{"textDocumentSync":2}""",
+						"--hang-after-initialize",
+						"--log-file",
+						logFile,
+					],
+				}
+			),
+
+			options: LanguageServerClientOptions.Default with
+			{
+				InitializeRequestTimeout = TimeSpan.FromSeconds(30),
+				ShutdownRequestTimeout = TimeSpan.FromMilliseconds(500),
+			},
+
+			logger: logger.CreateLogger<LanguageServerClient>()
+		);
+	}
+
+	private async Task StartAsync(LanguageServerClient client)
+	{
+		LanguageServerStartupResult started = await client
+			.EnsureStartedAsync(CancellationToken.None)
+			.WaitAsync(TimeSpan.FromSeconds(90), TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.IsTrue(started.Succeeded);
+	}
+
+	private static Task WaitForServerToReadAsync(string logFile, string method) =>
+		TestPolling.UntilAsync(() => ServerLogContains(logFile, method), TimeSpan.FromSeconds(30), $"The server should read '{method}'.");
+
+	// The server appends to the file while it runs, so the read shares it.
+	private static bool ServerLogContains(string logFile, string method)
+	{
+		if (!File.Exists(logFile))
+			return false;
+
+		using var stream = new FileStream(path: logFile, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.ReadWrite);
+		using var reader = new StreamReader(stream);
+
+		return reader.ReadToEnd().Split('\n').Contains(method);
+	}
+
+	// A hung server would spend the whole shutdown budget at disposal, so the test ends its session the way a host does.
+	private async Task EndSessionAsync(LanguageServerClient client)
+	{
+		_ = client.TryMarkConnectionUnresponsive(client.ConnectionGeneration);
+		await client.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(45), TestContext.CancellationToken).ConfigureAwait(false);
 	}
 }

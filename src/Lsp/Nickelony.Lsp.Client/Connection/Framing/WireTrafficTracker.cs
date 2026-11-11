@@ -192,20 +192,56 @@ internal sealed class WireTrafficTracker : IDisposable
 				return;
 
 			_lastReportedOldest = oldestId;
-			report = BuildReport(oldestId, oldest, waited);
+
+			report = BuildReport(
+				oldestId,
+				oldest,
+				waited,
+				cause: string.Create(CultureInfo.InvariantCulture, $"that is past the bound of {(long)_requestWaitBound.TotalMilliseconds} ms")
+			);
+		}
+
+		_logger.LogWarning("{HangReport}", report);
+	}
+
+	/// <summary>
+	/// Logs the report for the request that has waited longest now, whatever it has waited, because the session cannot wait on its answer.
+	/// </summary>
+	/// <param name="reason">
+	/// Why the session cannot wait on, as a clause such as <c>the session was marked unresponsive</c>, which the report states.
+	/// </param>
+	/// <remarks>
+	/// Nothing is logged when no request waits, when the request that has waited longest was reported already, or after disposal.
+	/// </remarks>
+	internal void ReportWaitingRequests(string reason)
+	{
+		string report;
+
+		lock (_syncRoot)
+		{
+			if (_disposed || _awaitingServer.Count == 0)
+				return;
+
+			(RequestId oldestId, PendingRequest oldest) = _awaitingServer.MinBy(static pair => pair.Value.Timestamp);
+
+			if (_lastReportedOldest is { } reported && reported.Equals(oldestId))
+				return;
+
+			_lastReportedOldest = oldestId;
+			report = BuildReport(oldestId, oldest, waited: _timeProvider.GetElapsedTime(oldest.Timestamp), cause: reason);
 		}
 
 		_logger.LogWarning("{HangReport}", report);
 	}
 
 	// The caller holds the lock.
-	private string BuildReport(RequestId oldestId, PendingRequest oldest, TimeSpan waited)
+	private string BuildReport(RequestId oldestId, PendingRequest oldest, TimeSpan waited, string cause)
 	{
 		var builder = new StringBuilder();
 
 		builder.Append(
 			CultureInfo.InvariantCulture,
-			$"Language server connection generation {_connectionGeneration}: the request '{oldest.Method}' (id {oldestId}) has waited {(long)waited.TotalMilliseconds} ms for an answer, which is past the bound of {(long)_requestWaitBound.TotalMilliseconds} ms."
+			$"Language server connection generation {_connectionGeneration}: the request '{oldest.Method}' (id {oldestId}) has waited {(long)waited.TotalMilliseconds} ms for an answer, and {cause}."
 		);
 
 		AppendPending(builder, "Requests that wait for the server's answer, oldest first:", _awaitingServer);

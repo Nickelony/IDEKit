@@ -3,8 +3,10 @@ namespace Nickelony.Lsp.Client;
 /// <summary>Describes the report that the client logs when a request waits too long for the server's answer.</summary>
 /// <remarks>
 /// <para>
-/// The client keeps the last messages of each direction of a session, and when a request has waited for <see cref="RequestWaitBound"/> it logs
-/// them at warning level in one entry with the requests that wait for an answer. A session reports again only for a different oldest waiting request.
+/// The client keeps the last messages of each direction of a session, and when a request has waited for <see cref="RequestWaitBound"/>
+/// it logs them at warning level in one entry with the requests that wait for an answer. The client logs the same entry when it ends
+/// a session while a request still waits, whatever the request has waited: when the session is marked unresponsive and when its teardown starts.
+/// A session reports again only for a different oldest waiting request.
 /// </para>
 /// <para>
 /// The kept messages are text from the server and the host, such as the content of a document that a notification carries, so a host

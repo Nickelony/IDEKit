@@ -169,6 +169,56 @@ public sealed class WireTrafficTrackerTests
 	}
 
 	[TestMethod]
+	public void ReportWaitingRequests_ForARequestInsideTheBound_LogsAReportThatNamesTheReason()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		using WireTrafficTracker tracker = CreateTracker(logger, HangReportOptions.Default);
+
+		var formatter = new SystemTextJsonFormatter();
+
+		Sent(tracker, Notification("textDocument/didOpen"), formatter);
+		Sent(tracker, Request("textDocument/hover", 12), formatter);
+
+		tracker.ReportWaitingRequests("the session was marked unresponsive");
+
+		string report = ReportsOf(logger).Single();
+
+		Assert.Contains("the request 'textDocument/hover' (id 12)", report);
+		Assert.Contains("the session was marked unresponsive", report);
+		Assert.Contains("textDocument/didOpen", report);
+	}
+
+	[TestMethod]
+	public void ReportWaitingRequests_WithoutAWaitingRequest_LogsNothing()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		using WireTrafficTracker tracker = CreateTracker(logger, HangReportOptions.Default);
+
+		var formatter = new SystemTextJsonFormatter();
+
+		Sent(tracker, Request("textDocument/hover", 1), formatter);
+		Received(tracker, Response(1), formatter);
+
+		tracker.ReportWaitingRequests("the session was marked unresponsive");
+
+		Assert.IsEmpty(ReportsOf(logger));
+	}
+
+	[TestMethod]
+	public void ReportWaitingRequests_ForTheRequestThatWasReportedAlready_LogsNothingMore()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		using WireTrafficTracker tracker = CreateTracker(logger, HangReportOptions.Default);
+
+		Sent(tracker, Request("textDocument/hover", 12), new SystemTextJsonFormatter());
+
+		tracker.ReportWaitingRequests("the session was marked unresponsive");
+		tracker.ReportWaitingRequests("the session is torn down");
+
+		Assert.HasCount(1, ReportsOf(logger));
+	}
+
+	[TestMethod]
 	public async Task ADisposedTracker_LogsNothing()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);

@@ -118,6 +118,9 @@ internal sealed class ConnectionSession
 	/// <summary>The message handler bound to the connection streams.</summary>
 	internal TolerantHeaderDelimitedMessageHandler? MessageHandler { get; set; }
 
+	/// <summary>The tracker of the messages and waiting requests of the session, or <see langword="null"/> when the hang report is off.</summary>
+	internal WireTrafficTracker? WireTraffic => (MessageHandler?.Formatter as TolerantSystemTextJsonFormatter)?.WireTraffic;
+
 	/// <summary>The JSON-RPC instance driving the session.</summary>
 	internal JsonRpc? JsonRpc { get; set; }
 

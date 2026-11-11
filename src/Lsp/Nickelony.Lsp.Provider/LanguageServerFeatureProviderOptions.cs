@@ -20,6 +20,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	private TimeSpan _refreshDebounceDelay = TimeSpan.FromMilliseconds(150);
 	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.LocalOnly;
 	private LanguageServerOutputOptions _serverOutput = LanguageServerOutputOptions.Default;
+	private HangReportOptions _hangReport = HangReportOptions.Default;
 	private DocumentIdentityPolicy _documentIdentity = new();
 	private ServerTraceMode _trace;
 
@@ -257,6 +258,17 @@ public sealed record LanguageServerFeatureProviderOptions
 	{
 		get => _serverOutput;
 		init => _serverOutput = value ?? throw new ArgumentNullException(nameof(ServerOutput));
+	}
+
+	/// <summary>
+	/// The report that the client the provider creates logs when a request waits too long for the server's answer;
+	/// defaults to <see cref="HangReportOptions.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public HangReportOptions HangReport
+	{
+		get => _hangReport;
+		init => _hangReport = value ?? throw new ArgumentNullException(nameof(HangReport));
 	}
 
 	/// <summary>

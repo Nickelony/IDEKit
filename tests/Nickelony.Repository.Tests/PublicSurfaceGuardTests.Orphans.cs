@@ -656,12 +656,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: RenameProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: CodeActionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
-
-		(
-			"Lsp.Client: HangReportOptions",
-			"scenario: A host raises the bound of the hang report or keeps the messages out of its log by turning the report off (ClientGuide)."
-		),
-
 		("Lsp.Provider: HostIdentity", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),
 		("Lsp.Protocol: CodeActionTriggerKind","wire: A host sets the trigger kind of the code-action context that it sends."),
 		("Lsp.Protocol: CompletionItemLabelDetailsPayload", "wire: A host reads the wire record through a Client event or a request result."),

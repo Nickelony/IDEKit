@@ -189,6 +189,25 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
+	public void Constructor_HandsTheHangReportOfTheProviderOptionsToTheClient()
+	{
+		HangReportOptions hangReport = HangReportOptions.Default with { RequestWaitBound = TimeSpan.FromSeconds(7) };
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: TestProviders.Profile,
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
+
+			options: LanguageServerFeatureProviderOptions.Default with
+			{
+				HangReport = hangReport,
+			}
+		);
+
+		Assert.AreSame(hangReport, RequireSpecification(provider).Options.HangReport);
+	}
+
+	[TestMethod]
 	public void Constructor_WithoutProviderOptions_HandsTheDefaultServerOutputBoundsToTheClient()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.Profile);

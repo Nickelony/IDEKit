@@ -17,6 +17,7 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreEqual(new DocumentIdentityPolicy(), options.DocumentIdentity);
 		Assert.AreEqual(FileUriAuthorityPolicy.LocalOnly, options.FileUriAuthority);
 		Assert.AreSame(LanguageServerOutputOptions.Default, options.ServerOutput);
+		Assert.AreSame(HangReportOptions.Default, options.HangReport);
 		Assert.AreEqual(ServerTraceMode.Off, options.Trace);
 		Assert.IsNull(options.Locale);
 		Assert.IsNull(options.ClientInfo);
@@ -33,6 +34,10 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 	[TestMethod]
 	public void ServerOutput_Null_ThrowsArgumentNullException() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LanguageServerFeatureProviderOptions { ServerOutput = null! });
+
+	[TestMethod]
+	public void HangReport_Null_ThrowsArgumentNullException() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LanguageServerFeatureProviderOptions { HangReport = null! });
 
 	[TestMethod]
 	public void FileUriAuthority_UndefinedValue_ThrowsArgumentOutOfRangeException()

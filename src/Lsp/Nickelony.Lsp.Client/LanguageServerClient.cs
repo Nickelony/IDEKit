@@ -92,7 +92,12 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	{
 		// The flag goes on first, so a restart that detaches the session right after the mark already finds it.
 		if (Composition.State.ActiveSession is { } session && session.ConnectionGeneration == connectionGeneration)
+		{
 			session.MarkServerUnresponsive();
+
+			// The restart that follows ends the session long before the wait bound of the report can pass, so the requests that wait are reported now.
+			session.WireTraffic?.ReportWaitingRequests("the session was marked unresponsive");
+		}
 
 		return TryMarkConnectionUnhealthy(connectionGeneration);
 	}

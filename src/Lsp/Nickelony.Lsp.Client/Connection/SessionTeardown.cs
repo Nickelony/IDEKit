@@ -74,6 +74,9 @@ internal sealed class SessionTeardown
 		// A server that stopped reading its input cannot drain the queued messages either, and the release below closes the stream.
 		bool skippedGracefulSequence = false;
 
+		// The tracker is disposed with the session, so a request that still waits is reported before the teardown sends its own messages.
+		session.WireTraffic?.ReportWaitingRequests("the session is torn down");
+
 		try
 		{
 			if (session.Process is not null && session.ProcessExitedHandler is not null)
@@ -168,7 +171,7 @@ internal sealed class SessionTeardown
 		{
 			Task outboundDrained = session.MessageHandler?.OutboundDrained ?? Task.CompletedTask;
 
-			(session.MessageHandler?.Formatter as TolerantSystemTextJsonFormatter)?.WireTraffic?.Dispose();
+			session.WireTraffic?.Dispose();
 
 			try
 			{

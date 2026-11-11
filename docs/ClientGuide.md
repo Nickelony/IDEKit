@@ -352,6 +352,9 @@ on the wire. `LanguageServerClientOptions.HangReport` (a `HangReportOptions`) tu
   with the time each has waited, and the kept messages, with the time since each. The entry is one log call.
 - The report cuts each message at the smaller of `MaxMessageCharacters` and
   `ServerOutput.MaxLoggedTextCharacters`, and a cut message states its size in bytes.
+- The client logs the same entry at once, whatever the bound, when it ends a session while a request still waits:
+  when the session is marked unresponsive, and when the teardown starts. A provider restarts a hung server after
+  consecutive request timeouts, which is usually sooner than `RequestWaitBound`.
 - A session reports again only when a different request has become the oldest waiting one, so a server that never
   answers produces one entry and not one per request.
 - The kept messages include the content of the documents that notifications carry, up to the cut, so a host that must
