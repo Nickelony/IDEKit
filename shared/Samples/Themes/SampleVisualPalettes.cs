@@ -33,6 +33,8 @@ internal static class SampleVisualPalettes
 			ChangeMarkerBrush = theme.Keyword.ToBrush(),
 			// The guides sit between the line numbers and the background, so they read as dim in either theme.
 			IndentationGuidePen = new Pen(ArgbColor.Blend(theme.LineNumber, theme.Background, 0.55).ToBrush(), 1.0),
+			// The guide of the caret's scope reads brighter than the others, between the line numbers and the text.
+			ActiveIndentationGuidePen = new Pen(ArgbColor.Blend(theme.LineNumber, theme.Foreground, 0.5).ToBrush(), 1.0),
 			// The chevron is a glyph rather than a rule, so it takes the line-number color undimmed.
 			FoldingChevronPen = new Pen(theme.LineNumber.ToBrush(), 1.4),
 			BracketPairBrushes = [.. theme.BracketPairs.Select(color => (Brush)color.ToBrush())],

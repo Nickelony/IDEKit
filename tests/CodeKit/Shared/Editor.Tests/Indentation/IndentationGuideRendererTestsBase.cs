@@ -253,8 +253,151 @@ public abstract class IndentationGuideRendererTestsBase
 		Assert.AreSame(pen, ((GeometryDrawing)drawing.Children[0]).Pen);
 	}
 
+	/// <summary>Hosts an editor over a text with nested blocks and a renderer that follows its caret.</summary>
+	private (TextEditor Editor, HostWindow Window, IndentationGuideRenderer Renderer, Pen Pen, Pen ActivePen) CreateScopedRenderer()
+	{
+		var editor = new TextEditor { Document = new TextDocument("a\r\n    b\r\n        c\r\n        d\r\n    e\r\nf"), FontSize = 12.0 };
+		editor.Options.IndentationSize = 4;
+
+		HostWindow window = TestHost.ShowInHostWindow(editor);
+
+		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
+
+		Pen pen = CreatePen(Colors.Gray);
+		Pen activePen = CreatePen(Colors.Red);
+
+		return (editor, window, new IndentationGuideRenderer(editor.TextArea) { Pen = pen, ActivePen = activePen }, pen, activePen);
+	}
+
+	[TestMethod]
+	public void Draw_CaretInABlock_MarksTheInnermostGuideOnTheLinesOfTheBlock()
+	{
+		(TextEditor editor, HostWindow window, IndentationGuideRenderer renderer, Pen pen, Pen activePen) = CreateScopedRenderer();
+
+		using (window)
+		using (renderer)
+		{
+			// The third line holds "c", which sits two levels deep, so its scope is the guide of the second level over lines 3 and 4.
+			editor.CaretOffset = editor.Document.GetLineByNumber(3).Offset + 8;
+
+			Guide[] guides = ReadLaidOutGuides(editor, renderer);
+
+			Assert.HasCount(2, guides.Where(guide => guide.Pen == activePen));
+			Assert.IsTrue(guides.Where(guide => guide.Pen == activePen).All(guide => guide.X > 1.0));
+			Assert.HasCount(4, guides.Where(guide => guide.Pen == pen));
+		}
+	}
+
+	[TestMethod]
+	public void Draw_CaretOnALineThatOpensABlock_MarksTheGuideOfTheBlockBelow()
+	{
+		(TextEditor editor, HostWindow window, IndentationGuideRenderer renderer, Pen pen, Pen activePen) = CreateScopedRenderer();
+
+		using (window)
+		using (renderer)
+		{
+			editor.CaretOffset = 0;
+
+			Guide[] guides = ReadLaidOutGuides(editor, renderer);
+
+			// The first level runs over lines 2 to 5, and the deeper guides of lines 3 and 4 keep the plain pen.
+			Assert.HasCount(4, guides.Where(guide => guide.Pen == activePen));
+			Assert.IsTrue(guides.Where(guide => guide.Pen == activePen).All(guide => guide.X < 1.0));
+			Assert.HasCount(2, guides.Where(guide => guide.Pen == pen));
+		}
+	}
+
+	[TestMethod]
+	public void Draw_CaretOnALineInNoBlock_MarksNothing()
+	{
+		(TextEditor editor, HostWindow window, IndentationGuideRenderer renderer, Pen pen, Pen activePen) = CreateScopedRenderer();
+
+		using (window)
+		using (renderer)
+		{
+			editor.CaretOffset = editor.Document.TextLength;
+
+			Guide[] guides = ReadLaidOutGuides(editor, renderer);
+
+			Assert.IsEmpty(guides.Where(guide => guide.Pen == activePen));
+			Assert.HasCount(6, guides.Where(guide => guide.Pen == pen));
+		}
+	}
+
+	[TestMethod]
+	public void Draw_MovingTheCaretToAnotherBlock_MovesTheMark()
+	{
+		(TextEditor editor, HostWindow window, IndentationGuideRenderer renderer, Pen _, Pen activePen) = CreateScopedRenderer();
+
+		using (window)
+		using (renderer)
+		{
+			editor.CaretOffset = editor.Document.GetLineByNumber(3).Offset + 8;
+
+			Assert.HasCount(2, ReadLaidOutGuides(editor, renderer).Where(guide => guide.Pen == activePen));
+
+			editor.CaretOffset = editor.Document.GetLineByNumber(5).Offset + 4;
+
+			// Line 5 sits one level deep, so its scope is the first-level guide over lines 2 to 5.
+			Guide[] guides = ReadLaidOutGuides(editor, renderer);
+
+			Assert.HasCount(4, guides.Where(guide => guide.Pen == activePen));
+			Assert.IsTrue(guides.Where(guide => guide.Pen == activePen).All(guide => guide.X < 1.0));
+		}
+	}
+
+	[TestMethod]
+	public void Draw_WithoutATextArea_MarksNothing()
+	{
+		var editor = new TextEditor { Document = new TextDocument("a\r\n    b\r\n    c"), FontSize = 12.0 };
+		editor.Options.IndentationSize = 4;
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		Pen pen = CreatePen(Colors.Gray);
+		Pen activePen = CreatePen(Colors.Red);
+
+		var renderer = new IndentationGuideRenderer { Pen = pen, ActivePen = activePen };
+
+		editor.CaretOffset = editor.Document.GetLineByNumber(2).Offset + 4;
+
+		Guide[] guides = ReadLaidOutGuides(editor, renderer);
+
+		Assert.HasCount(2, guides);
+		Assert.IsTrue(guides.All(guide => guide.Pen == pen));
+	}
+
+	[TestMethod]
+	public void Dispose_StopsFollowingTheCaret_AndDoesNotFailTwice()
+	{
+		(TextEditor editor, HostWindow window, IndentationGuideRenderer renderer, Pen _, Pen _) = CreateScopedRenderer();
+
+		using (window)
+		{
+			renderer.Dispose();
+			renderer.Dispose();
+
+			editor.CaretOffset = editor.Document.GetLineByNumber(3).Offset;
+		}
+
+		new IndentationGuideRenderer().Dispose();
+	}
+
+	[TestMethod]
+	public void Constructor_NullTextArea_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new IndentationGuideRenderer(null!));
+
+	[TestMethod]
+	public void ActivePen_NullPen_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new IndentationGuideRenderer().ActivePen = null!);
+
 	[TestMethod]
 	public void Draw_WithoutAVisualLineState_DrawsNothing() => Assert.IsEmpty(ReadGuides(Render(new IndentationGuideRenderer(), new TextView())));
+
+	/// <summary>Draws the guides after the view laid its lines out again, which a caret that changes line invalidates.</summary>
+	private Guide[] ReadLaidOutGuides(TextEditor editor, IndentationGuideRenderer renderer)
+	{
+		editor.TextArea.TextView.EnsureVisualLines();
+		return ReadGuides(Render(renderer, editor.TextArea.TextView));
+	}
 
 	private static Guide[] ReadGuides(DrawingGroup? drawing)
 	{
@@ -268,10 +411,10 @@ public abstract class IndentationGuideRendererTestsBase
 				.Select(static guide =>
 				{
 					Rect bounds = guide.Geometry!.Bounds;
-					return new Guide(bounds.X, bounds.Top, bounds.Bottom);
+					return new Guide(X: bounds.X, Top: bounds.Top, Bottom: bounds.Bottom, Pen: guide.Pen);
 				}),
 		];
 	}
 
-	private readonly record struct Guide(double X, double Top, double Bottom);
+	private readonly record struct Guide(double X, double Top, double Bottom, Pen? Pen);
 }

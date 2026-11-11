@@ -64,6 +64,18 @@ public abstract class EditorVisualPaletteTestsBase
 	}
 
 	[TestMethod]
+	public void Apply_ToAnIndentationGuideRenderer_AssignsTheActiveGuidePen()
+	{
+		EditorVisualPalette palette = new() { ActiveIndentationGuidePen = CreatePen(Colors.White) };
+		var renderer = new IndentationGuideRenderer();
+
+		palette.Apply(renderer);
+
+		Assert.AreSame(palette.ActiveIndentationGuidePen, renderer.ActivePen);
+		Assert.AreSame(IndentationGuideRenderer.SamplePen, renderer.Pen);
+	}
+
+	[TestMethod]
 	public void Apply_ToABracketPairColorizer_AssignsTheBracketBrushes()
 	{
 		var depthBrushes = new[] { new SolidColorBrush(Colors.Gold), new SolidColorBrush(Colors.Orchid) };
@@ -181,6 +193,7 @@ public abstract class EditorVisualPaletteTestsBase
 		Assert.AreSame(DiagnosticsRenderer.SampleInformationPen, renderer.InformationPen);
 		Assert.AreSame(DiagnosticsRenderer.SampleHintPen, renderer.HintPen);
 		Assert.AreSame(IndentationGuideRenderer.SamplePen, guides.Pen);
+		Assert.AreSame(IndentationGuideRenderer.SampleActivePen, guides.ActivePen);
 		Assert.AreSame(FoldingChevronMargin.SampleChevronPen, folding.ChevronPen);
 		Assert.AreSame(BookmarkMargin.SampleIconBrush, bookmarks.IconBrush);
 		Assert.AreSame(ChangeMarkerMargin.SampleMarkerBrush, changes.MarkerBrush);

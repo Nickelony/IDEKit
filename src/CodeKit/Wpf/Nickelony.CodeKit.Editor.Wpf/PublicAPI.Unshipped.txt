@@ -99,8 +99,12 @@ Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Properties
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.RegexHighlightingDefinition(string! name, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> void
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.RuleSetChanged -> System.EventHandler?
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer
+Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.ActivePen.get -> System.Windows.Media.Pen!
+Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.ActivePen.set -> void
+Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.Dispose() -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.Draw(ICSharpCode.AvalonEdit.Rendering.TextView! textView, System.Windows.Media.DrawingContext! drawingContext) -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.IndentationGuideRenderer() -> void
+Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.IndentationGuideRenderer(ICSharpCode.AvalonEdit.Editing.TextArea! textArea) -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.Layer.get -> ICSharpCode.AvalonEdit.Rendering.KnownLayer
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.Pen.get -> System.Windows.Media.Pen!
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.Pen.set -> void
@@ -187,6 +191,8 @@ Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.TextDocumentSnapshot(ICSh
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.TextLength.get -> int
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.<Clone>$() -> Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette!
+Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.ActiveIndentationGuidePen.get -> System.Windows.Media.Pen?
+Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.ActiveIndentationGuidePen.init -> void
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin! margin) -> void
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer! colorizer) -> void
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer! renderer) -> void
@@ -248,6 +254,7 @@ static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.TryRepla
 static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorLineTerminatorExtensions.ConvertLineTerminators(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.LineTerminatorStyle style, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.SampleChevronPen.get -> System.Windows.Media.Pen!
 static Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Create(string! name, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!>! rulesProvider, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!>? spansProvider = null, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition!
+static Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.SampleActivePen.get -> System.Windows.Media.Pen!
 static Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.SamplePen.get -> System.Windows.Media.Pen!
 static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.ConvertIndentationToSpaces(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.ConvertIndentationToTabs(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool

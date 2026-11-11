@@ -10,16 +10,18 @@ using Nickelony.CodeKit.Editor.Wpf.Themes;
 
 namespace Nickelony.Samples;
 
-/// <summary>Shows the indentation guides of one editor and gives them the colors of the active theme.</summary>
+/// <summary>Shows the indentation guides of one editor, with the guide of the caret's scope marked, in the colors of the active theme.</summary>
 internal sealed class SampleIndentationGuides : IDisposable
 {
 	private readonly TextEditor _editor;
-	private readonly IndentationGuideRenderer _renderer = new();
+	private readonly IndentationGuideRenderer _renderer;
 
 	/// <param name="editor">The editor control whose text view shows the guides.</param>
 	internal SampleIndentationGuides(TextEditor editor)
 	{
 		_editor = editor;
+		_renderer = new IndentationGuideRenderer(editor.TextArea);
+
 		editor.TextArea.TextView.BackgroundRenderers.Add(_renderer);
 	}
 
@@ -32,5 +34,9 @@ internal sealed class SampleIndentationGuides : IDisposable
 		_editor.TextArea.TextView.Redraw();
 	}
 
-	public void Dispose() => _editor.TextArea.TextView.BackgroundRenderers.Remove(_renderer);
+	public void Dispose()
+	{
+		_editor.TextArea.TextView.BackgroundRenderers.Remove(_renderer);
+		_renderer.Dispose();
+	}
 }

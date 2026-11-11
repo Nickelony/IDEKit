@@ -337,19 +337,24 @@ editor.ConvertIndentationToTabs();
 `IndentationGuideRenderer` draws a dim vertical line at each indentation level of the visible lines:
 
 ```csharp
-var guides = new IndentationGuideRenderer();
+var guides = new IndentationGuideRenderer(editor.TextArea);
 editor.TextArea.TextView.BackgroundRenderers.Add(guides);
 ```
 
+- The text view shows no guides until the host adds the renderer to its background renderers.
 - A guide sits at each indentation level that a line's leading whitespace reaches, so a tab advances to the
   next level. `Options.IndentationSize` sets the columns of one level.
+- A renderer made with a text area marks the guide of the caret's scope with `ActivePen`: the block that the caret
+  line opens when the next line goes deeper, or else the block the line sits in. The mark spans the lines around the
+  caret that stay deeper than that guide, and the view redraws when the caret changes line. A renderer made without
+  a text area marks nothing. `Dispose` stops the redraws; remove the renderer from the background renderers as well.
 - A whitespace-only line takes its guides from the content lines nearest to it. When those lines reach the
   same level, it takes that level's guides. When they differ, it takes one guide for each whole level that the
   shallower line reaches, plus one for the level beneath them. A long run of blank lines can leave its middle
   lines without guides, because the search for content lines is bounded.
-- The renderer starts with a sample pen. Assign `Pen` for the host's theme and invalidate the view afterwards,
-  for example with `TextView.Redraw()`, because a new pen does not redraw by itself. An `EditorVisualPalette`
-  assigns the pen of a theme in one call.
+- The renderer starts with sample pens. Assign `Pen` and `ActivePen` for the host's theme and invalidate the view
+  afterwards, for example with `TextView.Redraw()`, because a new pen does not redraw by itself. An
+  `EditorVisualPalette` assigns the pens of a theme in one call.
 - The guides draw in the background layer, so the text and the selection cover them.
 
 ## Bracket pair colors

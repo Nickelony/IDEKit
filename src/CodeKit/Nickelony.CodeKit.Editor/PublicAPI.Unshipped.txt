@@ -558,6 +558,7 @@ static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.BuildIndentati
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.CountBlankLineGuides(int? aboveColumns, int? belowColumns, int indentationSize) -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.CountGuides(int columns, int indentationSize) -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.CreateIndentationUnit(bool convertTabsToSpaces, int indentationSize) -> string!
+static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.GetActiveGuideLevel(int lineGuides, int nextLineGuides) -> int?
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.MaxSize.get -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.TruncateIndentationByUnitLength(string! indentation, string! indentationUnit) -> string!
 static Nickelony.CodeKit.Editor.Indentation.IndentationPlanner.PlanResize(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int currentSize, int newSize) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!

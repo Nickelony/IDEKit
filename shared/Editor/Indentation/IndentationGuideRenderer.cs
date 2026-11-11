@@ -4,6 +4,7 @@ using Nickelony.CodeKit.Editor.Indentation;
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using AvaloniaEdit.Utils;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
@@ -13,6 +14,7 @@ using Pen = Avalonia.Media.IPen;
 using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using ICSharpCode.AvalonEdit.Utils;
 using Nickelony.CodeKit.Editor.Wpf.Media;
@@ -43,13 +45,17 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// The search covers a bounded number of lines, so a line in a long run of blank lines can draw no guides.
 /// </para>
 /// <para>
-/// The renderer starts with a sample pen so it is visible without configuration. Assign <see cref="Pen"/> for the host's theme.
+/// A renderer made with a text area also marks the guide of the caret's scope with <see cref="ActivePen"/>: the block that the caret line opens,
+/// or else the block it sits in, by the rule of <see cref="IndentationOperations.GetActiveGuideLevel"/>. The mark spans the lines around the caret
+/// that stay deeper than that guide, and the renderer redraws the view when the caret changes line. Dispose the renderer to stop that.
 /// </para>
 /// <para>
-/// An <c>EditorVisualPalette</c> assigns the pen of a theme in one call.
+/// The renderer starts with sample pens so it is visible without configuration. Assign <see cref="Pen"/> and <see cref="ActivePen"/>
+/// for the host's theme; an <c>EditorVisualPalette</c> assigns both in one call. The host adds the renderer to the background renderers
+/// of the text view, so a text view shows no guides until it does.
 /// </para>
 /// </remarks>
-public sealed class IndentationGuideRenderer : IBackgroundRenderer
+public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 {
 	/// <summary>The number of document lines that a whitespace-only line searches in each direction for a content line.</summary>
 	/// <remarks>
@@ -57,15 +63,51 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 	/// </remarks>
 	private const int MaxNeighborScanLines = 64;
 
+	/// <summary>The number of document lines that the search for the extent of the active guide reads in all.</summary>
+	/// <remarks>
+	/// The bound keeps the work of one draw pass small, so a block that is longer than the bound from the caret to the edge of the view shows
+	/// no mark.
+	/// </remarks>
+	private const int MaxActiveScanLines = 20000;
+
 	private static readonly Brush s_sampleBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x70, r: 0x80, g: 0x80, b: 0x80));
+	private static readonly Brush s_sampleActiveBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0xC0, r: 0x80, g: 0x80, b: 0x80));
+
+	private readonly TextArea? _textArea;
 
 	private Pen _pen = SamplePen;
+	private Pen _activePen = SampleActivePen;
+
+	private int _markedCaretLine;
+	private bool _isDisposed;
+
+	/// <summary>Creates a renderer that draws the guides alone.</summary>
+	public IndentationGuideRenderer() { }
+
+	/// <summary>Creates a renderer that also marks the guide of the caret's scope.</summary>
+	/// <param name="textArea">The text area whose caret decides the scope, and whose text view the renderer redraws.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
+	public IndentationGuideRenderer(TextArea textArea)
+	{
+		ArgumentNullException.ThrowIfNull(textArea);
+
+		_textArea = textArea;
+		_markedCaretLine = textArea.Caret.Line;
+
+		textArea.Caret.PositionChanged += HandleCaretPositionChanged;
+	}
 
 	/// <summary>The sample pen the renderer starts with.</summary>
 	/// <remarks>
 	/// Assign <see cref="Pen"/> for the host's own theme.
 	/// </remarks>
 	public static Pen SamplePen { get; } = BrushAndPenFactory.CreatePen(s_sampleBrush, 1.0);
+
+	/// <summary>The sample pen of the active guide that the renderer starts with.</summary>
+	/// <remarks>
+	/// Assign <see cref="ActivePen"/> for the host's own theme.
+	/// </remarks>
+	public static Pen SampleActivePen { get; } = BrushAndPenFactory.CreatePen(s_sampleActiveBrush, 1.0);
 
 	/// <summary>The pen that draws the guides.</summary>
 	/// <exception cref="ArgumentNullException">The assigned pen is <see langword="null"/>.</exception>
@@ -79,6 +121,21 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 		{
 			ArgumentNullException.ThrowIfNull(value);
 			_pen = value;
+		}
+	}
+
+	/// <summary>The pen that draws the guide of the caret's scope, which a renderer made without a text area never marks.</summary>
+	/// <exception cref="ArgumentNullException">The assigned pen is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// Changing the pen does not redraw the view by itself, so call <c>TextView.Redraw()</c> afterwards.
+	/// </remarks>
+	public Pen ActivePen
+	{
+		get => _activePen;
+		set
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_activePen = value;
 		}
 	}
 
@@ -113,7 +170,11 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 		int indentationSize = Math.Clamp(textView.Options.IndentationSize, 1, IndentationOperations.MaxSize);
 		Vector scrollOffset = textView.ScrollOffset;
 		Size pixelSize = PixelSnapHelpers.GetPixelSize(textView);
+
 		Pen pen = _pen;
+		Pen activePen = _activePen;
+
+		ActiveGuideSpan? active = FindActiveGuide(document, indentationSize, visualLines);
 
 		foreach (VisualLine visualLine in visualLines)
 		{
@@ -125,14 +186,71 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 			double top = visualLine.VisualTop - scrollOffset.Y;
 			double bottom = top + visualLine.Height;
 
+			int lineNumber = visualLine.FirstDocumentLine.LineNumber;
+
 			for (int level = 0; level < guideCount; level++)
 			{
 				double offset = (level * indentationSize * columnWidth) - scrollOffset.X;
 				double x = PixelSnapHelpers.PixelAlign(offset, pixelSize.Width);
 
-				drawingContext.DrawLine(pen, new Point(x, top), new Point(x, bottom));
+				bool isActive = active is { } scope && level == scope.Level && lineNumber >= scope.FirstLine && lineNumber <= scope.LastLine;
+
+				drawingContext.DrawLine(isActive ? activePen : pen, new Point(x, top), new Point(x, bottom));
 			}
 		}
+	}
+
+	/// <summary>Redraws the text view and stops following the caret.</summary>
+	public void Dispose()
+	{
+		if (_isDisposed || _textArea is null)
+			return;
+
+		_isDisposed = true;
+
+		_textArea.Caret.PositionChanged -= HandleCaretPositionChanged;
+		_textArea.TextView.Redraw();
+	}
+
+	private void HandleCaretPositionChanged(object? sender, EventArgs e)
+	{
+		if (_textArea is null || _textArea.Caret.Line == _markedCaretLine)
+			return;
+
+		// The scope depends on the line of the caret alone, so a move along the line leaves the mark where it is.
+		_markedCaretLine = _textArea.Caret.Line;
+		_textArea.TextView.Redraw();
+	}
+
+	/// <summary>Finds the guide of the caret's scope and the lines of the view that it spans.</summary>
+	private ActiveGuideSpan? FindActiveGuide(TextDocument document, int indentationSize, ReadOnlyCollection<VisualLine> visualLines)
+	{
+		if (_textArea is null || document.LineCount == 0)
+			return null;
+
+		int caretLine = Math.Clamp(_textArea.Caret.Line, 1, document.LineCount);
+		int lineGuides = GetGuideCount(document, document.GetLineByNumber(caretLine), indentationSize);
+		int nextLineGuides = caretLine < document.LineCount ? GetGuideCount(document, document.GetLineByNumber(caretLine + 1), indentationSize) : 0;
+
+		if (IndentationOperations.GetActiveGuideLevel(lineGuides, nextLineGuides) is not { } level)
+			return null;
+
+		// A line that opens a block starts the scope at the next line, and any other line is inside it.
+		int anchor = lineGuides > level ? caretLine : caretLine + 1;
+		int firstVisible = visualLines[0].FirstDocumentLine.LineNumber;
+		int lastVisible = visualLines[^1].LastDocumentLine.LineNumber;
+		int budget = MaxActiveScanLines;
+
+		int first = anchor;
+		int last = anchor;
+
+		while (first > firstVisible && budget-- > 0 && GetGuideCount(document, document.GetLineByNumber(first - 1), indentationSize) > level)
+			first--;
+
+		while (last < lastVisible && budget-- > 0 && GetGuideCount(document, document.GetLineByNumber(last + 1), indentationSize) > level)
+			last++;
+
+		return new ActiveGuideSpan(level, first, last);
 	}
 
 	private static int GetGuideCount(TextDocument document, DocumentLine line, int indentationSize)
@@ -188,4 +306,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 
 		return false;
 	}
+
+	/// <summary>The guide that marks the caret's scope, and the document lines it spans within the view.</summary>
+	private readonly record struct ActiveGuideSpan(int Level, int FirstLine, int LastLine);
 }

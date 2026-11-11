@@ -104,4 +104,26 @@ public sealed class IndentationOperationsTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.CountBlankLineGuides(-1, 4, 4));
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.CountBlankLineGuides(4, -1, 4));
 	}
+
+	[TestMethod]
+	[DataRow(0, 1, 0, DisplayName = "AFlushLineThatOpensABlockMarksTheBlock")]
+	[DataRow(1, 2, 1, DisplayName = "AnIndentedLineThatOpensABlockMarksTheBlock")]
+	[DataRow(2, 2, 1, DisplayName = "ALineInABlockTakesItsInnermostGuide")]
+	[DataRow(2, 1, 1, DisplayName = "TheLastLineOfABlockTakesItsInnermostGuide")]
+	[DataRow(1, 0, 0, DisplayName = "TheLastLineOfATopLevelBlock")]
+	[DataRow(3, 0, 2, DisplayName = "TheLastLineOfADeepBlock")]
+	public void GetActiveGuideLevel_MarksTheBlockALineOpensOrElseTheBlockItSitsIn(int lineGuides, int nextLineGuides, int expected) =>
+		Assert.AreEqual(expected, IndentationOperations.GetActiveGuideLevel(lineGuides, nextLineGuides));
+
+	[TestMethod]
+	[DataRow(0, 0, DisplayName = "AFlushLineAmongFlushLines")]
+	public void GetActiveGuideLevel_ALineInNoBlock_MarksNothing(int lineGuides, int nextLineGuides) =>
+		Assert.IsNull(IndentationOperations.GetActiveGuideLevel(lineGuides, nextLineGuides));
+
+	[TestMethod]
+	public void GetActiveGuideLevel_NegativeGuides_Throw()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.GetActiveGuideLevel(-1, 0));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.GetActiveGuideLevel(0, -1));
+	}
 }

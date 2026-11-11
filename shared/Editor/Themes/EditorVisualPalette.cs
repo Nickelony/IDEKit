@@ -50,6 +50,9 @@ public sealed record EditorVisualPalette
 	/// <summary>The pen for the indentation guides, or <see langword="null"/> to keep the renderer's pen.</summary>
 	public Pen? IndentationGuidePen { get; init; }
 
+	/// <summary>The pen for the guide of the caret's scope, or <see langword="null"/> to keep the renderer's pen.</summary>
+	public Pen? ActiveIndentationGuidePen { get; init; }
+
 	/// <summary>The pen for the folding chevrons, or <see langword="null"/> to keep the margin's pen.</summary>
 	public Pen? FoldingChevronPen { get; init; }
 
@@ -91,7 +94,10 @@ public sealed record EditorVisualPalette
 			renderer.HintPen = hintPen;
 	}
 
-	/// <summary>Assigns <see cref="IndentationGuidePen"/> to <see cref="IndentationGuideRenderer.Pen"/> when it is set.</summary>
+	/// <summary>
+	/// Assigns <see cref="IndentationGuidePen"/> to <see cref="IndentationGuideRenderer.Pen"/> and <see cref="ActiveIndentationGuidePen"/>
+	/// to <see cref="IndentationGuideRenderer.ActivePen"/> when they are set.
+	/// </summary>
 	/// <param name="renderer">The renderer whose pen the palette sets.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="renderer"/> is <see langword="null"/>.</exception>
 	public void Apply(IndentationGuideRenderer renderer)
@@ -100,6 +106,9 @@ public sealed record EditorVisualPalette
 
 		if (IndentationGuidePen is { } guidePen)
 			renderer.Pen = guidePen;
+
+		if (ActiveIndentationGuidePen is { } activePen)
+			renderer.ActivePen = activePen;
 	}
 
 	/// <summary>

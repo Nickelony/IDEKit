@@ -173,4 +173,26 @@ public static class IndentationOperations
 
 		return 1 + (Math.Min(above, below) / indentationSize);
 	}
+
+	/// <summary>Returns the level of the guide that marks the scope of a line: the block it opens, or else the block it sits in.</summary>
+	/// <param name="lineGuides">The number of guides that the line draws.</param>
+	/// <param name="nextLineGuides">The number of guides that the next line draws, or zero when the line is the last.</param>
+	/// <returns>
+	/// The zero-based level of the guide, which is the guide at the column of that level, or <see langword="null"/> when the line is in no block.
+	/// </returns>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="lineGuides"/> or <paramref name="nextLineGuides"/> is negative.</exception>
+	/// <remarks>
+	/// A line that the next line goes deeper than opens a block, so its scope is the guide that the next line draws
+	/// beyond the line's own. Any other line takes the innermost guide it draws.
+	/// </remarks>
+	public static int? GetActiveGuideLevel(int lineGuides, int nextLineGuides)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(lineGuides);
+		ArgumentOutOfRangeException.ThrowIfNegative(nextLineGuides);
+
+		if (nextLineGuides > lineGuides)
+			return lineGuides;
+
+		return lineGuides > 0 ? lineGuides - 1 : null;
+	}
 }
