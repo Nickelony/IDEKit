@@ -148,6 +148,9 @@ internal sealed class SampleWindow : Window
 	/// <summary>The line terminators as the status bar shows them, which a test reads.</summary>
 	internal string? LineTerminatorText => _lineTerminator.Text;
 
+	/// <summary>The text of the Output tab, which a test reads.</summary>
+	internal string? OutputText => _output.Text;
+
 	/// <summary>The menus that the indentation, the encoding and the line terminators of the status bar open, which a test reads.</summary>
 	internal IReadOnlyList<ContextMenu> StatusMenus => [_indentationMenu, _encodingMenu, _lineTerminatorMenu];
 

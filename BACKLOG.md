@@ -722,16 +722,6 @@ Done when the Avalonia binding shows a completion tooltip through the members ab
 renders as the built element in it, and the opt-in single-owner mode leaves `Description` unchanged for a
 host that does not select it.
 
-### EDITOR-145 - Show what the libraries log in the sample
-**P3 · feature**
-
-`SampleWorkbench.CreateAsync` takes an `ILogger` that neither sample head passes, so the warning that the provider logs when
-a language server rejects a request, such as `textDocument/signatureHelp` answered with JSON-RPC error -32603 and the
-server's traceback, reaches nobody. A user who sees no signature popup cannot tell a server fault from a slow server. Pass
-the workbench a logger that writes the warnings and errors of the libraries to the **Output** tab.
-
-Done when a sample window test finds the warning of a rejected server request in the **Output** tab.
-
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### INTEL-7 - Collection snapshot allocation policy

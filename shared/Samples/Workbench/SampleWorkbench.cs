@@ -32,6 +32,12 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		_documents = documents;
 
 		StatusBar = new SampleStatusBar();
+		OutputLog = new SampleOutputLog(StatusBar);
+
+		// What the libraries log reaches the person in the Output tab, and the logger of the host still receives it.
+		logger = new SampleOutputLogger(logger, OutputLog, dispatcher);
+		Logger = logger;
+
 		Explorer = new SampleExplorer(files.Root);
 		Panels = new SamplePanels(files.Root);
 
@@ -41,7 +47,6 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		_projectDiagnostics = new SampleProjectDiagnostics(root: files.Root, captureEditorTexts: panes.CaptureEditorTexts, dispatcher, logger);
 
-		OutputLog = new SampleOutputLog(StatusBar);
 		Servers = new SampleServerSet(files, logger, dispatcher, documents, panes, projectDiagnostics: _projectDiagnostics, StatusBar, editApplier, OutputLog);
 
 		Tabs = new SampleTabs(
@@ -141,13 +146,18 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	/// <summary>The log of the command runs and the output of the run command.</summary>
 	internal SampleOutputLog OutputLog { get; }
 
+	/// <summary>The logger that the workbench passes to the libraries: the warnings and errors it receives reach <see cref="OutputLog"/>.</summary>
+	internal ILogger Logger { get; }
+
 	/// <summary>The commands of the window, with the runner, the key bindings and the palette that run them.</summary>
 	internal SampleCommands Commands { get; }
 
 	/// <summary>Opens the folder in the document store, starts the language servers the options name and opens the script and the settings.</summary>
 	/// <param name="files">The files the editors show.</param>
 	/// <param name="options">The language servers to start, or <see langword="null"/> for none.</param>
-	/// <param name="logger">Receives the contained failures of the editor controllers, or <see langword="null"/> to log nothing.</param>
+	/// <param name="logger">
+	/// Receives every entry the libraries log, or <see langword="null"/> to pass them nowhere; the warnings and errors reach the Output tab either way.
+	/// </param>
 	/// <remarks>
 	/// Call it on the UI thread.
 	/// </remarks>

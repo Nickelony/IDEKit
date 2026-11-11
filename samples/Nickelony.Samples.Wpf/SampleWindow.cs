@@ -134,6 +134,9 @@ internal sealed class SampleWindow : Window
 	/// <summary>The line terminators as the status bar shows them, which a test reads.</summary>
 	internal string LineTerminatorText => _lineTerminator.Text;
 
+	/// <summary>The text of the Output tab, which a test reads.</summary>
+	internal string OutputText => _output.Text;
+
 	protected override async void OnClosing(CancelEventArgs e)
 	{
 		base.OnClosing(e);
