@@ -67,6 +67,7 @@ public sealed class TypeNameGuardTests
 		("CommandMcpApprovalGate", "Admits the run of a command for an agent only after the host approved it, and shares one question between concurrent calls."),
 		("BaselineGate", "Holds a reconciliation back until the baseline capture of a watcher start ended."),
 		("CompletionRequestGate", "Admits a completion decision only while its request generation is current."),
+		("SingleInstanceGate", "Admits the first instance of an application as the owner of its name and turns every later instance away."),
 
 		(
 			"DeleteLeaseCoordinator",

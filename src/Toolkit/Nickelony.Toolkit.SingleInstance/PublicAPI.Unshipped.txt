@@ -1,0 +1,13 @@
+#nullable enable
+Nickelony.Toolkit.SingleInstance.SingleInstanceGate
+Nickelony.Toolkit.SingleInstance.SingleInstanceGate.Dispose() -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome.Canceled = 4 -> Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome.Delivered = 1 -> Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome.Failed = 3 -> Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome.Unavailable = 2 -> Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome.Unknown = 0 -> Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome
+static Nickelony.Toolkit.SingleInstance.SingleInstanceGate.MaxArgumentBytes.get -> int
+static Nickelony.Toolkit.SingleInstance.SingleInstanceGate.MaxArgumentCount.get -> int
+static Nickelony.Toolkit.SingleInstance.SingleInstanceGate.SendAsync(string! appName, System.Collections.Generic.IReadOnlyList<string!>! arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome>!
+static Nickelony.Toolkit.SingleInstance.SingleInstanceGate.TryAcquire(string! appName, out Nickelony.Toolkit.SingleInstance.SingleInstanceGate? gate, System.Action<System.Collections.Generic.IReadOnlyList<string!>!>? handleArguments = null, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher? dispatcher = null, System.Action<System.Exception!>? reportFault = null) -> bool

@@ -42,6 +42,8 @@
       href: LocalizationGuide.md
     - name: Operations and progress
       href: OperationsGuide.md
+    - name: Single instance
+      href: SingleInstanceGuide.md
     - name: Settings
       href: SettingsGuide.md
     - name: Editor usage

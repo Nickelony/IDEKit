@@ -1,0 +1,20 @@
+namespace Nickelony.Toolkit.SingleInstance;
+
+/// <summary>How the hand-over of a command line to the owning instance ended.</summary>
+public enum SingleInstanceSendOutcome
+{
+	/// <summary>No operation returns this value; a result built without an outcome reads as unknown.</summary>
+	Unknown = 0,
+
+	/// <summary>The owner received the arguments and acknowledged them.</summary>
+	Delivered = 1,
+
+	/// <summary>No owner answered before the timeout, such as when the owner exited since the lock was probed.</summary>
+	Unavailable = 2,
+
+	/// <summary>The connection broke or the owner refused the message.</summary>
+	Failed = 3,
+
+	/// <summary>The token canceled the hand-over.</summary>
+	Canceled = 4,
+}

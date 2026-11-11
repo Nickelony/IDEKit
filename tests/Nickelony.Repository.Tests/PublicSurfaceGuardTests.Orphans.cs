@@ -8,6 +8,16 @@ public sealed partial class PublicSurfaceGuardTests
 		"unconsumed public types",
 
 		(
+			"Toolkit.SingleInstance: SingleInstanceGate",
+			"scenario: A desktop host takes the name at start-up and hands its command line to the first instance when it is a later one (SingleInstanceGuide)."
+		),
+
+		(
+			"Toolkit.SingleInstance: SingleInstanceSendOutcome",
+			"scenario: A later instance of a host decides whether to exit or to start from how the hand-over ended (SingleInstanceGuide)."
+		),
+
+		(
 			"Toolkit.Operations: OperationState",
 			"scenario: A progress surface of a host tells a running operation from one that completed, failed or was canceled (OperationsGuide)."
 		),

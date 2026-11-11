@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.IO.Pipes;
+using Nickelony.Toolkit.UserPipes;
 
 namespace Nickelony.Toolkit.Commands.Mcp;
 
@@ -27,7 +28,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	private readonly CancellationToken _lifetimeToken;
 
 	// Each pipe instance holds a slot, the one that listens and each one that serves an agent, so the instances never pass MaxInstances.
-	private readonly SemaphoreSlim _slots = new(CommandMcpPipe.MaxInstances, CommandMcpPipe.MaxInstances);
+	private readonly SemaphoreSlim _slots = new(UserPipe.MaxInstances, UserPipe.MaxInstances);
 	private readonly ConcurrentDictionary<long, Session> _sessions = new();
 
 	private Task _acceptLoop = Task.CompletedTask;
@@ -92,7 +93,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		ArgumentNullException.ThrowIfNull(runner);
 		ArgumentNullException.ThrowIfNull(isExposed);
 
-		CommandMcpPipe.ValidateName(name, nameof(name));
+		UserPipe.ValidateName(name, nameof(name));
 
 		var server = new CommandMcpServer(name, runner, isExposed, options: options ?? CommandMcpServerOptions.Default, logger);
 
@@ -143,7 +144,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 	private void Listen()
 	{
-		if (CommandMcpPipe.IsServed(_pipeName))
+		if (UserPipe.IsServed(_pipeName))
 			throw InUse(null);
 
 		NamedPipeServerStream first;
@@ -151,7 +152,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		try
 		{
 			_slots.Wait();
-			first = CommandMcpPipe.CreateServer(_pipeName, isFirstInstance: true);
+			first = UserPipe.CreateServer(_pipeName, isFirstInstance: true);
 		}
 		catch (UnauthorizedAccessException exception)
 		{
@@ -194,7 +195,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 				try
 				{
-					current = CommandMcpPipe.CreateServer(_pipeName, isFirstInstance: false);
+					current = UserPipe.CreateServer(_pipeName, isFirstInstance: false);
 				}
 				catch
 				{

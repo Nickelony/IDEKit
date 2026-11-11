@@ -1,0 +1,293 @@
+using System.Diagnostics.CodeAnalysis;
+using System.IO.Pipes;
+using System.Text;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.UserPipes;
+
+namespace Nickelony.Toolkit.SingleInstance;
+
+/// <summary>Lets one instance of an application own a name, and lets every later instance hand its command line to the owner.</summary>
+/// <remarks>
+/// <para>
+/// The owner holds a per-user lock file and a per-user pipe, so the gate works the same on Windows, Linux and macOS,
+/// where a window message would not. The operating system releases the lock when the owner exits or crashes, so a stale lock never keeps
+/// the next start out. A later instance calls <see cref="SendAsync"/> and then exits.
+/// </para>
+/// <para>
+/// The pipe admits the current user alone, as <see cref="UserPipe"/> says, and the owner reads one bounded message per connection, so a peer
+/// that sends garbage costs one refused message. Another user on the same machine has a pipe and a lock of its own.
+/// </para>
+/// </remarks>
+public sealed class SingleInstanceGate : IDisposable
+{
+	private const string PipePrefix = "nsi";
+
+	private static readonly TimeSpan s_connectTimeout = TimeSpan.FromSeconds(5);
+
+	private readonly string _pipeName;
+	private readonly FileStream _lock;
+	private readonly CancellationTokenSource _listening = new();
+	private readonly Task _listener;
+	private readonly Action<IReadOnlyList<string>>? _handleArguments;
+	private readonly IUiDispatcher? _dispatcher;
+	private readonly Action<Exception> _reportFault;
+
+	private int _isDisposed;
+
+	private SingleInstanceGate(
+		string pipeName,
+		FileStream lockFile,
+		NamedPipeServerStream firstServer,
+		Action<IReadOnlyList<string>>? handleArguments,
+		IUiDispatcher? dispatcher,
+		Action<Exception>? reportFault
+	)
+	{
+		_pipeName = pipeName;
+		_lock = lockFile;
+		_handleArguments = handleArguments;
+		_dispatcher = dispatcher;
+		_reportFault = reportFault ?? (static _ => { });
+
+		CancellationToken cancellationToken = _listening.Token;
+		_listener = Task.Run(() => ListenAsync(firstServer, cancellationToken));
+	}
+
+	/// <summary>The most arguments that one hand-over carries.</summary>
+	public static int MaxArgumentCount => SingleInstanceMessageCodec.MaxArgumentCount;
+
+	/// <summary>The most bytes that one argument holds once it is encoded as UTF-8.</summary>
+	public static int MaxArgumentBytes => SingleInstanceMessageCodec.MaxArgumentBytes;
+
+	/// <summary>Takes the name for this instance when no other instance of the current user owns it.</summary>
+	/// <param name="appName">The name of the application, which follows the rules of <see cref="UserPipe.ValidateName"/>.</param>
+	/// <param name="gate">The gate of the owner, which the caller disposes when the application exits; otherwise, <see langword="null"/>.</param>
+	/// <param name="handleArguments">
+	/// Receives the command line of each later instance, or <see langword="null"/> to ignore them. It runs on the dispatcher
+	/// thread when there is a dispatcher and on a thread-pool thread otherwise, once per message and never twice at once. An exception it throws goes
+	/// to <paramref name="reportFault"/>.
+	/// </param>
+	/// <param name="dispatcher">
+	/// The dispatcher that runs <paramref name="handleArguments"/>, or <see langword="null"/> for a thread-pool thread.
+	/// </param>
+	/// <param name="reportFault">
+	/// Receives the exception of <paramref name="handleArguments"/> and the I/O fault of a connection, or <see langword="null"/> to drop them.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when this instance is the owner; otherwise, <see langword="false"/>, and the instance hands its command line
+	/// over with <see cref="SendAsync(string, IReadOnlyList{string}, CancellationToken)"/> and exits.
+	/// </returns>
+	/// <exception cref="ArgumentException"><paramref name="appName"/> breaks the rules of <see cref="UserPipe.ValidateName"/>.</exception>
+	/// <exception cref="UnauthorizedAccessException">The lock file of the current user cannot be created.</exception>
+	/// <remarks>
+	/// The owner listens before this call returns, so a later instance that starts at once finds it.
+	/// </remarks>
+	public static bool TryAcquire(
+		string appName,
+		[NotNullWhen(true)] out SingleInstanceGate? gate,
+		Action<IReadOnlyList<string>>? handleArguments = null,
+		IUiDispatcher? dispatcher = null,
+		Action<Exception>? reportFault = null
+	)
+	{
+		ArgumentNullException.ThrowIfNull(appName);
+
+		gate = null;
+
+		UserPipe.ValidateName(appName, nameof(appName));
+
+		string pipeName = UserPipe.PipeName(PipePrefix, appName);
+		FileStream? lockFile = OpenLock(pipeName);
+
+		if (lockFile is null)
+			return false;
+
+		try
+		{
+			NamedPipeServerStream firstServer = UserPipe.CreateServer(pipeName, isFirstInstance: true);
+			gate = new SingleInstanceGate(pipeName, lockFile, firstServer, handleArguments, dispatcher, reportFault);
+
+			return true;
+		}
+		catch (Exception exception) when (exception is UnauthorizedAccessException or IOException)
+		{
+			// Another process of the current user already serves the pipe name, so this instance is not the owner whatever the lock said.
+			lockFile.Dispose();
+			return false;
+		}
+	}
+
+	/// <summary>Hands a command line to the owner of a name and waits for its acknowledgment.</summary>
+	/// <param name="appName">The name of the application, as given to <see cref="TryAcquire"/>.</param>
+	/// <param name="arguments">The command line of this instance.</param>
+	/// <param name="cancellationToken">A token that can cancel the hand-over.</param>
+	/// <returns>How the hand-over ended. The task never faults for an I/O failure of the pipe.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="arguments"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="appName"/> breaks the rules of <see cref="UserPipe.ValidateName"/>,
+	/// <paramref name="arguments"/> holds more than <see cref="MaxArgumentCount"/> arguments, or one of them holds
+	/// more than <see cref="MaxArgumentBytes"/> bytes.
+	/// </exception>
+	/// <remarks>
+	/// A connection that finds no owner within a few seconds ends as <see cref="SingleInstanceSendOutcome.Unavailable"/>, and the later instance
+	/// may then call <see cref="TryAcquire"/> again to become the owner.
+	/// </remarks>
+	public static async Task<SingleInstanceSendOutcome> SendAsync(
+		string appName,
+		IReadOnlyList<string> arguments,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(arguments);
+
+		UserPipe.ValidateName(appName, nameof(appName));
+		ValidateBounds(arguments);
+
+		using NamedPipeClientStream client = UserPipe.CreateClient(UserPipe.PipeName(PipePrefix, appName));
+
+		try
+		{
+			await client.ConnectAsync((int)s_connectTimeout.TotalMilliseconds, cancellationToken).ConfigureAwait(false);
+			await SingleInstanceMessageCodec.WriteAsync(client, arguments, cancellationToken).ConfigureAwait(false);
+
+			byte[] acknowledgment = new byte[1];
+
+			// A timer bounds the wait and not the token of the read alone, so an owner that accepted the connection and never answers cannot
+			// hold a later instance past the timeout.
+			int read = await client.ReadAsync(acknowledgment, cancellationToken).AsTask().WaitAsync(s_connectTimeout, cancellationToken).ConfigureAwait(false);
+
+			return read == 1 ? SingleInstanceSendOutcome.Delivered : SingleInstanceSendOutcome.Failed;
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return SingleInstanceSendOutcome.Canceled;
+		}
+		catch (Exception exception) when (exception is TimeoutException or UnauthorizedAccessException)
+		{
+			return SingleInstanceSendOutcome.Unavailable;
+		}
+		catch (Exception exception) when (exception is IOException or OperationCanceledException)
+		{
+			return SingleInstanceSendOutcome.Failed;
+		}
+	}
+
+	/// <summary>Releases the name, which lets the next start become the owner, and stops listening.</summary>
+	public void Dispose()
+	{
+		if (Interlocked.Exchange(ref _isDisposed, 1) != 0)
+			return;
+
+		CallbackContainment.TryCancel(_listening, _reportFault);
+
+		try
+		{
+			_listener.Wait(TimeSpan.FromSeconds(1));
+		}
+		catch (AggregateException)
+		{
+			// The listener contains its own faults, and one that escapes is a fault of the shutdown, which has nowhere to report to.
+		}
+
+		_listening.Dispose();
+		_lock.Dispose();
+	}
+
+	private static void ValidateBounds(IReadOnlyList<string> arguments)
+	{
+		if (arguments.Count > MaxArgumentCount)
+			throw new ArgumentException($"A hand-over carries at most {MaxArgumentCount} arguments.", nameof(arguments));
+
+		if (arguments.Any(argument => Encoding.UTF8.GetByteCount(argument) > MaxArgumentBytes))
+			throw new ArgumentException($"An argument holds at most {MaxArgumentBytes} bytes.", nameof(arguments));
+	}
+
+	// The operating system holds the lock for the life of the process, whichever way the process ends.
+	private static FileStream? OpenLock(string pipeName)
+	{
+		string path = Path.Combine(Path.GetTempPath(), $"{pipeName}.lock");
+
+		try
+		{
+			return new FileStream(path, mode: FileMode.OpenOrCreate, access: FileAccess.ReadWrite, share: FileShare.None);
+		}
+		catch (IOException)
+		{
+			return null;
+		}
+	}
+
+	private async Task ListenAsync(NamedPipeServerStream firstServer, CancellationToken cancellationToken)
+	{
+		NamedPipeServerStream server = firstServer;
+
+		while (!cancellationToken.IsCancellationRequested)
+		{
+			try
+			{
+				await server.WaitForConnectionAsync(cancellationToken).ConfigureAwait(false);
+				await ReceiveAsync(server, cancellationToken).ConfigureAwait(false);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				// The gate is being disposed, which is the one way the loop ends.
+			}
+			catch (Exception exception) when (exception is IOException or OperationCanceledException or ObjectDisposedException)
+			{
+				_reportFault(exception);
+			}
+			finally
+			{
+				await server.DisposeAsync().ConfigureAwait(false);
+			}
+
+			if (cancellationToken.IsCancellationRequested)
+				return;
+
+			try
+			{
+				server = UserPipe.CreateServer(_pipeName, isFirstInstance: false);
+			}
+			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+			{
+				_reportFault(exception);
+				return;
+			}
+		}
+
+		// The gate was disposed before this server accepted anyone, and a server left open would keep answering connections that nobody reads.
+		await server.DisposeAsync().ConfigureAwait(false);
+	}
+
+	private async Task ReceiveAsync(NamedPipeServerStream server, CancellationToken cancellationToken)
+	{
+		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		timeout.CancelAfter(s_connectTimeout);
+
+		string[]? arguments = await SingleInstanceMessageCodec.ReadAsync(server, timeout.Token).ConfigureAwait(false);
+
+		if (arguments is null)
+			return;
+
+		Handle(arguments);
+
+		await server.WriteAsync(new byte[] { 1 }, timeout.Token).ConfigureAwait(false);
+		await server.FlushAsync(timeout.Token).ConfigureAwait(false);
+
+		// A Windows server that closes its end discards what the client has not read yet, so it waits for the client to read the acknowledgment.
+		if (OperatingSystem.IsWindows())
+			server.WaitForPipeDrain();
+	}
+
+	private void Handle(string[] arguments)
+	{
+		if (_handleArguments is not { } handle)
+			return;
+
+		if (_dispatcher is { } dispatcher)
+			dispatcher.Post(() => CallbackContainment.TryRun(() => handle(arguments), _reportFault));
+		else
+			CallbackContainment.TryRun(() => handle(arguments), _reportFault);
+	}
+}

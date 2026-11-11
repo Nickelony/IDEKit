@@ -1,0 +1,176 @@
+using System.IO.Pipes;
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using System.Security.Cryptography;
+using System.Security.Principal;
+using System.Text;
+
+namespace Nickelony.Toolkit.UserPipes;
+
+/// <summary>Derives the per-user pipe of an application name and opens the server and client ends of it.</summary>
+/// <remarks>
+/// The server end admits the current user, and on Windows the owner of the process token
+/// while it denies network logons, because <see cref="PipeOptions.CurrentUserOnly"/> leaves the pipe open to a network logon of the same account.
+/// Elsewhere the pipe is a Unix socket, and the runtime closes each connection whose peer is another user. The name holds a tag of the current user,
+/// so users of one machine never share a pipe.
+/// </remarks>
+public static class UserPipe
+{
+	private const int NameLengthBound = 24;
+	private const int InstanceBound = 8;
+
+	/// <summary>
+	/// The longest name or prefix, which keeps the socket path of the pipe under the limit of macOS, where the temporary folder is long.
+	/// </summary>
+	public static int MaxNameLength => NameLengthBound;
+
+	/// <summary>The most server instances of one pipe that exist at once.</summary>
+	public static int MaxInstances => InstanceBound;
+
+	/// <summary>
+	/// Checks that a name is short and holds letters, digits, dots, hyphens and underscores, so it is safe as a pipe name on every platform.
+	/// </summary>
+	/// <param name="name">The name to check.</param>
+	/// <param name="parameterName">The name of the parameter that the exception reports.</param>
+	/// <exception cref="ArgumentException"><paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.</exception>
+	public static void ValidateName(string name, string parameterName)
+	{
+		ArgumentNullException.ThrowIfNull(parameterName);
+		ArgumentException.ThrowIfNullOrEmpty(name, parameterName);
+
+		if (name.Length > MaxNameLength || !name.All(IsNameCharacter))
+		{
+			throw new ArgumentException(
+				$"The name '{name}' must have at most {MaxNameLength} characters, each a letter, a digit, '.', '-' or '_'.",
+				parameterName
+			);
+		}
+	}
+
+	/// <summary>The pipe name of an application name, which holds a tag of the current user.</summary>
+	/// <param name="prefix">What the pipe is for, so two features of one application never share a pipe; it follows the rules of the name.</param>
+	/// <param name="name">The application name, which follows the rules of <see cref="ValidateName"/>.</param>
+	/// <returns>The same pipe name for the same prefix, name and user.</returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="prefix"/> or <paramref name="name"/> breaks the rules of <see cref="ValidateName"/>.
+	/// </exception>
+	public static string PipeName(string prefix, string name)
+	{
+		ArgumentNullException.ThrowIfNull(prefix);
+		ArgumentNullException.ThrowIfNull(name);
+
+		ValidateName(prefix, nameof(prefix));
+		ValidateName(name, nameof(name));
+
+		return $"{prefix}.{name}.{UserTag()}";
+	}
+
+	/// <summary>Creates one server instance of the pipe.</summary>
+	/// <param name="pipeName">The name from <see cref="PipeName"/>.</param>
+	/// <param name="isFirstInstance">
+	/// Whether the instance must be the first of its pipe. On Windows the creation then fails while any process serves the name.
+	/// </param>
+	/// <returns>The server end, which admits the current user alone.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="pipeName"/> is <see langword="null"/>.</exception>
+	/// <exception cref="UnauthorizedAccessException">
+	/// The pipe exists and is not open to the current user, or, for a first instance on Windows, exists at all.
+	/// </exception>
+	public static NamedPipeServerStream CreateServer(string pipeName, bool isFirstInstance)
+	{
+		ArgumentNullException.ThrowIfNull(pipeName);
+
+		PipeOptions options = PipeOptions.Asynchronous;
+
+		if (OperatingSystem.IsWindows())
+			return CreateWindowsServer(pipeName, isFirstInstance ? options | PipeOptions.FirstPipeInstance : options);
+
+		return new NamedPipeServerStream(
+			pipeName,
+			direction: PipeDirection.InOut,
+			maxNumberOfServerInstances: MaxInstances,
+			transmissionMode: PipeTransmissionMode.Byte,
+			options: options | PipeOptions.CurrentUserOnly
+		);
+	}
+
+	/// <summary>Creates the client end of the pipe, which refuses a server that another user owns.</summary>
+	/// <param name="pipeName">The name from <see cref="PipeName"/>.</param>
+	/// <returns>The client end, not yet connected.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="pipeName"/> is <see langword="null"/>.</exception>
+	public static NamedPipeClientStream CreateClient(string pipeName)
+	{
+		ArgumentNullException.ThrowIfNull(pipeName);
+
+		return new NamedPipeClientStream(
+			serverName: ".",
+			pipeName,
+			direction: PipeDirection.InOut,
+			options: PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly
+		);
+	}
+
+	/// <summary>Determines whether a server already listens on the pipe, by connecting to it and closing the connection at once.</summary>
+	/// <param name="pipeName">The name from <see cref="PipeName"/>.</param>
+	/// <returns>
+	/// <see langword="true"/> when a server accepted the connection or the pipe belongs to another user; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="pipeName"/> is <see langword="null"/>.</exception>
+	public static bool IsServed(string pipeName)
+	{
+		ArgumentNullException.ThrowIfNull(pipeName);
+
+		using NamedPipeClientStream probe = CreateClient(pipeName);
+
+		try
+		{
+			probe.Connect(0);
+			return true;
+		}
+		catch (TimeoutException)
+		{
+			return false;
+		}
+		catch (UnauthorizedAccessException)
+		{
+			return true;
+		}
+	}
+
+	[SupportedOSPlatform("windows")]
+	private static NamedPipeServerStream CreateWindowsServer(string pipeName, PipeOptions options)
+	{
+		var security = new PipeSecurity();
+
+		using (var identity = WindowsIdentity.GetCurrent())
+		{
+			SecurityIdentifier owner = identity.Owner!;
+
+			security.AddAccessRule(
+				new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.NetworkSid, null), PipeAccessRights.FullControl, AccessControlType.Deny)
+			);
+
+			security.AddAccessRule(new PipeAccessRule(owner, PipeAccessRights.FullControl, AccessControlType.Allow));
+
+			security.SetOwner(owner);
+		}
+
+		return NamedPipeServerStreamAcl.Create(
+			pipeName,
+			direction: PipeDirection.InOut,
+			maxNumberOfServerInstances: MaxInstances,
+			transmissionMode: PipeTransmissionMode.Byte,
+			options,
+			inBufferSize: 0,
+			outBufferSize: 0,
+			pipeSecurity: security
+		);
+	}
+
+	private static bool IsNameCharacter(char character) => char.IsAsciiLetterOrDigit(character) || character is '.' or '-' or '_';
+
+	private static string UserTag()
+	{
+		byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes($"{Environment.UserDomainName}\\{Environment.UserName}"));
+		return Convert.ToHexString(hash, 0, 4).ToLowerInvariant();
+	}
+}

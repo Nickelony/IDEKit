@@ -1845,18 +1845,6 @@ text, so a mnemonic arrives as its own member. Additive.
 Done when a test builds a menu with a separator and a checked item from a catalog, updates it when
 availability changes, shows the bound shortcut, and a live drive of both sample heads shows the same menu.
 
-### INST-1 - A single-instance guard with a message to the first instance
-**P4 · feature · trigger-gated**
-
-A desktop host that starts twice should hand its command line to the first instance and exit. Tomb Editor does
-it with a Win32 `WM_COPYDATA` window message, which no other platform can use. Add
-`Nickelony.Toolkit.SingleInstance` with `SingleInstanceGuard.TryAcquire(appName)` and a message to the owner
-over the per-user, access-restricted named pipe or Unix socket that the internal `CommandMcpPipe` builds,
-moved to a shared leaf. Trigger: a host that needs it on a second platform. Additive.
-
-Done when a test starts a second guard, the first instance receives its arguments, and the second reports that
-it is not the owner, on Windows and Linux.
-
 ### MSGBOX-1 - Bring the message box libraries into Toolkit
 **P3 · feature**
 

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Per-user named pipes for any application: a pipe name that holds a tag of the current user, and a server end that admits the current user alone, denies network logons on Windows and is a Unix socket elsewhere.</Description>
+		<PackageTags>named-pipe;ipc;unix-socket;security;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+</Project>

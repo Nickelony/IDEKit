@@ -1,4 +1,5 @@
 using System.IO.Pipes;
+using Nickelony.Toolkit.UserPipes;
 
 namespace Nickelony.Toolkit.Commands.Mcp;
 
@@ -30,7 +31,7 @@ public static class CommandMcpRelay
 	/// </remarks>
 	public static async Task<int> RunAsync(string name, CancellationToken cancellationToken = default)
 	{
-		CommandMcpPipe.ValidateName(name, nameof(name));
+		UserPipe.ValidateName(name, nameof(name));
 
 		using Stream input = Console.OpenStandardInput();
 		using Stream output = Console.OpenStandardOutput();
@@ -47,7 +48,7 @@ public static class CommandMcpRelay
 		CancellationToken cancellationToken
 	)
 	{
-		using NamedPipeClientStream pipe = CommandMcpPipe.CreateClient(CommandMcpPipe.PipeName(name));
+		using NamedPipeClientStream pipe = UserPipe.CreateClient(CommandMcpPipe.PipeName(name));
 
 		try
 		{

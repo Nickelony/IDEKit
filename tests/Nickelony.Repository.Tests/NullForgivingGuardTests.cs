@@ -110,7 +110,7 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp/CommandMcpPipe.cs: CommandMcpPipe.CreateWindowsServer: identity.Owner!",
+			"src/Toolkit/Nickelony.Toolkit.UserPipes/UserPipe.cs: UserPipe.CreateWindowsServer: identity.Owner!",
 			"The identity of the current process always has an owner security identifier."
 		),
 

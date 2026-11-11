@@ -22,5 +22,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
+		<ProjectReference Include="..\..\Nickelony.Toolkit.UserPipes\Nickelony.Toolkit.UserPipes.csproj" />
 	</ItemGroup>
 </Project>

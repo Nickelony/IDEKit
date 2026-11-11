@@ -3,6 +3,7 @@ using System.IO.Pipes;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
+using Nickelony.Toolkit.UserPipes;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
@@ -17,11 +18,11 @@ public sealed class CommandMcpServerLifetimeTests
 		string name = McpTestHost.UniqueName();
 		string pipeName = CommandMcpPipe.PipeName(name);
 
-		Assert.IsFalse(CommandMcpPipe.IsServed(pipeName), "Nothing listens until a host starts the server.");
+		Assert.IsFalse(UserPipe.IsServed(pipeName), "Nothing listens until a host starts the server.");
 
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), name: name);
 
-		Assert.IsTrue(CommandMcpPipe.IsServed(pipeName));
+		Assert.IsTrue(UserPipe.IsServed(pipeName));
 	}
 
 	[TestMethod]
@@ -83,7 +84,7 @@ public sealed class CommandMcpServerLifetimeTests
 	[TestMethod]
 	public async Task Start_ANameOfTheLongestAllowedLength_Works()
 	{
-		string name = new('n', CommandMcpPipe.MaxNameLength);
+		string name = new('n', UserPipe.MaxNameLength);
 
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), name: name);
 		McpClient client = await host.ConnectAsync();
@@ -97,7 +98,7 @@ public sealed class CommandMcpServerLifetimeTests
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 
 		// The session of an agent that left frees its instance, so the pipe serves any number of agents in turn.
-		for (int index = 0; index < CommandMcpPipe.MaxInstances * 2; index++)
+		for (int index = 0; index < UserPipe.MaxInstances * 2; index++)
 		{
 			McpClient client = await host.ConnectAsync();
 
@@ -148,7 +149,7 @@ public sealed class CommandMcpServerLifetimeTests
 
 		try
 		{
-			for (int index = 0; index < CommandMcpPipe.MaxInstances; index++)
+			for (int index = 0; index < UserPipe.MaxInstances; index++)
 			{
 				NamedPipeClientStream pipe = McpTestHost.ConnectPipe(host.Name);
 				pipes.Add(pipe);
@@ -247,10 +248,10 @@ public sealed class CommandMcpServerLifetimeTests
 		await server.DisposeAsync();
 
 		await client.Completion.WaitAsync(s_timeout);
-		Assert.IsFalse(CommandMcpPipe.IsServed(CommandMcpPipe.PipeName(name)));
+		Assert.IsFalse(UserPipe.IsServed(CommandMcpPipe.PipeName(name)));
 
 		await using CommandMcpServer again = StartServer(name, new RecordingMcpCommands());
-		Assert.IsTrue(CommandMcpPipe.IsServed(CommandMcpPipe.PipeName(name)));
+		Assert.IsTrue(UserPipe.IsServed(CommandMcpPipe.PipeName(name)));
 
 		await client.DisposeAsync();
 		await pipe.DisposeAsync();

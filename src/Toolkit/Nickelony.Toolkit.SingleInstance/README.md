@@ -1,0 +1,44 @@
+# Nickelony.Toolkit.SingleInstance
+
+**A single-instance gate for a desktop application** on Windows, Linux and macOS, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: the first instance owns the name, and a later instance hands its command line to the owner and exits.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.SingleInstance.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.SingleInstance)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+A window message reaches the first instance on Windows only. The gate uses a per-user lock and a per-user pipe of [`Nickelony.Toolkit.UserPipes`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.UserPipes/README.md), which admits the current user alone, so the same code runs everywhere.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.SingleInstance --prerelease
+```
+
+```csharp
+using Nickelony.Toolkit.SingleInstance;
+
+if (!SingleInstanceGate.TryAcquire(
+    "tomb-editor",
+    out SingleInstanceGate? gate,
+    handleArguments: arguments => OpenFiles(arguments),
+    dispatcher: uiDispatcher))
+{
+    await SingleInstanceGate.SendAsync("tomb-editor", args);   // the first instance opens the files
+    return;
+}
+
+using (gate)
+    RunApplication();
+```
+
+## Remarks
+
+- **The operating system releases the lock when the owner exits or crashes.** A stale lock never keeps the next start out.
+- **A hand-over is acknowledged.** `SendAsync` ends as `Delivered` only after the owner ran or posted its handler.
+- **A message is bounded.** `MaxArgumentCount` arguments of `MaxArgumentBytes` bytes each, so a peer that sends garbage costs one refused message.
+
+The [single-instance guide](https://github.com/Nickelony/Toolkit/blob/main/docs/SingleInstanceGuide.md) owns the protocol and the outcomes.
+
+## License
+
+MIT © 2026 Kewin Kupilas.
