@@ -90,7 +90,9 @@ watcher stays inside the root.
      stopped recovery or rescan dispatches nothing.
 2. A failure that a watcher reports replaces that watcher: the supervisor starts a replacement at once, and a
    background reconciliation then clones the tracked snapshot, captures a fresh snapshot and dispatches the delta
-   between the two. A failure callback for a watcher that was already replaced is stale and ignored.
+   between the two. A failure callback for a watcher that was already replaced is stale and ignored. A replacement
+   that fails before its start settles is replaced in turn, a bounded number of times for one failure notice, and then
+   the supervisor releases it and reports `RecoveryFailed`.
 3. An unrecoverable failure reaches the owner once through `FileWatchSupervisorHooks.ReportFailure` as a
    `FileWatchFailure` with the code `StartFailed` or `RecoveryFailed`, until a watcher starts again. A root that
    does not exist reports nothing, because nothing can be watched there, unless the owner opts in to the

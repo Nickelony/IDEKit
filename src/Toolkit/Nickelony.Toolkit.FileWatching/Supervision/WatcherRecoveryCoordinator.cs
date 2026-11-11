@@ -6,10 +6,14 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <remarks>
 /// The replacement start runs outside the supervisor lock, as every start does. The reconciliation runs on a background
 /// task that waits for the baseline capture first, so a failure that arrives while the baseline is still being captured recovers against the baseline
-/// and not against an empty snapshot.
+/// and not against an empty snapshot. A replacement that fails while it starts is replaced in turn, and a failure notice replaces
+/// at most <see cref="MaxChainedRecoveries"/> watchers in a row before it reports the failure.
 /// </remarks>
 internal sealed class WatcherRecoveryCoordinator
 {
+	/// <summary>The most replacements in a row that one failure notice starts, when each replacement fails before its start settles.</summary>
+	internal const int MaxChainedRecoveries = 5;
+
 	private enum RecoveryOutcome
 	{
 		Recovered,
@@ -44,8 +48,31 @@ internal sealed class WatcherRecoveryCoordinator
 	/// <param name="exception">The watcher error, if one was provided.</param>
 	internal void HandleWatcherFailure(IFileWatcher watcher, Exception? exception)
 	{
+		for (int chained = 1; ; chained++)
+		{
+			if (RecoverOnce(watcher, exception) is not { } raced)
+				return;
+
+			if (chained >= MaxChainedRecoveries)
+			{
+				GiveUp(raced.Watcher, raced.Failure);
+				return;
+			}
+
+			watcher = raced.Watcher;
+			exception = raced.Failure;
+		}
+	}
+
+	/// <summary>Replaces the failed watcher once.</summary>
+	/// <returns>
+	/// The replacement and its failure when the replacement failed before its start settled, so the caller recovers
+	/// it in turn; otherwise, <see langword="null"/>.
+	/// </returns>
+	private (IFileWatcher Watcher, Exception? Failure)? RecoverOnce(IFileWatcher watcher, Exception? exception)
+	{
 		if (_context.IsOwnerDisposed())
-			return;
+			return null;
 
 		// A failure callback from a watcher that was already replaced is stale: recovering or logging a restart
 		// for it would describe work that is not happening. A callback that arrives while no watcher is active
@@ -55,7 +82,7 @@ internal sealed class WatcherRecoveryCoordinator
 		lock (_state.SyncRoot)
 		{
 			if (_state.IsClosed)
-				return;
+				return null;
 
 			// A failure raised while a watcher is being started is accounted for by that start attempt, which
 			// observes the start outcome, not by a nested recovery that would start a second watcher the start
@@ -72,7 +99,7 @@ internal sealed class WatcherRecoveryCoordinator
 					_context.RootFolderPath
 				);
 
-				return;
+				return null;
 			}
 
 			activeWatcher = _state.Watcher;
@@ -86,7 +113,7 @@ internal sealed class WatcherRecoveryCoordinator
 				_context.RootFolderPath
 			);
 
-			return;
+			return null;
 		}
 
 		_context.Logger.LogWarning(
@@ -96,21 +123,61 @@ internal sealed class WatcherRecoveryCoordinator
 			_context.RootFolderPath
 		);
 
-		RecoveryOutcome recoveryOutcome = Recover(watcher);
+		RecoveryOutcome recoveryOutcome = Recover(watcher, out IFileWatcher? racedWatcher, out Exception? racedFailure);
+
+		if (recoveryOutcome is RecoveryOutcome.Recovered && racedWatcher is not null)
+			return (racedWatcher, racedFailure);
 
 		if (recoveryOutcome is RecoveryOutcome.Recovered or RecoveryOutcome.Unavailable or RecoveryOutcome.Abandoned)
-			return;
+			return null;
 
+		ReportRecoveryFailure(exception);
+
+		return null;
+	}
+
+	private void ReportRecoveryFailure(Exception? exception)
+	{
 		if (!_state.TryClaimFailureReport(FileWatchFailureCodes.RecoveryFailed))
 			return;
 
 		_context.ReportFailure(new FileWatchFailure(FileWatchFailureCodes.RecoveryFailed, _context.RootFolderPath, exception));
 	}
 
+	// The replacements keep failing as they start, so the last one is released and the failure is reported, which leaves the supervisor
+	// without a watcher until the owner starts it again.
+	private void GiveUp(IFileWatcher failedWatcher, Exception? exception)
+	{
+		lock (_state.SyncRoot)
+		{
+			if (ReferenceEquals(_state.Watcher, failedWatcher))
+				_state.Watcher = null;
+		}
+
+		_context.DisposeWatcher(failedWatcher, $"Failed to dispose a {_context.DisplayName} file watcher while giving up on recovering from a watcher error.");
+
+		_context.Logger.LogWarning(
+			exception,
+			"{DisplayName} file watching for '{RootFolder}' could not be restarted: {MaxRecoveries} replacement watchers in a row failed as they started.",
+			_context.DisplayName,
+			_context.RootFolderPath,
+			MaxChainedRecoveries
+		);
+
+		ReportRecoveryFailure(exception);
+	}
+
 	/// <summary>Attempts to replace a failed watcher, reconcile any missed tracked changes, and classify the recovery outcome.</summary>
 	/// <param name="failedWatcher">The watcher that reported the failure.</param>
-	private RecoveryOutcome Recover(IFileWatcher failedWatcher)
+	/// <param name="racedWatcher">
+	/// Receives the replacement when it reported a failure before its start settled, so the caller recovers it in turn.
+	/// </param>
+	/// <param name="racedFailure">Receives the failure of <paramref name="racedWatcher"/>.</param>
+	private RecoveryOutcome Recover(IFileWatcher failedWatcher, out IFileWatcher? racedWatcher, out Exception? racedFailure)
 	{
+		racedWatcher = null;
+		racedFailure = null;
+
 		bool watcherRecovered = false;
 		bool replacementWatcherStarted = false;
 		bool startupFailed = false;
@@ -212,9 +279,12 @@ internal sealed class WatcherRecoveryCoordinator
 				);
 			}
 
-			// The replacement failed before its start settled, so that failure was absorbed. Recover it now.
+			// The replacement failed before its start settled, so that failure was absorbed. The caller recovers it now.
 			if (replacementFailureRaced && replacementWatcher is not null)
-				HandleWatcherFailure(replacementWatcher, replacementFailure);
+			{
+				racedWatcher = replacementWatcher;
+				racedFailure = replacementFailure;
+			}
 
 			return RecoveryOutcome.Recovered;
 		}

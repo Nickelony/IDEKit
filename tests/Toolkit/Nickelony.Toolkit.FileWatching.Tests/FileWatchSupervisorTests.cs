@@ -1348,6 +1348,35 @@ public sealed partial class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task HandleWatcherFailure_WhenEveryReplacementFailsAsItStarts_RecoversABoundedNumberOfTimesAndThenReportsTheFailure()
+	{
+		using var fixture = new TestHost();
+
+		StubFileWatcher failed = fixture.EnqueueWatcher();
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		List<StubFileWatcher> replacements = [];
+
+		for (int index = 0; index < WatcherRecoveryCoordinator.MaxChainedRecoveries * 3; index++)
+		{
+			var replacement = new StubFileWatcher();
+
+			replacement.OnStart = () => fixture.Supervisor.HandleWatcherFailure(replacement, new IOException("The replacement died as it started."));
+
+			replacements.Add(replacement);
+			fixture.EnqueueWatcher(replacement);
+		}
+
+		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
+
+		Assert.HasCount(1 + WatcherRecoveryCoordinator.MaxChainedRecoveries, fixture.Watchers.Creations);
+		Assert.AreEqual(FileWatchFailureCodes.RecoveryFailed, Assert.ContainsSingle(fixture.Failures).Code);
+		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
+		Assert.IsTrue(replacements[WatcherRecoveryCoordinator.MaxChainedRecoveries - 1].IsDisposed, "The last replacement is released.");
+	}
+
+	[TestMethod]
 	public async Task HandleWatcherFailure_WhileTheReplacementStarts_DoesNotHoldTheSupervisorLock()
 	{
 		using var fixture = new TestHost();
