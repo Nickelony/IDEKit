@@ -231,6 +231,8 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.HeaderClickedEventArgs.Heade
 Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.HeaderClickedEventArgs.HeaderClickedEventArgs(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader! header) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.Foreground.get -> System.Windows.Media.Brush?
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.Foreground.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.HeaderClicked -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.HeaderClickedEventArgs!>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.Headers.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader!>!
 Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.RowHeight.get -> double

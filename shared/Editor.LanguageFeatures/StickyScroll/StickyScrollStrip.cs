@@ -66,6 +66,17 @@ public sealed class StickyScrollStrip : Border
 	/// <summary>The background that the rows take when <c>Background</c> is not set; the factory assigns the editor's.</summary>
 	internal Brush? EditorBackground { get; set; }
 
+	/// <summary>
+	/// The text color of the rows, or <see langword="null"/> for the color of the editor, which reads like the lines the rows cover.
+	/// </summary>
+	public Brush? Foreground { get; set; }
+
+	internal Brush? EditorForeground { get; set; }
+
+	internal FontFamily? EditorFontFamily { get; set; }
+
+	internal double EditorFontSize { get; set; } = 12.0;
+
 	/// <summary>The headers on show, from the outermost to the innermost.</summary>
 	public IReadOnlyList<StickyScrollHeader> Headers => _headers;
 
@@ -94,24 +105,46 @@ public sealed class StickyScrollStrip : Border
 #endif
 	}
 
-	private Button CreateRow(StickyScrollHeader header)
+	// A row is a border around a text block, which needs no control template: a templated control inside the text view has no logical parent,
+	// so the toolkit would not style it.
+	private Border CreateRow(StickyScrollHeader header)
 	{
-		var text = new TextBlock
+		var row = new Border
 		{
-			Text = header.Text.Replace("\t", new string(' ', Math.Max(1, TabSize)), StringComparison.Ordinal),
-			TextTrimming = TextTrimming.CharacterEllipsis,
-			VerticalAlignment = VerticalAlignment.Center,
+			Background = Background ?? EditorBackground ?? s_defaultBackground,
+			Height = RowHeight,
+
+			Child = new TextBlock
+			{
+				Foreground = Foreground ?? EditorForeground,
+				FontSize = EditorFontSize,
+				Text = header.Text.Replace("\t", new string(' ', Math.Max(1, TabSize)), StringComparison.Ordinal),
+				TextTrimming = TextTrimming.CharacterEllipsis,
+				VerticalAlignment = VerticalAlignment.Center,
+			},
 		};
 
-		Button row = FlatButton.Create(text, Background ?? EditorBackground ?? s_defaultBackground);
+		if (EditorFontFamily is { } fontFamily)
+			((TextBlock)row.Child).FontFamily = fontFamily;
 
-		row.Height = RowHeight;
-		row.Padding = new Thickness(0.0);
-		row.HorizontalAlignment = HorizontalAlignment.Stretch;
-		row.HorizontalContentAlignment = HorizontalAlignment.Left;
-		row.VerticalContentAlignment = VerticalAlignment.Center;
+#if AVALONIAEDIT
+		// The press is handled so the text area does not start a selection under the row, and the release is the click.
+		row.PointerPressed += (_, e) => e.Handled = true;
 
-		row.Click += (_, _) => HeaderClicked?.Invoke(this, new HeaderClickedEventArgs(header));
+		row.PointerReleased += (_, e) =>
+		{
+			e.Handled = true;
+			HeaderClicked?.Invoke(this, new HeaderClickedEventArgs(header));
+		};
+#else
+		row.MouseLeftButtonDown += (_, e) => e.Handled = true;
+
+		row.MouseLeftButtonUp += (_, e) =>
+		{
+			e.Handled = true;
+			HeaderClicked?.Invoke(this, new HeaderClickedEventArgs(header));
+		};
+#endif // AVALONIAEDIT
 
 		return row;
 	}

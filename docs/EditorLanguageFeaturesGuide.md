@@ -879,7 +879,8 @@ using StickyScrollController sticky = StickyScrollControllerFactory.Create(
 - A click on a row scrolls the view so that the header sits right below the headers of the scopes around it. A host
   that handles `StickyScrollStrip.HeaderClicked` itself reads `HeaderClickedEventArgs.Header`.
 - A row is as high as a text line and shows the text of its header line in the editor's font, with tabs as spaces. The strip
-  takes the editor's background unless it has one of its own, because the text it covers must not show through.
+  takes the editor's background and text color unless Background and Foreground are set, because the text it covers must
+  not show through.
 - The lines of an answer address the text it was asked about, so between an edit and the answer to it the headers are those
   of the older text. A provider whose `Range` covers only the declaration line pins nothing.
 

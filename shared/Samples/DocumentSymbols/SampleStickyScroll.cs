@@ -32,6 +32,7 @@ internal sealed class SampleStickyScroll : IDisposable
 	internal void ApplyTheme(SampleTheme theme)
 	{
 		_strip.Background = theme.Surface.ToBrush();
+		_strip.Foreground = theme.Foreground.ToBrush();
 
 		// The rows take the background when they are built, so the headers on show are built again.
 		_strip.ShowHeaders(_strip.Headers);

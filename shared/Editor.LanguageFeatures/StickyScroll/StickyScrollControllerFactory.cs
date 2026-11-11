@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls.Primitives;
@@ -8,12 +9,14 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
 using System.Windows.Controls.Primitives;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
@@ -60,6 +63,7 @@ public static class StickyScrollControllerFactory
 		ArgumentNullException.ThrowIfNull(strip);
 
 		TextView textView = textArea.TextView;
+		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
 		StickyScrollController? controller = null;
 
 		void HandleScrolled(object? sender, EventArgs e)
@@ -75,7 +79,13 @@ public static class StickyScrollControllerFactory
 
 		void ShowHeaders(IReadOnlyList<StickyScrollHeader> headers)
 		{
-			strip.EditorBackground = (textArea.GetService(typeof(TextEditor)) as TextEditor)?.Background;
+			var editor = textArea.GetService(typeof(TextEditor)) as TextEditor;
+
+			strip.EditorBackground = editor?.Background;
+			strip.EditorForeground = editor?.Foreground;
+			strip.EditorFontFamily = editor?.FontFamily;
+			strip.EditorFontSize = editor?.FontSize ?? 12.0;
+
 			strip.ShowHeaders(headers);
 		}
 
@@ -88,11 +98,15 @@ public static class StickyScrollControllerFactory
 #else
 			((IScrollInfo)textView).SetVerticalOffset(top);
 #endif
+
+			// The text view applies the new offset at its next layout, so the headers are read again once that layout ran.
+			dispatcher.Post(() => HandleScrolled(textView, EventArgs.Empty), UiDispatcherPriority.Background);
 		}
 
 		void Detach()
 		{
 			textView.ScrollOffsetChanged -= HandleScrolled;
+			textView.VisualLinesChanged -= HandleScrolled;
 			strip.HeaderClicked -= HandleHeaderClicked;
 
 			textView.Layers.Remove(strip);
@@ -101,6 +115,9 @@ public static class StickyScrollControllerFactory
 		textView.InsertLayer(strip, KnownLayer.Caret, LayerInsertionPosition.Above);
 
 		textView.ScrollOffsetChanged += HandleScrolled;
+
+		// A scroll that the text view applies at the next layout reports its offset only through the new visual lines.
+		textView.VisualLinesChanged += HandleScrolled;
 		strip.HeaderClicked += HandleHeaderClicked;
 
 		try
