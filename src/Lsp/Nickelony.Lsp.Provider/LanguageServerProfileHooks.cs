@@ -67,4 +67,13 @@ public sealed class LanguageServerProfileHooks
 	/// as <see cref="LanguageServerClientOptions.SessionStartNotificationsFactory"/> describes.
 	/// </remarks>
 	public Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>>? SessionStartNotificationsFactory { get; init; }
+
+	/// <summary>
+	/// The request that tells a slow server from a hung one when the provider marks a connection unresponsive;
+	/// <see langword="null"/> ends such a session at once.
+	/// </summary>
+	/// <remarks>
+	/// It reaches a client that the provider creates as <see cref="LanguageServerClientOptions.ResponsivenessProbe"/>, which describes the answer.
+	/// </remarks>
+	public ResponsivenessProbe? ResponsivenessProbe { get; init; }
 }

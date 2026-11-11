@@ -112,6 +112,8 @@ Nickelony.Lsp.Provider.LanguageServerProfileHooks.InitializationOptionsFactory.i
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.IsConfigurationPath.get -> System.Func<string!, bool>!
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.IsConfigurationPath.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.LanguageServerProfileHooks() -> void
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.ResponsivenessProbe.get -> Nickelony.Lsp.Client.ResponsivenessProbe?
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.ResponsivenessProbe.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.SessionStartNotificationsFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, System.Threading.CancellationToken, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Client.SessionStartNotification!>!>?
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.SessionStartNotificationsFactory.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.SettingsFactory.get -> System.Func<System.Text.Json.Nodes.JsonNode!>!

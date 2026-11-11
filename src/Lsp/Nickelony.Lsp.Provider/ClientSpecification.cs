@@ -25,6 +25,7 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 			InitializationOptionsFactory = _ => profile.Hooks.InitializationOptionsFactory(),
 			DocumentIdentity = tunables.DocumentIdentity,
 			ServerOutput = tunables.ServerOutput,
+			ResponsivenessProbe = profile.Hooks.ResponsivenessProbe,
 		};
 
 		if (profile.Hooks.SessionStartNotificationsFactory is { } buildSessionStartNotifications)

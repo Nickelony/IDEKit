@@ -66,7 +66,8 @@ at once, so a hung server does not hold every caller queued behind the restart f
 `ShutdownRequestTimeout`. A host that cannot tell a hung server from a slow one sets
 `LanguageServerClientOptions.ResponsivenessProbe`, a request that its server answers at once: the restart sends the
 probe first, and a server that answers it within the probe's timeout still gets the graceful sequence. The
-provider marks a connection unresponsive after consecutive request timeouts.
+provider marks a connection unresponsive after consecutive request timeouts, and a profile supplies the probe through
+`LanguageServerProfileHooks.ResponsivenessProbe`.
 
 These terms name the parts of that picture:
 

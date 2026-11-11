@@ -308,6 +308,23 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
+	public void Constructor_WithAResponsivenessProbeHook_HandsTheProbeToTheClient()
+	{
+		var probe = new ResponsivenessProbe { Method = "probe/ping" };
+
+		using LanguageServerFeatureProvider provider = CreateProvider(CreateProfileWithHooks(responsivenessProbe: probe));
+
+		Assert.AreSame(probe, RequireSpecification(provider).Options.ResponsivenessProbe);
+	}
+
+	[TestMethod]
+	public void Constructor_WithoutAResponsivenessProbeHook_LeavesTheClientProbeUnset()
+	{
+		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.CreateProfile());
+		Assert.IsNull(RequireSpecification(provider).Options.ResponsivenessProbe);
+	}
+
+	[TestMethod]
 	public void Constructor_WithAnInvalidRootList_NamesTheParameter()
 	{
 		ArgumentException relative = Assert.ThrowsExactly<ArgumentException>(() =>
@@ -399,7 +416,8 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	private static LanguageServerProfile CreateProfileWithHooks(
 		Func<JsonNode>? buildSettings = null,
 		Func<object?>? buildInitializationOptions = null,
-		Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>>? buildSessionStartNotifications = null
+		Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>>? buildSessionStartNotifications = null,
+		ResponsivenessProbe? responsivenessProbe = null
 	)
 	{
 		LanguageServerProfileHooks defaults = TestProviders.Profile.Hooks;
@@ -412,6 +430,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 				SettingsFactory = buildSettings ?? defaults.SettingsFactory,
 				InitializationOptionsFactory = buildInitializationOptions ?? defaults.InitializationOptionsFactory,
 				SessionStartNotificationsFactory = buildSessionStartNotifications,
+				ResponsivenessProbe = responsivenessProbe,
 			},
 		};
 	}

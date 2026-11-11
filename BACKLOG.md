@@ -248,17 +248,6 @@ delivery.
 Done when `DiagnosticsCoalescer` is deleted, a stale generation is still dropped, and the diagnostics and
 teardown suites pass unchanged.
 
-### CLIENT-51 - Responsiveness probe in the language server profile
-**P3 · feature**
-
-`LanguageServerClientOptions.ResponsivenessProbe` names the request that tells a slow server from a hung one when the
-provider marks a connection unresponsive. A profile reaches the client only through `ClientSpecification`, which
-copies the members of `LanguageServerProfileHooks` into the options, and the hooks have no member for the probe. Add
-an init-only `ResponsivenessProbe` to `LanguageServerProfileHooks`, default `null`, and copy it in
-`ClientSpecification`.
-
-Done when a profile that sets the probe reaches the client options, covered by a provider test.
-
 ## Nickelony.Lsp.Provider
 
 ### PROVIDER-14 - Nested-root ownership index

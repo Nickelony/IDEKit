@@ -49,7 +49,8 @@ framework and owns these parts:
   exposes diagnostics), the client capabilities, the launch settings (`Launch`) and the hooks. It leaves
   `DocumentSchemes` at `file` unless its server handles a document that is no file.
 - The hooks cover the configuration-file rule, the settings document, the initialization options and,
-  optionally, the notifications sent on each session start (`SessionStartNotificationsFactory`).
+  optionally, the notifications sent on each session start (`SessionStartNotificationsFactory`) and the
+  responsiveness probe (`ResponsivenessProbe`).
   Each hook has a default, so the profile sets only the ones its language has, and
   `LanguageServerProfileHooks.Default` fits a language that has none of them.
 - The profile sets the startup-failure messages only when its wording differs from the defaults, which the
@@ -225,6 +226,8 @@ apply only to a client that the provider creates.
   - `Hooks.InitializationOptionsFactory` is the `InitializationOptionsFactory` of the client.
   - `Hooks.SessionStartNotificationsFactory`, when set, is the `SessionStartNotificationsFactory` of the client, which
     also receives a token that is canceled when the start is canceled, so a hook that walks the disk observes it.
+  - `Hooks.ResponsivenessProbe`, when set, is the `ResponsivenessProbe` of the client, so a server that answers the
+    probe still gets the graceful shutdown when the provider marks its connection unresponsive.
 - A host that needs the `InitializeRequestTimeout`/`ShutdownRequestTimeout`/`DisposeWaitTimeout` budgets builds the
   client itself.
 - The `logger` goes to the client, so its connection and server-message diagnostics reach the host's logger.
