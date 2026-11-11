@@ -130,11 +130,12 @@ CodeKit:
 
 - [ ] **1.6 (EDITOR-19)** The token version on `ISemanticTokensSource` and its event args (the contract half;
   the carry lands in phase 4).
-- [ ] **1.7 (EDITOR-10)** The on-enter action model on `IIndentationPolicy` itself.
-- [ ] **1.8 (EDITOR-12)** The auto-closing strategy shape.
-- [ ] **1.9 (EDITOR-26)** A replaceable code-action menu.
-- [ ] **1.10 (INTEL-3, INTEL-4, INTEL-5)** Snippet-expander pluggability; the outline builder factory; the
-  unset state of `InsertText` and `FilterText`.
+- [x] **1.7 (EDITOR-10)** The on-enter action model on `IIndentationPolicy` itself. Status: `90de9851`.
+- [x] **1.8 (EDITOR-12)** The auto-closing strategy shape. Status: `6314b935`.
+- [x] **1.9 (EDITOR-26)** A replaceable code-action menu. Status: `ef306f92`.
+- [x] **1.10 (INTEL-3, INTEL-4, INTEL-5)** Snippet-expander pluggability; the outline builder factory; the
+  unset state of `InsertText` and `FilterText`. Status: `4a0dfb9c` (INTEL-5), `95687b4b` (INTEL-4), `a94a519e`
+  (INTEL-3).
 - [ ] **1.11 (WS-29, WS-23, WS-11, WS-17)** The async view contract as the contract, not a sibling; the
   view-issue reason; store-level document defaults; `IDocumentFileSystem.CreateDirectoryAsync`.
 
@@ -152,10 +153,12 @@ Toolkit:
 
 - [ ] **2.1 (CLIENT-51)** Kill a hung server without the shutdown wait; the optional probe hook.
 - [ ] **2.2 (PROVIDER-63)** Cap the restarts of a server that keeps dying.
-- [ ] **2.3 (PROVIDER-13)** The generation fence of the watch supervisor's captures (a lost delta and a bulk
-  `Created` dispatch are defects today).
+- [x] **2.3 (PROVIDER-13)** The generation fence of the watch supervisor's captures (a lost delta and a bulk
+  `Created` dispatch are defects today). Status: `fef7d42f`.
 - [ ] **2.4 (PROVIDER-62)** Retry a request under its document's path after a rename.
 - [ ] **2.5 (PROVIDER-59, PROVIDER-60)** Report and retry a missing watch root; default watcher factories.
+  Status: `e6525ab3`; PROVIDER-60 is done, and PROVIDER-59 stays open for what a deleted root raises on Linux
+  and macOS.
 - [x] **2.6 (PROC-1, PROC-6, PROC-7)** Descendant lifetime binding; split `WindowsJobObject`; the non-Windows
   child-process lifetime guard. Status: `e0df641c` (the `Nickelony.Toolkit.Subprocess.Windows` package),
   `95dc9a77` (the descendants end with the run), `a5aa9b91` (the POSIX watchdog guard; its tests need a Linux or
@@ -250,12 +253,14 @@ binding surface and a sample.
 - [ ] **6.3 (OPS-1, INST-1)** Progress of the operations a host runs; the single-instance guard.
 - [ ] **6.4 (MSGBOX-1)** Bring the message box libraries into Toolkit.
 - [ ] **6.5 (SHELL-1, SHELL-2)** File association and executable icons, on every platform.
-- [ ] **6.6 (GLOB-1, LOC-1)** The shared glob filter and file walk; the localization package that reports its
-  own defects.
+- [x] **6.6 (GLOB-1, LOC-1)** The shared glob filter and file walk; the localization package that reports its
+  own defects. Status: `6c8659ea` (the `Nickelony.Toolkit.FileEnumeration` package), `8c2ec051` (the
+  localization packages).
 - [ ] **6.7 (KEYS-3, KEYS-4, KEYS-5, KEYS-10, KEYS-12, KEYS-22, KEYS-25, KEYS-30, KEYS-31, KEYS-33)** The key
   binding comforts: reload, helpers, WPF capture, conflict data, aliases, localized text, pending context,
   no-op suppression, `TryCreate`, display-text parsing.
-- [ ] **6.8 (PROC-2, PROC-5, PROC-8)** Streamed output; per-run grace; standard input of a run.
+- [x] **6.8 (PROC-2, PROC-5, PROC-8)** Streamed output; per-run grace; standard input of a run. Status:
+  `d5498e7a`; its stdin and streaming tests on Linux and macOS need a CI run.
 - [ ] **6.9** Phase gate and Opus review.
 
 ### Phase 7 - Agent support
