@@ -34,6 +34,16 @@ public sealed class FileOperationPlanner
 	/// <summary>The naming rules of the planner.</summary>
 	public FileNamePolicy NamePolicy => _namePolicy;
 
+	/// <summary>Creates a planner over the same file system that remembers each folder it lists for a short time.</summary>
+	/// <param name="lifetime">How long a listing stays valid.</param>
+	/// <param name="timeProvider">The clock of the lifetime, or <see langword="null"/> for the system clock.</param>
+	/// <returns>
+	/// A planner for the name check of an edit box, which runs on every key. Its plans can be as stale as the lifetime, so an operation is planned
+	/// by the planner of the service.
+	/// </returns>
+	public FileOperationPlanner WithListingCache(TimeSpan lifetime, TimeProvider? timeProvider = null) =>
+		new(new ListingCacheFileSystem(_fileSystem, lifetime, timeProvider ?? TimeProvider.System), _namePolicy);
+
 	/// <summary>Plans the creation of a file or a folder, and of the folders above it that do not exist.</summary>
 	/// <param name="parentFolder">The folder that receives the new item.</param>
 	/// <param name="rawInput">What the user typed, such as <c>a/b/c.txt</c>.</param>

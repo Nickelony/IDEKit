@@ -145,7 +145,9 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   of dots and a segment that is a file in the middle are refused. A name is never trimmed.
 - **A name is checked per file system.** `FileNamePolicy` has a preset for each `FileNameStyle`, Windows, Linux, macOS and a
   portable one: it refuses the reserved device names and a trailing dot on Windows, counts bytes on Linux, warns about the
-  colon on macOS, and compares names by the case and normalization rules of the system.
+  colon on macOS, and compares names by the case and normalization rules of the system. The check of a name typed in the
+  box runs on every key, so the policy reads each folder once for a few seconds, and the operation plans again against the
+  disk.
 - **A plan comes first.** `FileOperationPlanner` returns a `FileOperationPlan`, the steps of an operation or the reason it
   is refused, reading the disk and changing nothing. `FileOperationService` carries the steps out one at a time and stops at
   the first that fails, is refused or is canceled.

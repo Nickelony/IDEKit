@@ -102,6 +102,39 @@ public sealed class FileTreePolicyTests
 	}
 
 	[TestMethod]
+	public void Validate_OnEveryKeyOfOneName_ReadsTheFolderOnce()
+	{
+		using FileTreeTestHost host = new();
+
+		string file = host.Tree.AddFile("a.txt");
+
+		_ = host.Tree.AddFile("b.txt");
+
+		FileTreeItem item = new(file, "a.txt", false);
+		int before = host.Tree.ReadCount;
+		TreeListEditIssue? issue = null;
+
+		foreach (string typed in new[] { "b", "b.", "b.t", "b.tx", "b.txt" })
+			issue = host.Policy.Validate(new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Rename, typed) { HasItem = true, Item = item, Key = file });
+
+		Assert.AreEqual(1, host.Tree.ReadCount - before);
+		StringAssert.Contains(issue?.Message, "already exists");
+	}
+
+	[TestMethod]
+	public async Task Validate_AfterACommit_SeesWhatTheCommitCreated()
+	{
+		using FileTreeTestHost host = new();
+		TreeListEditRequest<FileTreeItem, string> create = new(TreeListEditKind.Create, "n.txt");
+
+		Assert.IsNull(host.Policy.Validate(create));
+
+		_ = await host.Policy.CommitAsync(create, CancellationToken.None);
+
+		StringAssert.Contains(host.Policy.Validate(create)?.Message, "already exists");
+	}
+
+	[TestMethod]
 	public void Validate_OfACreateThroughAFile_ShowsAnIssueAndOfAFreeNestedPathNone()
 	{
 		using FileTreeTestHost host = new();

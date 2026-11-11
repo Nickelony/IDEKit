@@ -63,6 +63,7 @@ Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanCreate(string! parentF
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanDelete(System.Collections.Generic.IReadOnlyList<string!>! paths) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanRename(string! path, string! newName) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanTransfer(System.Collections.Generic.IReadOnlyList<string!>! sourcePaths, string! targetFolder, Nickelony.Toolkit.TreeList.TransferEffects effect, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.TreeList.Files.FileConflictPolicy>? resolutions = null) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
+Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.WithListingCache(System.TimeSpan lifetime, System.TimeProvider? timeProvider = null) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlanner!
 Nickelony.Toolkit.TreeList.Files.FileOperationResult
 Nickelony.Toolkit.TreeList.Files.FileOperationResult.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileOperationResult!
 Nickelony.Toolkit.TreeList.Files.FileOperationResult.ChangedFolders.get -> System.Collections.Generic.IReadOnlyList<string!>!

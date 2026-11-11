@@ -20,9 +20,14 @@ public sealed class FileTreePolicy
         ITreeListDropPolicy<FileTreeItem, string>,
         ITreeListDragSourcePolicy<FileTreeItem, string>
 {
+	private static readonly TimeSpan s_listingLifetime = TimeSpan.FromSeconds(2);
+
 	private readonly FileOperationService _service;
 	private readonly FileTreeSource _source;
 	private readonly TreeListDragCoordinatorOptions _dragOptions;
+
+	// The check of a typed name runs on every key on the UI thread, so it reads a folder once for a few seconds; a commit starts a new one.
+	private FileOperationPlanner _namePlanner;
 
 	/// <summary>Creates a policy.</summary>
 	/// <param name="service">The service that plans and runs the operations.</param>
@@ -37,6 +42,7 @@ public sealed class FileTreePolicy
 		_service = service;
 		_source = source;
 		_dragOptions = dragOptions ?? TreeListDragCoordinatorOptions.Default;
+		_namePlanner = service.Planner.WithListingCache(s_listingLifetime);
 	}
 
 	/// <summary>The kind of items the tree holds, which a target tree reads to tell a file from another item.</summary>
@@ -58,9 +64,11 @@ public sealed class FileTreePolicy
 		if (request.Text.Length == 0)
 			return null;
 
+		FileOperationPlanner planner = Volatile.Read(ref _namePlanner);
+
 		FileOperationPlan plan = request.Kind == TreeListEditKind.Rename && request.Item is { } item
-			? _service.Planner.PlanRename(item.Path, request.Text)
-			: _service.Planner.PlanCreate(GetParentFolder(request), request.Text, request.IsContainer);
+			? planner.PlanRename(item.Path, request.Text)
+			: planner.PlanCreate(GetParentFolder(request), request.Text, request.IsContainer);
 
 		return plan.Issue;
 	}
@@ -74,6 +82,8 @@ public sealed class FileTreePolicy
 		FileOperationResult result = request.Kind == TreeListEditKind.Rename && request.Item is { } item
 			? await _service.RenameAsync(item.Path, request.Text, cancellationToken).ConfigureAwait(false)
 			: await _service.CreateAsync(parentFolder: GetParentFolder(request), rawInput: request.Text, isFolder: request.IsContainer, cancellationToken).ConfigureAwait(false);
+
+		ForgetListings();
 
 		if (result.Outcome == FileOperationOutcome.Completed)
 			return result.ResultPaths.Count > 0 ? TreeListEditResult.Committed(result.ResultPaths[0]) : TreeListEditResult.CommittedWithoutKey();
@@ -153,6 +163,8 @@ public sealed class FileTreePolicy
 		FileOperationResult result = await _service.TransferAsync(sourcePaths: GetPaths(offer.Payload), targetFolder: target, effect: decision.Effect, cancellationToken).ConfigureAwait(false);
 		object[] arrived = [.. result.ResultPaths];
 
+		ForgetListings();
+
 		return result.Outcome switch
 		{
 			FileOperationOutcome.Completed => TransferResult.Completed(decision.Effect, arrived),
@@ -161,6 +173,9 @@ public sealed class FileTreePolicy
 			_ => TransferResult.Failed(result.Message ?? "The operation did not complete."),
 		};
 	}
+
+	// The disk changed, so the folders that the name check remembered are old.
+	private void ForgetListings() => Volatile.Write(ref _namePlanner, _service.Planner.WithListingCache(s_listingLifetime));
 
 	private string GetParentFolder(TreeListEditRequest<FileTreeItem, string> request) =>
 		request.HasItem && request.Item is { } parent ? parent.Path : _source.RootFolderPath;
