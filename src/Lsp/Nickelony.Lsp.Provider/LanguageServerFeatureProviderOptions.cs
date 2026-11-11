@@ -214,6 +214,14 @@ public sealed record LanguageServerFeatureProviderOptions
 		init => _serverOutput = value ?? throw new ArgumentNullException(nameof(ServerOutput));
 	}
 
+	/// <summary>
+	/// The locale of the user interface as a language tag such as <c>en-US</c>, which the server may use for its messages; defaults to none.
+	/// </summary>
+	public string? Locale { get; init; }
+
+	/// <summary>The name and version of the host application, which the server may log; defaults to none.</summary>
+	public HostIdentity? ClientInfo { get; init; }
+
 	/// <summary>The trace level the language server starts with; defaults to <see cref="ServerTraceMode.Off"/>.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="ServerTraceMode"/>.</exception>
 	/// <remarks>

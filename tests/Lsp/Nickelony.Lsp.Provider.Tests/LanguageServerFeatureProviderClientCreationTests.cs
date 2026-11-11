@@ -308,6 +308,32 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
+	public void Constructor_WithALocaleAndClientInfo_HandsThemToTheClient()
+	{
+		using var provider = new LanguageServerFeatureProvider(
+			profile: TestProviders.Profile,
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
+			options: new LanguageServerFeatureProviderOptions { Locale = "de-DE", ClientInfo = new HostIdentity("Tomb Editor", "2.0") }
+		);
+
+		LanguageServerClientOptions options = RequireSpecification(provider).Options;
+
+		Assert.AreEqual("de-DE", options.Locale);
+		Assert.AreEqual(new ClientInfoPayload("Tomb Editor", "2.0"), options.ClientInfo);
+	}
+
+	[TestMethod]
+	public void Constructor_WithoutALocaleOrClientInfo_SendsNeither()
+	{
+		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.CreateProfile());
+		LanguageServerClientOptions options = RequireSpecification(provider).Options;
+
+		Assert.IsNull(options.Locale);
+		Assert.IsNull(options.ClientInfo);
+	}
+
+	[TestMethod]
 	public void Constructor_WithAResponsivenessProbeHook_HandsTheProbeToTheClient()
 	{
 		var probe = new ResponsivenessProbe { Method = "probe/ping" };

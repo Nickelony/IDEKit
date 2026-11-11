@@ -18,6 +18,8 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreEqual(FileUriAuthorityPolicy.LocalOnly, options.FileUriAuthority);
 		Assert.AreSame(LanguageServerOutputOptions.Default, options.ServerOutput);
 		Assert.AreEqual(ServerTraceMode.Off, options.Trace);
+		Assert.IsNull(options.Locale);
+		Assert.IsNull(options.ClientInfo);
 	}
 
 	[TestMethod]

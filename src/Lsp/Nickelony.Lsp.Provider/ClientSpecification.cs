@@ -1,3 +1,5 @@
+using Nickelony.Lsp.Protocol;
+
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>The options a provider hands the client it creates from a profile.</summary>
@@ -11,7 +13,7 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 	/// <summary>Maps the members of <paramref name="profile"/> that the client consumes.</summary>
 	/// <param name="profile">The profile whose hooks, client capabilities and launch settings the client takes.</param>
 	/// <param name="providerOptions">
-	/// The provider tunables whose document identity, bounds on server output and trace level the client takes,
+	/// The provider tunables whose document identity, bounds on server output, trace level, locale and host information the client takes,
 	/// or <see langword="null"/> for the defaults.
 	/// </param>
 	/// <returns>The specification of the client.</returns>
@@ -27,6 +29,8 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 			DocumentIdentity = tunables.DocumentIdentity,
 			ServerOutput = tunables.ServerOutput,
 			Trace = ServerTraceModeConversion.ToProtocol(tunables.Trace),
+			Locale = tunables.Locale,
+			ClientInfo = tunables.ClientInfo is { } info ? new ClientInfoPayload(info.Name, info.Version) : null,
 			ResponsivenessProbe = profile.Hooks.ResponsivenessProbe,
 		};
 

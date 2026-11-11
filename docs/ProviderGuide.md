@@ -54,6 +54,10 @@ or log. The provider hands it to the client it creates, cuts the server text tha
 the title of a code action, at the same log-text bound, and the
 [client guide](ClientGuide.md#bounds-on-server-output) owns the rules.
 
+`Locale` and `ClientInfo` (a `HostIdentity`) name the language of the user interface and the host application in
+the `initialize` request, and the provider hands both to the client it creates. A server may localize its
+messages by the locale and log the name of the application, and a host that sets neither sends neither.
+
 `Trace` is the trace level the server starts with, and the provider hands it to the client it creates. The server's
 trace messages reach `LanguageServerFeatureProviderHooks.LogTrace`, `SetTraceAsync` changes the level of a running
 server, and a restart starts the new session with the level set last.
