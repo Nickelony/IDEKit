@@ -150,6 +150,8 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   without this package knowing the store.
 - **Undo reverts what ran.** The service records the inverse steps of a creation, a rename, a move and a copy. A delete and
   a move that overwrites empty the history instead, because an undo of an older entry would act on a state that is gone.
+  The undo of a copy deletes the copy, so the service refuses it, and drops the entry, once a file of the copy was
+  edited or a file was added to it.
 
 A drop on the tree follows the zones of a sorted tree: a folder takes the items, a file passes them to its folder, and
 empty space means the root. A drag inside the tree moves, files from the system copy, and Control turns a move into a copy.

@@ -30,6 +30,8 @@ internal sealed class SampleExplorerFileSystem(SampleDocuments documents) : IWri
 
 	public long GetFileLength(string path) => Local.GetFileLength(path);
 
+	public DateTime GetLastWriteTimeUtc(string path) => Local.GetLastWriteTimeUtc(path);
+
 	public void CreateDirectory(string path) => Local.CreateDirectory(path);
 
 	public void CreateFile(string path) => Local.CreateFile(path);

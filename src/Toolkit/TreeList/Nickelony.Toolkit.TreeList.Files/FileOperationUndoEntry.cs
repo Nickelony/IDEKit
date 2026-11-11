@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>The undo entry of a file operation: the inverse steps revert it, and the original steps do it again.</summary>
+/// <remarks>
+/// The undo of a copy deletes the copy, so it is refused once the copy differs from what the operation created.
+/// </remarks>
 internal sealed class FileOperationUndoEntry : IUndoEntry
 {
 	private readonly FileOperationPlan _forward;
@@ -10,12 +13,15 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 	private readonly IWritableFileTreeFileSystem _fileSystem;
 	private readonly Action<FileOperationResult> _changed;
 
+	private Dictionary<string, CopyFingerprint> _copies;
+
 	internal FileOperationUndoEntry(
 		FileOperationPlan forward,
 		FileOperationPlan inverse,
 		FileOperationRunner runner,
 		IWritableFileTreeFileSystem fileSystem,
-		Action<FileOperationResult> changed
+		Action<FileOperationResult> changed,
+		Dictionary<string, CopyFingerprint> copies
 	)
 	{
 		_forward = forward;
@@ -23,6 +29,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 		_runner = runner;
 		_fileSystem = fileSystem;
 		_changed = changed;
+		_copies = copies;
 	}
 
 	public string Label => _forward.Label;
@@ -40,6 +47,21 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 				return false;
 			}
 
+			if (step is { Kind: FileOperationKind.Delete, OnlyIfEmpty: false })
+			{
+				if (!_copies.TryGetValue(step.Path, out CopyFingerprint? copy))
+				{
+					reason = $"\"{Path.GetFileName(step.Path)}\" cannot be checked for changes since it was copied.";
+					return false;
+				}
+
+				if (copy.FindChange(_fileSystem) is not null)
+				{
+					reason = $"\"{Path.GetFileName(step.Path)}\" changed after it was copied.";
+					return false;
+				}
+			}
+
 			if (step.Kind == FileOperationKind.Move && (!sourceExists || exists))
 			{
 				reason = $"\"{Path.GetFileName(step.SourcePath ?? step.Path)}\" is gone or its place is taken.";
@@ -53,7 +75,13 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 
 	public Task UndoAsync(CancellationToken cancellationToken) => RunAsync(_inverse, cancellationToken);
 
-	public Task RedoAsync(CancellationToken cancellationToken) => RunAsync(_forward, cancellationToken);
+	public async Task RedoAsync(CancellationToken cancellationToken)
+	{
+		await RunAsync(_forward, cancellationToken).ConfigureAwait(false);
+
+		// The redone copy is a new set of files, so it is fingerprinted again; a copy that cannot be read back has no fingerprint, and its undo is refused.
+		_copies = CopyFingerprint.CaptureCopies(_fileSystem, _forward.Steps) ?? [];
+	}
 
 	private async Task RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
 	{

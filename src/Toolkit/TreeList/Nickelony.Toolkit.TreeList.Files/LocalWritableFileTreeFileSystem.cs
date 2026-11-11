@@ -30,6 +30,9 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	public long GetFileLength(string path) => new FileInfo(path).Length;
 
 	/// <inheritdoc/>
+	public DateTime GetLastWriteTimeUtc(string path) => File.GetLastWriteTimeUtc(path);
+
+	/// <inheritdoc/>
 	public void CreateDirectory(string path) => _ = Directory.CreateDirectory(path);
 
 	/// <inheritdoc/>

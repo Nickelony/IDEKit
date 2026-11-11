@@ -118,6 +118,82 @@ public sealed class FileOperationServiceTests
 	}
 
 	[TestMethod]
+	public async Task UndoAsync_OfACopiedFolderThatWasNotTouched_DeletesTheWholeCopy()
+	{
+		FileOperationService service = CreateService();
+		string folder = _tree.AddFolder("X");
+
+		_ = _tree.AddFile("X/a.txt", length: 3);
+		_ = _tree.AddFile("X/inner/b.txt", length: 4);
+
+		string target = _tree.AddFolder("T");
+
+		_ = await service.TransferAsync(sourcePaths: [folder], targetFolder: target, effect: TransferEffects.Copy, cancellationToken: CancellationToken.None);
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
+		CollectionAssert.AreEqual(new[] { "T", "X", "X/a.txt", "X/inner", "X/inner/b.txt" }, _tree.Paths().ToArray());
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfACopyWhoseFolderGainedAFile_IsRefusedAndKeepsTheWork()
+	{
+		FileOperationService service = CreateService();
+		string folder = _tree.AddFolder("X");
+
+		_ = _tree.AddFile("X/a.txt", length: 3);
+
+		string target = _tree.AddFolder("T");
+
+		_ = await service.TransferAsync(sourcePaths: [folder], targetFolder: target, effect: TransferEffects.Copy, cancellationToken: CancellationToken.None);
+		_ = _tree.AddFile("T/X/my-work.txt", length: 40);
+
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
+		Assert.Contains("T/X/my-work.txt", _tree.Paths());
+		Assert.Contains("T/X/a.txt", _tree.Paths());
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfACopyWhoseFileWasEditedToTheSameLength_IsRefused()
+	{
+		FileOperationService service = CreateService();
+
+		string file = _tree.AddFile("a.txt", length: 5);
+		string target = _tree.AddFolder("T");
+
+		_ = await service.TransferAsync(sourcePaths: [file], targetFolder: target, effect: TransferEffects.Copy, cancellationToken: CancellationToken.None);
+		_tree.Touch("T/a.txt");
+
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
+		Assert.Contains("T/a.txt", _tree.Paths());
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfACopyThatWasRedone_GuardsTheRecreatedCopy()
+	{
+		FileOperationService service = CreateService();
+
+		string file = _tree.AddFile("a.txt", length: 5);
+		string target = _tree.AddFolder("T");
+
+		_ = await service.TransferAsync(sourcePaths: [file], targetFolder: target, effect: TransferEffects.Copy, cancellationToken: CancellationToken.None);
+
+		_ = await service.History.UndoAsync();
+		_ = await service.History.RedoAsync();
+
+		_tree.Touch("T/a.txt");
+
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
+		Assert.Contains("T/a.txt", _tree.Paths());
+	}
+
+	[TestMethod]
 	public async Task TransferAsync_AsksTheResolverOnceForAllConflictsAndAppliesItsAnswer()
 	{
 		ScriptedConflictResolver resolver = new(FileConflictPolicy.Skip);

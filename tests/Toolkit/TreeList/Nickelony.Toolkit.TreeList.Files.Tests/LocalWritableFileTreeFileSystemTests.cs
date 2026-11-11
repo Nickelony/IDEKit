@@ -23,6 +23,20 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	}
 
 	[TestMethod]
+	public void GetLastWriteTimeUtc_ReportsTheTimeOfTheLastWriteOfAFile()
+	{
+		using TemporaryDirectory directory = new("localfs-");
+		string file = Path.Combine(directory.Path, "a.txt");
+
+		DateTime written = DateTime.UnixEpoch.AddDays(10000);
+
+		File.WriteAllText(file, "x");
+		File.SetLastWriteTimeUtc(file, written);
+
+		Assert.AreEqual(written, _fileSystem.GetLastWriteTimeUtc(file));
+	}
+
+	[TestMethod]
 	public void Move_MovesAFileAndAFolderWithItsContent()
 	{
 		using TemporaryDirectory directory = new("localfs-");

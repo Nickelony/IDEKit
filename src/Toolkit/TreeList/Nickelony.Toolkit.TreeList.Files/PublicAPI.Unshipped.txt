@@ -184,6 +184,7 @@ Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem.CreateFile(string! 
 Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem.Delete(string! path, bool onlyIfEmpty) -> void
 Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem.FileExists(string! path) -> bool
 Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem.GetFileLength(string! path) -> long
+Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem.GetLastWriteTimeUtc(string! path) -> System.DateTime
 Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.Copy(string! sourcePath, string! destinationPath, bool overwrite) -> void
@@ -194,6 +195,7 @@ Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.DirectoryExists
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.FileExists(string! path) -> bool
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.GetAttributes(string! path) -> System.IO.FileAttributes
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.GetFileLength(string! path) -> long
+Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.GetLastWriteTimeUtc(string! path) -> System.DateTime
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.GetPathOnDisk(string! folderPath, string! name) -> string!
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.LocalWritableFileTreeFileSystem() -> void
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void

@@ -23,6 +23,13 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	/// <param name="path">The file.</param>
 	long GetFileLength(string path);
 
+	/// <summary>Gets the time a file was last written, which the undo of a copy compares to find a copy that was edited afterwards.</summary>
+	/// <param name="path">The file.</param>
+	/// <returns>
+	/// The time in UTC; a host that keeps no times returns one value for every file, which leaves the length as the only sign of an edit.
+	/// </returns>
+	DateTime GetLastWriteTimeUtc(string path);
+
 	/// <summary>Creates a folder.</summary>
 	/// <param name="path">The folder; the folder above it exists.</param>
 	void CreateDirectory(string path);

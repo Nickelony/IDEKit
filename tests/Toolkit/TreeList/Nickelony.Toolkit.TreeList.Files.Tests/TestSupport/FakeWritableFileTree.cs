@@ -6,6 +6,8 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 	private readonly Dictionary<string, Entry> _entries;
 	private readonly LocalPathComparisonPolicy _comparison;
 
+	private long _clock;
+
 	public FakeWritableFileTree(string root, bool ignoreCase = false)
 	{
 		_comparison = new LocalPathComparisonPolicy(ignoreCase);
@@ -36,9 +38,16 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 	{
 		string path = PathOf(relative);
 		EnsureFolders(Path.GetDirectoryName(path)!);
-		_entries[path] = new Entry(Path.GetFileName(path), IsDirectory: false, length);
+		_entries[path] = new Entry(Path.GetFileName(path), IsDirectory: false, length) { WriteTime = NextWriteTime() };
 
 		return path;
+	}
+
+	/// <summary>Changes the write time of a file without changing its length, as an edit that keeps the size does.</summary>
+	public void Touch(string relative)
+	{
+		string path = PathOf(relative);
+		_entries[path] = _entries[path] with { WriteTime = NextWriteTime() };
 	}
 
 	public IReadOnlyList<string> Paths() => [.. _entries.Keys.Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/')).Where(path => path != ".").Order(StringComparer.Ordinal)];
@@ -75,6 +84,8 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 
 	public long GetFileLength(string path) => _entries[LocalPath.Normalize(path)].Length;
 
+	public DateTime GetLastWriteTimeUtc(string path) => _entries[LocalPath.Normalize(path)].WriteTime;
+
 	public void CreateDirectory(string path)
 	{
 		Guard("create-folder", path);
@@ -91,7 +102,7 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 		string normalized = LocalPath.Normalize(path);
 		RequireParent(normalized);
 		RequireFree(normalized);
-		_entries[normalized] = new Entry(Path.GetFileName(normalized), IsDirectory: false, 0);
+		_entries[normalized] = new Entry(Path.GetFileName(normalized), IsDirectory: false, 0) { WriteTime = NextWriteTime() };
 		Log.Add($"create-file {Relative(normalized)}");
 	}
 
@@ -188,6 +199,8 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 		_entries[path] = new Entry(Path.GetFileName(path), IsDirectory: true, 0);
 	}
 
+	private DateTime NextWriteTime() => DateTime.UnixEpoch.AddSeconds(++_clock);
+
 	private void RequireExists(string path)
 	{
 		if (!_entries.ContainsKey(path))
@@ -206,5 +219,8 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 			throw new IOException($"{path} exists");
 	}
 
-	private sealed record Entry(string Name, bool IsDirectory, long Length);
+	private sealed record Entry(string Name, bool IsDirectory, long Length)
+	{
+		public DateTime WriteTime { get; init; }
+	}
 }

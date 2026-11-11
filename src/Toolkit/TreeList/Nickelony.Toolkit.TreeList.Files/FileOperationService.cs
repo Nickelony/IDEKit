@@ -123,14 +123,17 @@ public sealed class FileOperationService
 	private void RecordHistory(FileOperationPlan plan, FileOperationResult result)
 	{
 		FileOperationPlan? inverse = plan.IsReversible ? FileOperationPlanner.CreateInverse(plan.Label, result.CompletedSteps) : null;
+		Dictionary<string, CopyFingerprint>? copies = inverse is null ? null : CopyFingerprint.CaptureCopies(_fileSystem, result.CompletedSteps);
 
-		if (inverse is null)
+		if (inverse is null || copies is null)
 		{
 			History.RecordBarrier();
 			return;
 		}
 
-		History.Record(new FileOperationUndoEntry(forward: plan with { Steps = result.CompletedSteps }, inverse, runner: _runner, fileSystem: _fileSystem, changed: RaiseFoldersChanged));
+		History.Record(
+			new FileOperationUndoEntry(forward: plan with { Steps = result.CompletedSteps }, inverse, runner: _runner, fileSystem: _fileSystem, changed: RaiseFoldersChanged, copies)
+		);
 	}
 
 	private void RaiseFoldersChanged(FileOperationResult result)
