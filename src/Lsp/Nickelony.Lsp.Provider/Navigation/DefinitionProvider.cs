@@ -18,8 +18,12 @@ internal sealed class DefinitionProvider(IDocumentRequestPipeline pipeline, Prov
 			documentText: request.DocumentText,
 
 			request: new DocumentRequestDescriptor<DefinitionResponse?, DefinitionLocation?>(
-				method: LspMethodNames.Definition,
-				buildParameters: static (textDocument, position, _) => new TextDocumentPositionParams(textDocument, position),
+				buildRequest: static (textDocument, position, _) =>
+					ServerRequest.Create(
+						LspMethodNames.Definition,
+						new TextDocumentPositionParams(textDocument, position),
+						LanguageServerClientExtensions.RequestDefinitionAsync
+					),
 
 				parseResponse: (response, document) =>
 					RequestedDocumentUriReplacer.Replace(

@@ -41,24 +41,21 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 
 		TextPosition position = request.Offset is { } offset ? document.LineMap.GetPosition(offset) : default;
 
+		ServerRequest<TResponse> built = request.BuildRequest(
+			new TextDocumentIdentifier(RecordedUri),
+			ProtocolPositionConversion.ToProtocolPosition(position),
+			document
+		);
+
 		_requests.Add(
 			new RecordedRequest(
 				filePath,
 				documentText,
-				Method: request.Method,
+				Method: built.Label,
 				Offset: request.Offset,
 				position,
 				SupportsRequest: request.SupportsRequest,
-
-				SerializeParameters: () =>
-					JsonSerializer.SerializeToElement(
-						request.BuildParameters(
-							new TextDocumentIdentifier(RecordedUri),
-							ProtocolPositionConversion.ToProtocolPosition(position),
-							document
-						)
-					),
-
+				SerializeParameters: () => CaptureParameters(built),
 				FallbackValue: request.FallbackValue,
 				UnsupportedValue: request.UnsupportedValue is { } unsupportedValue ? client => unsupportedValue(client) : null
 			)
@@ -66,6 +63,34 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 
 		return Task.FromResult(Response is TResponse response ? request.ParseResponse(response, document) : request.FallbackValue);
 	}
+
+	// The request sends its parameters under its LSP method through the client, so a fake client that records the first send reads them.
+	private static JsonElement CaptureParameters<TResponse>(ServerRequest<TResponse> request)
+	{
+		object? sent = null;
+
+		using var capture = new FakeLanguageServerClient
+		{
+			SendRequestHandler = (_, parameters, _) =>
+			{
+				sent = parameters;
+				throw new CapturedRequestException();
+			},
+		};
+
+		try
+		{
+			_ = request.Send(capture, CancellationToken.None).GetAwaiter().GetResult();
+		}
+		catch (CapturedRequestException)
+		{
+			// The request reached the client, which is all the capture needs.
+		}
+
+		return JsonSerializer.SerializeToElement(sent);
+	}
+
+	private sealed class CapturedRequestException : Exception;
 
 	/// <summary>One request a feature provider sent through the pipeline.</summary>
 	internal sealed record RecordedRequest(

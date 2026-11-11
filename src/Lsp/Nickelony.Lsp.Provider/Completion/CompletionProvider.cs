@@ -20,10 +20,12 @@ internal sealed class CompletionProvider(IDocumentRequestPipeline pipeline, Comp
 				documentText: request.DocumentText,
 
 				request: new DocumentRequestDescriptor<CompletionResponse?, IReadOnlyList<CompletionItem>>(
-					method: LspMethodNames.Completion,
-
-					buildParameters: (textDocument, protocolPosition, _) =>
-						new CompletionParams(textDocument, protocolPosition, CompletionContextConversion.ToProtocol(request.Context)),
+					buildRequest: (textDocument, protocolPosition, _) =>
+						ServerRequest.Create(
+							LspMethodNames.Completion,
+							new CompletionParams(textDocument, protocolPosition, CompletionContextConversion.ToProtocol(request.Context)),
+							LanguageServerClientExtensions.RequestCompletionAsync
+						),
 
 					parseResponse: (response, document) =>
 					{

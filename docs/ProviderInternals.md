@@ -411,7 +411,9 @@ delegate. The two share the idea and no code, because one guards a drain and the
 
 `RequestRunner` applies the timeout and restart policy to provider requests. It owns the single retry across a
 connection boundary, `RequestAttemptRunner` sends one attempt under its own timeout and classifies how it
-settled, and `RequestTimeoutCounter` counts the consecutive timeouts of each connection generation.
+settled, and `RequestTimeoutCounter` counts the consecutive timeouts of each connection generation. A request
+reaches the runner as a `ServerRequest`: the call through a typed request method of
+`LanguageServerClientExtensions`, and the LSP method that names it in the log lines.
 
 - A request that exceeds the timeout returns its fallback, and consecutive timeouts on one generation mark
   that connection unresponsive once the restart threshold is reached, so the restart ends the session without the

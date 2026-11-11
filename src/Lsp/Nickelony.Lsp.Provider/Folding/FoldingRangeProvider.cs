@@ -15,9 +15,14 @@ internal sealed class FoldingRangeProvider(IDocumentRequestPipeline pipeline) : 
 			documentText: request.DocumentText,
 
 			// The fallback is null, which a controller reads as no answer, so a timeout or an error response never removes the folds on show.
-			request: new DocumentRequestDescriptor<FoldingRangePayload[]?, IReadOnlyList<FoldingRange>?>(
-				method: LspMethodNames.FoldingRange,
-				buildParameters: static (textDocument, _, _) => new FoldingRangeParams(textDocument),
+			request: new DocumentRequestDescriptor<IReadOnlyList<FoldingRangePayload>?, IReadOnlyList<FoldingRange>?>(
+				buildRequest: static (textDocument, _, _) =>
+					ServerRequest.Create(
+						LspMethodNames.FoldingRange,
+						new FoldingRangeParams(textDocument),
+						LanguageServerClientExtensions.RequestFoldingRangesAsync
+					),
+
 				parseResponse: static (response, _) => FoldingRangeResponseParser.Parse(response),
 				fallbackValue: null,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsFoldingRanges

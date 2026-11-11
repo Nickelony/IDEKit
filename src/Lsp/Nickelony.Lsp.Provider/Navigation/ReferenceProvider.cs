@@ -15,11 +15,13 @@ internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, Provi
 				documentUri: request.DocumentUri,
 				documentText: request.DocumentText,
 
-				request: new DocumentRequestDescriptor<LocationPayload[]?, IReadOnlyList<ReferenceLocation>>(
-					method: LspMethodNames.References,
-
-					buildParameters: (textDocument, position, _) =>
-						new ReferenceParams(textDocument, position, new ReferenceContextPayload(IncludeDeclaration: request.IncludeDeclaration)),
+				request: new DocumentRequestDescriptor<IReadOnlyList<LocationPayload>?, IReadOnlyList<ReferenceLocation>>(
+					buildRequest: (textDocument, position, _) =>
+						ServerRequest.Create(
+							LspMethodNames.References,
+							new ReferenceParams(textDocument, position, new ReferenceContextPayload(IncludeDeclaration: request.IncludeDeclaration)),
+							LanguageServerClientExtensions.RequestReferencesAsync
+						),
 
 					parseResponse: (response, document) =>
 						RequestedDocumentUriReplacer.Replace(

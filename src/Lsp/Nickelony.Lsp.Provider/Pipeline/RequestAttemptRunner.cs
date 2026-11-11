@@ -57,14 +57,15 @@ internal sealed class RequestAttemptRunner
 	/// </remarks>
 	internal async Task<RequestAttemptResult<TResponse>> SendAsync<TResponse>(
 		ILanguageServerClient client,
-		string method,
-		object parameters,
+		ServerRequest<TResponse> request,
 		long connectionGeneration,
 		bool isRetry,
 		RequestSendPolicy policy,
 		CancellationToken cancellationToken
 	)
 	{
+		string method = request.Label;
+
 		// The timeout source runs on the provider's clock, so a test drives a timeout without waiting; a request sent once has none.
 		using CancellationTokenSource? timeoutCts = policy == RequestSendPolicy.Repeatable ? new CancellationTokenSource(_requestTimeout, _timeProvider) : null;
 
@@ -74,7 +75,7 @@ internal sealed class RequestAttemptRunner
 
 		try
 		{
-			TResponse response = await client.SendRequestAsync<TResponse>(method, parameters, attemptTimeoutCts.Token).ConfigureAwait(false);
+			TResponse response = await request.Send(client, attemptTimeoutCts.Token).ConfigureAwait(false);
 			_timeouts.Reset(connectionGeneration);
 
 			// A caller cancellation observed after the response completed still surfaces as cancellation.

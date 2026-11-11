@@ -49,13 +49,12 @@ internal sealed class RequestRunner
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	internal async Task<TResponse> SendAsync<TResponse>(
-		string method,
-		object parameters,
+		ServerRequest<TResponse> request,
 		TResponse fallbackValue,
 		CancellationToken cancellationToken
 	)
 	{
-		(bool succeeded, TResponse? response) = await SendOutcomeAsync<TResponse>(method, parameters, cancellationToken).ConfigureAwait(false);
+		(bool succeeded, TResponse? response) = await SendOutcomeAsync(request, cancellationToken).ConfigureAwait(false);
 		return succeeded ? response! : fallbackValue;
 	}
 
@@ -70,17 +69,16 @@ internal sealed class RequestRunner
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	/// <remarks>
-	/// <see cref="SendAsync{TResponse}(string, object, TResponse, CancellationToken)"/> collapses each outcome into the supplied fallback value,
-	/// and this outcome path lets the provider framework itself tell a real response apart from that fallback. The failure classification
-	/// is identical.
+	/// <see cref="SendAsync{TResponse}(ServerRequest{TResponse}, TResponse, CancellationToken)"/> collapses each outcome
+	/// into the supplied fallback value, and this outcome path lets the provider framework itself tell a real response apart from that fallback.
+	/// The failure classification is identical.
 	/// </remarks>
 	internal Task<(bool Succeeded, TResponse? Response)> SendOutcomeAsync<TResponse>(
-		string method,
-		object parameters,
+		ServerRequest<TResponse> request,
 		CancellationToken cancellationToken
 	)
 	{
-		return SendCoreAsync<TResponse>(method, parameters, policy: RequestSendPolicy.Repeatable, cancellationToken);
+		return SendCoreAsync(request, policy: RequestSendPolicy.Repeatable, cancellationToken);
 	}
 
 	/// <summary>
@@ -94,17 +92,15 @@ internal sealed class RequestRunner
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	internal Task<(bool Succeeded, TResponse? Response)> SendOnceAsync<TResponse>(
-		string method,
-		object parameters,
+		ServerRequest<TResponse> request,
 		CancellationToken cancellationToken
 	)
 	{
-		return SendCoreAsync<TResponse>(method, parameters, policy: RequestSendPolicy.Once, cancellationToken);
+		return SendCoreAsync(request, policy: RequestSendPolicy.Once, cancellationToken);
 	}
 
 	private async Task<(bool Succeeded, TResponse? Response)> SendCoreAsync<TResponse>(
-		string method,
-		object parameters,
+		ServerRequest<TResponse> request,
 		RequestSendPolicy policy,
 		CancellationToken cancellationToken
 	)
@@ -119,7 +115,7 @@ internal sealed class RequestRunner
 		long connectionGeneration = client.ConnectionGeneration;
 
 		RequestAttemptResult<TResponse> attempt = await _attempts
-			.SendAsync<TResponse>(client, method, parameters, connectionGeneration, isRetry: false, policy, cancellationToken)
+			.SendAsync(client, request, connectionGeneration, isRetry: false, policy, cancellationToken)
 			.ConfigureAwait(false);
 
 		if (attempt.Outcome == RequestAttemptOutcome.Succeeded)
@@ -151,7 +147,7 @@ internal sealed class RequestRunner
 		{
 			_logger.LogDebug(
 				"Preparing the connection for the retry of '{Method}' for workspace '{Workspace}' was canceled by an unowned cancellation source; returning the fallback value.",
-				method,
+				request.Label,
 				_workspaceRootsDisplayText
 			);
 
@@ -162,7 +158,7 @@ internal sealed class RequestRunner
 			_logger.LogDebug(
 				exception,
 				"The language server request '{Method}' for workspace '{Workspace}' could not prepare a ready connection for the retry attempt; returning the fallback value.",
-				method,
+				request.Label,
 				_workspaceRootsDisplayText
 			);
 
@@ -181,7 +177,7 @@ internal sealed class RequestRunner
 		connectionGeneration = client.ConnectionGeneration;
 
 		attempt = await _attempts
-			.SendAsync<TResponse>(client, method, parameters, connectionGeneration, isRetry: true, policy, cancellationToken)
+			.SendAsync(client, request, connectionGeneration, isRetry: true, policy, cancellationToken)
 			.ConfigureAwait(false);
 
 		return attempt.Outcome == RequestAttemptOutcome.Succeeded ? (true, attempt.Response) : (false, default);

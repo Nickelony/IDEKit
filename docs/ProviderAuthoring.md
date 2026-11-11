@@ -379,7 +379,8 @@ A feature the framework lacks is added to the framework as a slice of the same s
    already maps the response shape. Convert protocol ranges through the document line map; never approximate a
    malformed edit (a range that cannot be mapped is dropped, not turned into a deletion).
 3. An internal `{Feature}Provider` that implements the feature's language-feature contract:
-   build a `DocumentRequestDescriptor` (the capability gate and the request), send it through
+   build a `DocumentRequestDescriptor` (the capability gate and a `ServerRequest` that calls the typed request
+   method of `LanguageServerClientExtensions`), send it through
    `IDocumentRequestPipeline`, and map the response with the parser. The provider exposes it as a public
    member that guards its arguments and passes the call on. A request-to-wire mapping of one statement stays inline.
    A longer one is a static `{Feature}ContextConversion` beside the response parser, as `CompletionContextConversion`

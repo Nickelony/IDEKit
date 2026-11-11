@@ -15,8 +15,13 @@ internal sealed class HoverProvider(IDocumentRequestPipeline pipeline) : IHoverP
 			documentText: request.DocumentText,
 
 			request: new DocumentRequestDescriptor<HoverResponse?, HoverInformation?>(
-				method: LspMethodNames.Hover,
-				buildParameters: static (textDocument, position, _) => new TextDocumentPositionParams(textDocument, position),
+				buildRequest: static (textDocument, position, _) =>
+					ServerRequest.Create(
+						LspMethodNames.Hover,
+						new TextDocumentPositionParams(textDocument, position),
+						LanguageServerClientExtensions.RequestHoverAsync
+					),
+
 				parseResponse: static (response, document) => HoverResponseParser.Parse(response, document.LineMap),
 				fallbackValue: null,
 				offset: request.HoveredOffset

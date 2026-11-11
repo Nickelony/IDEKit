@@ -19,8 +19,12 @@ internal sealed class DocumentSymbolProvider(IDocumentRequestPipeline pipeline, 
 			documentText: request.DocumentText,
 
 			request: new DocumentRequestDescriptor<DocumentSymbolResponse?, IReadOnlyList<DocumentSymbol>>(
-				method: LspMethodNames.DocumentSymbol,
-				buildParameters: static (textDocument, _, _) => new DocumentSymbolParams(textDocument),
+				buildRequest: static (textDocument, _, _) =>
+					ServerRequest.Create(
+						LspMethodNames.DocumentSymbol,
+						new DocumentSymbolParams(textDocument),
+						LanguageServerClientExtensions.RequestDocumentSymbolsAsync
+					),
 
 				parseResponse: (response, document) =>
 					DocumentSymbolFilter.FilterByName(

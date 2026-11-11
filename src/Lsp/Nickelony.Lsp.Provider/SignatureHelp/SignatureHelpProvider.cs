@@ -15,10 +15,12 @@ internal sealed class SignatureHelpProvider(IDocumentRequestPipeline pipeline) :
 			documentText: request.DocumentText,
 
 			request: new DocumentRequestDescriptor<SignatureHelpPayload?, SignatureHelpInformation?>(
-				method: LspMethodNames.SignatureHelp,
-
-				buildParameters: (textDocument, position, _) =>
-					new SignatureHelpParams(textDocument, position, SignatureHelpContextConversion.ToProtocol(request.Context)),
+				buildRequest: (textDocument, position, _) =>
+					ServerRequest.Create(
+						LspMethodNames.SignatureHelp,
+						new SignatureHelpParams(textDocument, position, SignatureHelpContextConversion.ToProtocol(request.Context)),
+						LanguageServerClientExtensions.RequestSignatureHelpAsync
+					),
 
 				parseResponse: static (response, _) => SignatureHelpResponseParser.Parse(response),
 				fallbackValue: null,

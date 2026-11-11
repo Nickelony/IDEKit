@@ -27,8 +27,13 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 				documentText: request.DocumentText,
 
 				request: new DocumentRequestDescriptor<PrepareRenameResponse?, RenamePreparation?>(
-					method: LspMethodNames.PrepareRename,
-					buildParameters: (textDocument, position, _) => new TextDocumentPositionParams(textDocument, position),
+					buildRequest: static (textDocument, position, _) =>
+						ServerRequest.Create(
+							LspMethodNames.PrepareRename,
+							new TextDocumentPositionParams(textDocument, position),
+							LanguageServerClientExtensions.PrepareRenameAsync
+						),
+
 					parseResponse: (response, document) => ParsePreparation(response, request, document),
 					fallbackValue: null,
 					supportsRequest: static client => client.NegotiatedCapabilities.SupportsPrepareRename,
@@ -55,8 +60,12 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 				documentText: request.DocumentText,
 
 				request: new DocumentRequestDescriptor<WorkspaceEditPayload?, WorkspaceEdit?>(
-					method: LspMethodNames.Rename,
-					buildParameters: (textDocument, position, _) => new RenameParams(textDocument, position, request.NewName),
+					buildRequest: (textDocument, position, _) =>
+						ServerRequest.Create(
+							LspMethodNames.Rename,
+							new RenameParams(textDocument, position, request.NewName),
+							LanguageServerClientExtensions.RequestRenameAsync
+						),
 
 					parseResponse: (response, document) =>
 						RequestedDocumentUriReplacer.Replace(

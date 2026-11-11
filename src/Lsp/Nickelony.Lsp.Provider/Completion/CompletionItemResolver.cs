@@ -64,8 +64,7 @@ internal sealed class CompletionItemResolver(ProviderContext context, RequestRun
 		return await ResolveRunner
 			.RunAsync<CompletionItemPayload, CompletionItem>(
 				requestRunner,
-				method: LspMethodNames.CompletionResolve,
-				parameters: itemPayload,
+				request: ServerRequest.Create(LspMethodNames.CompletionResolve, itemPayload, LanguageServerClientExtensions.ResolveCompletionItemAsync),
 				unresolvedItem,
 				isListingConnectionActive: () => client.ConnectionGeneration == connectionGeneration,
 

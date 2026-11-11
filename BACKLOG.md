@@ -192,15 +192,6 @@ range after a 300 ms settle and for the whole document after 2 s idle (`Semantic
 Done when the client requests deltas and applies the returned edits, a range request colors the visible lines first,
 and tests cover both.
 
-### CLIENT-27 - Typed per-feature request facade
-**P3 · feature**
-
-`LanguageServerClientExtensions` types the requests of the subset `Provider` uses, but `Provider` still sends them
-through the untyped `SendRequestAsync<TResult>` with a method string. `DocumentRequestDescriptor` and the request
-runners carry that string, so the move replaces it with a delegate over the facade method.
-
-Done when `Provider` sends its requests through the facade and no request descriptor carries a method string.
-
 ### CLIENT-32 - `System.Text.Json` source generation
 **P3 · perf**
 

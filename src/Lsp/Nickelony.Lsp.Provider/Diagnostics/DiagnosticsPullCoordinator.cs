@@ -158,9 +158,13 @@ internal sealed class DiagnosticsPullCoordinator
 
 	private Task<DocumentDiagnosticReportPayload?> SendRequestAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
 	{
-		return _requestRunner.SendAsync<DocumentDiagnosticReportPayload?>(
-			method: LspMethodNames.DocumentDiagnostic,
-			parameters: new DocumentDiagnosticParams(new TextDocumentIdentifier(document.DocumentUri.ToString()), GetResultId(document.DocumentUri)),
+		return _requestRunner.SendAsync(
+			ServerRequest.Create(
+				LspMethodNames.DocumentDiagnostic,
+				new DocumentDiagnosticParams(new TextDocumentIdentifier(document.DocumentUri.ToString()), GetResultId(document.DocumentUri)),
+				LanguageServerClientExtensions.RequestDocumentDiagnosticsAsync
+			),
+
 			fallbackValue: null,
 			cancellationToken
 		);

@@ -38,7 +38,15 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 		long connectionGeneration = client.ConnectionGeneration;
 
 		(bool succeeded, WorkspaceSymbolResponse? response) = await requestRunner
-			.SendOutcomeAsync<WorkspaceSymbolResponse?>(LspMethodNames.WorkspaceSymbol, new WorkspaceSymbolParams(request.Query), cancellationToken)
+			.SendOutcomeAsync(
+				ServerRequest.Create(
+					LspMethodNames.WorkspaceSymbol,
+					new WorkspaceSymbolParams(request.Query),
+					LanguageServerClientExtensions.RequestWorkspaceSymbolsAsync
+				),
+
+				cancellationToken
+			)
 			.ConfigureAwait(false);
 
 		return succeeded
@@ -72,8 +80,7 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 		return await ResolveRunner
 			.RunAsync<WorkspaceSymbolPayload, WorkspaceSymbol>(
 				requestRunner,
-				method: LspMethodNames.WorkspaceSymbolResolve,
-				parameters: offer.Payload,
+				request: ServerRequest.Create(LspMethodNames.WorkspaceSymbolResolve, offer.Payload, LanguageServerClientExtensions.ResolveWorkspaceSymbolAsync),
 				unresolvedItem: symbol,
 				isListingConnectionActive: () => offer.ConnectionGeneration == client.ConnectionGeneration,
 

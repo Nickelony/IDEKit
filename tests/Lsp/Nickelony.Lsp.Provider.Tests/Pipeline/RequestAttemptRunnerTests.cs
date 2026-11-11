@@ -36,10 +36,9 @@ public sealed class RequestAttemptRunnerTests
 		CancellationToken cancellationToken = default
 	)
 	{
-		return runner.SendAsync<string>(
+		return runner.SendAsync(
 			client,
-			Method,
-			parameters: new object(),
+			request: TestRequests.Untyped<string>(Method, new object()),
 			connectionGeneration: Generation,
 			isRetry,
 			policy,

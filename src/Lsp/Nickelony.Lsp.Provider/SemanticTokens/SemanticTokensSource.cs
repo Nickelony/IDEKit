@@ -186,9 +186,13 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 
 	private Task<SemanticTokensResponse?> SendRequestAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
 	{
-		return _requestRunner.SendAsync<SemanticTokensResponse?>(
-			method: LspMethodNames.SemanticTokensFull,
-			parameters: new SemanticTokensParams(new TextDocumentIdentifier(document.DocumentUri.ToString())),
+		return _requestRunner.SendAsync(
+			ServerRequest.Create(
+				LspMethodNames.SemanticTokensFull,
+				new SemanticTokensParams(new TextDocumentIdentifier(document.DocumentUri.ToString())),
+				LanguageServerClientExtensions.RequestSemanticTokensAsync
+			),
+
 			fallbackValue: null,
 			cancellationToken
 		);

@@ -17,19 +17,23 @@ internal sealed class FormattingProvider(IDocumentRequestPipeline pipeline) : IF
 				documentUri: request.DocumentUri,
 				documentText: request.DocumentText,
 
-				request: new DocumentRequestDescriptor<TextEditPayload[]?, WorkspaceEdit?>(
-					method: LspMethodNames.Formatting,
+				request: new DocumentRequestDescriptor<IReadOnlyList<TextEditPayload>?, WorkspaceEdit?>(
+					buildRequest: (textDocument, _, _) =>
+						ServerRequest.Create(
+							LspMethodNames.Formatting,
 
-					buildParameters: (textDocument, _, _) =>
-						new DocumentFormattingParams(
-							textDocument,
+							new DocumentFormattingParams(
+								textDocument,
 
-							new FormattingOptionsPayload(request.Options.TabSize, request.Options.InsertSpaces)
-							{
-								TrimTrailingWhitespace = request.Options.TrimTrailingWhitespace,
-								InsertFinalNewline = request.Options.InsertFinalNewline,
-								TrimFinalNewlines = request.Options.TrimFinalNewlines,
-							}
+								new FormattingOptionsPayload(request.Options.TabSize, request.Options.InsertSpaces)
+								{
+									TrimTrailingWhitespace = request.Options.TrimTrailingWhitespace,
+									InsertFinalNewline = request.Options.InsertFinalNewline,
+									TrimFinalNewlines = request.Options.TrimFinalNewlines,
+								}
+							),
+
+							LanguageServerClientExtensions.RequestFormattingAsync
 						),
 
 					parseResponse: (response, _) =>

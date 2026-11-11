@@ -27,9 +27,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 			documentText: request.DocumentText,
 
 			request: new DocumentRequestDescriptor<CodeActionResponse?, IReadOnlyList<CodeAction>>(
-				method: LspMethodNames.CodeAction,
-
-				buildParameters: (textDocument, _, document) =>
+				buildRequest: (textDocument, _, document) =>
 				{
 					TextLineMap lineMap = document.LineMap;
 
@@ -37,13 +35,19 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 
 					(IReadOnlyList<DiagnosticEntry> diagnostics, string? sourceContent) = context.Documents.GetDiagnosticsWithSourceContent(document.DocumentUri);
 
-					return new CodeActionParams(
-						textDocument,
-						ProtocolRangeConversion.ToProtocolRange(range),
-						// The protocol context carries the diagnostics currently reported for the requested
-						// range, because a server derives its quick-fix family from them, so an empty context
-						// would suppress it. The build runs inside the parameter factory, after the request gates.
-						CodeActionContextConversion.ToProtocol(request, lineMap, diagnostics, sourceContent)
+					return ServerRequest.Create(
+						LspMethodNames.CodeAction,
+
+						new CodeActionParams(
+							textDocument,
+							ProtocolRangeConversion.ToProtocolRange(range),
+							// The protocol context carries the diagnostics currently reported for the requested
+							// range, because a server derives its quick-fix family from them, so an empty context
+							// would suppress it. The build runs inside the request factory, after the request gates.
+							CodeActionContextConversion.ToProtocol(request, lineMap, diagnostics, sourceContent)
+						),
+
+						LanguageServerClientExtensions.RequestCodeActionsAsync
 					);
 				},
 
@@ -107,8 +111,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 		return await ResolveRunner
 			.RunAsync<CodeActionPayload, CodeAction>(
 				requestRunner,
-				method: LspMethodNames.CodeActionResolve,
-				parameters: offer.Payload,
+				request: ServerRequest.Create(LspMethodNames.CodeActionResolve, offer.Payload, LanguageServerClientExtensions.ResolveCodeActionAsync),
 				unresolvedItem: action,
 				isListingConnectionActive: () => offer.ConnectionGeneration == client.ConnectionGeneration,
 				adopt: resolved => ParseResolved(resolved, offer, client, action),
@@ -184,9 +187,13 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 
 		// The command can change state on the server, so the runner sends it once: no timeout, no restart count and no retry across a connection boundary.
 		(bool succeeded, _) = await requestRunner
-			.SendOnceAsync<JsonElement?>(
-				LspMethodNames.ExecuteCommand,
-				new ExecuteCommandParams(command.Name, ToElements(command.Arguments)),
+			.SendOnceAsync(
+				ServerRequest.Create(
+					LspMethodNames.ExecuteCommand,
+					new ExecuteCommandParams(command.Name, ToElements(command.Arguments)),
+					LanguageServerClientExtensions.ExecuteCommandAsync
+				),
+
 				cancellationToken
 			)
 			.ConfigureAwait(false);

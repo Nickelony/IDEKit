@@ -16,8 +16,7 @@ public sealed class DocumentRequestPipelineTests
 	private static DocumentRequestDescriptor<string, string> CreateDescriptor(Func<ILanguageServerClient, bool>? supportsRequest = null)
 	{
 		return new DocumentRequestDescriptor<string, string>(
-			Method,
-			buildParameters: static (textDocument, position, _) => new { textDocument.Uri, position.Line },
+			buildRequest: static (textDocument, position, _) => TestRequests.Untyped<string>(Method, new { textDocument.Uri, position.Line }),
 			parseResponse: static (response, _) => $"parsed:{response}",
 			fallbackValue: "fallback",
 			supportsRequest
@@ -66,12 +65,10 @@ public sealed class DocumentRequestPipelineTests
 		PositionPayload? sent = null;
 
 		var request = new DocumentRequestDescriptor<string, string>(
-			Method,
-
-			buildParameters: (textDocument, position, _) =>
+			buildRequest: (textDocument, position, _) =>
 			{
 				sent = position;
-				return textDocument;
+				return TestRequests.Untyped<string>(Method, textDocument);
 			},
 
 			parseResponse: static (response, _) => response,
@@ -101,12 +98,10 @@ public sealed class DocumentRequestPipelineTests
 		PositionPayload? sent = null;
 
 		var request = new DocumentRequestDescriptor<string, string>(
-			Method,
-
-			buildParameters: (textDocument, position, _) =>
+			buildRequest: (textDocument, position, _) =>
 			{
 				sent = position;
-				return textDocument;
+				return TestRequests.Untyped<string>(Method, textDocument);
 			},
 
 			parseResponse: static (response, _) => response,
@@ -135,8 +130,7 @@ public sealed class DocumentRequestPipelineTests
 		RequestedDocument? handed = null;
 
 		var request = new DocumentRequestDescriptor<string, string>(
-			Method,
-			buildParameters: static (textDocument, _, _) => textDocument,
+			buildRequest: static (textDocument, _, _) => TestRequests.Untyped<string>(Method, textDocument),
 
 			parseResponse: (response, document) =>
 			{

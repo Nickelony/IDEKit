@@ -11,8 +11,7 @@ internal static class ResolveRunner
 	/// <typeparam name="TPayload">The payload the server answers with.</typeparam>
 	/// <typeparam name="TItem">The item the resolve completes.</typeparam>
 	/// <param name="requestRunner">The runner that sends the request.</param>
-	/// <param name="method">The resolve method.</param>
-	/// <param name="parameters">The payload the server listed, which the request sends back.</param>
+	/// <param name="request">The resolve request, which sends the payload the server listed back.</param>
 	/// <param name="unresolvedItem">The item to return when the answer is not adopted.</param>
 	/// <param name="isListingConnectionActive">Reports whether the connection that listed the item is still active.</param>
 	/// <param name="adopt">Turns the answer into the resolved item, or returns <see langword="null"/> to keep the unresolved one.</param>
@@ -25,8 +24,7 @@ internal static class ResolveRunner
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	internal static async Task<TItem> RunAsync<TPayload, TItem>(
 		RequestRunner requestRunner,
-		string method,
-		object parameters,
+		ServerRequest<TPayload?> request,
 		TItem unresolvedItem,
 		Func<bool> isListingConnectionActive,
 		Func<TPayload, TItem?> adopt,
@@ -39,9 +37,7 @@ internal static class ResolveRunner
 	{
 		try
 		{
-			(bool succeeded, TPayload? resolved) = await requestRunner
-				.SendOutcomeAsync<TPayload?>(method, parameters, cancellationToken)
-				.ConfigureAwait(false);
+			(bool succeeded, TPayload? resolved) = await requestRunner.SendOutcomeAsync(request, cancellationToken).ConfigureAwait(false);
 
 			if (!succeeded || resolved is null)
 				return unresolvedItem;

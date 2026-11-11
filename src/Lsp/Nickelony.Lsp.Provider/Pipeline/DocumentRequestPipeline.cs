@@ -81,9 +81,8 @@ internal sealed class DocumentRequestPipeline(
 			// The document is synchronized once, and the runner's retry after a connection boundary does not synchronize it again: the request
 			// lease makes the restart that the retry waits for reopen the document on the new connection.
 			(bool succeeded, TResponse? response) = await requestRunner
-				.SendOutcomeAsync<TResponse>(
-					request.Method,
-					request.BuildParameters(textDocument, ProtocolPositionConversion.ToProtocolPosition(position), document),
+				.SendOutcomeAsync(
+					request.BuildRequest(textDocument, ProtocolPositionConversion.ToProtocolPosition(position), document),
 					cancellationToken
 				)
 				.ConfigureAwait(false);

@@ -7,14 +7,14 @@ namespace Nickelony.Lsp.Provider;
 /// <typeparam name="TResult">The parsed result type.</typeparam>
 /// <remarks>
 /// A document-scoped request leaves <see cref="Offset"/> unset and a position-scoped request sets it; the request pipeline converts
-/// the offset against the document text, which clamps it to the document, before it passes the protocol position to <see cref="BuildParameters"/>.
+/// the offset against the document text, which clamps it to the document, before it passes the protocol position to <see cref="BuildRequest"/>.
 /// A <see langword="null"/> <see cref="SupportsRequest"/> means the request is always attempted.
 /// </remarks>
 internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 {
-	/// <param name="method">The LSP method name.</param>
-	/// <param name="buildParameters">
-	/// Builds the request parameters from the normalized document URI, the clamped protocol position and the requested document.
+	/// <param name="buildRequest">
+	/// Builds the request, a call through a typed request method of the client, from the normalized document URI, the clamped protocol position
+	/// and the requested document.
 	/// </param>
 	/// <param name="parseResponse">Parses the response payload against the requested document.</param>
 	/// <param name="fallbackValue">
@@ -32,8 +32,7 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 	/// <paramref name="fallbackValue"/> then.
 	/// </param>
 	internal DocumentRequestDescriptor(
-		string method,
-		Func<TextDocumentIdentifier, PositionPayload, RequestedDocument, object> buildParameters,
+		Func<TextDocumentIdentifier, PositionPayload, RequestedDocument, ServerRequest<TResponse>> buildRequest,
 		Func<TResponse, RequestedDocument, TResult> parseResponse,
 		TResult fallbackValue,
 		Func<ILanguageServerClient, bool>? supportsRequest = null,
@@ -41,8 +40,7 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 		Func<ILanguageServerClient, TResult>? unsupportedValue = null
 	)
 	{
-		Method = method;
-		BuildParameters = buildParameters;
+		BuildRequest = buildRequest;
 		ParseResponse = parseResponse;
 		FallbackValue = fallbackValue;
 		SupportsRequest = supportsRequest;
@@ -50,12 +48,8 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 		UnsupportedValue = unsupportedValue;
 	}
 
-	internal string Method { get; }
-
-	/// <summary>
-	/// The builder that maps the normalized document URI, the clamped position and the requested document to the request parameters.
-	/// </summary>
-	internal Func<TextDocumentIdentifier, PositionPayload, RequestedDocument, object> BuildParameters { get; }
+	/// <summary>The builder that maps the normalized document URI, the clamped position and the requested document to the request.</summary>
+	internal Func<TextDocumentIdentifier, PositionPayload, RequestedDocument, ServerRequest<TResponse>> BuildRequest { get; }
 
 	/// <summary>The parser that maps the response payload and the requested document to the result.</summary>
 	internal Func<TResponse, RequestedDocument, TResult> ParseResponse { get; }

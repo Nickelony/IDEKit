@@ -185,7 +185,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 				async token =>
 				{
 					await requestRunner
-						.SendAsync(method: "textDocument/hover", parameters: new object(), fallbackValue: "fallback", cancellationToken: token)
+						.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: token)
 						.ConfigureAwait(false);
 
 					return true;

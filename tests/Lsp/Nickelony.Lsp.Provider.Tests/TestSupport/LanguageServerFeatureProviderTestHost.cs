@@ -74,12 +74,10 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 			documentText: content,
 
 			request: new DocumentRequestDescriptor<object?, HoverInformation?>(
-				method: "test/positionHover",
-
-				buildParameters: (textDocument, protocolPosition, _) =>
+				buildRequest: (textDocument, protocolPosition, _) =>
 				{
 					LastRequestedPosition = protocolPosition;
-					return textDocument;
+					return TestRequests.Untyped<object?>("test/positionHover", textDocument);
 				},
 
 				parseResponse: static (_, _) => null,
@@ -109,8 +107,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 			documentText: content,
 
 			request: new DocumentRequestDescriptor<object?, HoverInformation?>(
-				method: "test/gatedRequest",
-				buildParameters: static (textDocument, _, _) => textDocument,
+				buildRequest: static (textDocument, _, _) => TestRequests.Untyped<object?>("test/gatedRequest", textDocument),
 				parseResponse: static (_, _) => null,
 				fallbackValue: null,
 				supportsRequest
@@ -135,8 +132,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 			documentText: content,
 
 			request: new DocumentRequestDescriptor<object?, string?>(
-				method: "test/parsedRequest",
-				buildParameters: static (textDocument, _, _) => textDocument,
+				buildRequest: static (textDocument, _, _) => TestRequests.Untyped<object?>("test/parsedRequest", textDocument),
 				parseResponse: static (response, _) => response?.ToString(),
 				fallbackValue: null,
 				supportsRequest: static _ => true
@@ -161,8 +157,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 			documentText: content,
 
 			request: new DocumentRequestDescriptor<StubStructResponse, string?>(
-				method: "test/structResponse",
-				buildParameters: static (textDocument, _, _) => textDocument,
+				buildRequest: static (textDocument, _, _) => TestRequests.Untyped<StubStructResponse>("test/structResponse", textDocument),
 				parseResponse: static (response, _) => $"parsed:{response.Value}",
 				fallbackValue: "fallback",
 				supportsRequest: static _ => true
@@ -187,8 +182,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 			documentText: content,
 
 			request: new DocumentRequestDescriptor<object?, string>(
-				method: "test/nullSensitiveRequest",
-				buildParameters: static (textDocument, _, _) => textDocument,
+				buildRequest: static (textDocument, _, _) => TestRequests.Untyped<object?>("test/nullSensitiveRequest", textDocument),
 				parseResponse: static (response, _) => response?.ToString() ?? "parsed-null",
 				fallbackValue: "fallback",
 				supportsRequest: static _ => true
