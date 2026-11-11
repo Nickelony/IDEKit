@@ -11,9 +11,11 @@ using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Documents.Views.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Documents.Views.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
 #endif
 

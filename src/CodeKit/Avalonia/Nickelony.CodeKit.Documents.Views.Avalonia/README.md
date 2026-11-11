@@ -1,0 +1,35 @@
+# Nickelony.CodeKit.Documents.Views.Avalonia
+
+**The AvaloniaEdit document view** for the [`Nickelony.CodeKit.Documents.Views`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents.Views/README.md) coordinator, in the [`Nickelony.CodeKit`](https://github.com/Nickelony/Toolkit) family: it shows a tracked document in a `TextEditor`, publishes typing to the document store, and takes refreshes from it without moving the caret.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Documents.Views.Avalonia.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Documents.Views.Avalonia)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+A host that opens documents through the coordinator takes this package for the editor side, and a host with another editor control derives its own view from `DocumentTextViewBase`. It references `Nickelony.CodeKit.Editor.Avalonia`, `Nickelony.CodeKit.Documents.Views` and `Nickelony.Toolkit.AsyncCoordination.Avalonia`.
+
+## Getting started
+
+```powershell
+dotnet add package Nickelony.CodeKit.Documents.Views.Avalonia --prerelease
+```
+
+```csharp
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Views.Avalonia;
+
+// The host supplies the editor, the coordinator of its document store and the path of the file.
+var view = new EditorDocumentView("main.lua #1", editor, publishDelay: TimeSpan.FromMilliseconds(300));
+
+DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(path, DocumentOpenOptions.Default, view);
+```
+
+## Remarks
+
+- **Publishing.** Typing is a pending edit. The view publishes it after the publish delay, or only when the coordinator asks when the delay is `null`.
+- **Refreshing.** A refresh replaces only the runs of lines that differ, so the caret, the selection and the scroll position stay on their text.
+- **Threads.** The view runs on the dispatcher of the thread that owns the editor, and one editor shows one view.
+
+## License
+
+MIT © 2026 Kewin Kupilas.

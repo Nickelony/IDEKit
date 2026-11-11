@@ -538,17 +538,6 @@ snapshot that the list carries.
 Done when the option commits only the unattached documents the apply changed, the result names them, a failed commit is
 reported without undoing the other replacements, and each case has a test.
 
-### WS-56 - An editor-backed document view in each binding
-**P3 · feature**
-
-Every host writes the same `TextEditor`-backed subclass of `DocumentTextViewBase`: `IsReadOnly`, `Text`,
-`ReplaceContent`, and `TextChanged` forwarded to `HandleTextChanged`, as the samples' `EditorDocumentView` does. Ship
-it once per binding, which needs a binding package that references `Documents.Views`; the tier rules of the architecture
-guide decide whether that is an optional adapter package or a folder of the binding.
-
-Done when both bindings ship the view under the tier rules, the samples use it, and the shared editor test tree pins a
-typed edit, a replacement and the read-only state.
-
 ### WS-60 - Run the file-link tests of the document store and the atomic writer
 **P3 · test**
 

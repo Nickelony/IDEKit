@@ -1,0 +1,3 @@
+#nullable enable
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView.EditorDocumentView(string! viewId, AvaloniaEdit.TextEditor! editor, System.TimeSpan? publishDelay = null) -> void

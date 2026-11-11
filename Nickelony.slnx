@@ -16,6 +16,7 @@
 		<Project Path="src/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf/Nickelony.CodeKit.Editor.Wpf.csproj" />
 		<Project Path="src/CodeKit/Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf.csproj" />
 		<Project Path="src/CodeKit/Wpf/Nickelony.CodeKit.Markdown.Wpf/Nickelony.CodeKit.Markdown.Wpf.csproj" />
+		<Project Path="src/CodeKit/Wpf/Nickelony.CodeKit.Documents.Views.Wpf/Nickelony.CodeKit.Documents.Views.Wpf.csproj" />
 		<Project Path="src/CodeKit/Wpf/Nickelony.CodeKit.TextMate.Wpf/Nickelony.CodeKit.TextMate.Wpf.csproj" />
 	</Folder>
 
@@ -23,6 +24,7 @@
 		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia/Nickelony.CodeKit.Editor.Avalonia.csproj" />
 		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia.csproj" />
 		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia/Nickelony.CodeKit.Markdown.Avalonia.csproj" />
+		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.Documents.Views.Avalonia/Nickelony.CodeKit.Documents.Views.Avalonia.csproj" />
 		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.TextMate.Avalonia/Nickelony.CodeKit.TextMate.Avalonia.csproj" />
 	</Folder>
 
@@ -129,6 +131,7 @@
 		<Project Path="tests/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf.Tests/Nickelony.CodeKit.Editor.Wpf.Tests.csproj" />
 		<Project Path="tests/CodeKit/Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf.Tests/Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.csproj" />
 		<Project Path="tests/CodeKit/Wpf/Nickelony.CodeKit.Markdown.Wpf.Tests/Nickelony.CodeKit.Markdown.Wpf.Tests.csproj" />
+		<Project Path="tests/CodeKit/Wpf/Nickelony.CodeKit.Documents.Views.Wpf.Tests/Nickelony.CodeKit.Documents.Views.Wpf.Tests.csproj" />
 		<Project Path="tests/CodeKit/Wpf/Nickelony.CodeKit.TextMate.Wpf.Tests/Nickelony.CodeKit.TextMate.Wpf.Tests.csproj" />
 	</Folder>
 
@@ -136,6 +139,7 @@
 		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia.Tests/Nickelony.CodeKit.Editor.Avalonia.Tests.csproj" />
 		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests/Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.csproj" />
 		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia.Tests/Nickelony.CodeKit.Markdown.Avalonia.Tests.csproj" />
+		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.Documents.Views.Avalonia.Tests/Nickelony.CodeKit.Documents.Views.Avalonia.Tests.csproj" />
 		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.TextMate.Avalonia.Tests/Nickelony.CodeKit.TextMate.Avalonia.Tests.csproj" />
 	</Folder>
 

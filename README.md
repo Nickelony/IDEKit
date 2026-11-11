@@ -231,7 +231,7 @@ names the package a common host references. Each package name links to its folde
 | **Text model** (no references) | [`Nickelony.CodeKit.Text`](src/CodeKit/Nickelony.CodeKit.Text/) | Text snapshots, ranges and positions, the offset-based edit kernel, line diffing, identifier boundaries, and diagnostic spans, for any code editor. |
 | **Foundations** (UI-framework-neutral) | [`Nickelony.CodeKit.Editor`](src/CodeKit/Nickelony.CodeKit.Editor/), [`Nickelony.CodeKit.LanguageFeatures`](src/CodeKit/Nickelony.CodeKit.LanguageFeatures/), [`Nickelony.CodeKit.LanguageFeatures.Controllers`](src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/), [`Nickelony.CodeKit.Markdown`](src/CodeKit/Nickelony.CodeKit.Markdown/), [`Nickelony.CodeKit.TextMate`](src/CodeKit/Nickelony.CodeKit.TextMate/), [`Nickelony.CodeKit.Documents`](src/CodeKit/Nickelony.CodeKit.Documents/), [`Nickelony.CodeKit.Documents.Views`](src/CodeKit/Nickelony.CodeKit.Documents.Views/) | Editor primitives, editor contracts, document store, and optional document-view coordination. Reusable from any UI toolkit. |
 | **Editor bindings** | [`Nickelony.CodeKit.Editor.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf/), [`Nickelony.CodeKit.LanguageFeatures.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf/), [`Nickelony.CodeKit.Editor.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia/), [`Nickelony.CodeKit.LanguageFeatures.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia/) | Editor UI bindings: editing, documents, status, and the language-feature controllers, for WPF (AvalonEdit) and cross-platform Avalonia (AvaloniaEdit). |
-| **Optional integrations** | [`Nickelony.CodeKit.Markdown.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.Markdown.Wpf/), [`Nickelony.CodeKit.TextMate.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.TextMate.Wpf/), [`Nickelony.CodeKit.Markdown.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia/), [`Nickelony.CodeKit.TextMate.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.TextMate.Avalonia/) | Leaf packages for a specific feature; each is optional. |
+| **Optional integrations** | [`Nickelony.CodeKit.Markdown.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.Markdown.Wpf/), [`Nickelony.CodeKit.TextMate.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.TextMate.Wpf/), [`Nickelony.CodeKit.Documents.Views.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.Documents.Views.Wpf/), [`Nickelony.CodeKit.Markdown.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia/), [`Nickelony.CodeKit.TextMate.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.TextMate.Avalonia/), [`Nickelony.CodeKit.Documents.Views.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.Documents.Views.Avalonia/) | Leaf packages for a specific feature; each is optional. |
 
 ### Lsp
 
@@ -277,8 +277,9 @@ names the package a common host references. Each package name links to its folde
   the view contracts.
 - **Base `Nickelony.CodeKit.Editor.Wpf` does not depend on the document packages**
   (see the diagram below). The document packages ship the document-view coordination and the engine-free
-  editor view base `DocumentTextViewBase`, so an application that needs that integration derives its
-  editor view from the base in its own code.
+  editor view base `DocumentTextViewBase`, and the packages `Nickelony.CodeKit.Documents.Views.Wpf` and
+  `Nickelony.CodeKit.Documents.Views.Avalonia` ship the `EditorDocumentView` over `TextEditor`, so an application takes
+  the view of its engine or derives one from the base for another editor control.
 - **`Nickelony.CodeKit.Editor.Avalonia` mirrors the AvalonEdit binding cross-platform.** Each binding ships the
   same feature slices over its own engine (AvalonEdit over WPF, `Avalonia.AvaloniaEdit` over Avalonia), and
   the [editor sharing guide](docs/EditorSharingGuide.md) records how the bindings share source and
@@ -320,6 +321,7 @@ CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):
   CodeKit.LanguageFeatures.<Engine>     -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, CodeKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.LocalPaths, engine, Logging
   CodeKit.Markdown.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.Markdown, engine, Logging
   CodeKit.TextMate.<Engine>             -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.TextMate, Toolkit.AsyncCoordination.<Engine>, TextMateSharp, engine, Logging
+  CodeKit.Documents.Views.<Engine>      -> CodeKit.Editor.<Engine>, CodeKit.Documents.Views, Toolkit.AsyncCoordination.<Engine>, engine
   engine: AvalonEdit for WPF, or Avalonia and Avalonia.AvaloniaEdit for Avalonia
 
 Toolkit packages:

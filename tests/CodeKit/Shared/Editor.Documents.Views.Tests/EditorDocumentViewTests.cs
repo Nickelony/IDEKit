@@ -6,18 +6,24 @@ using Nickelony.Toolkit.TextFiles;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 
-namespace Nickelony.Samples.Avalonia.Tests;
+namespace Nickelony.CodeKit.Documents.Views.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
 
-namespace Nickelony.Samples.Wpf.Tests;
+namespace Nickelony.CodeKit.Documents.Views.Wpf.Tests;
 
 #endif
 
 [STATestClass]
+#if !AVALONIAEDIT
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif
 public sealed class EditorDocumentViewTests
 {
+	// The view completes each call on the thread that owns the editor, which is the test thread, so the body has finished when the task returns.
+	private static Task RunAsync(Func<Task> body) => body();
+
 	private static readonly TextFileFormat s_format = new(TextEncoding.Utf8, HasBom: false, LineTerminatorStyle.Lf);
 
 	private static DocumentSnapshot Snapshot(string text, long version = 0, DocumentKey? key = null)
@@ -38,7 +44,7 @@ public sealed class EditorDocumentViewTests
 	[TestMethod]
 	public async Task Open_PutsTheSnapshotTextInTheEditor_AndTypingInTheEditorIsPending()
 	{
-		await SampleTestHost.RunAsync(() =>
+		await RunAsync(() =>
 		{
 			var editor = new TextEditor();
 			var view = new EditorDocumentView("view", editor);
@@ -62,7 +68,7 @@ public sealed class EditorDocumentViewTests
 	[TestMethod]
 	public async Task Refresh_ReplacesOnlyTheChangedText_SoTheCaretStays()
 	{
-		await SampleTestHost.RunAsync(() =>
+		await RunAsync(() =>
 		{
 			var editor = new TextEditor();
 			var view = new EditorDocumentView("view", editor);
@@ -84,7 +90,7 @@ public sealed class EditorDocumentViewTests
 	[TestMethod]
 	public async Task AcknowledgeApply_OfAPublicationThatAChangeOfAnotherLineOvertook_KeepsTheCaretWhereTheTypingPutIt()
 	{
-		await SampleTestHost.RunAsync(() =>
+		await RunAsync(() =>
 		{
 			var editor = new TextEditor();
 			var view = new EditorDocumentView("view", editor);
@@ -113,7 +119,7 @@ public sealed class EditorDocumentViewTests
 	[TestMethod]
 	public async Task DeleteLease_MakesTheEditorReadOnlyUntilItIsReleased()
 	{
-		await SampleTestHost.RunAsync(() =>
+		await RunAsync(() =>
 		{
 			var editor = new TextEditor();
 			var view = new EditorDocumentView("view", editor);

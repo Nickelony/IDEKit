@@ -19,6 +19,7 @@ Each folder below is one home. A file that differs by editor engine or UI toolki
 | `AsyncCoordination/` | `Nickelony.Toolkit.AsyncCoordination.Wpf`, `Nickelony.Toolkit.AsyncCoordination.Avalonia` | `AVALONIAASYNCCOORDINATION` |
 | `Commands/` | `Nickelony.Toolkit.Commands.Surface.Wpf`, `Nickelony.Toolkit.Commands.Surface.Avalonia` | `AVALONIACOMMANDS` |
 | `Editor/` | `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `AVALONIAEDIT` |
+| `Editor.Documents.Views/` | `Nickelony.CodeKit.Documents.Views.Wpf`, `Nickelony.CodeKit.Documents.Views.Avalonia` | `AVALONIAEDIT` |
 | `Editor.LanguageFeatures/` | `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `AVALONIAEDIT` |
 | `Editor.Markdown/` | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | `AVALONIAEDIT` |
 | `Editor.TextMate/` | `Nickelony.CodeKit.TextMate.Wpf`, `Nickelony.CodeKit.TextMate.Avalonia` | `AVALONIAEDIT` |

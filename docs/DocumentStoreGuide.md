@@ -852,8 +852,9 @@ A producer that applies changes without format knowledge leaves both format valu
 ## Optional architecture
 
 No editor binding package references the document store, so an editor-only host does not take this package.
-A host that also wants an editor view kept in sync with the store adds `Nickelony.CodeKit.Documents.Views` and
-derives the view from its `DocumentTextViewBase`, which the
+A host that also wants an editor view kept in sync with the store adds `Nickelony.CodeKit.Documents.Views` and, for AvalonEdit or
+AvaloniaEdit, the `EditorDocumentView` of `Nickelony.CodeKit.Documents.Views.Wpf` or `.Avalonia`; another editor control derives
+its view from `DocumentTextViewBase`, which the
 [document views guide](DocumentViewsGuide.md#an-editor-view) covers. The
 [root README](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-notes-and-non-goals)
 states the package boundary.

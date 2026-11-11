@@ -33,13 +33,14 @@
 	<!--
 		Package-boundary guard: no package of the CodeKit, Lsp or Toolkit family may reference the document store package,
 		because Nickelony.CodeKit.Documents.Views is the one package that connects an editor to the store, and only the
-		engine class derived from its DocumentTextViewBase is the host's. Nickelony.CodeKit.Documents.Views references
-		it by design, and test projects are exempt.
+		engine class derived from its DocumentTextViewBase is the host's. Nickelony.CodeKit.Documents.Views and the
+		editor views of its engines (Nickelony.CodeKit.Documents.Views.Wpf and .Avalonia) reach it by design,
+		and test projects are exempt.
 	-->
 	<Target
 		Name="GuardNoDocumentsPackageReferences"
 		AfterTargets="ResolveProjectReferences"
-		Condition="($(MSBuildProjectName.StartsWith('Nickelony.CodeKit.')) or $(MSBuildProjectName.StartsWith('Nickelony.Lsp.')) or $(MSBuildProjectName.StartsWith('Nickelony.Toolkit.'))) and !$(MSBuildProjectName.EndsWith('.Tests')) and '$(MSBuildProjectName)' != 'Nickelony.CodeKit.Documents.Views'"
+		Condition="($(MSBuildProjectName.StartsWith('Nickelony.CodeKit.')) or $(MSBuildProjectName.StartsWith('Nickelony.Lsp.')) or $(MSBuildProjectName.StartsWith('Nickelony.Toolkit.'))) and !$(MSBuildProjectName.EndsWith('.Tests')) and !$(MSBuildProjectName.StartsWith('Nickelony.CodeKit.Documents.Views'))"
 	>
 		<Error
 			Condition="'%(ProjectReference.Filename)' == 'Nickelony.CodeKit.Documents'"

@@ -37,7 +37,7 @@ public sealed class BuildTargetsGuardTests
 			"$(MSBuildProjectName.StartsWith('Nickelony.Lsp.'))",
 			"$(MSBuildProjectName.StartsWith('Nickelony.Toolkit.'))",
 			"!$(MSBuildProjectName.EndsWith('.Tests'))",
-			$"'$(MSBuildProjectName)' != '{ViewsPackage}'",
+			$"!$(MSBuildProjectName.StartsWith('{ViewsPackage}'))",
 		];
 
 		Assert.IsTrue(

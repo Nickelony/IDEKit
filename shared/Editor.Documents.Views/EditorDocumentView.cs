@@ -3,16 +3,27 @@ using Nickelony.CodeKit.Documents.Views;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.Documents.Views.Avalonia;
+
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif
 
-namespace Nickelony.Samples;
+namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
-/// <summary>Shows one document in an editor and keeps the editor text in step with the document store through the view coordinator.</summary>
-internal sealed class EditorDocumentView : DocumentTextViewBase
+#endif // AVALONIAEDIT
+
+/// <summary>
+/// Shows one document in a <see cref="TextEditor"/> and keeps the editor text in step with the document store through the view coordinator.
+/// </summary>
+/// <remarks>
+/// Typing in the editor is a pending edit that the view publishes after the publish delay, and a refresh from the store replaces only the runs
+/// of lines that differ, so the caret, the selection and the scroll position stay on their text. The view runs on the dispatcher of the thread
+/// that owns the editor, and one editor shows one view.
+/// </remarks>
+public sealed class EditorDocumentView : DocumentTextViewBase
 {
 	private readonly TextEditor _editor;
 
@@ -21,23 +32,28 @@ internal sealed class EditorDocumentView : DocumentTextViewBase
 	/// <param name="publishDelay">
 	/// How long typing pauses before the view publishes the editor text, or <see langword="null"/> to publish only when asked.
 	/// </param>
-	internal EditorDocumentView(string viewId, TextEditor editor, TimeSpan? publishDelay = null)
-		: base(viewId, UiDispatcher.From(editor.Dispatcher), publishDelay)
+	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
+	public EditorDocumentView(string viewId, TextEditor editor, TimeSpan? publishDelay = null)
+		: base(viewId, UiDispatcher.From((editor ?? throw new ArgumentNullException(nameof(editor))).Dispatcher), publishDelay)
 	{
 		_editor = editor;
 		_editor.TextChanged += HandleEditorTextChanged;
 	}
 
+	/// <inheritdoc/>
 	protected override bool IsReadOnly
 	{
 		get => _editor.IsReadOnly;
 		set => _editor.IsReadOnly = value;
 	}
 
+	/// <inheritdoc/>
 	protected override string ReadText() => _editor.Text;
 
+	/// <inheritdoc/>
 	protected override void ReplaceText(string text) => _editor.ReplaceContent(text);
 
+	/// <inheritdoc/>
 	protected override void Dispose(bool disposing)
 	{
 		if (disposing)

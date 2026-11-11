@@ -19,9 +19,9 @@ only a document store (a headless server, a tool, a service) adopts `Nickelony.C
 
 This guide covers implementing a view, the result shape, the dispatcher, the blocking policy, delete leases,
 identity changes, views that complete later, reuse and closure, reading documents, applying a language-server edit
-and mirroring documents to a language server. The editor view of the samples,
-[`EditorDocumentView`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/EditorDocumentView.cs),
-derives from the base that [an editor view](#an-editor-view) describes.
+and mirroring documents to a language server. The packages `Nickelony.CodeKit.Documents.Views.Wpf` and
+`Nickelony.CodeKit.Documents.Views.Avalonia` ship `EditorDocumentView`, the editor view over a `TextEditor` of their
+engine, and it derives from the base that [an editor view](#an-editor-view) describes.
 
 A host passes the coordinator the document store and the dispatcher of the thread that owns its views:
 
@@ -105,6 +105,9 @@ public sealed class PreviewView : IDocumentView
   closed meanwhile.
 
 ### An editor view
+
+A host that shows documents in AvalonEdit or AvaloniaEdit takes `EditorDocumentView` from the package of its engine instead of
+writing this class, and a host with another editor control writes it as follows.
 
 An editor view derives from `DocumentTextViewBase`, which implements the view, delete-lease and
 publishing contracts, keeps the synchronized snapshot, the pending edits, the delete leases and the dirty state,

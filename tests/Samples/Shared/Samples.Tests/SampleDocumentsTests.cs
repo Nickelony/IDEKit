@@ -6,12 +6,14 @@ using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Documents.Views.Avalonia;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Documents.Views.Wpf;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.Samples.Wpf.Tests;

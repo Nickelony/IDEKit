@@ -1,0 +1,3 @@
+#nullable enable
+Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView
+Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView.EditorDocumentView(string! viewId, ICSharpCode.AvalonEdit.TextEditor! editor, System.TimeSpan? publishDelay = null) -> void

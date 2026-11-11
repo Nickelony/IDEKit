@@ -1,7 +1,9 @@
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Documents.Views.Avalonia;
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Documents.Views.Wpf;
 #endif
 
 namespace Nickelony.Samples;
