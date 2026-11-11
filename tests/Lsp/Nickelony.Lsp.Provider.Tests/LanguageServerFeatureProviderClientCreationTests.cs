@@ -150,14 +150,14 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 			}
 		);
 
-		Assert.AreEqual(LocalPathComparisonPolicy.CaseSensitive, RequireSpecification(provider).Options.PathComparison);
+		Assert.AreEqual(LocalPathComparisonPolicy.CaseSensitive, RequireSpecification(provider).Options.DocumentIdentity.FileDefault);
 	}
 
 	[TestMethod]
 	public void Constructor_WithoutProviderOptions_HandsThePlatformPathComparisonToTheClient()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.Profile);
-		Assert.AreEqual(LanguageServerFeatureProviderOptions.Default.PathComparison, RequireSpecification(provider).Options.PathComparison);
+		Assert.AreEqual(LanguageServerFeatureProviderOptions.Default.PathComparison, RequireSpecification(provider).Options.DocumentIdentity.FileDefault);
 	}
 
 	[TestMethod]

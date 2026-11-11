@@ -164,7 +164,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// store sets <see cref="LocalPathComparisonPolicy.CaseSensitive"/>, and two paths that differ only by case stay two documents.
 	/// The language-package conventions that compare file extensions follow the platform instead. The provider hands this value to the client
 	/// it creates from a server executable path, which compares its workspace roots and coalesces its diagnostics under it. A client that the host
-	/// built itself takes its own <c>LanguageServerClientOptions.PathComparison</c>, which the host sets to the same value.
+	/// built itself takes its own <c>LanguageServerClientOptions.DocumentIdentity</c>, whose <c>FileDefault</c> the host sets to the same value.
 	/// </remarks>
 	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 

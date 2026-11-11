@@ -14,7 +14,7 @@ public sealed class InitializeParamsBuilderTests
 		LanguageServerClientOptions effectiveOptions = options ?? LanguageServerClientOptions.Default;
 
 		var builder = new InitializeParamsBuilder(
-			roots: WorkspaceRoots.Create(workspaceRootDirectoryPaths, TestPaths.PathComparison),
+			roots: WorkspaceRoots.Create(workspaceRootDirectoryPaths, TestPaths.Identity),
 			initializationOptionsFactory: effectiveOptions.InitializationOptionsFactory,
 			clientCapabilitiesFactory: effectiveOptions.ClientCapabilitiesFactory,
 			hooks: new LanguageServerClientHooks(),

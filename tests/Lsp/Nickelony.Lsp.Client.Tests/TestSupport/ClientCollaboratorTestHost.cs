@@ -40,7 +40,7 @@ internal sealed class ClientCollaboratorTestHost
 			owner: this,
 			hooks: hooks ?? new LanguageServerClientHooks(),
 			options: clientOptions,
-			workspaceRoots: WorkspaceRoots.Create([TestPaths.Root], TestPaths.PathComparison),
+			workspaceRoots: WorkspaceRoots.Create([TestPaths.Root], TestPaths.Identity),
 			transport: transport ?? new StdioLanguageServerTransport("example-language-server.exe"),
 			testHooks: testHooks ?? LanguageServerClientTestHooks.None,
 			serverMessageGate: canAcceptServerMessagesForGeneration,

@@ -232,8 +232,8 @@ document that `SettingsFactory` returns, and `PushSettingsAsync` pushes the curr
 host's settings change. `SettingsFactory` returns a `JsonNode`, so the server receives every member name as
 the document spells it.
 
-Diagnostics coalesce per document URI: a file URI by its normalized local path under
-`LanguageServerClientOptions.PathComparison`, and any other URI by its exact text. Every handler receives its own one-level-deep copy of the diagnostics sequence, while the diagnostic
+Diagnostics coalesce per document URI: a file URI by its normalized local path under the case rule that
+`LanguageServerClientOptions.DocumentIdentity` gives its volume, and any other URI by its exact text. Every handler receives its own one-level-deep copy of the diagnostics sequence, while the diagnostic
 entries and their nested values stay shared and read-only.
 
 The threading, marshaling, and disposal rules for event delivery are in the
@@ -333,13 +333,15 @@ A malformed protocol payload follows a per-feature tolerance policy:
 
 ## Limitations
 
-- **Path identity follows `PathComparison`.** `LanguageServerClientOptions.PathComparison` decides whether two
-  workspace roots are duplicates and whether two diagnostics payloads are for one document.
-  - It defaults to the platform rule (case-insensitive on Windows and macOS, ordinal elsewhere), which is an
-    assumption and not a probe of the volume, so a host on a case-sensitive volume sets
-    `LocalPathComparisonPolicy.CaseSensitive`.
-  - A provider hands the client the comparison of its own options, and a host that builds the client itself passes the
-    same value to both.
+- **Document identity follows `DocumentIdentity`.** `LanguageServerClientOptions.DocumentIdentity`, a
+  `DocumentIdentityPolicy` of `Nickelony.Toolkit.LocalPaths`, decides whether two workspace roots are duplicates and
+  whether two diagnostics payloads are for one document. The [local paths guide](LocalPathsGuide.md#document-identity)
+  owns the rules.
+  - It defaults to the platform rule (case-insensitive on Windows and macOS, ordinal elsewhere) with no declared volume,
+    which is an assumption and not a probe of the volume, so a host on a case-sensitive volume declares the volume in
+    `Volumes` or sets `FileDefault` to `LocalPathComparisonPolicy.CaseSensitive`.
+  - A provider hands the client a policy whose `FileDefault` is the `PathComparison` of its own options, and a host that builds
+    the client itself gives both the same case rule.
 - **Workspace folders are fixed at construction.** Each entry is validated: null, empty, whitespace-only, and
   relative entries are rejected, and so are duplicates, by normalized-path identity. Every entry is advertised
   through `workspace/workspaceFolders`, with the first as the primary `rootUri`, and the client never sends

@@ -114,6 +114,6 @@ internal sealed class DiagnosticsCoalescer
 			return new(connectionGeneration, DiagnosticsDocumentKey.FromUri(parameters.Uri));
 
 		// A payload without a URI has no document identity to coalesce on, so every one gets its own entry.
-		return new(connectionGeneration, new DiagnosticsDocumentKey(false, "diagnostics:" + Interlocked.Increment(ref _fallbackSequence)));
+		return new(connectionGeneration, new DiagnosticsDocumentKey(null, "diagnostics:" + Interlocked.Increment(ref _fallbackSequence)));
 	}
 }

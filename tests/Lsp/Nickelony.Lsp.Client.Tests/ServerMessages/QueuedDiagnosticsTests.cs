@@ -20,7 +20,7 @@ public sealed class QueuedDiagnosticsTests
 		bool deliveredAny = QueuedDiagnostics.DeliverPending(
 			pending,
 			static _ => true,
-			(key, queued) => delivered.Add(key.Value + ":" + ServerMessageTestHelpers.FirstMessage(queued.Parameters))
+			(key, queued) => delivered.Add(key.Text + ":" + ServerMessageTestHelpers.FirstMessage(queued.Parameters))
 		);
 
 		Assert.IsTrue(deliveredAny);
@@ -38,7 +38,7 @@ public sealed class QueuedDiagnosticsTests
 		pending[s_firstDocument] = Queued(1, "stale");
 		pending[s_secondDocument] = Queued(2, "current");
 
-		bool deliveredAny = QueuedDiagnostics.DeliverPending(pending, static generation => generation == 2, (key, _) => delivered.Add(key.Value));
+		bool deliveredAny = QueuedDiagnostics.DeliverPending(pending, static generation => generation == 2, (key, _) => delivered.Add(key.Text));
 
 		Assert.IsTrue(deliveredAny);
 		Assert.IsEmpty(pending);

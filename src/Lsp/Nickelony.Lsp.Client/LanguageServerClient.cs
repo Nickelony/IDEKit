@@ -139,7 +139,8 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	/// <param name="workspaceRootDirectoryPaths">
 	/// The workspace root directories to host, or an empty list for a folderless session. The first entry is the primary
 	/// root published as the initialize <c>rootUri</c>; every entry is advertised as a workspace folder in the caller's order. Entries may be nested;
-	/// duplicates are rejected by comparing normalized paths under <see cref="LanguageServerClientOptions.PathComparison"/>.
+	/// duplicates are rejected by comparing normalized paths under <see cref="LanguageServerClientOptions.DocumentIdentity"/>, which applies the case
+	/// rule of the volume of each root.
 	/// </param>
 	/// <param name="transport">
 	/// The transport that opens each connection, for example a <see cref="StdioLanguageServerTransport"/> that launches the server executable.
@@ -188,7 +189,7 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 			owner: this,
 			hooks: hooks ?? new LanguageServerClientHooks(),
 			options: clientOptions,
-			workspaceRoots: WorkspaceRoots.Create(workspaceRootDirectoryPaths, clientOptions.PathComparison),
+			workspaceRoots: WorkspaceRoots.Create(workspaceRootDirectoryPaths, clientOptions.DocumentIdentity),
 			transport,
 			testHooks: testHooks ?? LanguageServerClientTestHooks.None,
 			serverMessageGate,

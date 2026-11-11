@@ -18,6 +18,9 @@ internal static class TestPaths
 	/// <summary>The path comparison that the defaults of the components under test use, which the tests build their inputs under.</summary>
 	internal static LocalPathComparisonPolicy PathComparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 
+	/// <summary>The document identity that the defaults of the components under test use, with the case rule of <see cref="PathComparison"/>.</summary>
+	internal static DocumentIdentityPolicy Identity { get; } = new() { FileDefault = PathComparison };
+
 	/// <summary>Returns the path of <paramref name="fileName"/> inside the synthetic <c>Scripts</c> folder of <see cref="Root"/>.</summary>
 	/// <param name="fileName">The file name, for example <c>first.ext</c>.</param>
 	/// <returns>An absolute path below <see cref="Root"/>.</returns>

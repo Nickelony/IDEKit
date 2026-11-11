@@ -124,7 +124,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task DiagnosticsCoalescer_UnderACaseSensitivePathComparison_KeepsFileUrisThatDifferOnlyByCaseApart()
+	public async Task DiagnosticsCoalescer_UnderACaseSensitiveIdentityPolicy_KeepsFileUrisThatDifferOnlyByCaseApart()
 	{
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
@@ -133,7 +133,7 @@ public sealed partial class LanguageServerClientTests
 
 			options: s_defaultClientOptions with
 			{
-				PathComparison = LocalPathComparisonPolicy.CaseSensitive,
+				DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
 			},
 
 			logger: null,
@@ -169,7 +169,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task DiagnosticsCoalescer_UnderACaseInsensitivePathComparison_CoalescesFileUrisThatDifferOnlyByCase()
+	public async Task DiagnosticsCoalescer_UnderACaseInsensitiveIdentityPolicy_CoalescesFileUrisThatDifferOnlyByCase()
 	{
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
@@ -178,7 +178,7 @@ public sealed partial class LanguageServerClientTests
 
 			options: s_defaultClientOptions with
 			{
-				PathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+				DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive },
 			},
 
 			logger: null,
@@ -734,7 +734,7 @@ public sealed partial class LanguageServerClientTests
 
 		// Dispatching directly reaches the subscriber synchronously, so the second payload is deterministically
 		// pending (the busy subscription can only pick it up after the first handler returns) before disposal.
-		var diagnosticsKey = new DiagnosticsDocumentKey(false, documentKey);
+		var diagnosticsKey = DiagnosticsDocumentKey.FromUri(documentKey);
 
 		client.Composition.Subscribers.InvokeDiagnosticsPublished(diagnosticsKey, CreateDiagnosticsParameters(documentKey, "First warning."));
 		await handlerEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);

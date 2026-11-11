@@ -241,7 +241,7 @@ public sealed class DiagnosticsCoalescerTests
 
 			forward: (key, _) =>
 			{
-				forwardedDocuments[key.Value] = 0;
+				forwardedDocuments[key.Text] = 0;
 				Interlocked.Increment(ref forwardedCount);
 			},
 

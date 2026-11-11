@@ -56,14 +56,14 @@ Nickelony.Lsp.Client.LanguageServerClientOptions.ClientCapabilitiesFactory.get -
 Nickelony.Lsp.Client.LanguageServerClientOptions.ClientCapabilitiesFactory.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.DisposeWaitTimeout.get -> System.TimeSpan
 Nickelony.Lsp.Client.LanguageServerClientOptions.DisposeWaitTimeout.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.DocumentIdentity.get -> Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy!
+Nickelony.Lsp.Client.LanguageServerClientOptions.DocumentIdentity.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.Equals(Nickelony.Lsp.Client.LanguageServerClientOptions? other) -> bool
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, object?>!
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsFactory.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeRequestTimeout.get -> System.TimeSpan
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeRequestTimeout.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.LanguageServerClientOptions() -> void
-Nickelony.Lsp.Client.LanguageServerClientOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
-Nickelony.Lsp.Client.LanguageServerClientOptions.PathComparison.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.get -> bool
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.ServerOutput.get -> Nickelony.Lsp.Client.LanguageServerOutputOptions!

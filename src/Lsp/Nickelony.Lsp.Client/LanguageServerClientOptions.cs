@@ -195,16 +195,17 @@ public sealed record LanguageServerClientOptions
 	public bool RequireTextDocumentSynchronization { get; init; } = true;
 
 	/// <summary>
-	/// The comparison that decides whether two local paths identify one workspace root or one document;
-	/// defaults to <see cref="LocalPathComparisonPolicy.ForCurrentPlatform"/>.
+	/// The policy that decides whether two spellings of a URI identify one workspace root or one document; defaults to a policy with the case rule
+	/// of the current platform and no declared volume.
 	/// </summary>
 	/// <remarks>
-	/// The client rejects a duplicate workspace root and coalesces the diagnostics payloads of a document under this value, so a host
-	/// with a case-sensitive volume sets <see cref="LocalPathComparisonPolicy.CaseSensitive"/> and two paths that differ only by case stay two.
-	/// A provider that creates its client hands it the <c>PathComparison</c> of its own options. A host that builds the client itself passes
-	/// the same value to the client and to the provider, so the two agree on which paths are one document.
+	/// The client rejects a duplicate workspace root and coalesces the diagnostics payloads of a document
+	/// under this value, so a host with a case-sensitive volume declares it in <see cref="DocumentIdentityPolicy.Volumes"/> and two paths that differ
+	/// only by case on it stay two. A provider that creates its client hands it a policy whose <see cref="DocumentIdentityPolicy.FileDefault"/>
+	/// is the <c>PathComparison</c> of its own options. A host that builds the client itself gives the client and the provider the same case rule,
+	/// so the two agree on which paths are one document.
 	/// </remarks>
-	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;
+	public DocumentIdentityPolicy DocumentIdentity { get; init; } = new();
 
 	/// <summary>
 	/// The bounds on what the server can make the client buffer or log; defaults to <see cref="LanguageServerOutputOptions.Default"/>.

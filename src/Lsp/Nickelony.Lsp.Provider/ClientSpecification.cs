@@ -23,7 +23,7 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 			SettingsFactory = profile.Hooks.SettingsFactory,
 			ClientCapabilitiesFactory = _ => LanguageServerClientCapabilitiesBuilder.Build(profile.ClientCapabilities),
 			InitializationOptionsFactory = _ => profile.Hooks.InitializationOptionsFactory(),
-			PathComparison = tunables.PathComparison,
+			DocumentIdentity = new DocumentIdentityPolicy { FileDefault = tunables.PathComparison },
 			ServerOutput = tunables.ServerOutput,
 		};
 

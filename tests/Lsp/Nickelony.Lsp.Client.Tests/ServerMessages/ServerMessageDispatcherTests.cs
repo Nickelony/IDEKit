@@ -237,7 +237,7 @@ public sealed class ServerMessageDispatcherTests
 
 			invokeDiagnosticsPublished: (key, _) =>
 			{
-				deliveredDocuments[key.Value] = 0;
+				deliveredDocuments[key.Text] = 0;
 				Interlocked.Increment(ref deliveredCount);
 			},
 
@@ -306,7 +306,7 @@ public sealed class ServerMessageDispatcherTests
 				invokeDiagnosticRefreshRequested: () => Events.Enqueue("refresh"),
 
 				invokeDiagnosticsPublished: (documentKey, parameters) =>
-					Events.Enqueue("diagnostics:" + documentKey.Value + ":" + ServerMessageTestHelpers.FirstMessage(parameters)),
+					Events.Enqueue("diagnostics:" + documentKey.Text + ":" + ServerMessageTestHelpers.FirstMessage(parameters)),
 
 				documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
 				lifetimeToken

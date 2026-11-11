@@ -37,9 +37,9 @@ a `with` expression; each property validates its value when it is assigned and t
 tracked documents, the per-document lanes and request keys, the pending closes, and the workspace
 change buffers all take it from the options. A host with a case-sensitive store sets
 `LocalPathComparisonPolicy.CaseSensitive`, because the platform default is an operating-system assumption, not
-a probe of the volume. The provider hands the value to the client it creates, which rejects duplicate workspace roots
-and coalesces its diagnostics payloads under it. A host that builds the client itself sets
-`LanguageServerClientOptions.PathComparison` to the same value.
+a probe of the volume. The provider hands the value to the client it creates as the `FileDefault` of the client's
+`DocumentIdentity`, and the client rejects duplicate workspace roots and coalesces its diagnostics payloads under it.
+A host that builds the client itself sets `FileDefault` of `LanguageServerClientOptions.DocumentIdentity` to the same value.
 
 `FileUriAuthority` decides what a server's `file://server/share/...` URI becomes. The default `LocalOnly` drops the
 definition, reference, workspace symbol or edit target that names it, so a host never receives a path on another

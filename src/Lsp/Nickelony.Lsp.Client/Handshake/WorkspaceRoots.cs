@@ -24,20 +24,30 @@ internal sealed class WorkspaceRoots
 
 	/// <summary>Normalizes the host's root directory paths and derives the workspace folders for them.</summary>
 	/// <param name="workspaceRootDirectoryPaths">The host's root directories, or an empty list for a folderless session.</param>
-	/// <param name="pathComparison">The comparison that decides whether two roots are duplicates.</param>
+	/// <param name="identity">The policy that decides whether two roots are duplicates, by the case rule of the volume that holds them.</param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="workspaceRootDirectoryPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative, or duplicate entry.
 	/// </exception>
 	/// <exception cref="NotSupportedException">A root uses a path form the host cannot normalize.</exception>
 	/// <exception cref="PathTooLongException">A root exceeds the host path-length limit.</exception>
-	internal static WorkspaceRoots Create(IReadOnlyList<string> workspaceRootDirectoryPaths, LocalPathComparisonPolicy pathComparison)
+	internal static WorkspaceRoots Create(IReadOnlyList<string> workspaceRootDirectoryPaths, DocumentIdentityPolicy identity)
 	{
-		string[] normalizedPaths = [.. LocalPath.NormalizeRoots(workspaceRootDirectoryPaths, pathComparison, nameof(workspaceRootDirectoryPaths))];
+		// The list validates every entry and rejects an exact repeat; the policy then rejects the roots that one volume treats as one folder.
+		string[] normalizedPaths =
+		[
+			.. LocalPath.NormalizeRoots(workspaceRootDirectoryPaths, LocalPathComparisonPolicy.CaseSensitive, nameof(workspaceRootDirectoryPaths)),
+		];
 
 		var folders = new WorkspaceFolder[normalizedPaths.Length];
+		var seen = new HashSet<DocumentUri>(identity.Comparer);
 
 		for (int i = 0; i < normalizedPaths.Length; i++)
+		{
+			if (!seen.Add(DocumentUri.FromLocalPath(normalizedPaths[i])))
+				throw new ArgumentException($"The root folder list contains the duplicate path '{normalizedPaths[i]}'.", nameof(workspaceRootDirectoryPaths));
+
 			folders[i] = new WorkspaceFolder(FileUriConversion.FromPath(normalizedPaths[i]), GetFolderName(normalizedPaths[i]));
+		}
 
 		return new WorkspaceRoots(Array.AsReadOnly(normalizedPaths), Array.AsReadOnly(folders));
 	}
