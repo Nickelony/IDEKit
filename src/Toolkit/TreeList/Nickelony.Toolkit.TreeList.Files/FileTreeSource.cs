@@ -11,8 +11,8 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// The source reports a change to its tree in two ways. <see cref="NotifyFoldersChanged"/> tells it about the work
 /// of the tree itself, which it remembers for a moment so the watcher's echo of the same change, heard once, reloads nothing. The watcher started
 /// by <see cref="StartWatching"/> reports every other change, and the source reloads the folders that changed; a reload keeps the expand state,
-/// the selection and the focus of the items that survive. With compact folders on, a change also reloads the folders above it, because a new sibling
-/// splits a compact row.
+/// the selection and the focus of the items that survive. With compact folders on, a change also reloads the folder above the compact chain
+/// that holds it, because a new sibling splits a compact row.
 /// </para>
 /// <para>
 /// The event may be raised on any thread; give the controller a dispatcher so it applies the change on the UI thread.
@@ -31,6 +31,8 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 	private IFileWatcher? _watcher;
 	private IFileWatcher? _starting;
+
+	private IReadOnlyList<FileTreeItem>? _rootListing;
 
 	private bool _isDisposed;
 
@@ -100,7 +102,29 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	}
 
 	/// <inheritdoc/>
-	public IReadOnlyList<FileTreeItem> GetRoots() => _options.ShowRoot ? [RootItem] : Map(ReadVisibleOrNothing(RootFolderPath));
+	/// <remarks>
+	/// The first call lists the root folder. Every later call answers from the listing that the last change of the root folder read, on the thread
+	/// of that change, so the controller that reacts to the change on the UI thread reads no disk.
+	/// </remarks>
+	public IReadOnlyList<FileTreeItem> GetRoots()
+	{
+		if (_options.ShowRoot)
+			return [RootItem];
+
+		lock (_syncRoot)
+		{
+			if (_rootListing is { } cached)
+				return cached;
+		}
+
+		IReadOnlyList<FileTreeItem> loaded = Map(ReadVisibleOrNothing(RootFolderPath));
+
+		lock (_syncRoot)
+		{
+			_rootListing ??= loaded;
+			return _rootListing;
+		}
+	}
 
 	/// <inheritdoc/>
 	public bool HasChildren(FileTreeItem item)
@@ -198,7 +222,7 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	public void Refresh(string? folderPath = null)
 	{
 		if (folderPath is null)
-			ItemsChanged?.Invoke(this, new ItemsChangedEventArgs<string>());
+			ReloadRootListing();
 		else
 			InvalidateFolders([folderPath]);
 	}
@@ -327,27 +351,59 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 		foreach (string folder in folders)
 		{
-			if (!LocalPath.TryNormalize(folder, out string path) || !LocalPath.IsDirectoryOrDescendant(path, RootFolderPath, _options.PathComparison))
+			if (!LocalPath.TryNormalize(folder, out string path) || !IsInRoot(path))
 				continue;
 
-			// A new sibling splits a compact row, and the row is keyed by its deepest folder, so the folders above reload too.
-			string? current = path;
+			_ = targets.Add(path);
 
-			while (current is not null && LocalPath.IsDirectoryOrDescendant(current, RootFolderPath, _options.PathComparison))
-			{
-				if (!targets.Add(current) || !_options.CompactFolders || KeyComparer.Equals(current, RootFolderPath))
-					break;
-
-				current = Path.GetDirectoryName(current);
-			}
+			if (_options.CompactFolders && FindListingAboveChain(path) is { } listing)
+				_ = targets.Add(listing);
 		}
 
 		foreach (string target in targets)
 		{
-			bool isTopLevelListing = !_options.ShowRoot && KeyComparer.Equals(target, RootFolderPath);
-			ItemsChanged?.Invoke(this, isTopLevelListing ? new ItemsChangedEventArgs<string>() : new ItemsChangedEventArgs<string>(target));
+			if (!_options.ShowRoot && KeyComparer.Equals(target, RootFolderPath))
+				ReloadRootListing();
+			else
+				ItemsChanged?.Invoke(this, new ItemsChangedEventArgs<string>(target));
 		}
 	}
+
+	// The top-level listing has no key, so its change is a reset; the listing is read here, on the thread of the change, for the controller to find.
+	private void ReloadRootListing()
+	{
+		if (!_options.ShowRoot)
+		{
+			IReadOnlyList<FileTreeItem> loaded = Map(ReadVisibleOrNothing(RootFolderPath));
+
+			lock (_syncRoot)
+				_rootListing = loaded;
+		}
+
+		ItemsChanged?.Invoke(this, new ItemsChangedEventArgs<string>());
+	}
+
+	// A change in a folder can start or end a compact chain, and the row that holds the folder is keyed by the deepest folder of its chain. The
+	// listing that changes is the folder above the top of the chain, which is found by walking up while a folder holds only the folder below.
+	private string? FindListingAboveChain(string folderPath)
+	{
+		string current = folderPath;
+
+		while (!KeyComparer.Equals(current, RootFolderPath) && Path.GetDirectoryName(current) is { } parent && IsInRoot(parent))
+		{
+			if (KeyComparer.Equals(parent, RootFolderPath) || !HoldsOnly(parent, current))
+				return parent;
+
+			current = parent;
+		}
+
+		return null;
+	}
+
+	private bool HoldsOnly(string folderPath, string childFolderPath) =>
+		ReadVisibleOrNothing(folderPath) is [{ IsDirectory: true } only] && KeyComparer.Equals(only.Path, childFolderPath);
+
+	private bool IsInRoot(string path) => LocalPath.IsDirectoryOrDescendant(path, RootFolderPath, _options.PathComparison);
 
 	private List<FileTreeEntry> ReadVisible(string folderPath)
 	{

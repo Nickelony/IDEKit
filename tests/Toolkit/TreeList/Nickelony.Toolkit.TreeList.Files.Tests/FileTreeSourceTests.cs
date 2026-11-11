@@ -146,20 +146,83 @@ public sealed class FileTreeSourceTests
 	}
 
 	[TestMethod]
-	public void NotifyFoldersChanged_ReloadsTheFolderAndTheCompactRowsAboveIt()
+	public void NotifyFoldersChanged_InsideACompactChain_ReloadsTheFolderAndTheListingAboveTheChain()
 	{
+		_ = _tree.AddFile("a/b/c.txt");
+
 		using FileTreeSource source = CreateSource();
 		List<ItemsChangedEventArgs<string>> changes = [];
-		source.ItemsChanged += (_, e) => changes.Add(e);
 
+		source.ItemsChanged += (_, e) => changes.Add(e);
 		source.NotifyFoldersChanged([_tree.PathOf("a/b")], [_tree.PathOf("a/b/c.txt")], []);
 
-		CollectionAssert.AreEquivalent(
-			new[] { _tree.PathOf("a/b"), _tree.PathOf("a") },
+		CollectionAssert.AreEqual(
+			new[] { _tree.PathOf("a/b") },
 			changes.Where(change => change.Kind == TreeListChangeKind.Invalidated).Select(change => change.Key).ToArray()
 		);
 
-		Assert.IsTrue(changes.Any(change => change.Kind == TreeListChangeKind.Reset), "The top-level listing reloads for the root.");
+		Assert.IsTrue(changes.Any(change => change.Kind == TreeListChangeKind.Reset), "The chain starts at the top level, so the root listing reloads.");
+	}
+
+	[TestMethod]
+	public void NotifyFoldersChanged_DeepInATreeThatIsNotCompact_ReloadsTheFolderAndItsParentOnly()
+	{
+		_ = _tree.AddFile("src/main/java/App.java");
+
+		_ = _tree.AddFolder("src/main/res");
+		_ = _tree.AddFolder("src/test");
+		_ = _tree.AddFolder("docs");
+
+		using FileTreeSource source = CreateSource();
+		List<string> reloaded = [];
+
+		source.ItemsChanged += (_, e) => reloaded.Add(e.Kind == TreeListChangeKind.Reset ? "<root>" : e.Key);
+		source.NotifyFoldersChanged([_tree.PathOf("src/main/java")], [_tree.PathOf("src/main/java/Util.java")], []);
+
+		CollectionAssert.AreEquivalent(new[] { _tree.PathOf("src/main/java"), _tree.PathOf("src/main") }, reloaded);
+	}
+
+	[TestMethod]
+	public void NotifyFoldersChanged_OfTheTopLevel_ReadsTheRootListingBeforeTheResetSoTheControllerReadsNothing()
+	{
+		_ = _tree.AddFile("a/b/c.txt");
+
+		using FileTreeSource source = CreateSource();
+
+		IReadOnlyList<FileTreeItem> first = source.GetRoots();
+		IReadOnlyList<FileTreeItem>? listedByReset = null;
+
+		int readsDuringReset = -1;
+
+		source.ItemsChanged += (_, _) =>
+		{
+			int before = _tree.ReadCount;
+
+			listedByReset = source.GetRoots();
+
+			readsDuringReset = _tree.ReadCount - before;
+		};
+
+		_ = _tree.AddFile("z.txt");
+		source.NotifyFoldersChanged([_tree.Root], [_tree.PathOf("z.txt")], []);
+
+		Assert.AreEqual(0, readsDuringReset);
+		Assert.AreEqual(2, listedByReset?.Count);
+		Assert.HasCount(1, first);
+	}
+
+	[TestMethod]
+	public void GetRoots_AfterRefresh_ListsWhatTheDiskHoldsNow()
+	{
+		_ = _tree.AddFile("a.txt");
+
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
+		Assert.HasCount(1, source.GetRoots());
+
+		_ = _tree.AddFile("b.txt");
+		source.Refresh();
+
+		Assert.HasCount(2, source.GetRoots());
 	}
 
 	[TestMethod]

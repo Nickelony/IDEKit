@@ -7,6 +7,7 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 	private readonly LocalPathComparisonPolicy _comparison;
 
 	private long _clock;
+	private int _readCount;
 
 	public FakeWritableFileTree(string root, bool ignoreCase = false)
 	{
@@ -20,6 +21,9 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 	public string Root { get; }
 
 	public List<string> Log { get; } = [];
+
+	/// <summary>How many times a folder was listed, which shows whether a call touched the disk.</summary>
+	public int ReadCount => Volatile.Read(ref _readCount);
 
 	/// <summary>Makes an operation fail: it receives the verb and the path, and returns whether to throw an <see cref="IOException"/>.</summary>
 	public Func<string, string, bool>? FailWhen { get; set; }
@@ -54,6 +58,8 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 
 	public IReadOnlyList<FileTreeEntry> ReadFolder(string folderPath)
 	{
+		_ = Interlocked.Increment(ref _readCount);
+
 		string folder = LocalPath.Normalize(folderPath);
 
 		if (!_entries.TryGetValue(folder, out Entry? entry) || !entry.IsDirectory)
