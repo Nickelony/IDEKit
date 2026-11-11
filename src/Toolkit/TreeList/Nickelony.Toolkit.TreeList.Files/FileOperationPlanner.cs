@@ -193,11 +193,15 @@ public sealed class FileOperationPlanner
 	/// <param name="targetFolder">The folder that receives them.</param>
 	/// <param name="effect"><see cref="TransferEffects.Copy"/> copies and any other effect moves.</param>
 	/// <param name="resolutions">
-	/// What happens to the item that lands on an existing one, by the path of that item; an item with no entry keeps both.
+	/// What happens to each item that lands on an existing one, by the path of the item that moves or copies; an item with no entry keeps both.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="sourcePaths"/> or <paramref name="targetFolder"/> is <see langword="null"/>.
 	/// </exception>
+	/// <remarks>
+	/// An item whose name an earlier item of the same call already takes keeps both, whatever its resolution says, because overwriting would destroy
+	/// that earlier item.
+	/// </remarks>
 	public FileOperationPlan PlanTransfer(
 		IReadOnlyList<string> sourcePaths,
 		string targetFolder,
@@ -240,8 +244,12 @@ public sealed class FileOperationPlanner
 			{
 				FileConflictPolicy policy = FileConflictPolicy.KeepBoth;
 
-				if (!sameFolder && resolutions is not null && resolutions.TryGetValue(entry.Path, out FileConflictPolicy resolved))
+				if (!sameFolder && resolutions is not null && resolutions.TryGetValue(source, out FileConflictPolicy resolved))
 					policy = resolved;
+
+				// An earlier item of this call lands on the name already, and overwriting would destroy it.
+				if (policy == FileConflictPolicy.Overwrite && planned.Contains(Combine(targetFolder, name)))
+					policy = FileConflictPolicy.KeepBoth;
 
 				if (policy == FileConflictPolicy.Skip)
 					continue;

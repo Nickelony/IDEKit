@@ -248,6 +248,29 @@ public sealed class FileOperationServiceTests
 	}
 
 	[TestMethod]
+	public async Task TransferAsync_WithOverwriteForTwoItemsOfOneName_LosesNeitherOfThem()
+	{
+		ScriptedConflictResolver resolver = new(FileConflictPolicy.Overwrite);
+		FileOperationService service = CreateService(resolver);
+
+		string first = _tree.AddFile("x/a.txt", length: 1);
+		string second = _tree.AddFile("y/a.txt", length: 2);
+		string target = _tree.AddFolder("t");
+
+		_ = _tree.AddFile("t/a.txt", length: 3);
+
+		FileOperationResult result = await service.TransferAsync(sourcePaths: [first, second], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.HasCount(2, resolver.Asked[0]);
+
+		CollectionAssert.AreEqual(new[] { "t", "t/a copy.txt", "t/a.txt", "x", "y" }, _tree.Paths().ToArray());
+
+		Assert.AreEqual(1, _tree.GetFileLength(_tree.PathOf("t/a.txt")));
+		Assert.AreEqual(2, _tree.GetFileLength(_tree.PathOf("t/a copy.txt")));
+	}
+
+	[TestMethod]
 	public async Task DeleteAsync_DeletesPermanentlyAndEmptiesTheHistory()
 	{
 		FileOperationService service = CreateService();

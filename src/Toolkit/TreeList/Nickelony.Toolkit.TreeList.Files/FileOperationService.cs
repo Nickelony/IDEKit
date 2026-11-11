@@ -95,7 +95,7 @@ public sealed class FileOperationService
 			resolutions = new Dictionary<string, FileConflictPolicy>(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
 
 			for (int index = 0; index < conflicts.Count; index++)
-				resolutions[conflicts[index].DestinationPath] = answers[index];
+				resolutions[conflicts[index].SourcePath] = answers[index];
 		}
 
 		return await RunAsync(Planner.PlanTransfer(sourcePaths, targetFolder, effect, resolutions), cancellationToken).ConfigureAwait(false);

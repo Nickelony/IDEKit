@@ -143,8 +143,9 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 - **The folders that changed are reported.** `FoldersChanged` carries a `FoldersChangedEventArgs` with the folders an
   operation touched, on the thread that ran it, so a second view of a folder reloads it.
 - **A move or copy settles conflicts once.** `FileOperationService` collects the items that land on existing ones and
-  asks the `IFileConflictResolver` a single time; the answer is to keep both under the next free name, skip, overwrite or
-  cancel. A folder is never moved or copied into itself, and a move into the folder the item is in changes nothing.
+  asks the `IFileConflictResolver` a single time; the answer, given per item, is to keep both under the next free name,
+  skip, overwrite or cancel. Two items of one name never overwrite each other: the second keeps both, whatever its answer.
+  A folder is never moved or copied into itself, and a move into the folder the item is in changes nothing.
 - **A document store joins through a participant.** `IFileOperationParticipant` sees each step before and after it
   runs and can refuse it, so an editor host keeps open documents in step with a rename and keeps unsaved ones from a delete,
   without this package knowing the store.

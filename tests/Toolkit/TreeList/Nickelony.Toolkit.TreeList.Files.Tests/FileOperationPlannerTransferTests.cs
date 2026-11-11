@@ -117,12 +117,12 @@ public sealed class FileOperationPlannerTransferTests
 	{
 		string a = _tree.AddFile("a.txt");
 		string target = _tree.AddFolder("target");
-		string existing = _tree.AddFile("target/a.txt");
 
+		_ = _tree.AddFile("target/a.txt");
 		_ = _tree.AddFile("target/a copy.txt");
 
 		FileOperationPlan plan = CreatePlanner()
-			.PlanTransfer(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, resolutions: new Dictionary<string, FileConflictPolicy> { [existing] = FileConflictPolicy.KeepBoth });
+			.PlanTransfer(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, resolutions: new Dictionary<string, FileConflictPolicy> { [a] = FileConflictPolicy.KeepBoth });
 
 		Assert.AreEqual(_tree.PathOf("target/a copy 2.txt"), plan.Steps[0].Path);
 	}
@@ -147,10 +147,11 @@ public sealed class FileOperationPlannerTransferTests
 		string a = _tree.AddFile("a.txt");
 		string b = _tree.AddFile("b.txt");
 		string target = _tree.AddFolder("target");
-		string existing = _tree.AddFile("target/a.txt");
+
+		_ = _tree.AddFile("target/a.txt");
 
 		FileOperationPlan plan = CreatePlanner()
-			.PlanTransfer(sourcePaths: [a, b], targetFolder: target, effect: TransferEffects.Move, resolutions: new Dictionary<string, FileConflictPolicy> { [existing] = FileConflictPolicy.Skip });
+			.PlanTransfer(sourcePaths: [a, b], targetFolder: target, effect: TransferEffects.Move, resolutions: new Dictionary<string, FileConflictPolicy> { [a] = FileConflictPolicy.Skip });
 
 		Assert.HasCount(1, plan.Steps);
 		Assert.AreEqual(b, plan.Steps[0].SourcePath);
@@ -161,13 +162,71 @@ public sealed class FileOperationPlannerTransferTests
 	{
 		string a = _tree.AddFile("a.txt");
 		string target = _tree.AddFolder("target");
-		string existing = _tree.AddFile("target/a.txt");
+
+		_ = _tree.AddFile("target/a.txt");
 
 		FileOperationPlan plan = CreatePlanner()
-			.PlanTransfer(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, resolutions: new Dictionary<string, FileConflictPolicy> { [existing] = FileConflictPolicy.Overwrite });
+			.PlanTransfer(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, resolutions: new Dictionary<string, FileConflictPolicy> { [a] = FileConflictPolicy.Overwrite });
 
 		Assert.IsTrue(plan.Steps[0].Overwrite);
 		Assert.IsFalse(plan.IsReversible);
+	}
+
+	[TestMethod]
+	public void PlanTransfer_WithOverwriteForTwoItemsOfOneName_ReplacesTheExistingItemOnlyOnce()
+	{
+		string first = _tree.AddFile("x/a.txt");
+		string second = _tree.AddFile("y/a.txt");
+		string target = _tree.AddFolder("t");
+
+		_ = _tree.AddFile("t/a.txt");
+
+		FileOperationPlan plan = CreatePlanner()
+			.PlanTransfer(
+				sourcePaths: [first, second],
+				targetFolder: target,
+				effect: TransferEffects.Move,
+				resolutions: new Dictionary<string, FileConflictPolicy> { [first] = FileConflictPolicy.Overwrite, [second] = FileConflictPolicy.Overwrite }
+			);
+
+		CollectionAssert.AreEqual(new[] { _tree.PathOf("t/a.txt"), _tree.PathOf("t/a copy.txt") }, plan.Steps.Select(step => step.Path).ToArray());
+		CollectionAssert.AreEqual(new[] { true, false }, plan.Steps.Select(step => step.Overwrite).ToArray());
+	}
+
+	[TestMethod]
+	public void PlanTransfer_AnswersEachItemOfOneNameOnItsOwn()
+	{
+		string first = _tree.AddFile("x/a.txt");
+		string second = _tree.AddFile("y/a.txt");
+		string target = _tree.AddFolder("t");
+
+		_ = _tree.AddFile("t/a.txt");
+
+		FileOperationPlan plan = CreatePlanner()
+			.PlanTransfer(
+				sourcePaths: [first, second],
+				targetFolder: target,
+				effect: TransferEffects.Move,
+				resolutions: new Dictionary<string, FileConflictPolicy> { [first] = FileConflictPolicy.Skip, [second] = FileConflictPolicy.Overwrite }
+			);
+
+		Assert.HasCount(1, plan.Steps);
+		Assert.AreEqual(second, plan.Steps[0].SourcePath);
+		Assert.IsTrue(plan.Steps[0].Overwrite);
+	}
+
+	[TestMethod]
+	public void FindTransferConflicts_ReportsEachItemOfOneNameWithItsOwnSource()
+	{
+		string first = _tree.AddFile("x/a.txt");
+		string second = _tree.AddFile("y/a.txt");
+		string target = _tree.AddFolder("t");
+
+		_ = _tree.AddFile("t/a.txt");
+
+		IReadOnlyList<FileConflict> conflicts = CreatePlanner().FindTransferConflicts([first, second], target, isCopy: false);
+
+		CollectionAssert.AreEqual(new[] { first, second }, conflicts.Select(conflict => conflict.SourcePath).ToArray());
 	}
 
 	[TestMethod]
@@ -175,10 +234,11 @@ public sealed class FileOperationPlannerTransferTests
 	{
 		string a = _tree.AddFile("a");
 		string target = _tree.AddFolder("target");
-		string existing = _tree.AddFolder("target/a");
+
+		_ = _tree.AddFolder("target/a");
 
 		FileOperationPlan plan = CreatePlanner()
-			.PlanTransfer(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, resolutions: new Dictionary<string, FileConflictPolicy> { [existing] = FileConflictPolicy.Overwrite });
+			.PlanTransfer(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, resolutions: new Dictionary<string, FileConflictPolicy> { [a] = FileConflictPolicy.Overwrite });
 
 		Assert.IsTrue(plan.IsRefused);
 	}
