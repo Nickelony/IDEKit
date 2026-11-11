@@ -130,13 +130,14 @@ Lsp:
   tracked document by its `DocumentUri`, so a split view and a preview join an untitled document; `30fe075a`: the samples get
   New file, Save as and the question on closing an unsaved untitled tab, and PROVIDER-18 is closed). The live drive of both sample
   heads ran through the window and its keys; the agent bridge was not driven, because its approval question needs a person.
-- [ ] **1.2 (CLIENT-27)** The typed per-feature request facade.
-- [ ] **1.3 (CLIENT-4, CLIENT-8)** Model the optional protocol members and the initialize payload extension
-  seam.
+- [x] **1.2 (CLIENT-27)** The typed per-feature request facade. Status: `4ea9d37e4` (the typed methods) and
+  `7e91f7c61` (the provider sends through them).
+- [x] **1.3 (CLIENT-4, CLIENT-8)** Model the optional protocol members and the initialize payload extension
+  seam. Status: `d87f6714a` (CLIENT-4), `7324f2857` and `c6406b053` (CLIENT-8).
 - [x] **1.4 (ABS-2, ABS-3, ABS-5)** Formatting options extension; rename validation with `prepareRename` and a
   rename preview (D6); capability flags for the features the snapshot lacks. Status: `6314b8a5` (ABS-2),
   `39c1944d` (ABS-5), `3421d9c3` (ABS-3; the preview is a model, no UI).
-- [ ] **1.5 (LUA-2)** Structured startup-failure data instead of library-authored copy.
+- [x] **1.5 (LUA-2)** Structured startup-failure data instead of library-authored copy. Status: `f88aba8d5`.
 
 CodeKit:
 
@@ -164,11 +165,13 @@ Toolkit:
 
 ### Phase 2 - Robustness and defects
 
-- [ ] **2.1 (CLIENT-51)** Kill a hung server without the shutdown wait; the optional probe hook.
-- [ ] **2.2 (PROVIDER-63)** Cap the restarts of a server that keeps dying.
+- [x] **2.1 (CLIENT-51)** Kill a hung server without the shutdown wait; the optional probe hook. Status:
+  `8987c6deb` and `ec2bb126a` (the profile hook).
+- [x] **2.2 (PROVIDER-63)** Cap the restarts of a server that keeps dying. Status: `efebd5f48` (3 restarts in
+  5 minutes by default).
 - [x] **2.3 (PROVIDER-13)** The generation fence of the watch supervisor's captures (a lost delta and a bulk
   `Created` dispatch are defects today). Status: `fef7d42f`.
-- [ ] **2.4 (PROVIDER-62)** Retry a request under its document's URI after a rename.
+- [x] **2.4 (PROVIDER-62)** Retry a request under its document's URI after a rename. Status: `cac65bf84`.
 - [ ] **2.5 (PROVIDER-59, PROVIDER-60)** Report and retry a missing watch root; default watcher factories.
   Status: `e6525ab3`; PROVIDER-60 is done, and PROVIDER-59 stays open for what a deleted root raises on Linux
   and macOS. PROVIDER-64 (a watcher that reads the case rule of each volume) joins this item.
@@ -179,10 +182,14 @@ Toolkit:
 - [ ] **2.7 (ATOMIC-1, WS-2, WS-67)** The staged file takes the destination's mode; alias canonicalization on
   Windows and macOS; the cloud placeholders of a synced folder. Status: ATOMIC-1 is done (`f7d516ca`; its Unix tests need a
   Linux or macOS run); WS-2 and WS-67 are open.
-- [ ] **2.8 (WS-60)** Run the file-link tests of the store and the atomic writer.
-- [ ] **2.9 (CLIENT-37, CLIENT-48, CLIENT-52)** `TimeProvider` for the request timeout; the server's own
-  trace; the recent wire traffic for a hang report.
-- [ ] **2.10 (ROSLYN-2)** Check the line breaks Roslyn counts.
+- [ ] **2.8 (WS-60)** Run the file-link tests of the store and the atomic writer. Status: waits for a run that
+  may create links; this machine refuses one without administrator rights, so the first CI run decides it, as
+  for 0.3.
+- [x] **2.9 (CLIENT-37, CLIENT-48, CLIENT-52)** `TimeProvider` for the request timeout; the server's own
+  trace; the recent wire traffic for a hang report. Status: `f2146d6fb` (CLIENT-37), `6e2f29f55` and
+  `95991b6dd` (CLIENT-48; no real server sent a trace in a headless run), `6f4bf1cd5` (CLIENT-52).
+- [ ] **2.10 (ROSLYN-2)** Check the line breaks Roslyn counts. Status: confirmed against a real Roslyn server
+  (`d62ca4de5`); the fix runs in the Lsp lane.
 - [x] **2.11 (EDITOR-28, KEYS-34)** Wide rendered Markdown content; forget the consumed press when focus
   moves. Status: `0a34b3d2` (opt-in horizontal scroll) and `088da53c`.
 - [ ] **2.12** Phase gate and Opus review.
