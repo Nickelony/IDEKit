@@ -20,4 +20,14 @@ public enum IdentifierSpanMode
 	/// so the preceding-token preference of <see cref="Containing"/> never applies.
 	/// </summary>
 	AtOffset = 2,
+
+	/// <summary>
+	/// Locates the token that <see cref="Containing"/> finds; when the offset touches none, the nearest token on the same line, which a token
+	/// that does not start with a token-start character never is.
+	/// </summary>
+	/// <remarks>
+	/// The distance counts the characters between the offset and the token. A tie takes the token before the offset, and a line with no token
+	/// reports none.
+	/// </remarks>
+	Nearest = 3,
 }

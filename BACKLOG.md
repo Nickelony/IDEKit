@@ -485,16 +485,6 @@ hand. Add the conversion helpers as new types, so the existing `Text` types keep
 Done when a host converts an LSP or Roslyn position, range and text edit to the `Text` types through the
 helpers, covered by a test.
 
-### CORE-12 - `IdentifierSpanMode.Nearest`
-**P3 · feature**
-
-`IdentifierSpanMode` has `Containing`, `AtOffset` and `EndingAtOffset` only. A host that needs the identifier
-nearest an offset that touches none has no mode for it. The enum's documentation does not say it can grow, so
-a `Nearest` member would break a host's exhaustive `switch`; the lookup is a new `IdentifierOperations` method
-instead.
-
-Done when the nearest-identifier method exists and a test covers an offset that touches no identifier.
-
 ### CORE-15 - Comment-scanner dialect gaps
 **P3 · feature · trigger-gated**
 

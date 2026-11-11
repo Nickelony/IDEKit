@@ -101,14 +101,23 @@ public static class IdentifierOperations
 			return TextRange.FromBounds(start, clampedOffset);
 		}
 
-		int containingProbe = clampedOffset;
+		TextRange? containing = FindContaining(snapshot, clampedOffset, policy, prefersPreceding: mode != IdentifierSpanMode.AtOffset);
 
-		if (containingProbe >= snapshot.TextLength)
-			containingProbe = snapshot.TextLength - 1;
+		if (containing is not null || mode != IdentifierSpanMode.Nearest)
+			return containing;
+
+		return FindNearest(snapshot, clampedOffset, policy);
+	}
+
+	private static TextRange? FindContaining(ITextSnapshot snapshot, int clampedOffset, IdentifierCharacterPolicy policy, bool prefersPreceding)
+	{
+		Func<char, bool> isPartCharacter = policy.PartCharacterPredicate;
+
+		int containingProbe = Math.Min(clampedOffset, snapshot.TextLength - 1);
 
 		if (!isPartCharacter(snapshot.GetCharAt(containingProbe)))
 		{
-			if (mode == IdentifierSpanMode.AtOffset)
+			if (!prefersPreceding)
 				return null;
 
 			// A probe outside a token prefers the immediately preceding token, but only when that
@@ -135,5 +144,54 @@ public static class IdentifierOperations
 		}
 
 		return TextRange.FromBounds(wordStart, wordEnd);
+	}
+
+	/// <summary>Finds the token closest to an offset that touches none, looking along the line of the offset only.</summary>
+	private static TextRange? FindNearest(ITextSnapshot snapshot, int offset, IdentifierCharacterPolicy policy)
+	{
+		Func<char, bool> isPartCharacter = policy.PartCharacterPredicate;
+
+		TextRange? before = null;
+		TextRange? after = null;
+
+		for (int index = offset - 1; index >= 0 && !LineTerminators.IsTerminator(snapshot.GetCharAt(index)); index--)
+		{
+			if (!isPartCharacter(snapshot.GetCharAt(index)))
+				continue;
+
+			int start = IdentifierBoundaryWalker.FindPrecedingRunStart(snapshot, index + 1, isPartCharacter);
+
+			if (policy.IsStartCharacter(snapshot.GetCharAt(start)))
+			{
+				before = TextRange.FromBounds(start, index + 1);
+				break;
+			}
+
+			index = start;
+		}
+
+		for (int index = offset; index < snapshot.TextLength && !LineTerminators.IsTerminator(snapshot.GetCharAt(index)); index++)
+		{
+			if (!isPartCharacter(snapshot.GetCharAt(index)))
+				continue;
+
+			IdentifierBoundaryWalker.TryExpandRun(source: snapshot, seedIndex: index, isPartCharacter, out int start, out int end);
+
+			if (policy.IsStartCharacter(snapshot.GetCharAt(start)))
+			{
+				after = TextRange.FromBounds(start, end);
+				break;
+			}
+
+			index = end - 1;
+		}
+
+		if (before is not { } preceding)
+			return after;
+
+		if (after is not { } following)
+			return preceding;
+
+		return following.Offset - offset < offset - preceding.EndOffset ? following : preceding;
 	}
 }

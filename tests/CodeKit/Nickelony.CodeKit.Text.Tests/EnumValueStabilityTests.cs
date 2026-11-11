@@ -7,7 +7,7 @@ public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
 	public void IdentifierVocabularyValues_AreStable() =>
-		AssertPinnedValues((IdentifierSpanMode.Containing, 0), (IdentifierSpanMode.EndingAtOffset, 1), (IdentifierSpanMode.AtOffset, 2));
+		AssertPinnedValues((IdentifierSpanMode.Containing, 0), (IdentifierSpanMode.EndingAtOffset, 1), (IdentifierSpanMode.AtOffset, 2), (IdentifierSpanMode.Nearest, 3));
 
 	[TestMethod]
 	public void DiagnosticVocabularyValues_AreStable()
