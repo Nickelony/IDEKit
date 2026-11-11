@@ -931,6 +931,19 @@ internal sealed partial class SampleCommands : IDisposable
 				() => _tabs.Theme.IsDark
 			),
 
+			WithChecked(
+				Command(
+					id: SampleCommandIds.ToggleInlayHints,
+					caption: "Toggle inlay _hints",
+					menu: "_View",
+					run: _tabs.ToggleInlayHints,
+					runsAnywhere: true,
+					description: "Shows or hides the inlay hints that the language of a document draws between its characters, such as the names of parameters, in every editor."
+				),
+
+				() => _tabs.InlayHintsEnabled
+			),
+
 			Command(
 				id: SampleCommandIds.CommandPalette,
 				caption: "Command _palette...",

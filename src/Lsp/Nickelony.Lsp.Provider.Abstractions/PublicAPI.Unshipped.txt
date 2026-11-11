@@ -145,3 +145,5 @@ static Nickelony.Lsp.Provider.Abstractions.StartupFailure.operator !=(Nickelony.
 static Nickelony.Lsp.Provider.Abstractions.StartupFailure.operator ==(Nickelony.Lsp.Provider.Abstractions.StartupFailure? left, Nickelony.Lsp.Provider.Abstractions.StartupFailure? right) -> bool
 static Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.operator !=(Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure? left, Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure? right) -> bool
 static Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.operator ==(Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure? left, Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure? right) -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlayHints.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlayHints.init -> void

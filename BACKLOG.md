@@ -737,17 +737,6 @@ Additive.
 Done when a fake server that reports load progress and answers empty until it ends makes the `#` mode show busy, then
 the symbols without another keystroke, and a drive against Roslyn shows the same.
 
-### INTEL-49 - Inlay hints
-**P3 · feature**
-
-`textDocument/inlayHint` returns labels shown inline between characters, such as parameter names and inferred types,
-with `inlayHint/resolve` for a tooltip or a command and `workspace/inlayHint/refresh` for a server that asks the
-client to ask again. Each binding needs inline adornments that take horizontal space without changing the document
-text, the caret and selection logic must step over them, and the requests run for the visible lines only. Additive.
-
-Done when the sample shows a server's parameter hints in each binding, the caret steps over a hint, and a refresh request
-re-queries the visible lines.
-
 ### INTEL-50 - Code lens
 **P3 · feature**
 

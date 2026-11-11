@@ -314,6 +314,52 @@ public sealed class SampleLanguageSessionTests
 	}
 
 	[TestMethod]
+	public void FromServer_TakesTheInlayHintsFromTheServerProvider_AsASiblingContract()
+	{
+		using var server = new LanguageServerFeatureProvider(
+			LuaLanguageServerProfileFactory.Create(),
+			workspaceRootDirectoryPaths: [],
+			serverExecutablePath: null
+		);
+
+		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).InlayHints);
+		Assert.IsInstanceOfType<ParameterNameHintProvider>(SampleLanguageFeatures.CreateLua(openDocuments: () => []).InlayHints);
+		Assert.IsNull(SampleLanguageFeatures.None.InlayHints);
+	}
+
+	[TestMethod]
+	public async Task InlayHints_OfASession_CanBeTurnedOffAndOn_WithoutLosingTheSession()
+	{
+		await SampleTestHost.RunAsync(() =>
+		{
+			var editor = new TextEditor { Text = "local function f(a) end\nf(1)" };
+
+			using var session = new SampleLanguageSession(
+				editor,
+				features: SampleLanguageFeatures.None with { InlayHints = new FakeInlayHintProvider() },
+				documentId: TempFile("hints.lua"),
+				breadcrumbBar: new BreadcrumbBar(),
+				theme: SampleThemes.Catalog.GetTheme("Light"),
+				hoverDelay: TimeSpan.FromMilliseconds(400),
+				applyEditAsync: static _ => Task.CompletedTask
+			);
+
+			SampleInlayHints hints = session.Hints ?? throw new InvalidOperationException("The session shows no hints.");
+
+			Assert.IsTrue(hints.IsEnabled);
+			Assert.IsEmpty(hints.Current);
+
+			hints.IsEnabled = false;
+			Assert.IsFalse(hints.IsEnabled);
+
+			hints.IsEnabled = true;
+			Assert.IsTrue(hints.IsEnabled);
+
+			return Task.CompletedTask;
+		});
+	}
+
+	[TestMethod]
 	public void FromServer_TakesTheDocumentHighlightsFromTheServerProvider()
 	{
 		using var server = new LanguageServerFeatureProvider(

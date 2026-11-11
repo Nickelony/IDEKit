@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
@@ -238,6 +239,54 @@ public sealed class SampleLuaProviderTests
 
 		Assert.IsNotNull(edit);
 		Assert.AreSequenceEqual([TestDocumentUris.Of(TempFile("lib.lua")).ToString()], edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentUri.ToString()));
+	}
+
+	[TestMethod]
+	public async Task ParameterNameHints_StandBeforeEachArgumentOfACallToADeclaredFunction()
+	{
+		const string script = "local function move(x, y, speed) end\nmove(10, 2 * (3 + 4), speed)\nmove(1)\nprint(move)";
+
+		IReadOnlyList<InlayHint>? hints = await new ParameterNameHintProvider().GetInlayHintsAsync(
+			new InlayHintRequest(TestDocumentUris.Of("move.lua"), script, new TextRange(0, script.Length)),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsNotNull(hints);
+
+		// The argument that already says its parameter name needs no hint, and the declaration is not a call.
+		Assert.AreSequenceEqual(["x:", "y:", "x:"], hints.Select(hint => hint.Label));
+		Assert.AreSequenceEqual(["1", "2", "1"], hints.Select(hint => script.Substring(hint.Offset, 1)));
+		Assert.IsTrue(hints.All(hint => hint.Kind == InlayHintKind.Parameter && hint.PaddingRight));
+	}
+
+	[TestMethod]
+	public async Task ParameterNameHints_SkipACallInACommentOrAStringAndAnArgumentBeyondTheParameters()
+	{
+		const string script = "local function one(a) end\n-- one(1)\nprint(\"one(2)\")\none(3, 4)";
+
+		IReadOnlyList<InlayHint>? hints = await new ParameterNameHintProvider().GetInlayHintsAsync(
+			new InlayHintRequest(TestDocumentUris.Of("one.lua"), script, new TextRange(0, script.Length)),
+			TestContext.CancellationToken
+		);
+
+		InlayHint hint = Assert.ContainsSingle(hints!);
+
+		Assert.AreEqual("a:", hint.Label);
+		Assert.AreEqual(script.LastIndexOf('3'), hint.Offset);
+	}
+
+	[TestMethod]
+	public async Task ParameterNameHints_ListOnlyTheHintsInsideTheRequestedRange()
+	{
+		const string script = "local function f(a) end\nf(1)\nf(2)";
+		int secondLine = script.LastIndexOf('f');
+
+		IReadOnlyList<InlayHint>? hints = await new ParameterNameHintProvider().GetInlayHintsAsync(
+			new InlayHintRequest(TestDocumentUris.Of("f.lua"), script, TextRange.FromBounds(secondLine, script.Length)),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(script.LastIndexOf('2'), Assert.ContainsSingle(hints!).Offset);
 	}
 
 	public TestContext TestContext { get; set; } = null!;

@@ -53,6 +53,13 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	}
 
 	/// <inheritdoc/>
+	public event EventHandler<ServerRefreshRequestedEventArgs>? ServerRefreshRequested
+	{
+		add => Composition.Subscribers.AddServerRefreshSubscriber(value);
+		remove => Composition.Subscribers.RemoveServerRefreshSubscriber(value);
+	}
+
+	/// <inheritdoc/>
 	public event EventHandler? NegotiatedCapabilitiesChanged
 	{
 		add => Composition.Subscribers.AddNegotiatedCapabilitiesChangedSubscriber(value);

@@ -75,6 +75,19 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </remarks>
 	event EventHandler? DiagnosticRefreshRequested;
 
+	/// <summary>Raised when the server asks the client to request the inlay hints, the code lenses or the inline values again.</summary>
+	/// <remarks>
+	/// <para>
+	/// Each subscribed handler runs independently on the thread pool. The active client is the sender, and the event carries the one feature
+	/// that the request named, so a server that asks about several features raises the event once for each. Repeated pending requests for one feature
+	/// may coalesce while a handler is still busy.
+	/// </para>
+	/// <para>
+	/// A dynamic registration of one of the features raises the event as well, so a host asks again with the capability that now stands.
+	/// </para>
+	/// </remarks>
+	event EventHandler<ServerRefreshRequestedEventArgs>? ServerRefreshRequested;
+
 	/// <summary>Raised after a dynamic registration or unregistration changed <see cref="NegotiatedCapabilities"/>.</summary>
 	/// <remarks>
 	/// Each subscribed handler runs independently on the thread pool and reads <see cref="NegotiatedCapabilities"/> for the set

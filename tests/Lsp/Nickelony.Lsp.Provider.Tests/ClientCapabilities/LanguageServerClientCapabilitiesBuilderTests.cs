@@ -16,6 +16,18 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => LanguageServerClientCapabilitiesBuilder.Build(null!));
 
 	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseInlayHintsWithResolveAndRefresh()
+	{
+		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);
+
+		Assert.IsTrue(capabilities.GetProperty("workspace").GetProperty("inlayHint").GetProperty("refreshSupport").GetBoolean());
+
+		string?[] properties = Strings(capabilities.GetProperty("textDocument").GetProperty("inlayHint").GetProperty("resolveSupport").GetProperty("properties"));
+
+		CollectionAssert.AreEquivalent(new[] { "tooltip", "textEdits", "label.tooltip", "label.location", "label.command" }, properties);
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_AdvertiseTheSharedBaselineOnly()
 	{
 		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);

@@ -4,7 +4,9 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Refresh;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
@@ -37,6 +39,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			SupportsDocumentHighlight = true,
 			SupportsSelectionRange = true,
 			SupportsDocumentLinks = true,
+			SupportsInlayHints = true,
 			SupportsRename = true,
 			SupportsFormatting = true,
 			SupportsRangeFormatting = true,
@@ -134,6 +137,43 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	{
 		var request = new DocumentLinkRequest(TestDocumentUris.Of(s_filePath), Content);
 		await AssertReachesTheServerAsync(provider => provider.GetDocumentLinksAsync(request), LspMethodNames.DocumentLink);
+	}
+
+	[TestMethod]
+	public async Task GetInlayHintsAsync_SendsAnInlayHintRequest()
+	{
+		var request = new InlayHintRequest(TestDocumentUris.Of(s_filePath), Content, new TextRange(0, Content.Length));
+		await AssertReachesTheServerAsync(provider => provider.GetInlayHintsAsync(request), LspMethodNames.InlayHint);
+	}
+
+	[TestMethod]
+	public async Task ResolveAsync_AsksOnlyForAHintTheProviderListed()
+	{
+		using var client = new FakeLanguageServerClient { SupportsInlayHints = true, SupportsInlayHintResolve = true };
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		var foreign = new InlayHint(0, "x");
+		InlayHint answered = await ((IInlayHintResolver)provider).ResolveAsync(foreign);
+
+		Assert.AreSame(foreign, answered);
+		Assert.DoesNotContain(LspMethodNames.InlayHintResolve, client.GetSentMethodNames());
+	}
+
+	[TestMethod]
+	public void FeatureRefreshRequested_ForwardsTheRefreshOfTheClientToTheHostNamingTheFeature()
+	{
+		using var client = new FakeLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		var kinds = new List<FeatureRefreshKinds>();
+
+		((IFeatureRefreshSource)provider).FeatureRefreshRequested += (_, args) => kinds.Add(args.Kind);
+
+		client.RaiseServerRefreshRequested(ServerRefreshKinds.InlayHints);
+		client.RaiseServerRefreshRequested(ServerRefreshKinds.CodeLenses);
+		client.RaiseServerRefreshRequested(ServerRefreshKinds.InlineValues);
+
+		CollectionAssert.AreEqual(new[] { FeatureRefreshKinds.InlayHints, FeatureRefreshKinds.CodeLenses, FeatureRefreshKinds.InlineValues }, kinds);
 	}
 
 	[TestMethod]
@@ -265,6 +305,8 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetSelectionRangesAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDocumentLinksAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((IDocumentLinkResolver)provider).ResolveAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetInlayHintsAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((IInlayHintResolver)provider).ResolveAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetRenameEditsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareRenameAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetFormattingEditsAsync(null!));

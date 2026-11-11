@@ -27,6 +27,10 @@ public sealed record ServerCapabilities
 	[JsonPropertyName("documentLinkProvider")]
 	public DocumentLinkProviderCapability? DocumentLinkProvider { get; init; }
 
+	/// <summary>The inlay-hint provider capability, including whether the server supports <c>inlayHint/resolve</c>.</summary>
+	[JsonPropertyName("inlayHintProvider")]
+	public InlayHintProviderCapability? InlayHintProvider { get; init; }
+
 	[JsonPropertyName("typeDefinitionProvider")]
 	public SupportedCapability? TypeDefinitionProvider { get; init; }
 

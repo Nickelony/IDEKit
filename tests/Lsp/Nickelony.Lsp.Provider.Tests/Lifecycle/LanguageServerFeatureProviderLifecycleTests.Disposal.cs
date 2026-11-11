@@ -31,6 +31,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		Assert.AreEqual(1, client.DiagnosticsPublishedSubscriberCount);
 		Assert.AreEqual(1, client.SemanticTokensRefreshRequestedSubscriberCount);
 		Assert.AreEqual(1, client.DiagnosticRefreshRequestedSubscriberCount);
+		Assert.AreEqual(1, client.ServerRefreshRequestedSubscriberCount);
 		Assert.AreEqual(1, client.ConnectionUnavailableSubscriberCount);
 
 		provider.Dispose();
@@ -38,6 +39,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		Assert.AreEqual(0, client.DiagnosticsPublishedSubscriberCount);
 		Assert.AreEqual(0, client.SemanticTokensRefreshRequestedSubscriberCount);
 		Assert.AreEqual(0, client.DiagnosticRefreshRequestedSubscriberCount);
+		Assert.AreEqual(0, client.ServerRefreshRequestedSubscriberCount);
 		Assert.AreEqual(0, client.ConnectionUnavailableSubscriberCount);
 	}
 
@@ -118,6 +120,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		Assert.AreEqual(0, client.DiagnosticsPublishedSubscriberCount);
 		Assert.AreEqual(1, client.SemanticTokensRefreshRequestedSubscriberCount);
 		Assert.AreEqual(0, client.DiagnosticRefreshRequestedSubscriberCount);
+		Assert.AreEqual(0, client.ServerRefreshRequestedSubscriberCount);
 		Assert.AreEqual(0, client.ConnectionUnavailableSubscriberCount);
 
 		Assert.Contains(message => message.Contains("semantic tokens refresh subscription", StringComparison.Ordinal), logger.Messages);

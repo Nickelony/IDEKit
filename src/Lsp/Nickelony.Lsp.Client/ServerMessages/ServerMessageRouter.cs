@@ -42,6 +42,7 @@ internal sealed class ServerMessageRouter
 			canAcceptServerMessagesForGeneration,
 			invokeSemanticTokensRefreshRequested: subscribers.InvokeSemanticTokensRefreshRequested,
 			invokeDiagnosticRefreshRequested: subscribers.InvokeDiagnosticRefreshRequested,
+			invokeServerRefreshRequested: subscribers.InvokeServerRefreshRequested,
 			invokeNegotiatedCapabilitiesChanged: subscribers.InvokeNegotiatedCapabilitiesChanged,
 			invokeDiagnosticsPublished: subscribers.InvokeDiagnosticsPublished,
 			documentKeyComparer,
@@ -97,6 +98,10 @@ internal sealed class ServerMessageRouter
 
 	/// <summary>Queues a diagnostic refresh request for background subscriber dispatch.</summary>
 	internal void QueueDiagnosticRefreshRequested() => ServerMessageDispatcher.QueueDiagnosticRefreshRequested();
+
+	/// <summary>Queues the refresh request of a feature for background subscriber dispatch.</summary>
+	/// <param name="kind">The feature the server asked the client to request again.</param>
+	internal void QueueServerRefreshRequested(ServerRefreshKinds kind) => ServerMessageDispatcher.QueueServerRefreshRequested(kind);
 
 	/// <summary>Queues the notice that the negotiated capabilities changed for background subscriber dispatch.</summary>
 	internal void QueueNegotiatedCapabilitiesChanged() => ServerMessageDispatcher.QueueNegotiatedCapabilitiesChanged();

@@ -30,6 +30,7 @@ public sealed class SettingsBuilderTests
 		Assert.IsTrue(lua.GetProperty("semantic").GetProperty("annotation").GetBoolean());
 		Assert.IsTrue(lua.GetProperty("semantic").GetProperty("variable").GetBoolean());
 		Assert.IsFalse(lua.GetProperty("semantic").GetProperty("keyword").GetBoolean());
+		Assert.IsFalse(lua.GetProperty("hint").GetProperty("enable").GetBoolean());
 		Assert.AreEqual(0, lua.GetProperty("diagnostics").GetProperty("disable").GetArrayLength());
 	}
 
@@ -40,6 +41,7 @@ public sealed class SettingsBuilderTests
 		{
 			RuntimeVersion = "LuaJIT",
 			EnableSemanticKeywordHighlighting = true,
+			EnableInlayHints = true,
 			DisabledDiagnostics = ["unused-local"],
 			AdditionalLibraryDirectories = [Path.Combine(TestPaths.Root, "Libraries", "Extra")],
 		};
@@ -48,6 +50,7 @@ public sealed class SettingsBuilderTests
 
 		Assert.AreEqual("LuaJIT", lua.GetProperty("runtime").GetProperty("version").GetString());
 		Assert.IsTrue(lua.GetProperty("semantic").GetProperty("keyword").GetBoolean());
+		Assert.IsTrue(lua.GetProperty("hint").GetProperty("enable").GetBoolean());
 
 		JsonElement disabledDiagnostics = lua.GetProperty("diagnostics").GetProperty("disable");
 

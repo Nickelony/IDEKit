@@ -117,6 +117,41 @@ public sealed class SampleCommandTests
 	}
 
 	[TestMethod]
+	public async Task ToggleInlayHints_SwitchesTheHintsOfEveryEditor_AndTheEditorsThatOpenLater()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				SampleInlayHints hints = workbench.LuaPane().Session.Language.Hints ?? throw new InvalidOperationException("The Lua pane shows no hints.");
+
+				Assert.IsTrue(workbench.Tabs.InlayHintsEnabled);
+				Assert.IsTrue(hints.IsEnabled);
+
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleInlayHints);
+
+				Assert.IsFalse(workbench.Tabs.InlayHintsEnabled);
+				Assert.IsFalse(hints.IsEnabled);
+
+				// A server swap gives the editor a new language session, which keeps the choice.
+				workbench.LuaPane().Session.ReplaceLanguage(workbench.LuaPane().Session.Features);
+
+				Assert.IsFalse(workbench.LuaPane().Session.Language.Hints!.IsEnabled);
+
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleInlayHints);
+
+				Assert.IsTrue(workbench.Tabs.InlayHintsEnabled);
+				Assert.IsTrue(workbench.LuaPane().Session.Language.Hints!.IsEnabled);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task Ran_ArrivesOnTheThreadOfTheDispatcher_AndTheOutputPanelLogsTheRunWithoutComingToTheFront()
 	{
 		using var directory = new TemporaryDirectory("sample-");

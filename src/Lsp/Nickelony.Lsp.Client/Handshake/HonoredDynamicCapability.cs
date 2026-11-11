@@ -90,6 +90,14 @@ internal sealed record HonoredDynamicCapability(
 		),
 
 		new(
+			Method: LspMethodNames.InlayHint,
+			ClientGroup: "textDocument",
+			ClientCapability: "inlayHint",
+			ServerProperty: "inlayHintProvider",
+			Overlay: static (target, overlay) => target with { InlayHintProvider = overlay.InlayHintProvider }
+		),
+
+		new(
 			Method: LspMethodNames.RangeFormatting,
 			ClientGroup: "textDocument",
 			ClientCapability: "rangeFormatting",

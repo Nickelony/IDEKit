@@ -194,6 +194,10 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsDocumentLinkResolve { get; set; }
 
+	public bool SupportsInlayHints { get; set; }
+
+	public bool SupportsInlayHintResolve { get; set; }
+
 	public bool SupportsRename { get; set; }
 
 	public bool SupportsPrepareRename { get; set; }
@@ -265,6 +269,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsSelectionRange = SupportsSelectionRange,
 			SupportsDocumentLinks = SupportsDocumentLinks,
 			SupportsDocumentLinkResolve = SupportsDocumentLinkResolve,
+			SupportsInlayHints = SupportsInlayHints,
+			SupportsInlayHintResolve = SupportsInlayHintResolve,
 			SupportsRename = SupportsRename,
 			SupportsPrepareRename = SupportsPrepareRename,
 			SupportsFormatting = SupportsFormatting,
@@ -362,6 +368,23 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// server would.
 	/// </summary>
 	public void RaiseDiagnosticRefreshRequested() => _diagnosticRefreshRequested?.Invoke(this, EventArgs.Empty);
+
+	/// <inheritdoc/>
+	public event EventHandler<ServerRefreshRequestedEventArgs>? ServerRefreshRequested
+	{
+		add => _serverRefreshRequested += value;
+		remove => _serverRefreshRequested -= value;
+	}
+
+	private EventHandler<ServerRefreshRequestedEventArgs>? _serverRefreshRequested;
+
+	/// <summary>Raises <see cref="ServerRefreshRequested"/> for one feature, so a provider test can drive the refresh fan-out the way a server would.</summary>
+	/// <param name="kind">The one feature the server asked about.</param>
+	public void RaiseServerRefreshRequested(ServerRefreshKinds kind) =>
+		_serverRefreshRequested?.Invoke(this, new ServerRefreshRequestedEventArgs(kind));
+
+	/// <summary>The number of handlers subscribed to <see cref="ServerRefreshRequested"/>.</summary>
+	public int ServerRefreshRequestedSubscriberCount => _serverRefreshRequested?.GetInvocationList().Length ?? 0;
 
 	/// <inheritdoc/>
 	public event EventHandler? NegotiatedCapabilitiesChanged
@@ -502,6 +525,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		SupportsSelectionRange = false;
 		SupportsDocumentLinks = false;
 		SupportsDocumentLinkResolve = false;
+		SupportsInlayHints = false;
+		SupportsInlayHintResolve = false;
 		SupportsRename = false;
 		SupportsPrepareRename = false;
 		SupportsFormatting = false;

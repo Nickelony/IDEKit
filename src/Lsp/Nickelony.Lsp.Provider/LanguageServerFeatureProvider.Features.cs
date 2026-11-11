@@ -4,6 +4,8 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.InlayHints;
+using Nickelony.CodeKit.LanguageFeatures.Refresh;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
@@ -20,6 +22,9 @@ public sealed partial class LanguageServerFeatureProvider
 		ICodeActionCommandRunner,
 		IWorkspaceSymbolResolver,
 		IDocumentLinkResolver,
+		IInlayHintProvider,
+		IInlayHintResolver,
+		IFeatureRefreshSource,
 		IWorkspaceFolderTarget,
 		IWillSaveTarget,
 		IFileOperationTarget,
@@ -180,6 +185,40 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(link);
 		return Composition.DocumentLinks.ResolveAsync(link, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>inlayHintProvider</c>, for the range of the request. A hint without a position
+	/// or without label text is left out, and a hint the server lists without its tooltip stays resolvable through <c>inlayHint/resolve</c>.
+	/// </remarks>
+	public Task<IReadOnlyList<InlayHint>?> GetInlayHintsAsync(InlayHintRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.InlayHints.GetInlayHintsAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider sends <c>inlayHint/resolve</c> with the hint as the server listed it, and only for a hint without a tooltip, when the server
+	/// advertises the request. A hint that this provider did not list, a hint that an earlier connection listed, a resolution that fails
+	/// and an answer without a tooltip return the hint unchanged, and the first two send no request.
+	/// </remarks>
+	Task<InlayHint> IInlayHintResolver.ResolveAsync(InlayHint hint, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(hint);
+		return Composition.InlayHints.ResolveAsync(hint, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The event is raised when the server sends a refresh request for inlay hints, code lenses or inline values, and when it registers
+	/// one of those features at run time. Handlers run on a thread of the client's, so they marshal to their own thread and return quickly.
+	/// </remarks>
+	public event EventHandler<FeatureRefreshRequestedEventArgs>? FeatureRefreshRequested
+	{
+		add => Composition.Events.FeatureRefreshRequested += value;
+		remove => Composition.Events.FeatureRefreshRequested -= value;
 	}
 
 	/// <inheritdoc/>

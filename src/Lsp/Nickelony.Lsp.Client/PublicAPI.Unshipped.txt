@@ -412,3 +412,19 @@ static Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.operator !=(Nick
 static Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.operator ==(Nickelony.Lsp.Client.StdioLanguageServerTransportOptions? left, Nickelony.Lsp.Client.StdioLanguageServerTransportOptions? right) -> bool
 static Nickelony.Lsp.Client.WorkspaceFoldersSnapshot.operator !=(Nickelony.Lsp.Client.WorkspaceFoldersSnapshot? left, Nickelony.Lsp.Client.WorkspaceFoldersSnapshot? right) -> bool
 static Nickelony.Lsp.Client.WorkspaceFoldersSnapshot.operator ==(Nickelony.Lsp.Client.WorkspaceFoldersSnapshot? left, Nickelony.Lsp.Client.WorkspaceFoldersSnapshot? right) -> bool
+Nickelony.Lsp.Client.ILanguageServerClient.ServerRefreshRequested -> System.EventHandler<Nickelony.Lsp.Client.ServerRefreshRequestedEventArgs!>?
+Nickelony.Lsp.Client.LanguageServerClient.ServerRefreshRequested -> System.EventHandler<Nickelony.Lsp.Client.ServerRefreshRequestedEventArgs!>?
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlayHintResolve.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlayHintResolve.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlayHints.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlayHints.init -> void
+Nickelony.Lsp.Client.ServerRefreshKinds
+Nickelony.Lsp.Client.ServerRefreshKinds.CodeLenses = 2 -> Nickelony.Lsp.Client.ServerRefreshKinds
+Nickelony.Lsp.Client.ServerRefreshKinds.InlayHints = 1 -> Nickelony.Lsp.Client.ServerRefreshKinds
+Nickelony.Lsp.Client.ServerRefreshKinds.InlineValues = 4 -> Nickelony.Lsp.Client.ServerRefreshKinds
+Nickelony.Lsp.Client.ServerRefreshKinds.None = 0 -> Nickelony.Lsp.Client.ServerRefreshKinds
+Nickelony.Lsp.Client.ServerRefreshRequestedEventArgs
+Nickelony.Lsp.Client.ServerRefreshRequestedEventArgs.Kind.get -> Nickelony.Lsp.Client.ServerRefreshKinds
+Nickelony.Lsp.Client.ServerRefreshRequestedEventArgs.ServerRefreshRequestedEventArgs(Nickelony.Lsp.Client.ServerRefreshKinds kind) -> void
+static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestInlayHintsAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.InlayHintParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlayHintPayload!>?>!
+static Nickelony.Lsp.Client.LanguageServerClientExtensions.ResolveInlayHintAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.InlayHintPayload! hint, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.InlayHintPayload?>!

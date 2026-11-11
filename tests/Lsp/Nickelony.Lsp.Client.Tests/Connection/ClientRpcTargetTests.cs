@@ -242,6 +242,44 @@ public sealed class ClientRpcTargetTests
 	}
 
 	[TestMethod]
+	public async Task RefreshRequests_WhenTheGateIsOpen_RaiseOneEventForEachFeatureAndNameIt()
+	{
+		using var fixture = new TestHost();
+		var kinds = new System.Collections.Concurrent.ConcurrentQueue<ServerRefreshKinds>();
+
+		fixture.Host.Subscribers.AddServerRefreshSubscriber((_, args) => kinds.Enqueue(args.Kind));
+		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
+
+		Assert.IsNull(await fixture.Target.RefreshInlayHintsAsync().ConfigureAwait(false));
+		Assert.IsNull(await fixture.Target.RefreshCodeLensesAsync().ConfigureAwait(false));
+		Assert.IsNull(await fixture.Target.RefreshInlineValuesAsync().ConfigureAwait(false));
+
+		await TestPolling.UntilAsync(() => kinds.Count >= 3, TestPolling.DefaultTimeout).ConfigureAwait(false);
+
+		CollectionAssert.AreEquivalent(
+			new[] { ServerRefreshKinds.InlayHints, ServerRefreshKinds.CodeLenses, ServerRefreshKinds.InlineValues },
+			kinds.ToArray()
+		);
+	}
+
+	[TestMethod]
+	public async Task RefreshRequests_WhenTheGateIsClosed_QueueNothing()
+	{
+		using var fixture = new TestHost();
+		int refreshes = 0;
+
+		fixture.Host.Subscribers.AddServerRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
+		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
+		fixture.CloseGate();
+
+		Assert.IsNull(await fixture.Target.RefreshInlayHintsAsync().ConfigureAwait(false));
+
+		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual(0, Volatile.Read(ref refreshes));
+	}
+
+	[TestMethod]
 	public async Task PublishDiagnostics_WhenTheGateIsOpen_QueuesThePayloadForTheSubscribers()
 	{
 		using var fixture = new TestHost();

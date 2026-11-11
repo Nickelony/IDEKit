@@ -294,6 +294,20 @@ internal sealed class SampleTabs
 		_statusBar.Report($"Theme: {Theme.Name}");
 	}
 
+	/// <summary>Whether the editors draw the inlay hints of their language.</summary>
+	internal bool InlayHintsEnabled { get; private set; } = true;
+
+	/// <summary>Shows or hides the inlay hints of every editor, and of the editors that open later.</summary>
+	internal void ToggleInlayHints()
+	{
+		InlayHintsEnabled = !InlayHintsEnabled;
+
+		foreach (SamplePane pane in Panes)
+			pane.Session.InlayHintsEnabled = InlayHintsEnabled;
+
+		_statusBar.Report(InlayHintsEnabled ? "Inlay hints on" : "Inlay hints off");
+	}
+
 	/// <summary>Switches to the other theme of the catalog.</summary>
 	internal void ToggleTheme()
 	{
@@ -485,6 +499,7 @@ internal sealed class SampleTabs
 		);
 
 		session.LineStatus.Bind(path);
+		session.InlayHintsEnabled = InlayHintsEnabled;
 
 		// The text shows how it indents, and the tab size of the settings serves where it shows nothing.
 		session.Editing.DetectIndentation(Settings.TabSize);

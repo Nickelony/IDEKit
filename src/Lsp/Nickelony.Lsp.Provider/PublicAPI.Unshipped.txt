@@ -277,3 +277,5 @@ static Nickelony.Lsp.Provider.WindowMessage.operator !=(Nickelony.Lsp.Provider.W
 static Nickelony.Lsp.Provider.WindowMessage.operator ==(Nickelony.Lsp.Provider.WindowMessage? left, Nickelony.Lsp.Provider.WindowMessage? right) -> bool
 static Nickelony.Lsp.Provider.WorkDoneProgress.operator !=(Nickelony.Lsp.Provider.WorkDoneProgress? left, Nickelony.Lsp.Provider.WorkDoneProgress? right) -> bool
 static Nickelony.Lsp.Provider.WorkDoneProgress.operator ==(Nickelony.Lsp.Provider.WorkDoneProgress? left, Nickelony.Lsp.Provider.WorkDoneProgress? right) -> bool
+Nickelony.Lsp.Provider.LanguageServerFeatureProvider.FeatureRefreshRequested -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs!>?
+Nickelony.Lsp.Provider.LanguageServerFeatureProvider.GetInlayHintsAsync(Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHint!>?>!

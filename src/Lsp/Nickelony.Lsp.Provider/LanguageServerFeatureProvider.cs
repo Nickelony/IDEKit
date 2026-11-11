@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.LanguageFeatures.Refresh;
+
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Composes one language-server session's collaborators behind the aggregate provider contract.</summary>
@@ -166,6 +168,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 				_client.DiagnosticsPublished += Composition.DiagnosticsSource.HandlePublished;
 				_client.SemanticTokensRefreshRequested += Composition.SemanticTokensSource.HandleRefreshRequested;
 				_client.DiagnosticRefreshRequested += Composition.DiagnosticsSource.HandleRefreshRequested;
+				_client.ServerRefreshRequested += HandleServerRefreshRequested;
 				_client.ConnectionUnavailable += HandleConnectionUnavailable;
 			}
 		}
@@ -243,6 +246,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 				SupportsDocumentHighlight = negotiated.SupportsDocumentHighlight,
 				SupportsSelectionRange = negotiated.SupportsSelectionRange,
 				SupportsDocumentLinks = negotiated.SupportsDocumentLinks,
+				SupportsInlayHints = negotiated.SupportsInlayHints,
 				SupportsRename = negotiated.SupportsRename,
 				SupportsPrepareRename = negotiated.SupportsPrepareRename,
 				SupportsCompletion = negotiated.SupportsCompletion,
@@ -607,6 +611,13 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		);
 
 		return new CreatedClient(client, specification, Hooks: clientHooks, trackedDocuments);
+	}
+
+	// The client and the host name the same features by the same numbers.
+	private void HandleServerRefreshRequested(object? sender, ServerRefreshRequestedEventArgs eventArgs)
+	{
+		ServerRefreshKinds kind = eventArgs.Kind;
+		Composition.Events.RaiseFeatureRefreshRequested((FeatureRefreshKinds)kind);
 	}
 
 	private void HandleConnectionUnavailable(object? sender, ConnectionUnavailableEventArgs eventArgs) =>

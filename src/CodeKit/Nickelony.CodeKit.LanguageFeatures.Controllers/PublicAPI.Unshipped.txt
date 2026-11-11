@@ -1093,3 +1093,42 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsContextSou
 Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsContextSource.DiagnosticsContextSource(System.Collections.Generic.IEqualityComparer<Nickelony.Toolkit.LocalPaths.DocumentUri!>? documentUriComparer = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsContextSource.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsContextSource.GetDiagnostics(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.TextLineMap! lines) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.DiagnosticContext!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintController
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintController.HandleDocumentReplaced() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintController.HandleTextChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintController.HandleViewportChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintController.InlayHintController(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.InlayHints.IInlayHintProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintController.IsEnabled.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintController.IsEnabled.set -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintController.ResolveAsync(Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHint! hint, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHint!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.Deconstruct(out System.Func<string!>! GetText, out System.Func<Nickelony.CodeKit.Text.TextRange?>! GetVisibleRange, out System.Action<Nickelony.CodeKit.Text.TextRange, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHint!>!>! ShowHints, out System.Action? Detach) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.Detach.get -> System.Action?
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.Detach.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.GetText.get -> System.Func<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.GetText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.GetVisibleRange.get -> System.Func<Nickelony.CodeKit.Text.TextRange?>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.GetVisibleRange.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.InlayHintControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.InlayHintControllerHooks(System.Func<string!>! GetText, System.Func<Nickelony.CodeKit.Text.TextRange?>! GetVisibleRange, System.Action<Nickelony.CodeKit.Text.TextRange, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHint!>!>! ShowHints, System.Action? Detach = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.ShowHints.get -> System.Action<Nickelony.CodeKit.Text.TextRange, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHint!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.ShowHints.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions.InlayHintControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions.SettleDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions.SettleDelay.init -> void
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions? right) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.ToString() -> string

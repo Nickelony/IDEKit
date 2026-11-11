@@ -86,7 +86,7 @@ public sealed class ClientRpcTargetRegistrationTests
 
 		fixture.Target.RegisterCapability(
 			new CapabilityRegistrationParams([
-				Registration("1", "textDocument/inlayHint"),
+				Registration("1", "textDocument/moniker"),
 				Registration(id: null, "textDocument/hover"),
 				Registration("3", "textDocument/definition"),
 			])
@@ -96,7 +96,7 @@ public sealed class ClientRpcTargetRegistrationTests
 		Assert.IsTrue(fixture.Capabilities.SupportsDefinition);
 
 		Assert.Contains(
-			static log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("textDocument/inlayHint", StringComparison.Ordinal),
+			static log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("textDocument/moniker", StringComparison.Ordinal),
 			fixture.Logger.Logs
 		);
 	}
@@ -185,7 +185,7 @@ public sealed class ClientRpcTargetRegistrationTests
 		fixture.Host.Subscribers.AddNegotiatedCapabilitiesChangedSubscriber((_, _) => Interlocked.Increment(ref changes));
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
-		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/inlayHint")]));
+		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/moniker")]));
 
 		await Task.Delay(TestPolling.AbsenceWindow);
 

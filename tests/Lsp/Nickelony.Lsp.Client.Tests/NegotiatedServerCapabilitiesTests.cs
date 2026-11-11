@@ -26,6 +26,8 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.IsFalse(none.SupportsSelectionRange);
 		Assert.IsFalse(none.SupportsDocumentLinks);
 		Assert.IsFalse(none.SupportsDocumentLinkResolve);
+		Assert.IsFalse(none.SupportsInlayHints);
+		Assert.IsFalse(none.SupportsInlayHintResolve);
 		Assert.IsFalse(none.SupportsRename);
 		Assert.IsFalse(none.SupportsPrepareRename);
 		Assert.IsFalse(none.SupportsFormatting);
@@ -77,6 +79,8 @@ public sealed class NegotiatedServerCapabilitiesTests
 			SupportsSelectionRange = true,
 			SupportsDocumentLinks = true,
 			SupportsDocumentLinkResolve = true,
+			SupportsInlayHints = true,
+			SupportsInlayHintResolve = true,
 			SupportsRename = true,
 			SupportsPrepareRename = true,
 			SupportsFormatting = true,
@@ -233,6 +237,16 @@ public sealed class NegotiatedServerCapabilitiesTests
 			baseline with
 			{
 				SupportsDocumentLinkResolve = false,
+			},
+
+			baseline with
+			{
+				SupportsInlayHints = false,
+			},
+
+			baseline with
+			{
+				SupportsInlayHintResolve = false,
 			},
 
 			baseline with

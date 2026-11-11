@@ -823,6 +823,7 @@ public sealed class LanguageServerFeatureProviderTests
 			SupportsDocumentHighlight = true,
 			SupportsSelectionRange = true,
 			SupportsDocumentLinks = true,
+			SupportsInlayHints = true,
 			SupportsHover = true,
 		};
 
@@ -855,6 +856,7 @@ public sealed class LanguageServerFeatureProviderTests
 			SupportsDocumentHighlight = true,
 			SupportsSelectionRange = true,
 			SupportsDocumentLinks = true,
+			SupportsInlayHints = true,
 			SupportsRename = true,
 			SupportsHover = true,
 			SupportsDefinition = true,
@@ -890,6 +892,7 @@ public sealed class LanguageServerFeatureProviderTests
 				SupportsDocumentHighlight = true,
 				SupportsSelectionRange = true,
 				SupportsDocumentLinks = true,
+				SupportsInlayHints = true,
 				SupportsRename = true,
 			},
 

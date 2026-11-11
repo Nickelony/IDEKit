@@ -924,6 +924,43 @@ selection.Shrink();
   replaces its document, the controller selects nothing more, so a host recreates it, as the
   [document rule](#one-controller-per-document) says.
 
+## Inlay hints
+
+`InlayHintControllerFactory.Create` draws the inlay hints of a text editor between its characters. It asks an
+`IInlayHintProvider` for the lines the editor shows, widened by a margin, once the lines are laid out and after each edit
+or scroll settles. A language server's provider answers from `textDocument/inlayHint`.
+
+```csharp
+InlayHintGenerator? generator = null;
+
+using InlayHintController hints = InlayHintControllerFactory.Create(
+    editor.TextArea,
+    documentUri,
+    languageServerProvider,
+    configureGenerator: created => generator = created
+);
+
+// A command shows or hides the hints without losing the controller.
+hints.IsEnabled = !hints.IsEnabled;
+```
+
+- A hint takes horizontal space in front of the character at its offset and owns no offset of its own, so the document, the
+  undo stack, the selection and a copy of the text never see it. The caret crosses a hint in the same key press that moves it
+  over the next character. A hint at the end of a line is the last caret stop of that line.
+- The controller asks for the visible range only, widened by `marginLines` on each side. A scroll to lines that an answer for
+  the current text covers asks nothing, and an answer replaces the hints inside the range it asked about and keeps the others.
+- The generator anchors each hint to the document, so an edit moves the hint with the text until the answer to the new text
+  replaces it. An answer that arrives after an edit is dropped, an answer of `null` keeps the hints on show, and an empty
+  answer removes the hints of its range.
+- A provider that implements `IFeatureRefreshSource` makes the controller ask again at once when the server asks for new hints.
+- `ResolveAsync` completes the tooltip of a hint the user pointed at, when the provider implements `IInlayHintResolver`.
+  The generator does not draw a tooltip itself: a host shows it from `InlayHintGenerator.Hints`.
+- `InlayHintGenerator.Style` draws the hints; the default is gray italic text.
+- When the editor replaces its document, the controller removes the hints and asks nothing more, so a host recreates it, as
+  the [document rule](#one-controller-per-document) says.
+- A host with its own editor drives `InlayHintController` directly: it supplies the text, the visible range and the display
+  through `InlayHintControllerHooks`, and reports each edit and scroll.
+
 ## Document links
 
 `DocumentLinkControllerFactory.Create` underlines the links of a text editor and opens one on a modifier click. It asks

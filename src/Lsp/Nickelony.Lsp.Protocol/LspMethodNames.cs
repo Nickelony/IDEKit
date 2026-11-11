@@ -30,6 +30,9 @@ public static class LspMethodNames
 	public const string WorkspaceFolders = "workspace/workspaceFolders";
 	public const string SemanticTokensRefresh = "workspace/semanticTokens/refresh";
 	public const string DiagnosticRefresh = "workspace/diagnostic/refresh";
+	public const string InlayHintRefresh = "workspace/inlayHint/refresh";
+	public const string CodeLensRefresh = "workspace/codeLens/refresh";
+	public const string InlineValueRefresh = "workspace/inlineValue/refresh";
 	public const string RegisterCapability = "client/registerCapability";
 	public const string UnregisterCapability = "client/unregisterCapability";
 	public const string WorkDoneProgressCreate = "window/workDoneProgress/create";
@@ -84,6 +87,8 @@ public static class LspMethodNames
 	public const string SelectionRange = "textDocument/selectionRange";
 	public const string DocumentLink = "textDocument/documentLink";
 	public const string DocumentLinkResolve = "documentLink/resolve";
+	public const string InlayHint = "textDocument/inlayHint";
+	public const string InlayHintResolve = "inlayHint/resolve";
 	public const string PrepareRename = "textDocument/prepareRename";
 	public const string Rename = "textDocument/rename";
 	public const string SignatureHelp = "textDocument/signatureHelp";

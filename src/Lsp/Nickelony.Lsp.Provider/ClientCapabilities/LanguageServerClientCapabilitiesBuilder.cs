@@ -86,6 +86,8 @@ public static class LanguageServerClientCapabilitiesBuilder
 			// The server sends workspace/semanticTokens/refresh when a change invalidates cached token colors.
 			// The flag is required: without it the server never sends that refresh, and cached colors stay stale after a configuration change.
 			["semanticTokens"] = new JsonObject { ["refreshSupport"] = true },
+			// The server sends workspace/inlayHint/refresh when a change in the project makes the hints on show stale.
+			["inlayHint"] = new JsonObject { ["refreshSupport"] = true },
 
 			// The provider maps every symbol kind the protocol defines, and a server that lists a symbol without its range answers it
 			// through workspaceSymbol/resolve.
@@ -179,6 +181,19 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["documentHighlight"] = new JsonObject { ["dynamicRegistration"] = false },
 			["selectionRange"] = new JsonObject { ["dynamicRegistration"] = false },
 			["documentLink"] = new JsonObject { ["dynamicRegistration"] = false, ["tooltipSupport"] = true },
+
+			// A server that computes the tooltip of a hint on demand lists the hint with `data` alone, and the provider sends `inlayHint/resolve`
+			// for the hint the user points at; the properties name what the resolved hint adds.
+			["inlayHint"] = new JsonObject
+			{
+				["dynamicRegistration"] = false,
+
+				["resolveSupport"] = new JsonObject
+				{
+					["properties"] = new JsonArray("tooltip", "textEdits", "label.tooltip", "label.location", "label.command"),
+				},
+			},
+
 			["rename"] = new JsonObject { ["dynamicRegistration"] = false, ["prepareSupport"] = true },
 			["formatting"] = new JsonObject { ["dynamicRegistration"] = false },
 			["rangeFormatting"] = new JsonObject { ["dynamicRegistration"] = false },

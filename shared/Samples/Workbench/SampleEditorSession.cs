@@ -27,6 +27,7 @@ internal sealed class SampleEditorSession : IDisposable
 
 	private SampleTheme _theme;
 	private TimeSpan _hoverDelay;
+	private bool _inlayHintsEnabled = true;
 
 	/// <param name="editor">The editor control the session serves.</param>
 	/// <param name="documentId">The identity of the document: its local file path, whose extension selects the highlighting.</param>
@@ -80,6 +81,19 @@ internal sealed class SampleEditorSession : IDisposable
 		Overview.FollowColors(_highlighting);
 
 		ApplyEditorColors(theme);
+	}
+
+	/// <summary>Whether the inlay hints are drawn, which the next language session of the editor keeps.</summary>
+	internal bool InlayHintsEnabled
+	{
+		get => _inlayHintsEnabled;
+		set
+		{
+			_inlayHintsEnabled = value;
+
+			if (Language.Hints is { } hints)
+				hints.IsEnabled = value;
+		}
 	}
 
 	/// <summary>Raised after <see cref="ReplaceLanguage"/> gave the editor another language session.</summary>
@@ -196,7 +210,7 @@ internal sealed class SampleEditorSession : IDisposable
 	{
 		Features = features;
 
-		return new SampleLanguageSession(
+		var language = new SampleLanguageSession(
 			Editor,
 			features,
 			DocumentId,
@@ -208,6 +222,11 @@ internal sealed class SampleEditorSession : IDisposable
 			logger: _logger,
 			openLinkAsync: _openLinkAsync
 		);
+
+		if (language.Hints is { } hints)
+			hints.IsEnabled = _inlayHintsEnabled;
+
+		return language;
 	}
 
 	private void ApplyEditorColors(SampleTheme theme)

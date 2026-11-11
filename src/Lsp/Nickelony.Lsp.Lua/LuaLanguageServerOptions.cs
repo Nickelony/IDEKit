@@ -74,4 +74,9 @@ public sealed record LuaLanguageServerOptions
 
 	/// <summary>Whether semantic keyword highlighting is enabled, which defaults to <see langword="false"/> to mirror the LuaLS default.</summary>
 	public bool EnableSemanticKeywordHighlighting { get; init; }
+
+	/// <summary>
+	/// Whether LuaLS answers inlay hints, such as the names of parameters, which defaults to <see langword="false"/> to mirror the LuaLS default.
+	/// </summary>
+	public bool EnableInlayHints { get; init; }
 }

@@ -2291,3 +2291,93 @@ static Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.operator ==(Nickelo
 ~override Nickelony.Lsp.Protocol.DocumentLinkParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.ToString() -> string
+Nickelony.Lsp.Protocol.InlayHintLabelPartPayload
+Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.<Clone>$() -> Nickelony.Lsp.Protocol.InlayHintLabelPartPayload!
+Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.Command.get -> Nickelony.Lsp.Protocol.CommandPayload?
+Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.Command.init -> void
+Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.Equals(Nickelony.Lsp.Protocol.InlayHintLabelPartPayload? other) -> bool
+Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.InlayHintLabelPartPayload() -> void
+Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.Location.get -> Nickelony.Lsp.Protocol.LocationPayload?
+Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.Location.init -> void
+Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.Tooltip.get -> Nickelony.Lsp.Protocol.MarkupContentPayload?
+Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.Tooltip.init -> void
+Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.Value.get -> string?
+Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.Value.init -> void
+Nickelony.Lsp.Protocol.InlayHintLabelPayload
+Nickelony.Lsp.Protocol.InlayHintLabelPayload.<Clone>$() -> Nickelony.Lsp.Protocol.InlayHintLabelPayload!
+Nickelony.Lsp.Protocol.InlayHintLabelPayload.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlayHintLabelPartPayload!>! Parts) -> void
+Nickelony.Lsp.Protocol.InlayHintLabelPayload.Equals(Nickelony.Lsp.Protocol.InlayHintLabelPayload? other) -> bool
+Nickelony.Lsp.Protocol.InlayHintLabelPayload.InlayHintLabelPayload(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlayHintLabelPartPayload!>! Parts) -> void
+Nickelony.Lsp.Protocol.InlayHintLabelPayload.Parts.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlayHintLabelPartPayload!>!
+Nickelony.Lsp.Protocol.InlayHintLabelPayload.Parts.init -> void
+Nickelony.Lsp.Protocol.InlayHintLabelPayload.Text.get -> string!
+Nickelony.Lsp.Protocol.InlayHintParams
+Nickelony.Lsp.Protocol.InlayHintParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out Nickelony.Lsp.Protocol.RangePayload Range) -> void
+Nickelony.Lsp.Protocol.InlayHintParams.Equals(Nickelony.Lsp.Protocol.InlayHintParams other) -> bool
+Nickelony.Lsp.Protocol.InlayHintParams.InlayHintParams() -> void
+Nickelony.Lsp.Protocol.InlayHintParams.InlayHintParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.RangePayload Range) -> void
+Nickelony.Lsp.Protocol.InlayHintParams.Range.get -> Nickelony.Lsp.Protocol.RangePayload
+Nickelony.Lsp.Protocol.InlayHintParams.Range.init -> void
+Nickelony.Lsp.Protocol.InlayHintParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.InlayHintParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.InlayHintPayload
+Nickelony.Lsp.Protocol.InlayHintPayload.<Clone>$() -> Nickelony.Lsp.Protocol.InlayHintPayload!
+Nickelony.Lsp.Protocol.InlayHintPayload.Data.get -> System.Text.Json.JsonElement?
+Nickelony.Lsp.Protocol.InlayHintPayload.Data.init -> void
+Nickelony.Lsp.Protocol.InlayHintPayload.Equals(Nickelony.Lsp.Protocol.InlayHintPayload? other) -> bool
+Nickelony.Lsp.Protocol.InlayHintPayload.InlayHintPayload() -> void
+Nickelony.Lsp.Protocol.InlayHintPayload.Kind.get -> int?
+Nickelony.Lsp.Protocol.InlayHintPayload.Kind.init -> void
+Nickelony.Lsp.Protocol.InlayHintPayload.Label.get -> Nickelony.Lsp.Protocol.InlayHintLabelPayload?
+Nickelony.Lsp.Protocol.InlayHintPayload.Label.init -> void
+Nickelony.Lsp.Protocol.InlayHintPayload.PaddingLeft.get -> bool?
+Nickelony.Lsp.Protocol.InlayHintPayload.PaddingLeft.init -> void
+Nickelony.Lsp.Protocol.InlayHintPayload.PaddingRight.get -> bool?
+Nickelony.Lsp.Protocol.InlayHintPayload.PaddingRight.init -> void
+Nickelony.Lsp.Protocol.InlayHintPayload.Position.get -> Nickelony.Lsp.Protocol.PositionPayload?
+Nickelony.Lsp.Protocol.InlayHintPayload.Position.init -> void
+Nickelony.Lsp.Protocol.InlayHintPayload.TextEdits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>?
+Nickelony.Lsp.Protocol.InlayHintPayload.TextEdits.init -> void
+Nickelony.Lsp.Protocol.InlayHintPayload.Tooltip.get -> Nickelony.Lsp.Protocol.MarkupContentPayload?
+Nickelony.Lsp.Protocol.InlayHintPayload.Tooltip.init -> void
+Nickelony.Lsp.Protocol.InlayHintProviderCapability
+Nickelony.Lsp.Protocol.InlayHintProviderCapability.Deconstruct(out bool IsSupported, out bool? ResolveProvider) -> void
+Nickelony.Lsp.Protocol.InlayHintProviderCapability.Equals(Nickelony.Lsp.Protocol.InlayHintProviderCapability other) -> bool
+Nickelony.Lsp.Protocol.InlayHintProviderCapability.InlayHintProviderCapability() -> void
+Nickelony.Lsp.Protocol.InlayHintProviderCapability.InlayHintProviderCapability(bool IsSupported, bool? ResolveProvider) -> void
+Nickelony.Lsp.Protocol.InlayHintProviderCapability.IsSupported.get -> bool
+Nickelony.Lsp.Protocol.InlayHintProviderCapability.IsSupported.init -> void
+Nickelony.Lsp.Protocol.InlayHintProviderCapability.ResolveProvider.get -> bool?
+Nickelony.Lsp.Protocol.InlayHintProviderCapability.ResolveProvider.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.InlayHintProvider.get -> Nickelony.Lsp.Protocol.InlayHintProviderCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.InlayHintProvider.init -> void
+const Nickelony.Lsp.Protocol.LspMethodNames.CodeLensRefresh = "workspace/codeLens/refresh" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.InlayHint = "textDocument/inlayHint" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.InlayHintRefresh = "workspace/inlayHint/refresh" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.InlayHintResolve = "inlayHint/resolve" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.InlineValueRefresh = "workspace/inlineValue/refresh" -> string!
+override Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.InlayHintLabelPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.InlayHintLabelPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.InlayHintLabelPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.InlayHintParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.InlayHintPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.InlayHintPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.InlayHintPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.InlayHintProviderCapability.GetHashCode() -> int
+static Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.operator !=(Nickelony.Lsp.Protocol.InlayHintLabelPartPayload? left, Nickelony.Lsp.Protocol.InlayHintLabelPartPayload? right) -> bool
+static Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.operator ==(Nickelony.Lsp.Protocol.InlayHintLabelPartPayload? left, Nickelony.Lsp.Protocol.InlayHintLabelPartPayload? right) -> bool
+static Nickelony.Lsp.Protocol.InlayHintLabelPayload.operator !=(Nickelony.Lsp.Protocol.InlayHintLabelPayload? left, Nickelony.Lsp.Protocol.InlayHintLabelPayload? right) -> bool
+static Nickelony.Lsp.Protocol.InlayHintLabelPayload.operator ==(Nickelony.Lsp.Protocol.InlayHintLabelPayload? left, Nickelony.Lsp.Protocol.InlayHintLabelPayload? right) -> bool
+static Nickelony.Lsp.Protocol.InlayHintParams.operator !=(Nickelony.Lsp.Protocol.InlayHintParams left, Nickelony.Lsp.Protocol.InlayHintParams right) -> bool
+static Nickelony.Lsp.Protocol.InlayHintParams.operator ==(Nickelony.Lsp.Protocol.InlayHintParams left, Nickelony.Lsp.Protocol.InlayHintParams right) -> bool
+static Nickelony.Lsp.Protocol.InlayHintPayload.operator !=(Nickelony.Lsp.Protocol.InlayHintPayload? left, Nickelony.Lsp.Protocol.InlayHintPayload? right) -> bool
+static Nickelony.Lsp.Protocol.InlayHintPayload.operator ==(Nickelony.Lsp.Protocol.InlayHintPayload? left, Nickelony.Lsp.Protocol.InlayHintPayload? right) -> bool
+static Nickelony.Lsp.Protocol.InlayHintProviderCapability.operator !=(Nickelony.Lsp.Protocol.InlayHintProviderCapability left, Nickelony.Lsp.Protocol.InlayHintProviderCapability right) -> bool
+static Nickelony.Lsp.Protocol.InlayHintProviderCapability.operator ==(Nickelony.Lsp.Protocol.InlayHintProviderCapability left, Nickelony.Lsp.Protocol.InlayHintProviderCapability right) -> bool
+~override Nickelony.Lsp.Protocol.InlayHintParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.InlayHintParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.InlayHintProviderCapability.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.InlayHintProviderCapability.ToString() -> string

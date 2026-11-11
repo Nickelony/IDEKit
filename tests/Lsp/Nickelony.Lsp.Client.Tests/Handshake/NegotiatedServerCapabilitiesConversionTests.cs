@@ -251,6 +251,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 				  "documentHighlightProvider": true,
 				  "selectionRangeProvider": true,
 				  "documentLinkProvider": { "resolveProvider": true },
+				  "inlayHintProvider": { "resolveProvider": true },
 				  "typeDefinitionProvider": true,
 				  "declarationProvider": true,
 				  "implementationProvider": true,
@@ -281,6 +282,8 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		Assert.IsTrue(negotiated.SupportsSelectionRange);
 		Assert.IsTrue(negotiated.SupportsDocumentLinks);
 		Assert.IsTrue(negotiated.SupportsDocumentLinkResolve);
+		Assert.IsTrue(negotiated.SupportsInlayHints);
+		Assert.IsTrue(negotiated.SupportsInlayHintResolve);
 		Assert.IsTrue(negotiated.SupportsTypeDefinition);
 		Assert.IsTrue(negotiated.SupportsDeclaration);
 		Assert.IsTrue(negotiated.SupportsImplementation);

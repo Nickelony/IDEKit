@@ -1,0 +1,177 @@
+using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints;
+using Nickelony.CodeKit.LanguageFeatures.InlayHints;
+using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
+#if AVALONIAEDIT
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
+using AvaloniaEdit.Rendering;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+#else
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
+using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
+#endif // AVALONIAEDIT
+
+#if AVALONIAEDIT
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints;
+
+#else
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints;
+
+#endif
+
+/// <summary>Creates an <see cref="InlayHintController"/> that draws the inlay hints of the lines a text area shows.</summary>
+/// <remarks>
+/// The controller reads the text and the lines of the text area and runs on the text area's dispatcher, so it must be created on the text
+/// area's thread.
+/// </remarks>
+public static class InlayHintControllerFactory
+{
+	/// <summary>The number of lines above and below the shown lines that a request covers, so a short scroll finds its hints already drawn.</summary>
+	public static int DefaultMarginLines { get; } = 30;
+
+	/// <summary>
+	/// Creates a controller that asks <paramref name="provider"/> for the hints of the lines <paramref name="textArea"/> shows, and draws the answer
+	/// between the characters of the text.
+	/// </summary>
+	/// <param name="textArea">The text area whose text and lines the controller asks about and whose text view draws the hints.</param>
+	/// <param name="documentUri">The document whose hints the controller shows: the URI that each request carries.</param>
+	/// <param name="provider">
+	/// The provider the controller asks, which also resolves a hint when it implements <see cref="IInlayHintResolver"/> and asks
+	/// again when it implements <c>IFeatureRefreshSource</c>.
+	/// </param>
+	/// <param name="configureGenerator">
+	/// Configures the generator, for example its style, before the controller
+	/// asks for the first hints, or <see langword="null"/> to keep its defaults. A host keeps the generator to read the hints on show
+	/// with <see cref="InlayHintGenerator.Hints"/>.
+	/// </param>
+	/// <param name="marginLines">
+	/// The number of lines above and below the shown lines that a request covers, or <see langword="null"/> for <see cref="DefaultMarginLines"/>.
+	/// </param>
+	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
+	/// <param name="logger">An optional logger for request and hook failures.</param>
+	/// <returns>The controller, which the caller disposes; disposal removes the generator from the text view.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="provider"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="marginLines"/> is negative.</exception>
+	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
+	/// <remarks>
+	/// When the text area replaces its document, the controller removes the hints and asks
+	/// and shows nothing more, so a host recreates it, as <see cref="InlayHintController.HandleDocumentReplaced"/> says.
+	/// </remarks>
+	public static InlayHintController Create(
+		TextArea textArea,
+		DocumentUri documentUri,
+		IInlayHintProvider provider,
+		Action<InlayHintGenerator>? configureGenerator = null,
+		int? marginLines = null,
+		InlayHintControllerOptions? options = null,
+		ILogger? logger = null
+	)
+	{
+		ArgumentNullException.ThrowIfNull(textArea);
+		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(provider);
+
+		ArgumentOutOfRangeException.ThrowIfNegative(marginLines ?? 0);
+
+		int margin = marginLines ?? DefaultMarginLines;
+
+		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
+
+		// The wiring subscribes to the text area, so the thread check comes first and a call from another thread touches nothing.
+		dispatcher.VerifyAccess();
+
+		TextView textView = textArea.TextView;
+		var generator = new InlayHintGenerator(textView);
+
+		configureGenerator?.Invoke(generator);
+
+		InlayHintController? controller = null;
+		TextDocument? document = null;
+
+		void HandleTextChanged(object? sender, EventArgs e) => controller?.HandleTextChanged();
+
+		void HandleVisualLinesChanged(object? sender, EventArgs e) => controller?.HandleViewportChanged();
+
+		void Attach(TextDocument? next)
+		{
+			if (document is not null)
+				document.TextChanged -= HandleTextChanged;
+
+			document = next;
+
+			if (document is not null)
+				document.TextChanged += HandleTextChanged;
+		}
+
+		// The requests carry the fixed id and the generator anchors hints in its own document, so a replacement document retires the wiring.
+		void HandleDocumentChanged(object? sender, EventArgs e)
+		{
+			Attach(null);
+			controller?.HandleDocumentReplaced();
+		}
+
+		void Detach()
+		{
+			textArea.DocumentChanged -= HandleDocumentChanged;
+			textView.VisualLinesChanged -= HandleVisualLinesChanged;
+
+			Attach(null);
+
+			textView.ElementGenerators.Remove(generator);
+			textView.LineTransformers.Remove(generator);
+
+			textView.Redraw();
+		}
+
+		var hooks = new InlayHintControllerHooks(
+			GetText: () => textArea.Document?.Text ?? string.Empty,
+			GetVisibleRange: () => GetVisibleRange(textArea, margin),
+			ShowHints: generator.SetHints,
+			Detach
+		);
+
+		textView.ElementGenerators.Add(generator);
+		textView.LineTransformers.Add(generator);
+
+		textView.VisualLinesChanged += HandleVisualLinesChanged;
+		textArea.DocumentChanged += HandleDocumentChanged;
+
+		Attach(textArea.Document);
+
+		try
+		{
+			controller = new InlayHintController(documentUri, provider, hooks, dispatcher, options, logger);
+		}
+		catch
+		{
+			// The controller takes over the wiring only when its constructor returns, so a constructor that throws leaves the release to this catch.
+			Detach();
+			throw;
+		}
+
+		return controller;
+	}
+
+	// The lines the text view built visual lines for are the lines on show, and a view that has not been laid out yet shows none.
+	private static TextRange? GetVisibleRange(TextArea textArea, int marginLines)
+	{
+		TextDocument? document = textArea.Document;
+		TextView textView = textArea.TextView;
+
+		if (document is null || !textView.VisualLinesValid || textView.VisualLines.Count == 0)
+			return null;
+
+		int firstLine = Math.Max(1, textView.VisualLines[0].FirstDocumentLine.LineNumber - marginLines);
+		int lastLine = Math.Min(document.LineCount, textView.VisualLines[^1].LastDocumentLine.LineNumber + marginLines);
+
+		return TextRange.FromBounds(document.GetLineByNumber(firstLine).Offset, document.GetLineByNumber(lastLine).EndOffset);
+	}
+}

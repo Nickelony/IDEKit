@@ -858,8 +858,6 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host catches it to cover every connection failure of the client, and a host with a client-shaped boundary of its own derives from it to report the same family (ConsumerIntegration)."
 		),
 
-		("Lsp.Lua: LuaLanguageServerOptions", "adopter: tomb-gate4 creates it to configure the Lua language server profile."),
-
 		(
 			"Lsp.Provider.Abstractions: ILanguageServerCapabilitiesSource",
 			"scenario: A host reads the capabilities of a provider through it after CapabilitiesChanged (ProviderAuthoring)."
@@ -888,6 +886,7 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: CodeActionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: DocumentLinkProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: InlayHintProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Provider: HostIdentity", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),
 		("Lsp.Protocol: CodeActionTriggerKind","wire: A host sets the trigger kind of the code-action context that it sends."),
 		("Lsp.Protocol: WorkspaceChangePayload", "wire: A host reads the wire record through a Client event or a request result."),

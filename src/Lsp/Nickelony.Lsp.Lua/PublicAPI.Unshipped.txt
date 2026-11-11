@@ -25,3 +25,5 @@ static Nickelony.Lsp.Lua.LuaLanguageServerOptions.Default.get -> Nickelony.Lsp.L
 static Nickelony.Lsp.Lua.LuaLanguageServerOptions.operator !=(Nickelony.Lsp.Lua.LuaLanguageServerOptions? left, Nickelony.Lsp.Lua.LuaLanguageServerOptions? right) -> bool
 static Nickelony.Lsp.Lua.LuaLanguageServerOptions.operator ==(Nickelony.Lsp.Lua.LuaLanguageServerOptions? left, Nickelony.Lsp.Lua.LuaLanguageServerOptions? right) -> bool
 static Nickelony.Lsp.Lua.LuaLanguageServerProfileFactory.Create(Nickelony.Lsp.Lua.LuaLanguageServerOptions? options = null) -> Nickelony.Lsp.Provider.LanguageServerProfile!
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableInlayHints.get -> bool
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableInlayHints.init -> void

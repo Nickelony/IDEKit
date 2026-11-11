@@ -10,6 +10,7 @@ public sealed class LanguageServerClientExtensionsTests
 	private static readonly RangePayload s_range = new(new PositionPayload(0, 0), new PositionPayload(0, 3));
 	private static readonly SelectionRangeParams s_selectionRangeParams = new(s_document, [s_position]);
 	private static readonly DocumentLinkParams s_documentLinkParams = new(s_document);
+	private static readonly InlayHintParams s_inlayHintParams = new(s_document, s_range);
 
 	private static readonly CodeActionParams s_codeActionParams = new(s_document, s_range, new CodeActionContextPayload([]));
 
@@ -115,6 +116,20 @@ public sealed class LanguageServerClientExtensionsTests
 				LspMethodNames.DocumentLinkResolve,
 				new DocumentLinkPayload { Target = "file:///b.ext" },
 				(c, t) => c.ResolveDocumentLinkAsync(new DocumentLinkPayload { Target = "file:///b.ext" }, t)
+			),
+
+			(
+				"inlay hints",
+				LspMethodNames.InlayHint,
+				s_inlayHintParams,
+				(c, t) => c.RequestInlayHintsAsync(s_inlayHintParams, t)
+			),
+
+			(
+				"inlay hint resolve",
+				LspMethodNames.InlayHintResolve,
+				new InlayHintPayload { Position = s_position },
+				(c, t) => c.ResolveInlayHintAsync(new InlayHintPayload { Position = s_position }, t)
 			),
 
 			(
@@ -321,6 +336,12 @@ public sealed class LanguageServerClientExtensionsTests
 		}
 
 		public event EventHandler? DiagnosticRefreshRequested
+		{
+			add { }
+			remove { }
+		}
+
+		public event EventHandler<ServerRefreshRequestedEventArgs>? ServerRefreshRequested
 		{
 			add { }
 			remove { }

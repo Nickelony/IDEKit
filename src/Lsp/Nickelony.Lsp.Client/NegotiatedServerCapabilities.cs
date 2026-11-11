@@ -135,6 +135,16 @@ public sealed record NegotiatedServerCapabilities
 	/// </remarks>
 	public bool SupportsDocumentLinkResolve { get; init; }
 
+	/// <summary>Indicates whether the server supports <c>textDocument/inlayHint</c>.</summary>
+	public bool SupportsInlayHints { get; init; }
+
+	/// <summary>Indicates whether the server supports <c>inlayHint/resolve</c>.</summary>
+	/// <remarks>
+	/// A server that advertises the request may list a hint without its tooltip and answer it when asked, so a host resolves the hint that the user
+	/// points at.
+	/// </remarks>
+	public bool SupportsInlayHintResolve { get; init; }
+
 	/// <summary>Indicates whether the server supports <c>textDocument/rename</c>.</summary>
 	public bool SupportsRename { get; init; }
 
@@ -261,6 +271,8 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsSelectionRange == other.SupportsSelectionRange
 			&& SupportsDocumentLinks == other.SupportsDocumentLinks
 			&& SupportsDocumentLinkResolve == other.SupportsDocumentLinkResolve
+			&& SupportsInlayHints == other.SupportsInlayHints
+			&& SupportsInlayHintResolve == other.SupportsInlayHintResolve
 			&& SupportsRename == other.SupportsRename
 			&& SupportsPrepareRename == other.SupportsPrepareRename
 			&& SupportsFormatting == other.SupportsFormatting
@@ -321,6 +333,8 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsSelectionRange);
 		hash.Add(SupportsDocumentLinks);
 		hash.Add(SupportsDocumentLinkResolve);
+		hash.Add(SupportsInlayHints);
+		hash.Add(SupportsInlayHintResolve);
 		hash.Add(SupportsRename);
 		hash.Add(SupportsPrepareRename);
 		hash.Add(SupportsFormatting);

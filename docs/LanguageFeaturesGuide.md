@@ -388,6 +388,24 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The [link controller](EditorLanguageFeaturesGuide.md#document-links) underlines the links and opens one on a modifier
   click, and the capability snapshot has `SupportsDocumentLinks`, so a host can hide the command of a server that has none.
 
+### Inlay hints
+
+- `IInlayHintProvider` lists the labels that a range of the document shows between its characters, such as the name of a
+  parameter or an inferred type, as `InlayHint` values. An empty list says that the range has no hint, and `null` says
+  that the provider has no answer, so a host keeps the hints it shows.
+- An `InlayHint` names the offset it is drawn before, the label text, a `Kind`, whether it takes a space on either side, and
+  an optional tooltip. A server's label parts join into one label, and a tooltip on the parts stands in for a hint without
+  one. A hint is drawn and not written: it never enters the text.
+- A provider that computes tooltips on demand lists a hint without one and implements `IInlayHintResolver`. The host
+  resolves the one hint the user pointed at, and the language-server provider sends `inlayHint/resolve` only for a hint it
+  listed on the connection that is active.
+- The provider is a sibling of `ILanguageServerFeatureProvider` that `LanguageServerFeatureProvider` also implements, so a
+  host reads it with `provider as IInlayHintProvider`, and a decorator or a fake that has no hints stays valid.
+- A server asks for new hints with `workspace/inlayHint/refresh`. The language-server provider forwards the request, and a
+  server's registration of the feature, through `IFeatureRefreshSource`, which the hint controller listens to.
+- The [hint controller](EditorLanguageFeaturesGuide.md#inlay-hints) asks for the lines the editor shows, and the capability
+  snapshot has `SupportsInlayHints`, so a host can hide the toggle of a server that has none.
+
 ### Workspace symbols
 
 - `IWorkspaceSymbolProvider` answers a query with the symbols of a whole workspace. The provider owns the matching

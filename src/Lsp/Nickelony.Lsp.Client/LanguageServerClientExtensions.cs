@@ -245,6 +245,36 @@ public static class LanguageServerClientExtensions
 		return client.SendRequestAsync<DocumentLinkPayload?>(LspMethodNames.DocumentLinkResolve, link, cancellationToken);
 	}
 
+	/// <summary>Sends <c>textDocument/inlayHint</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the range to list the hints of.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The hints of the range, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<InlayHintPayload>?> RequestInlayHintsAsync(
+		this ILanguageServerClient client,
+		InlayHintParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return await client.SendRequestAsync<InlayHintPayload[]?>(LspMethodNames.InlayHint, parameters, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>inlayHint/resolve</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="hint">The hint to resolve, as the server sent it.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The resolved hint, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> or <paramref name="hint"/> is <see langword="null"/>.</exception>
+	public static Task<InlayHintPayload?> ResolveInlayHintAsync(this ILanguageServerClient client, InlayHintPayload hint, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		ArgumentNullException.ThrowIfNull(hint);
+
+		return client.SendRequestAsync<InlayHintPayload?>(LspMethodNames.InlayHintResolve, hint, cancellationToken);
+	}
+
 	/// <summary>Sends <c>textDocument/rangeFormatting</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document, the range and the formatting options.</param>

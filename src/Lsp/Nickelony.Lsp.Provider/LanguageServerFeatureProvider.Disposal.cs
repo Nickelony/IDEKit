@@ -89,6 +89,8 @@ public sealed partial class LanguageServerFeatureProvider
 				() => client.DiagnosticRefreshRequested -= Composition.DiagnosticsSource.HandleRefreshRequested
 			);
 
+			RunDisposeStep("server refresh subscription", () => client.ServerRefreshRequested -= HandleServerRefreshRequested);
+
 			RunDisposeStep("connection subscription", () => client.ConnectionUnavailable -= HandleConnectionUnavailable);
 		}
 

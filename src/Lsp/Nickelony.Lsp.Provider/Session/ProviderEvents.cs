@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Refresh;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -24,6 +25,7 @@ internal sealed class ProviderEvents
 	private EventHandler<DiagnosticsUpdatedEventArgs>? _diagnosticsUpdated;
 	private EventHandler<SemanticTokensUpdatedEventArgs>? _semanticTokensUpdated;
 	private EventHandler? _capabilitiesChanged;
+	private EventHandler<FeatureRefreshRequestedEventArgs>? _featureRefreshRequested;
 	private EventHandler<StartupFailedEventArgs>? _startupFailed;
 	private EventHandler<WorkspaceFileWatchFailedEventArgs>? _workspaceFileWatchFailed;
 
@@ -55,6 +57,12 @@ internal sealed class ProviderEvents
 		remove => Remove(ref _capabilitiesChanged, value);
 	}
 
+	internal event EventHandler<FeatureRefreshRequestedEventArgs>? FeatureRefreshRequested
+	{
+		add => Add(ref _featureRefreshRequested, value);
+		remove => Remove(ref _featureRefreshRequested, value);
+	}
+
 	internal event EventHandler<StartupFailedEventArgs>? StartupFailed
 	{
 		add => Add(ref _startupFailed, value);
@@ -78,6 +86,7 @@ internal sealed class ProviderEvents
 			_diagnosticsUpdated = null;
 			_semanticTokensUpdated = null;
 			_capabilitiesChanged = null;
+			_featureRefreshRequested = null;
 			_startupFailed = null;
 			_workspaceFileWatchFailed = null;
 		}
@@ -103,6 +112,15 @@ internal sealed class ProviderEvents
 
 	internal void RaiseCapabilitiesChanged() =>
 		Raise<EventHandler>(() => _capabilitiesChanged, handler => handler(_sender, EventArgs.Empty), "Capability-change subscriber");
+
+	internal void RaiseFeatureRefreshRequested(FeatureRefreshKinds kind)
+	{
+		Raise<EventHandler<FeatureRefreshRequestedEventArgs>>(
+			() => _featureRefreshRequested,
+			handler => handler(_sender, new FeatureRefreshRequestedEventArgs(kind)),
+			"Feature-refresh subscriber"
+		);
+	}
 
 	internal void RaiseStartupFailed(StartupFailure failure)
 	{

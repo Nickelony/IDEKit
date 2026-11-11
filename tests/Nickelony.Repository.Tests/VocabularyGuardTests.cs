@@ -30,6 +30,7 @@ public sealed class VocabularyGuardTests
 				"Edit",
 				"Folder",
 				"Highlight",
+				"Hint",
 				"Format",
 				"Identifier",
 				"Item",

@@ -81,6 +81,19 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_InlayHint_ReachesItsFlag()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsFalse(state.Capabilities.SupportsInlayHints);
+		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/inlayHint")]));
+		Assert.IsTrue(state.Capabilities.SupportsInlayHints);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+		Assert.IsFalse(state.Capabilities.SupportsInlayHints);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_DocumentHighlight_ReachesItsFlag()
 	{
 		ConnectionState state = ReadyState();
@@ -187,7 +200,7 @@ public sealed class DynamicRegistrationTests
 		ConnectionState state = ReadyState();
 		NegotiatedServerCapabilities before = state.Capabilities;
 
-		state.TryRegisterCapabilities(1, [Registration("1", "textDocument/inlayHint")]);
+		state.TryRegisterCapabilities(1, [Registration("1", "textDocument/moniker")]);
 
 		Assert.AreEqual(before, state.Capabilities);
 	}
@@ -323,7 +336,7 @@ public sealed class DynamicRegistrationTests
 				  "textDocument": {
 				    "hover": { "dynamicRegistration": false },
 				    "synchronization": { "dynamicRegistration": false },
-				    "inlayHint": { "dynamicRegistration": true }
+				    "moniker": { "dynamicRegistration": true }
 				  }
 				}
 				"""
@@ -337,7 +350,7 @@ public sealed class DynamicRegistrationTests
 		Assert.IsTrue((bool)actual["workspace"]!["symbol"]!["dynamicRegistration"]!);
 		Assert.IsTrue((bool)actual["textDocument"]!["hover"]!["dynamicRegistration"]!);
 		Assert.IsFalse((bool)actual["textDocument"]!["synchronization"]!["dynamicRegistration"]!);
-		Assert.IsFalse((bool)actual["textDocument"]!["inlayHint"]!["dynamicRegistration"]!);
+		Assert.IsFalse((bool)actual["textDocument"]!["moniker"]!["dynamicRegistration"]!);
 	}
 
 	[TestMethod]

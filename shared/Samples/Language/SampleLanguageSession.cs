@@ -114,6 +114,8 @@ internal sealed class SampleLanguageSession : IDisposable
 			? null
 			: new SampleDocumentLinks(editor, provider: features.DocumentLinks, documentUri: _documentUri, openAsync: openLinkAsync ?? NotOpened, logger);
 
+		Hints = features.InlayHints is null ? null : new SampleInlayHints(editor, provider: features.InlayHints, documentUri: _documentUri, logger);
+
 		Definitions = new SampleDefinitionNavigation(
 			editor,
 			provider: features.Definitions,
@@ -194,6 +196,9 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <summary>The underlined links, or <see langword="null"/> when the features answer no links.</summary>
 	internal SampleDocumentLinks? Links { get; }
 
+	/// <summary>The labels between the characters, or <see langword="null"/> when the features answer no inlay hints.</summary>
+	internal SampleInlayHints? Hints { get; }
+
 	internal SampleFormatting Formatting { get; }
 
 	internal SampleRename Rename { get; }
@@ -253,6 +258,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		Highlights?.Dispose();
 		Selection?.Dispose();
 		Links?.Dispose();
+		Hints?.Dispose();
 		Outline.Dispose();
 		Definitions.Dispose();
 		Formatting.Dispose();

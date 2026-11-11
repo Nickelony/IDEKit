@@ -7,10 +7,11 @@ namespace Nickelony.Lsp.Client;
 /// Delivers the coalesced refresh requests, capability-change notices and diagnostics payloads to the subscriber sets, one round at a time.
 /// </summary>
 /// <remarks>
-/// A round delivers the pending semantic-token refresh, then the pending diagnostic refresh, then the pending capability-change notice,
-/// then the pending diagnostics of every document, and the dispatcher runs rounds until nothing is pending. Repeated refresh requests and notices
-/// collapse into one flag each, and a newer diagnostics payload for a document replaces the queued one. A round snapshots the whole pending set,
-/// which keeps it race-free against concurrent queue calls and stays cheap at the routing scale of one workspace.
+/// A round delivers the pending semantic-token refresh, then the pending diagnostic refresh, then the pending refreshes of the inlay hints,
+/// the code lenses and the inline values, then the pending capability-change notice, then the pending diagnostics of every document,
+/// and the dispatcher runs rounds until nothing is pending. Repeated refresh requests and notices collapse into one flag each, and a newer
+/// diagnostics payload for a document replaces the queued one. A round snapshots the whole pending set, which keeps it race-free against concurrent
+/// queue calls and stays cheap at the routing scale of one workspace.
 /// </remarks>
 internal sealed class ServerMessageDispatcher
 {
@@ -20,6 +21,8 @@ internal sealed class ServerMessageDispatcher
 
 	private readonly Action _invokeSemanticTokensRefreshRequested;
 	private readonly Action _invokeDiagnosticRefreshRequested;
+
+	private readonly Action<ServerRefreshKinds> _invokeServerRefreshRequested;
 	private readonly Action _invokeNegotiatedCapabilitiesChanged;
 
 	private readonly Action<DiagnosticsDocumentKey, PublishDiagnosticsParams> _invokeDiagnosticsPublished;
@@ -29,11 +32,13 @@ internal sealed class ServerMessageDispatcher
 
 	private int _pendingSemanticTokensRefresh;
 	private int _pendingDiagnosticRefresh;
+	private int _pendingServerRefresh;
 	private int _pendingNegotiatedCapabilitiesChange;
 
 	/// <param name="canAcceptServerMessagesForGeneration">Reports whether a connection generation still accepts server messages.</param>
 	/// <param name="invokeSemanticTokensRefreshRequested">Delivers one semantic-token refresh request to the subscribers.</param>
 	/// <param name="invokeDiagnosticRefreshRequested">Delivers one diagnostic refresh request to the subscribers.</param>
+	/// <param name="invokeServerRefreshRequested">Delivers the refresh requests of the named features to the subscribers.</param>
 	/// <param name="invokeNegotiatedCapabilitiesChanged">Delivers one notice of a changed capability set to the subscribers.</param>
 	/// <param name="invokeDiagnosticsPublished">Delivers one diagnostics payload to the subscribers.</param>
 	/// <param name="documentKeyComparer">The identity under which a newer payload replaces a queued one for the same document.</param>
@@ -42,6 +47,7 @@ internal sealed class ServerMessageDispatcher
 		Func<long, bool> canAcceptServerMessagesForGeneration,
 		Action invokeSemanticTokensRefreshRequested,
 		Action invokeDiagnosticRefreshRequested,
+		Action<ServerRefreshKinds> invokeServerRefreshRequested,
 		Action invokeNegotiatedCapabilitiesChanged,
 		Action<DiagnosticsDocumentKey, PublishDiagnosticsParams> invokeDiagnosticsPublished,
 		IEqualityComparer<DiagnosticsDocumentKey> documentKeyComparer,
@@ -53,6 +59,7 @@ internal sealed class ServerMessageDispatcher
 		_worker = new DrainWorker(DeliverRounds, lifetimeToken);
 		_invokeSemanticTokensRefreshRequested = invokeSemanticTokensRefreshRequested;
 		_invokeDiagnosticRefreshRequested = invokeDiagnosticRefreshRequested;
+		_invokeServerRefreshRequested = invokeServerRefreshRequested;
 		_invokeNegotiatedCapabilitiesChanged = invokeNegotiatedCapabilitiesChanged;
 		_invokeDiagnosticsPublished = invokeDiagnosticsPublished;
 		_deliverDiagnostics = (documentKey, queuedDiagnostics) => _invokeDiagnosticsPublished(documentKey, queuedDiagnostics.Parameters);
@@ -65,6 +72,7 @@ internal sealed class ServerMessageDispatcher
 		_pendingDiagnostics.IsEmpty
 		&& Volatile.Read(ref _pendingSemanticTokensRefresh) == 0
 		&& Volatile.Read(ref _pendingDiagnosticRefresh) == 0
+		&& Volatile.Read(ref _pendingServerRefresh) == 0
 		&& Volatile.Read(ref _pendingNegotiatedCapabilitiesChange) == 0
 		&& !_worker.HasPassInFlight;
 
@@ -104,6 +112,20 @@ internal sealed class ServerMessageDispatcher
 			// instead of retaining it for the remainder of the client's lifetime.
 			Interlocked.Exchange(ref _pendingDiagnosticRefresh, 0);
 		}
+	}
+
+	/// <summary>Queues the refresh request of a feature for background subscriber dispatch.</summary>
+	/// <param name="kind">The feature the server asked the client to request again.</param>
+	internal void QueueServerRefreshRequested(ServerRefreshKinds kind)
+	{
+		// A refresh request queued after the signal channel completed has no dispatcher left to drain it, so it is dropped like the others.
+		if (_worker.IsCompleted)
+			return;
+
+		Interlocked.Or(ref _pendingServerRefresh, (int)kind);
+
+		if (!_worker.TrySignal())
+			Interlocked.Exchange(ref _pendingServerRefresh, 0);
 	}
 
 	/// <summary>Queues the notice that a dynamic registration or unregistration changed the negotiated capabilities.</summary>
@@ -151,6 +173,7 @@ internal sealed class ServerMessageDispatcher
 
 		Interlocked.Exchange(ref _pendingSemanticTokensRefresh, 0);
 		Interlocked.Exchange(ref _pendingDiagnosticRefresh, 0);
+		Interlocked.Exchange(ref _pendingServerRefresh, 0);
 		Interlocked.Exchange(ref _pendingNegotiatedCapabilitiesChange, 0);
 
 		_pendingDiagnostics.Clear();
@@ -175,6 +198,12 @@ internal sealed class ServerMessageDispatcher
 				dispatchedMessages = true;
 			}
 
+			if (Interlocked.Exchange(ref _pendingServerRefresh, 0) is var pendingKinds && pendingKinds != 0)
+			{
+				_invokeServerRefreshRequested((ServerRefreshKinds)pendingKinds);
+				dispatchedMessages = true;
+			}
+
 			if (Interlocked.Exchange(ref _pendingNegotiatedCapabilitiesChange, 0) != 0)
 			{
 				_invokeNegotiatedCapabilitiesChanged();
@@ -193,6 +222,7 @@ internal sealed class ServerMessageDispatcher
 				!dispatchedMessages
 				&& Volatile.Read(ref _pendingSemanticTokensRefresh) == 0
 				&& Volatile.Read(ref _pendingDiagnosticRefresh) == 0
+				&& Volatile.Read(ref _pendingServerRefresh) == 0
 				&& Volatile.Read(ref _pendingNegotiatedCapabilitiesChange) == 0
 				&& _pendingDiagnostics.IsEmpty
 			)

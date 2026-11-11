@@ -47,6 +47,7 @@ internal static class SettingsBuilder
 					["keyword"] = options.EnableSemanticKeywordHighlighting,
 				},
 
+				["hint"] = new JsonObject { ["enable"] = options.EnableInlayHints },
 				["diagnostics"] = new JsonObject { ["disable"] = CopyNonBlankEntries(options.DisabledDiagnostics) },
 			},
 		};

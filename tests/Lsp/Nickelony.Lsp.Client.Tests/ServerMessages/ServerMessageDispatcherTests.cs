@@ -24,6 +24,23 @@ public sealed class ServerMessageDispatcherTests
 	}
 
 	[TestMethod]
+	public async Task QueueServerRefreshRequested_DeliversOneRequestNamingTheFeaturesAfterTheDiagnosticRefresh_AndCollapsesRepeats()
+	{
+		var callbacks = new RecordingCallbacks();
+		ServerMessageDispatcher dispatcher = callbacks.CreateDispatcher();
+
+		for (int i = 0; i < 3; i++)
+			dispatcher.QueueServerRefreshRequested(ServerRefreshKinds.InlayHints);
+
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKinds.CodeLenses);
+		dispatcher.QueueDiagnosticRefreshRequested();
+
+		await RunUntilIdleAsync(dispatcher).ConfigureAwait(false);
+
+		Assert.AreSequenceEqual(["refresh", "server:InlayHints, CodeLenses"], [.. callbacks.Events]);
+	}
+
+	[TestMethod]
 	public async Task QueueNegotiatedCapabilitiesChanged_DeliversOneNoticeAfterTheRefreshRequestsAndCollapsesRepeats()
 	{
 		var callbacks = new RecordingCallbacks();
@@ -184,6 +201,7 @@ public sealed class ServerMessageDispatcherTests
 			},
 
 			invokeDiagnosticRefreshRequested: static () => { },
+			invokeServerRefreshRequested: static _ => { },
 			invokeNegotiatedCapabilitiesChanged: static () => { },
 			invokeDiagnosticsPublished: static (_, _) => { },
 			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
@@ -220,6 +238,7 @@ public sealed class ServerMessageDispatcherTests
 			canAcceptServerMessagesForGeneration: static _ => true,
 			invokeSemanticTokensRefreshRequested: static () => throw new InvalidOperationException("Simulated delivery failure."),
 			invokeDiagnosticRefreshRequested: static () => { },
+			invokeServerRefreshRequested: static _ => { },
 			invokeNegotiatedCapabilitiesChanged: static () => { },
 			invokeDiagnosticsPublished: static (_, _) => { },
 			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
@@ -253,6 +272,7 @@ public sealed class ServerMessageDispatcherTests
 			canAcceptServerMessagesForGeneration: static _ => true,
 			invokeSemanticTokensRefreshRequested: static () => { },
 			invokeDiagnosticRefreshRequested: static () => { },
+			invokeServerRefreshRequested: static _ => { },
 			invokeNegotiatedCapabilitiesChanged: static () => { },
 
 			invokeDiagnosticsPublished: (key, _) =>
@@ -324,6 +344,7 @@ public sealed class ServerMessageDispatcherTests
 				canAcceptServerMessagesForGeneration: canAcceptServerMessagesForGeneration ?? (static _ => true),
 				invokeSemanticTokensRefreshRequested: () => Events.Enqueue("semantic"),
 				invokeDiagnosticRefreshRequested: () => Events.Enqueue("refresh"),
+				invokeServerRefreshRequested: kinds => Events.Enqueue("server:" + kinds),
 				invokeNegotiatedCapabilitiesChanged: () => Events.Enqueue("capabilities"),
 
 				invokeDiagnosticsPublished: (documentKey, parameters) =>

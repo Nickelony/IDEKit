@@ -115,6 +115,21 @@ internal sealed class ClientRpcTarget
 		return Task.FromResult<object?>(null);
 	}
 
+	/// <summary>Acknowledges an inlay hint refresh request and notifies the owner.</summary>
+	/// <returns>A completed task that resolves to <see langword="null"/>.</returns>
+	[JsonRpcMethod(LspMethodNames.InlayHintRefresh)]
+	public Task<object?> RefreshInlayHintsAsync() => AcknowledgeRefreshAsync(ServerRefreshKinds.InlayHints);
+
+	/// <summary>Acknowledges a code lens refresh request and notifies the owner.</summary>
+	/// <returns>A completed task that resolves to <see langword="null"/>.</returns>
+	[JsonRpcMethod(LspMethodNames.CodeLensRefresh)]
+	public Task<object?> RefreshCodeLensesAsync() => AcknowledgeRefreshAsync(ServerRefreshKinds.CodeLenses);
+
+	/// <summary>Acknowledges an inline value refresh request and notifies the owner.</summary>
+	/// <returns>A completed task that resolves to <see langword="null"/>.</returns>
+	[JsonRpcMethod(LspMethodNames.InlineValueRefresh)]
+	public Task<object?> RefreshInlineValuesAsync() => AcknowledgeRefreshAsync(ServerRefreshKinds.InlineValues);
+
 	/// <summary>Records the capabilities the server registers dynamically, or ignores them when the client does not honor registration.</summary>
 	/// <param name="parameters">The capability registration payload.</param>
 	/// <returns><see langword="null"/>.</returns>
@@ -208,6 +223,16 @@ internal sealed class ClientRpcTarget
 			_serverMessageRouter.QueueDiagnosticRefreshRequested();
 		else if (method == LspMethodNames.SemanticTokens)
 			_serverMessageRouter.QueueSemanticTokensRefreshRequested();
+		else if (method == LspMethodNames.InlayHint)
+			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKinds.InlayHints);
+	}
+
+	private Task<object?> AcknowledgeRefreshAsync(ServerRefreshKinds kind)
+	{
+		if (_canAcceptServerMessagesForGeneration(_connectionGeneration))
+			_serverMessageRouter.QueueServerRefreshRequested(kind);
+
+		return Task.FromResult<object?>(null);
 	}
 
 	/// <summary>Logs and ignores a dynamic capability request that this client deliberately does not support.</summary>

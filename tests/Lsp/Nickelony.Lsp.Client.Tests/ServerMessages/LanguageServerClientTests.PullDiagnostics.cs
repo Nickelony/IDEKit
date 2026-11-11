@@ -165,6 +165,23 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
+	public async Task RefreshInlayHintsAsync_RaisesTheServerRefreshEventNamingTheFeature()
+	{
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
+
+		LanguageServerClient client = scripted.Client;
+		var refreshRequested = new TaskCompletionSource<ServerRefreshKinds>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
+
+		client.ServerRefreshRequested += (_, args) => refreshRequested.TrySetResult(args.Kind);
+
+		Assert.IsNull(await rpcTarget.RefreshInlayHintsAsync().ConfigureAwait(false));
+
+		Assert.AreEqual(ServerRefreshKinds.InlayHints, await refreshRequested.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false));
+	}
+
+	[TestMethod]
 	public async Task RefreshDiagnosticsAsync_RaisesEventAndReturnsNull()
 	{
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
