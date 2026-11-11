@@ -56,7 +56,7 @@ Each folder below is under [`shared/Samples`](https://github.com/Nickelony/Toolk
 | Code actions | Choose **Edit > Quick fix** on a line that ends in spaces, or click the light bulb | `CodeActions`, `Documents` | `CodeActionControllerFactory`, `CodeActionPresenter`, `WorkspaceEditApplier` |
 | Diagnostics and the problems list | See the `prnt` call of the script, then choose **Navigate > Next problem** | `Diagnostics` | `DiagnosticsControllerFactory`, `DiagnosticsController` |
 | Diagnostics of a whole project | Open `README.md` and type `TODO` or `FIXME` in it or in any other Markdown or text file of the folder; each open editor of such a file marks the marker as information, and deleting the marker clears it | `Diagnostics` | `ProjectDiagnosticsSource`, `ProjectDiagnosticsSourceHooks`, `DiagnosticRangeConversion.FromLineAndCharacter` |
-| Semantic tokens | The names of called functions take their own color | `SemanticTokens` | `SemanticTokensColorizer`, `SemanticTokensSourceExtensions.Subscribe` |
+| Semantic tokens | The names of called functions take their own color | `SemanticTokens` | `SemanticTokensControllerFactory`, `SemanticTokensColorizer` |
 | Go to definition, into another file too | Choose **Navigate > Go to definition**, or Ctrl+click a name | `Navigation` | `TextAreaNavigationExtensions.GoToDefinitionAsync`, `TextAreaNavigationExtensions.AttachPointerNavigation` |
 | Find references | Choose **Navigate > Find all references**, then click a row of the **References** tab | `Navigation` | `IReferenceProvider`, `NavigationLocation`, `TextAreaExtensions.ApplyLocation` |
 | Outline | Type in the filter box, or click a row | `DocumentSymbols` | `DocumentSymbolOutlineBuilder`, `DocumentSymbolFilter` |

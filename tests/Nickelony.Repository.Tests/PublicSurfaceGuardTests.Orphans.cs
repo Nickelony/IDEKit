@@ -13,6 +13,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.LanguageFeatures.Wpf: SemanticTokensColorizer",
+			"scenario: A WPF host rebuilds the styles of its semantic tokens after a theme change through the Colorizer of its controller (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Avalonia: SemanticTokensColorizer",
+			"scenario: An Avalonia host rebuilds the styles of its semantic tokens after a theme change through the Colorizer of its controller (EditorLanguageFeaturesGuide)."
+		),
+
+		(
 			"Toolkit.SpacedPanels.Wpf: SpacedGrid",
 			"scenario: A WPF form lays out its labels and fields in a grid whose rows and columns are separated by a gap, with the definitions written as a string (SpacedPanelsGuide)."
 		),

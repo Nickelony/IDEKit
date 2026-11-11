@@ -4,11 +4,9 @@ using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
-using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
-using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif
 
 namespace Nickelony.Samples;
@@ -17,12 +15,10 @@ namespace Nickelony.Samples;
 internal sealed class SampleSemanticTokens : IDisposable
 {
 	private readonly TextEditor _editor;
-	private readonly IDisposable _sourceSubscription;
 	private readonly FunctionSemanticTokensSource? _tokenizer;
 	private readonly DocumentUri _documentUri;
-	private readonly UiDispatcher _dispatcher = UiDispatcher.FromCurrent();
 	private readonly FunctionTokenStyleResolver _styles;
-	private readonly SemanticTokensColorizer _colorizer;
+	private readonly SemanticTokensController _controller;
 
 	/// <param name="editor">The editor whose text the tokens color.</param>
 	/// <param name="source">Publishes the tokens.</param>
@@ -34,15 +30,13 @@ internal sealed class SampleSemanticTokens : IDisposable
 		_documentUri = documentUri;
 
 		_styles = new FunctionTokenStyleResolver(theme);
-		_colorizer = new SemanticTokensColorizer(editor.TextArea.TextView, _styles);
-
-		editor.TextArea.TextView.LineTransformers.Add(_colorizer);
 
 		// A second view of a document colors the tokens the source published before it opened.
-		_sourceSubscription = source.Subscribe(
+		_controller = SemanticTokensControllerFactory.Create(
+			textArea: editor.TextArea,
 			documentUri,
-			dispatcher: _dispatcher,
-			onChanged: tokens => _colorizer.ApplyTokens(tokens),
+			source,
+			styleResolver: _styles,
 			documentUriComparer: SampleDocuments.UriComparer
 		);
 
@@ -59,14 +53,13 @@ internal sealed class SampleSemanticTokens : IDisposable
 	internal void ApplyTheme(SampleTheme theme)
 	{
 		_styles.ApplyTheme(theme);
-		_colorizer.Rebuild();
+		_controller.Colorizer.Rebuild();
 	}
 
 	public void Dispose()
 	{
 		_editor.TextChanged -= HandleTextChanged;
-		_sourceSubscription.Dispose();
-		_editor.TextArea.TextView.LineTransformers.Remove(_colorizer);
+		_controller.Dispose();
 	}
 
 	private void HandleTextChanged(object? sender, EventArgs e) => _tokenizer?.Update(_documentUri, _editor.Text);

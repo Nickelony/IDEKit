@@ -725,18 +725,6 @@ through `ReplaceContent`, which applies one edit per changed run of lines and no
 Done when both bindings ship the bar and the highlights, `SampleSearch` is wiring only, and tests pin the wrap, the
 selection scope and a replace-all that keeps an anchor and undoes in one step.
 
-### EDITOR-130 - A semantic-tokens controller factory
-**P3 · feature**
-
-`DiagnosticsControllerFactory` installs the renderer, subscribes to the source for one document and retires on a document
-swap, while a host that colors semantic tokens wires `SemanticTokensColorizer`, the line transformer and
-`SemanticTokensSourceExtensions.Subscribe` by hand, as the sample's `SampleSemanticTokens` does. Add a factory that creates
-that wiring for one text area and one document id, under the one-controller-per-document rule of the language-features
-guide.
-
-Done when both bindings ship the factory, the sample uses it, and a test pins the subscription, the disposal and the
-document swap.
-
 ### EDITOR-29 - Optional document cache
 **P4 · perf · measurement-gated**
 

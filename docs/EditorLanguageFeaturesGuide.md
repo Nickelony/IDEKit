@@ -409,6 +409,8 @@ after a replacement would hand the provider one document's text under another do
   nothing more, pushes included. A host with its own editor calls `DiagnosticsController.HandleDocumentReplaced`.
 - A controller from `FoldingControllerFactory` removes its folds and its margin, cancels its request, and asks nothing
   more. A host with its own editor calls `FoldingController.HandleDocumentReplaced`.
+- A controller from `SemanticTokensControllerFactory` clears its tokens, stops listening to the source and removes its
+  colorizer.
 - The click navigation that `AttachPointerNavigation` attaches claims no click after a replacement, so a click there is
   a plain click.
 - The hover, signature-help and code-action controllers take the URI from the host's `BuildRequest`
@@ -741,6 +743,13 @@ text.
 `SemanticTokensColorizer` applies resolved semantic-token styles while the text view renders. The host adds it to the
 text view's line transformers and removes it before the view is torn down, for example when the editor is closed or the
 view is replaced, because the colorizer registers no event handlers.
+
+A host that colors the tokens of a source creates the whole wiring with `SemanticTokensControllerFactory.Create`, which
+adds a colorizer to the text area's view and subscribes it to the tokens that an `ISemanticTokensSource` publishes for one
+document URI. The first delivery carries the tokens the source already holds, so a second editor of an open document is
+colored at once. Disposing the `SemanticTokensController` clears the tokens, unsubscribes and removes the colorizer, and a
+text area that replaces its document retires the controller the same way, so a host creates a new one for the new
+document. After a style change, a host calls `Rebuild` on the controller's `Colorizer`.
 
 - **Every change redraws the whole text view**, because a new token set can restyle any line. `ApplyTokens`, `Rebuild`
   and `ClearTokens` verify the caller's access and throw `InvalidOperationException` off the UI thread.
