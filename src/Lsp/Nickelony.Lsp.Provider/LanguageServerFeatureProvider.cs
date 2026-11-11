@@ -439,8 +439,9 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <remarks>
 	/// <para>
 	/// A case-only rename refers to the same document under this provider's document identity when the volume that holds the file is case-insensitive
-	/// (by default on Windows and macOS) and is therefore a deliberate no-op, so a directory rename that only changes casing cannot be expressed
-	/// through this member there. On a volume that the identity declares case-sensitive, a case-only rename is a rename like any other.
+	/// (by default on Windows and macOS). It sends nothing to the server and keeps the tracked text, and only the events of the document
+	/// carry the new spelling from then on, so a directory rename that only changes casing cannot be expressed through this member there. On a volume
+	/// that the identity declares case-sensitive, a case-only rename is a rename like any other.
 	/// </para>
 	/// <para>
 	/// The specification has no rename of an open document, so a rename between two served schemes reaches the server
@@ -494,11 +495,6 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		}
 
 		if (!Composition.Context.AcceptsDocument(oldDocumentUri, "Document rename"))
-			return;
-
-		// A case-only rename refers to the same document on case-insensitive file systems, so it stays a no-op
-		// before any pending update could be touched for it.
-		if (Composition.Context.Options.DocumentIdentity.Comparer.Equals(oldDocumentUri, newDocumentUri))
 			return;
 
 		Composition.Synchronizer.Rename(oldDocumentUri, newDocumentUri, content: documentText, hostVersion: documentVersion);

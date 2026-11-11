@@ -463,6 +463,9 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsNotNull(aliasedDocument);
 		Assert.AreEqual(originalFilePath, aliasedDocument.DocumentUri.LocalPath);
+
+		// The server keeps its spelling, and the events of the host take the new one.
+		Assert.AreEqual(renamedFilePath, aliasedDocument.HostDocumentUri.LocalPath);
 	}
 
 	[TestMethod]

@@ -274,8 +274,8 @@ that boundary reads a `DocumentUri`.
   document. The policy still checks the roots for duplicates, so two roots that differ only by case are one
   folder on a case-insensitive volume and two folders on a case-sensitive one.
 - **The volume of a file decides a case-only rename.** `RenameDocument` asks the comparer whether the two URIs
-  name one document, so the rename is a no-op on a case-insensitive volume and a close followed by an open on a
-  case-sensitive one.
+  name one document, so the rename sends nothing on a case-insensitive volume, where the events of the document
+  carry the new spelling, and is a close followed by an open on a case-sensitive one.
 - **Watching reads `FileDefault` alone.** The watchers, the snapshots and the change buffers compare file paths
   under the default rule, whatever volumes the policy declares.
 

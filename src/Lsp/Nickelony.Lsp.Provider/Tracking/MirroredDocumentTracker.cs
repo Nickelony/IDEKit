@@ -224,9 +224,10 @@ internal sealed class MirroredDocumentTracker
 	/// <remarks>
 	/// <para>
 	/// When the old and new URIs identify the same document (for example a case-only rename on a case-insensitive host),
-	/// the call is a no-op and the tracked record is neither renamed nor updated. The server still holds the document under the same URI,
-	/// and no request could carry the change. Deliver content changes through <see cref="Synchronize"/> instead, so the tracked content stays equal
-	/// to what the server received and incremental change ranges remain valid.
+	/// the call leaves the tracked record in place and takes <paramref name="newDocumentUri"/> as its host URI, which the provider's events carry.
+	/// The server still holds the document under the same URI, and no request could carry the change. Deliver content changes
+	/// through <see cref="Synchronize"/> instead, so the tracked content stays equal to what the server received and incremental change ranges
+	/// remain valid.
 	/// </para>
 	/// <para>
 	/// The renamed record takes the latest host content, <paramref name="newDocumentUri"/> as its URI,
@@ -239,7 +240,16 @@ internal sealed class MirroredDocumentTracker
 		// tracked content without any request reaching the server, so a later incremental change would compute its
 		// range against text the server never received.
 		if (_comparer.Equals(oldDocumentUri, newDocumentUri))
+		{
+			// The server keeps the spelling it was given, and the host spells the document differently from now on, so its events carry that spelling.
+			lock (_syncRoot)
+			{
+				if (_documents.TryGet(oldDocumentUri, out TrackedDocumentState? sameDocument))
+					sameDocument.AdoptHostDocumentUri(newDocumentUri);
+			}
+
 			return new(MirroredDocumentRenameOutcome.DocumentsEquivalent, null);
+		}
 
 		lock (_syncRoot)
 		{

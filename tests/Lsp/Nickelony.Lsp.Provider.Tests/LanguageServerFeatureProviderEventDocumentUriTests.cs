@@ -126,6 +126,41 @@ public sealed class LanguageServerFeatureProviderEventDocumentUriTests
 	}
 
 	[TestMethod]
+	public async Task PublishDiagnostics_AfterACaseOnlyRename_RaisesTheNewSpellingAndSendsNothingToTheServer()
+	{
+		DocumentUri oldDocumentUri = TestDocumentUris.Of(TestPaths.Script("Test.test"));
+		DocumentUri newDocumentUri = TestDocumentUris.Of(TestPaths.Script("test.test"));
+
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, TestOptions.CaseInsensitive);
+
+		var raisedUris = new List<DocumentUri>();
+
+		provider.DiagnosticsUpdated += (_, eventArgs) =>
+		{
+			lock (raisedUris)
+				raisedUris.Add(eventArgs.DocumentUri);
+		};
+
+		provider.OpenDocument(oldDocumentUri, "local value = 1");
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
+
+		provider.RenameDocument(oldDocumentUri, newDocumentUri, "local value = 1");
+		await provider.WaitForBackgroundTasksAsync();
+
+		// The server holds the document under the spelling it was opened with, so its payload names that spelling.
+		client.PublishDiagnostics(
+			CreateDiagnostics(filePath: TestPaths.Script("Test.test"), version: 1, startCharacter: 6, endCharacter: 11, message: "Warning.")
+		);
+
+		lock (raisedUris)
+			Assert.AreSequenceEqual([newDocumentUri], raisedUris);
+
+		Assert.AreEqual(1, client.GetSentMethodCount("textDocument/didOpen"));
+		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didClose"));
+	}
+
+	[TestMethod]
 	public async Task RenameDocument_RaisesTheRenamedPayloadsUnderTheNewHostUri()
 	{
 		DocumentUri oldDocumentUri = TestDocumentUris.Of(TestPaths.Script("test.test"));
