@@ -264,18 +264,21 @@ binding surface and a sample.
 
 - [x] **6.1 (SET-1)** The JSON settings store with a rejected-file rule. Status: `c914a5cd` (the `Settings`,
   `Settings.KeyBindings` and `Settings.QuickPick` packages).
-- [ ] **6.2 (MENU-1)** The command surface for menus and toolbars.
+- [x] **6.2 (MENU-1)** The command surface for menus and toolbars. Status: `bb5e53c39` (the `Commands.Surface`
+  packages; the sample menus come from the catalog).
 - [x] **6.3 (OPS-1, INST-1)** Progress of the operations a host runs; the single-instance guard. Status:
   `19ebe4de` (`Nickelony.Toolkit.Operations`), `c6016e2b` (`SingleInstance` over the `UserPipes` package).
-- [ ] **6.4 (MSGBOX-1)** Bring the message box libraries into Toolkit.
+- [x] **6.4 (MSGBOX-1)** Bring the message box libraries into Toolkit. Status: `f78aa3da0` (the `MessageBox`
+  packages; the samples ask through `MessageBoxWindow`).
 - [ ] **6.5 (SHELL-1, SHELL-2)** File association and executable icons, on every platform.
 - [x] **6.6 (GLOB-1, LOC-1)** The shared glob filter and file walk; the localization package that reports its
   own defects. Status: `6c8659ea` (the `Nickelony.Toolkit.FileEnumeration` package), `8c2ec051` (the
   localization packages).
-- [ ] **6.7 (KEYS-3, KEYS-4, KEYS-5, KEYS-10, KEYS-12, KEYS-22, KEYS-25, KEYS-30, KEYS-31, KEYS-33)** The key
+- [x] **6.7 (KEYS-3, KEYS-4, KEYS-5, KEYS-10, KEYS-12, KEYS-22, KEYS-25, KEYS-30, KEYS-31, KEYS-33)** The key
   binding comforts: reload, helpers, WPF capture, conflict data, aliases, localized text, pending context,
   no-op suppression, `TryCreate`, display-text parsing. Status: `3a8fc0aa` (KEYS-3, KEYS-4, KEYS-10, KEYS-25,
-  KEYS-30, KEYS-31) and `2629d27f` (KEYS-5); KEYS-12, KEYS-22 and KEYS-33 are open.
+  KEYS-30, KEYS-31) and `2629d27f` (KEYS-5); `a2b30af0f` (KEYS-12, KEYS-33), `7fe575b55` (KEYS-22),
+  `02435ead1` (the service members).
 - [x] **6.8 (PROC-2, PROC-5, PROC-8)** Streamed output; per-run grace; standard input of a run. Status:
   `d5498e7a`; its stdin and streaming tests on Linux and macOS need a CI run.
 - [ ] **6.9** Phase gate and Opus review.
