@@ -27,6 +27,7 @@ internal sealed class SampleKeyBindings
 	private readonly KeyBindingCatalog _catalog;
 	private readonly KeyBindingService _service;
 	private readonly DesktopKeyDisplayTextFormatter _formatter;
+	private readonly KeyTextParser _parser;
 	private readonly KeyBindingDispatcherChain _chain;
 
 	/// <param name="overridesStore">
@@ -48,7 +49,12 @@ internal sealed class SampleKeyBindings
 		PrimaryModifierProfile primary = PrimaryModifierProfile.ForCurrentPlatform;
 
 		// WPF's gesture converter names the punctuation keys (OemPeriod), so both heads render the platform's labels instead.
-		_formatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.ForCurrentPlatform);
+		KeyDisplayProfile profile = KeyDisplayProfile.ForCurrentPlatform;
+
+		_formatter = new DesktopKeyDisplayTextFormatter(profile);
+
+		// The shortcut editor shows this profile's text and reads it back, so a typed `Ctrl+/` or a displayed `Num 0` parses.
+		_parser = profile.CreateParser();
 
 		_catalog = new KeyBindingCatalog(CreateDescriptors(primary));
 
@@ -139,7 +145,7 @@ internal sealed class SampleKeyBindings
 	/// <param name="takeOver">Whether the shortcut may take a chord over from another command, which the user confirmed.</param>
 	internal Task<string> RebindAsync(string commandId, string shortcutText, bool takeOver = false)
 	{
-		return KeyChord.TryParse(shortcutText, out KeyChord chord)
+		return _parser.TryParseChord(shortcutText, out KeyChord chord)
 			? RebindAsync(commandId, chord, takeOver)
 			: Task.FromResult($"'{shortcutText}' is not a valid shortcut");
 	}

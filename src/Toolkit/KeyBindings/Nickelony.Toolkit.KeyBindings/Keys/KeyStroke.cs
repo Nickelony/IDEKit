@@ -1,4 +1,3 @@
-using System.Collections.Frozen;
 using System.Text;
 
 namespace Nickelony.Toolkit.KeyBindings;
@@ -10,55 +9,6 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </remarks>
 public readonly record struct KeyStroke
 {
-	/// <summary>The modifier names the typed-text grammar accepts.</summary>
-	/// <remarks>
-	/// Aliases are accepted for typed input only and are never emitted.
-	/// </remarks>
-	private static readonly FrozenDictionary<string, KeyModifiers> s_modifierNames = new Dictionary<string, KeyModifiers>(
-		StringComparer.OrdinalIgnoreCase
-	)
-	{
-		["alt"] = KeyModifiers.Alt,
-		["ctrl"] = KeyModifiers.Control,
-		["control"] = KeyModifiers.Control,
-		["shift"] = KeyModifiers.Shift,
-		["cmd"] = KeyModifiers.Meta,
-		["command"] = KeyModifiers.Meta,
-		["meta"] = KeyModifiers.Meta,
-		["super"] = KeyModifiers.Meta,
-		["win"] = KeyModifiers.Meta,
-		["windows"] = KeyModifiers.Meta,
-	}.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
-
-	/// <summary>
-	/// The key names the typed-text grammar accepts: every <see cref="KeyCode"/> member name plus the main-row digit characters the default
-	/// formatter renders.
-	/// </summary>
-	private static readonly FrozenDictionary<string, KeyCode> s_keyNames = CreateKeyNames();
-
-	private static FrozenDictionary<string, KeyCode> CreateKeyNames()
-	{
-		var names = new Dictionary<string, KeyCode>(StringComparer.OrdinalIgnoreCase);
-
-		foreach (KeyCode keyCode in Enum.GetValues<KeyCode>())
-			names[Enum.GetName(keyCode)!] = keyCode;
-
-		// The default formatter renders the main-row digits as their character, so the grammar accepts
-		// the form the user sees in addition to the member name.
-		names["0"] = KeyCode.D0;
-		names["1"] = KeyCode.D1;
-		names["2"] = KeyCode.D2;
-		names["3"] = KeyCode.D3;
-		names["4"] = KeyCode.D4;
-		names["5"] = KeyCode.D5;
-		names["6"] = KeyCode.D6;
-		names["7"] = KeyCode.D7;
-		names["8"] = KeyCode.D8;
-		names["9"] = KeyCode.D9;
-
-		return names.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
-	}
-
 	/// <param name="key">The primary key; must be a defined <see cref="KeyCode"/> member.</param>
 	/// <param name="modifiers">The modifier flags pressed with the key; must not set undefined flags.</param>
 	/// <exception cref="ArgumentException">
@@ -120,48 +70,11 @@ public readonly record struct KeyStroke
 	/// </param>
 	/// <returns><see langword="true"/> when the text is a single valid stroke; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// This is an input grammar for typed text, not the persisted override format,
-	/// and a stroke round-trips through <c>KeyDisplayTextFormatter.Default</c>. A <c>DesktopKeyDisplayTextFormatter</c>,
-	/// over any profile, renders keypad keys as text such as <c>NumPad 0</c> or <c>Num 0</c>,
-	/// and a platform profile renders <c>Esc</c> and <c>/</c>; the parser reads none of them. The stroke grammar
+	/// This is an input
+	/// grammar for typed text, not the persisted override format, and a stroke round-trips through <c>KeyDisplayTextFormatter.Default</c>.
+	/// The text a <c>DesktopKeyDisplayTextFormatter</c> renders over a profile, such as <c>NumPad 0</c>, <c>Esc</c> or <c>⇧⌘Z</c>,
+	/// and a host's own aliases, are read by <see cref="KeyTextParser"/>, which this method is the canonical case of. The stroke grammar
 	/// is in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md">key bindings guide</see>.
 	/// </remarks>
-	public static bool TryParse(string? text, out KeyStroke keyStroke)
-	{
-		keyStroke = default;
-
-		if (string.IsNullOrWhiteSpace(text))
-			return false;
-
-		string[] parts = text.Split('+', StringSplitOptions.TrimEntries);
-
-		KeyModifiers modifiers = KeyModifiers.None;
-		KeyCode key = default;
-		bool hasKey = false;
-
-		foreach (string part in parts)
-		{
-			if (s_modifierNames.TryGetValue(part, out KeyModifiers modifier))
-			{
-				// A modifier that follows the key is not a stroke; modifiers must precede the key.
-				if (hasKey)
-					return false;
-
-				modifiers |= modifier;
-				continue;
-			}
-
-			// Only the final element may be the key, so a stroke never names two keys.
-			if (hasKey || !s_keyNames.TryGetValue(part, out key))
-				return false;
-
-			hasKey = true;
-		}
-
-		if (!hasKey)
-			return false;
-
-		keyStroke = new KeyStroke(key, modifiers);
-		return true;
-	}
+	public static bool TryParse(string? text, out KeyStroke keyStroke) => KeyTextParser.Canonical.TryParseStroke(text, out keyStroke);
 }

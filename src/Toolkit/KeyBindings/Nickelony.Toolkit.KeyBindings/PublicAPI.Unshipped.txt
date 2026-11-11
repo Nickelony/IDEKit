@@ -307,7 +307,9 @@ Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.AltLabel.get -> string!
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.AltLabel.init -> void
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.ControlLabel.get -> string!
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.ControlLabel.init -> void
+Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.CreateParser() -> Nickelony.Toolkit.KeyBindings.KeyTextParser!
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.Equals(Nickelony.Toolkit.KeyBindings.KeyDisplayProfile? other) -> bool
+Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.GetModifierLabel(Nickelony.Toolkit.KeyBindings.KeyModifiers modifier) -> string!
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.KeyDisplayProfile() -> void
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.KeyTextOverrides.get -> System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.KeyBindings.KeyCode, string!>!
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.KeyTextOverrides.init -> void
@@ -345,6 +347,13 @@ Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
 Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome.Dispatched = 2 -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
 Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome.NotHandled = 0 -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
 Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome.Pending = 1 -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
+Nickelony.Toolkit.KeyBindings.KeyTextParser
+Nickelony.Toolkit.KeyBindings.KeyTextParser.TryParseChord(string? text, out Nickelony.Toolkit.KeyBindings.KeyChord keyChord) -> bool
+Nickelony.Toolkit.KeyBindings.KeyTextParser.TryParseStroke(string? text, out Nickelony.Toolkit.KeyBindings.KeyStroke keyStroke) -> bool
+Nickelony.Toolkit.KeyBindings.KeyTextParser.WithKeyAlias(string! alias, Nickelony.Toolkit.KeyBindings.KeyCode key) -> Nickelony.Toolkit.KeyBindings.KeyTextParser!
+Nickelony.Toolkit.KeyBindings.KeyTextParser.WithModifierAlias(string! alias, Nickelony.Toolkit.KeyBindings.KeyModifiers modifier) -> Nickelony.Toolkit.KeyBindings.KeyTextParser!
+Nickelony.Toolkit.KeyBindings.KeyTextParser.WithoutKeyAlias(string! alias) -> Nickelony.Toolkit.KeyBindings.KeyTextParser!
+Nickelony.Toolkit.KeyBindings.KeyTextParser.WithoutModifierAlias(string! alias) -> Nickelony.Toolkit.KeyBindings.KeyTextParser!
 Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideChord
 Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideChord.Clone() -> Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideChord!
 Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideChord.KeyBindingOverrideChord() -> void
@@ -421,6 +430,7 @@ static Nickelony.Toolkit.KeyBindings.KeyModifiersExtensions.HasUndefinedFlags(th
 static Nickelony.Toolkit.KeyBindings.KeyStroke.TryParse(string? text, out Nickelony.Toolkit.KeyBindings.KeyStroke keyStroke) -> bool
 static Nickelony.Toolkit.KeyBindings.KeyStroke.operator !=(Nickelony.Toolkit.KeyBindings.KeyStroke left, Nickelony.Toolkit.KeyBindings.KeyStroke right) -> bool
 static Nickelony.Toolkit.KeyBindings.KeyStroke.operator ==(Nickelony.Toolkit.KeyBindings.KeyStroke left, Nickelony.Toolkit.KeyBindings.KeyStroke right) -> bool
+static Nickelony.Toolkit.KeyBindings.KeyTextParser.Canonical.get -> Nickelony.Toolkit.KeyBindings.KeyTextParser!
 static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.Default.get -> Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile!
 static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.ForCurrentPlatform.get -> Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile!
 static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.MacOS.get -> Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile!

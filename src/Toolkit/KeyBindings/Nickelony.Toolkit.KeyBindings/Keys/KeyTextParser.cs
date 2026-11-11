@@ -1,0 +1,346 @@
+using System.Collections.Frozen;
+
+namespace Nickelony.Toolkit.KeyBindings;
+
+/// <summary>Reads the text of a key stroke or a key chord that a person typed or that a display profile rendered.</summary>
+/// <remarks>
+/// <para>
+/// <see cref="Canonical"/> reads the canonical names - the <see cref="KeyCode"/> member names,
+/// the main-row digits and the modifier aliases <c>ctrl</c>, <c>cmd</c>, <c>command</c>, <c>super</c>, <c>win</c> and <c>windows</c> -
+/// which is what <see cref="KeyStroke.TryParse"/> and <see cref="KeyChord.TryParse"/> read. <c>KeyDisplayProfile.CreateParser</c> adds the text
+/// a display profile renders, such as <c>NumPad 0</c> or <c>Esc</c> and, over the macOS profile, the glyph modifiers written
+/// without a separator (<c>⇧⌘Z</c>), so a shortcut editor reads back the text it showed.
+/// </para>
+/// <para>
+/// A parser is immutable. <see cref="WithModifierAlias"/>, <see cref="WithoutModifierAlias"/>,
+/// <see cref="WithKeyAlias"/> and <see cref="WithoutKeyAlias"/> return copies with another alias set, and the rendered labels
+/// of the profile are aliases too. A label of the profile wins over a canonical name when both spell the same text, such as the macOS <c>Delete</c>
+/// for the Backspace key. Matching ignores case.
+/// </para>
+/// <para>
+/// A stroke is modifiers joined by <c>+</c> (whitespace around it is ignored), by the separator of the profile,
+/// or by nothing after a glyph, and then one key. A chord is strokes separated by a space, a tab, a comma or the stroke separator of the profile,
+/// and a run of separators is tolerated. A key label may hold a space, so the parser tries each label that fits and keeps the reading that consumes
+/// the whole text.
+/// </para>
+/// </remarks>
+public sealed class KeyTextParser
+{
+	private static readonly FrozenDictionary<string, KeyModifiers> s_canonicalModifiers = new Dictionary<string, KeyModifiers>(
+		StringComparer.OrdinalIgnoreCase
+	)
+	{
+		["alt"] = KeyModifiers.Alt,
+		["ctrl"] = KeyModifiers.Control,
+		["control"] = KeyModifiers.Control,
+		["shift"] = KeyModifiers.Shift,
+		["cmd"] = KeyModifiers.Meta,
+		["command"] = KeyModifiers.Meta,
+		["meta"] = KeyModifiers.Meta,
+		["super"] = KeyModifiers.Meta,
+		["win"] = KeyModifiers.Meta,
+		["windows"] = KeyModifiers.Meta,
+	}.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+
+	private readonly FrozenDictionary<string, KeyModifiers> _modifiers;
+	private readonly FrozenDictionary<string, KeyCode> _keys;
+	private readonly LabelEntry<KeyModifiers>[] _modifierLabels;
+	private readonly LabelEntry<KeyCode>[] _keyLabels;
+
+	private readonly string _modifierSeparator;
+	private readonly string _strokeSeparator;
+
+	private KeyTextParser(
+		FrozenDictionary<string, KeyModifiers> modifiers,
+		FrozenDictionary<string, KeyCode> keys,
+		string modifierSeparator,
+		string strokeSeparator
+	)
+	{
+		_modifiers = modifiers;
+		_keys = keys;
+		_modifierSeparator = modifierSeparator;
+		_strokeSeparator = strokeSeparator;
+
+		// The longest label is tried first, so a label that holds a shorter one, such as "Num 0" and "Num", is read whole.
+		_modifierLabels = [.. modifiers.Select(pair => new LabelEntry<KeyModifiers>(pair.Key, pair.Value)).OrderByDescending(label => label.Text.Length)];
+		_keyLabels = [.. keys.Select(pair => new LabelEntry<KeyCode>(pair.Key, pair.Value)).OrderByDescending(label => label.Text.Length)];
+	}
+
+	/// <summary>The parser of the canonical names, which <see cref="KeyStroke.TryParse"/> and <see cref="KeyChord.TryParse"/> use.</summary>
+	public static KeyTextParser Canonical { get; } = CreateCanonical();
+
+	/// <summary>Returns a parser that reads the given labels and the names this parser reads, and joins text with the given separators.</summary>
+	/// <remarks>
+	/// A label replaces a name of the same text, so the label of a profile wins over a canonical name.
+	/// </remarks>
+	internal KeyTextParser WithLabels(
+		IEnumerable<KeyValuePair<string, KeyModifiers>> modifierLabels,
+		IEnumerable<KeyValuePair<string, KeyCode>> keyLabels,
+		string modifierSeparator,
+		string strokeSeparator
+	)
+	{
+		var modifiers = new Dictionary<string, KeyModifiers>(_modifiers, StringComparer.OrdinalIgnoreCase);
+		var keys = new Dictionary<string, KeyCode>(_keys, StringComparer.OrdinalIgnoreCase);
+
+		foreach ((string label, KeyModifiers modifier) in modifierLabels)
+			modifiers[label] = modifier;
+
+		foreach ((string label, KeyCode key) in keyLabels)
+			keys[label] = key;
+
+		return new KeyTextParser(
+			modifiers: modifiers.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
+			keys: keys.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
+			modifierSeparator,
+			strokeSeparator
+		);
+	}
+
+	private static KeyTextParser CreateCanonical()
+	{
+		var keys = new Dictionary<string, KeyCode>(StringComparer.OrdinalIgnoreCase);
+
+		foreach (KeyCode key in Enum.GetValues<KeyCode>())
+			keys[key.ToString()] = key;
+
+		// The default formatter renders the main-row digits as their character, so the grammar accepts the form the user sees too.
+		for (KeyCode digit = KeyCode.D0; digit <= KeyCode.D9; digit++)
+			keys[((char)('0' + (digit - KeyCode.D0))).ToString()] = digit;
+
+		return new KeyTextParser(
+			modifiers: s_canonicalModifiers,
+			keys: keys.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
+			modifierSeparator: "+",
+			strokeSeparator: ", "
+		);
+	}
+
+	/// <summary>Returns a parser that also reads a text as a modifier.</summary>
+	/// <param name="alias">The text, such as <c>option</c>.</param>
+	/// <param name="modifier">The modifier the text names; exactly one defined flag.</param>
+	/// <returns>The parser with the alias; an existing alias of the same text is replaced.</returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="alias"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="modifier"/> is not exactly
+	/// one defined modifier.
+	/// </exception>
+	public KeyTextParser WithModifierAlias(string alias, KeyModifiers modifier)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(alias);
+
+		if (!KeyModifierRules.IsSingleDefinedModifier(modifier))
+			throw new ArgumentException("The alias names exactly one defined modifier.", nameof(modifier));
+
+		var modifiers = new Dictionary<string, KeyModifiers>(_modifiers, StringComparer.OrdinalIgnoreCase) { [alias] = modifier };
+
+		return new KeyTextParser(modifiers: modifiers.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase), keys: _keys, modifierSeparator: _modifierSeparator, strokeSeparator: _strokeSeparator);
+	}
+
+	/// <summary>Returns a parser without the alias of a modifier.</summary>
+	/// <param name="alias">The text to remove, such as <c>win</c>; a text the parser does not read changes nothing.</param>
+	/// <returns>The parser without the alias.</returns>
+	/// <exception cref="ArgumentException"><paramref name="alias"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	public KeyTextParser WithoutModifierAlias(string alias)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(alias);
+
+		var modifiers = new Dictionary<string, KeyModifiers>(_modifiers, StringComparer.OrdinalIgnoreCase);
+
+		return modifiers.Remove(alias)
+			? new KeyTextParser(modifiers: modifiers.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase), keys: _keys, modifierSeparator: _modifierSeparator, strokeSeparator: _strokeSeparator)
+			: this;
+	}
+
+	/// <summary>Returns a parser that also reads a text as a key.</summary>
+	/// <param name="alias">The text, such as <c>Del</c>.</param>
+	/// <param name="key">The key the text names; a defined member.</param>
+	/// <returns>The parser with the alias; an existing alias of the same text is replaced.</returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="alias"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="key"/> is not a defined member.
+	/// </exception>
+	public KeyTextParser WithKeyAlias(string alias, KeyCode key)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(alias);
+
+		if (!Enum.IsDefined(key))
+			throw new ArgumentException("The alias names a defined key.", nameof(key));
+
+		var keys = new Dictionary<string, KeyCode>(_keys, StringComparer.OrdinalIgnoreCase) { [alias] = key };
+
+		return new KeyTextParser(modifiers: _modifiers, keys: keys.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase), modifierSeparator: _modifierSeparator, strokeSeparator: _strokeSeparator);
+	}
+
+	/// <summary>Returns a parser without the alias of a key.</summary>
+	/// <param name="alias">The text to remove; a text the parser does not read changes nothing.</param>
+	/// <returns>The parser without the alias.</returns>
+	/// <exception cref="ArgumentException"><paramref name="alias"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	public KeyTextParser WithoutKeyAlias(string alias)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(alias);
+
+		var keys = new Dictionary<string, KeyCode>(_keys, StringComparer.OrdinalIgnoreCase);
+
+		return keys.Remove(alias)
+			? new KeyTextParser(modifiers: _modifiers, keys: keys.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase), modifierSeparator: _modifierSeparator, strokeSeparator: _strokeSeparator)
+			: this;
+	}
+
+	/// <summary>Tries to read a single stroke, such as <c>Ctrl+S</c>, <c>ctrl + s</c> or, over a profile, <c>⇧⌘Z</c>.</summary>
+	/// <param name="text">The text to read.</param>
+	/// <param name="keyStroke">The stroke when the method returns <see langword="true"/>; otherwise, the <see langword="default"/> stroke.</param>
+	/// <returns><see langword="true"/> when the text is a single valid stroke; otherwise, <see langword="false"/>.</returns>
+	public bool TryParseStroke(string? text, out KeyStroke keyStroke)
+	{
+		keyStroke = default;
+
+		if (string.IsNullOrWhiteSpace(text))
+			return false;
+
+		string trimmed = text.Trim();
+
+		foreach ((int end, KeyStroke stroke) in MatchStrokes(trimmed, 0, KeyModifiers.None))
+		{
+			if (end == trimmed.Length)
+			{
+				keyStroke = stroke;
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>Tries to read a chord, such as <c>Ctrl+K Ctrl+S</c> or <c>ctrl+k, ctrl+s</c>.</summary>
+	/// <param name="text">The text to read.</param>
+	/// <param name="keyChord">The chord when the method returns <see langword="true"/>; otherwise, the <see langword="default"/> chord.</param>
+	/// <returns>
+	/// <see langword="true"/> when the text is a valid chord
+	/// of at most <see cref="KeyChord.MaxStrokeCount"/> strokes; otherwise, <see langword="false"/>.
+	/// </returns>
+	public bool TryParseChord(string? text, out KeyChord keyChord)
+	{
+		keyChord = default;
+
+		if (string.IsNullOrWhiteSpace(text))
+			return false;
+
+		var strokes = new List<KeyStroke>();
+
+		// Leading separators are tolerated, but the text may also start with a key whose label is a separator, such as the comma of a profile.
+		if (!MatchChord(text, 0, strokes) && !MatchChord(text, SkipStrokeSeparators(text, 0), strokes))
+			return false;
+
+		keyChord = new KeyChord([.. strokes]);
+		return true;
+	}
+
+	private bool MatchChord(string text, int position, List<KeyStroke> strokes)
+	{
+		if (strokes.Count == KeyChord.MaxStrokeCount)
+			return false;
+
+		foreach ((int end, KeyStroke stroke) in MatchStrokes(text, position, KeyModifiers.None))
+		{
+			strokes.Add(stroke);
+
+			if (end == text.Length || MatchRest(text, end, strokes))
+				return true;
+
+			strokes.RemoveAt(strokes.Count - 1);
+		}
+
+		return false;
+	}
+
+	// Reads what follows a stroke: a separator and another stroke, or only separators, which end the chord. Each prefix of the run of separators
+	// is a candidate separator, so a key whose label is itself a separator, such as the comma of a profile, can start the next stroke.
+	private bool MatchRest(string text, int end, List<KeyStroke> strokes)
+	{
+		int runEnd = SkipStrokeSeparators(text, end);
+
+		// Strokes that need a separator cannot follow each other directly, whereas a profile that joins them with none lets the next one start here.
+		if (runEnd == end && _strokeSeparator.Length > 0)
+			return false;
+
+		for (int next = runEnd > end ? end + 1 : end; next <= runEnd; next++)
+		{
+			if (next < text.Length && MatchChord(text, next, strokes))
+				return true;
+		}
+
+		return runEnd > end && runEnd == text.Length;
+	}
+
+	// Yields every reading of the stroke that starts at the position, the most likely first, with the position after it.
+	private IEnumerable<(int End, KeyStroke Stroke)> MatchStrokes(string text, int position, KeyModifiers modifiers)
+	{
+		foreach (LabelEntry<KeyModifiers> label in _modifierLabels)
+		{
+			if (!StartsWith(text, position, label.Text))
+				continue;
+
+			if (TrySkipModifierSeparator(text, position: position + label.Text.Length, label: label.Text, out int next))
+			{
+				foreach ((int End, KeyStroke Stroke) match in MatchStrokes(text, next, modifiers | label.Value))
+					yield return match;
+			}
+		}
+
+		foreach (LabelEntry<KeyCode> label in _keyLabels)
+		{
+			if (StartsWith(text, position, label.Text))
+				yield return (position + label.Text.Length, new KeyStroke(label.Value, modifiers));
+		}
+	}
+
+	private bool TrySkipModifierSeparator(string text, int position, string label, out int next)
+	{
+		int cursor = position;
+
+		while (cursor < text.Length && text[cursor] is ' ' or '\t')
+			cursor++;
+
+		if (cursor < text.Length && text[cursor] == '+')
+		{
+			next = cursor + 1;
+
+			while (next < text.Length && text[next] is ' ' or '\t')
+				next++;
+
+			return true;
+		}
+
+		if (_modifierSeparator.Length > 0 && StartsWith(text, position, _modifierSeparator))
+		{
+			next = position + _modifierSeparator.Length;
+			return true;
+		}
+
+		// A glyph such as ⌘ needs no separator, whereas a word such as Ctrl would run into the key.
+		next = position;
+		return !char.IsLetterOrDigit(label[^1]);
+	}
+
+	private int SkipStrokeSeparators(string text, int position)
+	{
+		int cursor = position;
+
+		while (cursor < text.Length)
+		{
+			if (_strokeSeparator.Length > 0 && StartsWith(text, cursor, _strokeSeparator))
+				cursor += _strokeSeparator.Length;
+			else if (text[cursor] is ' ' or '\t' or ',')
+				cursor++;
+			else
+				break;
+		}
+
+		return cursor;
+	}
+
+	private static bool StartsWith(string text, int position, string value) =>
+		position + value.Length <= text.Length && string.Compare(strA: text, indexA: position, strB: value, indexB: 0, length: value.Length, comparisonType: StringComparison.OrdinalIgnoreCase) == 0;
+
+	private readonly record struct LabelEntry<TValue>(string Text, TValue Value);
+}

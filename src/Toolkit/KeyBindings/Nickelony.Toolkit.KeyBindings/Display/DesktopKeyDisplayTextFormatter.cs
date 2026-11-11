@@ -42,17 +42,7 @@ public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 	}
 
 	/// <inheritdoc/>
-	protected override string GetModifierText(KeyModifiers modifier)
-	{
-		return modifier switch
-		{
-			KeyModifiers.Control => Profile.ControlLabel,
-			KeyModifiers.Shift => Profile.ShiftLabel,
-			KeyModifiers.Alt => Profile.AltLabel,
-			KeyModifiers.Meta => Profile.MetaLabel,
-			_ => string.Empty,
-		};
-	}
+	protected override string GetModifierText(KeyModifiers modifier) => Profile.GetModifierLabel(modifier);
 
 	/// <summary>Returns the symbol a numeric keypad key renders as after the convention's numeric keypad prefix.</summary>
 	/// <param name="key">The key to render.</param>

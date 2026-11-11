@@ -52,10 +52,37 @@ chord and render it back with the configured formatter.
   strokes does not.
 
 The grammar is a superset of the output of `KeyDisplayTextFormatter.Default`, so `Control+K, S` round-trips through
-its `GetDisplayText` and back. A `DesktopKeyDisplayTextFormatter`, over any profile, renders keypad keys as text
-such as `NumPad 0` or `Num 0`, and a platform profile renders `Esc` and `/`; the parser reads none of them, so a
-shortcut editor does not feed the displayed text back to it. It is an input grammar only: the persisted override
-format keeps its own strict parser, so tolerating typed input does not loosen what a stored document may contain.
+its `GetDisplayText` and back. It is an input grammar only: the persisted override format keeps its own strict
+parser, so tolerating typed input does not loosen what a stored document may contain.
+
+### Reading the text of a profile
+
+A `DesktopKeyDisplayTextFormatter` renders keypad keys as `NumPad 0` or `Num 0`, a platform profile renders `Esc`
+and `/`, and the macOS profile joins glyph modifiers without a separator (`⇧⌘Z`). `KeyDisplayProfile.CreateParser` returns a `KeyTextParser` that reads that text, so a
+shortcut editor can feed the displayed text back:
+
+```csharp
+KeyTextParser parser = KeyDisplayProfile.MacOS.CreateParser();
+
+parser.TryParseStroke("⇧⌘Z", out KeyStroke stroke);     // Shift+Meta+Z
+parser.TryParseChord("⌘K ⌘S", out KeyChord chord);       // two strokes, though the separator is a space
+```
+
+- **The profile adds to the canonical grammar.** A parser over a profile reads the profile's labels and the canonical
+  names, and a label of the profile wins where both spell the same text: the macOS `Delete` is the Backspace key
+  there, while the canonical `Delete` is the Delete key.
+- **A label may hold a space.** `Num 0`, `Page Up` and `Forward Delete` are single keys, so the parser tries each label
+  that fits and keeps the reading that consumes the whole text. A key whose label is a separator, such as the comma of
+  a platform profile, is read as a key where a stroke is expected.
+- **A glyph needs no separator, a word does.** `⌘S` is one stroke, and `Ctrl+S` needs its `+`.
+- **A host changes the alias set without a package change.** `WithModifierAlias`, `WithoutModifierAlias`,
+  `WithKeyAlias` and `WithoutKeyAlias` return a copy, so `KeyTextParser.Canonical.WithModifierAlias("option", KeyModifiers.Alt)`
+  reads `Option+S` and `KeyTextParser.Canonical.WithoutModifierAlias("win")` stops reading `Win+S`.
+- **`KeyStroke.TryParse` and `KeyChord.TryParse` are the canonical case.** They call `KeyTextParser.Canonical`, so their
+  grammar is the one listed above.
+
+A parser reads the labels of its profile when `CreateParser` creates it, so a host whose labels follow a language creates it
+again after a language switch.
 
 ## Commands and platform defaults
 

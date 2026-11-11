@@ -140,11 +140,6 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Keys/KeyStroke.cs: KeyStroke.CreateKeyNames: Enum.GetName(...)!",
-			"Every value that Enum.GetValues returns is a defined member, so it has a name."
-		),
-
-		(
 			"src/Toolkit/Nickelony.Toolkit.FuzzyMatching/FuzzyMatcher.cs: FuzzyMatcher.IsWholePath: description!",
 			"A folder length above one means that the description is non-empty."
 		),

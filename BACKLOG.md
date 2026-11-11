@@ -1652,13 +1652,6 @@ nothing by hand.
 
 ## Nickelony.Toolkit.KeyBindings
 
-### KEYS-12 - Host-supplied typed-text alias set
-**P3 · feature**
-
-`KeyStroke.TryParse` / `KeyChord.TryParse` accept a fixed set of modifier names, among them the aliases of the Meta key (`win`, `cmd`,
-`command`, `super`, `windows`, `meta`). Allow a host to add or remove aliases without a package change once a shortcut editor needs
-it, through a new overload or an options type and never an optional parameter of the existing methods.
-
 ### KEYS-13 - Prefix-lookup trie for very large catalogs
 **P4 · perf · measurement-gated**
 
@@ -1686,19 +1679,6 @@ its own `IKeyDisplayTextFormatter` until the core offers localization. `KeyDispl
 relabels single keys through `KeyTextOverrides` and the modifiers through its label properties, so the open
 item is localizing the built-in labels. Localized labels change the text a host shows, so they come behind an
 opt-in option, and the default keeps the US-layout labels.
-
-### KEYS-33 - Parse the display text of a platform profile
-**P3 · feature**
-
-`KeyChord.TryParse` and `KeyStroke.TryParse` read the canonical `KeyCode` names, the main-row digits and the
-modifier aliases, which is what `KeyDisplayTextFormatter.Default` renders. They do not read what a
-`DesktopKeyDisplayTextFormatter` renders over any profile: `NumPad 0` over `KeyDisplayProfile.Default`, and `Esc`,
-`/`, `Num 0` and the glyph modifiers over `Windows`, `Linux` and `MacOS`, so a shortcut editor that shows `Ctrl+/` cannot parse the text back. Add an overload that takes a
-`KeyDisplayProfile` and reads the text that profile renders, together with the canonical grammar. It builds on
-KEYS-12, whose alias set the overload can share. Additive: the existing overloads keep their grammar.
-
-Done when every stroke that a preset renders parses back to the same stroke through that preset, covered by a
-round-trip test over all `KeyCode` members for each preset.
 
 ## Nickelony.Toolkit.Subprocess
 

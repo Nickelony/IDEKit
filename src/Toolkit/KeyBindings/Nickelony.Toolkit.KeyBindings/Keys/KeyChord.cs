@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
@@ -10,23 +9,13 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// A stroke may repeat, so <c>Control+K, Control+K</c> and <c>A, A, A</c> are chords. The <see langword="default"/> value has no strokes and reports
 /// <see cref="IsInitialized"/> as <see langword="false"/>.
 /// </remarks>
-public readonly partial struct KeyChord : IEquatable<KeyChord>
+public readonly struct KeyChord : IEquatable<KeyChord>
 {
 	private readonly KeyStroke[]? _strokes;
 
 	// The hash is derived only from the strokes, which never change after construction, so it is computed once
 	// per chord instead of on every lookup that uses the chord as a key.
 	private readonly int _hashCode;
-
-	/// <summary>The separators that end one stroke and start the next in the typed-text grammar.</summary>
-	private static readonly char[] s_strokeSeparators = [' ', '\t', ','];
-
-	/// <summary>
-	/// Matches the whitespace that spaces out the <c>+</c> join inside a single stroke, so the match can be replaced with a bare <c>+</c>
-	/// before the stroke separators split the text into strokes.
-	/// </summary>
-	[GeneratedRegex(@"\s+\+\s*|\s*\+\s+", RegexOptions.CultureInvariant)]
-	private static partial Regex WhitespaceAroundPlus();
 
 	/// <param name="strokes">The strokes in press order; must contain at least one initialized stroke.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="strokes"/> is <see langword="null"/>.</exception>
@@ -88,40 +77,14 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 	/// <returns><see langword="true"/> when the text is a valid chord; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// <para>
-	/// This is an input grammar for typed text, not the persisted override format. Strokes are separated by a space, a tab,
-	/// or a comma, and each one is parsed by <see cref="KeyStroke.TryParse(string?, out KeyStroke)"/>. A run of separators is tolerated,
-	/// and a stroke may repeat, as in <c>Ctrl+K Ctrl+K</c>. The text is what <c>KeyDisplayTextFormatter.Default</c> renders,
-	/// so a chord round-trips through that display text. A <c>DesktopKeyDisplayTextFormatter</c>, over any profile, renders keypad keys as text
-	/// such as <c>NumPad 0</c> or <c>Num 0</c>, and a platform profile renders <c>Esc</c> and <c>/</c>; the parser reads none of them.
+	/// This is an input grammar for typed text, not the persisted override format. Strokes are separated by a space, a tab, or a comma,
+	/// and each one is parsed by <see cref="KeyStroke.TryParse(string?, out KeyStroke)"/>. A run of separators is tolerated, and a stroke may repeat,
+	/// as in <c>Ctrl+K Ctrl+K</c>. The text is what <c>KeyDisplayTextFormatter.Default</c> renders, so a chord round-trips through that display text.
+	/// The text a <c>DesktopKeyDisplayTextFormatter</c> renders over a profile, and a host's own aliases, are read by <see cref="KeyTextParser"/>,
+	/// which this method is the canonical case of.
 	/// </para>
 	/// </remarks>
-	public static bool TryParse(string? text, out KeyChord keyChord)
-	{
-		keyChord = default;
-
-		if (string.IsNullOrWhiteSpace(text))
-			return false;
-
-		string[] strokeTexts = WhitespaceAroundPlus()
-			.Replace(text, "+")
-			.Split(s_strokeSeparators, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-
-		if (strokeTexts.Length == 0 || strokeTexts.Length > MaxStrokeCount)
-			return false;
-
-		var strokes = new List<KeyStroke>(strokeTexts.Length);
-
-		foreach (string strokeText in strokeTexts)
-		{
-			if (!KeyStroke.TryParse(strokeText, out KeyStroke stroke))
-				return false;
-
-			strokes.Add(stroke);
-		}
-
-		keyChord = new KeyChord([.. strokes]);
-		return true;
-	}
+	public static bool TryParse(string? text, out KeyChord keyChord) => KeyTextParser.Canonical.TryParseChord(text, out keyChord);
 
 	/// <summary>Determines whether two chords contain the same strokes in the same order.</summary>
 	public static bool operator ==(KeyChord left, KeyChord right) => left.Equals(right);
