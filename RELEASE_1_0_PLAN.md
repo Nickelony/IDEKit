@@ -288,7 +288,10 @@ binding surface and a sample.
   `Nickelony.CodeKit.Editor`, and `TextMateHighlightingSession` as the color source of the minimap; the samples
   show both, and a drive of both heads showed the marks by lane, the colored minimap, a click on the strip
   scrolling the editor and a drag on the minimap).
-- [ ] **5.4 (V2-6, D8)** The diff and merge package, with an intra-line word diff.
+- [x] **5.4 (V2-6, D8)** The diff and merge package, with an intra-line word diff. Status:
+  `24f305cfe..6a2839708` (the `Nickelony.Toolkit.TextDiff` leaf with a time-bounded line diff, word diff, hunk
+  edits and a three-way merge; the diff and merge panels in both bindings; compare and merge in the samples).
+  The side editors of the merge view do not scroll together yet.
 - [ ] **5.5 (WS-56, WS-24)** An editor-backed document view in each binding; per-view dispatch affinity.
   Status: WS-56 is done in `203d13fe5` (`EditorDocumentView` in the new `Nickelony.CodeKit.Documents.Views.Wpf` and
   `.Avalonia` adapter packages, because an editor binding must not reference the document store; the samples use
@@ -353,13 +356,16 @@ binding surface and a sample.
   `IconUtilities` is the acceptance check. Status: `e60be7b51..29cf66814` (the package is
   `Nickelony.Toolkit.Icons`; pixel parity with `IconUtilities`; every Opus review finding fixed; macOS and
   Linux paths wait for a CI run).
-- [ ] **6.12 new (owner, 2026-11-12)** The `TreeList` family: `Nickelony.Toolkit.TreeList` (a generic tree and
+- [x] **6.12 new (owner, 2026-11-12)** The `TreeList` family: `Nickelony.Toolkit.TreeList` (a generic tree and
   list model for any items: expand state, selection, keyboard, inline edit, drag-and-drop plans across trees,
   windows and the OS, undo), `TreeList.Files` (the file source: JetBrains-style `a/b/c.txt` creation, name
   validation, watcher echo, compact folders, a file-system seam that a document store can implement) and
   `TreeList.Wpf` / `.Avalonia` (a virtualized row list, the inline rename box, the drag preview and drop
   indicator). An Opus study of gong-wpf-dragdrop and Avalonia's drag-and-drop comes first; the samples'
-  explorer moves onto it, and moving nodes between trees (WadTool) is a tested case.
+  explorer moves onto it, and moving nodes between trees (WadTool) is a tested case. Status:
+  `810aef66d..bf5cac80f` (the `TreeList`, `TreeList.Files`, `TreeList.Wpf` and `.Avalonia` packages, the
+  explorer and the asset bins on them, every Opus review finding fixed); TREELIST-1 to TREELIST-11 hold what
+  is left.
 - [ ] **6.9** Phase gate and Opus review.
 
 ### Phase 7 - Agent support
