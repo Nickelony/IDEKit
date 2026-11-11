@@ -1,0 +1,279 @@
+namespace Nickelony.Toolkit.TreeList.Files.Tests;
+
+[TestClass]
+public sealed class FileTreeSourceTests
+{
+	private readonly FakeWritableFileTree _tree = new(TestPaths.Root, ignoreCase: true);
+	private readonly FakeTimeProvider _clock = new();
+
+	private FileTreeSource CreateSource(FileTreeSourceOptions? options = null) =>
+		new(rootFolderPath: _tree.Root, fileSystem: _tree, options, timeProvider: _clock);
+
+	private static string[] Names(IEnumerable<FileTreeItem> items) => [.. items.Select(item => item.Name)];
+
+	[TestMethod]
+	public void GetRoots_ListsFoldersFirstThenFilesByName()
+	{
+		_ = _tree.AddFile("zeta.txt");
+		_ = _tree.AddFile("Alpha.txt");
+
+		_ = _tree.AddFolder("src");
+		_ = _tree.AddFolder("docs");
+
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
+
+		CollectionAssert.AreEqual(new[] { "docs", "src", "Alpha.txt", "zeta.txt" }, Names(source.GetRoots()));
+	}
+
+	[TestMethod]
+	public void GetRoots_WithTheRootShown_IsTheRootItemAlone()
+	{
+		_ = _tree.AddFile("a.txt");
+
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { ShowRoot = true });
+
+		Assert.HasCount(1, source.GetRoots());
+		Assert.AreEqual(source.RootFolderPath, source.GetRoots()[0].Path);
+		Assert.IsTrue(source.GetRoots()[0].IsDirectory);
+	}
+
+	[TestMethod]
+	public void GetRoots_OfAMissingRoot_IsEmptyAndDoesNotThrow()
+	{
+		using FileTreeSource source = new(_tree.PathOf("missing"), _tree, timeProvider: _clock);
+		Assert.IsEmpty(source.GetRoots());
+	}
+
+	[TestMethod]
+	public async Task GetChildrenAsync_ListsTheContentOfAFolder()
+	{
+		string folder = _tree.AddFolder("src");
+
+		_ = _tree.AddFile("src/b.cs");
+		_ = _tree.AddFile("src/a.cs");
+
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
+
+		IReadOnlyList<FileTreeItem> children = await source.GetChildrenAsync(new FileTreeItem(folder, "src", true), CancellationToken.None);
+
+		CollectionAssert.AreEqual(new[] { "a.cs", "b.cs" }, Names(children));
+	}
+
+	[TestMethod]
+	public async Task GetChildrenAsync_OfAVanishedFolder_Throws()
+	{
+		using FileTreeSource source = CreateSource();
+		await Assert.ThrowsExactlyAsync<DirectoryNotFoundException>(async () => await source.GetChildrenAsync(new FileTreeItem(_tree.PathOf("gone"), "gone", true), CancellationToken.None));
+	}
+
+	[TestMethod]
+	public void CompactFolders_FoldAChainOfSingleFoldersIntoOneRow()
+	{
+		_ = _tree.AddFile("src/main/java/App.java");
+		_ = _tree.AddFile("src/main/java/Util.java");
+
+		using FileTreeSource source = CreateSource();
+
+		FileTreeItem row = source.GetRoots().Single();
+
+		Assert.AreEqual("java", row.Name);
+		Assert.AreEqual(_tree.PathOf("src/main/java"), row.Path);
+
+		CollectionAssert.AreEqual(new[] { "src", "main", "java" }, row.SegmentNames.ToArray());
+		CollectionAssert.AreEqual(new[] { _tree.PathOf("src"), _tree.PathOf("src/main"), _tree.PathOf("src/main/java") }, row.SegmentPaths.ToArray());
+
+		Assert.AreEqual("src/main/java", row.Describe().Label);
+	}
+
+	[TestMethod]
+	public void CompactFolders_StopAtAFolderWithSeveralItemsOrAFile()
+	{
+		_ = _tree.AddFile("a/b/one.txt");
+		_ = _tree.AddFolder("c/d");
+		_ = _tree.AddFile("c/readme.md");
+		using FileTreeSource source = CreateSource();
+
+		FileTreeItem[] rows = [.. source.GetRoots()];
+
+		Assert.AreEqual(_tree.PathOf("a/b"), rows[0].Path);
+		Assert.AreEqual(_tree.PathOf("c"), rows[1].Path);
+		Assert.IsEmpty(rows[1].SegmentNames);
+	}
+
+	[TestMethod]
+	public void CompactFolders_CanBeTurnedOff()
+	{
+		_ = _tree.AddFile("a/b/one.txt");
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
+
+		Assert.AreEqual(_tree.PathOf("a"), source.GetRoots().Single().Path);
+	}
+
+	[TestMethod]
+	public void ThePathFilter_LeavesOutTheMatchingEntries()
+	{
+		_ = _tree.AddFolder(".git");
+
+		_ = _tree.AddFile("keep.txt");
+		_ = _tree.AddFile("skip.tmp");
+
+		PathGlobFilter filter = new([".git", "*.tmp"], LocalPathComparisonPolicy.CaseInsensitive);
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { PathFilter = filter });
+
+		CollectionAssert.AreEqual(new[] { "keep.txt" }, Names(source.GetRoots()));
+	}
+
+	[TestMethod]
+	public void GetAncestorKeys_ListsTheFoldersFromTheTopDown()
+	{
+		using FileTreeSource source = CreateSource();
+
+		CollectionAssert.AreEqual(new[] { _tree.PathOf("a"), _tree.PathOf("a/b") }, source.GetAncestorKeys(_tree.PathOf("a/b/c.txt")).ToArray());
+		Assert.IsEmpty(source.GetAncestorKeys(_tree.PathOf("c.txt")));
+	}
+
+	[TestMethod]
+	public void GetAncestorKeys_WithTheRootShown_StartsAtTheRoot()
+	{
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { ShowRoot = true });
+		CollectionAssert.AreEqual(new[] { _tree.Root, _tree.PathOf("a") }, source.GetAncestorKeys(_tree.PathOf("a/c.txt")).ToArray());
+	}
+
+	[TestMethod]
+	public void NotifyFoldersChanged_ReloadsTheFolderAndTheCompactRowsAboveIt()
+	{
+		using FileTreeSource source = CreateSource();
+		List<ItemsChangedEventArgs<string>> changes = [];
+		source.ItemsChanged += (_, e) => changes.Add(e);
+
+		source.NotifyFoldersChanged([_tree.PathOf("a/b")], [_tree.PathOf("a/b/c.txt")]);
+
+		CollectionAssert.AreEquivalent(
+			new[] { _tree.PathOf("a/b"), _tree.PathOf("a") },
+			changes.Where(change => change.Kind == TreeListChangeKind.Invalidated).Select(change => change.Key).ToArray()
+		);
+
+		Assert.IsTrue(changes.Any(change => change.Kind == TreeListChangeKind.Reset), "The top-level listing reloads for the root.");
+	}
+
+	[TestMethod]
+	public void NotifyFoldersChanged_WithoutCompactFolders_ReloadsOnlyTheFolder()
+	{
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
+		List<ItemsChangedEventArgs<string>> changes = [];
+		source.ItemsChanged += (_, e) => changes.Add(e);
+
+		source.NotifyFoldersChanged([_tree.PathOf("a/b")], []);
+
+		Assert.HasCount(1, changes);
+		Assert.AreEqual(_tree.PathOf("a/b"), changes[0].Key);
+	}
+
+	[TestMethod]
+	public void NotifyFoldersChanged_OfAFolderOutsideTheRoot_IsIgnored()
+	{
+		using FileTreeSource source = CreateSource();
+		int raised = 0;
+		source.ItemsChanged += (_, _) => raised++;
+
+		source.NotifyFoldersChanged([TestPaths.SecondaryRoot], []);
+
+		Assert.AreEqual(0, raised);
+	}
+
+	[TestMethod]
+	public async Task HandleBatchAsync_ReloadsTheParentsOfCreatedAndDeletedPathsButNotOfChangedOnes()
+	{
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
+		List<string> reloaded = [];
+		source.ItemsChanged += (_, e) => reloaded.Add(e.Kind == TreeListChangeKind.Reset ? "<root>" : e.Key);
+
+		await source.HandleBatchAsync(
+			new FileChangeBatch(
+				[
+					new FileChange(_tree.PathOf("a/new.txt"), FileChangeKind.Created),
+					new FileChange(_tree.PathOf("a/old.txt"), FileChangeKind.Deleted),
+					new FileChange(_tree.PathOf("b/edited.txt"), FileChangeKind.Changed),
+					new FileChange(_tree.PathOf("top.txt"), FileChangeKind.Created),
+				]
+			),
+
+			CancellationToken.None
+		);
+
+		CollectionAssert.AreEquivalent(new[] { _tree.PathOf("a"), "<root>" }, reloaded);
+	}
+
+	[TestMethod]
+	public async Task HandleBatchAsync_SkipsTheEchoOfAChangeTheTreeMadeItself_UntilTheWindowEnds()
+	{
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
+		int raised = 0;
+		source.NotifyFoldersChanged([], [_tree.PathOf("a/new.txt")]);
+		source.ItemsChanged += (_, _) => raised++;
+		FileChangeBatch batch = new([new FileChange(_tree.PathOf("a/new.txt"), FileChangeKind.Created)]);
+
+		await source.HandleBatchAsync(batch, CancellationToken.None);
+		Assert.AreEqual(0, raised);
+
+		_clock.Advance(TimeSpan.FromSeconds(2));
+		await source.HandleBatchAsync(batch, CancellationToken.None);
+
+		Assert.AreEqual(1, raised);
+	}
+
+	[TestMethod]
+	public void Follow_ReloadsTheFoldersOfEveryOperationUntilTheHandleIsDisposed()
+	{
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
+
+		FileOperationService service = new(_tree, FileNamePolicy.Windows);
+		int raised = 0;
+
+		source.ItemsChanged += (_, _) => raised++;
+		IDisposable follow = source.Follow(service);
+
+		_ = service.CreateAsync(parentFolder: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None).GetAwaiter().GetResult();
+		int whileFollowing = raised;
+		follow.Dispose();
+		_ = service.CreateAsync(parentFolder: _tree.Root, rawInput: "b.txt", isFolder: false, cancellationToken: CancellationToken.None).GetAwaiter().GetResult();
+
+		Assert.AreEqual(1, whileFollowing);
+		Assert.AreEqual(whileFollowing, raised);
+	}
+
+	[TestMethod]
+	public void Refresh_OfTheWholeTree_ReportsAReset()
+	{
+		using FileTreeSource source = CreateSource();
+		TreeListChangeKind? kind = null;
+		source.ItemsChanged += (_, e) => kind = e.Kind;
+
+		source.Refresh();
+
+		Assert.AreEqual(TreeListChangeKind.Reset, kind);
+	}
+
+	[TestMethod]
+	public void TheKeyComparer_FollowsThePathComparison()
+	{
+		using FileTreeSource insensitive = CreateSource(FileTreeSourceOptions.Default with { PathComparison = LocalPathComparisonPolicy.CaseInsensitive });
+		using FileTreeSource sensitive = CreateSource(FileTreeSourceOptions.Default with { PathComparison = LocalPathComparisonPolicy.CaseSensitive });
+
+		Assert.IsTrue(insensitive.KeyComparer.Equals("C:\\A", "c:\\a"));
+		Assert.IsFalse(sensitive.KeyComparer.Equals("C:\\A", "c:\\a"));
+	}
+
+	[TestMethod]
+	public void StartWatching_OnARealFolder_StartsAWatcherThatDisposeStops()
+	{
+		using TemporaryDirectory directory = new("treesource-");
+		using FileTreeSource source = new(directory.Path, LocalFileTreeFileSystem.Instance);
+
+		FileWatcherStartOutcome first = source.StartWatching();
+		FileWatcherStartOutcome second = source.StartWatching();
+
+		Assert.AreEqual(FileWatcherStartOutcome.Started, first);
+		Assert.AreEqual(FileWatcherStartOutcome.AlreadyRunning, second);
+	}
+}

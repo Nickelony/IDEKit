@@ -1,0 +1,183 @@
+namespace Nickelony.Toolkit.TreeList.Files;
+
+/// <summary>
+/// The rules of a file tree: which items can be renamed and dragged, what a drop on a folder does with the dragged items, files of the system
+/// and the items of another file tree, and how the typed name of a rename or a creation is checked and applied.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A drop lands in the folder under the pointer, a drop on a file goes to its folder, and a drop on empty space goes to the root folder;
+/// a drop on one segment of a compact row goes to the folder of that segment. A drag inside the tree moves, files from the system copy, and the copy
+/// key of the coordinator options turns a move into a copy. A move into the folder the items are in already is refused.
+/// </para>
+/// <para>
+/// The work goes through the <see cref="FileOperationService"/>, so the undo history, the participants of the host and the conflict resolver apply
+/// to a drop as they do to a menu command.
+/// </para>
+/// </remarks>
+public sealed class FileTreePolicy
+    : ITreeListEditPolicy<FileTreeItem, string>,
+        ITreeListDropPolicy<FileTreeItem, string>,
+        ITreeListDragSourcePolicy<FileTreeItem, string>
+{
+	private readonly FileOperationService _service;
+	private readonly FileTreeSource _source;
+	private readonly TreeListDragCoordinatorOptions _dragOptions;
+
+	/// <summary>Creates a policy.</summary>
+	/// <param name="service">The service that plans and runs the operations.</param>
+	/// <param name="source">The source of the tree, which names the root folder.</param>
+	/// <param name="dragOptions">The keys that pick an effect, or <see langword="null"/> for the defaults.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="service"/> or <paramref name="source"/> is <see langword="null"/>.</exception>
+	public FileTreePolicy(FileOperationService service, FileTreeSource source, TreeListDragCoordinatorOptions? dragOptions = null)
+	{
+		ArgumentNullException.ThrowIfNull(service);
+		ArgumentNullException.ThrowIfNull(source);
+
+		_service = service;
+		_source = source;
+		_dragOptions = dragOptions ?? TreeListDragCoordinatorOptions.Default;
+	}
+
+	/// <summary>The kind of items the tree holds, which a target tree reads to tell a file from another item.</summary>
+	public string SourceKind => "files";
+
+	/// <inheritdoc/>
+	public bool CanRename(FileTreeItem item)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+		return !item.IsReadOnly && !_source.KeyComparer.Equals(item.Path, _source.RootFolderPath);
+	}
+
+	/// <inheritdoc/>
+	public TreeListEditIssue? Validate(TreeListEditRequest<FileTreeItem, string> request)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(request.Text);
+
+		if (request.Text.Length == 0)
+			return null;
+
+		FileOperationPlan plan = request.Kind == TreeListEditKind.Rename && request.Item is { } item
+			? _service.Planner.PlanRename(item.Path, request.Text)
+			: _service.Planner.PlanCreate(GetParentFolder(request), request.Text, request.IsContainer);
+
+		return plan.Issue;
+	}
+
+	/// <inheritdoc/>
+	public async Task<TreeListEditResult> CommitAsync(TreeListEditRequest<FileTreeItem, string> request, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(request.Text);
+
+		FileOperationResult result = request.Kind == TreeListEditKind.Rename && request.Item is { } item
+			? await _service.RenameAsync(item.Path, request.Text, cancellationToken).ConfigureAwait(false)
+			: await _service.CreateAsync(parentFolder: GetParentFolder(request), rawInput: request.Text, isFolder: request.IsContainer, cancellationToken).ConfigureAwait(false);
+
+		if (result.Outcome == FileOperationOutcome.Completed)
+			return result.ResultPaths.Count > 0 ? TreeListEditResult.Committed(result.ResultPaths[0]) : TreeListEditResult.CommittedWithoutKey();
+
+		TreeListEditIssue issue = new(TreeListEditSeverity.Error, result.Message ?? "The operation did not complete.");
+		return result.Outcome == FileOperationOutcome.Refused ? TreeListEditResult.Rejected(issue) : TreeListEditResult.Failed(issue);
+	}
+
+	/// <inheritdoc/>
+	public TransferEffects GetAllowedEffects(IReadOnlyList<FileTreeItem> items)
+	{
+		ArgumentNullException.ThrowIfNull(items);
+		return items.Any(item => item.IsReadOnly) ? TransferEffects.Copy : TransferEffects.Move | TransferEffects.Copy;
+	}
+
+	/// <inheritdoc/>
+	public string? GetDragLabel(IReadOnlyList<FileTreeItem> items)
+	{
+		ArgumentNullException.ThrowIfNull(items);
+		return null;
+	}
+
+	/// <inheritdoc/>
+	public IReadOnlyList<string> GetFilePaths(IReadOnlyList<FileTreeItem> items)
+	{
+		ArgumentNullException.ThrowIfNull(items);
+		return [.. items.Select(item => item.Path)];
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// A file tree has nothing to do when a drag ends: the service and the watcher reload the folders that changed.
+	/// </remarks>
+	public void HandleDragCompleted(TreeListDragSession session, TransferResult result)
+	{
+		ArgumentNullException.ThrowIfNull(session);
+		ArgumentNullException.ThrowIfNull(result);
+	}
+
+	/// <inheritdoc/>
+	public DropDecision Decide(DropOffer<FileTreeItem, string> offer)
+	{
+		ArgumentNullException.ThrowIfNull(offer);
+
+		string? target = GetTargetFolder(offer);
+		IReadOnlyList<string> paths = GetPaths(offer.Payload);
+
+		if (target is null || paths.Count == 0)
+			return DropDecision.Reject();
+
+		TransferEffects preferred = offer.Payload.IsExternal ? TransferEffects.Copy : TransferEffects.Move;
+		TransferEffects effect = TransferEffectOperations.Choose(allowed: offer.AllowedEffects & (TransferEffects.Move | TransferEffects.Copy), modifiers: offer.Modifiers, preferred, options: _dragOptions);
+
+		if (effect == TransferEffects.None)
+			return DropDecision.Reject();
+
+		if (effect == TransferEffects.Move && paths.All(path => _source.KeyComparer.Equals(Path.GetDirectoryName(path) ?? string.Empty, target)))
+			return DropDecision.Reject("The items are in this folder already.");
+
+		string what = paths.Count == 1 ? Path.GetFileName(paths[0]) : $"{paths.Count} items";
+		string folder = Path.GetFileName(target) is { Length: > 0 } name ? name : target;
+
+		return DropDecision.Accept(effect) with
+		{
+			Hint = $"{(effect == TransferEffects.Copy ? "Copy" : "Move")} {what} to {folder}",
+			ExpandsTarget = true,
+		};
+	}
+
+	/// <inheritdoc/>
+	public async Task<TransferResult> DropAsync(DropOffer<FileTreeItem, string> offer, DropDecision decision, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(offer);
+		ArgumentNullException.ThrowIfNull(decision);
+
+		string target = GetTargetFolder(offer) ?? _source.RootFolderPath;
+		FileOperationResult result = await _service.TransferAsync(sourcePaths: GetPaths(offer.Payload), targetFolder: target, effect: decision.Effect, cancellationToken).ConfigureAwait(false);
+		object[] arrived = [.. result.ResultPaths];
+
+		return result.Outcome switch
+		{
+			FileOperationOutcome.Completed => TransferResult.Completed(decision.Effect, arrived),
+			FileOperationOutcome.Partial => TransferResult.Partial(decision.Effect, arrived, result.Message ?? "Some items were not transferred."),
+			FileOperationOutcome.Canceled => TransferResult.Canceled(),
+			_ => TransferResult.Failed(result.Message ?? "The operation did not complete."),
+		};
+	}
+
+	private string GetParentFolder(TreeListEditRequest<FileTreeItem, string> request) =>
+		request.HasItem && request.Item is { } parent ? parent.Path : _source.RootFolderPath;
+
+	private string? GetTargetFolder(DropOffer<FileTreeItem, string> offer)
+	{
+		if (offer.Position.IsRoot)
+			return _source.RootFolderPath;
+
+		return offer.TargetItem is { IsDirectory: true } item ? item.GetSegmentPath(offer.Position.SegmentIndex) : null;
+	}
+
+	private static IReadOnlyList<string> GetPaths(TreeListDragPayload payload)
+	{
+		if (payload.TryGetItems(out IReadOnlyList<FileTreeItem> items))
+			return [.. items.Select(item => item.Path)];
+
+		return [.. payload.Files.Where(file => LocalPath.TryNormalize(file, out _)).Select(LocalPath.Normalize)];
+	}
+}

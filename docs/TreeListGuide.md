@@ -113,6 +113,40 @@ feeds it with the pointer.
 The coordinator starts the work of a drop after the drop callback of the operating system returned, so a policy that
 raises a dialog does not do it inside the callback.
 
+## Files
+
+`Nickelony.Toolkit.TreeList.Files` is the file explorer built from these parts. A `FileTreeSource` lists a root folder on
+demand and a `FileTreePolicy` supplies the rules, so a controller over both is a working explorer.
+
+- **The source lists on a pool thread.** Folders come before files, both ordered by name, and the key of an item is its
+  path, compared by the rules of the platform. `FileTreeSourceOptions` filters entries with a `PathGlobFilter` or a
+  `GitIgnoreFilter`, and can show the root as one item.
+- **Compact folders fold a chain.** A folder that holds exactly one folder shows with it as one row, `src/main/java`,
+  keyed by the deepest folder. A drop on one segment of the row goes to the folder of that segment, and a new sibling
+  splits the row on the next reload.
+- **The watcher is optional and its echo is ignored.** `StartWatching` reloads the folders that changed outside the
+  tree. The tree's own operations reload their folders at once through `Follow` and are remembered for a moment, so the
+  watcher's report of the same change reloads nothing.
+- **A creation follows the syntax of code editors.** `a/b/c.txt` creates the folders that are missing and the file, both
+  slashes separate on every system, a trailing slash makes the last segment a folder, and a leading slash, a segment
+  of dots and a segment that is a file in the middle are refused. A name is never trimmed.
+- **A name is checked per file system.** `FileNamePolicy` has a preset for Windows, Linux and macOS and a portable one: it
+  refuses the reserved device names and a trailing dot on Windows, counts bytes on Linux, warns about the colon on macOS,
+  and compares names by the case and normalization rules of the system.
+- **A plan comes first.** `FileOperationPlanner` returns the steps of an operation or the reason it is refused, reading
+  the disk and changing nothing. `FileOperationRunner` carries the steps out one at a time and stops at the first that
+  fails, is refused or is canceled.
+- **A move or copy settles conflicts once.** `FileOperationService` collects the items that land on existing ones and
+  asks the `IFileConflictResolver` a single time; the answer is to keep both under the next free name, skip, overwrite or
+  cancel. A folder is never moved or copied into itself, and a move into the folder the item is in changes nothing.
+- **A document store joins through a participant.** `IFileOperationParticipant` sees each step before and after it
+  runs and can refuse it, so an editor host keeps open documents in step with a rename and keeps unsaved ones from a delete,
+  without this package knowing the store.
+- **Undo reverts what ran.** The service records the inverse steps of a creation, a rename, a move and a copy. A delete and
+  a move that overwrites empty the history instead, because an undo of an older entry would act on a state that is gone.
+
+A drop on the tree follows the zones of a sorted tree: a folder takes the items, a file passes them to its folder, and
+empty space means the root. A drag inside the tree moves, files from the system copy, and Control turns a move into a copy.
 ## Undo
 
 `UndoHistory` keeps the operations that the user can undo and redo, newest first. An operation is an `IUndoEntry`

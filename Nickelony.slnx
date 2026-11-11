@@ -104,6 +104,7 @@
 	</Folder>
 
 	<Folder Name="/src/Toolkit/TreeList/">
+		<Project Path="src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files/Nickelony.Toolkit.TreeList.Files.csproj" />
 		<Project Path="src/Toolkit/TreeList/Nickelony.Toolkit.TreeList/Nickelony.Toolkit.TreeList.csproj" />
 	</Folder>
 
@@ -225,6 +226,7 @@
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/TreeList/">
+		<Project Path="tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files.Tests/Nickelony.Toolkit.TreeList.Files.Tests.csproj" />
 		<Project Path="tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Tests/Nickelony.Toolkit.TreeList.Tests.csproj" />
 	</Folder>
 

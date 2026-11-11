@@ -64,6 +64,11 @@ public sealed class TypeNameGuardTests
 		("AutoClosingService", "Applies the auto-closing operation of the Editor package to an engine editor."),
 
 		(
+			"FileOperationService",
+			"The host-facing facade of the file operations of a tree: it plans an operation, asks the conflict resolver, runs the steps and records the undo entry."
+		),
+
+		(
 			"TreeListDragCoordinator",
 			"Sequences the controller, the drag and drop policies and the hub through the flow of one drag, and decides which placement, effect and indicator apply."
 		),

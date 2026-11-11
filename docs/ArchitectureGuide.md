@@ -349,6 +349,8 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   because Avalonia 12 spaces its grid, stack, dock, uniform and wrap panels natively with the same property names.
 - The rows, the selection, the keyboard, the inline edit, the drag-and-drop decisions and the undo history of a tree or a list
   are in `Nickelony.Toolkit.TreeList`, which references no UI framework and takes only the async coordination.
+  `Nickelony.Toolkit.TreeList.Files` adds the file source and the file operations over the file enumeration, the file watching and the local-path rules,
+  and a document store joins an operation through a participant contract, so the package takes no `CodeKit` package.
 - The lookup of localized strings, with its fallback chain, plural forms, reports and key check, is in
   `Nickelony.Toolkit.Localization`. The `Localize` markup extension of `Nickelony.Toolkit.Localization.Wpf` and
   `Nickelony.Toolkit.Localization.Avalonia` is one source that both compile, so a host with no code editor takes

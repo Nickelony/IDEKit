@@ -113,6 +113,8 @@ Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>.ItemsChangedEventArgs(TKe
 Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>.Key.get -> TKey
 Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>.Kind.get -> Nickelony.Toolkit.TreeList.TreeListChangeKind
 Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>.NewKey.get -> TKey
+Nickelony.Toolkit.TreeList.ITreeListAncestorSource<TKey>
+Nickelony.Toolkit.TreeList.ITreeListAncestorSource<TKey>.GetAncestorKeys(TKey key) -> System.Collections.Generic.IReadOnlyList<TKey>!
 Nickelony.Toolkit.TreeList.ITreeListController
 Nickelony.Toolkit.TreeList.ITreeListController.ActivateRow(int rowIndex) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.BeginPress(int rowIndex, Nickelony.Toolkit.TreeList.InputModifiers modifiers) -> bool

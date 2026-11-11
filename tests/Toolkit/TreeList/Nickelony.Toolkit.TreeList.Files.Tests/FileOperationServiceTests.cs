@@ -1,0 +1,244 @@
+namespace Nickelony.Toolkit.TreeList.Files.Tests;
+
+[TestClass]
+public sealed class FileOperationServiceTests
+{
+	private readonly FakeWritableFileTree _tree = new(TestPaths.Root, ignoreCase: true);
+	private readonly List<FoldersChangedEventArgs> _changes = [];
+
+	private FileOperationService CreateService(IFileConflictResolver? resolver = null, IReadOnlyList<IFileOperationParticipant>? participants = null)
+	{
+		FileOperationService service = new(fileSystem: _tree, namePolicy: FileNamePolicy.Windows, participants, conflictResolver: resolver);
+		service.FoldersChanged += (_, e) => _changes.Add(e);
+
+		return service;
+	}
+
+	[TestMethod]
+	public async Task CreateAsync_CreatesTheNestedItemsAndTellsTheTree()
+	{
+		FileOperationService service = CreateService();
+
+		FileOperationResult result = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a/b/c.txt", isFolder: false, cancellationToken: CancellationToken.None);
+
+		Assert.IsTrue(result.Succeeded);
+		CollectionAssert.AreEqual(new[] { "a", "a/b", "a/b/c.txt" }, _tree.Paths().ToArray());
+
+		Assert.HasCount(1, _changes);
+		Assert.IsTrue(_changes[0].ChangedPaths.Contains(_tree.PathOf("a/b/c.txt")));
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfACreation_RemovesTheCreatedItemsAndRedoCreatesThemAgain()
+	{
+		FileOperationService service = CreateService();
+		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a/b/c.txt", isFolder: false, cancellationToken: CancellationToken.None);
+
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
+		Assert.IsEmpty(_tree.Paths());
+
+		UndoResult redo = await service.History.RedoAsync();
+
+		Assert.AreEqual(UndoOutcome.Applied, redo.Outcome);
+		CollectionAssert.AreEqual(new[] { "a", "a/b", "a/b/c.txt" }, _tree.Paths().ToArray());
+		Assert.HasCount(3, _changes);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfACreationWhoseFileWasEdited_IsRefusedAndKeepsTheFile()
+	{
+		FileOperationService service = CreateService();
+		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "note.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = _tree.AddFile("note.txt", length: 12);
+
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Failed, undo.Outcome);
+		CollectionAssert.AreEqual(new[] { "note.txt" }, _tree.Paths().ToArray());
+	}
+
+	[TestMethod]
+	public async Task RenameAsync_RenamesAndUndoMovesBack()
+	{
+		FileOperationService service = CreateService();
+		string file = _tree.AddFile("a.txt");
+
+		FileOperationResult result = await service.RenameAsync(file, "b.txt", CancellationToken.None);
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
+
+		CollectionAssert.AreEqual(new[] { "a.txt" }, _tree.Paths().ToArray());
+	}
+
+	[TestMethod]
+	public async Task RenameAsync_ThatOnlyChangesTheCase_KeepsTheItemAndChangesItsSpelling()
+	{
+		FileOperationService service = CreateService();
+		string file = _tree.AddFile("a.txt");
+
+		FileOperationResult result = await service.RenameAsync(file, "A.txt", CancellationToken.None);
+
+		Assert.IsTrue(result.Succeeded);
+		CollectionAssert.AreEqual(new[] { "A.txt" }, _tree.Paths().ToArray());
+	}
+
+	[TestMethod]
+	public async Task TransferAsync_MovesAndUndoMovesBack()
+	{
+		FileOperationService service = CreateService();
+
+		string file = _tree.AddFile("a.txt");
+		string target = _tree.AddFolder("target");
+
+		FileOperationResult result = await service.TransferAsync(sourcePaths: [file], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
+		CollectionAssert.AreEqual(new[] { "target", "target/a.txt" }, _tree.Paths().ToArray());
+		_ = await service.History.UndoAsync();
+
+		Assert.IsTrue(result.Succeeded);
+		CollectionAssert.AreEqual(new[] { "a.txt", "target" }, _tree.Paths().ToArray());
+	}
+
+	[TestMethod]
+	public async Task TransferAsync_Copies_AndUndoDeletesTheCopy()
+	{
+		FileOperationService service = CreateService();
+
+		string file = _tree.AddFile("a.txt");
+		string target = _tree.AddFolder("target");
+
+		_ = await service.TransferAsync(sourcePaths: [file], targetFolder: target, effect: TransferEffects.Copy, cancellationToken: CancellationToken.None);
+		CollectionAssert.AreEqual(new[] { "a.txt", "target", "target/a.txt" }, _tree.Paths().ToArray());
+		_ = await service.History.UndoAsync();
+
+		CollectionAssert.AreEqual(new[] { "a.txt", "target" }, _tree.Paths().ToArray());
+	}
+
+	[TestMethod]
+	public async Task TransferAsync_AsksTheResolverOnceForAllConflictsAndAppliesItsAnswer()
+	{
+		ScriptedConflictResolver resolver = new(FileConflictPolicy.Skip);
+		FileOperationService service = CreateService(resolver);
+
+		string a = _tree.AddFile("a.txt");
+		string b = _tree.AddFile("b.txt");
+		string target = _tree.AddFolder("target");
+
+		_ = _tree.AddFile("target/a.txt");
+		_ = _tree.AddFile("target/b.txt");
+
+		FileOperationResult result = await service.TransferAsync(sourcePaths: [a, b], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
+
+		Assert.HasCount(1, resolver.Asked);
+		Assert.HasCount(2, resolver.Asked[0]);
+		Assert.IsEmpty(result.CompletedSteps);
+		Assert.AreEqual(2, _tree.Paths().Count(path => path.EndsWith(".txt", StringComparison.Ordinal) && !path.StartsWith("target", StringComparison.Ordinal)));
+	}
+
+	[TestMethod]
+	public async Task TransferAsync_WhenTheResolverCancels_ChangesNothing()
+	{
+		FileOperationService service = CreateService(new ScriptedConflictResolver(FileConflictPolicy.Cancel));
+
+		string a = _tree.AddFile("a.txt");
+		string target = _tree.AddFolder("target");
+
+		_ = _tree.AddFile("target/a.txt");
+
+		FileOperationResult result = await service.TransferAsync(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
+
+		Assert.AreEqual(FileOperationOutcome.Canceled, result.Outcome);
+		Assert.IsEmpty(_tree.Log);
+	}
+
+	[TestMethod]
+	public async Task TransferAsync_WithOverwrite_ReplacesAndEmptiesTheHistory()
+	{
+		FileOperationService service = CreateService(new ScriptedConflictResolver(FileConflictPolicy.Overwrite));
+		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
+
+		string a = _tree.AddFile("a.txt", length: 5);
+		string target = _tree.AddFolder("target");
+
+		_ = _tree.AddFile("target/a.txt", length: 9);
+
+		FileOperationResult result = await service.TransferAsync(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.AreEqual(0, service.History.UndoCount);
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_DeletesPermanentlyAndEmptiesTheHistory()
+	{
+		FileOperationService service = CreateService();
+		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		string folder = _tree.AddFolder("src");
+		_ = _tree.AddFile("src/a.txt");
+
+		FileOperationResult result = await service.DeleteAsync([folder], CancellationToken.None);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.IsFalse(_tree.Paths().Any(path => path.StartsWith("src", StringComparison.Ordinal)));
+		Assert.AreEqual(0, service.History.UndoCount);
+	}
+
+	[TestMethod]
+	public async Task AFailedOperation_DoesNotRecordHistoryOrRaiseTheEvent()
+	{
+		FileOperationService service = CreateService();
+		_tree.FailWhen = (verb, path) => true;
+
+		FileOperationResult result = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
+
+		Assert.AreEqual(FileOperationOutcome.Failed, result.Outcome);
+		Assert.AreEqual(0, service.History.UndoCount);
+		Assert.IsEmpty(_changes);
+	}
+
+	[TestMethod]
+	public async Task APartialOperation_RecordsWhatRanSoItCanBeUndone()
+	{
+		FileOperationService service = CreateService();
+		_tree.FailWhen = (verb, path) => verb == "create-file";
+
+		FileOperationResult result = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a/b.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_tree.FailWhen = null;
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(FileOperationOutcome.Partial, result.Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
+		Assert.IsEmpty(_tree.Paths());
+	}
+
+	[TestMethod]
+	public async Task AParticipant_FollowsAnOperationThatTheServiceRuns()
+	{
+		List<string> journal = [];
+		FileOperationService service = CreateService(participants: [new RecordingParticipant("doc", journal)]);
+
+		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
+
+		CollectionAssert.AreEqual(new[] { "doc prepare CreateFile a.txt", "doc complete CreateFile a.txt" }, journal);
+	}
+
+	[TestMethod]
+	public async Task TheUndoOfAMove_FollowsTheParticipantsToo()
+	{
+		List<string> journal = [];
+		FileOperationService service = CreateService(participants: [new RecordingParticipant("doc", journal)]);
+
+		string file = _tree.AddFile("a.txt");
+		string target = _tree.AddFolder("target");
+
+		_ = await service.TransferAsync(sourcePaths: [file], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
+		journal.Clear();
+
+		_ = await service.History.UndoAsync();
+
+		CollectionAssert.AreEqual(new[] { "doc prepare Move a.txt", "doc complete Move a.txt" }, journal);
+	}
+}

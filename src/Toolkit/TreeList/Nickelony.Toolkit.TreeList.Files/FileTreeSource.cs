@@ -1,0 +1,340 @@
+namespace Nickelony.Toolkit.TreeList.Files;
+
+/// <summary>The files and folders below a root folder as the source of a tree list, listed on demand and kept current by a file watcher.</summary>
+/// <remarks>
+/// <para>
+/// Folders come before files and both are ordered by name. The key of an item is its path,
+/// compared by the rules of <see cref="FileTreeSourceOptions.PathComparison"/>. A folder is read on a pool thread when it expands, so a large or slow
+/// folder shows a loading row and not a frozen window.
+/// </para>
+/// <para>
+/// The source reports a change to its tree in two ways. <see cref="NotifyFoldersChanged"/> tells it about the work
+/// of the tree itself, which it remembers for a moment so the watcher's echo of the same change reloads nothing. The watcher started
+/// by <see cref="StartWatching"/> reports every other change, and the source reloads the folders that changed; a reload keeps the expand state,
+/// the selection and the focus of the items that survive. With compact folders on, a change also reloads the folders above it, because a new sibling
+/// splits a compact row.
+/// </para>
+/// <para>
+/// The event may be raised on any thread; give the controller a dispatcher so it applies the change on the UI thread.
+/// </para>
+/// </remarks>
+public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITreeListAncestorSource<string>, IDisposable
+{
+	private readonly IFileTreeFileSystem _fileSystem;
+	private readonly FileTreeSourceOptions _options;
+	private readonly FileChangeEchoLedger _echo;
+	private readonly object _syncRoot = new();
+
+	private FileWatcher? _watcher;
+	private bool _isDisposed;
+
+	/// <summary>Creates a source.</summary>
+	/// <param name="rootFolderPath">The root folder.</param>
+	/// <param name="fileSystem">The file system to list.</param>
+	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
+	/// <param name="timeProvider">The clock of the echo window, or <see langword="null"/> for the system clock.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="rootFolderPath"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
+	/// </exception>
+	public FileTreeSource(string rootFolderPath, IFileTreeFileSystem fileSystem, FileTreeSourceOptions? options = null, TimeProvider? timeProvider = null)
+	{
+		ArgumentNullException.ThrowIfNull(rootFolderPath);
+		ArgumentNullException.ThrowIfNull(fileSystem);
+
+		_fileSystem = fileSystem;
+		_options = options ?? FileTreeSourceOptions.Default;
+
+		RootFolderPath = LocalPath.Normalize(rootFolderPath);
+		KeyComparer = _options.PathComparison.Comparer;
+
+		_echo = new FileChangeEchoLedger(timeProvider ?? TimeProvider.System, _options.EchoWindow, KeyComparer);
+
+		string rootName = Path.GetFileName(RootFolderPath);
+		RootItem = new FileTreeItem(RootFolderPath, rootName.Length > 0 ? rootName : RootFolderPath, IsDirectory: true);
+	}
+
+	/// <inheritdoc/>
+	public event EventHandler<ItemsChangedEventArgs<string>>? ItemsChanged;
+
+	/// <summary>The normalized path of the root folder.</summary>
+	public string RootFolderPath { get; }
+
+	/// <summary>The item of the root folder, which is the one top-level item when <see cref="FileTreeSourceOptions.ShowRoot"/> is set.</summary>
+	public FileTreeItem RootItem { get; }
+
+	/// <inheritdoc/>
+	public IEqualityComparer<string> KeyComparer { get; }
+
+	/// <inheritdoc/>
+	public string GetKey(FileTreeItem item)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+		return item.Path;
+	}
+
+	/// <inheritdoc/>
+	public IReadOnlyList<FileTreeItem> GetRoots() => _options.ShowRoot ? [RootItem] : Map(ReadVisibleOrNothing(RootFolderPath));
+
+	/// <inheritdoc/>
+	public bool HasChildren(FileTreeItem item)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+		return item.IsDirectory;
+	}
+
+	/// <inheritdoc/>
+	public bool TryGetChildren(FileTreeItem item, out IReadOnlyList<FileTreeItem> children)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+
+		children = [];
+		return false;
+	}
+
+	/// <inheritdoc/>
+	public ValueTask<IReadOnlyList<FileTreeItem>> GetChildrenAsync(FileTreeItem item, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+		return new ValueTask<IReadOnlyList<FileTreeItem>>(Task.Run<IReadOnlyList<FileTreeItem>>(() => Map(ReadVisible(item.Path)), cancellationToken));
+	}
+
+	/// <inheritdoc/>
+	public IReadOnlyList<string> GetAncestorKeys(string key)
+	{
+		ArgumentNullException.ThrowIfNull(key);
+
+		List<string> ancestors = [];
+		string? current = Path.GetDirectoryName(LocalPath.Normalize(key));
+
+		while (current is not null && LocalPath.IsDirectoryOrDescendant(current, RootFolderPath, _options.PathComparison))
+		{
+			bool isRoot = KeyComparer.Equals(current, RootFolderPath);
+
+			if (!isRoot || _options.ShowRoot)
+				ancestors.Add(current);
+
+			if (isRoot)
+				break;
+
+			current = Path.GetDirectoryName(current);
+		}
+
+		ancestors.Reverse();
+		return ancestors;
+	}
+
+	/// <summary>Starts the watcher of the root folder, so a change made outside the tree reaches it.</summary>
+	/// <returns>
+	/// How the start ended; a watcher that could not start leaves the tree without live updates until a host calls <see cref="Refresh"/>.
+	/// </returns>
+	public FileWatcherStartOutcome StartWatching()
+	{
+		FileWatcher watcher;
+
+		lock (_syncRoot)
+		{
+			if (_isDisposed || _watcher is not null)
+				return FileWatcherStartOutcome.AlreadyRunning;
+
+			watcher = new FileWatcher(
+				RootFolderPath,
+				dispatchAsync: HandleBatchAsync,
+				watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
+				onWatcherFailed: null,
+				pathComparison: _options.PathComparison
+			);
+
+			_watcher = watcher;
+		}
+
+		return watcher.Start().Outcome;
+	}
+
+	/// <summary>Reloads a folder, or the whole tree.</summary>
+	/// <param name="folderPath">The folder to reload, or <see langword="null"/> to reload everything.</param>
+	public void Refresh(string? folderPath = null)
+	{
+		if (folderPath is null)
+			ItemsChanged?.Invoke(this, new ItemsChangedEventArgs<string>());
+		else
+			InvalidateFolders([folderPath]);
+	}
+
+	/// <summary>
+	/// Tells the source that the tree's own operation changed folders, so it reloads them and expects the echo of the change from the watcher.
+	/// </summary>
+	/// <param name="folderPaths">The folders whose content changed.</param>
+	/// <param name="changedPaths">The items that were created, moved or deleted.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="folderPaths"/> or <paramref name="changedPaths"/> is <see langword="null"/>.
+	/// </exception>
+	public void NotifyFoldersChanged(IEnumerable<string> folderPaths, IEnumerable<string> changedPaths)
+	{
+		ArgumentNullException.ThrowIfNull(folderPaths);
+		ArgumentNullException.ThrowIfNull(changedPaths);
+
+		_echo.Expect(changedPaths);
+		InvalidateFolders(folderPaths);
+	}
+
+	/// <summary>Follows the operations of a service: its changes reload the folders they touched.</summary>
+	/// <param name="service">The service.</param>
+	/// <returns>A handle that stops following when disposed.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="service"/> is <see langword="null"/>.</exception>
+	public IDisposable Follow(FileOperationService service)
+	{
+		ArgumentNullException.ThrowIfNull(service);
+
+		void Forward(object? sender, FoldersChangedEventArgs e) => NotifyFoldersChanged(e.FolderPaths, e.ChangedPaths);
+
+		service.FoldersChanged += Forward;
+		return new Subscription(() => service.FoldersChanged -= Forward);
+	}
+
+	/// <summary>Stops the watcher.</summary>
+	public void Dispose()
+	{
+		FileWatcher? watcher;
+
+		lock (_syncRoot)
+		{
+			if (_isDisposed)
+				return;
+
+			_isDisposed = true;
+			watcher = _watcher;
+			_watcher = null;
+		}
+
+		watcher?.Dispose();
+	}
+
+	internal Task HandleBatchAsync(FileChangeBatch batch, CancellationToken cancellationToken)
+	{
+		HashSet<string> folders = new(KeyComparer);
+
+		foreach (FileChange change in batch.Entries)
+		{
+			if (change.Kind == FileChangeKind.Changed || _echo.IsExpected(change.FilePath))
+				continue;
+
+			if (Path.GetDirectoryName(change.FilePath) is { } parent)
+				_ = folders.Add(parent);
+		}
+
+		InvalidateFolders(folders);
+		return Task.CompletedTask;
+	}
+
+	private void InvalidateFolders(IEnumerable<string> folders)
+	{
+		HashSet<string> targets = new(KeyComparer);
+
+		foreach (string folder in folders)
+		{
+			if (!LocalPath.TryNormalize(folder, out string path) || !LocalPath.IsDirectoryOrDescendant(path, RootFolderPath, _options.PathComparison))
+				continue;
+
+			// A new sibling splits a compact row, and the row is keyed by its deepest folder, so the folders above reload too.
+			string? current = path;
+
+			while (current is not null && LocalPath.IsDirectoryOrDescendant(current, RootFolderPath, _options.PathComparison))
+			{
+				if (!targets.Add(current) || !_options.CompactFolders || KeyComparer.Equals(current, RootFolderPath))
+					break;
+
+				current = Path.GetDirectoryName(current);
+			}
+		}
+
+		foreach (string target in targets)
+		{
+			bool isTopLevelListing = !_options.ShowRoot && KeyComparer.Equals(target, RootFolderPath);
+			ItemsChanged?.Invoke(this, isTopLevelListing ? new ItemsChangedEventArgs<string>() : new ItemsChangedEventArgs<string>(target));
+		}
+	}
+
+	private List<FileTreeEntry> ReadVisible(string folderPath)
+	{
+		List<FileTreeEntry> visible = [];
+
+		foreach (FileTreeEntry entry in _fileSystem.ReadFolder(folderPath))
+		{
+			if (!IsExcluded(entry))
+				visible.Add(entry);
+		}
+
+		visible.Sort(CompareEntries);
+		return visible;
+	}
+
+	private List<FileTreeEntry> ReadVisibleOrNothing(string folderPath)
+	{
+		try
+		{
+			return ReadVisible(folderPath);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			return [];
+		}
+	}
+
+	private bool IsExcluded(FileTreeEntry entry)
+	{
+		if (_options.PathFilter is { } filter && LocalPath.TryGetRelativePathWithSlashes(normalizedPath: entry.Path, normalizedDirectory: RootFolderPath, comparison: _options.PathComparison, relativePath: out string relative) && filter.Excludes(entry.Name, relative))
+			return true;
+
+		return _options.GitIgnore?.Excludes(entry.Path, entry.IsDirectory) == true;
+	}
+
+	private static int CompareEntries(FileTreeEntry left, FileTreeEntry right)
+	{
+		if (left.IsDirectory != right.IsDirectory)
+			return left.IsDirectory ? -1 : 1;
+
+		int byName = string.Compare(left.Name, right.Name, StringComparison.OrdinalIgnoreCase);
+		return byName != 0 ? byName : string.CompareOrdinal(left.Name, right.Name);
+	}
+
+	private List<FileTreeItem> Map(List<FileTreeEntry> entries)
+	{
+		List<FileTreeItem> items = new(entries.Count);
+
+		foreach (FileTreeEntry entry in entries)
+			items.Add(entry.IsDirectory && _options.CompactFolders ? CompactFolder(entry) : new FileTreeItem(entry.Path, entry.Name, entry.IsDirectory));
+
+		return items;
+	}
+
+	// Follows the folders that each hold exactly one folder, so the chain shows as one row keyed by its deepest folder.
+	private FileTreeItem CompactFolder(FileTreeEntry start)
+	{
+		List<string> names = [start.Name];
+		List<string> paths = [start.Path];
+
+		FileTreeEntry current = start;
+
+		while (true)
+		{
+			List<FileTreeEntry> inner = ReadVisibleOrNothing(current.Path);
+
+			if (inner is not [{ IsDirectory: true } only])
+				break;
+
+			current = only;
+
+			names.Add(only.Name);
+			paths.Add(only.Path);
+		}
+
+		return names.Count == 1
+			? new FileTreeItem(start.Path, start.Name, IsDirectory: true)
+			: new FileTreeItem(current.Path, current.Name, IsDirectory: true) { SegmentNames = names, SegmentPaths = paths };
+	}
+
+	private sealed class Subscription(Action detach) : IDisposable
+	{
+		public void Dispose() => detach();
+	}
+}

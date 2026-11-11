@@ -282,6 +282,21 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		}
 
 		Publish();
+
+		if (list.Length > 0 && _source is ITreeListAncestorSource<TKey> ancestors && _nodes.FindNode(list[^1]) is null)
+			_ = RevealAncestorsAsync(ancestors.GetAncestorKeys(list[^1]));
+	}
+
+	// Expands the ancestors of a selected key that has no row yet, in order, so each level is loaded before the next is looked up.
+	private async Task RevealAncestorsAsync(IReadOnlyList<TKey> ancestors)
+	{
+		foreach (TKey ancestor in ancestors)
+		{
+			if (_isDisposed)
+				return;
+
+			await ExpandAsync(ancestor).ConfigureAwait(true);
+		}
 	}
 
 	/// <summary>Selects the items that a drop brought in, which the target reports as keys of any type.</summary>

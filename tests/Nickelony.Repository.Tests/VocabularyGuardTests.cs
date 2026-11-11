@@ -83,6 +83,11 @@ public sealed class VocabularyGuardTests
 				"Hub",
 				"Tree"
 			),
+			.. Nouns(
+				"The parts of the file operations of a tree: the host's contract that follows each step, and the record of the paths that the tree changed itself.",
+				"Ledger",
+				"Participant"
+			),
 
 			.. Nouns(
 				"The parts of a message box, named as the Windows message box names them: the window, its buttons and icon, the texts of the buttons, and the keys a button answers.",

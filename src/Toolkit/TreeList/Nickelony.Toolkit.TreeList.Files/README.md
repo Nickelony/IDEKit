@@ -1,0 +1,54 @@
+# Nickelony.Toolkit.TreeList.Files
+
+**A file explorer model for a Nickelony tree list**: the files below a folder kept current by a watcher, compact folders, nested creation such as `a/b/c.txt`, name validation per file system, and move, copy, rename and delete with conflicts and undo.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.TreeList.Files.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.TreeList.Files)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The package turns a folder into the source and the rules of a `Nickelony.Toolkit.TreeList` tree. It draws nothing, so a window package shows the rows: `Nickelony.Toolkit.TreeList.Wpf` or `Nickelony.Toolkit.TreeList.Avalonia`.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.TreeList.Files --prerelease
+```
+
+One folder, one service for its operations, and a controller over both:
+
+```csharp
+using Nickelony.Toolkit.FileEnumeration;
+using Nickelony.Toolkit.TreeList;
+using Nickelony.Toolkit.TreeList.Files;
+
+var source = new FileTreeSource(@"C:\Projects\Sample", LocalFileTreeFileSystem.Instance);
+var service = new FileOperationService(LocalWritableFileTreeFileSystem.Instance);
+var policy = new FileTreePolicy(service, source);
+
+using IDisposable follow = source.Follow(service);
+
+var controller = new TreeListController<FileTreeItem, string>(
+    source,
+    new TreeListControllerHooks<FileTreeItem> { DescribeItem = item => item.Describe() },
+    policy);
+
+source.StartWatching();
+
+// A window calls these for the user; "a/b/c.txt" creates both folders.
+await service.CreateAsync(@"C:\Projects\Sample", "a/b/c.txt", isFolder: false, CancellationToken.None);
+await service.History.UndoAsync();
+```
+
+## Remarks
+
+- **Nothing changes the disk before a plan exists.** `FileOperationPlanner` returns the steps of an operation, or the reason it is refused, and `FileOperationRunner` carries them out one at a time.
+- **A name is checked by the rules of a file system.** `FileNamePolicy` has a preset for Windows, Linux and macOS and a portable one, and never trims a name silently.
+- **Undo reverts what ran.** A delete, and a move that replaces an item, empty the history instead.
+- **A document store joins an operation through `IFileOperationParticipant`**, which can refuse a delete, re-key open documents after a rename and close them after a delete, without this package knowing the store.
+- **The watcher is optional.** The tree reloads the folders of its own operations at once, remembers them for a moment so the watcher's echo reloads nothing, and reloads the folders the watcher reports.
+
+The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns the file operations, the drop rules and the compact folders.
+
+## License
+
+MIT © 2026 Kewin Kupilas.

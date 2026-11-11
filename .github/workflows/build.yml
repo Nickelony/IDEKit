@@ -97,6 +97,7 @@ jobs:
           dotnet build tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests
           dotnet build tests/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Tests
           dotnet build tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Tests
+          dotnet build tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files.Tests
           dotnet build tests/Toolkit/Settings/Nickelony.Toolkit.Settings.Tests
           dotnet build tests/Toolkit/Settings/Nickelony.Toolkit.Settings.KeyBindings.Tests
           dotnet build tests/Toolkit/Settings/Nickelony.Toolkit.Settings.QuickPick.Tests
@@ -270,6 +271,10 @@ jobs:
       - name: Test TreeList
         if: success() || failure()
         run: dotnet test tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test TreeList.Files
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test KeyBindings
         if: success() || failure()
