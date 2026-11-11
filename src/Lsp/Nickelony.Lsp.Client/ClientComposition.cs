@@ -128,7 +128,8 @@ internal sealed class ClientComposition
 				logger
 			),
 
-			sessionStartNotificationBuilder: new SessionStartNotificationBuilder(workspaceRoots, options.SessionStartNotificationsFactory, logger)
+			sessionStartNotificationBuilder: new SessionStartNotificationBuilder(workspaceRoots, options.SessionStartNotificationsFactory, logger),
+			TraceLevel
 		);
 
 		StartLock = new SemaphoreSlim(1, 1);

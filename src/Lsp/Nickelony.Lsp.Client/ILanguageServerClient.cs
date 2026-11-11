@@ -157,9 +157,9 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// The connection was ready when the call started and failed before the notification went out; the level is kept for the next session.
 	/// </exception>
 	/// <remarks>
-	/// A client with no ready connection keeps the level for its next initialize request
-	/// and sends nothing. A ready connection receives a <c>$/setTrace</c> notification, and the server answers with <c>$/logTrace</c> messages
-	/// that reach <see cref="LanguageServerClientHooks.LogTrace"/>.
+	/// A client with no ready connection keeps the level for its next initialize request and sends nothing, and a session that is starting
+	/// sends a level set after its initialize request once it is ready. A ready connection receives a <c>$/setTrace</c> notification, and the server
+	/// answers with <c>$/logTrace</c> messages that reach <see cref="LanguageServerClientHooks.LogTrace"/>.
 	/// </remarks>
 	Task SetTraceAsync(TraceValue value, CancellationToken cancellationToken);
 

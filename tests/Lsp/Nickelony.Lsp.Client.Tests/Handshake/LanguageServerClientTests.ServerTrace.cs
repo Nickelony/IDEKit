@@ -74,6 +74,38 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
+	public async Task SetTraceAsync_WhileTheSessionStarts_SendsTheLevelOnceTheHandshakeIsDone()
+	{
+		LanguageServerClient? client = null;
+
+		LanguageServerClientOptions options = LanguageServerClientOptions.Default with
+		{
+			InitializeParametersFactory = (_, parameters) =>
+			{
+				// The request took its trace member already, and the session is not ready yet, so the call keeps the level and sends nothing.
+				client!.SetTraceAsync(TraceValue.Verbose, CancellationToken.None).GetAwaiter().GetResult();
+				return parameters;
+			},
+		};
+
+		await using ScriptedClient scripted = await ScriptedClient.StartParkedAsync(options).ConfigureAwait(false);
+		client = scripted.Client;
+
+		await scripted.CompleteStartAsync().ConfigureAwait(false);
+
+		await TestPolling
+			.UntilAsync(
+				() => scripted.Server.Recording.GetWrittenText().Contains("$/setTrace", StringComparison.Ordinal),
+				TestPolling.DefaultTimeout,
+				"The client should write the $/setTrace notification once the session is ready."
+			)
+			.ConfigureAwait(false);
+
+		Assert.IsFalse(ReadWrittenParameters(scripted.Server.Recording, "initialize").TryGetProperty("trace", out _));
+		Assert.AreEqual("verbose", ReadWrittenParameters(scripted.Server.Recording, "$/setTrace").GetProperty("value").GetString());
+	}
+
+	[TestMethod]
 	public async Task SetTraceAsync_AfterDisposal_ThrowsObjectDisposedException()
 	{
 		var client = new LanguageServerClient(

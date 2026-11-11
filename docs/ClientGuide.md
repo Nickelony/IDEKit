@@ -286,7 +286,8 @@ await using var client = new LanguageServerClient(
   show-document requests only to a client that handles them.
 - A server sends `$/logTrace` only while its trace level is above `off`. `LanguageServerClientOptions.Trace` sets the
   level that `initialize` carries, and `SetTraceAsync` changes it later with a `$/setTrace` notification. The client
-  keeps the last level, so a restarted session starts with it.
+  keeps the last level, so a restarted session starts with it, and a level set while a session starts, after its
+  `initialize` request took the level, goes out with `$/setTrace` once the session is ready.
 - `ShowMessage`, `LogTrace` and `Progress` run one at a time on a thread-pool thread, in the order the server sent the
   messages, so they return promptly: a later server message waits for them, while the answers to the host's own
   requests do not. A host that touches its UI posts to it.
