@@ -1663,34 +1663,11 @@ nothing by hand.
 
 ## Nickelony.Toolkit.KeyBindings
 
-### KEYS-3 - Runtime reload of externally edited overrides
-**P3 · feature**
-
-The rebuild is private, so a host that watches its settings document must reconstruct the service (losing `BindingsChanged` subscribers) or
-replay `ResetAll`-plus-`Apply`. Add a `ReloadAsync()` that re-reads `IKeyBindingOverrideStore.LoadAsync()`, validates, publishes atomically and
-raises the event. It goes on `KeyBindingService`, and on `IKeyBindingService`, which hosts implement, only as a default member.
-
-Done when `ReloadAsync()` re-reads the store, publishes atomically and raises `BindingsChanged`, covered by a test.
-
-### KEYS-4 - Additive binding helpers
-**P3 · feature**
-
-`Apply` replaces the whole binding set, so "add one shortcut" and "remove one shortcut" are read-modify-write in the host. Add
-`AddBinding`/`RemoveBinding` helpers (or a diff-accepting overload) once a remap UI needs them, as extension methods over
-`IKeyBindingService` or members of `KeyBindingService`, and on the interface only as default members.
-
 ### KEYS-5 - WPF keystroke capture helper
 **P3 · feature**
 
 VS Code-style "define keybinding" capture (ignore modifier-only/repeat/IME, Escape cancels, live draft chord) is host UI. Provide a tested
 WPF helper or a documented recipe when the first remap surface is built.
-
-### KEYS-10 - KeyBindingOutcome.Conflict owner data
-**P3 · feature**
-
-A remap surface cannot name the command that owns a colliding chord from the outcome alone. This is fixable additively (a richer `Validate`
-overload returning a record, or an `out` owner parameter, on `KeyBindingService` and as a default member of
-`IKeyBindingService`), so it is no breaking-change risk and waits for the remap UI.
 
 ### KEYS-12 - Host-supplied typed-text alias set
 **P3 · feature**
@@ -1726,33 +1703,6 @@ its own `IKeyDisplayTextFormatter` until the core offers localization. `KeyDispl
 relabels single keys through `KeyTextOverrides` and the modifiers through its label properties, so the open
 item is localizing the built-in labels. Localized labels change the text a host shows, so they come behind an
 opt-in option, and the default keeps the US-layout labels.
-
-### KEYS-25 - Dispatcher pending-context visibility for a custom chain
-**P3 · feature**
-
-A host that wants a routing policy other than `KeyBindingDispatcherChain` cannot read
-`KeyBindingDispatcher.PendingContext` (it is `internal`); expose it, or a chain-friendly accessor, on the sealed class
-when a host needs a different policy. `IKeyBindingDispatcher` already carries `CancelPendingChord`.
-
-### KEYS-30 - Opt-in no-op suppression for `Apply`
-**P3 · feature**
-
-`Apply` writes an override entry and raises `BindingsChanged` even when the proposed set equals the current bindings, so a host feeding a
-binding loop thrashes the settings document, and `IKeyBindingService` documents that behavior. Add an init-only option of
-`KeyBindingServiceOptions`, or an overload, that skips the store call when the candidate set is unchanged, and keep today's
-behavior by default.
-
-Done when `Apply` with the option set does not raise `BindingsChanged` for an unchanged binding set, covered
-by a test.
-
-### KEYS-31 - A `TryCreate`-style service factory
-**P3 · feature**
-
-A loaded document that cannot be applied throws `InvalidOperationException` from the constructor, and the key
-bindings guide tells a host to catch it and rebuild from an empty document; a factory returning the failure
-detail (or the outcome) would remove the catch-and-retry recipe.
-
-Done when a factory returns the failure detail for a document that cannot be applied, covered by a test.
 
 ### KEYS-33 - Parse the display text of a platform profile
 **P3 · feature**

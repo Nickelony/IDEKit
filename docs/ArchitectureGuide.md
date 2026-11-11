@@ -250,8 +250,8 @@ names one of those types imports the wire namespace as well.
 own, but it reaches `KeyBindingOverrideEntry`, `KeyBindingOverrideChord` and `KeyBindingOverrideStroke` only through
 the document, and a serializer reads them through the properties of the document without naming them. They sit
 under `Overrides/Entries/` in `Nickelony.Toolkit.KeyBindings.OverrideEntries`, which only code that reads or edits an
-entry imports. The common path keeps one import, and the root namespace keeps room under the bound of 30 public
-types that `PublicTypeBoundGuardTests` counts.
+entry imports. The common path keeps one import, which `PublicTypeBoundGuardTests` lists as a namespace that stays
+above the bound of 30 public types.
 
 A model type and a wire type may share a name, such as the diagnostic severity enums, because each name
 follows its own specification. Only Provider sees both, and a file there qualifies the wire side with

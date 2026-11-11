@@ -31,6 +31,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 	private readonly ILogger _logger;
 	private readonly IKeyDisplayTextFormatter _displayTextFormatter;
+	private readonly bool _suppressUnchangedApply;
 	private readonly KeyBindingCatalog _catalog;
 	private readonly IKeyBindingOverrideStore _overridesStore;
 	private readonly KeyBindingMapBuilder _mapBuilder;
@@ -102,6 +103,71 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		);
 	}
 
+	/// <summary>
+	/// Creates the service as <see cref="CreateAsync"/> does and reports a document that cannot be applied as a result, not as an exception.
+	/// </summary>
+	/// <param name="catalog">The catalog that supplies descriptors and default bindings.</param>
+	/// <param name="overridesStore">
+	/// The store that supplies the initial overrides and persists every committed mutation.
+	/// Its <see cref="IKeyBindingOverrideStore.LoadAsync"/> is called once, by this method.
+	/// </param>
+	/// <param name="options">The optional display-text formatter and behavior for the service.</param>
+	/// <param name="logger">
+	/// The logger for override diagnostics: host-reserved, invalid, or unknown entries; <see langword="null"/> discards them.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the load.</param>
+	/// <returns>
+	/// The service when the loaded document was applied; otherwise, the reason it was not, so a host starts again from an empty document
+	/// without a <see langword="try"/> block.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="catalog"/> or <paramref name="overridesStore"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">The store returned <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The document is rejected for a schema version other than <see cref="KeyBindingOverrides.CurrentVersion"/>, for a malformed document,
+	/// and for a document whose bindings collide. A store that throws propagates its exception.
+	/// </remarks>
+	public static async Task<KeyBindingServiceCreateResult> CreateOrReportAsync(
+		KeyBindingCatalog catalog,
+		IKeyBindingOverrideStore overridesStore,
+		KeyBindingServiceOptions? options = null,
+		ILogger? logger = null,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(catalog);
+		ArgumentNullException.ThrowIfNull(overridesStore);
+
+		KeyBindingOverrides loadedOverrides;
+
+		try
+		{
+			loadedOverrides =
+				await overridesStore.LoadAsync(cancellationToken).ConfigureAwait(false)
+				?? throw new ArgumentException("The overrides store must return a non-null instance.", nameof(overridesStore));
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return new KeyBindingServiceCreateResult(KeyBindingServiceCreateOutcome.Canceled);
+		}
+
+		try
+		{
+			var service = new KeyBindingService(
+				catalog,
+				overridesStore,
+				loadedOverrides,
+				options: options ?? KeyBindingServiceOptions.Default,
+				logger
+			);
+
+			return new KeyBindingServiceCreateResult(KeyBindingServiceCreateOutcome.Created, service);
+		}
+		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or InvalidOperationException)
+		{
+			return new KeyBindingServiceCreateResult(KeyBindingServiceCreateOutcome.Rejected, Message: exception.Message, Exception: exception);
+		}
+	}
+
 	private KeyBindingService(
 		KeyBindingCatalog catalog,
 		IKeyBindingOverrideStore overridesStore,
@@ -121,6 +187,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		_logger = logger ?? NullLogger.Instance;
 		_displayTextFormatter = options.DisplayTextFormatter;
+		_suppressUnchangedApply = options.SuppressUnchangedApply;
 		_catalog = catalog;
 		_overridesStore = overridesStore;
 		_overrideCodec = new KeyBindingOverrideCodec(_logger);
@@ -199,17 +266,40 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		KeyBindingConflictPolicy conflictPolicy = KeyBindingConflictPolicy.Reject
 	)
 	{
+		return ValidateDetailed(commandId, bindings, conflictPolicy).Outcome;
+	}
+
+	/// <inheritdoc cref="IKeyBindingService.ValidateDetailed"/>
+	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="bindings"/> contains an uninitialized key chord, or <paramref name="conflictPolicy"/> is not a defined policy value.
+	/// </exception>
+	public KeyBindingValidationResult ValidateDetailed(
+		string commandId,
+		IReadOnlyList<KeyChord> bindings,
+		KeyBindingConflictPolicy conflictPolicy = KeyBindingConflictPolicy.Reject
+	)
+	{
 		ArgumentNullException.ThrowIfNull(commandId);
 		ArgumentNullException.ThrowIfNull(bindings);
 
 		ValidateProposal(bindings, conflictPolicy);
 
-		KeyBindingOverrides? candidate = PlanApply(commandId, bindings, conflictPolicy, outcome: out KeyBindingOutcome planOutcome);
+		KeyBindingOverrides? candidate = PlanApply(
+			commandId,
+			bindings,
+			conflictPolicy,
+			outcome: out KeyBindingOutcome planOutcome,
+			out string? conflictingCommandId,
+			out KeyChord? conflictingChord
+		);
 
 		if (candidate is null)
-			return planOutcome;
+			return new KeyBindingValidationResult(planOutcome, conflictingCommandId, conflictingChord);
 
-		return TryAnalyzeCandidate(candidate, out _, out KeyBindingOutcome candidateOutcome) ? KeyBindingOutcome.Succeeded : candidateOutcome;
+		return TryAnalyzeCandidate(candidate, out _, out KeyBindingOutcome candidateOutcome)
+			? new KeyBindingValidationResult(KeyBindingOutcome.Succeeded)
+			: new KeyBindingValidationResult(candidateOutcome);
 	}
 
 	/// <inheritdoc cref="IKeyBindingService.ApplyAsync"/>
@@ -234,7 +324,10 @@ public sealed partial class KeyBindingService : IKeyBindingService
 			operation: token =>
 			{
 				KeyBindingOverrides? candidate = PlanApply(commandId, bindings, conflictPolicy, outcome: out KeyBindingOutcome planOutcome);
-				return candidate is null ? Task.FromResult(planOutcome) : CommitAsync(candidate, commandId, token);
+
+				return candidate is null
+					? Task.FromResult(planOutcome)
+					: CommitAsync(snapshot: candidate, commandId, cancellationToken: token, skipIfUnchanged: _suppressUnchangedApply);
 			},
 
 			cancellationToken
@@ -261,6 +354,28 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		out KeyBindingOutcome outcome
 	)
 	{
+		return PlanApply(commandId, bindings, conflictPolicy, out outcome, conflictingCommandId: out _, conflictingChord: out _);
+	}
+
+	/// <inheritdoc cref="PlanApply(string, IReadOnlyList{KeyChord}, KeyBindingConflictPolicy, out KeyBindingOutcome)"/>
+	/// <param name="commandId">The id of the command to rebind.</param>
+	/// <param name="bindings">The proposed binding set.</param>
+	/// <param name="conflictPolicy">The policy that controls how chords owned by other commands are treated.</param>
+	/// <param name="outcome">Receives the outcome that refuses the proposal.</param>
+	/// <param name="conflictingCommandId">Receives the command that owns the refused chord, when a command does.</param>
+	/// <param name="conflictingChord">Receives the refused chord, when <paramref name="conflictingCommandId"/> is set.</param>
+	private KeyBindingOverrides? PlanApply(
+		string commandId,
+		IReadOnlyList<KeyChord> bindings,
+		KeyBindingConflictPolicy conflictPolicy,
+		out KeyBindingOutcome outcome,
+		out string? conflictingCommandId,
+		out KeyChord? conflictingChord
+	)
+	{
+		conflictingCommandId = null;
+		conflictingChord = null;
+
 		if (!TryValidateCommandState(commandId, bindings, out KeyBindingDescriptor? descriptor, failure: out outcome))
 			return null;
 
@@ -269,7 +384,9 @@ public sealed partial class KeyBindingService : IKeyBindingService
 			bindings,
 			conflictPolicy,
 			published: _published,
-			out Dictionary<string, List<KeyChord>> conflictsByOwner
+			out Dictionary<string, List<KeyChord>> conflictsByOwner,
+			out conflictingCommandId,
+			out conflictingChord
 		);
 
 		if (outcome != KeyBindingOutcome.Succeeded)
@@ -330,6 +447,74 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 			cancellationToken
 		);
+	}
+
+	/// <inheritdoc cref="IKeyBindingService.ReloadAsync"/>
+	/// <exception cref="InvalidOperationException">The store returned <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The reload runs as a mutation, one at a time with the others. The loaded document is checked
+	/// as <see cref="CreateAsync"/> checks it, and a document that fails the check leaves the applied overrides, the published maps and the store
+	/// as they were. The store is not written: the document it returned is the one the service now holds.
+	/// </remarks>
+	public Task<KeyBindingOutcome> ReloadAsync(CancellationToken cancellationToken = default)
+	{
+		return RunExclusiveAsync(
+			operation: async token =>
+			{
+				KeyBindingOverrides loaded;
+
+				try
+				{
+					loaded =
+						await _overridesStore.LoadAsync(token).ConfigureAwait(false)
+						?? throw new InvalidOperationException("The overrides store must return a non-null instance.");
+				}
+				catch (OperationCanceledException) when (token.IsCancellationRequested)
+				{
+					return KeyBindingOutcome.Canceled;
+				}
+
+				if (!TryBuildReloaded(loaded, out PublishedSnapshot? maps))
+					return KeyBindingOutcome.InvalidOverrides;
+
+				LogUnknownOverrideEntries(loaded);
+
+				_appliedOverrides = loaded.Clone();
+				_published = maps.WithDisplayText(_displayTextFormatter);
+
+				BindingsChanged?.Invoke(this, new BindingsChangedEventArgs(commandId: null, affectsAllCommands: true));
+
+				return KeyBindingOutcome.Succeeded;
+			},
+
+			cancellationToken
+		);
+	}
+
+	/// <summary>Builds the maps of a reloaded document, or reports that the document cannot be applied.</summary>
+	private bool TryBuildReloaded(KeyBindingOverrides loaded, [NotNullWhen(true)] out PublishedSnapshot? maps)
+	{
+		maps = null;
+
+		try
+		{
+			KeyBindingOverrideValidation.ThrowIfMalformed(loaded, "overridesStore");
+		}
+		catch (ArgumentException)
+		{
+			return false;
+		}
+
+		if (loaded.Version != KeyBindingOverrides.CurrentVersion)
+			return false;
+
+		KeyBindingMapBuilder.MapBuildResult buildResult = _mapBuilder.Build(loaded, logDiagnostics: true);
+
+		if (!buildResult.Succeeded)
+			return false;
+
+		maps = buildResult.Maps;
+		return true;
 	}
 
 	/// <summary>
@@ -435,6 +620,10 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// <see langword="true"/> for an operation that targets no single command, so the <see cref="BindingsChanged"/> notification
 	/// always sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>.
 	/// </param>
+	/// <param name="skipIfUnchanged">
+	/// <see langword="true"/> to return <see cref="KeyBindingOutcome.Succeeded"/> without a save and a notification when the candidate dispatches
+	/// the bindings that already dispatch.
+	/// </param>
 	/// <remarks>
 	/// Everything that can fail - the display text formatter, which a host supplies, and the store - runs before any state is committed, so a store
 	/// that reports failure leaves the applied and published states unchanged. The store receives its own copy of the candidate, and the applied
@@ -444,7 +633,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		KeyBindingOverrides snapshot,
 		string? commandId,
 		CancellationToken cancellationToken,
-		bool targetsAllCommands = false
+		bool targetsAllCommands = false,
+		bool skipIfUnchanged = false
 	)
 	{
 		// The service accepts only CurrentVersion, so stamping it here keeps every persisted snapshot at the current schema version.
@@ -452,6 +642,10 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		if (!TryAnalyzeCandidate(snapshot, out PublishedSnapshot? maps, out KeyBindingOutcome outcome))
 			return outcome;
+
+		// A set that changes no binding writes no override entry and raises nothing, which is what keeps a binding loop from rewriting the document.
+		if (skipIfUnchanged && _published.HasSameBindingsAs(maps))
+			return KeyBindingOutcome.Succeeded;
 
 		KeyBindingOverrides persisted = snapshot.Clone();
 		PublishedSnapshot published = maps.WithDisplayText(_displayTextFormatter);

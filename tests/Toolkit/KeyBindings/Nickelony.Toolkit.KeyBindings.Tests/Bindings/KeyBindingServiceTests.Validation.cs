@@ -242,6 +242,7 @@ public partial class KeyBindingServiceTests
 			await service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.Z, KeyModifiers.Control)]),
 			await CreateChordService().ApplyAsync(TestCommand.Build, [new KeyStroke(KeyCode.K, KeyModifiers.Control)]),
 			await failingStore.ApplyAsync(TestCommand.Save, [stroke]),
+			await ReloadInvalidAsync(),
 			await service.ApplyAsync(TestCommand.Save, [stroke], cancellationToken: new CancellationToken(canceled: true)),
 		];
 

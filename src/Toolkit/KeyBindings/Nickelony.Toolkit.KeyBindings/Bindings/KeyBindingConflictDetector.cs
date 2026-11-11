@@ -4,9 +4,10 @@ namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Detects whether a proposed change to the bindings collides with the bindings that exist.</summary>
 /// <remarks>
-/// <see cref="Analyze"/> judges a proposal against the published maps. <see cref="CollidesWithPreservedEntry"/> judges a candidate
-/// state against the override entries whose commands the catalog does not contain, which no map holds. The co-active claim and strict-prefix rules
-/// are owned by <see cref="BindingClaimRules"/>.
+/// <see cref="Analyze(KeyBindingDescriptor, IReadOnlyList{KeyChord}, KeyBindingConflictPolicy, PublishedSnapshot, out Dictionary{string, List{KeyChord}})"/>
+/// judges a proposal against the published maps. <see cref="CollidesWithPreservedEntry"/> judges a candidate state against the override
+/// entries whose commands the catalog does not contain, which no map holds. The co-active claim and strict-prefix rules are owned
+/// by <see cref="BindingClaimRules"/>.
 /// </remarks>
 internal sealed class KeyBindingConflictDetector
 {
@@ -49,7 +50,33 @@ internal sealed class KeyBindingConflictDetector
 		out Dictionary<string, List<KeyChord>> conflictsByOwner
 	)
 	{
+		return Analyze(descriptor, bindings, conflictPolicy, published, out conflictsByOwner, conflictingCommandId: out _, conflictingChord: out _);
+	}
+
+	/// <summary>Analyzes the proposed bindings and also names the command and the chord of an exact collision that the policy refuses.</summary>
+	/// <param name="descriptor">The descriptor of the command the proposal applies to.</param>
+	/// <param name="bindings">The proposed binding set.</param>
+	/// <param name="conflictPolicy">The policy that controls how chords owned by other commands are treated.</param>
+	/// <param name="published">The published maps to analyze against.</param>
+	/// <param name="conflictsByOwner">Receives the conflicting chords per command when the analysis succeeds.</param>
+	/// <param name="conflictingCommandId">
+	/// The command that owns the refused chord, or <see langword="null"/> for any other outcome and when no command owns it, as with a context-scoped
+	/// claim that an always-active proposal collides with.
+	/// </param>
+	/// <param name="conflictingChord">The refused chord, or <see langword="null"/> when <paramref name="conflictingCommandId"/> is.</param>
+	internal KeyBindingOutcome Analyze(
+		KeyBindingDescriptor descriptor,
+		IReadOnlyList<KeyChord> bindings,
+		KeyBindingConflictPolicy conflictPolicy,
+		PublishedSnapshot published,
+		out Dictionary<string, List<KeyChord>> conflictsByOwner,
+		out string? conflictingCommandId,
+		out KeyChord? conflictingChord
+	)
+	{
 		conflictsByOwner = new Dictionary<string, List<KeyChord>>(StringComparer.Ordinal);
+		conflictingCommandId = null;
+		conflictingChord = null;
 
 		string? context = descriptor.Context;
 
@@ -94,6 +121,9 @@ internal sealed class KeyBindingConflictDetector
 				|| ownerDescriptor.RemappingPolicy != KeyBindingRemappingPolicy.Remappable
 			)
 			{
+				conflictingCommandId = owner;
+				conflictingChord = binding;
+
 				return KeyBindingOutcome.Conflict;
 			}
 

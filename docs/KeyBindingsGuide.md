@@ -141,6 +141,21 @@ applied:
 - Two chords in a co-active context make one a strict prefix of the other.
 - A claim leaves a context-scoped command unreachable.
 
+`KeyBindingService.CreateOrReportAsync` loads and checks the same way and returns a `KeyBindingServiceCreateResult`
+instead of throwing. Its outcome is `Created` with the service, `Rejected` with the message and the exception that
+`CreateAsync` would have thrown, or `Canceled`, so a host that starts again from an empty document needs no `try`
+block:
+
+```csharp
+KeyBindingServiceCreateResult created = await KeyBindingService.CreateOrReportAsync(catalog, store);
+
+if (created.Outcome is KeyBindingServiceCreateOutcome.Rejected)
+{
+	log.Warning(created.Message);
+	created = await KeyBindingService.CreateOrReportAsync(catalog, new EmptyOverrideStore());
+}
+```
+
 A host that lets users hand-edit the document catches the failure and constructs the service again from an empty
 document, so the application still starts with the catalog defaults instead of failing to open.
 
@@ -355,6 +370,22 @@ overrides `GetStrokeText` and keeps the base's stroke sequencing and uninitializ
 A host that wants localized or toolkit-specific text supplies its own formatter through
 `KeyBindingServiceOptions.DisplayTextFormatter`; the WPF package ships `KeyGestureDisplayTextFormatter`.
 
+### Reloading an edited document
+
+A host that watches its settings document calls `ReloadAsync` when the file changes. The service reads the store
+again, checks the document as `CreateAsync` does, publishes it as one change and raises `BindingsChanged` with
+`AffectsAllCommands`, so the subscribers of the event stay. A document that cannot be applied ends the call as
+`KeyBindingOutcome.InvalidOverrides` and leaves the bindings as they were. The reload writes nothing back. A store
+that throws propagates its exception. `ReloadAsync` is a default member of `IKeyBindingService` that throws
+`NotSupportedException`, so a host implementation of the interface that does not reload stays valid.
+
+### Skipping an apply that changes nothing
+
+`ApplyAsync` writes an override entry and raises `BindingsChanged` for every accepted set, even one that equals the
+current bindings. A host whose binding loop applies the current set again sets
+`KeyBindingServiceOptions.SuppressUnchangedApply`. An apply that then changes no binding returns `Succeeded`, writes
+nothing and raises nothing, and it leaves no override entry behind even when the set equals the catalog defaults.
+
 ## Shortcut editor
 
 A shortcut editor parses the typed text, validates the proposal, applies it, and refreshes the shortcut text
@@ -392,6 +423,13 @@ private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs e)
 - `Validate` changes nothing, and a `Succeeded` outcome means the proposal passes the checks `ApplyAsync` makes
   before it persists; `ApplyAsync` can still return `PersistenceFailed`. A rejection under `Reject` does not say
   whether `Replace` would accept it.
+- `ValidateDetailed` returns the same outcome in a `KeyBindingValidationResult`, and for a `Conflict` it names the
+  command that owns the chord (`ConflictingCommandId`) and the chord itself, so the editor can ask "take it from
+  Undo?". A chord that no single command owns, such as a context-scoped claim that an always-active proposal
+  collides with, names no owner.
+- `AddBindingAsync` and `RemoveBindingAsync` of `KeyBindingServiceExtensions`, extension methods of `IKeyBindingService`, add one chord to a command or
+  remove one, so the editor needs no read-modify-write of its own. A chord the command already has, or lacks, is a
+  `Succeeded` no-op. The two steps are not atomic, so a change between them is overwritten.
 - `ApplyAsync`, `ResetAsync`, and `ResetAllAsync` raise `BindingsChanged` after they publish the new bindings, so
   `GetDisplayText` returns the new text inside a handler. A `ResetAsync` of a command with no override and a
   `ResetAllAsync` with no cataloged override to clear change nothing and raise nothing.
@@ -668,7 +706,7 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
 - The Avalonia `KeyRepeatGate` applies the opposite rule to a popup: focus that moves into a popup of its scope, such
   as a context menu or a flyout, forgets the held keys, because a key release that goes to a popup never reaches the
   scope.
-- `HasPendingChord` and `PendingChord` of a dispatcher or of a chain expose the buffer for a status-bar hint.
+- `HasPendingChord` and `PendingChord` of a dispatcher or of a chain expose the buffer for a status-bar hint, and `PendingContext` of a dispatcher names the context the buffered chord was started under, so a host with a routing policy of its own abandons a chord whose context has since become inactive.
 - One chord resolves to at most one command per active context.
 - A host that needs context-specific routing combines the mechanisms. Mutually exclusive modes inside one
   control use one dispatcher and the active context token.

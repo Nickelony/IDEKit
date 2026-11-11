@@ -38,7 +38,7 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 	/// A priority chain compares it with the active token to route a continuation to its owner or abandon a chord started under a context
 	/// that has since become inactive.
 	/// </remarks>
-	internal string? PendingContext { get; private set; }
+	public string? PendingContext { get; private set; }
 
 	/// <inheritdoc/>
 	/// <remarks>

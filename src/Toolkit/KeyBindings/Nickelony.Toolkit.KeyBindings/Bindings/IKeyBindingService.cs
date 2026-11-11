@@ -130,11 +130,11 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// relationship is reported as <see cref="KeyBindingOutcome.PrefixConflict"/> for both.
 	/// </para>
 	/// <para>
-	/// An empty binding set stores an explicit override that unbinds the command.
-	/// Every successful call stores and persists an override entry and raises <see cref="BindingsChanged"/>, even when the proposed
-	/// set equals the current bindings. Each call persists the whole override snapshot, so a host that rebinds many commands pays one store
-	/// write per call. The snapshot is persisted before the runtime state changes: when the store reports failure or throws, no runtime state changes
-	/// and <see cref="KeyBindingOutcome.PersistenceFailed"/> is returned (or the exception propagates).
+	/// An empty binding set stores an explicit override that unbinds the command. Every successful call
+	/// stores and persists an override entry and raises <see cref="BindingsChanged"/>, even when the proposed set equals the current bindings,
+	/// unless <see cref="KeyBindingServiceOptions.SuppressUnchangedApply"/> skips it. Each call persists the whole override snapshot, so a host
+	/// that rebinds many commands pays one store write per call. The snapshot is persisted before the runtime state changes: when the store reports
+	/// failure or throws, no runtime state changes and <see cref="KeyBindingOutcome.PersistenceFailed"/> is returned (or the exception propagates).
 	/// </para>
 	/// </remarks>
 	Task<KeyBindingOutcome> ApplyAsync(
@@ -176,4 +176,41 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// default collides with an override entry it preserves.
 	/// </remarks>
 	Task<KeyBindingOutcome> ResetAllAsync(CancellationToken cancellationToken = default);
+
+	/// <summary>Validates a proposal as <see cref="Validate"/> does and also names the command and the chord of the collision.</summary>
+	/// <param name="commandId">The id of the command to rebind.</param>
+	/// <param name="bindings">The proposed binding set for the command.</param>
+	/// <param name="conflictPolicy">The policy that controls how chords owned by other commands are treated.</param>
+	/// <returns>The outcome of <see cref="Validate"/>, and for a conflict the owner and the chord when a command owns it.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="bindings"/> contains an uninitialized key chord, or <paramref name="conflictPolicy"/> is not a defined policy value.
+	/// </exception>
+	/// <remarks>
+	/// A remap surface names the command that owns a colliding chord from the result. The default implementation reports the outcome
+	/// of <see cref="Validate"/> alone, so a service that predates the member names no owner.
+	/// </remarks>
+	KeyBindingValidationResult ValidateDetailed(
+		string commandId,
+		IReadOnlyList<KeyChord> bindings,
+		KeyBindingConflictPolicy conflictPolicy = KeyBindingConflictPolicy.Reject
+	)
+	{
+		return new(Validate(commandId, bindings, conflictPolicy));
+	}
+
+	/// <summary>Reads the overrides from the store again, validates them, and publishes them as one change.</summary>
+	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <returns>
+	/// <see cref="KeyBindingOutcome.Succeeded"/> when the reloaded overrides were applied and <see cref="BindingsChanged"/>
+	/// was raised with <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>; <see cref="KeyBindingOutcome.InvalidOverrides"/> when the store
+	/// returned a document that cannot be applied, which leaves the runtime state as it was; or <see cref="KeyBindingOutcome.Canceled"/>.
+	/// </returns>
+	/// <exception cref="NotSupportedException">The service does not reload its store.</exception>
+	/// <remarks>
+	/// A host that watches the settings document calls it when the file changes, so it keeps the subscribers of <see cref="BindingsChanged"/>
+	/// instead of creating the service again. A store that throws propagates its exception and changes nothing. The default implementation throws.
+	/// </remarks>
+	Task<KeyBindingOutcome> ReloadAsync(CancellationToken cancellationToken = default) =>
+		Task.FromException<KeyBindingOutcome>(new NotSupportedException("This key binding service does not reload its overrides store."));
 }

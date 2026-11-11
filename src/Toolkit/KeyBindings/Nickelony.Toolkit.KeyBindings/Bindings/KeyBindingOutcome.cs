@@ -44,4 +44,10 @@ public enum KeyBindingOutcome
 
 	/// <summary>The caller canceled the operation before it changed any state.</summary>
 	Canceled = 9,
+
+	/// <summary>
+	/// The overrides that a reload read cannot be applied, such as a schema version other than <see cref="KeyBindingOverrides.CurrentVersion"/>
+	/// or two commands on one chord; no runtime state was changed.
+	/// </summary>
+	InvalidOverrides = 10,
 }

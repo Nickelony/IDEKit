@@ -146,6 +146,9 @@ internal sealed class PublishedSnapshot
 		return false;
 	}
 
+	/// <summary>Determines whether another snapshot of the same catalog dispatches the same chords to every command.</summary>
+	internal bool HasSameBindingsAs(PublishedSnapshot other) => !DiffersForCommandsOtherThan(other, excluded: string.Empty);
+
 	private static bool HaveSameChords(IReadOnlyList<KeyChord> first, IReadOnlyList<KeyChord> second)
 	{
 		if (first.Count != second.Count)
