@@ -88,9 +88,10 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// A view that is already registered is reported
 	/// as <see cref="DocumentViewCoordinatorOpenOutcome.AlreadyOpen"/> without a second attachment, and a different view that duplicates a registered
 	/// view id is reported as <see cref="DocumentViewCoordinatorOpenOutcome.ViewInUse"/>. A view that already has a document, pending edits,
-	/// or a conflict is reported as <see cref="DocumentViewCoordinatorOpenOutcome.ViewUnavailable"/>. A document that a release, a delete or a move
-	/// removed from the store before the view attached refuses the attach as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>,
-	/// and the view stays unregistered. A missing view throws synchronously.
+	/// or a conflict is reported as <see cref="DocumentViewCoordinatorOpenOutcome.ViewUnavailable"/>.
+	/// A document that a release, a delete or a move removed from the store before the view attached refuses
+	/// the attach as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>, and the view stays unregistered. A token canceled while the view
+	/// is still opening ends the call at once with <see cref="DocumentViewCoordinatorOpenOutcome.Canceled"/>. A missing view throws synchronously.
 	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reuse-and-closure">document views guide</see> lists
 	/// the outcomes.
 	/// </remarks>

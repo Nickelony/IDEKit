@@ -12,10 +12,12 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// or a release of the document, between them. A document the store stopped tracking refuses the attach before the view opens.
 /// </para>
 /// <para>
-/// A view whose open completes later keeps the attach closed in three ways. The attach holds a claim on the view instance,
-/// so a second attach of the instance waits for it instead of opening the view again. The registration action checks again that the store
-/// still tracks the document, and closes the view that opened on a document that is gone. A change that reached the store while the view opened,
-/// which found no registration to refresh, is applied to the view by a refresh once it registered.
+/// A view whose open completes later keeps the attach closed in three ways. The attach holds
+/// a claim on the view instance, so a second attach of the instance waits for it instead of opening the view again. The registration action
+/// checks again that the store still tracks the document, and closes the view that opened on a document that is gone. A change that reached the store
+/// while the view opened, which found no registration to refresh, is applied to the view by a refresh once it registered. A token canceled meanwhile
+/// ends the wait at once: the attach closes a view it was opening before it ends its claim, and an attach that waits for the claim stops waiting
+/// and leaves the view alone.
 /// </para>
 /// <para>
 /// The apply subscription follows the registration outside the coordinator's lock. A detach that wins the race between the two is detected
@@ -122,7 +124,11 @@ internal sealed class ViewAttacher
 	// Opens the document through the store and attaches the view to it. A stop that starts during the open or the attach is reported as
 	// disposal, and the store's invalid-open-options contract is kept instead of degrading the error into a result; any other failure
 	// becomes an OpenFailed or Canceled result.
-	internal async Task<DocumentViewCoordinatorOpenResult> OpenWithViewAsync(IDocumentView view, Func<Task<DocumentOpenResult>> openAsync)
+	internal async Task<DocumentViewCoordinatorOpenResult> OpenWithViewAsync(
+		IDocumentView view,
+		Func<Task<DocumentOpenResult>> openAsync,
+		CancellationToken cancellationToken = default
+	)
 	{
 		DocumentOpenResult openResult;
 
@@ -146,7 +152,7 @@ internal sealed class ViewAttacher
 
 		try
 		{
-			return await AttachAsync(view, openResult).ConfigureAwait(false);
+			return await AttachAsync(view, openResult, cancellationToken).ConfigureAwait(false);
 		}
 		catch (Exception exception) when (RethrowsOpenFailure(exception, preserveArgumentError: false))
 		{
@@ -181,7 +187,11 @@ internal sealed class ViewAttacher
 			);
 	}
 
-	internal async Task<DocumentViewCoordinatorOpenResult> AttachAsync(IDocumentView view, DocumentOpenResult openResult)
+	internal async Task<DocumentViewCoordinatorOpenResult> AttachAsync(
+		IDocumentView view,
+		DocumentOpenResult openResult,
+		CancellationToken cancellationToken = default
+	)
 	{
 		if (openResult.Outcome is not DocumentOpenOutcome.Opened and not DocumentOpenOutcome.AlreadyOpen)
 		{
@@ -203,7 +213,18 @@ internal sealed class ViewAttacher
 			// action: a dispatcher that serializes its actions (the documented obligation for views that
 			// are not thread-safe) cannot interleave a concurrent open of the same instance between
 			// them, so the second open resolves through the already-registered paths.
-			ViewAttachResult registration = await RegisterAttachedViewAsync(view, snapshot).ConfigureAwait(false);
+			ViewAttachResult registration = await RegisterAttachedViewAsync(view, snapshot, cancellationToken).ConfigureAwait(false);
+
+			if (registration.IsCanceled)
+			{
+				// The caller stopped waiting before the view registered. The view was closed, or never opened by this call.
+				return new DocumentViewCoordinatorOpenResult(
+					Outcome: DocumentViewCoordinatorOpenOutcome.Canceled,
+					Snapshot: null,
+					StoreResult: openResult
+				);
+			}
+
 			DocumentViewOpenResult? attachResult = registration.OpenResult;
 			string? viewId = registration.ViewId;
 
@@ -337,7 +358,7 @@ internal sealed class ViewAttacher
 	// existing registration, checks that the store still tracks the opened document instance, invokes the view's open, and, when the view
 	// accepted the document with a usable id, registers the attachment. A view whose open completes later registers in the action that
 	// resumes after it, which checks the store again. Returns the state the attach path branches on afterwards.
-	private async Task<ViewAttachResult> RegisterAttachedViewAsync(IDocumentView view, DocumentSnapshot snapshot)
+	private async Task<ViewAttachResult> RegisterAttachedViewAsync(IDocumentView view, DocumentSnapshot snapshot, CancellationToken cancellationToken)
 	{
 		while (true)
 		{
@@ -376,9 +397,18 @@ internal sealed class ViewAttacher
 							}
 
 							section.Call(view.OpenAsync(attached), openResult => result = RegisterOpenedView(section, view, opened: attached, openResult));
-						}
+						},
+
+						cancellationToken
 					)
 					.ConfigureAwait(false);
+			}
+			catch (OperationCanceledException) when (claimed && cancellationToken.IsCancellationRequested)
+			{
+				// The view's open had not completed when the caller stopped waiting, so the registration never ran. The view is closed before the
+				// claim ends, which keeps a waiting attach from opening the view while this call still closes it.
+				await CloseAfterFailedOpenAsync(view).ConfigureAwait(false);
+				return ViewAttachResult.Canceled();
 			}
 			finally
 			{
@@ -389,8 +419,16 @@ internal sealed class ViewAttacher
 			if (attachInFlight is null)
 				return result;
 
-			// The attach in flight registered the view or failed, and the next pass finds out which.
-			await attachInFlight.ConfigureAwait(false);
+			try
+			{
+				// The attach in flight registered the view or failed, and the next pass finds out which.
+				await attachInFlight.WaitAsync(cancellationToken).ConfigureAwait(false);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				// This call never opened the view, and the attach in flight still owns it, so nothing is closed.
+				return ViewAttachResult.Canceled();
+			}
 		}
 	}
 
@@ -515,9 +553,11 @@ internal sealed class ViewAttacher
 			ViewEntry? entry,
 			DocumentSnapshot? snapshot,
 			bool documentUntracked = false,
-			bool viewOpened = false
+			bool viewOpened = false,
+			bool isCanceled = false
 		)
 		{
+			IsCanceled = isCanceled;
 			OpenResult = openResult;
 			ViewId = viewId;
 			AlreadyRegistered = alreadyRegistered;
@@ -550,6 +590,12 @@ internal sealed class ViewAttacher
 		internal DocumentSnapshot? Snapshot { get; }
 
 		internal bool Registered => Entry is not null;
+
+		// The caller canceled its token while the attach waited for the view; the attach has already closed the view, or never opened it.
+		internal bool IsCanceled { get; }
+
+		internal static ViewAttachResult Canceled() =>
+			new(openResult: null, viewId: null, alreadyRegistered: false, closeDuplicateAttachment: false, entry: null, snapshot: null, isCanceled: true);
 
 		// The view was already registered, so its open never ran.
 		internal static ViewAttachResult NotAdmitted() =>

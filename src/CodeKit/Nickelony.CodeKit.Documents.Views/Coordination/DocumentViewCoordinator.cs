@@ -156,7 +156,10 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		// Validated before dispatch so a null view throws synchronously instead of surfacing as a faulted task,
 		// matching the coordinator's other argument validation.
 		ArgumentNullException.ThrowIfNull(view);
-		return _operations.RunAsync(() => _attacher.OpenWithViewAsync(view, () => _store.OpenAsync(filePath, options, cancellationToken)));
+
+		return _operations.RunAsync(() =>
+			_attacher.OpenWithViewAsync(view, () => _store.OpenAsync(filePath, options, cancellationToken), cancellationToken)
+		);
 	}
 
 	/// <inheritdoc/>
@@ -190,7 +193,9 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 							created = untitled.Snapshot;
 
 							return Task.FromResult(untitled);
-						}
+						},
+
+						cancellationToken
 					)
 					.ConfigureAwait(false);
 			}
@@ -230,7 +235,9 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 							? new DocumentOpenResult(DocumentOpenOutcome.AlreadyOpen, snapshot)
 							: new DocumentOpenResult(DocumentOpenOutcome.NotFound, null)
 					);
-				}
+				},
+
+				cancellationToken
 			)
 		);
 	}

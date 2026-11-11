@@ -271,6 +271,119 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task AttachViewAsync_WhenTheTokenIsCanceledWhileTheViewOpens_ReturnsCanceledAtOnceAndClosesTheView()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		DocumentSnapshot snapshot = await OpenOtherDocumentAsync(fixture, "shown.txt");
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
+
+		using var cancellation = new CancellationTokenSource();
+
+		Task<DocumentViewCoordinatorOpenResult> attach = fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, view, cancellation.Token);
+
+		await view.StartedAsync(Open);
+		await cancellation.CancelAsync();
+
+		DocumentViewCoordinatorOpenResult result = await attach.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Canceled, result.Outcome);
+		Assert.IsNull(result.Snapshot);
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+		Assert.AreEqual(0, view.SubscriberCount);
+
+		view.Resume(Open);
+	}
+
+	[TestMethod]
+	public async Task AttachViewAsync_WhenTheTokenIsCanceledWhileAnotherAttachOpensTheView_ReturnsCanceledWithoutClosingTheView()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		DocumentSnapshot snapshot = await OpenOtherDocumentAsync(fixture, "shown.txt");
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
+
+		using var cancellation = new CancellationTokenSource();
+
+		Task<DocumentViewCoordinatorOpenResult> first = fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, view, TestContext.CancellationToken);
+
+		await view.StartedAsync(Open);
+
+		Task<DocumentViewCoordinatorOpenResult> second = fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, view, cancellation.Token);
+
+		// The second attach waits for the first one to finish with the view.
+		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
+		await cancellation.CancelAsync();
+
+		DocumentViewCoordinatorOpenResult secondResult = await second.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Canceled, secondResult.Outcome);
+		Assert.AreEqual(0, view.CloseCount, "The attach that opens the view still owns it.");
+
+		view.Resume(Open);
+		DocumentViewCoordinatorOpenResult firstResult = await first.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, firstResult.Outcome);
+		Assert.IsTrue(fixture.Coordinator.IsViewAttached(view));
+		Assert.AreEqual(1, view.Calls.Count(call => call == "OpenAsync:start"));
+	}
+
+	[TestMethod]
+	public async Task OpenWithViewAsync_WhenTheTokenIsCanceledWhileTheViewOpens_ReturnsCanceledAndLeavesTheDocumentTracked()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
+		using var cancellation = new CancellationTokenSource();
+
+		Task<DocumentViewCoordinatorOpenResult> open = fixture.Coordinator.OpenWithViewAsync(
+			filePath: fixture.DocumentPath,
+			options: s_openOptions,
+			view,
+			cancellationToken: cancellation.Token
+		);
+
+		await view.StartedAsync(Open);
+		await cancellation.CancelAsync();
+
+		DocumentViewCoordinatorOpenResult result = await open.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+		Assert.ContainsSingle(fixture.Store.GetSnapshots());
+
+		view.Resume(Open);
+	}
+
+	[TestMethod]
+	public async Task CreateUntitledWithViewAsync_WhenTheTokenIsCanceledWhileTheViewOpens_ReturnsCanceledAndReleasesTheNewDocument()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
+		using var cancellation = new CancellationTokenSource();
+
+		Task<DocumentViewCoordinatorOpenResult> create = fixture.Coordinator.CreateUntitledWithViewAsync(
+			initialText: "new",
+			options: s_openOptions,
+			view,
+			cancellationToken: cancellation.Token
+		);
+
+		await view.StartedAsync(Open);
+		await cancellation.CancelAsync();
+
+		DocumentViewCoordinatorOpenResult result = await create.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+		Assert.IsEmpty(fixture.Store.GetSnapshots());
+
+		view.Resume(Open);
+	}
+
+	[TestMethod]
 	public async Task StopAsync_WhileTheViewOpens_WaitsForTheAttachAndClosesTheViewItOpened()
 	{
 		await using var fixture = new CoordinatorTestHost();

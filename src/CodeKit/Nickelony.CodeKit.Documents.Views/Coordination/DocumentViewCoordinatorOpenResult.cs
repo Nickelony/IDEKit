@@ -102,5 +102,14 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// </remarks>
 	OpenFailed = 10,
 
+	/// <summary>
+	/// The caller canceled the token before the view attached: during the load, or while the view's open or another attach of the same view
+	/// had not completed.
+	/// </summary>
+	/// <remarks>
+	/// A view whose own open had not completed receives <see cref="IDocumentView.CloseAsync"/> at once, so it closes a document it adopts afterwards.
+	/// A document the call loaded stays tracked, except that <see cref="IDocumentViewCoordinator.CreateUntitledWithViewAsync"/> releases
+	/// the one it created.
+	/// </remarks>
 	Canceled = 11,
 }

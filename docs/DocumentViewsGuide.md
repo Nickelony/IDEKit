@@ -463,14 +463,15 @@ reads the task before the action returns:
 The coordinator does not serialize the calls to one view, because a view can raise `ApplyRequested` inside a call
 and the apply it starts calls the same view again, so a wait for the earlier call would deadlock. A view that
 completes later orders its own calls: it ignores a snapshot older than the one it holds, as `DocumentTextViewBase`
-does, and it keeps text typed while a call runs. Each call must complete, because a task that never completes
-holds its operation and a stop.
+does, and it keeps text typed while a call runs. It also closes a document that an open adopts after a
+cancellation closed the view. Each call must complete, because a task that never completes holds its operation
+and a stop.
 
 Each step that checks a state and then acts on it stays closed while a call is pending:
 
 | Step | While a call is pending | Kept closed by |
 | --- | --- | --- |
-| Attach | The view is opening and is not registered. | The attach holds a claim on the view instance, so a second attach of it waits. It reports `AlreadyOpen` when the first registered the view, and opens the view itself when the first failed. The registration action looks at the store again after the open. A document that was released, deleted or moved fails the attach with `OpenFailed` and closes the view, and a document that changed meanwhile refreshes the view once it is registered, so later changes reach it. |
+| Attach | The view is opening and is not registered. | The attach holds a claim on the view instance, so a second attach of it waits. It reports `AlreadyOpen` when the first registered the view, and opens the view itself when the first failed. The registration action looks at the store again after the open. A document that was released, deleted or moved fails the attach with `OpenFailed` and closes the view, and a document that changed meanwhile refreshes the view once it is registered, so later changes reach it. A token canceled while the view opens, or while the attach waits for another attach of the view, ends the call with `Canceled` at once. The call closes a view it was opening, and leaves alone a view that another attach is opening. |
 | Release | An attach is opening a view, so no view is registered and the release is not blocked. | The attach refuses a view whose document is gone, as above. A release checks the registrations and releases in one action that calls no view, so a registered view always blocks it. |
 | Delete lease | A view is entering or releasing its lease. | The check of the views runs after every entry completed, so typing that landed before an entry completed blocks the delete, and the lease of the view refuses typing after it. A view that rejects the lease, or a check that blocks, rolls the entered leases back after the other entries completed. Each entry is released once, and a delete closes its views after the releases completed. |
 | Publication | A view is publishing. | The call waits for every `PublishPendingEditsAsync` task, then for the applies in flight, and reads the snapshot in the action of the final check. A token canceled meanwhile ends the wait with `Canceled`. |
