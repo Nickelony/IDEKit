@@ -758,13 +758,6 @@ copy matters or a host reports large-file typing latency.
 Done when a measurement decides the snapshot member, and a builder that sets it copies no document text,
 covered by a test.
 
-### EDITOR-5 - Language/tokenization context for auto-closing
-**P4 · feature · trigger-gated**
-
-The resolver's unmatched-closer scan and the auto-close-before gates read raw text, so language-specific exclusions (strings, comments) and
-the language-configuration `notIn`/`onEnterRules` concepts are missing. Add a host-supplied context predicate together with the first host
-that needs scope-aware auto-closing.
-
 ### EDITOR-7 - `UnsavedChangesTracker` document-sized diff reads
 **P4 · perf · watch**
 

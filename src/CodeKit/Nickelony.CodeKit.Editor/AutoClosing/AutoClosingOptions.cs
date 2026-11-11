@@ -133,4 +133,15 @@ public sealed record AutoClosingOptions
 	/// The mode narrows <see cref="AutoClosingPair.WrapSelection"/> and never widens it: a pair that does not wrap stays unwrapped in every mode.
 	/// </remarks>
 	public AutoClosingSurroundMode SurroundMode { get; init; } = AutoClosingSurroundMode.LanguageDefined;
+
+	/// <summary>
+	/// Classifies the insertion point at an offset of a snapshot as plain code, a string literal or a comment, or <see langword="null"/> to treat
+	/// all text as code.
+	/// </summary>
+	/// <remarks>
+	/// An editor service passes the classification to the resolver as <see cref="AutoClosingRequest.GetScopeAt"/>, so the pairs
+	/// that name a kind in <see cref="AutoClosingPair.NotIn"/> stay out of it. <see cref="AutoClosingScopeProbe"/> answers from a comment syntax;
+	/// a host with a tokenizer answers from its tokens. Record equality compares the delegate by reference.
+	/// </remarks>
+	public Func<ITextSnapshot, int, AutoClosingScopeKinds>? GetScopeAt { get; init; }
 }

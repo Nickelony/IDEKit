@@ -70,7 +70,12 @@ public sealed class AutoClosingService : IAutoClosingService
 		TextDocument? document = (snapshot as TextDocumentSnapshot)?.SourceDocument;
 
 		return AutoClosingPlanner.TryPlanAction(
-			new AutoClosingRequest(snapshot, caretOffset, inputText, options) { IsTrackedClosingText = _tracking.GetResolverCallback(document) },
+			new AutoClosingRequest(snapshot, caretOffset, inputText, options)
+			{
+				IsTrackedClosingText = _tracking.GetResolverCallback(document),
+				GetScopeAt = BindScope(options, snapshot),
+			},
+
 			out action
 		);
 	}
@@ -105,13 +110,15 @@ public sealed class AutoClosingService : IAutoClosingService
 #endif
 
 		bool wrappingSelection = editor.SelectionLength > 0;
+		var snapshot = new TextDocumentSnapshot(document);
 
 		if (
 			!AutoClosingPlanner.TryPlanAction(
-				new AutoClosingRequest(Snapshot: new TextDocumentSnapshot(document), CaretOffset: editor.CaretOffset, inputText, options)
+				new AutoClosingRequest(snapshot, CaretOffset: editor.CaretOffset, inputText, options)
 				{
 					IsWrappingSelection = wrappingSelection,
 					IsTrackedClosingText = _tracking.GetResolverCallback(document),
+					GetScopeAt = BindScope(options, snapshot),
 				},
 
 				out AutoClosingAction action
@@ -190,6 +197,10 @@ public sealed class AutoClosingService : IAutoClosingService
 		e.Handled = true;
 		return true;
 	}
+
+	/// <summary>Binds the host's classification of text to the snapshot a request reads, or reports none when the host supplies none.</summary>
+	private static Func<int, AutoClosingScopeKinds>? BindScope(AutoClosingOptions options, ITextSnapshot snapshot) =>
+		options.GetScopeAt is { } getScope ? offset => getScope(snapshot, offset) : null;
 
 	/// <summary>Dispatches a resolved action to the matching applier, ignoring actions that carry no closing text.</summary>
 	/// <param name="editor">The editor receiving the change.</param>

@@ -8,6 +8,7 @@ using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
+using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.CodeKit.Editor.Avalonia.Tests.EditingTestHelpers;
 
@@ -23,6 +24,7 @@ using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
+using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.CodeKit.Editor.Wpf.Tests.EditingTestHelpers;
 using KeyModifiers = System.Windows.Input.ModifierKeys;
@@ -69,6 +71,29 @@ public sealed class AutoClosingServiceTests
 
 		Assert.IsTrue(resolved);
 		Assert.AreEqual(AutoClosingActionKind.SkipExistingClosingText, action.Kind);
+	}
+
+	[TestMethod]
+	public void ApplyTextEntering_APairThatStaysOutOfComments_InsertsNothingInsideOne()
+	{
+		var syntax = new CommentSyntax("//", null, StringLiteralStyles.DoubleQuoted);
+
+		AutoClosingOptions options = AutoClosingOptions.Default with
+		{
+			Pairs = [AutoClosingPair.Parentheses with { NotIn = AutoClosingScopeKinds.Comment }],
+			GetScopeAt = (snapshot, offset) => new AutoClosingScopeProbe(snapshot, syntax).GetScopeAt(offset),
+		};
+
+		var inComment = new TextEditor { Document = new TextDocument("// a "), CaretOffset = 5 };
+		var inCode = new TextEditor { Document = new TextDocument("a "), CaretOffset = 2 };
+
+		AppliedAutoClosing commentResult = _service.ApplyTextEntering(inComment, CreateTextArgs(inComment, "("), options);
+		AppliedAutoClosing codeResult = _service.ApplyTextEntering(inCode, CreateTextArgs(inCode, "("), options);
+
+		Assert.AreEqual(AutoClosingActionKind.None, commentResult.Action.Kind);
+		Assert.AreEqual("// a ", inComment.Text);
+		Assert.AreEqual(AutoClosingActionKind.InsertClosingText, codeResult.Action.Kind);
+		Assert.AreEqual("a ()", inCode.Text);
 	}
 
 	[TestMethod]

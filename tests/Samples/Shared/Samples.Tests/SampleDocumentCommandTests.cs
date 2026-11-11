@@ -510,6 +510,37 @@ public sealed class SampleDocumentCommandTests
 	}
 
 	[TestMethod]
+	public async Task AQuote_ClosesInCode_AndStaysOpenInAComment()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "x = ";
+				pane.Editor.CaretOffset = pane.Editor.Text.Length;
+
+				pane.Editor.TextArea.PerformTextInput("'");
+
+				Assert.AreEqual("x = ''", pane.Editor.Text);
+
+				pane.Editor.Text = "-- a ";
+				pane.Editor.CaretOffset = pane.Editor.Text.Length;
+
+				pane.Editor.TextArea.PerformTextInput("'");
+
+				Assert.AreEqual("-- a '", pane.Editor.Text);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task EnterAfterACommentLine_ContinuesTheComment()
 	{
 		using var directory = new TemporaryDirectory("sample-");

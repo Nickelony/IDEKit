@@ -4,6 +4,7 @@ using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.CodeKit.Editor.Scanning;
+using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -55,29 +56,38 @@ internal sealed class SampleEditingFeatures
 	private IndentationDetection _detection;
 	private bool _isIndentationChosen;
 
-	private readonly AutoClosingOptions _autoClosingOptions = new()
-	{
-		Pairs =
-		[
-			AutoClosingPair.Parentheses,
-			AutoClosingPair.Brackets,
-			AutoClosingPair.Braces,
-			AutoClosingPair.DoubleQuotes,
-			AutoClosingPair.SingleQuotes,
-		],
+	private readonly AutoClosingOptions _autoClosingOptions;
 
-		// A closing character skips or deletes with its opener only when this service inserted the pair.
-		ClosingTextSkipTracking = AutoClosingTrackingMode.TrackedOnly,
-		PairDeletionTracking = AutoClosingTrackingMode.TrackedOnly,
-		// A pair wraps a selection when its WrapSelection is set.
-		SurroundMode = AutoClosingSurroundMode.LanguageDefined,
-	};
+	private CommentSyntax _scopeSyntax;
+	private ITextSnapshot? _scopeSnapshot;
+	private AutoClosingScopeProbe? _scopeProbe;
 
 	/// <param name="editor">The editor control the features serve.</param>
 	/// <param name="kind">The language of the document, which selects the comment syntax and the indentation rules.</param>
 	internal SampleEditingFeatures(TextEditor editor, SampleDocumentKind kind)
 	{
 		_editor = editor;
+
+		_autoClosingOptions = new AutoClosingOptions
+		{
+			// A quote stays out of a string and a comment, so an apostrophe typed in a comment closes nothing.
+			Pairs =
+			[
+				AutoClosingPair.Parentheses,
+				AutoClosingPair.Brackets,
+				AutoClosingPair.Braces,
+				AutoClosingPair.DoubleQuotes with { NotIn = AutoClosingScopeKinds.StringLiteral | AutoClosingScopeKinds.Comment },
+				AutoClosingPair.SingleQuotes with { NotIn = AutoClosingScopeKinds.StringLiteral | AutoClosingScopeKinds.Comment },
+			],
+
+			// A closing character skips or deletes with its opener only when this service inserted the pair.
+			ClosingTextSkipTracking = AutoClosingTrackingMode.TrackedOnly,
+			PairDeletionTracking = AutoClosingTrackingMode.TrackedOnly,
+			// A pair wraps a selection when its WrapSelection is set.
+			SurroundMode = AutoClosingSurroundMode.LanguageDefined,
+			GetScopeAt = GetScopeAt,
+		};
+
 		ApplyKind(kind);
 
 		_editor.TextArea.TextEntering += (_, e) => _autoClosing.ApplyTextEntering(_editor, e, _autoClosingOptions);
@@ -111,6 +121,10 @@ internal sealed class SampleEditingFeatures
 	{
 		_comments = CodeSyntaxOf(kind) ?? s_luaComments;
 
+		// A Markdown or JSON document holds no code, so its text has no scopes to stay out of.
+		_scopeSyntax = CodeSyntaxOf(kind) ?? default;
+		_scopeProbe = null;
+
 		IIndentationPolicy policy = kind == SampleDocumentKind.Lua ? new LuaIndentationPolicy() : new PreviousLineIndentationPolicy();
 
 		// Enter continues a comment in a language that has comments, and a Markdown or JSON document has none.
@@ -118,6 +132,18 @@ internal sealed class SampleEditingFeatures
 			policy = new CommentContinuationPolicy(policy, syntax);
 
 		_editor.TextArea.IndentationStrategy = new PolicyIndentationStrategy(_editor.Options, policy);
+	}
+
+	private AutoClosingScopeKinds GetScopeAt(ITextSnapshot snapshot, int offset)
+	{
+		// A probe scans its snapshot once, and the questions of one keystroke all read the same snapshot.
+		if (_scopeProbe is null || !ReferenceEquals(_scopeSnapshot, snapshot))
+		{
+			_scopeSnapshot = snapshot;
+			_scopeProbe = new AutoClosingScopeProbe(snapshot, _scopeSyntax);
+		}
+
+		return _scopeProbe.GetScopeAt(offset);
 	}
 
 	/// <summary>Comments the selected lines, or uncomments them when every one is already commented; the delimiters line up.</summary>

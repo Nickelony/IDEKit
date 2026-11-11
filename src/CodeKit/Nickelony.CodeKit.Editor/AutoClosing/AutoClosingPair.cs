@@ -85,9 +85,17 @@ public sealed record AutoClosingPair
 	/// Whether an unmatched closing text later on the caret's line suppresses the insert of a bracket-like pair; defaults to <see langword="true"/>.
 	/// </summary>
 	/// <remarks>
-	/// The scan reads raw text with no string or comment awareness, so a closing text inside a string or comment still suppresses the insert;
+	/// The scan reads raw text, so a closing text inside a string or comment still suppresses the insert unless the request
+	/// classifies the text with <see cref="AutoClosingRequest.GetScopeAt"/>, which makes the scan count only the text of the caret's own scope;
 	/// <see cref="AutoClosingOptions.AutoCloseUnconditionally"/> disables the scan with the other lookahead gates. Applies to bracket-like
 	/// pairs only.
 	/// </remarks>
 	public bool CheckUnmatchedClosingText { get; init; } = true;
+
+	/// <summary>The kinds of text in which the pair does not insert its closing text; none by default, so the pair auto-closes everywhere.</summary>
+	/// <remarks>
+	/// The caret is judged by <see cref="AutoClosingRequest.GetScopeAt"/>, so a request that supplies none leaves the property without effect.
+	/// Typing the closing text over an existing one still skips it, and a selection still wraps, whatever the scope.
+	/// </remarks>
+	public AutoClosingScopeKinds NotIn { get; init; }
 }
