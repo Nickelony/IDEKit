@@ -58,6 +58,7 @@ public sealed class VocabularyGuardTests
 
 			.. Nouns("The part of an operating system that a file association is written for, which the package selects by the platform the host runs on.", "Platform"),
 			.. Nouns("The row of segments that shows the symbol path of a caret, named as an editor's breadcrumb bar is, which no table word names.", "Bar"),
+			.. Nouns("The pattern of an .editorconfig section and the values of an .editorconfig file, named as the format names them, which no table word names.", "Glob", "Settings"),
 			.. Nouns("The line that opens a scope, named as sticky scroll pins it, which no table word names.", "Header"),
 			.. Nouns("The rows of pinned header lines that a text view shows over its first lines, named for what a person sees, which no table word names.", "Strip"),
 			.. Nouns("The domain's own term for the lookup of translated strings, as IStringLocalizer names it.", "Localizer"),

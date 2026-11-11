@@ -1,0 +1,294 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Nickelony.Toolkit.TextFiles;
+
+/// <summary>Matches the path of a file against the glob of an <c>.editorconfig</c> section.</summary>
+/// <remarks>
+/// <para>
+/// The glob follows the specification: <c>*</c> matches any run of characters but <c>/</c>, <c>**</c> any run, <c>?</c> one character but <c>/</c>,
+/// <c>[abc]</c> and <c>[!abc]</c> a character of a set or outside it, <c>{a,b}</c> one of its alternatives, <c>{1..9}</c> an integer
+/// in the range, and a backslash makes the next character literal. A glob that has a <c>/</c> outside a set is relative to the directory
+/// of the <c>.editorconfig</c> file, and any other glob matches the name of a file at any depth below that directory.
+/// </para>
+/// <para>
+/// The match is case-sensitive, because the specification does not define a case-insensitive one.
+/// </para>
+/// </remarks>
+internal sealed class EditorConfigGlob
+{
+	private static readonly TimeSpan s_matchTimeout = TimeSpan.FromSeconds(1.0);
+
+	private static readonly Regex s_range = new(@"^([+-]?\d+)\.\.([+-]?\d+)$", RegexOptions.CultureInvariant);
+
+	private readonly Regex _regex;
+	private readonly (long Min, long Max)[] _ranges;
+
+	private EditorConfigGlob(Regex regex, (long Min, long Max)[] ranges)
+	{
+		_regex = regex;
+		_ranges = ranges;
+	}
+
+	/// <summary>Translates a glob into a matcher.</summary>
+	/// <param name="glob">The text between the brackets of a section header.</param>
+	/// <returns>The matcher.</returns>
+	internal static EditorConfigGlob Parse(string glob)
+	{
+		var ranges = new List<(long Min, long Max)>();
+		var body = new StringBuilder();
+
+		bool hasSeparator = HasSeparator(glob);
+
+		Translate(hasSeparator ? glob.TrimStart('/') : glob, body, ranges);
+
+		string pattern = "^" + (hasSeparator ? string.Empty : "(?:.*/)?") + body + "$";
+		var regex = new Regex(pattern, RegexOptions.CultureInvariant | RegexOptions.Singleline, s_matchTimeout);
+
+		return new EditorConfigGlob(regex, [.. ranges]);
+	}
+
+	/// <summary>Determines whether a path matches the glob.</summary>
+	/// <param name="relativePath">The path of the file relative to the directory of the <c>.editorconfig</c> file, with <c>/</c> separators.</param>
+	/// <returns><see langword="true"/> when the glob matches the whole path.</returns>
+	internal bool IsMatch(string relativePath)
+	{
+		Match match;
+
+		try
+		{
+			match = _regex.Match(relativePath);
+		}
+		catch (RegexMatchTimeoutException)
+		{
+			// A glob that takes this long to match is not worth waiting for, so the section does not apply.
+			return false;
+		}
+
+		if (!match.Success)
+			return false;
+
+		// A numeric group of an alternative that did not match is skipped.
+		for (int i = 0; i < _ranges.Length; i++)
+		{
+			Group group = match.Groups[$"n{i}"];
+
+			if (group.Success && !IsInRange(group.Value, _ranges[i]))
+				return false;
+		}
+
+		return true;
+	}
+
+	private static bool IsInRange(string text, (long Min, long Max) range) =>
+		long.TryParse(s: text, style: NumberStyles.AllowLeadingSign, provider: CultureInfo.InvariantCulture, result: out long value) && value >= range.Min && value <= range.Max;
+
+	private static bool HasSeparator(string glob)
+	{
+		for (int i = 0; i < glob.Length; i++)
+		{
+			if (glob[i] == '\\')
+				i++;
+			else if (glob[i] == '[' && FindSetEnd(glob, i) is int end and > 0)
+				i = end;
+			else if (glob[i] == '/')
+				return true;
+		}
+
+		return false;
+	}
+
+	private static void Translate(string glob, StringBuilder regex, List<(long Min, long Max)> ranges)
+	{
+		for (int i = 0; i < glob.Length; i++)
+		{
+			char c = glob[i];
+
+			switch (c)
+			{
+				case '\\' when i + 1 < glob.Length:
+					regex.Append(Regex.Escape(glob[++i].ToString()));
+					break;
+
+				case '*':
+					if (i + 1 < glob.Length && glob[i + 1] == '*')
+					{
+						regex.Append(".*");
+						i++;
+					}
+					else
+					{
+						regex.Append("[^/]*");
+					}
+
+					break;
+
+				case '?':
+					regex.Append("[^/]");
+					break;
+
+				case '[':
+					i = TranslateSet(glob, i, regex);
+					break;
+
+				case '{':
+					i = TranslateBraces(glob, start: i, regex, ranges);
+					break;
+
+				default:
+					regex.Append(Regex.Escape(c.ToString()));
+					break;
+			}
+		}
+	}
+
+	// Returns the index of the last character that the set consumed; a set that never closes, or that holds a separator, is a literal bracket.
+	private static int TranslateSet(string glob, int start, StringBuilder regex)
+	{
+		int end = FindSetEnd(glob, start);
+
+		if (end < 0)
+		{
+			regex.Append(@"\[");
+			return start;
+		}
+
+		string content = glob[(start + 1)..end];
+		bool isNegated = content.StartsWith('!');
+
+		regex.Append(isNegated ? "[^" : "[");
+
+		for (int i = isNegated ? 1 : 0; i < content.Length; i++)
+		{
+			char c = content[i];
+
+			if (c == '\\' && i + 1 < content.Length)
+				regex.Append('\\').Append(content[++i]);
+			else if (c is '[' or ']' or '^')
+				regex.Append('\\').Append(c);
+			else
+				regex.Append(c);
+		}
+
+		regex.Append(']');
+
+		return end;
+	}
+
+	private static int FindSetEnd(string glob, int start)
+	{
+		for (int i = start + 1; i < glob.Length; i++)
+		{
+			if (glob[i] == '\\')
+				i++;
+			else if (glob[i] == '/')
+				return -1;
+			else if (glob[i] == ']' && i > start + 1)
+				return i;
+		}
+
+		return -1;
+	}
+
+	private static int TranslateBraces(string glob, int start, StringBuilder regex, List<(long Min, long Max)> ranges)
+	{
+		int end = FindBraceEnd(glob, start);
+
+		if (end < 0)
+		{
+			regex.Append(@"\{");
+			return start;
+		}
+
+		string inner = glob[(start + 1)..end];
+
+		if (
+			s_range.Match(inner) is { Success: true } range
+			&& long.TryParse(s: range.Groups[1].Value, style: NumberStyles.AllowLeadingSign, provider: CultureInfo.InvariantCulture, result: out long first)
+			&& long.TryParse(s: range.Groups[2].Value, style: NumberStyles.AllowLeadingSign, provider: CultureInfo.InvariantCulture, result: out long second)
+		)
+		{
+			ranges.Add((Math.Min(first, second), Math.Max(first, second)));
+			regex.Append("(?<n").Append(ranges.Count - 1).Append(@">[+-]?\d+)");
+
+			return end;
+		}
+
+		List<string> alternatives = SplitAlternatives(inner);
+
+		if (alternatives.Count == 1)
+		{
+			// A brace pair with no comma matches itself, braces included.
+			regex.Append(@"\{");
+			Translate(inner, regex, ranges);
+			regex.Append(@"\}");
+
+			return end;
+		}
+
+		regex.Append("(?:");
+
+		for (int i = 0; i < alternatives.Count; i++)
+		{
+			if (i > 0)
+				regex.Append('|');
+
+			Translate(alternatives[i], regex, ranges);
+		}
+
+		regex.Append(')');
+
+		return end;
+	}
+
+	private static int FindBraceEnd(string glob, int start)
+	{
+		int depth = 0;
+
+		for (int i = start; i < glob.Length; i++)
+		{
+			if (glob[i] == '\\')
+				i++;
+			else if (glob[i] == '{')
+				depth++;
+			else if (glob[i] == '}' && --depth == 0)
+				return i;
+		}
+
+		return -1;
+	}
+
+	private static List<string> SplitAlternatives(string inner)
+	{
+		List<string> parts = [];
+
+		int depth = 0;
+		int partStart = 0;
+
+		for (int i = 0; i < inner.Length; i++)
+		{
+			if (inner[i] == '\\')
+			{
+				i++;
+			}
+			else if (inner[i] == '{')
+			{
+				depth++;
+			}
+			else if (inner[i] == '}')
+			{
+				depth--;
+			}
+			else if (inner[i] == ',' && depth == 0)
+			{
+				parts.Add(inner[partStart..i]);
+				partStart = i + 1;
+			}
+		}
+
+		parts.Add(inner[partStart..]);
+
+		return parts;
+	}
+}

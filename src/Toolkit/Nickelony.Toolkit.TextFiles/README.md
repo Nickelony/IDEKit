@@ -33,6 +33,24 @@ string text = TextFileCodec.Decode(File.ReadAllBytes(path), candidates, out Text
 File.WriteAllBytes(path, TextFileCodec.Encode(text, encoding, hasBom));
 ```
 
+## Reading `.editorconfig`
+
+`EditorConfigReader.Read` gives the indentation, line ending, charset and final-newline settings that the
+`.editorconfig` files above a file set for it:
+
+```csharp
+EditorConfigSettings settings = EditorConfigReader.Read(path);
+
+// settings.IndentStyle, IndentSize, TabWidth, EndOfLine, Charset and InsertFinalNewline are null where no file sets them.
+```
+
+The reader walks up from the directory of the file to the first file with `root = true`, applies the files from the
+farthest to the nearest and the sections of each file from top to bottom, and honors `unset`. A section glob follows the
+specification: `*`, `**`, `?`, `[set]`, `[!set]`, `{a,b}`, `{1..9}` and the backslash escape. A glob without a `/`
+matches a name at any depth, a glob with one is relative to the file that holds it, and the match is case-sensitive.
+The reader caches nothing, skips a file it cannot read, and leaves a setting unset when its value is not one the
+specification defines.
+
 ## Remarks
 
 - **A byte-order mark decides first.** UTF-8 and UTF-16 marks win over the candidates, and a UTF-32 mark fails the

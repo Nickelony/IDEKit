@@ -383,6 +383,26 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.TextFiles: EditorConfigReader",
+			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreGuide)."
+		),
+
+		(
+			"Toolkit.TextFiles: EditorConfigSettings",
+			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreGuide)."
+		),
+
+		(
+			"Toolkit.TextFiles: EndOfLineStyle",
+			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreGuide)."
+		),
+
+		(
+			"Toolkit.TextFiles: IndentStyle",
+			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreGuide)."
+		),
+
+		(
 			"Toolkit.AsyncCoordination: DedicatedThreadDispatcher",
 			"scenario: A console host or a test that has no thread with a pump creates the dispatcher and passes it to the component that marshals to a UI thread (AsyncCoordinationGuide)."
 		),

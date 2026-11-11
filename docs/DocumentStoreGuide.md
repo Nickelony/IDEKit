@@ -532,6 +532,11 @@ package, which an application with no document store takes alone. A `TextEncodin
 code page. The presets, such as `TextEncoding.Utf8`, need no factory; `TextEncoding.FromCodePage(932)` makes any
 other, and `FromCodePage(65001)` equals `TextEncoding.Utf8`. UTF-32 and UTF-7 are rejected.
 
+A host that wants the encoding, the line ending, the indentation and the final newline that a project asks for reads them with
+`EditorConfigReader.Read` of the same package, which returns an `EditorConfigSettings` with an `IndentStyle` and an `EndOfLineStyle`
+and leaves a setting `null` where no `.editorconfig` file sets it. The store applies none of them: a host maps them onto
+`DocumentOpenOptions` itself.
+
 The stateless `TextFileCodec` decodes and encodes strictly. An invalid sequence fails a decode, and a
 character the encoding cannot represent fails a save, both with the `InvalidEncoding` failure code. A Windows
 single-byte code page also refuses the bytes and characters it leaves undefined, which the runtime would otherwise

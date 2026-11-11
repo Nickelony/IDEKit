@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Dependency-free strict text-file encoding for any application: a byte-order mark decides the encoding, an ordered list of candidates (such as UTF-8, then an ANSI code page) decides the rest, and a write reproduces the bytes that were read for UTF-8, UTF-16 and the Windows code pages.</Description>
+		<Description>Dependency-free text-file helpers for any application: an `.editorconfig` reader and strict text-file encoding: a byte-order mark decides the encoding, an ordered list of candidates (such as UTF-8, then an ANSI code page) decides the rest, and a write reproduces the bytes that were read for UTF-8, UTF-16 and the Windows code pages.</Description>
 		<PackageTags>text-encoding;code-page;byte-order-mark;bom;file-system;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>

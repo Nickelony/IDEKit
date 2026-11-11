@@ -1,0 +1,60 @@
+namespace Nickelony.Toolkit.TextFiles;
+
+/// <summary>The parsed text of one <c>.editorconfig</c> file: whether it ends the search upward, and its sections in file order.</summary>
+internal sealed class EditorConfigFile
+{
+	private EditorConfigFile(bool isRoot, List<EditorConfigSection> sections)
+	{
+		IsRoot = isRoot;
+		Sections = sections;
+	}
+
+	/// <summary>Whether the preamble of the file sets <c>root = true</c>, so the files above it do not apply.</summary>
+	internal bool IsRoot { get; }
+
+	internal IReadOnlyList<EditorConfigSection> Sections { get; }
+
+	/// <summary>Parses the lines of a file.</summary>
+	/// <remarks>
+	/// A line that starts with <c>#</c> or <c>;</c> is a comment, a line in brackets opens a section, and any other line
+	/// with an <c>=</c> or a <c>:</c> is a property whose key and value are trimmed. A key is case-insensitive, so it is lower-cased.
+	/// A line that is none of these is ignored.
+	/// </remarks>
+	internal static EditorConfigFile Parse(IEnumerable<string> lines)
+	{
+		bool isRoot = false;
+		List<EditorConfigSection> sections = [];
+		EditorConfigSection? current = null;
+
+		foreach (string rawLine in lines)
+		{
+			string line = rawLine.Trim();
+
+			if (line.Length == 0 || line[0] is '#' or ';')
+				continue;
+
+			if (line[0] == '[' && line.EndsWith(']'))
+			{
+				current = new EditorConfigSection(EditorConfigGlob.Parse(line[1..^1]));
+				sections.Add(current);
+
+				continue;
+			}
+
+			int separator = line.IndexOfAny(['=', ':']);
+
+			if (separator <= 0)
+				continue;
+
+			string key = line[..separator].Trim().ToLowerInvariant();
+			string value = line[(separator + 1)..].Trim();
+
+			if (current is not null)
+				current.Properties.Add((key, value));
+			else if (key == "root")
+				isRoot = value.Equals("true", StringComparison.OrdinalIgnoreCase);
+		}
+
+		return new EditorConfigFile(isRoot, sections);
+	}
+}

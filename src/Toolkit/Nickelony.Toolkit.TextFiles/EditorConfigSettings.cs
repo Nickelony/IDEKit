@@ -1,0 +1,38 @@
+namespace Nickelony.Toolkit.TextFiles;
+
+/// <summary>The indentation, line ending, charset and final-newline settings that the <c>.editorconfig</c> files of a path give a file.</summary>
+/// <remarks>
+/// A setting that no file sets, or that a file sets to <c>unset</c>, is <see langword="null"/>, and so is a value the specification does not define,
+/// such as an indent size that is not a number.
+/// </remarks>
+public sealed record EditorConfigSettings
+{
+	/// <summary>The settings of a file that no <c>.editorconfig</c> file mentions.</summary>
+	public static EditorConfigSettings Empty { get; } = new();
+
+	/// <summary>Whether a level of indentation is a tab or spaces, from <c>indent_style</c>.</summary>
+	public IndentStyle? IndentStyle { get; init; }
+
+	/// <summary>The number of columns of a level of indentation, from <c>indent_size</c>.</summary>
+	/// <remarks>
+	/// A file that sets <c>indent_size = tab</c>, or that sets <see cref="IndentStyle"/> to <see cref="IndentStyle.Tabs"/> and no size,
+	/// gets <see cref="TabWidth"/>.
+	/// </remarks>
+	public int? IndentSize { get; init; }
+
+	/// <summary>
+	/// The number of columns of a tab, from <c>tab_width</c>; the indent size when the file sets none and the indent size is a number.
+	/// </summary>
+	public int? TabWidth { get; init; }
+
+	/// <summary>The line terminator of the file, from <c>end_of_line</c>.</summary>
+	public EndOfLineStyle? EndOfLine { get; init; }
+
+	/// <summary>
+	/// The charset of the file in lower case, from <c>charset</c>: <c>latin1</c>, <c>utf-8</c>, <c>utf-8-bom</c>, <c>utf-16be</c> or <c>utf-16le</c>.
+	/// </summary>
+	public string? Charset { get; init; }
+
+	/// <summary>Whether the file ends with a line terminator, from <c>insert_final_newline</c>.</summary>
+	public bool? InsertFinalNewline { get; init; }
+}

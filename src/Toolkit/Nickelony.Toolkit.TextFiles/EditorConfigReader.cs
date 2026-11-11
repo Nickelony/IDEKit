@@ -1,0 +1,142 @@
+using System.Diagnostics.CodeAnalysis;
+
+namespace Nickelony.Toolkit.TextFiles;
+
+/// <summary>
+/// Reads the indentation, line ending, charset and final-newline settings that the <c>.editorconfig</c> files of a path give a file.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The reader looks for <c>.editorconfig</c> in the directory of the file and in each directory above it, up to the first file
+/// that sets <c>root = true</c> or the root of the file system. It applies the files from the farthest to the nearest, and the sections of a file
+/// from top to bottom, so a nearer file and a later section win. A property that a section sets to <c>unset</c> removes the value that an earlier
+/// section or file gave it. A key and a value are case-insensitive, and the glob of a section is case-sensitive.
+/// </para>
+/// <para>
+/// The reader opens a file when it is called and caches nothing, so a host that reads many files of one tree keeps the result
+/// per directory itself. A file that cannot be read is skipped as if it were absent, and a value that the specification does not define leaves
+/// its setting unset.
+/// </para>
+/// </remarks>
+public static class EditorConfigReader
+{
+	/// <summary>The name of the configuration file that the reader looks for in each directory.</summary>
+	public static string FileName => ".editorconfig";
+
+	/// <summary>Reads the settings that the <c>.editorconfig</c> files of a path give a file.</summary>
+	/// <param name="filePath">The path of the file whose settings are read; the file itself need not exist.</param>
+	/// <returns>The settings, with each setting that no file gives left <see langword="null"/>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="filePath"/> is empty or not a valid path.</exception>
+	public static EditorConfigSettings Read(string filePath)
+	{
+		ArgumentNullException.ThrowIfNull(filePath);
+
+		string fullPath = Path.GetFullPath(filePath);
+		List<(string Directory, EditorConfigFile File)> files = FindFiles(fullPath);
+
+		Dictionary<string, string> properties = [];
+
+		for (int i = files.Count - 1; i >= 0; i--)
+		{
+			string relativePath = Path.GetRelativePath(files[i].Directory, fullPath).Replace('\\', '/');
+
+			foreach (EditorConfigSection section in files[i].File.Sections.Where(section => section.Glob.IsMatch(relativePath)))
+			{
+				foreach ((string key, string value) in section.Properties)
+				{
+					if (value.Equals("unset", StringComparison.OrdinalIgnoreCase))
+						properties.Remove(key);
+					else
+						properties[key] = value;
+				}
+			}
+		}
+
+		return CreateSettings(properties);
+	}
+
+	private static List<(string Directory, EditorConfigFile File)> FindFiles(string fullPath)
+	{
+		List<(string Directory, EditorConfigFile File)> files = [];
+
+		for (string? directory = Path.GetDirectoryName(fullPath); directory is not null; directory = Path.GetDirectoryName(directory))
+		{
+			if (!TryParse(Path.Combine(directory, FileName), out EditorConfigFile? file))
+				continue;
+
+			files.Add((directory, file));
+
+			if (file.IsRoot)
+				break;
+		}
+
+		return files;
+	}
+
+	private static bool TryParse(string path, [NotNullWhen(true)] out EditorConfigFile? file)
+	{
+		file = null;
+
+		try
+		{
+			if (!File.Exists(path))
+				return false;
+
+			file = EditorConfigFile.Parse(File.ReadLines(path));
+			return true;
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// A configuration file that cannot be read does not stop a host from opening the file it describes, so it counts as absent.
+			return false;
+		}
+	}
+
+	private static EditorConfigSettings CreateSettings(Dictionary<string, string> properties)
+	{
+		IndentStyle? style = properties.GetValueOrDefault("indent_style")?.ToLowerInvariant() switch
+		{
+			"tab" => IndentStyle.Tabs,
+			"space" => IndentStyle.Spaces,
+			_ => null,
+		};
+
+		int? tabWidth = ParseSize(properties.GetValueOrDefault("tab_width"));
+		string? sizeText = properties.GetValueOrDefault("indent_size")?.ToLowerInvariant();
+		int? indentSize = ParseSize(sizeText);
+		string? charset = properties.GetValueOrDefault("charset")?.ToLowerInvariant();
+
+		// An indent size of "tab", or no size with tabs, follows the tab width, and a tab width that no file sets follows a numeric indent size.
+		if (sizeText == "tab" || (sizeText is null && style == IndentStyle.Tabs))
+			indentSize = tabWidth;
+		else if (tabWidth is null)
+			tabWidth = indentSize;
+
+		return new EditorConfigSettings
+		{
+			IndentStyle = style,
+			IndentSize = indentSize,
+			TabWidth = tabWidth,
+
+			EndOfLine = properties.GetValueOrDefault("end_of_line")?.ToLowerInvariant() switch
+			{
+				"lf" => EndOfLineStyle.Lf,
+				"crlf" => EndOfLineStyle.CrLf,
+				"cr" => EndOfLineStyle.Cr,
+				_ => null,
+			},
+
+			Charset = charset is "latin1" or "utf-8" or "utf-8-bom" or "utf-16be" or "utf-16le" ? charset : null,
+
+			InsertFinalNewline = properties.GetValueOrDefault("insert_final_newline")?.ToLowerInvariant() switch
+			{
+				"true" => true,
+				"false" => false,
+				_ => null,
+			},
+		};
+	}
+
+	private static int? ParseSize(string? text) => int.TryParse(text, out int size) && size > 0 ? size : null;
+}

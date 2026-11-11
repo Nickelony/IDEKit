@@ -492,20 +492,6 @@ edit that overlaps nothing can still be stale in meaning, such as a rename. Addi
 Done when a formatting answer that arrives after typing on another line applies at the right offsets, one that
 overlaps the typing is refused as today, and tests cover the boundaries.
 
-### CORE-35 - Read `.editorconfig` for a file
-**P4 · feature · trigger-gated**
-
-A host has no way to learn a file's indentation, line ending, charset and final-newline settings from
-`.editorconfig`, so `IndentationDetector` and the line-terminator detection guess from the text. A reader
-walks up from the file to `root = true`, matches the section globs, honors `unset`, and returns the four
-settings. Passenger's `EditorConfig` does this, and its glob translation is the part worth porting with its
-notice. The home is `CodeKit.Text`, or `Toolkit.TextFiles` when a host without an editor asks. Trigger: a host
-that asks.
-
-Done when a test reads the four settings for files under nested `.editorconfig` files with globs and `unset`.
-
-## Nickelony.CodeKit.Documents, Nickelony.CodeKit.Documents.Views and Nickelony.Toolkit.QuickPick.Files
-
 ### WS-2 - Windows/macOS alias canonicalization
 **P3 · feature**
 

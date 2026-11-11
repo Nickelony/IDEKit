@@ -1,5 +1,29 @@
 #nullable enable
+Nickelony.Toolkit.TextFiles.EditorConfigReader
+Nickelony.Toolkit.TextFiles.EditorConfigSettings
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.<Clone>$() -> Nickelony.Toolkit.TextFiles.EditorConfigSettings!
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.Charset.get -> string?
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.Charset.init -> void
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.EditorConfigSettings() -> void
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.EndOfLine.get -> Nickelony.Toolkit.TextFiles.EndOfLineStyle?
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.EndOfLine.init -> void
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.Equals(Nickelony.Toolkit.TextFiles.EditorConfigSettings? other) -> bool
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.IndentSize.get -> int?
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.IndentSize.init -> void
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.IndentStyle.get -> Nickelony.Toolkit.TextFiles.IndentStyle?
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.IndentStyle.init -> void
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.InsertFinalNewline.get -> bool?
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.InsertFinalNewline.init -> void
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.TabWidth.get -> int?
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.TabWidth.init -> void
 Nickelony.Toolkit.TextFiles.EncodingUnavailableException
+Nickelony.Toolkit.TextFiles.EndOfLineStyle
+Nickelony.Toolkit.TextFiles.EndOfLineStyle.Cr = 2 -> Nickelony.Toolkit.TextFiles.EndOfLineStyle
+Nickelony.Toolkit.TextFiles.EndOfLineStyle.CrLf = 1 -> Nickelony.Toolkit.TextFiles.EndOfLineStyle
+Nickelony.Toolkit.TextFiles.EndOfLineStyle.Lf = 0 -> Nickelony.Toolkit.TextFiles.EndOfLineStyle
+Nickelony.Toolkit.TextFiles.IndentStyle
+Nickelony.Toolkit.TextFiles.IndentStyle.Spaces = 0 -> Nickelony.Toolkit.TextFiles.IndentStyle
+Nickelony.Toolkit.TextFiles.IndentStyle.Tabs = 1 -> Nickelony.Toolkit.TextFiles.IndentStyle
 Nickelony.Toolkit.TextFiles.TextEncoding
 Nickelony.Toolkit.TextFiles.TextEncoding.CodePage.get -> int
 Nickelony.Toolkit.TextFiles.TextEncoding.DisplayName.get -> string!
@@ -7,9 +31,17 @@ Nickelony.Toolkit.TextFiles.TextEncoding.Equals(Nickelony.Toolkit.TextFiles.Text
 Nickelony.Toolkit.TextFiles.TextEncoding.SupportsBom.get -> bool
 Nickelony.Toolkit.TextFiles.TextEncoding.TextEncoding() -> void
 Nickelony.Toolkit.TextFiles.TextFileCodec
+override Nickelony.Toolkit.TextFiles.EditorConfigSettings.Equals(object? obj) -> bool
+override Nickelony.Toolkit.TextFiles.EditorConfigSettings.GetHashCode() -> int
+override Nickelony.Toolkit.TextFiles.EditorConfigSettings.ToString() -> string!
 override Nickelony.Toolkit.TextFiles.TextEncoding.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TextFiles.TextEncoding.GetHashCode() -> int
 override Nickelony.Toolkit.TextFiles.TextEncoding.ToString() -> string!
+static Nickelony.Toolkit.TextFiles.EditorConfigReader.FileName.get -> string!
+static Nickelony.Toolkit.TextFiles.EditorConfigReader.Read(string! filePath) -> Nickelony.Toolkit.TextFiles.EditorConfigSettings!
+static Nickelony.Toolkit.TextFiles.EditorConfigSettings.Empty.get -> Nickelony.Toolkit.TextFiles.EditorConfigSettings!
+static Nickelony.Toolkit.TextFiles.EditorConfigSettings.operator !=(Nickelony.Toolkit.TextFiles.EditorConfigSettings? left, Nickelony.Toolkit.TextFiles.EditorConfigSettings? right) -> bool
+static Nickelony.Toolkit.TextFiles.EditorConfigSettings.operator ==(Nickelony.Toolkit.TextFiles.EditorConfigSettings? left, Nickelony.Toolkit.TextFiles.EditorConfigSettings? right) -> bool
 static Nickelony.Toolkit.TextFiles.TextEncoding.FromCodePage(int codePage) -> Nickelony.Toolkit.TextFiles.TextEncoding
 static Nickelony.Toolkit.TextFiles.TextEncoding.Utf16BigEndian.get -> Nickelony.Toolkit.TextFiles.TextEncoding
 static Nickelony.Toolkit.TextFiles.TextEncoding.Utf16LittleEndian.get -> Nickelony.Toolkit.TextFiles.TextEncoding
