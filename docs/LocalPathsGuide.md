@@ -169,7 +169,9 @@ documents, because two components with two rules disagree about which documents 
 A path belongs to the innermost volume that contains it. The volume or the default rule that holds a root
 resolves the name of the root, and the rule of the volume resolves everything below it. In the example,
 `C:\WSL` and `c:\wsl` are one folder because the default rule ignores case, and `C:\wsl\Src\A.cs` and
-`C:\wsl\src\a.cs` are two files because the volume does not.
+`C:\wsl\src\a.cs` are two files because the volume does not. On Windows the drive letter, and the server and the
+share of a UNC path, ignore case whichever rule the policy sets, because Windows reads them that way, so a
+case-sensitive default never splits `c:\x` and `C:\x` into two documents.
 
 `Comparer` is a `DocumentUriComparer`, which implements `IEqualityComparer<DocumentUri>` and
 `IComparer<DocumentUri>` over one comparison key per URI: the scheme, the canonical spelling of the volume

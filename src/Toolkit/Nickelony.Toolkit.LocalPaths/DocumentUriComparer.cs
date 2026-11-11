@@ -6,7 +6,8 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// <remarks>
 /// Equality, hash code and order all read one comparison key per URI, so they cannot disagree: documents that compare equal hash alike and sort
 /// next to each other. The order is ordinal over the keys and is not an order of the paths on disk, and a <see langword="null"/> URI sorts first.
-/// The comparer is immutable, so it is safe to share between threads.
+/// On Windows the drive letter, and the server and the share of a UNC path, ignore case whichever rule the policy sets. The comparer is immutable,
+/// so it is safe to share between threads.
 /// </remarks>
 public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, IComparer<DocumentUri>
 {
@@ -22,7 +23,7 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 		// makes the tree the same for the same volumes.
 		foreach ((string root, LocalPathComparisonPolicy policy) in volumes.OrderBy(volume => volume.Key.Length).ThenBy(volume => volume.Key, StringComparer.Ordinal))
 		{
-			VolumeEntry parent = Descend(_defaultEntry, root, out string below);
+			VolumeEntry parent = Descend(_defaultEntry, FoldVolumeDesignator(root), out string below);
 			parent.Children.Add(new VolumeEntry(below, Join(parent.Prefix, Fold(below, parent.Comparison)), policy));
 		}
 	}
@@ -135,7 +136,7 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 
 	private string GetPathKey(string path)
 	{
-		VolumeEntry entry = Descend(_defaultEntry, path, out string below);
+		VolumeEntry entry = Descend(_defaultEntry, FoldVolumeDesignator(path), out string below);
 		return below.Length == 0 ? entry.Prefix : Join(entry.Prefix, Fold(below, entry.Comparison));
 	}
 
@@ -211,6 +212,38 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	}
 
 	private static string Fold(string text, LocalPathComparisonPolicy comparison) => comparison.IgnoreCase ? text.ToUpperInvariant() : text;
+
+	// Windows reads the drive letter, and the server and the share of a UNC path, without regard to case whatever the rule of the folders below
+	// them, so the designator folds under every policy and a case-sensitive default cannot split one drive in two. Each character folds to one
+	// character, which keeps the key as long as the path.
+	private static string FoldVolumeDesignator(string path)
+	{
+		if (!OperatingSystem.IsWindows())
+			return path;
+
+		int length = GetVolumeDesignatorLength(path);
+
+		return length == 0 ? path : string.Concat(path[..length].ToUpperInvariant(), path.AsSpan(length));
+	}
+
+	// The length of the leading "C:" or "\\server\share" of a normalized path, or zero when the path starts with neither.
+	private static int GetVolumeDesignatorLength(string path)
+	{
+		if (path.Length >= 2 && char.IsAsciiLetter(path[0]) && path[1] == ':')
+			return 2;
+
+		if (path.Length < 2 || path[0] != '\\' || path[1] != '\\')
+			return 0;
+
+		int serverEnd = path.IndexOf('\\', 2);
+
+		if (serverEnd < 0)
+			return path.Length;
+
+		int shareEnd = path.IndexOf('\\', serverEnd + 1);
+
+		return shareEnd < 0 ? path.Length : shareEnd;
+	}
 
 	private static string Join(string prefix, string tail)
 	{
