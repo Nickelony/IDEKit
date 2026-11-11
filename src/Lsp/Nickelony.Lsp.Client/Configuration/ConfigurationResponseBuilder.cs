@@ -43,10 +43,11 @@ internal static class ConfigurationResponseBuilder
 				}
 
 				string? section = items[i].Section;
+				JsonElement scopedSettings = items[i].ScopeUri is { } scopeUri && settings.ForScope(scopeUri) is { } resourceSettings ? resourceSettings : settingsElement;
 
 				try
 				{
-					results[i] = JsonConfigurationSectionReader.GetSection(settingsElement, section);
+					results[i] = JsonConfigurationSectionReader.GetSection(scopedSettings, section);
 				}
 				catch (Exception exception)
 				{

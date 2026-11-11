@@ -30,6 +30,29 @@ public sealed class WorkspaceConfigurationItemsJsonConverterTests
 	}
 
 	[TestMethod]
+	public void Deserialize_AScopeUri_IsKeptOnItsItem()
+	{
+		WorkspaceConfigurationItemPayload[]? items = JsonSerializer.Deserialize<WorkspaceConfigurationItemPayload[]>(
+			""" [{"section":"Editor","scopeUri":"file:///a.cs"}, {"section":"Editor"}, {"scopeUri":"file:///b.cs"}, {"section":"x","scopeUri":7}] """,
+			s_options
+		);
+
+		Assert.IsNotNull(items);
+		Assert.AreEqual("file:///a.cs", items[0].ScopeUri);
+		Assert.IsNull(items[1].ScopeUri);
+		Assert.AreEqual("file:///b.cs", items[2].ScopeUri);
+		Assert.IsNull(items[2].Section);
+		Assert.IsNull(items[3].ScopeUri);
+	}
+
+	[TestMethod]
+	public void Serialize_AScopeUri_IsWrittenAndANullOneIsOmitted()
+	{
+		Assert.AreEqual("""{"section":"Editor","scopeUri":"file:///a.cs"}""", JsonSerializer.Serialize(new WorkspaceConfigurationItemPayload("Editor") { ScopeUri = "file:///a.cs" }));
+		Assert.AreEqual("""{"section":"Editor"}""", JsonSerializer.Serialize(new WorkspaceConfigurationItemPayload("Editor")));
+	}
+
+	[TestMethod]
 	public void Serialize_AMalformedPlaceholder_WritesOnlyTheSection() =>
 		Assert.AreEqual("""{"section":null}""", JsonSerializer.Serialize(new WorkspaceConfigurationItemPayload(Section: null, IsMalformed: true)));
 

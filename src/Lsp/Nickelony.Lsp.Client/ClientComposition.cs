@@ -69,7 +69,7 @@ internal sealed class ClientComposition
 			logger
 		);
 
-		SettingsCache = new SettingsSnapshotCache(options.SettingsFactory, logger);
+		SettingsCache = new SettingsSnapshotCache(options.SettingsFactory, logger, options.ResourceSettingsFactory);
 
 		IEqualityComparer<DiagnosticsDocumentKey> documentKeyComparer = DiagnosticsDocumentKey.CreateComparer(options.DocumentIdentity);
 

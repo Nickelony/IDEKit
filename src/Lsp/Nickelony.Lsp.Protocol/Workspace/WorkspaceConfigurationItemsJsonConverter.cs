@@ -57,11 +57,15 @@ internal sealed class WorkspaceConfigurationItemsJsonConverter : JsonConverter<W
 		{
 			// An object with no section member, or with a null section, requests the whole settings root, which is legal. The lookup
 			// ignores case, as the reflection-bound members of the serializer options do, so a differently cased section member is still found.
+			string? scopeUri = JsonElementReader.TryGetProperty(element, "scopeUri", out JsonElement scopeElement) && scopeElement.ValueKind == JsonValueKind.String
+				? scopeElement.GetString()
+				: null;
+
 			if (!JsonElementReader.TryGetProperty(element, "section", out JsonElement sectionElement))
-				return new WorkspaceConfigurationItemPayload(Section: null);
+				return new WorkspaceConfigurationItemPayload(Section: null) { ScopeUri = scopeUri };
 
 			if (sectionElement.ValueKind is JsonValueKind.String or JsonValueKind.Null)
-				return new WorkspaceConfigurationItemPayload(sectionElement.GetString());
+				return new WorkspaceConfigurationItemPayload(sectionElement.GetString()) { ScopeUri = scopeUri };
 		}
 
 		_logger.LogWarning("A workspace configuration request entry is null or malformed; answering null for that entry.");

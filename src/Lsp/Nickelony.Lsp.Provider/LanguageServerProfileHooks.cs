@@ -47,6 +47,16 @@ public sealed class LanguageServerProfileHooks
 		init => _settingsFactory = value ?? throw new ArgumentNullException(nameof(SettingsFactory));
 	}
 
+	/// <summary>
+	/// Builds the settings document of one resource for a configuration request that names a <c>scopeUri</c>, or <see langword="null"/> to answer
+	/// every request from <see cref="SettingsFactory"/>.
+	/// </summary>
+	/// <remarks>
+	/// It runs only for a client that the provider creates, and a throw is contained by the client. A resource that has no settings
+	/// of its own returns <see langword="null"/>, which the global settings then answer.
+	/// </remarks>
+	public Func<string, JsonNode?>? ResourceSettingsFactory { get; init; }
+
 	/// <summary>Builds the language-specific initialization options of the <c>initialize</c> request, or <see langword="null"/> for none.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>

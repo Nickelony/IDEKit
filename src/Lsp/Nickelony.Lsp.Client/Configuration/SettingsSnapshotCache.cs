@@ -17,15 +17,40 @@ internal sealed class SettingsSnapshotCache
 
 	private readonly ILogger _logger;
 	private readonly Func<JsonNode> _settingsFactory;
+	private readonly Func<string, JsonNode?>? _resourceSettingsFactory;
 
 	private CachedSettingsSnapshot? _cachedSettingsSnapshot;
 
 	/// <param name="settingsFactory">Produces the current settings document.</param>
 	/// <param name="logger">The logger for the faults of the host's settings factory and of an outgoing settings notification.</param>
-	internal SettingsSnapshotCache(Func<JsonNode> settingsFactory, ILogger logger)
+	/// <param name="resourceSettingsFactory">Produces the settings of one resource, or <see langword="null"/> to answer every item globally.</param>
+	internal SettingsSnapshotCache(Func<JsonNode> settingsFactory, ILogger logger, Func<string, JsonNode?>? resourceSettingsFactory = null)
 	{
 		_settingsFactory = settingsFactory;
 		_logger = logger;
+		_resourceSettingsFactory = resourceSettingsFactory;
+	}
+
+	/// <summary>Returns the settings of one resource, which the answer to a scoped <c>workspace/configuration</c> item reads.</summary>
+	/// <param name="scopeUri">The <c>scopeUri</c> of the item.</param>
+	/// <returns>
+	/// The serialized settings of the resource, or <see langword="null"/> when the host set no resource factory, the factory has no settings
+	/// for the resource, or it threw.
+	/// </returns>
+	internal JsonElement? ForScope(string scopeUri)
+	{
+		if (_resourceSettingsFactory is null)
+			return null;
+
+		try
+		{
+			return _resourceSettingsFactory(scopeUri) is { } settings ? CreateCachedSettingsSnapshot(settings).SettingsElement : null;
+		}
+		catch (Exception exception)
+		{
+			_logger.LogWarning(exception, "The resource settings factory failed; the global settings answer the item.");
+			return null;
+		}
 	}
 
 	/// <summary>The serialized settings element of the snapshot, which the first read captures from the host.</summary>

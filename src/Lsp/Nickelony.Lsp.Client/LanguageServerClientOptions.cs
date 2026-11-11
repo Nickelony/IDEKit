@@ -88,6 +88,19 @@ public sealed record LanguageServerClientOptions
 		init => _settingsFactory = value ?? throw new ArgumentNullException(nameof(SettingsFactory));
 	}
 
+	/// <summary>
+	/// Produces the settings of one resource for a <c>workspace/configuration</c> item that names a <c>scopeUri</c>,
+	/// or <see langword="null"/> to answer every item from <see cref="SettingsFactory"/>.
+	/// </summary>
+	/// <remarks>
+	/// The factory receives the <c>scopeUri</c> as the server sent it and returns the settings document of that resource,
+	/// laid out as the document of <see cref="SettingsFactory"/>, or <see langword="null"/> for a resource that has none of its own, which the global
+	/// settings then answer. An item without a <c>scopeUri</c> is always answered from the global settings.
+	/// The factory must be cheap and non-blocking, because other inbound requests and notifications wait until it returns, and a factory that throws
+	/// is logged and answered from the global settings.
+	/// </remarks>
+	public Func<string, JsonNode?>? ResourceSettingsFactory { get; init; }
+
 	/// <summary>The time startup waits for the server to answer the <c>initialize</c> request; defaults to 20 seconds.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The assigned value is zero, negative, infinite, or longer than the timer-based cancellation limit.

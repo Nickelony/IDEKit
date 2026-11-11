@@ -1067,6 +1067,8 @@ Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.Deconstruct(out string?
 Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.Equals(Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload other) -> bool
 Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.IsMalformed.get -> bool
 Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.IsMalformed.init -> void
+Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.ScopeUri.get -> string?
+Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.ScopeUri.init -> void
 Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.Section.get -> string?
 Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.Section.init -> void
 Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.WorkspaceConfigurationItemPayload() -> void

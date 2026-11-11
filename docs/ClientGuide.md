@@ -405,9 +405,11 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **Child-process lifetime binding uses a Windows job object.** On other platforms the client relies on the
   graceful `shutdown`/`exit` teardown, which waits a short grace period for the process to exit on its own after
   `exit` before forcing termination.
-- **`workspace/configuration` request items are answered from the single global settings snapshot.** A
-  server-requested per-resource `scopeUri` is not honored, and without a settings factory the client answers from
-  an empty snapshot and pushes an empty `workspace/didChangeConfiguration` payload.
+- **`workspace/configuration` request items are answered from the global settings snapshot unless the host supplies
+  per-resource settings.** An item that names a `scopeUri` is answered from `ResourceSettingsFactory` when it returns
+  settings for that resource, and from the global snapshot when it returns `null`, throws, or is not set. Without a
+  settings factory the client answers from an empty snapshot and pushes an empty `workspace/didChangeConfiguration`
+  payload.
 - **Pull diagnostics is modeled at the wire level only.** The client ships the `textDocument/diagnostic` request
   payload, the full and unchanged report shapes, and raises `DiagnosticRefreshRequested`. The request-and-apply
   loop that refreshes a host's diagnostics cache lives in `Nickelony.Lsp.Provider`, which runs it for a

@@ -15,9 +15,15 @@ public readonly record struct WorkspaceConfigurationParams([property: JsonProper
 /// with a <see langword="null"/> configuration value, because there is no section to resolve for it.
 /// </param>
 /// <remarks>
-/// The item models <c>section</c> only; <c>scopeUri</c> is not honored because every item is answered from the single global settings snapshot.
+/// The item carries <c>scopeUri</c> as an init-only property, so a host that answers one resource from its own settings reads it.
 /// </remarks>
 public readonly record struct WorkspaceConfigurationItemPayload(
 	[property: JsonPropertyName("section")] string? Section,
 	[property: JsonIgnore] bool IsMalformed = false
-);
+)
+{
+	/// <summary>The URI of the resource the settings are requested for, or <see langword="null"/> for the global settings.</summary>
+	[JsonPropertyName("scopeUri")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public string? ScopeUri { get; init; }
+}

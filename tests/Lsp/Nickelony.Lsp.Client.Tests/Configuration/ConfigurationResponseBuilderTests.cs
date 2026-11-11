@@ -26,6 +26,50 @@ public sealed class ConfigurationResponseBuilderTests
 		new([.. sections.Select(section => new WorkspaceConfigurationItemPayload(section))]);
 
 	[TestMethod]
+	public void Build_AnItemWithAScopeUri_IsAnsweredFromTheSettingsOfThatResource()
+	{
+		var scopes = new List<string>();
+
+		var cache = new SettingsSnapshotCache(
+			static () => Parse("""{ "Example": { "level": "global" } }"""),
+			NullLogger.Instance,
+
+			scopeUri =>
+			{
+				scopes.Add(scopeUri);
+				return scopeUri == "file:///a.cs" ? Parse("""{ "Example": { "level": "resource" } }""") : null;
+			}
+		);
+
+		var parameters = new WorkspaceConfigurationParams([
+			new WorkspaceConfigurationItemPayload("Example.level") { ScopeUri = "file:///a.cs" },
+			new WorkspaceConfigurationItemPayload("Example.level") { ScopeUri = "file:///other.cs" },
+			new WorkspaceConfigurationItemPayload("Example.level"),
+		]);
+
+		JsonElement?[] response = Answer(cache, parameters);
+
+		Assert.AreEqual("resource", JsonSerializer.SerializeToElement(response[0]).GetString());
+		Assert.AreEqual("global", JsonSerializer.SerializeToElement(response[1]).GetString());
+		Assert.AreEqual("global", JsonSerializer.SerializeToElement(response[2]).GetString());
+		Assert.AreSequenceEqual(["file:///a.cs", "file:///other.cs"], scopes);
+	}
+
+	[TestMethod]
+	public void Build_AResourceFactoryThatThrows_FallsBackToTheGlobalSettings()
+	{
+		var cache = new SettingsSnapshotCache(
+			static () => Parse("""{ "Example": { "level": "global" } }"""),
+			NullLogger.Instance,
+			static _ => throw new InvalidOperationException("Host failure.")
+		);
+
+		JsonElement?[] response = Answer(cache, new WorkspaceConfigurationParams([new WorkspaceConfigurationItemPayload("Example.level") { ScopeUri = "file:///a.cs" }]));
+
+		Assert.AreEqual("global", JsonSerializer.SerializeToElement(response[0]).GetString());
+	}
+
+	[TestMethod]
 	public void Build_ReturnsRequestedSections()
 	{
 		SettingsSnapshotCache cache = CreateCache(static () => Parse("""{ "Example": { "runtime": { "version": "4.0" } } }"""));

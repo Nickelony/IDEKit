@@ -95,6 +95,8 @@ Nickelony.Lsp.Client.LanguageServerClientOptions.Locale.get -> string?
 Nickelony.Lsp.Client.LanguageServerClientOptions.Locale.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.get -> bool
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.ResourceSettingsFactory.get -> System.Func<string!, System.Text.Json.Nodes.JsonNode?>?
+Nickelony.Lsp.Client.LanguageServerClientOptions.ResourceSettingsFactory.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.ResponsivenessProbe.get -> Nickelony.Lsp.Client.ResponsivenessProbe?
 Nickelony.Lsp.Client.LanguageServerClientOptions.ResponsivenessProbe.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.ServerOutput.get -> Nickelony.Lsp.Client.LanguageServerOutputOptions!

@@ -129,17 +129,6 @@ members on `LanguageServerFeatureProvider`, and on its interface only as default
 Done when a rename through the host asks the server first, applies its edits, then notifies it, and a file the server's
 filters leave out sends nothing.
 
-### CLIENT-3 - Per-resource configuration
-**P2 · feature**
-
-`workspace/configuration` answers every item from the single global settings snapshot, and the item model does
-not carry `scopeUri`. Add `ScopeUri` to the item as an init-only property, not a positional parameter, and a
-resource-aware settings provider as a new init-only property of `LanguageServerClientOptions`, with the global snapshot as
-fallback and `scopeUri` preserved.
-
-Done when a configuration item with a `scopeUri` is answered from that resource's settings, covered by a
-client test.
-
 ### CLIENT-12 - Remaining host-flavored knobs
 **P3 · feature · trigger-gated**
 
