@@ -212,6 +212,66 @@ public sealed class KeyTextParserTests
 		Assert.AreEqual("Ctrl", KeyDisplayProfile.Windows.GetModifierLabel(KeyModifiers.Control));
 		Assert.AreEqual("Win", KeyDisplayProfile.Windows.GetModifierLabel(KeyModifiers.Meta));
 		Assert.AreEqual("⌥", KeyDisplayProfile.MacOS.GetModifierLabel(KeyModifiers.Alt));
+		Assert.AreEqual(string.Empty, KeyDisplayProfile.Windows.GetModifierLabel(KeyModifiers.Control | KeyModifiers.Shift));
+	}
+
+	[TestMethod]
+	public void LocalizedLabels_AreRenderedAndReadBack_AndTheDefaultKeepsTheUsLabels()
+	{
+		Dictionary<KeyCode, string> keys = new() { [KeyCode.Escape] = "Esc.", [KeyCode.Space] = "Leertaste" };
+		Dictionary<KeyModifiers, string> modifiers = new() { [KeyModifiers.Control] = "Strg" };
+
+		KeyDisplayProfile german = KeyDisplayProfile.Windows with
+		{
+			KeyLabelOverride = key => keys.GetValueOrDefault(key),
+			ModifierLabelOverride = modifier => modifiers.GetValueOrDefault(modifier),
+		};
+
+		var formatter = new DesktopKeyDisplayTextFormatter(german);
+
+		Assert.AreEqual("Strg+Leertaste", formatter.GetDisplayText(new KeyStroke(KeyCode.Space, KeyModifiers.Control)));
+		Assert.AreEqual("Shift+Esc.", formatter.GetDisplayText(new KeyStroke(KeyCode.Escape, KeyModifiers.Shift)));
+		Assert.AreEqual("Alt+Enter", formatter.GetDisplayText(new KeyStroke(KeyCode.Enter, KeyModifiers.Alt)), "A key the delegate skips keeps its label.");
+
+		Assert.AreEqual("Ctrl+Esc", new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows).GetDisplayText(new KeyStroke(KeyCode.Escape, KeyModifiers.Control)));
+
+		KeyTextParser parser = german.CreateParser();
+
+		Assert.IsTrue(parser.TryParseStroke("Strg+Leertaste", out KeyStroke stroke));
+		Assert.AreEqual(new KeyStroke(KeyCode.Space, KeyModifiers.Control), stroke);
+		Assert.IsTrue(parser.TryParseStroke("Ctrl+Space", out KeyStroke canonical), "The canonical names are still read.");
+		Assert.AreEqual(stroke, canonical);
+	}
+
+	[TestMethod]
+	public void LocalizedLabels_FollowTheDelegateAtEachRender_SoALanguageSwitchNeedsNoNewProfile()
+	{
+		string language = "en";
+
+		KeyDisplayProfile profile = KeyDisplayProfile.Windows with
+		{
+			ModifierLabelOverride = modifier => modifier == KeyModifiers.Control && language == "de" ? "Strg" : null,
+		};
+
+		var formatter = new DesktopKeyDisplayTextFormatter(profile);
+		var stroke = new KeyStroke(KeyCode.S, KeyModifiers.Control);
+
+		Assert.AreEqual("Ctrl+S", formatter.GetDisplayText(stroke));
+
+		language = "de";
+
+		Assert.AreEqual("Strg+S", formatter.GetDisplayText(stroke));
+	}
+
+	[TestMethod]
+	public void TheLabelDelegates_TakePartInEqualityByReference()
+	{
+		Func<KeyCode, string?> same = _ => null;
+
+		Assert.AreEqual(KeyDisplayProfile.Windows with { KeyLabelOverride = same }, KeyDisplayProfile.Windows with { KeyLabelOverride = same });
+		Assert.AreNotEqual(KeyDisplayProfile.Windows, KeyDisplayProfile.Windows with { KeyLabelOverride = same });
+		Assert.AreEqual("Ctrl", KeyDisplayProfile.Windows.GetModifierLabel(KeyModifiers.Control));
+		Assert.AreEqual(string.Empty, KeyDisplayProfile.Windows.GetModifierLabel(KeyModifiers.Control | KeyModifiers.Shift));
 	}
 
 	[TestMethod]

@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <para>
 /// A default instance carries the canonical neutral labels (<c>Control</c>, <c>Meta</c>, <c>NumPad </c>), and a preset is adjusted
 /// with the <c>with</c>-configuration idiom, for example <c>KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }</c>. Equality compares every member,
-/// including the <see cref="ModifierOrder"/> sequence and the <see cref="KeyTextOverrides"/> entries.
+/// including the <see cref="ModifierOrder"/> sequence and the <see cref="KeyTextOverrides"/> entries; the label delegates compare by reference.
 /// </para>
 /// <para>
 /// A label, a separator and the numeric keypad prefix are never <see langword="null"/>, and an empty string is accepted for each. A text override
@@ -253,11 +253,40 @@ public sealed record KeyDisplayProfile
 		}
 	}
 
+	/// <summary>Returns the text of a key, for a host that localizes the key names, or <see langword="null"/> to keep the built-in text.</summary>
+	/// <remarks>
+	/// <para>
+	/// The formatter asks the delegate each time it renders a key, before <see cref="KeyTextOverrides"/>,
+	/// so a delegate that reads the current language follows a language switch without a new profile. A <see langword="null"/> answer leaves the key
+	/// to the override map and then to its built-in text, and an empty string renders as an empty label. The default is <see langword="null"/>,
+	/// which keeps the US-layout text.
+	/// </para>
+	/// <para>
+	/// The binding service formats its display text when it publishes the bindings, so a language switch shows after the next publish,
+	/// such as <c>IKeyBindingService.ReloadAsync</c>. A <see cref="KeyTextParser"/> reads the labels when it is created.
+	/// </para>
+	/// </remarks>
+	public Func<KeyCode, string?>? KeyLabelOverride { get; init; }
+
+	/// <summary>Returns the text of a modifier, for a host that localizes the modifier names, or <see langword="null"/> to keep the label.</summary>
+	/// <remarks>
+	/// The formatter asks the delegate each time it renders a modifier, before <see cref="ControlLabel"/>, <see cref="ShiftLabel"/>,
+	/// <see cref="AltLabel"/> and <see cref="MetaLabel"/>, so it follows a language switch
+	/// like <see cref="KeyLabelOverride"/> does. The default is <see langword="null"/>.
+	/// </remarks>
+	public Func<KeyModifiers, string?>? ModifierLabelOverride { get; init; }
+
 	/// <summary>Returns the text a single modifier renders as in this profile.</summary>
 	/// <param name="modifier">The modifier to render; exactly one defined flag.</param>
-	/// <returns>The label of the modifier, or an empty string for a value that is no single defined modifier.</returns>
+	/// <returns>
+	/// The answer of <see cref="ModifierLabelOverride"/> when it has one, otherwise the label of the modifier, or an empty string for a value
+	/// that is no single defined modifier.
+	/// </returns>
 	public string GetModifierLabel(KeyModifiers modifier)
 	{
+		if (ModifierLabelOverride?.Invoke(modifier) is { } localized)
+			return localized;
+
 		return modifier switch
 		{
 			KeyModifiers.Control => ControlLabel,
@@ -319,6 +348,8 @@ public sealed record KeyDisplayProfile
 			&& ModifierSeparator == other.ModifierSeparator
 			&& StrokeSeparator == other.StrokeSeparator
 			&& NumPadPrefix == other.NumPadPrefix
+			&& Equals(KeyLabelOverride, other.KeyLabelOverride)
+			&& Equals(ModifierLabelOverride, other.ModifierLabelOverride)
 			&& ValueSequencesEqual(ModifierOrder, other.ModifierOrder)
 			&& ValueDictionariesEqual(KeyTextOverrides, other.KeyTextOverrides);
 	}
@@ -335,6 +366,8 @@ public sealed record KeyDisplayProfile
 		hash.Add(ModifierSeparator);
 		hash.Add(StrokeSeparator);
 		hash.Add(NumPadPrefix);
+		hash.Add(KeyLabelOverride);
+		hash.Add(ModifierLabelOverride);
 
 		foreach (KeyModifiers modifier in ModifierOrder)
 			hash.Add(modifier);

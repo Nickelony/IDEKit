@@ -4,9 +4,10 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// Renders key strokes with the text conventions of a platform, such as <c>Ctrl+Shift+S</c>, <c>Win+S</c>, or the macOS glyph text <c>⇧⌘Z</c>.
 /// </summary>
 /// <remarks>
-/// The text is not localized: the key labels follow the standard US layout and the modifiers follow the <see cref="Profile"/> value.
-/// <see cref="KeyDisplayTextFormatter.Default"/> stays platform-neutral; a host opts in by assigning a formatter over a display profile
-/// to <c>KeyBindingServiceOptions.DisplayTextFormatter</c>.
+/// The key labels follow the standard US layout and the modifiers follow the <see cref="Profile"/> value,
+/// unless the profile carries a <see cref="KeyDisplayProfile.KeyLabelOverride"/> or a <see cref="KeyDisplayProfile.ModifierLabelOverride"/>
+/// that localizes them. <see cref="KeyDisplayTextFormatter.Default"/> stays platform-neutral; a host opts in by assigning a formatter over a display
+/// profile to <c>KeyBindingServiceOptions.DisplayTextFormatter</c>.
 /// </remarks>
 public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 {
@@ -33,6 +34,9 @@ public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 	/// <inheritdoc/>
 	protected override string GetKeyText(KeyCode key)
 	{
+		if (Profile.KeyLabelOverride?.Invoke(key) is { } localized)
+			return localized;
+
 		if (Profile.KeyTextOverrides.TryGetValue(key, out string? text))
 			return text;
 

@@ -311,10 +311,14 @@ Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.CreateParser() -> Nickelony.Tool
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.Equals(Nickelony.Toolkit.KeyBindings.KeyDisplayProfile? other) -> bool
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.GetModifierLabel(Nickelony.Toolkit.KeyBindings.KeyModifiers modifier) -> string!
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.KeyDisplayProfile() -> void
+Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.KeyLabelOverride.get -> System.Func<Nickelony.Toolkit.KeyBindings.KeyCode, string?>?
+Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.KeyLabelOverride.init -> void
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.KeyTextOverrides.get -> System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.KeyBindings.KeyCode, string!>!
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.KeyTextOverrides.init -> void
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.MetaLabel.get -> string!
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.MetaLabel.init -> void
+Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.ModifierLabelOverride.get -> System.Func<Nickelony.Toolkit.KeyBindings.KeyModifiers, string?>?
+Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.ModifierLabelOverride.init -> void
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.ModifierOrder.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyModifiers>!
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.ModifierOrder.init -> void
 Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.ModifierSeparator.get -> string!

@@ -375,6 +375,32 @@ document the values each accepts and how profiles compare. The numeric keypad is
 `KeyDisplayTextFormatter` differ: the formatter renders the member name (`NumPad0`, `Add`), and a profile renders its
 `NumPadPrefix` and the symbol (`NumPad 0`, `NumPad +`).
 
+### Localized labels
+
+The presets render the English labels of the US layout. A host that localizes the key names puts the localization
+behind two delegates of the profile, `KeyLabelOverride` for a key and `ModifierLabelOverride` for a modifier. Each
+answers the text, or `null` to keep the built-in label, and the profile references no localization package:
+
+```csharp
+using Nickelony.Toolkit.KeyBindings;
+using Nickelony.Toolkit.Localization;
+
+KeyDisplayProfile profile = KeyDisplayProfile.ForCurrentPlatform with
+{
+    KeyLabelOverride = key => localizer.TryGetValue($"Keys.{key}", out string? label) ? label : null,
+    ModifierLabelOverride = modifier => localizer.TryGetValue($"Modifiers.{modifier}", out string? label) ? label : null,
+};
+
+var options = new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(profile) };
+```
+
+- **The delegates are asked at each render**, so the same profile follows a language switch. The service formats its
+  display text when it publishes the bindings, so the host calls `ReloadAsync` after `localizer.LoadLanguage`, and the
+  shortcut text refreshes with a `BindingsChanged` for all commands.
+- **A key or a modifier the localizer lacks keeps the built-in label** when the delegate answers `null`, so a language
+  can translate only the keys that differ.
+- **The default keeps the US labels**, because the delegates are `null` unless the host sets them.
+
 The same modifiers are named differently by each platform:
 
 | Modifier | `KeyModifiers` | Windows / Linux preset | macOS preset |

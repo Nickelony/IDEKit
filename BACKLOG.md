@@ -1671,15 +1671,6 @@ Measure it with `KeyBindingDispatchBenchmarks` before changing a path this small
 A proposal builds a full candidate snapshot and rebuilds the whole map set to answer a question; a structural pre-check could short-circuit
 the common "the chord is free" case. Measure the dry run on a large catalog with `KeyBindingServiceBenchmarks` before changing it.
 
-### KEYS-22 - Localized display text
-**P3 · feature**
-
-The desktop formatter is explicitly US-layout and non-localized, so a host that needs localized text supplies
-its own `IKeyDisplayTextFormatter` until the core offers localization. `KeyDisplayProfile` already
-relabels single keys through `KeyTextOverrides` and the modifiers through its label properties, so the open
-item is localizing the built-in labels. Localized labels change the text a host shows, so they come behind an
-opt-in option, and the default keeps the US-layout labels.
-
 ## Nickelony.Toolkit.Subprocess
 
 ### PROC-1 - Descendant lifetime binding on POSIX
