@@ -993,11 +993,11 @@ Nickelony.CodeKit.Editor.Diff.MergeResolution.AcceptBoth = 2 -> Nickelony.CodeKi
 Nickelony.CodeKit.Editor.Diff.MergeResolution.AcceptCurrent = 0 -> Nickelony.CodeKit.Editor.Diff.MergeResolution
 Nickelony.CodeKit.Editor.Diff.MergeResolution.AcceptIncoming = 1 -> Nickelony.CodeKit.Editor.Diff.MergeResolution
 Nickelony.CodeKit.Editor.Diff.MergeResolution.Ignore = 3 -> Nickelony.CodeKit.Editor.Diff.MergeResolution
-Nickelony.CodeKit.Editor.Diff.MergeResolutionChangedEventArgs
-Nickelony.CodeKit.Editor.Diff.MergeResolutionChangedEventArgs.IsResolved.get -> bool
-Nickelony.CodeKit.Editor.Diff.MergeResolutionChangedEventArgs.MergeResolutionChangedEventArgs(Nickelony.Toolkit.TextDiff.MergeResult! result) -> void
-Nickelony.CodeKit.Editor.Diff.MergeResolutionChangedEventArgs.Result.get -> Nickelony.Toolkit.TextDiff.MergeResult!
-Nickelony.CodeKit.Editor.Diff.MergeResolutionChangedEventArgs.UnresolvedCount.get -> int
+Nickelony.CodeKit.Editor.Diff.ResolutionChangedEventArgs
+Nickelony.CodeKit.Editor.Diff.ResolutionChangedEventArgs.IsResolved.get -> bool
+Nickelony.CodeKit.Editor.Diff.ResolutionChangedEventArgs.ResolutionChangedEventArgs(Nickelony.Toolkit.TextDiff.MergeResult! result) -> void
+Nickelony.CodeKit.Editor.Diff.ResolutionChangedEventArgs.Result.get -> Nickelony.Toolkit.TextDiff.MergeResult!
+Nickelony.CodeKit.Editor.Diff.ResolutionChangedEventArgs.UnresolvedCount.get -> int
 Nickelony.CodeKit.Editor.Diff.MergeSession
 Nickelony.CodeKit.Editor.Diff.MergeSession.ApplyChange(int offset, int removedLength, int insertedLength, System.Func<Nickelony.CodeKit.Text.TextRange, string!>! readText) -> bool
 Nickelony.CodeKit.Editor.Diff.MergeSession.FindConflictAt(int offset) -> int

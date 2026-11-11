@@ -3,6 +3,7 @@ using Nickelony.Toolkit.TextDiff;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Threading;
+using AvaloniaEdit.Highlighting;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
@@ -12,6 +13,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 #else
 using System.Windows;
 using System.Windows.Threading;
+using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
@@ -164,6 +166,40 @@ public abstract class DiffPanelTestsBase
 		panel.IsModifiedReadOnly = true;
 
 		Assert.IsTrue(panel.ModifiedEditor.IsReadOnly);
+	}
+
+	[TestMethod]
+	public void SyntaxHighlighting_SetsEveryEditorOfThePanel_InOneCall()
+	{
+		DiffPanel panel = CreatePanel();
+		IHighlightingDefinition? definition = HighlightingManager.Instance.GetDefinition("C#");
+
+		Assert.IsNotNull(definition);
+
+		panel.SyntaxHighlighting = definition;
+
+		Assert.AreSame(definition, panel.SyntaxHighlighting);
+		Assert.AreSame(definition, panel.OriginalEditor.SyntaxHighlighting);
+		Assert.AreSame(definition, panel.ModifiedEditor.SyntaxHighlighting);
+		Assert.AreSame(definition, panel.InlineEditor.SyntaxHighlighting);
+
+		panel.SyntaxHighlighting = null;
+
+		Assert.IsNull(panel.OriginalEditor.SyntaxHighlighting);
+		Assert.IsNull(panel.InlineEditor.SyntaxHighlighting);
+	}
+
+	[TestMethod]
+	public void ConfigureEditors_RunsTheActionOnEveryEditorOnce()
+	{
+		var panel = new DiffPanel();
+		var seen = new List<object>();
+
+		panel.ConfigureEditors(editor => seen.Add(editor));
+
+		Assert.HasCount(3, seen);
+		CollectionAssert.AreEquivalent(new object[] { panel.OriginalEditor, panel.ModifiedEditor, panel.InlineEditor }, seen);
+		Assert.Throws<ArgumentNullException>(() => panel.ConfigureEditors(null!));
 	}
 
 	[TestMethod]

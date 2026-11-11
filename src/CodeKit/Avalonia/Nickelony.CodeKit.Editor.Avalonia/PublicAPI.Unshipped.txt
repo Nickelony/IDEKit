@@ -455,3 +455,45 @@ Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.OverviewViewportBru
 override Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.MeasureOverride(Avalonia.Size availableSize) -> Avalonia.Size
 override Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.Render(Avalonia.Media.DrawingContext! context) -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ClearTracks() -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.ConfigureEditors(System.Action<AvaloniaEdit.TextEditor!>! configure) -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.SyntaxHighlighting.get -> AvaloniaEdit.Highlighting.IHighlightingDefinition?
+Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.SyntaxHighlighting.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.ConflictLineBrush.get -> Avalonia.Media.IBrush!
+Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.ConflictLineBrush.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.ResolvedLineBrush.get -> Avalonia.Media.IBrush!
+Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.ResolvedLineBrush.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.BaseEditor.get -> AvaloniaEdit.TextEditor!
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.BaseTitle.get -> string!
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.BaseTitle.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ConfigureEditors(System.Action<AvaloniaEdit.TextEditor!>! configure) -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ConflictAtCaret.get -> Nickelony.Toolkit.TextDiff.MergeSegment?
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.CurrentEditor.get -> AvaloniaEdit.TextEditor!
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.CurrentTitle.get -> string!
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.CurrentTitle.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.DiffTheme.get -> Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme!
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.DiffTheme.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.GetState(Nickelony.Toolkit.TextDiff.MergeSegment! conflict) -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.GoToNextConflict() -> bool
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.GoToPreviousConflict() -> bool
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.IncomingEditor.get -> AvaloniaEdit.TextEditor!
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.IncomingTitle.get -> string!
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.IncomingTitle.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.IsResolved.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.Load(Nickelony.Toolkit.TextDiff.MergeResult! result) -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.Load(string! baseText, string! currentText, string! incomingText) -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.MergePanel() -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ResolutionChanged -> System.EventHandler<Nickelony.CodeKit.Editor.Diff.ResolutionChangedEventArgs!>?
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.Resolve(Nickelony.Toolkit.TextDiff.MergeSegment! conflict, Nickelony.CodeKit.Editor.Diff.MergeResolution resolution) -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ResolveAtCaret(Nickelony.CodeKit.Editor.Diff.MergeResolution resolution) -> bool
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.Result.get -> Nickelony.Toolkit.TextDiff.MergeResult!
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ResultEditor.get -> AvaloniaEdit.TextEditor!
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ResultText.get -> string!
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ResultTextChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ResultTitle.get -> string!
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ResultTitle.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ShowBase.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ShowBase.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.SyntaxHighlighting.get -> AvaloniaEdit.Highlighting.IHighlightingDefinition?
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.SyntaxHighlighting.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.UnresolvedCount.get -> int

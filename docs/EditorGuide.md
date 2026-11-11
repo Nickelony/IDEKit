@@ -376,11 +376,55 @@ panel.Layout = DiffLayoutMode.Inline;
 - **Inline layout is read-only.** `InlineDiffDocumentBuilder` builds the unified text, with the removed lines of each
   hunk above the added lines, and `InlineDiffLine` says which line of which text each row shows. The user edits in the
   side-by-side layout.
-- **The panel configures its editors for the diff only.** The host sets syntax highlighting, fonts and other options on
-  `OriginalEditor`, `ModifiedEditor` and `InlineEditor`.
+- **The panel configures its editors for the diff only.** `SyntaxHighlighting` sets the highlighting definition of
+  `OriginalEditor`, `ModifiedEditor` and `InlineEditor` in one assignment, and `ConfigureEditors` runs one action on
+  each of them for the font, the options or a highlighting that is not a definition, such as a TextMate session.
 
 The change markers of an ordinary editor are not part of the panel: `UnsavedChangesTracker` marks the lines that differ
 from the saved text with the same line diff, and `ChangeMarkerMargin` draws them.
+
+## Merge view
+
+`MergePanel` of the same two packages merges two edits of one base text, the way the merge editor of Visual Studio
+Code does. The incoming side and the current side sit above, the base joins them on request, and the result sits
+below:
+
+```csharp
+var panel = new MergePanel { ShowBase = true };
+panel.Load(baseText, currentText, incomingText); // current is "ours", incoming is "theirs"
+
+panel.ResolutionChanged += (_, e) => saveButton.IsEnabled = e.IsResolved;
+
+panel.GoToNextConflict();
+panel.ResolveAtCaret(MergeResolution.AcceptBoth);
+string merged = panel.ResultText;
+```
+
+- **The result is an ordinary editor.** It starts with the merged text, and a conflict that has no decision shows
+  the conflict markers of a text merge. `ResultText` is exactly what the editor shows, so a host that saves while
+  conflicts remain saves a file with markers.
+- **Four actions settle a conflict.** `Resolve` takes a `MergeResolution`: accept current, accept incoming, accept
+  both (current first), or ignore, which writes the base lines. Each is one undo step of the result editor. A
+  gutter icon beside a conflict in the incoming or current editor accepts that side, and `ResolveAtCaret` acts on
+  the conflict that holds the caret of the result.
+- **A manual edit marks the conflict edited.** `MergeSession` follows every change of the result text, so a change
+  that touches a conflict makes its state `Edited` and counts it as resolved, and a change or an undo that
+  restores a rendering the panel knows restores that state. A change outside every conflict settles nothing.
+- **The host reads the state, not the editors.** `UnresolvedCount` and `IsResolved` describe the conflicts,
+  `GetState` tells how one stands, and `ResolutionChanged` carries the `MergeResult` with its decisions each time
+  a state changes. `ResultTextChanged` follows every change of the text.
+- **Navigation skips settled conflicts.** `GoToNextConflict` and `GoToPreviousConflict` move the caret of the
+  result to the next or previous conflict that has no decision, wrap around the text, scroll the other editors to
+  the same conflict, and return `false` once every conflict has a decision.
+- **Tints match the diff view.** The current and incoming editors tint the lines and words that each side changed
+  against the base, and every conflict is tinted by whether it has a decision. `DiffTheme` holds the brushes.
+- **The same hooks as the diff view.** `SyntaxHighlighting` and `ConfigureEditors` reach every editor of the
+  panel, and the titles above the editors are properties.
+
+The engine-free `MergeSession` in `Nickelony.CodeKit.Editor.Diff` holds the logic of the panel and has no editor,
+so a host with another control drives it the same way: show `InitialText`, apply the `DiffEdit` that `Resolve`
+returns, and report every other change to `ApplyChange`. The conflicts themselves come from
+[`Nickelony.Toolkit.TextDiff`](TextDiffGuide.md#merge-two-edits).
 
 ## Deliberate trade-offs
 

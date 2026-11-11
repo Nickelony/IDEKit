@@ -1,4 +1,5 @@
 using System.IO;
+using Nickelony.Toolkit.TextDiff;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -23,6 +24,26 @@ public sealed class SampleFilesTests
 		Assert.IsTrue(File.Exists(files.CSharpPath));
 		Assert.Contains("<Project Sdk=\"Microsoft.NET.Sdk\">", project);
 		Assert.Contains("<TargetFramework>net" + Environment.Version.Major + ".0</TargetFramework>", project);
+	}
+
+	[TestMethod]
+	public void Constructor_WritesThreeVersionsOfOneTextThatMergeIntoTwoConflicts()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		var files = new SampleFiles(directory.Path);
+		string folder = Path.Combine(files.Root, "merge");
+
+		MergeResult merged = ThreeWayMerger.Merge(
+			File.ReadAllText(Path.Combine(folder, "base.txt")),
+			File.ReadAllText(Path.Combine(folder, "current.txt")),
+			File.ReadAllText(Path.Combine(folder, "incoming.txt"))
+		);
+
+		Assert.HasCount(2, merged.Conflicts);
+		Assert.IsTrue(merged.Segments.Any(segment => segment.Kind == MergeSegmentKind.ChangedByOurs));
+		Assert.IsTrue(merged.Segments.Any(segment => segment.Kind == MergeSegmentKind.ChangedByTheirs));
+		Assert.IsTrue(merged.Segments.Any(segment => segment.Kind == MergeSegmentKind.ChangedByBoth));
 	}
 
 	[TestMethod]

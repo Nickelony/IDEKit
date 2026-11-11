@@ -745,11 +745,40 @@ internal sealed class SampleWindow : Window
 		menu.Items.Add(new Separator());
 		menu.Items.Add(CreateMenuItem("Select for compar_e", SelectForCompare));
 		menu.Items.Add(CreateMenuItem("Compare with se_lected", CompareWithSelected));
+		menu.Items.Add(new Separator());
+		menu.Items.Add(CreateMenuItem("Merge: pick as _base", () => PickForMerge("base", path => _mergeBase = path)));
+		menu.Items.Add(CreateMenuItem("Merge: pick as curren_t", () => PickForMerge("current", path => _mergeCurrent = path)));
+		menu.Items.Add(CreateMenuItem("Merge: pick as inco_ming", () => PickForMerge("incoming", path => _mergeIncoming = path)));
+		menu.Items.Add(CreateMenuItem("Merge the pi_cked files", MergePicked));
 
 		return menu;
 	}
 
 	private string? SelectedEntry() => Workbench.Explorer.SelectedPath;
+
+	private string? _mergeBase;
+	private string? _mergeCurrent;
+	private string? _mergeIncoming;
+
+	private void PickForMerge(string role, Action<string> pick)
+	{
+		if (SelectedEntry() is { } path && File.Exists(path))
+		{
+			pick(path);
+			Workbench.StatusBar.Report($"Picked {Path.GetFileName(path)} as the {role} of a merge.");
+		}
+	}
+
+	private void MergePicked()
+	{
+		if (_mergeBase is not { } baseFile || _mergeCurrent is not { } currentFile || _mergeIncoming is not { } incomingFile)
+		{
+			Workbench.StatusBar.Report("Pick a base, a current and an incoming file first.");
+			return;
+		}
+
+		new SampleMergeWindow(title: $"Merge {Path.GetFileName(currentFile)} and {Path.GetFileName(incomingFile)}", baseFile, currentFile, incomingFile).Show(this);
+	}
 
 	private string? _compareAnchor;
 

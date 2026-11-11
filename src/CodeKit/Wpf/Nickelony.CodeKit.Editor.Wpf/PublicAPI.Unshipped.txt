@@ -455,3 +455,45 @@ Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewViewportBrush.in
 override Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.MeasureOverride(System.Windows.Size availableSize) -> System.Windows.Size
 override Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ClearTracks() -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.ConfigureEditors(System.Action<ICSharpCode.AvalonEdit.TextEditor!>! configure) -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.SyntaxHighlighting.get -> ICSharpCode.AvalonEdit.Highlighting.IHighlightingDefinition?
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.SyntaxHighlighting.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ConflictLineBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ConflictLineBrush.init -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ResolvedLineBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ResolvedLineBrush.init -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.BaseEditor.get -> ICSharpCode.AvalonEdit.TextEditor!
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.BaseTitle.get -> string!
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.BaseTitle.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ConfigureEditors(System.Action<ICSharpCode.AvalonEdit.TextEditor!>! configure) -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ConflictAtCaret.get -> Nickelony.Toolkit.TextDiff.MergeSegment?
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.CurrentEditor.get -> ICSharpCode.AvalonEdit.TextEditor!
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.CurrentTitle.get -> string!
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.CurrentTitle.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.DiffTheme.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme!
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.DiffTheme.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.GetState(Nickelony.Toolkit.TextDiff.MergeSegment! conflict) -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.GoToNextConflict() -> bool
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.GoToPreviousConflict() -> bool
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.IncomingEditor.get -> ICSharpCode.AvalonEdit.TextEditor!
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.IncomingTitle.get -> string!
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.IncomingTitle.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.IsResolved.get -> bool
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.Load(Nickelony.Toolkit.TextDiff.MergeResult! result) -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.Load(string! baseText, string! currentText, string! incomingText) -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.MergePanel() -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ResolutionChanged -> System.EventHandler<Nickelony.CodeKit.Editor.Diff.ResolutionChangedEventArgs!>?
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.Resolve(Nickelony.Toolkit.TextDiff.MergeSegment! conflict, Nickelony.CodeKit.Editor.Diff.MergeResolution resolution) -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ResolveAtCaret(Nickelony.CodeKit.Editor.Diff.MergeResolution resolution) -> bool
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.Result.get -> Nickelony.Toolkit.TextDiff.MergeResult!
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ResultEditor.get -> ICSharpCode.AvalonEdit.TextEditor!
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ResultText.get -> string!
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ResultTextChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ResultTitle.get -> string!
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ResultTitle.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ShowBase.get -> bool
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ShowBase.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.SyntaxHighlighting.get -> ICSharpCode.AvalonEdit.Highlighting.IHighlightingDefinition?
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.SyntaxHighlighting.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.UnresolvedCount.get -> int

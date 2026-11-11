@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextDiff;
 
-namespace Nickelony.CodeKit.Editor.Tests.Diff;
+namespace Nickelony.CodeKit.Editor.Tests;
 
 [TestClass]
 public sealed class MergeSessionTests
@@ -30,7 +30,7 @@ public sealed class MergeSessionTests
 		internal bool Replace(int offset, int length, string newText)
 		{
 			Text = Text[..offset] + newText + Text[(offset + length)..];
-			return Session.ApplyChange(offset, length, newText.Length, range => Text.Substring(range.Offset, range.Length));
+			return Session.ApplyChange(offset, removedLength: length, insertedLength: newText.Length, readText: range => Text.Substring(range.Offset, range.Length));
 		}
 
 		internal void Resolve(int segmentIndex, MergeResolution resolution)
@@ -91,6 +91,7 @@ public sealed class MergeSessionTests
 	public void Resolve_WritesTheLinesOfTheResolution_AndMovesTheRegionsBehindIt(MergeResolution resolution, string lines, MergeConflictState state)
 	{
 		var document = new FakeDocument(CreateSession());
+
 		int first = document.Session.Result.Conflicts[0].Index;
 		int second = document.Session.Result.Conflicts[1].Index;
 
@@ -126,6 +127,7 @@ public sealed class MergeSessionTests
 	public void ApplyChange_TypingInsideAnOpenConflict_MakesItEdited_AndKeepsTheOtherConflictsAlone()
 	{
 		var document = new FakeDocument(CreateSession());
+
 		int first = document.Session.Result.Conflicts[0].Index;
 		int second = document.Session.Result.Conflicts[1].Index;
 
@@ -166,6 +168,7 @@ public sealed class MergeSessionTests
 		Assert.AreEqual(MergeConflictState.Both, document.Session.GetState(first));
 
 		document.Replace(offset: 2, length: "X\nP\n".Length, newText: FirstMarkers);
+
 		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(first));
 		Assert.AreEqual(document.Session.InitialText, document.Text);
 	}
@@ -189,6 +192,7 @@ public sealed class MergeSessionTests
 	public void ApplyChange_AnEditOutsideEveryConflict_MovesTheRegionsAndSettlesNothing()
 	{
 		var document = new FakeDocument(CreateSession());
+
 		int first = document.Session.Result.Conflicts[0].Index;
 		int second = document.Session.Result.Conflicts[1].Index;
 
@@ -204,6 +208,7 @@ public sealed class MergeSessionTests
 	public void ApplyChange_ADeletionAcrossTwoConflicts_EditsBoth()
 	{
 		var document = new FakeDocument(CreateSession());
+
 		int first = document.Session.Result.Conflicts[0].Index;
 		int second = document.Session.Result.Conflicts[1].Index;
 
@@ -234,6 +239,7 @@ public sealed class MergeSessionTests
 	public void FindNextUnresolved_StepsDownTheOpenConflicts_AndWrapsAround()
 	{
 		MergeSession session = CreateSession();
+
 		int first = session.Result.Conflicts[0].Index;
 		int second = session.Result.Conflicts[1].Index;
 
@@ -247,6 +253,7 @@ public sealed class MergeSessionTests
 	public void FindPreviousUnresolved_StepsUpTheOpenConflicts_AndWrapsAround()
 	{
 		MergeSession session = CreateSession();
+
 		int first = session.Result.Conflicts[0].Index;
 		int second = session.Result.Conflicts[1].Index;
 
@@ -260,6 +267,7 @@ public sealed class MergeSessionTests
 	public void FindNextAndPreviousUnresolved_SkipSettledConflicts_AndReportNoneWhenAllAreSettled()
 	{
 		var document = new FakeDocument(CreateSession());
+
 		int first = document.Session.Result.Conflicts[0].Index;
 		int second = document.Session.Result.Conflicts[1].Index;
 
@@ -304,8 +312,8 @@ public sealed class MergeSessionTests
 		MergeSession session = CreateSession();
 
 		Assert.Throws<ArgumentNullException>(() => new MergeSession(null!));
-		Assert.Throws<ArgumentNullException>(() => session.ApplyChange(0, 0, 0, null!));
-		Assert.Throws<ArgumentOutOfRangeException>(() => session.ApplyChange(-1, 0, 0, _ => string.Empty));
+		Assert.Throws<ArgumentNullException>(() => session.ApplyChange(offset: 0, removedLength: 0, insertedLength: 0, readText: null!));
+		Assert.Throws<ArgumentOutOfRangeException>(() => session.ApplyChange(offset: -1, removedLength: 0, insertedLength: 0, readText: _ => string.Empty));
 		Assert.Throws<ArgumentOutOfRangeException>(() => session.Resolve(0, MergeResolution.AcceptCurrent));
 		Assert.Throws<ArgumentOutOfRangeException>(() => session.Resolve(session.Result.Conflicts[0].Index, (MergeResolution)99));
 		Assert.Throws<ArgumentOutOfRangeException>(() => session.Reopen(99));
@@ -316,18 +324,18 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void MergeResolutionChangedEventArgs_ReportTheCountOfOpenConflicts()
+	public void ResolutionChangedEventArgs_ReportTheCountOfOpenConflicts()
 	{
 		MergeResult merged = ThreeWayMerger.Merge(Base, Ours, Theirs);
 
-		var open = new MergeResolutionChangedEventArgs(merged);
-		var settled = new MergeResolutionChangedEventArgs(merged.DecideAll(MergeDecision.Ours));
+		var open = new ResolutionChangedEventArgs(merged);
+		var settled = new ResolutionChangedEventArgs(merged.DecideAll(MergeDecision.Ours));
 
 		Assert.AreEqual(2, open.UnresolvedCount);
 		Assert.IsFalse(open.IsResolved);
 		Assert.AreEqual(0, settled.UnresolvedCount);
 		Assert.IsTrue(settled.IsResolved);
 		Assert.AreSame(merged, open.Result);
-		Assert.Throws<ArgumentNullException>(() => new MergeResolutionChangedEventArgs(null!));
+		Assert.Throws<ArgumentNullException>(() => new ResolutionChangedEventArgs(null!));
 	}
 }

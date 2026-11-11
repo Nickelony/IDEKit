@@ -146,6 +146,56 @@ internal sealed class SampleFiles
 		End Module
 		""";
 
+	// Three versions of one text for the merge view: both sides changed the version and one highlight to different text, which makes two
+	// conflicts, and each side also changed lines the other left alone.
+	private const string MergeBaseTemplate = """
+		Release notes
+		Version: 1.0
+		Product: Sample
+		Status: draft
+		Platform: any
+		Owner: nobody
+
+		Highlights
+		- fast start
+		- small download
+		- plain text
+
+		Contact: nobody at example dot com
+		""";
+
+	private const string MergeCurrentTemplate = """
+		Release notes
+		Version: 1.1
+		Product: Sample
+		Status: draft
+		Platform: any
+		Owner: Alex
+
+		Highlights
+		- fast start
+		- small installer
+		- plain text
+
+		Contact: alex at example dot com
+		""";
+
+	private const string MergeIncomingTemplate = """
+		Release notes
+		Version: 2.0
+		Product: Sample
+		Status: released
+		Platform: any
+		Owner: nobody
+
+		Highlights
+		- fast start
+		- tiny download
+		- plain text
+
+		Contact: alex at example dot com
+		""";
+
 	// Roslyn reads a source file that no project contains as a loose script, which gets syntax errors and no compiler errors, so the starter files
 	// include the project that makes Sample.cs a part of a compilation.
 	private static string CSharpProjectTemplate()
@@ -182,6 +232,7 @@ internal sealed class SampleFiles
 			return;
 
 		Directory.CreateDirectory(Path.Combine(Root, "lib"));
+		Directory.CreateDirectory(Path.Combine(Root, "merge"));
 
 		WriteWhenMissing(LuaPath, LuaTemplate);
 		WriteWhenMissing(Path.Combine(Root, "lib", "util.lua"), UtilTemplate);
@@ -190,6 +241,9 @@ internal sealed class SampleFiles
 		WriteWhenMissing(CSharpPath, CSharpTemplate);
 		WriteWhenMissing(Path.Combine(Root, CSharpProjectFileName), CSharpProjectTemplate());
 		WriteWhenMissing(VisualBasicPath, VisualBasicTemplate);
+		WriteWhenMissing(Path.Combine(Root, "merge", "base.txt"), MergeBaseTemplate);
+		WriteWhenMissing(Path.Combine(Root, "merge", "current.txt"), MergeCurrentTemplate);
+		WriteWhenMissing(Path.Combine(Root, "merge", "incoming.txt"), MergeIncomingTemplate);
 	}
 
 	internal string Root { get; }

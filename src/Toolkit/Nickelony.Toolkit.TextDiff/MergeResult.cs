@@ -55,6 +55,7 @@ public sealed class MergeResult
 	public MergeResult Decide(int segmentIndex, MergeDecision decision)
 	{
 		ArgumentNullException.ThrowIfNull(decision);
+
 		ThrowUnlessConflict(segmentIndex);
 
 		var decisions = Decisions.ToDictionary(pair => pair.Key, pair => pair.Value);
@@ -75,7 +76,7 @@ public sealed class MergeResult
 
 		var decisions = Decisions.Where(pair => pair.Key != segmentIndex).ToFrozenDictionary();
 
-		return new MergeResult(Segments, decisions: decisions, lineTerminator: _lineTerminator, HitTimeout);
+		return new MergeResult(Segments, decisions, lineTerminator: _lineTerminator, HitTimeout);
 	}
 
 	/// <summary>Returns a result in which <paramref name="decision"/> settles every conflict, whether it had a decision or not.</summary>

@@ -3,11 +3,11 @@ using Nickelony.Toolkit.TextDiff;
 namespace Nickelony.CodeKit.Editor.Diff;
 
 /// <summary>Carries the merge that a merge view holds after a conflict was settled, edited or reopened.</summary>
-public sealed class MergeResolutionChangedEventArgs : EventArgs
+public sealed class ResolutionChangedEventArgs : EventArgs
 {
 	/// <param name="result">The merge with the decisions taken so far.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
-	public MergeResolutionChangedEventArgs(MergeResult result)
+	public ResolutionChangedEventArgs(MergeResult result)
 	{
 		ArgumentNullException.ThrowIfNull(result);
 		Result = result;

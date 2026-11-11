@@ -248,6 +248,7 @@ public sealed class MergeSession
 	public bool ApplyChange(int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
 		ArgumentNullException.ThrowIfNull(readText);
+
 		ArgumentOutOfRangeException.ThrowIfNegative(offset);
 		ArgumentOutOfRangeException.ThrowIfNegative(removedLength);
 		ArgumentOutOfRangeException.ThrowIfNegative(insertedLength);
@@ -303,13 +304,15 @@ public sealed class MergeSession
 
 	private static string Join(IReadOnlyList<string> lines) => lines.Count == 1 ? lines[0] : string.Concat(lines);
 
-	private static IReadOnlyList<string> GetSideLines(MergeSegment segment, MergeSide side) =>
-		side switch
+	private static IReadOnlyList<string> GetSideLines(MergeSegment segment, MergeSide side)
+	{
+		return side switch
 		{
 			MergeSide.Base => segment.BaseLines,
 			MergeSide.Current => segment.OurLines,
 			_ => segment.TheirLines,
 		};
+	}
 
 	private static MergeDecision CreateEdit(string text)
 	{

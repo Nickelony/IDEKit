@@ -7,9 +7,9 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Highlighting;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
-using Element = Avalonia.Controls.Control;
 #else
 using System.Windows;
 using System.Windows.Controls;
@@ -17,9 +17,9 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
-using Element = System.Windows.UIElement;
 #endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
@@ -41,9 +41,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// The two editors scroll together by the line mapping of the diff.
 /// </para>
 /// <para>
-/// A revert or a stage is one change of the document, so one undo step undoes it. The panel configures
-/// its editors only for the diff, so a host sets the syntax highlighting, the font and the other editor options on <see cref="OriginalEditor"/>,
-/// <see cref="ModifiedEditor"/> and <see cref="InlineEditor"/>.
+/// A revert or a stage is one change of the document, so one undo step undoes it. The panel configures its editors only for the diff,
+/// so a host sets the syntax highlighting of all of them with <see cref="SyntaxHighlighting"/> and the font and the other editor options
+/// with <see cref="ConfigureEditors"/>.
 /// </para>
 /// </remarks>
 public sealed class DiffPanel : Grid
@@ -78,9 +78,9 @@ public sealed class DiffPanel : Grid
 	/// <summary>Creates a panel that shows two empty texts.</summary>
 	public DiffPanel()
 	{
-		ConfigureEditor(_originalEditor, isReadOnly: true);
-		ConfigureEditor(_modifiedEditor, isReadOnly: false);
-		ConfigureEditor(_inlineEditor, isReadOnly: true);
+		DiffEditorOperations.Configure(_originalEditor, isReadOnly: true);
+		DiffEditorOperations.Configure(_modifiedEditor, isReadOnly: false);
+		DiffEditorOperations.Configure(_inlineEditor, isReadOnly: true);
 
 		_originalRenderer = AttachRenderer(_originalEditor);
 		_modifiedRenderer = AttachRenderer(_modifiedEditor);
@@ -212,6 +212,38 @@ public sealed class DiffPanel : Grid
 		}
 	}
 
+	/// <summary>The syntax highlighting of <see cref="OriginalEditor"/>, <see cref="ModifiedEditor"/> and <see cref="InlineEditor"/>.</summary>
+	/// <remarks>
+	/// Assigning it sets the highlighting of every editor of the panel. A highlighting that is not a definition, such as a TextMate session,
+	/// is installed with <see cref="ConfigureEditors"/>.
+	/// </remarks>
+	public IHighlightingDefinition? SyntaxHighlighting
+	{
+		get => _modifiedEditor.SyntaxHighlighting;
+		set
+		{
+			_originalEditor.SyntaxHighlighting = value;
+			_modifiedEditor.SyntaxHighlighting = value;
+			_inlineEditor.SyntaxHighlighting = value;
+		}
+	}
+
+	/// <summary>Runs an action once for each of <see cref="OriginalEditor"/>, <see cref="ModifiedEditor"/> and <see cref="InlineEditor"/>.</summary>
+	/// <param name="configure">Sets the font, the options or the highlighting of the editor it receives.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The documents of the editors stay the same for the life of the panel, so a highlighting that binds to a document survives
+	/// <see cref="OriginalText"/> and <see cref="ModifiedText"/> assignments.
+	/// </remarks>
+	public void ConfigureEditors(Action<TextEditor> configure)
+	{
+		ArgumentNullException.ThrowIfNull(configure);
+
+		configure(_originalEditor);
+		configure(_modifiedEditor);
+		configure(_inlineEditor);
+	}
+
 	/// <summary>Computes the diff now and repaints, instead of after the pause that follows an edit.</summary>
 	public void Refresh()
 	{
@@ -278,13 +310,6 @@ public sealed class DiffPanel : Grid
 	/// <returns><see langword="true"/> when a hunk precedes the caret; otherwise, <see langword="false"/>.</returns>
 	public bool GoToPreviousChange() => MoveToChange(forward: false);
 
-	private static void ConfigureEditor(TextEditor editor, bool isReadOnly)
-	{
-		editor.Document = new TextDocument();
-		editor.IsReadOnly = isReadOnly;
-		editor.ShowLineNumbers = true;
-	}
-
 	private static DiffHighlightRenderer AttachRenderer(TextEditor editor)
 	{
 		var renderer = new DiffHighlightRenderer(editor.TextArea.TextView);
@@ -293,19 +318,9 @@ public sealed class DiffPanel : Grid
 		return renderer;
 	}
 
-	private static void SetVisible(Element element, bool isVisible) =>
-#if AVALONIAEDIT
-		element.IsVisible = isVisible;
-#else
-		element.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
-#endif
-
 	private void ReplaceText(TextEditor editor, string text)
 	{
-		editor.Document.Text = text;
-		editor.Document.UndoStack.ClearAll();
-		editor.TextArea.Caret.Offset = 0;
-
+		DiffEditorOperations.ReplaceText(editor, text);
 		Refresh();
 	}
 
@@ -339,10 +354,10 @@ public sealed class DiffPanel : Grid
 	{
 		bool isInline = _layout == DiffLayoutMode.Inline;
 
-		SetVisible(_originalEditor, !isInline);
-		SetVisible(_splitter, !isInline);
-		SetVisible(_modifiedEditor, !isInline);
-		SetVisible(_inlineEditor, isInline);
+		DiffEditorOperations.SetVisible(_originalEditor, !isInline);
+		DiffEditorOperations.SetVisible(_splitter, !isInline);
+		DiffEditorOperations.SetVisible(_modifiedEditor, !isInline);
+		DiffEditorOperations.SetVisible(_inlineEditor, isInline);
 
 		if (isInline)
 			ShowInlineDocument();

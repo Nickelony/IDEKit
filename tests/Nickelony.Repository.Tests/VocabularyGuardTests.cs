@@ -49,6 +49,14 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
+
+			.. Nouns(
+				"The parts of a three-way merge view, named as a merge editor names them: the side of a merge, the lines a conflict occupies and what is done to a conflict.",
+				"Region",
+				"Resolution",
+				"Side"
+			),
+
 			.. Nouns("The editor term for the changes a rename shows before the edit applies, which no suffix of the table names.", "Preview"),
 
 			.. Nouns(
