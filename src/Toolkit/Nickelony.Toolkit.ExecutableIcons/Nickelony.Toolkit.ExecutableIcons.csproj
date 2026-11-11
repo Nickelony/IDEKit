@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Reads and replaces the application icon of a Windows executable in managed code on any platform, with no System.Drawing.Common reference: the icon images come back as the bytes of an ICO file, and a replacement rewrites the resource section of the PE image.</Description>
+		<PackageTags>icon;ico;pe;executable;resources;windows;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.AtomicFiles\Nickelony.Toolkit.AtomicFiles.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.ExecutableIcons.Tests" />
+	</ItemGroup>
+</Project>

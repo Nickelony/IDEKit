@@ -1,0 +1,152 @@
+namespace Nickelony.Toolkit.FileAssociation;
+
+/// <summary>Describes the association of one file extension with an application.</summary>
+/// <remarks>
+/// <para>
+/// Every platform reads the same fields, so a host fills one request and passes it to <see cref="FileAssociationService"/> everywhere. The extension,
+/// the executable and the description are required. A string that ends up in a registry value, a desktop entry or a property list rejects
+/// a control character, so a description cannot add a line to a file.
+/// </para>
+/// <para>
+/// <see cref="IconPath"/> names the icon of the files on Windows, and the icon of the application entry on Linux, where the file manager picks a file
+/// icon from the icon theme.
+/// </para>
+/// </remarks>
+public sealed record FileAssociationRequest
+{
+	private const int MaxExtensionLength = 32;
+	private const int MaxIdentifierLength = 64;
+
+	private readonly string _extension = string.Empty;
+	private readonly string _openWith = string.Empty;
+	private readonly string _description = string.Empty;
+
+	private readonly string? _iconPath;
+	private readonly string? _identifier;
+
+	/// <summary>The extension with its leading dot, such as <c>.prj2</c>.</summary>
+	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The value lacks the leading dot, is longer than 32 characters, or holds a character other than a letter, a digit, <c>_</c>, <c>-</c>,
+	/// <c>+</c> or <c>~</c> after the dot.
+	/// </exception>
+	public required string Extension
+	{
+		get => _extension;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value, nameof(Extension));
+			_extension = ValidateExtension(value, nameof(Extension));
+		}
+	}
+
+	/// <summary>The full path of the executable that opens the files.</summary>
+	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">The value is blank, not a fully qualified path, or holds a control character.</exception>
+	public required string OpenWith
+	{
+		get => _openWith;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value, nameof(OpenWith));
+			_openWith = ValidatePath(value, nameof(OpenWith));
+		}
+	}
+
+	/// <summary>The name of the file type that a file manager shows, such as <c>TombEditor Project File</c>.</summary>
+	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">The value is blank or holds a control character.</exception>
+	public required string Description
+	{
+		get => _description;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value, nameof(Description));
+			_description = ValidateText(value, nameof(Description));
+		}
+	}
+
+	/// <summary>The full path of the icon file, or <see langword="null"/> to show the icon of the executable.</summary>
+	/// <exception cref="ArgumentException">The value is blank, not a fully qualified path, or holds a control character.</exception>
+	public string? IconPath
+	{
+		get => _iconPath;
+		init => _iconPath = value is null ? null : ValidatePath(value, nameof(IconPath));
+	}
+
+	/// <summary>
+	/// The name that identifies the association in the operating system: the programmatic identifier on Windows and the stem of the desktop
+	/// entry on Linux. <see langword="null"/> derives it from the executable name and the extension.
+	/// </summary>
+	/// <exception cref="ArgumentException">
+	/// The value is longer than 64 characters or holds a character other than a letter, a digit, <c>.</c>, <c>_</c> or <c>-</c>.
+	/// </exception>
+	public string? Identifier
+	{
+		get => _identifier;
+		init => _identifier = value is null ? null : ValidateIdentifier(value, nameof(Identifier));
+	}
+
+	/// <summary>Validates an extension the way <see cref="Extension"/> does.</summary>
+	/// <param name="extension">The extension to check.</param>
+	/// <param name="parameterName">The name of the parameter that the exception reports.</param>
+	/// <returns>The extension.</returns>
+	/// <exception cref="ArgumentException">The extension is not valid.</exception>
+	internal static string ValidateExtension(string extension, string parameterName)
+	{
+		if (extension.Length is < 2 or > MaxExtensionLength || extension[0] != '.')
+			throw new ArgumentException($"The extension must be a dot and from 1 to {MaxExtensionLength - 1} characters.", parameterName);
+
+		foreach (char character in extension.AsSpan(1))
+		{
+			if (!(char.IsAsciiLetterOrDigit(character) || character is '_' or '-' or '+' or '~'))
+				throw new ArgumentException($"The extension '{extension}' holds the character '{character}'.", parameterName);
+		}
+
+		return extension;
+	}
+
+	/// <summary>Composes the identifier that <see cref="Identifier"/> falls back to.</summary>
+	internal string ResolveIdentifier()
+	{
+		if (_identifier is not null)
+			return _identifier;
+
+		string name = $"{Path.GetFileNameWithoutExtension(_openWith)}.{_extension[1..]}";
+		char[] characters = [.. name.Select(character => char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-' ? character : '_')];
+
+		return characters.Length > MaxIdentifierLength
+			? new string(characters, characters.Length - MaxIdentifierLength, MaxIdentifierLength)
+			: new string(characters);
+	}
+
+	private static string ValidateIdentifier(string value, string parameterName)
+	{
+		if (value.Length is 0 or > MaxIdentifierLength)
+			throw new ArgumentException($"The identifier must be from 1 to {MaxIdentifierLength} characters.", parameterName);
+
+		foreach (char character in value)
+		{
+			if (!(char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-'))
+				throw new ArgumentException($"The identifier '{value}' holds the character '{character}'.", parameterName);
+		}
+
+		return value;
+	}
+
+	private static string ValidateText(string value, string parameterName)
+	{
+		if (string.IsNullOrWhiteSpace(value) || value.Any(char.IsControl))
+			throw new ArgumentException("The text must not be blank or hold a control character.", parameterName);
+
+		return value;
+	}
+
+	private static string ValidatePath(string value, string parameterName)
+	{
+		if (string.IsNullOrWhiteSpace(value) || value.Any(char.IsControl) || !Path.IsPathFullyQualified(value))
+			throw new ArgumentException("The path must be fully qualified and hold no control character.", parameterName);
+
+		return value;
+	}
+}

@@ -1,0 +1,92 @@
+namespace Nickelony.Toolkit.FileAssociation.Tests;
+
+/// <summary>Covers the facade over each platform: the macOS and unsupported outcomes, the argument checks and the path comparison.</summary>
+[TestClass]
+public sealed class FileAssociationServiceTests
+{
+	private static FileAssociationService Windows(FakeFileClassStore registry) => new(new WindowsFileAssociationPlatform(registry));
+
+	[TestMethod]
+	public void Set_OnMacOs_WritesNothingAndReportsTheDeclarationAtBuildTime()
+	{
+		var service = new FileAssociationService(new MacFileAssociationPlatform());
+
+		Assert.IsFalse(service.CanApplyAtRunTime);
+		Assert.AreEqual(FileAssociationOutcome.DeclaredAtBuildTime, service.Set(FileAssociationTestHelpers.Request()).Outcome);
+		Assert.AreEqual(FileAssociationOutcome.DeclaredAtBuildTime, service.Clear(".prj2").Outcome);
+		Assert.IsNull(service.GetAssociatedExecutable(".prj2"));
+	}
+
+	[TestMethod]
+	public void Set_OnAnUnsupportedPlatform_ReportsUnsupported()
+	{
+		var service = new FileAssociationService(new UnsupportedFileAssociationPlatform());
+
+		Assert.IsFalse(service.CanApplyAtRunTime);
+		Assert.AreEqual(FileAssociationOutcome.Unsupported, service.Set(FileAssociationTestHelpers.Request()).Outcome);
+		Assert.AreEqual(FileAssociationOutcome.Unsupported, service.Clear(".prj2").Outcome);
+	}
+
+	[TestMethod]
+	public void Constructor_OnThisMachine_ChoosesAPlatformThatCanApplyOnlyWhereTheOperatingSystemHasRunTimeAssociations()
+	{
+		bool expected = OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsFreeBSD();
+		Assert.AreEqual(expected, new FileAssociationService().CanApplyAtRunTime);
+	}
+
+	[TestMethod]
+	public void IsAssociatedWith_TheAssociatedExecutable_IsTrue()
+	{
+		FileAssociationService service = Windows(new FakeFileClassStore());
+		_ = service.Set(FileAssociationTestHelpers.Request());
+
+		Assert.IsTrue(service.IsAssociatedWith(".prj2", FileAssociationTestHelpers.Executable));
+	}
+
+	[TestMethod]
+	public void IsAssociatedWith_AnotherExecutable_IsFalse()
+	{
+		FileAssociationService service = Windows(new FakeFileClassStore());
+		_ = service.Set(FileAssociationTestHelpers.Request());
+
+		Assert.IsFalse(service.IsAssociatedWith(".prj2", Path.Combine(Path.GetTempPath(), "other.exe")));
+	}
+
+	[TestMethod]
+	public void IsAssociatedWith_NothingAssociated_IsFalse() =>
+		Assert.IsFalse(Windows(new FakeFileClassStore()).IsAssociatedWith(".prj2", FileAssociationTestHelpers.Executable));
+
+	[TestMethod]
+	public void Clear_AnInvalidExtension_ThrowsBeforeTheRegistryIsTouched()
+	{
+		var registry = new FakeFileClassStore();
+
+		Assert.ThrowsExactly<ArgumentException>(() => Windows(registry).Clear("prj2"));
+		Assert.AreEqual(0, registry.NotifyCount);
+	}
+
+	[TestMethod]
+	public void GetAssociatedExecutable_AnInvalidExtension_Throws() =>
+		Assert.ThrowsExactly<ArgumentException>(() => Windows(new FakeFileClassStore()).GetAssociatedExecutable(".a b"));
+
+	[TestMethod]
+	public void Set_ANullRequest_ThrowsArgumentNull() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => Windows(new FakeFileClassStore()).Set(null!));
+
+	[TestMethod]
+	public void IsInEffect_OfTheOutcomes_IsTrueForAppliedAndUnchangedOnly()
+	{
+		Assert.IsTrue(new FileAssociationResult(FileAssociationOutcome.Applied).IsInEffect);
+		Assert.IsTrue(new FileAssociationResult(FileAssociationOutcome.Unchanged).IsInEffect);
+		Assert.IsFalse(new FileAssociationResult(FileAssociationOutcome.DeclaredAtBuildTime).IsInEffect);
+		Assert.IsFalse(new FileAssociationResult(FileAssociationOutcome.Failed, "x").IsInEffect);
+	}
+
+	[TestMethod]
+	[DataRow("\"C:\\Program Files\\Tomb Editor\\TombEditor.exe\" \"%1\"", "C:\\Program Files\\Tomb Editor\\TombEditor.exe")]
+	[DataRow("C:\\tools\\viewer.exe %1", "C:\\tools\\viewer.exe")]
+	[DataRow("   ", null)]
+	[DataRow("\"\" %1", null)]
+	public void ExtractExecutable_OfACommandLine_ReturnsTheFirstToken(string commandLine, string? expected) =>
+		Assert.AreEqual(expected, ExecutableCommandLine.ExtractExecutable(commandLine));
+}

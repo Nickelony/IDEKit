@@ -33,6 +33,56 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.ExecutableIcons: ExecutableIconReader",
+			"scenario: A launcher tool shows the icon of a game executable by reading its images from the file (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.ExecutableIcons: ExecutableIconWriter",
+			"scenario: A project setup tool stamps the icon of a game onto the launcher executable it copies into a project (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.ExecutableIcons: IconFileCodec",
+			"scenario: A host converts the images of an executable to an .ico file, or reads an .ico file to stamp onto one (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.ExecutableIcons: IconImage",
+			"scenario: A host decodes the PNG or bitmap bytes of one image of an icon with the imaging library it already uses (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.ExecutableIcons: IconImageSet",
+			"scenario: A host picks the image of an icon that fits a size, or lists every image of it (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.FileAssociation: FileAssociationOutcome",
+			"scenario: A settings page tells an applied association from one that macOS declares in the bundle at build time (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.FileAssociation: FileAssociationRequest",
+			"scenario: A host describes the extension, the executable and the description of one association (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.FileAssociation: FileAssociationResult",
+			"scenario: A host shows the reason when the operating system refused an association (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.FileAssociation: FileAssociationService",
+			"scenario: A host associates the file types of its editor with the application for the current user at install time or from its settings (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.FileAssociation: InfoPlistDocumentTypeBuilder",
+			"scenario: A macOS build renders the document types of the bundle from the same requests that set them on Windows (ShellIntegrationGuide)."
+		),
+
+		(
 			"Toolkit.SingleInstance: SingleInstanceGate",
 			"scenario: A desktop host takes the name at start-up and hands its command line to the first instance when it is a later one (SingleInstanceGuide)."
 		),

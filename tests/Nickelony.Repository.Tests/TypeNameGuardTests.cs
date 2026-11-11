@@ -68,6 +68,7 @@ public sealed class TypeNameGuardTests
 		("BaselineGate", "Holds a reconciliation back until the baseline capture of a watcher start ended."),
 		("CompletionRequestGate", "Admits a completion decision only while its request generation is current."),
 		("SingleInstanceGate", "Admits the first instance of an application as the owner of its name and turns every later instance away."),
+		("FileAssociationService", "The host-facing facade of the file associations of the current user, over the platform the host runs on."),
 
 		(
 			"DeleteLeaseCoordinator",

@@ -1,0 +1,51 @@
+﻿#nullable enable
+Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
+Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.Applied = 1 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
+Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.DeclaredAtBuildTime = 3 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
+Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.Failed = 5 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
+Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.Unchanged = 2 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
+Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.Unknown = 0 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
+Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.Unsupported = 4 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.<Clone>$() -> Nickelony.Toolkit.FileAssociation.FileAssociationRequest!
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Description.get -> string!
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Description.init -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Equals(Nickelony.Toolkit.FileAssociation.FileAssociationRequest? other) -> bool
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Extension.get -> string!
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Extension.init -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.FileAssociationRequest() -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.IconPath.get -> string?
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.IconPath.init -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Identifier.get -> string?
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Identifier.init -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.OpenWith.get -> string!
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.OpenWith.init -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationResult
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.<Clone>$() -> Nickelony.Toolkit.FileAssociation.FileAssociationResult!
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.Deconstruct(out Nickelony.Toolkit.FileAssociation.FileAssociationOutcome Outcome, out string? Detail) -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.Detail.get -> string?
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.Detail.init -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.Equals(Nickelony.Toolkit.FileAssociation.FileAssociationResult? other) -> bool
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.FileAssociationResult(Nickelony.Toolkit.FileAssociation.FileAssociationOutcome Outcome, string? Detail = null) -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.IsInEffect.get -> bool
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.Outcome.get -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.Outcome.init -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationService
+Nickelony.Toolkit.FileAssociation.FileAssociationService.CanApplyAtRunTime.get -> bool
+Nickelony.Toolkit.FileAssociation.FileAssociationService.Clear(string! extension) -> Nickelony.Toolkit.FileAssociation.FileAssociationResult!
+Nickelony.Toolkit.FileAssociation.FileAssociationService.FileAssociationService() -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationService.GetAssociatedExecutable(string! extension) -> string?
+Nickelony.Toolkit.FileAssociation.FileAssociationService.IsAssociatedWith(string! extension, string! executablePath) -> bool
+Nickelony.Toolkit.FileAssociation.FileAssociationService.Set(Nickelony.Toolkit.FileAssociation.FileAssociationRequest! request) -> Nickelony.Toolkit.FileAssociation.FileAssociationResult!
+Nickelony.Toolkit.FileAssociation.InfoPlistDocumentTypeBuilder
+override Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.FileAssociation.FileAssociationRequest.GetHashCode() -> int
+override Nickelony.Toolkit.FileAssociation.FileAssociationRequest.ToString() -> string!
+override Nickelony.Toolkit.FileAssociation.FileAssociationResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.FileAssociation.FileAssociationResult.GetHashCode() -> int
+override Nickelony.Toolkit.FileAssociation.FileAssociationResult.ToString() -> string!
+static Nickelony.Toolkit.FileAssociation.FileAssociationRequest.operator !=(Nickelony.Toolkit.FileAssociation.FileAssociationRequest? left, Nickelony.Toolkit.FileAssociation.FileAssociationRequest? right) -> bool
+static Nickelony.Toolkit.FileAssociation.FileAssociationRequest.operator ==(Nickelony.Toolkit.FileAssociation.FileAssociationRequest? left, Nickelony.Toolkit.FileAssociation.FileAssociationRequest? right) -> bool
+static Nickelony.Toolkit.FileAssociation.FileAssociationResult.operator !=(Nickelony.Toolkit.FileAssociation.FileAssociationResult? left, Nickelony.Toolkit.FileAssociation.FileAssociationResult? right) -> bool
+static Nickelony.Toolkit.FileAssociation.FileAssociationResult.operator ==(Nickelony.Toolkit.FileAssociation.FileAssociationResult? left, Nickelony.Toolkit.FileAssociation.FileAssociationResult? right) -> bool
+static Nickelony.Toolkit.FileAssociation.InfoPlistDocumentTypeBuilder.Build(string! typeIdentifierPrefix, System.Collections.Generic.IEnumerable<Nickelony.Toolkit.FileAssociation.FileAssociationRequest!>! requests) -> string!

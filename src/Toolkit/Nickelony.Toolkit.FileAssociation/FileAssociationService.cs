@@ -1,0 +1,101 @@
+using Nickelony.Toolkit.Subprocess;
+
+namespace Nickelony.Toolkit.FileAssociation;
+
+/// <summary>Associates file extensions with an application for the current user, on the operating system the host runs on.</summary>
+/// <remarks>
+/// <para>
+/// Windows writes the association below <c>HKEY_CURRENT_USER</c> and tells the shell, so no administrator rights are needed. Linux writes a desktop
+/// entry and a MIME type below the user's data directory and registers them with <c>update-mime-database</c> and <c>xdg-mime</c>.
+/// macOS has no run-time association: the application declares its document types in the <c>Info.plist</c>
+/// of its bundle, so <see cref="Set"/> and <see cref="Clear"/> write nothing and return <see cref="FileAssociationOutcome.DeclaredAtBuildTime"/>.
+/// A host checks <see cref="CanApplyAtRunTime"/> to hide the control that asks for an association, and renders the plist entries
+/// with <see cref="InfoPlistDocumentTypeBuilder"/> at build time.
+/// </para>
+/// <para>
+/// The service blocks while it writes or runs a tool, which takes milliseconds, and reports a refusal in the result and never as an exception.
+/// </para>
+/// </remarks>
+public sealed class FileAssociationService
+{
+	private readonly IFileAssociationPlatform _platform;
+
+	/// <summary>Creates a service for the operating system the host runs on.</summary>
+	public FileAssociationService()
+		: this(CreatePlatform()) { }
+
+	internal FileAssociationService(IFileAssociationPlatform platform) => _platform = platform;
+
+	/// <summary>
+	/// Whether <see cref="Set"/> and <see cref="Clear"/> change the operating system while the application runs, which is so on Windows and Linux.
+	/// </summary>
+	public bool CanApplyAtRunTime => _platform.CanApplyAtRunTime;
+
+	/// <summary>Associates an extension with an executable, and replaces the association the current user has for it.</summary>
+	/// <param name="request">What to associate.</param>
+	/// <returns>The result; a refusal of the operating system is in it and is not thrown.</returns>
+	public FileAssociationResult Set(FileAssociationRequest request)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return _platform.Set(request);
+	}
+
+	/// <summary>Removes the association that the current user has for an extension.</summary>
+	/// <param name="extension">The extension with its leading dot, such as <c>.prj2</c>.</param>
+	/// <returns>The result; <see cref="FileAssociationOutcome.Unchanged"/> when the user has no association for the extension.</returns>
+	/// <exception cref="ArgumentException"><paramref name="extension"/> is not a valid extension.</exception>
+	public FileAssociationResult Clear(string extension)
+	{
+		ArgumentNullException.ThrowIfNull(extension);
+
+		FileAssociationRequest.ValidateExtension(extension, nameof(extension));
+		return _platform.Clear(extension);
+	}
+
+	/// <summary>Finds the executable that opens files of an extension.</summary>
+	/// <param name="extension">The extension with its leading dot.</param>
+	/// <returns>
+	/// The full path of the executable, or <see langword="null"/> when none is associated or the platform cannot tell, as macOS cannot.
+	/// </returns>
+	/// <exception cref="ArgumentException"><paramref name="extension"/> is not a valid extension.</exception>
+	public string? GetAssociatedExecutable(string extension)
+	{
+		ArgumentNullException.ThrowIfNull(extension);
+
+		FileAssociationRequest.ValidateExtension(extension, nameof(extension));
+		return _platform.GetAssociatedExecutable(extension);
+	}
+
+	/// <summary>Tells whether a particular executable opens files of an extension.</summary>
+	/// <param name="extension">The extension with its leading dot.</param>
+	/// <param name="executablePath">The path of the executable, compared by full path.</param>
+	/// <returns><see langword="true"/> when the associated executable is <paramref name="executablePath"/>.</returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="extension"/> is not a valid extension, or <paramref name="executablePath"/> is blank.
+	/// </exception>
+	public bool IsAssociatedWith(string extension, string executablePath)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(executablePath);
+
+		if (GetAssociatedExecutable(extension) is not { } associated)
+			return false;
+
+		StringComparison comparison = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
+		return string.Equals(Path.GetFullPath(associated), Path.GetFullPath(executablePath), comparison);
+	}
+
+	private static IFileAssociationPlatform CreatePlatform()
+	{
+		if (OperatingSystem.IsWindows())
+			return new WindowsFileAssociationPlatform(new UserFileClassStore());
+
+		if (OperatingSystem.IsMacOS())
+			return new MacFileAssociationPlatform();
+
+		if (OperatingSystem.IsLinux() || OperatingSystem.IsFreeBSD())
+			return new LinuxFileAssociationPlatform(LinuxFileAssociationPlatform.DefaultDataHome(), new ProcessRunner());
+
+		return new UnsupportedFileAssociationPlatform();
+	}
+}

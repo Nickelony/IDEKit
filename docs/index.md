@@ -56,6 +56,8 @@ command and a runnable example.
   [operations guide](OperationsGuide.md).
 - To let the first instance of a desktop application own its name and receive the command line of a later one, read
   the [single-instance guide](SingleInstanceGuide.md).
+- To associate a file extension with an application, or to read and replace the icon of a Windows executable, read the
+  [shell integration guide](ShellIntegrationGuide.md).
 - To keep the settings of an application in a JSON file that is never overwritten when it cannot be read, read the
   [settings guide](SettingsGuide.md).
 - To track documents and their files without an editor, read the [document store guide](DocumentStoreGuide.md) and the

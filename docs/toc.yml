@@ -46,6 +46,8 @@
       href: OperationsGuide.md
     - name: Single instance
       href: SingleInstanceGuide.md
+    - name: Shell integration
+      href: ShellIntegrationGuide.md
     - name: Settings
       href: SettingsGuide.md
     - name: Editor usage

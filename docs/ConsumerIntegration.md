@@ -376,6 +376,8 @@ imports the namespaces of the features it uses. `{Engine}` is `Wpf` for WPF or `
 | The title, progress and cancel request of the long operations an application runs | `Nickelony.Toolkit.Operations`; NuGet brings `Nickelony.Toolkit.AsyncCoordination` | `Nickelony.Toolkit.Operations` |
 | A single instance of a desktop application, which hands its command line to a second start | `Nickelony.Toolkit.SingleInstance`; NuGet brings `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.UserPipes` | `Nickelony.Toolkit.SingleInstance` |
 | A named pipe that only the current user can open | `Nickelony.Toolkit.UserPipes` | `Nickelony.Toolkit.UserPipes` |
+| Associating a file extension with an application for the current user | `Nickelony.Toolkit.FileAssociation`; NuGet brings `Nickelony.Toolkit.Subprocess` and `Nickelony.Toolkit.Subprocess.Windows` | `Nickelony.Toolkit.FileAssociation` |
+| Reading or replacing the application icon of a Windows executable | `Nickelony.Toolkit.ExecutableIcons`; NuGet brings `Nickelony.Toolkit.AtomicFiles` | `Nickelony.Toolkit.ExecutableIcons` |
 | Watching workspace files | `Nickelony.Toolkit.FileWatching` | `Nickelony.Toolkit.FileWatching` |
 | Listing the files below a folder and excluding some by gitignore-like globs | `Nickelony.Toolkit.FileEnumeration`; NuGet brings `Nickelony.Toolkit.LocalPaths` | `Nickelony.Toolkit.FileEnumeration` |
 | Running a process, and ending a child process with its parent | `Nickelony.Toolkit.Subprocess`; NuGet brings `Nickelony.Toolkit.Subprocess.Windows` | `Nickelony.Toolkit.Subprocess`, and `Nickelony.Toolkit.Subprocess.Windows` for a job object of its own |

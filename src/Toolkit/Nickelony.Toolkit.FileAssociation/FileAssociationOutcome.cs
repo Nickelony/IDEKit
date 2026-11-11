@@ -1,0 +1,26 @@
+namespace Nickelony.Toolkit.FileAssociation;
+
+/// <summary>How a request to set or clear an association ended.</summary>
+public enum FileAssociationOutcome
+{
+	/// <summary>No operation returns this value; a result built without an outcome reads as unknown.</summary>
+	Unknown = 0,
+
+	/// <summary>The operating system now holds the change.</summary>
+	Applied = 1,
+
+	/// <summary>The operating system already held what the request asked for, and nothing was written.</summary>
+	Unchanged = 2,
+
+	/// <summary>
+	/// The platform fixes the association when the application is built, and nothing was written. On macOS the application declares its document
+	/// types in the <c>Info.plist</c> of its bundle, which <see cref="InfoPlistDocumentTypeBuilder"/> can render.
+	/// </summary>
+	DeclaredAtBuildTime = 3,
+
+	/// <summary>The platform has no file association that an application can set.</summary>
+	Unsupported = 4,
+
+	/// <summary>The operating system or a tool it relies on refused the change, and the result names the reason.</summary>
+	Failed = 5,
+}

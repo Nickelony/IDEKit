@@ -1541,28 +1541,6 @@ backslash on the Linux leg of the CI job. Additive.
 
 Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the Windows behavior is unchanged.
 
-## Shell integration packages
-
-### SHELL-1 - File association and executable icons as Toolkit packages
-**P3 · feature**
-
-`MiniFileAssociation` and `IconUtilities` fit as `Nickelony.Toolkit.FileAssociation` and
-`Nickelony.Toolkit.ExecutableIcons`. Moving means new ids, a deprecation of the old packages that points at the new
-ones, and dropping consumers below the floor. Their sources are not on this machine.
-
-Done when each new package has its own tests and the old packages point at them.
-
-### SHELL-2 - Non-Windows support for file association and executable icons
-**P3 · feature**
-
-Builds on SHELL-1. `IconUtilities` depends on `System.Drawing.Common`, so its port returns bytes from managed code.
-`MiniFileAssociation` is a redesign: Linux works through `.desktop` files and `xdg-mime`, while macOS declares
-associations in the app bundle's `Info.plist`, so `SetAssociation(extension, openWith, description, iconPath)` cannot
-map onto it.
-
-Done when the icon package reads an icon from an executable with no `System.Drawing.Common` reference, and the
-association package has an API that the Linux and macOS models both fit, covered by tests.
-
 ## Agent support
 
 An agent brings its own file, search and shell tools, so these entries add only what the IDE alone can supply. Each

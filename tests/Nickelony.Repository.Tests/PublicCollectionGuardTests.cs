@@ -52,6 +52,16 @@ public sealed class PublicCollectionGuardTests
 		"public collections",
 
 		(
+			"src/Toolkit/Nickelony.Toolkit.ExecutableIcons/ExecutableIconWriter.cs: ExecutableIconWriter.Replace",
+			"The method hands the caller the bytes of a new file in an array that the caller owns."
+		),
+
+		(
+			"src/Toolkit/Nickelony.Toolkit.ExecutableIcons/IconFileCodec.cs: IconFileCodec.Encode",
+			"The method hands the caller the bytes of a new file in an array that the caller owns."
+		),
+
+		(
 			"shared/Editor/Highlighting/RegexHighlightingDefinition.cs: RegexHighlightingDefinition.BuildRules",
 			"An abstract hook that a host implements with yield returns the sequence it builds."
 		),
