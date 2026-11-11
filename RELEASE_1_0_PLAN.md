@@ -80,7 +80,8 @@ and the executor writes the design into the guide that owns the topic.
   `FileQuickPickProviderTests`, the file-system tests of `SidecarLineFileTests` and
   `BookmarkWorkspaceStoreTests`, and the pipe tests of Commands), plus what a ninth relay does on a Unix
   socket for `docs/CommandsGuide.md`. The Avalonia suites (headless Skia), `Nickelony.Repository.Tests` and a
-  macOS leg were left out and stay in the entry.
+  macOS leg were left out and stay in the entry. TREELIST-7 (the file explorer on Linux and macOS) joins this
+  item: its first CI run confirms it.
 - [x] **0.4 (REPO-41)** Remove the two races from the WPF test host. Status: neither crash reproduced in 200
   stress runs of the WPF and Avalonia suites before the change, so the fixes rest on reading the code: the
   helper's window procedure now comes off when WPF disposes the window's source, keeps its table entry until
@@ -366,6 +367,12 @@ binding surface and a sample.
   `810aef66d..bf5cac80f` (the `TreeList`, `TreeList.Files`, `TreeList.Wpf` and `.Avalonia` packages, the
   explorer and the asset bins on them, every Opus review finding fixed); TREELIST-1 to TREELIST-11 hold what
   is left.
+- [ ] **6.13 (TREELIST-1, TREELIST-2, TREELIST-3, TREELIST-4, TREELIST-5, TREELIST-9, TREELIST-10)** The tree
+  list comforts: clipboard cut, copy and paste of files; type-to-filter; a trash seam for delete; the level
+  of a drop below an expanded folder; the rename box kept out of an IME composition; a question before a
+  drag moves files; the rows exposed to assistive technology.
+- [ ] **6.14 (TREELIST-6, TREELIST-8)** A drag preview that follows the pointer on every system; the
+  document-store participant in the home the architecture guide gives it.
 - [ ] **6.9** Phase gate and Opus review.
 
 ### Phase 7 - Agent support
@@ -388,6 +395,8 @@ binding surface and a sample.
 - [x] **7.5 (AGENT-7, AGENT-8, AGENT-10, AGENT-11)** Lua over the catalog; answers and multi-command
   descriptions; bridge events; `JsonTypeInfo` overloads. Status: `65083bd79` (AGENT-8, AGENT-10, AGENT-11),
   `b091f4c91` (AGENT-7, the `Commands.Mcp.Lua` package).
+- [ ] **7.7 (AGENT-2, AGENT-3)** The rest of the review and the editor commands: review an outside write to an
+  open saved document, an inline review presenter in the editor, and the remaining commands of AGENT-3.
 - [ ] **7.6** Phase gate and Opus review.
 
 ### Phase 8 - Measure everything that waits on a measurement (D5)
@@ -430,6 +439,7 @@ binding surface and a sample.
 | EDITOR-110 | Blocked until AvaloniaEdit exposes the completion tooltip. |
 | EDITOR-55, EDITOR-56, EDITOR-57 | TextMate and highlighting resolver seams with no host that asks. |
 | CORE-15, CORE-16, STATE-1, PATH-1 | Edge dialects, cross-process bookmarks, state-folder operations and a Unix file-name edge; low value. |
+| TREELIST-11 | Compact folders for any tree; the file tree has them, and no other tree asks. |
 | D3 | The DAP family, as the headline of 1.1. |
 
 ## 6. Execution estimate
