@@ -435,16 +435,63 @@ internal sealed class ClientRpcTarget
 		}
 	}
 
-	/// <summary>Ignores telemetry events that the host does not surface.</summary>
-	/// <param name="parameters">The protocol payload ignored by the host.</param>
+	/// <summary>Hands a telemetry event to the telemetry hook, and logs it at debug level when the host set none.</summary>
+	/// <param name="parameters">The protocol payload, any JSON value.</param>
+	/// <remarks>
+	/// A hook that throws is logged. A notification from a connection generation that does not accept server messages is dropped.
+	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.TelemetryEvent, UseSingleObjectParameterDeserialization = true)]
-	[SuppressMessage(
-		"Style",
-		"IDE0060:Remove unused parameter",
-		Justification = "The JSON-RPC binder fills this parameter with the request payload, so the signature must stay."
-	)]
-	public void TelemetryEvent(JsonElement parameters) =>
-		LogIgnoredUnsupportedServerMessage(LspMethodNames.TelemetryEvent, "this client does not surface server telemetry events");
+	public void TelemetryEvent(JsonElement parameters)
+	{
+		if (_hooks.TelemetryEvent is not { } hook)
+		{
+			LogIgnoredUnsupportedServerMessage(LspMethodNames.TelemetryEvent, "this client has no telemetry hook");
+			return;
+		}
+
+		if (!CanAcceptMessage(LspMethodNames.TelemetryEvent))
+			return;
+
+		try
+		{
+			hook(parameters);
+		}
+		catch (Exception exception)
+		{
+			LogHookFailure(LspMethodNames.TelemetryEvent, exception);
+		}
+	}
+
+	/// <summary>Asks the host to show a document and answers whether it did.</summary>
+	/// <param name="parameters">The protocol payload.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The result, which reports no success for a request the host did not show, a hook that threw, or a connection that ended.</returns>
+	/// <remarks>
+	/// The request runs without a gate, so a host shows each document on its own. A client without the hook advertises no <c>window.showDocument</c>
+	/// support and answers the request as a failure when a server sends it anyway.
+	/// </remarks>
+	[JsonRpcMethod(LspMethodNames.ShowDocument, UseSingleObjectParameterDeserialization = true)]
+	public async Task<ShowDocumentResponse> ShowDocumentAsync(ShowDocumentParams parameters, CancellationToken cancellationToken)
+	{
+		if (_hooks.ShowDocument is not { } hook || !CanAcceptMessage(LspMethodNames.ShowDocument))
+			return new ShowDocumentResponse(Success: false);
+
+		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken);
+
+		try
+		{
+			return new ShowDocumentResponse(await hook(parameters, linked.Token).ConfigureAwait(false));
+		}
+		catch (OperationCanceledException) when (linked.IsCancellationRequested)
+		{
+			return new ShowDocumentResponse(Success: false);
+		}
+		catch (Exception exception)
+		{
+			LogHookFailure(LspMethodNames.ShowDocument, exception);
+			return new ShowDocumentResponse(Success: false);
+		}
+	}
 
 	/// <summary>Hands a work-done progress report to the progress hook, and ignores any other progress notification.</summary>
 	/// <param name="parameters">The progress parameters, or <see langword="null"/> when the notification carries no work-done report.</param>

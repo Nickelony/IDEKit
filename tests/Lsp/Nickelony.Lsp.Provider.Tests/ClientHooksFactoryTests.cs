@@ -20,6 +20,88 @@ public sealed class ClientHooksFactoryTests
 		Assert.IsNull(hooks.LogTrace);
 		Assert.IsNull(hooks.Progress);
 		Assert.IsNull(hooks.ApplyWorkspaceEdit);
+		Assert.IsNull(hooks.ShowDocument);
+		Assert.IsNull(hooks.TelemetryEvent);
+	}
+
+	[TestMethod]
+	public async Task ShowDocument_HandsTheDocumentTheFlagsAndTheSelectionToTheHost()
+	{
+		ShowDocumentRequest? received = null;
+		string uri = DocumentUri.FromLocalPath(TestPaths.Script("a.cs")).ToString();
+
+		LanguageServerClientHooks hooks = Create(
+			new LanguageServerFeatureProviderHooks
+			{
+				ShowDocument = (request, _) =>
+				{
+					received = request;
+					return Task.FromResult(true);
+				},
+			}
+		);
+
+		var selection = new RangePayload(new PositionPayload(1, 2), new PositionPayload(1, 5));
+
+		bool shown = await hooks.ShowDocument!(new ShowDocumentParams(uri, External: false, TakeFocus: true, selection), CancellationToken.None);
+
+		Assert.IsTrue(shown);
+		Assert.AreEqual(uri, received!.Uri);
+		Assert.AreEqual(TestPaths.Script("a.cs"), received.Document!.LocalPath);
+		Assert.IsFalse(received.IsExternal);
+		Assert.IsTrue(received.TakeFocus);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 2), new TextPosition(1, 5)), received.Selection);
+	}
+
+	[TestMethod]
+	public async Task ShowDocument_ForAnAddressThatIsNoDocument_PassesTheRawUriAndNoDocument()
+	{
+		ShowDocumentRequest? received = null;
+
+		LanguageServerClientHooks hooks = Create(
+			new LanguageServerFeatureProviderHooks
+			{
+				ShowDocument = (request, _) =>
+				{
+					received = request;
+					return Task.FromResult(true);
+				},
+			}
+		);
+
+		await hooks.ShowDocument!(new ShowDocumentParams(Uri: "https://example.com/docs", External: true, TakeFocus: null, Selection: null), CancellationToken.None);
+
+		Assert.IsTrue(received!.IsExternal);
+		Assert.IsFalse(received.TakeFocus);
+		Assert.IsNull(received.Selection);
+		Assert.AreEqual("https://example.com/docs", received.Uri);
+	}
+
+	[TestMethod]
+	public async Task ShowDocument_WithoutAUri_AnswersNotShownWithoutReachingTheHost()
+	{
+		int calls = 0;
+
+		LanguageServerClientHooks hooks = Create(
+			new LanguageServerFeatureProviderHooks
+			{
+				ShowDocument = (_, _) =>
+				{
+					calls++;
+					return Task.FromResult(true);
+				},
+			}
+		);
+
+		Assert.IsFalse(await hooks.ShowDocument!(new ShowDocumentParams(Uri: " ", External: null, TakeFocus: null, Selection: null), CancellationToken.None));
+		Assert.AreEqual(0, calls);
+	}
+
+	[TestMethod]
+	public void TelemetryEvent_PassesTheHostHookThrough()
+	{
+		Action<System.Text.Json.JsonElement> hook = static _ => { };
+		Assert.AreSame(hook, Create(new LanguageServerFeatureProviderHooks { TelemetryEvent = hook }).TelemetryEvent);
 	}
 
 	[TestMethod]

@@ -36,6 +36,7 @@ public static class LspMethodNames
 	public const string LogMessage = "window/logMessage";
 	public const string ShowMessage = "window/showMessage";
 	public const string ShowMessageRequest = "window/showMessageRequest";
+	public const string ShowDocument = "window/showDocument";
 	public const string ApplyEdit = "workspace/applyEdit";
 	public const string TelemetryEvent = "telemetry/event";
 	public const string Progress = "$/progress";

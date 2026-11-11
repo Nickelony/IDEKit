@@ -86,20 +86,13 @@ Done when 20 parallel runs of the solution tests show none of the four, and then
 
 ## Nickelony.Lsp.Client
 
-### CLIENT-1 - Host seams for show-document, telemetry and dynamic registration
+### CLIENT-1 - Dynamic registration
 **P3 · feature**
 
-`LanguageServerClientHooks` surfaces `window/showMessage`, `window/showMessageRequest`, `$/progress` and
-`workspace/applyEdit`. The client logs `telemetry/event` at debug level, does not handle `window/showDocument` (a
-server sees an unknown method), and ignores `client/registerCapability` and `client/unregisterCapability`.
-A server that opens a document in the editor, a host that forwards telemetry and a server that registers a capability
-dynamically therefore get nothing from the client.
-
-Add `ShowDocument` and `TelemetryEvent` hooks to the existing ones as new init-only members of
-`LanguageServerClientHooks` and `LanguageServerFeatureProviderHooks`, plus an init-only option to honor dynamic registration.
-Each turns on only when a host sets it, because `docs/ClientGuide.md` states today's answers. Without `ShowDocument` the client
-advertises no `window.showDocument` support and a server still sees an unknown method, without `TelemetryEvent` the event goes to
-the logger at debug level, and without the option the `initialize` payload keeps `dynamicRegistration` false.
+The client ignores `client/registerCapability` and `client/unregisterCapability`, so a server that registers a capability
+dynamically gets nothing from the client. The `ShowDocument` and `TelemetryEvent` hooks exist; what remains is an init-only
+option to honor dynamic registration. Without the option the `initialize` payload keeps `dynamicRegistration` false, because
+`docs/ClientGuide.md` states today's answer.
 
 Dynamic registration also opens two server features. A server that registers file watchers gets its globs
 honored, and a change heard before the registration arrives is replayed once it does, as Passenger's
@@ -107,8 +100,8 @@ honored, and a change heard before the registration arrives is replayed once it 
 pulled per `identifier`, which `DocumentDiagnosticParams` lacks, so a document's own diagnostics show before
 the slower project-wide ones (Passenger's `RoslynSession` does this for Roslyn).
 
-Done when a host receives `window/showDocument` and `telemetry/event` through the hooks, and a registered capability reaches
-`NegotiatedCapabilities`, covered by client tests.
+Done when a registered capability reaches `NegotiatedCapabilities`, a registered file watcher filters the changes the provider
+forwards, and a registered pull-diagnostic source is pulled by its `identifier`, covered by client and provider tests.
 
 ### CLIENT-2 - Workspace folder mutation
 **P2 · feature**

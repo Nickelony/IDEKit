@@ -276,17 +276,20 @@ await using var client = new LanguageServerClient(
 | `LogTrace` | `$/logTrace` | the logger receives the message at debug level |
 | `Progress` | `$/progress` with a work-done report | the client drops the notification |
 | `ApplyWorkspaceEdit` | `workspace/applyEdit` | the client answers that it did not apply the edit |
+| `ShowDocument` | `window/showDocument` | the client advertises no support and answers a request as not shown |
+| `TelemetryEvent` | `telemetry/event` | the logger receives the event at debug level |
 
-- A set `Progress` hook advertises `window.workDoneProgress`, and a set `ApplyWorkspaceEdit` hook advertises
-  `workspace.applyEdit`; without the hook the client advertises neither, whatever the host's capabilities payload
-  says, so a server sends progress and edits only to a client that handles them.
+- A set `Progress` hook advertises `window.workDoneProgress`, a set `ApplyWorkspaceEdit` hook advertises
+  `workspace.applyEdit`, and a set `ShowDocument` hook advertises `window.showDocument`; without the hook the client
+  advertises none of them, whatever the host's capabilities payload says, so a server sends progress, edits and
+  show-document requests only to a client that handles them.
 - A server sends `$/logTrace` only while its trace level is above `off`. `LanguageServerClientOptions.Trace` sets the
   level that `initialize` carries, and `SetTraceAsync` changes it later with a `$/setTrace` notification. The client
   keeps the last level, so a restarted session starts with it.
 - `ShowMessage`, `LogTrace` and `Progress` run one at a time on a thread-pool thread, in the order the server sent the
   messages, so they return promptly: a later server message waits for them, while the answers to the host's own
   requests do not. A host that touches its UI posts to it.
-- `ShowMessageRequest` and `ApplyWorkspaceEdit` return a task, so no server message waits for them, and they may
+- `ShowMessageRequest`, `ApplyWorkspaceEdit` and `ShowDocument` return a task, so no server message waits for them, and they may
   take as long as the answer needs. Their token is canceled when the server cancels the request or the client is
   disposed.
 - `ShowMessageRequest` is reentrant, because a host shows each message on its own. `ApplyWorkspaceEdit` calls run one
@@ -395,8 +398,6 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **Dynamic registration is unsupported.** The RPC target logs and ignores `client/registerCapability`
   and `client/unregisterCapability`, and the `initialize` payload sets `dynamicRegistration` to `false` wherever a
   capability object already has it (see [Capability negotiation](#capability-negotiation)).
-- **`window/showDocument` and `telemetry/event` have no hook.** The client logs the telemetry event at debug level and
-  does not handle `window/showDocument`, which a server then sees as an unknown method.
 - **The `textDocumentSync` options `willSave` and `willSaveWaitUntil` are not modeled.** The client sends no
   document notification itself: `Nickelony.Lsp.Provider` sends no `willSave` notification and no
   `willSaveWaitUntil` request. It sends `didOpen`/`didClose` unless the server's `openClose` option is `false`, and

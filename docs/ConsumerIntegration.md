@@ -131,13 +131,17 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
 - `LogTrace` receives the server's trace messages as a `ServerTraceMessage`, but the server sends them only while
   its trace level is above `Off`. `LanguageServerFeatureProviderOptions.Trace` sets the level the server starts
   with, and `LanguageServerFeatureProvider.SetTraceAsync` changes it later.
-- A set hook also enables the client capability it needs, so the server sends progress and edits only to a host
-  that handles them.
+- A set hook also enables the client capability it needs, so the server sends progress, edits and show-document
+  requests only to a host that handles them.
 - `ShowMessage`, `LogTrace` and `Progress` run one at a time on a thread-pool thread, in the order the server sent the
   messages, so they return promptly and post to the UI: a later server message waits for them, while the answers
   to the host's own requests do not.
-- `ShowMessageRequest` and `ApplyWorkspaceEdit` return a task, so no server message waits for them, and they may
-  take as long as the answer needs.
+- `ShowMessageRequest`, `ApplyWorkspaceEdit` and `ShowDocument` return a task, so no server message waits for them,
+  and they may take as long as the answer needs.
+- `ShowDocument` receives a `ShowDocumentRequest`: the URI as the server sent it, the `DocumentUri` when it is one,
+  whether it is for an external program such as a web browser, and the selection. A host that opens a tab for the
+  document answers `true`; a host that confines the server refuses a URI it does not open. `TelemetryEvent` receives
+  the JSON payload of each telemetry event.
 - `ApplyWorkspaceEdit` receives a `WorkspaceEdit` that names its documents by `DocumentUri`, and a host that
   tracks its documents applies it with `WorkspaceEditApplier`. The edit states no document version, so the applier
   plans it against the text its documents hold.

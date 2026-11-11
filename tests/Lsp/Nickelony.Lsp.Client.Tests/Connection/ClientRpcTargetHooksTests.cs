@@ -63,6 +63,109 @@ public sealed class ClientRpcTargetHooksTests
 	}
 
 	[TestMethod]
+	public async Task ShowDocument_WithAHook_HandsTheRequestToTheHookAndAnswersItsResult()
+	{
+		var received = new List<ShowDocumentParams>();
+
+		using var fixture = new TestHost(
+			new LanguageServerClientHooks
+			{
+				ShowDocument = (parameters, _) =>
+				{
+					received.Add(parameters);
+					return Task.FromResult(true);
+				},
+			}
+		);
+
+		var request = new ShowDocumentParams(Uri: "file:///a.cs", External: false, TakeFocus: true, Selection: null);
+
+		ShowDocumentResponse result = await fixture.Target.ShowDocumentAsync(request, CancellationToken.None);
+
+		Assert.IsTrue(result.Success);
+		Assert.AreEqual(request, Assert.ContainsSingle(received));
+	}
+
+	[TestMethod]
+	public async Task ShowDocument_WithoutAHook_AnswersAFailure()
+	{
+		using var fixture = new TestHost();
+
+		ShowDocumentResponse result = await fixture.Target.ShowDocumentAsync(new ShowDocumentParams(Uri: "file:///a.cs", External: null, TakeFocus: null, Selection: null), CancellationToken.None);
+
+		Assert.IsFalse(result.Success);
+	}
+
+	[TestMethod]
+	public async Task ShowDocument_WhenTheHookThrows_LogsItAndAnswersAFailure()
+	{
+		using var fixture = new TestHost(new LanguageServerClientHooks { ShowDocument = static (_, _) => throw new InvalidOperationException("Host failure.") });
+
+		ShowDocumentResponse result = await fixture.Target.ShowDocumentAsync(new ShowDocumentParams(Uri: "file:///a.cs", External: null, TakeFocus: null, Selection: null), CancellationToken.None);
+
+		Assert.IsFalse(result.Success);
+		Assert.IsTrue(fixture.Logger.HasEntryAtLeast(LogLevel.Warning));
+	}
+
+	[TestMethod]
+	public async Task ShowDocument_FromAStaleConnection_DoesNotReachTheHook()
+	{
+		int calls = 0;
+
+		using var fixture = new TestHost(
+			new LanguageServerClientHooks
+			{
+				ShowDocument = (_, _) =>
+				{
+					calls++;
+					return Task.FromResult(true);
+				},
+			}
+		);
+
+		fixture.CloseGate();
+
+		ShowDocumentResponse result = await fixture.Target.ShowDocumentAsync(new ShowDocumentParams(Uri: "file:///a.cs", External: null, TakeFocus: null, Selection: null), CancellationToken.None);
+
+		Assert.IsFalse(result.Success);
+		Assert.AreEqual(0, calls);
+	}
+
+	[TestMethod]
+	public void TelemetryEvent_WithAHook_HandsThePayloadToTheHookInsteadOfTheLogger()
+	{
+		var received = new List<JsonElement>();
+		using var fixture = new TestHost(new LanguageServerClientHooks { TelemetryEvent = received.Add });
+
+		fixture.Target.TelemetryEvent(Parse("""{"event":"startup"}"""));
+
+		Assert.AreEqual("startup", Assert.ContainsSingle(received).GetProperty("event").GetString());
+		Assert.IsEmpty(fixture.Logger.Logs);
+	}
+
+	[TestMethod]
+	public void TelemetryEvent_WhenTheHookThrows_LogsItAndKeepsRunning()
+	{
+		using var fixture = new TestHost(new LanguageServerClientHooks { TelemetryEvent = static _ => throw new InvalidOperationException("Host failure.") });
+
+		fixture.Target.TelemetryEvent(Parse("{}"));
+
+		Assert.IsTrue(fixture.Logger.HasEntryAtLeast(LogLevel.Warning));
+	}
+
+	[TestMethod]
+	public void TelemetryEvent_FromAStaleConnection_DoesNotReachTheHook()
+	{
+		int calls = 0;
+		using var fixture = new TestHost(new LanguageServerClientHooks { TelemetryEvent = _ => calls++ });
+
+		fixture.CloseGate();
+		fixture.Target.TelemetryEvent(Parse("{}"));
+
+		Assert.AreEqual(0, calls);
+	}
+
+	[TestMethod]
 	public void ShowMessage_WithAHook_HandsTheMessageToTheHookInsteadOfTheLogger()
 	{
 		var received = new List<WindowMessageParams>();

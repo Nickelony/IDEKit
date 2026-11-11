@@ -63,10 +63,14 @@ Nickelony.Lsp.Client.LanguageServerClientHooks.LogTrace.get -> System.Action<Nic
 Nickelony.Lsp.Client.LanguageServerClientHooks.LogTrace.init -> void
 Nickelony.Lsp.Client.LanguageServerClientHooks.Progress.get -> System.Action<Nickelony.Lsp.Protocol.ProgressParams!>?
 Nickelony.Lsp.Client.LanguageServerClientHooks.Progress.init -> void
+Nickelony.Lsp.Client.LanguageServerClientHooks.ShowDocument.get -> System.Func<Nickelony.Lsp.Protocol.ShowDocumentParams, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Nickelony.Lsp.Client.LanguageServerClientHooks.ShowDocument.init -> void
 Nickelony.Lsp.Client.LanguageServerClientHooks.ShowMessage.get -> System.Action<Nickelony.Lsp.Protocol.WindowMessageParams>?
 Nickelony.Lsp.Client.LanguageServerClientHooks.ShowMessage.init -> void
 Nickelony.Lsp.Client.LanguageServerClientHooks.ShowMessageRequest.get -> System.Func<Nickelony.Lsp.Protocol.ShowMessageRequestParams, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.MessageActionItemPayload?>!>?
 Nickelony.Lsp.Client.LanguageServerClientHooks.ShowMessageRequest.init -> void
+Nickelony.Lsp.Client.LanguageServerClientHooks.TelemetryEvent.get -> System.Action<System.Text.Json.JsonElement>?
+Nickelony.Lsp.Client.LanguageServerClientHooks.TelemetryEvent.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions
 Nickelony.Lsp.Client.LanguageServerClientOptions.<Clone>$() -> Nickelony.Lsp.Client.LanguageServerClientOptions!
 Nickelony.Lsp.Client.LanguageServerClientOptions.ClientCapabilitiesFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, object?>!

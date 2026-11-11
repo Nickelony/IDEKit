@@ -63,10 +63,41 @@ internal static class ClientCapabilitiesBuilder
 			isHandled: hooks.ApplyWorkspaceEdit is not null
 		);
 
+		SetShowDocumentCapability(capabilitiesObject, isHandled: hooks.ShowDocument is not null);
 		EnforceUtf16PositionEncoding(capabilitiesObject);
 		EnforceSemanticTokenSupportFalse(capabilitiesObject);
 
 		return capabilitiesObject;
+	}
+
+	/// <summary>Sets <c>window.showDocument.support</c> to whether the host set the show-document hook.</summary>
+	/// <param name="rootObject">The root capabilities object.</param>
+	/// <param name="isHandled">Whether the host set the hook.</param>
+	/// <remarks>
+	/// The capability is an object, not a flag, so a handled request adds the group and the object, and an unhandled one forces the support flag
+	/// to <see langword="false"/> only when the host payload advertises it.
+	/// </remarks>
+	private static void SetShowDocumentCapability(JsonObject rootObject, bool isHandled)
+	{
+		if (isHandled)
+		{
+			if (!TryGetJsonObjectProperty(rootObject, "window", out JsonObject? windowObject))
+			{
+				windowObject = [];
+				rootObject["window"] = windowObject;
+			}
+
+			windowObject["showDocument"] = new JsonObject { ["support"] = true };
+			return;
+		}
+
+		if (
+			TryGetJsonObjectProperty(rootObject, "window", out JsonObject? existingWindow)
+			&& TryGetJsonObjectProperty(existingWindow, "showDocument", out JsonObject? showDocumentObject)
+		)
+		{
+			showDocumentObject["support"] = false;
+		}
 	}
 
 	/// <summary>

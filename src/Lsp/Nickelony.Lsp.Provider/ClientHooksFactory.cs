@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
@@ -40,6 +41,11 @@ internal static class ClientHooksFactory
 
 			LogTrace = hooks.LogTrace is { } logTrace ? parameters => LogTrace(logTrace, parameters) : null,
 			Progress = hooks.Progress is { } progress ? parameters => progress(ToProgress(parameters)) : null,
+			TelemetryEvent = hooks.TelemetryEvent,
+
+			ShowDocument = hooks.ShowDocument is { } showDocument
+				? (parameters, cancellationToken) => ShowDocumentAsync(hook: showDocument, parameters, authority, cancellationToken)
+				: null,
 
 			ApplyWorkspaceEdit = hooks.ApplyWorkspaceEdit is { } applyWorkspaceEdit
 				? (parameters, cancellationToken) =>
@@ -56,6 +62,31 @@ internal static class ClientHooksFactory
 					)
 				: null,
 		};
+	}
+
+	private static async Task<bool> ShowDocumentAsync(
+		Func<ShowDocumentRequest, CancellationToken, Task<bool>> hook,
+		ShowDocumentParams parameters,
+		FileUriAuthorityPolicy authority,
+		CancellationToken cancellationToken
+	)
+	{
+		if (string.IsNullOrWhiteSpace(parameters.Uri))
+			return false;
+
+		DocumentUri.TryParse(parameters.Uri, authority, out DocumentUri? document);
+
+		TextPositionRange? selection = ProtocolRangeConversion.TryGetTextPositionRange(parameters.Selection, out TextPositionRange range) ? range : null;
+
+		var request = new ShowDocumentRequest(
+			Uri: parameters.Uri,
+			document,
+			IsExternal: parameters.External == true,
+			TakeFocus: parameters.TakeFocus == true,
+			selection
+		);
+
+		return await hook(request, cancellationToken).ConfigureAwait(false);
 	}
 
 	private static void ShowMessage(Action<WindowMessage> hook, WindowMessageParams parameters)

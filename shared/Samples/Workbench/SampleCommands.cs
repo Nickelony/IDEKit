@@ -121,6 +121,7 @@ internal sealed partial class SampleCommands : IDisposable
 			statusBar.Report(rejection);
 
 		QuickPick = new SampleQuickPick(files, tabs, servers, Runner, KeyBindings, openFileAsync: OpenFromExplorerAsync, dispatcher, logger);
+		servers.OpenFileAsync = OpenFromExplorerAsync;
 	}
 
 	/// <summary>Raised when a command needs a child window, which only the window can open.</summary>

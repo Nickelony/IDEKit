@@ -805,6 +805,26 @@ Nickelony.Lsp.Protocol.SetTraceParams.SetTraceParams() -> void
 Nickelony.Lsp.Protocol.SetTraceParams.SetTraceParams(Nickelony.Lsp.Protocol.TraceValue Value) -> void
 Nickelony.Lsp.Protocol.SetTraceParams.Value.get -> Nickelony.Lsp.Protocol.TraceValue
 Nickelony.Lsp.Protocol.SetTraceParams.Value.init -> void
+Nickelony.Lsp.Protocol.ShowDocumentParams
+Nickelony.Lsp.Protocol.ShowDocumentParams.Deconstruct(out string? Uri, out bool? External, out bool? TakeFocus, out Nickelony.Lsp.Protocol.RangePayload? Selection) -> void
+Nickelony.Lsp.Protocol.ShowDocumentParams.Equals(Nickelony.Lsp.Protocol.ShowDocumentParams other) -> bool
+Nickelony.Lsp.Protocol.ShowDocumentParams.External.get -> bool?
+Nickelony.Lsp.Protocol.ShowDocumentParams.External.init -> void
+Nickelony.Lsp.Protocol.ShowDocumentParams.Selection.get -> Nickelony.Lsp.Protocol.RangePayload?
+Nickelony.Lsp.Protocol.ShowDocumentParams.Selection.init -> void
+Nickelony.Lsp.Protocol.ShowDocumentParams.ShowDocumentParams() -> void
+Nickelony.Lsp.Protocol.ShowDocumentParams.ShowDocumentParams(string? Uri, bool? External, bool? TakeFocus, Nickelony.Lsp.Protocol.RangePayload? Selection) -> void
+Nickelony.Lsp.Protocol.ShowDocumentParams.TakeFocus.get -> bool?
+Nickelony.Lsp.Protocol.ShowDocumentParams.TakeFocus.init -> void
+Nickelony.Lsp.Protocol.ShowDocumentParams.Uri.get -> string?
+Nickelony.Lsp.Protocol.ShowDocumentParams.Uri.init -> void
+Nickelony.Lsp.Protocol.ShowDocumentResponse
+Nickelony.Lsp.Protocol.ShowDocumentResponse.Deconstruct(out bool Success) -> void
+Nickelony.Lsp.Protocol.ShowDocumentResponse.Equals(Nickelony.Lsp.Protocol.ShowDocumentResponse other) -> bool
+Nickelony.Lsp.Protocol.ShowDocumentResponse.ShowDocumentResponse() -> void
+Nickelony.Lsp.Protocol.ShowDocumentResponse.ShowDocumentResponse(bool Success) -> void
+Nickelony.Lsp.Protocol.ShowDocumentResponse.Success.get -> bool
+Nickelony.Lsp.Protocol.ShowDocumentResponse.Success.init -> void
 Nickelony.Lsp.Protocol.ShowMessageRequestParams
 Nickelony.Lsp.Protocol.ShowMessageRequestParams.Actions.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.MessageActionItemPayload>?
 Nickelony.Lsp.Protocol.ShowMessageRequestParams.Actions.init -> void
@@ -1194,6 +1214,7 @@ const Nickelony.Lsp.Protocol.LspMethodNames.Rename = "textDocument/rename" -> st
 const Nickelony.Lsp.Protocol.LspMethodNames.SemanticTokensFull = "textDocument/semanticTokens/full" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.SemanticTokensRefresh = "workspace/semanticTokens/refresh" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.SetTrace = "$/setTrace" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.ShowDocument = "window/showDocument" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.ShowMessage = "window/showMessage" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.ShowMessageRequest = "window/showMessageRequest" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.Shutdown = "shutdown" -> string!
@@ -1320,6 +1341,8 @@ override Nickelony.Lsp.Protocol.ServerCapabilities.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.ServerCapabilities.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ServerCapabilities.ToString() -> string!
 override Nickelony.Lsp.Protocol.SetTraceParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.ShowDocumentParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.ShowDocumentResponse.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ShowMessageRequestParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SignatureHelpContextPayload.GetHashCode() -> int
@@ -1522,6 +1545,10 @@ static Nickelony.Lsp.Protocol.ServerCapabilities.operator !=(Nickelony.Lsp.Proto
 static Nickelony.Lsp.Protocol.ServerCapabilities.operator ==(Nickelony.Lsp.Protocol.ServerCapabilities? left, Nickelony.Lsp.Protocol.ServerCapabilities? right) -> bool
 static Nickelony.Lsp.Protocol.SetTraceParams.operator !=(Nickelony.Lsp.Protocol.SetTraceParams left, Nickelony.Lsp.Protocol.SetTraceParams right) -> bool
 static Nickelony.Lsp.Protocol.SetTraceParams.operator ==(Nickelony.Lsp.Protocol.SetTraceParams left, Nickelony.Lsp.Protocol.SetTraceParams right) -> bool
+static Nickelony.Lsp.Protocol.ShowDocumentParams.operator !=(Nickelony.Lsp.Protocol.ShowDocumentParams left, Nickelony.Lsp.Protocol.ShowDocumentParams right) -> bool
+static Nickelony.Lsp.Protocol.ShowDocumentParams.operator ==(Nickelony.Lsp.Protocol.ShowDocumentParams left, Nickelony.Lsp.Protocol.ShowDocumentParams right) -> bool
+static Nickelony.Lsp.Protocol.ShowDocumentResponse.operator !=(Nickelony.Lsp.Protocol.ShowDocumentResponse left, Nickelony.Lsp.Protocol.ShowDocumentResponse right) -> bool
+static Nickelony.Lsp.Protocol.ShowDocumentResponse.operator ==(Nickelony.Lsp.Protocol.ShowDocumentResponse left, Nickelony.Lsp.Protocol.ShowDocumentResponse right) -> bool
 static Nickelony.Lsp.Protocol.ShowMessageRequestParams.operator !=(Nickelony.Lsp.Protocol.ShowMessageRequestParams left, Nickelony.Lsp.Protocol.ShowMessageRequestParams right) -> bool
 static Nickelony.Lsp.Protocol.ShowMessageRequestParams.operator ==(Nickelony.Lsp.Protocol.ShowMessageRequestParams left, Nickelony.Lsp.Protocol.ShowMessageRequestParams right) -> bool
 static Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.Absent.get -> Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload
@@ -1697,6 +1724,10 @@ virtual Nickelony.Lsp.Protocol.WorkspaceChangePayload.PrintMembers(System.Text.S
 ~override Nickelony.Lsp.Protocol.SemanticTokensResponse.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SetTraceParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.SetTraceParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.ShowDocumentParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.ShowDocumentParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.ShowDocumentResponse.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.ShowDocumentResponse.ToString() -> string
 ~override Nickelony.Lsp.Protocol.ShowMessageRequestParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.ShowMessageRequestParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.Equals(object obj) -> bool

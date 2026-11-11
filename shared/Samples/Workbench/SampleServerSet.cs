@@ -210,6 +210,26 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		return applied.Task;
 	}
 
+	/// <summary>Opens a file in a tab; the command layer sets it once it exists.</summary>
+	internal Func<string, Task>? OpenFileAsync { get; set; }
+
+	/// <summary>Opens the document that a language server asked to show, on the UI thread, and says whether it did.</summary>
+	/// <remarks>
+	/// The sample opens a file of its own folder in a tab and refuses a web address and any file outside the folder. The tab does not select the range the
+	/// server names.
+	/// </remarks>
+	internal Task<bool> ShowServerDocumentAsync(ShowDocumentRequest request)
+	{
+		if (request.IsExternal || request.Document?.LocalPath is not { } path || !IsAtOrUnder(path, _files.Root))
+			return Task.FromResult(false);
+
+		var shown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		_dispatcher.Post(() => _ = OpenServerDocumentOnUiThreadAsync(path, shown));
+
+		return shown.Task;
+	}
+
 	/// <summary>Stops the mirrors, then the servers.</summary>
 	public async ValueTask DisposeAsync()
 	{
@@ -327,8 +347,28 @@ internal sealed class SampleServerSet : IAsyncDisposable
 			serverName,
 			report: ReportFromAnyThread,
 			applyEditAsync: ApplyServerEditAsync,
-			logTrace: line => _dispatcher.Post(() => _outputLog.Append(line, reveal: false))
+			logTrace: line => _dispatcher.Post(() => _outputLog.Append(line, reveal: false)),
+			showDocumentAsync: ShowServerDocumentAsync
 		);
+	}
+
+	private async Task OpenServerDocumentOnUiThreadAsync(string path, TaskCompletionSource<bool> shown)
+	{
+		try
+		{
+			if (OpenFileAsync is not { } openFileAsync)
+			{
+				shown.SetResult(false);
+				return;
+			}
+
+			await openFileAsync(path);
+			shown.SetResult(true);
+		}
+		catch (Exception exception)
+		{
+			shown.SetException(exception);
+		}
 	}
 
 	private async Task ApplyServerEditOnUiThreadAsync(WorkspaceEdit edit, TaskCompletionSource<bool> applied)

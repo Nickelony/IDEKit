@@ -92,11 +92,13 @@ internal static class SampleLanguageServers
 	/// <param name="report">Shows a status line; the hooks run on a connection thread, so it takes any thread.</param>
 	/// <param name="applyEditAsync">Applies an edit of the server to the documents it names, and says whether it did.</param>
 	/// <param name="logTrace">Adds a line to the output log; it takes any thread.</param>
+	/// <param name="showDocumentAsync">Shows a document that the server asks for in a tab, and says whether it did.</param>
 	internal static LanguageServerFeatureProviderHooks CreateHooks(
 		string serverName,
 		Action<string> report,
 		Func<WorkspaceEdit, Task<bool>> applyEditAsync,
-		Action<string> logTrace
+		Action<string> logTrace,
+		Func<ShowDocumentRequest, Task<bool>> showDocumentAsync
 	)
 	{
 		var titles = new ConcurrentDictionary<string, string>();
@@ -107,6 +109,8 @@ internal static class SampleLanguageServers
 			LogTrace = message => logTrace(DescribeTrace(serverName, message)),
 			Progress = progress => report(DescribeProgress(serverName, progress, titles)),
 			ApplyWorkspaceEdit = (edit, _) => applyEditAsync(edit),
+			ShowDocument = (request, _) => showDocumentAsync(request),
+			TelemetryEvent = payload => logTrace($"{serverName} telemetry: {payload.GetRawText()}"),
 		};
 	}
 

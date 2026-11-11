@@ -147,11 +147,18 @@ public sealed class SampleLanguageServersTests
 				return Task.FromResult(true);
 			},
 
-			logTrace: traces.Add
+			logTrace: traces.Add,
+			showDocumentAsync: static _ => Task.FromResult(true)
 		);
 
 		hooks.LogTrace!(new ServerTraceMessage("Sent response"));
 		Assert.AreSequenceEqual(["Roslyn trace: Sent response"], traces);
+
+		using (var payload = System.Text.Json.JsonDocument.Parse("""{"event":"startup"}"""))
+			hooks.TelemetryEvent!(payload.RootElement);
+
+		Assert.AreEqual("""Roslyn telemetry: {"event":"startup"}""", traces[^1]);
+		Assert.IsNotNull(hooks.ShowDocument);
 
 		hooks.ShowMessage!(new WindowMessage(WindowMessageKind.Warning, "The project is restoring"));
 

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
@@ -56,4 +57,23 @@ public sealed class LanguageServerClientHooks
 	/// cancels the request, the connection ends or the client is disposed.
 	/// </remarks>
 	public Func<ApplyWorkspaceEditParams, CancellationToken, Task<ApplyWorkspaceEditResponse>>? ApplyWorkspaceEdit { get; init; }
+
+	/// <summary>
+	/// Answers a <c>window/showDocument</c> request with whether the host showed the document, or <see langword="null"/> to leave
+	/// the request unhandled.
+	/// </summary>
+	/// <remarks>
+	/// A set hook advertises <c>window.showDocument</c>, so a server sends the request only to a client that answers it; without the hook
+	/// the client advertises no support and a server that sends the request anyway sees an unknown method. The request names a file,
+	/// another resource or, with <c>external</c>, a URI for an external program such as a web browser, so a host that confines the server refuses
+	/// a URI it does not open. A hook that throws is logged and answered as a document that was not shown.
+	/// </remarks>
+	public Func<ShowDocumentParams, CancellationToken, Task<bool>>? ShowDocument { get; init; }
+
+	/// <summary>Receives the payload of a <c>telemetry/event</c> notification, or <see langword="null"/> to log it at debug level.</summary>
+	/// <remarks>
+	/// The payload is any JSON value the server chose, so a host forwards it to its telemetry sink and trusts none of its content. The hook runs
+	/// one at a time on a thread-pool thread in the order the server sent the notifications, and a hook that throws is logged.
+	/// </remarks>
+	public Action<JsonElement>? TelemetryEvent { get; init; }
 }

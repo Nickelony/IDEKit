@@ -190,6 +190,30 @@ public sealed class ClientCapabilitiesBuilderTests
 	public void Build_SemanticTokenSupport_IsForcedOffWhenAdvertised(string inputJson, string expectedJson) => AssertBuilt(inputJson, expectedJson);
 
 	[TestMethod]
+	public void Build_WithAShowDocumentHook_AdvertisesShowDocumentSupport()
+	{
+		JsonObject actual = ClientCapabilitiesBuilder.Build(
+			clientCapabilities: null,
+			new LanguageServerClientHooks { ShowDocument = static (_, _) => Task.FromResult(true) },
+			NullLogger.Instance
+		);
+
+		Assert.IsTrue(JsonNode.DeepEquals(JsonNode.Parse("""{ "window": { "showDocument": { "support": true } }, """ + Utf16Pin + " }"), actual), actual.ToJsonString());
+	}
+
+	[TestMethod]
+	public void Build_WithoutAShowDocumentHook_ForcesAHostAdvertisedSupportOff()
+	{
+		JsonObject actual = ClientCapabilitiesBuilder.Build(
+			new { Window = new { ShowDocument = new { Support = true } } },
+			new LanguageServerClientHooks(),
+			NullLogger.Instance
+		);
+
+		Assert.IsTrue(JsonNode.DeepEquals(JsonNode.Parse("""{ "window": { "showDocument": { "support": false } }, """ + Utf16Pin + " }"), actual), actual.ToJsonString());
+	}
+
+	[TestMethod]
 	public void Build_NullCapabilities_YieldsOnlyThePositionEncodingPin()
 	{
 		JsonObject actual = ClientCapabilitiesBuilder.Build(clientCapabilities: null, new LanguageServerClientHooks(), NullLogger.Instance);

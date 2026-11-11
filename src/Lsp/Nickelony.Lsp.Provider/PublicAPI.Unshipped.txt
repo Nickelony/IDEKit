@@ -64,10 +64,14 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.LogTrace.get -> System
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.LogTrace.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.Progress.get -> System.Action<Nickelony.Lsp.Provider.WorkDoneProgress!>?
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.Progress.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.ShowDocument.get -> System.Func<Nickelony.Lsp.Provider.ShowDocumentRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.ShowDocument.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.ShowMessage.get -> System.Action<Nickelony.Lsp.Provider.WindowMessage!>?
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.ShowMessage.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.ShowMessageRequest.get -> System.Func<Nickelony.Lsp.Provider.WindowMessage!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>?
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.ShowMessageRequest.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.TelemetryEvent.get -> System.Action<System.Text.Json.JsonElement>?
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.TelemetryEvent.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.<Clone>$() -> Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions!
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ClientInfo.get -> Nickelony.Lsp.Provider.HostIdentity?
@@ -153,6 +157,21 @@ Nickelony.Lsp.Provider.ServerTraceMode
 Nickelony.Lsp.Provider.ServerTraceMode.Messages = 1 -> Nickelony.Lsp.Provider.ServerTraceMode
 Nickelony.Lsp.Provider.ServerTraceMode.Off = 0 -> Nickelony.Lsp.Provider.ServerTraceMode
 Nickelony.Lsp.Provider.ServerTraceMode.Verbose = 2 -> Nickelony.Lsp.Provider.ServerTraceMode
+Nickelony.Lsp.Provider.ShowDocumentRequest
+Nickelony.Lsp.Provider.ShowDocumentRequest.<Clone>$() -> Nickelony.Lsp.Provider.ShowDocumentRequest!
+Nickelony.Lsp.Provider.ShowDocumentRequest.Deconstruct(out string! Uri, out Nickelony.Toolkit.LocalPaths.DocumentUri? Document, out bool IsExternal, out bool TakeFocus, out Nickelony.CodeKit.Text.TextPositionRange? Selection) -> void
+Nickelony.Lsp.Provider.ShowDocumentRequest.Document.get -> Nickelony.Toolkit.LocalPaths.DocumentUri?
+Nickelony.Lsp.Provider.ShowDocumentRequest.Document.init -> void
+Nickelony.Lsp.Provider.ShowDocumentRequest.Equals(Nickelony.Lsp.Provider.ShowDocumentRequest? other) -> bool
+Nickelony.Lsp.Provider.ShowDocumentRequest.IsExternal.get -> bool
+Nickelony.Lsp.Provider.ShowDocumentRequest.IsExternal.init -> void
+Nickelony.Lsp.Provider.ShowDocumentRequest.Selection.get -> Nickelony.CodeKit.Text.TextPositionRange?
+Nickelony.Lsp.Provider.ShowDocumentRequest.Selection.init -> void
+Nickelony.Lsp.Provider.ShowDocumentRequest.ShowDocumentRequest(string! Uri, Nickelony.Toolkit.LocalPaths.DocumentUri? Document, bool IsExternal, bool TakeFocus, Nickelony.CodeKit.Text.TextPositionRange? Selection) -> void
+Nickelony.Lsp.Provider.ShowDocumentRequest.TakeFocus.get -> bool
+Nickelony.Lsp.Provider.ShowDocumentRequest.TakeFocus.init -> void
+Nickelony.Lsp.Provider.ShowDocumentRequest.Uri.get -> string!
+Nickelony.Lsp.Provider.ShowDocumentRequest.Uri.init -> void
 Nickelony.Lsp.Provider.WindowMessage
 Nickelony.Lsp.Provider.WindowMessage.<Clone>$() -> Nickelony.Lsp.Provider.WindowMessage!
 Nickelony.Lsp.Provider.WindowMessage.Actions.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -202,6 +221,9 @@ override Nickelony.Lsp.Provider.LanguageServerProfile.ToString() -> string!
 override Nickelony.Lsp.Provider.ServerTraceMessage.Equals(object? obj) -> bool
 override Nickelony.Lsp.Provider.ServerTraceMessage.GetHashCode() -> int
 override Nickelony.Lsp.Provider.ServerTraceMessage.ToString() -> string!
+override Nickelony.Lsp.Provider.ShowDocumentRequest.Equals(object? obj) -> bool
+override Nickelony.Lsp.Provider.ShowDocumentRequest.GetHashCode() -> int
+override Nickelony.Lsp.Provider.ShowDocumentRequest.ToString() -> string!
 override Nickelony.Lsp.Provider.WindowMessage.Equals(object? obj) -> bool
 override Nickelony.Lsp.Provider.WindowMessage.GetHashCode() -> int
 override Nickelony.Lsp.Provider.WindowMessage.ToString() -> string!
@@ -226,6 +248,8 @@ static Nickelony.Lsp.Provider.LanguageServerProfile.operator ==(Nickelony.Lsp.Pr
 static Nickelony.Lsp.Provider.LanguageServerProfileHooks.Default.get -> Nickelony.Lsp.Provider.LanguageServerProfileHooks!
 static Nickelony.Lsp.Provider.ServerTraceMessage.operator !=(Nickelony.Lsp.Provider.ServerTraceMessage? left, Nickelony.Lsp.Provider.ServerTraceMessage? right) -> bool
 static Nickelony.Lsp.Provider.ServerTraceMessage.operator ==(Nickelony.Lsp.Provider.ServerTraceMessage? left, Nickelony.Lsp.Provider.ServerTraceMessage? right) -> bool
+static Nickelony.Lsp.Provider.ShowDocumentRequest.operator !=(Nickelony.Lsp.Provider.ShowDocumentRequest? left, Nickelony.Lsp.Provider.ShowDocumentRequest? right) -> bool
+static Nickelony.Lsp.Provider.ShowDocumentRequest.operator ==(Nickelony.Lsp.Provider.ShowDocumentRequest? left, Nickelony.Lsp.Provider.ShowDocumentRequest? right) -> bool
 static Nickelony.Lsp.Provider.WindowMessage.operator !=(Nickelony.Lsp.Provider.WindowMessage? left, Nickelony.Lsp.Provider.WindowMessage? right) -> bool
 static Nickelony.Lsp.Provider.WindowMessage.operator ==(Nickelony.Lsp.Provider.WindowMessage? left, Nickelony.Lsp.Provider.WindowMessage? right) -> bool
 static Nickelony.Lsp.Provider.WorkDoneProgress.operator !=(Nickelony.Lsp.Provider.WorkDoneProgress? left, Nickelony.Lsp.Provider.WorkDoneProgress? right) -> bool
