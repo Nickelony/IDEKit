@@ -316,16 +316,26 @@ public sealed class MessageBoxWindow : Window
 		if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
 			return null;
 
-		return desktop.Windows.FirstOrDefault(window => window.IsActive) ?? desktop.MainWindow;
+		return ChooseOwner(desktop.Windows, desktop.MainWindow);
 #else
 		Application? application = Application.Current;
 
 		if (application is null)
 			return null;
 
-		Window? active = application.Windows.Cast<Window>().FirstOrDefault(window => window.IsActive);
+		return ChooseOwner(application.Windows.Cast<Window>(), application.MainWindow);
+#endif // AVALONIAMESSAGEBOX
+	}
 
-		return active ?? (application.MainWindow is { IsLoaded: true } main ? main : null);
+	/// <summary>Picks the active window, or else the main window when it is shown, because a window that is not shown cannot own a dialog.</summary>
+	internal static Window? ChooseOwner(IEnumerable<Window> windows, Window? mainWindow)
+	{
+		Window? active = windows.FirstOrDefault(window => window.IsActive);
+
+#if AVALONIAMESSAGEBOX
+		return active ?? (mainWindow is { IsVisible: true } ? mainWindow : null);
+#else
+		return active ?? (mainWindow is { IsLoaded: true } ? mainWindow : null);
 #endif // AVALONIAMESSAGEBOX
 	}
 

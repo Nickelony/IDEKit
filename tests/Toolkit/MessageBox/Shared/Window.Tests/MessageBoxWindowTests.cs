@@ -192,6 +192,35 @@ public sealed class MessageBoxWindowTests
 	}
 
 	[TestMethod]
+	public void ChooseOwner_NeverTakesAMainWindowThatIsNotShown()
+	{
+		var main = new Window();
+
+		Assert.IsNull(MessageBoxWindow.ChooseOwner([main], main));
+		Assert.IsNull(MessageBoxWindow.ChooseOwner([], main));
+		Assert.IsNull(MessageBoxWindow.ChooseOwner([], mainWindow: null));
+	}
+
+#if AVALONIAMESSAGEBOX
+	[TestMethod]
+	public void ChooseOwner_TakesTheMainWindowOnceItIsShown()
+	{
+		var main = new Window();
+
+		main.Show();
+
+		try
+		{
+			Assert.AreSame(main, MessageBoxWindow.ChooseOwner([], main));
+		}
+		finally
+		{
+			main.Close();
+		}
+	}
+#endif // AVALONIAMESSAGEBOX
+
+	[TestMethod]
 	public void TheStatics_RejectANullMessageAndUndefinedValues()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => MessageBoxWindow.ShowAsync(owner: null, message: null!));
