@@ -140,6 +140,40 @@ public sealed class LinuxFileIconPlatformTests : IDisposable
 	}
 
 	[TestMethod]
+	public void Get_AThemePngLargerThanAnIconCanBe_IsSkippedForTheNextCandidateWithoutDecodingIt()
+	{
+		WriteMimeDatabase();
+		_tree.WriteTheme("usr-share", "hicolor", string.Empty, "48x48/mimetypes|Fixed|48");
+		_tree.WriteBytes(Path.Combine("usr-share", "icons", "hicolor", "48x48", "mimetypes", "text-plain.png"), PngTestHelpers.DecompressionBomb());
+
+		string generic = WritePng(theme: "hicolor", directory: "48x48/mimetypes", name: "text-x-generic", size: 48);
+		string notes = _tree.Write("notes.txt", "hello");
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		FileIconResult result = Get(notes);
+
+		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+		Assert.AreEqual(FileIconOutcome.Found, result.Outcome);
+		Assert.AreSequenceEqual(File.ReadAllBytes(generic), result.Image!.Data.ToArray());
+		Assert.IsLessThan(8L << 20, allocated, $"The lookup allocated {allocated:N0} bytes.");
+	}
+
+	[TestMethod]
+	public void Get_AThemePngWithinTheSizeAskedFor_IsReadEvenWhenItExceedsTheUsualIconSize()
+	{
+		WriteMimeDatabase();
+		_tree.WriteTheme("usr-share", "hicolor", string.Empty, "2000x2000/mimetypes|Fixed|2000");
+		_tree.WriteBytes(Path.Combine("usr-share", "icons", "hicolor", "2000x2000", "mimetypes", "text-plain.png"), PngTestHelpers.ZeroImage(2000, 2000));
+
+		FileIconResult result = Get(_tree.Write("notes.txt", "hello"), size: 2000);
+
+		Assert.AreEqual(FileIconOutcome.Found, result.Outcome, result.Detail);
+		Assert.AreEqual(2000, result.Image!.Width);
+	}
+
+	[TestMethod]
 	public void Get_ATypeNoThemeHasAnIconFor_ReturnsNoIconNamingTheType()
 	{
 		WriteMimeDatabase();

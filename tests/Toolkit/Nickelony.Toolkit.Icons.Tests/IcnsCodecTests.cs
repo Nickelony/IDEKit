@@ -255,6 +255,21 @@ public sealed class IcnsCodecTests
 	}
 
 	[TestMethod]
+	public void Decode_ADecompressionBombInAPngEntry_IsReportedWithoutDecodingIt()
+	{
+		byte[] file = IcnsTestHelpers.Build(("icp5", PngTestHelpers.DecompressionBomb()), ("icp4", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))));
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		IcnsDecodeResult result = IcnsCodec.Decode(file);
+
+		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+		Assert.AreSequenceEqual(new[] { "icp5" }, result.SkippedTypes.ToArray());
+		Assert.IsLessThan(4L << 20, allocated, $"The decoder allocated {allocated:N0} bytes.");
+	}
+
+	[TestMethod]
 	public void Decode_APngEntryOfAnotherSizeThanItsType_IsReported()
 	{
 		byte[] file = IcnsTestHelpers.Build(("icp5", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))), ("icp4", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))));

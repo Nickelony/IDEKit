@@ -11,6 +11,8 @@ internal static class PngTestHelpers
 	private static readonly int[] s_columnStep = [8, 8, 4, 4, 2, 2, 1];
 	private static readonly int[] s_rowStep = [8, 8, 8, 4, 4, 2, 2];
 
+	private static readonly Lazy<byte[]> s_decompressionBomb = new(() => ZeroImage(width: 8192, height: 8192, depth: 16, colorType: 6));
+
 	internal static int Channels(int colorType)
 	{
 		return colorType switch
@@ -95,7 +97,29 @@ internal static class PngTestHelpers
 	}
 
 	/// <summary>Builds a PNG that holds only its IHDR and IEND chunks, with the width and height the header states.</summary>
-	internal static byte[] HeaderOnly(uint width, uint height, int depth = 8, int colorType = 6)
+	internal static byte[] HeaderOnly(uint width, uint height, int depth = 8, int colorType = 6) =>
+		Assemble(width, height, depth, colorType, imageData: null);
+
+	/// <summary>A valid 8192 by 8192 PNG of 16-bit RGBA whose compressed data is about half a megabyte and whose raw scanlines fill over 500 MiB.</summary>
+	internal static byte[] DecompressionBomb() => s_decompressionBomb.Value;
+
+	/// <summary>Builds a valid PNG whose every scanline is zero, which deflate shrinks by a factor of about a thousand.</summary>
+	internal static byte[] ZeroImage(int width, int height, int depth = 8, int colorType = 6)
+	{
+		byte[] scanline = new byte[1 + (((width * Channels(colorType) * depth) + 7) / 8)];
+
+		using var compressed = new MemoryStream();
+
+		using (var deflater = new ZLibStream(compressed, CompressionLevel.SmallestSize, leaveOpen: true))
+		{
+			for (int row = 0; row < height; row++)
+				deflater.Write(scanline);
+		}
+
+		return Assemble(width: (uint)width, height: (uint)height, depth, colorType, imageData: compressed.ToArray());
+	}
+
+	private static byte[] Assemble(uint width, uint height, int depth, int colorType, byte[]? imageData)
 	{
 		using var file = new MemoryStream();
 
@@ -110,6 +134,10 @@ internal static class PngTestHelpers
 		header[9] = (byte)colorType;
 
 		PngChunkOperations.WriteChunk(file, "IHDR", header);
+
+		if (imageData is not null)
+			PngChunkOperations.WriteChunk(file, "IDAT", imageData);
+
 		PngChunkOperations.WriteChunk(file, "IEND", []);
 
 		return file.ToArray();

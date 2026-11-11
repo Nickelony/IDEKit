@@ -171,6 +171,20 @@ public sealed class IconImageTests
 	}
 
 	[TestMethod]
+	public void Decode_ADecompressionBombThatTheImageStatesAsSmall_IsRefusedWithoutDecodingIt()
+	{
+		var image = new IconImage(width: 16, height: 16, bitsPerPixel: 32, data: PngTestHelpers.DecompressionBomb());
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		Assert.ThrowsExactly<InvalidDataException>(() => image.Decode());
+
+		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+		Assert.IsLessThan(1L << 20, allocated, $"The refusal allocated {allocated:N0} bytes.");
+	}
+
+	[TestMethod]
 	public void FromBitmap_ThenDecode_ReturnsTheSamePixels()
 	{
 		byte[] pixels = new byte[7 * 9 * 4];

@@ -21,18 +21,27 @@ internal static class PngDecoder
 	private static readonly int[] s_passColumnStep = [8, 8, 4, 4, 2, 2, 1];
 	private static readonly int[] s_passRowStep = [8, 8, 8, 4, 4, 2, 2];
 
-	/// <exception cref="InvalidDataException">The bytes are no PNG file, or the file is damaged.</exception>
-	internal static RasterImage Decode(ReadOnlySpan<byte> data)
+	/// <summary>Reads the width and height that the IHDR chunk of a PNG file states, without reading the image data.</summary>
+	/// <exception cref="InvalidDataException">
+	/// The bytes are no PNG file, or the header is damaged or states a size this decoder does not read.
+	/// </exception>
+	internal static (int Width, int Height) ReadSize(ReadOnlySpan<byte> data)
 	{
-		if (!data.StartsWith(PngChunkOperations.Signature))
-			throw new InvalidDataException("The bytes are no PNG file.");
+		int position = 0;
+		PngLayout header = ReadFileHeader(data, ref position, maxPixels: int.MaxValue);
 
-		int position = PngChunkOperations.SignatureLength;
+		return (header.Width, header.Height);
+	}
 
-		if (ReadChunk(data, ref position, out ReadOnlySpan<byte> headerChunk) != "IHDR")
-			throw new InvalidDataException("The first chunk of a PNG file is not IHDR.");
-
-		PngLayout header = ReadHeader(headerChunk);
+	/// <param name="data">The complete content of the file.</param>
+	/// <param name="maxPixels">The most pixels the image may have; a larger image is refused before any pixel is allocated.</param>
+	/// <exception cref="InvalidDataException">
+	/// The bytes are no PNG file, the file is damaged, or the image has more than <paramref name="maxPixels"/> pixels.
+	/// </exception>
+	internal static RasterImage Decode(ReadOnlySpan<byte> data, int maxPixels)
+	{
+		int position = 0;
+		PngLayout header = ReadFileHeader(data, ref position, maxPixels);
 
 		byte[]? palette = null;
 		byte[]? transparency = null;
@@ -80,7 +89,38 @@ internal static class PngDecoder
 		if (header.ColorType == 3 && palette is null)
 			throw new InvalidDataException("A palette PNG file holds no PLTE chunk.");
 
-		return Build(header, palette, transparency, raw: Inflate(compressed, header));
+		EnsureEnoughData(header, compressed.Length);
+
+		compressed.Position = 0;
+
+		using var inflater = new ZLibStream(compressed, CompressionMode.Decompress);
+
+		try
+		{
+			return Build(header, palette, transparency, inflater);
+		}
+		catch (EndOfStreamException)
+		{
+			throw new InvalidDataException("The image data of the PNG file ends early.");
+		}
+		catch (Exception exception) when (exception is IOException or InvalidOperationException)
+		{
+			throw new InvalidDataException("The image data of the PNG file is damaged.", exception);
+		}
+	}
+
+	/// <summary>Checks the signature, reads the IHDR chunk that must follow it, and refuses an image of more than the allowed pixels.</summary>
+	private static PngLayout ReadFileHeader(ReadOnlySpan<byte> data, ref int position, int maxPixels)
+	{
+		if (!data.StartsWith(PngChunkOperations.Signature))
+			throw new InvalidDataException("The bytes are no PNG file.");
+
+		position = PngChunkOperations.SignatureLength;
+
+		if (ReadChunk(data, ref position, out ReadOnlySpan<byte> headerChunk) != "IHDR")
+			throw new InvalidDataException("The first chunk of a PNG file is not IHDR.");
+
+		return ReadHeader(headerChunk, maxPixels);
 	}
 
 	/// <summary>Reads the chunk at a position, checks its checksum and moves the position past it.</summary>
@@ -107,7 +147,7 @@ internal static class PngDecoder
 		return new string([(char)typeAndData[0], (char)typeAndData[1], (char)typeAndData[2], (char)typeAndData[3]]);
 	}
 
-	private static PngLayout ReadHeader(ReadOnlySpan<byte> chunk)
+	private static PngLayout ReadHeader(ReadOnlySpan<byte> chunk, int maxPixels)
 	{
 		if (chunk.Length != HeaderLength)
 			throw new InvalidDataException("The IHDR chunk of a PNG file is 13 bytes long.");
@@ -120,6 +160,9 @@ internal static class PngDecoder
 
 		if (width < 1 || width > RasterImage.MaxSize || height < 1 || height > RasterImage.MaxSize)
 			throw new InvalidDataException($"The PNG image is {width} by {height} pixels, and this decoder reads sizes from 1 to {RasterImage.MaxSize}.");
+
+		if ((long)width * height > maxPixels)
+			throw new InvalidDataException($"The PNG image is {width} by {height} pixels, which is more than the {maxPixels} pixels allowed.");
 
 		bool valid = colorType switch
 		{
@@ -149,7 +192,8 @@ internal static class PngDecoder
 		return chunk.ToArray();
 	}
 
-	private static byte[] Inflate(MemoryStream compressed, PngLayout header)
+	/// <summary>Refuses an image whose size needs more raw data than the compressed data can honestly hold, before any pixel is allocated.</summary>
+	private static void EnsureEnoughData(PngLayout header, long compressedLength)
 	{
 		long expected = 0;
 
@@ -159,61 +203,34 @@ internal static class PngDecoder
 				expected += height * (1L + ((((long)width * header.BitsPerPixel) + 7) / 8));
 		}
 
-		if (expected > (compressed.Length * MaxDeflateRatio) + 1024)
+		if (expected > (compressedLength * MaxDeflateRatio) + 1024)
 			throw new InvalidDataException("The PNG file holds less data than its size needs.");
-
-		byte[] raw = new byte[expected];
-		compressed.Position = 0;
-		using var inflater = new ZLibStream(compressed, CompressionMode.Decompress);
-		int read = 0;
-
-		try
-		{
-			while (read < raw.Length)
-			{
-				int count = inflater.Read(raw, read, raw.Length - read);
-
-				if (count == 0)
-					throw new InvalidDataException("The image data of the PNG file ends early.");
-
-				read += count;
-			}
-		}
-		catch (InvalidDataException)
-		{
-			throw;
-		}
-		catch (Exception exception) when (exception is IOException or InvalidOperationException)
-		{
-			throw new InvalidDataException("The image data of the PNG file is damaged.", exception);
-		}
-
-		return raw;
 	}
 
-	private static RasterImage Build(PngLayout header, byte[]? palette, byte[]? transparency, byte[] raw)
+	/// <summary>
+	/// Reads the scanlines one at a time from the inflater and unfilters each into the pixels, so the raw data is never held whole.
+	/// </summary>
+	private static RasterImage Build(PngLayout header, byte[]? palette, byte[]? transparency, Stream inflater)
 	{
 		byte[] pixels = new byte[header.Width * header.Height * 4];
 		var colors = new PngPixelReader(header, palette, transparency);
 
-		int offset = 0;
 		int pass = 0;
 
 		foreach ((int passWidth, int passHeight) in Passes(header))
 		{
-			int rowLength = (int)((((long)passWidth * header.BitsPerPixel) + 7) / 8);
-
 			if (passWidth > 0 && passHeight > 0)
 			{
+				int rowLength = (int)((((long)passWidth * header.BitsPerPixel) + 7) / 8);
+
+				byte[] scanline = new byte[1 + rowLength];
 				byte[] previous = new byte[rowLength];
 
 				for (int row = 0; row < passHeight; row++)
 				{
-					byte filter = raw[offset];
-					Span<byte> line = raw.AsSpan(offset + 1, rowLength);
-
-					Unfilter(filter, line, previous, bytesPerPixel: Math.Max(1, header.BitsPerPixel / 8));
-
+					inflater.ReadExactly(scanline);
+					Span<byte> line = scanline.AsSpan(1);
+					Unfilter(filter: scanline[0], line, previous, bytesPerPixel: Math.Max(1, header.BitsPerPixel / 8));
 					int y = header.Interlaced ? s_passRowStart[pass] + (row * s_passRowStep[pass]) : row;
 
 					for (int column = 0; column < passWidth; column++)
@@ -223,7 +240,6 @@ internal static class PngDecoder
 					}
 
 					line.CopyTo(previous);
-					offset += 1 + rowLength;
 				}
 			}
 

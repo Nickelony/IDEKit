@@ -191,6 +191,10 @@ RasterImage pixels = stored.Decode();          // reads a PNG or a bitmap of any
   Adam7 interlacing, verifies the chunk checksums, and refuses a file whose header claims more data than the file could
   hold. It ignores the color management chunks, so it takes the values as sRGB. The encoder writes RGB for an image
   with no transparent pixel and RGBA otherwise.
+- **`PngCodec` refuses a large image from its header.** It reads the size first and throws `InvalidDataException`
+  for an image of more than `DefaultMaxPixels` pixels before it allocates any pixel, so a small file cannot claim
+  hundreds of megabytes. `Decode(bytes, maxPixels)` takes another bound, and the decoder holds one scanline at a
+  time besides the pixels.
 - **`RasterImage.Resize` averages in linear light.** A side that shrinks takes the area average of the pixels it covers,
   weighted by the share of each pixel, on premultiplied alpha. A flat color stays flat, a black and white checkerboard
   becomes the middle of linear light (sRGB 188, not 128), and an opaque edge next to transparent pixels keeps its color

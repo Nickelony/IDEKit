@@ -89,10 +89,10 @@ public sealed class IconImage
 		if (!IsPng)
 			return DibDecoder.Decode(Data.Span, Width, Height);
 
-		RasterImage decoded = PngCodec.Decode(Data.Span);
+		(int width, int height) = PngDecoder.ReadSize(Data.Span);
 
-		return decoded.Width == Width && decoded.Height == Height
-			? decoded
-			: throw new InvalidDataException($"The PNG data of the icon image is {decoded.Width} by {decoded.Height} pixels, not {Width} by {Height}.");
+		return width == Width && height == Height
+			? PngCodec.Decode(Data.Span, maxPixels: Width * Height)
+			: throw new InvalidDataException($"The PNG data of the icon image is {width} by {height} pixels, not {Width} by {Height}.");
 	}
 }

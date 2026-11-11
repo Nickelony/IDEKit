@@ -292,5 +292,7 @@ static Nickelony.Toolkit.Icons.IconThemeOptions.operator !=(Nickelony.Toolkit.Ic
 static Nickelony.Toolkit.Icons.IconThemeOptions.operator ==(Nickelony.Toolkit.Icons.IconThemeOptions? left, Nickelony.Toolkit.Icons.IconThemeOptions? right) -> bool
 static Nickelony.Toolkit.Icons.IconThemeWriter.WriteAsync(string! rootPath, string! iconName, Nickelony.Toolkit.Icons.IconImageSet! source, Nickelony.Toolkit.Icons.IconThemeOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Icons.IconTargetResult!>!
 static Nickelony.Toolkit.Icons.PngCodec.Decode(System.ReadOnlySpan<byte> pngBytes) -> Nickelony.Toolkit.Icons.RasterImage!
+static Nickelony.Toolkit.Icons.PngCodec.Decode(System.ReadOnlySpan<byte> pngBytes, int maxPixels) -> Nickelony.Toolkit.Icons.RasterImage!
+static Nickelony.Toolkit.Icons.PngCodec.DefaultMaxPixels.get -> int
 static Nickelony.Toolkit.Icons.PngCodec.Encode(Nickelony.Toolkit.Icons.RasterImage! image) -> byte[]!
 static Nickelony.Toolkit.Icons.RasterImage.MaxSize.get -> int

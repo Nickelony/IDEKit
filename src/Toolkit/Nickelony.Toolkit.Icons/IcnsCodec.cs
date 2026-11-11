@@ -141,11 +141,14 @@ public static class IcnsCodec
 			if (!image.IsPng)
 				return PngCodec.Encode(image.Decode());
 
-			RasterImage probe = PngCodec.Decode(image.Data.Span);
+			(int width, int height) = PngDecoder.ReadSize(image.Data.Span);
 
-			return probe.Width == size && probe.Height == size
-				? image.Data.ToArray()
-				: throw new ArgumentException($"An image states {size} pixels and its PNG data is {probe.Width} by {probe.Height}.", nameof(image));
+			if (width != size || height != size)
+				throw new ArgumentException($"An image states {size} pixels and its PNG data is {width} by {height}.", nameof(image));
+
+			_ = PngCodec.Decode(image.Data.Span, maxPixels: size * size);
+
+			return image.Data.ToArray();
 		}
 		catch (InvalidDataException exception)
 		{
@@ -160,11 +163,14 @@ public static class IcnsCodec
 		{
 			if (IcnsTypeTable.PngTypes.FirstOrDefault(entry => entry.Type == type) is { Type: not null } png)
 			{
-				RasterImage raster = PngCodec.Decode(data);
+				(int width, int height) = PngDecoder.ReadSize(data);
 
-				return raster.Width == png.Size && raster.Height == png.Size
-					? new IconImage(width: png.Size, height: png.Size, bitsPerPixel: 32, data)
-					: Skip(type, skipped);
+				if (width != png.Size || height != png.Size)
+					return Skip(type, skipped);
+
+				_ = PngCodec.Decode(data, maxPixels: png.Size * png.Size);
+
+				return new IconImage(width: png.Size, height: png.Size, bitsPerPixel: 32, data);
 			}
 
 			if (IcnsTypeTable.RgbTypes.FirstOrDefault(entry => entry.Type == type) is { Type: not null } rgb)

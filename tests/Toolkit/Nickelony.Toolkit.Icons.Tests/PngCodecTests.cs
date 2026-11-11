@@ -142,6 +142,58 @@ public sealed class PngCodecTests
 		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(PngTestHelpers.HeaderOnly(width, height)));
 
 	[TestMethod]
+	public void Decode_ADecompressionBomb_IsRefusedFromTheHeaderBeforeAnythingIsAllocated()
+	{
+		byte[] bomb = PngTestHelpers.DecompressionBomb();
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(bomb));
+
+		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+		Assert.IsLessThan(1_000_000, bomb.Length);
+		Assert.IsLessThan(1L << 20, allocated, $"The refusal allocated {allocated:N0} bytes.");
+	}
+
+	[TestMethod]
+	public void Decode_AnImageWithinMaxPixels_HoldsLittleBesidesItsPixels()
+	{
+		byte[] png = PngTestHelpers.ZeroImage(width: 2048, height: 2048, depth: 16, colorType: 6);
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		RasterImage image = PngCodec.Decode(png, maxPixels: 2048 * 2048);
+
+		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+		Assert.AreEqual(2048, image.Width);
+		Assert.IsLessThan((2048L * 2048 * 4) + (4L << 20), allocated, $"The decoder allocated {allocated:N0} bytes for {2048L * 2048 * 4:N0} bytes of pixels.");
+	}
+
+	[TestMethod]
+	public void Decode_AnImageOfExactlyMaxPixels_IsReadAndOneMorePixelIsRefused()
+	{
+		byte[] png = PngTestHelpers.ZeroImage(10, 10);
+
+		Assert.AreEqual(10, PngCodec.Decode(png, maxPixels: 100).Width);
+		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png, maxPixels: 99));
+	}
+
+	[TestMethod]
+	public void Decode_AnImageAboveTheDefaultMaxPixelsButWithinTheGivenOnes_IsRead()
+	{
+		byte[] png = PngTestHelpers.ZeroImage(width: 4097, height: 4097, depth: 1, colorType: 0);
+
+		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png));
+		Assert.AreEqual(4097, PngCodec.Decode(png, maxPixels: 4097 * 4097).Height);
+	}
+
+	[TestMethod]
+	public void Decode_AMaxPixelsBelowOne_ThrowsArgumentOutOfRange() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => PngCodec.Decode(PngCodec.Encode(new RasterImage(1, 1, new byte[4])), maxPixels: 0));
+
+	[TestMethod]
 	public void Decode_ATruncatedFile_ThrowsInvalidData()
 	{
 		byte[] png = PngCodec.Encode(new RasterImage(8, 8, new byte[256]));
