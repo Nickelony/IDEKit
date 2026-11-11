@@ -648,9 +648,9 @@ repeat. `ConsumeRepeatOfConsumedPress` (on by default) prevents it:
 - **A repeat whose stroke differs from the press**, such as one after a modifier changed, reports `NotHandled`.
 - **`IgnoreAutoRepeat = false`** dispatches the repeats as presses, and **a call without a `KeyRepeatGate`** on
   Avalonia dispatches them as well, so the option has no effect there.
-- **A focus loss forgets the press.** WPF raises no key-up event, so the adapter keeps the consumed press of a
-  dispatcher until the next press that reaches it. A key held across a window switch would then deliver a repeat that
-  reports the stale outcome. `CancelPendingChordOnFocusLoss(scope)` also forgets the press when the focus leaves
+- **A focus loss forgets the press.** The WPF adapter observes key-down events alone, so it keeps the consumed press of a
+  dispatcher until the next press that reaches it, and a key released while another window has the focus raises its
+  key-up there. A key held across a window switch would then deliver a repeat that reports the stale outcome. `CancelPendingChordOnFocusLoss(scope)` also forgets the press when the focus leaves
   `scope` or its window is deactivated, as the Avalonia `KeyRepeatGate` resets, so the repeat reaches the control.
 
 Set `ConsumeRepeatOfConsumedPress = false` to receive `NotHandled` for every ignored repeat.

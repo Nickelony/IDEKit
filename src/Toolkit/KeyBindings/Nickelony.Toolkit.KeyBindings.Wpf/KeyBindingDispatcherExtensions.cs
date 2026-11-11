@@ -89,8 +89,9 @@ public static class KeyBindingDispatcherExtensions
 	/// </para>
 	/// <para>
 	/// <see cref="HandleKeyDown"/> remembers the last press that it consumed so that it can report the repeat of that press as consumed.
-	/// WPF raises no key-up event, so a key held across a window switch would otherwise deliver a repeat that reports the outcome of the stale
-	/// press. The same focus loss forgets that press, and the repeat reaches the focused control.
+	/// The adapter observes key-down events alone, and a key released while another window has the focus raises its key-up there, so a key held
+	/// across a window switch would otherwise deliver a repeat that reports the outcome of the stale press. The same focus loss forgets that press,
+	/// and the repeat reaches the focused control.
 	/// </para>
 	/// </remarks>
 	public static IDisposable CancelPendingChordOnFocusLoss(this IKeyBindingDispatcher dispatcher, FrameworkElement scope)
