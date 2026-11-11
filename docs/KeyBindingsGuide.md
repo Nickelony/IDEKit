@@ -456,8 +456,9 @@ the stroke, the modifiers and the repeat flag as values, so a host on another to
 A host that watches its settings document calls `ReloadAsync` when the file changes. The service reads the store
 again, checks the document as `CreateAsync` does, publishes it as one change and raises `BindingsChanged` with
 `AffectsAllCommands`, so the subscribers of the event stay. A document that cannot be applied ends the call as
-`KeyBindingOutcome.InvalidOverrides` and leaves the bindings as they were. The reload writes nothing back. A store
-that throws propagates its exception.
+`KeyBindingOutcome.InvalidOverrides` and leaves the bindings as they were, and so does a store that throws
+`InvalidDataException` because it cannot read its document at all, such as a file that is not valid JSON. The reload
+writes nothing back. A store that throws any other exception propagates it.
 
 ### Skipping an apply that changes nothing
 

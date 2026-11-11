@@ -13,6 +13,12 @@ public interface IKeyBindingOverrideStore
 	/// <summary>Loads the overrides to apply.</summary>
 	/// <param name="cancellationToken">A token that can cancel the load.</param>
 	/// <returns>The overrides to apply; must not be <see langword="null"/> and must be a complete graph.</returns>
+	/// <exception cref="InvalidDataException">
+	/// The persisted
+	/// document cannot be read at all, such as a file that is not valid JSON. <c>KeyBindingService.CreateOrReportAsync</c> reports it as a rejection
+	/// and <c>IKeyBindingService.ReloadAsync</c> answers <c>KeyBindingOutcome.InvalidOverrides</c>, which keeps the bindings the service holds;
+	/// a store must throw it instead of returning an empty document, because an empty document is a valid one that replaces them.
+	/// </exception>
 	Task<KeyBindingOverrides> LoadAsync(CancellationToken cancellationToken);
 
 	/// <summary>Persists a committed override snapshot.</summary>

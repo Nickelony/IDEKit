@@ -115,21 +115,27 @@ using Nickelony.Toolkit.Settings.KeyBindings;
 
 JsonKeyBindingOverrideStore overrides = JsonKeyBindingOverrideStore.Create(Path.Combine(userDataFolder, "keybindings.json"));
 
-try
+KeyBindingServiceCreateResult created = await KeyBindingService.CreateOrReportAsync(catalog, overrides);
+
+if (created.Outcome is KeyBindingServiceCreateOutcome.Rejected)
 {
-    service = await KeyBindingService.CreateAsync(catalog, overrides);
+    statusLine.Show($"keybindings.json is ignored until it is fixed: {created.Message}");
+    overrides.Reject(created.Message!);
+    created = await KeyBindingService.CreateOrReportAsync(catalog, overrides);
 }
-catch (NotSupportedException exception)
-{
-    overrides.Reject(exception.Message);
-    service = await KeyBindingService.CreateAsync(catalog, overrides);
-}
+
+KeyBindingService service = created.Service!;
 ```
 
-- **A file that is not an override document loads as no overrides.** The service starts with the catalog defaults, and
-  every rebinding reports `KeyBindingOutcome.PersistenceFailed` because the save is refused.
+- **A file that is not an override document is a refused document.** `LoadAsync` throws `InvalidDataException`, so
+  `CreateAsync` propagates it and `CreateOrReportAsync` reports it. `ReloadAsync` answers
+  `KeyBindingOutcome.InvalidOverrides` and the service keeps the bindings it holds, because an empty document would
+  replace them. Every rebinding reports `KeyBindingOutcome.PersistenceFailed` until a load reads the file, because the
+  save is refused.
+- **A load that reads the file again ends the rejection.** The user fixes the file and the host calls `ReloadAsync`.
 - **A document that the service refuses is rejected by the host.** The service throws for a schema version it does
-  not read or for two commands on one chord. The host calls `Reject`, and the next load returns no overrides without
-  reading the file.
+  not read or for two commands on one chord. The host calls `Reject`, and from then on a load returns no overrides
+  without reading the file, so the service starts with the catalog defaults. The rejection lasts for the life of the
+  store, so the host creates a new store once the user fixed the file.
 - **A damaged recent-items file costs the recent items and nothing else.** The quick pick lists without them and the
   file stays as it is.

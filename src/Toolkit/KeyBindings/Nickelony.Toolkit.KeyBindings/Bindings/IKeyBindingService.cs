@@ -200,11 +200,12 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// <returns>
 	/// <see cref="KeyBindingOutcome.Succeeded"/> when the reloaded overrides were applied and <see cref="BindingsChanged"/>
 	/// was raised with <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>; <see cref="KeyBindingOutcome.InvalidOverrides"/> when the store
-	/// returned a document that cannot be applied, which leaves the runtime state as it was; or <see cref="KeyBindingOutcome.Canceled"/>.
+	/// returned a document that cannot be applied or threw <see cref="InvalidDataException"/> because it cannot read its document,
+	/// which leaves the runtime state as it was; or <see cref="KeyBindingOutcome.Canceled"/>.
 	/// </returns>
 	/// <remarks>
 	/// A host that watches the settings document calls it when the file changes, so it keeps the subscribers of <see cref="BindingsChanged"/>
-	/// instead of creating the service again. A store that throws propagates its exception and changes nothing.
+	/// instead of creating the service again. A store that throws any other exception propagates it and changes nothing.
 	/// </remarks>
 	Task<KeyBindingOutcome> ReloadAsync(CancellationToken cancellationToken = default);
 }

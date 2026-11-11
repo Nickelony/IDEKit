@@ -69,6 +69,43 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
+	public async Task ReloadAsync_OfAStoreThatCannotReadItsDocument_KeepsTheStateAndRaisesNothing()
+	{
+		var store = new ScriptedOverrideStore(CreateOverrides(TestCommand.Save, ("F6", (int)KeyModifiers.None)));
+
+		KeyBindingService service = await CreateServiceOverAsync(store);
+		int raised = 0;
+
+		service.BindingsChanged += (_, _) => raised++;
+
+		store.LoadFailure = new InvalidDataException("The file is not an override document.");
+
+		KeyBindingOutcome refused = await service.ReloadAsync();
+
+		store.LoadFailure = null;
+		store.Next = CreateOverrides(TestCommand.Save, ("F7", (int)KeyModifiers.None));
+
+		KeyBindingOutcome fixedReload = await service.ReloadAsync();
+
+		Assert.AreEqual(KeyBindingOutcome.InvalidOverrides, refused);
+		Assert.AreEqual(1, raised, "Only the reload that applied a document raised the notification.");
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, fixedReload);
+		Assert.AreEqual(new KeyStroke(KeyCode.F7, KeyModifiers.None), service.GetBindings(TestCommand.Save)[0].Strokes[0]);
+	}
+
+	[TestMethod]
+	public async Task ReloadAsync_OfAStoreThatFailsInAnotherWay_PropagatesTheException()
+	{
+		var store = new ScriptedOverrideStore(new KeyBindingOverrides());
+
+		KeyBindingService service = await CreateServiceOverAsync(store);
+
+		store.LoadFailure = new IOException("The disk is gone.");
+
+		await Assert.ThrowsExactlyAsync<IOException>(() => service.ReloadAsync());
+	}
+
+	[TestMethod]
 	public async Task ReloadAsync_WithACanceledToken_ReportsCanceled()
 	{
 		KeyBindingService service = await CreateServiceOverAsync(new ScriptedOverrideStore(new KeyBindingOverrides()));
@@ -111,6 +148,26 @@ public partial class KeyBindingServiceTests
 
 		StringAssert.Contains(version.Message, "99");
 		Assert.AreEqual(KeyBindingServiceCreateOutcome.Rejected, nulls.Outcome);
+	}
+
+	[TestMethod]
+	public async Task CreateOrReportAsync_OverAStoreThatCannotReadItsDocument_ReportsWhyInsteadOfThrowing()
+	{
+		var store = new ScriptedOverrideStore(new KeyBindingOverrides()) { LoadFailure = new InvalidDataException("The file is not an override document.") };
+
+		KeyBindingServiceCreateResult result = await KeyBindingService.CreateOrReportAsync(CreateCatalog(), store);
+
+		Assert.AreEqual(KeyBindingServiceCreateOutcome.Rejected, result.Outcome);
+		Assert.IsNull(result.Service);
+		Assert.AreEqual("The file is not an override document.", result.Message);
+		Assert.AreSame(store.LoadFailure, result.Exception);
+	}
+
+	[TestMethod]
+	public async Task CreateAsync_OverAStoreThatCannotReadItsDocument_PropagatesTheException()
+	{
+		var store = new ScriptedOverrideStore(new KeyBindingOverrides()) { LoadFailure = new InvalidDataException("The file is not an override document.") };
+		await Assert.ThrowsExactlyAsync<InvalidDataException>(() => KeyBindingService.CreateAsync(CreateCatalog(), store));
 	}
 
 	[TestMethod]

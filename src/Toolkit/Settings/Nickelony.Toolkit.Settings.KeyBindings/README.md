@@ -25,8 +25,8 @@ KeyBindingService service = await KeyBindingService.CreateAsync(catalog, overrid
 
 ## Remarks
 
-- **A file that is not an override document loads as no overrides.** The service starts with the catalog defaults, and every save is refused, so the file stays as the user wrote it.
-- **The host rejects a document that the service refuses.** Call `Reject(reason)` after `CreateAsync` throws, then create the service again.
+- **A file that is not an override document is refused.** `LoadAsync` throws `InvalidDataException`, `ReloadAsync` answers `InvalidOverrides` and keeps the bindings it holds, and every save is refused, so the file stays as the user wrote it.
+- **The host rejects a document that the service refuses, or a file it cannot read at startup.** Call `Reject(reason)` after `CreateAsync` throws, then create the service again over the same store: it starts with the catalog defaults.
 
 The [settings guide](https://github.com/Nickelony/Toolkit/blob/main/docs/SettingsGuide.md) owns the rejected-file rule.
 

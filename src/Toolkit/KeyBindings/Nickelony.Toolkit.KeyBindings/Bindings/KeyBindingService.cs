@@ -77,7 +77,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// </exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	/// <remarks>
-	/// Malformed overrides are reported before an unsupported schema version. A store that throws propagates its exception.
+	/// Malformed overrides are reported before an unsupported schema version. A store that throws propagates its exception,
+	/// including the <see cref="InvalidDataException"/> of a store that cannot read its document.
 	/// </remarks>
 	public static async Task<KeyBindingService> CreateAsync(
 		KeyBindingCatalog catalog,
@@ -124,7 +125,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// <exception cref="ArgumentException">The store returned <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The document is rejected for a schema version other than <see cref="KeyBindingOverrides.CurrentVersion"/>, for a malformed document,
-	/// and for a document whose bindings collide. A store that throws propagates its exception.
+	/// for a document whose bindings collide, and for a store that throws <see cref="InvalidDataException"/> because it cannot read its document.
+	/// A store that throws any other exception propagates it.
 	/// </remarks>
 	public static async Task<KeyBindingServiceCreateResult> CreateOrReportAsync(
 		KeyBindingCatalog catalog,
@@ -148,6 +150,10 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
 			return new KeyBindingServiceCreateResult(KeyBindingServiceCreateOutcome.Canceled);
+		}
+		catch (InvalidDataException exception)
+		{
+			return new KeyBindingServiceCreateResult(KeyBindingServiceCreateOutcome.Rejected, Message: exception.Message, Exception: exception);
 		}
 
 		try
@@ -472,6 +478,10 @@ public sealed partial class KeyBindingService : IKeyBindingService
 				catch (OperationCanceledException) when (token.IsCancellationRequested)
 				{
 					return KeyBindingOutcome.Canceled;
+				}
+				catch (InvalidDataException)
+				{
+					return KeyBindingOutcome.InvalidOverrides;
 				}
 
 				if (!TryBuildReloaded(loaded, out PublishedSnapshot? maps))

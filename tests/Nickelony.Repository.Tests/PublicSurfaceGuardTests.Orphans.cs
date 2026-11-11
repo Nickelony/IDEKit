@@ -123,11 +123,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Settings: JsonDocumentLoadOutcome",
-			"scenario: A host tells a read, a missing and a rejected settings file apart from the load of a store (SettingsGuide)."
-		),
-
-		(
 			"Toolkit.Localization: FolderLocalizationFileSource",
 			"scenario: A host reads its language folders with it (LocalizationGuide)."
 		),

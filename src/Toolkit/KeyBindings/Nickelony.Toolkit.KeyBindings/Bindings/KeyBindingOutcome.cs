@@ -47,7 +47,7 @@ public enum KeyBindingOutcome
 
 	/// <summary>
 	/// The overrides that a reload read cannot be applied, such as a schema version other than <see cref="KeyBindingOverrides.CurrentVersion"/>
-	/// or two commands on one chord; no runtime state was changed.
+	/// or two commands on one chord, or the store could not read its document; no runtime state was changed.
 	/// </summary>
 	InvalidOverrides = 10,
 }

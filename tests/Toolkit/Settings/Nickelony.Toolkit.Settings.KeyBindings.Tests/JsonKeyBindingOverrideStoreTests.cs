@@ -12,6 +12,9 @@ public sealed class JsonKeyBindingOverrideStoreTests
 
 	private CancellationToken Token => TestContext.CancellationToken;
 
+	private static string CreateOverridesJson(string commandId, string key) =>
+		$$"""{"version": {{KeyBindingOverrides.CurrentVersion}}, "commands": [{"id": "{{commandId}}", "bindings": [{"strokes": [{"key": "{{key}}", "modifiers": 0}]}]}]}""";
+
 	private static KeyBindingCatalog CreateCatalog()
 	{
 		return new([
@@ -39,20 +42,76 @@ public sealed class JsonKeyBindingOverrideStoreTests
 	}
 
 	[TestMethod]
-	public async Task AServiceOverAFileOfInvalidJson_StartsWithTheDefaultsAndRefusesToOverwriteTheFile()
+	public async Task AServiceOverAFileOfInvalidJson_RefusesTheDocument_AndAfterTheHostRejectsItStartsWithTheDefaults()
 	{
 		using var temp = new TemporaryDirectory();
 		string path = temp.GetFilePath("keybindings.json");
 		await File.WriteAllTextAsync(path, "{ not json", Token);
 		JsonKeyBindingOverrideStore store = JsonKeyBindingOverrideStore.Create(path);
 
+		InvalidDataException refusal = await Assert.ThrowsExactlyAsync<InvalidDataException>(
+			() => KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: Token)
+		);
+
+		store.Reject(refusal.Message);
+
 		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: Token);
 		KeyBindingOutcome outcome = await service.ApplyAsync(Save, [new KeyStroke(KeyCode.F6, KeyModifiers.None)], cancellationToken: Token);
 
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(Save)[0]);
 		Assert.AreEqual(KeyBindingOutcome.PersistenceFailed, outcome);
-		Assert.IsNotNull(store.RejectionReason);
+		Assert.AreEqual(refusal.Message, store.RejectionReason);
 		Assert.AreEqual("{ not json", await File.ReadAllTextAsync(path, Token));
+	}
+
+	[TestMethod]
+	public async Task ReloadAsync_OverABrokenFileAndThenAFixedOne_KeepsTheBindingsAndThenAppliesTheFix()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string path = temp.GetFilePath("keybindings.json");
+
+		KeyStroke f6 = new(KeyCode.F6, KeyModifiers.None);
+		KeyStroke f7 = new(KeyCode.F7, KeyModifiers.None);
+
+		JsonKeyBindingOverrideStore store = JsonKeyBindingOverrideStore.Create(path);
+
+		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: Token);
+		await service.ApplyAsync(Save, [f6], cancellationToken: Token);
+
+		await File.WriteAllTextAsync(path, "{ not json", Token);
+
+		KeyBindingOutcome broken = await service.ReloadAsync(Token);
+		KeyBindingOutcome refusedSave = await service.ApplyAsync("find", [f7], cancellationToken: Token);
+
+		await File.WriteAllTextAsync(path, CreateOverridesJson(Save, "F7"), Token);
+
+		KeyBindingOutcome repaired = await service.ReloadAsync(Token);
+
+		Assert.AreEqual(KeyBindingOutcome.InvalidOverrides, broken);
+		Assert.AreEqual(KeyBindingOutcome.PersistenceFailed, refusedSave, "The broken file stays as the user left it.");
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, repaired);
+		Assert.IsNull(store.RejectionReason, "A later successful read ends the rejection that a parse failure caused.");
+		Assert.AreEqual(f7, service.GetBindings(Save)[0].Strokes[0]);
+	}
+
+	[TestMethod]
+	public async Task LoadAsync_AfterAHostReject_ReturnsNoOverridesWithoutReadingTheFile()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string path = temp.GetFilePath("keybindings.json");
+		JsonKeyBindingOverrideStore store = JsonKeyBindingOverrideStore.Create(path);
+
+		await File.WriteAllTextAsync(path, """{"version": 99, "commands": []}""", Token);
+		store.Reject("The service refused version 99.");
+
+		await File.WriteAllTextAsync(path, CreateOverridesJson(Save, "F6"), Token);
+
+		KeyBindingOverrides overrides = await store.LoadAsync(Token);
+
+		Assert.IsEmpty(overrides.Entries);
+		Assert.AreEqual("The service refused version 99.", store.RejectionReason);
 	}
 
 	[TestMethod]
