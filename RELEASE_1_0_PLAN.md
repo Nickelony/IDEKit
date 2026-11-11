@@ -253,7 +253,8 @@ binding surface and a sample.
   snapshot request takes its context through an init-only property, because two overloads with optional parameters
   break the baseline rule RS0026).
 - [ ] **4.12 (INTEL-30, INTEL-32, INTEL-33, INTEL-35)** Project diagnostics completion; symbol modes; symbol
-  tags; symbols while a server loads.
+  tags; symbols while a server loads. Status: INTEL-30 landed as `d24ad7d14`; INTEL-32, INTEL-33 and INTEL-35 are open
+  (each spans the client, the provider, the quick pick and a live drive of both heads).
 - [x] **4.13 (EDITOR-24, EDITOR-139)** The code-action menu refreshed in place; a hover popup the pointer can
   enter. Status: `76157356b` (EDITOR-24) and `a737cf2d5` (EDITOR-139; a drive of both sample heads showed the popup
   closing when the pointer left the hovered range, so the popup holds a short grace for a crossing pointer).
