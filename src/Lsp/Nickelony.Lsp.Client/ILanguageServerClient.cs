@@ -75,6 +75,14 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </remarks>
 	event EventHandler? DiagnosticRefreshRequested;
 
+	/// <summary>Raised after a dynamic registration or unregistration changed <see cref="NegotiatedCapabilities"/>.</summary>
+	/// <remarks>
+	/// Each subscribed handler runs independently on the thread pool and reads <see cref="NegotiatedCapabilities"/> for the set
+	/// that stands then. The active client is the sender, and the event carries <see cref="System.EventArgs.Empty"/>. Repeated changes may coalesce
+	/// while a handler is still busy. A new connection generation raises nothing for the capabilities its initialize response states.
+	/// </remarks>
+	event EventHandler? NegotiatedCapabilitiesChanged;
+
 	/// <summary>Raised when the active ready connection becomes unavailable.</summary>
 	/// <remarks>
 	/// <para>

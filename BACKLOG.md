@@ -86,22 +86,6 @@ Done when 20 parallel runs of the solution tests show none of the four, and then
 
 ## Nickelony.Lsp.Client
 
-### CLIENT-1 - Watch the globs a server registers
-**P3 · feature**
-
-A server that registers file watchers narrows what the provider forwards, but the provider still watches only the
-files its profile's `FileWatchSpecification` list names, so a registered glob that selects other files, such as a
-server-specific configuration file, finds no event to forward. The rest of dynamic registration is in place:
-`HonorDynamicRegistration` merges the registrations into `NegotiatedCapabilities`, the sender filters by the
-registered watchers, and a pull is sent per diagnostic source.
-
-Widening the watching means a watch supervisor for the specifications derived from the registered globs, started and
-disposed as the registrations change, with its changes routed through the same owner lookup as the profile's, and a
-snapshot of its own so a rescan after an outage covers those files too.
-
-Done when a glob registered for a file the profile does not watch forwards that file's changes, and the supervisor
-goes away when the registration does, covered by a provider test.
-
 ### CLIENT-12 - Remaining host-flavored knobs
 **P3 · feature · trigger-gated**
 

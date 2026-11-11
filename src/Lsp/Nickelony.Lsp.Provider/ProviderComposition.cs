@@ -213,6 +213,7 @@ internal sealed class ProviderComposition
 				providerDisplayName,
 				watchSpecifications,
 				FileWatcherFactory: workspaceFactory.CreateFileWatcher,
+				RegisteredFileWatcherFactory: workspaceFactory.CreateFileWatcher,
 				FileSnapshotTrackerFactory: workspaceFactory.CreateSnapshotTracker,
 				sender,
 				Owner: workspaceOwner,

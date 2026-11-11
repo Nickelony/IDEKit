@@ -259,6 +259,12 @@ public sealed class LanguageServerClientExtensionsTests
 			remove { }
 		}
 
+		public event EventHandler? NegotiatedCapabilitiesChanged
+		{
+			add { }
+			remove { }
+		}
+
 		public event EventHandler<ConnectionUnavailableEventArgs>? ConnectionUnavailable
 		{
 			add { }

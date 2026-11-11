@@ -14,6 +14,7 @@ internal sealed class ServerMessageSubscriberSet
 
 	private readonly SequentialSignalSubscriberSet<EventHandler> _semanticTokensRefreshSubscribers;
 	private readonly SequentialSignalSubscriberSet<EventHandler> _diagnosticRefreshSubscribers;
+	private readonly SequentialSignalSubscriberSet<EventHandler> _negotiatedCapabilitiesChangedSubscribers;
 
 	/// <param name="eventSender">The sender reported to diagnostics and refresh subscribers.</param>
 	/// <param name="documentKeyComparer">The identity under which diagnostics payloads are for one document.</param>
@@ -42,6 +43,11 @@ internal sealed class ServerMessageSubscriberSet
 			handler => handler(eventSender, EventArgs.Empty),
 			exception => logger.LogWarning(exception, "Diagnostic refresh request handler threw; later subscribers will still be notified.")
 		);
+
+		_negotiatedCapabilitiesChangedSubscribers = new(
+			handler => handler(eventSender, EventArgs.Empty),
+			exception => logger.LogWarning(exception, "Negotiated capabilities handler threw; later subscribers will still be notified.")
+		);
 	}
 
 	/// <summary>Whether every subscription has finished draining.</summary>
@@ -51,7 +57,10 @@ internal sealed class ServerMessageSubscriberSet
 	/// on it.
 	/// </remarks>
 	internal bool IsIdle =>
-		_diagnosticsPublishedSubscribers.IsIdle && _semanticTokensRefreshSubscribers.IsIdle && _diagnosticRefreshSubscribers.IsIdle;
+		_diagnosticsPublishedSubscribers.IsIdle
+		&& _semanticTokensRefreshSubscribers.IsIdle
+		&& _diagnosticRefreshSubscribers.IsIdle
+		&& _negotiatedCapabilitiesChangedSubscribers.IsIdle;
 
 	/// <summary>Adds one subscriber to the sequential diagnostics-dispatch set.</summary>
 	/// <param name="handler">The subscriber to add.</param>
@@ -78,6 +87,17 @@ internal sealed class ServerMessageSubscriberSet
 	/// <param name="handler">The subscriber to remove.</param>
 	internal void RemoveDiagnosticRefreshSubscriber(EventHandler? handler) => _diagnosticRefreshSubscribers.Remove(handler);
 
+	/// <summary>Adds one subscriber to the sequential capability-change signal set.</summary>
+	/// <param name="handler">The subscriber to add.</param>
+	internal void AddNegotiatedCapabilitiesChangedSubscriber(EventHandler? handler) => _negotiatedCapabilitiesChangedSubscribers.Add(handler);
+
+	/// <summary>Removes one subscriber from the sequential capability-change signal set.</summary>
+	/// <param name="handler">The subscriber to remove.</param>
+	internal void RemoveNegotiatedCapabilitiesChangedSubscriber(EventHandler? handler) => _negotiatedCapabilitiesChangedSubscribers.Remove(handler);
+
+	/// <summary>Dispatches one capability-change signal to every current subscriber.</summary>
+	internal void InvokeNegotiatedCapabilitiesChanged() => _negotiatedCapabilitiesChangedSubscribers.Dispatch();
+
 	/// <summary>Dispatches one semantic tokens refresh signal to every current subscriber.</summary>
 	internal void InvokeSemanticTokensRefreshRequested() => _semanticTokensRefreshSubscribers.Dispatch();
 
@@ -99,5 +119,6 @@ internal sealed class ServerMessageSubscriberSet
 		_diagnosticsPublishedSubscribers.Complete();
 		_semanticTokensRefreshSubscribers.Complete();
 		_diagnosticRefreshSubscribers.Complete();
+		_negotiatedCapabilitiesChangedSubscribers.Complete();
 	}
 }

@@ -334,6 +334,23 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	public void RaiseDiagnosticRefreshRequested() => _diagnosticRefreshRequested?.Invoke(this, EventArgs.Empty);
 
 	/// <inheritdoc/>
+	public event EventHandler? NegotiatedCapabilitiesChanged
+	{
+		add => _negotiatedCapabilitiesChanged += value;
+		remove => _negotiatedCapabilitiesChanged -= value;
+	}
+
+	private EventHandler? _negotiatedCapabilitiesChanged;
+
+	/// <summary>
+	/// Raises <see cref="NegotiatedCapabilitiesChanged"/>, so a provider test can drive the reaction to a registration the way a server would.
+	/// </summary>
+	public void RaiseNegotiatedCapabilitiesChanged() => _negotiatedCapabilitiesChanged?.Invoke(this, EventArgs.Empty);
+
+	/// <summary>The number of handlers subscribed to <see cref="NegotiatedCapabilitiesChanged"/>.</summary>
+	public int NegotiatedCapabilitiesChangedSubscriberCount => _negotiatedCapabilitiesChanged?.GetInvocationList().Length ?? 0;
+
+	/// <inheritdoc/>
 	public event EventHandler<ConnectionUnavailableEventArgs>? ConnectionUnavailable
 	{
 		add => _connectionUnavailable += value;

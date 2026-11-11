@@ -52,6 +52,7 @@ public sealed class WorkspaceChangeDispatcherTests
 					ProviderDisplayName: "Test",
 					WatchSpecifications: hasWatchSpecifications ? [new FileWatchSpecification("*.test", IncludeSubdirectories: true)] : [],
 					FileWatcherFactory: Watchers.Factory,
+					RegisteredFileWatcherFactory: (folder, _, dispatchAsync, onWatcherFailed) => Watchers.Factory(folder, dispatchAsync, onWatcherFailed),
 					FileSnapshotTrackerFactory: (root, _) => TrackerFor(root),
 					Sender: new WorkspaceChangeSender(owner, isConfigurationPath: static _ => false, providerDisplayName: "Test", Logger),
 					owner,
@@ -569,5 +570,172 @@ public sealed class WorkspaceChangeDispatcherTests
 		await fixture.DeliverAsync(s_rootA, Change(s_rootA, "a.test")).ConfigureAwait(false);
 
 		Assert.AreEqual(0, fixture.ForwardedBatchCount);
+	}
+
+	private static readonly string s_settings = Path.Combine(TestPaths.SecondaryRoot, "settings");
+	private static readonly string s_config = Path.Combine(TestPaths.Root, "config");
+
+	private static FileSystemWatcherPayload Registered(string pattern, string baseFolder) =>
+		new(pattern, FileUriConversion.FromPath(baseFolder), WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete);
+
+	[TestMethod]
+	public async Task NegotiatedCapabilitiesChanged_AGlobForFilesTheProfileDoesNotWatch_WatchesTheFolderAndForwardsItsChanges()
+	{
+		using var fixture = new TestHost();
+		fixture.Watchers.UsePassiveWatcher(s_settings);
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings)];
+		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
+
+		await TestPolling.UntilAsync(() => fixture.TrackerFor(s_settings).CaptureCount == 1, TestPolling.DefaultTimeout, "The registered folder should capture its own baseline.").ConfigureAwait(false);
+
+		FileChange change = Change(s_settings, "app.cfg", FileChangeKind.Created);
+		await fixture.DeliverAsync(s_settings, change).ConfigureAwait(false);
+
+		Assert.AreSequenceEqual([Uri(change)], [.. fixture.ForwardedUris()]);
+		Assert.AreSequenceEqual([change], [.. fixture.TrackerFor(s_settings).AppliedChanges]);
+		Assert.AreEqual(0, fixture.TrackerFor(s_rootA).ApplyCount);
+	}
+
+	[TestMethod]
+	public async Task NegotiatedCapabilitiesChanged_WhenTheGlobIsUnregistered_DisposesTheWatchAndDropsWhatItStillDelivers()
+	{
+		using var fixture = new TestHost();
+		fixture.Watchers.UsePassiveWatcher(s_settings);
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings)];
+		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
+		await TestPolling.UntilAsync(() => fixture.Watchers.GetActiveWatcher(s_settings) is not null, TestPolling.DefaultTimeout, "The registered folder should get a watcher.").ConfigureAwait(false);
+
+		FileChange stale = Change(s_settings, "late.cfg");
+
+		fixture.Client.FileWatchers = [];
+		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
+
+		Assert.IsNull(fixture.Watchers.GetActiveWatcher(s_settings));
+
+		await fixture.DeliverAsync(s_settings, stale).ConfigureAwait(false);
+
+		Assert.AreEqual(0, fixture.ForwardedBatchCount);
+		Assert.AreEqual(0, fixture.TrackerFor(s_settings).ApplyCount);
+	}
+
+	[TestMethod]
+	public async Task NegotiatedCapabilitiesChanged_WhenARegistrationKeepsTheSameFolderAndPatterns_KeepsTheRunningWatch()
+	{
+		using var fixture = new TestHost();
+		fixture.Watchers.UsePassiveWatcher(s_settings);
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings)];
+		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
+		await TestPolling.UntilAsync(() => fixture.TrackerFor(s_settings).CaptureCount == 1, TestPolling.DefaultTimeout, "The registered folder should capture its own baseline.").ConfigureAwait(false);
+
+		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings), Registered("*.cfg", s_settings)];
+		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
+
+		Assert.AreEqual(1, fixture.Watchers.CreationsFor(s_settings).Count);
+		Assert.AreEqual(1, fixture.TrackerFor(s_settings).CaptureCount);
+	}
+
+	[TestMethod]
+	public async Task NegotiatedCapabilitiesChanged_ForAPatternTheProfileWatches_StartsNoWatch()
+	{
+		using var fixture = new TestHost();
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		fixture.Client.FileWatchers = [new("**/*.test", BaseUri: null, WatchKinds.Create)];
+		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
+
+		Assert.HasCount(1, fixture.Watchers.Creations);
+	}
+
+	[TestMethod]
+	public async Task NegotiatedCapabilitiesChanged_WithoutWatchSpecifications_WatchesNothing()
+	{
+		using var fixture = new TestHost(hasWatchSpecifications: false);
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings)];
+		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
+
+		Assert.IsEmpty(fixture.Watchers.Creations);
+	}
+
+	[TestMethod]
+	public async Task DispatchWorkspaceChangesAsync_ForAFileTheProfileWatchesBelowARegisteredFolder_StaysWithTheProfile()
+	{
+		using var fixture = new TestHost();
+		fixture.Watchers.UsePassiveWatcher(s_config);
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		fixture.Client.FileWatchers = [Registered("*", s_config)];
+		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
+		await TestPolling.UntilAsync(() => fixture.TrackerFor(s_config).CaptureCount == 1, TestPolling.DefaultTimeout, "The registered folder should capture its own baseline.").ConfigureAwait(false);
+
+		FileChange profileFile = Change(s_config, "a.test");
+		FileChange registeredFile = Change(s_config, "b.cfg");
+
+		await fixture.DeliverAsync(s_rootA, profileFile, registeredFile).ConfigureAwait(false);
+
+		// The registered watch owns the file only it watches, and it is active, so the profile's delivery of that file is dropped.
+		Assert.AreSequenceEqual([Uri(profileFile)], [.. fixture.ForwardedUris()]);
+		Assert.AreSequenceEqual([profileFile], [.. fixture.TrackerFor(s_rootA).AppliedChanges]);
+		Assert.AreEqual(0, fixture.TrackerFor(s_config).ApplyCount);
+
+		await fixture.DeliverAsync(s_config, registeredFile).ConfigureAwait(false);
+
+		Assert.AreSequenceEqual([registeredFile], [.. fixture.TrackerFor(s_config).AppliedChanges]);
+	}
+
+	[TestMethod]
+	public async Task RestoreWorkspaceWatchingAsync_AfterARestart_FollowsTheRegistrationsOfTheNewConnection()
+	{
+		using var fixture = new TestHost();
+		fixture.Watchers.UsePassiveWatcher(s_settings);
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings)];
+		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
+		await TestPolling.UntilAsync(() => fixture.Watchers.GetActiveWatcher(s_settings) is not null, TestPolling.DefaultTimeout, "The registered folder should get a watcher.").ConfigureAwait(false);
+
+		// The restarted connection has registered nothing yet, and raises no change for it.
+		fixture.Client.FileWatchers = [];
+		await fixture.Dispatcher.RestoreWorkspaceWatchingAsync(CancellationToken.None).ConfigureAwait(false);
+
+		Assert.IsNull(fixture.Watchers.GetActiveWatcher(s_settings));
+
+		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings)];
+		await fixture.Dispatcher.RestoreWorkspaceWatchingAsync(CancellationToken.None).ConfigureAwait(false);
+
+		Assert.IsNotNull(fixture.Watchers.GetActiveWatcher(s_settings));
+		Assert.AreEqual(2, fixture.Watchers.CreationsFor(s_settings).Count);
+	}
+
+	[TestMethod]
+	public async Task Dispose_DisposesTheWatchOfARegisteredFolder()
+	{
+		using var fixture = new TestHost();
+		fixture.Watchers.UsePassiveWatcher(s_settings);
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings)];
+		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
+		await TestPolling.UntilAsync(() => fixture.Watchers.GetActiveWatcher(s_settings) is not null, TestPolling.DefaultTimeout, "The registered folder should get a watcher.").ConfigureAwait(false);
+
+		fixture.Dispatcher.Dispose();
+
+		Assert.IsNull(fixture.Watchers.GetActiveWatcher(s_settings));
+		Assert.AreEqual(0, fixture.Client.NegotiatedCapabilitiesChangedSubscriberCount);
 	}
 }

@@ -155,6 +155,8 @@ internal sealed class ClientRpcTarget
 		{
 			foreach (DynamicCapabilityDescriptor registration in accepted)
 				QueueRefreshFor(registration.Method);
+
+			_serverMessageRouter.QueueNegotiatedCapabilitiesChanged();
 		}
 
 		if (ignored.Count > 0)
@@ -192,8 +194,8 @@ internal sealed class ClientRpcTarget
 				ids.Add(unregistration.Id);
 		}
 
-		if (ids.Count > 0)
-			_state.TryUnregisterCapabilities(_connectionGeneration, ids);
+		if (ids.Count > 0 && _state.TryUnregisterCapabilities(_connectionGeneration, ids))
+			_serverMessageRouter.QueueNegotiatedCapabilitiesChanged();
 
 		return null;
 	}

@@ -687,11 +687,24 @@ provider adds the part that talks to the server:
 - `RegisteredFileWatcherFilter` narrows what the sender forwards once the server has registered watchers. It matches
   with `ServerGlobMatcher`, which runs the shared `PathGlobFilter` of `Nickelony.Toolkit.FileEnumeration` after expanding the
   `{a,b}` alternatives of a pattern, and a pattern with a `[` range accepts every path of its kinds, because forwarding an
-  unrequested change costs less than dropping a requested one. The watchers still come from the profile's `FileWatchSpecification` list, so a
-  registered glob selects among the files the provider already watches and widens nothing. The sender reads the watchers
+  unrequested change costs less than dropping a requested one. The sender reads the watchers
   from the client snapshot on every send, so a replay after a restart meets the registrations of the new connection, and
   a change sent before the server registered anything went out unfiltered. A configuration path still pushes the settings
   whether or not a watcher lists it.
+- `RegisteredWatchPlanner` widens the watching to the files a registered glob selects and the profile's
+  `FileWatchSpecification` list does not. It derives one folder per glob (the leading literal directories below the base
+  folder, a workspace root or the absolute prefix) and one file-name pattern (the last segment, with `{a,b}` expanded, and
+  `*` for a `[` range), recursive when the glob holds a directory segment or no slash. A pattern the profile already
+  watches below a root plans nothing.
+- The dispatcher keeps one `FileWatchSupervisor` per planned folder beside the root supervisors, started in the
+  background once the roots started. It plans again on `NegotiatedCapabilitiesChanged`, on a change of the workspace
+  folders (a string pattern is relative to them) and at every `EnsureWorkspaceFileWatcherStartedAsync`, which the replay
+  after a restart calls, so the supervisors follow the registrations of the new connection. A plan with the same folder
+  and patterns keeps its supervisor and snapshot, and a supervisor the plan drops is retired before it is disposed, so a
+  batch it still delivers goes nowhere. A folder outside every workspace root is watched as the glob's base says.
+  Each supervisor has a snapshot of its own, so a rescan after an outage covers its files.
+- A path belongs to the longest-prefix root, unless a registered supervisor selects the path and the profile's patterns
+  below that root do not, so one change reaches the server once whichever watcher saw it.
 
 `WorkspaceChangeForwarder` decides what happens to a change set that cannot be delivered right now, for every
 root:

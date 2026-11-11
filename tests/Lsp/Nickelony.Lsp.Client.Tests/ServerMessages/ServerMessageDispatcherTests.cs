@@ -24,6 +24,23 @@ public sealed class ServerMessageDispatcherTests
 	}
 
 	[TestMethod]
+	public async Task QueueNegotiatedCapabilitiesChanged_DeliversOneNoticeAfterTheRefreshRequestsAndCollapsesRepeats()
+	{
+		var callbacks = new RecordingCallbacks();
+		ServerMessageDispatcher dispatcher = callbacks.CreateDispatcher();
+
+		for (int i = 0; i < 3; i++)
+			dispatcher.QueueNegotiatedCapabilitiesChanged();
+
+		dispatcher.QueueDiagnosticRefreshRequested();
+		dispatcher.QueueSemanticTokensRefreshRequested();
+
+		await RunUntilIdleAsync(dispatcher).ConfigureAwait(false);
+
+		Assert.AreSequenceEqual(["semantic", "refresh", "capabilities"], [.. callbacks.Events]);
+	}
+
+	[TestMethod]
 	public async Task Queue_CollapsesRepeatedRefreshRequestsIntoOneDeliveryEach()
 	{
 		var callbacks = new RecordingCallbacks();
@@ -167,6 +184,7 @@ public sealed class ServerMessageDispatcherTests
 			},
 
 			invokeDiagnosticRefreshRequested: static () => { },
+			invokeNegotiatedCapabilitiesChanged: static () => { },
 			invokeDiagnosticsPublished: static (_, _) => { },
 			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
 			lifetimeToken: CancellationToken.None
@@ -202,6 +220,7 @@ public sealed class ServerMessageDispatcherTests
 			canAcceptServerMessagesForGeneration: static _ => true,
 			invokeSemanticTokensRefreshRequested: static () => throw new InvalidOperationException("Simulated delivery failure."),
 			invokeDiagnosticRefreshRequested: static () => { },
+			invokeNegotiatedCapabilitiesChanged: static () => { },
 			invokeDiagnosticsPublished: static (_, _) => { },
 			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
 			lifetimeToken: CancellationToken.None
@@ -234,6 +253,7 @@ public sealed class ServerMessageDispatcherTests
 			canAcceptServerMessagesForGeneration: static _ => true,
 			invokeSemanticTokensRefreshRequested: static () => { },
 			invokeDiagnosticRefreshRequested: static () => { },
+			invokeNegotiatedCapabilitiesChanged: static () => { },
 
 			invokeDiagnosticsPublished: (key, _) =>
 			{
@@ -304,6 +324,7 @@ public sealed class ServerMessageDispatcherTests
 				canAcceptServerMessagesForGeneration: canAcceptServerMessagesForGeneration ?? (static _ => true),
 				invokeSemanticTokensRefreshRequested: () => Events.Enqueue("semantic"),
 				invokeDiagnosticRefreshRequested: () => Events.Enqueue("refresh"),
+				invokeNegotiatedCapabilitiesChanged: () => Events.Enqueue("capabilities"),
 
 				invokeDiagnosticsPublished: (documentKey, parameters) =>
 					Events.Enqueue("diagnostics:" + documentKey.Text + ":" + ServerMessageTestHelpers.FirstMessage(parameters)),

@@ -65,7 +65,10 @@ internal sealed class ServerGlobMatcher
 	/// <returns>The relative path.</returns>
 	internal static string RelativeTo(string directory, string path) => Path.GetRelativePath(directory, path).Replace('\\', '/');
 
-	private static List<string>? ExpandAlternatives(string pattern)
+	/// <summary>Expands the <c>{a,b}</c> alternatives of a pattern into separate patterns.</summary>
+	/// <param name="pattern">The pattern, which may nest alternatives.</param>
+	/// <returns>The patterns without alternatives, or <see langword="null"/> when more than the bound would result.</returns>
+	internal static List<string>? ExpandAlternatives(string pattern)
 	{
 		var expanded = new List<string>();
 		return Expand(pattern, expanded) ? expanded : null;

@@ -23,11 +23,27 @@ internal sealed class WorkspaceWatchingFactory(
 		Action<IFileWatcher, Exception?> onWatcherFailed
 	)
 	{
-		return workspaceFileWatcherFactory?.Invoke(workspaceRootDirectoryPath, dispatchAsync, onWatcherFailed)
+		return CreateFileWatcher(folderPath: workspaceRootDirectoryPath, specifications: watchSpecifications, dispatchAsync, onWatcherFailed);
+	}
+
+	/// <summary>Creates the file watcher of a folder for the patterns that the server's registered watchers need.</summary>
+	/// <param name="folderPath">The normalized folder to watch.</param>
+	/// <param name="specifications">The file patterns to watch below the folder.</param>
+	/// <param name="dispatchAsync">The callback that forwards coalesced file changes to the owning coordinator.</param>
+	/// <param name="onWatcherFailed">The callback that reports a watcher failure to the owning coordinator.</param>
+	/// <returns>The watcher from the replacement factory when one was given, which watches what it was built for; otherwise, the default.</returns>
+	internal IFileWatcher CreateFileWatcher(
+		string folderPath,
+		IReadOnlyList<FileWatchSpecification> specifications,
+		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
+		Action<IFileWatcher, Exception?> onWatcherFailed
+	)
+	{
+		return workspaceFileWatcherFactory?.Invoke(folderPath, dispatchAsync, onWatcherFailed)
 			?? new FileWatcher(
-				rootFolderPath: workspaceRootDirectoryPath,
+				rootFolderPath: folderPath,
 				dispatchAsync,
-				watchSpecifications,
+				watchSpecifications: specifications,
 				onWatcherFailed,
 				pathComparison: options.DocumentIdentity.FileDefault,
 				logger

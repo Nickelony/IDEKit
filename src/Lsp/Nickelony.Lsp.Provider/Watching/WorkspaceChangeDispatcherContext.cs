@@ -14,6 +14,7 @@ internal sealed record WorkspaceChangeDispatcherContext(
 	string ProviderDisplayName,
 	IReadOnlyList<FileWatchSpecification> WatchSpecifications,
 	FileWatcherFactory FileWatcherFactory,
+	RegisteredFileWatcherFactory RegisteredFileWatcherFactory,
 	FileSnapshotTrackerFactory FileSnapshotTrackerFactory,
 	WorkspaceChangeSender Sender,
 	WorkspaceChangeOwnerContext Owner,

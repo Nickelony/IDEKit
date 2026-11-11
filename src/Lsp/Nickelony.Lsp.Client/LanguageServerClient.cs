@@ -53,6 +53,13 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	}
 
 	/// <inheritdoc/>
+	public event EventHandler? NegotiatedCapabilitiesChanged
+	{
+		add => Composition.Subscribers.AddNegotiatedCapabilitiesChangedSubscriber(value);
+		remove => Composition.Subscribers.RemoveNegotiatedCapabilitiesChangedSubscriber(value);
+	}
+
+	/// <inheritdoc/>
 	public Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken) =>
 		Composition.Startup.EnsureStartedAsync(cancellationToken);
 

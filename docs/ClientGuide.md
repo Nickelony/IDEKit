@@ -155,12 +155,16 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
   own language.
 - **A registration of a pull-diagnostic source or of the semantic-token provider raises the matching refresh event**,
   so the host asks for the new source at once.
+- **`NegotiatedCapabilitiesChanged` follows every change.** A registration or an unregistration that changed the
+  snapshot raises it once the change is published, and a handler reads `NegotiatedCapabilities` for the set that
+  stands then. A new connection raises nothing for what its `initialize` response states.
 - **`DiagnosticIdentifiers` lists the pull sources.** It holds the identifier of `diagnosticProvider` and of each
   `textDocument/diagnostic` registration, and a `null` entry names a source that states none. The provider pulls each
   source with its `identifier` and threads a result id per source.
 - **`FileWatchers` lists the registered watchers.** Each entry keeps the glob pattern, the base of a relative
   pattern and the file events the watcher wants. The provider forwards a change only when a watcher matches its path and
-  kind, and forwards every change while the server registered none.
+  kind, and forwards every change while the server registered none. It also watches the folders that a watcher names
+  beyond its profile's own watching, and stops again when the registration goes.
 
 ## Workspace folders
 
@@ -294,8 +298,8 @@ stateful tracker of the documents, with its request leases and close outcomes, i
 
 ## Server events
 
-The client raises `DiagnosticsPublished`, `SemanticTokensRefreshRequested`, `DiagnosticRefreshRequested`, and
-`ConnectionUnavailable`. It pushes `workspace/didChangeConfiguration` once during initialization with the
+The client raises `DiagnosticsPublished`, `SemanticTokensRefreshRequested`, `DiagnosticRefreshRequested`,
+`NegotiatedCapabilitiesChanged` and `ConnectionUnavailable`. It pushes `workspace/didChangeConfiguration` once during initialization with the
 document that `SettingsFactory` returns, and `PushSettingsAsync` pushes the current document again after the
 host's settings change. `SettingsFactory` returns a `JsonNode`, so the server receives every member name as
 the document spells it.

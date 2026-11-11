@@ -155,6 +155,44 @@ public sealed class ClientRpcTargetRegistrationTests
 	}
 
 	[TestMethod]
+	public async Task RegisterCapability_AndUnregisterCapability_TellTheHostThatTheCapabilitiesChanged()
+	{
+		using var fixture = new TestHost();
+		var changes = new System.Collections.Concurrent.ConcurrentQueue<int>();
+
+		fixture.Host.Subscribers.AddNegotiatedCapabilitiesChangedSubscriber((_, _) => changes.Enqueue(fixture.Capabilities.FileWatchers.Count));
+		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
+
+		fixture.Target.RegisterCapability(
+			new CapabilityRegistrationParams([Registration("w", "workspace/didChangeWatchedFiles", """{ "watchers": [{ "globPattern": "**/*.cfg" }] }""")])
+		);
+
+		await TestPolling.UntilAsync(() => changes.Count == 1 && fixture.Host.Router.IsDrained, TestPolling.DefaultTimeout);
+
+		fixture.Target.UnregisterCapability(new CapabilityUnregistrationParams([new CapabilityUnregistrationPayload("w", "workspace/didChangeWatchedFiles")]));
+
+		await TestPolling.UntilAsync(() => changes.Count == 2 && fixture.Host.Router.IsDrained, TestPolling.DefaultTimeout);
+
+		Assert.AreSequenceEqual([1, 0], [.. changes]);
+	}
+
+	[TestMethod]
+	public async Task RegisterCapability_OfAnIgnoredMethod_TellsTheHostNothing()
+	{
+		using var fixture = new TestHost();
+		int changes = 0;
+
+		fixture.Host.Subscribers.AddNegotiatedCapabilitiesChangedSubscriber((_, _) => Interlocked.Increment(ref changes));
+		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
+
+		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/inlayHint")]));
+
+		await Task.Delay(TestPolling.AbsenceWindow);
+
+		Assert.AreEqual(0, Volatile.Read(ref changes));
+	}
+
+	[TestMethod]
 	public async Task RegisterCapability_OfTheSemanticTokenProvider_AsksTheHostToRefreshTheTokens()
 	{
 		using var fixture = new TestHost();

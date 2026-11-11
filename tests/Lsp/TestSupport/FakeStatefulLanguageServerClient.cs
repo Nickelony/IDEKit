@@ -270,6 +270,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 	public event EventHandler? DiagnosticRefreshRequested;
 
+	public event EventHandler? NegotiatedCapabilitiesChanged;
+
 	public event EventHandler<ConnectionUnavailableEventArgs>? ConnectionUnavailable;
 
 	public async Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken)
@@ -749,6 +751,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		_semanticTokensRefreshDelivery ??= new FakeCoalescingSignalDelivery(() => SemanticTokensRefreshRequested?.Invoke(this, EventArgs.Empty));
 
 	public void RaiseDiagnosticRefreshRequested() => DiagnosticRefreshRequested?.Invoke(this, EventArgs.Empty);
+
+	public void RaiseNegotiatedCapabilitiesChanged() => NegotiatedCapabilitiesChanged?.Invoke(this, EventArgs.Empty);
 
 	public void RaiseConnectionUnavailable(long? connectionGeneration = null)
 	{
