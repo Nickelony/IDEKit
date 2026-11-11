@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.CodeKit.Text.Validation;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -13,7 +14,9 @@ public sealed record WorkspaceSymbolQuickPickOptions
 {
 	private IReadOnlyList<string> _rootPaths = [];
 	private DocumentIdentityPolicy _documentIdentity = new();
+
 	private TimeSpan _queryDebounceDelay = TimeSpan.FromMilliseconds(200.0);
+	private TimeSpan _loadingWait = TimeSpan.FromSeconds(30.0);
 
 	private string _name = "Go to symbol in workspace";
 	private string _placeholder = "Type the name of a symbol to open";
@@ -60,6 +63,20 @@ public sealed record WorkspaceSymbolQuickPickOptions
 	{
 		get => _queryDebounceDelay;
 		init => _queryDebounceDelay = NumericValidation.NonNegative(value, nameof(QueryDebounceDelay));
+	}
+
+	/// <summary>
+	/// How long a search that finds no symbol waits for a provider that is still loading; the default is 30 seconds, and zero asks once.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
+	/// <remarks>
+	/// Only a provider that implements <see cref="IWorkspaceSymbolReadiness"/> is waited for. The wait ends when the load ends, and a search
+	/// that ends on this bound answers what it found.
+	/// </remarks>
+	public TimeSpan LoadingWait
+	{
+		get => _loadingWait;
+		init => _loadingWait = NumericValidation.NonNegative(value, nameof(LoadingWait));
 	}
 
 	/// <summary>The name of the mode, which the list of modes shows; the default is "Go to symbol in workspace".</summary>

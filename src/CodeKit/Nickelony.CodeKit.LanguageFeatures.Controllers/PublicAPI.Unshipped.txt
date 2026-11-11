@@ -1257,3 +1257,5 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCo
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.ToString() -> string
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.LoadingWait.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.LoadingWait.init -> void

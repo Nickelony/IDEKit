@@ -21,6 +21,10 @@ internal static class ClientHooksFactory
 	/// Tells whether the provider tracks a document that is no file, which an edit may name only then; or <see langword="null"/> for none.
 	/// </param>
 	/// <param name="positions">Converts the positions of an edit to the host's line numbering, or <see langword="null"/> for none.</param>
+	/// <param name="observeProgress">
+	/// Sees each work-done report before the host hook does, or <see langword="null"/> for none. A set observer installs the progress hook
+	/// of the client even when the host set none, so the client advertises work-done progress and a server reports the work it runs.
+	/// </param>
 	internal static LanguageServerClientHooks Create(
 		LanguageServerFeatureProviderHooks hooks,
 		DocumentIdentityPolicy documentIdentity,
@@ -28,7 +32,8 @@ internal static class ClientHooksFactory
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null,
 		Func<DocumentUri, bool>? isTracked = null,
-		ServerPositionMapper? positions = null
+		ServerPositionMapper? positions = null,
+		Action<WorkDoneProgress>? observeProgress = null
 	)
 	{
 		return new LanguageServerClientHooks
@@ -40,7 +45,7 @@ internal static class ClientHooksFactory
 				: null,
 
 			LogTrace = hooks.LogTrace is { } logTrace ? parameters => LogTrace(logTrace, parameters) : null,
-			Progress = hooks.Progress is { } progress ? parameters => progress(ToProgress(parameters)) : null,
+			Progress = hooks.Progress is null && observeProgress is null ? null : parameters => ReportProgress(parameters, observeProgress, hooks.Progress),
 			TelemetryEvent = hooks.TelemetryEvent,
 
 			ShowDocument = hooks.ShowDocument is { } showDocument
@@ -161,6 +166,14 @@ internal static class ClientHooksFactory
 		return applied
 			? new ApplyWorkspaceEditResponse(Applied: true)
 			: new ApplyWorkspaceEditResponse(Applied: false, "The host did not apply the edit.");
+	}
+
+	private static void ReportProgress(ProgressParams parameters, Action<WorkDoneProgress>? observe, Action<WorkDoneProgress>? hook)
+	{
+		WorkDoneProgress progress = ToProgress(parameters);
+
+		observe?.Invoke(progress);
+		hook?.Invoke(progress);
 	}
 
 	private static WorkDoneProgress ToProgress(ProgressParams parameters)

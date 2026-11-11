@@ -24,6 +24,7 @@ public sealed partial class LanguageServerFeatureProvider
 		ICodeActionResolver,
 		ICodeActionCommandRunner,
 		IWorkspaceSymbolResolver,
+		IWorkspaceSymbolReadiness,
 		IDocumentLinkResolver,
 		IInlayHintProvider,
 		IInlayHintResolver,
@@ -429,6 +430,16 @@ public sealed partial class LanguageServerFeatureProvider
 		ArgumentNullException.ThrowIfNull(symbol);
 		return Composition.WorkspaceSymbols.ResolveAsync(symbol, cancellationToken);
 	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider is loading while the server has begun a unit of work with <c>$/progress</c> and not ended it, such as the load of its projects.
+	/// A lost connection ends the work it began. A provider over a client that was handed in sees no reports, so it never loads.
+	/// </remarks>
+	bool IWorkspaceSymbolReadiness.IsLoading => WorkDone.IsWorking;
+
+	/// <inheritdoc/>
+	Task IWorkspaceSymbolReadiness.WaitUntilLoadedAsync(CancellationToken cancellationToken) => WorkDone.WaitUntilIdleAsync(cancellationToken);
 
 	/// <inheritdoc/>
 	/// <remarks>

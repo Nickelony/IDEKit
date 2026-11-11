@@ -720,5 +720,155 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		);
 	}
 
+	[TestMethod]
+	public async Task GetItemsAsync_ASearchThatFindsNothingWhileAProviderLoads_WaitsForTheLoadAndAsksAgain()
+	{
+		var loading = new LoadingProvider();
+		WorkspaceSymbolQuickPickProvider provider = ProviderOver([loading]);
+
+		Task<IReadOnlyList<QuickPickItem>> search = ListAsync(provider, "Spawn", TestContext.CancellationToken);
+
+		await WaitUntilAsync(() => loading.WaitCount == 1).ConfigureAwait(false);
+
+		Assert.IsFalse(search.IsCompleted, "The query stays pending while the server loads, which the quick pick shows as busy.");
+		Assert.AreEqual(1, loading.AskCount);
+
+		loading.EndLoading(Symbol(name: "SpawnWave", kind: DocumentSymbolKind.Method, path: InRoot("Program.cs"), line: 4));
+
+		Assert.AreSequenceEqual(["SpawnWave"], Labels(await search.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)));
+		Assert.AreEqual(2, loading.AskCount, "The symbols arrive without another keystroke.");
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_ASearchThatFindsSymbols_DoesNotWaitForTheLoad()
+	{
+		var loading = new LoadingProvider { Answer = [Symbol(name: "SpawnNow", kind: DocumentSymbolKind.Method, path: InRoot("Program.cs"), line: 1)] };
+		WorkspaceSymbolQuickPickProvider provider = ProviderOver([loading]);
+
+		Assert.AreSequenceEqual(["SpawnNow"], Labels(await ListAsync(provider, "Spawn", TestContext.CancellationToken).ConfigureAwait(false)));
+		Assert.AreEqual(0, loading.WaitCount);
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_AProviderWithoutReadiness_KeepsTheSingleAsk()
+	{
+		var plain = new FakeWorkspaceSymbolProvider();
+		WorkspaceSymbolQuickPickProvider provider = ProviderOver([plain]);
+
+		Assert.IsEmpty(await ListAsync(provider, "Spawn", TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.AreEqual(1, plain.AskCount);
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_ALoadThatOutlastsTheBound_AnswersWhatTheSearchFound()
+	{
+		var loading = new LoadingProvider();
+
+		WorkspaceSymbolQuickPickProvider provider = ProviderOver(
+			[loading],
+			options: WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root], LoadingWait = TimeSpan.FromMilliseconds(50) }
+		);
+
+		Assert.IsEmpty(await ListAsync(provider, "Spawn", TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.AreEqual(1, loading.AskCount, "A bound that ran out asks no second time.");
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_ALoadingWaitOfZero_AsksOnce()
+	{
+		var loading = new LoadingProvider();
+
+		WorkspaceSymbolQuickPickProvider provider = ProviderOver(
+			[loading],
+			options: WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root], LoadingWait = TimeSpan.Zero }
+		);
+
+		Assert.IsEmpty(await ListAsync(provider, "Spawn", TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.AreEqual(0, loading.WaitCount);
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_TheCancellationOfTheQuery_EndsTheWait()
+	{
+		var loading = new LoadingProvider();
+		WorkspaceSymbolQuickPickProvider provider = ProviderOver([loading]);
+		using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
+
+		Task<IReadOnlyList<QuickPickItem>> search = ListAsync(provider, "Spawn", cancellation.Token);
+
+		await WaitUntilAsync(() => loading.WaitCount == 1).ConfigureAwait(false);
+		await cancellation.CancelAsync().ConfigureAwait(false);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => search).ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	public void LoadingWait_RejectsANegativeValue() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => WorkspaceSymbolQuickPickOptions.Default with { LoadingWait = TimeSpan.FromMilliseconds(-1) });
+
+	private static async Task WaitUntilAsync(Func<bool> condition)
+	{
+		var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+		while (!condition() && stopwatch.Elapsed < TimeSpan.FromSeconds(5))
+			await Task.Delay(5).ConfigureAwait(false);
+
+		Assert.IsTrue(condition(), "The condition did not hold within five seconds.");
+	}
+
+	// Answers an empty list until its load ends, as a server does that has not loaded its projects.
+	private sealed class LoadingProvider : IWorkspaceSymbolProvider, IWorkspaceSymbolReadiness
+	{
+		private readonly TaskCompletionSource _loaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		private IReadOnlyList<WorkspaceSymbol> _answer = [];
+
+		private int _askCount;
+		private int _waitCount;
+
+		internal IReadOnlyList<WorkspaceSymbol> Answer
+		{
+			get => _answer;
+			init => _answer = value;
+		}
+
+		internal int AskCount => Volatile.Read(ref _askCount);
+
+		internal int WaitCount => Volatile.Read(ref _waitCount);
+
+		public bool IsLoading => !_loaded.Task.IsCompleted;
+
+		internal void EndLoading(params WorkspaceSymbol[] symbols)
+		{
+			_answer = symbols;
+			_loaded.TrySetResult();
+		}
+
+		public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(WorkspaceSymbolRequest request, CancellationToken cancellationToken = default)
+		{
+			Interlocked.Increment(ref _askCount);
+			return Task.FromResult(_answer);
+		}
+
+		public Task WaitUntilLoadedAsync(CancellationToken cancellationToken = default)
+		{
+			Interlocked.Increment(ref _waitCount);
+			return _loaded.Task.WaitAsync(cancellationToken);
+		}
+	}
+
+	private sealed class FakeWorkspaceSymbolProvider : IWorkspaceSymbolProvider
+	{
+		private int _askCount;
+
+		internal int AskCount => Volatile.Read(ref _askCount);
+
+		public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(WorkspaceSymbolRequest request, CancellationToken cancellationToken = default)
+		{
+			Interlocked.Increment(ref _askCount);
+			return Task.FromResult<IReadOnlyList<WorkspaceSymbol>>([]);
+		}
+	}
+
 	public TestContext TestContext { get; set; } = null!;
 }

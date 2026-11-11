@@ -687,22 +687,6 @@ which lists them before the final answer, through a sibling interface of `IWorks
 Done when a test starts `@` on the symbol that contains the caret, a fake server streams partial results that list before the final answer,
 and a live drive of both sample heads shows both.
 
-### INTEL-35 - Workspace symbols while a server loads its projects
-**P3 · feature**
-
-A workspace search starts a stopped server and waits for its initialization, but Roslyn answers `workspace/symbol`
-with an empty list until it has loaded its projects, so the first search shows "No matching workspace symbols" for
-several seconds and finds the symbol only after another keystroke. Show the quick pick's busy state while the server
-reports work-done progress for its load, and ask again when that progress ends.
-
-The provider side is a sibling interface of
-`IWorkspaceSymbolProvider` that `LanguageServerFeatureProvider` also implements and the quick-pick provider reads with a type
-test, so a provider without it keeps the single ask, and `GetWorkspaceSymbolsAsync` keeps the answer its remarks document.
-Additive.
-
-Done when a fake server that reports load progress and answers empty until it ends makes the `#` mode show busy, then
-the symbols without another keystroke, and a drive against Roslyn shows the same.
-
 ### INTEL-52 - The remaining language features of LSP 3.17
 **P4 · feature · trigger-gated**
 

@@ -94,6 +94,8 @@ public sealed partial class LanguageServerFeatureProvider
 			RunDisposeStep("connection subscription", () => client.ConnectionUnavailable -= HandleConnectionUnavailable);
 		}
 
+		// A search that waits on the load of the server ends with the provider.
+		RunDisposeStep("work-done tracker", WorkDone.Reset);
 		RunDisposeStep("workspace changes", Composition.WorkspaceChanges.Dispose);
 		RunDisposeStep("latest updates", Composition.Scheduler.CancelAllLatestUpdates);
 		RunDisposeStep("semantic tokens requests", Composition.SemanticTokensSource.CancelAll);

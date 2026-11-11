@@ -482,6 +482,10 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   documents that no editor has open.
 - The language-server provider starts its stopped server for a search and answers once the server has initialized,
   bounded by the request timeout, and an empty list ends the wait while the start goes on.
+- `IWorkspaceSymbolReadiness` is a sibling of `IWorkspaceSymbolProvider` for a source that loads before it can answer. The
+  language-server provider implements it from the `$/progress` work that the server has begun and not ended, and a lost
+  connection ends that work. A host that finds no symbol waits on `WaitUntilLoadedAsync` and asks again, as the quick pick
+  does, and a provider without the interface keeps the single ask.
 - LuaLS and Roslyn answer with ranges, and the entries that carry a bare `{ uri }` location and a resolve round trip
   are specified but not sent by either, so the tests of those paths use synthetic answers.
 

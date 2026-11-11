@@ -1077,3 +1077,6 @@ override Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRe
 override Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.ToString() -> string!
 static Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest? left, Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest? left, Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest? right) -> bool
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolReadiness
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolReadiness.IsLoading.get -> bool
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolReadiness.WaitUntilLoadedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!

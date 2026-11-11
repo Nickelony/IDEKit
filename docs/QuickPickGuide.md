@@ -575,6 +575,12 @@ callback of the files mode, whose doc names the threads it runs on.
 - **A stopped server.** A provider of the language-server framework starts its stopped server for the search and
   answers once the server has initialized, bounded by the request timeout of the provider, so the first search after a
   start can list nothing and the next keystroke asks again.
+- **A server that is loading.** A provider that also implements `IWorkspaceSymbolReadiness`, as the language-server
+  provider does while the server reports work-done progress, tells the mode that it is loading. A search that finds
+  nothing then stays pending, which shows as the busy state, until the load ends, and asks again without another
+  keystroke. The
+  [`LoadingWait`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs)
+  option bounds the wait, and a provider without the interface is asked once.
 - **The failures.** A provider that throws costs its own symbols. After all providers answered, the failures of the
   listing reach `reportFault` one after another, in the order of the providers, on the dispatcher thread.
 - **The cancellation.** Every request carries the token of the query, so a newer query cancels the requests of the

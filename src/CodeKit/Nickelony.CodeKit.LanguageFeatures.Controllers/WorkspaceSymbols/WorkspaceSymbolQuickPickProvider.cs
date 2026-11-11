@@ -82,10 +82,16 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 		if (name.Length == 0)
 			return [];
 
-		var merger = new WorkspaceSymbolMerger(_getProviders(), _options.DocumentIdentity.Comparer);
+		IReadOnlyList<IWorkspaceSymbolProvider> providers = _getProviders();
+		var merger = new WorkspaceSymbolMerger(providers, _options.DocumentIdentity.Comparer);
 
 		// The wait resumes on the dispatcher thread, so the failures below reach the host there, one after another and in the order of the providers.
 		WorkspaceSymbolMergeResult merged = await merger.MergeAsync(new WorkspaceSymbolRequest(name), cancellationToken).ConfigureAwait(true);
+
+		// A server that loads its projects answers an empty list, so a search that found nothing waits for the load and asks again instead of
+		// showing that no symbol matches. The query stays pending meanwhile, which the quick pick shows as its busy state.
+		if (merged.Entries.Count == 0 && await WaitForLoadingAsync(providers, cancellationToken).ConfigureAwait(true))
+			merged = await merger.MergeAsync(new WorkspaceSymbolRequest(name), cancellationToken).ConfigureAwait(true);
 
 		foreach (Exception fault in merged.Faults)
 			_reportFault?.Invoke(fault);
@@ -121,6 +127,41 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 		}
 
 		await _openAsync(symbol, cancellationToken).ConfigureAwait(true);
+	}
+
+	// Waits until every provider that is loading has finished, and tells whether it waited for one; the wait is bounded by the option.
+	private async Task<bool> WaitForLoadingAsync(IReadOnlyList<IWorkspaceSymbolProvider> providers, CancellationToken cancellationToken)
+	{
+		if (_options.LoadingWait == TimeSpan.Zero)
+			return false;
+
+		var waits = new List<Task>();
+
+		foreach (IWorkspaceSymbolProvider provider in providers)
+		{
+			if (provider is IWorkspaceSymbolReadiness { IsLoading: true } readiness)
+				waits.Add(readiness.WaitUntilLoadedAsync(cancellationToken));
+		}
+
+		if (waits.Count == 0)
+			return false;
+
+		try
+		{
+			await Task.WhenAll(waits).WaitAsync(_options.LoadingWait, cancellationToken).ConfigureAwait(true);
+		}
+		catch (TimeoutException)
+		{
+			// A load that outlasts the bound is answered with what the search found, so the mode never waits for a server that never says it is done.
+			return false;
+		}
+		catch (Exception exception) when (exception is not OperationCanceledException)
+		{
+			// A provider whose wait fails costs its own wait and no other.
+			_reportFault?.Invoke(exception);
+		}
+
+		return true;
 	}
 
 	private List<QuickPickItem> CreateItems(IReadOnlyList<WorkspaceSymbolEntry> entries, SymbolQueryMatcher matcher)

@@ -92,6 +92,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	{
 		ClientSpecification = created.Specification;
 		ClientHooks = created.Hooks;
+		WorkDone = created.Progress ?? WorkDone;
 
 		created.TrackedDocuments?.Attach(Composition.Documents);
 	}
@@ -337,13 +338,18 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </remarks>
 	internal ClientSpecification? ClientSpecification { get; }
 
-	/// <summary>
-	/// The hooks of the client that the public constructor created, or <see langword="null"/> when it created none or got no host hooks.
-	/// </summary>
+	/// <summary>The hooks of the client that the public constructor created, or <see langword="null"/> when it created none.</summary>
 	/// <remarks>
 	/// A test calls a hook as the client does when the server sends the message; the provider never reads it.
 	/// </remarks>
 	internal LanguageServerClientHooks? ClientHooks { get; }
+
+	/// <summary>The units of work the server reports and has not ended, which a workspace search waits on while the server loads.</summary>
+	/// <remarks>
+	/// The tracker sees the reports of the client that the public constructor created. A provider over a client that was handed
+	/// in sees none, so it is never loading.
+	/// </remarks>
+	internal WorkDoneProgressTracker WorkDone { get; private set; } = new();
 
 	/// <summary>The language display name of the profile, for log and diagnostic text.</summary>
 	private string ProviderDisplayName { get; }
@@ -586,25 +592,29 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		);
 
 		if (string.IsNullOrWhiteSpace(serverExecutablePath))
-			return new CreatedClient(Client: null, Specification: null, Hooks: null, TrackedDocuments: null);
+			return new CreatedClient(Client: null, Specification: null, Hooks: null, TrackedDocuments: null, Progress: null);
 
 		var specification = ClientSpecification.From(profile, providerOptions);
 		var trackedDocuments = new TrackedDocumentProbe();
 
-		LanguageServerClientHooks? clientHooks = hooks is null
-			? null
-			: ClientHooksFactory.Create(
-				hooks,
-				documentIdentity: LanguageServerFeatureProviderOptions.DocumentIdentityOf(providerOptions),
-				logger: logger ?? NullLogger.Instance,
-				authority: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).FileUriAuthority,
-				maxLoggedTextCharacters: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).ServerOutput.MaxLoggedTextCharacters,
-				isTracked: trackedDocuments.IsTracked,
+		var progress = new WorkDoneProgressTracker();
 
-				positions: profile.ServerLineTerminators == Nickelony.CodeKit.Text.LineTerminatorMode.Standard
-					? null
-					: new ServerPositionMapper(profile.ServerLineTerminators, trackedDocuments.TextOf)
-			);
+		// The progress observer installs the progress hook even without a host hook, because a server reports the work it runs only to a client
+		// that advertises work-done progress, and a search waits on that work.
+		LanguageServerClientHooks clientHooks = ClientHooksFactory.Create(
+			hooks: hooks ?? new LanguageServerFeatureProviderHooks(),
+			documentIdentity: LanguageServerFeatureProviderOptions.DocumentIdentityOf(providerOptions),
+			logger: logger ?? NullLogger.Instance,
+			authority: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).FileUriAuthority,
+			maxLoggedTextCharacters: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).ServerOutput.MaxLoggedTextCharacters,
+			isTracked: trackedDocuments.IsTracked,
+
+			positions: profile.ServerLineTerminators == Nickelony.CodeKit.Text.LineTerminatorMode.Standard
+				? null
+				: new ServerPositionMapper(profile.ServerLineTerminators, trackedDocuments.TextOf),
+
+			observeProgress: progress.Observe
+		);
 
 		var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: normalizedRoots,
@@ -614,7 +624,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 			logger
 		);
 
-		return new CreatedClient(client, specification, Hooks: clientHooks, trackedDocuments);
+		return new CreatedClient(client, specification, Hooks: clientHooks, trackedDocuments, progress);
 	}
 
 	// The client and the host name the same features by the same numbers.
@@ -624,18 +634,24 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		Composition.Events.RaiseFeatureRefreshRequested((FeatureRefreshKinds)kind);
 	}
 
-	private void HandleConnectionUnavailable(object? sender, ConnectionUnavailableEventArgs eventArgs) =>
+	private void HandleConnectionUnavailable(object? sender, ConnectionUnavailableEventArgs eventArgs)
+	{
+		// The work of a connection that is gone never ends, so a search must not wait for it.
+		WorkDone.Reset();
 		Composition.Lifecycle.HandleClientConnectionUnavailable(eventArgs.ConnectionGeneration);
+	}
 
 	/// <summary>What <see cref="CreateClient"/> builds for the constructor to adopt.</summary>
 	/// <param name="Client">The unstarted client, or <see langword="null"/> when no executable path is configured.</param>
 	/// <param name="Specification">The specification the client was built from, or <see langword="null"/> when there is no client.</param>
-	/// <param name="Hooks">The hooks of the client, or <see langword="null"/> when the host supplied none or there is no client.</param>
+	/// <param name="Hooks">The hooks of the client, or <see langword="null"/> when there is no client.</param>
 	/// <param name="TrackedDocuments">The probe the hooks ask about tracked documents, or <see langword="null"/> when there is no client.</param>
+	/// <param name="Progress">The tracker of the work the hooks see the server report, or <see langword="null"/> when there is no client.</param>
 	private sealed record CreatedClient(
 		LanguageServerClient? Client,
 		ClientSpecification? Specification,
 		LanguageServerClientHooks? Hooks,
-		TrackedDocumentProbe? TrackedDocuments
+		TrackedDocumentProbe? TrackedDocuments,
+		WorkDoneProgressTracker? Progress
 	);
 }
