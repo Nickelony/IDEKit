@@ -96,6 +96,8 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.AcceptOnCommitCharacters.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.CompletionPresentationOptions() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.FiltersList.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.FiltersList.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipResolveDelay.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipResolveDelay.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipTheme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme!

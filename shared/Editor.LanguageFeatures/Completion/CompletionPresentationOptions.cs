@@ -75,6 +75,14 @@ public sealed record CompletionPresentationOptions
 	}
 #endif // !AVALONIAEDIT
 
+	/// <summary>Whether the engine narrows the list of the window against the typed word, <see langword="true"/> by default.</summary>
+	/// <remarks>
+	/// The engine hides an item whose text its own match rejects, after the session kernel filtered the items.
+	/// A host that keeps items the engine would reject, such as the subsequence matches of <see cref="CompletionFilter.FilterByFuzzyWord"/>,
+	/// sets this option to <see langword="false"/>, so the list shows every item the kernel kept and the engine only selects the best match.
+	/// </remarks>
+	public bool FiltersList { get; init; } = true;
+
 	/// <summary>
 	/// Whether a character that the selected item declares as a commit character accepts the item while the character is typed;
 	/// defaults to <see langword="true"/>.

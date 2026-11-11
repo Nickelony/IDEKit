@@ -128,6 +128,50 @@ public sealed partial class CompletionPresenterWindowTests
 	}
 
 	[TestMethod]
+	public void OpenOrRefresh_ASubsequenceMatch_IsHiddenByTheEngineByDefault()
+	{
+		int count = CountListedItemsForSubsequenceQuery(CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { DismissWhenEmpty = false }));
+		Assert.AreEqual(0, count);
+	}
+
+	[TestMethod]
+	public void OpenOrRefresh_FiltersListDisabled_KeepsTheSubsequenceMatchTheKernelKept()
+	{
+		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { DismissWhenEmpty = false });
+
+		int count = CountListedItemsForSubsequenceQuery(presentation with { FiltersList = false });
+
+		Assert.AreEqual(1, count);
+	}
+
+	// Opens a window over the text "sample" with an item that holds the text only as a subsequence, and counts the items the list shows once the
+	// posted initial selection ran.
+	private static int CountListedItemsForSubsequenceQuery(CompletionPresentationOptions presentation)
+	{
+		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CompletionTestHelpers.CreateHostedController(presentation: presentation);
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("s_a_m_p_l_e")], TextRange.FromBounds(0, 6)));
+
+					CompletionPopup completionWindow =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
+					// The initial selection is posted at context-idle priority; pumping below that priority lets it run before the count is read.
+					DispatcherTestHelpers.PumpUntilIdle(DispatcherPriority.ApplicationIdle);
+
+					return completionWindow.CompletionList.ListBox.Items.Count;
+				}
+			}
+		}
+	}
+
+	[TestMethod]
 	public void OpenOrRefresh_ScheduledInitialSelection_SelectsTheBestMatchForTheWindowQuery()
 	{
 		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Nickelony.CodeKit.Text;
 
@@ -28,7 +29,34 @@ public sealed class SnippetExpander : ISnippetExpander
 	public SnippetExpansion Expand(string snippet)
 	{
 		ArgumentNullException.ThrowIfNull(snippet);
+		return ExpandCore(snippet, variables: null);
+	}
 
+	/// <summary>Expands <paramref name="snippet"/> and resolves its variables through <paramref name="variables"/>.</summary>
+	/// <param name="snippet">The snippet text to expand.</param>
+	/// <param name="variables">Returns the value of a variable by name, or <see langword="null"/> for a variable the host does not know.</param>
+	/// <returns>
+	/// The expanded text together with the placeholders; a snippet without a variable expands as with <see cref="Expand(string)"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="snippet"/> or <paramref name="variables"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A variable is <c>$NAME</c>, <c>${NAME}</c>, <c>${NAME:default}</c> or <c>${NAME/regex/format/options}</c>. A name is ASCII letters,
+	/// digits and underscores that do not start with a digit. A value that is <see langword="null"/> or empty takes the default text,
+	/// which may hold placeholders. A variable the host does not know and that has no default keeps its literal text, as does one whose transform
+	/// does not compile. The transform rewrites the value; the format reads the match groups as <c>$1</c>, <c>${1:/upcase}</c>, <c>${1:+text}</c>,
+	/// <c>${1:-text}</c> and <c>${1:?text:other}</c>. A transform on a tabstop stays literal.
+	/// </remarks>
+	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "The overload sits beside the instance form that implements the interface.")]
+	public SnippetExpansion Expand(string snippet, Func<string, string?> variables)
+	{
+		ArgumentNullException.ThrowIfNull(snippet);
+		ArgumentNullException.ThrowIfNull(variables);
+
+		return ExpandCore(snippet, variables);
+	}
+
+	private static SnippetExpansion ExpandCore(string snippet, Func<string, string?>? variables)
+	{
 		if (snippet.Length == 0 || (snippet.IndexOf('$') < 0 && snippet.IndexOf('\\') < 0))
 			return new(snippet, []);
 
@@ -42,7 +70,8 @@ public sealed class SnippetExpander : ISnippetExpander
 			snippet,
 			startIndex: 0,
 			endIndex: snippet.Length,
-			depth: 0
+			depth: 0,
+			variables
 		);
 
 		if (placeholders.Count > 1)
@@ -82,6 +111,10 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <param name="startIndex">The inclusive start index of the range to process.</param>
 	/// <param name="endIndex">The exclusive end index of the range to process.</param>
 	/// <param name="depth">The nesting depth the range was reached at.</param>
+	/// <param name="variables">
+	/// Returns the value of a variable by name, or <see langword="null"/> for an unknown one, and is <see langword="null"/> when the expansion
+	/// has no variables.
+	/// </param>
 	private static void AppendExpanded(
 		StringBuilder builder,
 		List<SnippetPlaceholder> placeholders,
@@ -89,7 +122,8 @@ public sealed class SnippetExpander : ISnippetExpander
 		string snippet,
 		int startIndex,
 		int endIndex,
-		int depth
+		int depth,
+		Func<string, string?>? variables
 	)
 	{
 		int index = startIndex;
@@ -175,7 +209,7 @@ public sealed class SnippetExpander : ISnippetExpander
 					continue;
 				}
 
-				if (TryExpandBracedConstruct(builder, placeholders, scanner, snippet, constructStartIndex: index, closeIndex, depth))
+				if (TryExpandBracedConstruct(builder, placeholders, scanner, snippet, constructStartIndex: index, closeIndex, depth, variables))
 				{
 					index = closeIndex + 1;
 					continue;
@@ -203,6 +237,12 @@ public sealed class SnippetExpander : ISnippetExpander
 				AddTabstop(builder, placeholders, tabstopIndex);
 				index = digitEnd;
 
+				continue;
+			}
+
+			if (variables is not null && TryExpandSimpleVariable(builder, snippet, dollarIndex: index, endIndex, variables, nextIndex: out int variableEndIndex))
+			{
+				index = variableEndIndex;
 				continue;
 			}
 
@@ -254,6 +294,10 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <param name="constructStartIndex">The index of the construct's <c>$</c> character.</param>
 	/// <param name="closeIndex">The index of the construct's close brace.</param>
 	/// <param name="depth">The nesting depth of the enclosing range.</param>
+	/// <param name="variables">
+	/// Returns the value of a variable by name, or <see langword="null"/> for an unknown one, and is <see langword="null"/> when the expansion
+	/// has no variables.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the construct was expanded; <see langword="false"/> when the body is outside the supported subset
 	/// (or too deeply nested) and must stay literal.
@@ -265,7 +309,8 @@ public sealed class SnippetExpander : ISnippetExpander
 		string snippet,
 		int constructStartIndex,
 		int closeIndex,
-		int depth
+		int depth,
+		Func<string, string?>? variables
 	)
 	{
 		int contentStartIndex = constructStartIndex + 2;
@@ -280,7 +325,7 @@ public sealed class SnippetExpander : ISnippetExpander
 			)
 		)
 		{
-			return false;
+			return variables is not null && TryExpandVariable(builder, placeholders, scanner, snippet, constructStartIndex, closeIndex, depth, variables);
 		}
 
 		if (digitEndIndex == closeIndex)
@@ -296,9 +341,99 @@ public sealed class SnippetExpander : ISnippetExpander
 		// ${n:default} - the default text may contain nested placeholders.
 		int textStart = builder.Length;
 
-		AppendExpanded(builder, placeholders, scanner, snippet, startIndex: digitEndIndex + 1, endIndex: closeIndex, depth: depth + 1);
+		AppendExpanded(builder, placeholders, scanner, snippet, startIndex: digitEndIndex + 1, endIndex: closeIndex, depth: depth + 1, variables);
 
 		placeholders.Add(new(tabstopIndex, TextRange.FromBounds(textStart, builder.Length), null));
+		return true;
+	}
+
+	/// <summary>Expands <c>$NAME</c> when the host knows the variable.</summary>
+	/// <param name="builder">The builder receiving the visible text.</param>
+	/// <param name="snippet">The full snippet text.</param>
+	/// <param name="dollarIndex">The index of the <c>$</c> character.</param>
+	/// <param name="endIndex">The exclusive end of the enclosing range.</param>
+	/// <param name="variables">Returns the value of a variable by name, or <see langword="null"/> for an unknown one.</param>
+	/// <param name="nextIndex">Receives the index after the name when the method returns <see langword="true"/>.</param>
+	/// <returns>
+	/// <see langword="true"/> when the name is a variable the host knows; otherwise, <see langword="false"/> and the text stays literal.
+	/// </returns>
+	private static bool TryExpandSimpleVariable(
+		StringBuilder builder,
+		string snippet,
+		int dollarIndex,
+		int endIndex,
+		Func<string, string?> variables,
+		out int nextIndex
+	)
+	{
+		int nameStart = dollarIndex + 1;
+
+		nextIndex = SnippetSyntaxProbe.ScanVariableName(snippet, nameStart, endIndex);
+
+		if (nextIndex == nameStart || variables(snippet[nameStart..nextIndex]) is not { } value)
+			return false;
+
+		builder.Append(value);
+		return true;
+	}
+
+	/// <summary>Expands <c>${NAME}</c>, <c>${NAME:default}</c> or <c>${NAME/regex/format/options}</c> whose close brace is already known.</summary>
+	/// <param name="builder">The builder receiving the visible text.</param>
+	/// <param name="placeholders">The list receiving the placeholders of a default text.</param>
+	/// <param name="scanner">The scanner that finds where each braced construct of <paramref name="snippet"/> closes.</param>
+	/// <param name="snippet">The full snippet text.</param>
+	/// <param name="constructStartIndex">The index of the construct's <c>$</c> character.</param>
+	/// <param name="closeIndex">The index of the construct's close brace.</param>
+	/// <param name="depth">The nesting depth of the enclosing range.</param>
+	/// <param name="variables">Returns the value of a variable by name, or <see langword="null"/> for an unknown one.</param>
+	/// <returns><see langword="true"/> when the construct was expanded; otherwise, <see langword="false"/> and it stays literal.</returns>
+	private static bool TryExpandVariable(
+		StringBuilder builder,
+		List<SnippetPlaceholder> placeholders,
+		SnippetConstructScanner scanner,
+		string snippet,
+		int constructStartIndex,
+		int closeIndex,
+		int depth,
+		Func<string, string?> variables
+	)
+	{
+		int nameStart = constructStartIndex + 2;
+		int nameEnd = SnippetSyntaxProbe.ScanVariableName(snippet, nameStart, closeIndex);
+
+		if (nameEnd == nameStart)
+			return false;
+
+		string? value = variables(snippet[nameStart..nameEnd]);
+
+		if (nameEnd == closeIndex)
+		{
+			if (value is null)
+				return false;
+
+			builder.Append(value);
+			return true;
+		}
+
+		if (snippet[nameEnd] == ':' && depth < MaxNestingDepth)
+		{
+			if (!string.IsNullOrEmpty(value))
+			{
+				builder.Append(value);
+				return true;
+			}
+
+			AppendExpanded(builder, placeholders, scanner, snippet, startIndex: nameEnd + 1, endIndex: closeIndex, depth: depth + 1, variables);
+			return true;
+		}
+
+		if (snippet[nameEnd] != '/' || value is null || !SnippetTransform.TryParse(snippet, startIndex: nameEnd + 1, endIndex: closeIndex, out SnippetTransform? transform))
+			return false;
+
+		if (!transform.TryApply(value, out string transformed))
+			return false;
+
+		builder.Append(transformed);
 		return true;
 	}
 

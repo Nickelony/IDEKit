@@ -12,7 +12,7 @@ public readonly record struct SnippetExpansion
 	/// <param name="text">The expanded visible text.</param>
 	/// <param name="placeholders">
 	/// The tabstops and placeholders found in the snippet; the constructor takes ownership of the list, so the caller must not mutate it afterwards.
-	/// <see cref="SnippetExpander.Expand"/> transfers its own list, so expansion results are never copied.
+	/// <see cref="SnippetExpander.Expand(string)"/> transfers its own list, so expansion results are never copied.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="placeholders"/> is <see langword="null"/>.</exception>
 	public SnippetExpansion(string text, IReadOnlyList<SnippetPlaceholder> placeholders)

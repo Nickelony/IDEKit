@@ -115,10 +115,18 @@ per-feature notes that do not belong on a signature.
   placeholders (`${1|a,b|}`, with the first choice embedded as the default), nesting, and the escapes `\$`,
   `\}`, `\\`, plus `\,` and `\|` inside a choice.
 - A construct outside that subset is emitted literally with the `$` kept, and scanning continues inside the
-  construct. Such constructs are a named placeholder or variable, a digit body with unsupported syntax, a choice
-  with a zero index, an empty choice element, a missing `|}` terminator, and a `|` not followed by `}`.
+  construct. Such constructs are a named placeholder, a variable (unless the resolver overload expands it), a digit
+  body with unsupported syntax, a choice with a zero index, an empty choice element, a missing `|}` terminator, and
+  a `|` not followed by `}`.
 - A `${` without a matching close brace follows the same literal rule, and a default-text body at the
   maximum nesting depth is kept literal while its text is still scanned.
+- `Expand(snippet, variables)` also resolves `$NAME`, `${NAME}`, `${NAME:default}` and `${NAME/regex/format/options}`
+  through a host function that returns the value of a name, or `null` for a name it does not know. A value that is
+  `null` or empty takes the default, which may hold placeholders. An unknown name without a default keeps its literal
+  text, and so does a transform whose regular expression does not compile or runs past its time bound. A transform
+  reads the match groups as `$1`, `${1:/upcase}`, `${1:+text}`, `${1:-text}` and `${1:?text:other}`; the options are
+  `g`, `i`, `m` and `s`. A transform on a tabstop (`${1/a/b/}`) stays literal. A host that wants variables on the
+  commit path implements `ISnippetExpander` over the overload and passes it where the snippet is resolved.
 - The expansion is a data model only: it holds no navigation, rendering, or undo behavior.
 
 ## Completion resolve lifecycle and merge rules
@@ -169,6 +177,12 @@ A host runs the completion calls in this order:
    `InsertText` is unset). It uses the edit's range while that range still fits the current document, and
    `CompletionCommitPlanner` extends a range that ends before the caret up to the caret, never past the live
    completion segment's end.
+
+The kernel narrows the items with `CompletionFilter.FilterByWord`, which keeps an item whose `FilterText` contains the
+word, unless the host passes another filter. `CompletionFilter.FilterByFuzzyWord` keeps an item that holds the word as a
+subsequence, as a server that ranks by fuzzy match, such as LuaLS, expects, and it keeps the input order. Pair it with
+`FiltersList = false` in the presentation options of an editor binding, because the engine's own list match would hide
+
 
 Steps 2 and 3 run on an item whose provider attached a resolve callback. The callback below answers with the
 detail that the list left out, and the merge adopts it:

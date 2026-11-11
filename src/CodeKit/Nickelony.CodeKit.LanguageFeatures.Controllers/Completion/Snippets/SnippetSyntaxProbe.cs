@@ -90,6 +90,26 @@ internal static class SnippetSyntaxProbe
 		return TryParseIndex(snippet, startIndex, endIndex: digitEndIndex, out value);
 	}
 
+	/// <summary>
+	/// Returns the exclusive end of the variable name that starts at the supplied index: a letter or an underscore, then letters,
+	/// digits and underscores.
+	/// </summary>
+	/// <param name="snippet">The full snippet text.</param>
+	/// <param name="startIndex">The index of the first character to inspect.</param>
+	/// <param name="endIndex">The exclusive end of the enclosing range.</param>
+	/// <returns>
+	/// The index of the first character after the name, or <paramref name="startIndex"/> when no name starts there. Only ASCII letters count.
+	/// </returns>
+	internal static int ScanVariableName(string snippet, int startIndex, int endIndex)
+	{
+		int index = startIndex;
+
+		while (index < endIndex && (snippet[index] is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or '_' || (index > startIndex && snippet[index] is >= '0' and <= '9')))
+			index++;
+
+		return index;
+	}
+
 	/// <summary>Returns the exclusive end of the digit run that starts at the supplied index.</summary>
 	/// <param name="snippet">The full snippet text.</param>
 	/// <param name="startIndex">The index of the first character to inspect.</param>

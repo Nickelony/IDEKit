@@ -141,4 +141,44 @@ public sealed class CompletionFilterTests
 		// insertion text contains selects nothing either.
 		Assert.IsEmpty(CompletionFilter.FilterByWord(s_items, "a: "));
 	}
+
+	[TestMethod]
+	public void FilterByFuzzyWord_ASubsequenceMatch_IsKeptWhereFilterByWordDropsIt()
+	{
+		CompletionItem[] items = [new("print_screen_buffer"), new("sprint"), new("unrelated")];
+
+		Assert.IsEmpty(CompletionFilter.FilterByWord(items, "psb"));
+		Assert.AreSequenceEqual(["print_screen_buffer"], [.. CompletionFilter.FilterByFuzzyWord(items, "psb").Select(item => item.Label)]);
+	}
+
+	[TestMethod]
+	public void FilterByFuzzyWord_MatchesTheFilterTextIgnoringCaseAndKeepsTheInputOrder()
+	{
+		CompletionItem[] items = [new("zeta") { FilterText = "alpha" }, new("Alpha"), new("beta"), new("alphabet")];
+		Assert.AreSequenceEqual(["zeta", "Alpha", "alphabet"], [.. CompletionFilter.FilterByFuzzyWord(items, "ALPH").Select(item => item.Label)]);
+	}
+
+	[TestMethod]
+	public void FilterByFuzzyWord_AnEmptyOrWhitespaceWord_KeepsEveryItemInAFreshList()
+	{
+		CompletionItem[] items = [new("a"), new("b")];
+
+		IReadOnlyList<CompletionItem> empty = CompletionFilter.FilterByFuzzyWord(items, string.Empty);
+		IReadOnlyList<CompletionItem> blank = CompletionFilter.FilterByFuzzyWord(items, "  ");
+
+		Assert.HasCount(2, empty);
+		Assert.HasCount(2, blank);
+		Assert.AreNotSame(items, empty);
+	}
+
+	[TestMethod]
+	public void FilterByFuzzyWord_InvalidArguments_Throw()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionFilter.FilterByFuzzyWord(null!, "a"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionFilter.FilterByFuzzyWord([], null!));
+
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => CompletionFilter.FilterByFuzzyWord([null!], "a"));
+
+		Assert.AreEqual("items", exception.ParamName);
+	}
 }

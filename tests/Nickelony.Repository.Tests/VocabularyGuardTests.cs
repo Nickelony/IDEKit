@@ -41,6 +41,7 @@ public sealed class VocabularyGuardTests
 				"Severity",
 				"Symbol",
 				"Tag",
+				"Transform",
 				"Type",
 				"Types",
 				"Uri",

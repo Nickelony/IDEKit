@@ -76,6 +76,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	private readonly IUiDispatcher _dispatcher;
 
 	private readonly CompletionWindowOptions _windowOptions;
+	private readonly bool _filtersList;
 	private readonly Action<CompletionPopup>? _configureWindow;
 	private readonly Func<CompletionItem, ICompletionData>? _completionItemFactory;
 	private readonly CompletionItemAdapterHooks? _itemAdapterHooks;
@@ -127,6 +128,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		_textArea = textArea;
 		_dispatcher = UiDispatcher.From(textArea.Dispatcher);
 		_windowOptions = presentation.WindowOptions;
+		_filtersList = presentation.FiltersList;
 
 		presentation.WindowOptions.Validate(nameof(presentation));
 		WindowPresenter = new CompletionWindowPresenter(textArea, presentation.WindowTheme);
@@ -354,6 +356,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 			completionWindow.StartOffset = startOffset;
 			completionWindow.EndOffset = endOffset;
+			completionWindow.CompletionList.IsFiltering = _filtersList;
 
 			CompletionListSelection.ReplaceItems(completionWindow, completionItems);
 
@@ -386,6 +389,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 			CloseTooltip(completionWindow);
 
 			completionWindow.EndOffset = endOffset;
+			completionWindow.CompletionList.IsFiltering = _filtersList;
 
 			CompletionListSelection.ReplaceItems(completionWindow, completionItems);
 			ApplyWindowConfiguration(completionWindow, completionItems);

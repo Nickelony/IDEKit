@@ -983,21 +983,6 @@ public, because the builder is in `LanguageFeatures.Controllers`, `DocumentSymbo
 An unknown identifier allocates a fresh instance per call; the equality-based design makes this harmless, but a parse-heavy provider could
 intern non-well-known results if profiling justifies it.
 
-### INTEL-13 - Snippet variables and transforms
-**P3 · feature · trigger-gated**
-
-The expander is a deliberately bounded, tolerant subset, pinned by corpus tests: a variable (`$TM_FILENAME`), a named
-placeholder and a transform (`${1/regex/format/}`) keep their literal text. Reusing an established parser, or extending
-the subset to variables and transforms, waits for a host that needs more than the documented grammar. A wider grammar is
-an opt-in overload of `Expand` whose existing form keeps the documented subset, so the change adds public surface.
-
-The new
-parameter of the overload is required, because the evolution table of `docs/ArchitectureGuide.md` classes an optional
-parameter on an existing method as breaking. `SnippetSyntaxProbe` is the one home of the grammar rules, which
-`SnippetExpander` and `SnippetConstructScanner` both read, so a wider grammar extends that home.
-
-Done when the overload expands a variable and a transform, `Expand(string)` is unchanged, and the corpus tests pass unchanged.
-
 ### INTEL-19 - Snapshot-typed completion request overload
 **P3 · perf**
 
@@ -1022,22 +1007,6 @@ static member.
 
 Done when a test parses `Invoked` and a custom identifier through `FromIdentifier` and gets an equal context back, and the
 reserved `TriggerCharacter` is refused.
-
-### INTEL-21 - Optional fuzzy completion scoring
-**P3 · feature**
-
-`CompletionFilter.FilterByWord` keeps an item only when its `FilterText` contains the typed word as a
-case-insensitive substring, so a server that ranks by fuzzy match, such as LuaLS, loses the items that hold the word
-only as a subsequence. A host can pass its own `CompletionItemFilter` to the kernel, but the editor list may filter the
-same items again against `ICompletionData.Text`, and no public option reaches that second filter.
-
-Keep the substring
-filter as the default, add `CompletionFilter.FilterByFuzzyWord` over `Nickelony.Toolkit.FuzzyMatching`, which the Controllers
-package already references, and state the pairing in the language-features guide. Read the engines' list filter
-first: if it drops the items the kernel kept, add an init-only window option that leaves the narrowing to the kernel.
-
-Done when a test shows the fuzzy filter keeping a subsequence match that the default drops, a binding test shows the
-window keeping that item, and the guide shows the pair.
 
 ### INTEL-23 - `CompletionItem` ordering helpers
 **P3 · feature**
