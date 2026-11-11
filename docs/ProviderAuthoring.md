@@ -402,12 +402,12 @@ which `CapabilitiesChanged` announces. The pipeline gates each request at dispat
 (the request descriptor's `SupportsRequest` gate) and returns the feature's documented empty/fallback value
 when the gate fails; a `null` gate leaves the request ungated.
 
-The snapshot carries `SupportsReferences` and `SupportsRename`, whose requests are gated, so a host can consult
-availability before it offers the feature. It also carries `SupportsHover`, `SupportsDefinition` and
-`SupportsSignatureHelp`, whose requests always go out, so a host can skip one the server cannot answer. A request
-that is not gated must still degrade through the fallback when the server rejects it. Formatting, document symbols,
-folding ranges, workspace symbols, code actions and completion resolve are gated the same way but carry no flag,
-because no host decides on them.
+The snapshot carries one `Supports...` flag for each feature a host can offer or hide, so a host consults
+availability before it shows the feature. Some requests are gated on the flag, such as references and rename, and
+others always go out, such as hover, definition and signature help, so a host can skip one the server cannot
+answer. A request that is not gated must still degrade through the fallback when the server rejects it. A flag
+gates presentation and never the request: the provider attempts a call whose flag is `false`, and the call returns
+its documented fallback.
 
 ### 8. Callbacks and disposal
 

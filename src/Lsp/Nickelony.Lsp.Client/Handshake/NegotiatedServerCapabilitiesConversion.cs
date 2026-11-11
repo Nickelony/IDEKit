@@ -84,6 +84,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 			DidSaveIncludesText = save?.IncludeText == true,
 			SemanticTokenTypes = semanticTokenTypes,
 			SemanticTokenModifiers = semanticTokenModifiers,
+			SupportsCompletion = capabilities.CompletionProvider is not null,
 			SupportsCompletionResolve = capabilities.CompletionProvider?.ResolveProvider == true,
 			CompletionTriggerCharacters = Array.AsReadOnly(capabilities.CompletionProvider?.TriggerCharacters?.ToArray() ?? []),
 			SupportsDocumentSymbols = capabilities.DocumentSymbolProvider?.IsSupported == true,

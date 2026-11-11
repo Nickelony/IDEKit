@@ -12,6 +12,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.IsNull(none.SupportsDidOpenClose);
 		Assert.IsEmpty(none.SemanticTokenTypes);
 		Assert.IsEmpty(none.SemanticTokenModifiers);
+		Assert.IsFalse(none.SupportsCompletion);
 		Assert.IsFalse(none.SupportsCompletionResolve);
 		Assert.IsFalse(none.SupportsDocumentSymbols);
 		Assert.IsFalse(none.SupportsWorkspaceSymbols);
@@ -49,6 +50,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 			DidSaveIncludesText = true,
 			SemanticTokenTypes = ["variable", "function"],
 			SemanticTokenModifiers = ["declaration"],
+			SupportsCompletion = true,
 			SupportsCompletionResolve = true,
 			CompletionTriggerCharacters = [".", ":"],
 			SupportsDocumentSymbols = true,
@@ -165,6 +167,11 @@ public sealed class NegotiatedServerCapabilitiesTests
 			baseline with
 			{
 				SupportsWorkspaceSymbolResolve = false,
+			},
+
+			baseline with
+			{
+				SupportsCompletion = false,
 			},
 
 			baseline with

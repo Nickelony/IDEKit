@@ -5,12 +5,11 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <para>
 /// A flag is <see langword="false"/> before the first successful start, while the provider is not available, and after disposal, so a host reads
 /// the snapshot again after <see cref="ILanguageServerCapabilitiesSource.CapabilitiesChanged"/> instead of treating <see langword="false"/> as final.
-/// A feature the server does not advertise returns its documented fallback rather than failing, and the provider still sends hover,
-/// definition and signature-help requests when their flag is <see langword="false"/>, so a flag gates presentation, not the request.
+/// A feature the server does not advertise returns its documented fallback rather than failing, and the provider still sends a request
+/// when its flag is <see langword="false"/>, so a flag gates presentation, not the request.
 /// </para>
 /// <para>
-/// The snapshot carries the features a host decides on. It adds no flag for completion, folding or semantic tokens, because a host
-/// with a provider or a source for one of them shows it unconditionally and an unsupported call returns its fallback. The trigger characters
+/// The snapshot carries a flag for each feature a host can offer or hide. The trigger characters
 /// tell a host which typed characters open completion and signature help, which differ by server. The concrete <c>LanguageServerFeatureProvider</c>
 /// also answers them through <see cref="CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters"/>
 /// and <see cref="CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters"/>, which the editor controllers read.
@@ -42,6 +41,27 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>Indicates whether the server advertises rename.</summary>
 	public bool SupportsRename { get; init; }
 
+	/// <summary>Indicates whether the server advertises completion.</summary>
+	public bool SupportsCompletion { get; init; }
+
+	/// <summary>Indicates whether the server advertises code actions.</summary>
+	public bool SupportsCodeActions { get; init; }
+
+	/// <summary>Indicates whether the server advertises document symbols.</summary>
+	public bool SupportsDocumentSymbols { get; init; }
+
+	/// <summary>Indicates whether the server advertises workspace symbols.</summary>
+	public bool SupportsWorkspaceSymbols { get; init; }
+
+	/// <summary>Indicates whether the server advertises document formatting.</summary>
+	public bool SupportsFormatting { get; init; }
+
+	/// <summary>Indicates whether the server advertises folding ranges.</summary>
+	public bool SupportsFoldingRanges { get; init; }
+
+	/// <summary>Indicates whether the server advertises full semantic tokens.</summary>
+	public bool SupportsSemanticTokens { get; init; }
+
 	/// <summary>The characters that the server opens completion on when they are typed.</summary>
 	public IReadOnlyList<string> CompletionTriggerCharacters { get; init; } = [];
 
@@ -69,6 +89,13 @@ public sealed record LanguageServerFeatureProviderCapabilities
 			&& SupportsSignatureHelp == other.SupportsSignatureHelp
 			&& SupportsReferences == other.SupportsReferences
 			&& SupportsRename == other.SupportsRename
+			&& SupportsCompletion == other.SupportsCompletion
+			&& SupportsCodeActions == other.SupportsCodeActions
+			&& SupportsDocumentSymbols == other.SupportsDocumentSymbols
+			&& SupportsWorkspaceSymbols == other.SupportsWorkspaceSymbols
+			&& SupportsFormatting == other.SupportsFormatting
+			&& SupportsFoldingRanges == other.SupportsFoldingRanges
+			&& SupportsSemanticTokens == other.SupportsSemanticTokens
 			&& CompletionTriggerCharacters.SequenceEqual(other.CompletionTriggerCharacters)
 			&& SignatureHelpTriggerCharacters.SequenceEqual(other.SignatureHelpTriggerCharacters)
 			&& SignatureHelpRetriggerCharacters.SequenceEqual(other.SignatureHelpRetriggerCharacters);
@@ -84,6 +111,13 @@ public sealed record LanguageServerFeatureProviderCapabilities
 		hash.Add(SupportsSignatureHelp);
 		hash.Add(SupportsReferences);
 		hash.Add(SupportsRename);
+		hash.Add(SupportsCompletion);
+		hash.Add(SupportsCodeActions);
+		hash.Add(SupportsDocumentSymbols);
+		hash.Add(SupportsWorkspaceSymbols);
+		hash.Add(SupportsFormatting);
+		hash.Add(SupportsFoldingRanges);
+		hash.Add(SupportsSemanticTokens);
 
 		AddItems(ref hash, CompletionTriggerCharacters);
 		AddItems(ref hash, SignatureHelpTriggerCharacters);

@@ -184,6 +184,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		Assert.IsTrue(negotiated.SupportsDocumentSymbols);
 		Assert.IsTrue(negotiated.SupportsFormatting);
 		Assert.IsTrue(negotiated.SupportsSignatureHelp);
+		Assert.IsTrue(negotiated.SupportsCompletion);
 		Assert.IsTrue(negotiated.SupportsCompletionResolve);
 		Assert.IsTrue(negotiated.SupportsCodeActions);
 		Assert.IsTrue(negotiated.SupportsCodeActionResolve);

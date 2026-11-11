@@ -64,6 +64,9 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>The semantic token modifiers of the server's legend.</summary>
 	public IReadOnlyList<string> SemanticTokenModifiers { get; init; } = [];
 
+	/// <summary>Indicates whether the server supports <c>textDocument/completion</c>.</summary>
+	public bool SupportsCompletion { get; init; }
+
 	/// <summary>Indicates whether the server supports <c>completionItem/resolve</c>.</summary>
 	public bool SupportsCompletionResolve { get; init; }
 
@@ -152,6 +155,7 @@ public sealed record NegotiatedServerCapabilities
 			&& DidSaveIncludesText == other.DidSaveIncludesText
 			&& SemanticTokenTypes.SequenceEqual(other.SemanticTokenTypes)
 			&& SemanticTokenModifiers.SequenceEqual(other.SemanticTokenModifiers)
+			&& SupportsCompletion == other.SupportsCompletion
 			&& SupportsCompletionResolve == other.SupportsCompletionResolve
 			&& CompletionTriggerCharacters.SequenceEqual(other.CompletionTriggerCharacters)
 			&& SupportsDocumentSymbols == other.SupportsDocumentSymbols
@@ -186,7 +190,9 @@ public sealed record NegotiatedServerCapabilities
 		AddItems(ref hash, SemanticTokenTypes);
 		AddItems(ref hash, SemanticTokenModifiers);
 
+		hash.Add(SupportsCompletion);
 		hash.Add(SupportsCompletionResolve);
+
 		AddItems(ref hash, CompletionTriggerCharacters);
 
 		hash.Add(SupportsDocumentSymbols);

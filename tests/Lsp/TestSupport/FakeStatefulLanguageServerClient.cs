@@ -152,6 +152,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public IReadOnlyList<string> SemanticTokenTypes { get; set; } = [];
 	public IReadOnlyList<string> SemanticTokenModifiers { get; set; } = [];
 
+	public bool SupportsCompletion { get; set; }
 	public bool SupportsCompletionResolve { get; set; }
 	public bool SupportsDocumentSymbols { get; set; } = true;
 	public bool SupportsWorkspaceSymbols { get; set; } = true;
@@ -183,6 +184,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 				DidSaveIncludesText = DidSaveIncludesText,
 				SemanticTokenTypes = SemanticTokenTypes,
 				SemanticTokenModifiers = SemanticTokenModifiers,
+				SupportsCompletion = SupportsCompletion,
 				SupportsCompletionResolve = SupportsCompletionResolve,
 				SupportsDocumentSymbols = SupportsDocumentSymbols,
 				SupportsWorkspaceSymbols = SupportsWorkspaceSymbols,

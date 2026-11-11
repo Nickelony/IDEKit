@@ -10,6 +10,13 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		SupportsSignatureHelp = true,
 		SupportsReferences = true,
 		SupportsRename = true,
+		SupportsCompletion = true,
+		SupportsCodeActions = true,
+		SupportsDocumentSymbols = true,
+		SupportsWorkspaceSymbols = true,
+		SupportsFormatting = true,
+		SupportsFoldingRanges = true,
+		SupportsSemanticTokens = true,
 	};
 
 	[TestMethod]
@@ -22,6 +29,13 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.IsFalse(none.SupportsSignatureHelp);
 		Assert.IsFalse(none.SupportsReferences);
 		Assert.IsFalse(none.SupportsRename);
+		Assert.IsFalse(none.SupportsCompletion);
+		Assert.IsFalse(none.SupportsCodeActions);
+		Assert.IsFalse(none.SupportsDocumentSymbols);
+		Assert.IsFalse(none.SupportsWorkspaceSymbols);
+		Assert.IsFalse(none.SupportsFormatting);
+		Assert.IsFalse(none.SupportsFoldingRanges);
+		Assert.IsFalse(none.SupportsSemanticTokens);
 	}
 
 	[TestMethod]
@@ -54,6 +68,13 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsSignatureHelp = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsReferences = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsRename = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsCompletion = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsCodeActions = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsDocumentSymbols = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsWorkspaceSymbols = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsFormatting = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsFoldingRanges = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsSemanticTokens = false });
 		Assert.AreNotEqual(s_everything, LanguageServerFeatureProviderCapabilities.None);
 	}
 
@@ -93,6 +114,13 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 			SupportsSignatureHelp = true,
 			SupportsReferences = true,
 			SupportsRename = true,
+			SupportsCompletion = true,
+			SupportsCodeActions = true,
+			SupportsDocumentSymbols = true,
+			SupportsWorkspaceSymbols = true,
+			SupportsFormatting = true,
+			SupportsFoldingRanges = true,
+			SupportsSemanticTokens = true,
 			CompletionTriggerCharacters = [".", ":"],
 			SignatureHelpTriggerCharacters = ["("],
 			SignatureHelpRetriggerCharacters = [","],

@@ -526,16 +526,6 @@ prepare-rename step (validate and fetch the placeholder before the host prompts)
 host UX requires it, as an `IRenameProvider` member with a default implementation or on a sibling interface,
 so an existing provider compiles unchanged.
 
-### ABS-5 - Capability flags for the features the snapshot lacks
-**P3 · feature**
-
-The `LanguageServerFeatureProviderCapabilities` snapshot carries no flag for completion (the client's
-`SupportsCompletionResolve` covers only resolve), code actions, document symbols, formatting, workspace symbols or
-semantic tokens, so a host cannot pre-disable the UI of those features, and an unsupported call costs a round trip
-and returns the fallback. Add a flag for each of them if a host needs one, each as a new init-only `Supports...`
-property, so the set is complete and not settled one feature at a time. The always-attempt policy itself is
-intentional and stays.
-
 ### ABS-6 - Measure the full-text-per-request hand-off
 **P3 · perf · measurement-gated**
 

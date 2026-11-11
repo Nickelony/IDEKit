@@ -130,6 +130,8 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCodeActionResolve.get 
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCodeActionResolve.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCodeActions.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCodeActions.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCompletion.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCompletion.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCompletionResolve.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCompletionResolve.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDefinition.get -> bool

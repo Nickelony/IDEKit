@@ -39,6 +39,43 @@ public sealed class LanguageServerFeatureProviderConstructionTests
 	}
 
 	[TestMethod]
+	public async Task Capabilities_AfterStartup_CarryTheFlagOfEveryFeatureTheServerAdvertises()
+	{
+		using var client = new FakeStatefulLanguageServerClient
+		{
+			IsReady = false,
+			SupportsCompletion = true,
+			SupportsCodeActions = true,
+			SupportsDocumentSymbols = false,
+			SupportsWorkspaceSymbols = true,
+			SupportsFormatting = false,
+			SupportsFoldingRanges = true,
+			SupportsSemanticTokensFull = false,
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		Assert.AreEqual(LanguageServerFeatureProviderCapabilities.None, provider.Capabilities);
+
+		await provider.GetHoverAsync(
+			filePath: TestPaths.Script("test.test"),
+			documentText: "local value = 1",
+			position: new TextPosition(0, 0),
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		LanguageServerFeatureProviderCapabilities capabilities = provider.Capabilities;
+
+		Assert.IsTrue(capabilities.SupportsCompletion);
+		Assert.IsTrue(capabilities.SupportsCodeActions);
+		Assert.IsFalse(capabilities.SupportsDocumentSymbols);
+		Assert.IsTrue(capabilities.SupportsWorkspaceSymbols);
+		Assert.IsFalse(capabilities.SupportsFormatting);
+		Assert.IsTrue(capabilities.SupportsFoldingRanges);
+		Assert.IsFalse(capabilities.SupportsSemanticTokens);
+	}
+
+	[TestMethod]
 	public async Task Capabilities_AfterStartup_CarryTheServersTriggerCharacters()
 	{
 		using var client = new FakeStatefulLanguageServerClient
