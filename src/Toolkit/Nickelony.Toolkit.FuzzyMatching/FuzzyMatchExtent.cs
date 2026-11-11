@@ -9,7 +9,7 @@ public readonly record struct FuzzyMatchExtent
 {
 	/// <param name="label">The span of the matched characters of the label.</param>
 	/// <param name="description">The span of the matched characters of the description.</param>
-	internal FuzzyMatchExtent(MatchRange label, MatchRange description)
+	public FuzzyMatchExtent(MatchRange label, MatchRange description)
 	{
 		Label = label;
 		Description = description;

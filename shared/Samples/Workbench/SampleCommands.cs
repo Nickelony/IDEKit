@@ -120,7 +120,7 @@ internal sealed partial class SampleCommands : IDisposable
 		if (KeyBindings.RejectionNotice is { } rejection)
 			statusBar.Report(rejection);
 
-		QuickPick = new SampleQuickPick(files, tabs, servers, Runner, KeyBindings, openFileAsync: OpenFromExplorerAsync, dispatcher, logger);
+		QuickPick = new SampleQuickPick(files, tabs, servers, Runner, KeyBindings, openFileAsync: OpenFromExplorerAsync, logger);
 		servers.OpenFileAsync = OpenFromExplorerAsync;
 	}
 

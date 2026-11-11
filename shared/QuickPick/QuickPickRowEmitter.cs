@@ -47,17 +47,6 @@ internal static class QuickPickRowEmitter
 		return row.Message is { } message ? EmitMessage(message, theme) : EmitSeparator(row.SeparatorLabel ?? string.Empty, theme);
 	}
 
-	/// <summary>Gives the text a screen reader announces for a row.</summary>
-	/// <param name="row">The row to describe.</param>
-	/// <returns>The label, the description and the trailing text of an item, separated by commas, or the text of a separator or a message.</returns>
-	internal static string AccessibleNameOf(QuickPickRow row)
-	{
-		if (row.Item is not { } item)
-			return row.Message ?? row.SeparatorLabel ?? string.Empty;
-
-		return string.Join(", ", new[] { item.Label, item.Description, item.TrailingText }.Where(part => !string.IsNullOrEmpty(part)));
-	}
-
 	private static TextBlock EmitMessage(string text, QuickPickTheme theme)
 	{
 		return new TextBlock
@@ -152,37 +141,8 @@ internal static class QuickPickRowEmitter
 		if (highlights.Count == 0)
 			textBlock.Text = text;
 		else
-			QuickPickSeam.SetRuns(textBlock, SplitRuns(text, highlights));
+			QuickPickSeam.SetRuns(textBlock, HighlightSplitter.Split(text, highlights));
 
 		return textBlock;
-	}
-
-	/// <summary>Cuts a text into runs at the edges of the highlight ranges, each run marked bold or not.</summary>
-	/// <param name="text">The text to cut.</param>
-	/// <param name="highlights">The ranges to draw bold, ascending; a range past the end of the text is clamped to it.</param>
-	/// <returns>The runs, in order, that together hold the whole text.</returns>
-	internal static IReadOnlyList<(string Text, bool IsBold)> SplitRuns(string text, IReadOnlyList<MatchRange> highlights)
-	{
-		List<(string Text, bool IsBold)> runs = [];
-		int position = 0;
-
-		foreach (MatchRange range in highlights)
-		{
-			int start = Math.Clamp(range.Offset, position, text.Length);
-			int end = Math.Clamp(range.EndOffset, start, text.Length);
-
-			if (start > position)
-				runs.Add((text[position..start], false));
-
-			if (end > start)
-				runs.Add((text[start..end], true));
-
-			position = end;
-		}
-
-		if (position < text.Length)
-			runs.Add((text[position..], false));
-
-		return runs;
 	}
 }

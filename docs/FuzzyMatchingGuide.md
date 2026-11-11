@@ -32,8 +32,12 @@ foreach (MatchRange range in match.LabelRanges)                  // F, m, t and 
   for the candidates it shows and `Score` for the rest.
 - **A matcher is immutable and safe to call from several threads.**
 - **The matcher only scores.** It orders nothing, so a caller compares the kind first and the score second, and
-  breaks a tie between equal scores itself, as VS Code does: by the compactness of the match, the length of the
-  label, the distance of the match, the length of the text and the label.
+  breaks a tie between equal scores as VS Code does: by the compactness of the match, the length of the label, the
+  distance of the match, the length of the text and the label. `FuzzyCandidateComparer<T>` applies that order to a
+  list of any type, given a function that reads a `FuzzyCandidate` (the texts, the score, the kind and the extent)
+  from an item, and takes an optional tiebreak of the host that runs between the score and the other rules.
+- **A host can bring its own matcher.** `IFuzzyMatcher` is what the quick pick asks of a matcher, and `FuzzyMatcher`
+  implements it. A host-written matcher builds its `FuzzyMatch` and `FuzzyMatchExtent` with their public constructors.
 
 ## What matches
 

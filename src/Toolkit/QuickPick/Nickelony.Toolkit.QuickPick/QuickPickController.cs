@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <remarks>
 /// <para>
 /// The controller presents nothing itself. A presenter, or a host window, reads <see cref="State"/> when <see cref="Changed"/> is raised
-/// and calls <see cref="SetText"/>, <see cref="MoveActive"/>, <see cref="SetActiveRow"/>, <see cref="AcceptAsync"/> and <see cref="Dismiss"/>
+/// and calls <see cref="SetText"/>, <see cref="MoveActive"/>, <see cref="SetActiveRow"/>, <see cref="AcceptAsync()"/> and <see cref="Dismiss"/>
 /// for the user's input. The controller belongs to the thread that created it, its dispatcher thread: it starts the queries, calls the providers
 /// and publishes its state there, and the continuation of a query returns there through the synchronization context of that thread.
 /// Only <see cref="Dispose"/> may run on another thread, and it hands the teardown to the dispatcher thread.
@@ -25,7 +25,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <para>
 /// The first selectable row is active after each answer, except that a <see cref="Refresh"/> keeps the item that is active when the answer arrives.
 /// The active item is previewed through its provider; a session that ends without an accept, a change of mode, and an answer without an active
-/// item cancel the preview. <see cref="AcceptAsync"/> records the item as recently used, then calls the provider. The accepts of the providers run
+/// item cancel the preview. <see cref="AcceptAsync()"/> records the item as recently used, then calls the provider. The accepts of the providers run
 /// one after another.
 /// </para>
 /// <para>
@@ -198,6 +198,19 @@ public sealed class QuickPickController : IDisposable
 		RunQuery();
 	}
 
+	/// <summary>Asks for <see cref="Refresh"/> from any thread, which runs on the dispatcher thread.</summary>
+	/// <remarks>
+	/// A provider event that arrives on a pool thread, such as the <c>FilesChanged</c> event of the files provider, calls this member directly.
+	/// The refresh runs when the dispatcher thread pumps its context, and a controller that is disposed or whose thread is gone ignores it.
+	/// </remarks>
+	public void RequestRefresh()
+	{
+		if (_lifetime.IsDisposed)
+			return;
+
+		_dispatcher.Post(Refresh);
+	}
+
 	/// <summary>Moves the active row by a number of selectable rows, skipping separators and disabled items.</summary>
 	/// <param name="delta">The number of selectable rows to move; negative moves up.</param>
 	/// <param name="wrap">
@@ -265,14 +278,22 @@ public sealed class QuickPickController : IDisposable
 	/// A session accepts at most once, because the session is closed before the provider runs. A call that waited when its session
 	/// ended accepts nothing, even in a session that opened since. The provider's accept starts when the earlier accept of any session completed.
 	/// </remarks>
-	public Task<bool> AcceptAsync()
+	public Task<bool> AcceptAsync() => AcceptAsync(opensToSide: false);
+
+	/// <summary>
+	/// Accepts the active item as <see cref="AcceptAsync()"/> does, and tells the provider whether to open it beside the current view.
+	/// </summary>
+	/// <param name="opensToSide">The value of <see cref="QuickPickAcceptRequest.OpensToSide"/> that the provider reads.</param>
+	/// <returns>The task and its result are those of <see cref="AcceptAsync()"/>.</returns>
+	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread; the call throws.</exception>
+	public Task<bool> AcceptAsync(bool opensToSide)
 	{
 		if (_lifetime.IsDisposed)
 			return Task.FromResult(false);
 
 		_dispatcher.VerifyAccess();
 
-		return AcceptCoreAsync();
+		return AcceptCoreAsync(opensToSide);
 	}
 
 	/// <summary>Ends the session without accepting, and cancels the preview.</summary>
@@ -517,6 +538,7 @@ public sealed class QuickPickController : IDisposable
 				query: filterText,
 				recentKeys,
 				maxItemCount: _options.MaxItemCount,
+				createMatcher: _options.CreateMatcher,
 				cancellationToken
 			);
 		}
@@ -598,7 +620,7 @@ public sealed class QuickPickController : IDisposable
 
 	private bool IsSessionOpen(int session) => !_lifetime.IsDisposed && _isOpen && _session == session;
 
-	private async Task<bool> AcceptCoreAsync()
+	private async Task<bool> AcceptCoreAsync(bool opensToSide)
 	{
 		if (!_isOpen || _acceptingSession == _session)
 			return false;
@@ -619,7 +641,7 @@ public sealed class QuickPickController : IDisposable
 				return false;
 
 			provider = _mode;
-			request = new QuickPickAcceptRequest(active, _query);
+			request = new QuickPickAcceptRequest(active, _query) { OpensToSide = opensToSide };
 
 			if (ReferenceEquals(provider, _resolver.Help))
 			{

@@ -14,7 +14,7 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md">fuzzy matching guide</see> describes the bonuses,
 /// the preparation of the query and the order that breaks a tie.
 /// </remarks>
-public sealed class FuzzyMatcher
+public sealed class FuzzyMatcher : IFuzzyMatcher
 {
 	// A label match adds a base to its character score, a label that starts with the query adds a larger one, and a path that equals the query
 	// scores a fixed value, which its kind ranks first.

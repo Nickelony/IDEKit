@@ -33,4 +33,7 @@ public sealed record FileOpenRequest
 
 	/// <summary>The column the user typed after the line, or <see langword="null"/> when they typed none.</summary>
 	public int? Column { get; }
+
+	/// <summary>Whether the user asked to open the file beside the current view, which a host maps to its second group or window.</summary>
+	public bool OpensToSide { get; init; }
 }

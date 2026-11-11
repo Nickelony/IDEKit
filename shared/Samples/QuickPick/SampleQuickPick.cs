@@ -5,7 +5,6 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
@@ -75,7 +74,6 @@ internal sealed partial class SampleQuickPick : IDisposable
 	/// <param name="runner">The runner that the command mode lists and runs the picked command through.</param>
 	/// <param name="keyBindings">The key bindings whose shortcuts the command mode shows.</param>
 	/// <param name="openFileAsync">Shows a file in a tab and reports a failure in the status line.</param>
-	/// <param name="dispatcher">The dispatcher of the UI thread, which marshals the refresh of the file list.</param>
 	/// <param name="logger">Receives the contained failures of the controller and of the file list.</param>
 	/// <remarks>
 	/// The controller belongs to the creating thread, which is the UI thread, and takes the synchronization context that the thread has.
@@ -87,7 +85,6 @@ internal sealed partial class SampleQuickPick : IDisposable
 		CommandRunner runner,
 		SampleKeyBindings keyBindings,
 		Func<string, Task> openFileAsync,
-		IUiDispatcher dispatcher,
 		ILogger logger
 	)
 	{
@@ -164,8 +161,8 @@ internal sealed partial class SampleQuickPick : IDisposable
 			reportFault: exception => LogContainedFailure(logger, exception)
 		);
 
-		// The list follows the folder on a background thread, so an open window asks for a new list on the UI thread.
-		_files.FilesChanged += (_, _) => dispatcher.Post(Controller.Refresh);
+		// The list follows the folder on a background thread, and the controller moves the request for a new list to the UI thread.
+		_files.FilesChanged += (_, _) => Controller.RequestRefresh();
 	}
 
 	/// <summary>The controller of the palette, which a window shows through <see cref="Attach"/>.</summary>
@@ -214,15 +211,23 @@ internal sealed partial class SampleQuickPick : IDisposable
 	}
 
 	// The file opens in a tab like one chosen in the explorer, and a line and column typed after its name place the caret, clamped to the file.
-	// A negative line counts from the end of the file.
+	// A negative line counts from the end of the file. Ctrl+Enter opens the file in the second editor group, in the view that a split of the
+	// document made earlier or else in a new one.
 	private static async Task OpenFileAsync(Func<string, Task> openFileAsync, SampleTabs tabs, FileOpenRequest request)
 	{
 		await openFileAsync(request.FilePath);
 
-		if (
-			request.Line is { } line
-			&& tabs.Panes.FirstOrDefault(pane => SampleDocuments.PathComparer.Equals(pane.FilePath, request.FilePath)) is { } opened
-		)
+		SamplePane? opened = tabs.Panes.Showing(request.FilePath).FirstOrDefault();
+
+		if (opened is not null && request.OpensToSide)
+		{
+			opened = tabs.Panes.Showing(request.FilePath).FirstOrDefault(pane => pane.Instance > 1) ?? await tabs.SplitAsync(opened);
+
+			if (opened is not null)
+				tabs.ActivePane = opened;
+		}
+
+		if (opened is not null && request.Line is { } line)
 		{
 			tabs.ActivePane = opened;
 

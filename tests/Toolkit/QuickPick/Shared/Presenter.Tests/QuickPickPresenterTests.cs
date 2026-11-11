@@ -555,6 +555,35 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
+	public void Keys_ControlEnter_AcceptsTheActiveItemWithTheSideFlag()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("alpha", "beta");
+		using var host = new QuickPickPresenterTestHost(provider);
+
+		host.Open();
+
+		Assert.IsTrue(TestQuickPickInput.PressKey(host.Presenter.Input, Key.Enter, isControlHeld: true));
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.HasCount(1, provider.AcceptRequests);
+		Assert.AreEqual("alpha", provider.AcceptRequests[0].Item.Key);
+		Assert.IsTrue(provider.AcceptRequests[0].OpensToSide);
+	}
+
+	[TestMethod]
+	public void Keys_PlainEnter_AcceptsWithoutTheSideFlag()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("alpha");
+		using var host = new QuickPickPresenterTestHost(provider);
+
+		host.Open();
+		TestQuickPickInput.PressKey(host.Presenter.Input, Key.Enter);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsFalse(provider.AcceptRequests[0].OpensToSide);
+	}
+
+	[TestMethod]
 	public void Keys_Escape_EndsTheSessionAndRestoresThePreview()
 	{
 		ScriptedQuickPickProvider provider = ProviderOf("alpha", "beta");

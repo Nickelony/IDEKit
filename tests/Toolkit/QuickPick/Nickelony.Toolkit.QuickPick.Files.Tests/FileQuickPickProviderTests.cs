@@ -455,6 +455,32 @@ public sealed class FileQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task AcceptAsync_OpensToSide_PassesTheFlagToTheHostCallbackAndKeepsThePosition()
+	{
+		using var host = new FileListTestHost();
+
+		string path = host.Write("a.txt");
+		var opened = new List<FileOpenRequest>();
+
+		using FileQuickPickProvider provider = host.CreateProvider(
+			openFileAsync: (request, _) =>
+			{
+				opened.Add(request);
+				return Task.CompletedTask;
+			}
+		);
+
+		QuickPickItem item = (await ItemsAsync(provider)).Single();
+
+		await provider.AcceptAsync(new QuickPickAcceptRequest(item, "a.txt:4") { OpensToSide = true });
+		await provider.AcceptAsync(new QuickPickAcceptRequest(item, "a.txt:4"));
+
+		Assert.AreEqual(new FileOpenRequest(path, line: 4) { OpensToSide = true }, opened[0]);
+		Assert.IsTrue(opened[0].OpensToSide);
+		Assert.IsFalse(opened[1].OpensToSide);
+	}
+
+	[TestMethod]
 	[DataRow("a", "a", null, null)]
 	[DataRow("", "", null, null)]
 	[DataRow("file.cs:12", "file.cs", 12, null)]

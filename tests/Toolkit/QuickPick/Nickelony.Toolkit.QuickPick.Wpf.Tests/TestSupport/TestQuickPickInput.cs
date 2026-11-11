@@ -13,18 +13,29 @@ namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 /// </summary>
 internal static class TestQuickPickInput
 {
+	// A keyboard that reports the Ctrl key as down, because the modifiers of the real keyboard are not a test's to press.
+	private sealed class ControlHeldKeyboardDevice : KeyboardDevice
+	{
+		public ControlHeldKeyboardDevice()
+			: base(InputManager.Current) { }
+
+		protected override KeyStates GetKeyStatesFromSystem(Key key) => key is Key.LeftCtrl ? KeyStates.Down : KeyStates.None;
+	}
+
 	/// <summary>The tag the marker template puts on the element it draws.</summary>
 	public const string MarkerTag = "custom-row";
 
 	/// <summary>Raises the previewed press of a key on the input.</summary>
 	/// <param name="input">The input that receives the key.</param>
 	/// <param name="key">The key to press.</param>
+	/// <param name="isControlHeld">Whether Ctrl is held down while the key is pressed.</param>
 	/// <returns>Whether a handler took the key.</returns>
-	public static bool PressKey(TextBox input, Key key)
+	public static bool PressKey(TextBox input, Key key, bool isControlHeld = false)
 	{
 		PresentationSource source = PresentationSource.FromVisual(input) ?? throw new InvalidOperationException("The input is not shown.");
+		KeyboardDevice device = isControlHeld ? new ControlHeldKeyboardDevice() : Keyboard.PrimaryDevice;
 
-		var e = new KeyEventArgs(keyboard: Keyboard.PrimaryDevice, inputSource: source, timestamp: 0, key)
+		var e = new KeyEventArgs(keyboard: device, inputSource: source, timestamp: 0, key)
 		{
 			RoutedEvent = Keyboard.PreviewKeyDownEvent,
 			Source = input,

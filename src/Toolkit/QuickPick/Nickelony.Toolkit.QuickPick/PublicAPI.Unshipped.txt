@@ -202,3 +202,12 @@ static Nickelony.Toolkit.QuickPick.QuickPickRow.operator !=(Nickelony.Toolkit.Qu
 static Nickelony.Toolkit.QuickPick.QuickPickRow.operator ==(Nickelony.Toolkit.QuickPick.QuickPickRow? left, Nickelony.Toolkit.QuickPick.QuickPickRow? right) -> bool
 ~override Nickelony.Toolkit.QuickPick.LineColumnQuery.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.QuickPick.LineColumnQuery.ToString() -> string
+Nickelony.Toolkit.QuickPick.HighlightSplitter
+Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.OpensToSide.get -> bool
+Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.OpensToSide.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.CreateMatcher.get -> System.Func<string!, Nickelony.Toolkit.FuzzyMatching.FuzzyMatchMode, Nickelony.Toolkit.FuzzyMatching.IFuzzyMatcher!>?
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.CreateMatcher.init -> void
+static Nickelony.Toolkit.QuickPick.HighlightSplitter.Split(string! text, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! highlights) -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>!
+Nickelony.Toolkit.QuickPick.QuickPickRow.AccessibleName.get -> string!
+Nickelony.Toolkit.QuickPick.QuickPickController.RequestRefresh() -> void
+Nickelony.Toolkit.QuickPick.QuickPickController.AcceptAsync(bool opensToSide) -> System.Threading.Tasks.Task<bool>!

@@ -31,6 +31,9 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 	/// <summary>The managed thread identifiers the accepts were started on, in order.</summary>
 	public List<int> AcceptThreadIds { get; } = [];
 
+	/// <summary>The requests of the accepts, in order.</summary>
+	public List<QuickPickAcceptRequest> AcceptRequests { get; } = [];
+
 	/// <summary>The text typed at each accept, in order.</summary>
 	public List<string> AcceptedQueries { get; } = [];
 
@@ -126,6 +129,7 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 
 	public Task AcceptAsync(QuickPickAcceptRequest request, CancellationToken cancellationToken = default)
 	{
+		AcceptRequests.Add(request);
 		Accepted.Add(request.Item);
 		Log.Add($"accept:{request.Item.Key}");
 		AcceptThreadIds.Add(Environment.CurrentManagedThreadId);

@@ -180,11 +180,13 @@ internal static class QuickPickSeam
 	}
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SubscribeInput']/*"/>
-	internal static IDisposable SubscribeInput(TextBox input, ListBox list, Func<Key, bool> keyDown, Action textChanged, Action<int> rowClicked)
+	internal static IDisposable SubscribeInput(TextBox input, ListBox list, Func<Key, bool, bool> keyDown, Action textChanged, Action<int> rowClicked)
 	{
 		void KeyHandler(object sender, KeyEventArgs e)
 		{
-			if (keyDown(e.Key))
+			bool isControlHeld = e.KeyboardDevice.Modifiers.HasFlag(ModifierKeys.Control);
+
+			if (keyDown(e.Key, isControlHeld))
 				e.Handled = true;
 		}
 
@@ -273,7 +275,7 @@ internal static class QuickPickSeam
 			if (element is not ListBoxItem container || item is not QuickPickRow row)
 				return;
 
-			AutomationProperties.SetName(container, QuickPickRowEmitter.AccessibleNameOf(row));
+			AutomationProperties.SetName(container, row.AccessibleName);
 
 			if (!UsesTemplate)
 				container.Content = createRow(row);

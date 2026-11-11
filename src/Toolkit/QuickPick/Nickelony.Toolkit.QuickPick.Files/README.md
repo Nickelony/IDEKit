@@ -42,7 +42,7 @@ controller.Open();
 
 - **The first query walks the roots on a pool thread.** After that, the list follows one file watcher per root, and a query never walks.
 - **A host with a document store passes the store's comparison.** Pass `store.Options.DocumentIdentity.FileDefault`, so the list and the documents agree on which paths are one file.
-- **`FilesChanged` is raised on a pool thread.** A host marshals to its dispatcher and calls `QuickPickController.Refresh`.
+- **`FilesChanged` is raised on a pool thread.** A host calls `QuickPickController.RequestRefresh` from its handler, which refreshes on the dispatcher thread.
 - **The list is bounded.** It holds at most `FileQuickPickOptions.MaxFileCount` files.
 
 The [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#files) owns the rows, the query grammar, the globs and the watcher recovery.

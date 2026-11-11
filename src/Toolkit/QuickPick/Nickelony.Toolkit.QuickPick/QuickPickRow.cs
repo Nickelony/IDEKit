@@ -21,6 +21,22 @@ public sealed record QuickPickRow
 	/// </summary>
 	public string? Message { get; }
 
+	/// <summary>The text a screen reader announces for the row.</summary>
+	/// <remarks>
+	/// An item reads its label, its description and its trailing text, separated by commas, and skips a part that is empty. A message or a separator
+	/// reads its own text.
+	/// </remarks>
+	public string AccessibleName
+	{
+		get
+		{
+			if (Item is not { } item)
+				return Message ?? SeparatorLabel ?? string.Empty;
+
+			return string.Join(", ", new[] { item.Label, item.Description, item.TrailingText }.Where(part => !string.IsNullOrEmpty(part)));
+		}
+	}
+
 	/// <summary>Whether the row can become active: it shows an enabled item.</summary>
 	public bool IsSelectable => Item is { IsEnabled: true };
 

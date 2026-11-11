@@ -24,4 +24,10 @@ public sealed record QuickPickAcceptRequest
 	/// after a file name.
 	/// </remarks>
 	public string Query { get; }
+
+	/// <summary>Whether the user asked to open the item beside the current view, as Ctrl+Enter does in the window of a presenter.</summary>
+	/// <remarks>
+	/// A provider that has no second view ignores it. The value is <see langword="false"/> for an accept that makes no such request.
+	/// </remarks>
+	public bool OpensToSide { get; init; }
 }

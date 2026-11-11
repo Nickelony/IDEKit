@@ -1295,60 +1295,6 @@ them. Each takes the additive form of the entries above. Add one when a host or 
 
 ## Nickelony.Toolkit.QuickPick and Nickelony.Toolkit.QuickPick.Files
 
-### CORE-26 - An "open to the side" accept
-**P3 · feature**
-
-The quick open of VS Code opens a result beside the current editor with Ctrl+Enter. `QuickPickAcceptRequest` carries the item and the typed
-text, and the controller and the presenter know one way to accept, so a host cannot tell the two apart. Add an accept flag that the presenter
-sets from Ctrl+Enter and the request carries to the provider, and let the files provider pass it to the open callback. The flag is an
-init-only property of `QuickPickAcceptRequest` and of `FileOpenRequest` and not a constructor parameter, and the controller gains an
-`AcceptAsync` overload that takes it. Additive.
-
-Done when a presenter test in each binding presses Ctrl+Enter and the provider sees the flag, the sample opens the file in its second group,
-and a live drive of both sample heads does it.
-
-### CORE-27 - Let a host supply the matcher of the quick pick
-**P4 · feature**
-
-`QuickPickRanker` creates a `FuzzyMatcher` for each query, and `FuzzyMatcher` is a sealed class, so the controller
-offers a host no way to rank by another matcher. Add an optional init-only member of `QuickPickControllerOptions`
-that supplies the matcher, and keep `FuzzyMatcher` as the default. The member needs a public contract for a matcher,
-since a factory that returns the sealed class can only return the same engine: an interface in
-`Nickelony.Toolkit.FuzzyMatching` that offers `IsEmpty`, `TryMatch` and the `Score` overload that reports the
-`FuzzyMatchKind`, which `FuzzyMatcher` implements. A host-written matcher supplies a `FuzzyMatch` with its
-`Kind`, and it cannot construct one while the constructor is internal, so the entry also makes the constructor
-public, which is additive. That settles part of the public design call; the shape of the matcher contract is
-the rest, and it is settled before the member is added. Additive.
-
-Done when a test supplies a matcher and sees it ranked, and the quick-pick suites pass unchanged.
-
-### CORE-28 - A comparer for the order of the fuzzy scorer
-**P3 · feature**
-
-`FuzzyMatcher` only scores, so a host that lists candidates outside the quick pick breaks ties between equal
-scores with code of its own, and its order differs from `QuickPickRanker`. The ranker orders by the
-`FuzzyMatchKind`, then the score, then the recency of the item, and then by the rule of the VS Code scorer:
-the compactness of a label match, the length of the label, whether the label matched, the distance of the
-match, the length of the text and the label. Add a comparer to `Nickelony.Toolkit.FuzzyMatching` that orders
-candidates by the kind, the score and that rule from their label, description and `FuzzyMatch`, with an
-optional host tiebreak that runs between the score and the rest, as the recency of the quick pick does, and
-let the ranker use it. Additive.
-
-Done when the ranker parity suites pass on the comparer, and a test orders a host list by it without the quick
-pick.
-
-### CORE-29 - The text and the runs of a row for a host that draws its own list
-**P4 · feature**
-
-`QuickPickRowEmitter.AccessibleNameOf` and `SplitRuns` use only `QuickPickRow`, `MatchRange` and strings, yet
-they are internal members of one source file that each binding compiles, so a host that draws its own list
-writes both again. Add an `AccessibleName` property to `QuickPickRow` and a splitter of a text and its
-highlight ranges into bold and plain runs, delete the two internal members, and let both emitters call the
-public ones. Additive.
-
-Done when both bindings call the public members, and a test pins the clamping of a range that runs past the
-end of the text.
-
 ### CORE-30 - Bound the score matrix of a very long label
 **P3 · perf**
 
@@ -1359,18 +1305,6 @@ bound or a label length cap in the ranker would limit the cost, and no benchmark
 of long labels.
 
 Done when a benchmark over long labels decides whether a bound or a cap lands, with the parity suites unchanged.
-
-### CORE-31 - A refresh that a provider can request from any thread
-**P3 · feature**
-
-`FileQuickPickProvider.FilesChanged` is raised on a pool thread and `QuickPickController.Refresh` throws off
-the dispatcher thread, so every host writes `FilesChanged += ... dispatcher.Post(controller.Refresh)`, as the
-sample and `docs/QuickPickGuide.md` do. Add a `RequestRefresh` member to `QuickPickController` that any thread
-can call and that posts the refresh to the dispatcher thread, and use it in the sample and the guide.
-Additive.
-
-Done when a test calls it from a pool thread and sees the refreshed answer, and the sample and the guide post
-nothing by hand.
 
 ## Nickelony.Toolkit.KeyBindings
 

@@ -89,7 +89,9 @@
 			<summary>Routes the key presses of the input, the changes of its text and the clicks on the rows to the presenter.</summary>
 			<param name="input">The input.</param>
 			<param name="list">The list of rows.</param>
-			<param name="keyDown">Handles a key press before the input does, and returns whether it handled the key.</param>
+			<param name="keyDown">
+			  Handles a key press before the input does, given the key and whether Ctrl is held, and returns whether it handled the key.
+			</param>
 			<param name="textChanged">Reports that the text of the input changed.</param>
 			<param name="rowClicked">Reports the index of the row that a click on the list released over.</param>
 			<returns>A subscription that removes the handlers when it is disposed.</returns>

@@ -432,6 +432,32 @@ public sealed class SampleQuickPickTests
 	}
 
 	[TestMethod]
+	public async Task AcceptAsync_OpensToSide_ShowsTheFileInTheSecondGroup()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				workbench.Commands.QuickPick.Controller.Open("util.lua:6");
+
+				await WaitUntilAsync(() => workbench.Commands.QuickPick.Controller.State.ActiveItem?.Label == "util.lua");
+
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync(opensToSide: true));
+
+				SamplePane[] views = [.. workbench.Tabs.Panes.Where(pane => pane.Title.StartsWith("util.lua", StringComparison.Ordinal))];
+
+				Assert.HasCount(2, views);
+				Assert.AreSame(views.Single(view => view.Instance == 2), workbench.Tabs.ActivePane);
+				Assert.Contains(workbench.Tabs.ActivePane!, workbench.Tabs.TabsBeside);
+				Assert.AreEqual(6, workbench.Tabs.ActivePane!.Editor.TextArea.Caret.Line);
+			}
+		);
+	}
+
+	[TestMethod]
 	[TestCategory(TestCategories.Integration)]
 	public async Task OpenFiles_AFileCreatedWhileTheListIsOpen_ShowsUpWithoutReopeningIt()
 	{

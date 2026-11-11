@@ -182,6 +182,10 @@ so a host that switches over it keeps a default branch.
 and what a score rewards, and a host can score its own lists with the same matcher. An empty query keeps the order
 of the provider, except that a provider with a recent group lists its recent items first.
 
+A host that ranks by another matcher sets `QuickPickControllerOptions.CreateMatcher`, which receives the filter text and
+the `FuzzyMatchMode` and returns an `IFuzzyMatcher`. The ranker orders the matches by the kind, the score and the rules
+below whatever the matcher is, and `Words` and `None` never call it.
+
 - **The kind of the match orders before the score.** For a query of one piece, the kinds rank in this order, and the
   score orders the items of one kind:
   1. In `Path` mode, a query equal to the whole path ranks first.
@@ -202,6 +206,9 @@ of the provider, except that a provider with a recent group lists its recent ite
   6. A shorter text wins.
   7. The label that sorts first alphabetically wins.
   8. The item that comes first in the order of the provider wins.
+
+  Rules 2 to 7 are the order of `FuzzyCandidateComparer<T>` in `Nickelony.Toolkit.FuzzyMatching`, which a host applies to
+  a list of its own, with the recency as its tiebreak.
 - **`MaxItemCount` bounds the list after the ranking.** The ranker keeps the best `MaxItemCount` candidates of each
   group, sorts those, and builds the highlight ranges of the listed rows only, so a loose query over many items costs
   one score per item. A list of many items is ranked on a pool thread, and a newer query cancels the ranking between
@@ -222,9 +229,10 @@ thread that created the controller.
 | `SetText(text)` | Changes the text, as typing does. The query starts after `QueryDebounceDelay`. |
 | `MoveActive(delta, wrap)` | Moves the active row over the enabled items, skipping separators. |
 | `SetActiveRow(index)` | Makes an enabled row active, as a click does. |
-| `AcceptAsync()` | Waits for the answer to the typed text, closes the session, then calls the provider. |
+| `AcceptAsync()` | Waits for the answer to the typed text, closes the session, then calls the provider. `AcceptAsync(opensToSide: true)` sets `QuickPickAcceptRequest.OpensToSide` for the provider, as Ctrl+Enter does in the window. |
 | `Dismiss()` | Ends the session without an accept and cancels the preview. |
 | `Refresh()` | Runs the query again and keeps the item that is active when the answer arrives, unless typed text still waits for its answer. |
+| `RequestRefresh()` | Asks for `Refresh()` from any thread, such as the pool thread that raises `FilesChanged`; the dispatcher thread runs it, and a disposed controller ignores it. |
 
 - **A newer text never lets an older answer show.** The controller cancels the query in flight and drops its
   answer, and the list keeps the rows of the last answer until the new one arrives.
@@ -315,8 +323,6 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.Toolkit.QuickPick.Files;
 using Nickelony.Toolkit.QuickPick;
 
-SynchronizationContext context = SynchronizationContext.Current!;   // on the UI thread
-
 var files = new FileQuickPickProvider(
     [rootFolder],
     store.Options.DocumentIdentity.FileDefault,
@@ -338,7 +344,7 @@ var controller = new QuickPickController(
     ],
     recentStore);
 
-files.FilesChanged += (_, _) => context.Post(_ => controller.Refresh(), null);
+files.FilesChanged += (_, _) => controller.RequestRefresh();
 
 IReadOnlyList<OpenTabDescriptor> ListTabs() =>
     [.. tabs.Select(tab => new OpenTabDescriptor(tab.Title, tab.DocumentUri, tab.HasUnsavedChanges) { Tag = tab })];
@@ -398,8 +404,11 @@ the casing of a glob.
 - **The bound.** `FileQuickPickOptions.MaxFileCount` bounds the list across all roots. Each root takes
   what the roots before it left, so an earlier root can fill the list and leave none for a later one. A file
   created while the list is full is ignored.
-- **The refresh.** `FilesChanged` is raised on a pool thread. A host marshals to its dispatcher and calls
-  `Refresh`, which keeps the active file when the new list holds it.
+- **The refresh.** `FilesChanged` is raised on a pool thread, so a host calls `controller.RequestRefresh()` from
+  its handler, and the controller refreshes on its dispatcher thread, keeping the active file when the new list
+  holds it.
+- **Open to the side.** Ctrl+Enter in the window of a presenter accepts with `QuickPickAcceptRequest.OpensToSide`,
+  which the provider copies to `FileOpenRequest.OpensToSide`. The host maps it to its second group or window.
 - **The globs.**
   - A glob without a slash, such as `bin` or `*.tmp`, matches the name of a file or a folder at any depth, and a
     trailing slash, as in `bin/`, changes nothing.
@@ -586,8 +595,11 @@ Avalonia. The window needs no editor, so a host places it against any element of
 `QuickPickTheme` and optional `QuickPickPresenterHooks`:
 
 - **The keys.** Up and Down move the active row and wrap, Page Up and Page Down move it by
-  `QuickPickTheme.MaxVisibleRows` rows without wrapping, Enter accepts, and Esc ends the session.
-- **The rows.** The matched characters of the label and of the description are bold. The description, the detail,
+  `QuickPickTheme.MaxVisibleRows` rows without wrapping, Enter accepts, Ctrl+Enter accepts with
+  `QuickPickAcceptRequest.OpensToSide`, and Esc ends the session.
+- **The rows.** The matched characters of the label and of the description are bold. A host that draws its own list
+  reads `QuickPickRow.AccessibleName` for the text a screen reader announces and `HighlightSplitter.Split` for the
+  bold and plain runs of a text. The description, the detail,
   the trailing text, the separators and the empty row are drawn at reduced opacity, and a disabled item is dimmed as a
   whole.
 - **The theme.** `QuickPickTheme` sets the brushes of the frame, the text and the active row, the border, the

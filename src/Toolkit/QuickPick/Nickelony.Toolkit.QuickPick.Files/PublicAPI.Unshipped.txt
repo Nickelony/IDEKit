@@ -50,3 +50,5 @@ static Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.operator ==(Nickelony.T
 static Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.Default.get -> Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions!
 static Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.operator !=(Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? left, Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? right) -> bool
 static Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.operator ==(Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? left, Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? right) -> bool
+Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.OpensToSide.get -> bool
+Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.OpensToSide.init -> void

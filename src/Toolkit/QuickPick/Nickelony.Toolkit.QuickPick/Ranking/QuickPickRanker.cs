@@ -18,6 +18,11 @@ namespace Nickelony.Toolkit.QuickPick;
 /// </remarks>
 internal static class QuickPickRanker
 {
+	private static readonly FuzzyCandidateComparer<Candidate> s_scoreComparer = new(
+		select: static candidate => candidate.ToFuzzyCandidate(),
+		tiebreak: Comparer<Candidate>.Create(static (left, right) => left.RecentRank.CompareTo(right.RecentRank))
+	);
+
 	/// <summary>Builds the rows for one query.</summary>
 	/// <param name="filterMode">How the provider that returned the items asked its items to be filtered.</param>
 	/// <param name="recentGroup">The group of the recent items of that provider, or <see langword="null"/> when it keeps none.</param>
@@ -25,8 +30,12 @@ internal static class QuickPickRanker
 	/// <param name="query">The text typed after the prefix of the provider.</param>
 	/// <param name="recentKeys">The keys of the recently accepted items of the provider, the latest first.</param>
 	/// <param name="maxItemCount">The largest number of items to list.</param>
+	/// <param name="createMatcher">
+	/// Creates the matcher of a query for the scored modes, or <see langword="null"/> for a <see cref="FuzzyMatcher"/>.
+	/// </param>
 	/// <param name="cancellationToken">A token that stops the ranking between two candidates.</param>
 	/// <exception cref="OperationCanceledException">The token was canceled.</exception>
+	/// <exception cref="InvalidOperationException"><paramref name="createMatcher"/> returned <see langword="null"/>.</exception>
 	internal static IReadOnlyList<QuickPickRow> Rank(
 		QuickPickFilterMode filterMode,
 		QuickPickGroup? recentGroup,
@@ -34,19 +43,20 @@ internal static class QuickPickRanker
 		string query,
 		IReadOnlyList<string> recentKeys,
 		int maxItemCount,
+		Func<string, FuzzyMatchMode, IFuzzyMatcher>? createMatcher = null,
 		CancellationToken cancellationToken = default
 	)
 	{
 		Dictionary<string, int> recentRanks = RankRecentKeys(recentGroup is null ? [] : recentKeys);
 		bool listsRecentFirst = false;
 
-		FuzzyMatcher? matcher = null;
+		IFuzzyMatcher? matcher = null;
 
 		List<Candidate> candidates = filterMode switch
 		{
 			QuickPickFilterMode.None => Unfiltered(items, recentRanks, cancellationToken),
 			QuickPickFilterMode.Words => FilterByWords(items, query, recentRanks, cancellationToken, out listsRecentFirst),
-			_ => FilterByScore(filterMode, items, query, recentRanks, maxItemCount, cancellationToken, out matcher, out listsRecentFirst),
+			_ => FilterByScore(filterMode, items, query, recentRanks, maxItemCount, createMatcher, cancellationToken, out matcher, out listsRecentFirst),
 		};
 
 		if (recentGroup is not null && listsRecentFirst)
@@ -196,12 +206,17 @@ internal static class QuickPickRanker
 		string query,
 		Dictionary<string, int> recentRanks,
 		int maxItemCount,
+		Func<string, FuzzyMatchMode, IFuzzyMatcher>? createMatcher,
 		CancellationToken cancellationToken,
-		out FuzzyMatcher matcher,
+		out IFuzzyMatcher matcher,
 		out bool listsRecentFirst
 	)
 	{
-		matcher = new FuzzyMatcher(query, filterMode == QuickPickFilterMode.Path ? FuzzyMatchMode.Path : FuzzyMatchMode.Text);
+		FuzzyMatchMode mode = filterMode == QuickPickFilterMode.Path ? FuzzyMatchMode.Path : FuzzyMatchMode.Text;
+
+		matcher = createMatcher is null
+			? new FuzzyMatcher(query, mode)
+			: createMatcher(query, mode) ?? throw new InvalidOperationException("The matcher factory returned null.");
 
 		// A query lets recency break a tie only; an empty query lists the recent items first.
 		listsRecentFirst = matcher.IsEmpty;
@@ -245,106 +260,15 @@ internal static class QuickPickRanker
 	}
 
 	// The kind of the match decides first, because a score alone lets a long match of a description outscore a match of a label.
-	// Within a kind, the order is that of VS Code's scorer, with the recency of an item breaking a tie in the score first.
+	// The comparer applies the order of VS Code's scorer, with the recency of an item breaking a tie in the score first.
 	private static int CompareByScore(Candidate left, Candidate right)
 	{
-		if (left.Kind != right.Kind)
-			return right.Kind.CompareTo(left.Kind);
-
-		if (left.Score != right.Score)
-			return right.Score.CompareTo(left.Score);
-
 		// Items the query does not match, which a rank-only mode keeps, stay in the order of the provider.
-		if (left.Score == 0)
+		if (left.Score == 0 && right.Score == 0)
 			return left.Index.CompareTo(right.Index);
 
-		int byRecency = left.RecentRank.CompareTo(right.RecentRank);
-
-		if (byRecency != 0)
-			return byRecency;
-
-		if (left.Kind >= FuzzyMatchKind.Label)
-		{
-			if (left.Kind == FuzzyMatchKind.Label)
-			{
-				int byCompactness = CompareByMatchLength(left.LabelSpan, right.LabelSpan);
-
-				if (byCompactness != 0)
-					return byCompactness;
-			}
-
-			int byLabelLength = left.Item.Label.Length.CompareTo(right.Item.Label.Length);
-
-			if (byLabelLength != 0)
-				return byLabelLength;
-		}
-
-		bool leftMatchesLabel = left.LabelSpan.Length > 0;
-		bool rightMatchesLabel = right.LabelSpan.Length > 0;
-
-		if (leftMatchesLabel != rightMatchesLabel)
-			return leftMatchesLabel ? -1 : 1;
-
-		int leftDistance = MatchDistance(left);
-		int rightDistance = MatchDistance(right);
-
-		if (leftDistance != 0 && rightDistance != 0 && leftDistance != rightDistance)
-			return leftDistance.CompareTo(rightDistance);
-
-		int byTextLength = TextLength(left.Item).CompareTo(TextLength(right.Item));
-
-		if (byTextLength != 0)
-			return byTextLength;
-
-		int byLabel = string.Compare(left.Item.Label, right.Item.Label, StringComparison.OrdinalIgnoreCase);
-
-		return byLabel != 0 ? byLabel : left.Index.CompareTo(right.Index);
-	}
-
-	private static int TextLength(QuickPickItem item) => item.Label.Length + (item.Description?.Length ?? 0);
-
-	// The span from the first to the last matched character of the label: a shorter span is a more compact match.
-	private static int CompareByMatchLength(MatchRange left, MatchRange right)
-	{
-		if (left.Length == 0 && right.Length == 0)
-			return 0;
-
-		if (right.Length == 0)
-			return -1;
-
-		if (left.Length == 0)
-			return 1;
-
-		return left.Length.CompareTo(right.Length);
-	}
-
-	// How far apart the first and the last matched characters are across the description and the label.
-	private static int MatchDistance(Candidate candidate)
-	{
-		MatchRange label = candidate.LabelSpan;
-		MatchRange description = candidate.DescriptionSpan;
-
-		int start = -1;
-		int end = -1;
-
-		if (description.Length > 0)
-			start = description.Offset;
-		else if (label.Length > 0)
-			start = label.Offset;
-
-		if (label.Length > 0)
-		{
-			end = label.EndOffset;
-
-			if (description.Length > 0 && candidate.Item.Description is { } text)
-				end += text.Length;
-		}
-		else if (description.Length > 0)
-		{
-			end = description.EndOffset;
-		}
-
-		return end - start;
+		int byScore = s_scoreComparer.Compare(left, right);
+		return byScore != 0 ? byScore : left.Index.CompareTo(right.Index);
 	}
 
 	private static void AssignRecentGroup(List<Candidate> candidates, QuickPickGroup recentGroup)
@@ -399,7 +323,7 @@ internal static class QuickPickRanker
 	}
 
 	// The item of a candidate that the query matched, with the characters to highlight; the matcher builds them once for the row.
-	private static QuickPickItem Highlighted(Candidate candidate, FuzzyMatcher? matcher)
+	private static QuickPickItem Highlighted(Candidate candidate, IFuzzyMatcher? matcher)
 	{
 		if (matcher is null || candidate.Score == 0 || !matcher.TryMatch(candidate.Item.Label, candidate.Item.Description, out FuzzyMatch match))
 			return candidate.Item;
@@ -412,7 +336,7 @@ internal static class QuickPickRanker
 	}
 
 	// Only the rows that reach the list get their highlight ranges, because the matcher builds them with an allocation for each row.
-	private static List<QuickPickRow> BuildRows(List<List<Candidate>> groups, int maxItemCount, FuzzyMatcher? matcher)
+	private static List<QuickPickRow> BuildRows(List<List<Candidate>> groups, int maxItemCount, IFuzzyMatcher? matcher)
 	{
 		List<QuickPickRow> rows = [];
 		int remaining = maxItemCount;
@@ -534,8 +458,6 @@ internal static class QuickPickRanker
 
 		internal FuzzyMatchExtent Extent { get; init; }
 
-		internal MatchRange LabelSpan => Extent.Label;
-
-		internal MatchRange DescriptionSpan => Extent.Description;
+		internal FuzzyCandidate ToFuzzyCandidate() => new(label: Item.Label, description: Item.Description, Score, Kind, Extent);
 	}
 }

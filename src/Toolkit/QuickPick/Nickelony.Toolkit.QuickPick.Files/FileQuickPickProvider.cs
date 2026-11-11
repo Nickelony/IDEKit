@@ -16,7 +16,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// <para>
 /// The first query walks the roots on a pool thread, so the first list can take a moment and the query reports
 /// a busy state meanwhile. After that, the list follows a file watcher per root and a query never walks; <see cref="FilesChanged"/> tells the host
-/// to call <c>QuickPickController.Refresh</c>. The list holds at most <see cref="FileQuickPickOptions.MaxFileCount"/> files.
+/// to call <c>QuickPickController.RequestRefresh</c>. The list holds at most <see cref="FileQuickPickOptions.MaxFileCount"/> files.
 /// </para>
 /// <para>
 /// The provider is thread-safe apart from what <see cref="IQuickPickProvider"/> asks of the dispatcher thread. A query that is still running
@@ -109,8 +109,8 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 	/// <summary>Raised on a pool thread after a file or folder was created, deleted or moved, or after the roots were walked again.</summary>
 	/// <remarks>
-	/// A host that keeps the quick pick open marshals to its dispatcher thread and calls <c>QuickPickController.Refresh</c>, which keeps the active
-	/// item when the new list still holds it. A handler that throws is contained and reported.
+	/// A host that keeps the quick pick open calls <c>QuickPickController.RequestRefresh</c>, which refreshes on the dispatcher thread and keeps
+	/// the active item when the new list still holds it. A handler that throws is contained and reported.
 	/// </remarks>
 	public event EventHandler? FilesChanged;
 
@@ -161,7 +161,10 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 		(_, LineColumnQuery? position) = SplitQuery(request.Query);
 
-		return _openFileAsync(new FileOpenRequest(request.Item.Key, position?.Line, position?.Column), cancellationToken);
+		return _openFileAsync(
+			new FileOpenRequest(request.Item.Key, position?.Line, position?.Column) { OpensToSide = request.OpensToSide },
+			cancellationToken
+		);
 	}
 
 	/// <summary>Stops the file watchers and empties the list.</summary>

@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.FuzzyMatching;
+
 namespace Nickelony.Toolkit.QuickPick;
 
 /// <summary>Stores the timing, the bounds, the help mode and the texts of the list of modes of a quick-pick controller.</summary>
@@ -77,6 +79,24 @@ public sealed record QuickPickControllerOptions
 			_maxRecentCount = value;
 		}
 	}
+
+	/// <summary>
+	/// Creates the matcher that ranks a query in the scored filter modes, or <see langword="null"/> for a <see cref="FuzzyMatcher"/>,
+	/// which is the default.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The function receives the text to filter by and <see cref="FuzzyMatchMode.Path"/> for <see cref="QuickPickFilterMode.Path"/>
+	/// and <see cref="FuzzyMatchMode.Text"/> otherwise. It runs once per query, on a pool thread when the list is long,
+	/// and must not return <see langword="null"/>: a query whose function does is a failed query. The matcher scores every item of one query
+	/// from that thread and builds the highlights of the listed rows, so it must be safe to call from one thread at a time.
+	/// </para>
+	/// <para>
+	/// The ranker orders items by the kind, the score and the order of <see cref="FuzzyCandidateComparer{T}"/>
+	/// whatever the matcher is. The modes <see cref="QuickPickFilterMode.None"/> and <see cref="QuickPickFilterMode.Words"/> do not use it.
+	/// </para>
+	/// </remarks>
+	public Func<string, FuzzyMatchMode, IFuzzyMatcher>? CreateMatcher { get; init; }
 
 	/// <summary>Whether the text that starts with <c>?</c> lists the modes; defaults to <see langword="true"/>.</summary>
 	/// <remarks>

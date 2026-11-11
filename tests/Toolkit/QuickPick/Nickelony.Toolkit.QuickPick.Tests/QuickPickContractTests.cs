@@ -122,6 +122,18 @@ public sealed class QuickPickContractTests
 	}
 
 	[TestMethod]
+	public void Row_AccessibleName_JoinsTheNonEmptyPartsOfAnItemAndReadsTheTextOfOtherRows()
+	{
+		var item = new QuickPickItem("a", "Label") { Description = "folder", TrailingText = "Ctrl+A" };
+		var bare = new QuickPickItem("b", "Bare") { Description = string.Empty };
+
+		Assert.AreEqual("Label, folder, Ctrl+A", QuickPickRow.ForItem(item).AccessibleName);
+		Assert.AreEqual("Bare", QuickPickRow.ForItem(bare).AccessibleName);
+		Assert.AreEqual("Group", QuickPickRow.ForSeparator("Group").AccessibleName);
+		Assert.AreEqual("No matching results", QuickPickRow.ForMessage("No matching results").AccessibleName);
+	}
+
+	[TestMethod]
 	public void Row_NullArgument_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => QuickPickRow.ForItem(null!));

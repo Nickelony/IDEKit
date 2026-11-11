@@ -65,3 +65,27 @@ static Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.operator !=(Nickelony.To
 static Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.operator ==(Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent left, Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent right) -> bool
 ~override Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.ToString() -> string
+Nickelony.Toolkit.FuzzyMatching.IFuzzyMatcher
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidateComparer<T>
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.FuzzyCandidate() -> void
+~override Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.ToString() -> string
+static Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.operator !=(Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate left, Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate right) -> bool
+static Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.operator ==(Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate left, Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate right) -> bool
+override Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.GetHashCode() -> int
+~override Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.Equals(object obj) -> bool
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.Equals(Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate other) -> bool
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidateComparer<T>.FuzzyCandidateComparer(System.Func<T, Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate>! select, System.Collections.Generic.IComparer<T>? tiebreak = null) -> void
+Nickelony.Toolkit.FuzzyMatching.IFuzzyMatcher.IsEmpty.get -> bool
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.FuzzyCandidate(string! label, string? description, int score, Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind kind, Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent extent) -> void
+Nickelony.Toolkit.FuzzyMatching.IFuzzyMatcher.Score(string! label, string? description, out Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind kind, out Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent extent) -> int
+Nickelony.Toolkit.FuzzyMatching.IFuzzyMatcher.TryMatch(string! label, string? description, out Nickelony.Toolkit.FuzzyMatching.FuzzyMatch match) -> bool
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.Description.get -> string?
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.Score.get -> int
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.Label.get -> string!
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.FuzzyCandidate(string! label, string? description, Nickelony.Toolkit.FuzzyMatching.FuzzyMatch match) -> void
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.Extent.get -> Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.Kind.get -> Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.FuzzyMatchExtent(Nickelony.Toolkit.FuzzyMatching.MatchRange label, Nickelony.Toolkit.FuzzyMatching.MatchRange description) -> void
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.FuzzyMatch(int score, Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind kind, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! labelRanges, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! descriptionRanges) -> void
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidateComparer<T>.Compare(T? left, T? right) -> int

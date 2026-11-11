@@ -22,10 +22,16 @@ internal static class TestQuickPickInput
 	/// <summary>Raises the tunneled press of a key on the input.</summary>
 	/// <param name="input">The input that receives the key.</param>
 	/// <param name="key">The key to press.</param>
+	/// <param name="isControlHeld">Whether Ctrl is held down while the key is pressed.</param>
 	/// <returns>Whether a handler took the key.</returns>
-	public static bool PressKey(TextBox input, Key key)
+	public static bool PressKey(TextBox input, Key key, bool isControlHeld = false)
 	{
-		var e = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key };
+		var e = new KeyEventArgs
+		{
+			RoutedEvent = InputElement.KeyDownEvent,
+			Key = key,
+			KeyModifiers = isControlHeld ? KeyModifiers.Control : KeyModifiers.None,
+		};
 
 		input.RaiseEvent(e);
 		return e.Handled;

@@ -41,7 +41,7 @@ MatchRange where = best.Range;                                   // offset 0, le
 
 - **A matcher is immutable.** It is safe to call from several threads, and `Score` allocates nothing for a candidate of ordinary length, so a host can score every candidate on every keystroke.
 - **A match is a subsequence.** The characters of the query appear in the candidate in order, compared ordinally and without regard to case.
-- **The matcher only scores.** It orders nothing, so a caller compares `FuzzyMatchKind` first and the score second, and breaks a tie between equal scores itself.
+- **The matcher only scores.** It orders nothing, so a caller compares `FuzzyMatchKind` first and the score second, or hands the matches to a `FuzzyCandidateComparer<T>`, which also breaks a tie between equal scores.
 - **The case choice is the caller's.** `Find` takes `StringComparison.Ordinal` or `StringComparison.OrdinalIgnoreCase` and throws for any other value.
 
 The [fuzzy matching guide](https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md) owns the scoring rules, the differences from the scorer of VS Code and the cost model of the approximate match.

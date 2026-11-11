@@ -321,7 +321,7 @@ public sealed class QuickPickPresenter : IDisposable
 		_focusBeforeOpen = null;
 	}
 
-	private bool HandleKey(Key key)
+	private bool HandleKey(Key key, bool isControlHeld)
 	{
 		int page = _theme.MaxVisibleRows;
 
@@ -345,7 +345,7 @@ public sealed class QuickPickPresenter : IDisposable
 
 			case Key.Enter:
 				// The controller contains the failures of the provider, so the task needs no observer.
-				_ = _controller.AcceptAsync();
+				_ = _controller.AcceptAsync(opensToSide: isControlHeld);
 				return true;
 
 			case Key.Escape:

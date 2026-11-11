@@ -30,6 +30,18 @@ public sealed class FuzzyMatchTests
 	}
 
 	[TestMethod]
+	public void Constructor_NullRanges_Throw()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new FuzzyMatch(score: 1, kind: FuzzyMatchKind.Label, labelRanges: null!, descriptionRanges: [])
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new FuzzyMatch(score: 1, kind: FuzzyMatchKind.Label, labelRanges: [], descriptionRanges: null!)
+		);
+	}
+
+	[TestMethod]
 	public void Default_HoldsEmptyListsAndNoKind()
 	{
 		FuzzyMatch match = default;
