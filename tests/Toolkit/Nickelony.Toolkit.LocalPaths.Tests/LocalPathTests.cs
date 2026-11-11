@@ -79,10 +79,18 @@ public sealed class LocalPathTests
 	[DataRow(@"c:\a.lua", @"c:\a.lua")]
 	[DataRow(@"c:/folder/a.lua", @"c:\folder\a.lua")]
 	[DataRow(@"\\server\share\folder\a.lua", @"\\server\share\folder\a.lua")]
-	[DataRow(@"\\?\c:\a.lua", @"\\?\c:\a.lua")]
-	[DataRow(@"\\?\UNC\server\share\a.lua", @"\\?\UNC\server\share\a.lua")]
-	public void Normalize_OnWindows_ForTheVolumeFormsOfAFile_KeepsTheColonOfTheVolumeIdentifier(string path, string expected) =>
+	[DataRow(@"\\?\c:\a.lua", @"c:\a.lua")]
+	[DataRow(@"\\?\C:\folder\..\a.lua", @"C:\a.lua")]
+	[DataRow(@"\\?\UNC\server\share\a.lua", @"\\server\share\a.lua")]
+	public void Normalize_OnWindows_ForTheExtendedLengthFormsOfAFile_ReturnsTheStandardPath(string path, string expected) =>
 		Assert.AreEqual(expected, LocalPath.Normalize(path));
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow(@"\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\a.lua")]
+	[DataRow(@"\\?\GLOBALROOT\Device\HarddiskVolume1\a.lua")]
+	public void Normalize_OnWindows_ForAVolumePathWithoutADriveOrShare_ThrowsNotSupportedException(string path) =>
+		Assert.ThrowsExactly<NotSupportedException>(() => LocalPath.Normalize(path));
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]

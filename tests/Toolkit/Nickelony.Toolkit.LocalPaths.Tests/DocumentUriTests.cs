@@ -19,6 +19,24 @@ public sealed class DocumentUriTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow(@"\\?\C:\Maps\Level.map", @"C:\Maps\Level.map")]
+	[DataRow(@"\\?\UNC\server\share\Level.map", @"\\server\share\Level.map")]
+	public void FromLocalPath_OnWindows_ForAnExtendedLengthPath_NamesTheSameDocumentAsItsStandardPath(string extendedPath, string standardPath)
+	{
+		DocumentUri extended = DocumentUri.FromLocalPath(extendedPath);
+		DocumentUri standard = DocumentUri.FromLocalPath(standardPath);
+
+		Assert.AreEqual(standardPath, extended.LocalPath);
+		Assert.AreEqual(standard.ToString(), extended.ToString());
+		Assert.IsTrue(new DocumentIdentityPolicy().Comparer.Equals(extended, standard));
+
+		// The text of the URI reads back to the path the URI carries.
+		Assert.IsTrue(DocumentUri.TryParse(extended.ToString(), FileUriAuthorityPolicy.AllowRemote, out DocumentUri? parsed));
+		Assert.AreEqual(extended.LocalPath, parsed.LocalPath);
+	}
+
+	[TestMethod]
 	public void FromLocalPath_WithARelativePath_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => DocumentUri.FromLocalPath(Path.Combine("relative", "a.cs")));

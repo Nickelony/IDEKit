@@ -23,8 +23,10 @@ public static class LocalPath
 	/// <paramref name="path"/> contains a colon that is not part of a volume identifier, or names a device on Windows.
 	/// </exception>
 	/// <remarks>
-	/// On Windows the colon of an alternate data stream (<c>c:\a.lua:stream</c>) and a path that the operating system resolves
-	/// to a device (<c>c:\NUL</c>) throw. The check asks the operating system and keeps no list of device names.
+	/// On Windows the colon of an alternate data stream (<c>c:\a.lua:stream</c>) and a path
+	/// that the operating system resolves to a device (<c>c:\NUL</c>) throw. The check asks the operating system and keeps no list of device names.
+	/// An extended-length path (<c>\\?\C:\a.lua</c>, <c>\\?\UNC\server\share\a.lua</c>) returns as the standard path of the same file,
+	/// and one that names a volume without a drive letter or a share throws.
 	/// </remarks>
 	public static string Normalize(string path) => Normalize(path, nameof(path));
 
@@ -351,6 +353,9 @@ public static class LocalPath
 				? path
 				: path.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
 
+		if (OperatingSystem.IsWindows())
+			unifiedPath = StripExtendedLengthPrefixOnWindows(unifiedPath);
+
 		string fullPath = Path.GetFullPath(unifiedPath);
 
 		if (OperatingSystem.IsWindows())
@@ -359,12 +364,29 @@ public static class LocalPath
 		return Path.TrimEndingDirectorySeparator(fullPath);
 	}
 
+	// The extended-length forms of a drive or share path name the file that the standard form names, and the text of a file URI cannot carry
+	// the prefix, so the prefix goes and both spellings are one path. GetFullPath leaves the dot segments of an extended path alone, so the
+	// prefix goes before it runs. A volume form without a drive or share stays prefixed, and the check after GetFullPath rejects it.
+	private static string StripExtendedLengthPrefixOnWindows(string path)
+	{
+		if (path.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase))
+			return @"\\" + path[8..];
+
+		if (path.StartsWith(@"\\?\", StringComparison.Ordinal) && path.Length >= 6 && char.IsAsciiLetter(path[4]) && path[5] == ':')
+			return path[4..];
+
+		return path;
+	}
+
 	// GetFullPath resolves a reserved name such as c:\NUL to \\.\NUL, so the prefix tells a device from a file. The root holds the volume
 	// identifier, so a colon after it separates a stream name.
 	private static void ThrowIfNotAFilePathOnWindows(string fullPath)
 	{
 		if (fullPath.StartsWith(@"\\.\", StringComparison.Ordinal))
 			throw new NotSupportedException("The path names a device, which is not a file path.");
+
+		if (fullPath.StartsWith(@"\\?\", StringComparison.Ordinal))
+			throw new NotSupportedException("The path names a volume without a drive letter or a share, which is not a file path.");
 
 		if (fullPath.AsSpan(Path.GetPathRoot(fullPath)?.Length ?? 0).Contains(':'))
 			throw new NotSupportedException("The path contains a colon that is not part of a volume identifier.");
