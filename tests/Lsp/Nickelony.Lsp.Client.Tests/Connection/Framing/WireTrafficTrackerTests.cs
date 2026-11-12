@@ -227,6 +227,39 @@ public sealed class WireTrafficTrackerTests
 	}
 
 	[TestMethod]
+	public void ARequestThatWaitedPastTheBoundAndWasAnswered_DoesNotHideTheNextStall()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		var clock = new FakeTimeProvider();
+
+		using var tracker = new WireTrafficTracker(
+			options: HangReportOptions.Default with { RequestWaitBound = s_shortBound },
+			maxLoggedTextCharacters: null,
+			connectionGeneration: 7,
+			timeProvider: clock,
+			logger: logger.CreateLogger<WireTrafficTrackerTests>()
+		);
+
+		var formatter = new SystemTextJsonFormatter();
+
+		// A server process that starts slowly answers the initialize request after the bound, so that request is a stall of its own.
+		Sent(tracker, Request("initialize", 1), formatter);
+		clock.Advance(s_shortBound);
+
+		Assert.HasCount(1, ReportsOf(logger));
+		Assert.Contains("the request 'initialize' (id 1)", ReportsOf(logger)[0]);
+
+		Received(tracker, Response(1), formatter);
+
+		// The server answered since the report, so the request that stalls next is a second stall and gets its own entry.
+		Sent(tracker, Request("example/echo", 2), formatter);
+		clock.Advance(s_shortBound);
+
+		Assert.HasCount(2, ReportsOf(logger));
+		Assert.Contains("the request 'example/echo' (id 2)", ReportsOf(logger)[1]);
+	}
+
+	[TestMethod]
 	public void TheTracker_KeepsABoundedNumberOfWaitingRequests_DroppingTheOldest()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
