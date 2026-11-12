@@ -42,32 +42,19 @@ public static class MarkdownDocumentModelBuilder
 	/// <param name="supportedSchemes">
 	/// The URI schemes a link target may use to be reported as openable, matched against the lowercase scheme of the target.
 	/// </param>
-	/// <returns>The document model.</returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="markdown"/> or <paramref name="supportedSchemes"/> is <see langword="null"/>.
-	/// </exception>
-	public static MarkdownDocumentModel Build(string markdown, IReadOnlySet<string> supportedSchemes)
-	{
-		ArgumentNullException.ThrowIfNull(markdown);
-		ArgumentNullException.ThrowIfNull(supportedSchemes);
-
-		return Build(markdown, supportedSchemes, DefaultImagePlaceholderText);
-	}
-
-	/// <summary>Parses the given Markdown and walks it into the neutral document model, naming an image that has no URL.</summary>
-	/// <param name="markdown">
-	/// The Markdown content to parse; its line terminators should be line feeds, because code text keeps them unchanged.
+	/// <param name="imagePlaceholderText">
+	/// The text that stands for an image that has no URL, such as a localized word; <c>image</c> by default.
 	/// </param>
-	/// <param name="supportedSchemes">
-	/// The URI schemes a link target may use to be reported as openable, matched against the lowercase scheme of the target.
-	/// </param>
-	/// <param name="imagePlaceholderText">The text that stands for an image that has no URL, such as a localized word.</param>
 	/// <returns>The document model.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="markdown"/>, <paramref name="supportedSchemes"/> or <paramref name="imagePlaceholderText"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="imagePlaceholderText"/> is empty or white space.</exception>
-	public static MarkdownDocumentModel Build(string markdown, IReadOnlySet<string> supportedSchemes, string imagePlaceholderText)
+	public static MarkdownDocumentModel Build(
+		string markdown,
+		IReadOnlySet<string> supportedSchemes,
+		string imagePlaceholderText = DefaultImagePlaceholderText
+	)
 	{
 		ArgumentNullException.ThrowIfNull(markdown);
 		ArgumentNullException.ThrowIfNull(supportedSchemes);

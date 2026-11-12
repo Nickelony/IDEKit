@@ -677,7 +677,6 @@ static Nickelony.CodeKit.Markdown.Model.MarkdownCodeSpan.operator !=(Nickelony.C
 static Nickelony.CodeKit.Markdown.Model.MarkdownCodeSpan.operator ==(Nickelony.CodeKit.Markdown.Model.MarkdownCodeSpan? left, Nickelony.CodeKit.Markdown.Model.MarkdownCodeSpan? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel? left, Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel.operator ==(Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel? left, Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel? right) -> bool
-static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModelBuilder.Build(string! markdown, System.Collections.Generic.IReadOnlySet<string!>! supportedSchemes) -> Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel!
 static Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis? left, Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis.operator ==(Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis? left, Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownFootnoteReference.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownFootnoteReference? left, Nickelony.CodeKit.Markdown.Model.MarkdownFootnoteReference? right) -> bool
@@ -809,7 +808,7 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.IsUnderlined.get -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.IsUnderlined.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.UsesHandCursor.get -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.UsesHandCursor.init -> void
-static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModelBuilder.Build(string! markdown, System.Collections.Generic.IReadOnlySet<string!>! supportedSchemes, string! imagePlaceholderText) -> Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel!
+static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModelBuilder.Build(string! markdown, System.Collections.Generic.IReadOnlySet<string!>! supportedSchemes, string! imagePlaceholderText = "image") -> Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel!
 Nickelony.CodeKit.Markdown.Transcripts.ChatCodeBlock
 Nickelony.CodeKit.Markdown.Transcripts.ChatCodeBlock.<Clone>$() -> Nickelony.CodeKit.Markdown.Transcripts.ChatCodeBlock!
 Nickelony.CodeKit.Markdown.Transcripts.ChatCodeBlock.ChatCodeBlock(Nickelony.CodeKit.Markdown.Transcripts.ChatMessage! Message, string? Language, string! Code) -> void
