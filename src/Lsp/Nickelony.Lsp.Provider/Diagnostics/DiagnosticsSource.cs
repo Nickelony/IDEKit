@@ -63,7 +63,8 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 			requestRunner,
 			scheduler,
 			mapAndStore: HandlePayload,
-			raiseUpdated: events.RaiseDiagnosticsUpdated
+			raiseUpdated: events.RaiseDiagnosticsUpdated,
+			ReportUntracked
 		);
 	}
 
@@ -186,7 +187,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		// on the LSP read loop for it is wasteful, so a payload for such a document keeps the positions the server gave, or it is dropped.
 		if (document is null)
 		{
-			HandleUntracked(parameters);
+			ReportUntracked(parameters.Uri, parameters.Diagnostics);
 			return;
 		}
 
@@ -200,26 +201,27 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		_events.RaiseDiagnosticsUpdated(document.HostDocumentUri, diagnostics);
 	}
 
-	/// <summary>Reports the diagnostics a server published for a document that nothing tracks, when the options ask for them.</summary>
-	/// <param name="parameters">The published payload.</param>
+	/// <summary>Reports the diagnostics a server sent for a document that nothing tracks, when the options ask for them.</summary>
+	/// <param name="uriText">The URI of the document as the server sent it.</param>
+	/// <param name="payloads">The diagnostics the server sent for it, or <see langword="null"/> for none.</param>
 	/// <remarks>
 	/// The document is named by the URI the server sent, parsed under the provider's file URI authority policy, because the host receives
 	/// it as the identity of a file it may open. A set equal to the stored one raises nothing.
 	/// </remarks>
-	private void HandleUntracked(PublishDiagnosticsParams parameters)
+	private void ReportUntracked(string? uriText, IReadOnlyList<DiagnosticPayload>? payloads)
 	{
 		if (!_context.Options.ReportWorkspaceDiagnostics || _diagnosticMappingPolicy is null)
 			return;
 
 		if (
-			!DocumentUri.TryParse(parameters.Uri, _context.Options.FileUriAuthority, out DocumentUri? documentUri)
+			!DocumentUri.TryParse(uriText, _context.Options.FileUriAuthority, out DocumentUri? documentUri)
 			|| !_context.AcceptsDocument(documentUri, "Workspace diagnostics")
 		)
 		{
 			return;
 		}
 
-		ApplyUntracked(documentUri, parameters.Diagnostics, resultId: null);
+		ApplyUntracked(documentUri, payloads, resultId: null);
 	}
 
 	/// <summary>Stores and announces the report that a workspace pull carries for one document.</summary>

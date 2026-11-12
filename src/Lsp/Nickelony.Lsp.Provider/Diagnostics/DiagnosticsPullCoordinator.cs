@@ -29,6 +29,7 @@ internal sealed class DiagnosticsPullCoordinator
 	private readonly DocumentOperationScheduler _scheduler;
 	private readonly Func<PublishDiagnosticsParams, MirroredDocumentSnapshot, IReadOnlyList<Diagnostic>?> _mapAndStore;
 	private readonly Action<DocumentUri, IReadOnlyList<Diagnostic>> _raiseUpdated;
+	private readonly Action<string, IReadOnlyList<DiagnosticPayload>?> _reportUntracked;
 
 	// Runs the superseding per-document pulls: a new pull for a document cancels the previous one, and disposal drains
 	// them all.
@@ -46,12 +47,16 @@ internal sealed class DiagnosticsPullCoordinator
 	/// when the payload is dropped.
 	/// </param>
 	/// <param name="raiseUpdated">Raises the update event for a document with its diagnostics.</param>
+	/// <param name="reportUntracked">
+	/// Reports the diagnostics of a related document that nothing tracks, given its URI as the server sent it, for a host that asks for them.
+	/// </param>
 	internal DiagnosticsPullCoordinator(
 		ProviderContext context,
 		RequestRunner requestRunner,
 		DocumentOperationScheduler scheduler,
 		Func<PublishDiagnosticsParams, MirroredDocumentSnapshot, IReadOnlyList<Diagnostic>?> mapAndStore,
-		Action<DocumentUri, IReadOnlyList<Diagnostic>> raiseUpdated
+		Action<DocumentUri, IReadOnlyList<Diagnostic>> raiseUpdated,
+		Action<string, IReadOnlyList<DiagnosticPayload>?> reportUntracked
 	)
 	{
 		_context = context;
@@ -59,6 +64,7 @@ internal sealed class DiagnosticsPullCoordinator
 		_scheduler = scheduler;
 		_mapAndStore = mapAndStore;
 		_raiseUpdated = raiseUpdated;
+		_reportUntracked = reportUntracked;
 		_sources = new ConcurrentDictionary<DocumentUri, DocumentPullState>(context.Options.DocumentIdentity.Comparer);
 
 		_requests = new PerDocumentRequestCoordinator(
@@ -214,7 +220,7 @@ internal sealed class DiagnosticsPullCoordinator
 	/// A full report is fed through the same mapping and raise path the push notification uses, so push and pull delivery share one mapping
 	/// and caching path. The report is parsed against the request-time snapshot, so a document that changed while the request was in flight
 	/// is fenced out by the same version check the push path relies on. Related reports name documents the server resolved on this request's behalf;
-	/// each is applied when it maps to a tracked document.
+	/// each is applied when it maps to a tracked document, and otherwise reaches the workspace set as a published payload does.
 	/// </remarks>
 	private void ApplyReport(MirroredDocumentSnapshot document, string? identifier, DocumentDiagnosticReportPayload report)
 	{
@@ -229,10 +235,15 @@ internal sealed class DiagnosticsPullCoordinator
 			if (!DocumentUri.TryParse(related.Key, FileUriAuthorityPolicy.AllowRemote, out DocumentUri? relatedDocumentUri))
 				continue;
 
-			// An untracked related document has no content snapshot to map offsets against; it is skipped like the
-			// push path skips diagnostics for documents that are not tracked locally.
+			// An untracked related document has no content snapshot to map offsets against, so it takes the path of a published payload for
+			// such a document, which keeps the positions the server gave or drops them.
 			if (_context.Documents.GetDocumentSnapshot(relatedDocumentUri) is not { } relatedDocument)
+			{
+				if (related.Value.IsFull)
+					_reportUntracked(related.Key, related.Value.Items);
+
 				continue;
+			}
 
 			ApplyReportCore(relatedDocument, related.Value, identifier);
 		}

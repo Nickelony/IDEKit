@@ -281,6 +281,60 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 	}
 
 	[TestMethod]
+	[DataRow(true, 4)]
+	[DataRow(false, 0)]
+	public async Task PullDiagnostics_RelatedReportOfAnUntrackedDocument_ReachesTheWorkspaceSetOnlyWhenTheOptionAsksForIt(bool reports, int expected)
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false, SupportsPullDiagnostics = true };
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			[s_workspaceRoot],
+			client,
+			new LanguageServerFeatureProviderOptions { ReportWorkspaceDiagnostics = reports }
+		);
+
+		client.SendRequestHandler = static (method, _, _) =>
+		{
+			if (!string.Equals(method, DocumentDiagnosticMethod, StringComparison.Ordinal))
+				return Task.FromResult<object?>(null);
+
+			var relatedDocuments = new Dictionary<string, DocumentDiagnosticReportPayload>
+			{
+				[new Uri(s_relatedFilePath).AbsoluteUri] = new(DocumentDiagnosticReportPayload.FullKind, "r-related", CreateDiagnostics(4)),
+			};
+
+			return Task.FromResult<object?>(
+				new DocumentDiagnosticReportPayload(
+					Kind: DocumentDiagnosticReportPayload.FullKind,
+					ResultId: "r-primary",
+					Items: [CreateDiagnostic()],
+					relatedDocuments
+				)
+			);
+		};
+
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Count == 1, s_waitTimeout));
+
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
+
+		IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> listed = provider.GetWorkspaceDiagnostics();
+
+		if (expected == 0)
+		{
+			Assert.IsEmpty(listed);
+			return;
+		}
+
+		KeyValuePair<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> related = Assert.ContainsSingle(listed);
+
+		Assert.EndsWith("related.test", related.Key.ToString());
+		Assert.HasCount(expected, related.Value);
+	}
+
+	[TestMethod]
 	public async Task DiagnosticRefreshRequested_RepullsTheOpenDocuments()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false, SupportsPullDiagnostics = true };

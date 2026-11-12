@@ -43,7 +43,8 @@ public sealed class DiagnosticsPullCoordinatorTests
 					return (mapped ?? (static () => []))();
 				},
 
-				raiseUpdated: (path, _) => Raised.Add(path)
+				raiseUpdated: (path, _) => Raised.Add(path),
+				reportUntracked: static (_, _) => { }
 			);
 		}
 
