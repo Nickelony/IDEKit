@@ -177,8 +177,11 @@ Toolkit:
   `Created` dispatch are defects today). Status: `fef7d42f`.
 - [x] **2.4 (PROVIDER-62)** Retry a request under its document's URI after a rename. Status: `cac65bf84`.
 - [ ] **2.5 (PROVIDER-59, PROVIDER-60)** Report and retry a missing watch root; default watcher factories.
-  Status: `e6525ab3`; PROVIDER-60 is done, and PROVIDER-59 stays open for what a deleted root raises on Linux
-  and macOS. PROVIDER-64 (a watcher that reads the case rule of each volume) joins this item.
+  Status: `e6525ab3` (the supervisor reports and retries a missing root) and `9627c6bfb` (the provider wires
+  it: `MissingRootRetryInterval`, `FileWatchRootUnavailable`, `FileWatchReconciliationFailed`); PROVIDER-60 is
+  done, and PROVIDER-59 stays open only for what a deleted root raises on Linux and macOS, which an
+  `Integration` run there settles. PROVIDER-64 (a watcher that reads the case rule of each volume) joins this
+  item.
 - [x] **2.6 (PROC-1, PROC-6, PROC-7)** Descendant lifetime binding; split `WindowsJobObject`; the non-Windows
   child-process lifetime guard. Status: `e0df641c` (the `Nickelony.Toolkit.Subprocess.Windows` package),
   `95dc9a77` (the descendants end with the run), `a5aa9b91` (the POSIX watchdog guard; its tests need a Linux or
