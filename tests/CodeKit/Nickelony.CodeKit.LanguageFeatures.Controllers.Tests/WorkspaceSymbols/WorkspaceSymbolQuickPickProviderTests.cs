@@ -49,6 +49,15 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		);
 	}
 
+	// The mode lists each streamed report at once, so a test reads the listing without waiting for an interval.
+	private static WorkspaceSymbolQuickPickProvider StreamingProviderOver(IReadOnlyList<IWorkspaceSymbolProvider> providers, TimeSpan? interval = null)
+	{
+		return ProviderOver(
+			providers,
+			options: WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root], InterimInterval = interval ?? TimeSpan.Zero }
+		);
+	}
+
 	private static Func<WorkspaceSymbol, CancellationToken, Task> Collect(List<WorkspaceSymbol> opened)
 	{
 		return (symbol, _) =>
@@ -430,6 +439,186 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		Assert.AreSequenceEqual(["ut", "uti"], [.. server.Queries]);
 		Assert.IsFalse(server.Tokens[1].IsCancellationRequested);
 		Assert.AreSequenceEqual(["Util"], [.. host.Labels]);
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_ReportsTheStreamedSymbolsAsItemsBeforeTheAnswerAndKeepsTheKeysOfTheAnswer()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		WorkspaceSymbol util = Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("util.lua"), line: 3);
+		WorkspaceSymbol utility = Symbol(name: "Utility", kind: DocumentSymbolKind.Class, path: InRoot("lib", "foo.lua"), line: 9);
+
+		var server = new RecordingWorkspaceSymbolProvider(util, utility) { Gate = gate };
+		var reported = new List<IReadOnlyList<QuickPickItem>>();
+
+		Task<IReadOnlyList<QuickPickItem>> listing = StreamingProviderOver([server])
+			.GetItemsAsync(new QuickPickRequest("ut", []) { ReportInterimItems = reported.Add }, TestContext.CancellationToken);
+
+		server.Progress!.Report([util]);
+		server.Progress!.Report([utility, util]);
+
+		Assert.HasCount(2, reported);
+		Assert.AreSequenceEqual(["Util"], Labels(reported[0]));
+		Assert.AreSequenceEqual(["Util", "Utility"], Labels(reported[1]));
+		Assert.IsFalse(listing.IsCompleted);
+
+		gate.SetResult(true);
+
+		IReadOnlyList<QuickPickItem> answered = await listing;
+
+		Assert.AreSequenceEqual([.. answered.Select(item => item.Key)], [.. reported[1].Select(item => item.Key)]);
+		Assert.IsInstanceOfType<WorkspaceSymbolEntry>(reported[0][0].Tag);
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_ReportsOnlyTheStreamedSymbolsThatTheWordsAfterTheFirstOneMatch()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		WorkspaceSymbol inCore = Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("src", "util.lua"), container: "Core");
+		WorkspaceSymbol inOther = Symbol(name: "Utility", kind: DocumentSymbolKind.Class, path: InRoot("lib", "foo.lua"), container: "Other");
+
+		var server = new RecordingWorkspaceSymbolProvider { Gate = gate };
+		var reported = new List<IReadOnlyList<QuickPickItem>>();
+
+		Task<IReadOnlyList<QuickPickItem>> listing = StreamingProviderOver([server])
+			.GetItemsAsync(new QuickPickRequest("util core", []) { ReportInterimItems = reported.Add }, TestContext.CancellationToken);
+
+		server.Progress!.Report([inCore, inOther]);
+
+		Assert.AreSequenceEqual(["Util"], Labels(reported.Single()));
+
+		gate.SetResult(true);
+		await listing;
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_ListsTheNewestStreamedSymbolsOnceForEachInterval()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var server = new RecordingWorkspaceSymbolProvider { Gate = gate };
+		var reported = new List<string[]>();
+
+		Task<IReadOnlyList<QuickPickItem>> listing = StreamingProviderOver([server], interval: TimeSpan.FromMilliseconds(50))
+			.GetItemsAsync(
+				new QuickPickRequest("ut", []) { ReportInterimItems = items => { lock (reported) reported.Add(Labels(items)); } },
+				TestContext.CancellationToken
+			);
+
+		bool ListedAll()
+		{
+			lock (reported)
+				return reported.Count > 0 && reported[^1].Length == 20;
+		}
+
+		var streamed = new List<WorkspaceSymbol>();
+
+		for (int index = 0; index < 20; index++)
+		{
+			streamed.Add(Symbol(name: $"Util{index:D2}", kind: DocumentSymbolKind.Class, path: InRoot($"u{index:D2}.lua"), line: index));
+			server.Progress!.Report([streamed[^1]]);
+		}
+
+		for (int attempt = 0; attempt < 500 && !ListedAll(); attempt++)
+			await Task.Delay(TimeSpan.FromMilliseconds(10), TestContext.CancellationToken);
+
+		Assert.IsTrue(ListedAll(), "The mode should list all twenty symbols.");
+
+		lock (reported)
+			Assert.IsLessThan(20, reported.Count);
+
+		gate.SetResult(true);
+		await listing;
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_AfterTheAnswer_ListsNoStreamedSymbolsThatAreStillWaitingForTheInterval()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var server = new RecordingWorkspaceSymbolProvider { Gate = gate };
+
+		int reports = 0;
+
+		Task<IReadOnlyList<QuickPickItem>> listing = StreamingProviderOver([server], interval: TimeSpan.FromMilliseconds(200))
+			.GetItemsAsync(new QuickPickRequest("ut", []) { ReportInterimItems = _ => Interlocked.Increment(ref reports) }, TestContext.CancellationToken);
+
+		server.Progress!.Report([Symbol("Util", DocumentSymbolKind.Class, InRoot("util.lua"))]);
+
+		gate.SetResult(true);
+
+		await listing;
+		await Task.Delay(TimeSpan.FromMilliseconds(400), TestContext.CancellationToken);
+
+		Assert.AreEqual(0, Volatile.Read(ref reports));
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_WithoutAReportCallback_AsksEveryProviderForTheWholeList()
+	{
+		var server = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, InRoot("util.lua")));
+
+		await ListAsync(ProviderOver([server]), "ut", TestContext.CancellationToken);
+
+		Assert.AreEqual(0, server.StreamingQueryCount);
+	}
+
+	[TestMethod]
+	public void GetItemsAsync_InTheController_ListsTheStreamedSymbolsAndTheAnswerReplacesThem()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		WorkspaceSymbol util = Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("util.lua"), line: 3);
+		WorkspaceSymbol utility = Symbol(name: "Utility", kind: DocumentSymbolKind.Class, path: InRoot("lib", "foo.lua"), line: 9);
+
+		var server = new RecordingWorkspaceSymbolProvider(util, utility) { Gate = gate };
+
+		using var host = new QuickPickTestHost(StreamingProviderOver([server]));
+
+		host.Controller.Open("#ut");
+		server.Progress!.Report([util]);
+		host.Dispatcher.PumpUntil(() => host.Labels.Count == 1);
+
+		Assert.AreSequenceEqual(["Util"], [.. host.Labels]);
+
+		gate.SetResult(true);
+		host.Dispatcher.PumpUntil(() => host.Labels.Count == 2);
+
+		Assert.AreSequenceEqual(["Util", "Utility"], [.. host.Labels]);
+	}
+
+	[TestMethod]
+	public void GetItemsAsync_InTheController_IgnoresAStreamedBatchOfAQueryThatANewerTextSuperseded()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		WorkspaceSymbol old = Symbol(name: "Utter", kind: DocumentSymbolKind.Class, path: InRoot("utter.lua"), line: 1);
+		WorkspaceSymbol current = Symbol(name: "Utility", kind: DocumentSymbolKind.Class, path: InRoot("lib", "foo.lua"), line: 9);
+
+		var server = new RecordingWorkspaceSymbolProvider(current) { Gate = gate };
+
+		using var host = new QuickPickTestHost(StreamingProviderOver([server]));
+
+		host.Controller.Open("#ut");
+
+		IProgress<IReadOnlyList<WorkspaceSymbol>> superseded = server.Progress!;
+
+		host.Controller.SetText("#uti");
+		host.Dispatcher.Advance(TimeSpan.FromMilliseconds(200));
+
+		Assert.AreEqual(2, server.StreamingQueryCount);
+
+		superseded.Report([old]);
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.IsEmpty(host.Labels);
+
+		server.Progress!.Report([current]);
+		host.Dispatcher.PumpUntil(() => host.Labels.Count == 1);
+
+		Assert.AreSequenceEqual(["Utility"], [.. host.Labels]);
+
+		gate.SetResult(true);
 	}
 
 	[TestMethod]

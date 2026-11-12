@@ -142,7 +142,7 @@ The package README and `PublicAPI.*.txt` list the full surface; one exemplar per
 - **Code actions**: `ICodeActionProvider`.
 - **Document symbols**: `IDocumentSymbolProvider`.
 - **Folding**: `IFoldingRangeProvider`.
-- **Workspace symbols**: `IWorkspaceSymbolProvider` and `IWorkspaceSymbolResolver`.
+- **Workspace symbols**: `IWorkspaceSymbolProvider`, `IWorkspaceSymbolResolver` and `IWorkspaceSymbolStreamingProvider`.
 - **Semantic tokens**: `ISemanticTokensSource` with the `SemanticToken` payload.
 - **Rename and formatting**: `IRenameProvider`, `IFormattingProvider`, `IRangeFormattingProvider` and `IOnTypeFormattingProvider`.
 

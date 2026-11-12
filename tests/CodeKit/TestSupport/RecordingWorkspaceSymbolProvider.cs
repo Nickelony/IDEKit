@@ -6,13 +6,17 @@ namespace Nickelony.CodeKit.Testing;
 /// <param name="symbols">The symbols to answer every query with.</param>
 /// <remarks>
 /// A test that assigns <see cref="Gate"/> holds every answer until it releases the gate or the request token is canceled. A test that assigns
-/// <see cref="Failure"/> or <see cref="ResolveFailure"/> makes the matching call throw.
+/// <see cref="Failure"/> or <see cref="ResolveFailure"/> makes the matching call throw. A query through the streaming method keeps its progress in
+/// <see cref="Progress"/> and then answers like any other query, so a test that holds the answer at <see cref="Gate"/> reports batches meanwhile.
 /// </remarks>
-internal sealed class RecordingWorkspaceSymbolProvider(params WorkspaceSymbol[] symbols) : IWorkspaceSymbolProvider, IWorkspaceSymbolResolver
+internal sealed class RecordingWorkspaceSymbolProvider(params WorkspaceSymbol[] symbols) : IWorkspaceSymbolStreamingProvider, IWorkspaceSymbolResolver
 {
 	private readonly object _sync = new();
 	private readonly List<(string Query, CancellationToken Token)> _queries = [];
 	private readonly List<WorkspaceSymbol> _resolved = [];
+
+	private IProgress<IReadOnlyList<WorkspaceSymbol>>? _progress;
+	private int _streamingQueryCount;
 
 	/// <summary>The symbols the provider answers every query with.</summary>
 	public IReadOnlyList<WorkspaceSymbol> Symbols { get; set; } = symbols;
@@ -62,6 +66,41 @@ internal sealed class RecordingWorkspaceSymbolProvider(params WorkspaceSymbol[] 
 			lock (_sync)
 				return [.. _resolved];
 		}
+	}
+
+	/// <summary>The progress of the newest streaming query, which a test reports batches to while the query waits at <see cref="Gate"/>.</summary>
+	public IProgress<IReadOnlyList<WorkspaceSymbol>>? Progress
+	{
+		get
+		{
+			lock (_sync)
+				return _progress;
+		}
+	}
+
+	/// <summary>The number of queries that arrived through the streaming method.</summary>
+	public int StreamingQueryCount
+	{
+		get
+		{
+			lock (_sync)
+				return _streamingQueryCount;
+		}
+	}
+
+	public Task<IReadOnlyList<WorkspaceSymbol>> StreamWorkspaceSymbolsAsync(
+		WorkspaceSymbolRequest request,
+		IProgress<IReadOnlyList<WorkspaceSymbol>> progress,
+		CancellationToken cancellationToken
+	)
+	{
+		lock (_sync)
+		{
+			_progress = progress;
+			_streamingQueryCount++;
+		}
+
+		return GetWorkspaceSymbolsAsync(request, cancellationToken);
 	}
 
 	public async Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(

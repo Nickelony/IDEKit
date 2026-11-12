@@ -447,3 +447,5 @@ static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestSupertypesAsyn
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlineCompletion.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlineCompletion.init -> void
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestInlineCompletionAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.InlineCompletionParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.InlineCompletionResponse?>!
+Nickelony.Lsp.Client.ILanguageServerClient.SubscribePartialResults<TResult>(string! token, System.Action<TResult>! handler) -> System.IDisposable!
+Nickelony.Lsp.Client.LanguageServerClient.SubscribePartialResults<TResult>(string! token, System.Action<TResult>! handler) -> System.IDisposable!

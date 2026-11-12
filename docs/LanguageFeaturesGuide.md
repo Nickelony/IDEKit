@@ -482,6 +482,12 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   documents that no editor has open.
 - The language-server provider starts its stopped server for a search and answers once the server has initialized,
   bounded by the request timeout, and an empty list ends the wait while the start goes on.
+- `IWorkspaceSymbolStreamingProvider` is a sibling of `IWorkspaceSymbolProvider` for a source that streams its symbols.
+  `StreamWorkspaceSymbolsAsync` reports each batch to an `IProgress<IReadOnlyList<WorkspaceSymbol>>` as it arrives and
+  returns the whole list, and a batch holds no symbol that an earlier batch held. The language-server provider
+  implements it with a partial-result token, so a server that streams, such as Roslyn, lists a large workspace before it
+  finishes, and a server that ignores the token reports nothing and answers the whole list. `MergeStreamingAsync` of
+  `WorkspaceSymbolMerger` reports the entries that arrived so far, without duplicates, and the quick pick lists them.
 - `IWorkspaceSymbolReadiness` is a sibling of `IWorkspaceSymbolProvider` for a source that loads before it can answer. The
   language-server provider implements it from the `$/progress` work that the server has begun and not ended, and a lost
   connection ends that work. A host that finds no symbol waits on `WaitUntilLoadedAsync` and asks again, as the quick pick

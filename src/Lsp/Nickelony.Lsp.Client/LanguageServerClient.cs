@@ -159,6 +159,17 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 		return await Composition.Sender.SendRequestAsync<TResult>(method, parameters, cancellationToken).ConfigureAwait(false);
 	}
 
+	/// <inheritdoc/>
+	public IDisposable SubscribePartialResults<TResult>(string token, Action<TResult> handler)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(token);
+		ArgumentNullException.ThrowIfNull(handler);
+
+		Composition.Lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
+
+		return Composition.Subscribers.PartialResults.Subscribe(token, handler);
+	}
+
 	/// <summary>Applies one change of the workspace folders, raises the event for it and tells the server.</summary>
 	/// <param name="directoryPath">The directory the change names.</param>
 	/// <param name="apply">Applies the change to the roots and returns it, or <see langword="null"/> when it changes nothing.</param>

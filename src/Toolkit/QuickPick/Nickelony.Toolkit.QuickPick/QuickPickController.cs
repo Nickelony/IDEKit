@@ -68,6 +68,19 @@ public sealed class QuickPickController : IDisposable
 	private bool _isOpen;
 	private bool _isBusy;
 
+	// The newest query whose answer applied, and the state of the interim list that a query showed before its answer.
+	private int _answeredGeneration = -1;
+	private int _interimGeneration = -1;
+	private int _interimSequence;
+
+	private string? _interimActiveKey;
+
+	// The newest list that a provider reported and the dispatcher has not taken yet.
+	private readonly object _interimSync = new();
+
+	private (QueryPlan Plan, IReadOnlyList<QuickPickItem> Items)? _pendingInterim;
+	private bool _isInterimPosted;
+
 	private Task _queryTask = Task.CompletedTask;
 
 	// A session has a number, so a call that waited across the end of its session can tell. The number of the session whose accept is
@@ -509,7 +522,9 @@ public sealed class QuickPickController : IDisposable
 
 	private async Task<IReadOnlyList<QuickPickRow>> ComputeRowsAsync(QueryPlan plan, CancellationToken cancellationToken)
 	{
-		IReadOnlyList<QuickPickItem> items = await plan.Provider.GetItemsAsync(new QuickPickRequest(plan.Query, plan.RecentKeys), cancellationToken).ConfigureAwait(false) ?? [];
+		var request = new QuickPickRequest(plan.Query, plan.RecentKeys) { ReportInterimItems = items => PostInterim(plan, items) };
+
+		IReadOnlyList<QuickPickItem> items = await plan.Provider.GetItemsAsync(request, cancellationToken).ConfigureAwait(false) ?? [];
 
 		IReadOnlyList<QuickPickRow> rows = await RankAsync(
 				filterMode: plan.FilterMode,
@@ -523,6 +538,95 @@ public sealed class QuickPickController : IDisposable
 
 		// A query that leaves no item shows one message row instead of an empty box.
 		return rows.Count == 0 && plan.EmptyText is not null ? [QuickPickRow.ForMessage(plan.EmptyText)] : rows;
+	}
+
+	// A provider reports from any thread, so the list is handed to the dispatcher thread, where the stale checks run. A report that arrives
+	// before the dispatcher took the one before it replaces that one, so a provider that reports faster than the dispatcher ranks queues one list.
+	private void PostInterim(QueryPlan plan, IReadOnlyList<QuickPickItem> items)
+	{
+		if (items is not { Count: > 0 } || _lifetime.IsDisposed)
+			return;
+
+		lock (_interimSync)
+		{
+			_pendingInterim = (plan, items);
+
+			if (_isInterimPosted)
+				return;
+
+			_isInterimPosted = true;
+		}
+
+		_dispatcher.Post(TakeInterim);
+	}
+
+	private void TakeInterim()
+	{
+		(QueryPlan Plan, IReadOnlyList<QuickPickItem> Items)? pending;
+
+		lock (_interimSync)
+		{
+			pending = _pendingInterim;
+
+			_pendingInterim = null;
+			_isInterimPosted = false;
+		}
+
+		if (pending is { } taken)
+			_ = ApplyInterimAsync(taken.Plan, taken.Items);
+	}
+
+	private async Task ApplyInterimAsync(QueryPlan plan, IReadOnlyList<QuickPickItem> items)
+	{
+		if (!CanApplyInterim(plan))
+			return;
+
+		// A newer report supersedes an older one that is still being ranked.
+		int sequence = ++_interimSequence;
+
+		try
+		{
+			IReadOnlyList<QuickPickRow> rows = await RankAsync(
+					filterMode: plan.FilterMode,
+					recentGroup: plan.RecentGroup,
+					items,
+					filterText: plan.FilterText,
+					recentKeys: plan.RecentKeys,
+					cancellationToken: _lifetime.LifetimeToken
+				)
+				.ConfigureAwait(true);
+
+			if (sequence == _interimSequence && rows.Count > 0 && CanApplyInterim(plan))
+				ShowInterimRows(plan.Generation, rows);
+		}
+		catch (OperationCanceledException)
+		{
+			// The controller was disposed while the list was ranked.
+		}
+		catch (Exception exception)
+		{
+			ReportFault(exception);
+		}
+	}
+
+	// The query that the interim list answers must still be the newest, and its final answer must not have applied.
+	private bool CanApplyInterim(QueryPlan plan) => _isOpen && _lifetime.IsCurrent(plan.Generation) && _answeredGeneration != plan.Generation;
+
+	private void ShowInterimRows(int generation, IReadOnlyList<QuickPickRow> rows)
+	{
+		// The first interim list starts where the final answer would, and a later one keeps the item that is active now.
+		string? preferredKey = _interimGeneration == generation ? State.ActiveItem?.Key : null;
+
+		if (_interimGeneration != generation && _awaitsFirstAnswer)
+			preferredKey = Read<string?>(() => _mode.InitialActiveKey, fallback: null);
+
+		_rows = rows;
+		_activeRowIndex = ChooseActiveRow(rows, preferredKey);
+		_interimGeneration = generation;
+		_interimActiveKey = _activeRowIndex >= 0 ? rows[_activeRowIndex].Item?.Key : null;
+
+		Publish();
+		SyncPreview();
 	}
 
 	private Task<IReadOnlyList<QuickPickRow>> RankAsync(
@@ -563,6 +667,11 @@ public sealed class QuickPickController : IDisposable
 		// A refresh keeps the item that is active now, which is not the item that was active when the query started.
 		string? keptKey = _keepsActiveItem ? State.ActiveItem?.Key : null;
 
+		// A user who moved off the item that the interim list made active keeps that item through the final answer.
+		if (keptKey is null && _interimGeneration == generation && State.ActiveItem?.Key is { } movedTo && movedTo != _interimActiveKey)
+			keptKey = movedTo;
+
+		_answeredGeneration = generation;
 		_keepsActiveItem = false;
 		_isTextAnswerOutstanding = false;
 		_isBusy = false;
@@ -589,6 +698,7 @@ public sealed class QuickPickController : IDisposable
 
 		_busyDebouncer.Cancel();
 
+		_answeredGeneration = generation;
 		_keepsActiveItem = false;
 		_isTextAnswerOutstanding = false;
 		_isBusy = false;

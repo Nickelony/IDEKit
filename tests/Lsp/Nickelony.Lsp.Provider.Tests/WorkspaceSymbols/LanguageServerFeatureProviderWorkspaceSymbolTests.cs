@@ -564,6 +564,43 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 	}
 
 	[TestMethod]
+	public async Task StreamWorkspaceSymbolsAsync_ListsTheSymbolsTheServerStreamsAndTheOnesItAnswers()
+	{
+		var reported = new List<string>();
+
+		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider) = await StartAsync(client =>
+		{
+			client.WorkspaceSymbolHandler = (parameters, _) =>
+			{
+				string token = parameters.GetProperty("partialResultToken").GetString()!;
+
+				client.PartialResults.Stream(
+					token,
+					Json(new object[] { new { name = "streamed", kind = 12, location = new { uri = UriOf("a.test"), range = RangeOf(1, 0, 3) } } })
+				);
+
+				return Task.FromResult(Json(new object[] { new { name = "answered", kind = 12, location = new { uri = UriOf("b.test"), range = RangeOf(2, 0, 3) } } }));
+			};
+		});
+
+		using (client)
+		{
+			using (provider)
+			{
+				IReadOnlyList<WorkspaceSymbol> symbols = await provider.StreamWorkspaceSymbolsAsync(
+					new WorkspaceSymbolRequest("a"),
+					new SynchronousProgress(batch => reported.AddRange(batch.Select(symbol => symbol.Name))),
+					TestContext.CancellationToken
+				);
+
+				Assert.AreSequenceEqual(["streamed"], reported);
+				Assert.AreSequenceEqual(["streamed", "answered"], [.. symbols.Select(symbol => symbol.Name)]);
+				Assert.AreEqual(0, client.PartialResults.SubscriptionCount);
+			}
+		}
+	}
+
+	[TestMethod]
 	public async Task GetWorkspaceSymbolsAsync_CancelsTheRequestWithTheCallersToken()
 	{
 		CancellationToken observed = default;
@@ -1018,6 +1055,14 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 				await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.GetWorkspaceSymbolsAsync(null!, TestContext.CancellationToken));
 
 				await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+					provider.StreamWorkspaceSymbolsAsync(null!, new Progress<IReadOnlyList<WorkspaceSymbol>>(), TestContext.CancellationToken)
+				);
+
+				await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+					provider.StreamWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("a"), null!, TestContext.CancellationToken)
+				);
+
+				await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 					((IWorkspaceSymbolResolver)provider).ResolveAsync(null!, TestContext.CancellationToken)
 				);
 			}
@@ -1032,8 +1077,14 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 
 		Assert.IsInstanceOfType<IWorkspaceSymbolProvider>(provider);
 		Assert.IsInstanceOfType<IWorkspaceSymbolResolver>(provider);
+		Assert.IsInstanceOfType<IWorkspaceSymbolStreamingProvider>(provider);
 		Assert.IsTrue(typeof(IWorkspaceSymbolProvider).IsAssignableFrom(typeof(ILanguageServerFeatureProvider)));
 	}
 
 	public TestContext TestContext { get; set; } = null!;
+
+	private sealed class SynchronousProgress(Action<IReadOnlyList<WorkspaceSymbol>> record) : IProgress<IReadOnlyList<WorkspaceSymbol>>
+	{
+		public void Report(IReadOnlyList<WorkspaceSymbol> value) => record(value);
+	}
 }

@@ -172,6 +172,15 @@ public sealed class WorkspaceSymbolResponseTests
 	}
 
 	[TestMethod]
-	public void Params_SerializeTheQueryOnly() =>
+	public void Params_WithoutAToken_SerializeTheQueryOnly() =>
 		Assert.AreEqual("""{"query":"util"}""", JsonSerializer.Serialize(new WorkspaceSymbolParams("util")));
+
+	[TestMethod]
+	public void Params_WithAToken_SerializeThePartialResultToken()
+	{
+		Assert.AreEqual(
+			"""{"query":"util","partialResultToken":"symbols-1"}""",
+			JsonSerializer.Serialize(new WorkspaceSymbolParams("util", PartialResultToken: "symbols-1"))
+		);
+	}
 }

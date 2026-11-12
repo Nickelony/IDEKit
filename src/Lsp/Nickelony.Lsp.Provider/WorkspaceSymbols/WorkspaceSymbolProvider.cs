@@ -10,17 +10,38 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// A search starts a stopped server, as a request for a document does, and answers once the server has initialized. The start does not take the token
 /// of the search, because the next keystroke cancels that token and a server that needs seconds to start would never finish; the searches that arrive
-/// meanwhile share the one start. The wait is bounded by the request timeout, and a search that ends on the bound answers an empty list
-/// while the start goes on. The request is sent without a partial-result token, so the server answers the whole list in its response.
+/// meanwhile share the one start. The wait is bounded by the request timeout, and a search that ends on the bound answers an empty
+/// list while the start goes on. A search that reports its batches sends a partial-result token, so a server that streams answers the symbols
+/// in <c>$/progress</c> notifications and the request with an empty list, while a search that does not report sends no token, so the server answers
+/// the whole list in its response.
 /// </remarks>
 internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRunner requestRunner, ProviderLifecycleCoordinator lifecycle)
-	: IWorkspaceSymbolProvider,
+	: IWorkspaceSymbolStreamingProvider,
 		IWorkspaceSymbolResolver
 {
 	/// <inheritdoc/>
-	public async Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
+	public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
 		WorkspaceSymbolRequest request,
 		CancellationToken cancellationToken = default
+	)
+	{
+		return SearchAsync(request, progress: null, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	public Task<IReadOnlyList<WorkspaceSymbol>> StreamWorkspaceSymbolsAsync(
+		WorkspaceSymbolRequest request,
+		IProgress<IReadOnlyList<WorkspaceSymbol>> progress,
+		CancellationToken cancellationToken
+	)
+	{
+		return SearchAsync(request, progress, cancellationToken);
+	}
+
+	private async Task<IReadOnlyList<WorkspaceSymbol>> SearchAsync(
+		WorkspaceSymbolRequest request,
+		IProgress<IReadOnlyList<WorkspaceSymbol>>? progress,
+		CancellationToken cancellationToken
 	)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
@@ -37,11 +58,14 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 		// The generation that is active when the request goes out minted the data of the answer, even if the request is retried on a newer one.
 		long connectionGeneration = client.ConnectionGeneration;
 
+		using var streamed = new StreamedSymbolSet(progress);
+		string? token = streamed.Subscribe(client, handler: partial => streamed.Add(Parse(partial, connectionGeneration)));
+
 		(bool succeeded, WorkspaceSymbolResponse? response) = await requestRunner
 			.SendOutcomeAsync(
 				ServerRequest.Create(
 					LspMethodNames.WorkspaceSymbol,
-					new WorkspaceSymbolParams(request.Query),
+					new WorkspaceSymbolParams(request.Query, token),
 					LanguageServerClientExtensions.RequestWorkspaceSymbolsAsync
 				),
 
@@ -49,16 +73,21 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 			)
 			.ConfigureAwait(false);
 
-		return succeeded
-			? WorkspaceSymbolResponseParser.Parse(
-				response,
-				owner: this,
-				connectionGeneration,
-				logger: context.Logger,
-				authority: context.Options.FileUriAuthority,
-				maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
-			)
-			: [];
+		IReadOnlyList<WorkspaceSymbol> answered = succeeded ? Parse(response, connectionGeneration) : [];
+
+		return streamed.Complete(answered);
+	}
+
+	private IReadOnlyList<WorkspaceSymbol> Parse(WorkspaceSymbolResponse? response, long connectionGeneration)
+	{
+		return WorkspaceSymbolResponseParser.Parse(
+			response,
+			owner: this,
+			connectionGeneration,
+			logger: context.Logger,
+			authority: context.Options.FileUriAuthority,
+			maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
+		);
 	}
 
 	/// <inheritdoc/>

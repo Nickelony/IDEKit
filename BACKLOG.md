@@ -672,17 +672,6 @@ public, because the builder is in `LanguageFeatures.Controllers`, `DocumentSymbo
 An unknown identifier allocates a fresh instance per call; the equality-based design makes this harmless, but a parse-heavy provider could
 intern non-well-known results if profiling justifies it.
 
-### INTEL-32 - Streamed workspace symbol results
-**P3 · feature**
-
-The server answers `workspace/symbol` in its response alone, because the request carries no partial-result token, so a large workspace shows
-nothing until the list is complete.
-
-Handle `$/progress` of partial workspace symbols in the client, and let a provider report the symbols that arrived so far to the quick pick,
-which lists them before the final answer, through a sibling interface of `IWorkspaceSymbolProvider` that a provider opts into.
-
-Done when a fake server streams partial results that list before the final answer, and a live drive of both sample heads shows it.
-
 ### INTEL-52 - The remaining language features of LSP 3.17
 **P4 · feature · trigger-gated**
 

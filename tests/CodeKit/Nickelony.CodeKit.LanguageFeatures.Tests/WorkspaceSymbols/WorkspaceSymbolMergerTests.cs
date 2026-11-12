@@ -274,6 +274,120 @@ public sealed class WorkspaceSymbolMergerTests
 	}
 
 	[TestMethod]
+	public async Task MergeStreamingAsync_ReportsTheEntriesSoFarWithoutDuplicatesAndMergesWhatTheProvidersReturn()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		WorkspaceSymbol util = Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", line: 3);
+		WorkspaceSymbol other = Symbol("Other", DocumentSymbolKind.Class, "other.lua");
+
+		var first = new RecordingWorkspaceSymbolProvider(Symbol("Last", DocumentSymbolKind.Class, "last.lua")) { Gate = gate };
+		var second = new RecordingWorkspaceSymbolProvider { Gate = gate };
+		var reports = new List<string[]>();
+
+		Task<WorkspaceSymbolMergeResult> merging = new WorkspaceSymbolMerger([first, second]).MergeStreamingAsync(
+			new WorkspaceSymbolRequest("u"),
+			new SynchronousProgress(entries => reports.Add([.. entries.Select(entry => entry.Symbol.Name)])),
+			TestContext.CancellationToken
+		);
+
+		first.Progress!.Report([util]);
+		second.Progress!.Report([util, other]);
+		second.Progress!.Report([util]);
+
+		Assert.HasCount(2, reports);
+		Assert.AreSequenceEqual(["Util"], reports[0]);
+		Assert.AreSequenceEqual(["Util", "Other"], reports[1]);
+		Assert.IsFalse(merging.IsCompleted);
+
+		gate.SetResult(true);
+
+		Assert.AreSequenceEqual(["Last"], Names(await merging));
+	}
+
+	[TestMethod]
+	public async Task MergeStreamingAsync_ReportsTheProviderThatListedTheEntry()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var first = new RecordingWorkspaceSymbolProvider { Gate = gate };
+		var second = new RecordingWorkspaceSymbolProvider { Gate = gate };
+
+		IReadOnlyList<WorkspaceSymbolEntry>? latest = null;
+
+		Task<WorkspaceSymbolMergeResult> merging = new WorkspaceSymbolMerger([first, second]).MergeStreamingAsync(
+			new WorkspaceSymbolRequest("u"),
+			new SynchronousProgress(entries => latest = entries),
+			TestContext.CancellationToken
+		);
+
+		second.Progress!.Report([Symbol("Util", DocumentSymbolKind.Class, "util.lua")]);
+
+		Assert.AreSame(second, latest!.Single().Provider);
+
+		gate.SetResult(true);
+		await merging;
+	}
+
+	[TestMethod]
+	public async Task MergeStreamingAsync_AsksAProviderThatDoesNotStreamForTheWholeList()
+	{
+		var plain = new PlainProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
+		var streaming = new RecordingWorkspaceSymbolProvider(Symbol("Other", DocumentSymbolKind.Class, "other.lua"));
+		var reports = new List<string[]>();
+
+		WorkspaceSymbolMergeResult merged = await new WorkspaceSymbolMerger([plain, streaming]).MergeStreamingAsync(
+			new WorkspaceSymbolRequest("u"),
+			new SynchronousProgress(entries => reports.Add([.. entries.Select(entry => entry.Symbol.Name)])),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(1, plain.Calls);
+		Assert.AreEqual(1, streaming.StreamingQueryCount);
+		Assert.IsEmpty(reports);
+		Assert.AreSequenceEqual(["Util", "Other"], Names(merged));
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_AsksEveryProviderForTheWholeListWithoutTheStreamingMethod()
+	{
+		var provider = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
+
+		await MergeAsync(new WorkspaceSymbolMerger([provider]));
+
+		Assert.AreEqual(0, provider.StreamingQueryCount);
+	}
+
+	[TestMethod]
+	public async Task MergeStreamingAsync_AProviderThatThrows_CostsOnlyItsOwnSymbols()
+	{
+		var broken = new RecordingWorkspaceSymbolProvider { Failure = new InvalidOperationException("The server fell over.") };
+		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
+
+		WorkspaceSymbolMergeResult merged = await new WorkspaceSymbolMerger([broken, healthy]).MergeStreamingAsync(
+			new WorkspaceSymbolRequest("u"),
+			new SynchronousProgress(_ => { }),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreSequenceEqual(["Util"], Names(merged));
+		Assert.HasCount(1, merged.Faults);
+	}
+
+	[TestMethod]
+	public async Task MergeStreamingAsync_RejectsNullArguments()
+	{
+		var merger = new WorkspaceSymbolMerger([]);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			merger.MergeStreamingAsync(null!, new SynchronousProgress(_ => { }), TestContext.CancellationToken)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			merger.MergeStreamingAsync(new WorkspaceSymbolRequest("u"), null!, TestContext.CancellationToken)
+		);
+	}
+
+	[TestMethod]
 	public async Task GetWorkspaceSymbolsAsync_AnswersTheMergedSymbolsInProviderOrder()
 	{
 		var first = new RecordingWorkspaceSymbolProvider(
@@ -359,6 +473,25 @@ public sealed class WorkspaceSymbolMergerTests
 	}
 
 	public TestContext TestContext { get; set; } = null!;
+
+	private sealed class SynchronousProgress(Action<IReadOnlyList<WorkspaceSymbolEntry>> record) : IProgress<IReadOnlyList<WorkspaceSymbolEntry>>
+	{
+		public void Report(IReadOnlyList<WorkspaceSymbolEntry> value) => record(value);
+	}
+
+	private sealed class PlainProvider(params WorkspaceSymbol[] symbols) : IWorkspaceSymbolProvider
+	{
+		public int Calls { get; private set; }
+
+		public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
+			WorkspaceSymbolRequest request,
+			CancellationToken cancellationToken = default
+		)
+		{
+			Calls++;
+			return Task.FromResult<IReadOnlyList<WorkspaceSymbol>>(symbols);
+		}
+	}
 
 	private sealed class NullAnsweringProvider : IWorkspaceSymbolProvider
 	{

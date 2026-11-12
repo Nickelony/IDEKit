@@ -17,6 +17,7 @@ public sealed record WorkspaceSymbolQuickPickOptions
 
 	private TimeSpan _queryDebounceDelay = TimeSpan.FromMilliseconds(200.0);
 	private TimeSpan _loadingWait = TimeSpan.FromSeconds(30.0);
+	private TimeSpan _interimInterval = TimeSpan.FromMilliseconds(100.0);
 
 	private string _name = "Go to symbol in workspace";
 	private string _placeholder = "Type the name of a symbol to open";
@@ -77,6 +78,21 @@ public sealed record WorkspaceSymbolQuickPickOptions
 	{
 		get => _loadingWait;
 		init => _loadingWait = NumericValidation.NonNegative(value, nameof(LoadingWait));
+	}
+
+	/// <summary>
+	/// How often the mode lists the symbols that a streaming provider reports before it answers; the default is 100 milliseconds, and zero lists
+	/// each report at once.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
+	/// <remarks>
+	/// A server may report a symbol at a time, and each listing builds a row for every symbol that arrived, so the mode lists the newest state
+	/// once for each interval. The answer of the query replaces the interim list, whatever the interval.
+	/// </remarks>
+	public TimeSpan InterimInterval
+	{
+		get => _interimInterval;
+		init => _interimInterval = NumericValidation.NonNegative(value, nameof(InterimInterval));
 	}
 
 	/// <summary>The name of the mode, which the list of modes shows; the default is "Go to symbol in workspace".</summary>

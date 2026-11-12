@@ -85,18 +85,26 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 		IReadOnlyList<IWorkspaceSymbolProvider> providers = _getProviders();
 		var merger = new WorkspaceSymbolMerger(providers, _options.DocumentIdentity.Comparer);
 
+		var matcher = new SymbolQueryMatcher(request.Query);
+
+		// The symbols that streaming providers report list while the answer is pending. The merged answer replaces them, and the quick pick
+		// ignores a listing that arrives after it.
+		using InterimForwarder? progress = request.ReportInterimItems is { } report
+			? new InterimForwarder(_options.InterimInterval, entries => report(CreateItems(entries, matcher)))
+			: null;
+
 		// The wait resumes on the dispatcher thread, so the failures below reach the host there, one after another and in the order of the providers.
-		WorkspaceSymbolMergeResult merged = await merger.MergeAsync(new WorkspaceSymbolRequest(name), cancellationToken).ConfigureAwait(true);
+		WorkspaceSymbolMergeResult merged = await MergeAsync(merger, name, progress, cancellationToken).ConfigureAwait(true);
 
 		// A server that loads its projects answers an empty list, so a search that found nothing waits for the load and asks again instead of
 		// showing that no symbol matches. The query stays pending meanwhile, which the quick pick shows as its busy state.
 		if (merged.Entries.Count == 0 && await WaitForLoadingAsync(providers, cancellationToken).ConfigureAwait(true))
-			merged = await merger.MergeAsync(new WorkspaceSymbolRequest(name), cancellationToken).ConfigureAwait(true);
+			merged = await MergeAsync(merger, name, progress, cancellationToken).ConfigureAwait(true);
 
 		foreach (Exception fault in merged.Faults)
 			_reportFault?.Invoke(fault);
 
-		return CreateItems(merged.Entries, new SymbolQueryMatcher(request.Query));
+		return CreateItems(merged.Entries, matcher);
 	}
 
 	/// <inheritdoc/>
@@ -162,6 +170,88 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 		}
 
 		return true;
+	}
+
+	private static Task<WorkspaceSymbolMergeResult> MergeAsync(
+		WorkspaceSymbolMerger merger,
+		string name,
+		IProgress<IReadOnlyList<WorkspaceSymbolEntry>>? progress,
+		CancellationToken cancellationToken
+	)
+	{
+		var request = new WorkspaceSymbolRequest(name);
+
+		return progress is null
+			? merger.MergeAsync(request, cancellationToken)
+			: merger.MergeStreamingAsync(request, progress, cancellationToken);
+	}
+
+	// Lists the newest entries once for each interval, on a pool thread, where Progress<T> would post to the synchronization context of the creating
+	// thread. A report with an interval of zero lists at once, on the thread of the provider.
+	private sealed class InterimForwarder(TimeSpan interval, Action<IReadOnlyList<WorkspaceSymbolEntry>> list)
+		: IProgress<IReadOnlyList<WorkspaceSymbolEntry>>,
+			IDisposable
+	{
+		private readonly object _sync = new();
+
+		private IReadOnlyList<WorkspaceSymbolEntry>? _latest;
+		private Timer? _timer;
+		private bool _isDisposed;
+
+		public void Report(IReadOnlyList<WorkspaceSymbolEntry> value)
+		{
+			if (interval == TimeSpan.Zero)
+			{
+				list(value);
+				return;
+			}
+
+			lock (_sync)
+			{
+				if (_isDisposed)
+					return;
+
+				_latest = value;
+				_timer ??= new Timer(callback: _ => Flush(), state: null, dueTime: interval, period: Timeout.InfiniteTimeSpan);
+			}
+		}
+
+		public void Dispose()
+		{
+			lock (_sync)
+			{
+				_isDisposed = true;
+				_latest = null;
+
+				_timer?.Dispose();
+				_timer = null;
+			}
+		}
+
+		private void Flush()
+		{
+			IReadOnlyList<WorkspaceSymbolEntry>? entries;
+
+			lock (_sync)
+			{
+				entries = _latest;
+				_latest = null;
+				_timer?.Dispose();
+				_timer = null;
+			}
+
+			if (entries is null)
+				return;
+
+			try
+			{
+				list(entries);
+			}
+			catch (Exception)
+			{
+				// The answer lists the same entries and reports the failure on the dispatcher thread, which this pool thread is not.
+			}
+		}
 	}
 
 	private List<QuickPickItem> CreateItems(IReadOnlyList<WorkspaceSymbolEntry> entries, SymbolQueryMatcher matcher)

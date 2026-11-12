@@ -509,7 +509,7 @@ public sealed class ClientRpcTargetTests
 
 		Assert.IsNull(fixture.Target.CreateWorkDoneProgress(payload.RootElement));
 		fixture.Target.TelemetryEvent(payload.RootElement);
-		fixture.Target.Progress(null);
+		fixture.Target.Progress(payload.RootElement);
 		fixture.Target.Hello(payload.RootElement);
 
 		Assert.HasCount(4, fixture.Logger.Logs);

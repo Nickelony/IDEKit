@@ -1361,12 +1361,10 @@ Nickelony.Lsp.Protocol.WorkspaceSymbolLocationPayload.Uri.init -> void
 Nickelony.Lsp.Protocol.WorkspaceSymbolLocationPayload.WorkspaceSymbolLocationPayload() -> void
 Nickelony.Lsp.Protocol.WorkspaceSymbolLocationPayload.WorkspaceSymbolLocationPayload(string? Uri, Nickelony.Lsp.Protocol.RangePayload? Range) -> void
 Nickelony.Lsp.Protocol.WorkspaceSymbolParams
-Nickelony.Lsp.Protocol.WorkspaceSymbolParams.Deconstruct(out string! Query) -> void
 Nickelony.Lsp.Protocol.WorkspaceSymbolParams.Equals(Nickelony.Lsp.Protocol.WorkspaceSymbolParams other) -> bool
 Nickelony.Lsp.Protocol.WorkspaceSymbolParams.Query.get -> string!
 Nickelony.Lsp.Protocol.WorkspaceSymbolParams.Query.init -> void
 Nickelony.Lsp.Protocol.WorkspaceSymbolParams.WorkspaceSymbolParams() -> void
-Nickelony.Lsp.Protocol.WorkspaceSymbolParams.WorkspaceSymbolParams(string! Query) -> void
 Nickelony.Lsp.Protocol.WorkspaceSymbolPayload
 Nickelony.Lsp.Protocol.WorkspaceSymbolPayload.<Clone>$() -> Nickelony.Lsp.Protocol.WorkspaceSymbolPayload!
 Nickelony.Lsp.Protocol.WorkspaceSymbolPayload.ContainerName.get -> string?
@@ -2569,3 +2567,7 @@ static Nickelony.Lsp.Protocol.InlineCompletionParams.operator ==(Nickelony.Lsp.P
 ~override Nickelony.Lsp.Protocol.InlineCompletionContextPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.InlineCompletionParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.InlineCompletionParams.ToString() -> string
+Nickelony.Lsp.Protocol.WorkspaceSymbolParams.Deconstruct(out string! Query, out string? PartialResultToken) -> void
+Nickelony.Lsp.Protocol.WorkspaceSymbolParams.PartialResultToken.get -> string?
+Nickelony.Lsp.Protocol.WorkspaceSymbolParams.PartialResultToken.init -> void
+Nickelony.Lsp.Protocol.WorkspaceSymbolParams.WorkspaceSymbolParams(string! Query, string? PartialResultToken = null) -> void

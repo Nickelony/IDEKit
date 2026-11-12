@@ -592,14 +592,24 @@ internal sealed class ClientRpcTarget
 	}
 
 	/// <summary>Hands a work-done progress report to the progress hook, and ignores any other progress notification.</summary>
-	/// <param name="parameters">The progress parameters, or <see langword="null"/> when the notification carries no work-done report.</param>
+	/// <param name="parameters">The progress parameters: a token and the value the notification carries.</param>
 	/// <remarks>
-	/// A notification whose value is not a <c>begin</c>, <c>report</c> or <c>end</c> report, such as a partial result, is logged at debug level
-	/// and not surfaced. A hook that throws is logged.
+	/// A notification of a token that a host subscribed to is a partial result, which the connection delivered
+	/// to the subscriber when it read the frame, so this method does nothing for it. Any other notification whose value is not a <c>begin</c>,
+	/// <c>report</c> or <c>end</c> report is logged at debug level and not surfaced. A hook that throws is logged.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.Progress, UseSingleObjectParameterDeserialization = true)]
-	public void Progress(ProgressParams? parameters)
+	public void Progress(JsonElement parameters)
 	{
+		if (
+			JsonElementReader.TryGetProperty(parameters, "token", out JsonElement tokenElement)
+			&& TolerantSystemTextJsonFormatter.ReadProgressToken(tokenElement) is { } token
+			&& _serverMessageRouter.PartialResults.IsSubscribed(token)
+		)
+		{
+			return;
+		}
+
 		if (_hooks.Progress is not { } hook)
 		{
 			LogIgnoredUnsupportedServerMessage(LspMethodNames.Progress, "this client has no progress hook");
@@ -609,13 +619,28 @@ internal sealed class ClientRpcTarget
 		if (!CanAcceptMessage(LspMethodNames.Progress))
 			return;
 
-		if (parameters is null)
+		if (ReadWorkDone(parameters) is not { } workDone)
 		{
 			LogIgnoredUnsupportedServerMessage(LspMethodNames.Progress, "the notification carries no work-done progress report");
 			return;
 		}
 
-		CallbackContainment.TryRun(() => hook(parameters), exception => LogHookFailure(LspMethodNames.Progress, exception));
+		CallbackContainment.TryRun(() => hook(workDone), exception => LogHookFailure(LspMethodNames.Progress, exception));
+	}
+
+	private static ProgressParams? ReadWorkDone(JsonElement parameters)
+	{
+		if (parameters.ValueKind != JsonValueKind.Object)
+			return null;
+
+		try
+		{
+			return parameters.Deserialize<ProgressParams>(LspSerialization.ForPayloads());
+		}
+		catch (JsonException)
+		{
+			return null;
+		}
 	}
 
 	/// <summary>Ignores nonstandard hello notifications that some language servers emit during startup.</summary>

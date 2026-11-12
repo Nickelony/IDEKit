@@ -63,7 +63,12 @@ internal sealed class ServerMessageSubscriberSet
 			handler => handler(eventSender, EventArgs.Empty),
 			exception => logger.LogWarning(exception, "Negotiated capabilities handler threw; later subscribers will still be notified.")
 		);
+
+		PartialResults = new PartialResultTracker(logger);
 	}
+
+	/// <summary>The subscribers of the partial results that the server streams under a token, which the handlers receive inline.</summary>
+	internal PartialResultTracker PartialResults { get; }
 
 	/// <summary>Whether every subscription has finished draining.</summary>
 	/// <remarks>

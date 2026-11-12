@@ -26,6 +26,7 @@
 		<Compile Include="..\TestSupport\DiagnosticMappingTestHelpers.cs" Link="TestSupport\DiagnosticMappingTestHelpers.cs" />
 		<Compile Include="..\..\TestSupport\TestPaths.cs" Link="TestSupport\TestPaths.cs" />
 		<Compile Include="..\TestSupport\FakeCoalescingSignalDelivery.cs" Link="TestSupport\FakeCoalescingSignalDelivery.cs" />
+		<Compile Include="..\TestSupport\FakePartialResults.cs" Link="TestSupport\FakePartialResults.cs" />
 		<Compile Include="..\TestSupport\FakeStatefulLanguageServerClient.cs" Link="TestSupport\FakeStatefulLanguageServerClient.cs" />
 	</ItemGroup>
 

@@ -388,6 +388,8 @@ public sealed class LanguageServerClientExtensionsTests
 
 		public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+		public IDisposable SubscribePartialResults<TResult>(string token, Action<TResult> handler) => throw new NotSupportedException();
+
 		public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken) => throw new NotSupportedException();
 
 		public event EventHandler<DiagnosticsPublishedEventArgs>? DiagnosticsPublished

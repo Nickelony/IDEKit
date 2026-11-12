@@ -190,6 +190,21 @@ Disposal completes the server-message dispatcher and then the diagnostics coales
 queued, and then completes the subscriber sets, which drops the deliveries that have not started. A handler
 that already started runs to completion, and a server message that arrives after completion is dropped.
 
+### Partial results
+
+`PartialResultTracker` keeps one subscriber per partial-result token, and the subscriber set owns it. The
+subscribers of the events drain on background work items, but a partial result is delivered inline, because
+StreamJsonRpc can complete a request before the handler of an earlier notification ran, so a queued delivery
+could reach its handler after the response completed the request.
+
+- `TolerantSystemTextJsonFormatter` decodes the messages in the order the server sent them, on the thread that reads
+  the connection. It hands the token and the value of each `$/progress` notification to the delivery that
+  `ConnectionSessionFactory` gives it, which drops the value for a generation that has stopped accepting server messages.
+- `ClientRpcTarget.Progress` then does nothing for a token that has a subscriber, so the progress hook never receives
+  a partial result.
+- A handler that throws is logged and a value that does not read as the subscription's type is dropped, so one value
+  costs one value.
+
 ## `ProtocolSender`
 
 `ProtocolSender` owns request/notification dispatch to the active session.

@@ -23,6 +23,7 @@ public sealed partial class LanguageServerFeatureProvider
 		ISignatureHelpTriggerCharacters,
 		ICodeActionResolver,
 		ICodeActionCommandRunner,
+		IWorkspaceSymbolStreamingProvider,
 		IWorkspaceSymbolResolver,
 		IWorkspaceSymbolReadiness,
 		IDocumentLinkResolver,
@@ -404,7 +405,8 @@ public sealed partial class LanguageServerFeatureProvider
 	/// the wait is bounded by <see cref="LanguageServerFeatureProviderOptions.RequestTimeout"/> and an empty
 	/// list ends it, while the start goes on. The start does not take <paramref name="cancellationToken"/>, so a newer search that cancels the older
 	/// one does not cancel the start. The provider sends no partial-result token, so the server answers the whole list, and it drops a symbol
-	/// whose URI no document can have. The server filters by the query.
+	/// whose URI no document can have. The server filters by the query. A host that lists the symbols while the server is still answering asks
+	/// through <see cref="IWorkspaceSymbolStreamingProvider"/> instead.
 	/// </para>
 	/// <para>
 	/// A host that searches several servers asks each provider and merges the answers, because one provider serves one server.
@@ -417,6 +419,31 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.WorkspaceSymbols.GetWorkspaceSymbolsAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// <para>
+	/// The provider sends a partial-result token with <c>workspace/symbol</c>, and a server that streams answers in <c>$/progress</c> notifications
+	/// that the provider reports batch by batch, whatever the server advertised, because the protocol has no capability for partial results.
+	/// The provider reports a batch only after it dropped the symbols whose URI no document can have, and it returns the batches followed
+	/// by the symbols of the response, which a server that streams leaves empty.
+	/// </para>
+	/// <para>
+	/// A server that ignores the token answers the whole list in its response, and the provider reports nothing. A batch that arrives
+	/// after the response is dropped. The rest is as <see cref="GetWorkspaceSymbolsAsync(WorkspaceSymbolRequest, CancellationToken)"/> says.
+	/// </para>
+	/// </remarks>
+	public Task<IReadOnlyList<WorkspaceSymbol>> StreamWorkspaceSymbolsAsync(
+		WorkspaceSymbolRequest request,
+		IProgress<IReadOnlyList<WorkspaceSymbol>> progress,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(progress);
+
+		return Composition.WorkspaceSymbols.StreamWorkspaceSymbolsAsync(request, progress, cancellationToken);
 	}
 
 	/// <inheritdoc/>

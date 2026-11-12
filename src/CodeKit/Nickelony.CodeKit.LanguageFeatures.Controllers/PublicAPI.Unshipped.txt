@@ -1260,3 +1260,5 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCo
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.LoadingWait.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.LoadingWait.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.InitialActiveKey.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.InterimInterval.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.InterimInterval.init -> void

@@ -185,7 +185,9 @@ the work to interpret them.
 The Roslyn language server answers `workspace/symbol` with ranges, so it advertises no `workspaceSymbol/resolve` and
 a host resolves nothing. It searches the files of the loaded projects, opened or not. Its container name is a
 description such as `in Widget (project Probe (net8.0))`, not the name of the containing symbol, and an empty query
-lists nothing.
+lists nothing. It streams the symbols under the partial-result token that a [streaming
+search](LanguageFeaturesGuide.md#workspace-symbols) sends, in `$/progress` notifications that carry one symbol each,
+and answers the request with an empty list.
 
 ## Project-load progress
 

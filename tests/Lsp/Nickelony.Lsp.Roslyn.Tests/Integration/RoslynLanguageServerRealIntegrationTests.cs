@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using EditorDiagnosticSeverity = Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
@@ -95,6 +96,51 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 	}
 
 	[TestMethod]
+	public async Task Provider_WithRealRoslynLanguageServer_ListsTheWorkspaceSymbolsOfTheProjectThroughTheStreamingSearch()
+	{
+		using var session = new RealRoslynLanguageServerTestSession();
+		using var logger = new RecordingLogger();
+
+		const int ClassCount = 600;
+
+		string source = string.Concat(Enumerable.Range(0, ClassCount).Select(index => $"class Widget{index:D4}\r\n{{\r\n    int Value{index:D4};\r\n}}\r\n"));
+		string filePath = session.WriteSource(source);
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
+			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			serverExecutablePath: session.ExecutablePath,
+			logger: logger
+		);
+
+		provider.OpenDocument(TestDocumentUris.Of(filePath), source);
+
+		var reports = new List<int>();
+
+		IReadOnlyList<WorkspaceSymbol> symbols = await TestPolling.WaitForAsync(
+			action: async () =>
+			{
+				reports.Clear();
+
+				return await provider.StreamWorkspaceSymbolsAsync(
+					new WorkspaceSymbolRequest("Widget"),
+					new SynchronousProgress(batch => reports.Add(batch.Count)),
+					CancellationToken.None
+				);
+			},
+
+			isSatisfied: listed => listed.Count >= ClassCount,
+			timeout: s_diagnosticsTimeout,
+			failureMessage: "Expected the project to load and the server to list the classes of the project.",
+			describeLastResult: listed => $"Listed {listed.Count} symbols in batches of [{string.Join(", ", reports)}]." + Environment.NewLine + string.Join(Environment.NewLine, logger.Logs)
+		);
+
+		// Roslyn streams the symbols under the token and answers the request with an empty list, so the symbols it reported are the symbols returned.
+		Assert.IsNotEmpty(reports);
+		Assert.AreEqual(symbols.Count, reports.Sum());
+	}
+
+	[TestMethod]
 	[DataRow('\u0085', DisplayName = "Next line")]
 	[DataRow('\u2028', DisplayName = "Line separator")]
 	[DataRow('\u2029', DisplayName = "Paragraph separator")]
@@ -139,6 +185,11 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 			+ "Provider log:"
 			+ Environment.NewLine
 			+ string.Join(Environment.NewLine, logger.Logs);
+	}
+
+	private sealed class SynchronousProgress(Action<IReadOnlyList<WorkspaceSymbol>> record) : IProgress<IReadOnlyList<WorkspaceSymbol>>
+	{
+		public void Report(IReadOnlyList<WorkspaceSymbol> value) => record(value);
 	}
 
 	private sealed class RealRoslynLanguageServerTestSession : IDisposable

@@ -53,9 +53,6 @@ public sealed class ClientRpcTargetHooksTests
 		}
 	}
 
-	private static ProgressParams? ReadProgress(string json) =>
-		JsonSerializer.Deserialize<ProgressParams>(json, LspSerialization.ForMessages(NullLogger.Instance));
-
 	private static JsonElement Parse(string json)
 	{
 		using var document = JsonDocument.Parse(json);
@@ -421,10 +418,10 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(new LanguageServerClientHooks { Progress = received.Add });
 
 		fixture.Target.Progress(
-			ReadProgress("""{ "token": "load-1", "value": { "kind": "begin", "title": "Loading", "message": "a.csproj", "percentage": 10 } }""")
+			Parse("""{ "token": "load-1", "value": { "kind": "begin", "title": "Loading", "message": "a.csproj", "percentage": 10 } }""")
 		);
 
-		fixture.Target.Progress(ReadProgress("""{ "token": 7, "value": { "kind": "end" } }"""));
+		fixture.Target.Progress(Parse("""{ "token": 7, "value": { "kind": "end" } }"""));
 
 		Assert.HasCount(2, received);
 		Assert.AreEqual("load-1", received[0].Token);
@@ -439,11 +436,42 @@ public sealed class ClientRpcTargetHooksTests
 		int calls = 0;
 		using var fixture = new TestHost(new LanguageServerClientHooks { Progress = _ => calls++ });
 
-		fixture.Target.Progress(ReadProgress("""{ "token": "partial", "value": [1, 2, 3] }"""));
-		fixture.Target.Progress(ReadProgress("""{ "token": "x", "value": { "kind": "unknown" } }"""));
-		fixture.Target.Progress(ReadProgress("""{ "value": { "kind": "begin" } }"""));
+		fixture.Target.Progress(Parse("""{ "token": "partial", "value": [1, 2, 3] }"""));
+		fixture.Target.Progress(Parse("""{ "token": "x", "value": { "kind": "unknown" } }"""));
+		fixture.Target.Progress(Parse("""{ "value": { "kind": "begin" } }"""));
 
 		Assert.AreEqual(0, calls);
+	}
+
+	[TestMethod]
+	public void Progress_ForATokenWithASubscriber_LeavesThePartialResultToTheConnection()
+	{
+		int hookCalls = 0;
+		using var fixture = new TestHost(new LanguageServerClientHooks { Progress = _ => hookCalls++ });
+
+		using IDisposable subscription = fixture.Host.Subscribers.PartialResults.Subscribe<JsonElement>("both", _ => { });
+
+		fixture.Target.Progress(Parse("""{ "token": "both", "value": { "kind": "report" } }"""));
+
+		Assert.AreEqual(0, hookCalls);
+		Assert.IsEmpty(fixture.Logger.Logs);
+
+		fixture.Target.Progress(Parse("""{ "token": "other", "value": { "kind": "report" } }"""));
+
+		Assert.AreEqual(1, hookCalls);
+	}
+
+	[TestMethod]
+	public void Progress_ForAnIntegerTokenThatTheSubscriberSpelledAsAString_LeavesThePartialResultToTheConnection()
+	{
+		int hookCalls = 0;
+		using var fixture = new TestHost(new LanguageServerClientHooks { Progress = _ => hookCalls++ });
+
+		using IDisposable subscription = fixture.Host.Subscribers.PartialResults.Subscribe<JsonElement>("17", _ => { });
+
+		fixture.Target.Progress(Parse("""{ "token": 17, "value": { "kind": "report" } }"""));
+
+		Assert.AreEqual(0, hookCalls);
 	}
 
 	[TestMethod]
@@ -451,7 +479,7 @@ public sealed class ClientRpcTargetHooksTests
 	{
 		using var fixture = new TestHost();
 
-		fixture.Target.Progress(ReadProgress("""{ "token": "x", "value": { "kind": "begin" } }"""));
+		fixture.Target.Progress(Parse("""{ "token": "x", "value": { "kind": "begin" } }"""));
 
 		Assert.Contains(
 			static log => log.StartsWith("Debug|", StringComparison.Ordinal) && log.Contains("$/progress", StringComparison.Ordinal),
@@ -604,7 +632,7 @@ public sealed class ClientRpcTargetHooksTests
 	{
 		using var fixture = new TestHost(new LanguageServerClientHooks { Progress = _ => throw new InvalidOperationException("hook fault") });
 
-		fixture.Target.Progress(ReadProgress("""{ "token": "x", "value": { "kind": "begin" } }"""));
+		fixture.Target.Progress(Parse("""{ "token": "x", "value": { "kind": "begin" } }"""));
 
 		Assert.Contains(
 			static log =>

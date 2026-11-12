@@ -145,10 +145,14 @@ internal sealed class ConnectionSessionFactory
 		Action<ServerOutputLimitException>? limitExceeded = null
 	)
 	{
-		// The formatter sees the encoded form of every message, so it feeds the tracker of the hang report.
+		// The formatter sees the encoded form of every message, so it feeds the tracker of the hang report. It also reads the messages in the order the
+		// server sent them, so it hands the partial results to their subscribers before the response that follows them.
 		var formatter = new TolerantSystemTextJsonFormatter
 		{
 			JsonSerializerOptions = _serializerOptions.Value,
+
+			PartialResultDelivery = (token, value) =>
+				_context.CanAcceptServerMessagesForGeneration(connectionGeneration) && _serverMessageRouter.PartialResults.TryDeliver(token, value),
 
 			WireTraffic = _hangReport.RecentMessagesPerDirection > 0
 				? new WireTrafficTracker(options: _hangReport, maxLoggedTextCharacters: _context.ServerOutput.MaxLoggedTextCharacters, connectionGeneration, timeProvider: TimeProvider.System, logger: _logger)

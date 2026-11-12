@@ -611,6 +611,16 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	public Task PushSettingsAsync(CancellationToken cancellationToken) =>
 		SendNotificationAsync(LspMethodNames.DidChangeConfiguration, new DidChangeConfigurationParams(PushedSettings), cancellationToken);
 
+	/// <summary>The partial-result subscriptions of the client; a test streams a value to a token through <see cref="PartialResults"/>.</summary>
+	public FakePartialResults PartialResults { get; } = new();
+
+	/// <inheritdoc/>
+	public IDisposable SubscribePartialResults<TResult>(string token, Action<TResult> handler)
+	{
+		ObjectDisposedException.ThrowIf(IsDisposed, this);
+		return PartialResults.Subscribe(token, handler);
+	}
+
 	/// <inheritdoc/>
 	public async Task<TResult> SendRequestAsync<TResult>(string method, object parameters, CancellationToken cancellationToken)
 	{

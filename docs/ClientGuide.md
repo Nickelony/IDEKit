@@ -311,6 +311,28 @@ entries and their nested values stay shared and read-only.
 The threading, marshaling, and disposal rules for event delivery are in the
 [consumer integration guide](ConsumerIntegration.md#using-the-client-directly).
 
+### Partial results
+
+A server that supports partial results answers a request in `$/progress` notifications before its response, under the
+`partialResultToken` the request carried, and the response is then empty. `SubscribePartialResults<TResult>(token, handler)`
+hands each value to the handler as `TResult`, and disposing the returned handle ends the subscription:
+
+```csharp
+using IDisposable subscription = client.SubscribePartialResults<WorkspaceSymbolResponse>(token, batch => received.Add(batch));
+
+WorkspaceSymbolResponse? response = await client.RequestWorkspaceSymbolsAsync(new WorkspaceSymbolParams(query, token), cancellationToken);
+```
+
+- **Subscribe before the request goes out**, so no value is missed, and give each request a token of its own. A token
+  that already has a subscriber throws.
+- **The handler runs on the thread that reads the connection**, before the client reads the next message, so it returns
+  promptly. The handlers of a request have every value that the server sent before its response when the response
+  completes the request.
+- **A server that ignores the token** answers the whole result in its response and sends no notification.
+- **A value that does not read as `TResult`**, and a handler that throws, are logged and cost that value only.
+- **A notification of a token that has a subscriber** never reaches the [`Progress` hook](#host-hooks). One whose token
+  has none goes to the hook if it is a work-done report, and is ignored otherwise.
+
 ## Host hooks
 
 A `LanguageServerClientHooks` object, passed to the `LanguageServerClient` constructor before the options, holds the
@@ -360,8 +382,8 @@ await using var client = new LanguageServerClient(
   `ShowMessage` or `ShowMessageRequest` message, and the server hears the reason of an unset `ApplyWorkspaceEdit`
   hook, not the exception text. A message from a connection generation that does not accept server messages is
   dropped.
-- A `$/progress` notification whose value is not a `begin`, `report` or `end` report, such as a partial result,
-  does not reach the hook.
+- A `$/progress` notification whose value is not a `begin`, `report` or `end` report, such as a
+  [partial result](#partial-results), does not reach the hook.
 - The provider framework offers the same hooks as shared models in `LanguageServerFeatureProviderHooks`, so a
   host that drives a provider never sees the wire types.
 

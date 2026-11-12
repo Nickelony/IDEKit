@@ -244,6 +244,13 @@ thread that created the controller.
 - **A late accept does nothing.** A call that waited across the end of its session accepts nothing, even in a
   session that opened since.
 - **A slow query reports `IsBusy`.** The state turns busy after `BusyDelay`, so a fast provider shows no flicker.
+- **A provider can list items before its answer.** `QuickPickRequest.ReportInterimItems` takes all the items known so far,
+  from any thread, and the controller ranks and lists them like the answer.
+  - Each call replaces the interim list of the earlier calls, and an empty list changes nothing.
+  - A call after the answer applied, or for a query that a newer text superseded, is ignored.
+  - The first interim list of a session starts on `InitialActiveKey`, and a later one keeps the active item. The
+    answer starts on its first item unless the user moved off the item that the interim list made active.
+  - `AcceptAsync` still waits for the answer, so an accept never takes an item of the interim list.
 - **Failures stay inside.** A provider, a store or a handler that throws is passed to the fault callback of the
   constructor, and the controller goes on.
 - **`Dispose` may come from any thread.**
@@ -587,6 +594,12 @@ callback of the files mode, whose doc names the threads it runs on.
   keystroke. The
   [`LoadingWait`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs)
   option bounds the wait, and a provider without the interface is asked once.
+- **A server that streams.** A provider that also implements `IWorkspaceSymbolStreamingProvider`, as the language-server
+  provider does, reports the symbols that arrive before the server answers. The mode lists them through
+  `QuickPickRequest.ReportInterimItems`, without a duplicate and in arrival order, and the answer replaces the list.
+  A server may report one symbol at a time, so the mode lists the newest state once for each
+  [`InterimInterval`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs),
+  and zero lists each report. A provider that does not stream lists in its answer only.
 - **The failures.** A provider that throws costs its own symbols. After all providers answered, the failures of the
   listing reach `reportFault` one after another, in the order of the providers, on the dispatcher thread.
 - **The cancellation.** Every request carries the token of the query, so a newer query cancels the requests of the

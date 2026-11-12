@@ -263,6 +263,31 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </remarks>
 	Task PushSettingsAsync(CancellationToken cancellationToken);
 
+	/// <summary>Subscribes a handler to the partial results that the server streams under a token in <c>$/progress</c> notifications.</summary>
+	/// <typeparam name="TResult">
+	/// The type that each partial result reads as, such as the response type of the request that carried the token.
+	/// </typeparam>
+	/// <param name="token">The partial-result token that the request carries. Subscribe before the request goes out, so no result is missed.</param>
+	/// <param name="handler">Receives each partial result, in the order the server sent them.</param>
+	/// <returns>A handle whose disposal ends the subscription; dispose it when the request ends.</returns>
+	/// <exception cref="ArgumentException"><paramref name="token"/> is empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="token"/> or <paramref name="handler"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">A subscription of the token is still active.</exception>
+	/// <exception cref="ObjectDisposedException">The client was already disposed before the call started.</exception>
+	/// <remarks>
+	/// <para>
+	/// The handler runs inline on the thread that reads the server's messages, so it returns promptly and a later server message
+	/// waits for it. The client reads a message before the next one, so the handler has every partial result that the server sent before its response
+	/// when that response completes the request. A handler that throws is logged, and a value that does not read as <typeparamref name="TResult"/>
+	/// is logged and dropped. A notification of a token without a subscriber is ignored, as the client ignores a progress report without a hook.
+	/// </para>
+	/// <para>
+	/// A server that streams partial results answers the request with an empty result, so the caller combines what the handler received
+	/// with the response. A server that ignores the token answers the whole result in the response and sends no notification.
+	/// </para>
+	/// </remarks>
+	IDisposable SubscribePartialResults<TResult>(string token, Action<TResult> handler);
+
 	/// <summary>Sends a JSON-RPC request to the language server and waits for a typed response payload.</summary>
 	/// <typeparam name="TResult">The typed response payload to deserialize.</typeparam>
 	/// <param name="method">The LSP method name.</param>

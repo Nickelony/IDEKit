@@ -3,7 +3,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Routes the diagnostics payloads and refresh requests that the server sends to the subscribers of <see cref="ILanguageServerClient"/>.
+/// Routes the diagnostics payloads, refresh requests and partial results that the server sends to the subscribers
+/// of <see cref="ILanguageServerClient"/>.
 /// </summary>
 /// <remarks>
 /// Diagnostics flow through the diagnostics coalescer,
@@ -64,6 +65,9 @@ internal sealed class ServerMessageRouter
 
 	/// <summary>The dispatcher that delivers refresh requests and diagnostics to the subscribers.</summary>
 	internal ServerMessageDispatcher ServerMessageDispatcher { get; }
+
+	/// <summary>The subscribers of the partial results that the server streams under a token.</summary>
+	internal PartialResultTracker PartialResults => _subscribers.PartialResults;
 
 	/// <summary>The tracked background server-message dispatcher task.</summary>
 	internal Task ServerMessageDispatcherTask
