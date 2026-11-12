@@ -75,9 +75,11 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A document the session holds no tokens for, or a URI whose scheme the profile does not serve, reads <c>0</c>.
+	/// The version is one more than the <c>documentVersion</c> that <see cref="OpenDocument"/> or <see cref="UpdateDocument"/> stated for the text
+	/// the server computed the tokens for, also when the host stated newer text since. A document the session holds no tokens for, a text the host
+	/// stated no version for, a stated version below zero, and a URI whose scheme the profile does not serve read <c>0</c>.
 	/// </remarks>
-	public int GetSemanticTokensVersion(DocumentUri documentUri)
+	public long GetSemanticTokensVersion(DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 		return Composition.SemanticTokensSource.GetSemanticTokensVersion(documentUri);

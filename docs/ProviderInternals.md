@@ -274,6 +274,20 @@ refresh of the whole document. The source remembers the highest document version
 adopted, and a range result for that version or an older one is dropped, because it covers less. Closing a document and
 the invalidation of its server copy clear the stream and the version, and a new connection generation makes a stored stream unusable.
 
+## Semantic-token stamps and late sets
+
+A set states the text it describes as one more than the host's version of that text, because `0` stands for a text without
+a number. The host's version is the `documentVersion` it gave `OpenDocument`, `UpdateDocument` or `RenameDocument` with the
+text, and `TrackedDocumentState` remembers it for each recent tracked version. A text the host gave no version for, a version
+below zero and a version the record forgot state `0`. The cache keeps the tracked version of the set, and every read and every
+event maps that version to the stamp again.
+
+The store runs under the tracker lock and accepts the set of the tracked version. It also accepts the set of an earlier
+version, which arrives when the host published newer text during the request, but only when the host gave a version for that
+text: the editor carries a numbered set through the typing since and has no way to place a set without a number. The cache
+still rejects a set older than the one it holds, and a document the tracker does not hold, such as a closed or renamed one,
+rejects every set.
+
 ## Provider state
 
 The table lists how the provider enters each `LanguageServerFeatureProviderState` value, and which methods
@@ -593,7 +607,8 @@ a newer report of another source already covers does not raise the update event.
 ## Diagnostics version fence
 
 A diagnostics payload reaches the cache through one path for push and pull delivery, and each stage after the
-first rejects a stale payload. Semantic tokens pass the last two stages.
+first rejects a stale payload. Semantic tokens pass the last stage, and a store rule of their own replaces the third, as the
+[stamps and late sets](#semantic-token-stamps-and-late-sets) describe.
 
 1. A push notification for a document that is not tracked takes the path of
    [an unopened document](#diagnostics-for-documents-nothing-tracks), and the cache never sees it. A pull report is

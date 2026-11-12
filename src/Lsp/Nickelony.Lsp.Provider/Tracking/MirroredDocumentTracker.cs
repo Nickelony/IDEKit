@@ -366,11 +366,22 @@ internal sealed class MirroredDocumentTracker
 	internal bool TryStorePayload<TCache>(DocumentUri documentUri, PayloadSlot<TCache> slot, int expectedDocumentVersion, Func<TCache, bool> store)
 		where TCache : class, IPayloadCache, new()
 	{
-		return WithTrackedDocument(
-			documentUri,
-			state => DocumentVersionPolicy.IsPayloadCurrent(state.Version, expectedDocumentVersion) && store(state.GetPayloadCache(slot)),
-			fallbackValue: false
-		);
+		return TryStorePayload(documentUri, slot, accepts: state => DocumentVersionPolicy.IsPayloadCurrent(state.Version, expectedDocumentVersion), store);
+	}
+
+	/// <summary>Stores a payload into one feature's cache when the feature's rule accepts the tracked document.</summary>
+	/// <param name="documentUri">The URI of the document.</param>
+	/// <param name="slot">The slot that names the feature's cache.</param>
+	/// <param name="accepts">Decides from the tracked state whether the payload may be stored; it runs under the tracker lock.</param>
+	/// <param name="store">Stores the payload and reports whether the cache accepted it; it runs under the tracker lock.</param>
+	/// <returns>
+	/// <see langword="true"/> when the document is tracked, the rule accepted it and the cache
+	/// stored the payload; otherwise, <see langword="false"/>.
+	/// </returns>
+	internal bool TryStorePayload<TCache>(DocumentUri documentUri, PayloadSlot<TCache> slot, Func<TrackedDocumentState, bool> accepts, Func<TCache, bool> store)
+		where TCache : class, IPayloadCache, new()
+	{
+		return WithTrackedDocument(documentUri, state => accepts(state) && store(state.GetPayloadCache(slot)), fallbackValue: false);
 	}
 
 	/// <summary>Marks the specified document as closed on the server, so the next synchronization opens it again.</summary>

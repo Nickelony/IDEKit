@@ -21,13 +21,16 @@ public interface ISemanticTokensSource
 	/// </remarks>
 	IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri);
 
-	/// <summary>Returns the version of the document that the tokens held for it were computed for.</summary>
+	/// <summary>Returns the version of the text that the tokens held for a document were computed for.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
-	/// <returns>The document version, or <c>0</c> when the source holds no tokens for the document or does not number its documents.</returns>
+	/// <returns>
+	/// The version, which is one more than the number that names the text on the host's side, so that <c>0</c> stands for no number;
+	/// <c>0</c> when the source holds no tokens for the document or the text had no number.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The version and <see cref="GetSemanticTokens"/> are two reads, so a consumer that needs a consistent pair takes
 	/// both from <see cref="SemanticTokensUpdatedEventArgs"/>.
 	/// </remarks>
-	int GetSemanticTokensVersion(DocumentUri documentUri);
+	long GetSemanticTokensVersion(DocumentUri documentUri);
 }

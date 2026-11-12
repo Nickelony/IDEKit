@@ -852,7 +852,10 @@ using var luaMirror = new DocumentSynchronizer(
 - The target receives the text the store holds, so typed text that a view holds back reaches it when the view
   publishes; a language-feature request carries the editor text, and the provider synchronizes it first.
 - The target also receives the store version of each text, and a language-server provider returns it as
-  `TextDocumentEdit.Version` on a rename or code action edit that the server computed for that text.
+  `TextDocumentEdit.Version` on a rename or code action edit that the server computed for that text. It states the same
+  version, plus one, with the semantic tokens the server computed for that text, and an editor that carries those
+  tokens through its typing maps the store version to the version of its change tracker, as the
+  [editor language features guide](EditorLanguageFeaturesGuide.md#semantic-tokens) describes.
 - A text that a request synchronized before the store held it, such as typing a view holds back, has no store
   version until the view publishes the same text.
 - An edit that the server asks the host to apply has no store version either, so the

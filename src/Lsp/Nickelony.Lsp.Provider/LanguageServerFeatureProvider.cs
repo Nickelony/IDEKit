@@ -376,9 +376,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </para>
 	/// <para>
 	/// The provider remembers the version a host states for each recent text of a document. A rename or code action edit for a version the server
-	/// computed it for carries the host's version of that text as <see cref="TextDocumentEdit.Version"/>. A text that a request synchronized,
-	/// such as typing the host has not published yet, has no host version until an update states one for the same text, so an edit for it states
-	/// a version that no document text holds and an applier that checks versions refuses it.
+	/// computed it for carries the host's version of that text as <see cref="TextDocumentEdit.Version"/>, and the semantic tokens the server computed
+	/// for it state that version plus one in <see cref="GetSemanticTokensVersion"/>. A text that a request synchronized, such as typing the host
+	/// has not published yet, has no host version until an update states one for the same text, so an edit for it states a version that no document
+	/// text holds and an applier that checks versions refuses it.
 	/// </para>
 	/// </remarks>
 	public void OpenDocument(DocumentUri documentUri, string documentText, long? documentVersion = null)

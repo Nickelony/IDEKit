@@ -573,6 +573,58 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 	}
 
 	[TestMethod]
+	public async Task SemanticTokensResponse_AfterTheHostPublishedNewerText_StatesTheHostVersionOfTheTextItDescribes()
+	{
+		string filePath = TestPaths.Script("test.test");
+		DocumentUri documentUri = TestDocumentUris.Of(filePath);
+
+		using var client = new FakeStatefulLanguageServerClient { SupportsSemanticTokensFull = true, SemanticTokenTypes = ["variable"] };
+
+		client.BlockNextSemanticTokensFullRequest(JsonSerializer.SerializeToElement(new { data = new[] { 0, 6, 5, 0, 0 }, resultId = "tokens-1" }));
+
+		// The fake clock holds back the refresh of the changed text, so the answer for the first text is the one that lands.
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, timeProvider: new FakeTimeProvider());
+
+		var updates = new List<SemanticTokensUpdatedEventArgs>();
+
+		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		{
+			lock (updates)
+				updates.Add(eventArgs);
+		};
+
+		provider.OpenDocument(documentUri, "local value = 1", documentVersion: 20);
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout));
+
+		provider.UpdateDocument(documentUri, "x local value = 1", documentVersion: 30);
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
+
+		client.ReleaseSemanticTokensFullRequest();
+
+		Assert.IsTrue(
+			await TestPolling.ForConditionAsync(
+				() =>
+				{
+					lock (updates)
+						return updates.Count == 1;
+				},
+
+				TestPolling.DefaultTimeout
+			)
+		);
+
+		// The set describes the text numbered 20, so the version is 21, although the host has published the text numbered 30 meanwhile.
+		SemanticTokensUpdatedEventArgs update;
+
+		lock (updates)
+			update = updates[0];
+
+		Assert.AreEqual(21L, update.Version);
+		Assert.AreEqual(21L, provider.GetSemanticTokensVersion(documentUri));
+		Assert.AreEqual(6, provider.GetSemanticTokens(documentUri)[0].Range.Offset);
+	}
+
+	[TestMethod]
 	public async Task OpenDocument_OneSemanticTokenSubscriberExceptionDoesNotSuppressLaterSubscribers()
 	{
 		string workspaceRoot = TestPaths.Root;

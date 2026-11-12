@@ -62,11 +62,11 @@ public sealed class SemanticTokensDeltaAndRangeTests
 			}
 		}
 
-		internal async Task<MirroredDocumentSnapshot> OpenAsync(string name)
+		internal async Task<MirroredDocumentSnapshot> OpenAsync(string name, long? hostVersion = null)
 		{
 			string filePath = TestPaths.Script(name);
 
-			Host.Synchronizer.Open(filePath, Content);
+			Host.Synchronizer.Open(filePath, Content, hostVersion);
 			Assert.IsTrue(await Client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 			return Host.Documents.GetDocumentSnapshot(filePath) ?? throw new InvalidOperationException("The opened document should be tracked.");
@@ -289,7 +289,7 @@ public sealed class SemanticTokensDeltaAndRangeTests
 	public async Task RequestRangeAsync_SendsTheRangeStoresTheTokensAndAnnouncesThem()
 	{
 		using var scenario = new Scenario();
-		MirroredDocumentSnapshot document = await scenario.OpenAsync("a.lua");
+		MirroredDocumentSnapshot document = await scenario.OpenAsync("a.lua", hostVersion: 5);
 
 		await scenario.Source.RequestRangeAsync(documentUri: document.DocumentUri, startOffset: 6, endOffset: 7, cancellationToken: CancellationToken.None);
 
@@ -299,7 +299,41 @@ public sealed class SemanticTokensDeltaAndRangeTests
 		Assert.AreEqual(new PositionPayload(0, 7), request.Range.End);
 		Assert.AreEqual(1, scenario.RaisedCount);
 		Assert.AreEqual("keyword", Assert.ContainsSingle(scenario.Host.Documents.GetSemanticTokens(document.DocumentUri)).Type);
-		Assert.AreEqual(document.Version, scenario.Raised[0].Version);
+		Assert.AreEqual(6L, scenario.Raised[0].Version);
+	}
+
+	[TestMethod]
+	public async Task RequestRangeAsync_WhenTheDocumentMovedOnBeforeTheAnswer_StoresTheSetAndStatesTheVersionOfTheTextItDescribes()
+	{
+		using var scenario = new Scenario();
+		MirroredDocumentSnapshot document = await scenario.OpenAsync("a.lua", hostVersion: 10);
+		var rangeGate = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		scenario.Client.SendRequestHandler = (method, parameters, token) =>
+		{
+			lock (scenario.Requests)
+				scenario.Requests.Add(parameters);
+
+			return method switch
+			{
+				LspMethodNames.SemanticTokensRange => rangeGate.Task.WaitAsync(token),
+				_ => Task.FromResult<object?>(null),
+			};
+		};
+
+		Task request = scenario.Source.RequestRangeAsync(documentUri: document.DocumentUri, startOffset: 0, endOffset: 5, cancellationToken: CancellationToken.None);
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => scenario.Count(LspMethodNames.SemanticTokensRange) == 1, s_waitTimeout));
+
+		// The person typed, and the host published the new text before the server answered for the lines on show.
+		scenario.Host.Synchronizer.Update(TestPaths.Script("a.lua"), "local a = 12", hostVersion: 11);
+		Assert.IsTrue(await scenario.Client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout));
+
+		rangeGate.SetResult(new SemanticTokensResponse([0, 0, 5, 0, 0]));
+		await request;
+
+		Assert.AreEqual(1, scenario.RaisedCount);
+		Assert.AreEqual(11L, scenario.Raised[0].Version);
+		Assert.AreEqual("keyword", Assert.ContainsSingle(scenario.Host.Documents.GetSemanticTokens(document.DocumentUri)).Type);
 	}
 
 	[TestMethod]

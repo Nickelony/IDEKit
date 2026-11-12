@@ -142,7 +142,7 @@ public sealed partial class MirroredDocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void SemanticTokensCache_DoesNotStoreTokensWhenTrackedDocumentVersionAdvanced()
+	public void SemanticTokensCache_DoesNotStoreTokensOfAnEarlierTextTheHostNumberedNoVersionFor()
 	{
 		string filePath = Script("semantic.ext");
 
@@ -159,6 +159,100 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsFalse(stored);
 		Assert.IsEmpty(tracker.GetSemanticTokens(filePath));
+	}
+
+	[TestMethod]
+	public void SemanticTokensCache_StoresTokensOfAnEarlierTextTheHostNumbered_AndStatesItsVersion()
+	{
+		string filePath = Script("semantic.ext");
+
+		var tracker = new MirroredDocumentTracker();
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+
+		MirroredDocumentSnapshot? earlier = tracker.GetDocumentSnapshot(filePath);
+
+		tracker.Synchronize(filePath, "return 22", hostVersion: 11);
+
+		Assert.IsNotNull(earlier);
+
+		bool stored = tracker.TryStoreSemanticTokens(filePath, version: earlier.Version, [new SemanticToken(new TextRange(0, 6), "variable")]);
+
+		Assert.IsTrue(stored);
+		Assert.HasCount(1, tracker.GetSemanticTokens(filePath));
+
+		// The stamp is the host's version of the earlier text plus one, not the version of the text now.
+		Assert.AreEqual(11L, tracker.GetSemanticTokensVersion(DocumentUri.FromLocalPath(filePath)));
+	}
+
+	[TestMethod]
+	public void SemanticTokensCache_DoesNotStoreTokensOlderThanTheSetOfALaterText()
+	{
+		string filePath = Script("semantic.ext");
+
+		var tracker = new MirroredDocumentTracker();
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+
+		MirroredDocumentSnapshot? first = tracker.GetDocumentSnapshot(filePath);
+
+		tracker.Synchronize(filePath, "return 22", hostVersion: 11);
+
+		MirroredDocumentSnapshot? second = tracker.GetDocumentSnapshot(filePath);
+
+		tracker.Synchronize(filePath, "return 333", hostVersion: 12);
+
+		Assert.IsNotNull(first);
+		Assert.IsNotNull(second);
+
+		Assert.IsTrue(tracker.TryStoreSemanticTokens(filePath, version: second.Version, [new SemanticToken(new TextRange(0, 6), "function")]));
+
+		bool stored = tracker.TryStoreSemanticTokens(filePath, version: first.Version, [new SemanticToken(new TextRange(0, 6), "variable")]);
+
+		Assert.IsFalse(stored);
+		Assert.AreEqual("function", Assert.ContainsSingle(tracker.GetSemanticTokens(filePath)).Type);
+		Assert.AreEqual(12L, tracker.GetSemanticTokensVersion(DocumentUri.FromLocalPath(filePath)));
+	}
+
+	[TestMethod]
+	public void SemanticTokensCache_DoesNotStoreTokensOfATextWhoseHostVersionTheTrackerForgot()
+	{
+		string filePath = Script("semantic.ext");
+
+		var tracker = new MirroredDocumentTracker();
+		tracker.Synchronize(filePath, content: "return 0", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+
+		MirroredDocumentSnapshot? first = tracker.GetDocumentSnapshot(filePath);
+
+		for (int index = 1; index <= 70; index++)
+			tracker.Synchronize(filePath, $"return {index}", hostVersion: 10 + index);
+
+		Assert.IsNotNull(first);
+		Assert.AreEqual(TrackedDocumentState.UnmappedHostVersion, tracker.GetHostVersion(filePath, first.Version));
+
+		bool stored = tracker.TryStoreSemanticTokens(filePath, version: first.Version, [new SemanticToken(new TextRange(0, 6), "variable")]);
+
+		Assert.IsFalse(stored);
+	}
+
+	[TestMethod]
+	public void SemanticTokensCache_DoesNotStoreTokensForAClosedDocument()
+	{
+		string filePath = Script("semantic.ext");
+
+		var tracker = new MirroredDocumentTracker();
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+
+		MirroredDocumentSnapshot? document = tracker.GetDocumentSnapshot(filePath);
+
+		tracker.Synchronize(filePath, "return 22", hostVersion: 11);
+		tracker.Close(filePath);
+
+		Assert.IsNotNull(document);
+
+		bool stored = tracker.TryStoreSemanticTokens(filePath, version: document.Version, [new SemanticToken(new TextRange(0, 6), "variable")]);
+
+		Assert.IsFalse(stored);
+		Assert.IsEmpty(tracker.GetSemanticTokens(filePath));
+		Assert.AreEqual(0L, tracker.GetSemanticTokensVersion(DocumentUri.FromLocalPath(filePath)));
 	}
 
 	[TestMethod]

@@ -751,9 +751,10 @@ colored at once. Disposing the `SemanticTokensController` clears the tokens, uns
 text area that replaces its document retires the controller the same way, so a host creates a new one for the new
 document. After a theme change, a host redraws the text view.
 
-`SemanticTokensControllerOptions` holds the two behaviors a host opts into. `Changes` takes the `ChangeTracker` of the
+`SemanticTokensControllerOptions` holds the behaviors a host opts into. `Changes` takes the `ChangeTracker` of the
 editor's text (`TextEditorChangeTracker.Tracker`) and carries a set that was computed for earlier text through the typing
-since. `RequestRangeAsync` asks the source for the lines on show before the source refreshes the whole document.
+since, and `ChangesVersionOf` translates the number a source gives a text into a version of that tracker.
+`RequestRangeAsync` asks the source for the lines on show before the source refreshes the whole document.
 
 - **A push redraws only the lines whose tokens changed.** `ApplyTokens` compares the pushed set with the one on show,
   token by token in paint order, and redraws the lines of each token that only one set has or that the sets give another
@@ -772,12 +773,20 @@ since. `RequestRangeAsync` asks the source for the lines on show before the sour
   - A change that crosses a boundary of a token, replaces the token or splits it with other text drops the token until
     the next push.
   - A document replaced in the view shows no styling until the next push.
-- **A late set is carried through the typing since.** A source states the version of the text a set describes, which is one
-  more than the `ChangeTracker.Version` of the text when the host handed it to the source, because `0` stands for a source
-  that numbers no document. The controller moves the set through the changes recorded since, with the rules above, so the
-  colors land on the right text while the person types against a slow server.
-  - A set stamped `0`, or sent to a controller without `Changes`, applies as the text is when it arrives. A source that
-    numbers its documents in its own way, such as the language-server provider, belongs to the second case.
+- **A late set is carried through the typing since.** A source stamps a set with one more than the number that names the
+  text the set describes, because `0` stands for a text without a number. The controller moves the set through the
+  changes recorded since that text, with the rules above, so the colors land on the right text while the person types
+  against a slow server.
+  - The number is the `ChangeTracker.Version` of the text, unless `ChangesVersionOf` maps it. A source of the host's own,
+    such as the sample's in-process tokenizer, is handed `Version + 1` with the text it tokenizes.
+  - A language-server provider stamps one more than the `documentVersion` that the host gave `OpenDocument`,
+    `UpdateDocument` or `RenameDocument` with the text the server computed the set for, also when the host has published
+    newer text since. A document store numbers the texts it publishes, and an edit that the server answers states that
+    number for the applier to compare, so the number cannot be the tracker version. The host records the tracker version
+    beside each number it hands the provider, while the editor still shows that text, and gives `ChangesVersionOf` the
+    lookup. A number the lookup does not know drops the set.
+  - A set stamped `0`, or sent to a controller without `Changes`, applies as the text is when it arrives. A text the host
+    stated no version for, and a version below zero, state `0`.
   - A set whose version the tracker does not hold, or that more than `MaxCarriedChanges` changes outdate, is dropped, and the
     tokens on show stay until a fresh set arrives.
   - The tracker keeps every change until the host discards it with `Discard`.

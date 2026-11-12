@@ -8,8 +8,8 @@ namespace Nickelony.Lsp.Provider;
 /// Produces a language-server session's semantic tokens by refreshing each document after it synchronizes and when the server asks.
 /// </summary>
 /// <remarks>
-/// A refresh decodes the full token stream with the legend of the connection generation that negotiated it, and it stores the tokens
-/// only while the tracked document still has the version the request was issued against.
+/// A refresh decodes the full token stream with the legend of the connection generation that negotiated it. It stores the tokens for the text
+/// the request was issued against, also after the document moved on, when the host numbered that text, and it states that number with the tokens.
 /// </remarks>
 internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPayloadRefresher
 {
@@ -90,7 +90,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	}
 
 	/// <inheritdoc/>
-	public int GetSemanticTokensVersion(DocumentUri documentUri)
+	public long GetSemanticTokensVersion(DocumentUri documentUri)
 	{
 		if (_context.Disposal.IsDisposed)
 			return 0;
@@ -232,8 +232,8 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		// and the server answers with edits to exactly this stream.
 		RememberStream(documentUri: document.DocumentUri, connectionGeneration, resultId, data);
 
-		// Store and announce only when the decoded tokens match the currently tracked document version;
-		// otherwise, the payload was decoded against a stale snapshot, and the newer version refreshes on its own.
+		// Store and announce the tokens of the tracked text, or of an earlier text that the host numbered, which the editor carries through the
+		// typing since. Tokens of an earlier text that no number names would color the text now, and the newer version refreshes on its own.
 		if (!_context.Documents.TryStoreSemanticTokens(document.DocumentUri, document.Version, semanticTokens))
 			return true;
 
@@ -243,7 +243,12 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		// the list raised here is the freshly decoded one rather than the stored instance, whereas the
 		// diagnostics source raises the very snapshot the tracker adopts. Each is a stable read-only view
 		// for a subscriber, and neither lets a later store mutate what was already raised.
-		_events.RaiseSemanticTokensUpdated(document.HostDocumentUri, semanticTokens, document.Version);
+		_events.RaiseSemanticTokensUpdated(
+			document.HostDocumentUri,
+			semanticTokens,
+			_context.Documents.GetStamp(document.DocumentUri, document.Version)
+		);
+
 		return true;
 	}
 
@@ -435,7 +440,13 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		);
 
 		if (_context.Documents.TryStoreSemanticTokens(document.DocumentUri, document.Version, semanticTokens))
-			_events.RaiseSemanticTokensUpdated(document.HostDocumentUri, semanticTokens, document.Version);
+		{
+			_events.RaiseSemanticTokensUpdated(
+				document.HostDocumentUri,
+				semanticTokens,
+				_context.Documents.GetStamp(document.DocumentUri, document.Version)
+			);
+		}
 
 		return true;
 	}

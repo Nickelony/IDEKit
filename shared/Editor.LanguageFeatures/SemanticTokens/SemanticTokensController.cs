@@ -120,18 +120,24 @@ public sealed partial class SemanticTokensController : IDisposable
 
 	private void HandleViewChanged(object? sender, EventArgs e) => _rangeDebouncer?.Arm(RequestVisibleRange);
 
-	private void HandleDelivered(IReadOnlyList<SemanticToken> tokens, int version)
+	private void HandleDelivered(IReadOnlyList<SemanticToken> tokens, long version)
 	{
 		IReadOnlyList<SemanticToken> current = tokens;
 
-		// A set that describes an earlier text is carried to the text now. A source that numbers no document, or a host that gives no changes,
-		// leaves the set to describe the text as it is. The stamp is one past the version of the changes, which leaves 0 for no number.
+		// A set that describes an earlier text is carried to the text now. A source that numbers no text, or a host that gives no changes,
+		// leaves the set to describe the text as it is. The stamp is one past the number of the text, which leaves 0 for no number.
 		if (_options.Changes is { } changes && version > 0)
 		{
+			long number = version - 1L;
+			long? since = _options.ChangesVersionOf is { } versionOf ? versionOf(number) : number;
+
 			int textLength = _textArea.Document?.TextLength ?? 0;
 
-			if (!SemanticTokenMapper.TryCarry(tokens, version: version - 1L, changes, textLength, maxChanges: _options.MaxCarriedChanges, carried: out current))
+			if (since is not { } sinceVersion
+				|| !SemanticTokenMapper.TryCarry(tokens, version: sinceVersion, changes, textLength, maxChanges: _options.MaxCarriedChanges, carried: out current))
+			{
 				return;
+			}
 		}
 
 		Colorizer.ApplyTokens(current);

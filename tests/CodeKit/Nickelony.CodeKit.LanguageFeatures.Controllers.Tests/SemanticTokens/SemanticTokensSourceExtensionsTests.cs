@@ -18,7 +18,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 		var updated = new SemanticToken(new TextRange(6, 5), "variable");
 		var source = new RecordingSemanticTokensSource(current) { CurrentVersion = 4 };
 
-		List<(IReadOnlyList<SemanticToken> Tokens, int Version)> delivered = [];
+		List<(IReadOnlyList<SemanticToken> Tokens, long Version)> delivered = [];
 
 		using IDisposable subscription = source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, (tokens, version) => delivered.Add((tokens, version)));
 
@@ -51,7 +51,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 			source.CurrentVersion = 2;
 		};
 
-		List<(IReadOnlyList<SemanticToken> Tokens, int Version)> delivered = [];
+		List<(IReadOnlyList<SemanticToken> Tokens, long Version)> delivered = [];
 
 		using IDisposable subscription = source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, (tokens, version) => delivered.Add((tokens, version)));
 
@@ -101,9 +101,9 @@ public sealed class SemanticTokensSourceExtensionsTests
 			return tokens;
 		}
 
-		public int GetSemanticTokensVersion(DocumentUri documentUri) => CurrentVersion;
+		public long GetSemanticTokensVersion(DocumentUri documentUri) => CurrentVersion;
 
-		internal void Raise(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens, int version) =>
+		internal void Raise(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens, long version) =>
 			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens, version));
 	}
 }

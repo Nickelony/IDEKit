@@ -36,7 +36,7 @@ public static class SemanticTokensSourceExtensions
 		this ISemanticTokensSource source,
 		DocumentUri documentUri,
 		IUiDispatcher dispatcher,
-		Action<IReadOnlyList<SemanticToken>, int> onChanged,
+		Action<IReadOnlyList<SemanticToken>, long> onChanged,
 		IEqualityComparer<DocumentUri>? documentUriComparer = null
 	)
 	{
@@ -45,7 +45,7 @@ public static class SemanticTokensSourceExtensions
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(onChanged);
 
-		var subscription = new DocumentUpdateSubscription<(IReadOnlyList<SemanticToken> Tokens, int Version)>(
+		var subscription = new DocumentUpdateSubscription<(IReadOnlyList<SemanticToken> Tokens, long Version)>(
 			documentUri,
 			documentUriComparer: documentUriComparer ?? new DocumentIdentityPolicy().Comparer,
 			dispatcher,
@@ -72,11 +72,11 @@ public static class SemanticTokensSourceExtensions
 
 	// The tokens and their version are two reads, so a store between them pairs the new tokens with the old version. The version is read
 	// before and after the tokens, and a pair whose two version reads differ is read again.
-	private static (IReadOnlyList<SemanticToken> Tokens, int Version) ReadCurrent(ISemanticTokensSource source, DocumentUri documentUri)
+	private static (IReadOnlyList<SemanticToken> Tokens, long Version) ReadCurrent(ISemanticTokensSource source, DocumentUri documentUri)
 	{
 		for (int attempt = 1; ; attempt++)
 		{
-			int version = source.GetSemanticTokensVersion(documentUri);
+			long version = source.GetSemanticTokensVersion(documentUri);
 			IReadOnlyList<SemanticToken> tokens = source.GetSemanticTokens(documentUri);
 
 			if (attempt >= MaxCurrentReadAttempts || version == source.GetSemanticTokensVersion(documentUri))

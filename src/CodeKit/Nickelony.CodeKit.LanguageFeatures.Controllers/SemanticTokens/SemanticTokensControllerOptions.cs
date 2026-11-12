@@ -19,13 +19,30 @@ public sealed record SemanticTokensControllerOptions
 	/// through the typing since; defaults to <see langword="null"/>, which applies every set as the text is now.
 	/// </summary>
 	/// <remarks>
-	/// The version that a source stamps on a set is one more than the <see cref="ChangeTracker.Version"/> of this tracker when the text
-	/// the set describes was current, because <c>0</c> stands for a source that numbers no document: a host states that number as the document
-	/// version when it gives the source the text. A set stamped <c>0</c> applies as the text is now. A set that the tracker cannot carry,
+	/// A source stamps a set with one more than the number that names the text the set describes, because <c>0</c> stands
+	/// for a text without a number. The number is the <see cref="ChangeTracker.Version"/> of this tracker when that text was current,
+	/// unless <see cref="ChangesVersionOf"/> maps it. A set stamped <c>0</c> applies as the text is now. A set that the tracker cannot carry,
 	/// because it does not hold the changes since its version or more than <see cref="MaxCarriedChanges"/> were made, is dropped, and the tokens
 	/// on show stay until a fresh set arrives.
 	/// </remarks>
 	public ChangeTracker? Changes { get; init; }
+
+	/// <summary>
+	/// Maps the number that names the text of a set to the <see cref="ChangeTracker.Version"/> of <see cref="Changes"/> at which the editor
+	/// held that text, or <see langword="null"/> when the number is that version already; defaults to <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A host that numbers its texts in its own way, such as a document store that numbers each published text, gives a language-server
+	/// provider that number with the text. The host records the version of <see cref="Changes"/> that the editor had when it handed over each number,
+	/// and the function answers with it.
+	/// </para>
+	/// <para>
+	/// The function returns <see langword="null"/> for a number it did not record, and the controller then drops the set. It runs on the dispatcher
+	/// thread when a set arrives, so it returns quickly and does not throw.
+	/// </para>
+	/// </remarks>
+	public Func<long, long?>? ChangesVersionOf { get; init; }
 
 	/// <summary>The most changes that a set is carried through, past which it is dropped; defaults to 200.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>

@@ -12,14 +12,15 @@ public sealed class SemanticTokensUpdatedEventArgs : EventArgs
 	/// <param name="documentUri">The URI of the document the tokens belong to.</param>
 	/// <param name="semanticTokens">The document's current semantic tokens.</param>
 	/// <param name="version">
-	/// The version of the document the tokens were computed for, or <c>0</c> when the source does not number its documents.
+	/// The version of the text the tokens were computed for, which is one more than the number that names the text on the host's side,
+	/// or <c>0</c> when the text has no number.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/> or <paramref name="semanticTokens"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="semanticTokens"/> contains a <see langword="null"/> element.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is negative.</exception>
-	public SemanticTokensUpdatedEventArgs(DocumentUri documentUri, IReadOnlyList<SemanticToken> semanticTokens, int version)
+	public SemanticTokensUpdatedEventArgs(DocumentUri documentUri, IReadOnlyList<SemanticToken> semanticTokens, long version)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(semanticTokens);
@@ -37,6 +38,9 @@ public sealed class SemanticTokensUpdatedEventArgs : EventArgs
 	/// <summary>The document's current semantic tokens, an owned immutable snapshot.</summary>
 	public IReadOnlyList<SemanticToken> SemanticTokens { get; }
 
-	/// <summary>The version of the document the tokens were computed for, or <c>0</c> when the source does not number its documents.</summary>
-	public int Version { get; }
+	/// <summary>
+	/// The version of the text the tokens were computed for, which is one more than the number that names the text on the host's side,
+	/// or <c>0</c> when the text has no number.
+	/// </summary>
+	public long Version { get; }
 }

@@ -34,7 +34,7 @@ internal sealed partial class FunctionSemanticTokensSource : ISemanticTokensSour
 			return _published.TryGetValue(documentUri, out Published? published) ? published.Tokens : [];
 	}
 
-	public int GetSemanticTokensVersion(DocumentUri documentUri)
+	public long GetSemanticTokensVersion(DocumentUri documentUri)
 	{
 		lock (_gate)
 			return _published.TryGetValue(documentUri, out Published? published) ? published.Version : 0;

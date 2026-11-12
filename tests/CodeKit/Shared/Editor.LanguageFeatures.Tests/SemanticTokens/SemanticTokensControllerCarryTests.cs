@@ -219,6 +219,112 @@ public sealed class SemanticTokensControllerCarryTests
 	}
 
 	[TestMethod]
+	public void LateSet_OfANumberTheVersionMapNames_IsCarriedFromTheVersionTheMapGives()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
+
+		using (window)
+		using (var changes = new TextEditorChangeTracker(editor))
+		{
+			var source = new RecordingSource();
+			List<long> asked = [];
+
+			// The store numbered the text 40 when the tracker stood at the version it has now.
+			long trackerVersionOfText = changes.Tracker.Version;
+
+			using SemanticTokensController controller = Create(
+				editor,
+				source,
+
+				new SemanticTokensControllerOptions
+				{
+					Changes = changes.Tracker,
+
+					ChangesVersionOf = number =>
+					{
+						asked.Add(number);
+						return number == 40 ? trackerVersionOfText : null;
+					},
+				}
+			);
+
+			editor.Document.Insert(0, "x ");
+
+			// The source stamps one more than the number of the text.
+			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version: 41);
+
+			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 8) == Brushes.Red);
+
+			Assert.AreSequenceEqual([40L], asked);
+			Assert.AreNotEqual(Brushes.Red, GetForegroundAt(editor, 6));
+			Assert.AreEqual(Brushes.Red, GetForegroundAt(editor, 12));
+		}
+	}
+
+	[TestMethod]
+	public void LateSet_OfANumberTheVersionMapDoesNotKnow_IsDroppedAndTheTokensOnShowStay()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
+
+		using (window)
+		using (var changes = new TextEditorChangeTracker(editor))
+		{
+			var source = new RecordingSource();
+
+			using SemanticTokensController controller = Create(
+				editor,
+				source,
+				new SemanticTokensControllerOptions { Changes = changes.Tracker, ChangesVersionOf = static number => number == 40 ? 0L : null }
+			);
+
+			source.Raise(new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable), version: 41);
+
+			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 0) == Brushes.Red);
+
+			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version: 42);
+			DispatcherTestHelpers.PumpUntilIdle();
+
+			Assert.AreEqual(Brushes.Red, GetForegroundAt(editor, 0));
+			Assert.AreNotEqual(Brushes.Red, GetForegroundAt(editor, 6));
+		}
+	}
+
+	[TestMethod]
+	public void Set_StampedZero_AppliesWithoutAskingTheVersionMap()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
+
+		using (window)
+		using (var changes = new TextEditorChangeTracker(editor))
+		{
+			var source = new RecordingSource();
+			int asked = 0;
+
+			using SemanticTokensController controller = Create(
+				editor,
+				source,
+
+				new SemanticTokensControllerOptions
+				{
+					Changes = changes.Tracker,
+
+					ChangesVersionOf = _ =>
+					{
+						asked++;
+						return null;
+					},
+				}
+			);
+
+			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version: 0);
+
+			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 6) == Brushes.Red);
+
+			Assert.AreEqual(0, asked);
+		}
+	}
+
+	[TestMethod]
 	public void Create_WithARangeRequest_AsksForTheLinesOnShowBeforeAnySetArrives()
 	{
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("one\ntwo\nthree");
@@ -384,7 +490,7 @@ public sealed class SemanticTokensControllerCarryTests
 
 		public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri) => [];
 
-		public int GetSemanticTokensVersion(DocumentUri documentUri) => 0;
+		public long GetSemanticTokensVersion(DocumentUri documentUri) => 0;
 
 		internal void Raise(SemanticToken token, int version) => Raise(version, token);
 

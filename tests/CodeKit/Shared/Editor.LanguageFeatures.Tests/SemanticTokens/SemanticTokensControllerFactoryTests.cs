@@ -136,7 +136,7 @@ public sealed class SemanticTokensControllerFactoryTests
 
 		public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri) => Current;
 
-		public int GetSemanticTokensVersion(DocumentUri documentUri) => 0;
+		public long GetSemanticTokensVersion(DocumentUri documentUri) => 0;
 
 		internal void Raise(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens) =>
 			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens, version: 1));
