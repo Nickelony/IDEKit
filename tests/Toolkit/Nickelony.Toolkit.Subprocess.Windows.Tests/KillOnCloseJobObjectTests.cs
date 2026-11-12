@@ -27,7 +27,7 @@ public sealed class KillOnCloseJobObjectTests
 		try
 		{
 			if (!job.TryAssign(child, out JobObjectFailure? failure))
-				Assert.Inconclusive($"The host refused the job-object assignment, so the kill-on-close guarantee cannot be observed here: {failure?.Reason}");
+				Assert.Inconclusive($"The host refused the job-object assignment, so the kill-on-close guarantee cannot be observed here: {failure?.FailureReason}");
 
 			Assert.IsNull(failure);
 
@@ -54,13 +54,13 @@ public sealed class KillOnCloseJobObjectTests
 
 		bool assigned = job.TryAssign(exited, out JobObjectFailure? failure);
 
-		if (failure is { Reason: var reason } && (reason.StartsWith("CreateJobObject", StringComparison.Ordinal) || reason.StartsWith("SetInformationJobObject", StringComparison.Ordinal)))
+		if (failure is { FailureReason: var reason } && (reason.StartsWith("CreateJobObject", StringComparison.Ordinal) || reason.StartsWith("SetInformationJobObject", StringComparison.Ordinal)))
 			Assert.Inconclusive("The host could not create the kill-on-close job object, so the assignment is never attempted.");
 
 		Assert.IsFalse(assigned);
 		Assert.IsNotNull(failure);
 		Assert.IsNull(failure.Exception);
-		Assert.StartsWith("AssignProcessToJobObject failed with Win32 error ", failure.Reason);
+		Assert.StartsWith("AssignProcessToJobObject failed with Win32 error ", failure.FailureReason);
 	}
 
 	[TestMethod]
@@ -72,13 +72,13 @@ public sealed class KillOnCloseJobObjectTests
 
 		bool assigned = job.TryAssign(unassociated, out JobObjectFailure? failure);
 
-		if (failure is { Reason: var reason } && (reason.StartsWith("CreateJobObject", StringComparison.Ordinal) || reason.StartsWith("SetInformationJobObject", StringComparison.Ordinal)))
+		if (failure is { FailureReason: var reason } && (reason.StartsWith("CreateJobObject", StringComparison.Ordinal) || reason.StartsWith("SetInformationJobObject", StringComparison.Ordinal)))
 			Assert.Inconclusive("The host could not create the kill-on-close job object, so the process handle is never read.");
 
 		Assert.IsFalse(assigned);
 		Assert.IsNotNull(failure);
 		Assert.IsInstanceOfType<InvalidOperationException>(failure.Exception);
-		Assert.Contains("kill-on-close job object", failure.Reason);
+		Assert.Contains("kill-on-close job object", failure.FailureReason);
 	}
 
 	[TestMethod]
@@ -92,6 +92,51 @@ public sealed class KillOnCloseJobObjectTests
 
 		Assert.IsFalse(job.TryAssign(unassociated, out JobObjectFailure? failure));
 		Assert.IsNull(failure);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[Timeout(120_000, CooperativeCancellation = true)]
+	public void TryAssign_WhileAnotherThreadDisposes_NeverReachesAClosedJobHandle()
+	{
+		using Process exited = StartShortChild();
+
+		Assert.IsTrue(exited.WaitForExit(30_000), "The short child must exit.");
+
+		// The operating system refuses an exited process with access denied (Win32 error 5). A handle that Dispose closed first and the call used
+		// afterwards would be refused as invalid (Win32 error 6) or, once the value is reused, as another kind of object.
+		for (int round = 0; round < 20_000; round++)
+		{
+			var job = new KillOnCloseJobObject();
+			int spin = round % 64 * 40;
+
+			Task disposing = Task.Run(() =>
+			{
+				Thread.SpinWait(spin);
+				job.Dispose();
+			});
+
+			job.TryAssign(exited, out JobObjectFailure? failure);
+			disposing.Wait();
+
+			if (failure is not null)
+				Assert.StartsWith("AssignProcessToJobObject failed with Win32 error 5.", failure.FailureReason, $"Round {round}.");
+		}
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void Dispose_CalledTwice_IsHarmless()
+	{
+		var job = new KillOnCloseJobObject();
+		using Process exited = StartShortChild();
+
+		Assert.IsTrue(exited.WaitForExit(30_000), "The short child must exit.");
+
+		job.TryAssign(exited, out _);
+		job.Dispose();
+
+		job.Dispose();
 	}
 
 	private static Process StartShortChild()

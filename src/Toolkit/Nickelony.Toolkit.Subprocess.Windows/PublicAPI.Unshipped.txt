@@ -4,9 +4,9 @@ Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.<Clone>$() -> Nickelony.To
 Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.Equals(Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure? other) -> bool
 Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.Exception.get -> System.Exception?
 Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.Exception.init -> void
+Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.FailureReason.get -> string!
+Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.FailureReason.init -> void
 Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.JobObjectFailure() -> void
-Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.Reason.get -> string!
-Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.Reason.init -> void
 Nickelony.Toolkit.Subprocess.Windows.KillOnCloseJobObject
 Nickelony.Toolkit.Subprocess.Windows.KillOnCloseJobObject.Dispose() -> void
 Nickelony.Toolkit.Subprocess.Windows.KillOnCloseJobObject.KillOnCloseJobObject() -> void

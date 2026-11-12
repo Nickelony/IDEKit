@@ -34,6 +34,6 @@ internal sealed class WindowsChildProcessGuard : IChildProcessLifetimeGuard, IDi
 
 		return failure is null
 			? ChildProcessBindResult.NotGuarded
-			: new() { Outcome = ChildProcessBindOutcome.Failed, FailureReason = failure.Reason, Exception = failure.Exception };
+			: new() { Outcome = ChildProcessBindOutcome.Failed, FailureReason = failure.FailureReason, Exception = failure.Exception };
 	}
 }

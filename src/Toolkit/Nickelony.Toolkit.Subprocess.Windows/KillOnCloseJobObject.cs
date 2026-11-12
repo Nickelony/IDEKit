@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using Microsoft.Win32.SafeHandles;
 
 namespace Nickelony.Toolkit.Subprocess.Windows;
 
@@ -14,7 +15,8 @@ namespace Nickelony.Toolkit.Subprocess.Windows;
 /// after the assignment. A descendant that the process started before the assignment is not in the job.
 /// </para>
 /// <para>
-/// The job is created on the first assignment, and its handle is also released when the process ends. A failure is in the result of the call
+/// The job is created on the first assignment, and its handle is also released
+/// when the process ends, after which the instance assigns nothing, as after <see cref="Dispose"/>. A failure is in the result of the call
 /// that met it: <see cref="TryAssign"/> reports a failure to create the job once and declines later calls without repeating it, so one caller
 /// never silences another's failure.
 /// </para>
@@ -25,7 +27,7 @@ public sealed class KillOnCloseJobObject : IDisposable
 	private const uint JobObjectLimitKillOnJobClose = 0x2000;
 
 	private readonly object _syncRoot = new();
-	private IntPtr _jobHandle = IntPtr.Zero;
+	private SafeJobObjectHandle? _jobHandle;
 
 	private bool _initializationFailed;
 	private bool _isDisposed;
@@ -37,7 +39,8 @@ public sealed class KillOnCloseJobObject : IDisposable
 
 	/// <summary>Releases the job handle, which terminates every process still assigned to the job (kill-on-close).</summary>
 	/// <remarks>
-	/// A disposed instance assigns no process, so a late assignment cannot create a job that nothing releases.
+	/// A disposed instance assigns no process, so a late assignment cannot create a job that nothing releases. A call to <see cref="TryAssign"/>
+	/// that is running on another thread finishes with the handle it holds before the job closes.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -51,7 +54,8 @@ public sealed class KillOnCloseJobObject : IDisposable
 				_processExitHandler = null;
 			}
 
-			ReleaseJobHandle();
+			_jobHandle?.Dispose();
+			_jobHandle = null;
 		}
 	}
 
@@ -61,8 +65,9 @@ public sealed class KillOnCloseJobObject : IDisposable
 	/// The failure of this call, or <see langword="null"/> when the call assigned nothing and met no failure of its own.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> after the assignment; otherwise, <see langword="false"/>. A call after the job was disposed, or after an earlier call
-	/// could not create the job, returns <see langword="false"/> with no failure, because that earlier call reported it.
+	/// <see langword="true"/> after the assignment; otherwise, <see langword="false"/>. A call after the job was disposed or released at the end
+	/// of the host process, or after an earlier call could not create the job, returns <see langword="false"/> with no failure, because that earlier
+	/// call reported it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="process"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -75,14 +80,17 @@ public sealed class KillOnCloseJobObject : IDisposable
 
 		failure = null;
 
+		SafeJobObjectHandle? job = null;
+
 		try
 		{
-			IntPtr jobHandle = EnsureJobHandle(out failure);
+			job = EnsureJobHandle(out failure);
 
-			if (jobHandle == IntPtr.Zero)
+			if (job is null)
 				return false;
 
-			if (!AssignProcessToJobObject(jobHandle, process.Handle))
+			// The marshaller holds a reference on both handles for the call, so a Dispose on another thread closes the job after the call.
+			if (!AssignProcessToJobObject(job, process.SafeHandle))
 			{
 				int errorCode = Marshal.GetLastWin32Error();
 
@@ -94,6 +102,11 @@ public sealed class KillOnCloseJobObject : IDisposable
 
 			return true;
 		}
+		catch (ObjectDisposedException) when (job is { IsClosed: true })
+		{
+			// A Dispose on another thread closed the job before this call used it, which is a late assignment.
+			return false;
+		}
 		catch (Exception exception)
 		{
 			failure = Failed("The process could not be bound to the kill-on-close job object.", exception);
@@ -103,37 +116,39 @@ public sealed class KillOnCloseJobObject : IDisposable
 
 	/// <summary>Creates or returns the kill-on-close job-object handle.</summary>
 	/// <param name="failure">The failure of this call to create the job, or <see langword="null"/> when this call met none.</param>
-	/// <returns>The job handle, or <see cref="IntPtr.Zero"/> when initialization failed or the job was disposed.</returns>
-	private IntPtr EnsureJobHandle(out JobObjectFailure? failure)
+	/// <returns>The job handle, or <see langword="null"/> when initialization failed or the job was disposed.</returns>
+	private SafeJobObjectHandle? EnsureJobHandle(out JobObjectFailure? failure)
 	{
 		failure = null;
 
 		// Double-checked initialization: the lock publishes the handle and the failure flag, while concurrent
 		// callers read them with acquire semantics so a half-initialized state is never observed.
-		IntPtr jobHandle = Volatile.Read(ref _jobHandle);
-
-		if (jobHandle != IntPtr.Zero)
-			return jobHandle;
+		if (Volatile.Read(ref _jobHandle) is { } existing)
+			return existing;
 
 		if (Volatile.Read(ref _initializationFailed))
-			return IntPtr.Zero;
+			return null;
 
 		lock (_syncRoot)
 		{
-			if (_jobHandle != IntPtr.Zero)
+			if (_jobHandle is not null)
 				return _jobHandle;
 
 			if (_initializationFailed || _isDisposed)
-				return IntPtr.Zero;
+				return null;
 
-			IntPtr handle = CreateJobObject(IntPtr.Zero, lpName: null);
+			SafeJobObjectHandle handle = CreateJobObject(IntPtr.Zero, lpName: null);
 
-			if (handle == IntPtr.Zero)
+			if (handle.IsInvalid)
 			{
-				_initializationFailed = true;
-				failure = Failed($"CreateJobObject returned NULL (Win32 error {Marshal.GetLastWin32Error()}).");
+				int createErrorCode = Marshal.GetLastWin32Error();
 
-				return IntPtr.Zero;
+				handle.Dispose();
+
+				_initializationFailed = true;
+				failure = Failed($"CreateJobObject returned NULL (Win32 error {createErrorCode}).");
+
+				return null;
 			}
 
 			JobObjectExtendedLimitInformation extendedLimit = default;
@@ -157,12 +172,12 @@ public sealed class KillOnCloseJobObject : IDisposable
 				{
 					int errorCode = Marshal.GetLastWin32Error();
 
-					CloseHandle(handle);
+					handle.Dispose();
 
 					_initializationFailed = true;
 					failure = Failed($"SetInformationJobObject failed with Win32 error {errorCode}.");
 
-					return IntPtr.Zero;
+					return null;
 				}
 			}
 			finally
@@ -171,29 +186,28 @@ public sealed class KillOnCloseJobObject : IDisposable
 			}
 
 			_jobHandle = handle;
-			_processExitHandler = (_, _) => ReleaseJobHandle();
+			_processExitHandler = (_, _) => Dispose();
 			AppDomain.CurrentDomain.ProcessExit += _processExitHandler;
 
 			return handle;
 		}
 	}
 
-	private static JobObjectFailure Failed(string reason, Exception? exception = null) => new() { Reason = reason, Exception = exception };
-
-	/// <summary>Closes the job handle, if one exists, and terminates every process still assigned to it.</summary>
-	private void ReleaseJobHandle()
-	{
-		// Exchanging the field first makes the release idempotent: a repeated release (the process-exit handler and
-		// a test reset can each run) observes IntPtr.Zero and never closes a handle whose value was reused.
-		IntPtr handle = Interlocked.Exchange(ref _jobHandle, IntPtr.Zero);
-
-		if (handle != IntPtr.Zero)
-			CloseHandle(handle);
-	}
+	private static JobObjectFailure Failed(string reason, Exception? exception = null) => new() { FailureReason = reason, Exception = exception };
 
 	private enum JobObjectInformationClass
 	{
 		ExtendedLimitInformation = 9,
+	}
+
+	// The job handle closes once, however many threads release it, and a use after the close fails with ObjectDisposedException instead of
+	// reaching a handle value that the operating system may have given to another object.
+	private sealed class SafeJobObjectHandle : SafeHandleZeroOrMinusOneIsInvalid
+	{
+		public SafeJobObjectHandle()
+			: base(ownsHandle: true) { }
+
+		protected override bool ReleaseHandle() => CloseHandle(handle);
 	}
 
 	[StructLayout(LayoutKind.Sequential)]
@@ -239,11 +253,12 @@ public sealed class KillOnCloseJobObject : IDisposable
 	}
 
 	[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-	private static extern IntPtr CreateJobObject(IntPtr lpJobAttributes, string? lpName);
+	private static extern SafeJobObjectHandle CreateJobObject(IntPtr lpJobAttributes, string? lpName);
 
 	[DllImport("kernel32.dll", SetLastError = true)]
+	[return: MarshalAs(UnmanagedType.Bool)]
 	private static extern bool SetInformationJobObject(
-		IntPtr hJob,
+		SafeJobObjectHandle hJob,
 		JobObjectInformationClass infoType,
 		IntPtr lpJobObjectInfo,
 		uint cbJobObjectInfoLength
@@ -251,7 +266,7 @@ public sealed class KillOnCloseJobObject : IDisposable
 
 	[DllImport("kernel32.dll", SetLastError = true)]
 	[return: MarshalAs(UnmanagedType.Bool)]
-	private static extern bool AssignProcessToJobObject(IntPtr hJob, IntPtr hProcess);
+	private static extern bool AssignProcessToJobObject(SafeJobObjectHandle hJob, SafeProcessHandle hProcess);
 
 	[DllImport("kernel32.dll", SetLastError = true)]
 	[return: MarshalAs(UnmanagedType.Bool)]

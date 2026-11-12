@@ -26,7 +26,7 @@ using var job = new KillOnCloseJobObject();
 using Process helper = Process.Start("my-helper.exe")!;
 
 if (!job.TryAssign(helper, out JobObjectFailure? failure) && failure is not null)
-    Console.WriteLine($"The helper is not guarded: {failure.Reason}");
+    Console.WriteLine($"The helper is not guarded: {failure.FailureReason}");
 ```
 
 Disposing the job, or ending the host, ends every process still in it and every descendant those processes
@@ -36,8 +36,10 @@ started after the assignment.
 
 - **`TryAssign` never throws for a refused assignment.** The operating system refuses a process that has
   already exited and a process whose job forbids nesting; the failure carries the Win32 error code.
-- **A decline with no failure is not a new problem.** A call after `Dispose`, or after an earlier call could not
-  create the job, returns `false` with no failure, because that earlier call reported it.
+- **A decline with no failure is not a new problem.** A call after `Dispose` or after the host began to exit, or after
+  an earlier call could not create the job, returns `false` with no failure, because that earlier call reported it.
+- **`Dispose` is safe beside a running `TryAssign`.** The call finishes with the handle it holds, and the job closes
+  after it.
 - **The job is created on the first assignment** and holds `JobObjectLimitKillOnJobClose`.
 
 The [subprocess guide](https://github.com/Nickelony/Toolkit/blob/main/docs/SubprocessGuide.md) owns how the
