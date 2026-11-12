@@ -261,6 +261,17 @@ that goes out carries no id for it and the server answers with a full report at 
 Done when a test closes a document that an earlier pull listed, with a server that holds the request open, and the document is listed
 again without any other change.
 
+### PROVIDER-74 - Keep the label of a server request and its typed method in step
+**P3 · design**
+
+Each of the `ServerRequest.Create` calls of the provider names an `LspMethodNames` constant for the log lines of the runner, beside the
+typed method of `LanguageServerClientExtensions` that already sends that constant. A pair that drifts, such as a copy of a provider with the
+wrong constant, labels the log lines of the runner wrongly and breaks nothing else. The typed methods are named `Request{Name}Async` for the
+constant they send, so a guard can read each call and the body of its method and fail on a pair that differs, or the label can come from the
+method name.
+
+Done when a copy of a provider with the wrong constant fails a test, and a call site names its method once.
+
 ## Nickelony.Lsp.Lua
 
 ## Nickelony.Lsp.Provider.Abstractions
