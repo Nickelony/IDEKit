@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Nickelony.Testing;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -16,7 +17,9 @@ public sealed class SampleOutputLoggerTests
 	public void Log_ALineFromTheUiThreadAfterALineFromAPoolThread_ReachesTheTabInTheOrderOfTheCalls()
 	{
 		var dispatcher = new QueueingDispatcher();
-		var inner = new EntryLogger();
+
+		using var inner = new RecordingLogger();
+
 		var statusBar = new SampleStatusBar();
 		var output = new SampleOutputLog(statusBar);
 		var lines = new List<string>();
@@ -44,7 +47,7 @@ public sealed class SampleOutputLoggerTests
 	public void Log_BelowAWarning_ReachesTheOtherLoggerAndNotTheTab()
 	{
 		var dispatcher = new QueueingDispatcher();
-		var inner = new EntryLogger();
+		using var inner = new RecordingLogger();
 		var output = new SampleOutputLog(new SampleStatusBar());
 
 		int changes = 0;

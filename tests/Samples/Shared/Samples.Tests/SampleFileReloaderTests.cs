@@ -1,4 +1,5 @@
 using System.IO;
+using Nickelony.Testing;
 using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
@@ -126,7 +127,7 @@ public sealed class SampleFileReloaderTests
 	public async Task WatchFolder_WithALogger_PassesItToTheWatchers()
 	{
 		using var directory = new TemporaryDirectory("sample-");
-		var logger = new EntryLogger();
+		using var logger = new RecordingLogger();
 
 		await SampleTestHost.RunAsync(async () =>
 		{
