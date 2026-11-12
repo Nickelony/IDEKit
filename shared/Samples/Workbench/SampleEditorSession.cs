@@ -290,6 +290,7 @@ internal sealed class SampleEditorSession : IDisposable
 
 		if (language.InlineCompletions is { } completions)
 			completions.IsEnabled = _inlineCompletionsEnabled;
+
 		if (language.Colors is { } colors)
 			colors.IsEnabled = _documentColorsEnabled;
 
