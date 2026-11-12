@@ -261,7 +261,7 @@ static Nickelony.Lsp.Provider.DiagnosticMappingPolicy.operator !=(Nickelony.Lsp.
 static Nickelony.Lsp.Provider.DiagnosticMappingPolicy.operator ==(Nickelony.Lsp.Provider.DiagnosticMappingPolicy? left, Nickelony.Lsp.Provider.DiagnosticMappingPolicy? right) -> bool
 static Nickelony.Lsp.Provider.HostIdentity.operator !=(Nickelony.Lsp.Provider.HostIdentity? left, Nickelony.Lsp.Provider.HostIdentity? right) -> bool
 static Nickelony.Lsp.Provider.HostIdentity.operator ==(Nickelony.Lsp.Provider.HostIdentity? left, Nickelony.Lsp.Provider.HostIdentity? right) -> bool
-static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesBuilder.Build(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions! options) -> System.Text.Json.Nodes.JsonObject!
+static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesBuilder.Build(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions! options, bool applyResourceOperations = false) -> System.Text.Json.Nodes.JsonObject!
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.Default.get -> Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions!
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.operator !=(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? left, Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? right) -> bool
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.operator ==(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? left, Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? right) -> bool
@@ -376,8 +376,6 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ReportWorkspaceDiagn
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ApplyResourceOperations.get -> bool
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ApplyResourceOperations.init -> void
-Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.SupportsResourceOperations.get -> bool
-Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.SupportsResourceOperations.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.FileWatching.get -> Nickelony.Toolkit.FileWatching.FileWatcherOptions!
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.FileWatching.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.InitialDocumentVersion.get -> int

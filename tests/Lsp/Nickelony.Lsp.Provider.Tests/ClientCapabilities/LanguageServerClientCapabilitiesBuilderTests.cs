@@ -6,8 +6,8 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed class LanguageServerClientCapabilitiesBuilderTests
 {
-	private static JsonElement Build(LanguageServerClientCapabilitiesOptions options) =>
-		JsonSerializer.SerializeToElement(LanguageServerClientCapabilitiesBuilder.Build(options));
+	private static JsonElement Build(LanguageServerClientCapabilitiesOptions options, bool applyResourceOperations = false) =>
+		JsonSerializer.SerializeToElement(LanguageServerClientCapabilitiesBuilder.Build(options, applyResourceOperations));
 
 	private static string?[] Strings(JsonElement array) => [.. array.EnumerateArray().Select(entry => entry.GetString())];
 
@@ -359,7 +359,7 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	[TestMethod]
 	public void Create_ForAHostThatAppliesResourceOperations_AdvertisesTheOperationsAndAbortHandling()
 	{
-		JsonElement capabilities = Build(new LanguageServerClientCapabilitiesOptions { SupportsResourceOperations = true });
+		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default, applyResourceOperations: true);
 
 		JsonElement workspaceEdit = capabilities.GetProperty("workspace").GetProperty("workspaceEdit");
 

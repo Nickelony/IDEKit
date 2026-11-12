@@ -57,15 +57,16 @@ public static class LanguageServerClientCapabilitiesBuilder
 
 	/// <summary>Builds the capabilities payload for the initialize request.</summary>
 	/// <param name="options">The per-language deltas.</param>
+	/// <param name="applyResourceOperations">Whether the host carries out the file operations of a workspace edit.</param>
 	/// <returns>The capabilities payload.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The payload omits <c>workspace.workspaceEdit</c>
-	/// unless <see cref="LanguageServerClientCapabilitiesOptions.SupportsResourceOperations"/> is set, so a server keeps the simple changes
-	/// form and sends no file operation. With it, the payload declares <c>documentChanges</c>, create, rename and delete, and the <c>abort</c>
-	/// failure handling.
+	/// The payload omits <c>workspace.workspaceEdit</c> unless <paramref name="applyResourceOperations"/> is set, so a server
+	/// keeps the simple changes form and sends no file operation. With it, the payload declares <c>documentChanges</c>, create, rename and delete,
+	/// and the <c>abort</c> failure handling. The provider passes <see cref="LanguageServerFeatureProviderOptions.ApplyResourceOperations"/>,
+	/// because the host decides whether it applies such an edit and a language cannot.
 	/// </remarks>
-	public static JsonObject Build(LanguageServerClientCapabilitiesOptions options)
+	public static JsonObject Build(LanguageServerClientCapabilitiesOptions options, bool applyResourceOperations = false)
 	{
 		ArgumentNullException.ThrowIfNull(options);
 
@@ -230,7 +231,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["publishDiagnostics"] = new JsonObject { ["versionSupport"] = true },
 		};
 
-		if (options.SupportsResourceOperations)
+		if (applyResourceOperations)
 		{
 			// The applier stops at the first step that fails and keeps the steps before it, which is the protocol's abort handling. It cannot
 			// undo a step, so the transactional modes stay unsaid.
