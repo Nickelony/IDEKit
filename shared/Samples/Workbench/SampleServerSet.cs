@@ -29,6 +29,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	private readonly SampleEditApplier _editApplier;
 	private readonly SampleOutputLog _outputLog;
 	private readonly Dictionary<SampleDocumentKind, DocumentSynchronizer> _serverMirrors = [];
+	private readonly SampleServerVersions _serverVersions = new();
 
 	private ILanguageServerFeatureProvider? _luaServer;
 	private ILanguageServerFeatureProvider? _cSharpServer;
@@ -218,11 +219,11 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		return SampleFiles.KindOf(path) switch
 		{
 			SampleDocumentKind.Lua => _luaServer is { } lua
-				? SampleLanguageFeatures.FromServer(lua)
+				? SampleLanguageFeatures.FromServer(lua, _serverVersions)
 				: SampleLanguageFeatures.CreateLua(CaptureOpenLuaDocuments),
 
-			SampleDocumentKind.CSharp when _cSharpServer is { } cSharp => SampleLanguageFeatures.FromServer(cSharp),
-			SampleDocumentKind.VisualBasic when _visualBasicServer is { } visualBasic => SampleLanguageFeatures.FromServer(visualBasic),
+			SampleDocumentKind.CSharp when _cSharpServer is { } cSharp => SampleLanguageFeatures.FromServer(cSharp, _serverVersions),
+			SampleDocumentKind.VisualBasic when _visualBasicServer is { } visualBasic => SampleLanguageFeatures.FromServer(visualBasic, _serverVersions),
 			_ => SampleLanguageFeatures.None,
 		};
 	}
@@ -353,7 +354,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 
 		bool IsKind(DocumentUri documentUri) => documentUri.LocalPath is { } path && SampleFiles.KindOf(path) == kind;
 
-		_serverMirrors.Add(kind, _documents.SynchronizeServer(server, IsKind));
+		_serverMirrors.Add(kind, _documents.SynchronizeServer(_serverVersions.Mirror(server), IsKind));
 		_statusBar.Report($"The {kind} server received {_documents.CountViewedDocuments(IsKind)} open document(s)");
 	}
 

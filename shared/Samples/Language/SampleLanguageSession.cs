@@ -109,7 +109,7 @@ internal sealed class SampleLanguageSession : IDisposable
 
 		SemanticTokens = features.SemanticTokens is null
 			? null
-			: new SampleSemanticTokens(editor, source: features.SemanticTokens, documentUri: _documentUri, theme);
+			: new SampleSemanticTokens(editor, source: features.SemanticTokens, documentUri: _documentUri, theme, serverVersions: features.ServerVersions);
 
 		// A Ctrl+click on a link opens it and one elsewhere navigates to the definition, whichever of the two attaches first.
 		Links = features.DocumentLinks is null

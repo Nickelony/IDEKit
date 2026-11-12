@@ -190,7 +190,8 @@ files have highlighting only until Roslyn starts. The status line names what ans
   Output tab then shows their trace messages.
 - `NICKELONY_SAMPLE_TOKEN_DELAY_MS` is a number of milliseconds that the in-process Lua source takes to answer for a text,
   which plays a slow language server: type in a Lua file and the function names color once the answer arrives, at the
-  right place however much was typed meanwhile.
+  right place however much was typed meanwhile. The tokens of a running language server follow the typing the same way,
+  because the sample records the version of the editor's change tracker beside each text version that the server receives.
 
 An archive extracts once into the `Nickelony.Samples.LuaLS` folder of the user's local application data
 directory, outside the workspace the server indexes. Each start restores a file of it that has gone missing, such

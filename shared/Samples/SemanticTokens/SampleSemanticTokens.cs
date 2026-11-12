@@ -16,15 +16,21 @@ namespace Nickelony.Samples;
 
 /// <summary>Colors the tokens a semantic-tokens source publishes for one editor's document over the TextMate highlighting.</summary>
 /// <remarks>
-/// The in-process source states the version of each text it tokenizes, so a set that arrives after more typing is carried through the edits
-/// since. A language-server provider numbers its documents in its own way, so its sets apply as the text is when they arrive; it answers
-/// the request for the lines on show before it refreshes the whole document.
+/// <para>
+/// A source states the version of the text a set describes, so a set that arrives after more typing is carried through the edits since. The
+/// in-process source states the version of the change tracker of the editor, and a language-server provider states the version the store gave
+/// the text. The sample records the tracker version beside each store version that the server receives, and the controller looks it up.
+/// </para>
+/// <para>
+/// A language server answers the request for the lines on show before it refreshes the whole document.
+/// </para>
 /// </remarks>
 internal sealed class SampleSemanticTokens : IDisposable
 {
 	private readonly TextEditor _editor;
 	private readonly FunctionSemanticTokensSource? _tokenizer;
 	private readonly TextEditorChangeTracker? _changes;
+	private readonly IDisposable? _serverWatch;
 	private readonly DocumentUri _documentUri;
 	private readonly FunctionTokenStyleResolver _styles;
 	private readonly SemanticTokensController _controller;
@@ -33,7 +39,16 @@ internal sealed class SampleSemanticTokens : IDisposable
 	/// <param name="source">Publishes the tokens.</param>
 	/// <param name="documentUri">The URI of the edited document, which every publication names.</param>
 	/// <param name="theme">The colors of the token types.</param>
-	internal SampleSemanticTokens(TextEditor editor, ISemanticTokensSource source, DocumentUri documentUri, SampleTheme theme)
+	/// <param name="serverVersions">
+	/// Tells the editor which texts a language server received, or <see langword="null"/> when the source is no language server.
+	/// </param>
+	internal SampleSemanticTokens(
+		TextEditor editor,
+		ISemanticTokensSource source,
+		DocumentUri documentUri,
+		SampleTheme theme,
+		SampleServerVersions? serverVersions = null
+	)
 	{
 		_editor = editor;
 		_documentUri = documentUri;
@@ -61,6 +76,20 @@ internal sealed class SampleSemanticTokens : IDisposable
 				RequestRangeAsync = (range, cancellationToken) =>
 					rangeTarget.RequestSemanticTokensForRangeAsync(documentUri, startOffset: range.Offset, endOffset: range.EndOffset, cancellationToken),
 			};
+
+			if (serverVersions is not null)
+			{
+				_changes = new TextEditorChangeTracker(editor);
+
+				var versions = new SampleEditorVersions(editor, _changes.Tracker);
+				_serverWatch = serverVersions.Watch(documentUri, versions.Note);
+
+				options = options with
+				{
+					Changes = _changes.Tracker,
+					ChangesVersionOf = versions.Resolve,
+				};
+			}
 		}
 
 		// A second view of a document colors the tokens the source published before it opened.
@@ -90,6 +119,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 	{
 		_editor.TextChanged -= HandleTextChanged;
 
+		_serverWatch?.Dispose();
 		_controller.Dispose();
 		_changes?.Dispose();
 	}

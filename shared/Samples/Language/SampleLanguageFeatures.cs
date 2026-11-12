@@ -55,6 +55,10 @@ namespace Nickelony.Samples;
 /// <param name="TypeHierarchy">Answers type hierarchy requests, which list the supertypes and the subtypes of a type level by level.</param>
 /// <param name="DocumentSymbols">Answers the document-symbol requests of the outline.</param>
 /// <param name="Folding">Answers the folding-range requests of the folding margin.</param>
+/// <param name="ServerVersions">
+/// Tells the editor which texts the language server received, so it can carry the tokens of the server through later typing, or
+/// <see langword="null"/> when no language server answers.
+/// </param>
 internal sealed record SampleLanguageFeatures(
 	ICompletionProvider? Completion = null,
 	IHoverProvider? Hover = null,
@@ -84,7 +88,8 @@ internal sealed record SampleLanguageFeatures(
 	ICallHierarchyProvider? CallHierarchy = null,
 	ITypeHierarchyProvider? TypeHierarchy = null,
 	IDocumentSymbolProvider? DocumentSymbols = null,
-	IFoldingRangeProvider? Folding = null
+	IFoldingRangeProvider? Folding = null,
+	SampleServerVersions? ServerVersions = null
 )
 {
 	/// <summary>No language features: the text is highlighted and edited, and nothing more.</summary>
@@ -127,7 +132,9 @@ internal sealed record SampleLanguageFeatures(
 		new(CodeActions: new TrailingWhitespaceCodeActionProvider(), Diagnostics: new RegexDiagnosticsProvider());
 
 	/// <summary>The features of a language server provider: one object answers every contract and pushes diagnostics and semantic tokens.</summary>
-	internal static SampleLanguageFeatures FromServer(ILanguageServerFeatureProvider server)
+	/// <param name="server">The provider that answers.</param>
+	/// <param name="versions">The versions of the texts that the sample mirrors to the provider, or <see langword="null"/> for none.</param>
+	internal static SampleLanguageFeatures FromServer(ILanguageServerFeatureProvider server, SampleServerVersions? versions = null)
 	{
 		return new SampleLanguageFeatures(
 			Completion: server,
@@ -158,7 +165,8 @@ internal sealed record SampleLanguageFeatures(
 			CallHierarchy: server as ICallHierarchyProvider,
 			TypeHierarchy: server as ITypeHierarchyProvider,
 			DocumentSymbols: server,
-			Folding: server
+			Folding: server,
+			ServerVersions: versions
 		);
 	}
 }
