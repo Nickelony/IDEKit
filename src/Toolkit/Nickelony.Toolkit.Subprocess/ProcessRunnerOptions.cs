@@ -85,6 +85,9 @@ public sealed record ProcessRunnerOptions
 	/// A detached descendant can outlive the run and keep the redirected pipes open, so the output reports as unavailable
 	/// after the output-drain grace period. With this option the runner ends the descendants as soon as the process has exited or been terminated,
 	/// before it reads the output, so the pipes close and the capture completes. A descendant therefore loses any output it would still have written.
+	/// A server that the tool starts and shares with other clients ends too, such as the compiler server and the build nodes of <c>dotnet build</c>,
+	/// with any compilation of another client in progress. A host turns off node reuse and shared compilation for such a tool,
+	/// or leaves the option off.
 	/// </para>
 	/// <para>
 	/// The option applies to <see cref="ProcessRunner.Run"/> and <see cref="ProcessRunner.RunAsync"/>, and not to <see cref="ProcessRunner.Start"/>,

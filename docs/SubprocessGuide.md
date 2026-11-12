@@ -110,6 +110,9 @@ process has exited or been terminated, before it reads the output. The operating
 the process started after the assignment, so the pipes close and the capture completes. A descendant therefore loses
 output it would still have written.
 
+- A server that the tool starts and shares with other clients ends too, such as the compiler server and the build
+  nodes of `dotnet build`, together with any compilation of another client in progress. A host turns off node reuse
+  and shared compilation for such a tool, or leaves the option off.
 - The option does not apply to `Start`, whose caller drives the lifetime.
 - A descendant that the process started before the runner assigned it to the job is not in the job.
 - The run proceeds without the job when the operating system refuses the assignment.
