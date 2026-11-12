@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 
@@ -59,6 +60,47 @@ public sealed class LanguageServerFeatureProviderRenameRetryTests
 		Assert.HasCount(2, sentUris);
 		Assert.AreEqual(TestDocumentUris.Of(oldPath).ToString(), sentUris[0]);
 		Assert.AreEqual(TestDocumentUris.Of(newPath).ToString(), sentUris[1]);
+	}
+
+	[TestMethod]
+	[Timeout(30_000, CooperativeCancellation = true)]
+	public async Task GetHoverAsync_ARenameDuringTheRestartTheRetryWaitsFor_ReopensTheDocumentAndRetriesUnderTheNewUri()
+	{
+		string oldPath = TestPaths.Script("old.test");
+		string newPath = TestPaths.Script("new.test");
+
+		const string content = "local value = 1";
+
+		DocumentUri oldUri = TestDocumentUris.Of(oldPath);
+		DocumentUri newUri = TestDocumentUris.Of(newPath);
+
+		// The first hover fails at a connection boundary and detaches the connection, so the retry waits for a restart that replays the document.
+		using var client = new FakeStatefulLanguageServerClient
+		{
+			HoverResponse = JsonSerializer.SerializeToElement<object?>(null),
+			ConnectionChangedRequestFailuresRemaining = 1,
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		// The rename lands while the restart starts, after the replay took its snapshots of the document under the old URI.
+		int starts = 0;
+
+		client.BeforeReturningStartResult = () =>
+		{
+			if (++starts == 2)
+				provider.RenameDocument(oldUri, newUri, content);
+		};
+
+		await provider.GetHoverAsync(filePath: oldPath, documentText: content, position: new TextPosition(0, 0), cancellationToken: TestContext.CancellationToken);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
+
+		Assert.AreEqual(2, starts, "The connection boundary restarted the server once.");
+
+		string[] opened = [.. client.GetNotificationParameters("textDocument/didOpen").Select(static parameters => parameters.GetProperty("textDocument").GetProperty("uri").GetString()!)];
+
+		Assert.AreEqual(newUri.ToString(), opened[^1], "The restart reopened the document under the new URI.");
+		Assert.AreEqual(newUri.ToString(), client.GetLastRequestParameters("textDocument/hover").GetProperty("textDocument").GetProperty("uri").GetString());
 	}
 
 	public required TestContext TestContext { get; set; }
