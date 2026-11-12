@@ -381,7 +381,7 @@ editor.TextArea.TextView.BackgroundRenderers.Add(guides);
   shallower line reaches, plus one for the level beneath them. A long run of blank lines can leave its middle
   lines without guides, because the search for content lines is bounded.
 - The renderer starts with sample pens. Assign `Pen` and `ActivePen` for the host's theme and invalidate the view
-  afterwards, for example with `TextView.Redraw()`, because a new pen does not redraw by itself. An
+  afterwards, for example with `TextView.InvalidateLayer(KnownLayer.Background)`, because a new pen does not redraw by itself. An
   `EditorVisualPalette` assigns the pens of a theme in one call.
 - The guides draw in the background layer, so the text and the selection cover them.
 

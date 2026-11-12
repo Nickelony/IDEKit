@@ -112,7 +112,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	/// <summary>The pen that draws the guides.</summary>
 	/// <exception cref="ArgumentNullException">The assigned pen is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The default is a sample pen. Changing the pen does not redraw the view by itself, so call <c>TextView.Redraw()</c> afterwards.
+	/// The default is a sample pen. Changing the pen does not redraw the view by itself, so call <c>TextView.InvalidateLayer(Layer)</c> afterwards.
 	/// </remarks>
 	public Pen Pen
 	{
@@ -127,7 +127,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	/// <summary>The pen that draws the guide of the caret's scope, which a renderer made without a text area never marks.</summary>
 	/// <exception cref="ArgumentNullException">The assigned pen is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Changing the pen does not redraw the view by itself, so call <c>TextView.Redraw()</c> afterwards.
+	/// Changing the pen does not redraw the view by itself, so call <c>TextView.InvalidateLayer(Layer)</c> afterwards.
 	/// </remarks>
 	public Pen ActivePen
 	{
@@ -200,7 +200,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 		}
 	}
 
-	/// <summary>Redraws the text view and stops following the caret.</summary>
+	/// <summary>Invalidates the guide layer of the text view and stops following the caret.</summary>
 	public void Dispose()
 	{
 		if (_isDisposed || _textArea is null)
@@ -209,7 +209,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 		_isDisposed = true;
 
 		_textArea.Caret.PositionChanged -= HandleCaretPositionChanged;
-		_textArea.TextView.Redraw();
+		_textArea.TextView.InvalidateLayer(Layer);
 	}
 
 	private void HandleCaretPositionChanged(object? sender, EventArgs e)
@@ -219,7 +219,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 
 		// The scope depends on the line of the caret alone, so a move along the line leaves the mark where it is.
 		_markedCaretLine = _textArea.Caret.Line;
-		_textArea.TextView.Redraw();
+		_textArea.TextView.InvalidateLayer(Layer);
 	}
 
 	/// <summary>Finds the guide of the caret's scope and the lines of the view that it spans.</summary>

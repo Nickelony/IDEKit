@@ -347,6 +347,38 @@ public abstract class IndentationGuideRendererTestsBase
 	}
 
 	[TestMethod]
+	public void MovingTheCaretToAnotherLine_InvalidatesTheGuideLayerWithoutBuildingTheVisualLinesAgain()
+	{
+		(TextEditor editor, HostWindow window, IndentationGuideRenderer renderer, Pen _, Pen _) = CreateScopedRenderer();
+
+		using (window)
+		using (renderer)
+		{
+			TextView textView = editor.TextArea.TextView;
+			var counter = new LineTransformerCounter();
+
+			textView.LineTransformers.Add(counter);
+			textView.EnsureVisualLines();
+
+			int built = counter.Count;
+
+			Assert.IsGreaterThan(0, built);
+
+			// A transformer runs for every visual line that the view builds, so a view that redrew all of its lines would run it again.
+			editor.CaretOffset = editor.Document.GetLineByNumber(3).Offset + 8;
+			textView.EnsureVisualLines();
+
+			Assert.AreEqual(built, counter.Count);
+		}
+	}
+
+	private sealed class LineTransformerCounter : IVisualLineTransformer
+	{
+		public int Count { get; private set; }
+		public void Transform(ITextRunConstructionContext context, IList<VisualLineElement> elements) => Count++;
+	}
+
+	[TestMethod]
 	public void Draw_WithoutATextArea_MarksNothing()
 	{
 		var editor = new TextEditor { Document = new TextDocument("a\r\n    b\r\n    c"), FontSize = 12.0 };
