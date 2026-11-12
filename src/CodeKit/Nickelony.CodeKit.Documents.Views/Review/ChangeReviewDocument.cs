@@ -15,8 +15,11 @@ namespace Nickelony.CodeKit.Documents.Views.Review;
 /// because the change is a proposal.
 /// </param>
 /// <param name="Diff">The pending hunks, from <paramref name="BeforeText"/> to <paramref name="AfterText"/>.</param>
-/// <param name="AcceptedHunkCount">The number of hunks the person accepted.</param>
-/// <param name="RejectedHunkCount">The number of hunks the person rejected.</param>
+/// <param name="AcceptedHunkCount">
+/// The number of hunks the person accepted and that still hold. A decision that changed the document and that the person undid in the editor
+/// is pending again after the next refresh, so it counts no more.
+/// </param>
+/// <param name="RejectedHunkCount">The number of hunks the person rejected, counted as <paramref name="AcceptedHunkCount"/> is.</param>
 /// <remarks>
 /// <para>
 /// A person accepts a hunk to have the document hold its lines of <paramref name="AfterText"/>, and rejects it to have the document

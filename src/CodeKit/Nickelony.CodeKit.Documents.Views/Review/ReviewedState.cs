@@ -84,10 +84,14 @@ internal sealed class ReviewedState
 		if (string.Equals(text, Current, StringComparison.Ordinal))
 			return false;
 
+		int pending = Diff.Hunks.Count;
+
 		Other = ThreeWayMerger.Merge(baseText: Original, ourText: text, theirText: Other).DecideAll(MergeDecision.Both).GetText();
 		Original = text;
 		Current = text;
 		Diff = Compare();
+
+		ForgetUndoneDecisions(resurfaced: Diff.Hunks.Count - pending);
 
 		return true;
 	}
@@ -143,6 +147,19 @@ internal sealed class ReviewedState
 			AcceptedHunkCount: _acceptedCount,
 			RejectedHunkCount: _rejectedCount
 		);
+	}
+
+	// A hunk that is pending again after a rebase was settled before, so the person undid the decision that settled it. Only a decision that
+	// changed the document can be undone in an editor, so only that count drops.
+	private void ForgetUndoneDecisions(int resurfaced)
+	{
+		if (resurfaced <= 0)
+			return;
+
+		if (IsApplied)
+			_rejectedCount = Math.Max(0, _rejectedCount - resurfaced);
+		else
+			_acceptedCount = Math.Max(0, _acceptedCount - resurfaced);
 	}
 
 	private DiffResult Compare() => LineDiffer.Compare(Before, After);

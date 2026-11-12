@@ -35,10 +35,11 @@ public sealed class ChangeReviewSession : IDisposable
 	private readonly IDocumentViewCoordinator _coordinator;
 	private readonly DocumentUriComparer _comparer;
 	private readonly SemaphoreSlim _gate = new(1, 1);
+	private readonly CancellationTokenSource _disposal = new();
 	private readonly List<ReviewedState> _states;
 
 	private volatile IReadOnlyList<ChangeReviewDocument> _documents;
-	private bool _isDisposed;
+	private volatile bool _isDisposed;
 
 	private ChangeReviewSession(IDocumentViewCoordinator coordinator, List<ReviewedState> states)
 	{
@@ -91,7 +92,7 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <returns>The review, with the hunks between the text of each document and its proposal.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> or <paramref name="proposals"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="proposals"/> is empty, names a document twice, or names a document the store does not track.
+	/// <paramref name="proposals"/> is empty, names a document twice, or names a document the store does not track or that no view shows.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">A view of a document holds edits it cannot publish, or a conflict.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
@@ -123,7 +124,7 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <returns>The review, with the hunks between the text each document held before and the text it holds now.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> or <paramref name="changes"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="changes"/> is empty, names a document twice, or names a document the store does not track.
+	/// <paramref name="changes"/> is empty, names a document twice, or names a document the store does not track or that no view shows.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">A view of a document holds edits it cannot publish, or a conflict.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
@@ -344,6 +345,9 @@ public sealed class ChangeReviewSession : IDisposable
 	}
 
 	/// <summary>Stops watching the documents. The documents keep the hunks that were accepted.</summary>
+	/// <remarks>
+	/// The action that runs finishes, and an action that waits for it throws <see cref="ObjectDisposedException"/>.
+	/// </remarks>
 	public void Dispose()
 	{
 		if (_isDisposed)
@@ -352,7 +356,8 @@ public sealed class ChangeReviewSession : IDisposable
 		_isDisposed = true;
 		_coordinator.AttachedDocumentChanged -= HandleAttachedDocumentChanged;
 
-		_gate.Dispose();
+		// The gate stays usable, because the action that holds it releases it when it ends and a waiter that is canceled here leaves it alone.
+		_disposal.Cancel();
 	}
 
 	private static async Task<ChangeReviewSession> StartCoreAsync(
@@ -379,12 +384,22 @@ public sealed class ChangeReviewSession : IDisposable
 			if (!coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? tracked))
 				throw new ArgumentException($"The store does not track {documentUri}.", parameterName);
 
+			if (!coordinator.AttachedDocuments.Any(attached => attached.DocumentKey == tracked.DocumentKey))
+				throw new ArgumentException($"No view shows {documentUri}.", parameterName);
+
 			DocumentViewCoordinatorPublicationResult published = await coordinator
 				.PublishPendingEditsAsync(tracked.DocumentUri, cancellationToken)
 				.ConfigureAwait(false);
 
+			if (published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Canceled)
+				throw new OperationCanceledException(cancellationToken);
+
 			if (published.Snapshot is not { } snapshot)
-				throw new InvalidOperationException($"A view of {documentUri} holds edits it cannot publish, or a conflict.");
+			{
+				throw IsUntracked(published)
+					? new ArgumentException($"The store does not track {documentUri}.", parameterName)
+					: new InvalidOperationException($"A view of {documentUri} holds edits it cannot publish, or a conflict.");
+			}
 
 			states.Add(new ReviewedState(documentUri, snapshot, other, isApplied));
 		}
@@ -419,17 +434,22 @@ public sealed class ChangeReviewSession : IDisposable
 	{
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
+		// A disposal ends the wait for the gate, so an action that queued behind another one does not wait for good.
+		using CancellationTokenSource waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _disposal.Token);
+
 		try
 		{
-			await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+			await _gate.WaitAsync(waiting.Token).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{
+			ObjectDisposedException.ThrowIf(_isDisposed, this);
 			return new ChangeReviewResult(ChangeReviewOutcome.Canceled);
 		}
 
 		try
 		{
+			ObjectDisposedException.ThrowIf(_isDisposed, this);
 			return await action().ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -443,7 +463,7 @@ public sealed class ChangeReviewSession : IDisposable
 			_documents = [.. _states.Where(state => !state.IsEnded).Select(state => state.ToDocument())];
 			_gate.Release();
 
-			if (!previous.SequenceEqual(_documents))
+			if (!_isDisposed && !previous.SequenceEqual(_documents))
 				DocumentsChanged?.Invoke(this, EventArgs.Empty);
 		}
 	}
@@ -556,6 +576,14 @@ public sealed class ChangeReviewSession : IDisposable
 			replaced = await _coordinator
 				.ReplaceAsync(new DocumentReplaceRequest(state.Snapshot.Identity, text, state.Snapshot.FileFormat), cancellationToken)
 				.ConfigureAwait(false);
+
+			// The stored text becomes the current text before the write stops being the session's own, so no change event of the write reaches
+			// the host as an outside change in between.
+			if (replaced.StoreResult is { Outcome: DocumentMutationOutcome.Changed or DocumentMutationOutcome.NoChange, Snapshot: { } stored })
+			{
+				state.Take(stored);
+				return Complete();
+			}
 		}
 		finally
 		{
@@ -567,10 +595,6 @@ public sealed class ChangeReviewSession : IDisposable
 
 		switch (result.Outcome)
 		{
-			case DocumentMutationOutcome.Changed or DocumentMutationOutcome.NoChange when result.Snapshot is { } stored:
-				state.Take(stored);
-				return Complete();
-
 			case DocumentMutationOutcome.StaleDocument or DocumentMutationOutcome.StaleDocumentInstance or DocumentMutationOutcome.DocumentNotFound:
 				// The document moved on, took another URI or closed between the check and the replacement, so the review looks at it again.
 				return await SyncAsync(state, cancellationToken).ConfigureAwait(false)

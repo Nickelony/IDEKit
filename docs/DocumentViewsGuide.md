@@ -731,8 +731,9 @@ await review.RejectAllAsync();                                             // th
 ```
 
 - **The documents must be open.** `StartAsync` and `StartAppliedAsync` throw `ArgumentException` for a document the
-  store does not track, and `InvalidOperationException` for a document whose view holds edits it cannot publish or a
-  conflict, because a hunk that lands in a document nobody sees would change it unseen.
+  store does not track or that no view shows, `InvalidOperationException` for a document whose view holds edits it
+  cannot publish or a conflict, and `OperationCanceledException` when the token is canceled, because a hunk that
+  lands in a document nobody sees would change it unseen.
 - **The pending hunks are the diff of the before text against the after text.** `ChangeReviewDocument.Diff` lists
   them, `BeforeText` and `AfterText` are its two sides, `IsApplied` says which of the two the document holds, and the
   counts say how many hunks the person accepted and rejected.
@@ -748,6 +749,8 @@ await review.RejectAllAsync();                                             // th
   the text of the store with the text the review addressed. When they differ, because the person typed or undid a
   decision, the review takes the new text as its current and original text, the action does nothing and reports
   `Rebased`, and the person decides on the new hunks. `ReviewedDocumentChanged` tells a host to call `RefreshAsync`.
+  A decision that changed the document and that the person undid in the editor is pending again after that refresh,
+  so `AcceptedHunkCount` and `RejectedHunkCount` do not count it.
 - **Typing carries into the other side of the change.** The review merges the typed text into the proposal, or into
   the text before an applied change, with `ThreeWayMerger` of `Nickelony.Toolkit.TextDiff`, against the text it last
   diffed. A hunk therefore never removes a line the person typed, and Accept all and Reject all keep it. Where the
@@ -761,6 +764,8 @@ await review.RejectAllAsync();                                             // th
 - **`RestoreAsync` takes the decisions that changed the documents back.** It gives each document the text it held
   when the review started or last diffed it again, in one replacement, so those hunks are pending again and the
   other decisions stay. A document that changed after the last action keeps its text and the call reports `Rebased`.
+- **Disposing ends the waiting actions.** The action that runs finishes, and an action that waits behind it throws
+  `ObjectDisposedException`, so a host that disposes the session on `Resolved` leaves no call pending.
 
 ### An outside write to an open document
 

@@ -842,6 +842,120 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
+	public async Task Dispose_WhileAnActionWaitsForTheGate_FailsTheWaiterAndLetsTheRunningActionComplete()
+	{
+		await using var host = new ReviewHost();
+		await host.AttachAsync(host.First, "first");
+
+		ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
+
+		var blocker = new BlockingView("blocker");
+		await host.Coordinator.AttachViewAsync(TestDocumentUris.Of(host.First), blocker);
+
+		Task<ChangeReviewResult> running = session.RefreshAsync(TestContext.CancellationToken);
+		Task<ChangeReviewResult> waiting = session.RefreshAsync(TestContext.CancellationToken);
+
+		Assert.IsFalse(running.IsCompleted, "The first action holds the gate while the view publishes.");
+
+		session.Dispose();
+		blocker.Release.SetResult();
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await running.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken)).Outcome);
+		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => waiting.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task Dispose_CalledTwice_Completes()
+	{
+		await using var host = new ReviewHost();
+		await host.AttachAsync(host.First, "first");
+
+		ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
+
+		session.Dispose();
+		session.Dispose();
+	}
+
+	[TestMethod]
+	public async Task StartAsync_ACanceledToken_ThrowsOperationCanceled()
+	{
+		await using var host = new ReviewHost();
+		await host.AttachAsync(host.First, "first");
+
+		using var cancellation = new CancellationTokenSource();
+
+		await cancellation.CancelAsync();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() =>
+			ChangeReviewSession.StartAsync(host.Coordinator, [new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)], cancellation.Token)
+		);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() =>
+			ChangeReviewSession.StartAppliedAsync(host.Coordinator, [new AppliedChange(TestDocumentUris.Of(host.First), FirstText)], cancellation.Token)
+		);
+	}
+
+	[TestMethod]
+	public async Task StartAsync_ADocumentThatNoViewShows_Throws()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "first");
+
+		host.Coordinator.DetachView(view);
+
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out _), "The store still tracks the document.");
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			ChangeReviewSession.StartAsync(host.Coordinator, [new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)], TestContext.CancellationToken)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			ChangeReviewSession.StartAppliedAsync(host.Coordinator, [new AppliedChange(TestDocumentUris.Of(host.First), FirstText)], TestContext.CancellationToken)
+		);
+	}
+
+	[TestMethod]
+	public async Task AcceptedHunkCount_AfterUndoingAnAcceptance_CountsOnlyTheHunksThatAreInForce()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "view");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
+
+		DocumentUri uri = TestDocumentUris.Of(host.First);
+
+		await session.AcceptHunkAsync(uri, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken);
+		Assert.AreEqual(1, session.Documents[0].AcceptedHunkCount);
+
+		view.Type(FirstText);
+
+		Assert.AreEqual(ChangeReviewOutcome.Rebased, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(0, session.Documents[0].AcceptedHunkCount, "The undone acceptance is pending again, so it counts no more.");
+
+		await session.AcceptHunkAsync(uri, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken);
+		await session.AcceptHunkAsync(uri, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken);
+
+		Assert.IsTrue(session.IsResolved);
+		Assert.AreEqual(2, session.Documents[0].AcceptedHunkCount);
+	}
+
+	[TestMethod]
+	public async Task AcceptedHunkCount_AfterTypingOnAnUnrelatedLine_KeepsTheAcceptance()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "view");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
+
+		await session.AcceptHunkAsync(TestDocumentUris.Of(host.First), session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken);
+
+		view.Type("ONE\ntwo\nthree\nfour\nMY LINE\nfive\nsix\nseven\neight\n");
+
+		Assert.AreEqual(ChangeReviewOutcome.Rebased, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(1, session.Documents[0].AcceptedHunkCount, "The typed line settles no hunk and brings none back.");
+	}
+
+	[TestMethod]
 	public async Task TryGetDocument_FindsADocumentOfTheReview_AndNothingElse()
 	{
 		await using var host = new ReviewHost();
@@ -978,6 +1092,13 @@ public sealed class ChangeReviewSessionTests
 
 			_directory.Dispose();
 		}
+	}
+
+	// A view that holds back the publication of its edits until the test releases it, so an action stays in flight.
+	private sealed class BlockingView(string viewId) : FakeDocumentView(viewId), IDocumentPublishingView
+	{
+		public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public async ValueTask PublishPendingEditsAsync(CancellationToken cancellationToken = default) => await Release.Task;
 	}
 
 	// An editor view over a string that counts the replacements the coordinator makes, one for each undo step an editor would record.
