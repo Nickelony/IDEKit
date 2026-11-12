@@ -74,6 +74,7 @@ internal sealed class RecordingApprovalCallback
 			Arguments: request.Arguments,
 			ClientName: request.ClientName,
 			ThreadId: Environment.CurrentManagedThreadId,
+			IsThreadPoolThread: Thread.CurrentThread.IsThreadPoolThread,
 			Token: cancellationToken
 		);
 
@@ -114,5 +115,5 @@ internal sealed class RecordingApprovalCallback
 		}
 	}
 
-	public sealed record Ask(string CommandId, System.Text.Json.JsonElement? Arguments, string ClientName, int ThreadId, CancellationToken Token);
+	public sealed record Ask(string CommandId, System.Text.Json.JsonElement? Arguments, string ClientName, int ThreadId, bool IsThreadPoolThread, CancellationToken Token);
 }

@@ -27,6 +27,7 @@ public sealed class CommandMcpServerApprovalTurnTests
 
 		Assert.AreNotEqual(true, result.IsError);
 		Assert.AreEqual(dispatcher.ThreadId, probe.Single().ThreadId, "the callback shows a dialog, so it starts where the handlers of the runner start");
+		Assert.IsFalse(probe.Single().IsThreadPoolThread);
 	}
 
 	[TestMethod]
@@ -39,7 +40,7 @@ public sealed class CommandMcpServerApprovalTurnTests
 
 		await client.CallAsync("run_command", """{"id":"rooms.list"}""");
 
-		Assert.AreNotEqual(Environment.CurrentManagedThreadId, probe.Single().ThreadId);
+		Assert.IsTrue(probe.Single().IsThreadPoolThread);
 	}
 
 	[TestMethod]
