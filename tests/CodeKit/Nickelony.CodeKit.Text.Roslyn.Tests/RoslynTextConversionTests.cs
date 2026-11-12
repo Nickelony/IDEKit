@@ -1,6 +1,7 @@
 using Microsoft.CodeAnalysis.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Text.Roslyn;
+using RoslynTextChange = Microsoft.CodeAnalysis.Text.TextChange;
 
 namespace Nickelony.CodeKit.Text.Roslyn.Tests;
 
@@ -24,7 +25,7 @@ public sealed class RoslynTextConversionTests
 	[TestMethod]
 	public void AChange_ConvertsToTheEditOfTheSameSpanAndBack()
 	{
-		var change = new TextChange(new TextSpan(2, 5), "abc");
+		var change = new RoslynTextChange(new TextSpan(2, 5), "abc");
 
 		TextIncrementalEdit edit = RoslynTextConversion.ToTextEdit(change);
 
