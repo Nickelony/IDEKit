@@ -240,7 +240,6 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.ISemanticTokenStyleResolve
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensColorizer
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensColorizer.ApplyTokens(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>! tokens) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensColorizer.ClearTokens() -> bool
-Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensColorizer.Rebuild() -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensColorizer.SemanticTokensColorizer(ICSharpCode.AvalonEdit.Rendering.TextView! textView, Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.ISemanticTokenStyleResolver! styleResolver) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensController
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensController.Colorizer.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensColorizer!

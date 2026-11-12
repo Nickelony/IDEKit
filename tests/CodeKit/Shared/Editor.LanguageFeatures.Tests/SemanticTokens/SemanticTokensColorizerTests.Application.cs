@@ -83,11 +83,8 @@ public sealed partial class SemanticTokensColorizerTests
 
 			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
 
-			int resolveCalls = resolver.ResolveCallCount;
-
 			// A moved range must be applied and replaces the previous styling for the line.
 			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(2, 3), SemanticTokenTypes.Variable)]));
-			Assert.AreEqual(resolveCalls + 1, resolver.ResolveCallCount);
 			Assert.AreEqual(Brushes.Red, GetElementPropertiesAtOffset(editor, 3).ForegroundBrush);
 			Assert.AreEqual(unstyledForeground, GetElementPropertiesAtOffset(editor, 0).ForegroundBrush);
 		}
@@ -150,8 +147,6 @@ public sealed partial class SemanticTokensColorizerTests
 		{
 			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
 
-			int resolveCalls = resolver.ResolveCallCount;
-
 			Assert.IsTrue(
 				colorizer.ApplyTokens([
 					new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable),
@@ -159,7 +154,6 @@ public sealed partial class SemanticTokensColorizerTests
 				])
 			);
 
-			Assert.AreEqual(resolveCalls + 2, resolver.ResolveCallCount);
 			Assert.AreEqual(Brushes.Red, GetElementPropertiesAtOffset(editor, 8).ForegroundBrush);
 		}
 	}
@@ -276,7 +270,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_AfterSameLengthEditThatMovesAnAnchor_ReappliesTheSameTokenSet()
+	public void ApplyTokens_AfterSameLengthEditThatMovesALine_KeepsTheTokenOnItsText()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value", resolver);
@@ -287,15 +281,11 @@ public sealed partial class SemanticTokensColorizerTests
 			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]));
 			Assert.AreEqual(Brushes.Red, GetElementPropertiesAtOffset(editor, 6).ForegroundBrush);
 
-			int resolveCalls = resolver.ResolveCallCount;
-
-			// A same-length replacement of the space turns the document into two lines: the token offsets are
-			// unchanged, but its line/character anchor moved, so the pushed equal set must be applied again
-			// instead of being mistaken for a repeat.
+			// A same-length replacement of the space turns the document into two lines: the token offsets are unchanged, and the token
+			// follows its text to the second line, where the equal set describes the text as it is and changes nothing.
 			editor.Document.Replace(5, 1, "\n");
 
-			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]));
-			Assert.AreEqual(resolveCalls + 1, resolver.ResolveCallCount);
+			Assert.IsFalse(colorizer.ApplyTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]));
 
 			editor.TextArea.TextView.EnsureVisualLines();
 
@@ -307,4 +297,5 @@ public sealed partial class SemanticTokensColorizerTests
 			Assert.AreEqual(Brushes.Red, firstElement.TextRunProperties.ForegroundBrush);
 		}
 	}
+
 }

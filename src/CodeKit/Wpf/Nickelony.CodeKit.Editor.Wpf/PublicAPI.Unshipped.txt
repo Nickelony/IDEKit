@@ -126,6 +126,7 @@ Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.RemovedLineBrush.get -> System.Windo
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.RemovedLineBrush.init -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.RemovedWordBrush.get -> System.Windows.Media.Brush!
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.RemovedWordBrush.init -> void
+Nickelony.CodeKit.Editor.Wpf.Editing.DocumentChangeConversion
 Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorChangeTracker
 Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorChangeTracker.Dispose() -> void
 Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorChangeTracker.TextEditorChangeTracker(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
@@ -315,6 +316,7 @@ static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleWarnin
 static Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.Default.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme!
 static Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.operator !=(Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? left, Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? right) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.operator ==(Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? left, Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? right) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Editing.DocumentChangeConversion.ToTextChanges(ICSharpCode.AvalonEdit.Document.TextChangeEventArgs! change) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextChange>!
 static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.ApplyEdit(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.TextEditRequest request, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.InsertText(this ICSharpCode.AvalonEdit.TextEditor! textEditor, int insertOffset, string! newText, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.ReplaceContent(this ICSharpCode.AvalonEdit.TextEditor! textEditor, string! newContent, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void

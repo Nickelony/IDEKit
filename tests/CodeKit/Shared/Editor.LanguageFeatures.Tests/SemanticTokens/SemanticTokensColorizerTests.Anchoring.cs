@@ -97,7 +97,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_LineBreakTypedInsideAToken_KeepsItsColorOnTheStartLineOnly()
+	public void ApplyTokens_LineBreakTypedInsideAToken_DropsTheToken()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
@@ -108,17 +108,73 @@ public sealed partial class SemanticTokensColorizerTests
 
 			colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]);
 
-			// The span now covers "fi", the line break and "nal", and it is painted on the line it starts on and clipped there.
+			// The line break splits the token into text that does not read as the word the token named, so neither half keeps the color.
 			editor.Document.Insert(2, "\n");
 
-			Assert.AreEqual(Brushes.Red, GetPropertiesAt(editor, 1).ForegroundBrush);
-			Assert.AreEqual(unstyledForeground, GetPropertiesAt(editor, 3).ForegroundBrush);
-			Assert.AreEqual(unstyledForeground, GetPropertiesAt(editor, 5).ForegroundBrush);
+			Assert.AreEqual(unstyledForeground, GetPropertiesAt(editor, 1).ForegroundBrush);
+			Assert.AreEqual(unstyledForeground, GetPropertiesAt(editor, 4).ForegroundBrush);
 		}
 	}
 
 	[TestMethod]
-	public void Rebuild_AfterTheWholeTextIsReplaced_PaintsNothing()
+	public void ApplyTokens_WordCharactersTypedAtTheEndOfAToken_ColorTheTypedCharacters()
+	{
+		var resolver = new StubSemanticTokenStyleResolver();
+		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
+
+		using (window)
+		{
+			colorizer.ApplyTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]);
+
+			editor.Document.Insert(11, "s2");
+
+			// "values2" is the word being typed, so the color follows the typed characters and stops at the space.
+			Assert.AreEqual(Brushes.Red, GetPropertiesAt(editor, 10).ForegroundBrush);
+			Assert.AreEqual(Brushes.Red, GetPropertiesAt(editor, 12).ForegroundBrush);
+			Assert.AreNotEqual(Brushes.Red, GetPropertiesAt(editor, 13).ForegroundBrush);
+		}
+	}
+
+	[TestMethod]
+	public void ApplyTokens_PunctuationTypedAtTheEndOfAToken_LeavesTheTypedTextUncolored()
+	{
+		var resolver = new StubSemanticTokenStyleResolver();
+		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
+
+		using (window)
+		{
+			colorizer.ApplyTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]);
+
+			editor.Document.Insert(11, "(");
+
+			Assert.AreEqual(Brushes.Red, GetPropertiesAt(editor, 10).ForegroundBrush);
+			Assert.AreNotEqual(Brushes.Red, GetPropertiesAt(editor, 11).ForegroundBrush);
+		}
+	}
+
+	[TestMethod]
+	public void ApplyTokens_DeletionAcrossTheEndOfAToken_DropsTheTokenWhileAnotherKeepsItsColor()
+	{
+		var resolver = new StubSemanticTokenStyleResolver();
+		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
+
+		using (window)
+		{
+			colorizer.ApplyTokens([
+				new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable),
+				new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable),
+			]);
+
+			// Deleting "al va" crosses the end of "final" and the start of "value", so a part of each word is left and neither names its word.
+			editor.Document.Remove(3, 5);
+
+			Assert.AreNotEqual(Brushes.Red, GetPropertiesAt(editor, 0).ForegroundBrush);
+			Assert.AreNotEqual(Brushes.Red, GetPropertiesAt(editor, 4).ForegroundBrush);
+		}
+	}
+
+	[TestMethod]
+	public void ApplyTokens_ThenTheWholeTextIsReplaced_PaintsNothing()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
@@ -129,19 +185,26 @@ public sealed partial class SemanticTokensColorizerTests
 
 			colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]);
 
-			// Replacing the whole text deletes every token's text, so the spans are empty and the rebuild styles nothing.
+			// Replacing the whole text deletes every token's text, so no span is left to paint.
 			editor.Document.Text = "final value = 2";
 
-			Assert.IsTrue(colorizer.Rebuild());
 			Assert.AreEqual(unstyledForeground, GetPropertiesAt(editor, 0).ForegroundBrush);
 		}
 	}
 
 	[TestMethod]
-	public void ApplyTokens_TokenPastTheEndOrEmpty_IsNotResolved()
+	public void ApplyTokens_TokenPastTheEndOrEmpty_IsNeverResolved()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
-		(TextEditor _, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
+		List<SemanticToken> resolved = [];
+
+		resolver.SetStyleFactory(token =>
+		{
+			resolved.Add(token);
+			return new TextRunStyle(Foreground: Brushes.Red, IsBold: false, IsItalic: false, TextDecorations: null);
+		});
+
+		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
 
 		using (window)
 		{
@@ -152,7 +215,10 @@ public sealed partial class SemanticTokensColorizerTests
 				new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable),
 			]);
 
-			Assert.AreEqual(1, resolver.ResolveCallCount);
+			editor.TextArea.TextView.EnsureVisualLines();
+
+			Assert.IsNotEmpty(resolved);
+			Assert.IsTrue(resolved.All(token => token.Range == new TextRange(0, 5)));
 		}
 	}
 

@@ -740,41 +740,38 @@ text.
 
 ## Semantic tokens
 
-`SemanticTokensColorizer` applies resolved semantic-token styles while the text view renders. The host adds it to the
-text view's line transformers and removes it before the view is torn down, for example when the editor is closed or the
-view is replaced, because the colorizer registers no event handlers.
+`SemanticTokensColorizer` applies the styles that an `ISemanticTokenStyleResolver` gives semantic tokens while the text
+view renders. The host adds it to the text view's line transformers and removes it before the view is torn down, for
+example when the editor is closed or the view is replaced, because the colorizer registers no event handlers.
 
 A host that colors the tokens of a source creates the whole wiring with `SemanticTokensControllerFactory.Create`, which
 adds a colorizer to the text area's view and subscribes it to the tokens that an `ISemanticTokensSource` publishes for one
 document URI. The first delivery carries the tokens the source already holds, so a second editor of an open document is
 colored at once. Disposing the `SemanticTokensController` clears the tokens, unsubscribes and removes the colorizer, and a
 text area that replaces its document retires the controller the same way, so a host creates a new one for the new
-document. After a style change, a host calls `Rebuild` on the controller's `Colorizer`.
+document. After a theme change, a host redraws the text view.
 
-- **Every change redraws the whole text view**, because a new token set can restyle any line. `ApplyTokens`, `Rebuild`
-  and `ClearTokens` verify the caller's access and throw `InvalidOperationException` off the UI thread.
-- **A token set is anchored to the document when it is applied**, so a styled span follows later edits until the next set
-  replaces it.
-  - An insertion before a token moves its color with its text, and an insertion inside it widens it.
-  - A character typed at its end keeps the base color until the next set, and a deletion shrinks it.
+- **A push redraws only the lines whose tokens changed.** `ApplyTokens` compares the pushed set with the one on show,
+  token by token in paint order, and redraws the lines of each token that only one set has or that the sets give another
+  type or other modifiers. A push that changes nothing redraws nothing and returns `false`, and a push that differs in
+  more than a few hundred places redraws the one span that holds them. `ApplyTokens` and `ClearTokens` verify the
+  caller's access and throw `InvalidOperationException` off the UI thread.
+- **Styles come from the resolver each time a line is drawn**, so a resolver that answers from the current theme needs
+  no rebuild, and the host only redraws the text view. The resolver runs on the UI thread during the render pass, so it
+  returns quickly and does not throw.
+- **The tokens on show follow the edits made after a push.** A `SemanticTokenSet` applies the changes of the document
+  one at a time.
+  - A change before a token moves it, and a change after it leaves it.
+  - A deletion inside a token shrinks it, and word characters (letters, digits and underscores) typed inside it or at
+    its end extend it.
+  - Text typed at its start moves it after the typed text, and other text typed at its end leaves it.
+  - A change that crosses a boundary of a token, replaces the token or splits it with other text drops the token until
+    the next push.
   - A document replaced in the view shows no styling until the next push.
-- **A token is drawn on the line that contains its start offset**, clipped to that line, so a token that spans several
-  lines is drawn on its start line only.
+- **A token is drawn on every line it spans**, clipped to each line.
 - **Tokens on one line are applied in ascending order** of start offset, then length, then position in the pushed set, so
   where two tokens overlap, the later one is applied over the earlier one.
-- **The style resolver runs synchronously** while the spans are built. A resolver that throws aborts the application and
-  the exception escapes to the caller, while the applied set and its styling stay in effect, so the push can be retried
-  once the resolver configuration is fixed.
-- **`ApplyTokens` copies the collection** and reads the offsets against the document as it is when the call runs, so a set
-  computed for older text paints at its offsets in the current text until the next set.
-- **A repeat push is ignored.** When the document instance and version are unchanged and the pushed set holds the same
-  ranges, types and modifiers in the same order, the spans are kept, the resolver does not run again and the view is not
-  redrawn.
-- **After an edit, an equal set is applied again**, because its offsets now describe the edited text.
-- **`Rebuild` resolves every applied token again**, even when the set did not change, so the repeat-push shortcut does not
-  apply to it. Call it when only the resolver's configuration changed.
-- **`Rebuild` keeps the positions the spans reached through the edits** since the set was applied. A document that
-  replaced the styled one has no spans to restyle, so the call paints nothing and the next push styles that document.
+- **`ApplyTokens` copies the collection**, and the offsets of the pushed set address the text as it is when the call runs.
 
 ## Diagnostics
 

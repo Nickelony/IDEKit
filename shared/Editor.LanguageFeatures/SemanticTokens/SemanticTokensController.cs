@@ -71,9 +71,7 @@ public sealed class SemanticTokensController : IDisposable
 		}
 	}
 
-	/// <summary>
-	/// The colorizer that paints the tokens, which a host calls <see cref="SemanticTokensColorizer.Rebuild"/> on after its styles change.
-	/// </summary>
+	/// <summary>The colorizer that paints the tokens.</summary>
 	public SemanticTokensColorizer Colorizer { get; }
 
 	/// <summary>

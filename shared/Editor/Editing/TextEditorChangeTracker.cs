@@ -94,16 +94,9 @@ public sealed class TextEditorChangeTracker : IDisposable
 
 	private void HandleDocumentChanged(object? sender, DocumentChangeEventArgs e)
 	{
-		// An update that holds several replacements raises one event for the whole span, and its map holds the replacements in order, each
-		// addressing the text as the ones before it left it.
-		if (e.OffsetChangeMap is { Count: > 0 } map)
-		{
-			foreach (OffsetChangeMapEntry entry in map)
-				Tracker.Record(entry.Offset, entry.RemovalLength, entry.InsertionLength);
-
-			return;
-		}
-
-		Tracker.Record(e.Offset, e.RemovalLength, e.InsertionLength);
+		// An update that holds several replacements raises one event for the whole span, and the conversion holds the replacements in order,
+		// each addressing the text as the ones before it left it.
+		foreach (TextChange change in DocumentChangeConversion.ToTextChanges(e))
+			Tracker.Record(change);
 	}
 }

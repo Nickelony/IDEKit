@@ -114,33 +114,23 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_TokenSpanningMultipleLines_IsClippedToItsStartLine()
+	public void ApplyTokens_TokenSpanningMultipleLines_ColorsEveryLineItSpans()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
-		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("local\nvalue", resolver);
+		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("local\nvalue\nlast", resolver);
 
 		using (window)
 		{
-			editor.TextArea.TextView.EnsureVisualLines();
+			Brush? unstyledForeground = GetPropertiesAt(editor, 0).ForegroundBrush;
 
-			VisualLine secondLine =
-				editor.TextArea.TextView.GetVisualLine(2) ?? throw new InvalidOperationException("The second visual line is not available.");
+			// The token starts inside the first line, covers the whole second line and ends with the third.
+			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(2, 14), SemanticTokenTypes.Variable)]));
 
-			VisualLineElement secondElement = secondLine.Elements.First(element => element.DocumentLength > 0);
-			Brush? unstyledSecondLineForeground = secondElement.TextRunProperties.ForegroundBrush;
+			Assert.AreEqual(unstyledForeground, GetPropertiesAt(editor, 0).ForegroundBrush);
+			Assert.AreEqual(unstyledForeground, GetPropertiesAt(editor, 1).ForegroundBrush);
 
-			// The token spans both lines but must only style the line containing its start offset.
-			colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 11), SemanticTokenTypes.Variable)]);
-
-			Assert.AreEqual(Brushes.Red, GetElementPropertiesAtOffset(editor, 0).ForegroundBrush);
-			Assert.AreEqual(Brushes.Red, GetElementPropertiesAtOffset(editor, 4).ForegroundBrush);
-
-			editor.TextArea.TextView.EnsureVisualLines();
-
-			secondLine = editor.TextArea.TextView.GetVisualLine(2) ?? throw new InvalidOperationException("The second visual line is not available.");
-			secondElement = secondLine.Elements.First(element => element.DocumentLength > 0);
-
-			Assert.AreEqual(unstyledSecondLineForeground, secondElement.TextRunProperties.ForegroundBrush);
+			foreach (int offset in new[] { 2, 4, 6, 10, 12, 15 })
+				Assert.AreEqual(Brushes.Red, GetPropertiesAt(editor, offset).ForegroundBrush, $"offset {offset}");
 		}
 	}
 
@@ -184,11 +174,9 @@ public sealed partial class SemanticTokensColorizerTests
 				colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)])
 			);
 
-			Exception? rebuildFailure = TestThreads.CaptureFailure(() => colorizer.Rebuild());
 			Exception? clearFailure = TestThreads.CaptureFailure(() => colorizer.ClearTokens());
 
 			Assert.IsInstanceOfType<InvalidOperationException>(applyTokensFailure);
-			Assert.IsInstanceOfType<InvalidOperationException>(rebuildFailure);
 			Assert.IsInstanceOfType<InvalidOperationException>(clearFailure);
 		}
 	}

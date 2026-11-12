@@ -126,6 +126,7 @@ Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.RemovedLineBrush.get -> Avaloni
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.RemovedLineBrush.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.RemovedWordBrush.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.RemovedWordBrush.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Editing.DocumentChangeConversion
 Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorChangeTracker
 Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorChangeTracker.Dispose() -> void
 Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorChangeTracker.TextEditorChangeTracker(AvaloniaEdit.TextEditor! editor) -> void
@@ -315,6 +316,7 @@ static Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.SampleW
 static Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.Default.get -> Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme!
 static Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.operator !=(Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme? left, Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme? right) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.operator ==(Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme? left, Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme? right) -> bool
+static Nickelony.CodeKit.Editor.Avalonia.Editing.DocumentChangeConversion.ToTextChanges(AvaloniaEdit.Document.TextChangeEventArgs! change) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextChange>!
 static Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorEditingExtensions.ApplyEdit(this AvaloniaEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.TextEditRequest request, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 static Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorEditingExtensions.InsertText(this AvaloniaEdit.TextEditor! textEditor, int insertOffset, string! newText, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 static Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorEditingExtensions.ReplaceContent(this AvaloniaEdit.TextEditor! textEditor, string! newContent, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void

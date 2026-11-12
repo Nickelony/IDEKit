@@ -68,10 +68,10 @@ public sealed partial class SemanticTokensColorizerTests
 
 			Assert.IsTrue(colorizer.ApplyTokens(tokens));
 
-			// Re-pushing the unchanged set must stay cheap: the repeat check allocates no per-token structures.
+			// Re-pushing the unchanged set must stay cheap: the comparison builds one index of the pushed set and redraws nothing.
 			long repeatAllocated = MeasureAllocations(() => colorizer.ApplyTokens(tokens), iterations);
 
-			Assert.IsLessThan(1024L * 1024L, repeatAllocated, $"Re-pushing {tokens.Length} unchanged semantic tokens allocated {repeatAllocated} B.");
+			Assert.IsLessThan(8L * 1024L * 1024L, repeatAllocated, $"Re-pushing {tokens.Length} unchanged semantic tokens allocated {repeatAllocated} B.");
 
 			// Alternate between two distinct sets so every measured push exercises the full application path.
 			int pushIndex = 0;

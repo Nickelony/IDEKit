@@ -1,12 +1,16 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 #endif
 
@@ -20,41 +24,35 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 
 #endif
 
-/// <summary>Applies resolved semantic-token styles while the editor renders the text view.</summary>
+/// <summary>Applies the styles that a resolver gives semantic tokens while the editor renders the text view.</summary>
 /// <remarks>
 /// <para>
-/// The host removes the colorizer from the text view's line transformers before the view
-/// is torn down. <see cref="ApplyTokens"/>, <see cref="Rebuild"/>, and <see cref="ClearTokens"/> must be called on the UI thread and throw
+/// The host removes the colorizer from the text view's
+/// line transformers before the view is torn down. <see cref="ApplyTokens"/> and <see cref="ClearTokens"/> must be called on the UI thread and throw
 /// <see cref="InvalidOperationException"/> off it.
 /// </para>
 /// <para>
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#semantic-tokens">guide</see> owns how a token
-/// set is anchored, drawn and ordered, and when a push is ignored.
+/// set follows the edits, how it is drawn and ordered, and what a push redraws.
 /// </para>
 /// </remarks>
 public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 {
-	private static readonly Comparison<StyledToken> s_paintOrder = ComparePaintOrder;
-
 	private readonly TextView _textView;
 	private readonly ISemanticTokenStyleResolver _styleResolver;
 
-	// The spans of one line in paint order, reused by every line the render pass colorizes.
-	private readonly List<StyledToken> _lineTokens = [];
+	// The positions of one line's tokens in paint order, reused by every line the render pass colorizes.
+	private readonly List<int> _lineTokens = [];
 
 	// The typefaces that bold and italic styles derive from the base typefaces of the elements they paint.
 	private readonly DerivedTypefaceCache _typefaceCache = new();
 
-	// The applied token set in pushed order; null stands for no applied tokens.
-	private SemanticToken[]? _tokens;
+	// The tokens on show, at the positions they have in the text as it is when the set last caught up with its document; null while there are none.
+	private SemanticTokenSet? _shown;
 
-	// The document and its version when the set was applied. Together with the token sequence they form the identity the repeat-push
-	// check compares against; a null document is a valid value (applied while detached).
-	private TextDocument? _styledDocument;
-	private ITextSourceVersion? _styledVersion;
-
-	// The styled spans of the applied set, anchored to the styled document; null while detached or with no applied tokens.
-	private TextSegmentCollection<StyledToken>? _spans;
+	// The document the shown set belongs to and the version of its text that the set's positions address.
+	private TextDocument? _shownDocument;
+	private ITextSourceVersion? _shownVersion;
 
 	/// <param name="textView">The text view that will be redrawn when semantic styles change.</param>
 	/// <param name="styleResolver">The resolver that maps tokens to visual styles.</param>
@@ -68,17 +66,20 @@ public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 		_styleResolver = styleResolver;
 	}
 
-	/// <summary>Replaces the semantic tokens currently applied to the text view.</summary>
-	/// <param name="tokens">The semantic tokens to render; an empty collection clears the current tokens.</param>
+	/// <summary>Replaces the semantic tokens shown in the text view.</summary>
+	/// <param name="tokens">
+	/// The semantic tokens to show, whose ranges address the text as it is now; an empty collection clears the shown tokens.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the push was applied (or cleared the applied tokens); <see langword="false"/> when the call was a no-op
-	/// because the applied set is still current, or because an empty collection cleared nothing.
+	/// <see langword="true"/> when the shown tokens changed
+	/// (or were cleared); <see langword="false"/> when the push changed nothing, because the tokens shown now are the pushed ones, because an empty
+	/// collection cleared nothing, or because the view has no document.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="tokens"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
-	/// The token collection is copied, so mutating the caller's list afterwards does not affect the colorizer. A push that repeats the applied
-	/// set is ignored, so call <see cref="Rebuild"/> when only the style resolver's configuration changed.
+	/// The token collection is copied, so mutating the caller's list afterwards does not affect the colorizer. The text view redraws only the lines
+	/// that hold a token which the push adds, removes or restyles, so an equal push redraws nothing.
 	/// </remarks>
 	public bool ApplyTokens(IReadOnlyList<SemanticToken> tokens)
 	{
@@ -89,77 +90,52 @@ public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 		if (tokens.Count == 0)
 			return ClearTokens();
 
-		if (IsRepeatPush(tokens))
-			return false;
-
-		// The new spans are built completely before they are committed: a throwing resolver must leave the
-		// set applied above (including the repeat-push identity) untouched, so the same push can be
-		// retried once the resolver configuration is fixed.
-		SemanticToken[] captured = [.. tokens];
-		TextDocument? document = _textView.Document;
-		List<StyledToken>? spans = document is null ? null : Anchor(captured, document);
-
-		Commit(captured, document, spans);
-		_textView.Redraw();
-
-		return true;
-	}
-
-	/// <summary>Resolves the styles of the most recent token set again.</summary>
-	/// <returns>
-	/// <see langword="true"/> when the styles were resolved and the view was redrawn; <see langword="false"/> when no tokens have been applied,
-	/// the view is detached, or the view shows a document other than the styled one.
-	/// </returns>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
-	/// <remarks>
-	/// Call this after the style resolver's configuration changes so the styles reflect the new configuration. It re-resolves every applied token
-	/// even when the token set did not change, so the repeat-push shortcut of <see cref="ApplyTokens"/> does not apply. A document that replaced
-	/// the styled one has no spans to restyle, so the call paints nothing and the next push styles that document.
-	/// </remarks>
-	public bool Rebuild()
-	{
-		_textView.Dispatcher.VerifyAccess();
-
 		TextDocument? document = _textView.Document;
 
-		if (_tokens is null || _spans is null || document is null || !ReferenceEquals(_styledDocument, document))
+		if (document is null)
+		{
+			Detach();
+			return false;
+		}
+
+		CatchUp(document);
+
+		var next = new SemanticTokenSet(tokens, document.TextLength);
+		IReadOnlyList<TextRange> changed = next.FindChangedRanges(_shown);
+
+		if (changed.Count == 0)
 			return false;
 
-		// The styles are resolved before any is assigned, so a throwing resolver keeps the previous styling in effect.
-		var styles = new Action<VisualLineElement>?[_spans.Count];
-		int index = 0;
+		_shown = next;
+		_shownDocument = document;
+		_shownVersion = document.Version;
 
-		foreach (StyledToken span in _spans)
-			styles[index++] = ResolveStyle(_tokens[span.TokenIndex]);
-
-		index = 0;
-
-		foreach (StyledToken span in _spans)
-			span.Style = styles[index++];
-
-		_textView.Redraw();
+		RedrawRanges(changed);
 
 		return true;
 	}
 
 	/// <summary>Removes all semantic token styling from the text view.</summary>
 	/// <returns>
-	/// <see langword="true"/> when applied tokens were removed and the view was redrawn; <see langword="false"/> when no tokens have been applied.
+	/// <see langword="true"/> when shown tokens were removed and their lines were redrawn; <see langword="false"/> when no tokens are shown.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	public bool ClearTokens()
 	{
 		_textView.Dispatcher.VerifyAccess();
 
-		if (_tokens is null)
+		if (_shown is null)
 			return false;
 
-		_tokens = null;
-		_styledDocument = null;
-		_styledVersion = null;
-		_spans = null;
+		if (_textView.Document is { } document)
+			CatchUp(document);
 
-		_textView.Redraw();
+		SemanticTokenSet? previous = _shown;
+
+		Detach();
+
+		if (previous is not null)
+			RedrawRanges(SemanticTokenSet.Empty.FindChangedRanges(previous));
 
 		return true;
 	}
@@ -167,154 +143,86 @@ public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 	/// <inheritdoc/>
 	protected override void ColorizeLine(DocumentLine line)
 	{
-		// The common unstyled case must not pay a span lookup per rendered line.
-		if (_spans is null || _spans.Count == 0 || !ReferenceEquals(CurrentContext.Document, _styledDocument))
+		// The common unstyled case must not pay a position lookup per rendered line.
+		if (_shown is null)
 			return;
 
+		CatchUp(CurrentContext.Document);
+
+		if (_shown is not { Count: > 0 } shown)
+			return;
+
+		int lineStartOffset = line.Offset;
 		int lineEndOffset = line.EndOffset;
 
-		_lineTokens.Clear();
+		shown.CollectOverlapping(new TextRange(lineStartOffset, line.Length), _lineTokens);
 
-		// A span that starts on an earlier line belongs to that line, so only the spans that start on this one are drawn here.
-		for (
-			StyledToken? span = _spans.FindFirstSegmentWithStartAfter(line.Offset);
-			span is not null && span.StartOffset < lineEndOffset;
-			span = _spans.GetNextSegment(span)
-		)
+		// A token that spans several lines is drawn on each of them, clipped to the line, so the styles of a token come from the
+		// current theme every time the line is drawn.
+		foreach (int index in _lineTokens)
 		{
-			if (span.Style is not null && span.Length > 0)
-				_lineTokens.Add(span);
+			TextRange span = shown.GetRange(index);
+
+			if (CreateStyle(shown.GetToken(index)) is { } style)
+				ChangeLinePart(Math.Max(span.Offset, lineStartOffset), Math.Min(span.EndOffset, lineEndOffset), style);
 		}
 
-		if (_lineTokens.Count == 0)
+		_lineTokens.Clear();
+	}
+
+	// Moves the shown tokens through the changes made to their document since the last call. A document other than the shown one, or a version
+	// that the document keeps no changes for, leaves the shown tokens naming text that is not there, so they go.
+	private void CatchUp(TextDocument document)
+	{
+		if (_shown is null)
 			return;
 
-		if (_lineTokens.Count > 1)
-			_lineTokens.Sort(s_paintOrder);
+		ITextSourceVersion current = document.Version;
 
-		foreach (StyledToken span in _lineTokens)
+		if (ReferenceEquals(_shownVersion, current))
+			return;
+
+		if (!ReferenceEquals(_shownDocument, document) || _shownVersion is null || !_shownVersion.BelongsToSameDocumentAs(current))
 		{
-			if (span.Style is { } style)
-				ChangeLinePart(span.StartOffset, Math.Min(span.EndOffset, lineEndOffset), style);
+			Detach();
+			return;
 		}
 
-		_lineTokens.Clear();
-	}
-
-	private static int ComparePaintOrder(StyledToken left, StyledToken right)
-	{
-		int byStart = left.StartOffset.CompareTo(right.StartOffset);
-
-		if (byStart != 0)
-			return byStart;
-
-		int byLength = left.Length.CompareTo(right.Length);
-
-		return byLength != 0 ? byLength : left.TokenIndex.CompareTo(right.TokenIndex);
-	}
-
-	private static bool IsSameVersion(ITextSourceVersion? applied, ITextSourceVersion? current) =>
-		applied is not null && current is not null && applied.BelongsToSameDocumentAs(current) && applied.CompareAge(current) == 0;
-
-	/// <summary>
-	/// Determines whether the pushed token set is already applied to the current document as it is now, so applying it again would not change
-	/// the styled spans or the rendered output.
-	/// </summary>
-	/// <remarks>
-	/// The document instance and its version must match the applied set: an edit moves the anchored spans away from the token offsets, so a set
-	/// pushed after it describes the edited text even when its ranges are numerically equal.
-	/// </remarks>
-	private bool IsRepeatPush(IReadOnlyList<SemanticToken> tokens)
-	{
-		TextDocument? document = _textView.Document;
-
-		if (_tokens is null || !ReferenceEquals(_styledDocument, document))
-			return false;
-
-		// While the view is detached nothing is anchored, so the token sequence alone decides the repeat.
-		if (document is not null && !IsSameVersion(_styledVersion, document.Version))
-			return false;
-
-		if (_tokens.Length != tokens.Count)
-			return false;
-
-		for (int index = 0; index < _tokens.Length; index++)
+		foreach (TextChangeEventArgs change in _shownVersion.GetChangesTo(current))
 		{
-			if (!_tokens[index].Equals(tokens[index]))
-				return false;
+			foreach (TextChange textChange in DocumentChangeConversion.ToTextChanges(change))
+				_shown.Apply(textChange);
 		}
 
-		return true;
+		_shownVersion = current;
 	}
 
-	// Places every token on the line that contains its start offset, clipped to that line. A token outside the text, or one that covers no
-	// character of its start line, has nothing to draw and no span; a token whose style resolves to null keeps its span, so a rebuild can style it.
-	private List<StyledToken> Anchor(SemanticToken[] tokens, TextDocument document)
+	private void Detach()
 	{
-		int textLength = document.TextLength;
-		List<StyledToken> spans = new(tokens.Length);
-
-		for (int tokenIndex = 0; tokenIndex < tokens.Length; tokenIndex++)
-		{
-			SemanticToken token = tokens[tokenIndex];
-
-			if (token.Range.Offset >= textLength)
-				continue;
-
-			DocumentLine line = document.GetLineByOffset(token.Range.Offset);
-			int endOffset = Math.Min(token.Range.EndOffset, line.EndOffset);
-
-			if (endOffset <= token.Range.Offset)
-				continue;
-
-			spans.Add(new StyledToken(tokenIndex, ResolveStyle(token)) { StartOffset = token.Range.Offset, EndOffset = endOffset });
-		}
-
-		return spans;
+		_shown = null;
+		_shownDocument = null;
+		_shownVersion = null;
 	}
 
-	private void Commit(SemanticToken[] tokens, TextDocument? document, List<StyledToken>? spans)
+	// The text view counts a range as touching the lines that end where it starts and the lines that start where it ends, so the range is narrowed by
+	// one character at each end to redraw the lines that hold the span and no more.
+	private void RedrawRanges(IReadOnlyList<TextRange> ranges)
 	{
-		TextSegmentCollection<StyledToken>? anchored = null;
-
-		if (document is not null && spans is not null)
-		{
-			// The collection of the styled document is reused; a new document needs a collection that follows its edits.
-			anchored = _spans is not null && ReferenceEquals(_styledDocument, document) ? _spans : new TextSegmentCollection<StyledToken>(document);
-			anchored.Clear();
-
-			foreach (StyledToken span in spans)
-				anchored.Add(span);
-		}
-
-		_tokens = tokens;
-		_styledDocument = document;
-		_styledVersion = document?.Version;
-		_spans = anchored;
+		foreach (TextRange range in ranges)
+			_textView.Redraw(range.Offset + 1, Math.Max(0, range.Length - 2));
 	}
 
-	private Action<VisualLineElement>? ResolveStyle(SemanticToken token)
+	private Action<VisualLineElement>? CreateStyle(SemanticToken token)
 	{
 		TextRunStyle style = _styleResolver.Resolve(token);
 
 		if (!style.HasFormatting)
 			return null;
 
-		// The apply delegate is created once per styled token so the paint path allocates nothing per pass. A bold or italic style also
-		// takes its typeface from the cache, which derives it once per base typeface instead of once per element and pass.
+		// A bold or italic style takes its typeface from the cache, which derives it once per base typeface instead of once per element and pass.
 		if (style.IsBold || style.IsItalic)
 			return element => TextRunStyleApplier.Apply(element, style, _typefaceCache.GetOrAdd(style, element.TextRunProperties.Typeface));
 
 		return element => TextRunStyleApplier.Apply(element, style);
-	}
-
-	/// <summary>The styled span of one applied token, whose offsets the collection moves with the edits of its document.</summary>
-	private sealed class StyledToken(int tokenIndex, Action<VisualLineElement>? style) : TextSegment
-	{
-		/// <summary>The position of the token in the applied set.</summary>
-		internal int TokenIndex { get; } = tokenIndex;
-
-		/// <summary>The style the span is painted with, or <see langword="null"/> when its token carries no formatting.</summary>
-		internal Action<VisualLineElement>? Style { get; set; } = style;
 	}
 }

@@ -181,6 +181,7 @@ public sealed class TypeNameGuardTests
 	private static readonly AllowList s_textStems = new(
 		"Text stems",
 		("TextArea", "Begins with the engine's TextArea, which the type extends or adapts."),
+		("TextChange", "Text is the subject: one replacement of a range of text."),
 		("TextCharSource", "Text is the subject: a source of characters."),
 		("TextDocumentEdit", "The LSP name of the edits to one text document."),
 		("TextDocumentExtensions", "Extends the engine's TextDocument."),

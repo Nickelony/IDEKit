@@ -202,7 +202,6 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.ISemanticTokenStyleRe
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensColorizer
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensColorizer.ApplyTokens(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>! tokens) -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensColorizer.ClearTokens() -> bool
-Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensColorizer.Rebuild() -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensColorizer.SemanticTokensColorizer(AvaloniaEdit.Rendering.TextView! textView, Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.ISemanticTokenStyleResolver! styleResolver) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensController
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensController.Colorizer.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensColorizer!

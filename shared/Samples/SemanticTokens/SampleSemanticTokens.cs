@@ -53,7 +53,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 	internal void ApplyTheme(SampleTheme theme)
 	{
 		_styles.ApplyTheme(theme);
-		_controller.Colorizer.Rebuild();
+		_editor.TextArea.TextView.Redraw();
 	}
 
 	public void Dispose()

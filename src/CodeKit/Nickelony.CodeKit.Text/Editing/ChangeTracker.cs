@@ -22,7 +22,7 @@ public sealed class ChangeTracker
 	// The version of the first recorded change, so a version that was discarded or reset is told apart from one that never existed.
 	private long _firstVersion;
 
-	/// <summary>The number of changes recorded so far, which advances by one for each <see cref="Record"/> and each <see cref="Reset"/>.</summary>
+	/// <summary>The number of changes recorded so far, which advances by one for each recorded change and each <see cref="Reset"/>.</summary>
 	public long Version => _firstVersion + _changes.Count;
 
 	/// <summary>Records one change that replaced a range of the text.</summary>
@@ -37,6 +37,22 @@ public sealed class ChangeTracker
 		ArgumentOutOfRangeException.ThrowIfNegative(insertedLength);
 
 		_changes.Add(new TextChange(offset, removedLength, insertedLength));
+	}
+
+	/// <summary>Records one change that replaced a range of the text.</summary>
+	/// <param name="change">The change, whose offset addresses the text before it.</param>
+	/// <exception cref="ArgumentOutOfRangeException">A length or the offset of <paramref name="change"/> is negative.</exception>
+	/// <remarks>
+	/// A feature that tells typing inside a word from other typing, such as the carry of semantic tokens, needs the change
+	/// to state <see cref="TextChange.InsertsWordCharacters"/>, which <see cref="TextChange.FromInsertedText"/> computes.
+	/// </remarks>
+	public void Record(TextChange change)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(change.Offset);
+		ArgumentOutOfRangeException.ThrowIfNegative(change.RemovedLength);
+		ArgumentOutOfRangeException.ThrowIfNegative(change.InsertedLength);
+
+		_changes.Add(change);
 	}
 
 	/// <summary>Forgets the recorded changes and makes every earlier version unmappable, as a swap of the whole text does.</summary>
@@ -132,6 +148,4 @@ public sealed class ChangeTracker
 
 		return false;
 	}
-
-	private readonly record struct TextChange(int Offset, int RemovedLength, int InsertedLength);
 }

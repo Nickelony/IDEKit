@@ -21,7 +21,7 @@ internal sealed class FunctionTokenStyleResolver : ISemanticTokenStyleResolver
 
 	/// <summary>Takes the function color of another theme.</summary>
 	/// <remarks>
-	/// The colorizer reads the new style when it rebuilds.
+	/// The colorizer reads the new style each time the view draws a line that holds a function name, so the host redraws the view.
 	/// </remarks>
 	internal void ApplyTheme(SampleTheme theme) => _functionStyle = CreateStyle(theme);
 
