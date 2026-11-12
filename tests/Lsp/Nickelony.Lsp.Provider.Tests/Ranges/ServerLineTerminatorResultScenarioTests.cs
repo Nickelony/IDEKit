@@ -370,9 +370,13 @@ public sealed class ServerLineTerminatorResultScenarioTests
 
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		RenamePreparation? preparation = await provider
+		RenamePreparationResult result = await provider
 			.PrepareRenameAsync(new RenamePreparationRequest(s_requestedUri, s_requestedText, ValueOffset), TestContext.CancellationToken)
 			.ConfigureAwait(false);
+
+		Assert.AreEqual(RenamePreparationOutcome.Renameable, result.Outcome);
+
+		RenamePreparation? preparation = result.Preparation;
 
 		Assert.IsNotNull(preparation);
 		Assert.AreEqual(s_valueOnTheHost, preparation.Range);
