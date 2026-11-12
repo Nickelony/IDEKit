@@ -40,6 +40,32 @@ public sealed class FindControllerTests
 	}
 
 	[TestMethod]
+	public void Matches_CaretAndDollarAnchors_MatchAtEachLine()
+	{
+		Assert.AreSequenceEqual([new TextRange(0, 3), new TextRange(4, 3), new TextRange(8, 3)], Create("foo\nfoo\nfoo\n", "^foo", regex: true).Matches);
+		Assert.AreSequenceEqual([new TextRange(0, 3), new TextRange(4, 3), new TextRange(8, 3)], Create("foo\nfoo\nfoo\n", "foo$", regex: true).Matches);
+		Assert.AreSequenceEqual([new TextRange(0, 3), new TextRange(5, 3), new TextRange(10, 3)], Create("foo\r\nfoo\r\nfoo\r\n", "foo$", regex: true).Matches);
+	}
+
+	[TestMethod]
+	public void GetReplaceAllEdits_LineAnchorsOverLfAndCrlfText_BracketTheMatchesOfEachLine()
+	{
+		foreach ((string text, string pattern, string bracketed) in LineAnchorCases.All)
+		{
+			FindController controller = Create(text, find: pattern, matchCase: true, regex: true);
+
+			controller.ReplaceText = "[$0]";
+
+			string replaced = text;
+
+			foreach (TextIncrementalEdit edit in controller.GetReplaceAllEdits().Reverse())
+				replaced = string.Concat(replaced.AsSpan(0, edit.Range.Offset), edit.NewText, replaced.AsSpan(edit.Range.EndOffset));
+
+			Assert.AreEqual(bracketed, replaced, $"pattern {pattern}");
+		}
+	}
+
+	[TestMethod]
 	public void MoveToNext_WrapsFromTheLastMatchToTheFirst()
 	{
 		FindController controller = Create("a b a b", "a");

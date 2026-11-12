@@ -51,6 +51,45 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
+	public void PlanReplacement_LineAnchorsOverLfAndCrlfText_BracketTheSameMatchesAsTheFindBar()
+	{
+		foreach ((string text, string pattern, string bracketed) in LineAnchorCases.All)
+		{
+			var query = new FileSearchQuery(pattern) { UseRegex = true, MatchCase = true };
+			Assert.AreEqual(bracketed, Apply(text, FileSearchOperations.PlanReplacement(text, query, "[$0]")), $"pattern {pattern}");
+		}
+	}
+
+	[TestMethod]
+	public void PlanReplacement_ADollarAnchorOverCrlfLines_NamesEveryLineAndNoPositionInsideALineBreak()
+	{
+		var query = new FileSearchQuery(@"foo$") { UseRegex = true };
+
+		IReadOnlyList<FileSearchEdit> lf = FileSearchOperations.PlanReplacement("foo\nfoo\n", query, "X");
+		IReadOnlyList<FileSearchEdit> crlf = FileSearchOperations.PlanReplacement("foo\r\nfoo\r\n", query, "X");
+
+		Assert.AreSequenceEqual(
+			[new FileSearchEdit(Line: 0, Character: 0, EndLine: 0, EndCharacter: 3, NewText: "X"), new FileSearchEdit(Line: 1, Character: 0, EndLine: 1, EndCharacter: 3, NewText: "X")],
+			[.. crlf]
+		);
+
+		Assert.AreSequenceEqual([.. lf], [.. crlf]);
+	}
+
+	[TestMethod]
+	public void PlanReplacement_TrailingWhiteSpaceOverCrlfLines_StopsBeforeTheLineBreak()
+	{
+		var query = new FileSearchQuery(@"[ \t]+$") { UseRegex = true };
+
+		IReadOnlyList<FileSearchEdit> edits = FileSearchOperations.PlanReplacement("a  \r\nb\t\r\nc\r\n", query, string.Empty);
+
+		Assert.AreSequenceEqual(
+			[new FileSearchEdit(Line: 0, Character: 1, EndLine: 0, EndCharacter: 3, NewText: string.Empty), new FileSearchEdit(Line: 1, Character: 1, EndLine: 1, EndCharacter: 2, NewText: string.Empty)],
+			[.. edits]
+		);
+	}
+
+	[TestMethod]
 	public void PlanReplacement_AMatchOverLines_NamesTheEndOnTheLastLine()
 	{
 		const string Text = "begin\nmiddle\nend after";

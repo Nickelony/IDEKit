@@ -23,10 +23,43 @@ public sealed class FindReplaceOperationsTests
 		Assert.AreEqual(string.Empty, FindReplaceOperations.BuildPattern(string.Empty, useRegex: false, matchWholeWord: false));
 
 	[TestMethod]
-	public void BuildRegexOptions_IgnoresCaseUnlessRequested()
+	public void BuildRegexOptions_IgnoresCaseUnlessRequestedAndAnchorsAtEachLine()
 	{
-		Assert.AreEqual(RegexOptions.None, FindReplaceOperations.BuildRegexOptions(caseSensitive: true));
-		Assert.AreEqual(RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, FindReplaceOperations.BuildRegexOptions(caseSensitive: false));
+		Assert.AreEqual(RegexOptions.Multiline, FindReplaceOperations.BuildRegexOptions(caseSensitive: true));
+		Assert.AreEqual(RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, FindReplaceOperations.BuildRegexOptions(caseSensitive: false));
+	}
+
+	[TestMethod]
+	public void ReplaceAll_LineAnchorsOverLfAndCrlfText_BracketTheMatchesOfEachLine()
+	{
+		foreach ((string text, string pattern, string bracketed) in LineAnchorCases.All)
+		{
+			var query = new SearchQuery(
+				FindReplaceOperations.BuildPattern(pattern, useRegex: true, matchWholeWord: false),
+				FindReplaceOperations.BuildRegexOptions(caseSensitive: true)
+			);
+
+			Assert.AreEqual(bracketed, FindReplaceOperations.ReplaceAll(text, query, "[$0]"), $"pattern {pattern}");
+		}
+	}
+
+	[TestMethod]
+	public void BuildPattern_ADollarOutsideAnAnchor_StaysAsTyped()
+	{
+		Assert.AreEqual(@"\$5", FindReplaceOperations.BuildPattern(@"\$5", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual("[$]5", FindReplaceOperations.BuildPattern("[$]5", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual("[^$]5", FindReplaceOperations.BuildPattern("[^$]5", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual("[]$]5", FindReplaceOperations.BuildPattern("[]$]5", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual("[a-z-[$]]5", FindReplaceOperations.BuildPattern("[a-z-[$]]5", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual("(?#$)5", FindReplaceOperations.BuildPattern("(?#$)5", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual(@"\$5", FindReplaceOperations.BuildPattern("$5", useRegex: false, matchWholeWord: false));
+	}
+
+	[TestMethod]
+	public void BuildPattern_ADollarAnchor_NeverHoldsBetweenTheCharactersOfACrlf()
+	{
+		var regex = new Regex(FindReplaceOperations.BuildPattern("$", useRegex: true, matchWholeWord: false), RegexOptions.Multiline);
+		Assert.AreSequenceEqual([1, 4, 6], [.. regex.Matches("a\r\nb\nc").Select(match => match.Index)]);
 	}
 
 	[TestMethod]

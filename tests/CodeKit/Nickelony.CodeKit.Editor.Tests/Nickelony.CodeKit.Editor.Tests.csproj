@@ -17,6 +17,7 @@
 
 	<ItemGroup>
 		<Compile Include="..\..\TestSupport\FakeUiDispatcher.cs" Link="TestSupport\FakeUiDispatcher.cs" />
+		<Compile Include="..\..\TestSupport\LineAnchorCases.cs" Link="TestSupport\LineAnchorCases.cs" />
 		<Compile Include="..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
 		<Compile Include="..\..\TestSupport\TestDocumentUris.cs" Link="TestSupport\TestDocumentUris.cs" />
 		<Compile Include="..\..\TestSupport\TestMeasurements.cs" Link="TestSupport\TestMeasurements.cs" />

@@ -158,6 +158,26 @@ public sealed class FindBarTests
 	}
 
 	[TestMethod]
+	[DataRow("foo\nfoo\nfoo\n")]
+	[DataRow("foo\r\nfoo\r\nfoo\r\n")]
+	public void Query_RegexLineAnchors_MatchAtEachLine(string text)
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(text);
+		using HostWindow _ = hostWindow;
+
+		var bar = new FindBar(editor);
+
+		bar.Open(showReplace: false);
+		bar.Query = new FindQuery("^foo", UseRegex: true);
+
+		Assert.HasCount(3, bar.Controller.Matches);
+
+		bar.Query = new FindQuery("foo$", UseRegex: true);
+
+		Assert.HasCount(3, bar.Controller.Matches);
+	}
+
+	[TestMethod]
 	public void ReplaceAll_ReplacesEveryMatchInOneUndoStepAndKeepsAnAnchor()
 	{
 		(TextEditor editor, FindBar bar, HostWindow hostWindow) = Show("a x a x\nend", "a");

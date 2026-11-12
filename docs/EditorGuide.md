@@ -167,6 +167,10 @@ own:
 
 - **A query matches exactly.** `FindQuery` carries the text and the case, whole-word and regular-expression
   switches, and the controller has no fuzzy matcher because a replacement must change what was matched.
+- **A regular expression anchors per line.** `^` and `$` match at each line of LF and CRLF text, and `$` never holds
+  between the CR and the LF of one line break. `FindReplaceOperations.BuildPattern` and `BuildRegexOptions` carry the
+  rule for a host that builds its own query, and the search of a folder in `Nickelony.Toolkit.FileSearch` follows it.
+  `.` and a class such as `\s` can still match a CR, so a pattern that must stop at the end of a line ends with `$`.
 - **A find that cannot run is reported, not thrown.** A malformed or runaway pattern sets `FailureKind` and
   `FailureMessage` and leaves `Matches` empty.
 - **The match list is bounded.** `Matches` holds at most `MaxMatchCount` matches and `HasMoreMatches` says the text

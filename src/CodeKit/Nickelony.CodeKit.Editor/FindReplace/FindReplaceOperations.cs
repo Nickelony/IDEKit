@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Nickelony.CodeKit.Editor.FindReplace;
@@ -13,6 +14,9 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// </remarks>
 public static class FindReplaceOperations
 {
+	// The end of a line: before a CRLF, before a lone LF, or at the end of the text, but not between the CR and the LF of one line break.
+	private const string LineEndAssertion = @"(?:(?=\r\n)|(?<!\r)(?=\n)|\z)";
+
 	/// <summary>Matches nothing, so an empty search pattern reports no matches instead of matching at every position.</summary>
 	private static readonly Regex s_neverMatchRegex = new("(?!)", RegexOptions.None, Regex.InfiniteMatchTimeout);
 
@@ -20,10 +24,17 @@ public static class FindReplaceOperations
 	/// <returns>The built pattern, or an empty string when the find text is empty.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="findText"/> is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// <para>
 	/// A whole-word match groups a regular expression so every alternative keeps both boundaries, and uses <c>\b</c>,
 	/// which anchors on word characters. Find text that starts or ends with a non-word character (for example <c>-foo</c>) then does not match
 	/// after a space and can match inside a larger token; a token-accurate rule needs the caller's identifier policy, which this neutral primitive
 	/// does not know.
+	/// </para>
+	/// <para>
+	/// An anchoring <c>$</c> of a regular expression becomes a lookaround that holds before a line feed and before a carriage return
+	/// and line feed, but never between the two, so a CRLF line ends where its characters end. <c>^</c> needs <see cref="RegexOptions.Multiline"/>,
+	/// which <see cref="BuildRegexOptions"/> adds. <see cref="RegexOptions.NonBacktracking"/> cannot run a pattern with a <c>$</c> for that reason.
+	/// </para>
 	/// </remarks>
 	public static string BuildPattern(string findText, bool useRegex, bool matchWholeWord)
 	{
@@ -32,7 +43,7 @@ public static class FindReplaceOperations
 		if (string.IsNullOrEmpty(findText))
 			return string.Empty;
 
-		string pattern = useRegex ? findText : Regex.Escape(findText);
+		string pattern = useRegex ? RewriteLineEndAnchors(findText) : Regex.Escape(findText);
 
 		if (matchWholeWord)
 		{
@@ -44,13 +55,14 @@ public static class FindReplaceOperations
 		return pattern;
 	}
 
-	/// <summary>Builds <see cref="RegexOptions"/> for the requested case sensitivity.</summary>
+	/// <summary>Builds <see cref="RegexOptions"/> for the requested case sensitivity, with <c>^</c> anchoring at each line.</summary>
 	/// <remarks>
-	/// Case-insensitive matching adds <see cref="RegexOptions.CultureInvariant"/>, so the result does not depend on the current culture
-	/// (for example the Turkish dotted and dotless I). Callers that build their own options should add the flag themselves.
+	/// The options always hold <see cref="RegexOptions.Multiline"/>. Case-insensitive matching adds <see cref="RegexOptions.CultureInvariant"/>,
+	/// so the result does not depend on the current culture (for example the Turkish dotted and dotless I). Callers that build their own options
+	/// should add both flags themselves.
 	/// </remarks>
 	public static RegexOptions BuildRegexOptions(bool caseSensitive) =>
-		caseSensitive ? RegexOptions.None : RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+		caseSensitive ? RegexOptions.Multiline : RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
 	/// <summary>Returns the number of matches of the query pattern in <paramref name="text"/>.</summary>
 	/// <returns>The number of matches, or zero when the pattern is empty.</returns>
@@ -198,6 +210,67 @@ public static class FindReplaceOperations
 			return text;
 
 		return regex.Replace(text, replacement);
+	}
+
+	// .NET anchors a multiline $ only before a line feed, so it never holds at the end of a CRLF line. An escaped $, one inside a character
+	// class and one inside a group comment are text, and stay as they are.
+	private static string RewriteLineEndAnchors(string pattern)
+	{
+		if (!pattern.Contains('$', StringComparison.Ordinal))
+			return pattern;
+
+		var builder = new StringBuilder(pattern.Length + 32);
+		int classDepth = 0;
+
+		for (int index = 0; index < pattern.Length; index++)
+		{
+			char character = pattern[index];
+
+			if (character == '\\' && index + 1 < pattern.Length)
+			{
+				builder.Append(character).Append(pattern[++index]);
+			}
+			else if (classDepth > 0)
+			{
+				// A class ends at the first unescaped ], and a [ that follows a - opens a subtracted class inside it.
+				if (character == '[' && pattern[index - 1] == '-')
+					classDepth++;
+				else if (character == ']')
+					classDepth--;
+
+				builder.Append(character);
+			}
+			else if (character == '[')
+			{
+				classDepth = 1;
+				builder.Append(character);
+
+				// A ] that directly follows the opening bracket or the ^ of a negated class is a member of the class.
+				if (index + 1 < pattern.Length && pattern[index + 1] == '^')
+					builder.Append(pattern[++index]);
+
+				if (index + 1 < pattern.Length && pattern[index + 1] == ']')
+					builder.Append(pattern[++index]);
+			}
+			else if (character == '(' && string.CompareOrdinal(strA: pattern, indexA: index, strB: "(?#", indexB: 0, length: 3) == 0)
+			{
+				int end = pattern.IndexOf(')', index);
+				int length = end < 0 ? pattern.Length - index : end + 1 - index;
+
+				builder.Append(pattern, index, length);
+				index += length - 1;
+			}
+			else if (character == '$')
+			{
+				builder.Append(LineEndAssertion);
+			}
+			else
+			{
+				builder.Append(character);
+			}
+		}
+
+		return builder.ToString();
 	}
 
 	/// <summary>Tries to get the cached regex for a search, which exists only for a non-empty pattern.</summary>
