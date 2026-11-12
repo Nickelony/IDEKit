@@ -14,8 +14,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints;
 /// <remarks>
 /// <para>
 /// The controller asks once on the dispatcher turn after its creation, and again after each edit or scroll settles. A scroll to lines that
-/// an answer for the current text already covers asks nothing. An answer that arrives after an edit is dropped, because its offsets describe
-/// text that is gone, so the shown hints stay until the answer to the newest text arrives. A hint outside the text of the request is left out.
+/// an answer for the current text, or a request in flight, already covers asks nothing. An answer that arrives after an edit is dropped,
+/// because its offsets describe text that is gone, so the shown hints stay until the answer to the newest text arrives. A hint outside the
+/// text of the request is left out.
 /// A request that fails keeps the shown hints and logs the failure, an answer of <see langword="null"/> keeps them without a log entry,
 /// and an empty answer removes the hints of the requested range.
 /// </para>
@@ -55,6 +56,9 @@ public sealed partial class InlayHintController : IDisposable
 	private int _textVersion;
 
 	private (TextRange Range, int TextVersion)? _covered;
+
+	// The lines and the text of the request in flight, which a viewport change inside those lines leaves running.
+	private (TextRange Range, int TextVersion)? _pending;
 
 	/// <param name="documentUri">
 	/// The document whose hints the controller shows: the URI that each request carries. The controller serves that one document, as
@@ -132,8 +136,7 @@ public sealed partial class InlayHintController : IDisposable
 			_isEnabled = value;
 			_covered = null;
 
-			_lifetime.CancelAndInvalidate();
-			_lifetime.AdvanceGeneration();
+			Supersede();
 			_debouncer.Cancel();
 
 			if (value)
@@ -159,8 +162,7 @@ public sealed partial class InlayHintController : IDisposable
 		_covered = null;
 
 		// The request in flight asked about text that is gone, so it is canceled and its answer is dropped.
-		_lifetime.CancelAndInvalidate();
-		_lifetime.AdvanceGeneration();
+		Supersede();
 
 		if (_isEnabled)
 			_debouncer.Arm(() => _ = RequestAsync());
@@ -169,8 +171,8 @@ public sealed partial class InlayHintController : IDisposable
 	/// <summary>Reports that the editor scrolled or resized, which restarts the settle delay.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// The request in flight keeps running, because the text it asks about has not changed. A call after disposal
-	/// or after <see cref="HandleDocumentReplaced"/> does nothing.
+	/// The request in flight keeps running when it asks about the lines now on show of the same text;
+	/// a request for other lines supersedes it. A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
 	/// </remarks>
 	public void HandleViewportChanged()
 	{
@@ -196,8 +198,7 @@ public sealed partial class InlayHintController : IDisposable
 		_dispatcher.VerifyAccess();
 
 		_isDocumentReplaced = true;
-		_lifetime.CancelAndInvalidate();
-		_lifetime.AdvanceGeneration();
+		Supersede();
 		_debouncer.Cancel();
 
 		ShowNothing();
@@ -254,6 +255,8 @@ public sealed partial class InlayHintController : IDisposable
 				return;
 
 			_covered = null;
+			_pending = null;
+
 			_ = RequestAsync();
 		});
 	}
@@ -263,10 +266,7 @@ public sealed partial class InlayHintController : IDisposable
 		if (_lifetime.IsDisposed || _isDocumentReplaced || !_isEnabled)
 			return;
 
-		// The request supersedes the outstanding one before it reads the text, and its generation is taken before the read, so an edit that
-		// lands from here on makes this request stale.
-		_lifetime.CancelAndInvalidate();
-		int generation = _lifetime.AdvanceGeneration();
+		int textVersion = _textVersion;
 
 		if (!CallbackContainment.TryRun(_getText, ReportHostCallbackFault, out string? text) || text is null)
 			return;
@@ -274,12 +274,26 @@ public sealed partial class InlayHintController : IDisposable
 		if (!CallbackContainment.TryRun(_getVisibleRange, ReportHostCallbackFault, out TextRange? visible) || visible is not { } shown)
 			return;
 
+		// A hook that edited the text armed the request for the new text, so this one asks about text that is gone.
+		if (textVersion != _textVersion)
+			return;
+
 		TextRange range = Clip(shown, text.Length);
 
 		if (range.IsEmpty || IsCovered(range))
+		{
+			Supersede();
+			return;
+		}
+
+		// The request in flight asks about these lines of this text, so a second one would cancel it and ask the same again.
+		if (IsPending(range))
 			return;
 
-		int textVersion = _textVersion;
+		int generation = Supersede();
+
+		_pending = (range, textVersion);
+
 		bool failureReported = false;
 
 		try
@@ -320,6 +334,12 @@ public sealed partial class InlayHintController : IDisposable
 
 			LogRequestFailed(_logger, exception);
 		}
+		finally
+		{
+			// A request that a newer one superseded leaves the record of the newer one alone.
+			if (_lifetime.IsCurrent(generation))
+				_pending = null;
+		}
 	}
 
 	private static TextRange Clip(TextRange range, int textLength)
@@ -330,9 +350,21 @@ public sealed partial class InlayHintController : IDisposable
 		return TextRange.FromBounds(start, end);
 	}
 
+	// Cancels the request in flight and makes its answer stale, and returns the generation of the request that follows.
+	private int Supersede()
+	{
+		_pending = null;
+		_lifetime.CancelAndInvalidate();
+
+		return _lifetime.AdvanceGeneration();
+	}
+
 	// An answer for the current text covers every request inside its range.
 	private bool IsCovered(TextRange range) =>
 		_covered is { } covered && covered.TextVersion == _textVersion && covered.Range.Offset <= range.Offset && range.EndOffset <= covered.Range.EndOffset;
+
+	private bool IsPending(TextRange range) =>
+		_pending is { } pending && pending.TextVersion == _textVersion && pending.Range.Offset <= range.Offset && range.EndOffset <= pending.Range.EndOffset;
 
 	private void ShowNothing()
 	{

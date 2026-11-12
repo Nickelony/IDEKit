@@ -971,7 +971,8 @@ hints.IsEnabled = !hints.IsEnabled;
   undo stack, the selection and a copy of the text never see it. The caret crosses a hint in the same key press that moves it
   over the next character. A hint at the start or the end of a line leaves that line start or end a caret stop of its own.
 - The controller asks for the visible range only, widened by `marginLines` on each side. A scroll to lines that an answer for
-  the current text covers asks nothing, and an answer replaces the hints inside the range it asked about and keeps the others.
+  the current text covers, or a request in flight asks about, asks nothing, and an answer replaces the hints inside the range
+  it asked about and keeps the others.
 - The generator anchors each hint to the document, so an edit moves the hint with the text until the answer to the new text
   replaces it. An answer that arrives after an edit is dropped, an answer of `null` keeps the hints on show, and an empty
   answer removes the hints of its range.
@@ -1170,8 +1171,8 @@ values.Context = null;
   never see it. A caret at the end of the text takes one more step, to the far side of the run, before it leaves the line,
   because the text view gives the end of a line a stop of its own; a step back never rests on the run.
 - An answer that arrives after an edit is dropped, and the generator anchors each value to its source, so an edit moves the
-  value with the text until the answer to the new text replaces it. A scroll to lines that the answer covers asks nothing,
-  and a server's `workspace/inlineValue/refresh` asks again.
+  value with the text until the answer to the new text replaces it. A scroll to lines that the answer covers, or a request in
+  flight asks about, asks nothing, and a server's `workspace/inlineValue/refresh` asks again.
 - When the editor replaces its document, the controller removes the values and asks nothing more, so a host recreates it, as
   the [document rule](#one-controller-per-document) says.
 - A host with its own editor drives `InlineValueController` directly: it supplies the text, the visible range and the display

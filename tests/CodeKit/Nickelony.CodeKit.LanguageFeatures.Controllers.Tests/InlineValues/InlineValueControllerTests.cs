@@ -321,6 +321,94 @@ public sealed class InlineValueControllerTests
 	}
 
 	[TestMethod]
+	public void HandleViewportChanged_WhileARequestForTheseLinesRuns_LeavesItRunning()
+	{
+		using var host = new Host { Visible = new TextRange(0, Source.Length) };
+		using InlineValueController controller = host.Create();
+
+		host.Provider.Hold = true;
+		controller.Context = s_stopped;
+
+		host.Dispatcher.PumpUntilIdle();
+
+		PendingRequest request = Assert.ContainsSingle(host.Provider.Requests);
+
+		// The redraw that showing values causes reports the lines that are on show already.
+		controller.HandleViewportChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Settle();
+
+		Assert.HasCount(1, host.Provider.Requests);
+		Assert.IsFalse(request.Token.IsCancellationRequested);
+
+		request.Complete([TextValue()]);
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		Assert.AreEqual("a = 1", Assert.ContainsSingle(host.Shown[0].Values).Text);
+	}
+
+	[TestMethod]
+	public void HandleViewportChanged_WhileARequestRuns_ToLinesItDoesNotCover_SupersedesIt()
+	{
+		using var host = new Host { Visible = new TextRange(0, 10) };
+		using InlineValueController controller = host.Create();
+
+		host.Provider.Hold = true;
+		controller.Context = s_stopped;
+
+		host.Dispatcher.PumpUntilIdle();
+
+		PendingRequest first = Assert.ContainsSingle(host.Provider.Requests);
+
+		host.Visible = new TextRange(10, 12);
+		controller.HandleViewportChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Settle();
+
+		Assert.IsTrue(first.Token.IsCancellationRequested);
+		Assert.HasCount(2, host.Provider.Requests);
+		Assert.AreEqual(new TextRange(10, 12), host.Provider.Requests[1].Request.Range);
+	}
+
+	[TestMethod]
+	public void HandleViewportChanged_AfterARequestWithoutAnAnswer_AsksAgain()
+	{
+		using var host = new Host { Visible = new TextRange(0, Source.Length) };
+		using InlineValueController controller = host.Create();
+
+		host.Provider.Answer = null;
+		controller.Context = s_stopped;
+
+		host.Dispatcher.PumpUntilIdle();
+		Assert.HasCount(1, host.Provider.Requests);
+
+		controller.HandleViewportChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Settle();
+
+		Assert.HasCount(2, host.Provider.Requests);
+	}
+
+	[TestMethod]
+	public void ARefresh_WhileARequestRuns_SupersedesIt()
+	{
+		using var host = new Host { Visible = new TextRange(0, Source.Length) };
+		using InlineValueController controller = host.Create();
+
+		host.Provider.Hold = true;
+		controller.Context = s_stopped;
+
+		host.Dispatcher.PumpUntilIdle();
+
+		PendingRequest first = Assert.ContainsSingle(host.Provider.Requests);
+
+		host.Provider.RaiseRefresh(FeatureRefreshKinds.InlineValues);
+		host.Dispatcher.PumpUntil(() => host.Provider.Requests.Count == 2);
+
+		Assert.IsTrue(first.Token.IsCancellationRequested);
+	}
+
+	[TestMethod]
 	public void AnEdit_MakesTheCoveredRangeAskAgain()
 	{
 		using var host = new Host { Visible = new TextRange(0, Source.Length) };
