@@ -30,6 +30,7 @@ public static class LspMethodNames
 	public const string WorkspaceFolders = "workspace/workspaceFolders";
 	public const string SemanticTokensRefresh = "workspace/semanticTokens/refresh";
 	public const string DiagnosticRefresh = "workspace/diagnostic/refresh";
+	public const string WorkspaceDiagnostic = "workspace/diagnostic";
 	public const string InlayHintRefresh = "workspace/inlayHint/refresh";
 	public const string CodeLensRefresh = "workspace/codeLens/refresh";
 	public const string InlineValueRefresh = "workspace/inlineValue/refresh";

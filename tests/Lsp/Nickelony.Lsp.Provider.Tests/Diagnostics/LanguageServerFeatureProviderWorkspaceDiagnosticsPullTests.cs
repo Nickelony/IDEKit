@@ -1,0 +1,172 @@
+using System.Text.Json;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+
+namespace Nickelony.Lsp.Provider.Tests;
+
+/// <summary>Covers the pull of the diagnostics of the whole workspace from a server that advertises them.</summary>
+[TestClass]
+public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
+{
+	private const string Method = "workspace/diagnostic";
+
+	private static readonly LanguageServerFeatureProviderOptions s_reporting = new() { ReportWorkspaceDiagnostics = true };
+
+	private static string UriOf(string fileName) => new Uri(TestPaths.Script(fileName)).AbsoluteUri;
+
+	private static object Item(string fileName, string kind, string? resultId, params string[] messages)
+	{
+		return new
+		{
+			uri = UriOf(fileName),
+			version = (int?)null,
+			kind,
+			resultId,
+
+			items = kind == "full"
+				? messages.Select(message => new { range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 3 } }, severity = 2, message, source = "test" }).ToArray()
+				: null,
+		};
+	}
+
+	private static JsonElement Report(params object[] items) => JsonSerializer.SerializeToElement(new { items });
+
+	private static string PartialToken(JsonElement parameters) => parameters.GetProperty("partialResultToken").GetString()!;
+
+	private static async Task StartAsync(LanguageServerFeatureProvider provider, FakeStatefulLanguageServerClient client)
+	{
+		// The server starts with the first document, and the pull starts when the provider becomes ready.
+		provider.OpenDocument(TestDocumentUris.Of(TestPaths.Script("opened.test")), "local value = 1");
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
+	}
+
+	[TestMethod]
+	public async Task Pull_ReportsTheStreamedBatchesAndTheFinalAnswerOfAWorkspaceDiagnosticsServer()
+	{
+		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
+
+		client.CustomRequestHandlers[Method] = (parameters, _) =>
+		{
+			Assert.IsTrue(client.PartialResults.Stream(PartialToken(parameters), Report(Item("streamed.test", "full", "r1", "From a batch."))));
+			return Task.FromResult(Report(Item("final.test", "full", "r2", "From the answer.")));
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
+
+		await StartAsync(provider, client);
+
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 2, TestPolling.DefaultTimeout));
+
+		IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> listed = provider.GetWorkspaceDiagnostics();
+
+		Assert.AreSequenceEqual(
+			["From a batch.", "From the answer."],
+			listed.OrderBy(pair => pair.Key.ToString(), StringComparer.Ordinal).Select(pair => pair.Value[0].Message).Order(StringComparer.Ordinal)
+		);
+
+		JsonElement parameters = client.GetLastRequestParameters(Method);
+
+		Assert.AreEqual(0, parameters.GetProperty("previousResultIds").GetArrayLength());
+		Assert.IsFalse(string.IsNullOrEmpty(PartialToken(parameters)));
+	}
+
+	[TestMethod]
+	public async Task Pull_ByDefaultAndForAServerThatAdvertisesNone_SendsNoRequest()
+	{
+		foreach ((bool reports, bool advertises) in new[] { (false, true), (true, false) })
+		{
+			using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = advertises };
+			client.CustomRequestHandlers[Method] = (_, _) => Task.FromResult(Report());
+
+			using LanguageServerFeatureProvider provider = TestProviders.Create(
+				[TestPaths.Root],
+				client,
+				LanguageServerFeatureProviderOptions.Default with { ReportWorkspaceDiagnostics = reports }
+			);
+
+			await StartAsync(provider, client);
+			await Task.Delay(200, TestContext.CancellationToken);
+
+			Assert.AreEqual(0, client.GetSentMethodCount(Method));
+		}
+	}
+
+	[TestMethod]
+	public async Task Pull_LeavesAReportOfATrackedDocumentToItsOwnPull()
+	{
+		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
+		client.CustomRequestHandlers[Method] = (_, _) => Task.FromResult(Report(Item("opened.test", "full", "r1", "Tracked."), Item("other.test", "full", "r2", "Unopened.")));
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
+
+		await StartAsync(provider, client);
+
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 1, TestPolling.DefaultTimeout));
+
+		Assert.EndsWith("other.test", Assert.ContainsSingle(provider.GetWorkspaceDiagnostics()).Key.ToString());
+	}
+
+	[TestMethod]
+	public async Task Pull_ASecondPullSendsTheResultIdsBackAndAnUnchangedReportKeepsTheDocument()
+	{
+		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
+
+		int requests = 0;
+
+		client.CustomRequestHandlers[Method] = (_, _) =>
+			Task.FromResult(Interlocked.Increment(ref requests) == 1 ? Report(Item("other.test", "full", "r1", "Unopened.")) : Report(Item("other.test", "unchanged", "r1")));
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
+
+		var updates = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
+		provider.WorkspaceDiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs);
+
+		await StartAsync(provider, client);
+
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 1, TestPolling.DefaultTimeout));
+
+		client.RaiseDiagnosticRefreshRequested();
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync(Method, 2, TestPolling.DefaultTimeout));
+
+		JsonElement previous = Assert.ContainsSingle(client.GetLastRequestParameters(Method).GetProperty("previousResultIds").EnumerateArray().ToArray());
+
+		Assert.AreEqual(UriOf("other.test"), previous.GetProperty("uri").GetString());
+		Assert.AreEqual("r1", previous.GetProperty("value").GetString());
+		Assert.HasCount(1, provider.GetWorkspaceDiagnostics());
+		Assert.HasCount(1, updates);
+	}
+
+	[TestMethod]
+	public async Task Pull_IsCanceledWhenTheProviderIsDisposed()
+	{
+		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
+
+		var canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		client.CustomRequestHandlers[Method] = async (_, cancellationToken) =>
+		{
+			try
+			{
+				await Task.Delay(Timeout.Infinite, cancellationToken);
+			}
+			catch (OperationCanceledException)
+			{
+				canceled.TrySetResult();
+				throw;
+			}
+
+			return default;
+		};
+
+		LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
+
+		await StartAsync(provider, client);
+		Assert.IsTrue(await client.WaitForMethodCountAsync(Method, 1, TestPolling.DefaultTimeout));
+
+		provider.Dispose();
+
+		Assert.AreSame(canceled.Task, await Task.WhenAny(canceled.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken)));
+	}
+
+	public required TestContext TestContext { get; set; }
+}

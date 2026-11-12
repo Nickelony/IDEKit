@@ -176,6 +176,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public bool SupportsFoldingRanges { get; set; } = true;
 	public bool SupportsSemanticTokensFull { get; set; } = true;
 	public bool SupportsPullDiagnostics { get; set; }
+	public bool SupportsWorkspaceDiagnostics { get; set; }
 	public IReadOnlyList<string> CompletionTriggerCharacters { get; set; } = [];
 	public IReadOnlyList<string> SignatureHelpTriggerCharacters { get; set; } = [];
 	public IReadOnlyList<string> SignatureHelpRetriggerCharacters { get; set; } = [];
@@ -209,6 +210,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 				SupportsFoldingRanges = SupportsFoldingRanges,
 				SupportsSemanticTokensFull = SupportsSemanticTokensFull,
 				SupportsPullDiagnostics = SupportsPullDiagnostics,
+				SupportsWorkspaceDiagnostics = SupportsWorkspaceDiagnostics,
 				CompletionTriggerCharacters = CompletionTriggerCharacters,
 				SignatureHelpTriggerCharacters = SignatureHelpTriggerCharacters,
 				SignatureHelpRetriggerCharacters = SignatureHelpRetriggerCharacters,

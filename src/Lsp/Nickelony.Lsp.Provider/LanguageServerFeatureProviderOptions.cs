@@ -342,13 +342,14 @@ public sealed record LanguageServerFeatureProviderOptions
 	public bool HonorDynamicRegistration { get; init; }
 
 	/// <summary>
-	/// Whether the provider reports the diagnostics that the server publishes for documents the provider
-	/// does not track, through <see cref="IWorkspaceDiagnosticsSource"/>; defaults to <see langword="false"/>, which drops them.
+	/// Whether the provider reports the diagnostics of documents the provider does not track, through <see cref="IWorkspaceDiagnosticsSource"/>;
+	/// defaults to <see langword="false"/>, which drops them.
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// A server that analyzes
-	/// a whole workspace publishes diagnostics for files the host never opened. Each report carries the line and character the server gave,
+	/// a whole workspace publishes diagnostics for files the host never opened, or answers <c>workspace/diagnostic</c> with them, which the provider
+	/// sends to a server that advertises it. Each report carries the line and character the server gave,
 	/// because the provider reads no file, and it names the document by the URI the server sent, so a file URI that names another machine
 	/// is dropped unless <see cref="FileUriAuthority"/> allows it. A profile without a <see cref="LanguageServerProfile.DiagnosticMappingPolicy"/>
 	/// reports nothing.

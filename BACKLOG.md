@@ -161,21 +161,6 @@ models differ, because the provider raises synchronously and stops at a handler 
 while the client queues one drain per subscriber, so the move waits for a change that touches one of the raise
 paths.
 
-### PROVIDER-19 - Workspace-pulled diagnostics for never-opened documents
-**P3 · feature**
-
-`ReportWorkspaceDiagnostics` reports the diagnostics that a server publishes for a document that nothing tracks, but a
-pull-oriented server such as Roslyn delivers the diagnostics of the other files of its workspace through
-`workspace/diagnostic`, which the provider never sends. Add the request: the protocol types with the partial-result
-shape, the `workspaceDiagnostics` flag of the `diagnosticProvider` capability (also under dynamic registration) on the
-negotiated capabilities, and a pull in the provider that runs when the option is set, restarts with the session and
-repeats on `workspace/diagnostic/refresh`, threads the result ids, applies only the reports of documents that nothing
-tracks, and feeds the same store and event. The pull is a long-running request that streams, so it takes no request
-timeout.
-
-Done when a server that advertises workspace diagnostics fills `IWorkspaceDiagnosticsSource` with the reports of its
-streamed and final results, covered by a test.
-
 ### PROVIDER-36 - Offer a snapshot tracker that skips the content fingerprint
 **P4 · perf**
 

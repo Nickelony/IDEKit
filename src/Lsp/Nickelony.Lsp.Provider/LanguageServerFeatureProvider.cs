@@ -169,6 +169,8 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 				_client.DiagnosticsPublished += Composition.DiagnosticsSource.HandlePublished;
 				_client.SemanticTokensRefreshRequested += Composition.SemanticTokensSource.HandleRefreshRequested;
 				_client.DiagnosticRefreshRequested += Composition.DiagnosticsSource.HandleRefreshRequested;
+				_client.NegotiatedCapabilitiesChanged += Composition.DiagnosticsSource.HandleCapabilitiesChanged;
+				Composition.Events.CapabilitiesChanged += Composition.DiagnosticsSource.HandleCapabilitiesChanged;
 				_client.ServerRefreshRequested += HandleServerRefreshRequested;
 				_client.ConnectionUnavailable += HandleConnectionUnavailable;
 			}

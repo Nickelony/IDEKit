@@ -106,7 +106,14 @@ internal sealed class DynamicCapabilityMerger
 		if (parsed is not { IsSupported: true } source)
 			return;
 
-		effective = effective with { DiagnosticProvider = new DiagnosticProviderCapability(IsSupported: true, effective.DiagnosticProvider?.Identifier) };
+		effective = effective with
+		{
+			DiagnosticProvider = new DiagnosticProviderCapability(
+				IsSupported: true,
+				effective.DiagnosticProvider?.Identifier,
+				WorkspaceDiagnostics: effective.DiagnosticProvider?.WorkspaceDiagnostics == true || source.WorkspaceDiagnostics
+			),
+		};
 
 		if (!identifiers.Contains(source.Identifier))
 			identifiers.Add(source.Identifier);

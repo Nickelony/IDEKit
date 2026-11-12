@@ -239,6 +239,11 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server supports pull diagnostics (<c>textDocument/diagnostic</c>).</summary>
 	public bool SupportsPullDiagnostics { get; init; }
 
+	/// <summary>
+	/// Indicates whether the server answers <c>workspace/diagnostic</c> with the diagnostics of the documents of the whole workspace.
+	/// </summary>
+	public bool SupportsWorkspaceDiagnostics { get; init; }
+
 	/// <summary>Indicates whether the server wants <c>workspace/didChangeWorkspaceFolders</c> when a folder joins or leaves the workspace.</summary>
 	public bool SupportsWorkspaceFolderChanges { get; init; }
 
@@ -328,6 +333,7 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsSemanticTokensDelta == other.SupportsSemanticTokensDelta
 			&& SupportsSemanticTokensRange == other.SupportsSemanticTokensRange
 			&& SupportsPullDiagnostics == other.SupportsPullDiagnostics
+			&& SupportsWorkspaceDiagnostics == other.SupportsWorkspaceDiagnostics
 			&& SupportsWorkspaceFolderChanges == other.SupportsWorkspaceFolderChanges
 			&& FileOperations.Equals(other.FileOperations)
 			&& DiagnosticIdentifiers.SequenceEqual(other.DiagnosticIdentifiers)
@@ -402,6 +408,7 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsSemanticTokensDelta);
 		hash.Add(SupportsSemanticTokensRange);
 		hash.Add(SupportsPullDiagnostics);
+		hash.Add(SupportsWorkspaceDiagnostics);
 		hash.Add(SupportsWorkspaceFolderChanges);
 		hash.Add(FileOperations);
 

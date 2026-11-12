@@ -92,6 +92,11 @@ public sealed partial class LanguageServerFeatureProvider
 			RunDisposeStep("server refresh subscription", () => client.ServerRefreshRequested -= HandleServerRefreshRequested);
 
 			RunDisposeStep("connection subscription", () => client.ConnectionUnavailable -= HandleConnectionUnavailable);
+
+			RunDisposeStep(
+				"capability subscription",
+				() => client.NegotiatedCapabilitiesChanged -= Composition.DiagnosticsSource.HandleCapabilitiesChanged
+			);
 		}
 
 		// A search that waits on the load of the server ends with the provider.

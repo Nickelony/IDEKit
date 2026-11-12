@@ -331,9 +331,7 @@ Nickelony.Lsp.Protocol.DiagnosticPayload.Source.init -> void
 Nickelony.Lsp.Protocol.DiagnosticPayload.Tags.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DiagnosticTag>?
 Nickelony.Lsp.Protocol.DiagnosticPayload.Tags.init -> void
 Nickelony.Lsp.Protocol.DiagnosticProviderCapability
-Nickelony.Lsp.Protocol.DiagnosticProviderCapability.Deconstruct(out bool IsSupported, out string? Identifier) -> void
 Nickelony.Lsp.Protocol.DiagnosticProviderCapability.DiagnosticProviderCapability() -> void
-Nickelony.Lsp.Protocol.DiagnosticProviderCapability.DiagnosticProviderCapability(bool IsSupported, string? Identifier) -> void
 Nickelony.Lsp.Protocol.DiagnosticProviderCapability.Equals(Nickelony.Lsp.Protocol.DiagnosticProviderCapability other) -> bool
 Nickelony.Lsp.Protocol.DiagnosticProviderCapability.Identifier.get -> string?
 Nickelony.Lsp.Protocol.DiagnosticProviderCapability.Identifier.init -> void
@@ -2715,3 +2713,72 @@ static Nickelony.Lsp.Protocol.InlineValuePayload.operator ==(Nickelony.Lsp.Proto
 ~override Nickelony.Lsp.Protocol.InlineValueContextPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.InlineValueParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.InlineValueParams.ToString() -> string
+Nickelony.Lsp.Protocol.DiagnosticProviderCapability.Deconstruct(out bool IsSupported, out string? Identifier, out bool WorkspaceDiagnostics) -> void
+Nickelony.Lsp.Protocol.DiagnosticProviderCapability.DiagnosticProviderCapability(bool IsSupported, string? Identifier, bool WorkspaceDiagnostics = false) -> void
+Nickelony.Lsp.Protocol.DiagnosticProviderCapability.WorkspaceDiagnostics.get -> bool
+Nickelony.Lsp.Protocol.DiagnosticProviderCapability.WorkspaceDiagnostics.init -> void
+Nickelony.Lsp.Protocol.PreviousResultIdPayload
+Nickelony.Lsp.Protocol.PreviousResultIdPayload.Deconstruct(out string! Uri, out string! Value) -> void
+Nickelony.Lsp.Protocol.PreviousResultIdPayload.Equals(Nickelony.Lsp.Protocol.PreviousResultIdPayload other) -> bool
+Nickelony.Lsp.Protocol.PreviousResultIdPayload.PreviousResultIdPayload() -> void
+Nickelony.Lsp.Protocol.PreviousResultIdPayload.PreviousResultIdPayload(string! Uri, string! Value) -> void
+Nickelony.Lsp.Protocol.PreviousResultIdPayload.Uri.get -> string!
+Nickelony.Lsp.Protocol.PreviousResultIdPayload.Uri.init -> void
+Nickelony.Lsp.Protocol.PreviousResultIdPayload.Value.get -> string!
+Nickelony.Lsp.Protocol.PreviousResultIdPayload.Value.init -> void
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.<Clone>$() -> Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams!
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.PreviousResultIdPayload>! PreviousResultIds) -> void
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.Equals(Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams? other) -> bool
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.Identifier.get -> string?
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.Identifier.init -> void
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.PartialResultToken.get -> string?
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.PartialResultToken.init -> void
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.PreviousResultIds.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.PreviousResultIdPayload>!
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.PreviousResultIds.init -> void
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.WorkspaceDiagnosticParams(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.PreviousResultIdPayload>! PreviousResultIds) -> void
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload.<Clone>$() -> Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload!
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload!>? Items) -> void
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload.Equals(Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload? other) -> bool
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload.Items.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload!>?
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload.Items.init -> void
+Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload.WorkspaceDiagnosticReportPayload(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload!>? Items) -> void
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.<Clone>$() -> Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload!
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.Deconstruct(out string? Uri, out int? Version, out string? Kind, out string? ResultId, out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DiagnosticPayload!>? Items) -> void
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.Equals(Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload? other) -> bool
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.IsFull.get -> bool
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.IsUnchanged.get -> bool
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.Items.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DiagnosticPayload!>?
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.Items.init -> void
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.Kind.get -> string?
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.Kind.init -> void
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.ResultId.get -> string?
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.ResultId.init -> void
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.Uri.get -> string?
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.Uri.init -> void
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.Version.get -> int?
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.Version.init -> void
+Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.WorkspaceDocumentDiagnosticReportPayload(string? Uri, int? Version, string? Kind, string? ResultId, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DiagnosticPayload!>? Items) -> void
+const Nickelony.Lsp.Protocol.LspMethodNames.WorkspaceDiagnostic = "workspace/diagnostic" -> string!
+override Nickelony.Lsp.Protocol.PreviousResultIdPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.ToString() -> string!
+override Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.ToString() -> string!
+static Nickelony.Lsp.Protocol.PreviousResultIdPayload.operator !=(Nickelony.Lsp.Protocol.PreviousResultIdPayload left, Nickelony.Lsp.Protocol.PreviousResultIdPayload right) -> bool
+static Nickelony.Lsp.Protocol.PreviousResultIdPayload.operator ==(Nickelony.Lsp.Protocol.PreviousResultIdPayload left, Nickelony.Lsp.Protocol.PreviousResultIdPayload right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.operator !=(Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams? left, Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams? right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams.operator ==(Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams? left, Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams? right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload.operator !=(Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload? left, Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload? right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload.operator ==(Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload? left, Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload? right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.operator !=(Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload? left, Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload? right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.operator ==(Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload? left, Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload? right) -> bool
+~override Nickelony.Lsp.Protocol.PreviousResultIdPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.PreviousResultIdPayload.ToString() -> string

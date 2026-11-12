@@ -22,6 +22,7 @@ public sealed class LspMethodNamesTests
 			(LspMethodNames.WorkspaceFolders, "workspace/workspaceFolders"),
 			(LspMethodNames.SemanticTokensRefresh, "workspace/semanticTokens/refresh"),
 			(LspMethodNames.DiagnosticRefresh, "workspace/diagnostic/refresh"),
+			(LspMethodNames.WorkspaceDiagnostic, "workspace/diagnostic"),
 			(LspMethodNames.RegisterCapability, "client/registerCapability"),
 			(LspMethodNames.UnregisterCapability, "client/unregisterCapability"),
 			(LspMethodNames.WorkDoneProgressCreate, "window/workDoneProgress/create"),

@@ -24,6 +24,23 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	}
 
 	[TestMethod]
+	[DataRow("""{ "diagnosticProvider": { "interFileDependencies": true, "workspaceDiagnostics": true } }""", true, true)]
+	[DataRow("""{ "diagnosticProvider": { "interFileDependencies": true, "workspaceDiagnostics": false } }""", true, false)]
+	[DataRow("""{ "diagnosticProvider": true }""", true, false)]
+	[DataRow("""{ "diagnosticProvider": false }""", false, false)]
+	[DataRow("""{ }""", false, false)]
+	public void FromInitializeResponse_ReadsTheWorkspaceDiagnosticsOptionOfThePullProvider(string capabilitiesJson, bool expectedPull, bool expectedWorkspace)
+	{
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
+			Response(capabilitiesJson),
+			requireTextDocumentSynchronization: false
+		);
+
+		Assert.AreEqual(expectedPull, negotiated.SupportsPullDiagnostics);
+		Assert.AreEqual(expectedWorkspace, negotiated.SupportsWorkspaceDiagnostics);
+	}
+
+	[TestMethod]
 	public void FromInitializeResponse_ReadsTheFileOperationFiltersAndDropsAFilterWithoutAGlob()
 	{
 		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(

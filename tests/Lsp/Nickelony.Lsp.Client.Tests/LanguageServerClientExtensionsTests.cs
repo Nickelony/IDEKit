@@ -10,6 +10,7 @@ public sealed class LanguageServerClientExtensionsTests
 	private static readonly RangePayload s_range = new(new PositionPayload(0, 0), new PositionPayload(0, 3));
 	private static readonly SelectionRangeParams s_selectionRangeParams = new(s_document, [s_position]);
 	private static readonly DocumentLinkParams s_documentLinkParams = new(s_document);
+	private static readonly WorkspaceDiagnosticParams s_workspaceDiagnosticParams = new([new PreviousResultIdPayload("file:///a.ext", "r1")]);
 	private static readonly InlayHintParams s_inlayHintParams = new(s_document, s_range);
 	private static readonly InlineCompletionParams s_inlineCompletionParams = new(s_document, s_position, new InlineCompletionContextPayload(InlineCompletionTriggerKind.Invoked));
 	private static readonly InlineValueParams s_inlineValueParams = new(s_document, s_range, new InlineValueContextPayload(FrameId: 7, StoppedLocation: s_range));
@@ -312,6 +313,13 @@ public sealed class LanguageServerClientExtensionsTests
 				LspMethodNames.DocumentDiagnostic,
 				new DocumentDiagnosticParams(s_document, "previous"),
 				(c, t) => c.RequestDocumentDiagnosticsAsync(new DocumentDiagnosticParams(s_document, "previous"), t)
+			),
+
+			(
+				"workspace diagnostic",
+				LspMethodNames.WorkspaceDiagnostic,
+				s_workspaceDiagnosticParams,
+				(c, t) => c.RequestWorkspaceDiagnosticsAsync(s_workspaceDiagnosticParams, t)
 			),
 		];
 

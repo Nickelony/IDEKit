@@ -17,6 +17,7 @@ namespace Nickelony.Lsp.Provider;
 /// A payload for a document
 /// that nothing tracks is dropped, unless <see cref="LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics"/> asks for it: it then reaches
 /// <see cref="WorkspaceDiagnosticsUpdated"/> through a <see cref="WorkspaceDiagnosticsStore"/>, with the positions the server gave.
+/// A <see cref="WorkspaceDiagnosticsRunner"/> feeds the same store from a server that answers <c>workspace/diagnostic</c>.
 /// </para>
 /// </remarks>
 internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnosticsSource, IServerPayloadRefresher
@@ -25,6 +26,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	private readonly ProviderEvents _events;
 	private readonly DiagnosticMappingPolicy? _diagnosticMappingPolicy;
 	private readonly WorkspaceDiagnosticsStore _workspaceDiagnostics;
+	private readonly WorkspaceDiagnosticsRunner _workspaceRunner;
 
 	/// <param name="context">The client, the tracked documents and the logger the provider shares.</param>
 	/// <param name="requestRunner">The runner that sends each pull request under the timeout and restart policy.</param>
@@ -45,6 +47,13 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		_events = events;
 		_diagnosticMappingPolicy = diagnosticMappingPolicy;
 		_workspaceDiagnostics = new WorkspaceDiagnosticsStore(context.Options.DocumentIdentity.Comparer);
+
+		_workspaceRunner = new WorkspaceDiagnosticsRunner(
+			context,
+			requestRunner,
+			isEnabled: context.Options.ReportWorkspaceDiagnostics && diagnosticMappingPolicy is not null,
+			applyReport: ApplyUntracked
+		);
 
 		Pulls = new DiagnosticsPullCoordinator(
 			context,
@@ -104,7 +113,16 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	/// <summary>Pulls the diagnostics of every open document after a pull-only server asks the client to re-pull.</summary>
 	/// <param name="sender">The client that raised the event.</param>
 	/// <param name="e">The event arguments.</param>
-	public void HandleRefreshRequested(object? sender, EventArgs e) => Pulls.RequestRefresh();
+	public void HandleRefreshRequested(object? sender, EventArgs e)
+	{
+		Pulls.RequestRefresh();
+		_workspaceRunner.Restart();
+	}
+
+	/// <summary>Starts the pull of the workspace diagnostics when the server supports it and none runs on the current connection.</summary>
+	/// <param name="sender">The provider that raised the event.</param>
+	/// <param name="e">The event arguments.</param>
+	internal void HandleCapabilitiesChanged(object? sender, EventArgs e) => _workspaceRunner.StartIfNeeded();
 
 	/// <summary>Raises <see cref="DiagnosticsUpdated"/> with the diagnostics cached for a document that is renamed to a new URI.</summary>
 	/// <param name="documentUri">The URI the document is renamed to.</param>
@@ -116,7 +134,11 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	public void Cancel(DocumentUri documentUri) => Pulls.Cancel(documentUri);
 
 	/// <summary>Cancels every in-flight pull and drops every threaded result id.</summary>
-	public void CancelAll() => Pulls.CancelAll();
+	public void CancelAll()
+	{
+		Pulls.CancelAll();
+		_workspaceRunner.Cancel();
+	}
 
 	/// <summary>Maps and stores the diagnostics a server published, then raises <see cref="DiagnosticsUpdated"/> for the document.</summary>
 	/// <param name="sender">The client that raised the event.</param>
@@ -168,7 +190,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	/// </remarks>
 	private void HandleUntracked(PublishDiagnosticsParams parameters)
 	{
-		if (!_context.Options.ReportWorkspaceDiagnostics || _diagnosticMappingPolicy is not { } policy)
+		if (!_context.Options.ReportWorkspaceDiagnostics || _diagnosticMappingPolicy is null)
 			return;
 
 		if (
@@ -179,7 +201,18 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 			return;
 		}
 
-		ReadOnlyCollection<WorkspaceDiagnostic> diagnostics = WorkspaceDiagnosticsParser.Parse(parameters.Diagnostics, policy);
+		ApplyUntracked(documentUri, parameters.Diagnostics);
+	}
+
+	/// <summary>Maps the diagnostics of a document that nothing tracks, stores them and announces a change.</summary>
+	/// <param name="documentUri">The document, named as the server named it.</param>
+	/// <param name="payloads">The diagnostics the server reported for it, or <see langword="null"/> for none.</param>
+	private void ApplyUntracked(DocumentUri documentUri, IReadOnlyList<DiagnosticPayload>? payloads)
+	{
+		if (_diagnosticMappingPolicy is not { } policy)
+			return;
+
+		ReadOnlyCollection<WorkspaceDiagnostic> diagnostics = WorkspaceDiagnosticsParser.Parse(payloads, policy);
 
 		if (_workspaceDiagnostics.Replace(documentUri, diagnostics))
 			_events.RaiseWorkspaceDiagnosticsUpdated(documentUri, diagnostics);

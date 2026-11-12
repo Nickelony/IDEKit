@@ -458,3 +458,6 @@ static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestLinkedEditingR
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlineValues.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlineValues.init -> void
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestInlineValuesAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.InlineValueParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlineValuePayload!>?>!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceDiagnostics.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceDiagnostics.init -> void
+static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestWorkspaceDiagnosticsAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload?>!

@@ -190,6 +190,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 			SupportsSemanticTokensDelta = supportsSemanticTokensDelta,
 			SupportsSemanticTokensRange = supportsSemanticTokensRange,
 			SupportsPullDiagnostics = capabilities.DiagnosticProvider?.IsSupported == true,
+			SupportsWorkspaceDiagnostics = capabilities.DiagnosticProvider is { IsSupported: true, WorkspaceDiagnostics: true },
 			FileOperations = ReadFileOperations(capabilities.Workspace?.FileOperations),
 			SupportsWorkspaceFolderChanges = capabilities.Workspace is WorkspaceCapability { WorkspaceFolders: WorkspaceFoldersCapability { ChangeNotifications: true } },
 			DiagnosticIdentifiers = capabilities.DiagnosticProvider is { IsSupported: true } diagnostics ? [diagnostics.Identifier] : [],

@@ -820,6 +820,28 @@ public static class LanguageServerClientExtensions
 		return client.SendRequestAsync<SemanticTokensResponse?>(LspMethodNames.SemanticTokensRange, parameters, cancellationToken);
 	}
 
+	/// <summary>Sends <c>workspace/diagnostic</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The result ids of the reports the caller holds, and the token of the partial results it wants.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The reports the response carries, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> or <paramref name="parameters"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A server that streams answers with an empty list and sends its reports to the subscriber of the partial-result token. The request can stay
+	/// open until the server has something to report, so the caller owns its timeout.
+	/// </remarks>
+	public static Task<WorkspaceDiagnosticReportPayload?> RequestWorkspaceDiagnosticsAsync(
+		this ILanguageServerClient client,
+		WorkspaceDiagnosticParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		ArgumentNullException.ThrowIfNull(parameters);
+
+		return client.SendRequestAsync<WorkspaceDiagnosticReportPayload?>(LspMethodNames.WorkspaceDiagnostic, parameters, cancellationToken);
+	}
+
 	/// <summary>Sends <c>textDocument/diagnostic</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document and the identifier of the previous report.</param>

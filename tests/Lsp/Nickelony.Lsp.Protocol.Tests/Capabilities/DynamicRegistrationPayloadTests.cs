@@ -75,7 +75,8 @@ public sealed class DynamicRegistrationPayloadTests
 		ServerCapabilities off = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "diagnosticProvider": false }""");
 
 		Assert.AreEqual(new DiagnosticProviderCapability(IsSupported: true, Identifier: null), plain.DiagnosticProvider);
-		Assert.AreEqual(new DiagnosticProviderCapability(IsSupported: true, "project"), named.DiagnosticProvider);
+		Assert.AreEqual(new DiagnosticProviderCapability(IsSupported: true, "project", WorkspaceDiagnostics: true), named.DiagnosticProvider);
+		Assert.IsFalse(plain.DiagnosticProvider!.Value.WorkspaceDiagnostics);
 		Assert.IsFalse(off.DiagnosticProvider!.Value.IsSupported);
 	}
 

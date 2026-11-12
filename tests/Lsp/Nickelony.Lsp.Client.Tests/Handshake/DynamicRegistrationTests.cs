@@ -351,6 +351,7 @@ public sealed class DynamicRegistrationTests
 		);
 
 		Assert.AreSequenceEqual(["static"], [.. state.Capabilities.DiagnosticIdentifiers]);
+		Assert.IsFalse(state.Capabilities.SupportsWorkspaceDiagnostics);
 
 		state.TryRegisterCapabilities(
 			1,
@@ -363,6 +364,7 @@ public sealed class DynamicRegistrationTests
 		);
 
 		Assert.IsTrue(state.Capabilities.SupportsPullDiagnostics);
+		Assert.IsTrue(state.Capabilities.SupportsWorkspaceDiagnostics);
 		Assert.AreSequenceEqual(["static", "project", null], [.. state.Capabilities.DiagnosticIdentifiers]);
 	}
 

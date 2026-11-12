@@ -8,5 +8,6 @@ namespace Nickelony.Lsp.Protocol;
 /// The identifier of the diagnostic source, which a pull request repeats so the server answers that source alone,
 /// or <see langword="null"/> when the server stated none.
 /// </param>
+/// <param name="WorkspaceDiagnostics">Whether the server also answers <c>workspace/diagnostic</c> for the whole workspace.</param>
 [JsonConverter(typeof(DiagnosticProviderCapabilityJsonConverter))]
-public readonly record struct DiagnosticProviderCapability(bool IsSupported, string? Identifier);
+public readonly record struct DiagnosticProviderCapability(bool IsSupported, string? Identifier, bool WorkspaceDiagnostics = false);
