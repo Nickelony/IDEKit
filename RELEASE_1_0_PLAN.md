@@ -492,7 +492,21 @@ binding surface and a sample.
   readme has its theme section (the include beside the install line, the high-contrast rule); the samples
   show the lane in Light, Dark and HighContrast in each engine through the agent bridge, and a live WPF
   high-contrast switch is checked by hand.
-- [ ] **6.17 new** Lookless editor surfaces, the second lane, which starts once 6.16 is merged:
+- [ ] **6.21 new** One editor contract (owner decision of 2026-11-12, scoped to what it cleans up now, not to
+  a future engine swap). A contract in `Nickelony.CodeKit.Editor` merges the editor seams that describe one
+  editor (`ITextEditTarget`, `IEditorNavigationTarget`, `IEditorContextDocument`, `IChangeNotificationSource`,
+  `ITextEditVersionSource`; a seam that also serves a target with no editor stays, and its doc says why), and
+  each binding gets one adapter that wraps the engine editor, creates the edit target, snapshot and dispatcher
+  adapters, and exposes the engine control. The controller factories and extension methods whose bodies need
+  only the contract take it and move into the engine-free packages, so they compile once; a neutral pointer or
+  key event is added only where a converted controller reads one. Control constructors and the engine-shaped
+  extension points (renderers, element generators, colorizers, margins, completion data, highlighting) stay
+  engine-typed, and their docs say they are bound to the engine. Runs after 6.16 is merged and before 6.17
+  starts, because 6.17 to 6.19 rewrite many of the same types. Done when no converted entry point names an
+  engine type, the merged seams and the converted members are in the baselines, the moved bodies are compiled
+  once, the shared binding tests reach the converted members through the contract, the guides that show an
+  engine-typed call of a converted member are rewritten, and the tomb-gate4 breaks are listed.
+- [ ] **6.17 new** Lookless editor surfaces, the second lane, which starts once 6.16 and 6.21 are merged:
   `FeaturePopupChrome` (the frame of hover and signature help), the completion popup frame and the completion
   styles, the completion tooltip, the code-action menu, the find bar, the breadcrumb bar and the sticky-scroll
   strip, and the text editor as a hosted engine control: the Editor package's keys for the background,
