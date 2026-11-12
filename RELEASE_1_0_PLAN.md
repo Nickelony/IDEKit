@@ -359,7 +359,15 @@ binding surface and a sample.
 - [x] **5.10 (EDITOR-145)** Show what the libraries log in the sample. Status: `81d84edd8` (`SampleOutputLogger` wraps the
   logger of the workbench, so a warning or an error reaches the Output tab from any thread; a window test finds it
   there, and a rejected server request is simulated by a logged warning because no server fault was driven live).
-- [ ] **5.11** Phase gate and Opus review.
+- [x] **5.11** Phase gate and Opus review. Status: two Opus reviews at `129421934` (find, find in files, the
+  ruler and the minimap, the diff and merge package: 3 High, the find bar `^` and `$`, `$` on a CRLF line in
+  find in files, and stage or revert joining lines under a whitespace mode; document views, quick open, the
+  quick pick and Markdown links: 1 High, a window whose thread ended broke its document and the stop), every
+  finding fixed, filed or disproved: `b25f2d4c7..ffc5bc0f2` (one anchor rule for both regex builders, the
+  comparison key keeps the line end, `FileSearchOperations.StartSearch` streams its files, the ruler caches
+  its marks) and `44e38299b..59669c64b` (a dead view dispatcher fails that view only, a partial apply commits
+  nothing, the fifteen Low findings); filed CORE-36; gate m33 green but for a concurrent-save test that passes
+  alone, which the phase 2 review takes.
 
 ### Phase 6 - The application toolkit
 
