@@ -3,19 +3,25 @@ using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
-/// <summary>Lets the person review a proposed change to documents, whether an agent proposed it or the person picked a file to compare.</summary>
+/// <summary>
+/// Lets the person review a change to documents: a proposal that an agent or the person's choice of a file puts forward, and a write
+/// of another program to the file of an open document.
+/// </summary>
 /// <remarks>
-/// A proposal becomes a <see cref="ChangeReviewSession"/> over the open documents and a window that shows it. The command waits for the person
-/// to close the window, so an agent learns what was kept. A document that changes during the review is diffed again and never overwritten blindly.
+/// A change becomes a <see cref="ChangeReviewSession"/> over the open documents and a window that shows it. The command that proposed
+/// a change waits for the person to close the window, so an agent learns what was kept. A document that changes during the review is diffed
+/// again and never overwritten blindly.
 /// </remarks>
 internal sealed class SampleReviews
 {
 	private readonly SampleTabs _tabs;
 	private readonly SampleDocuments _documents;
 	private readonly SampleStatusBar _statusBar;
+	private readonly HashSet<DocumentUri> _outsideReviews = new(SampleDocuments.UriComparer);
 
 	/// <param name="tabs">Shows the documents a proposal changes.</param>
 	/// <param name="documents">Starts the review over the documents of the store.</param>
@@ -25,6 +31,8 @@ internal sealed class SampleReviews
 		_tabs = tabs;
 		_documents = documents;
 		_statusBar = statusBar;
+
+		documents.OutsideWriteApplied += (_, e) => _ = ReviewOutsideWriteAsync(e);
 	}
 
 	/// <summary>Raised on the UI thread when a proposal needs the window to show its review.</summary>
@@ -85,6 +93,45 @@ internal sealed class SampleReviews
 	}
 
 	private static string ToLineFeeds(string text) => LineTerminatorNormalizer.NormalizeToLineFeeds(text);
+
+	// The file of an open document with no unsaved changes was replaced, so the editors already show the new text and the review lets the person undo
+	// a hunk. A write while the review is open reaches the session through its document, which diffs the new text again.
+	private async Task ReviewOutsideWriteAsync(OutsideWriteAppliedEventArgs e)
+	{
+		string name = Path.GetFileName(SampleDocuments.PathOf(e.DocumentUri));
+
+		if (ReviewRequested is null || !_outsideReviews.Add(e.DocumentUri))
+			return;
+
+		try
+		{
+			using ChangeReviewSession session = await _documents.StartAppliedReviewAsync(e.DocumentUri, e.TextBefore);
+
+			if (session.IsResolved)
+				return;
+
+			var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+			_statusBar.Report($"{name} changed on disk: {session.Documents[0].Diff.Hunks.Count} change(s) to review");
+			ReviewRequested.Invoke(this, new ReviewRequestedEventArgs(session, $"{name} changed on disk", closed));
+
+			await closed.Task;
+
+			ChangeReviewDocument document = session.Documents[0];
+
+			_statusBar.Report(
+				$"{name}: {document.AcceptedHunkCount} change(s) kept, {document.RejectedHunkCount} undone, {document.Diff.Hunks.Count} left as the file has them"
+			);
+		}
+		catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+		{
+			_statusBar.Report($"{name} changed on disk, and the change cannot be reviewed: {exception.Message}");
+		}
+		finally
+		{
+			_outsideReviews.Remove(e.DocumentUri);
+		}
+	}
 
 	private async Task<ProposedChangeResult> ProposeAsync(ProposeChangeArguments arguments, CancellationToken cancellationToken)
 	{

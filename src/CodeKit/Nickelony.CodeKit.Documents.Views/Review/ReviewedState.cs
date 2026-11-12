@@ -4,31 +4,45 @@ using Nickelony.Toolkit.TextDiff;
 namespace Nickelony.CodeKit.Documents.Views.Review;
 
 // The mutable state of one reviewed document. The session changes it only while it holds its gate.
+//
+// A change runs from the before text to the after text, and the pending hunks are their diff. The document holds one of the two: the before text
+// while the change is a proposal, and the after text once it is applied. Accepting a hunk gives the before text its lines, and rejecting one gives
+// the after text the lines of the before text, so the document changes with whichever of the two it holds.
 internal sealed class ReviewedState
 {
 	private int _acceptedCount;
 	private int _rejectedCount;
 
-	internal ReviewedState(DocumentUri documentUri, DocumentSnapshot snapshot, string proposed)
+	internal ReviewedState(DocumentUri documentUri, DocumentSnapshot snapshot, string other, bool isApplied)
 	{
 		DocumentUri = documentUri;
 		Snapshot = snapshot;
+		IsApplied = isApplied;
 		Original = snapshot.Content;
 		Current = Original;
-		Proposed = proposed;
-		Diff = LineDiffer.Compare(Current, Proposed);
+		Other = other;
+		Diff = Compare();
 	}
 
 	internal DocumentUri DocumentUri { get; }
+
+	// Whether the document holds the after text of the change, as it does once an outside writer applied it.
+	internal bool IsApplied { get; }
 
 	// The latest snapshot the review saw, which names the version a replacement expects.
 	internal DocumentSnapshot Snapshot { get; private set; }
 
 	internal string Original { get; private set; }
 
+	// The text the review expects the document to hold.
 	internal string Current { get; private set; }
 
-	internal string Proposed { get; private set; }
+	// The text of the other side of the change: the proposal, or the text before an applied change.
+	internal string Other { get; private set; }
+
+	internal string Before => IsApplied ? Other : Current;
+
+	internal string After => IsApplied ? Current : Other;
 
 	internal DiffResult Diff { get; private set; }
 
@@ -51,29 +65,38 @@ internal sealed class ReviewedState
 
 		Original = text;
 		Current = text;
-		Diff = LineDiffer.Compare(Current, Proposed);
+		Diff = Compare();
 
 		return true;
 	}
 
-	internal void Accept(DocumentSnapshot stored, int hunkCount)
+	// Takes the snapshot a replacement stored as the document's text. The pending hunks are not computed again until Settle.
+	internal void Take(DocumentSnapshot stored)
 	{
 		Snapshot = stored;
 		Current = stored.Content;
-		Diff = LineDiffer.Compare(Current, Proposed);
-
-		_acceptedCount += hunkCount;
 	}
 
-	internal void Reject(string proposed, int rejected)
+	// Takes the other side of the change after a decision, diffs again and counts the hunks the decision settled.
+	internal void Settle(string other, int accepted, int rejected)
 	{
-		Proposed = proposed;
-		Diff = LineDiffer.Compare(Current, Proposed);
+		Other = other;
+		Diff = Compare();
 
+		_acceptedCount += accepted;
 		_rejectedCount += rejected;
 	}
 
-	internal void ForgetAccepted() => _acceptedCount = 0;
+	// Forgets the decisions that changed the document, which a restore of its original text takes back.
+	internal void ForgetChangingDecisions()
+	{
+		Diff = Compare();
+
+		if (IsApplied)
+			_rejectedCount = 0;
+		else
+			_acceptedCount = 0;
+	}
 
 	internal DiffHunk? FindHunk(DiffHunk hunk)
 	{
@@ -86,5 +109,19 @@ internal sealed class ReviewedState
 		return null;
 	}
 
-	internal ChangeReviewDocument ToDocument() => new(DocumentUri, OriginalText: Original, CurrentText: Current, ProposedText: Proposed, Diff, AcceptedHunkCount: _acceptedCount, RejectedHunkCount: _rejectedCount);
+	internal ChangeReviewDocument ToDocument()
+	{
+		return new(
+			DocumentUri,
+			OriginalText: Original,
+			BeforeText: Before,
+			AfterText: After,
+			IsApplied,
+			Diff,
+			AcceptedHunkCount: _acceptedCount,
+			RejectedHunkCount: _rejectedCount
+		);
+	}
+
+	private DiffResult Compare() => LineDiffer.Compare(Before, After);
 }

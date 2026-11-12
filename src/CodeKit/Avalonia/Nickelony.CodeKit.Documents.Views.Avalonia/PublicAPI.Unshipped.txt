@@ -8,7 +8,7 @@ Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.DiffPanel.get -> Ni
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RefreshAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RejectAllAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.Resolved -> System.EventHandler?
-Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RevertAcceptedAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RestoreAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.Session.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession?
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.Session.set -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.StatusText.get -> string!

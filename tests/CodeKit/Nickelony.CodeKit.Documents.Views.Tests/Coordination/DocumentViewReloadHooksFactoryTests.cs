@@ -171,6 +171,77 @@ public sealed class DocumentViewReloadHooksFactoryTests
 	}
 
 	[TestMethod]
+	public async Task ReloadHooks_AChangedFileOfACleanDocument_ReportsTheSnapshotsBeforeAndAfter_OnTheDispatcherThread()
+	{
+		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);
+		var view = new FakePublishingView("publisher");
+
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+
+		File.WriteAllText(fixture.DocumentPath, "changed on disk");
+
+		var reported = new List<(string Before, string After, int ThreadId)>();
+
+		var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
+			fixture.Store,
+
+			DocumentViewReloadHooksFactory.Create(
+				coordinator: fixture.Coordinator,
+				dispatcher: fixture.Dispatcher,
+				decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
+				reportFailure: null,
+
+				reportReloaded: (before, after, _) =>
+				{
+					reported.Add((before.Content, after.Content, Environment.CurrentManagedThreadId));
+					return Task.CompletedTask;
+				}
+			)
+		);
+
+		reloads.QueueFiles([fixture.DocumentPath]);
+		await reloads.ProcessQueuedFilesAsync(TestContext.CancellationToken);
+
+		(string before, string after, int threadId) = Assert.ContainsSingle(reported);
+
+		Assert.AreEqual("initial", before);
+		Assert.AreEqual("changed on disk", after);
+		Assert.AreEqual(fixture.PumpThreadId, threadId);
+		Assert.AreEqual("changed on disk", view.Text, "Every view followed the file before the report.");
+	}
+
+	[TestMethod]
+	public async Task ReloadHooks_AFileWrittenWithTheSameText_ReportsNoReload()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		var view = new FakePublishingView("publisher");
+
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+
+		File.WriteAllText(fixture.DocumentPath, "initial");
+		File.SetLastWriteTimeUtc(fixture.DocumentPath, DateTime.UtcNow.AddMinutes(1));
+
+		int reports = 0;
+
+		FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
+			coordinator: fixture.Coordinator,
+			dispatcher: fixture.Dispatcher,
+			decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
+
+			reportReloaded: (_, _, _) =>
+			{
+				reports++;
+				return Task.CompletedTask;
+			}
+		);
+
+		DocumentReloadResult reloaded = await hooks.ReloadDocument(fixture.DocumentPath, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentReloadOutcome.Reloaded, reloaded.Outcome);
+		Assert.AreEqual(0, reports);
+	}
+
+	[TestMethod]
 	public async Task ReloadHooks_ANullArgument_Throws()
 	{
 		await using var fixture = new CoordinatorTestHost();

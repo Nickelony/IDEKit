@@ -90,14 +90,14 @@ public sealed class ChangeReviewPanelTests
 	}
 
 	[TestMethod]
-	public void RevertAcceptedAsync_BringsTheAcceptedHunksBack()
+	public void RestoreAsync_BringsTheAcceptedHunksBack()
 	{
 		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 
 		panel.AcceptAllAsync().GetAwaiter().GetResult();
-		panel.RevertAcceptedAsync().GetAwaiter().GetResult();
+		panel.RestoreAsync().GetAwaiter().GetResult();
 
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
@@ -141,6 +141,40 @@ public sealed class ChangeReviewPanelTests
 		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\n", host.ContentOf(host.First));
 	}
 
+	[TestMethod]
+	public void Session_AnAppliedChange_ShowsTheTextBeforeOnTheOriginalSideAndTheDocumentOnTheModifiedSide()
+	{
+		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken, applied: true);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+
+		Assert.AreEqual(FirstText, panel.DiffPanel.OriginalText);
+		Assert.AreEqual(FirstProposal, panel.DiffPanel.ModifiedText);
+		Assert.Contains("3 change(s) to review in 2 file(s)", panel.StatusText);
+	}
+
+	[TestMethod]
+	public void RejectAllAsync_OnAnAppliedChange_GivesEveryDocumentItsTextBefore_AndRestoreBringsTheChangeBack()
+	{
+		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken, applied: true);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+		int resolved = 0;
+
+		panel.Resolved += (_, _) => resolved++;
+
+		panel.RejectAllAsync().GetAwaiter().GetResult();
+
+		Assert.AreEqual(1, resolved);
+		Assert.AreEqual(FirstText, host.ContentOf(host.First));
+		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
+
+		panel.RestoreAsync().GetAwaiter().GetResult();
+
+		Assert.AreEqual(FirstProposal, host.ContentOf(host.First));
+		Assert.AreEqual(SecondProposal, host.ContentOf(host.Second));
+	}
+
 	// Two tracked files, a coordinator whose dispatcher runs each action inline, and a review of both.
 	private sealed class ReviewHost : IDisposable
 	{
@@ -162,7 +196,7 @@ public sealed class ChangeReviewPanelTests
 		internal ChangeReviewSession Session { get; private set; } = null!;
 
 		// The body runs to its end on the calling thread, which the test must stay on because the panel belongs to it.
-		internal static ReviewHost Create(CancellationToken cancellationToken)
+		internal static ReviewHost Create(CancellationToken cancellationToken, bool applied = false)
 		{
 			var host = new ReviewHost();
 
@@ -173,6 +207,20 @@ public sealed class ChangeReviewPanelTests
 
 			host._coordinator.OpenAsync(host.First, s_openOptions, cancellationToken).GetAwaiter().GetResult();
 			host._coordinator.OpenAsync(host.Second, s_openOptions, cancellationToken).GetAwaiter().GetResult();
+
+			if (applied)
+			{
+				host.Type(host.First, FirstProposal);
+				host.Type(host.Second, SecondProposal);
+
+				host.Session = ChangeReviewSession.StartAppliedAsync(
+					host._coordinator,
+					[new AppliedChange(TestDocumentUris.Of(host.First), FirstText), new AppliedChange(TestDocumentUris.Of(host.Second), SecondText)],
+					cancellationToken
+				).GetAwaiter().GetResult();
+
+				return host;
+			}
 
 			host.Session = ChangeReviewSession.StartAsync(
 				host._coordinator,

@@ -3,31 +3,44 @@ using Nickelony.Toolkit.TextDiff;
 
 namespace Nickelony.CodeKit.Documents.Views.Review;
 
-/// <summary>The state of one reviewed document: the text it holds, the text still proposed, and the hunks between them.</summary>
+/// <summary>The state of one reviewed document: the two sides of the change that is still pending, and the hunks between them.</summary>
 /// <param name="DocumentUri">The reviewed document.</param>
 /// <param name="OriginalText">
-/// The text the document held when the review started or last diffed it again, which <see cref="ChangeReviewSession.RevertAcceptedAsync"/> restores.
+/// The text the document held when the review started or last diffed it again, which <see cref="ChangeReviewSession.RestoreAsync"/> restores.
 /// </param>
-/// <param name="CurrentText">The text the document holds now, as far as the review knows.</param>
-/// <param name="ProposedText">The text the document gets if the person accepts every pending hunk.</param>
-/// <param name="Diff">
-/// The pending hunks, from <paramref name="CurrentText"/> as the original side to <paramref name="ProposedText"/> as the modified side.
+/// <param name="BeforeText">The text without the pending hunks, which is the original side of <paramref name="Diff"/>.</param>
+/// <param name="AfterText">The text with the pending hunks, which is the modified side of <paramref name="Diff"/>.</param>
+/// <param name="IsApplied">
+/// Whether the document holds <paramref name="AfterText"/>, because an outside writer applied the change, and not <paramref name="BeforeText"/>,
+/// because the change is a proposal.
 /// </param>
+/// <param name="Diff">The pending hunks, from <paramref name="BeforeText"/> to <paramref name="AfterText"/>.</param>
 /// <param name="AcceptedHunkCount">The number of hunks the person accepted.</param>
 /// <param name="RejectedHunkCount">The number of hunks the person rejected.</param>
 /// <remarks>
+/// <para>
+/// A person accepts a hunk to have the document hold its lines of <paramref name="AfterText"/>, and rejects it to have the document
+/// hold its lines of <paramref name="BeforeText"/>. A proposal changes the document when the person accepts a hunk, and an applied change changes
+/// it when the person rejects one.
+/// </para>
+/// <para>
 /// The record is a snapshot: an action of the session produces a new one, and the earlier ones keep their values.
+/// </para>
 /// </remarks>
 public sealed record ChangeReviewDocument(
 	DocumentUri DocumentUri,
 	string OriginalText,
-	string CurrentText,
-	string ProposedText,
+	string BeforeText,
+	string AfterText,
+	bool IsApplied,
 	DiffResult Diff,
 	int AcceptedHunkCount,
 	int RejectedHunkCount
 )
 {
-	/// <summary>Whether no hunk is pending, so the person settled the whole proposal for this document.</summary>
+	/// <summary>The text the document holds now, as far as the review knows.</summary>
+	public string CurrentText => IsApplied ? AfterText : BeforeText;
+
+	/// <summary>Whether no hunk is pending, so the person settled the whole change for this document.</summary>
 	public bool IsResolved => !Diff.HasChanges;
 }

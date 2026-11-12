@@ -779,20 +779,15 @@ Done when a symbol tree folds a chain of namespaces with no code of its own, and
 An agent brings its own file, search and shell tools, so these entries add only what the IDE alone can supply. Each
 entry builds on the entries with lower numbers.
 
-### AGENT-2 - Review an external write and show a review inline
-**P3 Â· feature**
+### AGENT-2 - Show a review inline in the editor
+**P3 · feature**
 
-`ChangeReviewSession` and `ChangeReviewPanel` review a proposed text in a diff panel before any hunk applies. Two parts
-of the review are open:
+`ChangeReviewSession` reviews a proposal or an outside write, and `ChangeReviewPanel` shows it in a diff panel beside the
+editor. A presenter per binding should show the review inline in the open editor instead, with the removed lines as a
+read-only block and the added lines highlighted, over the `DiffHighlightRenderer` and `DiffHunkMargin` of the diff panel.
 
-- An external write to an open document with no unsaved changes reloads at once. It should become a reviewable change
-  against the text before the reload, where keeping a hunk leaves it and undoing one applies `GetRevertEdit` through the
-  view coordinator in one undo step. A document with unsaved changes keeps the existing conflict path.
-- A presenter per binding that shows the review inline in the open editor, with the removed lines as a read-only block and
-  the added lines highlighted, over the `DiffHighlightRenderer` and `DiffHunkMargin` of the diff panel.
-
-Done when an external write to an open saved document shows as a reviewable change in both sample heads, and a live drive
-reviews it inline.
+Done when an outside write to an open saved document shows inline in both sample heads, and a live drive reviews it
+there.
 ### AGENT-3 - More code editor commands for the agent bridge
 **P3 · feature**
 

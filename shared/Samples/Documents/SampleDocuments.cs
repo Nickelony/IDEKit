@@ -67,7 +67,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			coordinator: _coordinator,
 			dispatcher,
 			decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithLogical),
-			reportFailure: (result, _) => ReportAsync($"Reload failed: {result.Outcome}")
+			reportFailure: (result, _) => ReportAsync($"Reload failed: {result.Outcome}"),
+			reportReloaded: ReportReloadedAsync
 		);
 
 		Reloader = new SampleFileReloader(documents: _store, hooks: ObserveReloads(hooks), ReportAsync, watcherFactory, ignoredFolderPath);
@@ -118,6 +119,12 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>Raised on the UI thread with the path and the text of a file whose change on disk replaced the editor text.</summary>
 	internal event EventHandler<DiskTextAppliedEventArgs>? DiskTextApplied;
 
+	/// <summary>
+	/// Raised on the UI thread, inside the reload pass, after a write of another program replaced the text of an open document, with the text
+	/// it held before.
+	/// </summary>
+	internal event EventHandler<OutsideWriteAppliedEventArgs>? OutsideWriteApplied;
+
 	/// <summary>Raised on the UI thread with a one-line message about a change on disk that the sample handled.</summary>
 	internal event EventHandler<StatusChangedEventArgs>? StatusChanged;
 
@@ -159,6 +166,14 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <exception cref="InvalidOperationException">A view of a document holds edits it cannot publish, or a conflict.</exception>
 	internal Task<ChangeReviewSession> StartReviewAsync(IEnumerable<(string Path, string Text)> proposals) =>
 		ChangeReviewSession.StartAsync(_coordinator, proposals.Select(proposal => new ChangeProposal(UriOf(proposal.Path), proposal.Text)));
+
+	/// <summary>Starts a review of a change that an open document holds already, which rejecting a hunk takes back through the coordinator.</summary>
+	/// <param name="documentUri">The document that holds the change.</param>
+	/// <param name="textBefore">The text the document held before the change.</param>
+	/// <exception cref="ArgumentException">The store does not track the document.</exception>
+	/// <exception cref="InvalidOperationException">A view of the document holds edits it cannot publish, or a conflict.</exception>
+	internal Task<ChangeReviewSession> StartAppliedReviewAsync(DocumentUri documentUri, string textBefore) =>
+		ChangeReviewSession.StartAppliedAsync(_coordinator, [new AppliedChange(documentUri, textBefore)]);
 
 	/// <summary>Creates an untitled document in the store and returns its identity, the text of its URI.</summary>
 	/// <exception cref="IOException">The store could not create the document.</exception>
@@ -537,6 +552,13 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 			ReportReloadFailure = hooks.ReportReloadFailure,
 		};
+	}
+
+	// The callback runs on the UI thread inside the reload pass, so it only tells the review and returns.
+	private Task ReportReloadedAsync(DocumentSnapshot before, DocumentSnapshot after, CancellationToken cancellationToken)
+	{
+		OutsideWriteApplied?.Invoke(this, new OutsideWriteAppliedEventArgs(after.DocumentUri, before.Content));
+		return Task.CompletedTask;
 	}
 
 	private Task ReportAsync(string message)

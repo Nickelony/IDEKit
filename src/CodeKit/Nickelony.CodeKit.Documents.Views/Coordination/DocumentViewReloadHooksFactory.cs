@@ -21,6 +21,11 @@ public static class DocumentViewReloadHooksFactory
 	/// <param name="reportFailure">
 	/// Receives a reload that failed and a conflict that stayed, or <see langword="null"/> to report nothing. It starts on the dispatcher thread.
 	/// </param>
+	/// <param name="reportReloaded">
+	/// Receives a reload that replaced the text of a document, with the snapshot
+	/// before and the snapshot after, or <see langword="null"/> to report nothing. It starts on the dispatcher thread once every view
+	/// follows the file, and the reload pass waits for it, so it returns without waiting for a person.
+	/// </param>
 	/// <returns>The hooks, which a host decorates to observe a reload or a resolution, for example to move a change-marker baseline.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="coordinator"/>, <paramref name="dispatcher"/> or <paramref name="decideConflict"/> is <see langword="null"/>.
@@ -36,7 +41,8 @@ public static class DocumentViewReloadHooksFactory
 		IDocumentViewCoordinator coordinator,
 		IUiDispatcher dispatcher,
 		Func<DocumentReloadResult, CancellationToken, Task<DocumentConflictResolutionMode?>> decideConflict,
-		Func<DocumentReloadResult, CancellationToken, Task>? reportFailure = null
+		Func<DocumentReloadResult, CancellationToken, Task>? reportFailure = null,
+		Func<DocumentSnapshot, DocumentSnapshot, CancellationToken, Task>? reportReloaded = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
@@ -45,7 +51,7 @@ public static class DocumentViewReloadHooksFactory
 
 		return new FileReloadHooks<DocumentConflictResolutionMode?>
 		{
-			ReloadDocument = (filePath, cancellationToken) => ReloadAsync(coordinator, filePath, cancellationToken),
+			ReloadDocument = (filePath, cancellationToken) => ReloadAsync(coordinator, dispatcher, reportReloaded, filePath, cancellationToken),
 			DecideReload = (conflict, cancellationToken) => StartOnDispatcherAsync(dispatcher, () => decideConflict(conflict, cancellationToken)),
 			ResolveConflict = (conflict, mode, cancellationToken) => ResolveAsync(coordinator, conflict, mode, cancellationToken),
 
@@ -66,6 +72,8 @@ public static class DocumentViewReloadHooksFactory
 
 	private static async Task<DocumentReloadResult> ReloadAsync(
 		IDocumentViewCoordinator coordinator,
+		IUiDispatcher dispatcher,
+		Func<DocumentSnapshot, DocumentSnapshot, CancellationToken, Task>? reportReloaded,
 		string filePath,
 		CancellationToken cancellationToken
 	)
@@ -88,7 +96,28 @@ public static class DocumentViewReloadHooksFactory
 			.ReloadAsync(new DocumentReloadRequest(snapshot.Identity), cancellationToken)
 			.ConfigureAwait(false);
 
-		return reload.StoreResult ?? new DocumentReloadResult(DocumentReloadOutcome.OperationInProgress, snapshot.Identity, reload.BlockedSnapshot);
+		if (reload.StoreResult is not { } result)
+			return new DocumentReloadResult(DocumentReloadOutcome.OperationInProgress, snapshot.Identity, reload.BlockedSnapshot);
+
+		if (
+			reportReloaded is not null
+			&& result is { Outcome: DocumentReloadOutcome.Reloaded, Snapshot: { } reloaded }
+			&& !string.Equals(snapshot.Content, reloaded.Content, StringComparison.Ordinal)
+		)
+		{
+			await StartOnDispatcherAsync(
+					dispatcher,
+
+					async () =>
+					{
+						await reportReloaded(snapshot, reloaded, cancellationToken).ConfigureAwait(false);
+						return true;
+					}
+				)
+				.ConfigureAwait(false);
+		}
+
+		return result;
 	}
 
 	private static async Task<DocumentConflictResolutionResult?> ResolveAsync(

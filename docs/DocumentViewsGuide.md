@@ -709,11 +709,14 @@ folders above its target. A text edit after a rename names the new URI, as the s
 operations, `Plan` and `Replacement` cover the runs of text edits that were planned and applied, so a plan with an issue can come
 with the replacement of the steps before it. An edit of file operations alone reports a completed replacement of no document.
 
-## Reviewing a proposed change
+## Reviewing a change
 
-An agent or an outside tool proposes the new text of one or more documents, and the person decides hunk by hunk what
-the documents take. `ChangeReviewSession` of the `Nickelony.CodeKit.Documents.Views.Review` namespace keeps that
-decision, and nothing changes until the person accepts a hunk:
+A person decides hunk by hunk what a change does to one or more documents. `ChangeReviewSession` of the
+`Nickelony.CodeKit.Documents.Views.Review` namespace keeps that decision for two kinds of change. A **proposal** is
+the new text of a document that an agent or an outside tool puts forward, and nothing changes until the person
+accepts a hunk. An **applied change** is a change the document holds already, such as a write of another program to
+its file, and nothing changes until the person rejects a hunk. Accepting always means the document holds the lines
+of the after text, and rejecting means it holds the lines of the before text:
 
 ```csharp
 using ChangeReviewSession review = await ChangeReviewSession.StartAsync(
@@ -726,30 +729,58 @@ await review.AcceptHunkAsync(document.DocumentUri, document.Diff.Hunks[0]); // t
 await review.RejectAllAsync();                                             // the proposal drops the rest
 ```
 
-- **The documents must be open.** `StartAsync` throws `ArgumentException` for a document the store does not track,
-  and `InvalidOperationException` for a document whose view holds edits it cannot publish or a conflict, because a
-  hunk accepted into a document that nobody sees would change it unseen.
-- **The pending hunks are the diff of the current text against the proposed text.** `ChangeReviewDocument.Diff`
-  lists them, `OriginalText` is the text the review started from, and the counts say how many hunks the person
-  accepted and rejected.
-- **Accepting is one replacement through the coordinator.** The document becomes its current text plus the hunk, so
-  every view follows and an editor records one undo step. `AcceptAllAsync` replaces each document once with its
-  proposal.
-- **Rejecting touches no document.** The proposal drops the hunk, and `RejectAllAsync` drops them all.
+- **The documents must be open.** `StartAsync` and `StartAppliedAsync` throw `ArgumentException` for a document the
+  store does not track, and `InvalidOperationException` for a document whose view holds edits it cannot publish or a
+  conflict, because a hunk that lands in a document nobody sees would change it unseen.
+- **The pending hunks are the diff of the before text against the after text.** `ChangeReviewDocument.Diff` lists
+  them, `BeforeText` and `AfterText` are its two sides, `IsApplied` says which of the two the document holds, and the
+  counts say how many hunks the person accepted and rejected.
+- **A proposal replaces the document when the person accepts.** The document becomes its current text plus the hunk,
+  so every view follows and an editor records one undo step. Rejecting touches no document, and `AcceptAllAsync`
+  replaces each document once.
+- **An applied change replaces the document when the person rejects.** The document gets the earlier lines of the
+  hunk in one replacement, so an editor records one undo step and the document has unsaved changes. Accepting touches
+  no document, and `RejectAllAsync` replaces each document once with its text before the change.
 - **A hunk is found by its line runs.** The hunk of a diff that another component computed with the same options
   names the same pending hunk, and a hunk that is not pending is `UnknownHunk`.
 - **A document that changed meanwhile is diffed again.** Every action has the views publish their edits and compares
-  the text of the store with the text the review addressed. When they differ, because the person typed or undid an
-  accepted hunk, the review takes the new text as its current and original text, the action does nothing and reports
+  the text of the store with the text the review addressed. When they differ, because the person typed or undid a
+  decision, the review takes the new text as its current and original text, the action does nothing and reports
   `Rebased`, and the person decides on the new hunks. `ReviewedDocumentChanged` tells a host to call `RefreshAsync`.
-- **`RevertAcceptedAsync` undoes the accepted hunks.** It gives each document the original text in one replacement,
-  so the accepted hunks are pending again and the rejected ones stay rejected. A document that changed after the
-  last action keeps its text and the call reports `Rebased`.
+  An applied change keeps its text before the change as the earlier side, so typed lines show as part of the change.
+- **`RestoreAsync` takes the decisions that changed the documents back.** It gives each document the text it held
+  when the review started or last diffed it again, in one replacement, so those hunks are pending again and the
+  other decisions stay. A document that changed after the last action keeps its text and the call reports `Rebased`.
+
+### An outside write to an open document
+
+The file of an open document that has no unsaved changes reloads at once when another program writes it. A host
+that passes `reportReloaded` to `DocumentViewReloadHooksFactory.Create` receives the snapshot before and the
+snapshot after each reload that changed the text, and starts the review from it:
+
+```csharp
+FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
+    coordinator,
+    dispatcher,
+    decideConflict,
+    reportReloaded: async (before, after, cancellationToken) =>
+        session = await ChangeReviewSession.StartAppliedAsync(
+            coordinator,
+            [new AppliedChange(after.DocumentUri, before.Content)],
+            cancellationToken));
+```
+
+- **The review starts after every view follows the file.** The callback runs on the dispatcher thread and the reload
+  pass waits for it, so it starts the review and returns, and the person decides later.
+- **A document with unsaved changes keeps the conflict path.** The reload reports a conflict instead of replacing the
+  text, so no review starts.
+- **A second write extends the review.** The session sees the new text of the document, diffs it again against the
+  text before the first write, and the person decides on the combined change.
 
 `ChangeReviewPanel` of `Nickelony.CodeKit.Documents.Views.Wpf` and `Nickelony.CodeKit.Documents.Views.Avalonia` shows a
-session in a [diff view](EditorGuide.md#diff-view): the document on the original side and the proposal on the modified
-side, with the stage icon of a hunk accepting it and the revert icon rejecting it. A host that closes its window when
-the person decided everything listens to `Resolved`.
+session in a [diff view](EditorGuide.md#diff-view): the text before the change on the original side and the text
+after it on the modified side, with the stage icon of a hunk accepting it and the revert icon rejecting it. A host
+that closes its window when the person decided everything listens to `Resolved`.
 
 ## Mirroring documents to a language server
 

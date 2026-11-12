@@ -404,7 +404,7 @@ panel.Layout = DiffLayoutMode.Inline;
   undoes it, and a call during the pause after an edit only computes the diff, because its hunk may describe older text.
 - **A host can take over the icons.** `HunkActionRequested` is raised before the panel stages or reverts a hunk, with
   the hunk and a `DiffHunkActionKind`. A handler that sets `Handled` performs the action itself, as the
-  [change review panel](DocumentViewsGuide.md#reviewing-a-proposed-change) does by applying the hunk to a document, and
+  [change review panel](DocumentViewsGuide.md#reviewing-a-change) does by applying the hunk to a document, and
   the panel leaves its texts alone. `StageHunk` and `RevertHunk` raise nothing.
 - **The editors scroll together.** A scroll of one editor moves the other to the line that faces its first visible
   line, by the line mapping of the diff, so lines that one side added do not push the other side out of step.

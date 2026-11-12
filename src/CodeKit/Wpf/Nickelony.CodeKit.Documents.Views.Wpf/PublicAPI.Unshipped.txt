@@ -8,7 +8,7 @@ Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.DiffPanel.get -> Nickelo
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RefreshAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RejectAllAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Resolved -> System.EventHandler?
-Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RevertAcceptedAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RestoreAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Session.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession?
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Session.set -> void
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.StatusText.get -> string!

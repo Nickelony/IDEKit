@@ -238,7 +238,7 @@ import the types of the others; `PublicTypeBoundGuardTests` counts the public ty
 
 `Documents.Views` keeps its view contract and its failure codes in `Nickelony.CodeKit.Documents.Views`, the
 coordinator and its results sit in `Nickelony.CodeKit.Documents.Views.Coordination`, and the review of a
-proposed change sits in `Nickelony.CodeKit.Documents.Views.Review`. `Markdown` keeps the host-facing options,
+change sits in `Nickelony.CodeKit.Documents.Views.Review`. `Markdown` keeps the host-facing options,
 theme and pipeline in `Nickelony.CodeKit.Markdown`, the content model in `Nickelony.CodeKit.Markdown.Model`,
 the render plan that the emitters read in `Nickelony.CodeKit.Markdown.Planning`, and the chat transcript with
 its streamed blocks in `Nickelony.CodeKit.Markdown.Transcripts`.

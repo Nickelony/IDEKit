@@ -753,7 +753,8 @@ touches the UI marshals itself.
 A host with a view coordinator takes its hooks from `DocumentViewReloadHooksFactory` of
 `Nickelony.CodeKit.Documents.Views`: they have the views publish their held-back edits, reload through the
 coordinator, resolve a conflict with the host's answer, and start the host's decision and failure callbacks on the
-dispatcher thread.
+dispatcher thread. A host can also receive each reload that changed the text, with the snapshots before and after,
+to [review the outside write](DocumentViewsGuide.md#an-outside-write-to-an-open-document).
 
 A reload that the views blocked reaches no store, so the hooks report it as `OperationInProgress` with the current
 snapshot, and a token canceled during the publication is reported as `Canceled`. A resolution counts as resolved

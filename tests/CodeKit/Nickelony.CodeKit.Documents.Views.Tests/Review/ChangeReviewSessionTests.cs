@@ -38,8 +38,8 @@ public sealed class ChangeReviewSessionTests
 		Assert.HasCount(2, session.Documents);
 		Assert.HasCount(2, session.Documents[0].Diff.Hunks);
 		Assert.HasCount(1, session.Documents[1].Diff.Hunks);
-		Assert.AreEqual(FirstText, session.Documents[0].CurrentText);
-		Assert.AreEqual(FirstProposal, session.Documents[0].ProposedText);
+		Assert.AreEqual(FirstText, session.Documents[0].BeforeText);
+		Assert.AreEqual(FirstProposal, session.Documents[0].AfterText);
 		Assert.IsFalse(session.IsResolved);
 	}
 
@@ -119,7 +119,7 @@ public sealed class ChangeReviewSessionTests
 		Assert.AreEqual(ChangeReviewOutcome.Completed, result.Outcome);
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
 		Assert.AreEqual(0, view.ReplaceCount);
-		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\nsix\nseven\neight\n", session.Documents[0].ProposedText);
+		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\nsix\nseven\neight\n", session.Documents[0].AfterText);
 		Assert.HasCount(1, session.Documents[0].Diff.Hunks);
 		Assert.AreEqual(1, session.Documents[0].RejectedHunkCount);
 	}
@@ -147,7 +147,7 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
-	public async Task RevertAcceptedAsync_RestoresBothFilesByteForByte()
+	public async Task RestoreAsync_RestoresBothFilesByteForByte()
 	{
 		await using var host = new ReviewHost();
 		await host.AttachAsync(host.First, "first");
@@ -160,7 +160,7 @@ public sealed class ChangeReviewSessionTests
 		Assert.AreEqual(SecondProposal, host.ContentOf(host.Second));
 		Assert.IsTrue(session.IsResolved);
 
-		ChangeReviewResult reverted = await session.RevertAcceptedAsync(TestContext.CancellationToken);
+		ChangeReviewResult reverted = await session.RestoreAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(ChangeReviewOutcome.Completed, reverted.Outcome);
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
@@ -237,7 +237,7 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
-	public async Task RevertAcceptedAsync_ADocumentChangedAfterTheAcceptance_KeepsTheTypedText()
+	public async Task RestoreAsync_ADocumentChangedAfterTheAcceptance_KeepsTheTypedText()
 	{
 		await using var host = new ReviewHost();
 		TextView view = await host.AttachAsync(host.First, "view");
@@ -248,7 +248,7 @@ public sealed class ChangeReviewSessionTests
 
 		view.Type(FirstProposal + "typed\n");
 
-		ChangeReviewResult result = await session.RevertAcceptedAsync(TestContext.CancellationToken);
+		ChangeReviewResult result = await session.RestoreAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(ChangeReviewOutcome.Rebased, result.Outcome);
 		Assert.AreEqual(FirstProposal + "typed\n", host.ContentOf(host.First));
@@ -364,6 +364,198 @@ public sealed class ChangeReviewSessionTests
 		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => session.AcceptHunkAsync(TestDocumentUris.Of(host.First), hunk, TestContext.CancellationToken));
 	}
 
+	[TestMethod]
+	public async Task StartAppliedAsync_DiffsTheTextBeforeAgainstTheTextTheDocumentHoldsNow()
+	{
+		await using var host = new ReviewHost();
+
+		await host.AttachAsync(host.First, "first");
+		await host.ApplyAsync(host.First, FirstProposal);
+
+		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
+
+		ChangeReviewDocument document = Assert.ContainsSingle(session.Documents);
+
+		Assert.IsTrue(document.IsApplied);
+		Assert.AreEqual(FirstText, document.BeforeText);
+		Assert.AreEqual(FirstProposal, document.AfterText);
+		Assert.AreEqual(FirstProposal, document.CurrentText);
+		Assert.HasCount(2, document.Diff.Hunks);
+		Assert.IsFalse(session.IsResolved);
+	}
+
+	[TestMethod]
+	public async Task StartAppliedAsync_ATextThatDidNotChange_IsResolvedAtOnce()
+	{
+		await using var host = new ReviewHost();
+		await host.AttachAsync(host.First, "first");
+
+		using ChangeReviewSession session = await ChangeReviewSession.StartAppliedAsync(
+			host.Coordinator,
+			[new AppliedChange(TestDocumentUris.Of(host.First), FirstText)],
+			TestContext.CancellationToken
+		);
+
+		Assert.IsTrue(session.IsResolved);
+	}
+
+	[TestMethod]
+	public async Task StartAppliedAsync_ADocumentTheStoreDoesNotTrack_Throws()
+	{
+		await using var host = new ReviewHost();
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			ChangeReviewSession.StartAppliedAsync(host.Coordinator, [new AppliedChange(TestDocumentUris.Of(host.First), FirstText)], TestContext.CancellationToken)
+		);
+	}
+
+	[TestMethod]
+	public async Task AcceptHunkAsync_OnAnAppliedChange_KeepsTheHunkAndLeavesTheDocumentAlone()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "view");
+		await host.ApplyAsync(host.First, FirstProposal);
+		view.ReplaceCount = 0;
+
+		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
+
+		ChangeReviewResult result = await session.AcceptHunkAsync(TestDocumentUris.Of(host.First), session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken);
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, result.Outcome);
+		Assert.AreEqual(FirstProposal, host.ContentOf(host.First));
+		Assert.AreEqual(0, view.ReplaceCount);
+		Assert.HasCount(1, session.Documents[0].Diff.Hunks);
+		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\nsix\nseven\neight\n", session.Documents[0].BeforeText);
+		Assert.AreEqual(1, session.Documents[0].AcceptedHunkCount);
+		Assert.AreEqual(0, session.Documents[0].RejectedHunkCount);
+	}
+
+	[TestMethod]
+	public async Task RejectHunkAsync_OnAnAppliedChange_GivesTheDocumentTheEarlierLines_InOneUndoStep_AndEveryViewFollows()
+	{
+		await using var host = new ReviewHost();
+
+		TextView left = await host.AttachAsync(host.First, "left");
+		TextView right = await host.AttachAsync(host.First, "right");
+
+		await host.ApplyAsync(host.First, FirstProposal);
+		left.ReplaceCount = 0;
+
+		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
+
+		ChangeReviewResult result = await session.RejectHunkAsync(TestDocumentUris.Of(host.First), session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken);
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, result.Outcome);
+		Assert.AreEqual("one\ntwo\nthree\nfour\nfive\nsix\nseven\nEIGHT\n", host.ContentOf(host.First));
+		Assert.AreEqual(host.ContentOf(host.First), left.Text);
+		Assert.AreEqual(host.ContentOf(host.First), right.Text);
+		Assert.AreEqual(1, left.ReplaceCount, "A rejected hunk is one replacement of the view, so one undo step.");
+		Assert.HasCount(1, session.Documents[0].Diff.Hunks);
+		Assert.AreEqual(1, session.Documents[0].RejectedHunkCount);
+		Assert.AreEqual(session.Documents[0].CurrentText, host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public async Task SettlingEveryHunkOfAnAppliedChange_KeepingOneAndRejectingTheOther_ResolvesTheReview()
+	{
+		await using var host = new ReviewHost();
+
+		await host.AttachAsync(host.First, "first");
+		await host.ApplyAsync(host.First, FirstProposal);
+
+		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
+
+		DocumentUri uri = TestDocumentUris.Of(host.First);
+
+		Assert.IsTrue((await session.AcceptHunkAsync(uri, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Succeeded);
+		Assert.IsTrue((await session.RejectHunkAsync(uri, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Succeeded);
+
+		Assert.IsTrue(session.IsResolved);
+		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\nsix\nseven\neight\n", host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public async Task AcceptAllAsync_OnAnAppliedChange_ChangesNoDocument()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "first");
+		await host.ApplyAsync(host.First, FirstProposal);
+		view.ReplaceCount = 0;
+
+		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
+
+		Assert.IsTrue((await session.AcceptAllAsync(TestContext.CancellationToken)).Succeeded);
+		Assert.IsTrue(session.IsResolved);
+		Assert.AreEqual(0, view.ReplaceCount);
+		Assert.AreEqual(FirstProposal, host.ContentOf(host.First));
+		Assert.AreEqual(2, session.Documents[0].AcceptedHunkCount);
+	}
+
+	[TestMethod]
+	public async Task RejectAllAsync_OnAnAppliedChange_RestoresTheTextBeforeInOneReplacement()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "first");
+		await host.ApplyAsync(host.First, FirstProposal);
+		view.ReplaceCount = 0;
+
+		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
+
+		Assert.IsTrue((await session.RejectAllAsync(TestContext.CancellationToken)).Succeeded);
+		Assert.IsTrue(session.IsResolved);
+		Assert.AreEqual(1, view.ReplaceCount);
+		Assert.AreEqual(FirstText, host.ContentOf(host.First));
+		Assert.AreEqual(2, session.Documents[0].RejectedHunkCount);
+	}
+
+	[TestMethod]
+	public async Task RestoreAsync_OnAnAppliedChange_BringsTheRejectedHunksBack_AndKeepsTheAcceptedOnes()
+	{
+		await using var host = new ReviewHost();
+
+		await host.AttachAsync(host.First, "first");
+		await host.ApplyAsync(host.First, FirstProposal);
+
+		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
+
+		DocumentUri uri = TestDocumentUris.Of(host.First);
+
+		Assert.IsTrue((await session.AcceptHunkAsync(uri, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Succeeded);
+		Assert.IsTrue((await session.RejectHunkAsync(uri, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Succeeded);
+
+		ChangeReviewResult restored = await session.RestoreAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, restored.Outcome);
+		Assert.AreEqual(FirstProposal, host.ContentOf(host.First));
+		Assert.HasCount(1, session.Documents[0].Diff.Hunks, "The rejected hunk is pending again, and the accepted one stays settled.");
+		Assert.AreEqual(1, session.Documents[0].AcceptedHunkCount);
+		Assert.AreEqual(0, session.Documents[0].RejectedHunkCount);
+	}
+
+	[TestMethod]
+	public async Task RejectHunkAsync_OnAnAppliedChangeOfADocumentTheUserTypedIn_IsDiffedAgainAndNothingIsReverted()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "view");
+		await host.ApplyAsync(host.First, FirstProposal);
+
+		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
+
+		DiffHunk first = session.Documents[0].Diff.Hunks[0];
+		string typed = FirstProposal + "typed\n";
+
+		view.Type(typed);
+		view.ReplaceCount = 0;
+
+		ChangeReviewResult result = await session.RejectHunkAsync(TestDocumentUris.Of(host.First), first, TestContext.CancellationToken);
+
+		Assert.AreEqual(ChangeReviewOutcome.Rebased, result.Outcome);
+		Assert.AreEqual(typed, host.ContentOf(host.First));
+		Assert.AreEqual(FirstText, session.Documents[0].BeforeText, "The earlier text stays the baseline of the hunks.");
+		Assert.AreEqual(typed, session.Documents[0].AfterText);
+		Assert.AreEqual(0, view.ReplaceCount);
+	}
+
 	// Two files and a coordinator whose dispatcher runs each action inline on the calling thread.
 	private sealed class ReviewHost : IAsyncDisposable
 	{
@@ -420,6 +612,21 @@ public sealed class ChangeReviewSessionTests
 
 			return ChangeReviewSession.StartAsync(Coordinator, proposals, cancellationToken);
 		}
+
+		// Changes the text of an open document through the coordinator, so its views follow, as a reload of an outside write does.
+		internal async Task ApplyAsync(string path, string text)
+		{
+			Assert.IsTrue(Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? snapshot));
+
+			DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await Coordinator.ReplaceAsync(
+				new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat)
+			);
+
+			Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult?.Outcome);
+		}
+
+		internal Task<ChangeReviewSession> StartAppliedAsync(CancellationToken cancellationToken) =>
+			ChangeReviewSession.StartAppliedAsync(Coordinator, [new AppliedChange(TestDocumentUris.Of(First), FirstText)], cancellationToken);
 
 		internal string ContentOf(string path)
 		{

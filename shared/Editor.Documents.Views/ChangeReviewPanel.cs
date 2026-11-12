@@ -26,10 +26,9 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The panel lists the reviewed documents beside a diff of the selected one, with the document as it is on the original
-/// side and the proposal on the modified side. The stage icon of a hunk accepts it, which applies it to the document in one undo step, and the revert
-/// icon rejects it, which drops it from the proposal. A change that someone else makes to a reviewed document diffs the review again, and the panel
-/// says so.
+/// The panel lists the reviewed documents beside a diff of the selected one, with the text before the change on the original side and the text
+/// after it on the modified side. The stage icon of a hunk accepts it and the revert icon rejects it; the document changes in one undo step
+/// with whichever of the two its change needs. A change that someone else makes to a reviewed document diffs the review again, and the panel says so.
 /// </para>
 /// <para>
 /// Every action runs through the session, so the panel keeps no state of its own besides the selected document. The panel awaits on the context
@@ -41,7 +40,7 @@ public sealed class ChangeReviewPanel : Grid
 	private readonly DiffPanel _diff = new() { IsModifiedReadOnly = true };
 	private readonly ListBox _documents = new();
 	private readonly TextBlock _status = new();
-	private readonly Button _undoAccepted = CreateButton("_Undo accepted");
+	private readonly Button _restore = CreateButton("_Undo accepted");
 
 	private ChangeReviewSession? _session;
 	private bool _isUpdatingList;
@@ -117,9 +116,9 @@ public sealed class ChangeReviewPanel : Grid
 	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
 	public Task RejectAllAsync() => RunAsync(static (session, cancellationToken) => session.RejectAllAsync(cancellationToken));
 
-	/// <summary>Gives every document the text it had before the accepted hunks, so they are pending again.</summary>
+	/// <summary>Gives every document the text it had when the review started, so the decisions that changed it are pending again.</summary>
 	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
-	public Task RevertAcceptedAsync() => RunAsync(static (session, cancellationToken) => session.RevertAcceptedAsync(cancellationToken));
+	public Task RestoreAsync() => RunAsync(static (session, cancellationToken) => session.RestoreAsync(cancellationToken));
 
 	/// <summary>Compares the documents with the text the review addressed, and shows the review again when one changed.</summary>
 	/// <returns>A task that completes once the panel shows the result.</returns>
@@ -156,7 +155,7 @@ public sealed class ChangeReviewPanel : Grid
 
 		acceptAll.Click += (_, _) => _ = AcceptAllAsync();
 		rejectAll.Click += (_, _) => _ = RejectAllAsync();
-		_undoAccepted.Click += (_, _) => _ = RevertAcceptedAsync();
+		_restore.Click += (_, _) => _ = RestoreAsync();
 		previous.Click += (_, _) => _diff.GoToPreviousChange();
 		next.Click += (_, _) => _diff.GoToNextChange();
 
@@ -164,7 +163,7 @@ public sealed class ChangeReviewPanel : Grid
 
 		toolbar.Children.Add(acceptAll);
 		toolbar.Children.Add(rejectAll);
-		toolbar.Children.Add(_undoAccepted);
+		toolbar.Children.Add(_restore);
 		toolbar.Children.Add(previous);
 		toolbar.Children.Add(next);
 		toolbar.Children.Add(_status);
@@ -253,7 +252,9 @@ public sealed class ChangeReviewPanel : Grid
 		}
 
 		SetVisible(_documents, documents.Count > 1);
-		_undoAccepted.IsEnabled = documents.Any(document => document.AcceptedHunkCount > 0);
+
+		_restore.IsEnabled = documents.Any(document => document.IsApplied ? document.RejectedHunkCount > 0 : document.AcceptedHunkCount > 0);
+		_restore.Content = documents.Any(document => document.IsApplied) ? "_Undo rejected" : "_Undo accepted";
 
 		ShowSelectedDocument();
 		_status.Text = DescribeStatus(documents, result);
@@ -273,8 +274,8 @@ public sealed class ChangeReviewPanel : Grid
 
 		ChangeReviewDocument document = session.Documents[index];
 
-		_diff.OriginalText = document.CurrentText;
-		_diff.ModifiedText = document.ProposedText;
+		_diff.OriginalText = document.BeforeText;
+		_diff.ModifiedText = document.AfterText;
 	}
 
 	private static string DescribeStatus(IReadOnlyList<ChangeReviewDocument> documents, ChangeReviewResult? result)
