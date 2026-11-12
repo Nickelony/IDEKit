@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 public sealed partial class FileReloadCoordinatorTests
 {
 	[TestMethod]
-	public async Task ReloadFileChangesAsync_ABatchOfCreatedChangedAndDeletedFiles_ReloadsTheCreatedAndChangedOnes()
+	public async Task QueueFileChanges_ABatchOfCreatedChangedAndDeletedFiles_LetsThePassReloadTheCreatedAndChangedOnes()
 	{
 		var reloadedPaths = new List<string>();
 
@@ -24,7 +24,9 @@ public sealed partial class FileReloadCoordinatorTests
 			new FileChange(Script("deleted.txt"), FileChangeKind.Deleted),
 		]);
 
-		await coordinator.ReloadFileChangesAsync(batch, TestContext.CancellationToken);
+		coordinator.QueueFileChanges(batch);
+
+		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
 		Assert.AreSequenceEqual([Script("created.txt"), Script("changed.txt")], [.. reloadedPaths]);
 	}

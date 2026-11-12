@@ -28,28 +28,4 @@ public static class FileReloadCoordinatorExtensions
 
 		return paths.Length;
 	}
-
-	/// <summary>Queues the files of a batch and reloads every queued file, so one call takes a batch from the watcher to the documents.</summary>
-	/// <typeparam name="TDecision">The type of the host's answer to a conflict question.</typeparam>
-	/// <param name="coordinator">The coordinator that reloads the files.</param>
-	/// <param name="batch">The batch a watcher dispatched.</param>
-	/// <param name="cancellationToken">A token that can cancel the pass.</param>
-	/// <returns>A task that completes when the pass that reloads the batch has ended.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> or <paramref name="batch"/> is <see langword="null"/>.</exception>
-	/// <remarks>
-	/// The task is the pass of <see cref="FileReloadCoordinator{TDecision}.ProcessQueuedFilesAsync"/>, which waits for a conflict prompt,
-	/// so a watcher dispatch starts it without awaiting it.
-	/// </remarks>
-	public static Task ReloadFileChangesAsync<TDecision>(
-		this FileReloadCoordinator<TDecision> coordinator,
-		FileChangeBatch batch,
-		CancellationToken cancellationToken = default
-	)
-	{
-		ArgumentNullException.ThrowIfNull(coordinator);
-		ArgumentNullException.ThrowIfNull(batch);
-
-		coordinator.QueueFileChanges(batch);
-		return coordinator.ProcessQueuedFilesAsync(cancellationToken);
-	}
 }

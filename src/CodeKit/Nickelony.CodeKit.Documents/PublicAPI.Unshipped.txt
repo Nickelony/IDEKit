@@ -959,4 +959,3 @@ virtual Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator.Write
 ~override Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.ToString() -> string
 Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinatorExtensions
 static Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinatorExtensions.QueueFileChanges<TDecision>(this Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinator<TDecision>! coordinator, Nickelony.Toolkit.FileWatching.FileChangeBatch! batch) -> int
-static Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinatorExtensions.ReloadFileChangesAsync<TDecision>(this Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinator<TDecision>! coordinator, Nickelony.Toolkit.FileWatching.FileChangeBatch! batch, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
