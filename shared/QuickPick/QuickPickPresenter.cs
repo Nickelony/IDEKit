@@ -321,7 +321,7 @@ public sealed class QuickPickPresenter : IDisposable
 		_focusBeforeOpen = null;
 	}
 
-	private bool HandleKey(Key key, bool isControlHeld)
+	private bool HandleKey(Key key, bool opensToSide)
 	{
 		int page = _theme.MaxVisibleRows;
 
@@ -345,7 +345,7 @@ public sealed class QuickPickPresenter : IDisposable
 
 			case Key.Enter:
 				// The controller contains the failures of the provider, so the task needs no observer.
-				_ = _controller.AcceptAsync(opensToSide: isControlHeld);
+				_ = _controller.AcceptAsync(opensToSide);
 				return true;
 
 			case Key.Escape:
@@ -363,7 +363,7 @@ public sealed class QuickPickPresenter : IDisposable
 			_controller.SetText(Input.Text ?? string.Empty);
 	}
 
-	private void HandleRowClicked(int rowIndex)
+	private void HandleRowClicked(int rowIndex, bool opensToSide)
 	{
 		IReadOnlyList<QuickPickRow> rows = _controller.State.Rows;
 
@@ -371,7 +371,7 @@ public sealed class QuickPickPresenter : IDisposable
 			return;
 
 		_controller.SetActiveRow(rowIndex);
-		_ = _controller.AcceptAsync();
+		_ = _controller.AcceptAsync(opensToSide);
 	}
 
 	private void ApplyTheme()

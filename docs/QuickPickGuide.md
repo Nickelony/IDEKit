@@ -232,7 +232,7 @@ thread that created the controller.
 | `SetText(text)` | Changes the text, as typing does. The query starts after `QueryDebounceDelay`. |
 | `MoveActive(delta, wrap)` | Moves the active row over the enabled items, skipping separators. |
 | `SetActiveRow(index)` | Makes an enabled row active, as a click does. |
-| `AcceptAsync()` | Waits for the answer to the typed text, closes the session, then calls the provider. `AcceptAsync(opensToSide: true)` sets `QuickPickAcceptRequest.OpensToSide` for the provider, as Ctrl+Enter does in the window. |
+| `AcceptAsync()` | Waits for the answer to the typed text, closes the session, then calls the provider. `AcceptAsync(opensToSide: true)` sets `QuickPickAcceptRequest.OpensToSide` for the provider, as Ctrl+Enter or a Ctrl-click does in the window. |
 | `Dismiss()` | Ends the session without an accept and cancels the preview. |
 | `Refresh()` | Runs the query again and keeps the item that is active when the answer arrives, unless typed text still waits for its answer. |
 | `RequestRefresh()` | Asks for `Refresh()` from any thread, such as the pool thread that raises `FilesChanged`; the dispatcher thread runs it, and a disposed controller ignores it. |
@@ -418,8 +418,9 @@ the casing of a glob.
 - **The refresh.** `FilesChanged` is raised on a pool thread, so a host calls `controller.RequestRefresh()` from
   its handler, and the controller refreshes on its dispatcher thread, keeping the active file when the new list
   holds it.
-- **Open to the side.** Ctrl+Enter in the window of a presenter accepts with `QuickPickAcceptRequest.OpensToSide`,
-  which the provider copies to `FileOpenRequest.OpensToSide`. The host maps it to its second group or window.
+- **Open to the side.** Ctrl+Enter, or a Ctrl-click on a row, in the window of a presenter accepts with
+  `QuickPickAcceptRequest.OpensToSide`, which the provider copies to `FileOpenRequest.OpensToSide`. The Avalonia presenter
+  reads Cmd in place of Ctrl on macOS. The host maps the flag to its second group or window.
 - **The `.gitignore` files.** With `FileQuickPickOptions.HonorGitIgnore`, the walk and each report of the watcher
   leave out what the `.gitignore` files of the roots and of their subfolders name, and the list is built again when
   one of them changes. The option is off by default, and `ExcludeGlobs` applies as well. The filter leaves out the
@@ -643,7 +644,8 @@ Avalonia. The window needs no editor, so a host places it against any element of
 
 - **The keys.** Up and Down move the active row and wrap, Page Up and Page Down move it by
   `QuickPickTheme.MaxVisibleRows` rows without wrapping, Enter accepts, Ctrl+Enter accepts with
-  `QuickPickAcceptRequest.OpensToSide`, and Esc ends the session.
+  `QuickPickAcceptRequest.OpensToSide`, and Esc ends the session. A click on a row accepts it, with `OpensToSide` when Ctrl
+  is held. On macOS the Avalonia presenter reads Cmd for both.
 - **The rows.** The matched characters of the label and of the description are bold. A host that draws its own list
   reads `QuickPickRow.AccessibleName` for the text a screen reader announces and `HighlightSplitter.Split` for the
   bold and plain runs of a text. The description, the detail,

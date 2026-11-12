@@ -40,7 +40,8 @@ internal static class TestQuickPickInput
 	/// <summary>Raises a press and a release of the left button over a row of the list.</summary>
 	/// <param name="list">The list that holds the row.</param>
 	/// <param name="rowIndex">The index of the row.</param>
-	public static void ClickRow(ListBox list, int rowIndex)
+	/// <param name="modifiers">The modifiers held down for the click.</param>
+	public static void ClickRow(ListBox list, int rowIndex, KeyModifiers modifiers = KeyModifiers.None)
 	{
 		Control container = list.ContainerFromIndex(rowIndex) ?? throw new InvalidOperationException("The row is not realized.");
 		var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true);
@@ -63,7 +64,7 @@ internal static class TestQuickPickInput
 			rootVisualPosition: default,
 			timestamp: 0UL,
 			properties: new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased),
-			modifiers: KeyModifiers.None,
+			modifiers,
 			initialPressMouseButton: MouseButton.Left
 		);
 

@@ -641,6 +641,36 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
+	public void Click_OnARow_AcceptsWithoutTheSideFlag()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("alpha", "beta");
+		using var host = new QuickPickPresenterTestHost(provider);
+
+		host.Open();
+		TestQuickPickInput.ClickRow(host.Presenter.List, 1);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsFalse(provider.AcceptRequests[0].OpensToSide);
+	}
+
+#if AVALONIAQUICKPICK
+	// WPF reads the keyboard state of the system for a click, which a test cannot hold down.
+	[TestMethod]
+	public void Click_OnARowWithControlHeld_AcceptsWithTheSideFlag()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("alpha", "beta");
+		using var host = new QuickPickPresenterTestHost(provider);
+
+		host.Open();
+		TestQuickPickInput.ClickRow(host.Presenter.List, 1, KeyModifiers.Control);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual("beta", provider.AcceptRequests[0].Item.Key);
+		Assert.IsTrue(provider.AcceptRequests[0].OpensToSide);
+	}
+#endif // AVALONIAQUICKPICK
+
+	[TestMethod]
 	public void Click_OnTheSeparatorOfAGroup_DoesNothing()
 	{
 		var group = new QuickPickGroup("g", "Group");

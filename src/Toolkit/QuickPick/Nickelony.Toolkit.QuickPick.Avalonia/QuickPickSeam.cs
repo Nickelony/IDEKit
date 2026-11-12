@@ -141,14 +141,18 @@ internal static class QuickPickSeam
 			target.Focus();
 	}
 
+	/// <summary>Tells whether the held modifiers ask to open the item to the side: Cmd on macOS, and Ctrl on any other system.</summary>
+	/// <param name="modifiers">The modifiers held for the key press or the click.</param>
+	/// <param name="isMacOS">Whether the host runs on macOS.</param>
+	/// <returns><see langword="true"/> when the modifier of the system is held.</returns>
+	internal static bool OpensToSide(KeyModifiers modifiers, bool isMacOS) => modifiers.HasFlag(isMacOS ? KeyModifiers.Meta : KeyModifiers.Control);
+
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SubscribeInput']/*"/>
-	internal static IDisposable SubscribeInput(TextBox input, ListBox list, Func<Key, bool, bool> keyDown, Action textChanged, Action<int> rowClicked)
+	internal static IDisposable SubscribeInput(TextBox input, ListBox list, Func<Key, bool, bool> keyDown, Action textChanged, Action<int, bool> rowClicked)
 	{
 		void KeyHandler(object? sender, KeyEventArgs e)
 		{
-			bool isControlHeld = e.KeyModifiers.HasFlag(KeyModifiers.Control);
-
-			if (keyDown(e.Key, isControlHeld))
+			if (keyDown(e.Key, OpensToSide(e.KeyModifiers, OperatingSystem.IsMacOS())))
 				e.Handled = true;
 		}
 
@@ -166,7 +170,7 @@ internal static class QuickPickSeam
 			if (e.InitialPressMouseButton == MouseButton.Left && RowContainerOf(e.Source) is { } container)
 			{
 				e.Handled = true;
-				rowClicked(list.IndexFromContainer(container));
+				rowClicked(list.IndexFromContainer(container), OpensToSide(e.KeyModifiers, OperatingSystem.IsMacOS()));
 			}
 		}
 

@@ -90,10 +90,13 @@
 			<param name="input">The input.</param>
 			<param name="list">The list of rows.</param>
 			<param name="keyDown">
-			  Handles a key press before the input does, given the key and whether Ctrl is held, and returns whether it handled the key.
+			  Handles a key press before the input does, given the key and whether the open-to-side modifier is held, and returns whether it handled
+			  the key. The modifier is Ctrl, or Cmd on macOS.
 			</param>
 			<param name="textChanged">Reports that the text of the input changed.</param>
-			<param name="rowClicked">Reports the index of the row that a click on the list released over.</param>
+			<param name="rowClicked">
+			  Reports the index of the row that a click on the list released over, and whether the open-to-side modifier was held for the click.
+			</param>
 			<returns>A subscription that removes the handlers when it is disposed.</returns>
 		</member>
 
