@@ -11,13 +11,14 @@ public static class FileOperationTargetExtensions
 	/// <param name="files">The files or folders the operation affects.</param>
 	/// <param name="applyEdit">Applies the edit the server asked for and tells whether it did; the host's own edit path.</param>
 	/// <param name="perform">Performs the operation on the file system.</param>
-	/// <param name="cancellationToken">A token that can cancel the sequence.</param>
+	/// <param name="cancellationToken">A token that can cancel the sequence until the operation has run.</param>
 	/// <returns>A task that completes once the server was told, or once the operation failed.</returns>
 	/// <exception cref="ArgumentNullException">An argument other than the token is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
 	/// An edit that the host does not apply does not stop the operation, as an editor proceeds when the user declines the edit of a rename.
-	/// An operation that throws sends no notification, because nothing happened that the server could learn of.
+	/// An operation that throws sends no notification, because nothing happened that the server could learn of. An operation that ran is reported
+	/// whatever the token does after it, because a server that never hears of a rename keeps the old name.
 	/// </para>
 	/// <para>
 	/// The server is told <paramref name="files"/> as the host described them, so the descriptors name the entries before the operation.
@@ -43,6 +44,6 @@ public static class FileOperationTargetExtensions
 			await applyEdit(edit, cancellationToken).ConfigureAwait(false);
 
 		await perform(cancellationToken).ConfigureAwait(false);
-		await target.DidRunFileOperationAsync(kind, files, cancellationToken).ConfigureAwait(false);
+		await target.DidRunFileOperationAsync(kind, files, CancellationToken.None).ConfigureAwait(false);
 	}
 }

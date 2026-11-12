@@ -19,6 +19,9 @@ public sealed class FileOperationTargetExtensionsTests
 
 		public Task DidRunFileOperationAsync(FileOperationKind kind, IReadOnlyList<FileOperationDescriptor> files, CancellationToken cancellationToken)
 		{
+			// The provider refuses to dispatch the notification for a token that is already canceled.
+			cancellationToken.ThrowIfCancellationRequested();
+
 			steps.Add($"did {kind}");
 			return Task.CompletedTask;
 		}
@@ -103,6 +106,65 @@ public sealed class FileOperationTargetExtensionsTests
 		);
 
 		Assert.AreSequenceEqual(["will Create"], steps);
+	}
+
+	[TestMethod]
+	public async Task RunFileOperationAsync_WhenTheTokenIsCanceledAfterTheOperationRan_StillTellsTheServer()
+	{
+		var steps = new List<string>();
+		using var cancellation = new CancellationTokenSource();
+
+		await new RecordingTarget(steps, edit: null).RunFileOperationAsync(
+			kind: FileOperationKind.Rename,
+			files: s_files,
+			applyEdit: static (_, _) => Task.FromResult(true),
+
+			perform: _ =>
+			{
+				steps.Add("perform");
+				cancellation.Cancel();
+
+				return Task.CompletedTask;
+			},
+
+			cancellationToken: cancellation.Token
+		);
+
+		Assert.AreSequenceEqual(["will Rename", "perform", "did Rename"], steps);
+	}
+
+	[TestMethod]
+	public async Task RunFileOperationAsync_WhenTheTokenIsCanceledBeforeTheOperationRuns_TellsNothing()
+	{
+		var steps = new List<string>();
+		using var cancellation = new CancellationTokenSource();
+
+		var target = new RecordingTarget(steps, AnEdit());
+
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
+			target.RunFileOperationAsync(
+				kind: FileOperationKind.Rename,
+				files: s_files,
+
+				applyEdit: (_, _) =>
+				{
+					steps.Add("apply");
+					cancellation.Cancel();
+
+					return Task.FromResult(true);
+				},
+
+				perform: static token =>
+				{
+					token.ThrowIfCancellationRequested();
+					return Task.CompletedTask;
+				},
+
+				cancellationToken: cancellation.Token
+			)
+		);
+
+		Assert.AreSequenceEqual(["will Rename", "apply"], steps);
 	}
 
 	[TestMethod]
