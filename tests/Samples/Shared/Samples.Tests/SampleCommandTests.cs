@@ -222,6 +222,41 @@ public sealed class SampleCommandTests
 	}
 
 	[TestMethod]
+	public async Task ToggleInlineValues_StartsOff_AndSwitchesEveryEditor_AndTheEditorsThatOpenLater()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				SampleInlineValues values = workbench.LuaPane().Session.Language.Values ?? throw new InvalidOperationException("The Lua pane shows no values.");
+
+				Assert.IsFalse(workbench.Tabs.InlineValuesEnabled);
+				Assert.IsFalse(values.IsEnabled);
+
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleInlineValues);
+
+				Assert.IsTrue(workbench.Tabs.InlineValuesEnabled);
+				Assert.IsTrue(values.IsEnabled);
+
+				// A server swap gives the editor a new language session, which keeps the choice.
+				workbench.LuaPane().Session.ReplaceLanguage(workbench.LuaPane().Session.Features);
+
+				Assert.IsTrue(workbench.LuaPane().Session.Language.Values!.IsEnabled);
+
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleInlineValues);
+
+				Assert.IsFalse(workbench.Tabs.InlineValuesEnabled);
+				Assert.IsFalse(workbench.LuaPane().Session.Language.Values!.IsEnabled);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task ToggleLinkedEditing_StartsOff_AndSwitchesEveryEditor_AndTheEditorsThatOpenLater()
 	{
 		using var directory = new TemporaryDirectory("sample-");

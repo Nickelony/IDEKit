@@ -261,6 +261,22 @@ public static class LanguageServerClientExtensions
 		return await client.SendRequestAsync<InlayHintPayload[]?>(LspMethodNames.InlayHint, parameters, cancellationToken).ConfigureAwait(false);
 	}
 
+	/// <summary>Sends <c>textDocument/inlineValue</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document, the range to list the values of, and the stopped debugger.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The values of the range, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<InlineValuePayload>?> RequestInlineValuesAsync(
+		this ILanguageServerClient client,
+		InlineValueParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return await client.SendRequestAsync<InlineValuePayload[]?>(LspMethodNames.InlineValue, parameters, cancellationToken).ConfigureAwait(false);
+	}
+
 	/// <summary>Sends <c>inlayHint/resolve</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="hint">The hint to resolve, as the server sent it.</param>

@@ -1375,3 +1375,43 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditin
 static Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions? right) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.ToString() -> string
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueController
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueController.Context.get -> Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext?
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueController.Context.set -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueController.HandleDocumentReplaced() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueController.HandleTextChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueController.HandleViewportChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueController.InlineValueController(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.InlineValues.IInlineValueProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.Deconstruct(out System.Func<string!>! GetText, out System.Func<Nickelony.CodeKit.Text.TextRange?>! GetVisibleRange, out System.Action<Nickelony.CodeKit.Text.TextRange, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue>!>! ShowValues, out System.Func<Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>? EvaluateAsync, out System.Action? Detach) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.Detach.get -> System.Action?
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.Detach.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.EvaluateAsync.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.EvaluateAsync.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.GetText.get -> System.Func<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.GetText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.GetVisibleRange.get -> System.Func<Nickelony.CodeKit.Text.TextRange?>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.GetVisibleRange.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.InlineValueControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.InlineValueControllerHooks(System.Func<string!>! GetText, System.Func<Nickelony.CodeKit.Text.TextRange?>! GetVisibleRange, System.Action<Nickelony.CodeKit.Text.TextRange, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue>!>! ShowValues, System.Func<Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>? EvaluateAsync = null, System.Action? Detach = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.ShowValues.get -> System.Action<Nickelony.CodeKit.Text.TextRange, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.ShowValues.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions.InlineValueControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions.SettleDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions.SettleDelay.init -> void
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerOptions? right) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues.InlineValueControllerHooks.ToString() -> string

@@ -162,6 +162,19 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_InlineValue_ReachesItsFlag()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsFalse(state.Capabilities.SupportsInlineValues);
+		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/inlineValue")]));
+		Assert.IsTrue(state.Capabilities.SupportsInlineValues);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+		Assert.IsFalse(state.Capabilities.SupportsInlineValues);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_DocumentHighlight_ReachesItsFlag()
 	{
 		ConnectionState state = ReadyState();

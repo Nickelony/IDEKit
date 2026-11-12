@@ -2663,3 +2663,55 @@ override Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.ToString() -> string!
 static Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.operator !=(Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? left, Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? right) -> bool
 static Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.operator ==(Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? left, Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? right) -> bool
+Nickelony.Lsp.Protocol.InlineValueContextPayload
+Nickelony.Lsp.Protocol.InlineValueContextPayload.Deconstruct(out int FrameId, out Nickelony.Lsp.Protocol.RangePayload StoppedLocation) -> void
+Nickelony.Lsp.Protocol.InlineValueContextPayload.Equals(Nickelony.Lsp.Protocol.InlineValueContextPayload other) -> bool
+Nickelony.Lsp.Protocol.InlineValueContextPayload.FrameId.get -> int
+Nickelony.Lsp.Protocol.InlineValueContextPayload.FrameId.init -> void
+Nickelony.Lsp.Protocol.InlineValueContextPayload.InlineValueContextPayload() -> void
+Nickelony.Lsp.Protocol.InlineValueContextPayload.InlineValueContextPayload(int FrameId, Nickelony.Lsp.Protocol.RangePayload StoppedLocation) -> void
+Nickelony.Lsp.Protocol.InlineValueContextPayload.StoppedLocation.get -> Nickelony.Lsp.Protocol.RangePayload
+Nickelony.Lsp.Protocol.InlineValueContextPayload.StoppedLocation.init -> void
+Nickelony.Lsp.Protocol.InlineValueParams
+Nickelony.Lsp.Protocol.InlineValueParams.Context.get -> Nickelony.Lsp.Protocol.InlineValueContextPayload
+Nickelony.Lsp.Protocol.InlineValueParams.Context.init -> void
+Nickelony.Lsp.Protocol.InlineValueParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out Nickelony.Lsp.Protocol.RangePayload Range, out Nickelony.Lsp.Protocol.InlineValueContextPayload Context) -> void
+Nickelony.Lsp.Protocol.InlineValueParams.Equals(Nickelony.Lsp.Protocol.InlineValueParams other) -> bool
+Nickelony.Lsp.Protocol.InlineValueParams.InlineValueParams() -> void
+Nickelony.Lsp.Protocol.InlineValueParams.InlineValueParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.RangePayload Range, Nickelony.Lsp.Protocol.InlineValueContextPayload Context) -> void
+Nickelony.Lsp.Protocol.InlineValueParams.Range.get -> Nickelony.Lsp.Protocol.RangePayload
+Nickelony.Lsp.Protocol.InlineValueParams.Range.init -> void
+Nickelony.Lsp.Protocol.InlineValueParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.InlineValueParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.InlineValuePayload
+Nickelony.Lsp.Protocol.InlineValuePayload.<Clone>$() -> Nickelony.Lsp.Protocol.InlineValuePayload!
+Nickelony.Lsp.Protocol.InlineValuePayload.CaseSensitiveLookup.get -> bool?
+Nickelony.Lsp.Protocol.InlineValuePayload.CaseSensitiveLookup.init -> void
+Nickelony.Lsp.Protocol.InlineValuePayload.Equals(Nickelony.Lsp.Protocol.InlineValuePayload? other) -> bool
+Nickelony.Lsp.Protocol.InlineValuePayload.Expression.get -> string?
+Nickelony.Lsp.Protocol.InlineValuePayload.Expression.init -> void
+Nickelony.Lsp.Protocol.InlineValuePayload.InlineValuePayload() -> void
+Nickelony.Lsp.Protocol.InlineValuePayload.Range.get -> Nickelony.Lsp.Protocol.RangePayload?
+Nickelony.Lsp.Protocol.InlineValuePayload.Range.init -> void
+Nickelony.Lsp.Protocol.InlineValuePayload.Text.get -> string?
+Nickelony.Lsp.Protocol.InlineValuePayload.Text.init -> void
+Nickelony.Lsp.Protocol.InlineValuePayload.VariableName.get -> string?
+Nickelony.Lsp.Protocol.InlineValuePayload.VariableName.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.InlineValueProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.InlineValueProvider.init -> void
+const Nickelony.Lsp.Protocol.LspMethodNames.InlineValue = "textDocument/inlineValue" -> string!
+override Nickelony.Lsp.Protocol.InlineValueContextPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.InlineValueParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.InlineValuePayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.InlineValuePayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.InlineValuePayload.ToString() -> string!
+static Nickelony.Lsp.Protocol.InlineValueContextPayload.operator !=(Nickelony.Lsp.Protocol.InlineValueContextPayload left, Nickelony.Lsp.Protocol.InlineValueContextPayload right) -> bool
+static Nickelony.Lsp.Protocol.InlineValueContextPayload.operator ==(Nickelony.Lsp.Protocol.InlineValueContextPayload left, Nickelony.Lsp.Protocol.InlineValueContextPayload right) -> bool
+static Nickelony.Lsp.Protocol.InlineValueParams.operator !=(Nickelony.Lsp.Protocol.InlineValueParams left, Nickelony.Lsp.Protocol.InlineValueParams right) -> bool
+static Nickelony.Lsp.Protocol.InlineValueParams.operator ==(Nickelony.Lsp.Protocol.InlineValueParams left, Nickelony.Lsp.Protocol.InlineValueParams right) -> bool
+static Nickelony.Lsp.Protocol.InlineValuePayload.operator !=(Nickelony.Lsp.Protocol.InlineValuePayload? left, Nickelony.Lsp.Protocol.InlineValuePayload? right) -> bool
+static Nickelony.Lsp.Protocol.InlineValuePayload.operator ==(Nickelony.Lsp.Protocol.InlineValuePayload? left, Nickelony.Lsp.Protocol.InlineValuePayload? right) -> bool
+~override Nickelony.Lsp.Protocol.InlineValueContextPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.InlineValueContextPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.InlineValueParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.InlineValueParams.ToString() -> string

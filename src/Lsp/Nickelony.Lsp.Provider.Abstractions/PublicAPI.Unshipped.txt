@@ -158,3 +158,5 @@ Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Su
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentColors.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsLinkedEditing.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsLinkedEditing.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlineValues.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlineValues.init -> void

@@ -474,6 +474,24 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The [linked editing controller](EditorLanguageFeaturesGuide.md#linked-editing) writes an edit of one range into the others
   as it is typed.
 
+### Inline values
+
+- `IInlineValueProvider` lists the values that a stopped debugger holds for the source of a range, as `InlineValue`
+  entries, and a host draws them at the end of the lines. An empty list says that the range has none, and `null` says that
+  the provider has no answer, so a host keeps the values it shows.
+- An `InlineValueRequest` carries the range to list, normally the lines on show, and an `InlineValueContext`: the frame
+  number of the debugger and the `TextRange` where it stopped. A provider lists no value past the stopped location.
+- An `InlineValue` names the `TextRange` of the source it describes and how it gets its text. `Text` is the text to show,
+  `VariableLookup` names a variable that the host's debugger reads, and `EvaluatableExpression` holds an expression that the
+  debugger evaluates. A lookup states whether it distinguishes letter case.
+- The language-server provider asks only a server that advertises `inlineValueProvider`. It leaves out an entry without a
+  range or with an empty text, and a lookup or an expression that names nothing looks up or evaluates the text of its range.
+- `LanguageServerFeatureProvider` implements the provider beside `ILanguageServerFeatureProvider`, so a host reads it with
+  `provider as IInlineValueProvider`, and a server's `workspace/inlineValue/refresh` reaches the controller through
+  `IFeatureRefreshSource`. The capability snapshot has `SupportsInlineValues`.
+- The [inline value controller](EditorLanguageFeaturesGuide.md#inline-values) asks while a debugger is stopped, asks the
+  host's debugger for the lookups and the expressions, and draws the values.
+
 ### Call and type hierarchy
 
 - `ICallHierarchyProvider` and `ITypeHierarchyProvider` answer a tree that expands one level per request. `Prepare...Async`

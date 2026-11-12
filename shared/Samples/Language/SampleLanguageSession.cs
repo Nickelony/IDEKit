@@ -140,6 +140,10 @@ internal sealed class SampleLanguageSession : IDisposable
 			? null
 			: new SampleLinkedEditing(editor, provider: features.LinkedEditing, documentUri: _documentUri, logger);
 
+		Values = features.InlineValues is null
+			? null
+			: new SampleInlineValues(editor, provider: features.InlineValues, documentUri: _documentUri, logger);
+
 		Definitions = new SampleDefinitionNavigation(
 			editor,
 			provider: features.Definitions,
@@ -240,6 +244,9 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <summary>The edit of a name that goes into its linked occurrences, or <see langword="null"/> when the features answer no linked ranges.</summary>
 	internal SampleLinkedEditing? Linked { get; }
 
+	/// <summary>The values of a debugger at the end of the lines, or <see langword="null"/> when the features answer no inline values.</summary>
+	internal SampleInlineValues? Values { get; }
+
 	internal SampleFormatting Formatting { get; }
 
 	internal SampleRename Rename { get; }
@@ -304,6 +311,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		Lenses?.Dispose();
 		Colors?.Dispose();
 		Linked?.Dispose();
+		Values?.Dispose();
 		Outline.Dispose();
 		Definitions.Dispose();
 		Formatting.Dispose();

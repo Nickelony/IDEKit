@@ -8,6 +8,7 @@ using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
+using Nickelony.CodeKit.LanguageFeatures.InlineValues;
 using Nickelony.CodeKit.LanguageFeatures.LinkedEditing;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.Text;
@@ -545,6 +546,84 @@ public sealed class SampleLuaProviderTests
 		Assert.IsEmpty(await LinkedAsync(script, script.IndexOf("= 1", StringComparison.Ordinal)));
 		Assert.IsEmpty(await LinkedAsync(script, script.IndexOf("comment", StringComparison.Ordinal) + 2));
 		Assert.IsEmpty(await LinkedAsync("local lone = 1", 8));
+	}
+
+	private const string ValueScript =
+		"local a = 1\nlocal s = \"x -- y\" -- note\nlocal n = nil\nprint(a, a)\nprint(obj.a)\nprint(n)\nlocal later = 2\nprint(later)";
+
+	[TestMethod]
+	public async Task InlineValues_ListEachLocalLiteralAsText_AndEachLaterUseOnceAsALookup_UpToTheStoppedLine()
+	{
+		int stopped = ValueScript.IndexOf("print(n)", StringComparison.Ordinal);
+
+		IReadOnlyList<InlineValue> values = await ValuesAsync(ValueScript, range: new TextRange(0, ValueScript.Length), stopped);
+
+		Assert.AreSequenceEqual(
+			[
+				(InlineValueKind.Text, "a = 1"),
+				(InlineValueKind.Text, "s = \"x -- y\""),
+				(InlineValueKind.Text, "n = nil"),
+				(InlineValueKind.VariableLookup, "a"),
+				(InlineValueKind.VariableLookup, "n"),
+			],
+
+			values.Select(value => (value.Kind, value.Text))
+		);
+
+		Assert.IsTrue(values.Where(value => value.Kind == InlineValueKind.VariableLookup).All(value => value.IsCaseSensitive));
+		Assert.AreEqual(ValueScript.IndexOf("a, a", StringComparison.Ordinal), values[3].Range.Offset, "The first use on the line stands for the line.");
+	}
+
+	[TestMethod]
+	public async Task InlineValues_AStoppedLocationInTheMiddleOfALine_ShowsTheWholeLine_AndNothingBelow()
+	{
+		int stopped = ValueScript.IndexOf("a, a", StringComparison.Ordinal) + 2;
+
+		IReadOnlyList<InlineValue> values = await ValuesAsync(ValueScript, range: new TextRange(0, ValueScript.Length), stopped);
+
+		Assert.AreEqual(4, values.Count);
+		Assert.AreEqual("a", values[^1].Text);
+		Assert.IsTrue(values.All(value => value.Range.Offset < ValueScript.IndexOf("print(obj.a)", StringComparison.Ordinal)));
+	}
+
+	[TestMethod]
+	public async Task InlineValues_OnlyListTheValuesThatStartInsideTheRequestedRange()
+	{
+		int line = ValueScript.IndexOf("print(a, a)", StringComparison.Ordinal);
+
+		IReadOnlyList<InlineValue> values = await ValuesAsync(
+			ValueScript,
+			range: new TextRange(line, "print(a, a)".Length),
+			stoppedOffset: ValueScript.Length
+		);
+
+		Assert.AreEqual("a", Assert.ContainsSingle(values).Text);
+	}
+
+	[TestMethod]
+	public void InlineValues_EvaluateAnswersFromTheDeclaredLiteral_AndNothingForAnUndeclaredName()
+	{
+		Assert.AreEqual("1", LocalValueProvider.Evaluate(ValueScript, "a"));
+		Assert.AreEqual("\"x -- y\"", LocalValueProvider.Evaluate(ValueScript, "s"));
+		Assert.AreEqual("nil", LocalValueProvider.Evaluate(ValueScript, "n"));
+		Assert.IsNull(LocalValueProvider.Evaluate(ValueScript, "obj"));
+		Assert.IsNull(LocalValueProvider.Evaluate("local f = compute()", "f"), "A call is no literal.");
+	}
+
+	private async Task<IReadOnlyList<InlineValue>> ValuesAsync(string script, TextRange range, int stoppedOffset)
+	{
+		IReadOnlyList<InlineValue>? answer = await new LocalValueProvider().GetInlineValuesAsync(
+			new InlineValueRequest(
+				documentUri: TestDocumentUris.Of("values.lua"),
+				documentText: script,
+				range,
+				context: new InlineValueContext(FrameId: 1, StoppedLocation: new TextRange(stoppedOffset, 0))
+			),
+
+			TestContext.CancellationToken
+		);
+
+		return answer ?? [];
 	}
 
 	private async Task<IReadOnlyList<TextRange>> LinkedAsync(string script, int caret)

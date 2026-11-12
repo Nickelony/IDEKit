@@ -1167,3 +1167,64 @@ override Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequ
 override Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.ToString() -> string!
 static Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest? left, Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest? left, Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest? right) -> bool
+Nickelony.CodeKit.LanguageFeatures.InlineValues.IInlineValueProvider
+Nickelony.CodeKit.LanguageFeatures.InlineValues.IInlineValueProvider.GetInlineValuesAsync(Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue!>?>!
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue!
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.Equals(Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.InlineValue(Nickelony.CodeKit.Text.TextRange range, Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueKind kind, string! text) -> void
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.IsCaseSensitive.get -> bool
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.IsCaseSensitive.init -> void
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.Kind.get -> Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueKind
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.Text.get -> string!
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.Deconstruct(out int FrameId, out Nickelony.CodeKit.Text.TextRange StoppedLocation) -> void
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.Equals(Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext other) -> bool
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.FrameId.get -> int
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.FrameId.init -> void
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.InlineValueContext() -> void
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.InlineValueContext(int FrameId, Nickelony.CodeKit.Text.TextRange StoppedLocation) -> void
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.StoppedLocation.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.StoppedLocation.init -> void
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueKind
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueKind.EvaluatableExpression = 2 -> Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueKind
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueKind.Text = 0 -> Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueKind
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueKind.VariableLookup = 1 -> Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueKind
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest!
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest.Context.get -> Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest.DocumentText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest.Equals(Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest.InlineValueRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.CodeKit.Text.TextRange range, Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext context) -> void
+Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue
+Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out string! Text) -> void
+Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.Equals(Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue other) -> bool
+Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.Range.init -> void
+Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.ResolvedInlineValue() -> void
+Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.ResolvedInlineValue(Nickelony.CodeKit.Text.TextRange Range, string! Text) -> void
+Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.Text.get -> string!
+Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.Text.init -> void
+override Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.GetHashCode() -> int
+static Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.operator !=(Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue? left, Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue.operator ==(Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue? left, Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.operator !=(Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext left, Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.operator ==(Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext left, Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest? left, Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest? left, Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.operator !=(Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue left, Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.operator ==(Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue left, Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue right) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.ToString() -> string

@@ -355,6 +355,20 @@ internal sealed class SampleTabs
 		_statusBar.Report(LinkedEditingEnabled ? "Linked editing on" : "Linked editing off");
 	}
 
+	/// <summary>Whether the editors draw the values of a stopped debugger at the end of the lines above the caret.</summary>
+	internal bool InlineValuesEnabled { get; private set; }
+
+	/// <summary>Turns the inline values of every editor on or off, and of the editors that open later.</summary>
+	internal void ToggleInlineValues()
+	{
+		InlineValuesEnabled = !InlineValuesEnabled;
+
+		foreach (SamplePane pane in Panes)
+			pane.Session.InlineValuesEnabled = InlineValuesEnabled;
+
+		_statusBar.Report(InlineValuesEnabled ? "Inline values on" : "Inline values off");
+	}
+
 	/// <summary>Switches to the other theme of the catalog.</summary>
 	internal void ToggleTheme()
 	{
@@ -552,6 +566,7 @@ internal sealed class SampleTabs
 		session.InlineCompletionsEnabled = InlineCompletionsEnabled;
 		session.DocumentColorsEnabled = DocumentColorsEnabled;
 		session.LinkedEditingEnabled = LinkedEditingEnabled;
+		session.InlineValuesEnabled = InlineValuesEnabled;
 
 		// The text shows how it indents, and the tab size of the settings serves where it shows nothing.
 		session.Editing.DetectIndentation(Settings.TabSize);

@@ -364,6 +364,20 @@ public sealed class SampleLanguageSessionTests
 	}
 
 	[TestMethod]
+	public void FromServer_TakesTheInlineValuesFromTheServerProvider_AsASiblingContract()
+	{
+		using var server = new LanguageServerFeatureProvider(
+			LuaLanguageServerProfileFactory.Create(),
+			workspaceRootDirectoryPaths: [],
+			serverExecutablePath: null
+		);
+
+		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).InlineValues);
+		Assert.IsInstanceOfType<LocalValueProvider>(SampleLanguageFeatures.CreateLua(openDocuments: () => []).InlineValues);
+		Assert.IsNull(SampleLanguageFeatures.None.InlineValues);
+	}
+
+	[TestMethod]
 	public void FromServer_TakesTheLinkedEditingFromTheServerProvider_AsASiblingContract()
 	{
 		using var server = new LanguageServerFeatureProvider(

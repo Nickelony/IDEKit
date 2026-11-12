@@ -1127,6 +1127,47 @@ linked.IsEnabled = !linked.IsEnabled;
   caret with `HandleCaretMoved`. The edits that the write causes reach `HandleTextChanged` before the hook returns, and the
   controller ignores them.
 
+## Inline values
+
+`InlineValueControllerFactory.Create` draws the values that a stopped debugger holds at the end of the lines of a text area,
+as `x = 3` after the line that sets `x`. It asks an `IInlineValueProvider` for the lines the text area shows while the host
+says a debugger is stopped, and a language server's provider answers from `textDocument/inlineValue`.
+
+```csharp
+InlineValueGenerator? generator = null;
+
+using InlineValueController values = InlineValueControllerFactory.Create(
+    editor.TextArea,
+    documentUri,
+    provider,
+    // Asks the debugger for a variable or an expression; null leaves the value out.
+    evaluateAsync: (value, cancellationToken) => debugger.EvaluateAsync(value.Text, cancellationToken),
+    configureGenerator: created => generator = created
+);
+
+// The debugger stopped: the values appear. Clear the context when it resumes.
+values.Context = new InlineValueContext(frameId, new TextRange(stoppedOffset, 0));
+values.Context = null;
+```
+
+- The controller asks nothing until `Context` is set. Setting a context asks at once and clearing it removes the values.
+  The stopped location is clipped to the text, so a stale location never fails a request.
+- A value of kind `Text` is drawn as the provider listed it. For a `VariableLookup` or an `EvaluatableExpression`, the
+  controller calls `evaluateAsync` on the dispatcher thread, one value at a time, and draws `name = result`. A value whose
+  result is `null`, or whose evaluation fails, is left out and the others stay. Without the hook, only `Text` values are
+  drawn.
+- The values of one line share one run of text after the last character of the line, so a line with several values draws
+  them in the order of their source. The run owns no offset of its own, so the document, the undo stack and the selection
+  never see it. A caret at the end of the text takes one more step, to the far side of the run, before it leaves the line,
+  because the text view gives the end of a line a stop of its own; a step back never rests on the run.
+- An answer that arrives after an edit is dropped, and the generator anchors each value to its source, so an edit moves the
+  value with the text until the answer to the new text replaces it. A scroll to lines that the answer covers asks nothing,
+  and a server's `workspace/inlineValue/refresh` asks again.
+- When the editor replaces its document, the controller removes the values and asks nothing more, so a host recreates it, as
+  the [document rule](#one-controller-per-document) says.
+- A host with its own editor drives `InlineValueController` directly: it supplies the text, the visible range and the display
+  through `InlineValueControllerHooks`, and reports each edit and each scroll.
+
 ## Call and type hierarchy
 
 `HierarchyTree` is the engine-free model that a view of a call hierarchy or a type hierarchy binds to. The package draws

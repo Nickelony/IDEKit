@@ -1073,6 +1073,19 @@ internal sealed partial class SampleCommands : IDisposable
 				() => _tabs.LinkedEditingEnabled
 			),
 
+			WithChecked(
+				Command(
+					id: SampleCommandIds.ToggleInlineValues,
+					caption: "Toggle inline _values",
+					menu: "_View",
+					run: _tabs.ToggleInlineValues,
+					runsAnywhere: true,
+					description: "Turns on or off the inline values of every editor: while it is on, the editor draws the values that a stopped debugger holds at the end of the lines up to the caret line, and the values follow the caret. The sample has no debugger, so the value of a local variable is the literal it is declared with. Off by default."
+				),
+
+				() => _tabs.InlineValuesEnabled
+			),
+
 			Command(
 				id: SampleCommandIds.CommandPalette,
 				caption: "Command _palette...",

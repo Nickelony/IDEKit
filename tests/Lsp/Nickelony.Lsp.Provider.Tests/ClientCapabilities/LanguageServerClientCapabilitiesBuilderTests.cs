@@ -37,6 +37,15 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseInlineValuesWithRefresh()
+	{
+		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);
+
+		Assert.IsTrue(capabilities.GetProperty("workspace").GetProperty("inlineValue").GetProperty("refreshSupport").GetBoolean());
+		Assert.IsFalse(capabilities.GetProperty("textDocument").GetProperty("inlineValue").GetProperty("dynamicRegistration").GetBoolean());
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_AdvertiseTheDeprecatedTagOfWorkspaceSymbols()
 	{
 		JsonElement symbol = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("workspace").GetProperty("symbol");

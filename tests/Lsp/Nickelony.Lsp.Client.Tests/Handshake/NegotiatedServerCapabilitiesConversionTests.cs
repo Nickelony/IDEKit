@@ -256,6 +256,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 				  "codeLensProvider": { "resolveProvider": true },
 				  "colorProvider": true,
 				  "linkedEditingRangeProvider": { "workDoneProgress": true },
+				  "inlineValueProvider": true,
 				  "callHierarchyProvider": true,
 				  "typeHierarchyProvider": { "workDoneProgress": true },
 				  "typeDefinitionProvider": true,
@@ -295,6 +296,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		Assert.IsTrue(negotiated.SupportsCodeLensResolve);
 		Assert.IsTrue(negotiated.SupportsDocumentColors);
 		Assert.IsTrue(negotiated.SupportsLinkedEditing);
+		Assert.IsTrue(negotiated.SupportsInlineValues);
 		Assert.IsTrue(negotiated.SupportsCallHierarchy);
 		Assert.IsTrue(negotiated.SupportsTypeHierarchy);
 		Assert.IsTrue(negotiated.SupportsTypeDefinition);

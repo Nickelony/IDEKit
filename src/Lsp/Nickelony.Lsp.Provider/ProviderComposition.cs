@@ -180,6 +180,7 @@ internal sealed class ProviderComposition
 		CodeLenses = new CodeLensProvider(RequestPipeline, Context, RequestRunner);
 		DocumentColors = new DocumentColorProvider(RequestPipeline);
 		LinkedEditing = new LinkedEditingProvider(RequestPipeline);
+		InlineValues = new InlineValueProvider(RequestPipeline);
 		Hierarchy = new HierarchyProvider(RequestPipeline, Context, RequestRunner);
 		Rename = new RenameProvider(RequestPipeline, Context);
 		Formatting = new FormattingProvider(RequestPipeline);
@@ -307,6 +308,9 @@ internal sealed class ProviderComposition
 
 	/// <summary>The provider of the linked editing range requests.</summary>
 	internal LinkedEditingProvider LinkedEditing { get; }
+
+	/// <summary>The provider of the inline value requests.</summary>
+	internal InlineValueProvider InlineValues { get; }
 
 	/// <summary>The provider of the call-hierarchy and type-hierarchy requests.</summary>
 	internal HierarchyProvider Hierarchy { get; }

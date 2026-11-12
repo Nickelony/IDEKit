@@ -9,6 +9,7 @@ using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
+using Nickelony.CodeKit.LanguageFeatures.InlineValues;
 using Nickelony.CodeKit.LanguageFeatures.LinkedEditing;
 using Nickelony.CodeKit.LanguageFeatures.Refresh;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
@@ -37,6 +38,7 @@ public sealed partial class LanguageServerFeatureProvider
 		IDocumentColorProvider,
 		IColorPresentationProvider,
 		ILinkedEditingRangeProvider,
+		IInlineValueProvider,
 		ICallHierarchyProvider,
 		ITypeHierarchyProvider,
 		IFeatureRefreshSource,
@@ -295,6 +297,18 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.LinkedEditing.GetLinkedEditingRangesAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>inlineValueProvider</c>. An entry without a usable range, or without any text to show,
+	/// look up or evaluate, is left out. The provider raises <see cref="FeatureRefreshKinds.InlineValues"/> when the server
+	/// sends <c>workspace/inlineValue/refresh</c>.
+	/// </remarks>
+	public Task<IReadOnlyList<InlineValue>?> GetInlineValuesAsync(InlineValueRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.InlineValues.GetInlineValuesAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>

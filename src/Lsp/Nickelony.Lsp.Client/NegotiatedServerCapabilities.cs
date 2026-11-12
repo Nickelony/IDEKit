@@ -164,6 +164,9 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server supports <c>textDocument/linkedEditingRange</c>.</summary>
 	public bool SupportsLinkedEditing { get; init; }
 
+	/// <summary>Indicates whether the server supports <c>textDocument/inlineValue</c>.</summary>
+	public bool SupportsInlineValues { get; init; }
+
 	/// <summary>Indicates whether the server supports <c>textDocument/rename</c>.</summary>
 	public bool SupportsRename { get; init; }
 
@@ -303,6 +306,7 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsCodeLensResolve == other.SupportsCodeLensResolve
 			&& SupportsDocumentColors == other.SupportsDocumentColors
 			&& SupportsLinkedEditing == other.SupportsLinkedEditing
+			&& SupportsInlineValues == other.SupportsInlineValues
 			&& SupportsRename == other.SupportsRename
 			&& SupportsPrepareRename == other.SupportsPrepareRename
 			&& SupportsFormatting == other.SupportsFormatting
@@ -372,6 +376,7 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsCodeLensResolve);
 		hash.Add(SupportsDocumentColors);
 		hash.Add(SupportsLinkedEditing);
+		hash.Add(SupportsInlineValues);
 		hash.Add(SupportsRename);
 		hash.Add(SupportsPrepareRename);
 		hash.Add(SupportsFormatting);

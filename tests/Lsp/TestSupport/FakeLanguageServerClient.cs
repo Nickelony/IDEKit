@@ -206,6 +206,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsLinkedEditing { get; set; }
 
+	public bool SupportsInlineValues { get; set; }
+
 	public bool SupportsCodeLensResolve { get; set; }
 
 	public bool SupportsCallHierarchy { get; set; }
@@ -293,6 +295,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsCodeLenses = SupportsCodeLenses,
 			SupportsDocumentColors = SupportsDocumentColors,
 			SupportsLinkedEditing = SupportsLinkedEditing,
+			SupportsInlineValues = SupportsInlineValues,
 			SupportsCodeLensResolve = SupportsCodeLensResolve,
 			SupportsCallHierarchy = SupportsCallHierarchy,
 			SupportsTypeHierarchy = SupportsTypeHierarchy,
@@ -556,6 +559,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		SupportsCodeLenses = false;
 		SupportsDocumentColors = false;
 		SupportsLinkedEditing = false;
+		SupportsInlineValues = false;
 		SupportsCodeLensResolve = false;
 		SupportsCallHierarchy = false;
 		SupportsTypeHierarchy = false;

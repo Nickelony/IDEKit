@@ -130,6 +130,14 @@ internal sealed record HonoredDynamicCapability(
 		),
 
 		new(
+			Method: LspMethodNames.InlineValue,
+			ClientGroup: "textDocument",
+			ClientCapability: "inlineValue",
+			ServerProperty: "inlineValueProvider",
+			Overlay: static (target, overlay) => target with { InlineValueProvider = overlay.InlineValueProvider }
+		),
+
+		new(
 			Method: LspMethodNames.RangeFormatting,
 			ClientGroup: "textDocument",
 			ClientCapability: "rangeFormatting",

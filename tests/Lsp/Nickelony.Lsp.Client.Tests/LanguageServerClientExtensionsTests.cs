@@ -12,6 +12,7 @@ public sealed class LanguageServerClientExtensionsTests
 	private static readonly DocumentLinkParams s_documentLinkParams = new(s_document);
 	private static readonly InlayHintParams s_inlayHintParams = new(s_document, s_range);
 	private static readonly InlineCompletionParams s_inlineCompletionParams = new(s_document, s_position, new InlineCompletionContextPayload(InlineCompletionTriggerKind.Invoked));
+	private static readonly InlineValueParams s_inlineValueParams = new(s_document, s_range, new InlineValueContextPayload(FrameId: 7, StoppedLocation: s_range));
 	private static readonly CodeLensParams s_codeLensParams = new(s_document);
 	private static readonly DocumentColorParams s_documentColorParams = new(s_document);
 	private static readonly ColorPresentationParams s_colorPresentationParams = new(s_document, new ColorPayload(Red: 1.0, Green: 0.5, Blue: 0.0, Alpha: 1.0), s_range);
@@ -171,6 +172,13 @@ public sealed class LanguageServerClientExtensionsTests
 				LspMethodNames.LinkedEditingRange,
 				s_positionParams,
 				(c, t) => c.RequestLinkedEditingRangesAsync(s_positionParams, t)
+			),
+
+			(
+				"inline values",
+				LspMethodNames.InlineValue,
+				s_inlineValueParams,
+				(c, t) => c.RequestInlineValuesAsync(s_inlineValueParams, t)
 			),
 
 			(

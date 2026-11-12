@@ -252,6 +252,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 				SupportsCodeLenses = negotiated.SupportsCodeLenses,
 				SupportsDocumentColors = negotiated.SupportsDocumentColors,
 				SupportsLinkedEditing = negotiated.SupportsLinkedEditing,
+				SupportsInlineValues = negotiated.SupportsInlineValues,
 				SupportsCallHierarchy = negotiated.SupportsCallHierarchy,
 				SupportsTypeHierarchy = negotiated.SupportsTypeHierarchy,
 				SupportsRename = negotiated.SupportsRename,

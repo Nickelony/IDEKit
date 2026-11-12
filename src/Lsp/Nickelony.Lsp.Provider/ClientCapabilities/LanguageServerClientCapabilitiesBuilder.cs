@@ -90,6 +90,8 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["inlayHint"] = new JsonObject { ["refreshSupport"] = true },
 			// The server sends workspace/codeLens/refresh when a change in the project makes the lenses on show stale.
 			["codeLens"] = new JsonObject { ["refreshSupport"] = true },
+			// The server sends workspace/inlineValue/refresh when a change in the debugger or the project makes the values on show stale.
+			["inlineValue"] = new JsonObject { ["refreshSupport"] = true },
 
 			// The provider maps every symbol kind the protocol defines, and a server that lists a symbol without its range answers it
 			// through workspaceSymbol/resolve.
@@ -187,6 +189,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["codeLens"] = new JsonObject { ["dynamicRegistration"] = false },
 			["colorProvider"] = new JsonObject { ["dynamicRegistration"] = false },
 			["linkedEditingRange"] = new JsonObject { ["dynamicRegistration"] = false },
+			["inlineValue"] = new JsonObject { ["dynamicRegistration"] = false },
 			["callHierarchy"] = new JsonObject { ["dynamicRegistration"] = false },
 			["typeHierarchy"] = new JsonObject { ["dynamicRegistration"] = false },
 			["documentLink"] = new JsonObject { ["dynamicRegistration"] = false, ["tooltipSupport"] = true },

@@ -455,3 +455,6 @@ static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestDocumentColors
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsLinkedEditing.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsLinkedEditing.init -> void
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestLinkedEditingRangesAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.TextDocumentPositionParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.LinkedEditingRangesPayload?>!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlineValues.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlineValues.init -> void
+static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestInlineValuesAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.InlineValueParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlineValuePayload!>?>!

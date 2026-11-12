@@ -227,6 +227,8 @@ internal sealed class ClientRpcTarget
 			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKinds.InlayHints);
 		else if (method == LspMethodNames.CodeLens)
 			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKinds.CodeLenses);
+		else if (method == LspMethodNames.InlineValue)
+			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKinds.InlineValues);
 	}
 
 	private Task<object?> AcknowledgeRefreshAsync(ServerRefreshKinds kind)

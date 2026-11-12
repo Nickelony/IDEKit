@@ -33,6 +33,7 @@ internal sealed class SampleEditorSession : IDisposable
 	private bool _inlineCompletionsEnabled = true;
 	private bool _documentColorsEnabled = true;
 	private bool _linkedEditingEnabled;
+	private bool _inlineValuesEnabled;
 
 	/// <param name="editor">The editor control the session serves.</param>
 	/// <param name="documentId">The identity of the document: its local file path, whose extension selects the highlighting.</param>
@@ -140,6 +141,19 @@ internal sealed class SampleEditorSession : IDisposable
 
 			if (Language.Linked is { } linked)
 				linked.IsEnabled = value;
+		}
+	}
+
+	/// <summary>Whether the values of a stopped debugger are drawn at the end of the lines, which the next language session of the editor keeps.</summary>
+	internal bool InlineValuesEnabled
+	{
+		get => _inlineValuesEnabled;
+		set
+		{
+			_inlineValuesEnabled = value;
+
+			if (Language.Values is { } values)
+				values.IsEnabled = value;
 		}
 	}
 
@@ -281,6 +295,9 @@ internal sealed class SampleEditorSession : IDisposable
 
 		if (language.Linked is { } linked)
 			linked.IsEnabled = _linkedEditingEnabled;
+
+		if (language.Values is { } values)
+			values.IsEnabled = _inlineValuesEnabled;
 
 		return language;
 	}

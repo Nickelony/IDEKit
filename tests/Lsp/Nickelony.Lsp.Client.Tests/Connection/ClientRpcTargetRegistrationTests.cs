@@ -193,6 +193,25 @@ public sealed class ClientRpcTargetRegistrationTests
 	}
 
 	[TestMethod]
+	public async Task RegisterCapability_OfTheInlineValueProvider_AsksTheHostToRequestTheValuesAgain()
+	{
+		using var fixture = new TestHost();
+		var kinds = new System.Collections.Concurrent.ConcurrentQueue<ServerRefreshKinds>();
+
+		fixture.Host.Subscribers.AddServerRefreshSubscriber((_, args) => kinds.Enqueue(args.Kind));
+		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
+
+		Assert.IsFalse(fixture.Capabilities.SupportsInlineValues);
+
+		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/inlineValue")]));
+
+		await TestPolling.UntilAsync(() => !kinds.IsEmpty, TestPolling.DefaultTimeout);
+
+		Assert.AreSequenceEqual([ServerRefreshKinds.InlineValues], [.. kinds]);
+		Assert.IsTrue(fixture.Capabilities.SupportsInlineValues);
+	}
+
+	[TestMethod]
 	public async Task RegisterCapability_OfTheSemanticTokenProvider_AsksTheHostToRefreshTheTokens()
 	{
 		using var fixture = new TestHost();
