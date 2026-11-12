@@ -134,10 +134,10 @@ teardown suites pass unchanged.
 ### CLIENT-53 - One event for every server refresh request
 **P3 · refactor · trigger-gated**
 
-`ILanguageServerClient` raises the refresh requests of a server through three mechanisms: `SemanticTokensRefreshRequested`,
+`ILanguageServerClient` raises the refresh requests of a server through separate mechanisms: `SemanticTokensRefreshRequested`,
 `DiagnosticRefreshRequested`, and `ServerRefreshRequested` with a `ServerRefreshKind` (inlay hints, code lenses, inline values).
 They answer one job, the host asking again for a feature, and the dispatcher, the subscriber sets, the
-`LanguageServerFeatureProvider` handlers and both fake clients carry the three side by side. Fold the first two into
+`LanguageServerFeatureProvider` handlers and the fake clients carry them side by side. Fold the first two into
 `ServerRefreshRequested` by adding `SemanticTokens` and `Diagnostics` to `ServerRefreshKind`, and delete the two dedicated events,
 which is a breaking change that lands before publication. The change reaches the provider's diagnostics and semantic-token
 handlers and their tests, so its trigger is a point where no other change edits them.
