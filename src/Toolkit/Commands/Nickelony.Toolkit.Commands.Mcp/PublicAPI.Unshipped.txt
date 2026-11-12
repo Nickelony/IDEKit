@@ -84,4 +84,3 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.Name.get -> string!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.InputSchema.get -> System.Text.Json.JsonElement
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.IsReadOnly.get -> bool
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.IsReadOnly.init -> void
-Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.CallAsync.get -> System.Func<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult!>!>!

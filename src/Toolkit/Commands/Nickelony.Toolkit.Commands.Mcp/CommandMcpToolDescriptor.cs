@@ -65,6 +65,6 @@ public sealed class CommandMcpToolDescriptor
 	/// </remarks>
 	public bool IsReadOnly { get; init; }
 
-	/// <summary>Answers one call of an agent.</summary>
-	public Func<CommandMcpToolRequest, CancellationToken, Task<CommandMcpToolResult>> CallAsync { get; }
+	/// <summary>Answers one call of an agent, which only the bridge makes.</summary>
+	internal Func<CommandMcpToolRequest, CancellationToken, Task<CommandMcpToolResult>> CallAsync { get; }
 }

@@ -151,8 +151,8 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	public event EventHandler<AcceptLoopStoppedEventArgs>? AcceptLoopStopped;
 
 	/// <summary>
-	/// Stops accepting agents, ends the sessions that are open and waits up to <see cref="CommandMcpServerOptions.ShutdownGrace"/> for their handlers
-	/// to finish.
+	/// Stops accepting agents, ends the sessions that are open and waits for the accept loop, and then for the sessions,
+	/// each up to <see cref="CommandMcpServerOptions.ShutdownGrace"/>, so the stop takes up to twice that.
 	/// </summary>
 	/// <remarks>
 	/// A command whose handler ignores its token keeps running after the wait, and the bridge does not reach it. Disposing again does nothing.
@@ -164,7 +164,8 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 		await _lifetime.CancelAsync().ConfigureAwait(false);
 
-		// The accept loop starts every session, so the sessions are final once it has ended and none can start after the snapshot below.
+		// The loop ends on the canceled token. A session that it starts while it is still ending runs on the same token and ends at once, so the
+		// snapshot below holds every session that can outlast the wait.
 		await Task.WhenAny(_acceptLoop, Task.Delay(_options.ShutdownGrace)).ConfigureAwait(false);
 
 		foreach (Session session in _sessions.Values)

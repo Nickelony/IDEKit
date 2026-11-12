@@ -178,6 +178,16 @@ public sealed class LuaScriptToolTests
 	}
 
 	[TestMethod]
+	public void Descriptor_DoesNotPromiseAnApprovalThatABridgeWithoutOneNeverAsks()
+	{
+		CommandMcpToolDescriptor tool = LuaScriptToolFactory.Create();
+
+		Assert.DoesNotContain("Every command still needs the approval", tool.Description);
+		Assert.Contains("may be asked to approve it", tool.Description);
+		Assert.Contains("a limit on the memory", tool.Description);
+	}
+
+	[TestMethod]
 	public async Task RunScript_AMemberTheSchemaDoesNotDeclare_IsInvalidAndRunsNothing()
 	{
 		(CallToolResult result, List<RanEventArgs> ran) = await RunAsync(

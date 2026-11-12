@@ -34,7 +34,8 @@ public static class LuaScriptToolFactory
 		+ "'commands', keyed by its id: commands[\"rooms.list\"]({ level = 1 }) returns the answer as a Lua value, and a failure raises an error that starts with "
 		+ "its outcome, which pcall catches. Read the arguments of a command with describe_command first. The script returns its result with 'return', "
 		+ "and the tool sends it as JSON. The script has the basic, string, table, math and bit libraries and nothing else: no files and no print. "
-		+ "Every command still needs the approval of the person, and actions run one at a time.";
+		+ "A command runs under the same rules as in run_command, so the person may be asked to approve it and actions run one at a time. "
+		+ "A script has a time limit, a limit on the commands it calls, and a limit on the memory it grows and the JSON it sends.";
 
 	private const string InputSchema = """
 		{"type":"object","properties":{"script":{"type":"string","description":"The Lua source of the script."}},"required":["script"],"additionalProperties":false}
