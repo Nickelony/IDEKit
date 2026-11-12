@@ -224,15 +224,22 @@ binding surface and a sample.
   (document colors: swatches and color presentations), `41a9177ae` (linked editing ranges), `c03b25dcd`
   (inline values of a stopped debugger), merge fixes `d8bb8b7d0` and `3de568dce` (distinct log event ids).
 - [x] **3.13 (INTEL-31)** Inline completions. Status: `948502130`.
-- [ ] **3.14 (PROVIDER-19, PROVIDER-38, PROVIDER-58)** Diagnostics for never-opened documents; a
-  document-scoped custom-request route; the declarative configuration-file rule.
+- [x] **3.14 (PROVIDER-19, PROVIDER-38, PROVIDER-58)** Diagnostics for never-opened documents; a
+  document-scoped custom-request route; the declarative configuration-file rule. Status: `874dc7211` (profile
+  configuration file names), `334de7e56` (PROVIDER-58, a request only the server defines, about a document),
+  `4d58fd024` (PROVIDER-19, published diagnostics of documents the host has not opened, and the sample
+  problems tab), `48af3371f` (PROVIDER-38, workspace/diagnostic).
 - [x] **3.15 (PROVIDER-37, ROSLYN-1, CORE-10)** One Roslyn provider for C# and Visual Basic; the client-side
   code-action commands; the LSP and Roslyn conversion helpers. Status: `6f42c9ad7` (PROVIDER-37, one Roslyn
   provider for C# and Visual Basic), `fb0799a8c` (ROSLYN-1, nested and fix-all code actions as submenus),
   `8e2fce0de` (CORE-10, the conversion helpers and the new package `Nickelony.CodeKit.Text.Roslyn`), merge
   fixes `db4cb0341`, `0b2d16663` and `71899ac76`.
-- [ ] **3.16 (LUA-1)** Workspace-edit resource operations.
-- [ ] **3.17 (CLIENT-12)** The host-flavored knobs as options.
+- [x] **3.16 (LUA-1)** Workspace-edit resource operations. Status: `ad632ea3b` (opt-in
+  `ApplyResourceOperations`; `WorkspaceEditApplier` runs create, rename and delete in order with the text
+  edits, the store following renames), `2b34c43d8` and `0071dabd1` (the Lua profile names `.luarc.json` and
+  `.luarc.jsonc` as configuration files), merge fix `2bbf0613b`, `RoslynGuide` follow-up `f5f10c586`.
+- [x] **3.17 (CLIENT-12)** The host-flavored knobs as options. Status: `af9a0712b` (`FileWatcherOptions`,
+  `WorkspaceFolderName`, `InitialDocumentVersion`).
 - [ ] **3.19** The provider half of the semantic-token carry of 4.1: stamp each semantic-token set with the
   host version of its text instead of the provider's own sequence, store a set that arrives after newer edits
   instead of refusing it, and pass the editor's change tracker for a language server source in both samples.
