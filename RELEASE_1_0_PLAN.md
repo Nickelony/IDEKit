@@ -200,7 +200,14 @@ Toolkit:
   the real-server test passes).
 - [x] **2.11 (EDITOR-28, KEYS-34)** Wide rendered Markdown content; forget the consumed press when focus
   moves. Status: `0a34b3d2` (opt-in horizontal scroll) and `088da53c`.
-- [ ] **2.12** Phase gate and Opus review.
+- [x] **2.12** Phase gate and Opus review. Status: two Opus reviews at `7c6100698` (the language-server
+  lifecycle: a retried recovery dispatch that overwrote a newer reconciliation; processes, files and the
+  store: a staged file and a Windows backup file left beside a destination under contention, the cause of the
+  concurrent-save flake), every finding fixed, filed or disproved: `31d44f61f..543f05a7c` (the recovery, every
+  server result converted under a Unicode line-terminator profile, the restart limit, the missing-root retry
+  wired in the provider, the client's clock) and `6aa0af2c3..6bba06097` (no staged or backup file left in
+  10,000 contended rounds, the Markdown width, the POSIX watchdog's start time and signals, the job handle);
+  filed CLIENT-54, ATOMIC-2 and PROC-9; gate m38 green (22,162 passed).
 
 ### Phase 3 - Every LSP feature a host expects
 
