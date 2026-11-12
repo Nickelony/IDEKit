@@ -67,7 +67,8 @@ applying the edits of every hunk still reproduces each text. The inline search s
 
 - **Segments.** `Segments` lists every run in text order as a `MergeSegment` with a `MergeSegmentKind`: unchanged,
   changed by one side, changed alike by both, or a `Conflict`. A conflict is a region that both sides changed to
-  different lines. Neighboring changes of one side form one hunk, so two sides that edit adjacent lines conflict.
+  different lines. Changes of the two sides conflict when they share a base line or insert at the same point, so
+  edits of adjacent lines merge, where a text merge such as Git's reports a conflict.
 - **Decisions.** `Decide` and `DecideAll` return a new result in which a `MergeDecision` settles a conflict, and
   `Undecide` returns one in which the conflict is open again. Its `MergeDecisionKind` says which lines it takes: our
   lines, their lines, both (ours first), or lines the user wrote with `MergeDecision.Edit`.
@@ -81,9 +82,9 @@ The merge compares lines exactly, because a merged text keeps the whitespace of 
 
 - **Lines are compared as supplied.** A line list that drops the terminators sees a CRLF-to-LF change as no change, and
   `GetRevertEdit` of such a list cannot reproduce the terminators, so keep them on the lines when the edits matter.
-- **A whitespace mode keeps the last line apart.** A line without a terminator, which only the last line of a text can be, never
-  equals a line with one in any `LineComparisonMode`, so staging or reverting a hunk never joins two lines. Stage or revert every hunk and
-  the two texts are equal under the mode, and identical in `Exact`.
+- **A whitespace mode keeps the last line apart.** A line without a terminator, which only the last line of a text
+  can be, never equals a line with one in any `LineComparisonMode`, so staging or reverting a hunk never joins two
+  lines. Stage or revert every hunk and the two texts are equal under the mode, and identical in `Exact`.
 - **Many longest common subsequences exist.** The one the search picks can place a hunk at either end of a run of
   repeated lines, and a diff against a different base may place it differently.
 - **`DiffHunk` compares its inline list by reference**, as a record compares any collection member.
