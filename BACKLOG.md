@@ -724,7 +724,37 @@ Measure it with `KeyBindingDispatchBenchmarks` before changing a path this small
 A proposal builds a full candidate snapshot and rebuilds the whole map set to answer a question; a structural pre-check could short-circuit
 the common "the chord is free" case. Measure the dry run on a large catalog with `KeyBindingServiceBenchmarks` before changing it.
 
+## Nickelony.Toolkit.AtomicFiles
+
+### ATOMIC-2 - Stage the content under the access control of the destination on Windows
+**P3 · platform**
+
+On Windows the writer stages the content in a file that takes the access control of its directory, and `File.Replace`
+merges the access control of the old file into it only at the publish. A destination whose access control removes
+an entry that the directory grants therefore has its new content readable through that entry from the first byte
+staged until the publish, and with `ignoreMetadataErrors` a merge that fails publishes the file that way. The
+guide states the second half and not the staging window. A Unix-like system creates the staged file with the mode of
+the destination, so the window exists on Windows only.
+
+Done when a test on Windows shows that the staged file carries the security descriptor of the destination before
+the first byte is written, or the guide states the window and the host action that closes it.
+
 ## Nickelony.Toolkit.Subprocess
+
+### PROC-9 - Confirm the child guard of Linux and macOS
+**P2 · platform**
+
+No Linux or macOS run has executed the watchdog of `PlatformChildProcessGuard.WithWatchdog`. Its script ran
+only under the POSIX shell of Git for Windows, where the start time of the child is read from `/proc/<pid>/stat`,
+compared before every check, and the signals of a terminal and a process group are ignored. The start time field of
+`/proc/<pid>/stat` on Linux, the `ps -o lstart=` output on macOS, whose resolution is a second, the signals that the
+host and the watchdog receive together under `kill -- -<pgid>`, and the kill of the tree on a system whose `pgrep`
+lists the children, are written against the documented behavior of those systems.
+
+Done when the `PosixChildProcessGuardTests` pass on the Linux leg and on macOS, and a drive on each shows the
+start time of one process stable across lookups, the watchdog alive after a hang-up, interrupt, terminate and quit
+signal to its group, and the child ended after the host is killed. The tests that need a Linux or macOS system are the
+ones with an `OSCondition` for them.
 
 ### PROC-1 - Descendant lifetime binding on POSIX
 **P4 · platform · trigger-gated**
