@@ -189,17 +189,6 @@ recovery capture already does, or by giving each path a capture generation along
 Done when the delta under the option compares timestamp and length for an entry without a fingerprint, and the default
 comparison is unchanged, covered by a test.
 
-### PROVIDER-38 - A document-scoped custom-request route for language packages
-**P3 · feature · trigger-gated**
-
-The document-request pipeline of the provider (`IDocumentRequestPipeline` with its
-`DocumentRequestDescriptor`) is internal, so a language package cannot send a server-specific document
-request, such as a vendor extension of its language server, through the provider. It gets the feature members
-the provider implements and nothing else. Expose a document-scoped custom-request route to language packages when
-one needs a server-specific request, designed with the per-feature providers rather than beside them.
-
-Done when a language package sends such a request through the route, covered by a test.
-
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **P4 · verification**
 

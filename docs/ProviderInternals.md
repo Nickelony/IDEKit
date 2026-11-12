@@ -24,6 +24,10 @@ and passes the call on.
   a `DocumentRequestDescriptor` and sends it through `DocumentRequestPipeline`. The pipeline ensures the
   connection, applies the capability gate, synchronizes the document, sends the request, and releases the
   temporary request lease.
+- A request that a language package defines for its server takes the same path. `SendDocumentRequestAsync` turns the
+  public `DocumentRequest<TResult>` into a descriptor over the raw `JsonElement` result and hands it to the pipeline,
+  so the gate, the synchronization, the lanes and the fallback policy are the ones of the built-in features. The
+  descriptor answers the fallback for a JSON `null` result, and the delegates of the request run as caller-supplied code.
 - The capability gate runs after the connection is ensured and before the document is synchronized, so an
   unsupported request is neither synchronized nor temporarily tracked. It cannot run before startup, because
   the negotiated capabilities exist only after the initialize handshake.

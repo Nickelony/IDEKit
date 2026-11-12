@@ -134,6 +134,11 @@ public sealed class PublicArgumentGuardTests
 		(
 			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/Completion/CompletionWindowOptions.cs: CompletionWindowOptions.Validate(parameterName)",
 			"The text only names the parameter in the exception that the method throws, and the exception accepts a null name."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider/Pipeline/DocumentRequest.cs: DocumentRequest..ctor(fallbackValue)",
+			"The fallback is the caller's answer when the request yields none, and a null is that answer when the result type is nullable."
 		)
 	);
 

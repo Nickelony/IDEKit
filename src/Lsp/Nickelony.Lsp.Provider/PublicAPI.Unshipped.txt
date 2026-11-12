@@ -347,3 +347,26 @@ static Nickelony.Lsp.Provider.ProtocolRangeConversion.TryGetTextPositionRange(Ni
 Nickelony.Lsp.Provider.ProtocolEditConversion
 Nickelony.Lsp.Provider.ProtocolPositionConversion
 Nickelony.Lsp.Provider.ProtocolRangeConversion
+Nickelony.Lsp.Provider.DocumentRequest<TResult>
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.<Clone>$() -> Nickelony.Lsp.Provider.DocumentRequest<TResult>!
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.BuildParameters.get -> System.Func<Nickelony.Lsp.Provider.RequestedDocument!, Nickelony.CodeKit.Text.TextPosition, object!>!
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.DocumentRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, string! method, System.Func<Nickelony.Lsp.Provider.RequestedDocument!, Nickelony.CodeKit.Text.TextPosition, object!>! buildParameters, System.Func<System.Text.Json.JsonElement, Nickelony.Lsp.Provider.RequestedDocument!, TResult>! parseResponse, TResult fallbackValue) -> void
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.DocumentText.get -> string!
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.Equals(Nickelony.Lsp.Provider.DocumentRequest<TResult>? other) -> bool
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.FallbackValue.get -> TResult
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.Method.get -> string!
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.Offset.get -> int?
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.Offset.init -> void
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.ParseResponse.get -> System.Func<System.Text.Json.JsonElement, Nickelony.Lsp.Provider.RequestedDocument!, TResult>!
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.SupportsRequest.get -> System.Func<Nickelony.Lsp.Client.NegotiatedServerCapabilities!, bool>?
+Nickelony.Lsp.Provider.DocumentRequest<TResult>.SupportsRequest.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProvider.SendDocumentRequestAsync<TResult>(Nickelony.Lsp.Provider.DocumentRequest<TResult>! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Lsp.Provider.RequestedDocument
+Nickelony.Lsp.Provider.RequestedDocument.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.Lsp.Provider.RequestedDocument.LineMap.get -> Nickelony.CodeKit.Text.TextLineMap!
+override Nickelony.Lsp.Provider.DocumentRequest<TResult>.Equals(object? obj) -> bool
+override Nickelony.Lsp.Provider.DocumentRequest<TResult>.GetHashCode() -> int
+override Nickelony.Lsp.Provider.DocumentRequest<TResult>.ToString() -> string!
+static Nickelony.Lsp.Provider.DocumentRequest<TResult>.operator !=(Nickelony.Lsp.Provider.DocumentRequest<TResult>? left, Nickelony.Lsp.Provider.DocumentRequest<TResult>? right) -> bool
+static Nickelony.Lsp.Provider.DocumentRequest<TResult>.operator ==(Nickelony.Lsp.Provider.DocumentRequest<TResult>? left, Nickelony.Lsp.Provider.DocumentRequest<TResult>? right) -> bool

@@ -98,6 +98,12 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	/// </summary>
 	public Func<JsonElement, CancellationToken, Task<JsonElement>>? FoldingRangeHandler { get; set; }
 
+	/// <summary>
+	/// Answers a request of a method outside the standard set with the result of the handler registered for that method, which receives the
+	/// request parameters.
+	/// </summary>
+	public Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement>>> CustomRequestHandlers { get; } = new(StringComparer.Ordinal);
+
 	public JsonElement WorkspaceSymbolResponse { get; set; }
 	public JsonElement WorkspaceSymbolResolveResponse { get; set; }
 
@@ -550,6 +556,9 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 		if (method == "textDocument/signatureHelp" && SignatureHelpResponse.ValueKind != JsonValueKind.Undefined)
 			return DeserializeResponseAsync<TResult>(SignatureHelpResponse);
+
+		if (CustomRequestHandlers.TryGetValue(method, out Func<JsonElement, CancellationToken, Task<JsonElement>>? customHandler))
+			return AnswerWithHandlerAsync<TResult>(customHandler, parameters, cancellationToken);
 
 		throw new InvalidOperationException(
 			$"The fake language server client received an unconfigured request for '{method}'. Configure a response for it instead of relying on the silent default."

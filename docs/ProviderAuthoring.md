@@ -400,10 +400,36 @@ Every feature already has its slice in the framework: an internal provider such 
 `HoverProvider` sends the standard request, and a static parser beside it converts the response:
 a `{Feature}ResponseParser`, or the shared `WorkspaceEditParser`, `DiagnosticsParser` or
 `SemanticTokensDecoder` for the features that return those shapes. The provider is sealed and the request
-pipeline is internal, so a language package gets the features as they are and cannot send a request of its own
-through the provider.
+pipeline is internal, so a language package gets the features as they are.
 
-A feature the framework lacks is added to the framework as a slice of the same shape:
+A language package sends a request that only its server defines, such as a vendor extension about a document, through
+`LanguageServerFeatureProvider.SendDocumentRequestAsync`. The member takes a `DocumentRequest<TResult>`, which holds the
+document, the method, a delegate that builds the parameters, a delegate that parses the JSON result and the fallback value:
+
+```csharp
+var request = new DocumentRequest<int?>(
+    documentUri,
+    documentText,
+    "mylang/countStatements",
+    buildParameters: (document, _) => new { textDocument = new { uri = document.DocumentUri.ToString() } },
+    parseResponse: (result, _) => result.GetProperty("count").GetInt32(),
+    fallbackValue: null
+)
+{
+    SupportsRequest = capabilities => capabilities.ExecuteCommands.Contains("mylang/countStatements"),
+};
+
+int? count = await provider.SendDocumentRequestAsync(request, cancellationToken);
+```
+
+The request runs through the pipeline of the built-in requests: it starts a stopped server, runs the capability gate before
+it synchronizes the document, waits its turn on the document's lane, and runs under the request timeout and the restart
+policy. The answer is the fallback value when the gate declines, the server rejects the request, the connection fails or
+the result is JSON `null`. A delegate that throws propagates its exception, because the language package wrote it. A
+request about a position sets `Offset`, and `buildParameters` receives that position counted the way the server counts
+lines, together with the `RequestedDocument` whose `LineMap` converts the positions of the result to offsets.
+
+A standard feature the framework lacks is added to the framework as a slice of the same shape:
 
 1. A protocol payload family under `Nickelony.Lsp.Protocol` when the wire
    shape is not already modeled. Converters are tolerant by policy: malformed elements are
