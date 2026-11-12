@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Message types of the Language Server Protocol for .NET: request and response payloads, server capabilities and the tolerant JSON serialization a client and a server share.</Description>
+		<Description>Message types of the Language Server Protocol for .NET: request and response payloads and the tolerant JSON serialization a client and a server share.</Description>
 		<PackageTags>language-server;lsp;protocol;json;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 		<!-- CA1848 is not enforced: this package logs direct diagnostics through the ILogger extension methods (CONVENTIONS.md, rule L1). -->

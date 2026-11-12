@@ -846,8 +846,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		("CodeKit.LanguageFeatures: RenamePreviewChange", "scenario: A host lists the changes of a RenamePreviewDocument (DocumentViewsGuide)."),
 		("CodeKit.LanguageFeatures: RenamePreviewDocument", "scenario: A host lists the documents of a RenamePreview (DocumentViewsGuide)."),
-		("Lsp.Protocol: RenameProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
-		("Lsp.Protocol: FileOperationPatternPayload", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: FileOperationPatternPayload", "wire: A host reads the record in the filters of NegotiatedFileOperations."),
 
 		(
 			"Lsp.Provider.Abstractions: FileOperationTargetExtensions",
@@ -855,11 +854,7 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: CodeActionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
-		("Lsp.Protocol: DocumentLinkProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
-		("Lsp.Protocol: InlayHintProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: InlineCompletionInsertTextPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: CodeLensProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("CodeKit.LanguageFeatures.Wpf: LensActivatedEventArgs", "scenario: A host that wires the lens generator by hand reads the pressed lens from the LensActivated event (EditorLanguageFeaturesGuide)."),
 		("CodeKit.LanguageFeatures.Avalonia: LensActivatedEventArgs", "scenario: A host that wires the lens generator by hand reads the pressed lens from the LensActivated event (EditorLanguageFeaturesGuide)."),
 		("Lsp.Provider: HostApplication", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),
@@ -869,21 +864,11 @@ public sealed partial class PublicSurfaceGuardTests
 		("CodeKit.Text.Roslyn: RoslynTextConversion", "scenario: A host that runs Roslyn next to the text model converts its spans, changes and line positions (TextGuide)."),
 		("Lsp.Provider: DocumentRequest", "scenario: A language package sends a request that only its server defines, about one document, through the provider (ProviderAuthoring)."),
 		("Lsp.Provider: RequestedDocument", "scenario: A language package reads the document and the line map in the delegates of a request that only its server defines (ProviderAuthoring)."),
-		("Lsp.Protocol: CodeActionTriggerKind","wire: A host sets the trigger kind of the code-action context that it sends."),
 		("Lsp.Protocol: CodeDescriptionPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: CompletionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: DiagnosticRelatedInformationPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: DiagnosticTag", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: ExecuteCommandProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: OptionalVersionedTextDocumentIdentifier", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: SemanticTokensFullPayload", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
-		("Lsp.Protocol: SemanticTokensLegendPayload", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
-		("Lsp.Protocol: SemanticTokensProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
-		("Lsp.Protocol: SignatureHelpProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
-		("Lsp.Protocol: SupportedCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: TextDocumentSyncCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
-		("Lsp.Protocol: WorkspaceEditChangeAnnotationPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: WorkspaceSymbolProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it.")
+		("Lsp.Protocol: WorkspaceEditChangeAnnotationPayload", "wire: A host reads the wire record through a Client event or a request result.")
 	);
 }

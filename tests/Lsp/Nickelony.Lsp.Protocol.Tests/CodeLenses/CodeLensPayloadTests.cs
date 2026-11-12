@@ -58,23 +58,4 @@ public sealed class CodeLensPayloadTests
 		JsonElement element = JsonSerializer.SerializeToElement(new CodeLensParams(new TextDocumentIdentifier("file:///workspace/test.ext")));
 		Assert.AreEqual("file:///workspace/test.ext", element.GetProperty("textDocument").GetProperty("uri").GetString());
 	}
-
-	[TestMethod]
-	[DataRow("true", true, null)]
-	[DataRow("{}", true, null)]
-	[DataRow("""{ "resolveProvider": true }""", true, true)]
-	[DataRow("""{ "resolveProvider": false }""", true, false)]
-	[DataRow("null", false, null)]
-	public void CapabilityRead_ReportsSupportAndTheResolveFlag(string json, bool expectedSupport, bool? expectedResolveProvider)
-	{
-		CodeLensProviderCapability capability = WireJsonTestHelpers.Deserialize<CodeLensProviderCapability>(json);
-
-		Assert.AreEqual(expectedSupport, capability.IsSupported);
-		Assert.AreEqual(expectedResolveProvider, capability.ResolveProvider);
-
-		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>($$"""{ "codeLensProvider": {{json}}, "hoverProvider": true }""");
-
-		Assert.AreEqual(capability, capabilities.CodeLensProvider ?? default);
-		Assert.IsTrue(capabilities.HoverProvider?.IsSupported);
-	}
 }

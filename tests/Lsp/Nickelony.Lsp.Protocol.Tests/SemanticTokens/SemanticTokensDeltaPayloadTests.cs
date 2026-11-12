@@ -41,29 +41,6 @@ public sealed class SemanticTokensDeltaPayloadTests
 	}
 
 	[TestMethod]
-	public void SemanticTokensProviderCapability_ReadsTheDeltaFlagAndTheRangeRequest()
-	{
-		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>(
-			"""{ "semanticTokensProvider": { "legend": { "tokenTypes": [], "tokenModifiers": [] }, "full": { "delta": true }, "range": true } }"""
-		);
-
-		SemanticTokensProviderCapability provider = capabilities.SemanticTokensProvider!.Value;
-
-		Assert.IsTrue(provider.Full!.Value.IsSupported);
-		Assert.IsTrue(provider.Full.Value.Delta);
-		Assert.IsTrue(provider.Range!.Value.IsSupported);
-	}
-
-	[TestMethod]
-	public void SemanticTokensFullPayload_AsABoolean_HasNoDelta()
-	{
-		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "semanticTokensProvider": { "full": true } }""");
-
-		Assert.IsFalse(capabilities.SemanticTokensProvider!.Value.Full!.Value.Delta);
-		Assert.IsNull(capabilities.SemanticTokensProvider.Value.Range);
-	}
-
-	[TestMethod]
 	public void RequestParams_WriteTheDocumentAndTheirOwnMembers()
 	{
 		var document = new TextDocumentIdentifier("file:///a.lua");

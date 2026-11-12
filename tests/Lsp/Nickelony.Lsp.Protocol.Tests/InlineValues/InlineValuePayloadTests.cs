@@ -75,18 +75,4 @@ public sealed class InlineValuePayloadTests
 		Assert.IsFalse(document.RootElement.TryGetProperty("caseSensitiveLookup", out _));
 		Assert.IsFalse(document.RootElement.TryGetProperty("expression", out _));
 	}
-
-	[TestMethod]
-	[DataRow("true", true, DisplayName = "A boolean true")]
-	[DataRow("false", false, DisplayName = "A boolean false")]
-	[DataRow("{}", true, DisplayName = "An empty options object")]
-	[DataRow("""{ "documentSelector": null }""", true, DisplayName = "Registration options")]
-	[DataRow("null", false, DisplayName = "A JSON null")]
-	public void ServerCapabilities_ReadTheInlineValueProviderAsABooleanOrAnObject(string json, bool expected)
-	{
-		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>($$"""{ "inlineValueProvider": {{json}}, "hoverProvider": true }""");
-
-		Assert.AreEqual(expected, capabilities.InlineValueProvider?.IsSupported ?? false);
-		Assert.IsTrue(capabilities.HoverProvider?.IsSupported);
-	}
 }

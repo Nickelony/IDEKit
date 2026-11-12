@@ -68,16 +68,4 @@ public sealed class WorkspaceDiagnosticPayloadTests
 		WorkspaceDiagnosticReportPayload report = WireJsonTestHelpers.Deserialize<WorkspaceDiagnosticReportPayload>("""{ "items": [] }""");
 		Assert.IsEmpty(report.Items!);
 	}
-
-	[TestMethod]
-	public void DiagnosticProviderCapability_ReadsWorkspaceDiagnosticsOnlyWhenTheOptionIsTrue()
-	{
-		ServerCapabilities on = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "diagnosticProvider": { "workspaceDiagnostics": true } }""");
-		ServerCapabilities off = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "diagnosticProvider": { "workspaceDiagnostics": false } }""");
-		ServerCapabilities odd = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "diagnosticProvider": { "workspaceDiagnostics": "yes" } }""");
-
-		Assert.IsTrue(on.DiagnosticProvider!.Value.WorkspaceDiagnostics);
-		Assert.IsFalse(off.DiagnosticProvider!.Value.WorkspaceDiagnostics);
-		Assert.IsFalse(odd.DiagnosticProvider!.Value.WorkspaceDiagnostics);
-	}
 }

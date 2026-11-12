@@ -79,18 +79,4 @@ public sealed class DocumentColorPayloadTests
 		Assert.AreEqual("rgb(255, 0, 0)", presentations[1].TextEdit!.Value.NewText);
 		Assert.AreEqual("-- \n", Assert.ContainsSingle(presentations[1].AdditionalTextEdits!).NewText);
 	}
-
-	[TestMethod]
-	[DataRow("true", true, DisplayName = "A boolean true")]
-	[DataRow("false", false, DisplayName = "A boolean false")]
-	[DataRow("{}", true, DisplayName = "An empty options object")]
-	[DataRow("""{ "workDoneProgress": true }""", true, DisplayName = "An options object")]
-	[DataRow("null", false, DisplayName = "A JSON null")]
-	public void ServerCapabilities_ReadTheColorProviderAsABooleanOrAnObject(string json, bool expected)
-	{
-		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>($$"""{ "colorProvider": {{json}}, "hoverProvider": true }""");
-
-		Assert.AreEqual(expected, capabilities.ColorProvider?.IsSupported ?? false);
-		Assert.IsTrue(capabilities.HoverProvider?.IsSupported);
-	}
 }

@@ -284,9 +284,8 @@ implement the same `Nickelony.CodeKit.LanguageFeatures` contracts an in-process 
 host's editor and VS Code. The protocol converters were built for reading, so a server that writes the messages needs a
 test of the written JSON of each message type first. Some writers produce shapes the specification does not allow:
 `HoverResponseJsonConverter` writes several fragments as an array of `MarkupContent` and an empty hover as `{}`
-without `contents`, `SignatureHelpProviderCapabilityJsonConverter` writes a boolean where the specification takes
-only an options object, and `ResolvableProviderCapabilityJsonConverter` writes a boolean that drops
-`resolveProvider`.
+without `contents`. The server capabilities that the client reads are internal to `Nickelony.Lsp.Client`, so the
+server package models the initialize result that it writes.
 
 Done when a provider written against the contracts answers both an in-process editor and an LSP client over stdio, and
 tests write each message type that the server sends and compare the JSON.

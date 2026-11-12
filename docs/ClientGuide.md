@@ -204,15 +204,17 @@ the `Nickelony.Lsp.Protocol` namespace. A host that drives a provider imports
 `Nickelony.Lsp.Client` only; protocol-level code, such as a custom request sent through
 `SendRequestAsync`, imports the wire namespace as well.
 
-The wire model is the contract between the client and
-the provider framework, and it is a package of its own, so code that reads or writes the same messages takes it
-without taking the client. The converters are internal: `LspSerialization` is the one public entry point, and it
-builds the serializer options that read and write the messages. The conventions:
+The wire model is the contract between the client and the provider framework, and it is a package of its own,
+so code that reads or writes the same messages takes it without taking the client. The converters are
+internal: `LspSerialization` is the one public entry point, and it builds the serializer options that read and
+write the messages. The server capabilities and the initialize response that the handshake reads are internal
+to `Nickelony.Lsp.Client`, because no host receives them: a host reads the negotiated result through
+`NegotiatedServerCapabilities`, and a new option of a feature never changes a public type. The conventions:
 
 - A wire type takes the specification's name as its stem and one suffix:
   - `<Feature>Params` names the parameters of a request or notification.
   - `<Feature>Response` names what a request returns when no other structure carries it.
-  - `...Capability` names the value of a `ServerCapabilities` member.
+  - `...Capability` names the value of a `ServerCapabilities` member, an internal type of the client.
   - `...Payload` names any other structure, including a part of a capability (`SemanticTokensLegendPayload`) and a
     structure that a request returns and another structure also carries.
 - Every enum, the identifier structures (`TextDocumentIdentifier`) and the specification's root names
@@ -239,7 +241,7 @@ builds the serializer options that read and write the messages. The conventions:
     (`PublishDiagnosticsParams.IsDegraded`).
   - A payload with many members, most of them optional, is a `sealed record` as well (`CompletionItemPayload`,
     `DiagnosticPayload`, `CodeActionPayload`, `DocumentSymbolPayload`), and so is a response root whose `null`
-    result the client reports as a failure instead of reading it as an empty value (`InitializeResponse`).
+    result the client reports as a failure instead of reading it as an empty value.
   - A `readonly record struct` whose every member is nullable by design may copy its collections in its
     constructor, because `default` (every member `null`) is the valid empty value: `WorkspaceEditPayload`.
   - A `sealed class` is a response root that a converter builds around a list or a few optional members
@@ -278,9 +280,7 @@ names no structure for the shape:
 | --- | --- | --- |
 | `CapabilityRegistrationParams`, `CapabilityUnregistrationParams`, `CapabilityRegistrationPayload`, `CapabilityUnregistrationPayload` | `RegistrationParams`, `UnregistrationParams`, `Registration`, `Unregistration` | the slice prefix makes the name readable alone |
 | `WorkspaceConfigurationParams`, `WorkspaceConfigurationItemPayload` | `ConfigurationParams`, `ConfigurationItem` | the slice prefix |
-| `InitializeResponse` | `InitializeResult` | `Response` is the suffix of what a request returns |
 | `EmptyParams` | `InitializedParams` | the `initialized` notification and the `shutdown` request carry an empty object, and the specification names a structure for the first only |
-| `SupportedCapability` | the `boolean | XOptions` members of `ServerCapabilities` | one record reads every provider that is advertised as a boolean or as an options object |
 | `CodeActionDisabledPayload` | the `disabled` member of `CodeAction` | the specification names no structure for it |
 | `WindowMessageParams` | `ShowMessageParams`, `LogMessageParams` | one record serves `window/showMessage` and `window/logMessage` |
 | `CompletionRangeTextEditPayload` | `TextEdit` | the completion item's classic edit; `TextEditPayload` is the plain edit |

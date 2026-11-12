@@ -81,23 +81,6 @@ public sealed class DynamicRegistrationPayloadTests
 	}
 
 	[TestMethod]
-	public void DiagnosticProviderCapability_ReadsTheBooleanAndTheOptionsForm()
-	{
-		ServerCapabilities plain = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "diagnosticProvider": true }""");
-
-		ServerCapabilities named = WireJsonTestHelpers.Deserialize<ServerCapabilities>(
-			"""{ "diagnosticProvider": { "identifier": "project", "interFileDependencies": true, "workspaceDiagnostics": true } }"""
-		);
-
-		ServerCapabilities off = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "diagnosticProvider": false }""");
-
-		Assert.AreEqual(new DiagnosticProviderCapability(IsSupported: true, Identifier: null), plain.DiagnosticProvider);
-		Assert.AreEqual(new DiagnosticProviderCapability(IsSupported: true, "project", WorkspaceDiagnostics: true), named.DiagnosticProvider);
-		Assert.IsFalse(plain.DiagnosticProvider!.Value.WorkspaceDiagnostics);
-		Assert.IsFalse(off.DiagnosticProvider!.Value.IsSupported);
-	}
-
-	[TestMethod]
 	public void DocumentDiagnosticParams_WritesTheIdentifierOnlyWhenItIsSet()
 	{
 		var document = new TextDocumentIdentifier("file:///a.lua");

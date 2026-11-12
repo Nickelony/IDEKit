@@ -34,7 +34,7 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
 
 ### Lsp (`Nickelony.Lsp.*`)
 
-- **Message types** - the request and response payloads, server capabilities and method names of the Language Server
+- **Message types** - the request and response payloads and method names of the Language Server
   Protocol, with the tolerant JSON serialization that a client and a later server share.
 - **Provider contract** - the interface a host codes against, with its capability snapshot and failure
   payloads, in `Nickelony.Lsp.Provider.Abstractions`, so a host takes it without the client.

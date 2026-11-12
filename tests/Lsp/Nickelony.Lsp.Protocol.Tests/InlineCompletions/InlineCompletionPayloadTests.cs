@@ -86,12 +86,4 @@ public sealed class InlineCompletionPayloadTests
 		Assert.AreEqual("""{"insertText":"x"}""", plain);
 		Assert.AreEqual("""{"insertText":{"kind":"snippet","value":"x$0"}}""", snippet);
 	}
-
-	[TestMethod]
-	public void ServerCapabilities_ReadsTheProviderAsABooleanOrAnOptionsObject()
-	{
-		Assert.IsTrue(WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "inlineCompletionProvider": true }""")!.InlineCompletionProvider?.IsSupported);
-		Assert.IsTrue(WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "inlineCompletionProvider": { "workDoneProgress": false } }""")!.InlineCompletionProvider?.IsSupported);
-		Assert.IsNull(WireJsonTestHelpers.Deserialize<ServerCapabilities>("{}")!.InlineCompletionProvider);
-	}
 }

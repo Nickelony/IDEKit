@@ -31,18 +31,4 @@ public sealed class LinkedEditingRangesPayloadTests
 		Assert.IsNull(payload.Ranges);
 		Assert.IsNull(payload.WordPattern);
 	}
-
-	[TestMethod]
-	[DataRow("true", true, DisplayName = "A boolean true")]
-	[DataRow("false", false, DisplayName = "A boolean false")]
-	[DataRow("{}", true, DisplayName = "An empty options object")]
-	[DataRow("""{ "documentSelector": null }""", true, DisplayName = "Registration options")]
-	[DataRow("null", false, DisplayName = "A JSON null")]
-	public void ServerCapabilities_ReadTheLinkedEditingRangeProviderAsABooleanOrAnObject(string json, bool expected)
-	{
-		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>($$"""{ "linkedEditingRangeProvider": {{json}}, "hoverProvider": true }""");
-
-		Assert.AreEqual(expected, capabilities.LinkedEditingRangeProvider?.IsSupported ?? false);
-		Assert.IsTrue(capabilities.HoverProvider?.IsSupported);
-	}
 }

@@ -77,6 +77,11 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
+			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Rename/IRenameProvider.cs: IRenameProvider.PrepareRenameAsync",
+			"A member of a public interface is public without the keyword, and the default implementation rejects a null request as every implementer does."
+		),
+
+		(
 			"src/Lsp/Nickelony.Lsp.Client/LanguageServerClient.cs: LanguageServerClient..ctor",
 			"A public constructor chains to this one, so the arguments are checked here."
 		),

@@ -29,15 +29,6 @@ public sealed class ProtocolCultureScenarioTests
 			"""{"token":"-123456789012","value":{"kind":"report","message":"m","percentage":99}}"""
 		),
 
-		new(
-			"TextDocumentSyncCapability",
-
-			static () =>
-				RoundTrip<TextDocumentSyncCapability>("2") + "|" + RoundTrip<TextDocumentSyncCapability>("""{"openClose":true,"change":1}"""),
-
-			"""2|{"change":1,"openClose":true}"""
-		),
-
 		new("CompletionResponse", static () => RoundTrip<CompletionResponse>(CompletionJson), CompletionJson),
 
 		new(

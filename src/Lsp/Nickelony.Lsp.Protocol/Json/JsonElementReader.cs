@@ -57,7 +57,7 @@ public static class JsonElementReader
 	/// <param name="element">The payload element to read from.</param>
 	/// <param name="propertyName">The property name to read.</param>
 	/// <returns>The boolean value, or <see langword="null"/> when the property is absent or is not a JSON boolean.</returns>
-	internal static bool? GetBoolean(JsonElement element, string propertyName)
+	public static bool? GetBoolean(JsonElement element, string propertyName)
 	{
 		return
 			TryGetProperty(element, propertyName, out JsonElement propertyElement)
