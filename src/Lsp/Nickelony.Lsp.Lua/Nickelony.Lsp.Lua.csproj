@@ -13,7 +13,6 @@
 		<ProjectReference Include="..\Nickelony.Lsp.Client\Nickelony.Lsp.Client.csproj" />
 		<ProjectReference Include="..\Nickelony.Lsp.Provider\Nickelony.Lsp.Provider.csproj" />
 		<ProjectReference Include="..\..\CodeKit\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
-		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.FileWatching\Nickelony.Toolkit.FileWatching.csproj" />
 	</ItemGroup>
 </Project>
