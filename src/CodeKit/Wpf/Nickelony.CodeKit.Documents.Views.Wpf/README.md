@@ -16,6 +16,7 @@ dotnet add package Nickelony.CodeKit.Documents.Views.Wpf --prerelease
 
 ```csharp
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Wpf;
 
 // The host supplies the editor, the coordinator of its document store and the path of the file.
