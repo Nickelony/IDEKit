@@ -7,8 +7,8 @@ namespace Nickelony.Lsp.Protocol;
 /// Converts the semantic tokens full capability, whose wire shape is a boolean or an object carrying an optional <c>delta</c> flag.
 /// </summary>
 /// <remarks>
-/// The object form only signals that full requests are supported; delta refreshes are never requested. Any non-boolean, non-object JSON kind counts
-/// as not supported.
+/// The object form signals that full requests are supported, and its <c>delta</c> flag whether the server also answers delta requests. Any
+/// non-boolean, non-object JSON kind counts as not supported.
 /// </remarks>
 internal sealed class SemanticTokensFullPayloadJsonConverter : JsonConverter<SemanticTokensFullPayload>
 {

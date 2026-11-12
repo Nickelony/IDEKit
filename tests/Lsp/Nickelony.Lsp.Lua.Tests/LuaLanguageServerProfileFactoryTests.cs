@@ -87,14 +87,14 @@ public sealed class LuaLanguageServerProfileFactoryTests
 	{
 		JsonElement options = JsonSerializer.SerializeToElement(LuaLanguageServerProfileFactory.Create().Hooks.InitializationOptionsFactory());
 
-		// A library cannot answer LuaLS's interactive prompts, so trust stays client-disabled; and the client cannot serve LuaLS's
-		// configuration-modification or document-reveal flows, so those flags stay disabled too (LuaLS falls back to its own configuration
-		// handling).
+		// A library cannot answer LuaLS's interactive prompts, so trust stays client-disabled; the client has no handler for the $/command
+		// configuration change, so that flag stays disabled too (LuaLS falls back to its own configuration handling); and the hover documentation
+		// links the Lua manual over http instead of through a command that only Visual Studio Code runs.
 		Assert.IsFalse(options.GetProperty("changeConfiguration").GetBoolean());
 		Assert.IsFalse(options.GetProperty("viewDocument").GetBoolean());
 		Assert.IsFalse(options.GetProperty("trustByClient").GetBoolean());
 
-		// Semantic tokens are consumed from full responses; range requests stay disabled.
+		// LuaLS then serves full semantic-token requests next to the range requests; with the option on it serves range alone.
 		Assert.IsFalse(options.GetProperty("useSemanticByRange").GetBoolean());
 	}
 

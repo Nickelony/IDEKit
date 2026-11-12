@@ -21,10 +21,12 @@ public static class LuaLanguageServerProfileFactory
 		),
 	};
 
-	// The initialization options are fixed. useSemanticByRange is false because the client implements full semantic-token requests only.
-	// changeConfiguration and viewDocument are false because the client cannot handle the $/command and window/showDocument flows they gate.
-	// trustByClient is false so LuaLS keeps its own plugin-trust checks instead of taking an assertion from a library that cannot present
-	// or answer a trust prompt.
+	// The initialization options are fixed. useSemanticByRange is false because LuaLS then serves full semantic-token requests next to range
+	// requests, and true leaves it with range alone, so a host that asks for no range would get no tokens. viewDocument is false because true
+	// makes LuaLS write the links of its hover documentation as command: links that only the Visual Studio Code extension runs, and false
+	// links the Lua manual over http. changeConfiguration is false because the client has no handler for the $/command notification that
+	// LuaLS then sends to change the configuration. trustByClient is false so LuaLS keeps its own plugin-trust checks instead of taking an
+	// assertion from a library that cannot present or answer a trust prompt.
 	private static readonly object s_initializationOptions = new
 	{
 		changeConfiguration = false,

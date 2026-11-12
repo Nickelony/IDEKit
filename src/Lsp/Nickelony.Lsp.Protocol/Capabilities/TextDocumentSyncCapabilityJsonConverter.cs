@@ -5,8 +5,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Converts the LSP text-document sync capability from either numeric or object form.</summary>
 /// <remarks>
-/// Reading keeps the <c>change</c> kind, the <c>openClose</c> flag and the <c>save</c> option; the other members
-/// of the object form (<c>willSave</c>, <c>willSaveWaitUntil</c>) are not retained. An unrecognized numeric kind (or a missing <c>change</c> member)
+/// Reading keeps the <c>change</c> kind, the <c>openClose</c> flag, the <c>save</c> option and the <c>willSave</c> and <c>willSaveWaitUntil</c>
+/// flags of the object form. An unrecognized numeric kind (or a missing <c>change</c> member)
 /// maps to <see cref="TextDocumentSyncKind.None"/>, and so does a value of any other shape, which also reads as asking for neither the open
 /// nor the close. The number form of a kind that synchronizes documents asks for the open and the close and for the save without the text,
 /// as vscode-languageclient reads it, and the number form of <see cref="TextDocumentSyncKind.None"/> asks for none of them. Writing emits the kind

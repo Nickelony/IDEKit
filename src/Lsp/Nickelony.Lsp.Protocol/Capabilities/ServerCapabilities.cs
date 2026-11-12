@@ -107,17 +107,13 @@ public sealed record ServerCapabilities
 	[JsonPropertyName("semanticTokensProvider")]
 	public SemanticTokensProviderCapability? SemanticTokensProvider { get; init; }
 
-	/// <summary>The pull-diagnostics provider capability.</summary>
-	/// <remarks>
-	/// Only the presence is modeled; the object's inner fields are not.
-	/// </remarks>
 	[JsonPropertyName("diagnosticProvider")]
 	public DiagnosticProviderCapability? DiagnosticProvider { get; init; }
 
-	/// <summary>The position encoding the server selected for this session, when it advertised one.</summary>
 	[JsonPropertyName("workspace")]
 	public WorkspaceCapability? Workspace { get; init; }
 
+	/// <summary>The position encoding the server selected for this session, when it advertised one.</summary>
 	[JsonPropertyName("positionEncoding")]
 	public string? PositionEncoding { get; init; }
 }
