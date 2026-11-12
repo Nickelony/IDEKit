@@ -203,5 +203,5 @@ public sealed class CommandMcpServerProgressTests
 	}
 
 	private static CommandMcpApprovalGate CreateGate(RecordingApprovalCallback callback, TimeSpan noticeInterval) =>
-		new(options: callback.Options(TimeSpan.FromSeconds(30)), logger: Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, cancellationToken: CancellationToken.None, noticeInterval);
+		new(options: callback.Options(TimeSpan.FromSeconds(30)), logger: Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, turn: new SemaphoreSlim(1, 1), cancellationToken: CancellationToken.None, noticeInterval: noticeInterval);
 }

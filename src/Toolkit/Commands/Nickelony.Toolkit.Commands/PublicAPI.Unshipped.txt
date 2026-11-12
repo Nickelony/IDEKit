@@ -85,6 +85,7 @@ Nickelony.Toolkit.Commands.CommandRunner
 Nickelony.Toolkit.Commands.CommandRunner.CanRun(string! commandId) -> bool
 Nickelony.Toolkit.Commands.CommandRunner.Catalog.get -> Nickelony.Toolkit.Commands.ICommandCatalog!
 Nickelony.Toolkit.Commands.CommandRunner.CommandRunner(Nickelony.Toolkit.Commands.ICommandCatalog! catalog, Nickelony.Toolkit.Commands.CommandRunnerOptions? options = null) -> void
+Nickelony.Toolkit.Commands.CommandRunner.InvokeOnHandlerThreadAsync(System.Action! callback) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.Commands.CommandRunner.NotifyStateChanged(string? commandId = null) -> void
 Nickelony.Toolkit.Commands.CommandRunner.Ran -> System.EventHandler<Nickelony.Toolkit.Commands.RanEventArgs!>?
 Nickelony.Toolkit.Commands.CommandRunner.RunWithProgressAsync(Nickelony.Toolkit.Commands.CommandRunRequest! request, System.IProgress<Nickelony.Toolkit.Commands.CommandProgress!>! progress, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.CommandRunResult!>!

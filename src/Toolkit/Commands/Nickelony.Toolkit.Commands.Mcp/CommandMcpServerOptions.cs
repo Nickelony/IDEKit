@@ -68,9 +68,15 @@ public sealed record CommandMcpServerOptions
 	/// <remarks>
 	/// <para>
 	/// The bridge asks before <c>run_command</c> or <c>query_command</c> starts a command, never for <c>list_commands</c> or <c>describe_command</c>.
-	/// The callback returns <see langword="true"/> to allow the run and <see langword="false"/> to refuse it. It runs on a bridge thread,
-	/// so a host that shows a dialog marshals to its UI thread first. The token is canceled when the wait ends, when every call that waits
-	/// for the answer is canceled, and when the session ends.
+	/// The callback returns <see langword="true"/> to allow the run and <see langword="false"/> to refuse it. The token is canceled
+	/// when the wait ends, when every call that waits for the answer is canceled, and when the session ends.
+	/// </para>
+	/// <para>
+	/// The bridge calls it on the thread that runs the handlers of the runner (<see cref="CommandRunner.InvokeOnHandlerThreadAsync"/>),
+	/// before its first <see langword="await"/>, so it can show a dialog; a runner without a dispatcher has it called
+	/// on a bridge thread. It never runs twice at once: the sessions share one turn, so a second question waits for the dialog of the first,
+	/// for at most <see cref="ApprovalTimeout"/>, and then has the whole bound for its own answer. A callback that ignores its token and returns
+	/// after the bound keeps the turn until it returns.
 	/// </para>
 	/// <para>
 	/// An allowed command stays allowed for the rest of the session, so the person answers once for each command,

@@ -3,6 +3,56 @@ namespace Nickelony.Toolkit.Commands.Tests;
 public sealed partial class CommandRunnerTests
 {
 	[TestMethod]
+	public async Task InvokeOnHandlerThreadAsync_WithADispatcher_RunsTheCallbackOnItsThread()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });
+		int callbackThread = 0;
+
+		await Task.Run(() => runner.InvokeOnHandlerThreadAsync(() => callbackThread = Environment.CurrentManagedThreadId));
+
+		Assert.AreEqual(dispatcher.ThreadId, callbackThread);
+	}
+
+	[TestMethod]
+	public async Task InvokeOnHandlerThreadAsync_WithoutADispatcher_RunsTheCallbackOnTheCallingThread()
+	{
+		CommandRunner runner = CreateRunner(CommandRunnerOptions.Default);
+		int callbackThread = 0;
+
+		await runner.InvokeOnHandlerThreadAsync(() => callbackThread = Environment.CurrentManagedThreadId);
+
+		Assert.AreEqual(Environment.CurrentManagedThreadId, callbackThread);
+	}
+
+	[TestMethod]
+	public async Task InvokeOnHandlerThreadAsync_ACallbackThatThrows_FaultsTheTaskOnEitherPath()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+
+		CommandRunner with = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });
+		CommandRunner without = CreateRunner(CommandRunnerOptions.Default);
+
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => with.InvokeOnHandlerThreadAsync(() => throw new InvalidOperationException("with")));
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => without.InvokeOnHandlerThreadAsync(() => throw new InvalidOperationException("without")));
+		Assert.ThrowsExactly<ArgumentNullException>(() => without.InvokeOnHandlerThreadAsync(null!));
+	}
+
+	[TestMethod]
+	public async Task InvokeOnHandlerThreadAsync_ADispatcherThatRefusesWork_FaultsTheTaskAndNeverRunsTheCallback()
+	{
+		using var dispatcher = new FakeThreadDispatcher { RefusesWork = true };
+
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });
+		bool ran = false;
+
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => runner.InvokeOnHandlerThreadAsync(() => ran = true));
+
+		Assert.IsFalse(ran);
+	}
+
+	[TestMethod]
 	public async Task RunAsync_FromABackgroundThread_StartsTheHandlerOnTheDispatcherThread()
 	{
 		using var dispatcher = new FakeThreadDispatcher();

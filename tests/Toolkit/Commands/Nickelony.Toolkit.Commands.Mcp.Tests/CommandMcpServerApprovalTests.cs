@@ -115,11 +115,12 @@ public sealed class CommandMcpServerApprovalTests
 
 		await TestPolling.UntilAsync(() => probe.Single().Token.IsCancellationRequested, s_timeout);
 
-		probe.NeverAnswers = false;
+		// The first dialog never returned, so it still holds the turn and no second dialog opens over it.
 		CallToolResult retry = await client.CallAsync("run_command", Rotate);
 
-		Assert.AreNotEqual(true, retry.IsError);
-		Assert.HasCount(2, probe.Asks);
+		Assert.AreEqual(true, retry.IsError);
+		Assert.Contains("Nobody", retry.Text());
+		Assert.HasCount(1, probe.Asks);
 	}
 
 	[TestMethod]

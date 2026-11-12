@@ -34,6 +34,11 @@ internal enum CommandMcpApprovalOutcome
 /// The wait is bounded by <see cref="Task.WaitAsync(TimeSpan, CancellationToken)"/> and not by the token alone, because a callback that ignores
 /// its token must not hold a call for good.
 /// </para>
+/// <para>
+/// The callback runs on the dispatcher thread of the runner when the runner has one, because it shows a dialog, and it never runs
+/// twice at once: the sessions of a server share one turn, so the person sees one question at a time. The turn stays with a callback that the wait
+/// gave up on until that callback returns, so a dialog that ignored its token is not joined by a second one.
+/// </para>
 /// </remarks>
 internal sealed class CommandMcpApprovalGate
 {
@@ -43,20 +48,29 @@ internal sealed class CommandMcpApprovalGate
 	private readonly TimeSpan _noticeInterval;
 
 	private readonly CancellationToken _cancellationToken;
+	private readonly SemaphoreSlim _turn;
+	private readonly Func<Action, Task> _invokeOnHandlerThread;
 	private readonly ILogger _logger;
 	private readonly object _sync = new();
 	private readonly Dictionary<string, QuestionState> _asks = new(StringComparer.Ordinal);
 
 	/// <param name="options">The options of the server, which carry the callback and the bound.</param>
 	/// <param name="logger">The logger that records a fault of the callback.</param>
+	/// <param name="turn">The turn that every session of the server shares, so that one question is asked at a time.</param>
 	/// <param name="cancellationToken">A token that cancels every question when the session ends.</param>
+	/// <param name="invokeOnHandlerThread">
+	/// Runs an action on the thread of the handlers of the runner and completes after it ran, or <see langword="null"/> to call the callback
+	/// on a bridge thread.
+	/// </param>
 	/// <param name="noticeInterval">
 	/// How often a call that waits repeats its notice, or <see langword="null"/> for <see cref="DefaultNoticeInterval"/>.
 	/// </param>
 	internal CommandMcpApprovalGate(
 		CommandMcpServerOptions options,
 		ILogger logger,
+		SemaphoreSlim turn,
 		CancellationToken cancellationToken,
+		Func<Action, Task>? invokeOnHandlerThread = null,
 		TimeSpan? noticeInterval = null
 	)
 	{
@@ -65,6 +79,8 @@ internal sealed class CommandMcpApprovalGate
 		_approveAsync = options.ApproveAsync ?? ((_, _) => Task.FromResult(true));
 		_timeout = options.ApprovalTimeout;
 		_cancellationToken = cancellationToken;
+		_turn = turn;
+		_invokeOnHandlerThread = invokeOnHandlerThread ?? (static action => Task.Run(action));
 		_logger = logger;
 		_noticeInterval = noticeInterval ?? DefaultNoticeInterval;
 	}
@@ -161,7 +177,26 @@ internal sealed class CommandMcpApprovalGate
 
 		try
 		{
-			bool isAllowed = await _approveAsync(request, ask.Cancellation.Token).WaitAsync(_timeout, ask.Cancellation.Token).ConfigureAwait(false);
+			// A question waits for the one before it for at most the bound, and then has the whole bound for its own answer.
+			if (!await _turn.WaitAsync(_timeout, ask.Cancellation.Token).ConfigureAwait(false))
+				throw new TimeoutException();
+
+			Task<bool> callback = CallAsync(request, ask.Cancellation.Token);
+
+			// The turn goes back when the callback returns and not when the wait gives up on it, so a dialog that ignored its token stays alone.
+			_ = callback.ContinueWith(
+				continuationAction: task =>
+				{
+					_ = task.Exception;
+					_turn.Release();
+				},
+
+				cancellationToken: CancellationToken.None,
+				continuationOptions: TaskContinuationOptions.ExecuteSynchronously,
+				scheduler: TaskScheduler.Default
+			);
+
+			bool isAllowed = await callback.WaitAsync(_timeout, ask.Cancellation.Token).ConfigureAwait(false);
 			outcome = isAllowed ? CommandMcpApprovalOutcome.Allowed : CommandMcpApprovalOutcome.Denied;
 		}
 		catch (TimeoutException)
@@ -185,6 +220,16 @@ internal sealed class CommandMcpApprovalGate
 
 		ask.Answer.TrySetResult(outcome);
 		ask.Cancellation.Dispose();
+	}
+
+	// The host shows a dialog, so the callback starts on the thread of the runner's dispatcher, as the handlers of the runner do.
+	private async Task<bool> CallAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken)
+	{
+		var started = new TaskCompletionSource<Task<bool>>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		await _invokeOnHandlerThread(() => started.SetResult(_approveAsync(request, cancellationToken))).ConfigureAwait(false);
+
+		return await (await started.Task.ConfigureAwait(false)).ConfigureAwait(false);
 	}
 
 	private void Leave(string commandId, QuestionState ask)

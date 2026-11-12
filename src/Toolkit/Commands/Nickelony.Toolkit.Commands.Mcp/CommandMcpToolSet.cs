@@ -76,6 +76,14 @@ internal sealed class CommandMcpToolSet(
 
 	private readonly SemaphoreSlim _actionGate = new(1, 1);
 
+	/// <summary>Runs an action on the thread of the handlers of the runner, where the approval callback is called.</summary>
+	internal Task InvokeOnHandlerThreadAsync(Action callback) => runner.InvokeOnHandlerThreadAsync(callback);
+
+	/// <summary>
+	/// The turn that the sessions share so the person is asked one question at a time; a callback that is abandoned releases it late.
+	/// </summary>
+	internal SemaphoreSlim ApprovalTurn { get; } = new(1, 1);
+
 	/// <summary>Creates the definitions of the tools, which are the whole contract an agent reads.</summary>
 	private static IList<Tool> CreateTools()
 	{

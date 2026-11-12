@@ -29,6 +29,37 @@ public sealed class CommandRunner
 	/// <summary>The commands the runner can run, so a surface that lists them lists exactly what runs.</summary>
 	public ICommandCatalog Catalog { get; }
 
+	/// <summary>
+	/// Runs a callback on the thread that runs handlers, or on the calling thread when the runner has no dispatcher, and completes after it ran.
+	/// </summary>
+	/// <param name="callback">The callback to run.</param>
+	/// <returns>
+	/// A task that completes after the callback ran, or faults with its exception. A dispatcher that has shut down faults the task and never runs
+	/// the callback.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A component that asks the person something for a run, such as the approval of the agent bridge, calls its host through this method,
+	/// because the host shows a dialog on the thread of its handlers.
+	/// </remarks>
+	public Task InvokeOnHandlerThreadAsync(Action callback)
+	{
+		ArgumentNullException.ThrowIfNull(callback);
+
+		if (_options.Dispatcher is { } dispatcher)
+			return dispatcher.InvokeAsync(callback);
+
+		try
+		{
+			callback();
+			return Task.CompletedTask;
+		}
+		catch (Exception exception)
+		{
+			return Task.FromException(exception);
+		}
+	}
+
 	/// <summary>Raised once for every run whose command was found and whose arguments bound, immediately before its handler starts.</summary>
 	/// <remarks>
 	/// With a dispatcher the event is raised on its thread, in the same visit that starts the handler. A run that ends before its handler starts,

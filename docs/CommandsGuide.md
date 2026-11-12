@@ -767,9 +767,13 @@ The policy is fixed, so an agent can expect it:
 - **The server instructions name the policy** and the bound, so an agent waits for the person and does not retry
   at once.
 
-The callback runs on a bridge thread, so a host that shows a dialog marshals to its UI thread. It shows
-`ClientName` as the claim of the client and never as proof of who asks: the client chooses it, and the bridge only cuts
-it to one short line.
+The callback starts on the thread that runs the handlers of the runner (`CommandRunner.InvokeOnHandlerThreadAsync`),
+where a host shows its dialog; a runner without a dispatcher has it called on a bridge thread. It never runs twice
+at once, because the sessions share one turn. A question that arrives while a dialog is open waits for it for at
+most `ApprovalTimeout`, and then has the whole bound for its own answer. A dialog that ignores its token and closes
+late keeps the turn until it returns, so the person never sees two questions over each other. The callback shows
+`ClientName` as the claim of the client and never as proof of who asks: the client chooses it, and the bridge only
+cuts it to one short line.
 
 ### The editor commands
 

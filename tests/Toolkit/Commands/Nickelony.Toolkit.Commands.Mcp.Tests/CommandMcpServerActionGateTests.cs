@@ -146,8 +146,9 @@ public sealed class CommandMcpServerActionGateTests
 		};
 
 		var approvals = new CommandMcpApprovalGate(
-			CommandMcpServerOptions.Default,
-			Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance,
+			options: CommandMcpServerOptions.Default,
+			logger: Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance,
+			turn: new SemaphoreSlim(1, 1),
 			cancellationToken: CancellationToken.None
 		);
 

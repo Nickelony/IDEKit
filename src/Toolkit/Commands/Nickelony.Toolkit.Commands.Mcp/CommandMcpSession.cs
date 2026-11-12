@@ -33,7 +33,7 @@ internal sealed class CommandMcpSession(
 			scheduler: TaskScheduler.Default
 		);
 
-		var approvals = new CommandMcpApprovalGate(options, logger, cancellationToken: disconnected.Token);
+		var approvals = new CommandMcpApprovalGate(options, logger, turn: tools.ApprovalTurn, cancellationToken: disconnected.Token, invokeOnHandlerThread: tools.InvokeOnHandlerThreadAsync);
 
 		var server = McpServer.Create(transport, CreateOptions(approvals, disconnected.Token));
 

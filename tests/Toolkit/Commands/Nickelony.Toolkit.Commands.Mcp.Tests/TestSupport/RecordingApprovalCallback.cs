@@ -4,15 +4,29 @@ namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 internal sealed class RecordingApprovalCallback
 {
 	private readonly List<Ask> _asks = [];
+	private readonly Queue<TaskCompletionSource<bool>> _pending = new();
+
 	private TaskCompletionSource<bool> _held = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+	private int _running;
+	private int _maxRunning;
 
 	public Func<Ask, bool> Decide { get; set; } = _ => true;
 
 	/// <summary>Holds each question until <see cref="Answer"/>.</summary>
 	public bool Hold { get; set; }
 
+	/// <summary>Holds each question until <see cref="AnswerNext"/> answers it, in the order the questions arrived.</summary>
+	public bool HoldEach { get; set; }
+
 	/// <summary>Never answers and ignores the token, as a callback that lost its dialog does.</summary>
 	public bool NeverAnswers { get; set; }
+
+	/// <summary>Makes a held question ignore the token, as a dialog that stays open after the bridge gave up on it.</summary>
+	public bool IgnoresToken { get; set; }
+
+	/// <summary>The most callbacks that were running at one time.</summary>
+	public int MaxRunning => Volatile.Read(ref _maxRunning);
 
 	public IReadOnlyList<Ask> Asks
 	{
@@ -34,21 +48,63 @@ internal sealed class RecordingApprovalCallback
 
 	public void Answer(bool allow) => _held.SetResult(allow);
 
-	private async Task<bool> AskAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken)
+	/// <summary>Answers the question that has waited longest.</summary>
+	public void AnswerNext(bool allow)
 	{
-		var ask = new Ask(CommandId: request.Command.Id, Arguments: request.Arguments, ClientName: request.ClientName, Token: cancellationToken);
+		TaskCompletionSource<bool> next;
 
-		lock (_asks)
-			_asks.Add(ask);
+		lock (_pending)
+			next = _pending.Dequeue();
 
-		if (NeverAnswers)
-			await new TaskCompletionSource().Task;
-
-		if (Hold)
-			return await _held.Task.WaitAsync(cancellationToken);
-
-		return Decide(ask);
+		next.SetResult(allow);
 	}
 
-	public sealed record Ask(string CommandId, System.Text.Json.JsonElement? Arguments, string ClientName, CancellationToken Token);
+	private async Task<bool> AskAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken)
+	{
+		var ask = new Ask(
+			CommandId: request.Command.Id,
+			Arguments: request.Arguments,
+			ClientName: request.ClientName,
+			ThreadId: Environment.CurrentManagedThreadId,
+			Token: cancellationToken
+		);
+
+		int running = Interlocked.Increment(ref _running);
+
+		int seen;
+
+		do
+			seen = Volatile.Read(ref _maxRunning);
+		while (running > seen && Interlocked.CompareExchange(ref _maxRunning, running, seen) != seen);
+
+		try
+		{
+			lock (_asks)
+				_asks.Add(ask);
+
+			if (NeverAnswers)
+				await new TaskCompletionSource().Task;
+
+			if (HoldEach)
+			{
+				var own = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+				lock (_pending)
+					_pending.Enqueue(own);
+
+				return IgnoresToken ? await own.Task : await own.Task.WaitAsync(cancellationToken);
+			}
+
+			if (Hold)
+				return await _held.Task.WaitAsync(cancellationToken);
+
+			return Decide(ask);
+		}
+		finally
+		{
+			Interlocked.Decrement(ref _running);
+		}
+	}
+
+	public sealed record Ask(string CommandId, System.Text.Json.JsonElement? Arguments, string ClientName, int ThreadId, CancellationToken Token);
 }

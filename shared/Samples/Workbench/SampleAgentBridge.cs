@@ -56,7 +56,7 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 	/// that is canceled when the bridge stops waiting. The window sets it; until then, no agent runs a command.
 	/// </summary>
 	/// <remarks>
-	/// The bridge calls it on a thread of its own, so the window marshals to the UI thread before it shows a dialog.
+	/// The bridge calls it on the UI thread, where the runner starts its handlers, one question at a time.
 	/// </remarks>
 	internal Func<string, string, CancellationToken, Task<bool>> ApproveAsync { get; set; } = (_, _, _) => Task.FromResult(false);
 
