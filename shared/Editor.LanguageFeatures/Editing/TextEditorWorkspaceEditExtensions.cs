@@ -47,9 +47,12 @@ public static class TextEditorWorkspaceEditExtensions
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
 	/// <remarks>
-	/// The edits address the editor's current text, so a host rejects an edit that was computed for older
-	/// text before it applies it. One edit that ends before it starts, or two that overlap, change nothing. The caret, the selection and the scroll
-	/// position stay with the text around them, as they do when the document is formatted.
+	/// The edits address the editor's current text, so a host rejects an edit
+	/// that was computed for older text before it applies it. One edit that ends before it starts, or two that overlap, change nothing. The caret,
+	/// the selection and the scroll position stay with the text around them, as they do when the document is formatted. The call carries
+	/// out nothing else of the edit: the edits of other documents and the file operations are skipped, and several steps that name the document apply
+	/// as one batch over the current text, as the store applier plans them. A host that must carry out an edit as a whole, in the order of its steps,
+	/// uses that applier.
 	/// </remarks>
 	public static TextEditConversionOutcome ApplyDocumentEdits(
 		this TextEditor textEditor,

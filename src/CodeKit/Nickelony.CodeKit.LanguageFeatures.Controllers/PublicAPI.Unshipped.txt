@@ -662,7 +662,6 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.F
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.GetRange(int index) -> Nickelony.CodeKit.Text.TextRange
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.GetToken(int index) -> Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.SemanticTokenSet(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>! tokens, int textLength) -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.ToTokens() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>!
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions!
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.Changes.get -> Nickelony.CodeKit.Text.Editing.ChangeTracker?

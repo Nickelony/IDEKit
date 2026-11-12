@@ -28,6 +28,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 /// A row is as high as a text line and shows the text of its header line in the font of the editor, so the rows
 /// cover the first lines of the view exactly, also when a line is not a whole number of pixels high. The strip is opaque, because the text it covers
 /// must not show through: <c>Background</c> is the editor background by default, and a host that changes the editor background assigns it as well.
+/// An editor with no background gives the rows the system window color on WPF and white on Avalonia, which has no system window brush.
 /// </para>
 /// <para>
 /// The strip must be created and used on the thread that owns the text view. Its rows do not take keyboard focus.

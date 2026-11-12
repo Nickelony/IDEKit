@@ -16,8 +16,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 /// The controller asks once the text has stayed unchanged for the settle delay, and cancels the request in flight at the next edit or caret move.
 /// An answer that arrives after either is dropped, because its offsets and its caret describe text that is gone. A suggestion whose replaced
 /// text does not start with the text before the caret, and one that adds nothing the document does not hold, is left out, and an empty answer
-/// removes the suggestion on show. A request that fails keeps
-/// the suggestion on show and logs the failure, and an answer of <see langword="null"/> keeps it without a log entry.
+/// removes the suggestion on show. A request that fails keeps the suggestion on show and logs the failure, and an answer of
+/// <see langword="null"/> keeps it without a log entry.
 /// </para>
 /// <para>
 /// An edit that inserts, at the caret, text the suggestion continues with keeps the suggestion and shortens the shown text, so typing along

@@ -929,6 +929,25 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetItemsAsync_ASearchThatAsksAgainAfterTheLoad_ReportsTheFailureOfTheFirstAsk()
+	{
+		var failure = new InvalidOperationException("The server fell over while it loaded.");
+		var loading = new LoadingProvider { FirstAskFailure = failure };
+
+		List<Exception> faults = [];
+		WorkspaceSymbolQuickPickProvider provider = ProviderOver([loading], reportFault: faults.Add);
+
+		Task<IReadOnlyList<QuickPickItem>> search = ListAsync(provider, "Spawn", TestContext.CancellationToken);
+
+		await WaitUntilAsync(() => loading.WaitCount == 1).ConfigureAwait(false);
+
+		loading.EndLoading(Symbol(name: "SpawnWave", kind: DocumentSymbolKind.Method, path: InRoot("Program.cs"), line: 4));
+
+		Assert.AreSequenceEqual(["SpawnWave"], Labels(await search.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)));
+		Assert.AreSame(failure, Assert.ContainsSingle(faults));
+	}
+
+	[TestMethod]
 	public async Task GetItemsAsync_ASearchThatFindsSymbols_DoesNotWaitForTheLoad()
 	{
 		var loading = new LoadingProvider { Answer = [Symbol(name: "SpawnNow", kind: DocumentSymbolKind.Method, path: InRoot("Program.cs"), line: 1)] };
@@ -1021,6 +1040,9 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 			init => _answer = value;
 		}
 
+		// Thrown by the first ask only, as a server does that fails while it starts.
+		internal Exception? FirstAskFailure { get; init; }
+
 		internal int AskCount => Volatile.Read(ref _askCount);
 
 		internal int WaitCount => Volatile.Read(ref _waitCount);
@@ -1035,8 +1057,8 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 
 		public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(WorkspaceSymbolRequest request, CancellationToken cancellationToken = default)
 		{
-			Interlocked.Increment(ref _askCount);
-			return Task.FromResult(_answer);
+			int ask = Interlocked.Increment(ref _askCount);
+			return ask == 1 && FirstAskFailure is { } failure ? Task.FromException<IReadOnlyList<WorkspaceSymbol>>(failure) : Task.FromResult(_answer);
 		}
 
 		public Task WaitUntilLoadedAsync(CancellationToken cancellationToken = default)

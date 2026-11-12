@@ -97,7 +97,7 @@ public sealed class SemanticTokenSet
 	/// A token for each span, in push order. A token whose span did not move is the token that was pushed, and the others are copies with the range
 	/// of their span.
 	/// </returns>
-	public IReadOnlyList<SemanticToken> ToTokens()
+	internal IReadOnlyList<SemanticToken> ToTokens()
 	{
 		Entry[] ordered = _entries[.._count];
 

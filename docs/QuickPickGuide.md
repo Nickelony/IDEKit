@@ -601,7 +601,8 @@ callback of the files mode, whose doc names the threads it runs on.
   [`InterimInterval`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs),
   and zero lists each report. A provider that does not stream lists in its answer only.
 - **The failures.** A provider that throws costs its own symbols. After all providers answered, the failures of the
-  listing reach `reportFault` one after another, in the order of the providers, on the dispatcher thread.
+  listing reach `reportFault` one after another, in the order of the providers, on the dispatcher thread. A search that
+  waits for a load and asks again reports the failures of both asks, those of the first ask first.
 - **The cancellation.** Every request carries the token of the query, so a newer query cancels the requests of the
   older one.
 - **The rows.** A row shows the name of the symbol, and as the description the name of the symbol that contains it and

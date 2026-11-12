@@ -624,10 +624,11 @@ the lines. The model applies nothing; the applier below applies the edit once th
 
 Use the applier when the documents live in the store. A host with no store applies the edits that name one editor's
 document with `TextEditorWorkspaceEditExtensions.ApplyDocumentEdits` of the `Nickelony.CodeKit.LanguageFeatures.Wpf` and
-`Nickelony.CodeKit.LanguageFeatures.Avalonia` packages. That call edits the one editor directly, skips the edits of every other document and checks no store
-version, so the host rejects an edit that was computed for older text before it applies it. Only the applier plans
-every document of the edit against the store version, reaches the documents that no editor shows, and has every
-attached view follow the change.
+`Nickelony.CodeKit.LanguageFeatures.Avalonia` packages. That call edits the one editor directly, skips the edits of every
+other document and every file operation, applies several steps that name the document as one batch, and checks no store
+version, so the host rejects an edit that was computed for older text before it applies it. Only the applier plans every
+document of the edit against the store version, carries out the steps in order, reaches the documents that no editor
+shows, and has every attached view follow the change.
 
 The options open a document the store does not track; `CreateIfMissing = false` keeps an edit that names a missing
 file from opening it as a new empty document. An apply runs in four steps:
