@@ -591,6 +591,21 @@ row over several row heights, or to give the line a width that the block alone a
 
 Done when a row that is wider than the viewport has its whole text reachable, covered by a test on both engines.
 
+### EDITOR-162 - Rescan the brackets of an edit without reading the whole document
+**P3 · perf · measurement-gated**
+
+`BracketPairColorizer` copies `TextDocument.Text` and runs `BracketOperations.Scan` over all of it on each edit while pair
+coloring or match highlighting is on. `BracketScanBenchmarks` puts one scan at 2.4 ms and 513 KB for 197,000 characters and at
+11.9 ms and 2,049 KB for a megabyte, on the UI thread. The colorizer's `MaxTextLength` default of 200,000 bounds that cost; a
+host that raises it pays it per keystroke. The shape is to keep the token list with a checkpoint at the start of some lines
+whose scanner state is plain code (the state needs the open-bracket stack), rescan from the checkpoint before the first
+changed offset, and stop where the new state equals the old one at the same line, shifting the later tokens by the edit's
+length difference. `CommentScanner` is a `ref struct` over one span, so the checkpoint needs its state exposed.
+
+Done when an edit in the middle of a megabyte document costs time in proportion to the edited lines plus the later tokens'
+shift, covered by a test that compares the incremental tokens with `BracketOperations.Scan` after random edits, and
+`MaxTextLength` can rise without a per-keystroke cost that grows with the document.
+
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### INTEL-7 - Collection snapshot allocation policy

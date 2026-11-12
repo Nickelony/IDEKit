@@ -3,6 +3,7 @@ using Nickelony.CodeKit.Editor.Scanning;
 #if AVALONIAEDIT
 using Avalonia.Media;
 using AvaloniaEdit;
+using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Brackets;
 using Brush = Avalonia.Media.IBrush;
@@ -12,6 +13,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 #else
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Brackets;
 using Brush = System.Windows.Media.Brush;
@@ -211,6 +213,37 @@ public sealed class BracketPairColorizerTests
 			Assert.AreEqual(Brushes.Gray, GetPropertiesAt(editor, 2).BackgroundBrush);
 			Assert.AreEqual(Brushes.Gray, GetPropertiesAt(editor, 4).BackgroundBrush);
 		}
+	}
+
+	[TestMethod]
+	public void MatchHighlight_AfterTheDocumentIsSwapped_DropsTheHighlightOfTheOldOffsets()
+	{
+		(TextEditor editor, BracketPairColorizer colorizer, HostWindow window) = CreateHosted("(a)");
+
+		using (window)
+		using (colorizer)
+		{
+			colorizer.IsMatchHighlightEnabled = true;
+			editor.CaretOffset = 0;
+
+			Assert.AreEqual(Brushes.Gray, GetPropertiesAt(editor, 2).BackgroundBrush);
+
+			// The new text has an unmatched bracket at each offset that the old pair held.
+			editor.Document = new TextDocument("(b(c");
+
+			Assert.AreNotEqual(Brushes.Gray, GetPropertiesAt(editor, 0).BackgroundBrush);
+			Assert.AreNotEqual(Brushes.Gray, GetPropertiesAt(editor, 2).BackgroundBrush);
+		}
+	}
+
+	[TestMethod]
+	public void MaxTextLength_DefaultsToAValueThatKeepsEachKeystrokeCheap()
+	{
+		(TextEditor _, BracketPairColorizer colorizer, HostWindow window) = CreateHosted(string.Empty);
+
+		using (window)
+		using (colorizer)
+			Assert.AreEqual(200_000, colorizer.MaxTextLength);
 	}
 
 	[TestMethod]

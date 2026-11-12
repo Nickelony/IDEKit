@@ -72,7 +72,7 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 	private bool _isPairColoringEnabled;
 	private bool _isMatchHighlightEnabled;
 
-	private int _maxTextLength = 1_000_000;
+	private int _maxTextLength = 200_000;
 	private long _revision;
 	private bool _isDisposed;
 
@@ -126,6 +126,7 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 			_comments = value;
 			_revision++;
 
+			ResetShownTokens();
 			Redraw();
 		}
 	}
@@ -149,6 +150,7 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 			_pairs = [.. value];
 			_revision++;
 
+			ResetShownTokens();
 			Redraw();
 		}
 	}
@@ -206,6 +208,10 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 
 	/// <summary>The length of the longest document that is scanned, in UTF-16 code units; a longer document shows no bracket colors.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned length is negative.</exception>
+	/// <remarks>
+	/// The default is 200,000. Each edit rescans the whole document on the UI thread, and the scan costs time and memory in proportion to the length,
+	/// so a host that raises the bound accepts that cost on every keystroke.
+	/// </remarks>
 	public int MaxTextLength
 	{
 		get => _maxTextLength;
@@ -292,10 +298,23 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 			_textArea.TextView.Redraw();
 	}
 
+	/// <summary>
+	/// Forgets the brackets that were shown and the pair that was highlighted, which a new comment syntax or kind of bracket can change.
+	/// </summary>
+	private void ResetShownTokens()
+	{
+		_shownTokens = [];
+		UpdateHighlight();
+	}
+
 	private void HandleDocumentChanged(object? sender, EventArgs e)
 	{
 		AttachDocument(_textArea.Document);
+
 		_shownTokens = [];
+		_highlighted = null;
+
+		UpdateHighlight();
 		Redraw();
 	}
 
