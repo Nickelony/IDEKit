@@ -435,9 +435,10 @@ static Nickelony.Toolkit.KeyBindings.KeyStroke.TryParse(string? text, out Nickel
 static Nickelony.Toolkit.KeyBindings.KeyStroke.operator !=(Nickelony.Toolkit.KeyBindings.KeyStroke left, Nickelony.Toolkit.KeyBindings.KeyStroke right) -> bool
 static Nickelony.Toolkit.KeyBindings.KeyStroke.operator ==(Nickelony.Toolkit.KeyBindings.KeyStroke left, Nickelony.Toolkit.KeyBindings.KeyStroke right) -> bool
 static Nickelony.Toolkit.KeyBindings.KeyTextParser.Canonical.get -> Nickelony.Toolkit.KeyBindings.KeyTextParser!
-static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.Default.get -> Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile!
 static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.ForCurrentPlatform.get -> Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile!
+static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.Linux.get -> Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile!
 static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.MacOS.get -> Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile!
+static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.Windows.get -> Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile!
 static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.operator !=(Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile? left, Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile? right) -> bool
 static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.operator ==(Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile? left, Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile? right) -> bool
 virtual Nickelony.Toolkit.KeyBindings.KeyDisplayTextFormatter.GetKeyText(Nickelony.Toolkit.KeyBindings.KeyCode key) -> string!

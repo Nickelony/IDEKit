@@ -120,11 +120,11 @@ KeyBindingService service = await KeyBindingService.CreateAsync(
 	new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.ForCurrentPlatform) });
 ```
 
-`PrimaryModifierProfile.Default` names Control and `PrimaryModifierProfile.MacOS` names Meta. `Stroke` builds a
-`<primary>+<key>` stroke with any additional modifiers combined in. The `Windows`, `Linux` and `MacOS` presets of
-`KeyDisplayProfile` carry the display text of their platform, and its `Default` carries the canonical neutral labels.
+The `Windows` and `Linux` presets of `PrimaryModifierProfile` name Control and its `MacOS` preset names Meta. `Stroke`
+builds a `<primary>+<key>` stroke with any additional modifiers combined in. The `Windows`, `Linux` and `MacOS` presets
+of `KeyDisplayProfile` carry the display text of their platform, and its `Default` carries the canonical neutral labels.
 The presets carry no operating-system check, so the platform choice stays with the host: `ForCurrentPlatform` picks the
-preset of the running system, and a host that targets another platform names its preset.
+preset of the running system, and a host that targets another platform names its preset in both profiles.
 
 A binding that is not primary-relative is declared with an ordinary `KeyStroke` or `KeyChord`, so a genuine
 Control shortcut on macOS is expressed unambiguously.

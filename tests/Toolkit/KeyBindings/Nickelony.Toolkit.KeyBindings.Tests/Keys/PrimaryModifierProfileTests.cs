@@ -3,14 +3,18 @@ using Nickelony.Toolkit.KeyBindings.Testing;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Pins <see cref="PrimaryModifierProfile"/>: the default uses Control, the macOS preset uses Meta, the modifier is a single defined flag,
+/// Pins <see cref="PrimaryModifierProfile"/>: the Windows and Linux presets use Control, the macOS preset uses Meta, the modifier is a single defined flag,
 /// and <see cref="PrimaryModifierProfile.Stroke"/> resolves a primary-relative stroke that a host can declare as a catalog default.
 /// </summary>
 [TestClass]
 public sealed class PrimaryModifierProfileTests
 {
 	[TestMethod]
-	public void Default_UsesControl() => Assert.AreEqual(KeyModifiers.Control, PrimaryModifierProfile.Default.Modifier);
+	public void WindowsAndLinux_UseControl()
+	{
+		Assert.AreEqual(KeyModifiers.Control, PrimaryModifierProfile.Windows.Modifier);
+		Assert.AreEqual(KeyModifiers.Control, PrimaryModifierProfile.Linux.Modifier);
+	}
 
 	[TestMethod]
 	public void MacOS_UsesMeta() => Assert.AreEqual(KeyModifiers.Meta, PrimaryModifierProfile.MacOS.Modifier);
@@ -18,7 +22,11 @@ public sealed class PrimaryModifierProfileTests
 	[TestMethod]
 	public void ForCurrentPlatform_IsThePresetOfTheRunningOperatingSystem()
 	{
-		PrimaryModifierProfile expected = OperatingSystem.IsMacOS() ? PrimaryModifierProfile.MacOS : PrimaryModifierProfile.Default;
+		PrimaryModifierProfile expected =
+			OperatingSystem.IsMacOS() ? PrimaryModifierProfile.MacOS
+			: OperatingSystem.IsWindows() ? PrimaryModifierProfile.Windows
+			: PrimaryModifierProfile.Linux;
+
 		Assert.AreSame(expected, PrimaryModifierProfile.ForCurrentPlatform);
 	}
 
@@ -31,13 +39,13 @@ public sealed class PrimaryModifierProfileTests
 
 	[TestMethod]
 	public void Equals_ChangedModifier_IsNotEqual() =>
-		Assert.AreNotEqual(PrimaryModifierProfile.Default, PrimaryModifierProfile.Default with { Modifier = KeyModifiers.Meta });
+		Assert.AreNotEqual(PrimaryModifierProfile.Windows, PrimaryModifierProfile.Windows with { Modifier = KeyModifiers.Meta });
 
 	[TestMethod]
 	public void Equals_SameModifier_IsEqual()
 	{
 		Assert.AreEqual(new PrimaryModifierProfile { Modifier = KeyModifiers.Meta }, PrimaryModifierProfile.MacOS);
-		Assert.AreEqual(new PrimaryModifierProfile(), PrimaryModifierProfile.Default);
+		Assert.AreEqual(new PrimaryModifierProfile(), PrimaryModifierProfile.Windows);
 	}
 
 	[TestMethod]
@@ -58,21 +66,21 @@ public sealed class PrimaryModifierProfileTests
 
 	[TestMethod]
 	public void Stroke_AppliesThePrimaryModifier() =>
-		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), PrimaryModifierProfile.Default.Stroke(KeyCode.S));
+		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), PrimaryModifierProfile.Windows.Stroke(KeyCode.S));
 
 	[TestMethod]
 	public void Stroke_AdditionalModifiersAreCombinedWithThePrimaryModifier()
 	{
 		Assert.AreEqual(
 			new KeyStroke(KeyCode.S, KeyModifiers.Control | KeyModifiers.Shift),
-			PrimaryModifierProfile.Default.Stroke(KeyCode.S, KeyModifiers.Shift)
+			PrimaryModifierProfile.Windows.Stroke(KeyCode.S, KeyModifiers.Shift)
 		);
 	}
 
 	[TestMethod]
 	public void Stroke_ConvertsImplicitlyToAOneStrokeChord()
 	{
-		KeyChord chord = PrimaryModifierProfile.Default.Stroke(KeyCode.S);
+		KeyChord chord = PrimaryModifierProfile.Windows.Stroke(KeyCode.S);
 
 		Assert.AreEqual(1, chord.StrokeCount);
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), chord.Strokes[0]);
@@ -81,7 +89,7 @@ public sealed class PrimaryModifierProfileTests
 	[TestMethod]
 	public void Stroke_ChordsComposeFromPrimaryStrokes()
 	{
-		KeyChord chord = new(PrimaryModifierProfile.Default.Stroke(KeyCode.K), PrimaryModifierProfile.Default.Stroke(KeyCode.S));
+		KeyChord chord = new(PrimaryModifierProfile.Windows.Stroke(KeyCode.K), PrimaryModifierProfile.Windows.Stroke(KeyCode.S));
 
 		Assert.AreEqual(2, chord.StrokeCount);
 		Assert.AreEqual(new KeyStroke(KeyCode.K, KeyModifiers.Control), chord.Strokes[0]);
@@ -94,20 +102,20 @@ public sealed class PrimaryModifierProfileTests
 		var descriptor = new KeyBindingDescriptor(
 			TestCommand.Save,
 			KeyBindingRemappingPolicy.Remappable,
-			PrimaryModifierProfile.Default.Stroke(KeyCode.S)
+			PrimaryModifierProfile.Windows.Stroke(KeyCode.S)
 		);
 
 		Assert.AreEqual(new KeyChord(new KeyStroke(KeyCode.S, KeyModifiers.Control)), descriptor.DefaultBindings[0]);
 	}
 
 	[TestMethod]
-	public void Stroke_UndefinedKey_Throws() => Assert.ThrowsExactly<ArgumentException>(() => PrimaryModifierProfile.Default.Stroke(default));
+	public void Stroke_UndefinedKey_Throws() => Assert.ThrowsExactly<ArgumentException>(() => PrimaryModifierProfile.Windows.Stroke(default));
 
 	[TestMethod]
 	public void Stroke_AdditionalModifiersWithUndefinedBits_Throws()
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-			PrimaryModifierProfile.Default.Stroke(KeyCode.S, (KeyModifiers)16)
+			PrimaryModifierProfile.Windows.Stroke(KeyCode.S, (KeyModifiers)16)
 		);
 
 		// The diagnostic names the caller's parameter, not the internal KeyStroke constructor's.

@@ -9,14 +9,22 @@ public sealed record PrimaryModifierProfile
 {
 	private readonly KeyModifiers _modifier = KeyModifiers.Control;
 
-	/// <summary>The profile of Windows and Linux: Control is the primary modifier.</summary>
-	public static PrimaryModifierProfile Default { get; } = new();
+	/// <summary>The Windows preset: Control is the primary modifier.</summary>
+	public static PrimaryModifierProfile Windows { get; } = new();
+
+	/// <summary>The Linux preset: Control is the primary modifier.</summary>
+	public static PrimaryModifierProfile Linux { get; } = new();
 
 	/// <summary>The macOS preset: Meta (Command) is the primary modifier.</summary>
 	public static PrimaryModifierProfile MacOS { get; } = new() { Modifier = KeyModifiers.Meta };
 
-	/// <summary>The preset of the operating system the process runs on: <see cref="MacOS"/>, or <see cref="Default"/> for any other.</summary>
-	public static PrimaryModifierProfile ForCurrentPlatform => OperatingSystem.IsMacOS() ? MacOS : Default;
+	/// <summary>
+	/// The preset of the operating system the process runs on: <see cref="MacOS"/>, <see cref="Windows"/>, or <see cref="Linux"/> for any other.
+	/// </summary>
+	public static PrimaryModifierProfile ForCurrentPlatform =>
+		OperatingSystem.IsMacOS() ? MacOS
+		: OperatingSystem.IsWindows() ? Windows
+		: Linux;
 
 	/// <summary>The modifier a primary shortcut uses; defaults to Control.</summary>
 	/// <exception cref="ArgumentException">The assigned value is not exactly one defined modifier.</exception>

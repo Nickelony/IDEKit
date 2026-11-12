@@ -74,7 +74,7 @@ public sealed class CommandPaletteRecipeTests
 	{
 		List<string> ran = [];
 		CommandCatalog catalog = CreateCommands(ran);
-		KeyBindingService keyBindings = CreateKeyBindings(PrimaryModifierProfile.Default, KeyDisplayProfile.Windows);
+		KeyBindingService keyBindings = CreateKeyBindings(PrimaryModifierProfile.Windows, KeyDisplayProfile.Windows);
 
 		var provider = new CommandQuickPickProvider(
 			new CommandRunner(catalog),
