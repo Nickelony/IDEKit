@@ -1,6 +1,7 @@
 using System.IO;
 using Nickelony.Testing;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.FileSearch;
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -211,6 +212,36 @@ public sealed class SampleFindInFilesTests
 				Assert.AreEqual((2, 4), asked);
 				Assert.AreEqual(closedOriginal, File.ReadAllText(closedPath));
 				Assert.Contains("shout", workbench.LuaPane().Editor.Text);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task ReplaceInFiles_ASearchThatStoppedAtItsLimit_RefusesAndChangesNothing()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				// One match more than the default limit of a search, so the search stops before it has listed every match.
+				string path = Path.Combine(directory.Path, "many.txt");
+				string original = string.Concat(Enumerable.Repeat("x ", new FileSearchQuery("x").MaxMatches + 1));
+
+				File.WriteAllText(path, original);
+
+				CommandRunResult result = await workbench.Commands.Runner.RunAsync(
+					CommandRunRequest.Create(
+						SampleCommandIds.ReplaceInFiles,
+						new ReplaceInFilesArguments(new SampleSearchOptions("x", MatchCase: true), ReplacementText: "y", Include: ["many.txt"])
+					)
+				);
+
+				Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
+				Assert.Contains("stopped at its limit", result.Message ?? string.Empty);
+				Assert.AreEqual(original, File.ReadAllText(path));
 			}
 		);
 	}

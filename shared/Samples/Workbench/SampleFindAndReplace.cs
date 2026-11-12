@@ -155,8 +155,9 @@ internal sealed class SampleFindAndReplace
 	/// in its editor as one undo step and stays unsaved, and a file no tab shows is saved.
 	/// </summary>
 	/// <remarks>
-	/// A run that passes neither the search nor the replacement takes both from the find bar and asks first, because a person starts it from a menu;
-	/// a run that passes either was approved with the command, as the agent bridge asks.
+	/// A run that passes neither the search nor the replacement takes both from the find bar and asks first, because a person starts
+	/// it from a menu; a run that passes either was approved with the command, as the agent bridge asks. A search that stopped at one of its limits
+	/// refuses the replacement, because the files it did not reach would stay as they were.
 	/// </remarks>
 	internal async Task<ReplacedInFiles> ReplaceInFilesAsync(ReplaceInFilesArguments arguments)
 	{
@@ -171,6 +172,15 @@ internal sealed class SampleFindAndReplace
 			found.Add(file);
 
 		FileSearchResult result = await handle.Completion;
+
+		// A search that stopped at a limit lists only the files it reached, so a replacement over them would leave the others as they were
+		// while the confirmation and the report count the files found.
+		if (result.Truncated)
+		{
+			throw new CommandUnavailableException(
+				$"The search for '{search.FindText}' stopped at its limit of {query.MaxMatches} matches or {query.MaxMatchedFiles} files, so a replacement would miss files. Narrow the search with include globs."
+			);
+		}
 
 		FileSearchFileResult[] files = [.. found.OrderBy(file => file.Path, StringComparer.Ordinal)];
 		int matches = files.Sum(file => file.Matches.Count);
