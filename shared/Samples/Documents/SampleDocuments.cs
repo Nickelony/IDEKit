@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Reloading;
@@ -44,12 +45,14 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <param name="ignoredFolderPath">
 	/// The normalized folder whose changes <see cref="Reloader"/> leaves out, or <see langword="null"/> for none.
 	/// </param>
+	/// <param name="logger">Receives what the watchers of <see cref="Reloader"/> log, or <see langword="null"/> to log nothing.</param>
 	internal SampleDocuments(
 		string trashRoot,
 		IUiDispatcher dispatcher,
 		Action<Action> runOnUiThread,
 		FileWatcherFactory? watcherFactory = null,
-		string? ignoredFolderPath = null
+		string? ignoredFolderPath = null,
+		ILogger? logger = null
 	)
 	{
 		_trash = new TrashDocumentFileSystem(new LocalDocumentFileSystem(Identity), trashRoot);
@@ -74,7 +77,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			reportReloaded: ReportReloadedAsync
 		);
 
-		Reloader = new SampleFileReloader(documents: _store, hooks: ObserveReloads(hooks), ReportAsync, watcherFactory, ignoredFolderPath);
+		Reloader = new SampleFileReloader(documents: _store, hooks: ObserveReloads(hooks), ReportAsync, watcherFactory, ignoredFolderPath, logger);
 		Reloader.FilesChanged += (_, _) => _runOnUiThread(() => FilesChanged?.Invoke(this, EventArgs.Empty));
 	}
 
@@ -209,7 +212,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>
 	/// Attaches a view of an editor to a document, so the coordinator keeps the two in step; one document takes any number of views.
 	/// </summary>
-	/// <param name="documentId">The path of the file, which the store opens when it does not track it yet, or the URI of an untitled document.</param>
+	/// <param name="documentId">
+	/// The path of the file, which the store opens when it does not track it yet, or the URI of an untitled document.
+	/// </param>
 	/// <param name="view">The view to attach.</param>
 	/// <remarks>
 	/// Call it on the UI thread.
@@ -350,9 +355,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// </summary>
 	/// <param name="documentId">The path or the untitled URI of the document to save.</param>
 	/// <param name="newPath">The file to write, which must not exist.</param>
-	/// <returns>
-	/// The save-as result, or <see langword="null"/> when a view held back its text or the document is not tracked.
-	/// </returns>
+	/// <returns>The save-as result, or <see langword="null"/> when a view held back its text or the document is not tracked.</returns>
 	/// <remarks>
 	/// Call it on the UI thread. An untitled document keeps its <see cref="DocumentKey"/>, so every view of it follows the file, and the new file
 	/// raises <see cref="FilesChanged"/>.
@@ -417,11 +420,11 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <returns>The number of documents the edit changed.</returns>
 	/// <exception cref="InvalidOperationException">The edit cannot be applied as asked, or the store refused a replacement.</exception>
 	/// <remarks>
-	/// The applier opens a document that no view shows and commits
-	/// each one the edit changed, so the edit does not leave a change nobody can see, and the sample then releases it, so the store does not keep its text.
-	/// A document that the coordinator reports a view of keeps its edited text unsaved. An edit with a plan issue, such as an invalid range or a view
-	/// that did not publish its text, changes nothing; a replacement that fails keeps the documents replaced before it. The file operations of an edit
-	/// run in order, and the first one that fails ends the edit and keeps the steps before it.
+	/// The applier opens a document that no view shows and commits each one the edit changed,
+	/// so the edit does not leave a change nobody can see, and the sample then releases it, so the store does not keep its text.
+	/// A document that the coordinator reports a view of keeps its edited text unsaved. An edit with a plan issue, such as an invalid range
+	/// or a view that did not publish its text, changes nothing; a replacement that fails keeps the documents replaced before it. The file operations
+	/// of an edit run in order, and the first one that fails ends the edit and keeps the steps before it.
 	/// </remarks>
 	internal async Task<int> ApplyEditAsync(WorkspaceEdit edit)
 	{

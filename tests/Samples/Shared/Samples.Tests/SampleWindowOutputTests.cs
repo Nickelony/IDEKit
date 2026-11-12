@@ -45,13 +45,14 @@ public sealed class SampleWindowOutputTests
 		await SampleTestHost.RunWindowAsync(
 			directory,
 
-			window =>
+			async window =>
 			{
+				const string Line = "error: The language server stopped (InvalidOperationException: the server is gone)";
+
 				window.Workbench.Logger.LogError(new InvalidOperationException("the server is gone"), "The language server stopped");
 
-				Assert.Contains("error: The language server stopped (InvalidOperationException: the server is gone)", window.OutputText!);
-
-				return Task.CompletedTask;
+				// A line logged on the UI thread is posted like any other, so it reaches the tab after the call returns.
+				await SampleTestHost.WaitUntilAsync(() => window.OutputText?.Contains(Line, StringComparison.Ordinal) == true, "The error did not reach the Output tab.");
 			}
 		);
 	}

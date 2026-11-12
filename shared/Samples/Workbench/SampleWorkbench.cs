@@ -28,16 +28,21 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 	private bool _isDisposed;
 
-	private SampleWorkbench(SampleFiles files, ILogger logger, SampleDocuments documents, UiDispatcher dispatcher, SampleSettings settings)
+	private SampleWorkbench(
+		SampleFiles files,
+		SampleStatusBar statusBar,
+		SampleOutputLog outputLog,
+		ILogger logger,
+		SampleDocuments documents,
+		UiDispatcher dispatcher,
+		SampleSettings settings
+	)
 	{
 		Files = files;
 		_documents = documents;
 
-		StatusBar = new SampleStatusBar();
-		OutputLog = new SampleOutputLog(StatusBar);
-
-		// What the libraries log reaches the person in the Output tab, and the logger of the host still receives it.
-		logger = new SampleOutputLogger(logger, OutputLog, dispatcher);
+		StatusBar = statusBar;
+		OutputLog = outputLog;
 		Logger = logger;
 
 		Panels = new SamplePanels(files.Root);
@@ -141,7 +146,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	/// <summary>The rows of the outline, problems, references and search results lists.</summary>
 	internal SamplePanels Panels { get; }
 
-	/// <summary>Holds the drag that starts in one list of the window for the others, so a drop can cross from the explorer to the asset bins.</summary>
+	/// <summary>
+	/// Holds the drag that starts in one list of the window for the others, so a drop can cross from the explorer to the asset bins.
+	/// </summary>
 	internal TreeListDragHub DragHub { get; }
 
 	/// <summary>The file tree of the sample folder, with the operations that change it.</summary>
@@ -199,7 +206,8 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	/// <param name="files">The files the editors show.</param>
 	/// <param name="options">The language servers to start, or <see langword="null"/> for none.</param>
 	/// <param name="logger">
-	/// Receives every entry the libraries log, or <see langword="null"/> to pass them nowhere; the warnings and errors reach the Output tab either way.
+	/// Receives every entry the libraries log, or <see langword="null"/> to pass them nowhere; the warnings and errors reach the Output tab
+	/// either way.
 	/// </param>
 	/// <remarks>
 	/// Call it on the UI thread.
@@ -219,18 +227,26 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		var dispatcher = UiDispatcher.FromCurrent();
 
+		// What the libraries log reaches the person in the Output tab, and the logger of the host still receives it. The document store takes the
+		// logger too, so what its file watchers log reaches the tab as well.
+		var statusBar = new SampleStatusBar();
+		var outputLog = new SampleOutputLog(statusBar);
+
+		logger = new SampleOutputLogger(logger, outputLog, dispatcher);
+
 		var documents = new SampleDocuments(
 			trashRoot: TrashRootOf(files),
 			dispatcher,
 			runOnUiThread: action => dispatcher.Post(action),
-			ignoredFolderPath: files.State.StateFolderPath
+			ignoredFolderPath: files.State.StateFolderPath,
+			logger: logger
 		);
 
 		SampleWorkbench workbench;
 
 		try
 		{
-			workbench = new SampleWorkbench(files, logger, documents, dispatcher, settings);
+			workbench = new SampleWorkbench(files, statusBar, outputLog, logger, documents, dispatcher, settings);
 		}
 		catch
 		{

@@ -1,4 +1,6 @@
 using System.IO;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Reloading;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
@@ -22,6 +24,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	private readonly Func<string, Task> _reportAsync;
 	private readonly FileWatcherFactory _watcherFactory;
 	private readonly string? _ignoredFolderPath;
+	private readonly ILogger _logger;
 	private readonly List<FileWatchSupervisor> _supervisors = [];
 	private readonly CancellationTokenSource _lifetime = new();
 
@@ -38,12 +41,14 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	/// The normalized folder whose changes neither reload a document nor raise <see cref="FilesChanged"/>, such as the folder that holds the state
 	/// of the watched folder, or <see langword="null"/> to react to every change.
 	/// </param>
+	/// <param name="logger">Receives what the watchers and the supervisor log, or <see langword="null"/> to log nothing.</param>
 	internal SampleFileReloader(
 		IDocumentReader documents,
 		FileReloadHooks<DocumentConflictResolutionMode?> hooks,
 		Func<string, Task> reportAsync,
 		FileWatcherFactory? watcherFactory = null,
-		string? ignoredFolderPath = null
+		string? ignoredFolderPath = null,
+		ILogger? logger = null
 	)
 	{
 		_reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(documents, hooks);
@@ -51,6 +56,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 		_reportAsync = reportAsync;
 		_watcherFactory = watcherFactory ?? CreateWatcher;
 		_ignoredFolderPath = ignoredFolderPath;
+		_logger = logger ?? NullLogger.Instance;
 	}
 
 	/// <summary>Raised on a background thread after each batch of changes the watcher saw.</summary>
@@ -87,7 +93,9 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 
 				ObserveBackgroundTask = (task, description) =>
 					_ = TaskFaultObserver.ObserveAsync(task, exception => _ = _reportAsync($"{description} failed: {exception.Message}")),
-			}
+			},
+
+			_logger
 		);
 
 		_supervisors.Add(supervisor);
@@ -120,12 +128,13 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 			dispatchAsync,
 			watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
 			onWatcherFailed,
-			pathComparison: _documents.Options.DocumentIdentity.FileDefault
+			pathComparison: _documents.Options.DocumentIdentity.FileDefault,
+			logger: _logger
 		);
 	}
 
 	private FileSnapshotTracker CreateTracker(string folder, IReadOnlyList<FileWatchSpecification> specifications) =>
-		new(folder, specifications, _documents.Options.DocumentIdentity.FileDefault);
+		new(rootFolderPath: folder, watchSpecifications: specifications, pathComparison: _documents.Options.DocumentIdentity.FileDefault, logger: _logger);
 
 	private Task DispatchAsync(FileWatchSupervisor supervisor, FileChangeBatch batch, CancellationToken cancellationToken)
 	{

@@ -5,8 +5,9 @@ namespace Nickelony.Samples;
 
 /// <summary>Writes the warnings and the errors that the libraries log to the Output tab, and passes every entry on to another logger.</summary>
 /// <remarks>
-/// A library logs from any thread, so the line reaches the tab on the UI thread, where the window reads it. A lower level is for the other
-/// logger alone, because the tab is read by a person and a trace line would bury what failed.
+/// A library logs from any thread, so the line reaches the tab on the UI thread, where the window reads it. Every line is posted, even one logged
+/// on the UI thread, so the lines reach the tab in the order they were logged. A lower level is for the other logger alone, because the tab is read
+/// by a person and a trace line would bury what failed.
 /// </remarks>
 internal sealed class SampleOutputLogger : ILogger
 {
@@ -39,9 +40,6 @@ internal sealed class SampleOutputLogger : ILogger
 		string detail = exception is null ? string.Empty : $" ({exception.GetType().Name}: {exception.Message})";
 		string line = $"{label}: {formatter(state, exception)}{detail}";
 
-		if (_dispatcher.CheckAccess())
-			_output.Append(line, reveal: false);
-		else
-			_dispatcher.Post(() => _output.Append(line, reveal: false));
+		_dispatcher.Post(() => _output.Append(line, reveal: false));
 	}
 }

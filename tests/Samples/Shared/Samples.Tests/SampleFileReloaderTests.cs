@@ -121,6 +121,31 @@ public sealed class SampleFileReloaderTests
 		});
 	}
 
+	[TestMethod]
+	[TestCategory(TestCategories.Integration)]
+	public async Task WatchFolder_WithALogger_PassesItToTheWatchers()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		var logger = new EntryLogger();
+
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var dispatcher = UiDispatcher.FromCurrent();
+
+			await using var documents = new SampleDocuments(
+				trashRoot: $"{directory.Path}.Trash",
+				dispatcher,
+				runOnUiThread: action => dispatcher.Post(action),
+				logger: logger
+			);
+
+			await documents.Reloader.WatchFolderAsync(directory.Path);
+
+			// The file watcher logs the start of each watch, so an entry shows the logger reached it.
+			Assert.IsTrue(logger.Messages.Any(message => message.Contains("Started file watcher", StringComparison.Ordinal)));
+		});
+	}
+
 	// The reloader can still hold the file open from the change before, and on Windows that refuses the write.
 	private static bool TryWrite(string path, string text)
 	{

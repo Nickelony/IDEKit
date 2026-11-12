@@ -333,6 +333,53 @@ public sealed class SampleQuickPickTests
 	}
 
 	[TestMethod]
+	public async Task OpenFiles_LeavesOutWhatTheGitIgnoreFilesOfTheFolderName()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		File.WriteAllText(Path.Combine(directory.Path, ".gitignore"), "ignored.txt");
+		File.WriteAllText(Path.Combine(directory.Path, "ignored.txt"), "x");
+		File.WriteAllText(Path.Combine(directory.Path, "listed.txt"), "x");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				await OpenFilesAsync(workbench);
+
+				string[] labels = LabelsOf(workbench);
+
+				Assert.Contains("listed.txt", labels);
+				Assert.DoesNotContain("ignored.txt", labels);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task OpenFiles_AFileWhoseTabWasClosedWithoutAnAccept_StaysInTheRecentlyOpenedGroup()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "lib", "util.lua"));
+
+				SamplePane opened = workbench.Tabs.Panes.Single(pane => pane.Title == "util.lua");
+
+				await workbench.Persister.CloseAsync(opened);
+				await OpenFilesAsync(workbench);
+
+				// No tab shows the file, and the quick pick never accepted it, so the host history is the only reason it is listed first.
+				Assert.AreSequenceEqual(["--recently opened--", "util.lua"], LabelsOf(workbench).Take(2));
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task OpenFiles_ListsTheOpenDocumentsFirstAndMarksTheOneWithUnsavedChanges()
 	{
 		using var directory = new TemporaryDirectory("sample-");

@@ -62,8 +62,17 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 	private static readonly Dictionary<string, ArgbColor> s_symbolColors = CreateSymbolColors();
 
+	private const int MaxClosedCount = 50;
+
 	private readonly Dictionary<string, IconImage> _icons = [];
 
+	// The files whose tab was closed, from the oldest to the newest, and the files the tabs showed when they last changed: the host remembers what
+	// the file list cannot see. The file list reads the history on the UI thread, where the tabs change.
+	private readonly List<string> _closed = [];
+
+	private string[] _shown = [];
+
+	private readonly SampleTabs _tabs;
 	private readonly FileQuickPickProvider _files;
 	private readonly CommandQuickPickProvider _commands;
 	private readonly ColorPresentationQuickPickProvider _colors = new();
@@ -76,7 +85,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 	/// <param name="runner">The runner that the command mode lists and runs the picked command through.</param>
 	/// <param name="keyBindings">The key bindings whose shortcuts the command mode shows.</param>
 	/// <param name="openFileAsync">Shows a file in a tab and reports a failure in the status line.</param>
-	/// <param name="logger">Receives the contained failures of the controller and of the file list.</param>
+	/// <param name="logger">Receives the contained failures of the controller and of the file list, and the diagnostics of its file watchers.</param>
 	/// <remarks>
 	/// The controller belongs to the creating thread, which is the UI thread, and takes the synchronization context that the thread has.
 	/// </remarks>
@@ -92,12 +101,25 @@ internal sealed partial class SampleQuickPick : IDisposable
 	{
 		string root = LocalPath.Normalize(files.Root);
 
+		_tabs = tabs;
+		_tabs.TabsChanged += HandleTabsChanged;
+
+		// The list leaves out what the .gitignore files of the folder name, offers the files whose tab was closed as recently opened, and logs what
+		// its file watchers report.
 		_files = new FileQuickPickProvider(
 			rootPaths: [root],
 			pathComparison: SampleDocuments.PathComparison,
 			openFileAsync: (request, _) => OpenFileAsync(openFileAsync, tabs, request),
 			listOpenTabs: () => ListOpenEditors(tabs),
-			options: new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git", SampleFiles.StateFolderName] },
+
+			options: new FileQuickPickOptions
+			{
+				ExcludeGlobs = ["bin", "obj", ".git", SampleFiles.StateFolderName],
+				HonorGitIgnore = true,
+				GetHistoryPaths = GetClosedPaths,
+				Logger = logger,
+			},
+
 			reportFault: exception => LogContainedFailure(logger, exception)
 		);
 
@@ -216,11 +238,31 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 	public void Dispose()
 	{
+		_tabs.TabsChanged -= HandleTabsChanged;
+
 		// The file list stops first, so its background thread raises no more refreshes of a controller that is going away.
 		_files.Dispose();
 		_presenter?.Dispose();
 		Controller.Dispose();
 	}
+
+	private void HandleTabsChanged(object? sender, EventArgs e)
+	{
+		string[] shown = [.. _tabs.Panes.Select(pane => pane.FilePath)];
+
+		foreach (string path in _shown.Except(shown, SampleDocuments.PathComparer))
+		{
+			_closed.RemoveAll(known => SampleDocuments.PathComparer.Equals(known, path));
+			_closed.Add(path);
+
+			if (_closed.Count > MaxClosedCount)
+				_closed.RemoveAt(0);
+		}
+
+		_shown = shown;
+	}
+
+	private string[] GetClosedPaths() => [.. _closed];
 
 	// The file opens in a tab like one chosen in the explorer, and a line and column typed after its name place the caret, clamped to the file.
 	// A negative line counts from the end of the file. Ctrl+Enter opens the file in the second editor group, in the view that a split of the
