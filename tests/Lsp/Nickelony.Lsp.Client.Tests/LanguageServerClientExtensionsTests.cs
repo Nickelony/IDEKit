@@ -277,7 +277,7 @@ public sealed class LanguageServerClientExtensionsTests
 				"prepare rename",
 				LspMethodNames.PrepareRename,
 				new TextDocumentPositionParams(s_document, s_position),
-				(c, t) => c.PrepareRenameAsync(new TextDocumentPositionParams(s_document, s_position), t)
+				(c, t) => c.RequestPrepareRenameAsync(new TextDocumentPositionParams(s_document, s_position), t)
 			),
 
 			(

@@ -711,7 +711,7 @@ public static class LanguageServerClientExtensions
 	/// The range to rename, or <see langword="null"/> when the server answered with JSON <c>null</c>, which means no rename is valid there.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static Task<PrepareRenameResponse?> PrepareRenameAsync(
+	public static Task<PrepareRenameResponse?> RequestPrepareRenameAsync(
 		this ILanguageServerClient client,
 		TextDocumentPositionParams parameters,
 		CancellationToken cancellationToken

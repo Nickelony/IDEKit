@@ -31,7 +31,7 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 						ServerRequest.Create(
 							LspMethodNames.PrepareRename,
 							new TextDocumentPositionParams(textDocument, position),
-							LanguageServerClientExtensions.PrepareRenameAsync
+							LanguageServerClientExtensions.RequestPrepareRenameAsync
 						),
 
 					parseResponse: (response, document) => ParsePreparation(response, request, document),
