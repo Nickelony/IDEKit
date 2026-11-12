@@ -14,24 +14,38 @@ internal static class FileWatchFailureConversion
 	{
 		string root = failure.RootFolderPath;
 
-		(string code, string firstSentence) = failure.Code switch
+		string unavailableConsequence =
+			$"{providerDisplayName} language features will continue to work for documents synchronized through this provider, but external workspace changes may not be forwarded until the watcher is available again.";
+
+		(string code, string firstSentence, string consequence) = failure.Code switch
 		{
 			FileWatchFailureCodes.StartFailed => (
 				ProviderFailureCodes.FileWatchStartFailed,
-				$"The {providerDisplayName} workspace file watcher could not be started for the workspace root '{root}'."
+				$"The {providerDisplayName} workspace file watcher could not be started for the workspace root '{root}'.",
+				unavailableConsequence
 			),
 
 			FileWatchFailureCodes.RecoveryFailed => (
 				ProviderFailureCodes.FileWatchRecoveryFailed,
-				$"The {providerDisplayName} workspace file watcher encountered an internal error and automatic recovery failed for the workspace root '{root}'."
+				$"The {providerDisplayName} workspace file watcher encountered an internal error and automatic recovery failed for the workspace root '{root}'.",
+				unavailableConsequence
+			),
+
+			FileWatchFailureCodes.RootUnavailable => (
+				ProviderFailureCodes.FileWatchRootUnavailable,
+				$"The {providerDisplayName} workspace file watcher cannot watch the workspace root '{root}' because the folder does not exist.",
+				$"{providerDisplayName} language features will continue to work for documents synchronized through this provider, but external workspace changes are not forwarded until the folder exists again. The provider starts the watcher again by itself then."
+			),
+
+			FileWatchFailureCodes.ReconciliationFailed => (
+				ProviderFailureCodes.FileWatchReconciliationFailed,
+				$"The {providerDisplayName} workspace file watcher recovered for the workspace root '{root}', but the changes made while it was unavailable could not be forwarded to the server.",
+				$"{providerDisplayName} language features will continue to work for documents synchronized through this provider, but external workspace changes made during the outage may not have reached the server. The provider forwards them again with the next recovery or rescan of the root."
 			),
 
 			_ => throw new ArgumentOutOfRangeException(nameof(failure), failure.Code, "The failure code is not a known code."),
 		};
 
-		string message =
-			$"{firstSentence}\n\n{providerDisplayName} language features will continue to work for documents synchronized through this provider, but external workspace changes may not be forwarded until the watcher is available again.";
-
-		return new WorkspaceFileWatchFailure(code, message, workspaceRootDirectoryPath: root, exception: failure.Exception);
+		return new WorkspaceFileWatchFailure(code, message: $"{firstSentence}\n\n{consequence}", workspaceRootDirectoryPath: root, exception: failure.Exception);
 	}
 }

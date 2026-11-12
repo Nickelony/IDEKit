@@ -113,17 +113,18 @@ public sealed class FileWatchSupervisorRequestTests
 	[DataRow(-1)]
 	public void Constructor_WithANonPositiveRootRetryInterval_Throws(int seconds)
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			new FileWatchSupervisor(request: CreateRequest(), hooks: CreateHooks(), rootRetryInterval: TimeSpan.FromSeconds(seconds), timeProvider: TimeProvider.System, logger: null)
+		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			new FileWatchSupervisor(CreateRequest() with { RootRetryInterval = TimeSpan.FromSeconds(seconds) }, CreateHooks())
 		);
+
+		Assert.AreEqual("RootRetryInterval", exception.ParamName?.Split('.').Last(), "The guard names the member that is out of range.");
 	}
 
 	[TestMethod]
-	public void Constructor_WithARootRetryIntervalAndNoTimeProvider_Throws()
+	public void Constructor_WithARootRetryIntervalAndNoTimeProvider_UsesTheSystemClock()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new FileWatchSupervisor(request: CreateRequest(), hooks: CreateHooks(), rootRetryInterval: TimeSpan.FromSeconds(1), timeProvider: null!, logger: null)
-		);
+		using var supervisor = new FileWatchSupervisor(CreateRequest() with { RootRetryInterval = TimeSpan.FromSeconds(1), TimeProvider = null }, CreateHooks());
+		Assert.AreEqual(TestPaths.Root, supervisor.RootFolderPath);
 	}
 
 	[TestMethod]

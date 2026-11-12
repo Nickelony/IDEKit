@@ -112,11 +112,6 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.FileWatching/Supervision/FileWatchSupervisor.cs: FileWatchSupervisor..ctor",
-			"The public constructors chain to this one, so the arguments are checked here."
-		),
-
-		(
 			"src/Toolkit/Nickelony.Toolkit.FileWatching/Supervision/WatcherStartCoordinator.cs: WatcherStartCoordinator.Launch",
 			"The guard checks the result of a host-supplied factory, and the enclosing catch classifies the exception."
 		)

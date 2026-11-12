@@ -214,11 +214,14 @@ public sealed partial class FileWatchSupervisorTests
 		Directory.CreateDirectory(root);
 
 		using var supervisor = new FileWatchSupervisor(
-			request: new FileWatchSupervisorRequest(root, "Test", [new FileWatchSpecification("*.test", IncludeSubdirectories: true)]),
-			hooks,
-			rootRetryInterval: TimeSpan.FromMilliseconds(100),
-			timeProvider: TimeProvider.System,
-			logger: null
+			request: new FileWatchSupervisorRequest(
+				RootFolderPath: root,
+				DisplayName: "Test",
+				WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],
+				RootRetryInterval: TimeSpan.FromMilliseconds(100)
+			),
+
+			hooks
 		);
 
 		await supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);

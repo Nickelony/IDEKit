@@ -27,4 +27,16 @@ public static class ProviderFailureCodes
 
 	/// <summary>The workspace file watcher failed and the automatic restart did not recover it.</summary>
 	public const string FileWatchRecoveryFailed = "FileWatchRecoveryFailed";
+
+	/// <summary>A workspace root folder does not exist, so nothing can be watched there until it reappears.</summary>
+	/// <remarks>
+	/// The provider reports it once per root and starts the watcher again by itself when the folder reappears.
+	/// </remarks>
+	public const string FileWatchRootUnavailable = "FileWatchRootUnavailable";
+
+	/// <summary>The workspace changes missed while a watcher recovered could not be forwarded to the server.</summary>
+	/// <remarks>
+	/// The provider forwards them again with the next recovery or rescan of the root.
+	/// </remarks>
+	public const string FileWatchReconciliationFailed = "FileWatchReconciliationFailed";
 }

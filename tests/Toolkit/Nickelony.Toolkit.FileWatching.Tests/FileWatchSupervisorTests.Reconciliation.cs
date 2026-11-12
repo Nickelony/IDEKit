@@ -171,6 +171,123 @@ public sealed partial class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task HandleWatcherFailure_WhenEveryDispatchAttemptFaults_ReportsTheStaleViewOnce()
+	{
+		using var fixture = new TestHost();
+
+		string path = TestPaths.Script("changed.test");
+
+		StubFileWatcher failed = await StartWithChangedFileAsync(fixture, path).ConfigureAwait(false);
+
+		var dispatchFault = new IOException("The dispatch failed.");
+
+		fixture.OnDispatch = _ => Task.FromException(dispatchFault);
+
+		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
+
+		Task recovery = Assert.ContainsSingle(fixture.BackgroundTasks);
+
+		await TestPolling
+			.UntilAsync(
+				() =>
+				{
+					fixture.Time.Advance(TimeSpan.FromSeconds(5));
+					return recovery.IsCompleted;
+				},
+
+				TestPolling.DefaultTimeout
+			)
+			.ConfigureAwait(false);
+
+		FileWatchFailure failure = Assert.ContainsSingle(fixture.Failures);
+
+		Assert.AreEqual(FileWatchFailureCodes.ReconciliationFailed, failure.Code);
+		Assert.AreEqual(fixture.Root, failure.RootFolderPath);
+		Assert.AreSame(dispatchFault, failure.Exception);
+	}
+
+	[TestMethod]
+	public async Task RescanAsync_WhenItsDispatchFaults_ReportsNoFailureBecauseTheCallerGetsTheFault()
+	{
+		using var fixture = new TestHost();
+
+		string path = TestPaths.Script("changed.test");
+
+		await StartWithChangedFileAsync(fixture, path).ConfigureAwait(false);
+
+		fixture.OnDispatch = _ => Task.FromException(new IOException("The dispatch failed."));
+
+		await Assert.ThrowsAsync<IOException>(() => fixture.Supervisor.RescanAsync(TestContext.CancellationToken));
+
+		Assert.IsEmpty(fixture.Failures);
+	}
+
+	[TestMethod]
+	public async Task HandleWatcherFailure_WhenARescanTookTheDeltaDuringTheBackoff_DoesNotSendTheOlderBatchAgain()
+	{
+		using var fixture = new TestHost();
+
+		string path = TestPaths.Script("changed.test");
+
+		StubFileWatcher failed = await StartWithChangedFileAsync(fixture, path).ConfigureAwait(false);
+
+		// The first dispatch, the recovery's, faults; every later one succeeds.
+		fixture.OnDispatch = callIndex => callIndex == 0 ? Task.FromException(new IOException("The dispatch failed.")) : Task.CompletedTask;
+
+		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
+
+		await TestPolling.UntilAsync(() => fixture.Dispatches.Count > 0, TestPolling.DefaultTimeout).ConfigureAwait(false);
+
+		// While the recovery waits out its backoff, the file is deleted and a rescan takes over the delta and reports the deletion.
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry>();
+		fixture.Tracker.ExistingPaths.Remove(path);
+
+		await fixture.Supervisor.RescanAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.HasCount(2, fixture.Dispatches);
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Deleted)], [.. fixture.Dispatches[1].Batch.Entries]);
+
+		fixture.Time.Advance(TimeSpan.FromSeconds(5));
+
+		await AwaitBackgroundTasksAsync(fixture).ConfigureAwait(false);
+
+		Assert.HasCount(2, fixture.Dispatches, "The superseded recovery sent its older delta after the newer one.");
+		Assert.IsEmpty(fixture.Failures);
+	}
+
+	[TestMethod]
+	public async Task HandleWatcherFailure_WhenASecondRecoveryTookTheDeltaDuringTheBackoff_DoesNotSendTheOlderBatchAgain()
+	{
+		using var fixture = new TestHost();
+
+		string path = TestPaths.Script("changed.test");
+
+		StubFileWatcher failed = await StartWithChangedFileAsync(fixture, path).ConfigureAwait(false);
+
+		fixture.OnDispatch = callIndex => callIndex == 0 ? Task.FromException(new IOException("The dispatch failed.")) : Task.CompletedTask;
+
+		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
+
+		await TestPolling.UntilAsync(() => fixture.Dispatches.Count > 0, TestPolling.DefaultTimeout).ConfigureAwait(false);
+
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry>();
+		fixture.Tracker.ExistingPaths.Remove(path);
+
+		fixture.Supervisor.HandleWatcherFailure(fixture.Watchers.LatestFor(fixture.Root).Watcher!, new IOException("The replacement died."));
+
+		await fixture.BackgroundTasks[1].WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.HasCount(2, fixture.Dispatches);
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Deleted)], [.. fixture.Dispatches[1].Batch.Entries]);
+
+		fixture.Time.Advance(TimeSpan.FromSeconds(5));
+
+		await AwaitBackgroundTasksAsync(fixture).ConfigureAwait(false);
+
+		Assert.HasCount(2, fixture.Dispatches, "The superseded recovery sent its older delta after the newer one.");
+	}
+
+	[TestMethod]
 	public async Task RescanAsync_WhenItsDispatchFaults_FaultsTheCallWithoutRetryingAndTheNextRescanDispatchesTheDeltaAgain()
 	{
 		using var fixture = new TestHost();

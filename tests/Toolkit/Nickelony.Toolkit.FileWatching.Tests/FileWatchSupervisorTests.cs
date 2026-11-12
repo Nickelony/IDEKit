@@ -66,12 +66,13 @@ public sealed partial class FileWatchSupervisorTests
 						_trackerCreations.Add((root, specifications));
 
 					return Tracker;
-				}
+				},
+
+				rootRetryInterval,
+				TimeProvider: Time
 			);
 
-			Supervisor = rootRetryInterval is { } interval
-				? new FileWatchSupervisor(request, hooks, rootRetryInterval: interval, timeProvider: Time, Logger)
-				: new FileWatchSupervisor(request, hooks, Logger) { Clock = Time };
+			Supervisor = new FileWatchSupervisor(request, hooks, Logger);
 		}
 
 		internal string Root { get; }
@@ -932,15 +933,13 @@ public sealed partial class FileWatchSupervisorTests
 				DisplayName: "Test",
 				WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],
 				FileWatcherFactory: watchers.Factory,
-				FileSnapshotTrackerFactory: (_, _) => tracker
+				FileSnapshotTrackerFactory: (_, _) => tracker,
+				TimeProvider: time
 			),
 
 			hooks,
 			logger
-		)
-		{
-			Clock = time,
-		};
+		);
 
 		StubFileWatcher failed = watchers.Enqueue(TestPaths.Root, new StubFileWatcher());
 

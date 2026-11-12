@@ -15,7 +15,13 @@ public static class FileWatchFailureCodes
 
 	/// <summary>The root folder does not exist, so nothing can be watched until it reappears.</summary>
 	/// <remarks>
-	/// Only a supervisor built with a root retry interval reports it. It retries the start on that interval and reports the code once.
+	/// Only a supervisor whose request sets a root retry interval reports it. It retries the start on that interval and reports the code once.
 	/// </remarks>
 	public const string RootUnavailable = "RootUnavailable";
+
+	/// <summary>The changes missed while a watcher was unavailable could not be dispatched to the owner, so its view of the root is stale.</summary>
+	/// <remarks>
+	/// A recovery reports it once, after its dispatch attempts ran out. The next recovery or rescan dispatches the changes again.
+	/// </remarks>
+	public const string ReconciliationFailed = "ReconciliationFailed";
 }

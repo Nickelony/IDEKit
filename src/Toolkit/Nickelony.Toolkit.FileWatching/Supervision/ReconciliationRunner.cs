@@ -18,7 +18,8 @@ namespace Nickelony.Toolkit.FileWatching;
 /// </remarks>
 internal sealed class ReconciliationRunner
 {
-	// A recovery has no caller to hand a fault to, so its dispatch retries with bounded exponential backoff before the delta waits for the next run.
+	// A recovery has no caller to hand a fault to, so its dispatch retries with bounded exponential backoff, then reports the failure, and the delta
+	// waits for the next run.
 	private const int MaxDispatchAttempts = 3;
 
 	private static readonly TimeSpan s_dispatchRetryBaseDelay = TimeSpan.FromSeconds(1);
@@ -159,8 +160,15 @@ internal sealed class ReconciliationRunner
 
 				return;
 			}
-			catch (Exception exception) when (retriesDispatch && attempt < MaxDispatchAttempts && !IsOver() && !cancellationToken.IsCancellationRequested && OwnsDelta(generation))
+			catch (Exception exception) when (retriesDispatch && !IsOver() && !cancellationToken.IsCancellationRequested && OwnsDelta(generation))
 			{
+				if (attempt >= MaxDispatchAttempts)
+				{
+					// The fault still reaches the observer of the task, and the owner learns that its view of the root is stale.
+					ReportReconciliationFailure(exception);
+					throw;
+				}
+
 				TimeSpan delay = s_dispatchRetryBaseDelay * Math.Pow(2, attempt - 1);
 
 				_context.Logger.LogWarning(
@@ -182,8 +190,20 @@ internal sealed class ReconciliationRunner
 					// Disposal ended the wait, or the caller canceled the token that the dispatch also observes.
 					return;
 				}
+
+				// A newer run took the delta while this one waited, so sending this batch again would put an older delta after the newer one.
+				if (IsOver() || !OwnsDelta(generation))
+					return;
 			}
 		}
+	}
+
+	private void ReportReconciliationFailure(Exception exception)
+	{
+		if (!_state.TryClaimFailureReport(FileWatchFailureCodes.ReconciliationFailed))
+			return;
+
+		_context.ReportFailure(new FileWatchFailure(FileWatchFailureCodes.ReconciliationFailed, _context.RootFolderPath, exception));
 	}
 
 	/// <summary>Claims a generation and picks the snapshot to compare against, under the supervisor lock.</summary>

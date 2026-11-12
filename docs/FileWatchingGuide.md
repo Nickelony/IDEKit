@@ -95,9 +95,9 @@ watcher stays inside the root.
    that fails before its start settles is replaced in turn, a bounded number of times for one failure notice, and then
    the supervisor releases it and reports `RecoveryFailed`.
 3. An unrecoverable failure reaches the owner once through `FileWatchSupervisorHooks.ReportFailure` as a
-   `FileWatchFailure` with the code `StartFailed` or `RecoveryFailed`, until a watcher starts again. A root that
-   does not exist reports nothing, because nothing can be watched there, unless the owner opts in to the
-   [retry of a missing root](#a-missing-root).
+   `FileWatchFailure` with the code `StartFailed`, `RecoveryFailed` or `ReconciliationFailed`, until a watcher
+   starts again. A root that does not exist reports nothing, because nothing can be watched there, unless the owner
+   opts in to the [retry of a missing root](#a-missing-root).
 
 The hooks carry everything the owner decides: the enabled and disposed probes, the failure report, the dispatch of
 coalesced batches (which names the delivering supervisor, so a nested root's own watcher stays the single forwarder
@@ -167,15 +167,18 @@ replacing a watcher.
 - **A missing root.** See [A missing root](#a-missing-root).
 - **A faulted dispatch keeps the delta.** The capture has replaced the tracked snapshot by then, so the supervisor
   keeps the snapshot the owner last saw until a dispatch of the delta succeeds. A recovery retries the dispatch with
-  bounded exponential backoff, because no caller awaits it. When the attempts run out, the fault reaches
-  `ObserveBackgroundTask`, and the next recovery or `RescanAsync` dispatches the delta again. A rescan does not
-  retry: its returned task faults, and the caller decides.
+  bounded exponential backoff, because no caller awaits it, and a retry that finds a newer reconciliation holding the
+  delta sends nothing, so an older delta never follows a newer one. When the attempts run out, the fault reaches
+  `ObserveBackgroundTask`, `ReportFailure` receives `ReconciliationFailed` because the owner's view of the root is
+  stale, and the next recovery or `RescanAsync` dispatches the delta again. A rescan does not retry and reports no
+  failure: its returned task faults, and the caller decides.
 
 ### A missing root
 
 A supervisor treats a root that does not exist as unavailable: it starts no watcher and, by default, reports
 nothing, so the watcher starts again only when the owner calls `EnsureWatcherStartedAsync`. An owner that wants the
-supervisor to take care of it passes a retry interval and a `TimeProvider` to the constructor overload that takes them:
+supervisor to take care of it sets `RootRetryInterval` on the `FileWatchSupervisorRequest`, and `TimeProvider` when
+a test or a host supplies the clock:
 
 - The first start and a recovery that find the root missing report `RootUnavailable` once, until a watcher starts
   again, and arm a timer for one interval.

@@ -118,7 +118,9 @@ Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.Message.get -> str
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.WorkspaceFileWatchFailure(string! code, string! message, string? workspaceRootDirectoryPath = null, System.Exception? exception = null) -> void
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.WorkspaceRootDirectoryPath.get -> string?
 const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.ClientUnavailable = "ClientUnavailable" -> string!
+const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.FileWatchReconciliationFailed = "FileWatchReconciliationFailed" -> string!
 const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.FileWatchRecoveryFailed = "FileWatchRecoveryFailed" -> string!
+const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.FileWatchRootUnavailable = "FileWatchRootUnavailable" -> string!
 const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.FileWatchStartFailed = "FileWatchStartFailed" -> string!
 const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.RestartLimitReached = "RestartLimitReached" -> string!
 const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.StartFailed = "StartFailed" -> string!

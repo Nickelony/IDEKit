@@ -29,6 +29,7 @@ internal sealed class SupervisorContext
 		OnWatcherFailed = onWatcherFailed;
 		LifetimeToken = lifetime.Token;
 		Logger = logger;
+		Clock = request.TimeProvider ?? TimeProvider.System;
 
 		ObserveBackgroundTask = hooks.ObserveBackgroundTask ?? LogBackgroundFault;
 
@@ -65,7 +66,8 @@ internal sealed class SupervisorContext
 	/// </summary>
 	internal CancellationToken LifetimeToken { get; }
 
-	internal TimeProvider Clock { get; set; } = TimeProvider.System;
+	/// <summary>The clock that times the root retry and the backoff of a faulted reconciliation dispatch.</summary>
+	internal TimeProvider Clock { get; }
 
 	/// <summary>The timer that starts the watcher again while its root is missing, or <see langword="null"/> when the owner did not opt in.</summary>
 	internal RootRetryTimer? RootRetry { get; set; }

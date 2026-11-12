@@ -396,7 +396,9 @@ The profile supplies:
 The framework creates each root's watcher itself, with one `FileSystemWatcher` per `IncludeSubdirectories` value; the
 [file watching guide](FileWatchingGuide.md#the-watcher) describes the machinery. A watcher that fails to start
 is classified as a startup failure and reported once per root through `WorkspaceFileWatchFailed`, until a
-watcher starts again, instead of escaping request APIs.
+watcher starts again, instead of escaping request APIs. A recovery that cannot forward the changes it missed after
+its retries is reported the same way, with the code `FileWatchReconciliationFailed`, so the host knows the server's
+view of that root may be stale.
 
 ### 6. Feature slices
 
