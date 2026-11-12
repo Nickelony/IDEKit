@@ -33,12 +33,18 @@ public sealed record StartupFailure
 	/// <summary>Whether the provider considers this failure terminal for the current instance and stops attempting automatic starts.</summary>
 	public bool IsPersistent { get; }
 
-	/// <summary>The name of the language server as its profile displays it, or <see langword="null"/> when the failure states none.</summary>
+	/// <summary>The name of the language server, such as <c>Lua language server</c>, or <see langword="null"/> when none is stated.</summary>
 	/// <remarks>
-	/// With <see cref="Code"/>, <see cref="IsPersistent"/> and <see cref="ConsecutiveFailures"/>, a host words the failure in its own language
-	/// instead of showing <see cref="Message"/>.
+	/// The name is the one the profile displays. A host words the failure in its own language from the two names, <see cref="Code"/>,
+	/// <see cref="IsPersistent"/> and <see cref="ConsecutiveFailures"/> instead of showing <see cref="Message"/>.
 	/// </remarks>
-	public string? ProviderDisplayName { get; init; }
+	public string? ServerDisplayName { get; init; }
+
+	/// <summary>The name of the language the server serves, such as <c>Lua</c>, or <see langword="null"/> when none is stated.</summary>
+	/// <remarks>
+	/// The name is the one the profile displays, which a language package sets apart from the name of its server.
+	/// </remarks>
+	public string? LanguageDisplayName { get; init; }
 
 	/// <summary>The number of consecutive failed start attempts, this one included; zero when no attempt ran.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>

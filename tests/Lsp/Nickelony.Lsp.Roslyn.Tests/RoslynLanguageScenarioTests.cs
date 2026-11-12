@@ -137,6 +137,9 @@ public sealed class RoslynLanguageScenarioTests
 			$"The Roslyn language server executable is unavailable, so {display} language features are disabled until the provider is recreated with a valid executable path.",
 			failures[0].Message
 		);
+
+		Assert.AreEqual("Roslyn language server", failures[0].ServerDisplayName);
+		Assert.AreEqual(display, failures[0].LanguageDisplayName);
 	}
 
 	[TestMethod]

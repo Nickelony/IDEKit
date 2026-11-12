@@ -44,6 +44,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 					Events,
 					WorkspaceRootsDisplayText: "workspace",
 					ProviderDisplayName: "Test",
+					ServerDisplayName: "test language server",
 					TransientStartupFailureMessage: DescribePersistence(startupFailureMessage, isPersistent: false),
 					PersistentStartupFailureMessage: DescribePersistence(startupFailureMessage, isPersistent: true),
 					missingClientFailureMessage,

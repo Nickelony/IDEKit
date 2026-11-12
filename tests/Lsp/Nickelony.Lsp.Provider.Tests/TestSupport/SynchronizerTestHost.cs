@@ -36,6 +36,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 				Events,
 				WorkspaceRootsDisplayText: "workspace",
 				ProviderDisplayName: "Test",
+				ServerDisplayName: "test language server",
 				TransientStartupFailureMessage: "start failed",
 				PersistentStartupFailureMessage: "start failed",
 				MissingClientFailureMessage: "no client",

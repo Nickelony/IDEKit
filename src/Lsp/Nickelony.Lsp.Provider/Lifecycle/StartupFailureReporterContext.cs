@@ -6,6 +6,7 @@ internal sealed record StartupFailureReporterContext(
 	ProviderEvents Events,
 	string WorkspaceRootsDisplayText,
 	string ProviderDisplayName,
+	string ServerDisplayName,
 	string? TransientStartupFailureMessage,
 	string? PersistentStartupFailureMessage,
 	string? MissingClientFailureMessage,

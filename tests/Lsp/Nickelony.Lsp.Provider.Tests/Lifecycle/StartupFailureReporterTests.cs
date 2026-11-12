@@ -34,6 +34,7 @@ public sealed class StartupFailureReporterTests
 					Events,
 					WorkspaceRootsDisplayText: "workspace",
 					ProviderDisplayName: "Test",
+					ServerDisplayName: "test language server",
 					TransientStartupFailureMessage: transientMessage,
 					PersistentStartupFailureMessage: persistentMessage,
 					MissingClientFailureMessage: missingClientMessage,
@@ -99,7 +100,7 @@ public sealed class StartupFailureReporterTests
 		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 2, isPersistentFailure: true);
 
 		Assert.AreSequenceEqual([1, 2], fixture.Failures.Select(static failure => failure.ConsecutiveFailures));
-		Assert.IsTrue(fixture.Failures.All(static failure => failure.ProviderDisplayName == "Test"));
+		Assert.IsTrue(fixture.Failures.All(static failure => failure is { LanguageDisplayName: "Test", ServerDisplayName: "test language server" }));
 	}
 
 	[TestMethod]
@@ -247,7 +248,8 @@ public sealed class StartupFailureReporterTests
 		Assert.AreEqual("no client", failure.Message);
 		Assert.AreEqual(ProviderFailureCodes.ClientUnavailable, failure.Code);
 		Assert.IsTrue(failure.IsPersistent);
-		Assert.AreEqual("Test", failure.ProviderDisplayName);
+		Assert.AreEqual("Test", failure.LanguageDisplayName);
+		Assert.AreEqual("test language server", failure.ServerDisplayName);
 		Assert.AreEqual(0, failure.ConsecutiveFailures);
 	}
 

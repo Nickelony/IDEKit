@@ -52,7 +52,8 @@ public sealed class StartupFailureTests
 	{
 		var failure = new StartupFailure(ProviderFailureCodes.StartFailed, "message", isPersistent: false);
 
-		Assert.IsNull(failure.ProviderDisplayName);
+		Assert.IsNull(failure.ServerDisplayName);
+		Assert.IsNull(failure.LanguageDisplayName);
 		Assert.AreEqual(0, failure.ConsecutiveFailures);
 	}
 
@@ -61,11 +62,13 @@ public sealed class StartupFailureTests
 	{
 		var failure = new StartupFailure(ProviderFailureCodes.StartFailed, "message", isPersistent: false)
 		{
-			ProviderDisplayName = "Lua",
+			ServerDisplayName = "Lua language server",
+			LanguageDisplayName = "Lua",
 			ConsecutiveFailures = 2,
 		};
 
-		Assert.AreEqual("Lua", failure.ProviderDisplayName);
+		Assert.AreEqual("Lua language server", failure.ServerDisplayName);
+		Assert.AreEqual("Lua", failure.LanguageDisplayName);
 		Assert.AreEqual(2, failure.ConsecutiveFailures);
 		Assert.AreNotEqual(new StartupFailure(ProviderFailureCodes.StartFailed, "message", isPersistent: false), failure);
 	}

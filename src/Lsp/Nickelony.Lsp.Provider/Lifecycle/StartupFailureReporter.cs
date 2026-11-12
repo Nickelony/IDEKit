@@ -21,6 +21,7 @@ internal sealed class StartupFailureReporter
 	private readonly string _workspaceRootsDisplayText;
 
 	private readonly string _providerDisplayName;
+	private readonly string _serverDisplayName;
 
 	private readonly string? _transientStartupFailureMessage;
 	private readonly string? _persistentStartupFailureMessage;
@@ -36,6 +37,7 @@ internal sealed class StartupFailureReporter
 		_events = context.Events;
 		_workspaceRootsDisplayText = context.WorkspaceRootsDisplayText;
 		_providerDisplayName = context.ProviderDisplayName;
+		_serverDisplayName = context.ServerDisplayName;
 		_transientStartupFailureMessage = context.TransientStartupFailureMessage;
 		_persistentStartupFailureMessage = context.PersistentStartupFailureMessage;
 		_missingClientFailureMessage = context.MissingClientFailureMessage;
@@ -82,7 +84,8 @@ internal sealed class StartupFailureReporter
 			_events.RaiseStartupFailed(
 				new StartupFailure(code: ProviderFailureCodes.StartFailed, message, isPersistent: isPersistentFailure, exception)
 				{
-					ProviderDisplayName = _providerDisplayName,
+					ServerDisplayName = _serverDisplayName,
+					LanguageDisplayName = _providerDisplayName,
 					ConsecutiveFailures = consecutiveStartupFailures,
 				}
 			);
@@ -116,7 +119,8 @@ internal sealed class StartupFailureReporter
 		_events.RaiseStartupFailed(
 			new StartupFailure(ProviderFailureCodes.RestartLimitReached, message, isPersistent: true)
 			{
-				ProviderDisplayName = _providerDisplayName,
+				ServerDisplayName = _serverDisplayName,
+				LanguageDisplayName = _providerDisplayName,
 				ConsecutiveFailures = 0,
 			}
 		);
@@ -142,7 +146,8 @@ internal sealed class StartupFailureReporter
 			_events.RaiseStartupFailed(
 				new StartupFailure(ProviderFailureCodes.ClientUnavailable, _missingClientFailureMessage, isPersistent: true)
 				{
-					ProviderDisplayName = _providerDisplayName,
+					ServerDisplayName = _serverDisplayName,
+					LanguageDisplayName = _providerDisplayName,
 				}
 			);
 		}

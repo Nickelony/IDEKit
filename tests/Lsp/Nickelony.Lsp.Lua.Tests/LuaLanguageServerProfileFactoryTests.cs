@@ -212,6 +212,9 @@ public sealed class LuaLanguageServerProfileFactoryTests
 			"The Lua language server executable is unavailable, so Lua language features are disabled until the provider is recreated with a valid executable path.",
 			failures[0].Message
 		);
+
+		Assert.AreEqual("Lua language server", failures[0].ServerDisplayName);
+		Assert.AreEqual("Lua", failures[0].LanguageDisplayName);
 	}
 
 	[TestMethod]
@@ -249,6 +252,8 @@ public sealed class LuaLanguageServerProfileFactoryTests
 			"The configured Lua language server failed to start repeatedly, so Lua language features are now disabled until the provider is recreated.",
 			failures[1].Message
 		);
+
+		Assert.IsTrue(failures.All(static failure => failure is { ServerDisplayName: "Lua language server", LanguageDisplayName: "Lua" }));
 	}
 
 	[TestMethod]

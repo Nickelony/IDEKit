@@ -62,6 +62,7 @@ internal sealed class ProviderComposition
 				Events,
 				workspaceRootsDisplayText,
 				providerDisplayName,
+				ServerDisplayName: profile.ServerDisplayName,
 				TransientStartupFailureMessage: profile.TransientStartupFailureMessage,
 				PersistentStartupFailureMessage: profile.PersistentStartupFailureMessage,
 				MissingClientFailureMessage: profile.MissingClientFailureMessage,
