@@ -202,8 +202,8 @@ comparison is unchanged, covered by a test.
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **P4 · verification**
 
-A `FileWatchSupervisor` built with a root retry interval reports a missing root and starts its watcher again when the
-root reappears. On Linux and macOS a deleted root may raise no `Error` event at all, which would leave a watcher that
+A `FileWatchSupervisor` whose request sets a `RootRetryInterval`, as the provider does from `MissingRootRetryInterval`,
+reports a missing root and starts its watcher again when the root reappears. On Linux and macOS a deleted root may raise no `Error` event at all, which would leave a watcher that
 looks active and reports nothing. The integration test of a deleted real root ends inconclusive where the platform
 raises none, and no Linux or macOS run has shown which case holds.
 
