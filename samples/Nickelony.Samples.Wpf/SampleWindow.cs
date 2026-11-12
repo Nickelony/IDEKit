@@ -14,6 +14,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands.Surface.Wpf;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Wpf;
+using Nickelony.Toolkit.QuickPick.Wpf;
 using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Files;
@@ -32,6 +33,7 @@ namespace Nickelony.Samples.Wpf;
 internal sealed class SampleWindow : Window
 {
 	private ResourceDictionary? _messageBoxDark;
+	private ResourceDictionary? _quickPickDark;
 
 	private readonly TabControl _tabs = new();
 	private readonly TabControl _tabsBeside = new() { Visibility = Visibility.Collapsed };
@@ -135,7 +137,7 @@ internal sealed class SampleWindow : Window
 		layout.Children.Add(CreateBody());
 
 		Content = layout;
-		Workbench.Commands.QuickPick.Attach(layout, Workbench.Tabs.Theme);
+		Workbench.Commands.QuickPick.Attach(layout);
 
 		Workbench.Explorer.UseClipboard(new TreeListFileClipboard(_explorer));
 		_explorer.ContextMenu = CreateExplorerMenu();
@@ -233,7 +235,6 @@ internal sealed class SampleWindow : Window
 		{
 			_chat.MarkdownTheme = SampleChat.ThemeFor(Workbench.Tabs.Theme);
 			ApplyThemeMode();
-			Workbench.Commands.QuickPick.ApplyTheme(Workbench.Tabs.Theme);
 		};
 
 		Workbench.Servers.Changed += (_, _) => ShowServers();
@@ -340,6 +341,7 @@ internal sealed class SampleWindow : Window
 
 		application.ThemeMode = Workbench.Tabs.Theme.IsDark ? ThemeMode.Dark : ThemeMode.Light;
 
+		ApplyQuickPickVariant(application);
 		ApplyMessageBoxVariant(application);
 
 		TreeListTheme listTheme = Workbench.Tabs.Theme.IsDark ? TreeListTheme.Dark : TreeListTheme.Light;
@@ -355,6 +357,18 @@ internal sealed class SampleWindow : Window
 
 		foreach (ListBox list in new[] { _outline, _problems, _references, _hierarchy, _searchResults })
 			list.ItemContainerStyle = rowStyle;
+	}
+
+	// The quick pick shows Light until its Dark dictionary is merged into the application, and under high contrast it follows the system the way the
+	// message box does.
+	private void ApplyQuickPickVariant(Application application)
+	{
+		ResourceDictionary dark = _quickPickDark ??= new ResourceDictionary { Source = QuickPickResourceKeys.DarkThemeUri };
+
+		application.Resources.MergedDictionaries.Remove(dark);
+
+		if (Workbench.Tabs.Theme.IsDark && !SystemParameters.HighContrast)
+			application.Resources.MergedDictionaries.Add(dark);
 	}
 
 	// The message box shows Light until its Dark dictionary is merged into the application. Under high contrast WPF selects the Classic dictionary

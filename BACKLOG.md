@@ -713,6 +713,20 @@ of long labels.
 
 Done when a benchmark over long labels decides whether a bound or a cap lands, with the parity suites unchanged.
 
+### THEMING-2 - Draw a quick-pick row in WPF with one template
+**P4 · perf · measurement-gated**
+
+A keystroke in the WPF quick pick replaces the rows of the list, so the list templates its visible containers again, and the
+default `ItemTemplate` instantiates each row twice: its outer template holds a `ContentPresenter` that two data triggers point at
+the template of the kind of the row. `QuickPickPresenterPerformanceTests` measured a mean keystroke of about 28 ms for the old
+code-built rows and about 59 ms for the templated ones on a busy development machine, against about 16 ms and 20 ms in Avalonia. A
+`DataTemplateSelector` as the default of the list, with `ItemTemplate` left to the host as the override, would instantiate a row
+once, and the data triggers that hide an absent text would remain the cost of the rest. Measure it before changing a path this
+small.
+
+Done when the same test shows the mean keystroke of a selector next to the one of the nested template, and the selector lands if
+it is clearly faster, and this entry is deleted.
+
 ## Nickelony.Toolkit.KeyBindings
 
 ### KEYS-13 - Prefix-lookup trie for very large catalogs

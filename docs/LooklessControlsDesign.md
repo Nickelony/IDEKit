@@ -168,8 +168,9 @@ diverge.
   AvaloniaEdit's completion window and `CompletionTipContentControl` instead. The guard fails any other key or
   part that one engine lacks, as [CONVENTIONS.md](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md)
   asks of an exception.
-- **Behavior touches a part only after `AttachParts`.** A presenter that opens a popup waits for the control's
-  internal `TemplateAttached` event, because an Avalonia control gets its template on attach.
+- **Behavior touches a part only after `AttachParts`.** A presenter that opens a popup calls `ApplyTemplate` on its
+  control once the popup shows it, because an Avalonia control gets its template on attach, and it skips the behavior of a
+  part that the template lacks.
 - **A missing part disables its behavior and never throws.** A host that retemplates in part keeps a working
   control.
 - **A heavy child with a life of its own is created by the control and handed to a host part.** An editor
@@ -181,13 +182,14 @@ diverge.
 A list shows data through a template, so a row is a model and one template for each kind of row. The quick pick
 is the worked case:
 
-- **The row model holds what the template needs.** The presenter maps each `QuickPickRow` to a model with the
-  kind (item, separator or message), the text, the resolved icon, the highlight runs, and the dimmed and
-  disabled states. The box's default `ItemTemplate` picks one template for each kind.
-- **The presenter resolves the icon.** `ResolveIcon` is a host hook, and a data template cannot call a hook, so
-  the model carries the resolved image.
+- **The row model holds what the template needs.** The presenter maps each `QuickPickRow` to a
+  `QuickPickRowModel` with the kind (`QuickPickRowKind`: item, separator or message), the text, the resolved icon, the
+  highlight runs, and the deprecated and disabled states. The box's default `ItemTemplate` picks one template for each kind.
+- **The presenter resolves the icon.** `ResolveIcon` is a host hook, and a data template cannot call a hook, so the
+  model carries the resolved image. The model calls the hook when a template first reads `Icon`, so a long list pays for
+  the rows it realizes.
 - **An attached property writes the highlight runs.** WPF's `TextBlock.Inlines` cannot be bound, so a template
-  sets an attached property of the box that builds the inlines from the text and its runs. Avalonia uses the
+  sets an attached property of the box that builds the inlines from the runs of the model. Avalonia uses the
   same property, so the template reads alike.
 - **The opacities are keys.** The dimmed and the disabled opacity of a row and the opacity of the placeholder
   are `double` keys (`QuickPickBoxRowOpacityDimmed`, `QuickPickBoxRowOpacityDisabled`,
@@ -210,12 +212,14 @@ engine reflects it:
 | --- | --- | --- |
 | `IsBusy` | `Trigger Property="IsBusy"` | pseudo-class `:busy` |
 | `HasRows` | `Trigger Property="HasRows"` | pseudo-class `:has-rows` |
+| `HasText` | `Trigger Property="HasText"` | pseudo-class `:has-text` |
 | An enum `Kind` with `Error` and `Warning` | One trigger for each value | `:error`, `:warning` |
 | `IsMouseOver`, `IsEnabled` (false), `IsSelected` | The same properties | `:pointerover`, `:disabled`, `:selected` |
 | `IsKeyboardFocusWithin` | The same property | `:focus-within` |
 
 - **The pseudo-class is the property name in lower case with hyphens, without an `Is` prefix.** `IsBusy`
-  becomes `:busy`, and `HasRows` keeps its prefix as `:has-rows`.
+  becomes `:busy`, and `HasRows` keeps its prefix as `:has-rows`. A WPF trigger of a state tests for `True`, and the
+  default value of the part is the one the state leaves.
 - **The engine's own states keep the engine's own names.** The table maps the ones the controls use.
 - **Triggers carry WPF states.** `VisualStateManager` needs `GoToState` calls in code and a state group in
   every template, and it buys transitions that no control here uses.
@@ -485,7 +489,7 @@ an option.
 
 | Record | The look moves to | The other members go to |
 | --- | --- | --- |
-| `QuickPickTheme` | Keys and standard properties of `QuickPickBox`. The row template is the `ItemTemplate` of the box | `MaxVisibleRows`, `RowHeight` and `TopOffset` become properties of the box, and `Width` is its standard `Width`, which the presenter still clamps to the host |
+| `QuickPickTheme` | Keys and standard properties of `QuickPickBox`. The row template is the `ItemTemplate` of the box | `MaxVisibleRows`, `RowHeight` and `TopOffset` become properties of the box, and `Width` is its standard `Width`, which the presenter still clamps to the host through the `MaxWidth` of the box |
 | `TreeListTheme` | Keys of `TreeListView` and `TreeListRowElement` for rows, selection, focus and edit, and the keys of the drag-and-drop packages for the drop line, the drop highlight and the preview | Nothing |
 | `FeaturePopupTheme` | Keys and standard properties of `FeaturePopupChrome` | `MaxWidth` is the standard property |
 | `CompletionWindowTheme` | Keys of the completion frame and a style for the engine's completion list | Nothing |

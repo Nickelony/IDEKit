@@ -42,13 +42,6 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Theme_Null_Throws()
-	{
-		using var host = new QuickPickPresenterTestHost(ProviderOf());
-		Assert.ThrowsExactly<ArgumentNullException>(() => host.Presenter.Theme = null!);
-	}
-
-	[TestMethod]
 	public void Open_ShowsTheWindowWithTheFirstRowActive()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha", "beta", "gamma"));
@@ -122,6 +115,31 @@ public sealed class QuickPickPresenterTests
 
 		Assert.IsGreaterThan(0, realized);
 		Assert.IsLessThan(rowCount / 10, realized);
+	}
+
+	[TestMethod]
+	public void Open_TheNumberOfRealizedContainers_DoesNotFollowTheNumberOfRows()
+	{
+		int few = RealizedAfterOpeningWith(rowCount: 150);
+		int many = RealizedAfterOpeningWith(rowCount: 900);
+
+		Assert.IsGreaterThan(0, few);
+		Assert.AreEqual(few, many, "The list templates the rows that fit and no more, whatever the number of rows.");
+	}
+
+	[TestMethod]
+	public void Open_AKeystrokeAndTheRowsItBrings_ApplyTheTemplateOfTheBoxOnlyOnce()
+	{
+		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha", "beta", "alps"));
+
+		host.Open();
+
+		object?[] parts = [host.Presenter.Input, host.Presenter.List, host.Presenter.BusyBar, host.Presenter.Placeholder];
+
+		host.Type("al");
+		host.Type("alp");
+
+		Assert.AreSequenceEqual(parts, new object?[] { host.Presenter.Input, host.Presenter.List, host.Presenter.BusyBar, host.Presenter.Placeholder });
 	}
 
 	[TestMethod]
@@ -383,11 +401,11 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Rows_UseTheItemTemplateOfTheTheme()
+	public void Rows_UseTheItemTemplateOfTheBox()
 	{
 		using var host = new QuickPickPresenterTestHost(
 			ProviderOf("alpha", "beta"),
-			new QuickPickTheme { ItemTemplate = TestQuickPickInput.CreateMarkerTemplate() }
+			box => box.ItemTemplate = TestQuickPickInput.CreateMarkerTemplate()
 		);
 
 		host.Open();
@@ -397,7 +415,7 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Theme_AssignedWhileOpen_SwitchesBetweenTheItemTemplateAndTheDefaultRows()
+	public void ItemTemplate_AssignedWhileOpen_SwitchesBetweenTheTemplateAndTheDefaultRows()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha"));
 
@@ -405,12 +423,12 @@ public sealed class QuickPickPresenterTests
 
 		Assert.IsFalse(TestQuickPickInput.IsMarkerRow(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
 
-		host.Presenter.Theme = new QuickPickTheme { ItemTemplate = TestQuickPickInput.CreateMarkerTemplate() };
+		host.Presenter.Box.ItemTemplate = TestQuickPickInput.CreateMarkerTemplate();
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.IsTrue(TestQuickPickInput.IsMarkerRow(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
 
-		host.Presenter.Theme = QuickPickTheme.Default;
+		host.Presenter.Box.ClearValue(QuickPickBox.ItemTemplateProperty);
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.IsFalse(TestQuickPickInput.IsMarkerRow(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
@@ -418,15 +436,15 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Theme_AssignedWhileOpenWithAnotherRowHeight_RedrawsTheRealizedRowsWithIt()
+	public void RowHeight_AssignedWhileOpen_ChangesTheLeastHeightOfTheRealizedRows()
 	{
-		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha", "beta"), new QuickPickTheme { RowHeight = 24.0 });
+		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha", "beta"), box => box.RowHeight = 24.0);
 
 		host.Open();
 
 		Assert.AreEqual(24.0, TestQuickPickInput.RowMinHeightOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
 
-		host.Presenter.Theme = new QuickPickTheme { RowHeight = 40.0 };
+		host.Presenter.Box.RowHeight = 40.0;
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.AreEqual(40.0, TestQuickPickInput.RowMinHeightOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
@@ -528,8 +546,7 @@ public sealed class QuickPickPresenterTests
 	{
 		string[] keys = [.. Enumerable.Range(0, 30).Select(index => $"item{index:00}")];
 
-		var theme = new QuickPickTheme { MaxVisibleRows = 4 };
-		using var host = new QuickPickPresenterTestHost(ProviderOf(keys), theme);
+		using var host = new QuickPickPresenterTestHost(ProviderOf(keys), box => box.MaxVisibleRows = 4);
 
 		host.Open();
 
@@ -785,52 +802,52 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Theme_ColorsTheFrameAndTheInput()
-	{
-		var theme = new QuickPickTheme
-		{
-			Background = Brushes.Navy,
-			Foreground = Brushes.Yellow,
-			BorderBrush = Brushes.Red,
-			BorderThickness = 3.0,
-			CornerRadius = 9.0,
-			Width = 400.0,
-		};
-
-		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha"), theme);
-
-		host.Open();
-
-		Assert.AreSame(Brushes.Navy, host.Presenter.Frame.Background);
-		Assert.AreSame(Brushes.Red, host.Presenter.Frame.BorderBrush);
-		Assert.AreSame(Brushes.Yellow, host.Presenter.Input.Foreground);
-		Assert.AreEqual(3.0, host.Presenter.Frame.BorderThickness.Left);
-		Assert.AreEqual(9.0, host.Presenter.Frame.CornerRadius.TopLeft);
-		Assert.AreEqual(400.0, host.Presenter.Frame.Width);
-		Assert.AreSame(theme, host.Presenter.Theme);
-	}
-
-	[TestMethod]
-	public void Theme_AssignedWhileOpen_ColorsTheOpenWindow()
+	public void TheTheme_ColorsTheFrameTheInputAndTheActiveRow()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha"));
 
 		host.Open();
 
-		var theme = new QuickPickTheme { Background = Brushes.Black, Foreground = Brushes.White };
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), TestQuickPickInput.ColorOf(host.Presenter.Box.Background));
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), TestQuickPickInput.ColorOf(host.Presenter.Input.Foreground));
+		Assert.AreEqual(Color.FromRgb(0xA0, 0xA0, 0xA0), TestQuickPickInput.ColorOf(host.Presenter.Box.BorderBrush));
+		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), TestQuickPickInput.ActiveBackgroundOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
+	}
 
-		host.Presenter.Theme = theme;
+	[TestMethod]
+	public void AKeyChangedWhileOpen_RestylesTheOpenWindowWithoutRebuildingIt()
+	{
+		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha"));
 
-		Assert.AreSame(Brushes.Black, host.Presenter.Frame.Background);
-		Assert.AreSame(Brushes.White, host.Presenter.Input.Foreground);
+		host.Open();
+
+		object input = host.Presenter.Input;
+		object container = TestQuickPickInput.ContainerOf(host.Presenter.List, 0);
+
+		host.Presenter.Box.Resources[QuickPickResourceKeys.QuickPickBoxBackground] = Brushes.Black;
+		host.Presenter.Box.Resources[QuickPickResourceKeys.QuickPickBoxRowBackgroundActive] = Brushes.Red;
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual(Colors.Black, TestQuickPickInput.ColorOf(host.Presenter.Box.Background));
+		Assert.AreEqual(Colors.Red, TestQuickPickInput.ActiveBackgroundOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
+		Assert.AreSame(input, host.Presenter.Input, "A restyle keeps the realized parts.");
+		Assert.AreSame(container, TestQuickPickInput.ContainerOf(host.Presenter.List, 0), "A restyle keeps the realized rows.");
 		Assert.AreEqual(0, host.Presenter.List.SelectedIndex);
 	}
 
 	[TestMethod]
-	public void Theme_MaxVisibleRows_BoundsTheHeightOfTheList()
+	public void MaxVisibleRows_BoundsTheHeightOfTheList()
 	{
-		var theme = new QuickPickTheme { MaxVisibleRows = 3, RowHeight = 20.0 };
-		using var host = new QuickPickPresenterTestHost(ProviderOf("a", "b", "c", "d", "e"), theme);
+		using var host = new QuickPickPresenterTestHost(
+			ProviderOf("a", "b", "c", "d", "e"),
+
+			box =>
+			{
+				box.MaxVisibleRows = 3;
+				box.RowHeight = 20.0;
+			}
+		);
 
 		host.Open();
 
@@ -838,28 +855,48 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Theme_Invalid_Throws()
+	public void Placement_TheWindowHangsFromTheTopOfTheHostAtTheOffsetOfTheBox()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new QuickPickTheme { Background = null! });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new QuickPickTheme { Width = 0.0 });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new QuickPickTheme { BorderThickness = -1.0 });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new QuickPickTheme { MaxVisibleRows = 0 });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new QuickPickTheme { RowHeight = double.NaN });
-	}
+		using var host = new QuickPickPresenterTestHost(
+			ProviderOf("alpha"),
 
-	[TestMethod]
-	public void Placement_TheWindowHangsFromTheTopOfTheHostAtTheOffsetOfTheTheme()
-	{
-		var theme = new QuickPickTheme { TopOffset = 20.0, Width = 400.0 };
-		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha"), theme);
+			box =>
+			{
+				box.TopOffset = 20.0;
+				box.Width = 400.0;
+			}
+		);
 
 		host.Open();
 
-		(double top, double left, double right) = TestQuickPickInput.MeasureGaps(host.Presenter.Frame, host.Host);
+		(double top, double left, double right) = TestQuickPickInput.MeasureGaps(host.Presenter.Box, host.Host);
 
 		Assert.AreEqual(20.0, top, 1.0);
 		Assert.IsGreaterThan(0.0, left);
 		Assert.AreEqual(left, right, 1.0);
+	}
+
+	[TestMethod]
+	public void Placement_AHostNarrowerThanTheBox_GetsABoxThatFits()
+	{
+		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha"), box => box.Width = 5000.0);
+
+		host.Open();
+
+		Assert.IsLessThan(TestQuickPickInput.WidthOf(host.Host), TestQuickPickInput.WidthOf(host.Presenter.Box));
+		Assert.AreEqual(5000.0, host.Presenter.Box.Width, "The width that the host set stays a wish.");
+	}
+
+	private static int RealizedAfterOpeningWith(int rowCount)
+	{
+		using var host = new QuickPickPresenterTestHost(ProviderOf([.. Enumerable.Range(0, rowCount).Select(index => $"item{index:D4}")]));
+
+		host.Open();
+
+		DispatcherTestHelpers.PumpUntil(() => host.Presenter.List.Items.Count == rowCount);
+		TestQuickPickInput.UpdateLayout(host.Presenter.List);
+
+		return TestQuickPickInput.RealizedRowCount(host.Presenter.List);
 	}
 
 	[TestMethod]

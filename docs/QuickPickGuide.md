@@ -641,31 +641,23 @@ separator.
 
 ## The window
 
-`QuickPickPresenter` of `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia` is a text box over a
-virtualized list in a popup, placed against a host element, which is a `UIElement` in WPF and a `Control` in
-Avalonia. The window needs no editor, so a host places it against any element of its window. The presenter takes a
-`QuickPickTheme` and optional `QuickPickPresenterHooks`:
+`QuickPickPresenter` of `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia` shows a `QuickPickBox` in
+a popup, placed against a host element, which is a `UIElement` in WPF and a `Control` in Avalonia. The box is a text box over
+a virtualized list in a frame. The window needs no editor, so a host places it against any element of its window. The
+presenter takes optional `QuickPickPresenterHooks`, and a host reaches the box through `QuickPickPresenter.Box`:
 
 - **The keys.** Up and Down move the active row and wrap, Page Up and Page Down move it by
-  `QuickPickTheme.MaxVisibleRows` rows without wrapping, Enter accepts, Ctrl+Enter accepts with
+  `QuickPickBox.MaxVisibleRows` rows without wrapping, Enter accepts, Ctrl+Enter accepts with
   `QuickPickAcceptRequest.OpensToSide`, and Esc ends the session. A click on a row accepts it, with `OpensToSide` when Ctrl
   is held. On macOS the Avalonia presenter reads Cmd for both.
 - **The rows.** The matched characters of the label and of the description are bold. A host that draws its own list
   reads `QuickPickRow.AccessibleName` for the text a screen reader announces and `HighlightSplitter.Split` for the
-  bold and plain runs of a text. The description, the detail,
-  the trailing text, the separators and the empty row are drawn at reduced opacity, and a disabled item is dimmed as a
-  whole.
-- **The theme.** `QuickPickTheme` sets the brushes of the frame, the text and the active row, the border, the
-  corner radius, the width, the top offset and the row height.
-- **The item template.** `QuickPickTheme.ItemTemplate` replaces the row template (a `DataTemplate` in WPF, an
-  `IDataTemplate` in Avalonia) and receives the `QuickPickRow` as its data context. Assigning `Presenter.Theme`
-  restyles an open window.
+  bold and plain runs of a text. The description, the detail, the trailing text, the separators and the empty row are
+  drawn at reduced opacity, and a disabled item is dimmed as a whole.
 - **The hooks.** `ResolveIcon` maps the `IconKey` of an item to an image for the default row. A hook that throws
   leaves the row without an icon, and `ReportFault` receives the exception.
-- **The look.** The default theme takes the colors of the toolkit: the system brushes in WPF and a fixed light
-  palette in Avalonia, which a host replaces through the brushes of the theme.
-- **The placement.** The frame hangs from the top of the host at `TopOffset` and is centered on it, and a host
-  narrower than the window gets a window that fits.
+- **The placement.** The box hangs from the top of the host at `TopOffset` and is centered on it, and a host
+  narrower than the box gets a box that fits.
 - **Screen readers.** The name of the input is the placeholder of the active mode, and the name of a row is its
   label, description and trailing text, separated by commas.
 - **The end of a session.** The session also ends when the window loses the keyboard focus, when the window of
@@ -675,3 +667,45 @@ Avalonia. The window needs no editor, so a host places it against any element of
   keyboard focus ends its session.
 
 Disposing the presenter closes its window; it does not end the session of the controller.
+
+### The look of the box
+
+`QuickPickBox` is a lookless control: its look is a theme, and the presenter assigns no brush, no size and no template. The
+[theming guide](ThemingGuide.md) owns what a host includes, how it selects Light, Dark and high contrast, and how it
+overrides a key. The box adds these facts:
+
+| What a host changes | How |
+| --- | --- |
+| A color | A key of `QuickPickResourceKeys`, such as `QuickPickBoxRowBackgroundActive`, in the resources of the application or of an ancestor of the host |
+| An opacity of the dimmed text, of a disabled row or of the placeholder | `QuickPickBoxRowOpacityDimmed`, `QuickPickBoxRowOpacityDisabled` and `QuickPickBoxPlaceholderOpacity`, which are `double` resources |
+| The number of rows, the height of a row, the distance from the top of the host, the width | `MaxVisibleRows`, `RowHeight` and `TopOffset` of `Presenter.Box`, and its standard `Width` |
+| The frame | The standard `Background`, `BorderBrush`, `BorderThickness`, `CornerRadius` and `Padding` of `Presenter.Box` |
+| The structure | A `Template` in WPF or a `Theme` in Avalonia that names the parts `PART_Input`, `PART_Placeholder`, `PART_BusyBar` and `PART_List` |
+
+A template without a part leaves the behavior of that part off. The box shows the busy bar while the controller waits for a
+provider (the state `IsBusy`), the list while there are rows (`HasRows`), and the placeholder while the input is empty
+(`HasText`). A WPF template triggers on these properties, and an Avalonia theme selects `:busy`, `:has-rows` and `:has-text`.
+Narrowing the host makes the presenter set the `MaxWidth` of the box, so a `Width` that a host sets is a wish that the host
+element can reduce.
+
+### The template of a row
+
+`QuickPickBox.ItemTemplate` draws the rows. The presenter wraps each `QuickPickRow` in a `QuickPickRowModel` and hands the
+model to the template as its data context. The default template has one layout for each `QuickPickRowKind`: an item with its
+icon, label, description, detail and trailing text, a separator, and the message of an empty list. The model reads as follows:
+
+- **`Text`** is the label of an item, the text of a separator or the message, and `TextRuns` cuts the label at its highlight
+  ranges into plain and bold runs.
+- **`Description`, `Detail` and `TrailingText`** are `null` when the item has none, so a template hides the element of a text
+  that is `null`, and `DescriptionRuns` cuts the description the way `TextRuns` cuts the label.
+- **`Icon`** is the image that the `ResolveIcon` hook returns for the item. The hook runs when a template first reads the
+  property, and the model keeps the result.
+- **`IsDeprecated` and `IsDisabled`** carry the states that strike the label through and dim the row.
+- **`Row`** is the `QuickPickRow`, for anything the model does not repeat, such as the `Tag` of the item.
+
+A template draws highlighted text with the `QuickPickBox.HighlightRuns` attached property, which fills a `TextBlock` with the
+runs of the model:
+
+```xml
+<TextBlock local:QuickPickBox.HighlightRuns="{Binding TextRuns}" />
+```

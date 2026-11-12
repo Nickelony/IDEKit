@@ -1,24 +1,19 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 
-/// <summary>Gives the shared quick-pick presenter its WPF calls: the popup, the list and its rows, the subscriptions, and the focus.</summary>
+/// <summary>Gives the shared quick-pick presenter its WPF calls: the popup, the subscriptions, and the focus.</summary>
 /// <remarks>
 /// <para>
-/// A WPF popup is a topmost window of its own, so the frame draws a drop shadow inside a transparent margin. The popup stays out of the logical
-/// tree of the host, and it learns of the deactivation of the host window only through the window's event. The list is a <see cref="ListBox"/>
-/// whose containers get the row visual from the presenter, because the neutral rows have no data template of their own. The two toolkit packages
-/// declare the same members, so the shared presenter reads one set of names.
+/// A WPF popup is a topmost window of its own. The popup stays out of the logical tree of the host, and it learns of the deactivation of the host
+/// window only through the window's event. The two toolkit packages declare the same members, so the shared presenter reads one set of names.
 /// </para>
 /// <para>
 /// A host that no WPF <see cref="Window"/> owns, such as an <c>ElementHost</c>, has no window to report its deactivation. The loss of the keyboard
@@ -27,23 +22,14 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// </remarks>
 internal static class QuickPickSeam
 {
-	// The margin leaves room inside the transparent popup for the shadow of the frame.
-	private const double ShadowMargin = 8.0;
-
 	private const string HostParameterJustification = "The shared presenter calls this member with one signature in both toolkit packages.";
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
-	internal static Popup CreatePopup(UIElement host, Border frame)
+	/// <remarks>
+	/// The theme of the box gives it a margin that holds its shadow, because a transparent popup draws nothing outside its child.
+	/// </remarks>
+	internal static Popup CreatePopup(UIElement host, QuickPickBox box)
 	{
-		frame.Margin = new Thickness(ShadowMargin);
-
-		frame.Effect = new DropShadowEffect
-		{
-			BlurRadius = 8,
-			ShadowDepth = 2,
-			Opacity = 0.3,
-		};
-
 		var popup = new Popup
 		{
 			PlacementTarget = host,
@@ -51,13 +37,18 @@ internal static class QuickPickSeam
 			StaysOpen = false,
 			AllowsTransparency = true,
 			PopupAnimation = PopupAnimation.None,
-			Child = frame,
+			Child = box,
 		};
 
-		// The frame is centered on the host. WPF adds the offsets of the popup to the point of a custom placement and reports a popup size without the
-		// margin of the frame, so the callback takes that margin off on both axes, which puts the frame itself at the offset.
+		// The box is centered on the host. WPF adds the offsets of the popup to the point of a custom placement and reports a popup size without the
+		// margin of the box, so the callback takes that margin off on both axes, which puts the frame of the box itself at the offset.
 		popup.CustomPopupPlacementCallback = (popupSize, targetSize, _) =>
-			[new CustomPopupPlacement(new Point(((targetSize.Width - popupSize.Width) / 2.0) - ShadowMargin, -ShadowMargin), PopupPrimaryAxis.None)];
+			[
+				new CustomPopupPlacement(
+					new Point(((targetSize.Width - popupSize.Width) / 2.0) - box.Margin.Left, -box.Margin.Top),
+					PopupPrimaryAxis.None
+				),
+			];
 
 		return popup;
 	}
@@ -70,62 +61,6 @@ internal static class QuickPickSeam
 	/// A popup without a parent registers with its placement target, which then holds it, so clearing the target releases that registration.
 	/// </remarks>
 	internal static void ReleasePopup(Popup popup) => popup.PlacementTarget = null;
-
-	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='CreateList']/*"/>
-	internal static ListBox CreateList(Func<QuickPickRow, UIElement> createRow)
-	{
-		var list = new RowListBox(createRow)
-		{
-			BorderThickness = new Thickness(0.0),
-			Background = Brushes.Transparent,
-			Focusable = false,
-			SelectionMode = SelectionMode.Single,
-		};
-
-		ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
-
-		return list;
-	}
-
-	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SetItemTemplate']/*"/>
-	internal static void SetItemTemplate(ListBox list, DataTemplate? template)
-	{
-		((RowListBox)list).UsesTemplate = template is not null;
-		list.ItemTemplate = template;
-	}
-
-	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SetAccessibleName']/*"/>
-	internal static void SetAccessibleName(UIElement element, string name) => AutomationProperties.SetName(element, name);
-
-	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='StyleActiveRow']/*"/>
-	/// <remarks>
-	/// The container template replaces the system chrome, which draws the selection in colors of its own, so the theme decides how the active
-	/// row looks.
-	/// </remarks>
-	internal static void StyleActiveRow(ListBox list, Brush background, Brush foreground)
-	{
-		var chrome = new FrameworkElementFactory(typeof(Border), "Chrome");
-
-		chrome.SetValue(Border.BackgroundProperty, Brushes.Transparent);
-		chrome.AppendChild(new FrameworkElementFactory(typeof(ContentPresenter)));
-
-		var template = new ControlTemplate(typeof(ListBoxItem)) { VisualTree = chrome };
-		var selected = new Trigger { Property = Selector.IsSelectedProperty, Value = true };
-
-		selected.Setters.Add(new Setter(Border.BackgroundProperty, background, "Chrome"));
-		selected.Setters.Add(new Setter(TextElement.ForegroundProperty, foreground));
-		template.Triggers.Add(selected);
-
-		var style = new Style(typeof(ListBoxItem));
-
-		style.Setters.Add(new Setter(Control.TemplateProperty, template));
-		style.Setters.Add(new Setter(UIElement.FocusableProperty, false));
-
-		list.ItemContainerStyle = style;
-	}
-
-	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SetVisible']/*"/>
-	internal static void SetVisible(UIElement element, bool isVisible) => element.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SetRuns']/*"/>
 	internal static void SetRuns(TextBlock textBlock, IReadOnlyList<(string Text, bool IsBold)> runs)
@@ -265,23 +200,4 @@ internal static class QuickPickSeam
 
 	private static ListBoxItem? RowContainerOf(ListBox list, object originalSource) =>
 		originalSource is DependencyObject source ? ItemsControl.ContainerFromElement(list, source) as ListBoxItem : null;
-
-	// A list whose containers hold the row visual that the presenter writes, unless the host supplies a data template.
-	private sealed class RowListBox(Func<QuickPickRow, UIElement> createRow) : ListBox
-	{
-		internal bool UsesTemplate { get; set; }
-
-		protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
-		{
-			base.PrepareContainerForItemOverride(element, item);
-
-			if (element is not ListBoxItem container || item is not QuickPickRow row)
-				return;
-
-			AutomationProperties.SetName(container, row.AccessibleName);
-
-			if (!UsesTemplate)
-				container.Content = createRow(row);
-		}
-	}
 }

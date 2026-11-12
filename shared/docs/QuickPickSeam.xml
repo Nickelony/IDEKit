@@ -4,7 +4,7 @@
 		<member name="CreatePopup">
 			<summary>Creates the popup that holds the window, placed at the top center of <paramref name="host" />.</summary>
 			<param name="host">The element the popup is placed against.</param>
-			<param name="frame">The frame that draws the border and the background of the window; the popup's child.</param>
+			<param name="box">The box that draws the window; the popup's child.</param>
 			<returns>The popup, closed.</returns>
 		</member>
 
@@ -17,37 +17,6 @@
 		<member name="ReleasePopup">
 			<summary>Releases the references that tie the popup to its host, so the host does not keep a disposed presenter alive.</summary>
 			<param name="popup">The popup to release.</param>
-		</member>
-
-		<member name="CreateList">
-			<summary>Creates the list of rows, whose rows the presenter draws unless the theme supplies a template.</summary>
-			<param name="createRow">Writes the visual of a row.</param>
-			<returns>The list, without items.</returns>
-		</member>
-
-		<member name="SetItemTemplate">
-			<summary>Sets the template of the host that draws every row, or restores the presenter's own rows.</summary>
-			<param name="list">The list of rows.</param>
-			<param name="template">The template of the host, or <see langword="null" /> to draw each row with the presenter.</param>
-		</member>
-
-		<member name="SetAccessibleName">
-			<summary>Sets the name that a screen reader announces for an element.</summary>
-			<param name="element">The element to name.</param>
-			<param name="name">The name.</param>
-		</member>
-
-		<member name="StyleActiveRow">
-			<summary>Gives the active row, which the list shows as its selected row, the colors of the theme.</summary>
-			<param name="list">The list of rows.</param>
-			<param name="background">The background of the active row.</param>
-			<param name="foreground">The text color of the active row.</param>
-		</member>
-
-		<member name="SetVisible">
-			<summary>Shows or hides an element, so that it takes no space while it is hidden.</summary>
-			<param name="element">The element to change.</param>
-			<param name="isVisible">Whether the element is shown.</param>
 		</member>
 
 		<member name="SetRuns">

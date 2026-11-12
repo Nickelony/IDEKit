@@ -169,7 +169,7 @@ public sealed partial class LooklessParityGuardTests
 				string type = Path.GetFileNameWithoutExtension(wpfFile);
 				string avaloniaFile = Path.Combine(package.AvaloniaThemes, type + ".axaml");
 
-				HashSet<string> triggers = [.. EnumTriggerValues(wpfFile).Select(Kebab)];
+				HashSet<string> triggers = [.. StateTriggers(wpfFile, type)];
 
 				string avaloniaText = File.Exists(avaloniaFile) ? File.ReadAllText(avaloniaFile) : string.Empty;
 				string code = File.ReadAllText(Path.Combine(package.AvaloniaProject, type + ".cs"));
@@ -436,16 +436,31 @@ public sealed partial class LooklessParityGuardTests
 		return [.. XDocument.Load(file).Descendants().SelectMany(element => element.Attributes()).Where(attr => (attr.Name.LocalName == attribute) && attr.Value.StartsWith("PART_", StringComparison.Ordinal)).Select(attr => attr.Value)];
 	}
 
-	// The members of an enum that a WPF template triggers on: a PascalCase value is a member, while a null or an empty value is no state.
-	private static IEnumerable<string> EnumTriggerValues(string wpfFile)
+	// The states that the template of a control triggers on, as the names of their pseudo-classes: the member of an enum that a trigger names by
+	// value, and a bool property that a trigger sets to True, whose name loses its Is prefix. A trigger of a template inside the template, such
+	// as the one of a list item, is no state of the control, and a null or an empty value is no state.
+	private static IEnumerable<string> StateTriggers(string wpfFile, string type)
 	{
-		return XDocument
+		IEnumerable<XElement> triggers = XDocument
 			.Load(wpfFile)
 			.Descendants()
-			.Where(element => element.Name.LocalName == "Trigger")
-			.Select(element => (string?)element.Attribute("Value"))
-			.OfType<string>()
-			.Where(value => Regex.IsMatch(value, @"^[A-Z][a-z]+$"));
+			.Where(element =>
+				element.Name.LocalName == "ControlTemplate"
+				&& ((string?)element.Attribute("TargetType"))?.EndsWith($":{type}}}", StringComparison.Ordinal) == true
+			)
+			.SelectMany(template => template.Elements().Where(child => child.Name.LocalName == "ControlTemplate.Triggers"))
+			.SelectMany(triggerList => triggerList.Elements().Where(trigger => trigger.Name.LocalName == "Trigger"));
+
+		foreach (XElement trigger in triggers)
+		{
+			string? property = (string?)trigger.Attribute("Property");
+			string? value = (string?)trigger.Attribute("Value");
+
+			if (value == "True" && property is not null)
+				yield return Kebab(Regex.Replace(property, "^Is(?=[A-Z])", string.Empty));
+			else if (value is not null && value != "False" && Regex.IsMatch(value, "^[A-Z][a-z]+$"))
+				yield return Kebab(value);
+		}
 	}
 
 	private static string Kebab(string value) => Regex.Replace(value, "(?<!^)([A-Z])", "-$1").ToLowerInvariant();

@@ -91,6 +91,8 @@ public sealed class VocabularyGuardTests
 			.. Nouns("A run of characters of one line that a code minimap paints in one color, named as a syntax highlighter names the stretches of a line, which no table word names.", "Run"),
 			.. Nouns("The marks and the geometry of the minimap that one render pass of an overview ruler draws, which no table word names.", "Frame"),
 			.. Nouns("The rows of pinned header lines that a text view shows over its first lines, named for what a person sees, which no table word names.", "Strip"),
+			.. Nouns("The lookless control that shows a quick pick, an input over a list in a frame, named as a framework names a text box, a list box and a combo box.", "Box"),
+			.. Nouns("The template that draws the rows of a quick-pick box and chooses the layout of a row by its kind, named as the frameworks name a template, which no table word names.", "Template"),
 
 			.. Nouns(
 				"The Win32 structures that the shell lookup of a file icon fills or passes, named for the Windows structure: the file information of the shell, the icon information and the header of a bitmap.",
@@ -176,7 +178,6 @@ public sealed class VocabularyGuardTests
 			.. Nouns(
 				"Keeps the word of the framework or native type that the type derives from or mirrors.",
 				"Adorner",
-				"Box",
 				"Class",
 				"Counters",
 				"Object",

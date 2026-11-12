@@ -366,6 +366,11 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   their images, sizes and brushes are toolkit types, so a window and an overlay answer by the same roles. The theme files
   stay per engine. The WPF package references `Nickelony.Toolkit.SpacedPanels.Wpf` for the gaps of its template, and the
   Avalonia package references `Nickelony.Toolkit.Theming.Avalonia`.
+- The window of a quick pick is the lookless `QuickPickBox` of `Nickelony.Toolkit.QuickPick.Wpf` and
+  `Nickelony.Toolkit.QuickPick.Avalonia`. The key holder `QuickPickResourceKeys`, the `QuickPickRowModel` that a template of
+  a row reads and the shared half of the box are one source that both compile, because their images and brushes are toolkit
+  types, and the theme files stay per engine. `QuickPickRowKind` names what a row shows in `Nickelony.Toolkit.QuickPick`,
+  which references no UI framework. The Avalonia package references `Nickelony.Toolkit.Theming.Avalonia`.
 - The warning that a lookless Avalonia control logs when its theme is not included, and the HighContrast theme variant, are
   in `Nickelony.Toolkit.Theming.Avalonia`. It is a `Toolkit` leaf because the controls of the `Toolkit` packages and of the
   editor bindings both need it and a `Toolkit` package references no `CodeKit` package. It ships no theme and no key, since

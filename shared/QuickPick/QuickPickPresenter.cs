@@ -1,19 +1,14 @@
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 #if AVALONIAQUICKPICK
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
-using Avalonia.Layout;
-using Brush = Avalonia.Media.IBrush;
 using IconImage = Avalonia.Media.IImage;
 using PlacementTarget = Avalonia.Controls.Control;
 #else
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using Brush = System.Windows.Media.Brush;
 using IconImage = System.Windows.Media.ImageSource;
 using PlacementTarget = System.Windows.UIElement;
 #endif // AVALONIAQUICKPICK
@@ -33,8 +28,9 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The window opens when the controller's session opens and closes when it ends. Typing sets the text of the controller.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-window">guide</see> describes the keys,
+/// The window opens when the controller's session
+/// opens and closes when it ends. Typing sets the text of the controller. The window is a <see cref="QuickPickBox"/>, whose theme and properties
+/// give it its look. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-window">guide</see> describes the keys,
 /// the click on a row and the end of the session.
 /// </para>
 /// <para>
@@ -44,14 +40,12 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// </remarks>
 public sealed class QuickPickPresenter : IDisposable
 {
-	private const double InputPlaceholderLeftMargin = 9.0;
 	private const double HostMargin = 16.0;
 
 	private readonly PlacementTarget _host;
 	private readonly QuickPickController _controller;
 	private readonly QuickPickPresenterHooks _hooks;
-
-	private QuickPickTheme _theme;
+	private readonly Func<string, IconImage?>? _resolveIcon;
 
 	private IDisposable? _inputSubscription;
 	private IDisposable? _dismissSubscription;
@@ -64,53 +58,20 @@ public sealed class QuickPickPresenter : IDisposable
 
 	/// <param name="host">The element the window is placed against, usually the content of the host window.</param>
 	/// <param name="controller">The controller whose state the window shows.</param>
-	/// <param name="theme">The look of the window, or <see langword="null"/> to use <see cref="QuickPickTheme.Default"/>.</param>
 	/// <param name="hooks">The hooks that change what a row draws, or <see langword="null"/> for the default rows.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="host"/> or <paramref name="controller"/> is <see langword="null"/>.</exception>
-	public QuickPickPresenter(
-		PlacementTarget host,
-		QuickPickController controller,
-		QuickPickTheme? theme = null,
-		QuickPickPresenterHooks? hooks = null
-	)
+	public QuickPickPresenter(PlacementTarget host, QuickPickController controller, QuickPickPresenterHooks? hooks = null)
 	{
 		ArgumentNullException.ThrowIfNull(host);
 		ArgumentNullException.ThrowIfNull(controller);
 
 		_host = host;
 		_controller = controller;
-		_theme = theme ?? QuickPickTheme.Default;
 		_hooks = hooks ?? new QuickPickPresenterHooks();
+		_resolveIcon = _hooks.ResolveIcon is null ? null : ResolveIcon;
 
-		List = QuickPickSeam.CreateList(row => QuickPickRowEmitter.Emit(row, _theme, ResolveIcon));
-
-		Placeholder.IsHitTestVisible = false;
-		Placeholder.Opacity = 0.55;
-		Placeholder.VerticalAlignment = VerticalAlignment.Center;
-		Placeholder.Margin = new Thickness(left: InputPlaceholderLeftMargin, top: 0.0, right: 0.0, bottom: 0.0);
-
-		BusyBar.IsIndeterminate = true;
-		BusyBar.Height = 3.0;
-		BusyBar.BorderThickness = new Thickness(0.0);
-
-		var inputLayer = new Grid();
-
-		inputLayer.Children.Add(Input);
-		inputLayer.Children.Add(Placeholder);
-
-		var content = new StackPanel();
-
-		content.Children.Add(inputLayer);
-		content.Children.Add(BusyBar);
-		content.Children.Add(List);
-
-		Frame.Child = content;
-		Popup = QuickPickSeam.CreatePopup(host, Frame);
-
-		ApplyTheme();
-
-		QuickPickSeam.SetVisible(BusyBar, false);
-		QuickPickSeam.SetVisible(List, false);
+		Box = new QuickPickBox();
+		Popup = QuickPickSeam.CreatePopup(host, Box);
 
 		_controller.Changed += HandleControllerChanged;
 
@@ -121,44 +82,23 @@ public sealed class QuickPickPresenter : IDisposable
 	/// <summary>Whether the window is open.</summary>
 	public bool IsOpen { get; private set; }
 
-	/// <summary>The look of the window; an assigned theme applies to the open window at once.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public QuickPickTheme Theme
-	{
-		get => _theme;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-
-			_theme = value;
-			ApplyTheme();
-
-			// The rows were drawn with the earlier theme, so they are drawn again. Assigning the same rows again would keep the realized containers.
-			List.ItemsSource = null;
-			_shownRows = null;
-
-			if (IsOpen)
-				Synchronize();
-		}
-	}
+	/// <summary>The control that draws the window, whose properties and keys a host sets to give the window its look.</summary>
+	public QuickPickBox Box { get; }
 
 	/// <summary>The popup that holds the window, which a test reads for its placement and its logical parent.</summary>
 	internal Popup Popup { get; }
 
 	/// <summary>The input the user types into.</summary>
-	internal TextBox Input { get; } = new();
+	internal TextBox Input => Box.Input ?? throw new InvalidOperationException("The template of the box has no input.");
 
 	/// <summary>The list of rows.</summary>
-	internal ListBox List { get; }
+	internal ListBox List => Box.List ?? throw new InvalidOperationException("The template of the box has no list.");
 
 	/// <summary>The bar that shows a slow query.</summary>
-	internal ProgressBar BusyBar { get; } = new();
+	internal ProgressBar BusyBar => Box.BusyBar ?? throw new InvalidOperationException("The template of the box has no busy bar.");
 
 	/// <summary>The text that hints at the mode while the input is empty.</summary>
-	internal TextBlock Placeholder { get; } = new();
-
-	/// <summary>The frame that draws the border and the background of the window.</summary>
-	internal Border Frame { get; } = new();
+	internal TextBlock Placeholder => Box.PlaceholderPart ?? throw new InvalidOperationException("The template of the box has no placeholder.");
 
 	/// <inheritdoc/>
 	public void Dispose()
@@ -215,35 +155,28 @@ public sealed class QuickPickPresenter : IDisposable
 		if (!ReferenceEquals(_shownRows, state.Rows))
 		{
 			_shownRows = state.Rows;
-			List.ItemsSource = state.Rows;
+			Box.Rows = [.. state.Rows.Select(row => new QuickPickRowModel(row, _resolveIcon))];
 		}
 
-		QuickPickSeam.SetVisible(List, state.Rows.Count > 0);
-		QuickPickSeam.SetVisible(BusyBar, state.IsBusy);
-
-		List.SelectedIndex = state.ActiveRowIndex;
-
-		if (state.ActiveRowIndex >= 0)
-			QuickPickSeam.ScrollIntoView(List, state.ActiveRowIndex);
+		Box.IsBusy = state.IsBusy;
+		Box.SetActiveRow(state.ActiveRowIndex);
 	}
 
 	private void SynchronizeText(QuickPickPresentationState state)
 	{
-		Placeholder.Text = state.Placeholder;
-		QuickPickSeam.SetAccessibleName(Input, state.Placeholder);
-		QuickPickSeam.SetVisible(Placeholder, state.Text.Length == 0);
+		Box.Placeholder = state.Placeholder;
 
 		// Typing reaches the controller through the input, so only a text the controller set itself, such as the prefix of a mode that
 		// the user picked from the list of modes, differs here.
-		if ((Input.Text ?? string.Empty) == state.Text)
+		if (Box.Input is not { } input || (input.Text ?? string.Empty) == state.Text)
 			return;
 
 		_isSyncingText = true;
 
 		try
 		{
-			Input.Text = state.Text;
-			Input.CaretIndex = state.Text.Length;
+			input.Text = state.Text;
+			input.CaretIndex = state.Text.Length;
 		}
 		finally
 		{
@@ -255,10 +188,11 @@ public sealed class QuickPickPresenter : IDisposable
 	{
 		_focusBeforeOpen = QuickPickSeam.GetFocusedElement(_host);
 
-		// A host that is narrower than the window gets a window that fits, and a host that has not been measured gets the full width.
+		// A host that is narrower than the window gets a window that fits, and a host that has not been measured gets the width of the box.
 		double room = QuickPickSeam.GetWidth(_host) - (2.0 * HostMargin);
 
-		Frame.Width = room > 0.0 ? Math.Min(_theme.Width, room) : _theme.Width;
+		Box.MaxWidth = room > 0.0 ? room : double.PositiveInfinity;
+		QuickPickSeam.SetTopOffset(Popup, Box.TopOffset);
 		Popup.IsOpen = true;
 
 		// A host that is not in a window refuses to open the popup, and the session then has nothing to show.
@@ -272,17 +206,23 @@ public sealed class QuickPickPresenter : IDisposable
 
 		IsOpen = true;
 
-		_inputSubscription = QuickPickSeam.SubscribeInput(
-			Input,
-			List,
-			keyDown: HandleKey,
-			textChanged: HandleTextChanged,
-			rowClicked: HandleRowClicked
-		);
+		// The box gets its template when the popup shows it, and a host that lacks the theme leaves the box without parts and without behavior.
+		Box.ApplyTemplate();
+
+		if (Box.Input is { } input && Box.List is { } list)
+		{
+			_inputSubscription = QuickPickSeam.SubscribeInput(
+				input,
+				list,
+				keyDown: HandleKey,
+				textChanged: HandleTextChanged,
+				rowClicked: HandleRowClicked
+			);
+
+			QuickPickSeam.FocusInput(input);
+		}
 
 		_dismissSubscription = QuickPickSeam.SubscribeDismissal(_host, Popup, _controller.Dismiss);
-
-		QuickPickSeam.FocusInput(Input);
 
 		return true;
 	}
@@ -302,19 +242,22 @@ public sealed class QuickPickPresenter : IDisposable
 		_dismissSubscription = null;
 
 		Popup.IsOpen = false;
-		List.ItemsSource = null;
+		Box.Rows = null;
 
 		_shownRows = null;
 
-		_isSyncingText = true;
+		if (Box.Input is { } input)
+		{
+			_isSyncingText = true;
 
-		try
-		{
-			Input.Text = string.Empty;
-		}
-		finally
-		{
-			_isSyncingText = false;
+			try
+			{
+				input.Text = string.Empty;
+			}
+			finally
+			{
+				_isSyncingText = false;
+			}
 		}
 
 		QuickPickSeam.RestoreFocus(_focusBeforeOpen, _host);
@@ -323,7 +266,7 @@ public sealed class QuickPickPresenter : IDisposable
 
 	private bool HandleKey(Key key, bool opensToSide)
 	{
-		int page = _theme.MaxVisibleRows;
+		int page = Box.MaxVisibleRows;
 
 		switch (key)
 		{
@@ -360,7 +303,7 @@ public sealed class QuickPickPresenter : IDisposable
 	private void HandleTextChanged()
 	{
 		if (!_isSyncingText)
-			_controller.SetText(Input.Text ?? string.Empty);
+			_controller.SetText(Box.Input?.Text ?? string.Empty);
 	}
 
 	private void HandleRowClicked(int rowIndex, bool opensToSide)
@@ -372,30 +315,5 @@ public sealed class QuickPickPresenter : IDisposable
 
 		_controller.SetActiveRow(rowIndex);
 		_ = _controller.AcceptAsync(opensToSide);
-	}
-
-	private void ApplyTheme()
-	{
-		Frame.Background = _theme.Background;
-		Frame.BorderBrush = _theme.BorderBrush;
-		Frame.BorderThickness = new Thickness(_theme.BorderThickness);
-		Frame.CornerRadius = new CornerRadius(_theme.CornerRadius);
-		Frame.Padding = _theme.Padding;
-
-		Input.Background = _theme.Background;
-		Input.Foreground = _theme.Foreground;
-		Input.CaretBrush = _theme.Foreground;
-		Input.BorderBrush = _theme.BorderBrush;
-		Input.Padding = new Thickness(left: 6.0, top: 4.0, right: 6.0, bottom: 4.0);
-		Placeholder.Foreground = _theme.Foreground;
-		BusyBar.Foreground = _theme.ActiveBackground;
-		BusyBar.Background = _theme.Background;
-
-		List.Foreground = _theme.Foreground;
-		List.MaxHeight = _theme.MaxVisibleRows * _theme.RowHeight;
-
-		QuickPickSeam.SetItemTemplate(List, _theme.ItemTemplate);
-		QuickPickSeam.StyleActiveRow(List, _theme.ActiveBackground, _theme.ActiveForeground);
-		QuickPickSeam.SetTopOffset(Popup, _theme.TopOffset);
 	}
 }

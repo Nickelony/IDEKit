@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Controls.Templates;
@@ -75,6 +76,26 @@ internal static class TestQuickPickInput
 	/// <summary>Lays out an element and everything below it, which realizes the containers of a list and applies their templates.</summary>
 	public static void UpdateLayout(Control element) => element.UpdateLayout();
 
+	/// <summary>Gives the color of a solid brush.</summary>
+	public static Color ColorOf(IBrush? brush) => ((ISolidColorBrush)brush!).Color;
+
+	/// <summary>Gives the background that the presenter of a row container draws, which is the active color while the row is active.</summary>
+	public static Color ActiveBackgroundOf(Control container) =>
+		ColorOf(TestHost.FindVisualDescendants<ContentPresenter>(container).First(presenter => presenter.Name == "RowPresenter").Background);
+
+	/// <summary>Gives the laid-out width of an element.</summary>
+	public static double WidthOf(Control element) => element.Bounds.Width;
+
+	/// <summary>Lays out an element and everything below it; a shown element is measured and arranged by its window.</summary>
+	public static void LayOut(Control element) => element.UpdateLayout();
+
+	/// <summary>Gives the opacity of the first text block of a row that draws the text.</summary>
+	public static double OpacityOfText(Control container, string text) =>
+		TestHost.FindVisualDescendants<TextBlock>(container).First(textBlock => TextOf(textBlock) == text).Opacity;
+
+	/// <summary>Gives the opacity of the panel that holds the default row of an item.</summary>
+	public static double RowOpacityOf(Control container) => TestHost.FindVisualDescendants<DockPanel>(container).First().Opacity;
+
 	/// <summary>Counts the row containers the list realized, which is fewer than its rows when it virtualizes.</summary>
 	public static int RealizedRowCount(ListBox list) => TestHost.FindVisualDescendants<ListBoxItem>(list).Count();
 
@@ -83,7 +104,7 @@ internal static class TestQuickPickInput
 		list.ContainerFromIndex(rowIndex) ?? throw new InvalidOperationException("The row is not realized.");
 
 	/// <summary>Creates a template whose rows draw a border carrying <see cref="MarkerTag"/>.</summary>
-	public static IDataTemplate CreateMarkerTemplate() => new FuncDataTemplate<QuickPickRow>((_, _) => new Border { Tag = MarkerTag });
+	public static IDataTemplate CreateMarkerTemplate() => new FuncDataTemplate<QuickPickRowModel>((_, _) => new Border { Tag = MarkerTag });
 
 	/// <summary>Reports whether a row container holds a row that a marker template drew.</summary>
 	public static bool IsMarkerRow(Control container) =>
@@ -112,11 +133,7 @@ internal static class TestQuickPickInput
 		[
 			.. TestHost
 				.FindVisualDescendants<TextBlock>(container)
-				.Select(textBlock =>
-					textBlock.Inlines is { Count: > 0 } inlines
-						? string.Concat(inlines.OfType<Run>().Select(run => run.Text))
-						: textBlock.Text ?? string.Empty
-				),
+				.Select(TextOf),
 		];
 	}
 
@@ -128,17 +145,17 @@ internal static class TestQuickPickInput
 			.. TestHost
 				.FindVisualDescendants<TextBlock>(container)
 				.Where(textBlock => textBlock.TextDecorations is { Count: > 0 })
-				.Select(textBlock =>
-					textBlock.Inlines is { Count: > 0 } inlines
-						? string.Concat(inlines.OfType<Run>().Select(run => run.Text))
-						: textBlock.Text ?? string.Empty
-				),
+				.Select(TextOf),
 		];
 	}
 
-	/// <summary>Gives the images that a row draws.</summary>
+	/// <summary>Gives the text that a text block draws, whether it holds a text or runs.</summary>
+	private static string TextOf(TextBlock textBlock) =>
+		textBlock.Inlines is { Count: > 0 } inlines ? string.Concat(inlines.OfType<Run>().Select(run => run.Text)) : textBlock.Text ?? string.Empty;
+
+	/// <summary>Gives the images that a row shows; the default template keeps the image of a row without an icon in the tree and hides it.</summary>
 	public static IReadOnlyList<IImage?> ImagesOf(Control container) =>
-		[.. TestHost.FindVisualDescendants<Image>(container).Select(image => image.Source)];
+		[.. TestHost.FindVisualDescendants<Image>(container).Where(image => image.IsVisible).Select(image => image.Source)];
 
 	/// <summary>Creates an image to return from the icon hook.</summary>
 	public static IImage CreateImage() => new DrawingImage();

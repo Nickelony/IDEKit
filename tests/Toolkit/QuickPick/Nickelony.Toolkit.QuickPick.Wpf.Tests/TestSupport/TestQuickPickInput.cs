@@ -62,6 +62,34 @@ internal static class TestQuickPickInput
 	/// <summary>Lays out an element and everything below it, which realizes the containers of a list and applies their templates.</summary>
 	public static void UpdateLayout(UIElement element) => element.UpdateLayout();
 
+	/// <summary>Gives the color of a solid brush.</summary>
+	public static Color ColorOf(Brush? brush) => ((SolidColorBrush)brush!).Color;
+
+	/// <summary>Gives the background that the chrome of a row container draws, which is the active color while the row is active.</summary>
+	public static Color ActiveBackgroundOf(DependencyObject container)
+	{
+		Border chrome = TestHost.FindVisualDescendants<Border>(container).First();
+		return ColorOf(chrome.Background);
+	}
+
+	/// <summary>Gives the laid-out width of an element.</summary>
+	public static double WidthOf(FrameworkElement element) => element.ActualWidth;
+
+	/// <summary>Measures and arranges an element that no window shows, then lays out everything below it.</summary>
+	public static void LayOut(FrameworkElement element)
+	{
+		element.Measure(new Size(width: 800.0, height: 600.0));
+		element.Arrange(new Rect(x: 0.0, y: 0.0, width: 800.0, height: 600.0));
+		element.UpdateLayout();
+	}
+
+	/// <summary>Gives the opacity of the first text block of a row that draws the text.</summary>
+	public static double OpacityOfText(DependencyObject container, string text) =>
+		TestHost.FindVisualDescendants<TextBlock>(container).First(textBlock => TextOf(textBlock) == text).Opacity;
+
+	/// <summary>Gives the opacity of the panel that holds the default row of an item.</summary>
+	public static double RowOpacityOf(DependencyObject container) => TestHost.FindVisualDescendants<DockPanel>(container).First().Opacity;
+
 	/// <summary>Counts the row containers the list realized, which is fewer than its rows when it virtualizes.</summary>
 	public static int RealizedRowCount(ListBox list) => TestHost.FindVisualDescendants<ListBoxItem>(list).Count();
 
@@ -105,9 +133,7 @@ internal static class TestQuickPickInput
 		[
 			.. TestHost
 				.FindVisualDescendants<TextBlock>(container)
-				.Select(textBlock =>
-					textBlock.Inlines.Count > 0 ? string.Concat(textBlock.Inlines.OfType<Run>().Select(run => run.Text)) : textBlock.Text
-				),
+				.Select(TextOf),
 		];
 	}
 
@@ -119,15 +145,17 @@ internal static class TestQuickPickInput
 			.. TestHost
 				.FindVisualDescendants<TextBlock>(container)
 				.Where(textBlock => textBlock.TextDecorations.Count > 0)
-				.Select(textBlock =>
-					textBlock.Inlines.Count > 0 ? string.Concat(textBlock.Inlines.OfType<Run>().Select(run => run.Text)) : textBlock.Text
-				),
+				.Select(TextOf),
 		];
 	}
 
-	/// <summary>Gives the images that a row draws.</summary>
+	/// <summary>Gives the text that a text block draws, whether it holds a text or runs.</summary>
+	private static string TextOf(TextBlock textBlock) =>
+		textBlock.Inlines.Count > 0 ? string.Concat(textBlock.Inlines.OfType<Run>().Select(run => run.Text)) : textBlock.Text;
+
+	/// <summary>Gives the images that a row shows; the default template keeps the image of a row without an icon in the tree and hides it.</summary>
 	public static IReadOnlyList<ImageSource?> ImagesOf(DependencyObject container) =>
-		[.. TestHost.FindVisualDescendants<Image>(container).Select(image => image.Source)];
+		[.. TestHost.FindVisualDescendants<Image>(container).Where(image => image.Visibility == Visibility.Visible).Select(image => image.Source)];
 
 	/// <summary>Creates an image to return from the icon hook.</summary>
 	public static ImageSource CreateImage() => new DrawingImage();

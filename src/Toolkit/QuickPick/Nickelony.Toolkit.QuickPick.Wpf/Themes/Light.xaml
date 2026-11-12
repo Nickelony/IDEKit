@@ -1,0 +1,14 @@
+<!-- Every key of the package with its Light value, except the ones that are the same in every variant. A section heads each control. -->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.Toolkit.QuickPick.Wpf"
+>
+	<!-- QuickPickBox -->
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxBackground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxBorderBrush}" Color="#A0A0A0" />
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxRowBackgroundActive}" Color="#0078D4" />
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxRowForegroundActive}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxBusyBarForeground}" Color="#0078D4" />
+</ResourceDictionary>

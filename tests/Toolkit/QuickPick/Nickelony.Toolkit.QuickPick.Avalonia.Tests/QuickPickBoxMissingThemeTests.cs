@@ -1,0 +1,68 @@
+using Avalonia.Logging;
+using Avalonia.Styling;
+
+namespace Nickelony.Toolkit.QuickPick.Avalonia.Tests;
+
+/// <summary>Verifies that a box whose theme the host never included logs one warning that names the theme to include.</summary>
+[STATestClass]
+public sealed class QuickPickBoxMissingThemeTests
+{
+	[TestMethod]
+	public void ABoxWithoutATemplate_LogsOneWarningForItsType_AndNamesTheThemeToInclude()
+	{
+		using var sink = new RecordingLogSink();
+
+		// An empty control theme stands for the theme that the host did not include: it selects the type and gives it no template.
+		var first = new QuickPickBox { Theme = new ControlTheme(typeof(QuickPickBox)) };
+		var second = new QuickPickBox { Theme = new ControlTheme(typeof(QuickPickBox)) };
+
+		using (TestHost.ShowInHostWindow(first))
+		using (TestHost.ShowInHostWindow(second))
+		{
+			Assert.IsNull(first.Template);
+			Assert.HasCount(1, sink.Warnings);
+
+			StringAssert.Contains(sink.Warnings[0], nameof(QuickPickBox));
+			StringAssert.Contains(sink.Warnings[0], QuickPickResourceKeys.ThemeUri.ToString());
+		}
+	}
+
+	[TestMethod]
+	public void ABoxWithItsTheme_LogsNothing()
+	{
+		using var sink = new RecordingLogSink();
+
+		using (TestHost.Realize(new QuickPickBox()))
+			Assert.IsEmpty(sink.Warnings);
+	}
+
+	/// <summary>Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.</summary>
+	private sealed class RecordingLogSink : ILogSink, IDisposable
+	{
+		private readonly ILogSink? _previous = Logger.Sink;
+
+		public RecordingLogSink() => Logger.Sink = this;
+
+		public List<string> Warnings { get; } = [];
+
+		public bool IsEnabled(LogEventLevel level, string area) => level == LogEventLevel.Warning && area == LogArea.Control;
+
+		public void Log(LogEventLevel level, string area, object? source, string messageTemplate) => Record(level, area, messageTemplate);
+
+		public void Log(LogEventLevel level, string area, object? source, string messageTemplate, params object?[] propertyValues) =>
+			Record(level, area, messageTemplate, propertyValues);
+
+		public void Dispose() => Logger.Sink = _previous;
+
+		private void Record(LogEventLevel level, string area, string template, params object?[] values)
+		{
+			if (level != LogEventLevel.Warning || area != LogArea.Control)
+				return;
+
+			int index = 0;
+			string text = System.Text.RegularExpressions.Regex.Replace(template, @"\{[^}]+\}", _ => values[index++]?.ToString() ?? string.Empty);
+
+			Warnings.Add(text);
+		}
+	}
+}

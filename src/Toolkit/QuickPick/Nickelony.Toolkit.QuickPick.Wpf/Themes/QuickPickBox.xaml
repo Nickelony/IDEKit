@@ -1,0 +1,218 @@
+<!--
+	The default style and template of QuickPickBox with the template of each kind of row, and the opacities, which are the same in every variant and so
+	live here and not in the variant files. The row templates bind with OneTime because the models of the rows never change.
+-->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.Toolkit.QuickPick.Wpf"
+	xmlns:quickpick="clr-namespace:Nickelony.Toolkit.QuickPick;assembly=Nickelony.Toolkit.QuickPick"
+	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+>
+	<sys:Double x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed}">0.65</sys:Double>
+	<sys:Double x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxRowOpacityDisabled}">0.45</sys:Double>
+	<sys:Double x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxPlaceholderOpacity}">0.55</sys:Double>
+
+	<Style TargetType="{x:Type local:QuickPickBox}">
+		<Style.Resources>
+			<DataTemplate x:Key="ItemRow">
+				<DockPanel
+					x:Name="Row"
+					Margin="6,2,6,2"
+					MinHeight="{Binding RowHeight, RelativeSource={RelativeSource AncestorType={x:Type local:QuickPickBox}}}"
+				>
+					<Image
+						x:Name="Icon"
+						Width="16"
+						Height="16"
+						Margin="0,0,8,0"
+						VerticalAlignment="Center"
+						DockPanel.Dock="Left"
+						Source="{Binding Icon, Mode=OneTime}"
+					/>
+					<TextBlock
+						x:Name="Trailing"
+						Margin="16,0,0,0"
+						VerticalAlignment="Center"
+						DockPanel.Dock="Right"
+						Opacity="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed}}"
+						Text="{Binding TrailingText, Mode=OneTime}"
+					/>
+					<StackPanel VerticalAlignment="Center" ClipToBounds="True">
+						<StackPanel Orientation="Horizontal">
+							<TextBlock x:Name="Label" local:QuickPickBox.HighlightRuns="{Binding TextRuns, Mode=OneTime}" />
+							<TextBlock
+								x:Name="Description"
+								Margin="8,0,0,0"
+								local:QuickPickBox.HighlightRuns="{Binding DescriptionRuns, Mode=OneTime}"
+								Opacity="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed}}"
+							/>
+						</StackPanel>
+						<TextBlock
+							x:Name="Detail"
+							Opacity="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed}}"
+							Text="{Binding Detail, Mode=OneTime}"
+						/>
+					</StackPanel>
+				</DockPanel>
+				<DataTemplate.Triggers>
+					<DataTrigger Binding="{Binding Icon, Mode=OneTime}" Value="{x:Null}">
+						<Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+					</DataTrigger>
+					<DataTrigger Binding="{Binding TrailingText, Mode=OneTime}" Value="{x:Null}">
+						<Setter TargetName="Trailing" Property="Visibility" Value="Collapsed" />
+					</DataTrigger>
+					<DataTrigger Binding="{Binding Description, Mode=OneTime}" Value="{x:Null}">
+						<Setter TargetName="Description" Property="Visibility" Value="Collapsed" />
+					</DataTrigger>
+					<DataTrigger Binding="{Binding Detail, Mode=OneTime}" Value="{x:Null}">
+						<Setter TargetName="Detail" Property="Visibility" Value="Collapsed" />
+					</DataTrigger>
+					<DataTrigger Binding="{Binding IsDeprecated, Mode=OneTime}" Value="True">
+						<Setter TargetName="Label" Property="TextDecorations" Value="Strikethrough" />
+					</DataTrigger>
+					<DataTrigger Binding="{Binding IsDisabled, Mode=OneTime}" Value="True">
+						<Setter TargetName="Row" Property="Opacity" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowOpacityDisabled}}" />
+					</DataTrigger>
+				</DataTemplate.Triggers>
+			</DataTemplate>
+
+			<DataTemplate x:Key="SeparatorRow">
+				<TextBlock
+					Margin="8,6,8,2"
+					Opacity="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed}}"
+					Text="{Binding Text, Mode=OneTime}"
+				/>
+			</DataTemplate>
+
+			<DataTemplate x:Key="MessageRow">
+				<TextBlock
+					Margin="8,6,8,6"
+					Opacity="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed}}"
+					Text="{Binding Text, Mode=OneTime}"
+				/>
+			</DataTemplate>
+		</Style.Resources>
+
+		<Setter Property="Background" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxBackground}}" />
+		<Setter Property="Foreground" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxForeground}}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxBorderBrush}}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="6" />
+		<Setter Property="Width" Value="600" />
+		<Setter Property="Margin" Value="8" />
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="Effect">
+			<Setter.Value>
+				<DropShadowEffect BlurRadius="8" Opacity="0.3" ShadowDepth="2" />
+			</Setter.Value>
+		</Setter>
+		<Setter Property="ItemTemplate">
+			<Setter.Value>
+				<DataTemplate>
+					<ContentPresenter x:Name="Presenter" Content="{Binding}" ContentTemplate="{StaticResource ItemRow}" />
+					<DataTemplate.Triggers>
+						<DataTrigger Binding="{Binding Kind, Mode=OneTime}" Value="{x:Static quickpick:QuickPickRowKind.Separator}">
+							<Setter TargetName="Presenter" Property="ContentTemplate" Value="{StaticResource SeparatorRow}" />
+						</DataTrigger>
+						<DataTrigger Binding="{Binding Kind, Mode=OneTime}" Value="{x:Static quickpick:QuickPickRowKind.Message}">
+							<Setter TargetName="Presenter" Property="ContentTemplate" Value="{StaticResource MessageRow}" />
+						</DataTrigger>
+					</DataTemplate.Triggers>
+				</DataTemplate>
+			</Setter.Value>
+		</Setter>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type local:QuickPickBox}">
+					<Border
+						Padding="{TemplateBinding Padding}"
+						Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						CornerRadius="{TemplateBinding CornerRadius}"
+					>
+						<StackPanel>
+							<Grid>
+								<TextBox
+									x:Name="PART_Input"
+									Padding="6,4,6,4"
+									AutomationProperties.Name="{TemplateBinding Placeholder}"
+									Background="{TemplateBinding Background}"
+									BorderBrush="{TemplateBinding BorderBrush}"
+									CaretBrush="{TemplateBinding Foreground}"
+									Foreground="{TemplateBinding Foreground}"
+								/>
+								<TextBlock
+									x:Name="PART_Placeholder"
+									Margin="9,0,0,0"
+									VerticalAlignment="Center"
+									Foreground="{TemplateBinding Foreground}"
+									IsHitTestVisible="False"
+									Opacity="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxPlaceholderOpacity}}"
+									Text="{TemplateBinding Placeholder}"
+								/>
+							</Grid>
+							<ProgressBar
+								x:Name="PART_BusyBar"
+								Height="3"
+								Background="{TemplateBinding Background}"
+								BorderThickness="0"
+								Foreground="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxBusyBarForeground}}"
+								IsIndeterminate="True"
+								Visibility="Collapsed"
+							/>
+							<ListBox
+								x:Name="PART_List"
+								Background="Transparent"
+								BorderThickness="0"
+								Focusable="False"
+								Foreground="{TemplateBinding Foreground}"
+								ItemTemplate="{TemplateBinding ItemTemplate}"
+								ItemsSource="{TemplateBinding Rows}"
+								ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+								SelectionMode="Single"
+								Visibility="Collapsed"
+							>
+								<ListBox.ItemContainerStyle>
+									<Style TargetType="{x:Type ListBoxItem}">
+										<Setter Property="Focusable" Value="False" />
+										<Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName, Mode=OneTime}" />
+										<Setter Property="Template">
+											<Setter.Value>
+												<ControlTemplate TargetType="{x:Type ListBoxItem}">
+													<Border x:Name="Chrome" Background="Transparent">
+														<ContentPresenter />
+													</Border>
+													<ControlTemplate.Triggers>
+														<Trigger Property="IsSelected" Value="True">
+															<Setter TargetName="Chrome" Property="Background" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowBackgroundActive}}" />
+															<Setter Property="TextElement.Foreground" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowForegroundActive}}" />
+														</Trigger>
+													</ControlTemplate.Triggers>
+												</ControlTemplate>
+											</Setter.Value>
+										</Setter>
+									</Style>
+								</ListBox.ItemContainerStyle>
+							</ListBox>
+						</StackPanel>
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsBusy" Value="True">
+							<Setter TargetName="PART_BusyBar" Property="Visibility" Value="Visible" />
+						</Trigger>
+						<Trigger Property="HasRows" Value="True">
+							<Setter TargetName="PART_List" Property="Visibility" Value="Visible" />
+						</Trigger>
+						<Trigger Property="HasText" Value="True">
+							<Setter TargetName="PART_Placeholder" Property="Visibility" Value="Collapsed" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+</ResourceDictionary>

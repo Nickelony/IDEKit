@@ -184,6 +184,13 @@ variant while the platform asks for high contrast, and `NICKELONY_SAMPLE_HIGH_CO
 asking. The WPF head merges the Dark dictionary of the package for the dark theme and merges none under high contrast,
 where WPF loads the Classic dictionary by itself.
 
+## Quick pick themes
+
+The command palette and the quick open window are one lookless `QuickPickBox`, and **View > Toggle theme** restyles an open
+window between Light and Dark without a render: the Avalonia head changes `RequestedThemeVariant`, and the WPF head merges
+the Dark dictionary of the package. `NICKELONY_SAMPLE_HIGH_CONTRAST` shows the `HighContrast` variant in the Avalonia head, and
+the WPF head follows the system colors while Windows runs a high-contrast theme.
+
 ## Language servers
 
 The in-process providers answer the Lua files until a language server takes over, and the C# and Visual Basic

@@ -1,0 +1,17 @@
+<!--
+	Every key of the package that is a color, each read from SystemColors through x:Static. WPF loads this dictionary under high contrast and reads the
+	system colors again at each change of the system theme. A color cannot come from a DynamicResource here, because the brush could not freeze.
+-->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.Toolkit.QuickPick.Wpf"
+>
+	<!-- QuickPickBox -->
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxBackground}" Color="{x:Static SystemColors.WindowColor}" />
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxRowBackgroundActive}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxRowForegroundActive}" Color="{x:Static SystemColors.HighlightTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxBusyBarForeground}" Color="{x:Static SystemColors.HighlightColor}" />
+</ResourceDictionary>

@@ -56,6 +56,11 @@ public sealed class TestOrganizationGuardTests
 		),
 
 		(
+			"tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia.Tests/TestSupport/AvaloniaTestApp.cs: AvaloniaTestApp",
+			"The Avalonia application subclass that the quick pick suite starts, named for the toolkit type it extends; it adds the theme of the package to the plain one."
+		),
+
+		(
 			"tests/TestSupport/Avalonia/AvaloniaTestApp.cs: AvaloniaTestApp",
 			"The plain Avalonia application subclass that the headless session starts, named for the toolkit type it extends."
 		),

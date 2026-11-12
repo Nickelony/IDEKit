@@ -2,14 +2,13 @@
 	<PropertyGroup>
 		<TargetFramework>net8.0-windows</TargetFramework>
 		<UseWPF>true</UseWPF>
-		<Description>WPF window for the UI-framework-neutral Nickelony.Toolkit.QuickPick controller: a popup with an input over a virtualized list, placed against any element of a WPF host, for a command palette or a quick open.</Description>
+		<Description>WPF window for the UI-framework-neutral Nickelony.Toolkit.QuickPick controller: a lookless popup with an input over a virtualized list and a Light, Dark and high-contrast theme, placed against any element of a WPF host, for a command palette or a quick open.</Description>
 		<PackageTags>wpf;quick-pick;command-palette;quick-open;nickelony</PackageTags>
 		<AdapterEngine>Wpf</AdapterEngine>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
-		<ProjectReference Include="..\..\Nickelony.Toolkit.FuzzyMatching\Nickelony.Toolkit.FuzzyMatching.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />
 	</ItemGroup>
 

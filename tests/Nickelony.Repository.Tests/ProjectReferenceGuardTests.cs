@@ -95,7 +95,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.KeyBindings.{Engine}", ["Toolkit.KeyBindings"]),
 		("Toolkit.FuzzyMatching", []),
 		("Toolkit.QuickPick", ["Toolkit.FuzzyMatching", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("Toolkit.QuickPick.{Engine}", ["Toolkit.QuickPick", "Toolkit.FuzzyMatching", "Toolkit.AsyncCoordination"]),
+		("Toolkit.QuickPick.{Engine}", ["Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.Theming.Avalonia"]),
 		("Toolkit.AsyncCoordination", []),
 		("Toolkit.AsyncCoordination.{Engine}", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.TreeList", ["Toolkit.AsyncCoordination"]),

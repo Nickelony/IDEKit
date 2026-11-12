@@ -1,49 +1,71 @@
 #nullable enable
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.CornerRadius.get -> System.Windows.CornerRadius
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.CornerRadius.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.HasRows.get -> bool
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.HasText.get -> bool
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.IsBusy.get -> bool
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.IsBusy.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.ItemTemplate.get -> System.Windows.DataTemplate?
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.ItemTemplate.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.MaxVisibleRows.get -> int
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.MaxVisibleRows.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.Placeholder.get -> string!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.Placeholder.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.QuickPickBox() -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.RowHeight.get -> double
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.RowHeight.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.Rows.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel!>?
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.Rows.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.TopOffset.get -> double
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.TopOffset.set -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.Box.get -> Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox!
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.Dispose() -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.IsOpen.get -> bool
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.QuickPickPresenter(System.Windows.UIElement! host, Nickelony.Toolkit.QuickPick.QuickPickController! controller, Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme? theme = null, Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks? hooks = null) -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.Theme.get -> Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme!
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.Theme.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.QuickPickPresenter(System.Windows.UIElement! host, Nickelony.Toolkit.QuickPick.QuickPickController! controller, Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks? hooks = null) -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.QuickPickPresenterHooks() -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ReportFault.get -> System.Action<System.Exception!>?
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ReportFault.init -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ResolveIcon.get -> System.Func<string!, System.Windows.Media.ImageSource?>?
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ResolveIcon.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.<Clone>$() -> Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme!
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ActiveBackground.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ActiveBackground.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ActiveForeground.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ActiveForeground.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Background.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Background.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.BorderBrush.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.BorderBrush.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.BorderThickness.get -> double
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.BorderThickness.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.CornerRadius.get -> double
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.CornerRadius.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Equals(Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme? other) -> bool
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Foreground.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Foreground.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ItemTemplate.get -> System.Windows.DataTemplate?
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ItemTemplate.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.MaxVisibleRows.get -> int
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.MaxVisibleRows.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Padding.get -> System.Windows.Thickness
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Padding.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.QuickPickTheme() -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.RowHeight.get -> double
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.RowHeight.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.TopOffset.get -> double
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.TopOffset.init -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Width.get -> double
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Width.init -> void
-override Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Equals(object? obj) -> bool
-override Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.GetHashCode() -> int
-override Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ToString() -> string!
-static Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Default.get -> Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme!
-static Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.operator !=(Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme? left, Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme? right) -> bool
-static Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.operator ==(Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme? left, Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme? right) -> bool
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.AccessibleName.get -> string!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Description.get -> string?
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.DescriptionRuns.get -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Detail.get -> string?
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Icon.get -> System.Windows.Media.ImageSource?
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.IsDeprecated.get -> bool
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.IsDisabled.get -> bool
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Kind.get -> Nickelony.Toolkit.QuickPick.QuickPickRowKind
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Row.get -> Nickelony.Toolkit.QuickPick.QuickPickRow!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Text.get -> string!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.TextRuns.get -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.TrailingText.get -> string?
+override Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.OnApplyTemplate() -> void
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.GetHighlightRuns(System.Windows.Controls.TextBlock! element) -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>?
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.SetHighlightRuns(System.Windows.Controls.TextBlock! element, System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>? value) -> void
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.DarkThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.LightThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxBusyBarForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxPlaceholderOpacity.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowBackgroundActive.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowForegroundActive.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowOpacityDisabled.get -> System.Windows.ComponentResourceKey!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.CornerRadiusProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.HasRowsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.HasTextProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.HighlightRunsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.IsBusyProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.ItemTemplateProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.MaxVisibleRowsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.PlaceholderProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.RowHeightProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.RowsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.TopOffsetProperty -> System.Windows.DependencyProperty!

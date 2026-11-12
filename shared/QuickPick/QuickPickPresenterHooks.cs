@@ -23,10 +23,9 @@ public sealed class QuickPickPresenterHooks
 {
 	/// <summary>Maps the icon key of an item to the image drawn before its label, or <see langword="null"/> for an item without an icon.</summary>
 	/// <remarks>
-	/// The default row template calls it for each row that has an icon key and reserves no space for a <see langword="null"/> result.
-	/// The hook is ignored when <see cref="QuickPickTheme.ItemTemplate"/> replaces the template, because that template draws its own icons.
-	/// The hook runs on the UI thread of the host element, each time the list builds the visual tree of a row, so it may touch the UI and returns
-	/// a cached image rather than loading one.
+	/// A <see cref="QuickPickRowModel"/> calls it the first time a template reads its <see cref="QuickPickRowModel.Icon"/>,
+	/// for a row that has an icon key, and the default template reserves no space for a <see langword="null"/> result. The hook runs on the UI thread
+	/// of the host element, for each row that the list realizes, so it may touch the UI and returns a cached image rather than loading one.
 	/// </remarks>
 	public Func<string, IconImage?>? ResolveIcon { get; init; }
 

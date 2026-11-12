@@ -28,9 +28,9 @@ internal sealed class QuickPickPresenterTestHost : IDisposable
 	};
 
 	/// <param name="provider">The provider of the only mode.</param>
-	/// <param name="theme">The theme of the presenter, or <see langword="null"/> for the default.</param>
+	/// <param name="configure">Sets the properties of the box before the session opens, or <see langword="null"/> to keep the theme defaults.</param>
 	/// <param name="hooks">The hooks of the presenter, or <see langword="null"/> for none.</param>
-	internal QuickPickPresenterTestHost(ScriptedQuickPickProvider provider, QuickPickTheme? theme = null, QuickPickPresenterHooks? hooks = null)
+	internal QuickPickPresenterTestHost(ScriptedQuickPickProvider provider, Action<QuickPickBox>? configure = null, QuickPickPresenterHooks? hooks = null)
 	{
 		Provider = provider;
 		Host = new Border { Height = 300.0 };
@@ -42,7 +42,9 @@ internal sealed class QuickPickPresenterTestHost : IDisposable
 		TestHost.EnsureUiContext();
 
 		Controller = new QuickPickController([new QuickPickMode(provider)], options: s_fastOptions);
-		Presenter = new QuickPickPresenter(Host, Controller, theme, hooks);
+		Presenter = new QuickPickPresenter(Host, Controller, hooks);
+
+		configure?.Invoke(Presenter.Box);
 	}
 
 	internal ScriptedQuickPickProvider Provider { get; }

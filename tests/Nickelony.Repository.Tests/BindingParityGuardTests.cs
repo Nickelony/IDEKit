@@ -80,6 +80,13 @@ public sealed class BindingParityGuardTests
 			"Only the WPF gesture formatter converts modifiers to the toolkit's modifier type; the Avalonia adapter ships no formatter."
 		),
 
+		("QuickPick: Wpf only: QuickPickBox.CornerRadius.get", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
+		("QuickPick: Wpf only: QuickPickBox.CornerRadius.set", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
+		("QuickPick: Wpf only: QuickPickBox.CornerRadiusProperty", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
+		("QuickPick: Wpf only: QuickPickBox.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
+		("QuickPick: Wpf only: QuickPickResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
+		("QuickPick: Wpf only: QuickPickResourceKeys.LightThemeUri.get", "A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."),
+		("QuickPick: Avalonia only: QuickPickResourceKeys.ThemeUri.get", "An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."),
 		("LanguageFeatures: Wpf only: Completion.CompletionPopup", "Avalonia shows the popup of AvaloniaEdit's own window."),
 		("LanguageFeatures: Wpf only: Completion.CompletionPopup.Close", "Avalonia shows the popup of AvaloniaEdit's own window."),
 		("LanguageFeatures: Wpf only: Completion.CompletionPopup.Closed", "Avalonia shows the popup of AvaloniaEdit's own window."),

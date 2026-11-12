@@ -148,7 +148,7 @@ internal sealed class SampleWindow : Window
 		layout.Children.Add(CreateBody());
 
 		Content = layout;
-		Workbench.Commands.QuickPick.Attach(layout, Workbench.Tabs.Theme);
+		Workbench.Commands.QuickPick.Attach(layout);
 
 		Workbench.Explorer.UseClipboard(new TreeListFileClipboard(_explorer));
 		_explorer.ContextMenu = CreateExplorerMenu();
@@ -247,7 +247,6 @@ internal sealed class SampleWindow : Window
 		{
 			_chat.MarkdownTheme = SampleChat.ThemeFor(Workbench.Tabs.Theme);
 			ApplyThemeVariant();
-			Workbench.Commands.QuickPick.ApplyTheme(Workbench.Tabs.Theme);
 		};
 
 		Workbench.Servers.Changed += (_, _) => ShowServers();

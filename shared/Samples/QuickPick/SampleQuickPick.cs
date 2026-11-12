@@ -222,18 +222,11 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 	/// <summary>Shows the palette in a window placed against an element of the main window.</summary>
 	/// <param name="host">The element the palette hangs from.</param>
-	/// <param name="theme">The look of the window.</param>
-	internal void Attach(PlacementTarget host, SampleTheme theme)
+	/// <remarks>The window is a lookless box, so the Light, Dark or high-contrast variant of the application restyles it.</remarks>
+	internal void Attach(PlacementTarget host)
 	{
 		_presenter?.Dispose();
-		_presenter = new QuickPickPresenter(host, Controller, theme: ThemeOf(theme), hooks: new QuickPickPresenterHooks { ResolveIcon = IconOf });
-	}
-
-	/// <summary>Switches the look of the palette window.</summary>
-	internal void ApplyTheme(SampleTheme theme)
-	{
-		if (_presenter is not null)
-			_presenter.Theme = ThemeOf(theme);
+		_presenter = new QuickPickPresenter(host, Controller, new QuickPickPresenterHooks { ResolveIcon = IconOf });
 	}
 
 	public void Dispose()
@@ -332,18 +325,6 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 	[LoggerMessage(Level = LogLevel.Warning, Message = "The quick pick contained a failure.")]
 	private static partial void LogContainedFailure(ILogger logger, Exception exception);
-
-	private static QuickPickTheme ThemeOf(SampleTheme theme)
-	{
-		return new()
-		{
-			Background = theme.Surface.ToBrush(),
-			Foreground = theme.Foreground.ToBrush(),
-			BorderBrush = theme.Border.ToBrush(),
-			ActiveBackground = theme.Selection.ToBrush(),
-			ActiveForeground = theme.Foreground.ToBrush(),
-		};
-	}
 
 	// The kinds of one group share a color, so the symbols of a type, of a callable, of a value and of a container read apart at a glance.
 	private static Dictionary<string, ArgbColor> CreateSymbolColors()

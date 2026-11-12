@@ -1,0 +1,208 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of QuickPickBox, the opacities (the same in every variant), and the control theme of the
+	control with the template of each kind of row. A key is the name of its owner followed by the part and the property it sets.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.Toolkit.QuickPick.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="QuickPickBoxBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="QuickPickBoxForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="QuickPickBoxBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundActive" Color="#0078D4" />
+			<SolidColorBrush x:Key="QuickPickBoxRowForegroundActive" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="QuickPickBoxBusyBarForeground" Color="#0078D4" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="QuickPickBoxBackground" Color="#252526" />
+			<SolidColorBrush x:Key="QuickPickBoxForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="QuickPickBoxBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundActive" Color="#094F8B" />
+			<SolidColorBrush x:Key="QuickPickBoxRowForegroundActive" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="QuickPickBoxBusyBarForeground" Color="#007FD4" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="QuickPickBoxBackground" Color="#000000" />
+			<SolidColorBrush x:Key="QuickPickBoxForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="QuickPickBoxBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundActive" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="QuickPickBoxRowForegroundActive" Color="#000000" />
+			<SolidColorBrush x:Key="QuickPickBoxBusyBarForeground" Color="#1AEBFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<x:Double x:Key="QuickPickBoxRowOpacityDimmed">0.65</x:Double>
+	<x:Double x:Key="QuickPickBoxRowOpacityDisabled">0.45</x:Double>
+	<x:Double x:Key="QuickPickBoxPlaceholderOpacity">0.55</x:Double>
+
+	<ControlTheme x:Key="{x:Type local:QuickPickBox}" TargetType="local:QuickPickBox">
+		<ControlTheme.Resources>
+			<DataTemplate x:Key="ItemRow" x:DataType="local:QuickPickRowModel">
+				<DockPanel Margin="6,2" MinHeight="{Binding $parent[local:QuickPickBox].RowHeight}" Classes.disabled="{Binding IsDisabled}">
+					<Image
+						Width="16"
+						Height="16"
+						Margin="0,0,8,0"
+						VerticalAlignment="Center"
+						DockPanel.Dock="Left"
+						IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
+						Source="{Binding Icon}"
+					/>
+					<TextBlock
+						Margin="16,0,0,0"
+						VerticalAlignment="Center"
+						DockPanel.Dock="Right"
+						IsVisible="{Binding TrailingText, Converter={x:Static ObjectConverters.IsNotNull}}"
+						Opacity="{DynamicResource QuickPickBoxRowOpacityDimmed}"
+						Text="{Binding TrailingText}"
+					/>
+					<StackPanel VerticalAlignment="Center" ClipToBounds="True">
+						<StackPanel Orientation="Horizontal">
+							<TextBlock Classes.deprecated="{Binding IsDeprecated}" local:QuickPickBox.HighlightRuns="{Binding TextRuns}" />
+							<TextBlock
+								Margin="8,0,0,0"
+								IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}"
+								Opacity="{DynamicResource QuickPickBoxRowOpacityDimmed}"
+								local:QuickPickBox.HighlightRuns="{Binding DescriptionRuns}"
+							/>
+						</StackPanel>
+						<TextBlock
+							IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}"
+							Opacity="{DynamicResource QuickPickBoxRowOpacityDimmed}"
+							Text="{Binding Detail}"
+						/>
+					</StackPanel>
+				</DockPanel>
+			</DataTemplate>
+
+			<DataTemplate x:Key="SeparatorRow" x:DataType="local:QuickPickRowModel">
+				<TextBlock Margin="8,6,8,2" Opacity="{DynamicResource QuickPickBoxRowOpacityDimmed}" Text="{Binding Text}" />
+			</DataTemplate>
+
+			<DataTemplate x:Key="MessageRow" x:DataType="local:QuickPickRowModel">
+				<TextBlock Margin="8,6,8,6" Opacity="{DynamicResource QuickPickBoxRowOpacityDimmed}" Text="{Binding Text}" />
+			</DataTemplate>
+		</ControlTheme.Resources>
+
+		<Setter Property="Background" Value="{DynamicResource QuickPickBoxBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource QuickPickBoxForeground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource QuickPickBoxBorderBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="6" />
+		<Setter Property="Width" Value="600" />
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="ItemTemplate">
+			<local:QuickPickRowTemplate
+				ItemRow="{StaticResource ItemRow}"
+				MessageRow="{StaticResource MessageRow}"
+				SeparatorRow="{StaticResource SeparatorRow}"
+			/>
+		</Setter>
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border
+					Padding="{TemplateBinding Padding}"
+					Background="{TemplateBinding Background}"
+					BorderBrush="{TemplateBinding BorderBrush}"
+					BorderThickness="{TemplateBinding BorderThickness}"
+					CornerRadius="{TemplateBinding CornerRadius}"
+				>
+					<StackPanel>
+						<Panel>
+							<!-- The foreground is a binding and not a template binding, because the focused state of the text box sets it at a higher priority than a template binding has. -->
+							<TextBox
+								Name="PART_Input"
+								Padding="6,4,6,4"
+								AutomationProperties.Name="{TemplateBinding Placeholder}"
+								Background="{TemplateBinding Background}"
+								BorderBrush="{TemplateBinding BorderBrush}"
+								CaretBrush="{TemplateBinding Foreground}"
+								Foreground="{ReflectionBinding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
+							/>
+							<TextBlock
+								Name="PART_Placeholder"
+								Margin="9,0,0,0"
+								VerticalAlignment="Center"
+								Foreground="{TemplateBinding Foreground}"
+								IsHitTestVisible="False"
+								Opacity="{DynamicResource QuickPickBoxPlaceholderOpacity}"
+								Text="{TemplateBinding Placeholder}"
+							/>
+						</Panel>
+						<ProgressBar
+							Name="PART_BusyBar"
+							Height="3"
+							Background="{TemplateBinding Background}"
+							BorderThickness="0"
+							Foreground="{DynamicResource QuickPickBoxBusyBarForeground}"
+							IsIndeterminate="True"
+							IsVisible="False"
+						/>
+						<ListBox
+							Name="PART_List"
+							Padding="0"
+							Background="Transparent"
+							BorderThickness="0"
+							Focusable="False"
+							Foreground="{TemplateBinding Foreground}"
+							IsVisible="False"
+							ItemTemplate="{TemplateBinding ItemTemplate}"
+							ItemsSource="{TemplateBinding Rows}"
+							ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+							SelectionMode="Single"
+						>
+							<ListBox.ItemContainerTheme>
+								<ControlTheme TargetType="ListBoxItem">
+									<Setter Property="Focusable" Value="False" />
+									<Setter Property="Padding" Value="0" />
+									<Setter Property="AutomationProperties.Name" Value="{ReflectionBinding AccessibleName}" />
+									<Setter Property="Template">
+										<ControlTemplate>
+											<ContentPresenter
+												Name="RowPresenter"
+												Padding="{TemplateBinding Padding}"
+												Background="Transparent"
+												Content="{TemplateBinding Content}"
+												ContentTemplate="{TemplateBinding ContentTemplate}"
+											/>
+										</ControlTemplate>
+									</Setter>
+									<Style Selector="^:selected /template/ ContentPresenter#RowPresenter">
+										<Setter Property="Background" Value="{DynamicResource QuickPickBoxRowBackgroundActive}" />
+										<Setter Property="Foreground" Value="{DynamicResource QuickPickBoxRowForegroundActive}" />
+									</Style>
+								</ControlTheme>
+							</ListBox.ItemContainerTheme>
+							<ListBox.Styles>
+								<Style Selector="DockPanel.disabled">
+									<Setter Property="Opacity" Value="{DynamicResource QuickPickBoxRowOpacityDisabled}" />
+								</Style>
+								<Style Selector="TextBlock.deprecated">
+									<Setter Property="TextDecorations" Value="Strikethrough" />
+								</Style>
+							</ListBox.Styles>
+						</ListBox>
+					</StackPanel>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^:busy /template/ ProgressBar#PART_BusyBar">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+		<Style Selector="^:has-rows /template/ ListBox#PART_List">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+		<Style Selector="^:has-text /template/ TextBlock#PART_Placeholder">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

@@ -313,6 +313,26 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.QuickPick.Wpf: QuickPickBox",
+			"scenario: A WPF host sets the size, the offset or the row template of the box that a presenter shows, and styles it by its keys (QuickPickGuide)."
+		),
+
+		(
+			"Toolkit.QuickPick.Avalonia: QuickPickBox",
+			"scenario: An Avalonia host sets the size, the offset or the row template of the box that a presenter shows, and styles it by its keys (QuickPickGuide)."
+		),
+
+		(
+			"Toolkit.QuickPick.Wpf: QuickPickRowModel",
+			"scenario: A WPF host writes the template of a row of the box from the model of a row (QuickPickGuide)."
+		),
+
+		(
+			"Toolkit.QuickPick.Avalonia: QuickPickRowModel",
+			"scenario: An Avalonia host writes the template of a row of the box from the model of a row (QuickPickGuide)."
+		),
+
+		(
 			"Toolkit.Operations: OperationState",
 			"scenario: A progress surface of a host tells a running operation from one that completed, failed or was canceled (OperationsGuide)."
 		),

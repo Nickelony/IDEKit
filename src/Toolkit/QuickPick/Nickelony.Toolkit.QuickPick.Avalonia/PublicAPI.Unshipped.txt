@@ -1,49 +1,66 @@
 #nullable enable
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.HasRows.get -> bool
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.HasText.get -> bool
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.IsBusy.get -> bool
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.IsBusy.set -> void
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.ItemTemplate.get -> Avalonia.Controls.Templates.IDataTemplate?
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.ItemTemplate.set -> void
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.MaxVisibleRows.get -> int
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.MaxVisibleRows.set -> void
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.Placeholder.get -> string!
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.Placeholder.set -> void
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.QuickPickBox() -> void
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.RowHeight.get -> double
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.RowHeight.set -> void
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.Rows.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel!>?
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.Rows.set -> void
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.TopOffset.get -> double
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.TopOffset.set -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.Box.get -> Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox!
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.Dispose() -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.IsOpen.get -> bool
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.QuickPickPresenter(Avalonia.Controls.Control! host, Nickelony.Toolkit.QuickPick.QuickPickController! controller, Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme? theme = null, Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks? hooks = null) -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.Theme.get -> Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme!
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.Theme.set -> void
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.QuickPickPresenter(Avalonia.Controls.Control! host, Nickelony.Toolkit.QuickPick.QuickPickController! controller, Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks? hooks = null) -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.QuickPickPresenterHooks() -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.ReportFault.get -> System.Action<System.Exception!>?
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.ReportFault.init -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.ResolveIcon.get -> System.Func<string!, Avalonia.Media.IImage?>?
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.ResolveIcon.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.<Clone>$() -> Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme!
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.ActiveBackground.get -> Avalonia.Media.IBrush!
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.ActiveBackground.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.ActiveForeground.get -> Avalonia.Media.IBrush!
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.ActiveForeground.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.Background.get -> Avalonia.Media.IBrush!
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.Background.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.BorderBrush.get -> Avalonia.Media.IBrush!
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.BorderBrush.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.BorderThickness.get -> double
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.BorderThickness.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.CornerRadius.get -> double
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.CornerRadius.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.Equals(Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme? other) -> bool
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.Foreground.get -> Avalonia.Media.IBrush!
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.Foreground.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.ItemTemplate.get -> Avalonia.Controls.Templates.IDataTemplate?
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.ItemTemplate.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.MaxVisibleRows.get -> int
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.MaxVisibleRows.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.Padding.get -> Avalonia.Thickness
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.Padding.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.QuickPickTheme() -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.RowHeight.get -> double
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.RowHeight.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.TopOffset.get -> double
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.TopOffset.init -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.Width.get -> double
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.Width.init -> void
-override Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.Equals(object? obj) -> bool
-override Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.GetHashCode() -> int
-override Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.ToString() -> string!
-static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.Default.get -> Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme!
-static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.operator !=(Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme? left, Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme? right) -> bool
-static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme.operator ==(Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme? left, Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme? right) -> bool
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.AccessibleName.get -> string!
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.Description.get -> string?
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.DescriptionRuns.get -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>!
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.Detail.get -> string?
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.Icon.get -> Avalonia.Media.IImage?
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.IsDeprecated.get -> bool
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.IsDisabled.get -> bool
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.Kind.get -> Nickelony.Toolkit.QuickPick.QuickPickRowKind
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.Row.get -> Nickelony.Toolkit.QuickPick.QuickPickRow!
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.Text.get -> string!
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.TextRuns.get -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>!
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.TrailingText.get -> string?
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.GetHighlightRuns(Avalonia.Controls.TextBlock! element) -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>?
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.SetHighlightRuns(Avalonia.Controls.TextBlock! element, System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>? value) -> void
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxBackground.get -> string!
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxBorderBrush.get -> string!
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxBusyBarForeground.get -> string!
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxForeground.get -> string!
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxPlaceholderOpacity.get -> string!
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowBackgroundActive.get -> string!
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowForegroundActive.get -> string!
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed.get -> string!
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowOpacityDisabled.get -> string!
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.ThemeUri.get -> System.Uri!
+static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.HasRowsProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox!, bool>!
+static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.HasTextProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox!, bool>!
+static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.HighlightRunsProperty -> Avalonia.AttachedProperty<System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>?>!
+static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.IsBusyProperty -> Avalonia.StyledProperty<bool>!
+static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.ItemTemplateProperty -> Avalonia.StyledProperty<Avalonia.Controls.Templates.IDataTemplate?>!
+static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.MaxVisibleRowsProperty -> Avalonia.StyledProperty<int>!
+static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.PlaceholderProperty -> Avalonia.StyledProperty<string!>!
+static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.RowHeightProperty -> Avalonia.StyledProperty<double>!
+static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.RowsProperty -> Avalonia.StyledProperty<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel!>?>!
+static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.TopOffsetProperty -> Avalonia.StyledProperty<double>!

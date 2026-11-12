@@ -7,6 +7,7 @@ using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using Nickelony.Toolkit.MessageBox.Avalonia;
+using Nickelony.Toolkit.QuickPick.Avalonia;
 
 namespace Nickelony.Samples.Avalonia;
 
@@ -25,6 +26,10 @@ internal sealed class SampleApplication : Application
 		// The message box is a lookless control, so the application adds its theme once.
 		Uri messageBoxThemeUri = MessageBoxResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(messageBoxThemeUri) { Source = messageBoxThemeUri });
+
+		// The quick pick window is a lookless control too.
+		Uri quickPickThemeUri = QuickPickResourceKeys.ThemeUri;
+		Styles.Add(new StyleInclude(quickPickThemeUri) { Source = quickPickThemeUri });
 
 		// The Fluent defaults size tabs and list rows for touch, and an editor window wants them compact.
 		Styles.Add(

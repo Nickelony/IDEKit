@@ -9,6 +9,7 @@ high contrast, and how it overrides a few keys. [The design note](LooklessContro
 | Package | Controls | Key holder |
 | --- | --- | --- |
 | `Nickelony.Toolkit.MessageBox.Wpf`, `Nickelony.Toolkit.MessageBox.Avalonia` | `MessageBoxContent`, `MessageBoxOverlay` | `MessageBoxResourceKeys` |
+| `Nickelony.Toolkit.QuickPick.Wpf`, `Nickelony.Toolkit.QuickPick.Avalonia` | `QuickPickBox` | `QuickPickResourceKeys` |
 
 Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys` class. Its
 properties are the keys, named exactly as the key string and typed `ComponentResourceKey` in WPF and `string` in Avalonia,
