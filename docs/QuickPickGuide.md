@@ -422,8 +422,9 @@ the casing of a glob.
   which the provider copies to `FileOpenRequest.OpensToSide`. The host maps it to its second group or window.
 - **The `.gitignore` files.** With `FileQuickPickOptions.HonorGitIgnore`, the walk and each report of the watcher
   leave out what the `.gitignore` files of the roots and of their subfolders name, and the list is built again when
-  one of them changes. The option is off by default, and `ExcludeGlobs` applies as well. The
-  `GitIgnoreFilter` of `Nickelony.Toolkit.FileEnumeration` reads the patterns, so a host takes it for a walk of its own.
+  one of them changes. The option is off by default, and `ExcludeGlobs` applies as well. The filter leaves out the
+  `.git` folder, as Git does, without a glob. The `GitIgnoreFilter` of `Nickelony.Toolkit.FileEnumeration` reads the
+  patterns, so a host takes it for a walk of its own.
 - **The history of the host.** `FileQuickPickOptions.GetHistoryPaths` returns the files the host opened by other
   means, from the oldest to the newest. The recently opened group lists the accepted files first, then these files
   from the newest to the oldest, then the open documents, and it leaves out a path that no file or open document

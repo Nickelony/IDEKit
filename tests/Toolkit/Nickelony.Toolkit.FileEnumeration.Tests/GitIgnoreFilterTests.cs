@@ -2,7 +2,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.FileEnumeration.Tests;
 
-/// <summary>Covers the pattern format of the <c>.gitignore</c> files that the filter reads, and how a deeper file overrides a shallower one.</summary>
+/// <summary>
+/// Covers the pattern format of the <c>.gitignore</c> files that the filter reads, and how a deeper file overrides a shallower one.
+/// </summary>
 [TestClass]
 public sealed class GitIgnoreFilterTests
 {
@@ -142,6 +144,43 @@ public sealed class GitIgnoreFilterTests
 		Assert.IsTrue(FileIsExcluded("*.LOG", "debug.log", ignoresCase: true));
 		Assert.IsFalse(FileIsExcluded("*.LOG", "debug.log", ignoresCase: false));
 		Assert.IsTrue(FileIsExcluded("[A-C]x.txt", "bx.txt", ignoresCase: true));
+	}
+
+	[TestMethod]
+	public void Excludes_TheGitFolderAndWhatIsBelowIt_IsExcludedWithoutAPatternAndNoPatternIncludesIt()
+	{
+		FakeFileTree tree = TreeOf("!.git\n!.git/**\n", ".git/HEAD", ".git/objects/ab/cdef", "sub/.git/config", "src/a.cs");
+		GitIgnoreFilter filter = FilterOf(tree);
+
+		Assert.IsTrue(filter.Excludes(tree.PathOf(".git"), isDirectory: true));
+		Assert.IsTrue(filter.Excludes(tree.PathOf(".git/HEAD"), isDirectory: false));
+		Assert.IsTrue(filter.Excludes(tree.PathOf(".git/objects/ab/cdef"), isDirectory: false));
+		Assert.IsTrue(filter.Excludes(tree.PathOf("sub/.git"), isDirectory: true));
+		Assert.IsTrue(filter.Excludes(tree.PathOf("sub/.git/config"), isDirectory: false));
+		Assert.IsFalse(filter.Excludes(tree.PathOf("src/a.cs"), isDirectory: false));
+	}
+
+	[TestMethod]
+	public void Excludes_AGitFileOfASubmoduleOrWorktree_IsExcluded()
+	{
+		FakeFileTree tree = TreeOf("", "module/.git");
+		Assert.IsTrue(FilterOf(tree).Excludes(tree.PathOf("module/.git"), isDirectory: false));
+	}
+
+	[TestMethod]
+	public void Excludes_TheGitFolderWithOtherCasing_FollowsThePathComparison()
+	{
+		FakeFileTree tree = TreeOf("", ".GIT/HEAD");
+
+		Assert.IsTrue(FilterOf(tree, ignoresCase: true).Excludes(tree.PathOf(".GIT/HEAD"), isDirectory: false));
+		Assert.IsFalse(FilterOf(tree, ignoresCase: false).Excludes(tree.PathOf(".GIT/HEAD"), isDirectory: false));
+	}
+
+	[TestMethod]
+	public void Excludes_APosixCharacterClass_IsNotSupportedAndMatchesNoLetter()
+	{
+		Assert.IsFalse(FileIsExcluded("[[:alpha:]]x.txt", "ax.txt"));
+		Assert.IsFalse(FileIsExcluded("[[:alpha:]]x.txt", "bx.txt"));
 	}
 
 	[TestMethod]

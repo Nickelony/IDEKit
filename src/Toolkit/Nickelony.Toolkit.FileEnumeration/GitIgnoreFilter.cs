@@ -13,8 +13,9 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// overrides one of a shallower file, and a leading <c>!</c> includes what an earlier pattern excluded.
 /// </para>
 /// <para>
-/// A folder that is excluded excludes everything below it, whatever a pattern includes again, as Git does. The patterns of <c>.git/info/exclude</c>,
-/// of the global ignore file and of an <c>.gitignore</c> above the root are not read.
+/// A folder that is excluded excludes everything below it, whatever a pattern includes again, as Git does. An entry named <c>.git</c> at any depth
+/// is always excluded, because Git never tracks its own folder, and no pattern includes it again. The patterns of <c>.git/info/exclude</c>,
+/// of the global ignore file and of an <c>.gitignore</c> above the root are not read, and a POSIX class such as <c>[[:alpha:]]</c> is not supported.
 /// </para>
 /// <para>
 /// The filter caches what it read, so it is not thread-safe and it does not see a later change of a <c>.gitignore</c>. Create one filter
@@ -24,6 +25,7 @@ namespace Nickelony.Toolkit.FileEnumeration;
 public sealed class GitIgnoreFilter
 {
 	private const string AnyDepthSegment = "**";
+	private const string GitFolderName = ".git";
 
 	private readonly string _root;
 	private readonly IFileTreeFileSystem _fileSystem;
@@ -106,6 +108,10 @@ public sealed class GitIgnoreFilter
 	private bool Evaluate(string path, string parent, string relativePath, bool isDirectory)
 	{
 		string name = Path.GetFileName(path);
+
+		if (string.Equals(name, GitFolderName, _pathComparison.IgnoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+			return true;
+
 		bool excluded = false;
 
 		foreach (RuleSet set in RuleSetsOf(parent))
