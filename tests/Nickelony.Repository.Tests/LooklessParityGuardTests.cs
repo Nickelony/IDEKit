@@ -1,0 +1,469 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using Nickelony.Testing;
+
+namespace Nickelony.Repository.Tests;
+
+/// <summary>
+/// The WPF and the Avalonia half of a package that holds a lookless control stay one design: the key holder is the one declaration
+/// of the keys, and each engine's theme files define them in every variant; each part constant of a control is named by the template of each engine;
+/// a state that WPF triggers on is a pseudo-class of Avalonia that the control sets; and the WPF package ships the Classic and the empty Aero files
+/// that select high contrast.
+/// </summary>
+/// <remarks>
+/// A WPF package is found by its <c>Themes/Light.xaml</c>, its Avalonia twin by the name with <c>.Avalonia</c> for <c>.Wpf</c>, and its key
+/// holder by the <c>shared</c> home that the WPF project compiles. A key that every variant of an engine defines is a variant key. A key whose value
+/// is the same in every variant (a geometry) is defined once, in the file of the control, and is an invariant key.
+/// </remarks>
+[TestClass]
+[TestCategory(TestCategories.Repository)]
+public sealed partial class LooklessParityGuardTests
+{
+	private const string Guard = nameof(LooklessParityGuardTests);
+
+	private static readonly XNamespace s_xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+	private static readonly string[] s_wpfVariants = ["Light", "Dark", "Classic"];
+
+	private static readonly string[] s_avaloniaVariants = ["Light", "Dark", "HighContrast"];
+
+	// A key the holder declares that the theme files of an engine do not define, keyed "{package}: {key}".
+	private static readonly AllowList s_undefinedKeys = new(
+		"undefined keys",
+
+		(
+			"Nickelony.Toolkit.MessageBox: MessageBoxContentButtonStyle",
+			"The style of the message box buttons, which a host defines to style them apart from its other buttons; the theme leaves the buttons to the style of the button type."
+		)
+	);
+
+	[TestMethod]
+	public void EveryLooklessPackageHasAnAvaloniaTwinAndAKeyHolder()
+	{
+		List<string> violations = [];
+
+		foreach (LooklessPackage package in Packages())
+		{
+			if (!Directory.Exists(package.AvaloniaThemes))
+				violations.Add($"{package.Name}: the WPF package has theme files and the Avalonia package has no Themes folder.");
+
+			if (package.Holder is null)
+				violations.Add($"{package.Name}: the shared home '{package.Home}' holds no '*ResourceKeys.cs' key holder.");
+		}
+
+		Assert.IsEmpty(violations, Report("Lookless packages", violations));
+	}
+
+	[TestMethod]
+	public void TheKeyHolderIsTheOneDeclarationOfTheKeysAndEachEngineDefinesThemInEveryVariant()
+	{
+		List<string> violations = [];
+
+		foreach (LooklessPackage package in Packages().Where(package => package.Holder is not null))
+		{
+			Dictionary<string, string> declared = KeysOf(package.Holder!);
+
+			Dictionary<string, KeyDefinitions> wpf = WpfDefinitions(package);
+			Dictionary<string, KeyDefinitions> avalonia = AvaloniaDefinitions(package);
+
+			foreach (string key in declared.Keys.Order(StringComparer.Ordinal))
+			{
+				string entry = $"{package.Name}: {key}";
+
+				if (!wpf.ContainsKey(key) && !avalonia.ContainsKey(key))
+				{
+					if (!s_undefinedKeys.Allows(entry))
+						violations.Add($"{entry}: the holder declares the key and no theme file of either engine defines it.");
+
+					continue;
+				}
+
+				CheckEngine(package, engine: "WPF", key, definitions: wpf, variants: s_wpfVariants, violations);
+				CheckEngine(package, engine: "Avalonia", key, definitions: avalonia, variants: s_avaloniaVariants, violations);
+
+				bool wpfVariant = wpf.TryGetValue(key, out KeyDefinitions? w) && w.Variants.Count > 0;
+				bool avaloniaVariant = avalonia.TryGetValue(key, out KeyDefinitions? a) && a.Variants.Count > 0;
+
+				if (wpfVariant != avaloniaVariant)
+					violations.Add($"{entry}: one engine defines the key per variant and the other once; both use one form for a key.");
+			}
+
+			foreach (string key in wpf.Keys.Concat(avalonia.Keys).Distinct(StringComparer.Ordinal).Where(key => !declared.ContainsKey(key)).Order(StringComparer.Ordinal))
+				violations.Add($"{package.Name}: {key} is defined in a theme file and the holder does not declare it.");
+
+			string ownerPrefixViolation = string.Join(
+				", ",
+				declared.Where(pair => !pair.Key.StartsWith(pair.Value, StringComparison.Ordinal)).Select(pair => pair.Key)
+			);
+
+			if (ownerPrefixViolation.Length > 0)
+				violations.Add($"{package.Name}: the keys {ownerPrefixViolation} do not start with the name of their owner type.");
+		}
+
+		violations.AddRange(s_undefinedKeys.UnmatchedMessages(Guard));
+
+		Assert.IsEmpty(violations, Report("Keys", violations));
+	}
+
+	[TestMethod]
+	public void EveryPartConstantIsNamedByTheTemplateOfEachEngine_AndEveryPartOfATemplateHasAConstant()
+	{
+		List<string> violations = [];
+		int controls = 0;
+
+		foreach (LooklessPackage package in Packages())
+		{
+			foreach (string file in Directory.EnumerateFiles(package.SharedHome, "*.Common.cs"))
+			{
+				string type = Path.GetFileName(file)[..^".Common.cs".Length];
+				Dictionary<string, string> constants = PartConstantsOf(file);
+
+				foreach ((string role, string value) in constants)
+				{
+					if (value != $"PART_{role}")
+						violations.Add($"{package.Name}: {type}.{role}PartName is '{value}', and a part is named 'PART_' and its role.");
+				}
+
+				HashSet<string> wpfNames = PartNames(Path.Combine(package.WpfThemes, type + ".xaml"), "Name");
+				HashSet<string> avaloniaNames = PartNames(Path.Combine(package.AvaloniaThemes, type + ".axaml"), "Name");
+
+				if (constants.Count == 0 && wpfNames.Count == 0 && avaloniaNames.Count == 0)
+					continue;
+
+				controls++;
+
+				HashSet<string> declared = [.. constants.Values];
+
+				foreach (string missing in declared.Except(wpfNames).Order(StringComparer.Ordinal))
+					violations.Add($"{package.Name}: the WPF template of {type} does not name the part {missing}.");
+
+				foreach (string missing in declared.Except(avaloniaNames).Order(StringComparer.Ordinal))
+					violations.Add($"{package.Name}: the Avalonia template of {type} does not name the part {missing}.");
+
+				foreach (string extra in wpfNames.Except(declared).Order(StringComparer.Ordinal))
+					violations.Add($"{package.Name}: the WPF template of {type} names the part {extra} and no constant declares it.");
+
+				foreach (string extra in avaloniaNames.Except(declared).Order(StringComparer.Ordinal))
+					violations.Add($"{package.Name}: the Avalonia template of {type} names the part {extra} and no constant declares it.");
+			}
+		}
+
+		Assert.IsGreaterThan(0, controls, "No lookless control with a part was found, so the guard checks nothing.");
+		Assert.IsEmpty(violations, Report("Template parts", violations));
+	}
+
+	[TestMethod]
+	public void AStateThatWpfTriggersOnIsAPseudoClassThatAvaloniaSelectsAndTheControlSets()
+	{
+		List<string> violations = [];
+		int states = 0;
+
+		foreach (LooklessPackage package in Packages())
+		{
+			foreach (string wpfFile in Directory.EnumerateFiles(package.WpfThemes, "*.xaml").Where(file => File.ReadAllText(file).Contains("ControlTemplate.Triggers", StringComparison.Ordinal)))
+			{
+				string type = Path.GetFileNameWithoutExtension(wpfFile);
+				string avaloniaFile = Path.Combine(package.AvaloniaThemes, type + ".axaml");
+
+				HashSet<string> triggers = [.. EnumTriggerValues(wpfFile).Select(Kebab)];
+
+				string avaloniaText = File.Exists(avaloniaFile) ? File.ReadAllText(avaloniaFile) : string.Empty;
+				string code = File.ReadAllText(Path.Combine(package.AvaloniaProject, type + ".cs"));
+
+				foreach (string state in triggers)
+				{
+					states++;
+
+					if (!avaloniaText.Contains($"^:{state} ", StringComparison.Ordinal))
+						violations.Add($"{package.Name}: WPF triggers on the state '{state}' of {type}, and the Avalonia theme selects no '^:{state}'.");
+
+					if (!code.Contains($"\":{state}\"", StringComparison.Ordinal))
+						violations.Add($"{package.Name}: the Avalonia {type} never sets the pseudo-class ':{state}'.");
+				}
+			}
+		}
+
+		Assert.IsGreaterThan(0, states, "No state trigger was found, so the guard checks nothing.");
+		Assert.IsEmpty(violations, Report("States", violations));
+	}
+
+	[TestMethod]
+	public void AWpfPackageSelectsHighContrastByTheme()
+	{
+		List<string> violations = [];
+
+		foreach (LooklessPackage package in Packages())
+		{
+			string assemblyInfo = Path.Combine(package.WpfProject, "AssemblyInfo.cs");
+
+			if (!File.Exists(assemblyInfo) || !Regex.IsMatch(File.ReadAllText(assemblyInfo), @"ThemeInfo\(\s*ResourceDictionaryLocation\.SourceAssembly,\s*ResourceDictionaryLocation\.SourceAssembly\s*\)"))
+				violations.Add($"{package.Name}: the assembly lacks ThemeInfo(SourceAssembly, SourceAssembly), so WPF reads neither Generic.xaml nor Classic.xaml from it.");
+
+			foreach (string aero in new[] { "Aero2.NormalColor.xaml", "Aero.NormalColor.xaml", "AeroLite.NormalColor.xaml" })
+			{
+				string path = Path.Combine(package.WpfThemes, aero);
+
+				if (!File.Exists(path))
+					violations.Add($"{package.Name}: {aero} is missing, and WPF then falls back to Classic.xaml on a normal desktop.");
+				else if (XDocument.Load(path).Root!.HasElements)
+					violations.Add($"{package.Name}: {aero} is not empty.");
+			}
+
+			string classic = Path.Combine(package.WpfThemes, "Classic.xaml");
+
+			foreach (XElement brush in XDocument.Load(classic).Descendants().Where(element => element.Attribute("Color") is not null))
+			{
+				string color = (string)brush.Attribute("Color")!;
+
+				if (!color.StartsWith("{x:Static SystemColors.", StringComparison.Ordinal))
+					violations.Add($"{package.Name}: Classic.xaml gives '{brush.Attribute(s_xaml + "Key")?.Value}' the color '{color}' and not a SystemColors member.");
+			}
+		}
+
+		Assert.IsEmpty(violations, Report("High contrast", violations));
+	}
+
+	[TestMethod]
+	public void TheHolderNamesThemeFilesThatExist()
+	{
+		List<string> violations = [];
+
+		foreach (LooklessPackage package in Packages().Where(package => package.Holder is not null))
+		{
+			string text = File.ReadAllText(package.Holder!);
+
+			foreach (Match match in Regex.Matches(text, @"component/Themes/(?<file>\w+\.xaml)"))
+			{
+				if (!File.Exists(Path.Combine(package.WpfThemes, match.Groups["file"].Value)))
+					violations.Add($"{package.Name}: the holder names the WPF theme file {match.Groups["file"].Value}, which does not exist.");
+			}
+
+			foreach (Match match in Regex.Matches(text, @"/Themes/(?<file>\w+\.axaml)"))
+			{
+				if (!File.Exists(Path.Combine(package.AvaloniaThemes, match.Groups["file"].Value)))
+					violations.Add($"{package.Name}: the holder names the Avalonia theme file {match.Groups["file"].Value}, which does not exist.");
+			}
+		}
+
+		Assert.IsEmpty(violations, Report("Theme files", violations));
+	}
+
+	private static string Report(string subject, IReadOnlyList<string> violations) =>
+		$"{subject} of a lookless package leave their parity:" + Environment.NewLine + string.Join(Environment.NewLine, violations);
+
+	private static void CheckEngine(
+		LooklessPackage package,
+		string engine,
+		string key,
+		Dictionary<string, KeyDefinitions> definitions,
+		string[] variants,
+		List<string> violations
+	)
+	{
+		if (!definitions.TryGetValue(key, out KeyDefinitions? found))
+		{
+			violations.Add($"{package.Name}: {key} is declared and the {engine} theme files do not define it.");
+			return;
+		}
+
+		if (found.Variants.Count > 0 && found.Control.Count > 0)
+			violations.Add($"{package.Name}: {key} is defined per variant and in the file of a control in {engine}.");
+
+		if (found.Variants.Count > 0 && !variants.All(found.Variants.Contains))
+		{
+			string missing = string.Join(", ", variants.Where(variant => !found.Variants.Contains(variant)));
+			violations.Add($"{package.Name}: {key} lacks a value in the {engine} variants {missing}.");
+		}
+
+		if (found.Control.Count > 1 || found.Variants.GroupBy(variant => variant).Any(group => group.Count() > 1))
+			violations.Add($"{package.Name}: {key} is defined twice in {engine}.");
+	}
+
+	private static IEnumerable<LooklessPackage> Packages()
+	{
+		List<LooklessPackage> packages = [];
+
+		foreach (string light in RepositoryModel.EnumerateFiles(RepositoryPaths.Below("src"), "Light.xaml"))
+		{
+			string themes = Path.GetDirectoryName(light)!;
+			string wpfProject = Path.GetDirectoryName(themes)!;
+
+			if (!wpfProject.EndsWith(".Wpf", StringComparison.Ordinal))
+				continue;
+
+			string avaloniaProject = wpfProject[..^".Wpf".Length] + ".Avalonia";
+			string csproj = Directory.GetFiles(wpfProject, "*.csproj").Single();
+
+			Match home = Regex.Match(File.ReadAllText(csproj), @"shared\\(?<home>[\w.]+)\\");
+
+			string sharedHome = RepositoryPaths.Below("shared", home.Groups["home"].Value);
+			string? holder = Directory.Exists(sharedHome) ? Directory.EnumerateFiles(sharedHome, "*ResourceKeys.cs").SingleOrDefault() : null;
+
+			packages.Add(
+				new LooklessPackage(
+					Name: Path.GetFileName(wpfProject)[..^".Wpf".Length],
+					Home: home.Groups["home"].Value,
+					wpfProject,
+					avaloniaProject,
+					WpfThemes: themes,
+					AvaloniaThemes: Path.Combine(avaloniaProject, "Themes"),
+					sharedHome,
+					holder
+				)
+			);
+		}
+
+		Assert.IsNotEmpty(packages, "No WPF package with a Themes/Light.xaml was found, so the guard checks nothing.");
+
+		return packages;
+	}
+
+	// The properties of the holder that are keys, as {key: owner type name}.
+	private static Dictionary<string, string> KeysOf(string holder)
+	{
+		string text = File.ReadAllText(holder);
+		Dictionary<string, string> keys = new(StringComparer.Ordinal);
+
+		foreach (Match match in Regex.Matches(text, @"public static ResourceKey (?<key>\w+) \{ get; \} =\s*Create\(typeof\((?<owner>\w+)\), nameof\(\k<key>\)\)"))
+			keys[match.Groups["key"].Value] = match.Groups["owner"].Value;
+
+		Assert.IsNotEmpty(keys, $"The holder {holder} declares no key in the form 'Create(typeof(Owner), nameof(Key))'.");
+
+		return keys;
+	}
+
+	private static Dictionary<string, KeyDefinitions> WpfDefinitions(LooklessPackage package)
+	{
+		Dictionary<string, KeyDefinitions> definitions = new(StringComparer.Ordinal);
+
+		foreach (string file in Directory.EnumerateFiles(package.WpfThemes, "*.xaml"))
+		{
+			string name = Path.GetFileNameWithoutExtension(file);
+			bool isVariant = s_wpfVariants.Contains(name);
+
+			foreach (string key in KeysDefinedIn(XDocument.Load(file).Root!))
+				Add(definitions, key, variant: isVariant ? name : null, control: isVariant ? null : name);
+		}
+
+		return definitions;
+	}
+
+	private static Dictionary<string, KeyDefinitions> AvaloniaDefinitions(LooklessPackage package)
+	{
+		Dictionary<string, KeyDefinitions> definitions = new(StringComparer.Ordinal);
+
+		foreach (string file in Directory.EnumerateFiles(package.AvaloniaThemes, "*.axaml").Where(file => Path.GetFileName(file) != "Generic.axaml"))
+		{
+			XElement root = XDocument.Load(file).Root!;
+			XElement? themeDictionaries = root.Elements().SingleOrDefault(element => element.Name.LocalName == "ResourceDictionary.ThemeDictionaries");
+
+			foreach (XElement variantDictionary in themeDictionaries?.Elements() ?? [])
+			{
+				string variant = VariantName((string)variantDictionary.Attribute(s_xaml + "Key")!);
+
+				foreach (string key in KeysDefinedIn(variantDictionary))
+					Add(definitions, key, variant, control: null);
+			}
+
+			foreach (XElement element in root.Elements().Where(element => element.Name.LocalName != "ResourceDictionary.ThemeDictionaries" && element.Attribute(s_xaml + "Key") is not null))
+			{
+				string key = (string)element.Attribute(s_xaml + "Key")!;
+
+				if (!key.StartsWith('{'))
+					Add(definitions, key, variant: null, control: Path.GetFileNameWithoutExtension(file));
+			}
+		}
+
+		return definitions;
+	}
+
+	// A variant key is a literal name, or the x:Static of the variant that the theming package declares.
+	private static string VariantName(string key) => key.StartsWith('{') ? Regex.Match(key, @"\.(?<name>\w+)\}$").Groups["name"].Value : key;
+
+	private static IEnumerable<string> KeysDefinedIn(XElement scope)
+	{
+		foreach (XElement element in scope.Elements().Where(element => !element.Name.LocalName.Contains('.', StringComparison.Ordinal)))
+		{
+			string? key = (string?)element.Attribute(s_xaml + "Key");
+
+			if (key is null)
+				continue;
+
+			if (!key.StartsWith('{'))
+			{
+				yield return key;
+				continue;
+			}
+
+			Match holderKey = Regex.Match(key, @"ResourceKeys\.(?<name>\w+)\}$");
+
+			if (holderKey.Success)
+				yield return holderKey.Groups["name"].Value;
+		}
+	}
+
+	private static void Add(Dictionary<string, KeyDefinitions> definitions, string key, string? variant, string? control)
+	{
+		if (!definitions.TryGetValue(key, out KeyDefinitions? found))
+			definitions[key] = found = new KeyDefinitions();
+
+		if (variant is not null)
+			found.Variants.Add(variant);
+
+		if (control is not null)
+			found.Control.Add(control);
+	}
+
+	private static Dictionary<string, string> PartConstantsOf(string commonFile)
+	{
+		Dictionary<string, string> constants = new(StringComparer.Ordinal);
+
+		foreach (Match match in Regex.Matches(File.ReadAllText(commonFile), @"internal const string (?<role>\w+)PartName = ""(?<value>[^""]+)"";"))
+			constants[match.Groups["role"].Value] = match.Groups["value"].Value;
+
+		return constants;
+	}
+
+	private static HashSet<string> PartNames(string file, string attribute)
+	{
+		if (!File.Exists(file))
+			return [];
+
+		return [.. XDocument.Load(file).Descendants().SelectMany(element => element.Attributes()).Where(attr => (attr.Name.LocalName == attribute) && attr.Value.StartsWith("PART_", StringComparison.Ordinal)).Select(attr => attr.Value)];
+	}
+
+	// The members of an enum that a WPF template triggers on: a PascalCase value is a member, while a null or an empty value is no state.
+	private static IEnumerable<string> EnumTriggerValues(string wpfFile)
+	{
+		return XDocument
+			.Load(wpfFile)
+			.Descendants()
+			.Where(element => element.Name.LocalName == "Trigger")
+			.Select(element => (string?)element.Attribute("Value"))
+			.OfType<string>()
+			.Where(value => Regex.IsMatch(value, @"^[A-Z][a-z]+$"));
+	}
+
+	private static string Kebab(string value) => Regex.Replace(value, "(?<!^)([A-Z])", "-$1").ToLowerInvariant();
+
+	private sealed record LooklessPackage(
+		string Name,
+		string Home,
+		string WpfProject,
+		string AvaloniaProject,
+		string WpfThemes,
+		string AvaloniaThemes,
+		string SharedHome,
+		string? Holder
+	);
+
+	private sealed class KeyDefinitions
+	{
+		internal List<string> Variants { get; } = [];
+		internal List<string> Control { get; } = [];
+	}
+}

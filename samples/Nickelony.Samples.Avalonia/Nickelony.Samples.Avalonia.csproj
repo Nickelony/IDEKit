@@ -49,6 +49,7 @@
 		<ProjectReference Include="..\..\src\Toolkit\TreeList\Nickelony.Toolkit.TreeList.Avalonia\Nickelony.Toolkit.TreeList.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\MessageBox\Nickelony.Toolkit.MessageBox\Nickelony.Toolkit.MessageBox.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\MessageBox\Nickelony.Toolkit.MessageBox.Avalonia\Nickelony.Toolkit.MessageBox.Avalonia.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Provider.Abstractions\Nickelony.Lsp.Provider.Abstractions.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Lua\Nickelony.Lsp.Lua.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Roslyn\Nickelony.Lsp.Roslyn.csproj" />

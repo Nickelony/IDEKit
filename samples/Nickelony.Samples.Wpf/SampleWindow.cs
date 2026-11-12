@@ -31,6 +31,8 @@ namespace Nickelony.Samples.Wpf;
 /// </remarks>
 internal sealed class SampleWindow : Window
 {
+	private ResourceDictionary? _messageBoxDark;
+
 	private readonly TabControl _tabs = new();
 	private readonly TabControl _tabsBeside = new() { Visibility = Visibility.Collapsed };
 
@@ -338,6 +340,8 @@ internal sealed class SampleWindow : Window
 
 		application.ThemeMode = Workbench.Tabs.Theme.IsDark ? ThemeMode.Dark : ThemeMode.Light;
 
+		ApplyMessageBoxVariant(application);
+
 		TreeListTheme listTheme = Workbench.Tabs.Theme.IsDark ? TreeListTheme.Dark : TreeListTheme.Light;
 
 		foreach (TreeListView list in new[] { _explorer, _models, _slots })
@@ -351,6 +355,18 @@ internal sealed class SampleWindow : Window
 
 		foreach (ListBox list in new[] { _outline, _problems, _references, _hierarchy, _searchResults })
 			list.ItemContainerStyle = rowStyle;
+	}
+
+	// The message box shows Light until its Dark dictionary is merged into the application. Under high contrast WPF selects the Classic dictionary
+	// of the package by itself, and a merged Dark dictionary would outrank it, so the sample merges none then.
+	private void ApplyMessageBoxVariant(Application application)
+	{
+		ResourceDictionary dark = _messageBoxDark ??= new ResourceDictionary { Source = MessageBoxResourceKeys.DarkThemeUri };
+
+		application.Resources.MergedDictionaries.Remove(dark);
+
+		if (Workbench.Tabs.Theme.IsDark && !SystemParameters.HighContrast)
+			application.Resources.MergedDictionaries.Add(dark);
 	}
 
 	private void ShowServers() => _servers.Text = $"{Workbench.Servers.LuaFeaturesDescription}    {Workbench.Servers.RoslynDescription}";
@@ -1330,7 +1346,31 @@ internal sealed class SampleWindow : Window
 				}
 
 				break;
+
+			case SampleDialogKind.MessageBoxInWindow:
+				await ShowSampleMessageBoxAsync(MessageBoxPresentationMode.Window);
+				break;
+
+			case SampleDialogKind.MessageBoxAsOverlay:
+				await ShowSampleMessageBoxAsync(MessageBoxPresentationMode.Overlay);
+				break;
 		}
+	}
+
+	// The hook of the call narrows the wrap width of this one box, which shows how a call reaches the content of a box.
+	private async Task ShowSampleMessageBoxAsync(MessageBoxPresentationMode presentation)
+	{
+		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+			owner: this,
+			message: $"Save the changes to Sample.cs? This box shows as {(presentation == MessageBoxPresentationMode.Overlay ? "an overlay in the window" : "a window")}.",
+			caption: "Unsaved changes",
+			buttons: MessageBoxButtons.YesNoCancel,
+			icon: MessageBoxIcon.Question,
+			defaultButton: MessageBoxDefaultButton.Button1,
+			options: MessageBoxWindowOptions.Default with { Presentation = presentation, ConfigureContent = (MessageBoxContent content) => content.MaxTextWidth = 420 }
+		);
+
+		Workbench.StatusBar.Report($"The message box answered {answer}.");
 	}
 
 	private string? PickFile(string title, string filter, string? suggestedFile)

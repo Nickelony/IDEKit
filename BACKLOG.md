@@ -872,6 +872,29 @@ move the folding behind it. Additive: a controller option, and the file source k
 
 Done when a symbol tree folds a chain of namespaces with no code of its own, and the file tree keeps its rows.
 
+## Nickelony.Toolkit.MessageBox and Nickelony.Toolkit.Theming.Avalonia
+
+### MSGBOX-2 - Let an Avalonia single-view host name the owner of a message box
+**P3 · api**
+
+`MessageBoxWindow.ShowAsync` takes a `Window?` owner. An application with a single-view lifetime has no `Window`, so it passes
+`null` and the box finds the main view through the lifetime. A host that shows several views, or a browser page with more than
+one top level, cannot name the one the overlay belongs to. Take a `TopLevel?` instead of the `Window?` in the Avalonia overloads,
+which a `Window` call still satisfies, and let the overlay of an owner that is no window use the same overlay layer.
+
+Done when a single-view test passes a view as the owner and the overlay appears in that view, and this entry is deleted.
+
+### THEMING-1 - Follow a change of the contrast preference while the application runs
+**P4 · api**
+
+`ThemeVariantResolver.Resolve` reads the contrast preference once, so a host assigns the variant again by hand when
+`PlatformSettings.ColorValuesChanged` is raised. Offer a small helper that subscribes to the event and assigns the resolved variant
+to `RequestedThemeVariant`, with the requested variant of the host as its input, so no host repeats the subscription. Additive: a
+new method on the resolver or a sibling type.
+
+Done when a headless test raises the event and sees the application take the `HighContrast` variant and leave it, and this entry
+is deleted.
+
 ## Ideas for 2.0
 
 ### V2-1 - Move the stamped file operations into a Toolkit leaf

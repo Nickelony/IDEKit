@@ -141,14 +141,14 @@ public sealed class MessageBoxWindowTests
 
 		MessageBoxWindowOptions options = MessageBoxWindowTestHelpers.Quiet(MessageBoxWindowOptions.Default);
 
-		MessageBoxWindow clicked = MessageBoxWindow.Create(message: "Keep it?", caption: null, icon: MessageBoxIcon.None, options);
+		MessageBoxWindow clicked = MessageBoxWindowTestHelpers.Create(message: "Keep it?", caption: null, icon: MessageBoxIcon.None, options);
 		Task<SaveKind> clickedOutcome = MessageBoxWindowTestHelpers.PresentAsync(clicked, buttons);
 
 		MessageBoxWindowTestHelpers.Click(clicked.Buttons[1]);
 
 		Assert.AreEqual(SaveKind.Discard, MessageBoxWindowTestHelpers.Await(clickedOutcome));
 
-		MessageBoxWindow closed = MessageBoxWindow.Create(message: "Keep it?", caption: null, icon: MessageBoxIcon.None, options);
+		MessageBoxWindow closed = MessageBoxWindowTestHelpers.Create(message: "Keep it?", caption: null, icon: MessageBoxIcon.None, options);
 		Task<SaveKind> closedOutcome = MessageBoxWindowTestHelpers.PresentAsync(closed, buttons);
 
 		closed.Close();
@@ -165,7 +165,7 @@ public sealed class MessageBoxWindowTests
 			new("Discard", SaveKind.Discard, MessageBoxButtonRoles.Cancel),
 		];
 
-		MessageBoxWindow window = MessageBoxWindow.Create(
+		MessageBoxWindow window = MessageBoxWindowTestHelpers.Create(
 			message: "Keep it?",
 			caption: null,
 			icon: MessageBoxIcon.Warning,

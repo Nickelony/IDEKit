@@ -1,17 +1,24 @@
 # Nickelony.Toolkit.MessageBox.Avalonia
 
-**The Avalonia message box window** for [`Nickelony.Toolkit.MessageBox`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox/README.md): vector icons, preset or custom buttons, an owner found for the caller, theme styles by class, and one options record for the look.
+**The Avalonia message box** for [`Nickelony.Toolkit.MessageBox`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox/README.md): a lookless content control with a Light, Dark and HighContrast theme, shown in a window or as an overlay in the owner window, with vector icons, preset or custom buttons and an owner found for the caller.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.MessageBox.Avalonia.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.MessageBox.Avalonia)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-It depends on `Nickelony.Toolkit.MessageBox` and Avalonia and targets `net8.0`.
+It depends on `Nickelony.Toolkit.MessageBox`, `Nickelony.Toolkit.Theming.Avalonia` and Avalonia and targets `net8.0`.
 
 ## Getting started
 
 ```sh
 dotnet add package Nickelony.Toolkit.MessageBox.Avalonia --prerelease
+```
+
+Add the theme once to the styles of the application. Without it a box draws nothing, and the control logs a warning that names this address:
+
+```csharp
+Uri theme = MessageBoxResourceKeys.ThemeUri;
+Styles.Add(new StyleInclude(theme) { Source = theme });
 ```
 
 ```csharp
@@ -30,27 +37,29 @@ if (answer == MessageBoxOutcome.Yes)
     Save();
 ```
 
-A host sets its look once at startup, and changes one setting for one box with a `with` expression:
+A host sets what a box says and does once at startup, and changes one setting for one box with a `with` expression. The look of one box is a property of its content:
 
 ```csharp
-MessageBoxWindow.DefaultOptions = MessageBoxWindow.DefaultOptions with { MinButtonWidth = 120, IconToMessageSpacing = 24 };
-
 await MessageBoxWindow.ShowAsync(
     owner: this,
     message: "Delete the file?",
     buttons: MessageBoxButtons.YesNo,
-    options: MessageBoxWindow.DefaultOptions with { HorizontalButtonsPanelAlignment = HorizontalAlignment.Left });
+    options: MessageBoxWindow.DefaultOptions with
+    {
+        Presentation = MessageBoxPresentationMode.Overlay,
+        ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
+    });
 ```
 
 ## Remarks
 
-- **A window with an owner opens as a dialog**, and one without an owner opens beside the others. A `null` owner means the active window of a desktop application, or its main window.
-- **The icons are vector glyphs**, because Avalonia has no system icons, and the window plays no sound.
-- **`MessageBoxWindowOptions` sets everything else**: the texts, the glyphs and their brushes, the layout, the sizes and the window. A box reads `MessageBoxWindow.DefaultOptions` once when it is created.
-- **A theme restyles the window and the buttons by class.** Style the `MessageBoxWindow.WindowStyleKey` class on the window or the `MessageBoxWindow.ButtonStyleKey` class on the buttons, or give one button a `StyleKey`, which the window adds as a class.
+- **The box shows in a window or as an overlay.** A window with an owner opens as a dialog, and one without an owner opens beside the others. A `null` owner means the active window of a desktop application, or its main window. `Automatic` shows an overlay in the main view of an application with a single-view lifetime, such as one on mobile or in a browser, because no window can open there.
+- **High contrast is a variant that the host selects.** Fluent has none, so assign `ThemeVariantResolver.Resolve(requested, application.PlatformSettings)` of `Nickelony.Toolkit.Theming.Avalonia` to `RequestedThemeVariant`: it returns the `HighContrast` variant while the platform asks for high contrast.
+- **The icons are vector glyphs**, because Avalonia has no system icons, and the box plays no sound.
+- **The look is a theme.** `MessageBoxResourceKeys` declares the keys, `MessageBoxContent` has the properties for the sizes, spacings and alignments, and a style for the class `MessageBoxResourceKeys.MessageBoxContentButtonStyle` restyles the buttons of a message box apart from the other buttons.
 - **A text message wraps**, and any other object is shown as the content of the message.
 
-The [message box guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MessageBoxGuide.md) owns the rest.
+The [message box guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MessageBoxGuide.md) owns the rest, and the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) owns the keys and the variants.
 
 ## License
 

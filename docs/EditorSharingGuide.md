@@ -129,8 +129,9 @@ compiles the `#else` branch:
 - `AVALONIAQUICKPICK` selects them for the window under `shared/QuickPick/`, which both toolkits compile.
 - `AVALONIAASYNCCOORDINATION` selects them for the one source of `UiDispatcher` under `shared/AsyncCoordination/`.
 - `AVALONIACOMMANDS` selects them for the one source of `CommandSurfaceEmitter` under `shared/Commands/`.
-- `AVALONIAMESSAGEBOX` selects them for the one source of `MessageBoxWindowOptions` and the shared half of `MessageBoxWindow`
-  under `shared/MessageBox/`; each package keeps the toolkit half of `MessageBoxWindow` in its own `MessageBoxWindow.cs`.
+- `AVALONIAMESSAGEBOX` selects them for the one source of `MessageBoxWindowOptions` and `MessageBoxResourceKeys`, and for the shared
+  half of `MessageBoxContent`, `MessageBoxOverlay`, `MessageBoxWindow` and `MessageBoxPresenter`, under `shared/MessageBox/`;
+  each package keeps the toolkit half of each type in its own file and the theme files of the controls in its `Themes` folder.
 - `AVALONIATREELIST` selects them for the one source of `TreeListView` under `shared/TreeList/`.
 - `AVALONIALOCALIZATION` selects them for the one source of `LocalizeExtension` under `shared/Localization/`.
 

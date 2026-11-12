@@ -303,13 +303,13 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Theming.Avalonia: MissingTemplateReporter",
-			"scenario: An Avalonia host that builds a lookless control of its own reports a missing theme include with the warning of the Toolkit controls (ThemingGuide)."
+			"Toolkit.MessageBox.Wpf: MessageBoxOverlay",
+			"scenario: A WPF host retemplates the frame and the caption of the overlay that shows a box inside its owner window (MessageBoxGuide)."
 		),
 
 		(
-			"Toolkit.Theming.Avalonia: ThemeVariantResolver",
-			"scenario: An Avalonia host selects the HighContrast variant while the platform asks for high contrast (ThemingGuide)."
+			"Toolkit.MessageBox.Avalonia: MessageBoxOverlay",
+			"scenario: An Avalonia host retemplates the frame and the caption of the overlay that shows a box inside its owner window (MessageBoxGuide)."
 		),
 
 		(

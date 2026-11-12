@@ -1,12 +1,8 @@
 #if AVALONIAMESSAGEBOX
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
-using Avalonia.Media;
-using Element = Avalonia.Controls.Control;
 #else
 using System.Windows;
 using System.Windows.Controls;
-using Element = System.Windows.FrameworkElement;
 #endif // AVALONIAMESSAGEBOX
 
 #if AVALONIAMESSAGEBOX
@@ -20,7 +16,7 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 #endif // AVALONIAMESSAGEBOX
 
 /// <summary>
-/// A message box: a window with an icon, a message and a row of buttons, which answers with the outcome of the button the person chose.
+/// A message box: a question with an icon, a message and a row of buttons, which answers with the outcome of the button the person chose.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -32,8 +28,12 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// A host that changes one setting for one box writes <c>DefaultOptions with { ... }</c>.
 /// </para>
 /// <para>
-/// The window answers the outcome of the button with the cancel role when it closes without a choice, which is how Escape
-/// and the close button answer, and answers <see langword="default"/> when no button has that role. The task completes when the window closes.
+/// <see cref="MessageBoxWindowOptions.Presentation"/> chooses where the box shows: in a window, which this type is, or as an overlay
+/// inside the owner window. Both show one <see cref="MessageBoxContent"/> and answer by the same roles: the button chosen,
+/// or the button with the cancel role when the box closes without a choice, which is how Escape and the close button of the window answer,
+/// or <see langword="default"/> when no button has that role. The task completes when the box closes.
+/// </para>
+/// <para>
 /// A WPF window opens as a modal dialog and the task is complete when the call returns, whereas an Avalonia window with an owner opens
 /// as a dialog too, and one without an owner opens beside the others.
 /// </para>
@@ -42,21 +42,14 @@ public sealed partial class MessageBoxWindow : Window
 {
 	private static MessageBoxWindowOptions s_defaultOptions = MessageBoxWindowOptions.Default;
 
-	private readonly List<Button> _buttons = [];
-	private readonly MessageBoxWindowOptions _options;
-
 	/// <summary>The key of the theme style for the window: a WPF resource key, or an Avalonia style class.</summary>
 	public static string WindowStyleKey { get; } = "MessageBoxWindow";
-
-	/// <summary>The key of the theme style for every button: a WPF resource key, or an Avalonia style class.</summary>
-	public static string ButtonStyleKey { get; } = "MessageBoxButton";
 
 	/// <summary>The options that every box without options of its own reads; defaults to <see cref="MessageBoxWindowOptions.Default"/>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A host sets its look once at startup, for example with <c>DefaultOptions = DefaultOptions with { ButtonSpacing = 10 }</c>.
-	/// A box reads the value once when it is created, so a box in construction never sees a half-changed default, and an open box keeps the options
-	/// it started with.
+	/// A host sets its options once at startup, for example with <c>DefaultOptions = DefaultOptions with { Labels = ... }</c>. A box reads the value
+	/// once when it is created, so a box in construction never sees a half-changed default, and an open box keeps the options it started with.
 	/// </remarks>
 	public static MessageBoxWindowOptions DefaultOptions
 	{
@@ -69,7 +62,7 @@ public sealed partial class MessageBoxWindow : Window
 	}
 
 	/// <summary>The buttons of the box, left to right, which a test clicks.</summary>
-	internal IReadOnlyList<Button> Buttons => _buttons;
+	internal IReadOnlyList<Button> Buttons => (Content as MessageBoxContent)?.Buttons ?? [];
 
 	/// <summary>Shows a message box with a preset set of buttons.</summary>
 	/// <param name="owner">The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.</param>
@@ -78,8 +71,8 @@ public sealed partial class MessageBoxWindow : Window
 	/// <param name="buttons">The preset set of buttons.</param>
 	/// <param name="icon">The icon beside the message.</param>
 	/// <param name="defaultButton">Which button answers Enter.</param>
-	/// <param name="options">The look and behavior of this box, or <see langword="null"/> for <see cref="DefaultOptions"/>.</param>
-	/// <returns>The outcome of the button the person chose, or of the cancel button when the window closed without a choice.</returns>
+	/// <param name="options">The texts, images and presentation of this box, or <see langword="null"/> for <see cref="DefaultOptions"/>.</param>
+	/// <returns>The outcome of the button the person chose, or of the cancel button when the box closed without a choice.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="buttons"/>, <paramref name="icon"/> or <paramref name="defaultButton"/> is not a defined value.
@@ -98,12 +91,7 @@ public sealed partial class MessageBoxWindow : Window
 
 		options ??= DefaultOptions;
 
-		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> presets = MessageBoxButtonFactory.Create(
-			buttons,
-			defaultButton,
-			labels: options.Labels,
-			defaultButtonStyleKey: options.DefaultButtonStyleKey
-		);
+		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> presets = MessageBoxButtonFactory.Create(buttons, defaultButton, labels: options.Labels);
 
 		return ShowAsync(owner, message, caption, icon, buttons: presets, options);
 	}
@@ -131,8 +119,8 @@ public sealed partial class MessageBoxWindow : Window
 	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
 	/// <param name="icon">The icon beside the message.</param>
 	/// <param name="buttons">The buttons, left to right.</param>
-	/// <param name="options">The look and behavior of this box, or <see langword="null"/> for <see cref="DefaultOptions"/>.</param>
-	/// <returns>The outcome of the button the person chose, or of the cancel button when the window closed without a choice.</returns>
+	/// <param name="options">The texts, images and presentation of this box, or <see langword="null"/> for <see cref="DefaultOptions"/>.</param>
+	/// <returns>The outcome of the button the person chose, or of the cancel button when the box closed without a choice.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
 	public static Task<TOutcome> ShowAsync<TOutcome>(
@@ -151,53 +139,7 @@ public sealed partial class MessageBoxWindow : Window
 		if (!Enum.IsDefined(icon))
 			throw new ArgumentOutOfRangeException(nameof(icon));
 
-		MessageBoxWindowOptions chosen = options ?? DefaultOptions;
-
-#if AVALONIAMESSAGEBOX
-		Window? chosenOwner = owner ?? FindOwner();
-#else
-		Window? chosenOwner = owner ?? FindOwner(chosen);
-#endif // AVALONIAMESSAGEBOX
-
-		return Create(message, caption, icon, options: chosen).PresentAsync(chosenOwner, buttons, isModal: true);
-	}
-
-	/// <summary>Creates the window without showing it, so a test presents it as a window that does not block.</summary>
-	internal static MessageBoxWindow Create(object message, string? caption, MessageBoxIcon icon, MessageBoxWindowOptions options) =>
-		new(message, caption, icon, options);
-
-	/// <summary>Adds the buttons, shows the window and returns the task that completes when it closes.</summary>
-	internal Task<TOutcome> PresentAsync<TOutcome>(Window? owner, IReadOnlyList<MessageBoxButton<TOutcome>> buttons, bool isModal)
-		where TOutcome : struct
-	{
-		TOutcome? chosen = null;
-		TOutcome? cancel = null;
-
-		foreach (MessageBoxButton<TOutcome> definition in buttons)
-		{
-			if (definition.Roles.HasFlag(MessageBoxButtonRoles.Cancel))
-				cancel ??= definition.Outcome;
-
-			MessageBoxButton<TOutcome> captured = definition;
-			Button button = CreateButton(captured.Content, captured.Roles, captured.StyleKey);
-
-			button.Click += (_, _) =>
-			{
-				chosen = captured.Outcome;
-				Close();
-			};
-
-			_buttons.Add(button);
-			AddToButtonsPanel(button, isLast: _buttons.Count == buttons.Count);
-		}
-
-		var completion = new TaskCompletionSource<TOutcome>(TaskCreationOptions.RunContinuationsAsynchronously);
-
-		Closed += (_, _) => completion.TrySetResult(chosen ?? cancel ?? default);
-
-		ShowWindow(owner, isModal);
-
-		return completion.Task;
+		return MessageBoxPresenter.PresentAsync(owner, message, caption, icon, buttons, options: options ?? DefaultOptions, isModal: true, content: out _);
 	}
 
 	/// <summary>Picks the active window, or else the main window when it is shown, because a window that is not shown cannot own a dialog.</summary>
@@ -205,20 +147,5 @@ public sealed partial class MessageBoxWindow : Window
 	{
 		Window? active = windows.FirstOrDefault(window => window.IsActive);
 		return active ?? (mainWindow is not null && IsShown(mainWindow) ? mainWindow : null);
-	}
-
-	private static Element CreateMessage(object message, double maxTextWidth)
-	{
-		if (message is string text)
-		{
-			return new TextBlock
-			{
-				Text = text,
-				TextWrapping = TextWrapping.Wrap,
-				MaxWidth = maxTextWidth,
-			};
-		}
-
-		return new ContentPresenter { Content = message };
 	}
 }

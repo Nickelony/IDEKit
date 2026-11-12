@@ -46,7 +46,7 @@ These facts hold for the engine versions the repository pins. Each rule below re
 | Avalonia | A control gets its template when it is attached to a visual root. An unattached control gets none. | The test helper shows the control in the headless window (section 11). |
 | Avalonia | The child of a popup, and a control that is only a visual child of another control, gets no theme until the popup or the host is its logical parent (`ISetLogicalParent`). A control that `TextView.InsertLayer` inserts has neither parent nor template until `SetParent` gives it the text view, and then it follows a variant switch. A margin in `TextArea.LeftMargins` has an `ItemsControl` as its logical parent, and it resolves and follows a key. | A popup or a layer host sets the logical parent of what it shows (section 3). |
 | Avalonia | A `Light` and a `Dark` entry of `ThemeDictionaries` follow `RequestedThemeVariant` of the application at once for shown controls, and `ThemeVariantScope` does the same for a subtree. A plain key in `Application.Resources` overrides both entries, and the resources of an element outrank the application's. | A variant is a dictionary entry, and an override is a plain key (section 6). |
-| Avalonia | A `ThemeVariant` created as `new ThemeVariant("HighContrast", ThemeVariant.Dark)` falls back to the `Dark` entry for a key it lacks. The platform reports `ContrastPreference` through `PlatformSettings.GetColorValues()`, and Fluent defines no high-contrast variant. | High contrast is a third variant that the host selects (section 6.2). |
+| Avalonia | A `ThemeVariant` created as `new ThemeVariant("HighContrast", ThemeVariant.Dark)` falls back to the `Dark` entry for a key it lacks. The platform reports `ContrastPreference` through `PlatformSettings.GetColorValues()`, and Fluent defines no high-contrast variant. The XAML converter of a variant reads the built-in variants only, so a custom entry is keyed `{x:Static}` of the variant object. | High contrast is a third variant that the host selects, and its entries are keyed by the variant of the theming package (section 6.2). |
 | Avalonia | `GetResourceObservable` on an element in the tree reports the new value after a variant switch. Subscribed before the element is attached, it reports `UnsetValue`, then the value on attach, then the Dark value after a switch to Dark. | A drawn surface follows a variant through an element in the tree, and the source reads `UnsetValue` as unresolved (section 7). |
 | Avalonia | A pseudo-class of the control selects a part in a theme, as in `^:active /template/ Border#PART_Frame`. | A state is a pseudo-class (section 5). |
 | Both | Applying a template costs tens to hundreds of microseconds per control (measured on a development machine). | A template is applied per realized slot, never per keystroke or per inline element (section 12). |
@@ -246,6 +246,13 @@ Examples: `QuickPickBoxBackground`, `QuickPickBoxRowBackgroundActive`, `TreeList
 - **Every key lives in the variant dictionaries of its owner's package, and each variant defines it.** The
   guard fails a key that one variant lacks, a key that one engine lacks, and a key defined twice. A WPF
   dictionary gives every key a value of its own and aliases none (section 2).
+- **A key whose value is the same in every variant is defined once, in the file of its control.** A glyph
+  geometry is shape and no color, so repeating its path data in three variants and two engines would give one
+  value six homes. The guard accepts a key in all the variants of an engine or once in the file of a control,
+  and wants both engines to choose the same form.
+- **A key that a host defines is declared and left undefined.** The style of the message box buttons
+  (`MessageBoxContentButtonStyle`) is the case: the theme leaves the buttons to the style of the button type,
+  and the guard lists the key with its reason.
 - **A pen is two keys.** `...Brush` and `...Thickness` build the pen on the drawn surface, which keeps a dash
   pattern that the look does not change in code.
 - **An indexed look is a fixed set of keys.** The bracket-pair colorizer cycles its colors by depth, so it
@@ -524,13 +531,19 @@ The options record keeps what a box says and does. The look moves to the content
   `VerticalButtonContentAlignment`, move to the content, and the defaults differ in the theme of each engine.
   `UsePathIcons`, `PlaysSound`, `SoundOverride` and `OwnerHandle` describe the WPF window and stay in the
   record.
+- **The padding of the window is the standard `Padding` of the content.** A window with a padding of its own would
+  show its background around the bar of the buttons. Both themes give the content no padding and the message
+  panel 20, so the engines differ only in the sizes of the buttons, the icon gap and the button gap.
 - **`WindowStyleOverrideKey` stays**, with `MessageBoxWindow.WindowStyleKey`, the key it replaces. The window
   stays a `Window`, and a WPF implicit style matches the exact type, so a host's app-wide `Window` style never
   reaches `MessageBoxWindow` without it. It names a style the host owns, as
   `MessageBoxButton<TOutcome>.StyleKey` does for one button.
-- **`DefaultButtonStyleKey`, `ButtonStyleOverrideKey` and the style-key static of the buttons go.** The button
-  that answers Enter takes the `IsDefault` state that the platform button already styles, and the buttons of the
-  content are platform buttons that the theme and a host's `Button` style reach.
+- **`DefaultButtonStyleKey` and `ButtonStyleOverrideKey` go, and the buttons take their style from a key of the
+  content.** `MessageBoxContentButtonStyle` is declared by `MessageBoxResourceKeys` and defined by the host, so a
+  host styles the buttons of a message box apart from its other buttons, as the original libraries allowed. WPF sets
+  it as a resource reference that keeps the style of the button type while no resource has it, and Avalonia adds it
+  as a style class. The `StyleKey` of one `MessageBoxButton<TOutcome>` still wins for that button. The button that
+  answers Enter takes the `IsDefault` state that the platform button already styles.
 - **The message box guide maps every original setting.** Its table of the original libraries names, for each
   setting, the key, the property of the content or the `ConfigureContent` call that replaces it, in the same
   change that removes the setting.
@@ -548,7 +561,9 @@ A box has one content and two ways to show it. `MessageBoxPresentationMode` has 
 `Window` and `Overlay`, and the `Presentation` member of `MessageBoxWindowOptions` selects one.
 
 - **`Window` shows the content in an OS window**, `MessageBoxWindow`. It is the only mode with the synchronous
-  WPF `Show`, because a window can run a modal loop on the thread of its caller and an overlay cannot.
+  WPF `Show`, because a window can run a modal loop on the thread of its caller and an overlay cannot, so `Show`
+  throws `InvalidOperationException` for options that select `Overlay`. A WPF box with a native owner handle shows in
+  a window, because the overlay lives in a WPF window.
 - **`Overlay` shows the same content in the overlay layer of the owner window**: the adorner layer in WPF and
   the `OverlayLayer` in Avalonia. A lookless `MessageBoxOverlay` hosts the content and draws the caption and the
   frame that the platform draws around a window. It dims the window behind it, keeps keyboard focus inside the

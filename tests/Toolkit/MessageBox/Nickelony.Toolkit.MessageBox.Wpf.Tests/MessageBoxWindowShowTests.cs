@@ -69,7 +69,7 @@ public sealed class MessageBoxWindowShowTests
 		UsingDefault(
 			Quiet() with
 			{
-				HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
+				ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
 				Labels = MessageBoxLabels.Default with { OK = "_Fine" },
 			},
 
@@ -87,12 +87,12 @@ public sealed class MessageBoxWindowShowTests
 	public void Show_WithOptions_TheOptionsOfTheCallWinOverTheDefaultOptions()
 	{
 		UsingDefault(
-			Quiet() with { HorizontalButtonsPanelAlignment = HorizontalAlignment.Left },
+			Quiet() with { ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left },
 
 			() =>
 			{
 				(_, Snapshot snapshot) = Run(
-					owner => MessageBoxWindow.Show(owner, "Text", options: Quiet() with { HorizontalButtonsPanelAlignment = HorizontalAlignment.Center }),
+					owner => MessageBoxWindow.Show(owner, "Text", options: Quiet() with { ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Center }),
 					box => box.Close()
 				);
 
@@ -111,7 +111,7 @@ public sealed class MessageBoxWindowShowTests
 		];
 
 		UsingDefault(
-			Quiet() with { HorizontalButtonsPanelAlignment = HorizontalAlignment.Left },
+			Quiet() with { ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left },
 
 			() =>
 			{
@@ -182,7 +182,7 @@ public sealed class MessageBoxWindowShowTests
 					caption: null,
 					icon: MessageBoxIcon.None,
 					buttons,
-					options: Quiet() with { HorizontalButtonsPanelAlignment = HorizontalAlignment.Left }
+					options: Quiet() with { ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left }
 				),
 
 			box => box.Close()
@@ -295,7 +295,7 @@ public sealed class MessageBoxWindowShowTests
 			Title: box.Title,
 			Captions: box.Buttons.Select(MessageBoxWindowTestHelpers.CaptionOf).ToArray(),
 			Defaults: box.Buttons.Select(button => button.IsDefault).ToArray(),
-			ButtonsAlignment: box.ButtonsPanel.HorizontalAlignment,
+			ButtonsAlignment: ((MessageBoxContent)box.Content!).HorizontalButtonsPanelAlignment,
 			Owner: box.Owner,
 			IsOwned: owner is not null && ReferenceEquals(box.Owner, owner)
 		);

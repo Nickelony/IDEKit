@@ -2,8 +2,8 @@
 	<PropertyGroup>
 		<!-- Avalonia is cross-platform, so this adapter targets net8.0 (not net8.0-windows). -->
 		<TargetFramework>net8.0</TargetFramework>
-		<Description>Avalonia message box window for Nickelony.Toolkit.MessageBox: vector icons, preset or custom buttons, an owner found for the caller, theme styles by class, and one options record for the look.</Description>
-		<PackageTags>avalonia;messagebox;dialog;nickelony</PackageTags>
+		<Description>Avalonia message box for Nickelony.Toolkit.MessageBox: a lookless content control with a Light, Dark and HighContrast theme, shown in a window or as an overlay in the owner window, with vector icons, preset or custom buttons and an owner found for the caller.</Description>
+		<PackageTags>avalonia;messagebox;dialog;lookless;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 		<AdapterEngine>Avalonia</AdapterEngine>
 	</PropertyGroup>
@@ -14,6 +14,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.Toolkit.MessageBox\Nickelony.Toolkit.MessageBox.csproj" />
+		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

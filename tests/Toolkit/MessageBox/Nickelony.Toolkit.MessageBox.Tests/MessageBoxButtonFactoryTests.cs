@@ -113,24 +113,11 @@ public sealed class MessageBoxButtonFactoryTests
 	}
 
 	[TestMethod]
-	public void Create_TheDefaultButtonStyleKey_GoesToTheDefaultButtonOnly()
+	public void Create_GivesNoPresetButtonAStyleKey()
 	{
 		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(
 			MessageBoxButtons.YesNoCancel,
-			MessageBoxDefaultButton.Button2,
-			defaultButtonStyleKey: "accent"
-		);
-
-		Assert.AreSequenceEqual([null, "accent", null], buttons.Select(button => button.StyleKey));
-	}
-
-	[TestMethod]
-	public void Create_TheDefaultButtonStyleKey_WithoutADefaultButton_GoesToNoButton()
-	{
-		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(
-			MessageBoxButtons.YesNo,
-			MessageBoxDefaultButton.None,
-			defaultButtonStyleKey: "accent"
+			MessageBoxDefaultButton.Button2
 		);
 
 		Assert.IsTrue(buttons.All(button => button.StyleKey is null));

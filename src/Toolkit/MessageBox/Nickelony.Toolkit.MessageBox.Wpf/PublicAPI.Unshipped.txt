@@ -1,73 +1,92 @@
-#nullable enable
+﻿#nullable enable
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonSpacing.get -> double
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonSpacing.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonsPanelBackground.get -> System.Windows.Media.Brush?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonsPanelBackground.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonsPanelOrientation.get -> System.Windows.Controls.Orientation
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonsPanelOrientation.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonsPanelPadding.get -> System.Windows.Thickness
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonsPanelPadding.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.CornerRadius.get -> System.Windows.CornerRadius
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.CornerRadius.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.DialogContentOrientation.get -> System.Windows.Controls.Orientation
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.DialogContentOrientation.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalButtonContentAlignment.get -> System.Windows.HorizontalAlignment
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalButtonContentAlignment.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalButtonsPanelAlignment.get -> System.Windows.HorizontalAlignment
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalButtonsPanelAlignment.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalIconAlignment.get -> System.Windows.HorizontalAlignment
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalIconAlignment.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalMessageAlignment.get -> System.Windows.HorizontalAlignment
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalMessageAlignment.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalMessagePanelAlignment.get -> System.Windows.HorizontalAlignment
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalMessagePanelAlignment.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.Icon.get -> Nickelony.Toolkit.MessageBox.MessageBoxIcon
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.Icon.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconImage.get -> System.Windows.Media.ImageSource?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconImage.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconToMessageSpacing.get -> double
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconToMessageSpacing.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxIconHeight.get -> double
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxIconHeight.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxIconWidth.get -> double
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxIconWidth.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxTextWidth.get -> double
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxTextWidth.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.Message.get -> object?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.Message.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessageBoxContent() -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessagePanelOrientation.get -> System.Windows.Controls.Orientation
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessagePanelOrientation.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessagePanelPadding.get -> System.Windows.Thickness
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessagePanelPadding.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessagePanelToButtonsPanelSpacing.get -> double
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessagePanelToButtonsPanelSpacing.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MinButtonHeight.get -> double
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MinButtonHeight.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MinButtonWidth.get -> double
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MinButtonWidth.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalButtonContentAlignment.get -> System.Windows.VerticalAlignment
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalButtonContentAlignment.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalButtonsPanelAlignment.get -> System.Windows.VerticalAlignment
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalButtonsPanelAlignment.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalIconAlignment.get -> System.Windows.VerticalAlignment
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalIconAlignment.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalMessageAlignment.get -> System.Windows.VerticalAlignment
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalMessageAlignment.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalMessagePanelAlignment.get -> System.Windows.VerticalAlignment
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalMessagePanelAlignment.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.Caption.get -> string?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.Caption.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.Content.get -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.Content.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.MessageBoxOverlay() -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.<Clone>$() -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ButtonSpacing.get -> double
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ButtonSpacing.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ButtonStyleOverrideKey.get -> string?
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ButtonStyleOverrideKey.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ButtonsPanelBackground.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ButtonsPanelBackground.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ButtonsPanelOrientation.get -> System.Windows.Controls.Orientation
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ButtonsPanelOrientation.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ButtonsPanelPadding.get -> System.Windows.Thickness
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ButtonsPanelPadding.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ConfigureContent.get -> System.Action<Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent!>?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ConfigureContent.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.CustomIcon.get -> System.Windows.Media.ImageSource?
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.CustomIcon.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.DefaultButtonStyleKey.get -> string?
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.DefaultButtonStyleKey.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.DialogContentOrientation.get -> System.Windows.Controls.Orientation
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.DialogContentOrientation.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Equals(Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? other) -> bool
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ErrorIconOverride.get -> System.Windows.Media.ImageSource?
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ErrorIconOverride.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ErrorPathIconBrush.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ErrorPathIconBrush.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ErrorPathIconGeometry.get -> System.Windows.Media.Geometry!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ErrorPathIconGeometry.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.HorizontalButtonsPanelAlignment.get -> System.Windows.HorizontalAlignment
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.HorizontalButtonsPanelAlignment.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.HorizontalIconAlignment.get -> System.Windows.HorizontalAlignment
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.HorizontalIconAlignment.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.HorizontalMessageAlignment.get -> System.Windows.HorizontalAlignment
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.HorizontalMessageAlignment.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.HorizontalMessagePanelAlignment.get -> System.Windows.HorizontalAlignment
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.HorizontalMessagePanelAlignment.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.IconToMessageSpacing.get -> double
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.IconToMessageSpacing.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.InformationIconOverride.get -> System.Windows.Media.ImageSource?
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.InformationIconOverride.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.InformationPathIconBrush.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.InformationPathIconBrush.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.InformationPathIconGeometry.get -> System.Windows.Media.Geometry!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.InformationPathIconGeometry.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Labels.get -> Nickelony.Toolkit.MessageBox.MessageBoxLabels!
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Labels.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MaxIconHeight.get -> double
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MaxIconHeight.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MaxIconWidth.get -> double
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MaxIconWidth.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MaxTextWidth.get -> double
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MaxTextWidth.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MessageBoxWindowOptions() -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MessagePanelOrientation.get -> System.Windows.Controls.Orientation
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MessagePanelOrientation.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MessagePanelPadding.get -> System.Windows.Thickness
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MessagePanelPadding.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MinButtonHeight.get -> double
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MinButtonHeight.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MinButtonWidth.get -> double
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MinButtonWidth.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.OwnerHandle.get -> nint
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.OwnerHandle.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.PlaysSound.get -> bool
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.PlaysSound.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Presentation.get -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Presentation.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.QuestionIconOverride.get -> System.Windows.Media.ImageSource?
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.QuestionIconOverride.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.QuestionPathIconBrush.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.QuestionPathIconBrush.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.QuestionPathIconGeometry.get -> System.Windows.Media.Geometry!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.QuestionPathIconGeometry.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ShowInTaskbar.get -> bool
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ShowInTaskbar.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ShowTitleBarIcon.get -> bool
@@ -78,30 +97,35 @@ Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Topmost.get -> bool
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Topmost.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.UsePathIcons.get -> bool
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.UsePathIcons.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.VerticalButtonsPanelAlignment.get -> System.Windows.VerticalAlignment
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.VerticalButtonsPanelAlignment.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.VerticalIconAlignment.get -> System.Windows.VerticalAlignment
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.VerticalIconAlignment.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.VerticalMessageAlignment.get -> System.Windows.VerticalAlignment
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.VerticalMessageAlignment.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.VerticalMessagePanelAlignment.get -> System.Windows.VerticalAlignment
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.VerticalMessagePanelAlignment.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WarningIconOverride.get -> System.Windows.Media.ImageSource?
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WarningIconOverride.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WarningPathIconBrush.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WarningPathIconBrush.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WarningPathIconGeometry.get -> System.Windows.Media.Geometry!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WarningPathIconGeometry.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WindowPadding.get -> System.Windows.Thickness
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WindowPadding.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WindowStartupLocation.get -> System.Windows.WindowStartupLocation
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WindowStartupLocation.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WindowStyleOverrideKey.get -> string?
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WindowStyleOverrideKey.init -> void
+override Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.OnApplyTemplate() -> void
 override Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.GetHashCode() -> int
 override Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ToString() -> string!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.ButtonStyleKey.get -> string!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.DarkThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.LightThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentButtonStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentButtonsPanelBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentErrorIconBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentInformationIconBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentInformationIconGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentQuestionIconBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentQuestionIconGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentWarningIconBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentWarningIconGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxOverlayBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxOverlayCaptionForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxOverlayChromeBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxOverlayChromeBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.DefaultOptions.get -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.DefaultOptions.set -> void
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.Show(System.Windows.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? options = null) -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
@@ -114,3 +138,33 @@ static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.WindowStyleKey.get -> s
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Default.get -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.operator !=(Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? left, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? right) -> bool
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.operator ==(Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? left, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? right) -> bool
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonsPanelBackgroundProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonsPanelOrientationProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonsPanelPaddingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.CornerRadiusProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.DialogContentOrientationProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalButtonContentAlignmentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalButtonsPanelAlignmentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalIconAlignmentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalMessageAlignmentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalMessagePanelAlignmentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconImageProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconToMessageSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxIconHeightProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxIconWidthProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxTextWidthProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessagePanelOrientationProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessagePanelPaddingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessagePanelToButtonsPanelSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessageProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MinButtonHeightProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MinButtonWidthProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalButtonContentAlignmentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalButtonsPanelAlignmentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalIconAlignmentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalMessageAlignmentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalMessagePanelAlignmentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.CaptionProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.ContentProperty -> System.Windows.DependencyProperty!

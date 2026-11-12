@@ -1,0 +1,64 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of MessageBoxOverlay, and the control theme of the control: the dimming layer, and a framed
+	box with a caption in its middle.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Nickelony.Toolkit.MessageBox.Avalonia" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="MessageBoxOverlayBackground" Color="#59000000" />
+			<SolidColorBrush x:Key="MessageBoxOverlayChromeBackground" Color="#F0F0F0" />
+			<SolidColorBrush x:Key="MessageBoxOverlayChromeBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="MessageBoxOverlayCaptionForeground" Color="#1E1E1E" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="MessageBoxOverlayBackground" Color="#99000000" />
+			<SolidColorBrush x:Key="MessageBoxOverlayChromeBackground" Color="#333337" />
+			<SolidColorBrush x:Key="MessageBoxOverlayChromeBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="MessageBoxOverlayCaptionForeground" Color="#D4D4D4" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="MessageBoxOverlayBackground" Color="#CC000000" />
+			<SolidColorBrush x:Key="MessageBoxOverlayChromeBackground" Color="#000000" />
+			<SolidColorBrush x:Key="MessageBoxOverlayChromeBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="MessageBoxOverlayCaptionForeground" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<ControlTheme x:Key="{x:Type local:MessageBoxOverlay}" TargetType="local:MessageBoxOverlay">
+		<Setter Property="Background" Value="{DynamicResource MessageBoxOverlayBackground}" />
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Panel Background="{TemplateBinding Background}">
+					<Border
+						HorizontalAlignment="Center"
+						VerticalAlignment="Center"
+						Background="{DynamicResource MessageBoxOverlayChromeBackground}"
+						BorderBrush="{DynamicResource MessageBoxOverlayChromeBorderBrush}"
+						BorderThickness="1"
+					>
+						<DockPanel>
+							<TextBlock
+								Name="CaptionText"
+								Padding="12,8"
+								DockPanel.Dock="Top"
+								FontWeight="SemiBold"
+								Foreground="{DynamicResource MessageBoxOverlayCaptionForeground}"
+								Text="{TemplateBinding Caption}"
+								TextTrimming="CharacterEllipsis"
+							/>
+							<ContentPresenter Content="{TemplateBinding Content}" />
+						</DockPanel>
+					</Border>
+				</Panel>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^:not(:captioned) /template/ TextBlock#CaptionText">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

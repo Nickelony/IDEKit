@@ -20,6 +20,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfToolkitTestHost.cs" Link="TestSupport\WpfToolkitTestHost.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\HostWindow.cs" Link="TestSupport\HostWindow.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<!-- Shared window tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIAMESSAGEBOX define. -->
 		<Compile Include="..\Shared\Window.Tests\**\*.cs" LinkBase="." />
 		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestClassAttribute.cs" Link="TestSupport\WpfTestClassAttribute.cs" />

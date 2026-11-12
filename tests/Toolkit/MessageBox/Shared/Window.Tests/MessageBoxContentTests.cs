@@ -1,0 +1,363 @@
+#if AVALONIAMESSAGEBOX
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Brush = Avalonia.Media.IBrush;
+using Element = Avalonia.Controls.Control;
+using IconSource = Avalonia.Media.IImage;
+using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
+
+namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
+
+#else
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Brush = System.Windows.Media.Brush;
+using Element = System.Windows.FrameworkElement;
+using IconSource = System.Windows.Media.ImageSource;
+using TestHost = Nickelony.Testing.WpfToolkitTestHost;
+
+namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
+
+#endif // AVALONIAMESSAGEBOX
+
+/// <summary>
+/// Verifies the lookless content of a box: the default template finds every part, the theme gives the Light and Dark values, a key set by the host
+/// wins without touching the template, the icon kind selects its glyph, and the buttons answer by one path.
+/// </summary>
+[STATestClass]
+public sealed class MessageBoxContentTests
+{
+	private enum SaveKind
+	{
+		None = 0,
+		Save = 1,
+		Discard = 2,
+	}
+
+	[TestMethod]
+	public void Realize_FindsEveryPartOfTheDefaultTemplate()
+	{
+		var content = new MessageBoxContent();
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		Assert.IsNotNull(content.IconHostPart);
+		Assert.IsNotNull(content.PathIconPart);
+		Assert.IsNotNull(content.ImageIconPart);
+		Assert.IsNotNull(content.MessagePart);
+		Assert.IsNotNull(content.ButtonsPart);
+	}
+
+	[TestMethod]
+	public void ABox_AppliesItsTemplateOnce_AndAPropertyChangeUpdatesTheSameParts()
+	{
+		var content = new MessageBoxContent { Icon = MessageBoxIcon.Question, Message = "Text" };
+
+		content.SetButtons(new MessageBoxButton<MessageBoxOutcome>[] { new("Yes", MessageBoxOutcome.Yes), new("No", MessageBoxOutcome.No) }, _ => { });
+
+		int applications = 0;
+
+#if AVALONIAMESSAGEBOX
+		content.TemplateApplied += (_, _) => applications++;
+#endif // AVALONIAMESSAGEBOX
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		var parts = new object?[] { content.IconHostPart, content.PathIconPart, content.ImageIconPart, content.MessagePart, content.ButtonsPart };
+
+		content.Icon = MessageBoxIcon.Error;
+		content.Message = "Other text";
+		content.MinButtonWidth = 120;
+		content.ButtonSpacing = 3;
+		content.IconImage = MessageBoxWindowTestHelpers.CreateImage();
+
+		Assert.AreSequenceEqual(parts, new object?[] { content.IconHostPart, content.PathIconPart, content.ImageIconPart, content.MessagePart, content.ButtonsPart });
+
+#if AVALONIAMESSAGEBOX
+		Assert.AreEqual(1, applications, "A rebind sets properties and never applies the template again.");
+#else
+		Assert.IsFalse(content.ApplyTemplate(), "The template of a control that is realized is not applied again.");
+		Assert.AreEqual(0, applications);
+#endif // AVALONIAMESSAGEBOX
+	}
+
+	[TestMethod]
+	public void TheLightTheme_GivesTheLightValuesOfTheKeys()
+	{
+		var content = new MessageBoxContent();
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(content.Background));
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(content.Foreground));
+		Assert.AreEqual(Color.FromRgb(0xF0, 0xF0, 0xF0), ColorOf(content.ButtonsPanelBackground));
+	}
+
+	[TestMethod]
+	public void TheDarkTheme_GivesTheDarkValuesOfTheKeys()
+	{
+		AssertDarkValues(MessageBoxResourceKeys.MessageBoxContentBackground, Color.FromRgb(0x25, 0x25, 0x26));
+		AssertDarkValues(MessageBoxResourceKeys.MessageBoxContentForeground, Color.FromRgb(0xD4, 0xD4, 0xD4));
+		AssertDarkValues(MessageBoxResourceKeys.MessageBoxContentButtonsPanelBackground, Color.FromRgb(0x2D, 0x2D, 0x30));
+	}
+
+	[TestMethod]
+	public void AKeyOfTheHost_WinsOverTheThemeWithoutTouchingTheTemplate()
+	{
+		var brush = new SolidColorBrush(Colors.Magenta);
+
+		var content = new MessageBoxContent();
+
+		content.Resources[MessageBoxResourceKeys.MessageBoxContentBackground] = brush;
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		Assert.AreEqual(Colors.Magenta, ColorOf(content.Background));
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(content.Foreground), "Only the overridden key changes.");
+	}
+
+	[TestMethod]
+	public void APropertyOfTheHost_WinsOverTheTheme()
+	{
+		var content = new MessageBoxContent { Background = new SolidColorBrush(Colors.Orange) };
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		Assert.AreEqual(Colors.Orange, ColorOf(content.Background));
+	}
+
+	[TestMethod]
+	[DataRow(MessageBoxIcon.Question)]
+	[DataRow(MessageBoxIcon.Error)]
+	[DataRow(MessageBoxIcon.Warning)]
+	[DataRow(MessageBoxIcon.Information)]
+	public void TheIconKind_SelectsItsGlyphAndItsBrushFromTheKeys(MessageBoxIcon icon)
+	{
+		var content = new MessageBoxContent { Icon = icon };
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		(object geometryKey, object brushKey) = KeysOf(icon);
+
+		Assert.IsTrue(IsShown(content.PathIconPart!));
+		Assert.IsFalse(IsShown(content.ImageIconPart!));
+		Assert.AreSame(Lookup(content, geometryKey), content.PathIconPart!.Data);
+		Assert.AreEqual(ColorOf((Brush?)Lookup(content, brushKey)), ColorOf(content.PathIconPart.Fill));
+	}
+
+	[TestMethod]
+	public void TheIconKind_ChangesTheGlyphOfAnAppliedTemplate()
+	{
+		var content = new MessageBoxContent { Icon = MessageBoxIcon.Question };
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		content.Icon = MessageBoxIcon.Error;
+
+		Assert.AreSame(Lookup(content, MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry), content.PathIconPart!.Data);
+	}
+
+	[TestMethod]
+	public void NoIcon_CollapsesTheIconArea()
+	{
+		var content = new MessageBoxContent { Icon = MessageBoxIcon.None };
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		Assert.IsFalse(IsShown(content.IconHostPart!));
+	}
+
+	[TestMethod]
+	public void AnIconImage_ShowsInPlaceOfTheGlyph_EvenWithoutAnIcon()
+	{
+		IconSource image = MessageBoxWindowTestHelpers.CreateImage();
+		var content = new MessageBoxContent { Icon = MessageBoxIcon.None, IconImage = image };
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		Assert.IsTrue(IsShown(content.IconHostPart!));
+		Assert.IsTrue(IsShown(content.ImageIconPart!));
+		Assert.IsFalse(IsShown(content.PathIconPart!));
+		Assert.AreSame(image, content.ImageIconPart!.Source);
+	}
+
+	[TestMethod]
+	public void ATextMessage_WrapsAtTheMaxTextWidth_AndAnObjectIsShownAsContent()
+	{
+		var text = new MessageBoxContent { Message = "A long message", MaxTextWidth = 123.0 };
+
+		using IDisposable textScope = TestHost.Realize(text);
+
+		var block = (TextBlock)text.MessagePart!.Content!;
+
+		Assert.AreEqual("A long message", block.Text);
+		Assert.AreEqual(123.0, block.MaxWidth);
+		Assert.AreEqual(TextWrapping.Wrap, block.TextWrapping);
+
+		var element = new Border();
+		var other = new MessageBoxContent { Message = element };
+
+		using IDisposable otherScope = TestHost.Realize(other);
+
+		Assert.AreSame(element, other.MessagePart!.Content);
+	}
+
+	[TestMethod]
+	public void AnAnswer_ComesOnceFromTheFirstButtonOrKey()
+	{
+		var content = new MessageBoxContent();
+		List<SaveKind> answers = [];
+
+		content.SetButtons(
+			new MessageBoxButton<SaveKind>[]
+			{
+				new("Save", SaveKind.Save, MessageBoxButtonRoles.Default),
+				new("Discard", SaveKind.Discard, MessageBoxButtonRoles.Cancel),
+			},
+
+			answers.Add
+		);
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		MessageBoxWindowTestHelpers.Click(content.Buttons[1]);
+		MessageBoxWindowTestHelpers.Click(content.Buttons[0]);
+
+		content.Dismiss();
+
+		Assert.AreSequenceEqual([SaveKind.Discard], answers);
+	}
+
+	[TestMethod]
+	public void TryCancel_AnswersTheCancelButton_AndDoesNothingWhenTheSetHasNone()
+	{
+		var withCancel = new MessageBoxContent();
+		var withoutCancel = new MessageBoxContent();
+
+		List<SaveKind> answers = [];
+		bool closed = false;
+
+		withCancel.CloseHost = () => closed = true;
+
+		withCancel.SetButtons(new MessageBoxButton<SaveKind>[] { new("Save", SaveKind.Save), new("Discard", SaveKind.Discard, MessageBoxButtonRoles.Cancel) }, answers.Add);
+		withoutCancel.SetButtons(new MessageBoxButton<SaveKind>[] { new("Save", SaveKind.Save) }, answers.Add);
+
+		Assert.IsFalse(withoutCancel.TryCancel());
+		Assert.IsEmpty(answers);
+
+		Assert.IsTrue(withCancel.TryCancel());
+		Assert.AreSequenceEqual([SaveKind.Discard], answers);
+		Assert.IsTrue(closed, "An answer asks its host to close the box.");
+	}
+
+	[TestMethod]
+	public void Dismiss_AnswersTheCancelButton_OrTheDefaultOutcome_WithoutClosingTheHost()
+	{
+		var content = new MessageBoxContent();
+
+		List<SaveKind> answers = [];
+		bool closed = false;
+
+		content.CloseHost = () => closed = true;
+		content.SetButtons(new MessageBoxButton<SaveKind>[] { new("Save", SaveKind.Save) }, answers.Add);
+
+		content.Dismiss();
+
+		Assert.AreSequenceEqual([SaveKind.None], answers);
+		Assert.IsFalse(closed, "A host that is already closing is not asked to close again.");
+	}
+
+	[TestMethod]
+	public void TheDefaultRole_MarksTheButtonThatAnswersEnter()
+	{
+		var content = new MessageBoxContent();
+
+		content.SetButtons(
+			new MessageBoxButton<MessageBoxOutcome>[]
+			{
+				new("Yes", MessageBoxOutcome.Yes),
+				new("No", MessageBoxOutcome.No, MessageBoxButtonRoles.Default),
+			},
+
+			_ => { }
+		);
+
+		Assert.AreSame(content.Buttons[1], content.DefaultButton);
+		Assert.AreSequenceEqual([false, true], content.Buttons.Select(button => button.IsDefault));
+	}
+
+	[TestMethod]
+	public void Buttons_SetBeforeTheTemplate_AreAddedOnceItIsApplied_AndAgainWhenItIsAppliedAnew()
+	{
+		var content = new MessageBoxContent();
+
+		content.SetButtons(new MessageBoxButton<MessageBoxOutcome>[] { new("Yes", MessageBoxOutcome.Yes), new("No", MessageBoxOutcome.No) }, _ => { });
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		Assert.AreEqual(2, content.ButtonsPart!.Children.Count);
+
+		content.SetButtons(new MessageBoxButton<MessageBoxOutcome>[] { new("OK", MessageBoxOutcome.OK) }, _ => { });
+
+		Assert.AreEqual(1, content.ButtonsPart.Children.Count);
+	}
+
+	private static void AssertDarkValues(object key, Color expected)
+	{
+#if AVALONIAMESSAGEBOX
+		var content = new MessageBoxContent();
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		content.TryFindResource(key, ThemeVariant.Dark, out object? value);
+
+		Assert.AreEqual(expected, ColorOf((IBrush?)value));
+#else
+		var dark = new ResourceDictionary { Source = MessageBoxResourceKeys.DarkThemeUri };
+
+		Assert.AreEqual(expected, ColorOf((Brush?)dark[key]));
+#endif // AVALONIAMESSAGEBOX
+	}
+
+	private static (object Geometry, object Brush) KeysOf(MessageBoxIcon icon)
+	{
+		return icon switch
+		{
+			MessageBoxIcon.Question => (MessageBoxResourceKeys.MessageBoxContentQuestionIconGeometry, MessageBoxResourceKeys.MessageBoxContentQuestionIconBrush),
+			MessageBoxIcon.Error => (MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry, MessageBoxResourceKeys.MessageBoxContentErrorIconBrush),
+			MessageBoxIcon.Warning => (MessageBoxResourceKeys.MessageBoxContentWarningIconGeometry, MessageBoxResourceKeys.MessageBoxContentWarningIconBrush),
+			_ => (MessageBoxResourceKeys.MessageBoxContentInformationIconGeometry, MessageBoxResourceKeys.MessageBoxContentInformationIconBrush),
+		};
+	}
+
+	private static object? Lookup(MessageBoxContent content, object key)
+	{
+#if AVALONIAMESSAGEBOX
+		content.TryFindResource(key, content.ActualThemeVariant, out object? value);
+		return value;
+#else
+		return content.TryFindResource(key);
+#endif // AVALONIAMESSAGEBOX
+	}
+
+	private static bool IsShown(Element element)
+	{
+#if AVALONIAMESSAGEBOX
+		return element.IsVisible;
+#else
+		return element.Visibility == Visibility.Visible;
+#endif // AVALONIAMESSAGEBOX
+	}
+
+	private static Color ColorOf(Brush? brush)
+	{
+#if AVALONIAMESSAGEBOX
+		return ((ISolidColorBrush)brush!).Color;
+#else
+		return ((SolidColorBrush)brush!).Color;
+#endif // AVALONIAMESSAGEBOX
+	}
+}

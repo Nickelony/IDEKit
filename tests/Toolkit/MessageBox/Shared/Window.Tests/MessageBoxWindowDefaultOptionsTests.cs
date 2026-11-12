@@ -11,8 +11,8 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 #endif // AVALONIAMESSAGEBOX
 
 /// <summary>
-/// Verifies the options a host sets once for every box: the default is swapped as a whole, a box reads it once when it is created, and a
-/// <c>with</c> override for one box leaves the default alone.
+/// Verifies the options a host sets once for every box: the default is swapped as a whole, a box reads it once when it is created, and a <c>with</c>
+/// override for one box leaves the default alone.
 /// </summary>
 [STATestClass]
 public sealed class MessageBoxWindowDefaultOptionsTests
@@ -40,7 +40,7 @@ public sealed class MessageBoxWindowDefaultOptionsTests
 		{
 			MessageBoxWindow.DefaultOptions = Quiet(original) with
 			{
-				HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
+				ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
 				Labels = MessageBoxLabels.Default with { Yes = "_Ja", No = "_Nein" },
 			};
 
@@ -66,7 +66,7 @@ public sealed class MessageBoxWindowDefaultOptionsTests
 
 		try
 		{
-			MessageBoxWindow.DefaultOptions = Quiet(original) with { HorizontalButtonsPanelAlignment = HorizontalAlignment.Left };
+			MessageBoxWindow.DefaultOptions = Quiet(original) with { ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left };
 
 			MessageBoxButton<MessageBoxOutcome>[] buttons = [new("Go", MessageBoxOutcome.OK, MessageBoxButtonRoles.Cancel)];
 
@@ -91,20 +91,20 @@ public sealed class MessageBoxWindowDefaultOptionsTests
 
 		try
 		{
-			MessageBoxWindow.DefaultOptions = Quiet(original) with { HorizontalButtonsPanelAlignment = HorizontalAlignment.Left };
+			MessageBoxWindow.DefaultOptions = Quiet(original) with { ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left };
 
 			(Snapshot snapshot, _) = MessageBoxWindowTestHelpers.ShowAndRead(
 				owner => MessageBoxWindow.ShowAsync(owner, message: "Text", caption: "Caption", buttons: MessageBoxButtons.OK),
 
 				box =>
 				{
-					MessageBoxWindow.DefaultOptions = Quiet(original) with { HorizontalButtonsPanelAlignment = HorizontalAlignment.Center };
+					MessageBoxWindow.DefaultOptions = Quiet(original) with { ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Center };
 					return Capture(box);
 				}
 			);
 
 			Assert.AreEqual(HorizontalAlignment.Left, snapshot.ButtonsAlignment);
-			Assert.AreEqual(HorizontalAlignment.Center, MessageBoxWindow.DefaultOptions.HorizontalButtonsPanelAlignment);
+			Assert.IsNotNull(MessageBoxWindow.DefaultOptions.ConfigureContent);
 		}
 		finally
 		{
@@ -121,7 +121,7 @@ public sealed class MessageBoxWindowDefaultOptionsTests
 		{
 			MessageBoxWindowOptions forOneBox = Quiet(MessageBoxWindow.DefaultOptions) with
 			{
-				HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
+				ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
 			};
 
 			(Snapshot snapshot, _) = MessageBoxWindowTestHelpers.ShowAndRead(
@@ -131,7 +131,7 @@ public sealed class MessageBoxWindowDefaultOptionsTests
 
 			Assert.AreEqual(HorizontalAlignment.Left, snapshot.ButtonsAlignment);
 			Assert.AreSame(original, MessageBoxWindow.DefaultOptions);
-			Assert.AreEqual(HorizontalAlignment.Right, MessageBoxWindow.DefaultOptions.HorizontalButtonsPanelAlignment);
+			Assert.IsNull(MessageBoxWindow.DefaultOptions.ConfigureContent);
 		}
 		finally
 		{
@@ -146,7 +146,7 @@ public sealed class MessageBoxWindowDefaultOptionsTests
 
 		try
 		{
-			MessageBoxWindow.DefaultOptions = Quiet(original) with { HorizontalButtonsPanelAlignment = HorizontalAlignment.Left };
+			MessageBoxWindow.DefaultOptions = Quiet(original) with { ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left };
 
 			(Snapshot snapshot, _) = MessageBoxWindowTestHelpers.ShowAndRead(
 				owner =>
@@ -158,7 +158,7 @@ public sealed class MessageBoxWindowDefaultOptionsTests
 
 						options: Quiet(original) with
 						{
-							HorizontalButtonsPanelAlignment = HorizontalAlignment.Center,
+							ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Center,
 						}
 					),
 
@@ -174,7 +174,7 @@ public sealed class MessageBoxWindowDefaultOptionsTests
 	}
 
 	private static Snapshot Capture(MessageBoxWindow box) =>
-		new(box.ButtonsPanel.HorizontalAlignment, box.Buttons.Select(MessageBoxWindowTestHelpers.CaptionOf).ToArray());
+		new(((MessageBoxContent)box.Content!).HorizontalButtonsPanelAlignment, box.Buttons.Select(MessageBoxWindowTestHelpers.CaptionOf).ToArray());
 
 	private sealed record Snapshot(HorizontalAlignment ButtonsAlignment, string[] Captions);
 }

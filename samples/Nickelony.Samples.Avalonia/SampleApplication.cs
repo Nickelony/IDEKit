@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
+using Nickelony.Toolkit.MessageBox.Avalonia;
 
 namespace Nickelony.Samples.Avalonia;
 
@@ -20,6 +21,10 @@ internal sealed class SampleApplication : Application
 
 		var editorThemeUri = new Uri(EditorThemeUri);
 		Styles.Add(new StyleInclude(editorThemeUri) { Source = editorThemeUri });
+
+		// The message box is a lookless control, so the application adds its theme once.
+		Uri messageBoxThemeUri = MessageBoxResourceKeys.ThemeUri;
+		Styles.Add(new StyleInclude(messageBoxThemeUri) { Source = messageBoxThemeUri });
 
 		// The Fluent defaults size tabs and list rows for touch, and an editor window wants them compact.
 		Styles.Add(

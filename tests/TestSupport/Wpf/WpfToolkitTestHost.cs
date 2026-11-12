@@ -71,6 +71,37 @@ internal abstract class WpfToolkitTestHost
 		return window;
 	}
 
+	/// <summary>Applies the template of a templated control that no window shows, so a test reads its parts without a desktop.</summary>
+	/// <param name="control">A control created in code; it must not be initialized yet.</param>
+	/// <returns>A scope to dispose when the test is done, which does nothing in WPF because no window holds the control.</returns>
+	/// <remarks>
+	/// A WPF control that is not shown has no template, and <c>ApplyTemplate</c> alone returns <see langword="false"/>.
+	/// <c>BeginInit</c> then <c>EndInit</c> make the control find its default style, with no window and no <c>Application</c>.
+	/// The template of a control inside the template is applied by realizing that control too.
+	/// </remarks>
+	public static IDisposable Realize(FrameworkElement control)
+	{
+		ArgumentNullException.ThrowIfNull(control);
+
+		control.BeginInit();
+		control.EndInit();
+
+		Assert.IsTrue(control.ApplyTemplate(), $"The control {control.GetType().Name} found no template; its theme dictionary is missing or does not style its type.");
+
+		return Realization.Instance;
+	}
+
+	/// <summary>Builds the resource key that WPF resolves from the theme dictionary of the assembly of <paramref name="owner"/>.</summary>
+	/// <param name="owner">The public type that owns the key.</param>
+	/// <param name="id">The key string, which starts with the name of the owner.</param>
+	public static object ResourceKey(Type owner, string id)
+	{
+		ArgumentNullException.ThrowIfNull(owner);
+		ArgumentException.ThrowIfNullOrEmpty(id);
+
+		return new ComponentResourceKey(owner, id);
+	}
+
 	/// <summary>Synchronously schedules a no-op at the given priority, allowing queued dispatcher work at higher priorities to run first.</summary>
 	public static void PumpDispatcher(Dispatcher dispatcher, DispatcherPriority priority)
 	{
@@ -109,5 +140,11 @@ internal abstract class WpfToolkitTestHost
 		ArgumentNullException.ThrowIfNull(relativeTo);
 
 		return source.TranslatePoint(point, relativeTo);
+	}
+
+	private sealed class Realization : IDisposable
+	{
+		internal static Realization Instance { get; } = new();
+		public void Dispose() { }
 	}
 }

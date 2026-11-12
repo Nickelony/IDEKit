@@ -360,9 +360,12 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   neither the other. The `CommandSurfaceEmitter` of `Nickelony.Toolkit.Commands.Surface.Wpf` and
   `Nickelony.Toolkit.Commands.Surface.Avalonia` is one source that both compile.
 - The outcomes, button sets and button roles of a message box are in `Nickelony.Toolkit.MessageBox`, which references no UI
-  framework. The `MessageBoxWindowOptions` of `Nickelony.Toolkit.MessageBox.Wpf` and `Nickelony.Toolkit.MessageBox.Avalonia`
-  is one source that both compile, because its sizes, brushes and alignments are toolkit types, and so is the shared half of
-  `MessageBoxWindow`, so both windows answer by the same roles and read the same options.
+  framework, with `MessageBoxPresentationMode`, which names no toolkit type. The `MessageBoxWindowOptions`, the key holder
+  `MessageBoxResourceKeys` and the shared halves of `MessageBoxContent`, `MessageBoxOverlay` and `MessageBoxWindow` of
+  `Nickelony.Toolkit.MessageBox.Wpf` and `Nickelony.Toolkit.MessageBox.Avalonia` are one source that both compile, because
+  their images, sizes and brushes are toolkit types, so a window and an overlay answer by the same roles. The theme files
+  stay per engine. The WPF package references `Nickelony.Toolkit.SpacedPanels.Wpf` for the gaps of its template, and the
+  Avalonia package references `Nickelony.Toolkit.Theming.Avalonia`.
 - The warning that a lookless Avalonia control logs when its theme is not included, and the HighContrast theme variant, are
   in `Nickelony.Toolkit.Theming.Avalonia`. It is a `Toolkit` leaf because the controls of the `Toolkit` packages and of the
   editor bindings both need it and a `Toolkit` package references no `CodeKit` package. It ships no theme and no key, since

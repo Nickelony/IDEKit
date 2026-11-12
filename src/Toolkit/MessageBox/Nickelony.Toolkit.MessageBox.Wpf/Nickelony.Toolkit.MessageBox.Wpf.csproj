@@ -2,14 +2,15 @@
 	<PropertyGroup>
 		<TargetFramework>net8.0-windows</TargetFramework>
 		<UseWPF>true</UseWPF>
-		<Description>WPF message box window for Nickelony.Toolkit.MessageBox: the system icons, preset or custom buttons, an owner found for the caller, the sound of the icon, theme styles by key, and one options record for the look.</Description>
-		<PackageTags>wpf;messagebox;dialog;nickelony</PackageTags>
+		<Description>WPF message box for Nickelony.Toolkit.MessageBox: a lookless content control with a Light, Dark and high-contrast theme, shown in a window or as an overlay in the owner window, with the system icons, preset or custom buttons, an owner found for the caller and the sound of the icon.</Description>
+		<PackageTags>wpf;messagebox;dialog;lookless;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 		<AdapterEngine>Wpf</AdapterEngine>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.Toolkit.MessageBox\Nickelony.Toolkit.MessageBox.csproj" />
+		<ProjectReference Include="..\..\Nickelony.Toolkit.SpacedPanels.Wpf\Nickelony.Toolkit.SpacedPanels.Wpf.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -17,7 +18,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The options and the shared half of the window are one source with the Avalonia package; the AVALONIAMESSAGEBOX define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<!-- The options and the shared halves of the controls are one source with the Avalonia package; the AVALONIAMESSAGEBOX define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
 		<Compile Include="..\..\..\..\shared\MessageBox\**\*.cs" LinkBase="." />
 	</ItemGroup>
 </Project>

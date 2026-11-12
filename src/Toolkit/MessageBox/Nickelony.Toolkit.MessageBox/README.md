@@ -38,7 +38,7 @@ buttons = MessageBoxButtonFactory.Create(MessageBoxButtons.YesNo, labels: labels
 - **Escape and the close button answer the cancel button.** A set of a single OK button answers `OK`, a set with a Cancel button answers `Cancel`, and Yes/No and Abort/Retry/Ignore have none, so closing the window answers `MessageBoxOutcome.None`.
 - **A host's own buttons answer the host's own enum.** `MessageBoxButton<TOutcome>` takes any enum, and a closed window answers the outcome of the button with the cancel role, or the default value of the enum when none has it.
 - **The names are those of the Windows message box**: `MessageBoxButtons`, `MessageBoxIcon` and `MessageBoxDefaultButton`. The answer is a `MessageBoxOutcome`.
-- **The look of a window is not here.** `MessageBoxWindowOptions` lives in the WPF and Avalonia packages, because its sizes, brushes and alignments are types of those toolkits.
+- **The look of a box is not here.** `MessageBoxContent` and `MessageBoxWindowOptions` live in the WPF and Avalonia packages, because its brushes, sizes and alignments are types of those toolkits. `MessageBoxPresentationMode` is here, because it names no toolkit type: a box shows in a window or as an overlay in the window of its owner.
 
 The [message box guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MessageBoxGuide.md) owns the rest.
 

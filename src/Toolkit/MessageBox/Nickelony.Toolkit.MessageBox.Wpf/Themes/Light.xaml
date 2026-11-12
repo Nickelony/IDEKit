@@ -1,0 +1,22 @@
+<!-- Every key of the package with its Light value. A section heads each control. -->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.Toolkit.MessageBox.Wpf"
+>
+	<!-- MessageBoxContent -->
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentBackground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentBorderBrush}" Color="Transparent" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentButtonsPanelBackground}" Color="#F0F0F0" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentQuestionIconBrush}" Color="#4080FF" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentErrorIconBrush}" Color="#FF4040" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentWarningIconBrush}" Color="#FF8040" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentInformationIconBrush}" Color="#4080FF" />
+
+	<!-- MessageBoxOverlay -->
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayBackground}" Color="#59000000" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayChromeBackground}" Color="#F0F0F0" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayChromeBorderBrush}" Color="#A0A0A0" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayCaptionForeground}" Color="#1E1E1E" />
+</ResourceDictionary>

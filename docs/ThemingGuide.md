@@ -4,12 +4,18 @@ A lookless control keeps its behavior in code and its look in a theme, so a host
 whole template without touching the control. This guide owns what a host includes, how it selects Light, Dark and
 high contrast, and how it overrides a few keys. [The design note](LooklessControlsDesign.md) gives the reasons.
 
-## What a package ships
+## The packages that hold a lookless control
 
-Each package that holds a lookless control ships its theme beside its controls and declares a static
-`{Package}ResourceKeys` class. Its properties are the keys, named exactly as the key string and typed
-`ComponentResourceKey` in WPF and `string` in Avalonia, and its `Uri` properties name the theme files, so a host spells
-no `pack://` or `avares://` address. `Keys` below stands for the key holder of a package.
+| Package | Controls | Key holder |
+| --- | --- | --- |
+| `Nickelony.Toolkit.MessageBox.Wpf`, `Nickelony.Toolkit.MessageBox.Avalonia` | `MessageBoxContent`, `MessageBoxOverlay` | `MessageBoxResourceKeys` |
+
+Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys` class. Its
+properties are the keys, named exactly as the key string and typed `ComponentResourceKey` in WPF and `string` in Avalonia,
+and its `Uri` properties name the theme files, so a host spells no `pack://` or `avares://` address. `Keys` below stands for
+the key holder of a package. A key that is the same in every variant, such as a glyph geometry, is defined once in the file
+of the control, and a key that a host defines, such as the style of the message box buttons, is declared and left undefined
+by the theme.
 
 ## Include a theme
 
@@ -17,7 +23,7 @@ A WPF assembly that declares `ThemeInfo` styles its controls from `Themes/Generi
 for Light. An Avalonia assembly loads nothing by itself, so an Avalonia host includes the theme of each package once:
 
 ```csharp
-// Avalonia: one include for each package.
+// Avalonia: one include for each package. Keys.ThemeUri is MessageBoxResourceKeys.ThemeUri for the message box.
 Uri theme = Keys.ThemeUri;
 Styles.Add(new StyleInclude(theme) { Source = theme });
 
@@ -44,6 +50,8 @@ the base call.
   the `Dark` entry.
 - **Fluent has no high-contrast variant.** The host assigns the resolved variant to `RequestedThemeVariant`, and does so
   again when `PlatformSettings.ColorValuesChanged` is raised.
+- **A host writes the HighContrast entry of its own keys with `x:Static`.** The XAML converter of a theme variant reads
+  the built-in variants only, so the key is `{x:Static theming:ThemeVariantResolver.HighContrast}`.
 
 ## Change a few keys
 
@@ -64,4 +72,4 @@ never throws.
 - A package ships no fallback theme for a missing Avalonia include, because a theme loaded into a control's own
   resources would outrank the overrides of the host.
 - The theme files are not shared between engines. Triggers, selectors and key forms differ, so each engine writes its
-  own.
+  own, and `LooklessParityGuardTests` compares the keys, the template parts and the states of the two.

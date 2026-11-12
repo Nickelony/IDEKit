@@ -29,6 +29,11 @@ public sealed class ReferenceUsageGuardTests
 		"reference mismatches",
 
 		(
+			"Toolkit.MessageBox.Wpf references Toolkit.SpacedPanels.Wpf",
+			"The default template of the message box spells its stacks in XAML, which this C# reading does not see."
+		),
+
+		(
 			"CodeKit.Documents.Views.TreeList names CodeKit.Documents",
 			"Only Documents.Views references the store, so the package reaches the requests and results of the documents through the coordinator that Documents.Views exposes."
 		)

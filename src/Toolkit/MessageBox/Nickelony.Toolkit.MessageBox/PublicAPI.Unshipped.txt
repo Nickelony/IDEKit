@@ -69,13 +69,17 @@ Nickelony.Toolkit.MessageBox.MessageBoxOutcome.OK = 1 -> Nickelony.Toolkit.Messa
 Nickelony.Toolkit.MessageBox.MessageBoxOutcome.Retry = 4 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
 Nickelony.Toolkit.MessageBox.MessageBoxOutcome.TryAgain = 8 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
 Nickelony.Toolkit.MessageBox.MessageBoxOutcome.Yes = 6 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
+Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode.Automatic = 0 -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
+Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode.Overlay = 2 -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
+Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode.Window = 1 -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
 override Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.GetHashCode() -> int
 override Nickelony.Toolkit.MessageBox.MessageBoxLabels.Equals(object? obj) -> bool
 override Nickelony.Toolkit.MessageBox.MessageBoxLabels.GetHashCode() -> int
 override Nickelony.Toolkit.MessageBox.MessageBoxLabels.ToString() -> string!
 static Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.operator !=(Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> left, Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> right) -> bool
 static Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.operator ==(Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> left, Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> right) -> bool
-static Nickelony.Toolkit.MessageBox.MessageBoxButtonFactory.Create(Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.MessageBoxLabels? labels = null, string? defaultButtonStyleKey = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>>!
+static Nickelony.Toolkit.MessageBox.MessageBoxButtonFactory.Create(Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.MessageBoxLabels? labels = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>>!
 static Nickelony.Toolkit.MessageBox.MessageBoxLabels.Default.get -> Nickelony.Toolkit.MessageBox.MessageBoxLabels!
 static Nickelony.Toolkit.MessageBox.MessageBoxLabels.operator !=(Nickelony.Toolkit.MessageBox.MessageBoxLabels? left, Nickelony.Toolkit.MessageBox.MessageBoxLabels? right) -> bool
 static Nickelony.Toolkit.MessageBox.MessageBoxLabels.operator ==(Nickelony.Toolkit.MessageBox.MessageBoxLabels? left, Nickelony.Toolkit.MessageBox.MessageBoxLabels? right) -> bool

@@ -84,6 +84,37 @@ internal abstract class AvaloniaToolkitTestHost
 		return window;
 	}
 
+	/// <summary>
+	/// Shows a templated control in a host window of the headless platform, which attaches it to a visual root and so applies its template.
+	/// </summary>
+	/// <param name="control">A control created in code, whose theme the test application includes.</param>
+	/// <returns>The host window; dispose it to close the window.</returns>
+	/// <remarks>
+	/// An unattached Avalonia control gets no template. The headless window is always available, so the call needs no desktop, and the template
+	/// of a control inside the template is applied when the layout pass reaches it.
+	/// </remarks>
+	public static HostWindow Realize(Control control)
+	{
+		ArgumentNullException.ThrowIfNull(control);
+
+		HostWindow window = ShowInHostWindow(control);
+
+		control.ApplyTemplate();
+
+		return window;
+	}
+
+	/// <summary>Builds the resource key that Avalonia resolves, which is the key string itself.</summary>
+	/// <param name="owner">The public type that owns the key, which the key string starts with.</param>
+	/// <param name="id">The key string.</param>
+	public static object ResourceKey(Type owner, string id)
+	{
+		ArgumentNullException.ThrowIfNull(owner);
+		ArgumentException.ThrowIfNullOrEmpty(id);
+
+		return id;
+	}
+
 	/// <summary>Runs queued dispatcher work, allowing queued work at higher priorities to run first.</summary>
 	/// <param name="dispatcher">
 	/// The dispatcher to pump, or <see langword="null"/> to pump the UI dispatcher. An element's dispatcher is nullable on Avalonia, so a shared test

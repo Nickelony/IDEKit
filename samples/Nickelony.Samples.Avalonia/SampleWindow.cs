@@ -21,6 +21,7 @@ using Nickelony.Toolkit.Commands.Surface.Avalonia;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Avalonia;
 using Nickelony.Toolkit.KeyBindings.Avalonia;
+using Nickelony.Toolkit.Theming.Avalonia;
 using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Avalonia;
@@ -350,7 +351,15 @@ internal sealed class SampleWindow : Window
 	{
 		// The editors take their colors from the sample theme, and the chrome around them takes the matching Fluent variant.
 		if (Application.Current is { } application)
-			application.RequestedThemeVariant = Workbench.Tabs.Theme.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
+		{
+			ThemeVariant requested = Workbench.Tabs.Theme.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
+
+			// The platform asks for high contrast through its contrast preference, and the variable shows the HighContrast variant without it.
+			application.RequestedThemeVariant =
+				Environment.GetEnvironmentVariable("NICKELONY_SAMPLE_HIGH_CONTRAST") is not null
+					? ThemeVariantResolver.HighContrast
+					: ThemeVariantResolver.Resolve(requested, application.PlatformSettings);
+		}
 
 		TreeListTheme listTheme = Workbench.Tabs.Theme.IsDark ? TreeListTheme.Dark : TreeListTheme.Light;
 
@@ -1298,7 +1307,31 @@ internal sealed class SampleWindow : Window
 				}
 
 				break;
+
+			case SampleDialogKind.MessageBoxInWindow:
+				await ShowSampleMessageBoxAsync(MessageBoxPresentationMode.Window);
+				break;
+
+			case SampleDialogKind.MessageBoxAsOverlay:
+				await ShowSampleMessageBoxAsync(MessageBoxPresentationMode.Overlay);
+				break;
 		}
+	}
+
+	// The hook of the call narrows the wrap width of this one box, which shows how a call reaches the content of a box.
+	private async Task ShowSampleMessageBoxAsync(MessageBoxPresentationMode presentation)
+	{
+		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+			owner: this,
+			message: $"Save the changes to Sample.cs? This box shows as {(presentation == MessageBoxPresentationMode.Overlay ? "an overlay in the window" : "a window")}.",
+			caption: "Unsaved changes",
+			buttons: MessageBoxButtons.YesNoCancel,
+			icon: MessageBoxIcon.Question,
+			defaultButton: MessageBoxDefaultButton.Button1,
+			options: MessageBoxWindowOptions.Default with { Presentation = presentation, ConfigureContent = (MessageBoxContent content) => content.MaxTextWidth = 420 }
+		);
+
+		Workbench.StatusBar.Report($"The message box answered {answer}.");
 	}
 
 	private async Task<string?> PickFileAsync(string title, IReadOnlyList<string> patterns, string? suggestedFile)
