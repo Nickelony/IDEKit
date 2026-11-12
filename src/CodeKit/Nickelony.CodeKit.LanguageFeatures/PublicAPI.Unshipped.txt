@@ -3,6 +3,8 @@ Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.CodeAction(string! title, Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? edit = null, string? kind = null, bool isPreferred = false, object? data = null, Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand? command = null) -> void
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Command.get -> Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand?
+Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Children.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>!
+Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Children.init -> void
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Data.get -> object?
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Edit.get -> Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Equals(Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction? other) -> bool

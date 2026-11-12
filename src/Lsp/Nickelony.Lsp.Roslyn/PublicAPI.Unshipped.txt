@@ -12,6 +12,8 @@ Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.MaxAutoLoadProjects.init -> voi
 Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.RoslynLanguageServerOptions() -> void
 Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.ShowCompletionItemsFromUnimportedNamespaces.get -> bool
 Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.ShowCompletionItemsFromUnimportedNamespaces.init -> void
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.OfferNestedAndFixAllCodeActions.get -> bool
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.OfferNestedAndFixAllCodeActions.init -> void
 Nickelony.Lsp.Roslyn.RoslynLanguageServerProfileFactory
 override Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.Equals(object? obj) -> bool
 override Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.GetHashCode() -> int

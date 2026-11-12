@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Nickelony.Lsp.Protocol;
 using static Nickelony.Lsp.Provider.Tests.PayloadTestHelpers;
 
@@ -61,7 +62,7 @@ public sealed class CodeActionResponseParserTests
 			connectionGeneration: 1,
 			capabilities: NegotiatedServerCapabilities.None,
 			documentIdentity: TestPaths.Identity,
-			hostVersionOf: tracker.GetHostVersion
+			targets: new EditTargetPolicy(IsTracked: null, Positions: null, HostVersionOf: tracker.GetHostVersion)
 		);
 
 		Assert.AreEqual(21L, Assert.ContainsSingle(Assert.ContainsSingle(actions).Edit?.DocumentEdits ?? []).Version);
@@ -356,6 +357,160 @@ public sealed class CodeActionResponseParserTests
 
 		Assert.HasCount(1, actions);
 		Assert.AreEqual("Mark as defined global", actions[0].Title);
+	}
+
+	private static IReadOnlyList<CodeAction> ParseWithClientActions(
+		CodeActionResponse response,
+		Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?> clientCodeActions,
+		NegotiatedServerCapabilities? capabilities = null,
+		ILogger? logger = null
+	)
+	{
+		return CodeActionResponseParser.Parse(
+			response,
+			request: new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("test.lua")), "local a = 1", new TextRange(0, 0)),
+			connectionGeneration: 1,
+			capabilities: capabilities ?? s_resolvingServer,
+			documentIdentity: TestPaths.Identity,
+			logger,
+			clientCodeActions: clientCodeActions
+		);
+	}
+
+	[TestMethod]
+	public void Parse_CommandThatTheServerDoesNotExecute_IsReplacedInPlaceByTheActionsTheFactoryBuilds()
+	{
+		var response = new CodeActionResponse([
+			new CodeActionPayload { Title = "Mark as defined global", Command = new CommandPayload("Set config", "lua.setConfig", null) },
+			new CodeActionPayload { Title = "Menu", Command = new CommandPayload("Menu", "client.menu", [Element("""{ "items": 2 }""")]) },
+			new CodeActionPayload { Title = "Add using", Data = Element("""{ "id": 1 }""") },
+		]);
+
+		ClientCodeCommand? seen = null;
+
+		IReadOnlyList<CodeAction> actions = ParseWithClientActions(
+			response,
+
+			command =>
+			{
+				seen = command;
+
+				return
+				[
+					new ClientCodeAction
+					{
+						Title = "Menu",
+						Kind = "quickfix",
+
+						Children =
+						[
+							new ClientCodeAction
+							{
+								Title = "Run",
+								ResolveMethod = "client/resolve",
+								ResolveParameters = Element("""{ "scope": "Document" }"""),
+							},
+
+							new ClientCodeAction { Title = "Nothing to resolve" },
+						],
+					},
+				];
+			}
+		);
+
+		Assert.AreEqual("Menu", seen?.Title);
+		Assert.AreEqual("client.menu", seen?.Name);
+		Assert.AreEqual(2, seen?.Arguments[0].GetProperty("items").GetInt32());
+		Assert.AreSequenceEqual(["Mark as defined global", "Menu", "Add using"], actions.Select(action => action.Title));
+
+		CodeAction menu = actions[1];
+		CodeAction run = Assert.ContainsSingle(menu.Children);
+
+		Assert.AreEqual("quickfix", menu.Kind);
+		Assert.IsNull(menu.Data);
+		Assert.AreEqual("Run", run.Title);
+
+		var offer = (CodeActionOffer)run.Data!;
+
+		Assert.AreEqual("client/resolve", offer.Resolution?.Method);
+		Assert.AreEqual("Document", offer.Resolution?.Parameters.GetProperty("scope").GetString());
+		Assert.AreEqual("local a = 1", offer.DocumentText);
+		Assert.AreEqual("Run", offer.Payload.Title);
+	}
+
+	[TestMethod]
+	public void Parse_CommandThatTheServerDoesNotExecute_IsDroppedWhenTheFactoryOffersNothingOrOffersNoAction()
+	{
+		var response = new CodeActionResponse([
+			new CodeActionPayload { Title = "Menu", Command = new CommandPayload("Menu", "client.menu", null) },
+		]);
+
+		Assert.IsEmpty(ParseWithClientActions(response, static _ => null));
+		Assert.IsEmpty(ParseWithClientActions(response, static _ => []));
+
+		// An entry without children and without parameters is nothing the user can choose, and a submenu of such entries is nothing either.
+		Assert.IsEmpty(ParseWithClientActions(response, static _ => [new ClientCodeAction { Title = "Menu" }]));
+
+		Assert.IsEmpty(
+			ParseWithClientActions(response, static _ => [new ClientCodeAction { Title = "Menu", Children = [new ClientCodeAction { Title = "Empty" }] }])
+		);
+	}
+
+	[TestMethod]
+	public void Parse_CommandThatTheServerDoesNotExecute_IsDroppedAndLoggedWhenTheFactoryThrows()
+	{
+		var logger = new RecordingLogger();
+
+		var response = new CodeActionResponse([
+			new CodeActionPayload { Title = "Menu", Command = new CommandPayload("Menu", "client.menu", null) },
+			new CodeActionPayload { Title = "Mark as defined global", Command = new CommandPayload("Set config", "lua.setConfig", null) },
+		]);
+
+		IReadOnlyList<CodeAction> actions = ParseWithClientActions(
+			response,
+			static _ => throw new InvalidOperationException("The menu does not parse."),
+			logger: logger
+		);
+
+		Assert.AreEqual("Mark as defined global", Assert.ContainsSingle(actions).Title);
+		Assert.IsTrue(logger.Entries.Any(entry => entry.Level == LogLevel.Warning && entry.ExceptionMessage == "The menu does not parse."));
+	}
+
+	[TestMethod]
+	public void Parse_CommandThatTheServerDoesNotExecute_IsDroppedWhenTheServerResolvesNothing()
+	{
+		var response = new CodeActionResponse([
+			new CodeActionPayload { Title = "Menu", Command = new CommandPayload("Menu", "client.menu", null) },
+		]);
+
+		bool asked = false;
+
+		IReadOnlyList<CodeAction> actions = ParseWithClientActions(
+			response,
+
+			_ =>
+			{
+				asked = true;
+				return [new ClientCodeAction { Title = "Run", ResolveParameters = Element("{}") }];
+			},
+
+			capabilities: new NegotiatedServerCapabilities { ExecuteCommands = ["lua.setConfig"] }
+		);
+
+		Assert.IsEmpty(actions);
+		Assert.IsFalse(asked);
+	}
+
+	[TestMethod]
+	public void Parse_CommandThatTheServerExecutes_IsNeverHandedToTheFactory()
+	{
+		var response = new CodeActionResponse([
+			new CodeActionPayload { Title = "Mark as defined global", Command = new CommandPayload("Set config", "lua.setConfig", null) },
+		]);
+
+		IReadOnlyList<CodeAction> actions = ParseWithClientActions(response, static _ => throw new InvalidOperationException("Not for this command."));
+
+		Assert.AreEqual("lua.setConfig", Assert.ContainsSingle(actions).Command?.Name);
 	}
 
 	[TestMethod]

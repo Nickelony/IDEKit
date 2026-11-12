@@ -89,4 +89,15 @@ public sealed record RoslynLanguageServerOptions
 	/// Committing such an item adds the required import.
 	/// </remarks>
 	public bool ShowCompletionItemsFromUnimportedNamespaces { get; init; } = true;
+
+	/// <summary>
+	/// Whether the provider offers the code actions that the server leaves to the client to interpret, the nested menu of an issue
+	/// ("Suppress or configure issues") and the fix-all actions; defaults to <see langword="false"/>, so the provider omits them.
+	/// </summary>
+	/// <remarks>
+	/// The actions arrive as submenus: <see cref="Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Children"/> holds the actions
+	/// of a submenu, and a fix-all action opens one entry for each scope the server lists. The menu of the editor
+	/// bindings shows them. Set it only for a host whose menu shows a submenu, because a menu without submenus cannot present such an action.
+	/// </remarks>
+	public bool OfferNestedAndFixAllCodeActions { get; init; }
 }

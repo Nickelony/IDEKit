@@ -115,6 +115,68 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
+	public void ExecuteActionAsync_RunsAnActionOfASubmenuLikeAnyOtherPublishedAction()
+	{
+		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
+
+		using (host)
+		{
+			using (controller)
+			{
+				var resolved = new CodeAction("in Source", s_edit, kind: "quickfix");
+
+				provider.Resolve = (_, _) => Task.FromResult(resolved);
+
+				var leaf = new CodeAction("in Source", kind: "quickfix", data: "offer");
+				var group = new CodeAction("Suppress CS0168") { Children = [leaf] };
+
+				Publish(host, controller, new CodeAction("Suppress or configure issues") { Children = [group] });
+
+				Assert.AreEqual(CodeActionExecutionOutcome.Completed, Execute(host, controller, leaf));
+				Assert.AreSequenceEqual(["resolve", "apply"], events);
+				Assert.AreSame(resolved, Assert.ContainsSingle(host.Executed));
+			}
+		}
+	}
+
+	[TestMethod]
+	public void ExecuteActionAsync_ForASubmenu_RunsNothingAndReportsNotResolved()
+	{
+		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
+
+		using (host)
+		{
+			using (controller)
+			{
+				Publish(host, controller, new CodeAction("More") { Children = [new CodeAction("One", data: "offer")] });
+
+				Assert.AreEqual(CodeActionExecutionOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
+				Assert.IsEmpty(provider.Resolved);
+				Assert.IsEmpty(events);
+				Assert.IsEmpty(host.Executed);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void ExecuteActionAsync_ForAChildThatNoPublishedActionHolds_IsStale()
+	{
+		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
+
+		using (host)
+		{
+			using (controller)
+			{
+				Publish(host, controller, new CodeAction("More") { Children = [new CodeAction("One", data: "offer")] });
+
+				Assert.AreEqual(CodeActionExecutionOutcome.Stale, Execute(host, controller, new CodeAction("Other", data: "offer")));
+				Assert.IsEmpty(provider.Resolved);
+				Assert.IsEmpty(events);
+			}
+		}
+	}
+
+	[TestMethod]
 	public void ExecuteActionAsync_ResolvesNothingUntilTheUserChoosesAnAction_AndThenOnlyThatOne()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();

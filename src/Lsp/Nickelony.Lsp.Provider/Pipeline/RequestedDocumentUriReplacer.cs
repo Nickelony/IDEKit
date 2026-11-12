@@ -61,7 +61,7 @@ internal static class RequestedDocumentUriReplacer
 		return
 		[
 			.. actions.Select(action =>
-				action.Edit is null
+				action.Edit is null && action.Children.Count == 0
 					? action
 					: new CodeAction(
 						title: action.Title,
@@ -71,6 +71,9 @@ internal static class RequestedDocumentUriReplacer
 						data: action.Data,
 						command: action.Command
 					)
+					{
+						Children = Replace(actions: action.Children, requestDocumentUri, comparer),
+					}
 			),
 		];
 	}

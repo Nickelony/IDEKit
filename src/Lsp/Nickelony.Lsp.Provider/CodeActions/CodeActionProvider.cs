@@ -11,7 +11,15 @@ namespace Nickelony.Lsp.Provider;
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <param name="context">The client, the tracked documents, the document identity and the logger the requests need.</param>
 /// <param name="requestRunner">The runner that sends the resolve and command requests, which are not scoped to a document.</param>
-internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, ProviderContext context, RequestRunner requestRunner)
+/// <param name="clientCodeActionsFactory">
+/// Builds the actions to offer in place of an action whose command only the client can run, or is <see langword="null"/> to omit such an action.
+/// </param>
+internal sealed class CodeActionProvider(
+	IDocumentRequestPipeline pipeline,
+	ProviderContext context,
+	RequestRunner requestRunner,
+	Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?>? clientCodeActionsFactory = null
+)
 	: ICodeActionProvider,
 		ICodeActionResolver,
 		ICodeActionCommandRunner
@@ -61,10 +69,10 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 							capabilities: context.Client?.NegotiatedCapabilities ?? NegotiatedServerCapabilities.None,
 							documentIdentity: context.Options.DocumentIdentity,
 							logger: context.Logger,
-							hostVersionOf: context.Documents.GetHostVersion,
 							authority: context.Options.FileUriAuthority,
 							maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters,
-							targets: new EditTargetPolicy(context.Documents.IsTracked, context.PositionMapper)
+							targets: new EditTargetPolicy(context.Documents.IsTracked, context.PositionMapper, context.Documents.GetHostVersion),
+							clientCodeActions: clientCodeActionsFactory
 						),
 
 						requestDocumentUri: request.DocumentUri,
@@ -108,10 +116,18 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 			return action;
 		}
 
+		// An action that a profile built from a client command names the request that resolves it, and every other action resolves as the server sent it.
+		ServerRequest<CodeActionPayload?> resolveRequest = offer.Resolution is { } resolution
+			? new ServerRequest<CodeActionPayload?>(
+				resolution.Method,
+				(resolvingClient, token) => resolvingClient.SendRequestAsync<CodeActionPayload?>(resolution.Method, resolution.Parameters, token)
+			)
+			: ServerRequest.Create(LspMethodNames.CodeActionResolve, offer.Payload, LanguageServerClientExtensions.ResolveCodeActionAsync);
+
 		return await ResolveRunner
 			.RunAsync<CodeActionPayload, CodeAction>(
 				requestRunner,
-				request: ServerRequest.Create(LspMethodNames.CodeActionResolve, offer.Payload, LanguageServerClientExtensions.ResolveCodeActionAsync),
+				request: resolveRequest,
 				unresolvedItem: action,
 				isListingConnectionActive: () => offer.ConnectionGeneration == client.ConnectionGeneration,
 				adopt: resolved => ParseResolved(resolved, offer, client, action),
@@ -155,10 +171,9 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 			capabilities: client.NegotiatedCapabilities,
 			documentIdentity: context.Options.DocumentIdentity,
 			logger: context.Logger,
-			hostVersionOf: context.Documents.GetHostVersion,
 			authority: context.Options.FileUriAuthority,
 			maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters,
-			targets: new EditTargetPolicy(context.Documents.IsTracked, context.PositionMapper)
+			targets: new EditTargetPolicy(context.Documents.IsTracked, context.PositionMapper, context.Documents.GetHostVersion)
 		);
 
 		if (resolvedAction is null)

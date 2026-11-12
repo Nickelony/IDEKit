@@ -12,11 +12,12 @@ internal static class CodeActionResponseParser
 	/// One action's edit is independent of the other actions, so an edit that cannot be represented (an unsupported resource operation
 	/// or an unresolvable target URI) drops that action only instead of failing the whole response. An action is kept when it carries an edit,
 	/// a command that the server executes, or resolve data for a server that resolves actions; otherwise, it does nothing and is skipped.
-	/// An action whose command the server does not execute, such as a command that the client is to interpret, is skipped whole.
+	/// An action whose command the server does not execute, such as a command that the client is to interpret, is skipped whole
+	/// unless <paramref name="clientCodeActions"/> builds the actions to offer in its place.
 	/// </para>
 	/// <para>
-	/// The shared action model carries no disabled state or per-action diagnostics, so a disabled action is surfaced
-	/// as enabled without its explanation. Edit versions map through <paramref name="hostVersionOf"/>, and a target that is no file is a target
+	/// The shared action model carries no disabled state or per-action diagnostics, so a disabled action is surfaced as enabled
+	/// without its explanation. Edit versions map through <see cref="EditTargetPolicy.HostVersionOf"/>, and a target that is no file is a target
 	/// only through <see cref="EditTargetPolicy.IsTracked"/>, as <see cref="WorkspaceEditParser"/> describes.
 	/// </para>
 	/// </remarks>
@@ -27,10 +28,10 @@ internal static class CodeActionResponseParser
 		NegotiatedServerCapabilities capabilities,
 		DocumentIdentityPolicy documentIdentity,
 		ILogger? logger = null,
-		Func<DocumentUri, int, long?>? hostVersionOf = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null,
-		EditTargetPolicy? targets = null
+		EditTargetPolicy? targets = null,
+		Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?>? clientCodeActions = null
 	)
 	{
 		if (response is null || response.CodeActions.Count == 0)
@@ -43,8 +44,20 @@ internal static class CodeActionResponseParser
 			CodeActionPayload payload = response.CodeActions[i];
 			var offer = new CodeActionOffer(payload, DocumentUri: request.DocumentUri, DocumentText: request.DocumentText, connectionGeneration);
 
+			// A command that only the client can run is offered as the actions the profile builds from it, and is skipped otherwise.
 			if (
-				ParseAction(payload, offer, capabilities, documentIdentity, logger, hostVersionOf, authority, maxLoggedTextCharacters, targets) is not { } action
+				clientCodeActions is not null
+				&& capabilities.SupportsCodeActionResolve
+				&& IsClientCommand(payload, capabilities)
+				&& Expand(payload, offer, clientCodeActions, logger, maxLoggedTextCharacters) is { Count: > 0 } expanded
+			)
+			{
+				result.AddRange(expanded);
+				continue;
+			}
+
+			if (
+				ParseAction(payload, offer, capabilities, documentIdentity, logger, authority, maxLoggedTextCharacters, targets) is not { } action
 			)
 			{
 				continue;
@@ -72,7 +85,6 @@ internal static class CodeActionResponseParser
 		NegotiatedServerCapabilities capabilities,
 		DocumentIdentityPolicy documentIdentity,
 		ILogger? logger = null,
-		Func<DocumentUri, int, long?>? hostVersionOf = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null,
 		EditTargetPolicy? targets = null
@@ -85,19 +97,84 @@ internal static class CodeActionResponseParser
 			IsPreferred = resolved.IsPreferred ?? offer.Payload.IsPreferred,
 		};
 
-		CodeAction? action = ParseAction(
-			payload,
-			offer,
-			capabilities,
-			documentIdentity,
-			logger,
-			hostVersionOf,
-			authority,
-			maxLoggedTextCharacters,
-			targets
-		);
+		CodeAction? action = ParseAction(payload, offer, capabilities, documentIdentity, logger, authority, maxLoggedTextCharacters, targets);
 
 		return action is { Edit: not null } or { Command: not null } ? action : null;
+	}
+
+	private static bool IsClientCommand(CodeActionPayload payload, NegotiatedServerCapabilities capabilities)
+	{
+		return !string.IsNullOrWhiteSpace(payload.Title)
+		&& payload.Command is { Command: { } name }
+		&& !capabilities.ExecuteCommands.Contains(name, StringComparer.Ordinal);
+	}
+
+	private static List<CodeAction>? Expand(
+		CodeActionPayload payload,
+		CodeActionOffer offer,
+		Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?> clientCodeActions,
+		ILogger? logger,
+		int? maxLoggedTextCharacters
+	)
+	{
+		IReadOnlyList<ClientCodeAction>? entries;
+
+		try
+		{
+			// The caller has checked that the title is not blank and that the payload has a command.
+			CommandPayload command = payload.Command.GetValueOrDefault();
+			entries = clientCodeActions(new ClientCodeCommand(Title: payload.Title ?? string.Empty, Kind: payload.Kind, Name: command.Command ?? string.Empty, Arguments: command.Arguments ?? []));
+		}
+		catch (Exception exception)
+		{
+			logger?.LogWarning(
+				exception,
+				"Ignoring code action '{Title}' because its profile could not build the client-side actions of its command.",
+				TextTruncator.Truncate(payload.Title, maxLoggedTextCharacters)
+			);
+
+			return null;
+		}
+
+		if (entries is null)
+			return null;
+
+		var actions = new List<CodeAction>(entries.Count);
+
+		for (int i = 0; i < entries.Count; i++)
+		{
+			if (ToCodeAction(entries[i], offer) is { } action)
+				actions.Add(action);
+		}
+
+		return actions;
+	}
+
+	private static CodeAction? ToCodeAction(ClientCodeAction entry, CodeActionOffer offer)
+	{
+		if (entry.Children.Count > 0)
+		{
+			var children = new List<CodeAction>(entry.Children.Count);
+
+			for (int i = 0; i < entry.Children.Count; i++)
+			{
+				if (ToCodeAction(entry.Children[i], offer) is { } child)
+					children.Add(child);
+			}
+
+			return children.Count == 0 ? null : new CodeAction(entry.Title, kind: entry.Kind) { Children = children };
+		}
+
+		if (entry.ResolveParameters is not { } parameters)
+			return null;
+
+		CodeActionOffer entryOffer = offer with
+		{
+			Payload = new CodeActionPayload { Title = entry.Title, Kind = entry.Kind },
+			Resolution = new CodeActionResolveDescriptor(entry.ResolveMethod, parameters),
+		};
+
+		return new CodeAction(entry.Title, kind: entry.Kind, data: entryOffer);
 	}
 
 	private static CodeAction? ParseAction(
@@ -106,7 +183,6 @@ internal static class CodeActionResponseParser
 		NegotiatedServerCapabilities capabilities,
 		DocumentIdentityPolicy documentIdentity,
 		ILogger? logger,
-		Func<DocumentUri, int, long?>? hostVersionOf,
 		FileUriAuthorityPolicy authority,
 		int? maxLoggedTextCharacters,
 		EditTargetPolicy? targets
@@ -123,7 +199,7 @@ internal static class CodeActionResponseParser
 				response: editPayload,
 				documentIdentity,
 				logger,
-				hostVersionOf,
+				hostVersionOf: targets?.HostVersionOf,
 				authority,
 				maxLoggedTextCharacters,
 				isTracked: targets?.IsTracked,

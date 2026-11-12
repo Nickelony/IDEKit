@@ -1329,6 +1329,12 @@ is customizable through `CodeActionMenuHooks.ConfigureMenu`, and each created it
 returns it from `CodeActionPresentationOptions.MenuFactory`; the presenter then drives that menu in place of the
 context menu, keeps the anchoring and the stale-set closing, and disposes it with the presenter.
 
+An action with `Children` is a submenu: the default menu shows its children as a nested menu, and choosing the submenu
+runs nothing. Only an action without children reaches the execute hook, so `ExecuteActionAsync` ends with
+`NotResolved` for a submenu. A replacement `ICodeActionMenu` shows the children the same way and invokes its callback
+only for an action that has none. A provider offers such actions only when its host asks, for example
+`RoslynLanguageServerOptions.OfferNestedAndFixAllCodeActions`.
+
 A newer published set closes an open menu by default, because its items present the older set. A host that finds the
 close disruptive sets `CodeActionMenuOptions.RefreshesOpenMenu`: the presenter then re-opens the menu at the same
 anchor with the new items, and a set that is empty still closes it.

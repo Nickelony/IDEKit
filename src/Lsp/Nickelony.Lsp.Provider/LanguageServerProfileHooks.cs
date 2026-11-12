@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -77,6 +78,22 @@ public sealed class LanguageServerProfileHooks
 	/// as <see cref="LanguageServerClientOptions.SessionStartNotificationsFactory"/> describes.
 	/// </remarks>
 	public Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>>? SessionStartNotificationsFactory { get; init; }
+
+	/// <summary>
+	/// Builds the actions that the provider offers in place of a code action whose command the server does not execute, because the client
+	/// is to interpret it; <see langword="null"/> offers none, and the provider omits such an action.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// It runs on a connection thread for each such action of a response. It returns <see langword="null"/> or an empty list to omit the action,
+	/// and a throw is logged and omits it too.
+	/// </para>
+	/// <para>
+	/// The result takes the place of the server's action, in the same position. A menu that cannot show a submenu cannot present
+	/// an entry with <see cref="ClientCodeAction.Children"/>, so a profile sets the hook only for a host that opts in.
+	/// </para>
+	/// </remarks>
+	public Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?>? ClientCodeActionsFactory { get; init; }
 
 	/// <summary>
 	/// The request that tells a slow server from a hung one when the provider marks a connection unresponsive;

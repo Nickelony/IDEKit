@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using EditorDiagnosticSeverity = Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity;
@@ -18,6 +19,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 	private const string ServerVariable = "NICKELONY_ROSLYN_LANGUAGE_SERVER";
 	private const string TypeErrorCode = "CS0029";
 	private const string SyntaxErrorCode = "CS1002";
+	private const string UnusedVariableCode = "CS0168";
 
 	private const string TypeErrorSource = "class Probe\r\n{\r\n    int Value = \"text\";\r\n}\r\n";
 	private const string TypeAndSyntaxErrorSource = "class Probe\r\n{\r\n    int Value = \"text\";\r\n    int Broken = 1\r\n}\r\n";
@@ -89,6 +91,63 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		);
 
 		Assert.IsTrue(diagnostics.Any(diagnostic => diagnostic.Code == TypeErrorCode));
+	}
+
+	[TestMethod]
+	public async Task Provider_WithRealRoslynLanguageServerAndTheOptionSet_OffersTheNestedAndFixAllActionsAndChangesTheDocumentWithThem()
+	{
+		using var session = new RealRoslynLanguageServerTestSession();
+		using var logger = new RecordingLogger();
+
+		string source = RoslynCodeActionTestHelpers.Source;
+		string filePath = session.WriteSource(source);
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp, new RoslynLanguageServerOptions { OfferNestedAndFixAllCodeActions = true }),
+			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			serverExecutablePath: session.ExecutablePath,
+			logger: logger
+		);
+
+		provider.OpenDocument(TestDocumentUris.Of(filePath), source);
+
+		// The server derives its quick fixes from the diagnostics of the request, which the provider reads from the diagnostics it cached.
+		await TestPolling.WaitForAsync(
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath))),
+			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == UnusedVariableCode),
+			timeout: s_diagnosticsTimeout,
+			failureMessage: "Expected the project to load and the server to report the unused variable.",
+			describeLastResult: reported => Describe(reported, logger)
+		);
+
+		var request = new CodeActionRequest(TestDocumentUris.Of(filePath), source, new TextRange(source.IndexOf("unused", StringComparison.Ordinal), 6));
+
+		IReadOnlyList<CodeAction> actions = await TestPolling.WaitForAsync(
+			action: () => provider.GetCodeActionsAsync(request),
+			isSatisfied: listed => listed.Any(action => action.Title == RoslynCodeActionTestHelpers.NestedMenuTitle) && listed.Any(action => action.Title == RoslynCodeActionTestHelpers.FixAllTitle),
+			timeout: s_diagnosticsTimeout,
+			failureMessage: "Expected the server to offer the nested menu and the fix-all action of the unused variable.",
+			describeLastResult: listed => string.Join(", ", listed.Select(action => action.Title)) + Environment.NewLine + string.Join(Environment.NewLine, logger.Logs)
+		);
+
+		var resolver = (ICodeActionResolver)provider;
+
+		CodeAction menu = actions.First(action => action.Title == RoslynCodeActionTestHelpers.NestedMenuTitle);
+		CodeAction suppress = menu.Children.First(group => group.Title.StartsWith("Suppress ", StringComparison.Ordinal));
+		CodeAction inSource = suppress.Children.First(action => action.Title == "in Source");
+
+		CodeAction suppressed = await resolver.ResolveAsync(inSource);
+
+		Assert.IsNotNull(suppressed.Edit);
+		StringAssert.Contains(RoslynCodeActionTestHelpers.Apply(suppressed.Edit, source), "#pragma warning disable CS0168");
+
+		CodeAction fixAll = actions.First(action => action.Title == RoslynCodeActionTestHelpers.FixAllTitle);
+		CodeAction document = fixAll.Children.First(scope => scope.Title == "Document");
+
+		CodeAction removed = await resolver.ResolveAsync(document);
+
+		Assert.IsNotNull(removed.Edit);
+		Assert.IsFalse(RoslynCodeActionTestHelpers.Apply(removed.Edit, source).Contains("int unused;", StringComparison.Ordinal));
 	}
 
 	[TestMethod]

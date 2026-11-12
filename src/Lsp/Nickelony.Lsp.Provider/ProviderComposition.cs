@@ -190,7 +190,13 @@ internal sealed class ProviderComposition
 		DocumentSymbols = new DocumentSymbolProvider(RequestPipeline, Context);
 		FoldingRanges = new FoldingRangeProvider(RequestPipeline);
 		WorkspaceSymbols = new WorkspaceSymbolProvider(Context, RequestRunner, Lifecycle);
-		CodeActions = new CodeActionProvider(pipeline: RequestPipeline, Context, RequestRunner);
+
+		CodeActions = new CodeActionProvider(
+			pipeline: RequestPipeline,
+			Context,
+			RequestRunner,
+			clientCodeActionsFactory: profile.Hooks.ClientCodeActionsFactory
+		);
 
 		var workspaceFactory = new WorkspaceWatchingFactory(
 			options,

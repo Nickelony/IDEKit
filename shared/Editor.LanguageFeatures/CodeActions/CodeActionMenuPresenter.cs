@@ -99,25 +99,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 
 		CodeActionMenuSeam.ApplyPlacement(menu, _textArea, anchor);
 
-		for (int index = 0; index < actions.Count; index++)
-		{
-			CodeAction item = actions[index];
-
-			// The header is a text element (not a string) so action titles are never parsed for
-			// access keys, and a preferred action stands out without changing what the item does.
-			var header = new TextBlock { Text = item.Title };
-
-			if (item.IsPreferred)
-				header.FontWeight = FontWeights.Bold;
-
-			// The item is named by its title, because the Avalonia automation peer reports no name for a text element as header, and a screen
-			// reader and a drive tool read that name.
-			var menuItem = new MenuItem { Header = header };
-			AutomationProperties.SetName(menuItem, item.Title);
-			menuItem.Click += (_, _) => invoked(item);
-			_configureMenuItem?.Invoke(menuItem, item);
-			menu.Items.Add(menuItem);
-		}
+		AddItems(menu.Items, actions, invoked);
 
 		_configureMenu?.Invoke(menu);
 
@@ -170,6 +152,35 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 
 		_isDisposed = true;
 		Close();
+	}
+
+	private void AddItems(ItemCollection items, IReadOnlyList<CodeAction> actions, Action<CodeAction> invoked)
+	{
+		for (int index = 0; index < actions.Count; index++)
+		{
+			CodeAction item = actions[index];
+
+			// The header is a text element (not a string) so action titles are never parsed for
+			// access keys, and a preferred action stands out without changing what the item does.
+			var header = new TextBlock { Text = item.Title };
+
+			if (item.IsPreferred)
+				header.FontWeight = FontWeights.Bold;
+
+			// The item is named by its title, because the Avalonia automation peer reports no name for a text element as header, and a screen
+			// reader and a drive tool read that name.
+			var menuItem = new MenuItem { Header = header };
+			AutomationProperties.SetName(menuItem, item.Title);
+
+			// A submenu opens its children and runs nothing itself, so only an action without children is invoked.
+			if (item.Children.Count > 0)
+				AddItems(menuItem.Items, item.Children, invoked);
+			else
+				menuItem.Click += (_, _) => invoked(item);
+
+			_configureMenuItem?.Invoke(menuItem, item);
+			items.Add(menuItem);
+		}
 	}
 
 	private void HandleMenuClosed(object? sender, EventArgs e)

@@ -254,25 +254,6 @@ dropped.
 Done when a rename whose server edit creates, renames or deletes a file returns that operation to a host that
 opts in, and is still dropped for one that does not, covered by a Lua test.
 
-## Nickelony.Lsp.Roslyn
-
-### ROSLYN-1 - Interpret the client-side code-action commands
-**P3 · feature**
-
-The Roslyn language server offers actions whose command is `roslyn.client.nestedCodeAction` or
-`roslyn.client.fixAllCodeAction`. The server does not execute those commands: their arguments carry the nested actions
-and the fix-all flavors that the client is to interpret, and `executeCommandProvider` does not list them. The provider
-omits such an action, so the "Suppress or Configure issues" menu and the fix-all actions do not appear in a host.
-
-Interpret both in the Roslyn package: expand a nested action into a submenu of the actions it names (each resolved
-through `codeAction/resolve` with the nested path), and offer a fix-all action by the scope the user picks. Nested
-actions need a menu model with children, which `CodeAction` does not have, so add the children as an init-only property
-and a presenter that shows them. A host built without the children cannot present such an action, so the provider
-offers the nested and fix-all actions only when a new init-only option asks for them, and omits them by default.
-
-Done when the Roslyn package offers the nested actions of an issue and a fix-all action with the option set and omits
-them without it, and applying one changes the documents, covered by a Roslyn test against a scripted client.
-
 ## Nickelony.Lsp.Provider.Abstractions
 
 ### ABS-6 - Measure the full-text-per-request hand-off

@@ -293,3 +293,42 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProvider.GetColorPresentationsAsync(
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.GetDocumentColorsAsync(Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColorRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor>?>!
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.GetLinkedEditingRangesAsync(Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRanges?>!
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.GetInlineValuesAsync(Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValue!>?>!
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.ClientCodeActionsFactory.init -> void
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.ClientCodeActionsFactory.get -> System.Func<Nickelony.Lsp.Provider.ClientCodeCommand!, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Provider.ClientCodeAction!>?>?
+override Nickelony.Lsp.Provider.ClientCodeAction.Equals(object? obj) -> bool
+override Nickelony.Lsp.Provider.ClientCodeAction.GetHashCode() -> int
+override Nickelony.Lsp.Provider.ClientCodeAction.ToString() -> string!
+override Nickelony.Lsp.Provider.ClientCodeCommand.Equals(object? obj) -> bool
+override Nickelony.Lsp.Provider.ClientCodeCommand.GetHashCode() -> int
+override Nickelony.Lsp.Provider.ClientCodeCommand.ToString() -> string!
+static Nickelony.Lsp.Provider.ClientCodeAction.operator !=(Nickelony.Lsp.Provider.ClientCodeAction? left, Nickelony.Lsp.Provider.ClientCodeAction? right) -> bool
+static Nickelony.Lsp.Provider.ClientCodeAction.operator ==(Nickelony.Lsp.Provider.ClientCodeAction? left, Nickelony.Lsp.Provider.ClientCodeAction? right) -> bool
+static Nickelony.Lsp.Provider.ClientCodeCommand.operator !=(Nickelony.Lsp.Provider.ClientCodeCommand? left, Nickelony.Lsp.Provider.ClientCodeCommand? right) -> bool
+static Nickelony.Lsp.Provider.ClientCodeCommand.operator ==(Nickelony.Lsp.Provider.ClientCodeCommand? left, Nickelony.Lsp.Provider.ClientCodeCommand? right) -> bool
+Nickelony.Lsp.Provider.ClientCodeAction
+Nickelony.Lsp.Provider.ClientCodeAction.<Clone>$() -> Nickelony.Lsp.Provider.ClientCodeAction!
+Nickelony.Lsp.Provider.ClientCodeAction.Children.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Provider.ClientCodeAction!>!
+Nickelony.Lsp.Provider.ClientCodeAction.Children.init -> void
+Nickelony.Lsp.Provider.ClientCodeAction.ClientCodeAction() -> void
+Nickelony.Lsp.Provider.ClientCodeAction.Equals(Nickelony.Lsp.Provider.ClientCodeAction? other) -> bool
+Nickelony.Lsp.Provider.ClientCodeAction.Kind.get -> string?
+Nickelony.Lsp.Provider.ClientCodeAction.Kind.init -> void
+Nickelony.Lsp.Provider.ClientCodeAction.ResolveMethod.get -> string!
+Nickelony.Lsp.Provider.ClientCodeAction.ResolveMethod.init -> void
+Nickelony.Lsp.Provider.ClientCodeAction.ResolveParameters.get -> System.Text.Json.JsonElement?
+Nickelony.Lsp.Provider.ClientCodeAction.ResolveParameters.init -> void
+Nickelony.Lsp.Provider.ClientCodeAction.Title.get -> string!
+Nickelony.Lsp.Provider.ClientCodeAction.Title.init -> void
+Nickelony.Lsp.Provider.ClientCodeCommand
+Nickelony.Lsp.Provider.ClientCodeCommand.<Clone>$() -> Nickelony.Lsp.Provider.ClientCodeCommand!
+Nickelony.Lsp.Provider.ClientCodeCommand.Arguments.get -> System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>!
+Nickelony.Lsp.Provider.ClientCodeCommand.Arguments.init -> void
+Nickelony.Lsp.Provider.ClientCodeCommand.ClientCodeCommand(string! Title, string? Kind, string! Name, System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>! Arguments) -> void
+Nickelony.Lsp.Provider.ClientCodeCommand.Deconstruct(out string! Title, out string? Kind, out string! Name, out System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>! Arguments) -> void
+Nickelony.Lsp.Provider.ClientCodeCommand.Equals(Nickelony.Lsp.Provider.ClientCodeCommand? other) -> bool
+Nickelony.Lsp.Provider.ClientCodeCommand.Kind.get -> string?
+Nickelony.Lsp.Provider.ClientCodeCommand.Kind.init -> void
+Nickelony.Lsp.Provider.ClientCodeCommand.Name.get -> string!
+Nickelony.Lsp.Provider.ClientCodeCommand.Name.init -> void
+Nickelony.Lsp.Provider.ClientCodeCommand.Title.get -> string!
+Nickelony.Lsp.Provider.ClientCodeCommand.Title.init -> void

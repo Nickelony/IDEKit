@@ -169,4 +169,51 @@ public sealed class CodeActionTests
 		Assert.AreNotEqual(first, new CodeAction("Fix it", command: new CodeActionCommand("Remove spaces", "lua.removeSpace", ["file:///b.lua"])));
 		Assert.AreNotEqual(first, new CodeAction("Fix it"));
 	}
+
+	[TestMethod]
+	public void Children_DefaultToNone()
+	{
+		Assert.IsEmpty(new CodeAction("Fix it").Children);
+		Assert.IsEmpty(new CodeAction("Fix it") { Children = null! }.Children);
+	}
+
+	[TestMethod]
+	public void Children_AreCopiedInOrderWhenGiven()
+	{
+		var children = new List<CodeAction> { new("First"), new("Second") };
+
+		var menu = new CodeAction("More") { Children = children };
+
+		children.Add(new CodeAction("Third"));
+
+		Assert.AreSequenceEqual(["First", "Second"], menu.Children.Select(child => child.Title));
+	}
+
+	[TestMethod]
+	public void Children_WithANullElement_Throw() =>
+		Assert.ThrowsExactly<ArgumentException>(() => new CodeAction("More") { Children = [new CodeAction("First"), null!] });
+
+	[TestMethod]
+	public void Equals_ComparesTheChildrenByValueInOrder()
+	{
+		var first = new CodeAction("More") { Children = [new CodeAction("One"), new CodeAction("Two")] };
+		var second = new CodeAction("More") { Children = [new CodeAction("One"), new CodeAction("Two")] };
+
+		Assert.AreEqual(first, second);
+		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
+
+		Assert.AreNotEqual(first, new CodeAction("More") { Children = [new CodeAction("Two"), new CodeAction("One")] });
+		Assert.AreNotEqual(first, new CodeAction("More") { Children = [new CodeAction("One")] });
+		Assert.AreNotEqual(first, new CodeAction("More"));
+	}
+
+	[TestMethod]
+	public void With_ACopyKeepsTheChildrenAndAReplacementChangesThem()
+	{
+		var menu = new CodeAction("More") { Children = [new CodeAction("One")] };
+
+		Assert.AreEqual(menu, menu with { });
+		Assert.HasCount(1, (menu with { }).Children);
+		Assert.IsEmpty((menu with { Children = [] }).Children);
+	}
 }

@@ -64,7 +64,7 @@ internal static class SampleLanguageServers
 	{
 		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.CreateForLanguages(
 			languages,
-			new RoslynLanguageServerOptions { ShowCompletionItemsFromUnimportedNamespaces = false }
+			new RoslynLanguageServerOptions { ShowCompletionItemsFromUnimportedNamespaces = false, OfferNestedAndFixAllCodeActions = true }
 		);
 
 		return Observe(

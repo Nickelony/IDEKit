@@ -899,7 +899,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: RenameFilePayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: DeleteFilePayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: CodeDescriptionPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: CommandPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: CompletionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: DiagnosticRelatedInformationPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: DiagnosticTag", "wire: A host reads the wire record through a Client event or a request result."),

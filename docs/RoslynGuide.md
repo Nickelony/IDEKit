@@ -66,7 +66,8 @@ the server does not start.
 `RoslynLanguageServerOptions.Default`.
 
 `ShowCompletionItemsFromUnimportedNamespaces` is sent as the
-`dotnet_show_completion_items_from_unimported_namespaces` setting.
+`dotnet_show_completion_items_from_unimported_namespaces` setting. `OfferNestedAndFixAllCodeActions` is not sent to the
+server: it makes the profile offer the [nested and fix-all actions](#nested-and-fix-all-actions).
 
 The initialization options carry `MaxAutoLoadProjects` as the `autoLoadProjects` value, and are empty
 while it is `null`. The same maximum caps the [project loading](#project-loading). The [launch arguments](#launch-arguments) record that
@@ -176,9 +177,27 @@ applies the edit (see the [editor language-features guide](EditorLanguageFeature
 The server also offers actions whose command is `roslyn.client.nestedCodeAction` or `roslyn.client.fixAllCodeAction`.
 Those commands are not in the server's `executeCommandProvider`: their arguments carry nested actions and fix-all
 flavors that the client interprets itself, and `workspace/executeCommand` does not run them. The provider omits an
-action whose command the server does not execute, so the nested menus ("Suppress or Configure issues") and the
-fix-all actions do not appear. [BACKLOG.md](https://github.com/Nickelony/Toolkit/blob/main/BACKLOG.md) keeps
-the work to interpret them.
+action whose command the server does not execute, so the nested menu ("Suppress or configure issues") and the
+fix-all actions do not appear unless the options ask for them.
+
+### Nested and fix-all actions
+
+`RoslynLanguageServerOptions.OfferNestedAndFixAllCodeActions` makes the profile interpret both commands. It is off
+by default, because the actions arrive as submenus (`CodeAction.Children`) and a menu that cannot show a submenu
+cannot present them. The menus of the editor bindings do.
+
+- **A nested menu** lists its actions flat, and the path of each names the groups above it, so the profile
+  rebuilds the groups: "Suppress or configure issues" opens "Suppress CS0168" and "Configure CS0168 severity", and
+  those open the actions. Choosing one sends `codeAction/resolve` with the action and its own data, as for any
+  action of the server.
+- **A fix-all action** opens one entry for each scope the server lists, shown as words ("Containing member").
+  Choosing one sends `codeAction/resolveFixAll` with the action and `scope`, which answers the edit for that scope.
+- **Applying** works as for every action: the controller resolves the chosen action, the host applies the edit, and
+  a document edit changes the document.
+
+A "Configure severity" action in a folder with no `.editorconfig` answers an edit that creates the file. A resource
+operation (file create, rename or delete) is not part of an edit the provider returns, so the provider reports the
+action as not resolved and changes nothing.
 
 ## Workspace symbols
 

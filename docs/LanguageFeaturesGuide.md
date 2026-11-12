@@ -273,6 +273,9 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The selection carries an `ITextSnapshot`, so building it copies no text. A request builder that vetoes the
   request never pays for a copy, and one that builds a `CodeActionRequest` reads the text once with `GetText`.
 - An action carries an edit, a `CodeActionCommand`, opaque `Data`, or any of them.
+- An action with `Children` is a submenu that holds the actions of a nested menu, to any depth, and only an action
+  without children runs. `Children` takes part in equality, and a provider offers such an action only to a host that
+  asks, because a menu without submenus cannot present it.
 - A provider that offers actions cheaply and computes their edits on demand also implements `ICodeActionResolver`,
   and one whose actions carry commands implements `ICodeActionCommandRunner`; the language-server provider
   implements both explicitly, as it does the trigger-character contracts.

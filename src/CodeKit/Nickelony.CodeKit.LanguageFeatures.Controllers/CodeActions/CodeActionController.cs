@@ -180,7 +180,10 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// <summary>
 	/// Runs an action: the provider resolves it when it has no edit, the host's execute hook applies it, and the provider then runs its command.
 	/// </summary>
-	/// <param name="action">The action to run, normally one of <see cref="Actions"/>.</param>
+	/// <param name="action">
+	/// The action to run, normally one of <see cref="Actions"/> or a descendant of one, without children: a submenu has nothing to run and ends
+	/// with <see cref="CodeActionExecutionOutcome.NotResolved"/>.
+	/// </param>
 	/// <returns>
 	/// A task that completes with the outcome after the action ran or was refused. A failure of the hook, the resolution or the command is contained
 	/// and logged instead of faulting the task, and the command does not run after a failed hook.
@@ -440,6 +443,13 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	{
 		CancellationToken cancellationToken = _lifetime.LifetimeToken;
 
+		// A submenu has nothing of its own to run; its children do.
+		if (action.Children.Count > 0)
+		{
+			LogNotResolved(_logger, CutForLog(action.Title));
+			return CodeActionExecutionOutcome.NotResolved;
+		}
+
 		// The text is read before anything awaits, so a publication that replaces the actions while the provider works cannot change it.
 		if (OfferedTextOf(action) is not { } offeredText || !EditorHolds(offeredText))
 		{
@@ -525,7 +535,19 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	private void ReportHostCallbackFault(Exception exception) => LogHostCallbackFailed(_logger, exception);
 
 	// An action addresses the text of the selection its request was built from, and only the published set still has such a selection behind it.
-	private string? OfferedTextOf(CodeAction action) => _publishedSelection is { } selection && Actions.Contains(action) ? selection.GetText() : null;
+	private string? OfferedTextOf(CodeAction action) => _publishedSelection is { } selection && Offers(Actions, action) ? selection.GetText() : null;
+
+	// A published action is one of the set or a descendant of one, because the user chooses an item of a submenu as readily as a top-level item.
+	private static bool Offers(IReadOnlyList<CodeAction> actions, CodeAction action)
+	{
+		for (int i = 0; i < actions.Count; i++)
+		{
+			if (actions[i].Equals(action) || Offers(actions[i].Children, action))
+				return true;
+		}
+
+		return false;
+	}
 
 	private bool EditorHolds(string offeredText)
 	{

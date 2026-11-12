@@ -53,6 +53,9 @@ The provider launches the `roslyn-language-server` executable at `serverExecutab
   ([languages](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#one-provider-for-both-languages)).
 - **Only `file` documents are served.** A call about an untitled or other document is a no-op or answers its fallback
   ([limitations](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#limitations)).
+- **Nested and fix-all code actions are opt-in.** `RoslynLanguageServerOptions.OfferNestedAndFixAllCodeActions`
+  offers "Suppress or configure issues" and the fix-all actions as submenus, which the menus of the editor bindings show
+  ([code actions](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#nested-and-fix-all-actions)).
 - **Diagnostics are pull-oriented,** and a host still observes the one `DiagnosticsUpdated` event
   ([diagnostics](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#diagnostics)).
 - **A loose source file with no project** gets reduced cross-file features; add it to a project

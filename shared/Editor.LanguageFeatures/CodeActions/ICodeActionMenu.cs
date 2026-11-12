@@ -32,9 +32,9 @@ public interface ICodeActionMenu : IDisposable
 	bool IsOpen { get; }
 
 	/// <summary>Shows the actions, replacing a menu that is open.</summary>
-	/// <param name="actions">The actions to present, in order.</param>
+	/// <param name="actions">The actions to present, in order; an action with children is a submenu that shows them.</param>
 	/// <param name="anchor">The top-left position of the menu in the coordinate space of the text area.</param>
-	/// <param name="invoked">The callback to invoke with the action the user chose.</param>
+	/// <param name="invoked">The callback to invoke with the action the user chose, which is never one that has children.</param>
 	/// <returns><see langword="true"/> when the menu is showing the actions; otherwise, <see langword="false"/>.</returns>
 	bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Action<CodeAction> invoked);
 

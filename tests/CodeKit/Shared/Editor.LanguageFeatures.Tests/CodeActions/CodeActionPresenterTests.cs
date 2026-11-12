@@ -159,6 +159,54 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
+	public void TryOpenMenu_WithAnActionThatHasChildren_ShowsASubmenuWhoseItemsRunTheirActions()
+	{
+		object payload = new();
+
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([
+					new CodeAction("Suppress or configure issues")
+					{
+						Children =
+						[
+							new CodeAction("Suppress CS0168") { Children = [CodeActionPresenterTestHost.CreateItem("in Source", payload: payload)] },
+							CodeActionPresenterTestHost.CreateItem("Configure severity"),
+						],
+					},
+				]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		var root = (MenuItem)host.Menus[^1].Items[0]!;
+
+		Assert.AreEqual(2, root.Items.Count);
+		Assert.AreEqual("Suppress or configure issues", CodeActionTestHelpers.GetItemAutomationName(root));
+
+		var group = (MenuItem)root.Items[0]!;
+		var leaf = (MenuItem)group.Items[0]!;
+
+		Assert.AreEqual("Suppress CS0168", CodeActionTestHelpers.GetItemAutomationName(group));
+		Assert.AreEqual("in Source", CodeActionTestHelpers.GetItemAutomationName(leaf));
+
+		// Choosing a submenu opens it and runs nothing; only the item without children runs its action.
+		root.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+		group.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+
+		Assert.IsEmpty(host.Executed);
+
+		leaf.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+
+		Assert.AreSame(payload, Assert.ContainsSingle(host.Executed).Data);
+	}
+
+	[TestMethod]
 	public void MenuItemClick_ThrowingExecuteHook_IsContainedAndLogged()
 	{
 		var logger = new RecordingLogger();
