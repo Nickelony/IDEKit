@@ -5,9 +5,9 @@ namespace Nickelony.Toolkit.FileSearch;
 /// <summary>What a search over a folder looks for, and which files it reads.</summary>
 /// <param name="Pattern">The text to find, or a regular expression when <see cref="UseRegex"/> is set.</param>
 /// <remarks>
-/// In a regular expression, <c>^</c> and <c>$</c> anchor at each line of LF and CRLF text, and <c>$</c> never holds between the carriage return and
-/// the line feed of one line break. A match can span lines, and <c>.</c> and a class such as <c>\s</c> can match a carriage return. A match of no
-/// characters is not a result. Whole-word matching puts <c>\b</c> at both ends of the pattern, so a pattern that starts or ends
+/// In a regular expression, <c>^</c> and <c>$</c> anchor at each line of LF and CRLF text, and <c>$</c> never holds between the carriage
+/// return and the line feed of one line break. A match can span lines, and <c>.</c> and a class such as <c>\s</c> can match a carriage return.
+/// A match of no characters is not a result. Whole-word matching puts <c>\b</c> at both ends of the pattern, so a pattern that starts or ends
 /// with a character other than a letter, a digit or an underscore matches no word boundary there.
 /// </remarks>
 public sealed record FileSearchQuery(string Pattern)

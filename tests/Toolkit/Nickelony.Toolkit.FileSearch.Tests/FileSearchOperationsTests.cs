@@ -1,4 +1,6 @@
 using System.Text;
+using System.Text.RegularExpressions;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.FileSearch.Tests;
 
@@ -10,7 +12,7 @@ namespace Nickelony.Toolkit.FileSearch.Tests;
 public sealed partial class FileSearchOperationsTests
 {
 	[TestMethod]
-	public async Task SearchAsync_ALiteral_ReportsTheLineAndTheCharacterOfEachMatch()
+	public async Task StartSearch_ALiteral_ReportsTheLineAndTheCharacterOfEachMatch()
 	{
 		using var host = new SearchTestHost();
 
@@ -32,7 +34,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_APreview_DropsTheWhiteSpaceBeforeTheMatch()
+	public async Task StartSearch_APreview_DropsTheWhiteSpaceBeforeTheMatch()
 	{
 		using var host = new SearchTestHost();
 
@@ -45,7 +47,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_ALongLine_CutsThePreviewToAWindowAroundTheMatch()
+	public async Task StartSearch_ALongLine_CutsThePreviewToAWindowAroundTheMatch()
 	{
 		using var host = new SearchTestHost();
 
@@ -59,7 +61,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_ByDefault_IgnoresCase()
+	public async Task StartSearch_ByDefault_IgnoresCase()
 	{
 		using var host = new SearchTestHost();
 
@@ -71,7 +73,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_MatchingCase_LeavesOutTheOtherCases()
+	public async Task StartSearch_MatchingCase_LeavesOutTheOtherCases()
 	{
 		using var host = new SearchTestHost();
 
@@ -84,7 +86,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_MatchingWholeWords_LeavesOutAMatchInsideAWord()
+	public async Task StartSearch_MatchingWholeWords_LeavesOutAMatchInsideAWord()
 	{
 		using var host = new SearchTestHost();
 
@@ -96,7 +98,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_ARegularExpression_FindsTheMatchesOfThePattern()
+	public async Task StartSearch_ARegularExpression_FindsTheMatchesOfThePattern()
 	{
 		using var host = new SearchTestHost();
 
@@ -108,7 +110,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_ARegularExpressionOverLines_ReportsTheEndOnTheLastLine()
+	public async Task StartSearch_ARegularExpressionOverLines_ReportsTheEndOnTheLastLine()
 	{
 		using var host = new SearchTestHost();
 
@@ -123,7 +125,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_AMatchOfNoCharacters_IsNotAResult()
+	public async Task StartSearch_AMatchOfNoCharacters_IsNotAResult()
 	{
 		using var host = new SearchTestHost();
 
@@ -135,7 +137,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_CarriageReturnsAndLineFeeds_CountEachLineBreakOnce()
+	public async Task StartSearch_CarriageReturnsAndLineFeeds_CountEachLineBreakOnce()
 	{
 		using var host = new SearchTestHost();
 
@@ -148,7 +150,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_AnOpenDocument_IsSearchedByItsUnsavedTextInPlaceOfTheDisk()
+	public async Task StartSearch_AnOpenDocument_IsSearchedByItsUnsavedTextInPlaceOfTheDisk()
 	{
 		using var host = new SearchTestHost();
 
@@ -169,7 +171,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_AnOpenDocumentWhoseUnsavedTextHasNoMatch_ReportsNoMatchForItsFile()
+	public async Task StartSearch_AnOpenDocumentWhoseUnsavedTextHasNoMatch_ReportsNoMatchForItsFile()
 	{
 		using var host = new SearchTestHost();
 
@@ -181,7 +183,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_AnExcludedFolder_IsNotEntered()
+	public async Task StartSearch_AnExcludedFolder_IsNotEntered()
 	{
 		using var host = new SearchTestHost();
 
@@ -195,7 +197,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_ByDefault_LeavesOutTheGitFolder()
+	public async Task StartSearch_ByDefault_LeavesOutTheGitFolder()
 	{
 		using var host = new SearchTestHost();
 
@@ -208,7 +210,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_IncludeGlobs_KeepOnlyTheFilesThatMatchThem()
+	public async Task StartSearch_IncludeGlobs_KeepOnlyTheFilesThatMatchThem()
 	{
 		using var host = new SearchTestHost();
 
@@ -225,7 +227,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_AnExcludeGlob_BeatsAnIncludeGlob()
+	public async Task StartSearch_AnExcludeGlob_BeatsAnIncludeGlob()
 	{
 		using var host = new SearchTestHost();
 
@@ -238,7 +240,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_TheGitIgnoreFilesOfTheRoot_LeaveOutTheFilesTheyName()
+	public async Task StartSearch_TheGitIgnoreFilesOfTheRoot_LeaveOutTheFilesTheyName()
 	{
 		using var host = new SearchTestHost();
 
@@ -255,7 +257,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_ABinaryFile_IsSkippedAndCounted()
+	public async Task StartSearch_ABinaryFile_IsSkippedAndCounted()
 	{
 		using var host = new SearchTestHost();
 
@@ -270,7 +272,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_AUtf16FileWithAByteOrderMark_IsSearchedAsText()
+	public async Task StartSearch_AUtf16FileWithAByteOrderMark_IsSearchedAsText()
 	{
 		using var host = new SearchTestHost();
 
@@ -282,7 +284,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_AFileLargerThanTheLimit_IsSkipped()
+	public async Task StartSearch_AFileLargerThanTheLimit_IsSkipped()
 	{
 		using var host = new SearchTestHost();
 
@@ -296,7 +298,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_AFileInNoCandidateEncoding_IsSkipped()
+	public async Task StartSearch_AFileInNoCandidateEncoding_IsSkipped()
 	{
 		using var host = new SearchTestHost();
 
@@ -309,7 +311,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_MoreMatchesThanTheLimit_StopsAndReportsTruncation()
+	public async Task StartSearch_MoreMatchesThanTheLimit_StopsAndReportsTruncation()
 	{
 		using var host = new SearchTestHost();
 
@@ -322,7 +324,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_ExactlyTheLimit_IsNotTruncated()
+	public async Task StartSearch_ExactlyTheLimit_IsNotTruncated()
 	{
 		using var host = new SearchTestHost();
 
@@ -335,7 +337,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_MoreFilesThanTheLimit_StopsAndReportsTruncation()
+	public async Task StartSearch_MoreFilesThanTheLimit_StopsAndReportsTruncation()
 	{
 		using var host = new SearchTestHost();
 
@@ -350,7 +352,7 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_StreamsAFileBeforeTheSearchEnds_SoACancelAfterTheFirstKeepsIt()
+	public async Task StartSearch_CanceledAfterTheSecondFile_KeepsTheFilesFoundAndEndsWithACancellation()
 	{
 		using var host = new SearchTestHost();
 
@@ -358,65 +360,140 @@ public sealed partial class FileSearchOperationsTests
 			host.Write($"f{index:D2}.txt", "needle");
 
 		using var cancellation = new CancellationTokenSource();
-		var results = new RecordingProgress<FileSearchFileResult>(_ => cancellation.Cancel());
+		int reads = 0;
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() =>
-			FileSearchOperations.SearchAsync(root: host.Root, query: new FileSearchQuery("needle"), results, cancellationToken: cancellation.Token)
-		);
+		// The search calls the hook once per file on its own thread, and still finishes the file it is on after the cancel.
+		var options = new FileSearchOptions
+		{
+			UnsavedText = _ =>
+			{
+				if (Interlocked.Increment(ref reads) == 2)
+					cancellation.Cancel();
 
-		Assert.HasCount(1, results.Items);
+				return null;
+			},
+		};
+
+		FileSearchHandle search = FileSearchOperations.StartSearch(root: host.Root, query: new FileSearchQuery("needle"), options, cancellationToken: cancellation.Token);
+		List<FileSearchFileResult> files = [];
+
+		await Assert.ThrowsAsync<OperationCanceledException>(async () =>
+		{
+			await foreach (FileSearchFileResult file in search.Files)
+				files.Add(file);
+		});
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => search.Completion);
+
+		Assert.HasCount(2, files);
+		Assert.IsTrue(search.Completion.IsCanceled);
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_ATokenCanceledBeforeTheStart_ReadsNothing()
+	public async Task StartSearch_ATokenCanceledBeforeTheStart_ReadsNothing()
 	{
 		using var host = new SearchTestHost();
 
 		host.Write("a.txt", "needle");
 
-		var results = new RecordingProgress<FileSearchFileResult>();
+		FileSearchHandle search = FileSearchOperations.StartSearch(host.Root, new FileSearchQuery("needle"), cancellationToken: new CancellationToken(canceled: true));
+		List<FileSearchFileResult> files = [];
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() =>
-			FileSearchOperations.SearchAsync(root: host.Root, query: new FileSearchQuery("needle"), results, cancellationToken: new CancellationToken(canceled: true))
-		);
+		await Assert.ThrowsAsync<OperationCanceledException>(async () =>
+		{
+			await foreach (FileSearchFileResult file in search.Files)
+				files.Add(file);
+		});
 
-		Assert.IsEmpty(results.Items);
+		await Assert.ThrowsAsync<OperationCanceledException>(() => search.Completion);
+
+		Assert.IsEmpty(files);
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_ReportsTheTotalsOnceMoreWhenItEnds()
+	public async Task StartSearch_Files_ArriveInTheOrderOfTheWalkAndAllBeforeTheEnumerationEnds()
+	{
+		using var host = new SearchTestHost();
+
+		for (int index = 0; index < 30; index++)
+			host.Write($"f{index:D2}.txt", "needle");
+
+		// The search offers each path to the hook in walk order, on its own thread.
+		List<string> walked = [];
+
+		var options = new FileSearchOptions
+		{
+			UnsavedText = path =>
+			{
+				lock (walked)
+					walked.Add(path);
+
+				return null;
+			},
+		};
+
+		FileSearchHandle search = FileSearchOperations.StartSearch(host.Root, new FileSearchQuery("needle"), options);
+		List<string> received = [];
+
+		await foreach (FileSearchFileResult file in search.Files)
+			received.Add(file.Path);
+
+		FileSearchResult summary = await search.Completion;
+
+		Assert.HasCount(30, received);
+		Assert.AreEqual(30, summary.Progress.MatchedFiles);
+		Assert.AreSequenceEqual(walked, received);
+	}
+
+	[TestMethod]
+	public async Task StartSearch_AfterItEnds_ReportsTheTotalsOfTheSummaryAsItsProgress()
 	{
 		using var host = new SearchTestHost();
 
 		host.Write("a.txt", "needle");
 		host.Write("b.txt", "nothing");
 
-		SearchTestHost.SearchRun run = await host.SearchAsync(new FileSearchQuery("needle"));
+		FileSearchHandle search = FileSearchOperations.StartSearch(host.Root, new FileSearchQuery("needle"));
+		SearchTestHost.SearchRun run = await SearchTestHost.CollectAsync(search);
 
-		Assert.AreEqual(run.Summary.Progress, run.Progress[^1]);
+		Assert.AreEqual(run.Summary.Progress, search.Progress);
 		Assert.AreEqual(2, run.Summary.Progress.FilesSearched);
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_AnUnusableQuery_ThrowsBeforeItStarts()
+	public async Task StartSearch_AFileThatTimesOut_IsCountedAsTimedOutAndNotAsSkipped()
 	{
 		using var host = new SearchTestHost();
 
-		var results = new RecordingProgress<FileSearchFileResult>();
+		host.Write("slow.txt", new string('a', 64) + "!");
+		host.Write("fast.txt", "ab");
 
-		await Assert.ThrowsAsync<ArgumentException>(() => FileSearchOperations.SearchAsync(host.Root, new FileSearchQuery(string.Empty), results));
-		await Assert.ThrowsAsync<ArgumentException>(() => FileSearchOperations.SearchAsync(host.Root, new FileSearchQuery("(") { UseRegex = true }, results));
-		await Assert.ThrowsAsync<ArgumentException>(() => FileSearchOperations.SearchAsync("relative", new FileSearchQuery("x"), results));
+		var query = new FileSearchQuery("(a+)+b") { UseRegex = true };
+		var regex = new Regex(query.Pattern, RegexOptions.None, TimeSpan.FromMilliseconds(50));
+
+		FileSearchHandle search = FileSearchOperations.StartSearch(root: LocalPath.Normalize(host.Root), query, regex, options: FileSearchOptions.Default, cancellationToken: CancellationToken.None);
+		SearchTestHost.SearchRun run = await SearchTestHost.CollectAsync(search);
+
+		Assert.AreSequenceEqual(["fast.txt"], run.RelativePaths(host.Root));
+		Assert.AreEqual(1, run.Summary.Progress.FilesTimedOut);
+		Assert.AreEqual(0, run.Summary.Progress.FilesSkipped);
+		Assert.AreEqual(1, run.Summary.Progress.FilesSearched);
 	}
 
 	[TestMethod]
-	public async Task SearchAsync_ANullArgument_Throws()
+	public void StartSearch_AnUnusableQuery_ThrowsBeforeItStarts()
 	{
-		var query = new FileSearchQuery("x");
-		var results = new RecordingProgress<FileSearchFileResult>();
+		using var host = new SearchTestHost();
 
-		await Assert.ThrowsAsync<ArgumentNullException>(() => FileSearchOperations.SearchAsync(null!, query, results));
-		await Assert.ThrowsAsync<ArgumentNullException>(() => FileSearchOperations.SearchAsync("root", null!, results));
-		await Assert.ThrowsAsync<ArgumentNullException>(() => FileSearchOperations.SearchAsync("root", query, null!));
+		Assert.Throws<ArgumentException>(() => FileSearchOperations.StartSearch(host.Root, new FileSearchQuery(string.Empty)));
+		Assert.Throws<ArgumentException>(() => FileSearchOperations.StartSearch(host.Root, new FileSearchQuery("(") { UseRegex = true }));
+		Assert.Throws<ArgumentException>(() => FileSearchOperations.StartSearch("relative", new FileSearchQuery("x")));
+	}
+
+	[TestMethod]
+	public void StartSearch_ANullArgument_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => FileSearchOperations.StartSearch(null!, new FileSearchQuery("x")));
+		Assert.ThrowsExactly<ArgumentNullException>(() => FileSearchOperations.StartSearch("root", null!));
 	}
 }

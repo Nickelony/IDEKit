@@ -19,14 +19,16 @@ using Nickelony.Toolkit.FileSearch;
 
 var query = new FileSearchQuery("TODO") { MatchWholeWord = true, IncludeGlobs = ["*.cs"], ExcludeGlobs = ["bin", "obj", ".git"] };
 
-// A Progress<T> created on the UI thread delivers each report there.
-var results = new Progress<FileSearchFileResult>(file =>
+FileSearchHandle search = FileSearchOperations.StartSearch(@"C:\Projects\Tomb", query, cancellationToken: token);
+
+// The loop runs on the context that awaits it, so a UI thread receives each file there, in the order of the walk.
+await foreach (FileSearchFileResult file in search.Files)
 {
     foreach (FileSearchMatch match in file.Matches)
         Console.WriteLine($"{file.Path}:{match.Line + 1}:{match.Character + 1}  {match.Preview}");
-});
+}
 
-FileSearchResult summary = await FileSearchOperations.SearchAsync(@"C:\Projects\Tomb", query, results, cancellationToken: token);
+FileSearchResult summary = await search.Completion;
 
 Console.WriteLine($"{summary.Progress.Matches} matches in {summary.Progress.MatchedFiles} files{(summary.Truncated ? " (truncated)" : "")}");
 ```
@@ -41,10 +43,11 @@ foreach (FileSearchEdit edit in FileSearchOperations.PlanReplacement(text, query
 ## Remarks
 
 - **Open documents.** `FileSearchOptions.UnsavedText` answers with the text of an open document, so the search reads what the user sees and not the file.
-- **Skipped files.** A file larger than `MaxFileBytes`, a file with a zero byte in its first 8,000 bytes and no UTF-16 mark, and a file that no candidate encoding decodes are counted in `FilesSkipped`.
+- **Skipped files.** A file larger than `MaxFileBytes`, a file with a zero byte in its first 8,000 bytes and no UTF-16 mark, and a file that no candidate encoding decodes are counted in `FilesSkipped`. A file in which a match attempt exceeds the time limit of the pattern is counted in `FilesTimedOut`, which tells a host that the pattern is too slow.
+- **Progress.** `FileSearchHandle.Progress` holds the totals so far, and a host reads it whenever it shows them.
 - **Limits.** The search stops at `MaxMatches` or `MaxMatchedFiles` and sets `Truncated`; a match found before the stop stays streamed.
 - **Positions.** A line and a character are zero-based, and a character counts UTF-16 code units, which the edits of a language server use too.
-- **Cancellation.** A canceled token ends the search with an `OperationCanceledException`; the files already streamed stay streamed.
+- **Cancellation.** A canceled token ends the search: the enumeration of `Files` and `Completion` throw an `OperationCanceledException`, and the files already streamed stay streamed.
 
 ## License
 

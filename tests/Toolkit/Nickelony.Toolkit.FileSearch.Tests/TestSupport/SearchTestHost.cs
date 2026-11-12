@@ -36,22 +36,27 @@ internal sealed class SearchTestHost : IDisposable
 	/// <summary>Runs a search over the folder and collects what it streams.</summary>
 	public async Task<SearchRun> SearchAsync(FileSearchQuery query, FileSearchOptions? options = null, CancellationToken cancellationToken = default)
 	{
-		var results = new RecordingProgress<FileSearchFileResult>();
-		var progress = new RecordingProgress<FileSearchProgress>();
+		FileSearchHandle search = FileSearchOperations.StartSearch(Root, query, options, cancellationToken);
+		return await CollectAsync(search);
+	}
 
-		FileSearchResult summary = await FileSearchOperations.SearchAsync(Root, query, results, options, progress, cancellationToken);
+	/// <summary>Enumerates the files of a search to the end and awaits its summary.</summary>
+	public static async Task<SearchRun> CollectAsync(FileSearchHandle search)
+	{
+		List<FileSearchFileResult> files = [];
 
-		return new SearchRun(
-			[.. results.Items.OrderBy(file => file.Path, StringComparer.Ordinal)],
-			summary,
-			progress.Items
-		);
+		await foreach (FileSearchFileResult file in search.Files)
+			files.Add(file);
+
+		FileSearchResult summary = await search.Completion;
+
+		return new SearchRun([.. files.OrderBy(file => file.Path, StringComparer.Ordinal)], summary);
 	}
 
 	public void Dispose() => _folder.Dispose();
 
-	/// <summary>The files a search streamed in path order, its summary and the progress it reported.</summary>
-	public sealed record SearchRun(IReadOnlyList<FileSearchFileResult> Files, FileSearchResult Summary, IReadOnlyList<FileSearchProgress> Progress)
+	/// <summary>The files a search streamed in path order and its summary.</summary>
+	public sealed record SearchRun(IReadOnlyList<FileSearchFileResult> Files, FileSearchResult Summary)
 	{
 		/// <summary>The paths of the files with a match, relative to the folder and written with slashes.</summary>
 		public IReadOnlyList<string> RelativePaths(string root) =>

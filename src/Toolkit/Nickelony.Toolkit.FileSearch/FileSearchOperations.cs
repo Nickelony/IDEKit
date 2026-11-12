@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 using Nickelony.Toolkit.FileEnumeration;
@@ -12,7 +11,8 @@ namespace Nickelony.Toolkit.FileSearch;
 /// The walk comes from <see cref="FileTreeWalker"/>, so it skips every link and leaves out what the exclude
 /// globs and the <c>.gitignore</c> files name. A file on disk is skipped when it is larger than <see cref="FileSearchQuery.MaxFileBytes"/>,
 /// when its first 8,000 bytes hold a zero byte and no UTF-16 byte-order mark starts it, when it cannot be read, or when no candidate
-/// encoding decodes it; the progress counts it as skipped.
+/// encoding decodes it; the progress counts it as skipped. A file in which a match attempt exceeds the time limit of the pattern is counted as timed
+/// out instead.
 /// </remarks>
 public static class FileSearchOperations
 {
@@ -20,68 +20,62 @@ public static class FileSearchOperations
 	private const int PreviewLength = 200;
 	private const int PreviewContext = 40;
 
-	private static readonly TimeSpan s_progressInterval = TimeSpan.FromMilliseconds(50);
-
-	/// <summary>Searches a folder and streams the files that hold a match, one at a time, while the search runs.</summary>
+	/// <summary>Starts a search of a folder on a thread of the pool and returns the handle that streams its files.</summary>
 	/// <param name="root">The absolute path of the folder to search.</param>
 	/// <param name="query">What to find and which files to read.</param>
-	/// <param name="results">
-	/// Receives each file with a match as soon as the search finishes reading it; the files come in the order of the walk.
-	/// </param>
 	/// <param name="options">The unsaved text of open documents and the encodings of the files, or <see langword="null"/> for none.</param>
-	/// <param name="progress">
-	/// Receives the totals about every 50 milliseconds, and once more when the search ends; <see langword="null"/> for none.
+	/// <param name="cancellationToken">
+	/// A token that can cancel the search; the files already found stay in <see cref="FileSearchHandle.Files"/>, and the handle ends
+	/// with an <see cref="OperationCanceledException"/>.
 	/// </param>
-	/// <param name="cancellationToken">A token that can cancel the search.</param>
-	/// <returns>The totals, and whether the search stopped at a limit of <paramref name="query"/>.</returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="root"/>, <paramref name="query"/> or <paramref name="results"/> is <see langword="null"/>.
-	/// </exception>
+	/// <returns>The handle of the running search.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="root"/> or <paramref name="query"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="root"/> is not an absolute path, or <paramref name="query"/> is unusable,
 	/// which <see cref="FileSearchQuery.Validate"/> describes.
 	/// </exception>
-	/// <exception cref="OperationCanceledException">The token canceled the search; the files already streamed stay streamed.</exception>
 	/// <remarks>
-	/// The search runs on a thread of the pool and calls <paramref name="results"/> and <paramref name="progress"/> there, so a host passes
-	/// a <see cref="Progress{T}"/> created on its UI thread to receive them on it. A file whose match attempt exceeds the time limit of the pattern
-	/// is skipped.
+	/// <see cref="FileSearchOptions.UnsavedText"/> runs on the thread of the search. A file whose match attempt exceeds the time limit of the pattern
+	/// is not searched, and the totals count it in <see cref="FileSearchProgress.FilesTimedOut"/>.
 	/// </remarks>
-	public static Task<FileSearchResult> SearchAsync(
+	public static FileSearchHandle StartSearch(
 		string root,
 		FileSearchQuery query,
-		IProgress<FileSearchFileResult> results,
 		FileSearchOptions? options = null,
-		IProgress<FileSearchProgress>? progress = null,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(root);
 		ArgumentNullException.ThrowIfNull(query);
-		ArgumentNullException.ThrowIfNull(results);
 
 		if (query.Validate() is { } reason)
 			throw new ArgumentException(reason, nameof(query));
 
-		string normalizedRoot = LocalPath.Normalize(root);
-		Regex regex = FileSearchMatcher.CreateRegex(query);
+		return StartSearch(root: LocalPath.Normalize(root), query, regex: FileSearchMatcher.CreateRegex(query), options: options ?? FileSearchOptions.Default, cancellationToken);
+	}
 
-		return Task.Run(
-			() => Search(root: normalizedRoot, query, regex, results, options: options ?? FileSearchOptions.Default, progress, cancellationToken),
-			cancellationToken
-		);
+	internal static FileSearchHandle StartSearch(
+		string root,
+		FileSearchQuery query,
+		Regex regex,
+		FileSearchOptions options,
+		CancellationToken cancellationToken
+	)
+	{
+		return new FileSearchHandle(handle => Search(root, query, regex, handle, options, cancellationToken));
 	}
 
 	private static FileSearchResult Search(
 		string root,
 		FileSearchQuery query,
 		Regex regex,
-		IProgress<FileSearchFileResult> results,
+		FileSearchHandle handle,
 		FileSearchOptions options,
-		IProgress<FileSearchProgress>? progress,
 		CancellationToken cancellationToken
 	)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		LocalFileTreeFileSystem fileSystem = LocalFileTreeFileSystem.Instance;
 
 		var excludes = new PathGlobFilter(query.ExcludeGlobs, query.PathComparison);
@@ -90,9 +84,6 @@ public static class FileSearchOperations
 		GitIgnoreFilter? gitIgnore = query.UsesGitIgnore ? new GitIgnoreFilter(root, fileSystem, query.PathComparison) : null;
 
 		var totals = new FileSearchProgress();
-		var clock = Stopwatch.StartNew();
-
-		TimeSpan nextReport = s_progressInterval;
 		bool truncated = false;
 
 		foreach (string path in FileTreeWalker.List(directory: root, root, filter: excludes, fileSystem, gitIgnore, cancellationToken))
@@ -127,7 +118,7 @@ public static class FileSearchOperations
 					}
 
 					totals = totals with { MatchedFiles = totals.MatchedFiles + 1, Matches = totals.Matches + matches.Count };
-					results.Report(new FileSearchFileResult(path, matches, fromUnsavedText));
+					handle.Add(new FileSearchFileResult(path, matches, fromUnsavedText));
 				}
 
 				if (limited)
@@ -138,17 +129,11 @@ public static class FileSearchOperations
 			}
 			else
 			{
-				totals = totals with { FilesSkipped = totals.FilesSkipped + 1 };
+				totals = totals with { FilesTimedOut = totals.FilesTimedOut + 1 };
 			}
 
-			if (progress is not null && clock.Elapsed >= nextReport)
-			{
-				progress.Report(totals);
-				nextReport = clock.Elapsed + s_progressInterval;
-			}
+			handle.Update(totals);
 		}
-
-		progress?.Report(totals);
 
 		return new FileSearchResult(totals, truncated);
 	}
@@ -187,7 +172,7 @@ public static class FileSearchOperations
 		return bytes.AsSpan(0, Math.Min(BinaryProbeLength, bytes.Length)).Contains((byte)0);
 	}
 
-	// A false result means the match attempt timed out, so the file counts as skipped and its partial matches are dropped.
+	// A false result means a match attempt timed out, so the file counts as timed out and its partial matches are dropped.
 	private static bool TryFindMatches(string text, Regex regex, int limit, out List<FileSearchMatch> matches, out bool limited)
 	{
 		matches = [];

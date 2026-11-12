@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Nickelony.CodeKit.Editor.FindReplace;
@@ -165,14 +164,13 @@ internal sealed class SampleFindAndReplace
 		string replacement = arguments.ReplacementText ?? ReplaceText;
 		FileSearchQuery query = CreateQuery(search, arguments.Include, arguments.Exclude);
 
-		var found = new ConcurrentQueue<FileSearchFileResult>();
+		FileSearchHandle handle = FileSearchOperations.StartSearch(_files.Root, query, CreateOptions());
+		List<FileSearchFileResult> found = [];
 
-		await FileSearchOperations.SearchAsync(
-			root: _files.Root,
-			query,
-			results: new QueueProgress<FileSearchFileResult>(found.Enqueue),
-			options: CreateOptions()
-		);
+		await foreach (FileSearchFileResult file in handle.Files)
+			found.Add(file);
+
+		FileSearchResult result = await handle.Completion;
 
 		FileSearchFileResult[] files = [.. found.OrderBy(file => file.Path, StringComparer.Ordinal)];
 		int matches = files.Sum(file => file.Matches.Count);
@@ -276,48 +274,32 @@ internal sealed class SampleFindAndReplace
 
 		// A newer search replaces this one, so its rows never mix into the list of the newer search.
 		_filesSearch?.Cancel();
-
 		using var cancellation = new CancellationTokenSource();
-
 		_filesSearch = cancellation;
-
-		var found = new ConcurrentQueue<FileSearchFileResult>();
-		bool finished = false;
-
-		// The queue receives every file on the search thread; the panel shows them as the progress callbacks arrive on the UI thread, and the
-		// queue settles the final list, so a late callback cannot reorder or duplicate it.
-		var streamed = new Progress<FileSearchFileResult>(file =>
-		{
-			if (!finished && !cancellation.IsCancellationRequested)
-				_panels.AddSearchFile(file);
-		});
-
-		var counted = new Progress<FileSearchProgress>(progress =>
-		{
-			if (!finished && !cancellation.IsCancellationRequested)
-				_statusBar.Report($"Searching '{search.FindText}': {progress.Matches} match(es) in {progress.MatchedFiles} file(s), {progress.FilesSearched} searched");
-		});
+		List<FileSearchFileResult> found = [];
 
 		_panels.BeginSearchResults();
+		_statusBar.Report($"Searching '{search.FindText}'...");
 
 		FileSearchResult result;
 
 		try
 		{
-			result = await FileSearchOperations.SearchAsync(
-				root: _files.Root,
-				query,
+			FileSearchHandle handle = FileSearchOperations.StartSearch(root: _files.Root, query, options: CreateOptions(), cancellationToken: cancellation.Token);
 
-				results: new QueueProgress<FileSearchFileResult>(file =>
-				{
-					found.Enqueue(file);
-					((IProgress<FileSearchFileResult>)streamed).Report(file);
-				}),
+			// The loop runs on the UI thread, so the panel and the status bar need no marshaling, and a file the search found before a newer
+			// search canceled it is dropped here and never reaches the list of the newer one.
+			await foreach (FileSearchFileResult file in handle.Files)
+			{
+				cancellation.Token.ThrowIfCancellationRequested();
 
-				options: CreateOptions(),
-				progress: counted,
-				cancellationToken: cancellation.Token
-			);
+				found.Add(file);
+
+				_panels.AddSearchFile(file);
+				_statusBar.Report($"Searching '{search.FindText}': {handle.Progress.Matches} match(es) in {handle.Progress.MatchedFiles} file(s), {handle.Progress.FilesSearched} searched");
+			}
+
+			result = await handle.Completion;
 		}
 		catch (OperationCanceledException)
 		{
@@ -325,8 +307,6 @@ internal sealed class SampleFindAndReplace
 		}
 		finally
 		{
-			finished = true;
-
 			if (ReferenceEquals(_filesSearch, cancellation))
 				_filesSearch = null;
 		}
