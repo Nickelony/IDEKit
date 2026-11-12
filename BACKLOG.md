@@ -738,14 +738,6 @@ keep no reference to `CodeKit`.
 
 Done when the sample's participant is replaced by the package and its tests pass unchanged.
 
-### TREELIST-9 - Ask before a drag moves files
-**P4 · feature**
-
-Some hosts want a confirmation before a drag moves items. Add an option on `FileTreePolicy` that answers a move with a question to a
-host-supplied callback and treats a refusal as a canceled drop. Additive: an init-only option.
-
-Done when a move through the tree asks once, a copy never asks, and a refusal changes nothing.
-
 ### TREELIST-10 - Expose the rows to assistive technology
 **P3 · feature**
 

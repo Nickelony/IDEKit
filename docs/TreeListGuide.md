@@ -158,6 +158,11 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   asks the `IFileConflictResolver` a single time; the answer, given per item, is to keep both under the next free name,
   skip, overwrite or cancel. Two items of one name never overwrite each other: the second keeps both, whatever its answer.
   A folder is never moved or copied into itself, and a move into the folder the item is in changes nothing.
+- **A move can ask first.** `FileTreePolicy.ConfirmMove` receives the items and the folder of a drag that would move
+  them, once for each drop and before the conflict question, and an answer of `false` cancels the drop and changes
+  nothing. A copy never asks, and neither does a move from another application, because that application deletes its
+  originals once the drop reports a move. A host that offers "do not ask again" keeps the choice in its settings and
+  answers `true` without showing the question.
 - **A document store joins through a participant.** `IFileOperationParticipant` sees each step before and after it
   runs and can refuse it, so an editor host keeps open documents in step with a rename and keeps unsaved ones from a delete,
   without this package knowing the store.

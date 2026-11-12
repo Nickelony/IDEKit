@@ -87,6 +87,86 @@ public sealed class SampleExplorerTests
 	}
 
 	[TestMethod]
+	[DataRow(false, TransferOutcome.Canceled, 1)]
+	[DataRow(true, TransferOutcome.Completed, 1)]
+	public async Task DraggingAFileOntoAFolder_AsksOnceBeforeItMoves_AndAnswerNoChangesNothing(bool answer, TransferOutcome expected, int expectedQuestions)
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+				string lib = Path.Combine(directory.Path, "lib");
+
+				SampleExplorer explorer = workbench.Explorer;
+				int questions = 0;
+
+				explorer.MoveQuestion = request =>
+				{
+					questions++;
+					StringAssert.Contains(SampleExplorer.DescribeMove(request), "README.md");
+
+					return Task.FromResult(answer);
+				};
+
+				await SampleTestHost.WaitUntilAsync(() => explorer.Controller.FindRowIndex(readme) >= 0, "The explorer did not list the file.");
+
+				TreeListDropResult drop = DropOnto(workbench, entry: readme, folder: lib, modifiers: InputModifiers.None);
+				TransferResult result = await drop.Completion;
+
+				Assert.AreEqual(expected, result.Outcome);
+				Assert.AreEqual(expectedQuestions, questions);
+				Assert.AreEqual(answer, File.Exists(Path.Combine(lib, "README.md")));
+				Assert.AreEqual(!answer, File.Exists(readme));
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task ACopyAndAMoveAfterTheUserStoppedTheQuestion_NeverAsk()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+				string lib = Path.Combine(directory.Path, "lib");
+
+				SampleExplorer explorer = workbench.Explorer;
+				int questions = 0;
+
+				explorer.MoveQuestion = _ =>
+				{
+					questions++;
+					return Task.FromResult(false);
+				};
+
+				await SampleTestHost.WaitUntilAsync(() => explorer.Controller.FindRowIndex(readme) >= 0, "The explorer did not list the file.");
+
+				TransferResult copy = await DropOnto(workbench, entry: readme, folder: lib, modifiers: InputModifiers.Control).Completion;
+
+				Assert.AreEqual(TransferOutcome.Completed, copy.Outcome);
+				Assert.AreEqual(0, questions);
+
+				explorer.AsksBeforeMove = false;
+				File.Delete(Path.Combine(lib, "README.md"));
+
+				TransferResult move = await DropOnto(workbench, entry: readme, folder: lib, modifiers: InputModifiers.None).Completion;
+
+				Assert.AreEqual(TransferOutcome.Completed, move.Outcome);
+				Assert.AreEqual(0, questions);
+				Assert.IsTrue(File.Exists(Path.Combine(lib, "README.md")));
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task CreateFile_WhoseNameIsTaken_ReportsItAndChangesNothing()
 	{
 		using var directory = new TemporaryDirectory("sample-");
@@ -230,5 +310,23 @@ public sealed class SampleExplorerTests
 				CollectionAssert.AreEqual(new[] { dropped }, request.FilePaths.ToArray());
 			}
 		);
+	}
+
+	private static TreeListDropResult DropOnto(SampleWorkbench workbench, string entry, string folder, InputModifiers modifiers)
+	{
+		SampleExplorer explorer = workbench.Explorer;
+
+		explorer.Controller.SelectKeys([entry]);
+		explorer.Coordinator.HandlePress(explorer.Controller.FindRowIndex(entry), InputModifiers.None);
+
+		TreeListDragRequest request = explorer.Coordinator.StartDrag()!;
+		TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+		TreeListHit overFolder = new(RowIndex: explorer.Controller.FindRowIndex(folder), YFraction: 0.5, XOffset: 40.0, SegmentIndex: -1);
+
+		_ = explorer.Coordinator.HandleDragOver(payload, hit: overFolder, modifiers, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+		TreeListDropResult drop = explorer.Coordinator.HandleDrop(payload, hit: overFolder, modifiers, allowedEffects: MoveOrCopy);
+
+		explorer.Coordinator.HandleDragFinished(drop.Effect);
+		return drop;
 	}
 }

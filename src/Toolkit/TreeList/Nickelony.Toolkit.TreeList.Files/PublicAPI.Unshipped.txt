@@ -15,6 +15,15 @@ Nickelony.Toolkit.TreeList.Files.FileConflictPolicy.Cancel = 3 -> Nickelony.Tool
 Nickelony.Toolkit.TreeList.Files.FileConflictPolicy.KeepBoth = 0 -> Nickelony.Toolkit.TreeList.Files.FileConflictPolicy
 Nickelony.Toolkit.TreeList.Files.FileConflictPolicy.Overwrite = 2 -> Nickelony.Toolkit.TreeList.Files.FileConflictPolicy
 Nickelony.Toolkit.TreeList.Files.FileConflictPolicy.Skip = 1 -> Nickelony.Toolkit.TreeList.Files.FileConflictPolicy
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileMoveRequest!
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! SourcePaths, out string! TargetFolder) -> void
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest.Equals(Nickelony.Toolkit.TreeList.Files.FileMoveRequest? other) -> bool
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest.FileMoveRequest(System.Collections.Generic.IReadOnlyList<string!>! SourcePaths, string! TargetFolder) -> void
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest.SourcePaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest.SourcePaths.init -> void
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest.TargetFolder.get -> string!
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest.TargetFolder.init -> void
 Nickelony.Toolkit.TreeList.Files.FileNamePolicy
 Nickelony.Toolkit.TreeList.Files.FileNamePolicy.Comparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.Toolkit.TreeList.Files.FileNamePolicy.NamesAreEqual(string! left, string! right) -> bool
@@ -132,6 +141,8 @@ Nickelony.Toolkit.TreeList.Files.FileTreeItem.SegmentPaths.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.CanRename(Nickelony.Toolkit.TreeList.Files.FileTreeItem! item) -> bool
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.CommitAsync(Nickelony.Toolkit.TreeList.TreeListEditRequest<Nickelony.Toolkit.TreeList.Files.FileTreeItem!, string!>! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.TreeListEditResult!>!
+Nickelony.Toolkit.TreeList.Files.FileTreePolicy.ConfirmMove.get -> System.Func<Nickelony.Toolkit.TreeList.Files.FileMoveRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Nickelony.Toolkit.TreeList.Files.FileTreePolicy.ConfirmMove.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.Decide(Nickelony.Toolkit.TreeList.DropOffer<Nickelony.Toolkit.TreeList.Files.FileTreeItem!, string!>! offer) -> Nickelony.Toolkit.TreeList.DropDecision!
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.DropAsync(Nickelony.Toolkit.TreeList.DropOffer<Nickelony.Toolkit.TreeList.Files.FileTreeItem!, string!>! offer, Nickelony.Toolkit.TreeList.DropDecision! decision, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.TransferResult!>!
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.FileTreePolicy(Nickelony.Toolkit.TreeList.Files.FileOperationService! service, Nickelony.Toolkit.TreeList.Files.FileTreeSource! source, Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions? dragOptions = null) -> void
@@ -226,6 +237,9 @@ Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.ReadText(string
 override Nickelony.Toolkit.TreeList.Files.FileConflict.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.Files.FileConflict.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.Files.FileConflict.ToString() -> string!
+override Nickelony.Toolkit.TreeList.Files.FileMoveRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.TreeList.Files.FileMoveRequest.GetHashCode() -> int
+override Nickelony.Toolkit.TreeList.Files.FileMoveRequest.ToString() -> string!
 override Nickelony.Toolkit.TreeList.Files.FileOperationPlan.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.Files.FileOperationPlan.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.Files.FileOperationPlan.ToString() -> string!
@@ -243,6 +257,8 @@ override Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.GetHashCode() ->
 override Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.ToString() -> string!
 static Nickelony.Toolkit.TreeList.Files.FileConflict.operator !=(Nickelony.Toolkit.TreeList.Files.FileConflict? left, Nickelony.Toolkit.TreeList.Files.FileConflict? right) -> bool
 static Nickelony.Toolkit.TreeList.Files.FileConflict.operator ==(Nickelony.Toolkit.TreeList.Files.FileConflict? left, Nickelony.Toolkit.TreeList.Files.FileConflict? right) -> bool
+static Nickelony.Toolkit.TreeList.Files.FileMoveRequest.operator !=(Nickelony.Toolkit.TreeList.Files.FileMoveRequest? left, Nickelony.Toolkit.TreeList.Files.FileMoveRequest? right) -> bool
+static Nickelony.Toolkit.TreeList.Files.FileMoveRequest.operator ==(Nickelony.Toolkit.TreeList.Files.FileMoveRequest? left, Nickelony.Toolkit.TreeList.Files.FileMoveRequest? right) -> bool
 static Nickelony.Toolkit.TreeList.Files.FileNamePolicy.ForCurrentPlatform.get -> Nickelony.Toolkit.TreeList.Files.FileNamePolicy!
 static Nickelony.Toolkit.TreeList.Files.FileNamePolicy.GetUniqueName(string! name, System.Func<string!, bool>! exists) -> string!
 static Nickelony.Toolkit.TreeList.Files.FileNamePolicy.Linux.get -> Nickelony.Toolkit.TreeList.Files.FileNamePolicy!

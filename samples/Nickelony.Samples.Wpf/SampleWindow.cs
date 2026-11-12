@@ -294,6 +294,7 @@ internal sealed class SampleWindow : Window
 		Workbench.Explorer.Controller.DeleteRequested += HandleExplorerDeleteRequested;
 
 		Workbench.Explorer.ConflictResolver.Decide = DecideConflictsAsync;
+		Workbench.Explorer.MoveQuestion = AskMoveAsync;
 
 		_explorer.KeyDown += (_, e) =>
 		{
@@ -924,6 +925,25 @@ internal sealed class SampleWindow : Window
 			MessageBoxOutcome.No => FileConflictPolicy.KeepBoth,
 			_ => FileConflictPolicy.Cancel,
 		};
+	}
+
+	// A drag that moves entries asks first. The second button moves and stops the question for the rest of the session.
+	private async Task<bool> AskMoveAsync(FileMoveRequest request)
+	{
+		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+			owner: this,
+			message: SampleExplorer.DescribeMove(request),
+			caption: "Move",
+			buttons: MessageBoxButtons.YesNoCancel,
+			icon: MessageBoxIcon.Question,
+			defaultButton: MessageBoxDefaultButton.Button1,
+			options: MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.Default with { Yes = "_Move", No = "Move, _do not ask again" } }
+		);
+
+		if (answer == MessageBoxOutcome.No)
+			Workbench.Explorer.AsksBeforeMove = false;
+
+		return answer is MessageBoxOutcome.Yes or MessageBoxOutcome.No;
 	}
 
 	private void OpenFiles(IReadOnlyList<string> paths)

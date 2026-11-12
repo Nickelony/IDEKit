@@ -14,6 +14,10 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// The work goes through the <see cref="FileOperationService"/>, so the undo history, the participants of the host and the conflict resolver apply
 /// to a drop as they do to a menu command.
 /// </para>
+/// <para>
+/// A host sets <see cref="ConfirmMove"/> to ask before a drag moves items. A copy never asks, and neither does a move that comes
+/// from another application, because that application deletes its originals once the drop reports a move, so a refusal afterwards would lose them.
+/// </para>
 /// </remarks>
 public sealed class FileTreePolicy
     : ITreeListEditPolicy<FileTreeItem, string>,
@@ -47,6 +51,16 @@ public sealed class FileTreePolicy
 
 	/// <summary>The kind of items the tree holds, which a target tree reads to tell a file from another item.</summary>
 	public string SourceKind => "files";
+
+	/// <summary>
+	/// Asks whether a drag within the tree or between the trees of one hub may move its items, or is <see langword="null"/> to move without asking;
+	/// <see langword="false"/> cancels the drop and changes nothing. The question runs once for each drop, on the thread of the tree
+	/// and after the drop returned to the system, so it may show a dialog.
+	/// </summary>
+	/// <remarks>
+	/// A host that lets the user stop the question answers <see langword="true"/> without asking, and keeps that choice in its settings.
+	/// </remarks>
+	public Func<FileMoveRequest, CancellationToken, Task<bool>>? ConfirmMove { get; init; }
 
 	/// <inheritdoc/>
 	public bool CanRename(FileTreeItem item)
@@ -160,7 +174,14 @@ public sealed class FileTreePolicy
 		ArgumentNullException.ThrowIfNull(decision);
 
 		string target = GetTargetFolder(offer) ?? _source.RootFolderPath;
-		FileOperationResult result = await _service.TransferAsync(sourcePaths: GetPaths(offer.Payload), targetFolder: target, effect: decision.Effect, cancellationToken).ConfigureAwait(false);
+		IReadOnlyList<string> sources = GetPaths(offer.Payload);
+
+		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirm = decision.Effect == TransferEffects.Move && !offer.Payload.IsExternal ? ConfirmMove : null;
+
+		if (confirm is not null && !await confirm(new FileMoveRequest(sources, target), cancellationToken).ConfigureAwait(false))
+			return TransferResult.Canceled();
+
+		FileOperationResult result = await _service.TransferAsync(sourcePaths: sources, targetFolder: target, effect: decision.Effect, cancellationToken).ConfigureAwait(false);
 		object[] arrived = [.. result.ResultPaths];
 
 		ForgetListings();

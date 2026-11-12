@@ -55,7 +55,7 @@ internal sealed class SampleExplorer : IDisposable
 
 		Source.WatcherFailed += HandleWatcherFailed;
 
-		var policy = new FileTreePolicy(Service, Source);
+		var policy = new FileTreePolicy(Service, Source) { ConfirmMove = ConfirmMoveAsync };
 
 		Controller = new TreeListController<FileTreeItem, string>(
 			Source,
@@ -73,6 +73,13 @@ internal sealed class SampleExplorer : IDisposable
 
 	/// <summary>Settles the name conflicts of a move or a copy; the window gives it the question to ask.</summary>
 	internal SampleConflictResolver ConflictResolver { get; } = new();
+
+	/// <summary>Asks the user whether a drag may move entries; the window gives it the dialog, and the move goes ahead while no window answers.</summary>
+	internal Func<FileMoveRequest, Task<bool>>? MoveQuestion { get; set; }
+
+	/// <summary>Whether a drag that moves entries asks first; the window turns it off when the user chooses not to be asked again.</summary>
+	/// <remarks>The choice lasts for the session. A host that keeps it in its settings sets this when it starts.</remarks>
+	internal bool AsksBeforeMove { get; set; } = true;
 
 	internal FileTreeSource Source { get; }
 
@@ -110,6 +117,15 @@ internal sealed class SampleExplorer : IDisposable
 		return Source.KeyComparer.Equals(SelectedFolder, Source.RootFolderPath)
 			? Controller.BeginCreateInRootAsync(isFolder)
 			: Controller.BeginCreateAsync(SelectedFolder, isFolder);
+	}
+
+	/// <summary>Names a move in the words of the question before it: the first entry, how many more follow, and the folder that receives them.</summary>
+	internal static string DescribeMove(FileMoveRequest request)
+	{
+		string folder = Path.GetFileName(request.TargetFolder) is { Length: > 0 } name ? name : request.TargetFolder;
+		string first = Path.GetFileName(request.SourcePaths[0]);
+
+		return request.SourcePaths.Count == 1 ? $"Move {first} to {folder}?" : $"Move {first} and {request.SourcePaths.Count - 1} more to {folder}?";
 	}
 
 	/// <summary>Reloads every folder of the tree that is open from disk.</summary>
@@ -178,6 +194,9 @@ internal sealed class SampleExplorer : IDisposable
 	/// <summary>Does the last undone operation again.</summary>
 	/// <returns>A sentence for the status bar.</returns>
 	internal async Task<string> RedoAsync() => Describe("Redo", await Service.History.RedoAsync());
+
+	private Task<bool> ConfirmMoveAsync(FileMoveRequest request, CancellationToken cancellationToken) =>
+		AsksBeforeMove && MoveQuestion is { } ask ? ask(request) : Task.FromResult(true);
 
 	private async Task RunRevealAsync()
 	{

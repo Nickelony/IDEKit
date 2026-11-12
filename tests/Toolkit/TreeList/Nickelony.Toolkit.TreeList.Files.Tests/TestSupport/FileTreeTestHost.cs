@@ -3,13 +3,17 @@ namespace Nickelony.Toolkit.TreeList.Files.Tests;
 /// <summary>Wires a file tree the way a host does: a source over an in-memory disk, a service, a policy, a controller and a coordinator.</summary>
 internal sealed class FileTreeTestHost : IDisposable
 {
-	public FileTreeTestHost(FileTreeSourceOptions? options = null, IFileConflictResolver? resolver = null)
+	public FileTreeTestHost(
+		FileTreeSourceOptions? options = null,
+		IFileConflictResolver? resolver = null,
+		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMove = null
+	)
 	{
 		Tree = new FakeWritableFileTree(TestPaths.Root, ignoreCase: true);
 		Source = new FileTreeSource(Tree.Root, Tree, options ?? FileTreeSourceOptions.Default with { CompactFolders = false });
 		Service = new FileOperationService(fileSystem: Tree, namePolicy: FileNamePolicy.Windows, participants: null, conflictResolver: resolver);
 		Follow = Source.Follow(Service);
-		Policy = new FileTreePolicy(Service, Source);
+		Policy = new FileTreePolicy(Service, Source) { ConfirmMove = confirmMove };
 
 		Controller = new TreeListController<FileTreeItem, string>(
 			Source,
