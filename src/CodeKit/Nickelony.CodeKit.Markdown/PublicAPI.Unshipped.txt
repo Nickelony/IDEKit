@@ -889,6 +889,9 @@ Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.ClosedBlocks.get -> Syst
 Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.Complete() -> void
 Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.IsComplete.get -> bool
 Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.OpenBlock.get -> Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdownBlock?
+Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.OpenBlockKind.get -> Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdownBlockKind?
+Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.OpenBlockLength.get -> int
+Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.ReadOpenBlock(int start) -> string!
 Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.StreamedMarkdown() -> void
 Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdownBlock
 Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdownBlock.<Clone>$() -> Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdownBlock!

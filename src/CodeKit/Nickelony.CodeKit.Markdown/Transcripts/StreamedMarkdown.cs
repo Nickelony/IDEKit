@@ -37,6 +37,9 @@ public sealed class StreamedMarkdown
 	private int _fenceLength;
 	private int _fenceIndent;
 
+	// How many line terminators end the lines of an open code block, which the text of the block does not show while no line is arriving.
+	private int _codeTrailingTerminators;
+
 	private string? _language;
 	private bool _isComplete;
 
@@ -65,6 +68,36 @@ public sealed class StreamedMarkdown
 			}
 
 			return _openBlock;
+		}
+	}
+
+	/// <summary>What the open block holds, or <see langword="null"/> when <see cref="OpenBlock"/> is.</summary>
+	/// <remarks>
+	/// Reading it copies nothing, so a view that follows a long open code block asks it before it reads any text.
+	/// </remarks>
+	public StreamedMarkdownBlockKind? OpenBlockKind =>
+		_state switch
+		{
+			BlockKind.Code => StreamedMarkdownBlockKind.Code,
+			BlockKind.Text => StreamedMarkdownBlockKind.Text,
+			_ => _partialLine.Length == 0 ? null : StreamedMarkdownBlockKind.Text,
+		};
+
+	/// <summary>
+	/// The number of characters in the text of the open block, which is zero when <see cref="OpenBlock"/> is <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// The length of an open code block costs no copy. While a code block stays open its text only grows at the end, so a view that shows the first n
+	/// characters reads the rest with <see cref="ReadOpenBlock"/>.
+	/// </remarks>
+	public int OpenBlockLength
+	{
+		get
+		{
+			if (_state != BlockKind.Code)
+				return OpenBlock?.Text.Length ?? 0;
+
+			return _partialLine.Length == 0 ? _lines.Length - _codeTrailingTerminators : _lines.Length + _partialLine.Length - CountFenceIndent();
 		}
 	}
 
@@ -116,6 +149,41 @@ public sealed class StreamedMarkdown
 
 			ProcessLine(line);
 		}
+	}
+
+	/// <summary>Copies the text of the open block from a position to its end.</summary>
+	/// <param name="start">The number of characters of the text that the caller holds already.</param>
+	/// <returns>
+	/// The characters from <paramref name="start"/> on, which are none when <paramref name="start"/> reaches <see cref="OpenBlockLength"/>.
+	/// </returns>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="start"/> is negative.</exception>
+	/// <remarks>
+	/// For an open code block the copy costs the characters it returns. For an open text block it costs the length of the block,
+	/// as reading <see cref="OpenBlock"/> does.
+	/// </remarks>
+	public string ReadOpenBlock(int start)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(start);
+
+		if (_state != BlockKind.Code)
+			return OpenBlock?.Text is { } text && start < text.Length ? text[start..] : string.Empty;
+
+		int length = OpenBlockLength;
+
+		if (start >= length)
+			return string.Empty;
+
+		// The text is the lines, without the terminators at their end while no line is arriving, and then the arriving line without the
+		// indentation of the fence.
+		int linesLength = _partialLine.Length == 0 ? length : _lines.Length;
+		string fromLines = start < linesLength ? _lines.ToString(start, linesLength - start) : string.Empty;
+
+		if (_partialLine.Length == 0)
+			return fromLines;
+
+		int skipped = CountFenceIndent() + Math.Max(0, start - linesLength);
+
+		return fromLines + _partialLine.ToString(skipped, _partialLine.Length - skipped);
 	}
 
 	/// <summary>Ends the text: the last line counts as a whole line, and the open block closes.</summary>
@@ -237,7 +305,7 @@ public sealed class StreamedMarkdown
 			if (IsClosingFence(line, _fenceCharacter, _fenceLength))
 				CloseCode();
 			else
-				_lines.Append(RemoveFenceIndent(line)).Append('\n');
+				AppendCodeLine(RemoveFenceIndent(line));
 
 			return;
 		}
@@ -250,6 +318,7 @@ public sealed class StreamedMarkdown
 			_fenceCharacter = fenceCharacter;
 			_fenceLength = fenceLength;
 			_fenceIndent = fenceIndent;
+			_codeTrailingTerminators = 0;
 			_language = language;
 
 			return;
@@ -278,6 +347,23 @@ public sealed class StreamedMarkdown
 
 	// CommonMark removes up to as many leading spaces from each line of the code as the opening fence has.
 	private string RemoveFenceIndent(string line) => line[Math.Min(CountLeadingSpaces(line), _fenceIndent)..];
+
+	// The number of leading spaces of the arriving line that the fence indentation removes.
+	private int CountFenceIndent()
+	{
+		int count = 0;
+
+		while (count < _partialLine.Length && count < _fenceIndent && _partialLine[count] == ' ')
+			count++;
+
+		return count;
+	}
+
+	private void AppendCodeLine(string line)
+	{
+		_lines.Append(line).Append('\n');
+		_codeTrailingTerminators = line.Length == 0 ? _codeTrailingTerminators + 1 : 1;
+	}
 
 	private StreamedMarkdownBlock? BuildOpenBlock()
 	{

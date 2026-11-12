@@ -259,7 +259,10 @@ transcript.Complete(answer);
   each turn of the dispatcher, however many chunks arrived. A code fence ends the block before it even under a
   list item, and the code loses the indentation of its fence.
 - **A code block streams as plain text.** While a fenced block grows, the view shows its code in a monospace
-  block, and the highlighted editor replaces it when the closing fence arrives.
+  block and adds the text that arrives to it, so a fence that never closes costs the view the length of the code
+  and not its length again for every turn. The highlighted editor replaces the block when the closing fence
+  arrives. A host that follows the block itself reads `OpenBlockLength` and `ReadOpenBlock` of `StreamedMarkdown`,
+  whose copy costs the new text and not the whole block.
 - **A code block offers actions.** `ChatCodeBlockHooks` gives the view the callbacks for insert and propose,
   and copy goes to the clipboard unless the host gives its own. The view shows a button for each callback the
   host gives.

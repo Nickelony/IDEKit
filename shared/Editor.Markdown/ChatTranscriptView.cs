@@ -195,6 +195,11 @@ public sealed class ChatTranscriptView : UserControl
 	/// <summary>The number of times the block that still grows was rendered.</summary>
 	internal int OpenBlockRenderCount { get; private set; }
 
+	/// <summary>
+	/// The number of characters of open code that the view handed to the layout: the text of the block once, in as many parts as it grew.
+	/// </summary>
+	internal long OpenCodeCharacterCount { get; private set; }
+
 	/// <summary>The messages whose elements exist now.</summary>
 	internal IReadOnlyDictionary<ChatMessage, ChatMessageElement> RealizedElements => _realized;
 
@@ -248,6 +253,8 @@ public sealed class ChatTranscriptView : UserControl
 		if (_realized.TryGetValue(message, out ChatMessageElement? current) && ReferenceEquals(current, element))
 			_realized.Remove(message);
 	}
+
+	internal void CountOpenCode(int characters) => OpenCodeCharacterCount += characters;
 
 	internal void CountRender(bool isClosed)
 	{

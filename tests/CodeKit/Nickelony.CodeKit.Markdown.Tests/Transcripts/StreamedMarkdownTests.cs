@@ -211,6 +211,65 @@ public sealed class StreamedMarkdownTests
 	}
 
 	[TestMethod]
+	[DataRow(1)]
+	[DataRow(2)]
+	[DataRow(3)]
+	[DataRow(7)]
+	public void ReadOpenBlock_AtEveryChunk_AgreesWithTheCopyOfTheBlock_AndAnOpenCodeBlockOnlyGrows(int chunkSize)
+	{
+		const string Text = "intro\n\n  ```csharp\n  var x = 1;\n\n\n    var y = 2;\n   \n  ```\n\n```\r\nline\r\n\r\n   \r\nend";
+
+		var markdown = new StreamedMarkdown();
+		StreamedMarkdownBlockKind? heldKind = null;
+		string held = string.Empty;
+		int closed = 0;
+
+		for (int index = 0; index < Text.Length; index += chunkSize)
+		{
+			markdown.Append(Text.Substring(index, Math.Min(chunkSize, Text.Length - index)));
+
+			StreamedMarkdownBlock? open = markdown.OpenBlock;
+			string text = open?.Text ?? string.Empty;
+
+			Assert.AreEqual(open?.Kind, markdown.OpenBlockKind);
+			Assert.AreEqual(text.Length, markdown.OpenBlockLength);
+
+			foreach (int start in new[] { 0, 1, text.Length / 2, text.Length, text.Length + 1 })
+				Assert.AreEqual(start < text.Length ? text[start..] : string.Empty, markdown.ReadOpenBlock(start), $"from {start} of '{text}'");
+
+			if (heldKind == StreamedMarkdownBlockKind.Code && open?.Kind == StreamedMarkdownBlockKind.Code && markdown.ClosedBlocks.Count == closed)
+				Assert.StartsWith(held, text, StringComparison.Ordinal);
+
+			heldKind = open?.Kind;
+			held = text;
+			closed = markdown.ClosedBlocks.Count;
+		}
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => markdown.ReadOpenBlock(-1));
+	}
+
+	[TestMethod]
+	public void ReadOpenBlock_FromTheLengthOfAnEarlierRead_ReturnsWhatAnOpenCodeBlockGainedSince()
+	{
+		var markdown = new StreamedMarkdown();
+
+		markdown.Append("```\n");
+
+		for (int line = 0; line < 20_000; line++)
+			markdown.Append($"line {line}\n");
+
+		int length = markdown.OpenBlockLength;
+
+		Assert.AreEqual(markdown.OpenBlock!.Text.Length, length);
+		Assert.AreEqual(string.Empty, markdown.ReadOpenBlock(length));
+
+		markdown.Append("tail");
+
+		Assert.AreEqual("\ntail", markdown.ReadOpenBlock(length), "The line terminator that the earlier read left out comes with the next text.");
+		Assert.AreEqual(markdown.OpenBlock.Text[length..], markdown.ReadOpenBlock(length));
+	}
+
+	[TestMethod]
 	public void Complete_AnUnterminatedFence_ClosesTheCodeBlockAsItIs()
 	{
 		var markdown = new StreamedMarkdown();

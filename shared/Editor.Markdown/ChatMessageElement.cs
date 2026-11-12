@@ -8,12 +8,14 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using Element = Avalonia.Controls.Control;
+using Run = Avalonia.Controls.Documents.Run;
 #else
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Element = System.Windows.FrameworkElement;
+using Run = System.Windows.Documents.Run;
 #endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
@@ -30,12 +32,17 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// <remarks>
 /// The list creates the element for a message when the message scrolls into view and drops it when it scrolls away, so the element builds
 /// its children from the message when it joins the view and clears them when it leaves. While it is in view, the transcript view tells it to refresh
-/// after a change: it renders each block that closed since the last refresh once, and the block that still grows again.
+/// after a change: it renders each block that closed since the last refresh once, and the block that still grows again. A code block that grows
+/// is not rendered again: the element adds the text that arrived to the text it shows.
 /// </remarks>
 internal sealed class ChatMessageElement : Border
 {
+	// A run of the open code block grows until it holds this many characters, so adding text copies a bounded run and the runs stay few.
+	private const int MaxRunLength = 8192;
+
 	private readonly StackPanel _content = new() { Orientation = Orientation.Vertical };
 	private readonly List<(Button Button, string Name)> _buttons = [];
+	private readonly List<Run> _openCodeRuns = [];
 
 	private ChatTranscriptView? _owner;
 	private ChatMessage? _message;
@@ -50,6 +57,12 @@ internal sealed class ChatMessageElement : Border
 	private Element? _openElement;
 	private StreamedMarkdownBlock? _openRendered;
 	private int _closedRendered;
+
+	// The open code block: its text, how many characters the runs hold together, and how many the last run holds.
+	private TextBlock? _openCode;
+
+	private int _openCodeLength;
+	private int _lastRunLength;
 
 	private string? _toolSignature;
 	private string? _headerSignature;
@@ -83,6 +96,9 @@ internal sealed class ChatMessageElement : Border
 	/// </summary>
 	internal IReadOnlyList<(Button Button, string Name)> Buttons => _buttons;
 
+	/// <summary>The code that the open code block shows now, or an empty string when none does.</summary>
+	internal string OpenCodeText => string.Concat(_openCodeRuns.Select(run => run.Text));
+
 	// A border has no automation peer, so a screen reader could not reach the buttons of the message that it holds.
 #if AVALONIAEDIT
 	protected override AutomationPeer OnCreateAutomationPeer() => new ControlAutomationPeer(this);
@@ -107,6 +123,9 @@ internal sealed class ChatMessageElement : Border
 		_openElement = null;
 		_openRendered = null;
 		_closedRendered = 0;
+
+		ForgetOpenCode();
+
 		_toolSignature = null;
 		_headerSignature = null;
 
@@ -279,8 +298,16 @@ internal sealed class ChatMessageElement : Border
 	private void RefreshBlocks()
 	{
 		StreamedMarkdown markdown = Message.Markdown;
-		StreamedMarkdownBlock? open = markdown.OpenBlock;
 		bool hasNewBlocks = _closedRendered < markdown.ClosedBlocks.Count;
+
+		// The text of an open code block only grows at its end, so the element adds what arrived and the view hands the layout the new text alone.
+		if (!hasNewBlocks && _openCode is not null && markdown.OpenBlockKind == StreamedMarkdownBlockKind.Code && markdown.OpenBlockLength >= _openCodeLength)
+		{
+			ShowOpenCode(markdown.ReadOpenBlock(_openCodeLength));
+			return;
+		}
+
+		StreamedMarkdownBlock? open = markdown.OpenBlock;
 
 		// Everything the open block showed is replaced, so the block is rendered again only when its text changed or it closed.
 		if (!hasNewBlocks && open == _openRendered)
@@ -291,6 +318,8 @@ internal sealed class ChatMessageElement : Border
 			Blocks.Children.Remove(_openElement);
 			_openElement = null;
 		}
+
+		ForgetOpenCode();
 
 		for (; _closedRendered < markdown.ClosedBlocks.Count; _closedRendered++)
 			Blocks.Children.Add(CreateClosedBlock(markdown.ClosedBlocks[_closedRendered]));
@@ -330,21 +359,62 @@ internal sealed class ChatMessageElement : Border
 
 		MarkdownThemeResources resources = Owner.ThemeResources;
 
+		_openCode = new TextBlock
+		{
+			Foreground = resources.Foreground,
+			FontFamily = resources.CodeFontFamily,
+			FontSize = Owner.MarkdownTheme.BodyFontSize,
+			TextWrapping = TextWrapping.NoWrap,
+		};
+
+		ShowOpenCode(block.Text);
+
 		return new Border
 		{
 			Background = resources.CodeBackground,
 			Margin = new Thickness(left: 0.0, top: 4.0, right: 0.0, bottom: 4.0),
 			Padding = new Thickness(6.0),
-
-			Child = new TextBlock
-			{
-				Text = block.Text,
-				Foreground = resources.Foreground,
-				FontFamily = resources.CodeFontFamily,
-				FontSize = Owner.MarkdownTheme.BodyFontSize,
-				TextWrapping = TextWrapping.NoWrap,
-			},
+			Child = _openCode,
 		};
+	}
+
+	// Adds text to the end of the open code block. The last run takes it while the run is short, and a run of its own holds what does not fit.
+	private void ShowOpenCode(string text)
+	{
+		if (_openCode is null || text.Length == 0)
+			return;
+
+		Owner.CountOpenCode(text.Length);
+
+		if (_openCodeRuns.Count > 0 && _lastRunLength + text.Length <= MaxRunLength)
+		{
+			_openCodeRuns[^1].Text += text;
+			_lastRunLength += text.Length;
+		}
+		else
+		{
+			var run = new Run(text);
+
+			_openCodeRuns.Add(run);
+			_lastRunLength = text.Length;
+
+#if AVALONIAEDIT
+			(_openCode.Inlines ??= []).Add(run);
+#else
+			_openCode.Inlines.Add(run);
+#endif
+		}
+
+		_openCodeLength += text.Length;
+	}
+
+	private void ForgetOpenCode()
+	{
+		_openCode = null;
+		_openCodeLength = 0;
+		_lastRunLength = 0;
+
+		_openCodeRuns.Clear();
 	}
 
 	private StackPanel CreateCodeActions(ChatCodeBlock codeBlock)

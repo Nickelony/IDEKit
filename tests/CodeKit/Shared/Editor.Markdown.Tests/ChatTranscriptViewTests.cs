@@ -120,6 +120,42 @@ public sealed class ChatTranscriptViewTests
 	}
 
 	[TestMethod]
+	public void Streaming_AFenceThatNeverCloses_HandsTheLayoutEachCharacterOfTheCodeOnce_AndShowsTheWholeCode()
+	{
+		var transcript = new ChatTranscript();
+		ChatMessage answer = transcript.BeginAnswer();
+
+		(ChatTranscriptView view, HostWindow window) = Show(transcript);
+		using HostWindow _ = window;
+
+		transcript.Append(answer, "Here is the file:\n\n```lua\n");
+		view.FlushPendingUpdates();
+
+		for (int line = 0; line < 3_000; line++)
+		{
+			transcript.Append(answer, line % 7 == 6 ? $"\n  print({line}) -- indented\n\n" : $"print({line})\n");
+			view.FlushPendingUpdates();
+		}
+
+		transcript.Append(answer, "tail");
+		view.FlushPendingUpdates();
+
+		string code = answer.Markdown.OpenBlock!.Text;
+
+		Assert.AreEqual(StreamedMarkdownBlockKind.Code, answer.Markdown.OpenBlock.Kind);
+		Assert.AreEqual(1, view.ClosedBlockRenderCount, "Only the paragraph before the fence is closed.");
+		Assert.AreEqual(1, view.OpenBlockRenderCount, "The element of the open block is built once, and the text that arrives is added to it.");
+		Assert.AreEqual(code.Length, view.OpenCodeCharacterCount, "Each character of the code reached the layout once.");
+		Assert.AreEqual(code, view.RealizedElements[answer].OpenCodeText, "The block shows the whole code, as the copy of the block has it.");
+
+		transcript.Complete(answer);
+		Settle(window);
+
+		Assert.AreEqual(2, view.ClosedBlockRenderCount, "The closed code block replaces the open one.");
+		Assert.AreEqual(1, view.OpenBlockRenderCount);
+	}
+
+	[TestMethod]
 	public void CodeBlock_TheButtonsOfAClosedBlock_CallTheHooksWithTheCode()
 	{
 		List<string> calls = [];
