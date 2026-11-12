@@ -101,14 +101,14 @@ public sealed class InlineReviewPresenterTests
 	}
 
 	[TestMethod]
-	public void RejectHunkAsync_OnAnAppliedChange_GivesTheEditorTheEarlierLines_AndTheMarksFollow()
+	public void RejectingAHunk_OnAnAppliedChange_GivesTheEditorTheEarlierLines_AndTheMarksFollow()
 	{
 		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
 		DiffHunk first = host.Session.Documents[0].Diff.Hunks[0];
 
-		Assert.AreEqual(ChangeReviewOutcome.Completed, Await(presenter.RejectHunkAsync(first)).Outcome);
+		Assert.AreEqual(ChangeReviewOutcome.Completed, Await(host.Session.RejectHunkAsync(host.Uri, first)).Outcome);
 		TestHost.PumpDispatcher(host.Editor.Dispatcher, DispatcherPriority.Background);
 
 		Assert.AreEqual("one\ntwo\nthree\nfour\nfive\nsix\nseven\nEIGHT\n", host.Editor.Document.Text);
@@ -123,7 +123,7 @@ public sealed class InlineReviewPresenterTests
 	}
 
 	[TestMethod]
-	public void AcceptHunkAsync_OnAnAppliedChange_KeepsTheTextAndDropsTheMarksOfThatHunk_AndTheLastOneRaisesResolved()
+	public void AcceptingAHunk_OnAnAppliedChange_KeepsTheTextAndDropsTheMarksOfThatHunk_AndTheLastOneRaisesResolved()
 	{
 		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
@@ -132,14 +132,14 @@ public sealed class InlineReviewPresenterTests
 
 		presenter.Resolved += (_, _) => resolved++;
 
-		Await(presenter.AcceptHunkAsync(host.Session.Documents[0].Diff.Hunks[0]));
+		Await(host.Session.AcceptHunkAsync(host.Uri, host.Session.Documents[0].Diff.Hunks[0]));
 		TestHost.PumpDispatcher(host.Editor.Dispatcher, DispatcherPriority.Background);
 
 		Assert.AreEqual(After, host.Editor.Document.Text);
 		Assert.AreEqual(1, host.Highlights.Highlights.LineSpans.Count);
 		Assert.AreEqual(0, resolved);
 
-		Await(presenter.AcceptHunkAsync(host.Session.Documents[0].Diff.Hunks[0]));
+		Await(host.Session.AcceptHunkAsync(host.Uri, host.Session.Documents[0].Diff.Hunks[0]));
 		TestHost.PumpDispatcher(host.Editor.Dispatcher, DispatcherPriority.Background);
 
 		Assert.IsEmpty(host.Highlights.Highlights.LineSpans);
@@ -148,12 +148,12 @@ public sealed class InlineReviewPresenterTests
 	}
 
 	[TestMethod]
-	public void AcceptHunkAsync_OnAProposal_ReplacesTheLinesInTheEditorInOneUndoStep()
+	public void AcceptingAHunk_OnAProposal_ReplacesTheLinesInTheEditorInOneUndoStep()
 	{
 		using PresenterHost host = PresenterHost.Create(applied: false, TestContext.CancellationToken);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
-		Await(presenter.AcceptHunkAsync(host.Session.Documents[0].Diff.Hunks[0]));
+		Await(host.Session.AcceptHunkAsync(host.Uri, host.Session.Documents[0].Diff.Hunks[0]));
 		TestHost.PumpDispatcher(host.Editor.Dispatcher, DispatcherPriority.Background);
 
 		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\nsix\nseven\neight\n", host.Editor.Document.Text);
@@ -180,6 +180,46 @@ public sealed class InlineReviewPresenterTests
 		Assert.HasCount(2, host.Highlights.Highlights.LineSpans);
 		Assert.AreEqual(Before + "typed\n", host.Session.Documents[0].BeforeText, "The typed line is on both sides, so no hunk reverts it.");
 		Assert.AreEqual(After + "typed\n", host.Session.Documents[0].AfterText);
+	}
+
+	[TestMethod]
+	public void TypingInTheEditor_WithAViewThatPublishesOnRequest_ShowsTheMarksAgainOnceTypingPauses()
+	{
+		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+
+		host.Editor.Document.Insert(host.Editor.Document.TextLength, "typed\n");
+
+		Assert.IsEmpty(host.Highlights.Highlights.LineSpans, "The marks are hidden while the editor holds text the session has not diffed.");
+
+		// The view never publishes on its own, so the presenter has the session look at the document.
+		PumpUntil(() => host.Highlights.Highlights.LineSpans.Count == 2);
+
+		Assert.AreEqual(Before + "typed\n", host.Session.Documents[0].BeforeText);
+		Assert.HasCount(2, host.Blocks.Blocks);
+	}
+
+	[TestMethod]
+	public void ARenamedDocument_KeepsTheMarksOfThePresenter_AndTheIconsStillDecide()
+	{
+		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+
+		DocumentUri renamed = host.Rename("renamed.txt");
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, Await(host.Session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+		TestHost.PumpDispatcher(host.Editor.Dispatcher, DispatcherPriority.Background);
+
+		Assert.IsTrue(host.Session.TryGetDocument(renamed, out _), "The session lists the document under its new URI.");
+		Assert.HasCount(2, host.Highlights.Highlights.LineSpans);
+		Assert.HasCount(2, host.Blocks.Blocks);
+
+		DiffHunk first = host.Session.Documents[0].Diff.Hunks[0];
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, Await(host.Session.RejectHunkAsync(renamed, first)).Outcome);
+		TestHost.PumpDispatcher(host.Editor.Dispatcher, DispatcherPriority.Background);
+
+		Assert.AreEqual(new LineSpan(7, 1), Assert.ContainsSingle(host.Highlights.Highlights.LineSpans).Lines, "The presenter follows the decision under the new URI.");
 	}
 
 	[TestMethod]
@@ -218,7 +258,7 @@ public sealed class InlineReviewPresenterTests
 
 		Assert.HasCount(2, otherEditor.TextArea.TextView.BackgroundRenderers.OfType<DiffHighlightRenderer>().Single().Highlights.LineSpans);
 
-		Await(first.AcceptHunkAsync(host.Session.Documents[0].Diff.Hunks[0]));
+		Await(host.Session.AcceptHunkAsync(host.Uri, host.Session.Documents[0].Diff.Hunks[0]));
 
 		TestHost.PumpDispatcher(host.Editor.Dispatcher, DispatcherPriority.Background);
 		TestHost.PumpDispatcher(otherEditor.Dispatcher, DispatcherPriority.Background);
@@ -300,6 +340,18 @@ public sealed class InlineReviewPresenterTests
 		task.GetAwaiter().GetResult();
 	}
 
+	private static void PumpUntil(Func<bool> condition)
+	{
+		DateTime deadline = DateTime.UtcNow.AddSeconds(10);
+
+		while (!condition())
+		{
+			Assert.IsLessThan(deadline, DateTime.UtcNow, "The condition did not hold in time.");
+			Pump();
+			Thread.Sleep(5);
+		}
+	}
+
 	private static void Pump() =>
 #if AVALONIAEDIT
 		TestHost.PumpDispatcher(Dispatcher.UIThread, DispatcherPriority.Background);
@@ -360,6 +412,22 @@ public sealed class InlineReviewPresenterTests
 			}
 
 			return host;
+		}
+
+		// Renames the file of the document through the coordinator, so the store gives the document its new URI.
+		internal DocumentUri Rename(string newName)
+		{
+			Assert.IsTrue(_store.TryGetSnapshot(Uri, out DocumentSnapshot? current));
+
+			string newPath = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Path)!, newName);
+
+			DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = Await(
+				Coordinator.RenameAsync(new DocumentRenameRequest(current.Identity, current.OnDiskStamp, newPath))
+			);
+
+			Assert.AreEqual(DocumentRenameOutcome.Renamed, renamed.StoreResult.Outcome);
+
+			return TestDocumentUris.Of(newPath);
 		}
 
 		// Changes the document through the coordinator, so the editor follows, as the reload of an outside write does.

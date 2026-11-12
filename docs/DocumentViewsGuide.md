@@ -838,10 +838,13 @@ presenter.Resolved += (_, _) => review.Dispose(); // every hunk is decided
   and shows the removed lines in the block. A proposal leaves the lines it would replace in the editor and shows the
   proposed lines in the block after them, or below the last line when nothing follows.
 - **A gutter offers an accept icon and a reject icon at the first line of each hunk.** A click runs
-  `AcceptHunkAsync` or `RejectHunkAsync`, so the document changes in one undo step of every view, and
-  `ReviewActionCompleted` reports how the action ended.
+  `AcceptHunkAsync` or `RejectHunkAsync` of the session, so the document changes in one undo step of every view, and
+  `ReviewActionCompleted` reports how the action ended. A host that decides without a click calls the session.
 - **Typing hides the marks until the session diffs the new text.** A mark names a line number, so the presenter clears
-  every mark at the first edit and draws the hunks again when the session answers `Rebased`.
+  every mark at the first edit. Once typing pauses, it asks the session to look at the document, which publishes the
+  edit of a view that publishes only on request, and it draws the hunks again when the session answers `Rebased`.
+- **A rename keeps the marks.** The presenter finds its document again with `ChangeReviewSession.TryGetCurrent`, which
+  matches the `DocumentKey` that a rename keeps, so the marks stay once the session names the document by its new URI.
 - **A second editor of the document needs a presenter of its own.** Every presenter follows
   `ChangeReviewSession.DocumentsChanged`, so a decision made through one editor updates the marks of the others.
 - **Accept all and reject all belong to the session.** `AcceptAllAsync` and `RejectAllAsync` settle every document of

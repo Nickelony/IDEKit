@@ -65,8 +65,15 @@ internal sealed class SampleReviews : IDisposable
 	}
 
 	/// <summary>The review of an outside write to a file, or <see langword="null"/> when none is under way.</summary>
-	internal SampleOutsideReview? FindOutsideReview(string path) =>
-		_outsideReviews.GetValueOrDefault(SampleDocuments.UriOf(path));
+	/// <remarks>
+	/// A review is kept under the URI the document had when the write came, and a rename gives the document another one, so the lookup asks
+	/// each review whether it holds the document now.
+	/// </remarks>
+	internal SampleOutsideReview? FindOutsideReview(string path)
+	{
+		DocumentUri documentUri = SampleDocuments.UriOf(path);
+		return _outsideReviews.Values.FirstOrDefault(review => review?.HoldsDocument(documentUri) == true);
+	}
 
 	public void Dispose()
 	{
@@ -138,8 +145,8 @@ internal sealed class SampleReviews : IDisposable
 	{
 		string name = Path.GetFileName(SampleDocuments.PathOf(e.DocumentUri));
 
-		// The key is taken before the first await, so a second write that arrives meanwhile starts nothing.
-		if (!_outsideReviews.TryAdd(e.DocumentUri, null))
+		// A second write extends the review that exists, and the key is taken before the first await so a write that arrives meanwhile starts nothing.
+		if (FindOutsideReview(SampleDocuments.PathOf(e.DocumentUri)) is not null || !_outsideReviews.TryAdd(e.DocumentUri, null))
 			return;
 
 		ChangeReviewSession session;

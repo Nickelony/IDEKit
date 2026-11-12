@@ -4,10 +4,10 @@ using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextDiff;
 #if AVALONIAEDIT
 using Avalonia.Media;
-using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 
@@ -16,6 +16,7 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
@@ -30,10 +31,11 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// the editor holds the lines the change would replace, and the block shows the lines it would add after them.
 /// </para>
 /// <para>
-/// Accepting or rejecting a hunk runs through the session, so the document changes in one undo step of every view and the presenter shows
-/// the hunks that remain. A typed or undone edit hides the marks until the session diffs the new text, and a second presenter over another editor
-/// of the same document follows the session too. The presenter belongs to the thread that owns the editor. The host disposes the presenter
-/// before the editor and the session.
+/// Accepting or rejecting a hunk runs through the session, so the document changes in one undo step of every view
+/// and the presenter shows the hunks that remain. A typed or undone edit hides the marks, and the presenter asks the session to diff the new
+/// text once typing pauses, which publishes the edit of a view that publishes only on request. The presenter finds its document again by the identity
+/// that a rename keeps, so the marks stay when the document is renamed. A second presenter over another editor of the same document follows
+/// the session too. The presenter belongs to the thread that owns the editor. The host disposes the presenter before the editor and the session.
 /// </para>
 /// </remarks>
 public sealed class InlineReviewPresenter : IDisposable
@@ -41,9 +43,13 @@ public sealed class InlineReviewPresenter : IDisposable
 	private const string AcceptIconData = "M 1,5 L 4,8 L 9,1.5 L 7.8,0.6 L 3.9,5.9 L 2.1,4 Z";
 	private const string RejectIconData = "M 1.5,0.5 L 5,4 L 8.5,0.5 L 9.5,1.5 L 6,5 L 9.5,8.5 L 8.5,9.5 L 5,6 L 1.5,9.5 L 0.5,8.5 L 4,5 L 0.5,1.5 Z";
 
+	// How long typing pauses before the presenter has the session diff the new text.
+	private static readonly TimeSpan s_refreshDelay = TimeSpan.FromMilliseconds(300);
+
 	private readonly TextEditor _editor;
+	private readonly UiDispatcher _dispatcher;
 	private readonly ChangeReviewSession _session;
-	private readonly DocumentUri _documentUri;
+	private readonly ChangeReviewDocument _reviewed;
 	private readonly bool _isApplied;
 	private readonly DiffHighlightRenderer _highlights;
 
@@ -53,6 +59,10 @@ public sealed class InlineReviewPresenter : IDisposable
 	private readonly ReviewBlockGenerator _blocks;
 
 	private DiffTheme _theme = DiffTheme.Default;
+
+	// The diff the marks show, which a click on a mark must still find in the session.
+	private DiffResult? _shownDiff;
+	private IDisposable? _refreshTimer;
 
 	private bool _hadHunks;
 	private bool _isDisposed;
@@ -73,8 +83,9 @@ public sealed class InlineReviewPresenter : IDisposable
 			throw new ArgumentException($"The review does not hold {documentUri}.", nameof(documentUri));
 
 		_editor = editor;
+		_dispatcher = UiDispatcher.From(editor.Dispatcher);
 		_session = session;
-		_documentUri = documentUri;
+		_reviewed = document;
 		_isApplied = document.IsApplied;
 
 		TextView textView = editor.TextArea.TextView;
@@ -83,8 +94,8 @@ public sealed class InlineReviewPresenter : IDisposable
 		Func<DiffHunk, LineSpan> heldLines = _isApplied ? static hunk => hunk.Modified : static hunk => hunk.Original;
 
 		_highlights = new DiffHighlightRenderer(textView);
-		_acceptMargin = new DiffHunkMargin(Geometry.Parse(AcceptIconData), heldLines, hunk => _ = ReportAsync(AcceptHunkAsync(hunk)));
-		_rejectMargin = new DiffHunkMargin(Geometry.Parse(RejectIconData), heldLines, hunk => _ = ReportAsync(RejectHunkAsync(hunk)));
+		_acceptMargin = new DiffHunkMargin(Geometry.Parse(AcceptIconData), heldLines, hunk => _ = DecideAsync(hunk, accept: true));
+		_rejectMargin = new DiffHunkMargin(Geometry.Parse(RejectIconData), heldLines, hunk => _ = DecideAsync(hunk, accept: false));
 		_blocks = new ReviewBlockGenerator(editor);
 
 		textView.BackgroundRenderers.Add(_highlights);
@@ -119,20 +130,6 @@ public sealed class InlineReviewPresenter : IDisposable
 		}
 	}
 
-	/// <summary>Accepts one pending hunk of the document, so the document holds its lines of the after text.</summary>
-	/// <param name="hunk">A pending hunk of <see cref="ChangeReviewDocument.Diff"/>.</param>
-	/// <returns>How the action ended.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="hunk"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
-	public Task<ChangeReviewResult> AcceptHunkAsync(DiffHunk hunk) => _session.AcceptHunkAsync(_documentUri, hunk);
-
-	/// <summary>Rejects one pending hunk of the document, so the document holds its lines of the before text.</summary>
-	/// <param name="hunk">A pending hunk of <see cref="ChangeReviewDocument.Diff"/>.</param>
-	/// <returns>How the action ended.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="hunk"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
-	public Task<ChangeReviewResult> RejectHunkAsync(DiffHunk hunk) => _session.RejectHunkAsync(_documentUri, hunk);
-
 	/// <summary>Removes the marks from the editor and stops following the session.</summary>
 	public void Dispose()
 	{
@@ -140,6 +137,9 @@ public sealed class InlineReviewPresenter : IDisposable
 			return;
 
 		_isDisposed = true;
+
+		_refreshTimer?.Dispose();
+		_refreshTimer = null;
 
 		_session.DocumentsChanged -= HandleDocumentsChanged;
 		_session.ReviewedDocumentChanged -= HandleReviewedDocumentChanged;
@@ -180,13 +180,15 @@ public sealed class InlineReviewPresenter : IDisposable
 		if (_isDisposed)
 			return;
 
-		if (!_session.TryGetDocument(_documentUri, out ChangeReviewDocument? document) || !HoldsText(document.CurrentText))
+		if (FindDocument() is not { } document || !HoldsText(document.CurrentText))
 		{
 			Clear();
 			return;
 		}
 
 		DiffResult diff = document.Diff;
+
+		_shownDiff = diff;
 		DiffHighlightMap lines = _isApplied ? DiffHighlightMap.ForModified(diff) : DiffHighlightMap.ForOriginal(diff);
 
 		// An empty run marks where the other side has lines, which the block shows in full.
@@ -208,6 +210,8 @@ public sealed class InlineReviewPresenter : IDisposable
 
 	private void Clear()
 	{
+		_shownDiff = null;
+
 		_highlights.Highlights = DiffHighlightMap.Empty;
 
 		_acceptMargin.SetHunks([]);
@@ -247,14 +251,34 @@ public sealed class InlineReviewPresenter : IDisposable
 		return blocks;
 	}
 
+	// The review names the document by its current URI, which a rename changes, so the presenter finds it again from the state it started with.
+	private ChangeReviewDocument? FindDocument() => _session.TryGetCurrent(_reviewed, out ChangeReviewDocument? current) ? current : null;
+
 	// Awaits on the thread of the editor, which reports the result of a click.
-	private async Task ReportAsync(Task<ChangeReviewResult> action)
+	private async Task DecideAsync(DiffHunk hunk, bool accept)
 	{
 		ChangeReviewResult result;
 
 		try
 		{
-			result = await action.ConfigureAwait(true);
+			// The marks name hunks of the diff on show. A click that finds another diff in the session decides nothing, and the marks are drawn again.
+			if (FindDocument() is not { } document)
+			{
+				result = new ChangeReviewResult(ChangeReviewOutcome.UnknownDocument);
+			}
+			else if (!ReferenceEquals(document.Diff, _shownDiff))
+			{
+				Update();
+				result = new ChangeReviewResult(ChangeReviewOutcome.UnknownHunk, document.DocumentUri);
+			}
+			else
+			{
+				Task<ChangeReviewResult> action = accept
+					? _session.AcceptHunkAsync(document.DocumentUri, hunk)
+					: _session.RejectHunkAsync(document.DocumentUri, hunk);
+
+				result = await action.ConfigureAwait(true);
+			}
 		}
 		catch (ObjectDisposedException)
 		{
@@ -263,7 +287,7 @@ public sealed class InlineReviewPresenter : IDisposable
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{
-			result = new ChangeReviewResult(ChangeReviewOutcome.Failed, _documentUri);
+			result = new ChangeReviewResult(ChangeReviewOutcome.Failed, FindDocument()?.DocumentUri);
 		}
 
 		ReviewActionCompleted?.Invoke(this, new ReviewActionCompletedEventArgs(result));
@@ -281,24 +305,29 @@ public sealed class InlineReviewPresenter : IDisposable
 		}
 	}
 
+	// A view that publishes only on request never reports the typing to the store, so the presenter has the session look at the document once
+	// typing pauses. A view that publishes on its own makes the refresh find nothing to do.
+	private void ScheduleRefresh()
+	{
+		_refreshTimer?.Dispose();
+		_refreshTimer = _dispatcher.Schedule(s_refreshDelay, () => _ = RefreshAsync());
+	}
+
 	private void RunOnEditorThread(Action action)
 	{
-#if AVALONIAEDIT
-		if (Dispatcher.UIThread.CheckAccess())
+		if (_dispatcher.CheckAccess())
 			action();
 		else
-			Dispatcher.UIThread.Post(action);
-#else
-		if (_editor.Dispatcher.CheckAccess())
-			action();
-		else
-			_editor.Dispatcher.BeginInvoke(action);
-#endif
+			_dispatcher.Post(action);
 	}
 
 	private void HandleDocumentsChanged(object? sender, EventArgs e) => RunOnEditorThread(Update);
 
 	private void HandleReviewedDocumentChanged(object? sender, ReviewedDocumentChangedEventArgs e) => _ = RefreshAsync();
 
-	private void HandleTextChanged(object? sender, EventArgs e) => Update();
+	private void HandleTextChanged(object? sender, EventArgs e)
+	{
+		Update();
+		ScheduleRefresh();
+	}
 }

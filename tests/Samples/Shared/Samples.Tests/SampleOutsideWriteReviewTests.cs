@@ -2,13 +2,11 @@ using System.IO;
 using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.Toolkit.Commands;
 #if AVALONIAEDIT
-using Nickelony.CodeKit.Documents.Views.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
-using Nickelony.CodeKit.Documents.Views.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
 
 namespace Nickelony.Samples.Wpf.Tests;
@@ -53,8 +51,9 @@ public sealed class SampleOutsideWriteReviewTests
 				Assert.IsFalse(pane.View.IsDirty);
 				Assert.HasCount(2, pane.Editor.TextArea.LeftMargins.OfType<DiffHunkMargin>(), "The tab has an icon to keep and an icon to undo.");
 
-				InlineReviewPresenter presenter = review.PresenterOf(pane) ?? throw new AssertFailedException("The tab has no presenter.");
-				ChangeReviewResult result = await presenter.RejectHunkAsync(document.Diff.Hunks[0]);
+				Assert.IsNotNull(review.PresenterOf(pane), "The tab has no presenter.");
+
+				ChangeReviewResult result = await review.Session.RejectHunkAsync(document.DocumentUri, document.Diff.Hunks[0]);
 
 				Assert.AreEqual(ChangeReviewOutcome.Completed, result.Outcome);
 				Assert.AreEqual(before, pane.Editor.Text);

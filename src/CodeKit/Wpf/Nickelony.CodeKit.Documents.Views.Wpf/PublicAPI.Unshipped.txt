@@ -13,11 +13,9 @@ Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Session.get -> Nickelony
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Session.set -> void
 
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter
-Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.AcceptHunkAsync(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult!>!
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.ReviewActionCompleted -> System.EventHandler<Nickelony.CodeKit.Documents.Views.Wpf.ReviewActionCompletedEventArgs!>?
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.Dispose() -> void
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.InlineReviewPresenter(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession! session, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
-Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.RejectHunkAsync(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult!>!
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.Resolved -> System.EventHandler?
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.Theme.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme!
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.Theme.set -> void

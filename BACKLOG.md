@@ -593,16 +593,6 @@ closed block shows the whole code.
 Done when a stream of an unclosed fence costs the view time linear in its length, covered by a test that counts the characters
 the view hands to the layout, and a cap on the shown tail is an option whose default shows all the code.
 
-### EDITOR-161 - Follow a rename in the inline review presenter
-**P3 · feature · trigger-gated**
-
-`InlineReviewPresenter` keeps the URI it was built with. `ChangeReviewSession` follows a rename of a reviewed document and lists
-it under the new URI, so the presenter then finds no document and clears its marks while the session and the panel carry on.
-Identify the document by its key, for example with a `DocumentKey` on `ChangeReviewDocument`, so that the presenter finds it
-again after a rename.
-
-Done when a rename of the document keeps the marks of a presenter over its editor, covered by a presenter test on both engines.
-
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### INTEL-7 - Collection snapshot allocation policy

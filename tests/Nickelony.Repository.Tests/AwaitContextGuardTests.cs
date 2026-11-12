@@ -79,7 +79,7 @@ public sealed partial class AwaitContextGuardTests
 		),
 
 		(
-			"shared/Editor.Documents.Views/InlineReviewPresenter.cs: InlineReviewPresenter.ReportAsync",
+			"shared/Editor.Documents.Views/InlineReviewPresenter.cs: InlineReviewPresenter.DecideAsync",
 			"The presenter belongs to the thread of the editor, which a shared home compiles for both bindings, and it raises the completion of a click on that thread after the await."
 		)
 	);
