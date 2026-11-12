@@ -220,6 +220,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 				["prepareSupport"] = true,
 				["prepareSupportDefaultBehavior"] = 1,
 			},
+
 			["formatting"] = new JsonObject { ["dynamicRegistration"] = false },
 			["rangeFormatting"] = new JsonObject { ["dynamicRegistration"] = false },
 			["onTypeFormatting"] = new JsonObject { ["dynamicRegistration"] = false },
