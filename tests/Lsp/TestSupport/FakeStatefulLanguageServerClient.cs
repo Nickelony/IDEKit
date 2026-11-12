@@ -172,6 +172,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public bool SupportsFormatting { get; set; } = true;
 	public bool SupportsHover { get; set; } = true;
 	public bool SupportsDefinition { get; set; } = true;
+	public bool SupportsTypeDefinition { get; set; }
+	public bool SupportsCallHierarchy { get; set; }
 	public bool SupportsSignatureHelp { get; set; } = true;
 	public bool SupportsFoldingRanges { get; set; } = true;
 	public bool SupportsSemanticTokensFull { get; set; } = true;
@@ -206,6 +208,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 				SupportsFormatting = SupportsFormatting,
 				SupportsHover = SupportsHover,
 				SupportsDefinition = SupportsDefinition,
+				SupportsTypeDefinition = SupportsTypeDefinition,
+				SupportsCallHierarchy = SupportsCallHierarchy,
 				SupportsSignatureHelp = SupportsSignatureHelp,
 				SupportsFoldingRanges = SupportsFoldingRanges,
 				SupportsSemanticTokensFull = SupportsSemanticTokensFull,

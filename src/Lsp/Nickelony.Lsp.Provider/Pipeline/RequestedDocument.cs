@@ -33,6 +33,13 @@ public sealed class RequestedDocument
 	/// </remarks>
 	public DocumentUri DocumentUri { get; }
 
+	/// <summary>Converts the positions of a response whose locations can lie in any document to the host's line numbering.</summary>
+	/// <param name="trackedPositions">Converts the positions of every other document, over the text the provider tracks for it.</param>
+	/// <param name="comparer">Tells whether a location names this document.</param>
+	/// <returns>The cache that converts the ranges of one response, which is not safe for concurrent use.</returns>
+	internal ServerLineMapCache BeginLocationPositions(ServerPositionMapper trackedPositions, DocumentUriComparer comparer) =>
+		trackedPositions.Begin(DocumentUri, _documentText, comparer);
+
 	/// <summary>The line map of the document text, counted the way the server counts lines.</summary>
 	public TextLineMap LineMap => _lineMap ??= TextLineMap.Build(_documentText, _lineTerminators);
 

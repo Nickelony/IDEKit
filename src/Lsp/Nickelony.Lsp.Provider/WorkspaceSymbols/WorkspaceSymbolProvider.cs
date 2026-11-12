@@ -86,7 +86,8 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 			connectionGeneration,
 			logger: context.Logger,
 			authority: context.Options.FileUriAuthority,
-			maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
+			maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters,
+			positions: context.PositionMapper.Begin()
 		);
 	}
 
@@ -120,7 +121,8 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 						offer,
 						logger: context.Logger,
 						authority: context.Options.FileUriAuthority,
-						maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
+						maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters,
+						positions: context.PositionMapper.Begin()
 					)
 						is { Location.Range: not null } resolvedSymbol
 						? resolvedSymbol

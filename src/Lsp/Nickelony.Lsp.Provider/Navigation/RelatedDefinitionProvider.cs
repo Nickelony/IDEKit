@@ -81,7 +81,7 @@ internal sealed class RelatedDefinitionProvider(IDocumentRequestPipeline pipelin
 				parseResponse: (response, document) =>
 				[
 					.. DefinitionResponseParser
-						.ParseAll(response, context.Options.FileUriAuthority)
+						.ParseAll(response, context.Options.FileUriAuthority, document.BeginLocationPositions(context.PositionMapper, context.Options.DocumentIdentity.Comparer))
 						.Select(location =>
 							RequestedDocumentUriReplacer.Replace(location, document.DocumentUri, context.Options.DocumentIdentity.Comparer)
 						)

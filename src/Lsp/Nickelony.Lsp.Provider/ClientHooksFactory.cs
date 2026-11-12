@@ -53,7 +53,7 @@ internal static class ClientHooksFactory
 			TelemetryEvent = hooks.TelemetryEvent,
 
 			ShowDocument = hooks.ShowDocument is { } showDocument
-				? (parameters, cancellationToken) => ShowDocumentAsync(hook: showDocument, parameters, authority, cancellationToken)
+				? (parameters, cancellationToken) => ShowDocumentAsync(hook: showDocument, parameters, authority, positions, cancellationToken)
 				: null,
 
 			ApplyWorkspaceEdit = hooks.ApplyWorkspaceEdit is { } applyWorkspaceEdit
@@ -78,6 +78,7 @@ internal static class ClientHooksFactory
 		Func<ShowDocumentRequest, CancellationToken, Task<bool>> hook,
 		ShowDocumentParams parameters,
 		FileUriAuthorityPolicy authority,
+		ServerPositionMapper? positions,
 		CancellationToken cancellationToken
 	)
 	{
@@ -87,6 +88,10 @@ internal static class ClientHooksFactory
 		DocumentUri.TryParse(parameters.Uri, authority, out DocumentUri? document);
 
 		TextPositionRange? selection = ProtocolRangeConversion.TryGetTextPositionRange(parameters.Selection, out TextPositionRange range) ? range : null;
+
+		// The selection counts lines the way the server does, so it is converted over the text of the document when the provider tracks one.
+		if (selection is { } serverSelection && document is not null && positions is not null)
+			selection = positions.Begin().ToHost(document, serverSelection);
 
 		var request = new ShowDocumentRequest(
 			Uri: parameters.Uri,

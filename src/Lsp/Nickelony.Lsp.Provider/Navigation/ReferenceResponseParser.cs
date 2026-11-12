@@ -8,6 +8,9 @@ internal static class ReferenceResponseParser
 	/// <summary>Parses reference locations from an LSP references response.</summary>
 	/// <param name="response">The references response payload, or <see langword="null"/> when unavailable.</param>
 	/// <param name="authority">What a location URI with a remote authority becomes.</param>
+	/// <param name="positions">
+	/// Converts the ranges of the locations to the host's line numbering, or <see langword="null"/> to keep the server's positions.
+	/// </param>
 	/// <returns>The resolved reference locations, or an empty list when none are available.</returns>
 	/// <remarks>
 	/// Entries with an unresolvable URI or an unusable range are dropped individually; the remaining references stay usable,
@@ -16,7 +19,8 @@ internal static class ReferenceResponseParser
 	/// </remarks>
 	internal static IReadOnlyList<ReferenceLocation> Parse(
 		IReadOnlyList<LocationPayload>? response,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
+		ServerLineMapCache? positions = null
 	)
 	{
 		if (response is not { Count: > 0 })
@@ -36,7 +40,7 @@ internal static class ReferenceResponseParser
 				continue;
 			}
 
-			locations.Add(new ReferenceLocation(documentUri, range));
+			locations.Add(new ReferenceLocation(documentUri, positions?.ToHost(documentUri, range) ?? range));
 		}
 
 		return locations;

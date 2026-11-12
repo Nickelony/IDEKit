@@ -249,7 +249,9 @@ public sealed record LanguageServerProfile
 	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="LineTerminatorMode"/>.</exception>
 	/// <remarks>
 	/// A server that also ends a line at U+0085, U+2028 and U+2029 numbers the lines of a document differently from an editor
-	/// that does not, so the provider reads and writes the positions of that server in the mode named here.
+	/// that does not, so the provider counts the lines of the text it sends in the mode named here and converts the lines and positions
+	/// of each result back to the host's numbering over the text of the document they lie in. A position in a document whose text the provider
+	/// does not hold stays as the server sent it.
 	/// </remarks>
 	public LineTerminatorMode ServerLineTerminators
 	{

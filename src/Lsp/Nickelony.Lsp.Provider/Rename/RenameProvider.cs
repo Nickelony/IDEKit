@@ -111,6 +111,9 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 			return null;
 		}
 
-		return new RenamePreparation(range, response.Placeholder ?? request.DocumentText.Substring(offsetRange.Offset, offsetRange.Length));
+		// The offsets above index the text the server holds, and the host counts its lines by its own rule, so the range is converted.
+		TextPositionRange hostRange = document.Positions.Begin().ToHost(document.DocumentUri, range);
+
+		return new RenamePreparation(hostRange, response.Placeholder ?? request.DocumentText.Substring(offsetRange.Offset, offsetRange.Length));
 	}
 }

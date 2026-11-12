@@ -46,7 +46,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 			method: LspMethodNames.IncomingCalls,
 			send: LanguageServerClientExtensions.RequestIncomingCallsAsync,
 			supportsRequest: static client => client.NegotiatedCapabilities.SupportsCallHierarchy,
-			parse: static (parser, response) => parser.ParseIncoming(response),
+			parse: static (parser, _, response) => parser.ParseIncoming(response),
 			cancellationToken
 		);
 	}
@@ -59,7 +59,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 			method: LspMethodNames.OutgoingCalls,
 			send: LanguageServerClientExtensions.RequestOutgoingCallsAsync,
 			supportsRequest: static client => client.NegotiatedCapabilities.SupportsCallHierarchy,
-			parse: static (parser, response) => parser.ParseOutgoing(response),
+			parse: static (parser, item, response) => parser.ParseOutgoing(response, item.DocumentUri),
 			cancellationToken
 		);
 	}
@@ -72,7 +72,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 				method: LspMethodNames.Supertypes,
 				send: LanguageServerClientExtensions.RequestSupertypesAsync,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsTypeHierarchy,
-				parse: static (parser, response) => parser.ParseItems(response),
+				parse: static (parser, _, response) => parser.ParseItems(response),
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -86,7 +86,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 				method: LspMethodNames.Subtypes,
 				send: LanguageServerClientExtensions.RequestSubtypesAsync,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsTypeHierarchy,
-				parse: static (parser, response) => parser.ParseItems(response),
+				parse: static (parser, _, response) => parser.ParseItems(response),
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -106,7 +106,10 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 
 			request: new DocumentRequestDescriptor<IReadOnlyList<HierarchyItemPayload>?, IReadOnlyList<HierarchyItem>>(
 				buildRequest: (textDocument, position, _) => ServerRequest.Create(method, new TextDocumentPositionParams(textDocument, position), send),
-				parseResponse: (response, _) => CreateParser(request.DocumentUri).ParseItems(response),
+
+				parseResponse: (response, document) =>
+					CreateParser(request.DocumentUri, document.BeginLocationPositions(context.PositionMapper, context.Options.DocumentIdentity.Comparer)).ParseItems(response),
+
 				fallbackValue: [],
 				supportsRequest,
 				offset: request.SymbolOffset
@@ -123,7 +126,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		string method,
 		Func<ILanguageServerClient, HierarchyItemParams, CancellationToken, Task<IReadOnlyList<TPayload>?>> send,
 		Func<ILanguageServerClient, bool> supportsRequest,
-		Func<HierarchyResponseParser, IReadOnlyList<TPayload>?, IReadOnlyList<TResult>> parse,
+		Func<HierarchyResponseParser, HierarchyItem, IReadOnlyList<TPayload>?, IReadOnlyList<TResult>> parse,
 		CancellationToken cancellationToken
 	)
 	{
@@ -149,7 +152,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 				return null;
 
 			// The answer of the server can be JSON null, which means it knows no entry, and the provider reads it like an empty list.
-			return parse(CreateParser(requestDocumentUri: null), response);
+			return parse(CreateParser(requestDocumentUri: null, context.PositionMapper.Begin()), item, response);
 		}
 		catch (OperationCanceledException)
 		{
@@ -162,7 +165,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		}
 	}
 
-	private HierarchyResponseParser CreateParser(DocumentUri? requestDocumentUri)
+	private HierarchyResponseParser CreateParser(DocumentUri? requestDocumentUri, ServerLineMapCache positions)
 	{
 		return new HierarchyResponseParser(
 			owner: this,
@@ -170,7 +173,8 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 			connectionGeneration: context.Client?.ConnectionGeneration ?? 0,
 			authority: context.Options.FileUriAuthority,
 			requestDocumentUri,
-			comparer: context.Options.DocumentIdentity.Comparer
+			comparer: context.Options.DocumentIdentity.Comparer,
+			positions
 		);
 	}
 }

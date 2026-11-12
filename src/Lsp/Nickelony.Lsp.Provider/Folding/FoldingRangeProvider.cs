@@ -23,7 +23,7 @@ internal sealed class FoldingRangeProvider(IDocumentRequestPipeline pipeline) : 
 						LanguageServerClientExtensions.RequestFoldingRangesAsync
 					),
 
-				parseResponse: static (response, _) => FoldingRangeResponseParser.Parse(response),
+				parseResponse: static (response, document) => FoldingRangeResponseParser.Parse(response, document),
 				fallbackValue: null,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsFoldingRanges
 			),

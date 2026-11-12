@@ -12,7 +12,8 @@ internal static class WorkspaceSymbolResponseParser
 	/// A symbol whose URI no document can have, such as a <c>file</c> URI that names another machine under the default authority policy,
 	/// is dropped individually. A symbol in a document that is no file, such as a metadata document of the server, keeps its URI,
 	/// whose <see cref="DocumentUri.LocalPath"/> is <see langword="null"/>, and the host decides how to open it. A symbol whose range is missing
-	/// or malformed keeps no range, so a host resolves it before it opens the symbol.
+	/// or malformed keeps no range, so a host resolves it before it opens the symbol. When <paramref name="positions"/> is set, the range of a symbol
+	/// in a document whose text the provider holds is converted to the host's line numbering.
 	/// </remarks>
 	internal static IReadOnlyList<WorkspaceSymbol> Parse(
 		WorkspaceSymbolResponse? response,
@@ -20,7 +21,8 @@ internal static class WorkspaceSymbolResponseParser
 		long connectionGeneration,
 		ILogger logger,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
-		int? maxLoggedTextCharacters = null
+		int? maxLoggedTextCharacters = null,
+		ServerLineMapCache? positions = null
 	)
 	{
 		if (response is null || response.Symbols.Count == 0)
@@ -30,7 +32,7 @@ internal static class WorkspaceSymbolResponseParser
 
 		foreach (WorkspaceSymbolPayload payload in response.Symbols)
 		{
-			if (Create(payload, owner, connectionGeneration, logger, authority, maxLoggedTextCharacters) is { } symbol)
+			if (Create(payload, owner, connectionGeneration, logger, authority, maxLoggedTextCharacters, positions) is { } symbol)
 				result.Add(symbol);
 		}
 
@@ -43,13 +45,17 @@ internal static class WorkspaceSymbolResponseParser
 	/// <param name="logger">The logger that records a symbol the parser had to drop.</param>
 	/// <param name="authority">What a symbol URI with a remote authority becomes.</param>
 	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
+	/// <param name="positions">
+	/// Converts the range of the symbol to the host's line numbering, or <see langword="null"/> to keep the server's positions.
+	/// </param>
 	/// <returns>The resolved symbol, or <see langword="null"/> when the payload is not usable.</returns>
 	internal static WorkspaceSymbol? ParseResolved(
 		WorkspaceSymbolPayload resolved,
 		WorkspaceSymbolOffer offer,
 		ILogger logger,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
-		int? maxLoggedTextCharacters = null
+		int? maxLoggedTextCharacters = null,
+		ServerLineMapCache? positions = null
 	)
 	{
 		return Create(
@@ -58,7 +64,8 @@ internal static class WorkspaceSymbolResponseParser
 			connectionGeneration: offer.ConnectionGeneration,
 			logger,
 			authority,
-			maxLoggedTextCharacters
+			maxLoggedTextCharacters,
+			positions
 		);
 	}
 
@@ -68,7 +75,8 @@ internal static class WorkspaceSymbolResponseParser
 		long connectionGeneration,
 		ILogger logger,
 		FileUriAuthorityPolicy authority,
-		int? maxLoggedTextCharacters
+		int? maxLoggedTextCharacters,
+		ServerLineMapCache? positions
 	)
 	{
 		if (string.IsNullOrWhiteSpace(payload.Name) || payload.Location is not WorkspaceSymbolLocationPayload location)
@@ -91,7 +99,7 @@ internal static class WorkspaceSymbolResponseParser
 			: DocumentSymbolKind.File;
 
 		TextPositionRange? range = ProtocolRangeConversion.TryGetTextPositionRange(location.Range, out TextPositionRange converted)
-			? converted
+			? positions?.ToHost(documentUri, converted) ?? converted
 			: null;
 
 		return new WorkspaceSymbol(payload.Name, kind, new WorkspaceSymbolLocation(documentUri, range))

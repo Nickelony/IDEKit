@@ -7,8 +7,14 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed class ClientHooksFactoryTests
 {
-	private static LanguageServerClientHooks Create(LanguageServerFeatureProviderHooks hooks, ILogger? logger = null) =>
-		ClientHooksFactory.Create(hooks, TestPaths.Identity, logger ?? NullLogger.Instance);
+	private static LanguageServerClientHooks Create(
+		LanguageServerFeatureProviderHooks hooks,
+		ILogger? logger = null,
+		ServerPositionMapper? positions = null
+	)
+	{
+		return ClientHooksFactory.Create(hooks, documentIdentity: TestPaths.Identity, logger: logger ?? NullLogger.Instance, positions: positions);
+	}
 
 	[TestMethod]
 	public void Create_LeavesEveryClientHookUnsetForAnUnsetHostHook()
@@ -51,6 +57,63 @@ public sealed class ClientHooksFactoryTests
 		Assert.IsFalse(received.IsExternal);
 		Assert.IsTrue(received.TakeFocus);
 		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 2), new TextPosition(1, 5)), received.Selection);
+	}
+
+	[TestMethod]
+	public async Task ShowDocument_ForAServerThatCountsLinesDifferently_HandsTheSelectionInTheLinesOfTheHost()
+	{
+		ShowDocumentRequest? received = null;
+
+		string path = TestPaths.Script("a.cs");
+		string uri = DocumentUri.FromLocalPath(path).ToString();
+
+		// The server ends the first line at the line separator, so the text has two lines for the host and three for the server.
+		string text = "// note" + (char)0x2028 + "int a;\r\nint b;";
+
+		LanguageServerClientHooks hooks = Create(
+			new LanguageServerFeatureProviderHooks
+			{
+				ShowDocument = (request, _) =>
+				{
+					received = request;
+					return Task.FromResult(true);
+				},
+			},
+
+			positions: new ServerPositionMapper(LineTerminatorMode.Unicode, documentUri => documentUri.LocalPath == path ? text : null)
+		);
+
+		var selection = new RangePayload(new PositionPayload(1, 4), new PositionPayload(2, 5));
+
+		await hooks.ShowDocument!(new ShowDocumentParams(uri, External: false, TakeFocus: true, selection), CancellationToken.None);
+
+		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 12), new TextPosition(1, 5)), received!.Selection);
+	}
+
+	[TestMethod]
+	public async Task ShowDocument_ForADocumentTheProviderHoldsNoTextOf_HandsTheSelectionAsTheServerSentIt()
+	{
+		ShowDocumentRequest? received = null;
+		string uri = DocumentUri.FromLocalPath(TestPaths.Script("a.cs")).ToString();
+
+		LanguageServerClientHooks hooks = Create(
+			new LanguageServerFeatureProviderHooks
+			{
+				ShowDocument = (request, _) =>
+				{
+					received = request;
+					return Task.FromResult(true);
+				},
+			},
+
+			positions: new ServerPositionMapper(LineTerminatorMode.Unicode, static _ => null)
+		);
+
+		var selection = new RangePayload(new PositionPayload(1, 4), new PositionPayload(2, 5));
+
+		await hooks.ShowDocument!(new ShowDocumentParams(uri, External: false, TakeFocus: true, selection), CancellationToken.None);
+
+		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 4), new TextPosition(2, 5)), received!.Selection);
 	}
 
 	[TestMethod]

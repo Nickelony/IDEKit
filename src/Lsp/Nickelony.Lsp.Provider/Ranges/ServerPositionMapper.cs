@@ -13,7 +13,7 @@ namespace Nickelony.Lsp.Provider;
 /// does not hold, which keeps its positions because they cannot be converted without the text.
 /// </para>
 /// <para>
-/// A mapper is shared and keeps no state; <see cref="Begin"/> returns the short-lived <see cref="ServerLineMapCache"/> that converts the ranges
+/// A mapper is shared and keeps no state; <see cref="Begin()"/> returns the short-lived <see cref="ServerLineMapCache"/> that converts the ranges
 /// of one response and caches the line maps of each document.
 /// </para>
 /// </remarks>
@@ -25,4 +25,16 @@ internal sealed class ServerPositionMapper(LineTerminatorMode serverLineTerminat
 	/// <summary>Starts a conversion pass over the edits of one response.</summary>
 	/// <returns>The cache that converts the ranges of the pass, which is not safe for concurrent use.</returns>
 	internal ServerLineMapCache Begin() => new(serverLineTerminators, textOf);
+
+	/// <summary>Starts a conversion pass over the locations of a response to a request for one document, which can lie in any document.</summary>
+	/// <param name="requestedDocumentUri">The document the request was for.</param>
+	/// <param name="requestedText">The text the request carried for that document, which is the text the server holds for it.</param>
+	/// <param name="comparer">Tells whether a location names the requested document.</param>
+	/// <returns>The cache that converts the ranges of the pass, which is not safe for concurrent use.</returns>
+	/// <remarks>
+	/// A location in the requested document is converted over the text of the request, and a location in another document over the text
+	/// this mapper reads, so the answer to a request never depends on the tracked copy of the document the request was made for.
+	/// </remarks>
+	internal ServerLineMapCache Begin(DocumentUri requestedDocumentUri, string requestedText, DocumentUriComparer comparer) =>
+		new(serverLineTerminators, uri => comparer.Equals(uri, requestedDocumentUri) ? requestedText : textOf(uri));
 }

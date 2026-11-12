@@ -532,10 +532,13 @@ server did not send.
   which no text holds.
 - A profile whose `ServerLineTerminators` is `Unicode` builds every line map in that mode: the request's
   `RequestedDocument`, `DiagnosticsParser`, `SemanticTokensDecoder` and the incremental change ranges of the
-  committer count U+0085, U+2028 and U+2029 as line ends, as the server does. The positions of a workspace edit
-  and of a formatting response are then converted back to the host's lines through the text the provider holds
-  for the document (`ServerPositionMapper`); an edit for a document the provider holds no text of keeps its
-  positions.
+  committer count U+0085, U+2028 and U+2029 as line ends, as the server does. A result that carries lines or
+  positions as the server counts them is then converted back to the host's lines through the text the provider
+  holds for the document (`ServerPositionMapper`): a workspace edit, a formatting response, a folding range (the
+  host line that holds the first character of the server's line), the ranges of a definition, reference,
+  hierarchy or workspace symbol, the range of a rename preparation and the selection of a shown document. A
+  location in the requested document converts over the text of the request, a location in another document over
+  the tracked text, and a position in a document the provider holds no text of keeps what the server sent.
 - An unresolvable URI fails the whole edit closed, and so does a resource operation (create, rename, or delete) unless
   the host set `ApplyResourceOperations`, because a partial rename must not be applied. A text edit that cannot be
   mapped or has no `newText` is skipped, never turned into a deletion.

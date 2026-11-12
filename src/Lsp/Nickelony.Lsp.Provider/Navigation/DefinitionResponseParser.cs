@@ -6,6 +6,11 @@ namespace Nickelony.Lsp.Provider;
 internal static class DefinitionResponseParser
 {
 	/// <summary>Parses a definition location from an LSP definition response.</summary>
+	/// <param name="response">The definition response payload, or <see langword="null"/> when unavailable.</param>
+	/// <param name="authority">What a location URI with a remote authority becomes.</param>
+	/// <param name="positions">
+	/// Converts the ranges of the targets to the host's line numbering, or <see langword="null"/> to keep the server's positions.
+	/// </param>
 	/// <returns>
 	/// The resolved definition location, or <see langword="null"/> when the response does not contain a usable document URI or the target carries
 	/// no usable range.
@@ -17,7 +22,11 @@ internal static class DefinitionResponseParser
 	/// that names another machine under the default authority policy, or whose range cannot be converted, is skipped rather than ending the search,
 	/// so an unusable target ahead of a valid one does not suppress the valid result.
 	/// </remarks>
-	internal static DefinitionLocation? Parse(DefinitionResponse? response, FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly)
+	internal static DefinitionLocation? Parse(
+		DefinitionResponse? response,
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
+		ServerLineMapCache? positions = null
+	)
 	{
 		if (response is null)
 			return null;
@@ -26,7 +35,7 @@ internal static class DefinitionResponseParser
 
 		for (int i = 0; i < targets.Count; i++)
 		{
-			if (ToLocation(targets[i], authority) is { } location)
+			if (ToLocation(targets[i], authority, positions) is { } location)
 				return location;
 		}
 
@@ -34,19 +43,28 @@ internal static class DefinitionResponseParser
 	}
 
 	/// <summary>Parses every usable location from an LSP definition response.</summary>
+	/// <param name="response">The definition response payload, or <see langword="null"/> when unavailable.</param>
+	/// <param name="authority">What a location URI with a remote authority becomes.</param>
+	/// <param name="positions">
+	/// Converts the ranges of the targets to the host's line numbering, or <see langword="null"/> to keep the server's positions.
+	/// </param>
 	/// <returns>The usable locations in the order the server sent them, which is empty for a missing response.</returns>
 	/// <remarks>
 	/// A target that <see cref="Parse"/> skips is left out, and the others stay.
 	/// </remarks>
-	internal static IReadOnlyList<DefinitionLocation> ParseAll(DefinitionResponse? response, FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly)
+	internal static IReadOnlyList<DefinitionLocation> ParseAll(
+		DefinitionResponse? response,
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
+		ServerLineMapCache? positions = null
+	)
 	{
 		if (response is null)
 			return [];
 
-		return [.. response.Targets.Select(target => ToLocation(target, authority)).OfType<DefinitionLocation>()];
+		return [.. response.Targets.Select(target => ToLocation(target, authority, positions)).OfType<DefinitionLocation>()];
 	}
 
-	private static DefinitionLocation? ToLocation(DefinitionTargetPayload target, FileUriAuthorityPolicy authority)
+	private static DefinitionLocation? ToLocation(DefinitionTargetPayload target, FileUriAuthorityPolicy authority, ServerLineMapCache? positions)
 	{
 		if (
 			!DocumentUri.TryParse(target.Uri, authority, out DocumentUri? documentUri)
@@ -59,6 +77,12 @@ internal static class DefinitionResponseParser
 		TextPositionRange? selectionRange = ProtocolRangeConversion.TryGetTextPositionRange(target.SelectionRange, out TextPositionRange selection)
 			? selection
 			: null;
+
+		if (positions is not null)
+		{
+			targetRange = positions.ToHost(documentUri, targetRange);
+			selectionRange = selectionRange is { } serverSelection ? positions.ToHost(documentUri, serverSelection) : null;
+		}
 
 		return new DefinitionLocation(targetRange, documentUri, selectionRange);
 	}
