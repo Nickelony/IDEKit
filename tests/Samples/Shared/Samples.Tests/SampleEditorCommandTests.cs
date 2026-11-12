@@ -201,4 +201,324 @@ public sealed class SampleEditorCommandTests
 			}
 		);
 	}
+
+	private static async Task WaitForTrailingWhitespaceAsync(SamplePane pane)
+	{
+		await SampleTestHost.WaitUntilAsync(
+			() => pane.Session.Language.Diagnostics?.Current.Any(diagnostic => diagnostic.Code == "trailing-whitespace") == true,
+			"The diagnostics did not arrive."
+		);
+	}
+
+	// Reads the version the diagnostics of the active document name until the condition holds, letting the UI thread run in between.
+	private static async Task<long?> WaitForDiagnosticsVersionAsync(SampleWorkbench workbench, Func<long?, bool> condition, string because)
+	{
+		DateTime deadline = DateTime.UtcNow.AddSeconds(10);
+
+		while (true)
+		{
+			JsonElement version = Answer(await RunAsync(workbench, "editor.getDiagnostics")).GetProperty("version");
+			long? value = version.ValueKind == JsonValueKind.Number ? version.GetInt64() : null;
+
+			if (condition(value))
+				return value;
+
+			Assert.IsLessThan(deadline, DateTime.UtcNow, because);
+			await Task.Delay(25);
+		}
+	}
+
+	[TestMethod]
+	public async Task GetDiagnostics_OfADocumentWithProblems_AnswersEachWithItsRangeSeverityCodeAndSource()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "-- TODO: fix this   \nprint(1)";
+				workbench.Tabs.ActivePane = pane;
+
+				await WaitForTrailingWhitespaceAsync(pane);
+
+				JsonElement answer = Answer(await RunAsync(workbench, "editor.getDiagnostics"));
+
+				Assert.AreEqual(pane.FilePath, answer.GetProperty("path").GetString());
+				Assert.IsTrue(answer.GetProperty("isOpen").GetBoolean());
+				Assert.IsFalse(answer.GetProperty("truncated").GetBoolean());
+
+				JsonElement[] diagnostics = [.. answer.GetProperty("diagnostics").EnumerateArray()];
+
+				Assert.AreEqual(diagnostics.Length, answer.GetProperty("total").GetInt32());
+				Assert.AreEqual("marker", diagnostics.First().GetProperty("code").GetString());
+
+				JsonElement whitespace = diagnostics.Single(diagnostic => diagnostic.GetProperty("code").GetString() == "trailing-whitespace");
+				JsonElement range = whitespace.GetProperty("range");
+
+				Assert.AreEqual("information", whitespace.GetProperty("severity").GetString(), ignoreCase: true);
+				Assert.AreEqual("sample", whitespace.GetProperty("source").GetString());
+				Assert.AreEqual("Trailing whitespace", whitespace.GetProperty("message").GetString());
+				Assert.AreEqual(0, range.GetProperty("start").GetProperty("line").GetInt32());
+				Assert.AreEqual(17, range.GetProperty("start").GetProperty("character").GetInt32());
+				Assert.AreEqual(20, range.GetProperty("end").GetProperty("character").GetInt32());
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task GetDiagnostics_AfterTheTextMoved_ReportsWhereEachDiagnosticIsNow()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "x  \n";
+				workbench.Tabs.ActivePane = pane;
+
+				await WaitForTrailingWhitespaceAsync(pane);
+
+				pane.Editor.Document.Insert(0, "-- note\n");
+
+				JsonElement answer = Answer(await RunAsync(workbench, "editor.getDiagnostics"));
+
+				JsonElement whitespace = answer
+					.GetProperty("diagnostics")
+					.EnumerateArray()
+					.Single(diagnostic => diagnostic.GetProperty("code").GetString() == "trailing-whitespace");
+
+				// The producer saw the whitespace at character 1 of line 0, and the inserted line moved it to line 1.
+				Assert.AreEqual(1, whitespace.GetProperty("range").GetProperty("start").GetProperty("line").GetInt32());
+				Assert.AreEqual(1, whitespace.GetProperty("range").GetProperty("start").GetProperty("character").GetInt32());
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task GetDiagnostics_TheCountIsBounded_AndTheAnswerSaysHowManyThereAre()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "-- TODO: fix this   \nprint(1)";
+				workbench.Tabs.ActivePane = pane;
+
+				await WaitForTrailingWhitespaceAsync(pane);
+
+				JsonElement answer = Answer(await RunAsync(workbench, "editor.getDiagnostics", Json(new { maxCount = 1 })));
+
+				Assert.AreEqual(1, answer.GetProperty("diagnostics").GetArrayLength());
+				Assert.IsGreaterThanOrEqualTo(2, answer.GetProperty("total").GetInt32());
+				Assert.IsTrue(answer.GetProperty("truncated").GetBoolean());
+
+				CommandRunResult negative = await RunAsync(workbench, "editor.getDiagnostics", Json(new { maxCount = -1 }));
+
+				Assert.AreEqual(CommandRunOutcome.InvalidArguments, negative.Outcome);
+				Assert.AreEqual("maxCount must not be negative.", negative.Message);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task GetDiagnostics_AfterAnEdit_NamesAnOlderVersionUntilTheAnalysisOfTheEditFinishes()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "x  \n";
+				workbench.Tabs.ActivePane = pane;
+
+				await WaitForTrailingWhitespaceAsync(pane);
+
+				long first = Answer(await RunAsync(workbench, SampleCommandIds.ReadDocument)).GetProperty("version").GetInt64();
+
+				await WaitForDiagnosticsVersionAsync(workbench, version => version >= first, "The diagnostics carry no version of the text.");
+
+				long edited = Answer(await RunAsync(workbench, SampleCommandIds.ReplaceText, Json(new { oldText = "x", newText = "y" }))).GetProperty("version").GetInt64();
+
+				Assert.IsGreaterThan(first, edited);
+
+				// The controller pulls 300 milliseconds after the edit, so the answer right after it still describes the text before.
+				long? stale = await WaitForDiagnosticsVersionAsync(workbench, _ => true, "The diagnostics did not answer.");
+
+				Assert.IsLessThan(edited, stale!.Value);
+
+				await WaitForDiagnosticsVersionAsync(workbench, version => version == edited, "The diagnostics did not catch up with the edit.");
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task GetDiagnostics_OfAFileThatIsNotOpen_AnswersEmptyAndNotOpen_AndAMissingFileIsUnavailable()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string path = Path.Combine(workbench.Files.Root, "closed.txt");
+
+				await File.WriteAllTextAsync(path, "one  \ntwo\n");
+
+				JsonElement answer = Answer(await RunAsync(workbench, "editor.getDiagnostics", Json(new { path })));
+
+				Assert.AreEqual(path, answer.GetProperty("path").GetString());
+				Assert.IsFalse(answer.GetProperty("isOpen").GetBoolean());
+				Assert.AreEqual(JsonValueKind.Null, answer.GetProperty("version").ValueKind);
+				Assert.AreEqual(0, answer.GetProperty("total").GetInt32());
+				Assert.IsNull(workbench.Tabs.Panes.Find(path), "Reading the diagnostics of a file opens no tab.");
+
+				CommandRunResult missing = await RunAsync(workbench, "editor.getDiagnostics", Json(new { path = Path.Combine(workbench.Files.Root, "missing.txt") }));
+
+				Assert.AreEqual(CommandRunOutcome.Unavailable, missing.Outcome);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task GetWorkspaceDiagnostics_ListsTheOpenDocumentsThatHaveProblems()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "x  \n";
+				workbench.Tabs.ActivePane = pane;
+
+				await WaitForTrailingWhitespaceAsync(pane);
+
+				JsonElement answer = Answer(await RunAsync(workbench, "editor.getWorkspaceDiagnostics"));
+				JsonElement file = answer.GetProperty("files").EnumerateArray().Single(entry => entry.GetProperty("path").GetString() == pane.FilePath);
+
+				Assert.IsGreaterThanOrEqualTo(1, answer.GetProperty("totalFiles").GetInt32());
+				Assert.IsTrue(file.GetProperty("isOpen").GetBoolean());
+				Assert.IsTrue(file.GetProperty("diagnostics").EnumerateArray().Any(diagnostic => diagnostic.GetProperty("code").GetString() == "trailing-whitespace"));
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task GetDocumentSymbols_OfAnOpenLuaDocument_ListsItsFunctionsWithTheirPositions()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "local a = 1\nfunction greet()\n  return a\nend\n";
+				workbench.Tabs.ActivePane = pane;
+
+				JsonElement answer = Answer(await RunAsync(workbench, "editor.getDocumentSymbols", Json(new { path = pane.FilePath, filter = "gre" })));
+				JsonElement greet = answer.GetProperty("symbols").EnumerateArray().Single(symbol => symbol.GetProperty("name").GetString() == "greet");
+
+				Assert.AreEqual(pane.FilePath, answer.GetProperty("path").GetString());
+				Assert.AreEqual("function", greet.GetProperty("kind").GetString(), ignoreCase: true);
+				Assert.AreEqual(1, greet.GetProperty("selectionRange").GetProperty("start").GetProperty("line").GetInt32());
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task GetDocumentSymbols_OfAFileThatIsNotOpen_IsUnavailableUntilItIsOpened()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string path = Path.Combine(workbench.Files.Root, "closed.lua");
+
+				await File.WriteAllTextAsync(path, "function late() end\n");
+
+				CommandRunResult result = await RunAsync(workbench, "editor.getDocumentSymbols", Json(new { path }));
+
+				Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
+				Assert.Contains("No provider", result.Message!);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task SearchWorkspaceSymbols_WithNoLanguageServerRunning_IsUnavailableWithAReason()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				CommandRunResult result = await RunAsync(workbench, "editor.searchWorkspaceSymbols", Json(new { query = "greet" }));
+
+				Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
+				Assert.Contains("language server", result.Message!);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task TheDiagnosticsSymbolsAndProposeCommands_AreOffered_WithTheirKinds()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				string[] queries =
+				[
+					"editor.getDiagnostics",
+					"editor.getWorkspaceDiagnostics",
+					"editor.getDocumentSymbols",
+					"editor.searchWorkspaceSymbols",
+				];
+
+				foreach (string id in queries)
+				{
+					Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(id, out CommandDescriptor? command), id);
+					Assert.AreEqual(CommandKind.Query, command.Kind, id);
+					Assert.Contains("read-only", command.Description!, id);
+				}
+
+				Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor("editor.proposeChange", out CommandDescriptor? propose));
+				Assert.AreEqual(CommandKind.Action, propose.Kind);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
 }

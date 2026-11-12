@@ -746,27 +746,6 @@ move the folding behind it. Additive: a controller option, and the file source k
 
 Done when a symbol tree folds a chain of namespaces with no code of its own, and the file tree keeps its rows.
 
-## Agent support
-
-An agent brings its own file, search and shell tools, so these entries add only what the IDE alone can supply. Each
-entry builds on the entries with lower numbers.
-
-### AGENT-3 - More code editor commands for the agent bridge
-**P3 · feature**
-
-Depends on AGENT-2. `Nickelony.CodeKit.Editor.Commands` serves the editor context and moves the editors: it reads the context, opens a
-document, goes to a position, selects a range, reveals a line and runs an editor command by id. Three commands are still
-missing: the diagnostics of a file that is not open, or of the workspace, the document and workspace symbols, and proposing
-a change for review through AGENT-2 (the call returns when the user keeps or undoes it).
-
-An edit names its target by a text that must occur once, as `edit.replaceText` of the samples does, because an agent
-miscounts offsets and an offset that is wrong but in range damages the file with no error. A diagnostics answer names the
-document version it was computed for, because an empty list otherwise reads the same before and after the analysis of an
-edit has finished.
-
-Done when an MCP client test lists the commands, reads the diagnostics of a file that is not open, and proposes a change
-that a fake review accepts; and a live drive connects an MCP-capable agent CLI to both sample heads.
-
 ## Ideas for 2.0
 
 ### V2-1 - Move the stamped file operations into a Toolkit leaf

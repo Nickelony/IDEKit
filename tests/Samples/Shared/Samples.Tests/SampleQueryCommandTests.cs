@@ -11,7 +11,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers the query commands that read a document, its selection and its diagnostics. Each test reads the answer as the JSON
+/// Covers the query commands that read a document and its selection. Each test reads the answer as the JSON
 /// a client receives, through <see cref="CommandRunner.RunAsync"/>, and never as the C# record.
 /// </summary>
 [STATestClass]
@@ -269,139 +269,6 @@ public sealed class SampleQueryCommandTests
 	}
 
 	[TestMethod]
-	public async Task ReadDiagnostics_OfADocumentWithProblems_AnswersEachWithItsRangeSeverityCodeAndSource()
-	{
-		using var directory = new TemporaryDirectory("sample-");
-
-		await SampleTestHost.RunWorkbenchAsync(
-			directory,
-
-			async workbench =>
-			{
-				SamplePane pane = workbench.LuaPane();
-
-				pane.Editor.Text = "-- TODO: fix this   \nprint(1)";
-				workbench.Tabs.ActivePane = pane;
-
-				await SampleTestHost.WaitUntilAsync(
-					() => pane.Session.Language.Diagnostics?.Current.Any(diagnostic => diagnostic.Code == "trailing-whitespace") == true,
-					"The diagnostics did not arrive."
-				);
-
-				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDiagnostics));
-
-				Assert.AreEqual(pane.FilePath, answer.GetProperty("path").GetString());
-				Assert.IsFalse(answer.GetProperty("truncated").GetBoolean());
-
-				JsonElement[] diagnostics = [.. answer.GetProperty("diagnostics").EnumerateArray()];
-
-				Assert.AreEqual(diagnostics.Length, answer.GetProperty("total").GetInt32());
-				Assert.AreEqual("marker", diagnostics.First().GetProperty("code").GetString());
-
-				JsonElement whitespace = diagnostics.Single(diagnostic => diagnostic.GetProperty("code").GetString() == "trailing-whitespace");
-
-				Assert.AreEqual("information", whitespace.GetProperty("severity").GetString());
-				Assert.AreEqual("sample", whitespace.GetProperty("source").GetString());
-				Assert.AreEqual("Trailing whitespace", whitespace.GetProperty("message").GetString());
-				Assert.AreEqual(17, whitespace.GetProperty("offset").GetInt32());
-				Assert.AreEqual(3, whitespace.GetProperty("length").GetInt32());
-				Assert.AreEqual(0, whitespace.GetProperty("start").GetProperty("lineIndex").GetInt32());
-				Assert.AreEqual(17, whitespace.GetProperty("start").GetProperty("character").GetInt32());
-				Assert.AreEqual(20, whitespace.GetProperty("end").GetProperty("character").GetInt32());
-			}
-		);
-	}
-
-	[TestMethod]
-	public async Task ReadDiagnostics_AfterTheTextMoved_ReportsWhereEachDiagnosticIsNow()
-	{
-		using var directory = new TemporaryDirectory("sample-");
-
-		await SampleTestHost.RunWorkbenchAsync(
-			directory,
-
-			async workbench =>
-			{
-				SamplePane pane = workbench.LuaPane();
-
-				pane.Editor.Text = "x  \n";
-				workbench.Tabs.ActivePane = pane;
-
-				await SampleTestHost.WaitUntilAsync(
-					() => pane.Session.Language.Diagnostics?.Current.Any(diagnostic => diagnostic.Code == "trailing-whitespace") == true,
-					"The diagnostics did not arrive."
-				);
-
-				pane.Editor.Document.Insert(0, "-- note\n");
-
-				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDiagnostics));
-
-				JsonElement whitespace = answer
-					.GetProperty("diagnostics")
-					.EnumerateArray()
-					.Single(diagnostic => diagnostic.GetProperty("code").GetString() == "trailing-whitespace");
-
-				// The producer saw the whitespace at offset 1 of line 0, and the inserted line moved it to line 1.
-				Assert.AreEqual(9, whitespace.GetProperty("offset").GetInt32());
-				Assert.AreEqual(1, whitespace.GetProperty("start").GetProperty("lineIndex").GetInt32());
-				Assert.AreEqual(1, whitespace.GetProperty("start").GetProperty("character").GetInt32());
-			}
-		);
-	}
-
-	[TestMethod]
-	public async Task ReadDiagnostics_TheCountIsBounded_AndTheAnswerSaysHowManyThereAre()
-	{
-		using var directory = new TemporaryDirectory("sample-");
-
-		await SampleTestHost.RunWorkbenchAsync(
-			directory,
-
-			async workbench =>
-			{
-				SamplePane pane = workbench.LuaPane();
-
-				pane.Editor.Text = "-- TODO: fix this   \nprint(1)";
-				workbench.Tabs.ActivePane = pane;
-
-				await SampleTestHost.WaitUntilAsync(
-					() => pane.Session.Language.Diagnostics?.Current.Any(diagnostic => diagnostic.Code == "trailing-whitespace") == true,
-					"The diagnostics did not arrive."
-				);
-
-				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDiagnostics, """{"maxCount":1}"""));
-
-				Assert.AreEqual(1, answer.GetProperty("diagnostics").GetArrayLength());
-				Assert.IsGreaterThanOrEqualTo(2, answer.GetProperty("total").GetInt32());
-				Assert.IsTrue(answer.GetProperty("truncated").GetBoolean());
-			}
-		);
-	}
-
-	[TestMethod]
-	public async Task ReadDiagnostics_OfACleanDocument_IsAnEmptyList()
-	{
-		using var directory = new TemporaryDirectory("sample-");
-
-		await SampleTestHost.RunWorkbenchAsync(
-			directory,
-
-			async workbench =>
-			{
-				workbench.LuaPane().Editor.Text = "print(1)";
-				workbench.Tabs.ActivePane = workbench.LuaPane();
-
-				await Task.Delay(300);
-
-				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDiagnostics));
-
-				Assert.AreEqual(0, answer.GetProperty("total").GetInt32());
-				Assert.AreEqual(0, answer.GetProperty("diagnostics").GetArrayLength());
-			}
-		);
-	}
-
-	[TestMethod]
 	public async Task EveryQuery_WithNoDocumentOpen_IsUnavailableWithAReason()
 	{
 		using var directory = new TemporaryDirectory("sample-");
@@ -414,7 +281,7 @@ public sealed class SampleQueryCommandTests
 				foreach (SamplePane pane in workbench.Tabs.Panes.ToArray())
 					await workbench.Persister.CloseAsync(pane);
 
-				foreach (string id in new[] { SampleCommandIds.ReadDocument, SampleCommandIds.ReadSelection, SampleCommandIds.ReadDiagnostics })
+				foreach (string id in new[] { SampleCommandIds.ReadDocument, SampleCommandIds.ReadSelection })
 				{
 					CommandRunResult result = await ReadAsync(workbench, id);
 
@@ -426,7 +293,7 @@ public sealed class SampleQueryCommandTests
 	}
 
 	[TestMethod]
-	public async Task EveryQuery_ANegativeBound_IsInvalidArgumentsWithAReason()
+	public async Task ReadDocument_ANegativeBound_IsInvalidArgumentsWithAReason()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -436,12 +303,9 @@ public sealed class SampleQueryCommandTests
 			async workbench =>
 			{
 				CommandRunResult document = await ReadAsync(workbench, SampleCommandIds.ReadDocument, """{"maxTextLength":-1}""");
-				CommandRunResult diagnostics = await ReadAsync(workbench, SampleCommandIds.ReadDiagnostics, """{"maxCount":-1}""");
 
 				Assert.AreEqual(CommandRunOutcome.InvalidArguments, document.Outcome);
 				Assert.AreEqual("maxTextLength must not be negative.", document.Message);
-				Assert.AreEqual(CommandRunOutcome.InvalidArguments, diagnostics.Outcome);
-				Assert.AreEqual("maxCount must not be negative.", diagnostics.Message);
 			}
 		);
 	}
@@ -456,7 +320,7 @@ public sealed class SampleQueryCommandTests
 
 			workbench =>
 			{
-				foreach (string id in new[] { SampleCommandIds.ReadDocument, SampleCommandIds.ReadSelection, SampleCommandIds.ReadDiagnostics })
+				foreach (string id in new[] { SampleCommandIds.ReadDocument, SampleCommandIds.ReadSelection })
 				{
 					Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(id, out CommandDescriptor? command), id);
 					Assert.AreEqual(CommandKind.Query, command.Kind, id);
@@ -469,7 +333,7 @@ public sealed class SampleQueryCommandTests
 					Assert.Contains("active document", schema.GetProperty("properties").GetProperty("path").GetProperty("description").GetString()!);
 				}
 
-				foreach (string id in new[] { SampleCommandIds.ReadSelection, SampleCommandIds.ReadDiagnostics })
+				foreach (string id in new[] { SampleCommandIds.ReadSelection })
 				{
 					string description = workbench.Commands.Catalog.TryGetDescriptor(id, out CommandDescriptor? command)
 						? command.Description!
@@ -489,7 +353,6 @@ public sealed class SampleQueryCommandTests
 
 				Assert.DoesNotContain(SampleCommandIds.ReadDocument, keys);
 				Assert.DoesNotContain(SampleCommandIds.ReadSelection, keys);
-				Assert.DoesNotContain(SampleCommandIds.ReadDiagnostics, keys);
 
 				return Task.CompletedTask;
 			}

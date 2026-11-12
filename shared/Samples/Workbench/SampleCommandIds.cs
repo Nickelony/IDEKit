@@ -77,10 +77,8 @@ internal static class SampleCommandIds
 	internal const string Run = "run.command";
 	internal const string ReadDocument = "document.read";
 	internal const string ReadSelection = "selection.read";
-	internal const string ReadDiagnostics = "diagnostics.read";
 	internal const string ReplaceText = "edit.replaceText";
 	internal const string ReplaceRange = "edit.replaceRange";
-	internal const string ProposeChange = "edit.proposeChange";
 	internal const string AcceptOutsideChanges = "edit.acceptOutsideChanges";
 	internal const string RejectOutsideChanges = "edit.rejectOutsideChanges";
 	internal const string Undo = "edit.undo";

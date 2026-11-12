@@ -3,6 +3,9 @@ using Nickelony.CodeKit.Editor.Commands;
 using Nickelony.CodeKit.Editor.Context;
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
@@ -16,26 +19,38 @@ using Nickelony.CodeKit.Editor.Wpf.Navigation;
 
 namespace Nickelony.Samples;
 
-/// <summary>Lets an agent read what the person sees in the editor and move around the open documents.</summary>
+/// <summary>Lets an agent read what the person sees in the editor, move around the open documents and propose a change to them.</summary>
 /// <remarks>
-/// The service follows the open tabs: each document is the pane that shows it, the active pane when a split shows the document twice, and the
-/// diagnostics are the ones the language session of that pane shows. The editor commands refuse a path outside the open folder, and the command
-/// that runs an editor command by id reaches the action commands of the window.
+/// The service follows the open tabs: each document is the pane that shows it, the active pane
+/// when a split shows the document twice, and the diagnostics are the ones the language session of that pane shows. The editor commands refuse a path
+/// outside the open folder, and the command that runs an editor command by id reaches the action commands of the window. The diagnostics of a file
+/// that no tab shows are the ones the running language servers hold, and the version of the diagnostics of a tab is the version of the document store
+/// when the controller last delivered them.
 /// </remarks>
 internal sealed class SampleEditorContext : IDisposable
 {
 	private readonly SampleTabs _tabs;
+	private readonly SampleDocuments _documents;
+	private readonly SampleServerSet _servers;
+	private readonly SampleReviews _reviews;
 	private readonly string _root;
 	private readonly DiagnosticsContextSource _diagnostics = new(SampleDocuments.UriComparer);
 	private readonly Dictionary<SamplePane, TextEditorContextDocument> _contextDocuments = [];
-	private readonly Dictionary<DocumentUri, DiagnosticsController> _attached = new(SampleDocuments.UriComparer);
+	private readonly Dictionary<DocumentUri, (DiagnosticsController Controller, EventHandler Stamp)> _attached = new(SampleDocuments.UriComparer);
+	private readonly Dictionary<DocumentUri, long> _stamps = new(SampleDocuments.UriComparer);
 
 	/// <param name="tabs">Holds the panes the context follows and the commands show.</param>
+	/// <param name="documents">Numbers the text of the documents, which the version of a diagnostics answer names.</param>
+	/// <param name="servers">Holds the diagnostics of the files that no tab shows and the providers of the workspace symbols.</param>
+	/// <param name="reviews">Shows a proposed change to the person.</param>
 	/// <param name="root">The open folder, which bounds the paths of the commands.</param>
 	/// <param name="dispatcher">The dispatcher of the UI thread.</param>
-	internal SampleEditorContext(SampleTabs tabs, string root, IUiDispatcher dispatcher)
+	internal SampleEditorContext(SampleTabs tabs, SampleDocuments documents, SampleServerSet servers, SampleReviews reviews, string root, IUiDispatcher dispatcher)
 	{
 		_tabs = tabs;
+		_documents = documents;
+		_servers = servers;
+		_reviews = reviews;
 		_root = LocalPath.Normalize(root);
 
 		// A document outside the open folder is the person's own business, so the context leaves it out.
@@ -57,12 +72,26 @@ internal sealed class SampleEditorContext : IDisposable
 
 	internal IReadOnlyList<CommandDescriptor> CreateCommands()
 	{
-		var hooks = new EditorCommandHooks { OpenDocumentAsync = OpenDocumentAsync, RunEditorCommandAsync = RunEditorCommandAsync };
+		var hooks = new EditorCommandHooks
+		{
+			OpenDocumentAsync = OpenDocumentAsync,
+			RunEditorCommandAsync = RunEditorCommandAsync,
+			ReadTextAsync = ReadTextAsync,
+			ReadDiagnosticsAsync = ReadDiagnosticsAsync,
+			ReadWorkspaceDiagnosticsAsync = ReadWorkspaceDiagnosticsAsync,
+			GetDocumentSymbolProvider = GetDocumentSymbolProvider,
+			GetWorkspaceSymbolProviders = () => _servers.WorkspaceSymbolProviders,
+			ReviewChangeAsync = _reviews.ReviewChangeAsync,
+		};
+
 		return EditorCommandFactory.CreateCommands(Service, hooks, new EditorCommandOptions { WorkspaceRoots = [_root] });
 	}
 
 	public void Dispose()
 	{
+		foreach (DocumentUri uri in _attached.Keys.ToList())
+			Release(uri);
+
 		Service.Dispose();
 		_diagnostics.Dispose();
 
@@ -176,19 +205,118 @@ internal sealed class SampleEditorContext : IDisposable
 			if (controller is null)
 				continue;
 
-			if (!_attached.TryGetValue(uri, out DiagnosticsController? attached) || attached != controller)
+			if (!_attached.TryGetValue(uri, out (DiagnosticsController Controller, EventHandler Stamp) attached) || attached.Controller != controller)
 			{
-				_diagnostics.Attach(uri, controller);
-				_attached[uri] = controller;
+				Release(uri);
+				Attach(uri, controller);
 			}
 		}
 
 		foreach (DocumentUri gone in _attached.Keys.Where(uri => !open.Contains(uri)).ToList())
-		{
-			_diagnostics.Detach(gone);
-			_attached.Remove(gone);
-		}
+			Release(gone);
 
 		Service.SetDocuments(documents);
 	}
+
+	private void Attach(DocumentUri uri, DiagnosticsController controller)
+	{
+		EventHandler stamp = (_, _) => _ = StampAsync(uri);
+
+		_diagnostics.Attach(uri, controller);
+
+		controller.Changed += stamp;
+		_attached[uri] = (controller, stamp);
+	}
+
+	private void Release(DocumentUri uri)
+	{
+		if (!_attached.Remove(uri, out (DiagnosticsController Controller, EventHandler Stamp) attached))
+			return;
+
+		attached.Controller.Changed -= attached.Stamp;
+		_diagnostics.Detach(uri);
+		_stamps.Remove(uri);
+	}
+
+	// A set that a controller delivers describes the text of the editor at that moment, and the store numbers the text it holds, so the pending edits
+	// are published and the version is read after them. An edit that follows is numbered above the stamp until the controller delivers again.
+	private async Task StampAsync(DocumentUri uri)
+	{
+		string path = SampleDocuments.PathOf(uri);
+
+		await _documents.PublishAsync(path);
+
+		if (_attached.ContainsKey(uri) && _documents.GetVersion(path) is { } version)
+			_stamps[uri] = version;
+	}
+
+	// The text of an open document is the text of its editor, published to the store first, so a change proposed against it is diffed against the
+	// text that the store holds. A file that no tab shows is read from disk.
+	private async Task<string?> ReadTextAsync(DocumentUri uri, CancellationToken cancellationToken)
+	{
+		string path = SampleDocuments.PathOf(uri);
+
+		if (_tabs.Panes.Find(path) is not null)
+			await _documents.PublishAsync(path);
+
+		return _tabs.Panes.ReadText(path);
+	}
+
+	private Task<DocumentDiagnostics?> ReadDiagnosticsAsync(DocumentUri uri, CancellationToken cancellationToken)
+	{
+		string path = SampleDocuments.PathOf(uri);
+
+		if (_tabs.Panes.Find(path) is { } pane)
+			return Task.FromResult<DocumentDiagnostics?>(DescribeOpen(pane));
+
+		// A file that does not exist has no diagnostics to read, and an empty answer would call it clean.
+		if (!File.Exists(path))
+			return Task.FromResult<DocumentDiagnostics?>(null);
+
+		WorkspaceDiagnostic[] held = [.. _servers.WorkspaceDiagnostics.Where(file => SampleDocuments.PathComparer.Equals(file.Path, path)).SelectMany(file => file.Diagnostics)];
+
+		return Task.FromResult<DocumentDiagnostics?>(DescribeClosed(uri, held));
+	}
+
+	private Task<IReadOnlyList<DocumentDiagnostics>> ReadWorkspaceDiagnosticsAsync(CancellationToken cancellationToken)
+	{
+		List<DocumentDiagnostics> all = [];
+
+		foreach (SamplePane pane in _tabs.Panes.DistinctBy(pane => pane.FilePath, SampleDocuments.PathComparer))
+			all.Add(DescribeOpen(pane));
+
+		foreach ((string path, IReadOnlyList<WorkspaceDiagnostic> diagnostics) in _servers.WorkspaceDiagnostics)
+			all.Add(DescribeClosed(SampleDocuments.UriOf(path), diagnostics));
+
+		return Task.FromResult<IReadOnlyList<DocumentDiagnostics>>(all);
+	}
+
+	private DocumentDiagnostics DescribeOpen(SamplePane pane)
+	{
+		DocumentUri uri = SampleDocuments.UriOf(pane.FilePath);
+		long? version = _stamps.TryGetValue(uri, out long stamp) ? stamp : null;
+
+		return new DocumentDiagnostics(DocumentUri: uri, IsOpen: true, version, Diagnostics: _diagnostics.GetDiagnostics(uri, TextLineMap.Build(pane.Editor.Text)));
+	}
+
+	private static DocumentDiagnostics DescribeClosed(DocumentUri uri, IReadOnlyList<WorkspaceDiagnostic> held)
+	{
+		DiagnosticContext[] diagnostics =
+		[
+			.. held.Select(diagnostic => new DiagnosticContext(
+				Severity: diagnostic.Severity,
+				Message: diagnostic.Message,
+				Code: diagnostic.Code,
+				Source: diagnostic.Source,
+				Range: diagnostic.Range
+			)),
+		];
+
+		return new DocumentDiagnostics(DocumentUri: uri, IsOpen: false, Version: null, diagnostics);
+	}
+
+	// The provider of a tab is the one its language session uses, which is the language server once it answers the language. A file that no tab shows
+	// has no session, so the outline of a file lists only after it is opened.
+	private IDocumentSymbolProvider? GetDocumentSymbolProvider(DocumentUri uri) =>
+		_tabs.Panes.Find(SampleDocuments.PathOf(uri))?.Session.Features.DocumentSymbols;
 }

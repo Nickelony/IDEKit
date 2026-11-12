@@ -1,10 +1,9 @@
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Samples;
 
-/// <summary>Reads what an agent cannot see on the screen: the text of a document, its selection, its diagnostics and the rows of a list.</summary>
+/// <summary>Reads what an agent cannot see on the screen: the text of a document, its selection and the rows of a list.</summary>
 /// <remarks>
 /// Each query command takes the document as an optional path, which defaults to the active one, and answers a record that serializes to JSON,
 /// so a client sees what it changed. A query opens no undo step, and the palette hides it.
@@ -52,21 +51,6 @@ internal sealed class SampleQueries
 						+ "zero-based: an offset counts UTF-16 code units from the start of the text, so the first character is offset 0; lineIndex counts lines from 0; "
 						+ "character counts UTF-16 code units from the start of its line, from 0. The end of a range is exclusive. An empty selection has length 0 and "
 						+ "offset equal to caretOffset."
-				),
-
-			CommandDescriptor
-				.Create<ReadDiagnosticsArguments, DiagnosticsReading>(
-					SampleCommandIds.ReadDiagnostics,
-					CommandKind.Query,
-					(arguments, _, _) => Task.FromResult(ReadDiagnostics(arguments))
-				)
-				.WithTitle("Read diagnostics")
-				.WithCategory("Read")
-				.WithDescription(
-					"Reads the diagnostics the editor shows for an open document, in document order, with the range each one covers in the text as it is now. Call "
-						+ "it after an edit to check the result. The answer is read-only, and a diagnostic can lag a recent edit by a moment. Coordinates in the "
-						+ "answer are zero-based: an offset counts UTF-16 code units from the start of the text, so the first character is offset 0; lineIndex counts "
-						+ "lines from 0; character counts UTF-16 code units from the start of its line, from 0. The end of a range is exclusive."
 				),
 		];
 	}
@@ -168,51 +152,6 @@ internal sealed class SampleQueries
 			TextLength: text.Length,
 			Text: Cut(text, arguments.MaxTextLength, out bool truncated),
 			TextTruncated: truncated
-		);
-	}
-
-	private DiagnosticsReading ReadDiagnostics(ReadDiagnosticsArguments arguments)
-	{
-		SamplePane pane = _tabs.RequireDocument(arguments.Path);
-		RequireNonNegative(arguments.MaxCount, "maxCount");
-
-		DiagnosticsController controller =
-			pane.Session.Language.Diagnostics ?? throw new CommandUnavailableException($"{pane.Title} has no diagnostics.");
-
-		string text = pane.Editor.Text;
-		var map = TextLineMap.Build(text);
-		List<DiagnosticReading> readings = [];
-
-		for (int index = 0; index < controller.Current.Count; index++)
-		{
-			// The producer reported the range for the text it saw, so the range is the one the editor shows now, and a diagnostic whose text an
-			// edit removed is left out.
-			if (!controller.TryGetShownRange(index, out TextRange shown) || TextRange.Normalize(shown, text.Length) is not { } range)
-				continue;
-
-			var diagnostic = controller.Current[index];
-
-			readings.Add(
-				new DiagnosticReading(
-					Severity: diagnostic.Severity,
-					Code: diagnostic.Code,
-					Source: diagnostic.Source,
-					Message: diagnostic.Message,
-					Offset: range.Offset,
-					Length: range.Length,
-					Start: PositionAt(map, range.Offset),
-					End: PositionAt(map, range.EndOffset)
-				)
-			);
-		}
-
-		DiagnosticReading[] ordered = [.. readings.OrderBy(reading => reading.Offset).ThenBy(reading => reading.Length)];
-
-		return new DiagnosticsReading(
-			Path: pane.FilePath,
-			Total: ordered.Length,
-			Truncated: ordered.Length > arguments.MaxCount,
-			Diagnostics: [.. ordered.Take(arguments.MaxCount)]
 		);
 	}
 

@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text.Json;
 using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.Testing;
 using Nickelony.Toolkit.Commands;
@@ -9,12 +11,20 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the command that proposes a change for the person to review, with the review window replaced by a scripted decision.</summary>
+/// <summary>Covers the editor command that proposes a change for the person to review, with the review window replaced by a scripted decision.</summary>
 [STATestClass]
 public sealed class SampleReviewCommandTests
 {
-	private static Task<CommandRunResult> ProposeAsync(SampleWorkbench workbench, string path, params ProposedEdit[] edits) =>
-		workbench.Commands.Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.ProposeChange, new ProposeChangeArguments(edits, "Test change")));
+	private static object Edit(string path, string oldText, string newText) => new { path, oldText, newText };
+
+	private static Task<CommandRunResult> ProposeAsync(SampleWorkbench workbench, params object[] edits)
+	{
+		string text = $"editor.proposeChange {JsonSerializer.Serialize(new { edits, description = "Test change" })}";
+
+		Assert.IsTrue(CommandRunRequest.TryParse(text, out CommandRunRequest? request, out string? error), error);
+
+		return workbench.Commands.Runner.RunAsync(request);
+	}
 
 	// Stands in for the window: it decides the first hunk of the review as the test says, rejects the rest and closes.
 	private static void Decide(SampleWorkbench workbench, bool acceptFirst)
@@ -51,20 +61,20 @@ public sealed class SampleReviewCommandTests
 
 				CommandRunResult result = await ProposeAsync(
 					workbench,
-					pane.FilePath,
-					new ProposedEdit(pane.FilePath, "GREETINGS = 3", "GREETINGS = 4"),
-					new ProposedEdit(pane.FilePath, "prnt(", "print(")
+					Edit(pane.FilePath, "GREETINGS = 3", "GREETINGS = 4"),
+					Edit(pane.FilePath, "prnt(", "print(")
 				);
 
 				Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
 
-				ProposedChangeResult answer = result.ReadValue<ProposedChangeResult>() ?? throw new AssertFailedException("The command answered nothing.");
-				ReviewedFile file = Assert.ContainsSingle(answer.Files);
+				JsonElement answer = result.Value ?? throw new AssertFailedException("The command answered nothing.");
+				JsonElement file = answer.GetProperty("files")[0];
 
-				Assert.AreEqual(1, file.Accepted);
-				Assert.AreEqual(1, file.Rejected);
-				Assert.AreEqual(0, file.Pending);
-				Assert.IsTrue(answer.Resolved);
+				Assert.AreEqual(1, answer.GetProperty("files").GetArrayLength());
+				Assert.AreEqual(1, file.GetProperty("accepted").GetInt32());
+				Assert.AreEqual(1, file.GetProperty("rejected").GetInt32());
+				Assert.AreEqual(0, file.GetProperty("pending").GetInt32());
+				Assert.IsTrue(answer.GetProperty("resolved").GetBoolean());
 				Assert.AreNotEqual(before, pane.Editor.Text);
 				Assert.IsTrue(pane.Editor.CanUndo);
 			}
@@ -86,10 +96,10 @@ public sealed class SampleReviewCommandTests
 
 				Decide(workbench, acceptFirst: false);
 
-				CommandRunResult result = await ProposeAsync(workbench, pane.FilePath, new ProposedEdit(pane.FilePath, "prnt(", "print("));
+				CommandRunResult result = await ProposeAsync(workbench, Edit(pane.FilePath, "prnt(", "print("));
 
 				Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
-				Assert.AreEqual(0, result.ReadValue<ProposedChangeResult>()!.Files[0].Accepted);
+				Assert.AreEqual(0, result.Value!.Value.GetProperty("files")[0].GetProperty("accepted").GetInt32());
 				Assert.AreEqual(before, pane.Editor.Text);
 			}
 		);
@@ -109,10 +119,37 @@ public sealed class SampleReviewCommandTests
 
 				workbench.Reviews.ReviewRequested += (_, _) => Assert.Fail("A refused proposal opens no review.");
 
-				CommandRunResult result = await ProposeAsync(workbench, pane.FilePath, new ProposedEdit(pane.FilePath, "e", "E"));
+				CommandRunResult result = await ProposeAsync(workbench, Edit(pane.FilePath, "e", "E"));
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome, result.Message);
 				Assert.Contains("more than once", result.Message!);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task ProposeChange_ToAFileThatNoTabShows_OpensItInTheBackgroundAndReviewsIt()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string path = Path.Combine(directory.Path, "notes.txt");
+
+				await File.WriteAllTextAsync(path, "alpha\nbeta\n");
+
+				Assert.IsNull(workbench.Tabs.Panes.Find(path));
+
+				Decide(workbench, acceptFirst: true);
+
+				CommandRunResult result = await ProposeAsync(workbench, Edit(path, "beta", "BETA"));
+
+				Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
+				Assert.AreEqual(1, result.Value!.Value.GetProperty("files")[0].GetProperty("accepted").GetInt32());
+				Assert.AreEqual("alpha\nBETA\n", workbench.Tabs.Panes.Find(path)!.Editor.Text);
 			}
 		);
 	}
@@ -129,7 +166,7 @@ public sealed class SampleReviewCommandTests
 			{
 				SamplePane pane = workbench.LuaPane();
 
-				CommandRunResult result = await ProposeAsync(workbench, pane.FilePath, new ProposedEdit(pane.FilePath, "prnt(", "print("));
+				CommandRunResult result = await ProposeAsync(workbench, Edit(pane.FilePath, "prnt(", "print("));
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome, result.Message);
 				Assert.Contains("No window", result.Message!);

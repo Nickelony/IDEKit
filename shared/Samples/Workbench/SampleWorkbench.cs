@@ -91,7 +91,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
 		Reviews = new SampleReviews(Tabs, documents, StatusBar);
 		Chat = new SampleChat(Tabs, Reviews, StatusBar);
-		EditorContext = new SampleEditorContext(Tabs, root: files.Root, dispatcher);
+		EditorContext = new SampleEditorContext(Tabs, documents, Servers, Reviews, root: files.Root, dispatcher);
 		AgentBridge = new SampleAgentBridge(logger, StatusBar);
 
 		Commands = new SampleCommands(
