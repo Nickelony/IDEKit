@@ -87,9 +87,9 @@ public sealed record QuickPickControllerOptions
 	/// <remarks>
 	/// <para>
 	/// The function receives the text to filter by and <see cref="FuzzyMatchMode.Path"/> for <see cref="QuickPickFilterMode.Path"/>
-	/// and <see cref="FuzzyMatchMode.Text"/> otherwise. It runs once per query, on a pool thread when the list is long,
-	/// and must not return <see langword="null"/>: a query whose function does is a failed query. The matcher scores every item of one query
-	/// from that thread and builds the highlights of the listed rows, so it must be safe to call from one thread at a time.
+	/// and <see cref="FuzzyMatchMode.Text"/> otherwise. It runs once for each ranking, which is the answer to a query and each interim
+	/// list of a streaming provider, on a pool thread when the list is long, and must not return <see langword="null"/>: a query whose function
+	/// does is a failed query. The matcher follows the thread contract of <see cref="IFuzzyMatcher"/>.
 	/// </para>
 	/// <para>
 	/// The ranker orders items by the kind, the score and the order of <see cref="FuzzyCandidateComparer{T}"/>
