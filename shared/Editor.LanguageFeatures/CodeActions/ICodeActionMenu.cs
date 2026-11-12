@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 #if AVALONIAEDIT
 using Avalonia;
 #else
@@ -34,9 +35,13 @@ public interface ICodeActionMenu : IDisposable
 	/// <summary>Shows the actions, replacing a menu that is open.</summary>
 	/// <param name="actions">The actions to present, in order; an action with children is a submenu that shows them.</param>
 	/// <param name="anchor">The top-left position of the menu in the coordinate space of the text area.</param>
-	/// <param name="invoked">The callback to invoke with the action the user chose, which is never one that has children.</param>
+	/// <param name="invoked">
+	/// The callback to invoke with the action the user chose, which is never one that has children. It may be called
+	/// from any thread, because the presenter runs the action on the text area's thread. The task it returns ends with the outcome of the run,
+	/// such as <see cref="CodeActionExecutionOutcome.AlreadyRunning"/>, which a menu can show.
+	/// </param>
 	/// <returns><see langword="true"/> when the menu is showing the actions; otherwise, <see langword="false"/>.</returns>
-	bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Action<CodeAction> invoked);
+	bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked);
 
 	/// <summary>Closes the menu when it is open.</summary>
 	void Close();

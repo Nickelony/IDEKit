@@ -54,7 +54,7 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.TryO
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.ICodeActionMenu
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.ICodeActionMenu.Close() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.ICodeActionMenu.IsOpen.get -> bool
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.ICodeActionMenu.TryOpen(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>! actions, Avalonia.Point anchor, System.Action<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>! invoked) -> bool
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.ICodeActionMenu.TryOpen(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>! actions, Avalonia.Point anchor, System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!, System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome>!>! invoked) -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.IndicatorPressedEventArgs
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.IndicatorPressedEventArgs.Anchor.get -> Avalonia.Point
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.IndicatorPressedEventArgs.LineNumber.get -> int

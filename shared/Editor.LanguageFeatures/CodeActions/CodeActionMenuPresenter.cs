@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Automation;
@@ -82,7 +83,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 	/// <see langword="true"/> when the menu was created, shown, and is still open; otherwise, <see langword="false"/> when the presenter
 	/// has been disposed or the host closed the menu while opening it.
 	/// </returns>
-	public bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Action<CodeAction> invoked)
+	public bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked)
 	{
 		if (_isDisposed)
 			return false;
@@ -154,7 +155,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 		Close();
 	}
 
-	private void AddItems(ItemCollection items, IReadOnlyList<CodeAction> actions, Action<CodeAction> invoked)
+	private void AddItems(ItemCollection items, IReadOnlyList<CodeAction> actions, Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked)
 	{
 		for (int index = 0; index < actions.Count; index++)
 		{
@@ -176,7 +177,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 			if (item.Children.Count > 0)
 				AddItems(menuItem.Items, item.Children, invoked);
 			else
-				menuItem.Click += (_, _) => invoked(item);
+				menuItem.Click += (_, _) => _ = invoked(item);
 
 			_configureMenuItem?.Invoke(menuItem, item);
 			items.Add(menuItem);

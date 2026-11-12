@@ -203,7 +203,7 @@ public sealed class CodeActionPresenter : IDisposable
 
 		IReadOnlyList<CodeAction> actions = _controller.Actions;
 
-		bool opened = _menu.TryOpen(actions, anchor, invoked: InvokeAction);
+		bool opened = _menu.TryOpen(actions, anchor, invoked: InvokeActionAsync);
 
 		_shownActions = opened ? actions : null;
 		_shownAnchor = opened ? anchor : null;
@@ -271,7 +271,21 @@ public sealed class CodeActionPresenter : IDisposable
 		return true;
 	}
 
-	private void InvokeAction(CodeAction item) => _ = _controller.ExecuteActionAsync(item);
+	// The menu is the host's when a factory supplies it, and it may call from any thread, so the action starts on the thread of the text area,
+	// where the controller requires it. A call from that thread runs inline.
+	private async Task<CodeActionExecutionOutcome> InvokeActionAsync(CodeAction item)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+
+		if (_isDisposed)
+			return CodeActionExecutionOutcome.Disposed;
+
+		Task<CodeActionExecutionOutcome>? execution = null;
+
+		await _dispatcher.InvokeAsync(() => execution = _controller.ExecuteActionAsync(item)).ConfigureAwait(true);
+
+		return await execution!.ConfigureAwait(true);
+	}
 
 	// The controller raises its change notification on the text area's thread, except for a disposal that another thread runs, which posts the check.
 	private void HandleControllerChanged(object? sender, EventArgs e)

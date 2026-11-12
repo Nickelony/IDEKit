@@ -65,9 +65,33 @@ public sealed class CodeActionPresenterMenuFactoryTests
 
 		Assert.IsTrue(presenter.TryOpenMenu(2, new Point(1.0, 1.0)));
 
-		menu.Invoked!(menu.Actions[0]);
+		CodeActionPresenterTestHost.RunToCompletion(menu.Invoked!(menu.Actions[0]));
 
 		Assert.AreEqual("Fix it", host.Executed.Single().Title);
+	}
+
+	[TestMethod]
+	public void TheInvokedCallback_CalledFromAnotherThread_ExecutesOnTheTextAreaThreadAndReportsTheOutcome()
+	{
+		using CodeActionPresenterTestHost host = CreateHost();
+		using CodeActionController controller = host.CreateController();
+		using var menu = new RecordingMenu();
+		using CodeActionPresenter presenter = CreatePresenter(host, controller, menu);
+
+		host.Editor.CaretOffset = 4;
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		Assert.IsTrue(presenter.TryOpenMenu(2, new Point(1.0, 1.0)));
+
+		int textAreaThread = Environment.CurrentManagedThreadId;
+		CodeAction chosen = menu.Actions[0];
+		Task<CodeActionExecutionOutcome> choice = Task.Run(() => menu.Invoked!(chosen));
+
+		DispatcherTestHelpers.PumpUntil(() => choice.IsCompleted);
+
+		Assert.AreEqual(CodeActionExecutionOutcome.Completed, choice.GetAwaiter().GetResult());
+		Assert.AreEqual("Fix it", host.Executed.Single().Title);
+		Assert.AreEqual(textAreaThread, host.ExecutionThreadIds.Single());
 	}
 
 	[TestMethod]
@@ -137,7 +161,7 @@ public sealed class CodeActionPresenterMenuFactoryTests
 
 		public Point Anchor { get; private set; }
 
-		public Action<CodeAction>? Invoked { get; private set; }
+		public Func<CodeAction, Task<CodeActionExecutionOutcome>>? Invoked { get; private set; }
 
 		public int CloseCount { get; private set; }
 
@@ -145,7 +169,7 @@ public sealed class CodeActionPresenterMenuFactoryTests
 
 		public bool IsOpen { get; private set; }
 
-		public bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Action<CodeAction> invoked)
+		public bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked)
 		{
 			Actions = actions;
 			Anchor = anchor;

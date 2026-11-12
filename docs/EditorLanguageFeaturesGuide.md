@@ -1353,7 +1353,9 @@ context menu, keeps the anchoring and the stale-set closing, and disposes it wit
 An action with `Children` is a submenu: the default menu shows its children as a nested menu, and choosing the submenu
 runs nothing. Only an action without children reaches the execute hook, so `ExecuteActionAsync` ends with
 `NotResolved` for a submenu. A replacement `ICodeActionMenu` shows the children the same way and invokes its callback
-only for an action that has none. A provider offers such actions only when its host asks, for example
+only for an action that has none. It may call the callback from any thread, because the presenter runs the action on
+the thread of the text area, and the task the callback returns ends with the `CodeActionExecutionOutcome`, so a menu
+can tell the user that the action is `AlreadyRunning`. A provider offers such actions only when its host asks, for example
 `RoslynLanguageServerOptions.OfferNestedAndFixAllCodeActions`.
 
 A newer published set closes an open menu by default, because its items present the older set. A host that finds the

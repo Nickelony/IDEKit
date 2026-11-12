@@ -66,6 +66,9 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	/// <summary>The actions the controller passed to the execute hook, in order.</summary>
 	internal List<CodeAction> Executed { get; } = [];
 
+	/// <summary>The managed thread ids that ran the execute hook, in order.</summary>
+	internal List<int> ExecutionThreadIds { get; } = [];
+
 	/// <summary>The menus the presenter created, in order.</summary>
 	internal List<ContextMenu> Menus { get; } = [];
 
@@ -146,6 +149,8 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 				ExecuteActionAsync: (item, _) =>
 				{
 					Executed.Add(item);
+					ExecutionThreadIds.Add(Environment.CurrentManagedThreadId);
+
 					return ExecuteActionAsync(item);
 				}
 			),
