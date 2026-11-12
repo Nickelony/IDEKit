@@ -195,9 +195,9 @@ cannot present them. The menus of the editor bindings do.
 - **Applying** works as for every action: the controller resolves the chosen action, the host applies the edit, and
   a document edit changes the document.
 
-A "Configure severity" action in a folder with no `.editorconfig` answers an edit that creates the file. A resource
-operation (file create, rename or delete) is not part of an edit the provider returns, so the provider reports the
-action as not resolved and changes nothing.
+A "Configure severity" action in a folder with no `.editorconfig` answers an edit that creates the file. The provider
+keeps that step only for a host that sets [`ApplyResourceOperations`](ProviderGuide.md#options); for any other host it
+reports the action as not resolved and changes nothing.
 
 ## Workspace symbols
 
