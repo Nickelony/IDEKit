@@ -28,6 +28,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	private readonly DeleteLeaseCounter _leases;
 
 	private DocumentSnapshot? _synchronized;
+	private DocumentKey? _savedDocumentKey;
 	private long _savedPersistedVersion;
 	private bool _wasDirty;
 
@@ -102,7 +103,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// The text is that of the last snapshot the view synchronized to that had no unsaved changes, because the store's snapshot holds
 	/// the current text of the document. A view opened on a document with unsaved changes has no saved text until a snapshot without them arrives,
 	/// such as the one of the next save. <see cref="SavedTextChanged"/> follows the first such snapshot and each one with a newer persisted version,
-	/// which a save, a reload from disk and a rename produce.
+	/// which a save, a reload from disk and a rename produce, and it follows <see cref="CloseAsync"/>, which clears the text.
 	/// </remarks>
 	public ITextSnapshot? SavedText { get; private set; }
 
@@ -364,8 +365,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The view forgets a publication that awaits its acknowledgment and a conflict, and retries a read-only restore that a lease release
-	/// left pending.
+	/// The view forgets a publication that awaits its acknowledgment, a conflict and its <see cref="SavedText"/>,
+	/// which raises <see cref="SavedTextChanged"/> when it had one, and retries a read-only restore that a lease release left pending.
 	/// </remarks>
 	public ValueTask CloseAsync()
 	{
@@ -378,6 +379,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 		RaiseDirtyChanged();
 		SetConflict(null);
+		ForgetSavedText();
 
 		return ValueTask.CompletedTask;
 	}
@@ -634,11 +636,27 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	// A snapshot without unsaved changes holds the text of the file, and a new persisted version means the file was written or read again.
 	private void FollowSavedText(DocumentSnapshot snapshot)
 	{
-		if (snapshot.IsDirty || (SavedText is not null && snapshot.PersistedVersion == _savedPersistedVersion))
+		if (snapshot.IsDirty || (SavedText is not null && snapshot.DocumentKey == _savedDocumentKey && snapshot.PersistedVersion == _savedPersistedVersion))
 			return;
 
 		SavedText = snapshot.Text;
+
+		_savedDocumentKey = snapshot.DocumentKey;
 		_savedPersistedVersion = snapshot.PersistedVersion;
+
+		SavedTextChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	// The saved text belongs to the document the view closes, so another document starts with none, whatever its persisted version.
+	private void ForgetSavedText()
+	{
+		if (SavedText is null)
+			return;
+
+		SavedText = null;
+
+		_savedDocumentKey = null;
+		_savedPersistedVersion = 0;
 
 		SavedTextChanged?.Invoke(this, EventArgs.Empty);
 	}

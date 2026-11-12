@@ -79,5 +79,64 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.AreEqual(0, raised);
 	}
 
+	[TestMethod]
+	public void Close_ForgetsTheSavedText_AndRaisesSavedTextChanged()
+	{
+		var view = new TestTextView();
+		view.Open(Snapshot("print(1)"));
+		int raised = 0;
+		view.SavedTextChanged += (_, _) => raised++;
+
+		view.Close();
+
+		Assert.IsNull(view.SavedText);
+		Assert.AreEqual(1, raised);
+
+		view.Close();
+
+		Assert.AreEqual(1, raised, "A view that has no saved text reports no change.");
+	}
+
+	[TestMethod]
+	public void Open_OfAnotherDocumentAfterAClose_ReportsItsOwnSavedTextEvenWithTheSamePersistedVersion()
+	{
+		var view = new TestTextView();
+		view.Open(Snapshot("first document", key: new DocumentKey(Guid.NewGuid())));
+		view.Close();
+		int raised = 0;
+		view.SavedTextChanged += (_, _) => raised++;
+
+		view.Open(Snapshot("second document", key: new DocumentKey(Guid.NewGuid())));
+
+		Assert.AreEqual("second document", Text(view.SavedText));
+		Assert.AreEqual(1, raised);
+	}
+
+	[TestMethod]
+	public void Open_OfADirtySnapshotAfterAClose_ReportsNoSavedText()
+	{
+		var view = new TestTextView();
+		view.Open(Snapshot("first document"));
+		view.Close();
+
+		view.Open(Snapshot("second document") with { IsDirty = true });
+
+		Assert.IsNull(view.SavedText);
+	}
+
+	[TestMethod]
+	public void Refresh_ToACleanSnapshotOfAnotherDocument_ReportsItsSavedText()
+	{
+		var view = new TestTextView();
+		view.Open(Snapshot("first document", key: new DocumentKey(Guid.NewGuid())));
+		int raised = 0;
+		view.SavedTextChanged += (_, _) => raised++;
+
+		view.Refresh(Snapshot("second document", key: new DocumentKey(Guid.NewGuid())));
+
+		Assert.AreEqual("second document", Text(view.SavedText));
+		Assert.AreEqual(1, raised);
+	}
+
 	private static string? Text(ITextSnapshot? snapshot) => snapshot?.GetText(0, snapshot.TextLength);
 }
