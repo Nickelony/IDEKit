@@ -201,6 +201,9 @@ drag. The facts the signatures do not show:
 - **The strip has lanes.** Tracks added with `AddTrack` mark the left lane and take any `ILineStatusSource`, such as the
   change and bookmark trackers; `FindMatches` marks the middle lane from a `FindController`; and `ApplyDiagnostics` marks
   the right lane by severity. The caret line marks the strip across its width.
+- **A source that raises `Changed` is read again only after it did or the text changed.** The ruler keeps the bands of
+  each track, of the find matches and of each severity between renders, so a caret move or a scroll step maps no mark
+  again; a source that raises no event is read on every render.
 - **The ruler copies the diagnostics and reads their lines when it draws.** A host applies the segments again after the
   text changed enough to move them, as it does for a diagnostics renderer.
 - **The minimap is off until `IsMinimapShown` is set.** It paints one block for each character, one pixel wide, and its window

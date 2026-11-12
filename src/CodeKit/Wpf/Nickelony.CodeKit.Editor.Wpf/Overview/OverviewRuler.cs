@@ -132,6 +132,9 @@ public partial class OverviewRuler : FrameworkElement
 		MouseLeftButtonDown += (_, e) => HandleMouseDown(e);
 		MouseMove += (_, e) => HandleMouseMove(e);
 		MouseLeftButtonUp += (_, _) => HandleMouseUp();
+
+		// A press the system takes the capture from, such as an Alt+Tab or a dialog, ends with no button-up event.
+		LostMouseCapture += (_, _) => EndDrag();
 	}
 
 	private void RequestRender() => InvalidateVisual();
@@ -197,7 +200,7 @@ public partial class OverviewRuler : FrameworkElement
 		{
 			_bitmap.WritePixels(
 				sourceRect: new Int32Rect(x: 0, y: rows.FirstRow, width: _surface.Width, height: rows.RowCount),
-				pixels: _surface.CopyRows(rows.FirstRow, rows.RowCount),
+				pixels: ReadRows(rows.FirstRow, rows.RowCount),
 				stride: _surface.Width * 4,
 				offset: 0
 			);

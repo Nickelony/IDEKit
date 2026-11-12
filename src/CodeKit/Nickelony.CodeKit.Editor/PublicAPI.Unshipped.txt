@@ -937,7 +937,6 @@ Nickelony.CodeKit.Editor.Overview.MinimapSurface.Height.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.InvalidateAll() -> void
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.InvalidateLines(int firstLineIndex, int lastLineIndex) -> void
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.MinimapSurface(Nickelony.CodeKit.Editor.Overview.MinimapOptions! options) -> void
-Nickelony.CodeKit.Editor.Overview.MinimapSurface.PaintedLineCount.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.Resize(int windowLineCount) -> void
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.ScrollTo(int firstLineIndex) -> void
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.TakeDirtyRows() -> (int FirstRow, int RowCount)?
@@ -975,8 +974,7 @@ static Nickelony.CodeKit.Editor.Overview.OverviewRulerOperations.MapMarks(System
 ~override Nickelony.CodeKit.Editor.Overview.OverviewBand.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Overview.OverviewBand.ToString() -> string
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.Render(int documentLineCount, System.Func<int, string!>! getLineText, Nickelony.CodeKit.Editor.Overview.ILineColorSource? colors) -> void
-Nickelony.CodeKit.Editor.Overview.MinimapSurface.CopyRows(int firstRow, int rowCount) -> uint[]!
-Nickelony.CodeKit.Editor.Overview.MinimapSurface.GetPixel(int column, int row) -> uint
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.CopyRows(int firstRow, int rowCount, System.Span<uint> destination) -> void
 Nickelony.CodeKit.Editor.Diff.MergeConflictState
 Nickelony.CodeKit.Editor.Diff.MergeConflictState.Both = 3 -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
 Nickelony.CodeKit.Editor.Diff.MergeConflictState.Current = 1 -> Nickelony.CodeKit.Editor.Diff.MergeConflictState

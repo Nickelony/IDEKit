@@ -102,11 +102,6 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Editor/Overview/MinimapSurface.cs: MinimapSurface.CopyRows",
-			"The method hands the caller a new array that the caller owns."
-		),
-
-		(
 			"src/CodeKit/Nickelony.CodeKit.Text/TextLineSplitter.cs: TextLineSplitter.Split",
 			"The method hands the caller a new array that the caller owns."
 		),

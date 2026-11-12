@@ -141,6 +141,10 @@ public partial class OverviewRuler : Control
 		PointerPressed += (_, e) => HandlePointerPressed(e);
 		PointerMoved += (_, e) => HandlePointerMoved(e);
 		PointerReleased += (_, e) => HandlePointerReleased(e);
+
+		// A press the system takes the capture from, such as an Alt+Tab or a touch cancel, ends with no release event.
+		PointerCaptureLost += (_, _) => EndDrag();
+
 		DetachedFromVisualTree += (_, _) => ReleaseBitmap();
 	}
 
@@ -220,7 +224,7 @@ public partial class OverviewRuler : Control
 	{
 		using ILockedFramebuffer framebuffer = bitmap.Lock();
 
-		int[] pixels = Unsafe.As<int[]>(_surface.CopyRows(firstRow, rowCount));
+		int[] pixels = Unsafe.As<int[]>(ReadRows(firstRow, rowCount));
 
 		for (int row = 0; row < rowCount; row++)
 		{

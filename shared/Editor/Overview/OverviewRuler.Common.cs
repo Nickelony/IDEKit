@@ -69,6 +69,16 @@ public partial class OverviewRuler
 	private IReadOnlyDictionary<DiagnosticSeverity, List<int>>? _diagnosticLines;
 	private List<int>? _findLines;
 
+	// The bands of the find matches and of each severity of diagnostics at the geometry they were mapped for. A bump of the version, which a
+	// change of a source, of the matches, of the diagnostics or of the text makes, discards them all.
+	private readonly MarkBandCache _findBands = new();
+	private readonly Dictionary<DiagnosticSeverity, MarkBandCache> _diagnosticBands = [];
+
+	private int _marksVersion;
+
+	// The pixels of the minimap rows that a render copies into the bitmap, kept between renders so a scroll step allocates nothing.
+	private uint[] _rowBuffer = [];
+
 	// The first line of the minimap window while a drag runs, so the window does not move under the pointer.
 	private int? _dragFirstLine;
 
@@ -118,6 +128,7 @@ public partial class OverviewRuler
 
 			_minimapOptions = value;
 			_surface = new MinimapSurface(value);
+			_rowBuffer = [];
 
 			ReleaseBitmap();
 			RequestMeasure();
@@ -161,6 +172,8 @@ public partial class OverviewRuler
 			_findMatches = value;
 			_findLines = null;
 
+			DiscardBands();
+
 			if (value is not null)
 				value.Changed += HandleFindMatchesChanged;
 
@@ -182,6 +195,7 @@ public partial class OverviewRuler
 		_diagnostics = [.. segments];
 		_diagnosticLines = null;
 
+		DiscardBands();
 		RequestRender();
 	}
 
@@ -190,7 +204,8 @@ public partial class OverviewRuler
 	/// <param name="brush">The brush of the marks.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="brush"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A source that raises <see cref="IChangeNotificationSource.Changed"/> redraws the ruler on its own.
+	/// A source that raises <see cref="IChangeNotificationSource.Changed"/> redraws the ruler on its own, and the ruler reads its lines
+	/// again only after it raised the event or the text changed. The ruler reads any other source on every render.
 	/// </remarks>
 	public void AddTrack(ILineStatusSource source, Brush brush)
 	{
@@ -200,7 +215,13 @@ public partial class OverviewRuler
 		_tracks.Add(new LineStatusTrack(source, brush));
 
 		if (source is IChangeNotificationSource notifying && _notifyingSources.Add(source))
-			notifying.Changed += (_, _) => PostRender();
+		{
+			notifying.Changed += (_, _) =>
+			{
+				DiscardBands();
+				PostRender();
+			};
+		}
 
 		RequestRender();
 	}
@@ -233,7 +254,39 @@ public partial class OverviewRuler
 
 	internal readonly record struct RulerMark(OverviewBand Band, int Lane, Brush Brush);
 
-	private readonly record struct LineStatusTrack(ILineStatusSource Source, Brush Brush);
+	/// <summary>The lines of one track; a source that notifies its changes keeps its bands in <see cref="Bands"/> between renders.</summary>
+	private sealed record LineStatusTrack(ILineStatusSource Source, Brush Brush)
+	{
+		internal MarkBandCache Bands { get; } = new();
+	}
+
+	/// <summary>The bands that one source of marks maps to at the geometry of one frame, kept while nothing that moves a mark has happened.</summary>
+	private sealed class MarkBandCache
+	{
+		private IReadOnlyList<OverviewBand> _bands = [];
+		private bool _isFilled;
+
+		private int _version;
+		private int _lineCount;
+
+		private double _height;
+		private double _documentHeight;
+
+		internal IReadOnlyList<OverviewBand> Get(int version, int lineCount, double documentHeight, double height, Func<IReadOnlyList<OverviewBand>> map)
+		{
+			if (_isFilled && _version == version && _lineCount == lineCount && _documentHeight == documentHeight && _height == height)
+				return _bands;
+
+			_bands = map();
+			_isFilled = true;
+			_version = version;
+			_lineCount = lineCount;
+			_documentHeight = documentHeight;
+			_height = height;
+
+			return _bands;
+		}
+	}
 
 	private TextView TextView => _editor.TextArea.TextView;
 
@@ -258,19 +311,36 @@ public partial class OverviewRuler
 
 		frame.Viewport = OverviewRulerOperations.GetViewportBand(scrollOffset, viewportHeight, documentHeight, rulerHeight: height, MinBandHeight);
 
+		int version = Volatile.Read(ref _marksVersion);
+
+		// A track whose source does not notify its changes is read on every render, because the ruler cannot know when its lines moved.
 		foreach (LineStatusTrack track in _tracks)
-			AddMarks(frame, lineNumbers: track.Source.GetMarkedLineNumbers(), lane: 0, brush: track.Brush, lineCount, documentHeight, height);
+		{
+			IReadOnlyList<OverviewBand> bands = track.Source is IChangeNotificationSource
+				? track.Bands.Get(version, lineCount, documentHeight, height, map: () => MapMarks(lineNumbers: track.Source.GetMarkedLineNumbers(), lineCount, documentHeight, height))
+				: MapMarks(lineNumbers: track.Source.GetMarkedLineNumbers(), lineCount, documentHeight, height);
+
+			AddBands(frame, bands, lane: 0, brush: track.Brush);
+		}
 
 		if (_findMatches is not null)
-			AddMarks(frame, lineNumbers: GetFindLines(document), lane: 1, brush: FindMatchBrush, lineCount, documentHeight, height);
+		{
+			AddBands(
+				frame,
+				bands: _findBands.Get(version, lineCount, documentHeight, height, map: () => MapMarks(lineNumbers: GetFindLines(document), lineCount, documentHeight, height)),
+				lane: 1,
+				brush: FindMatchBrush
+			);
+		}
 
 		IReadOnlyDictionary<DiagnosticSeverity, List<int>> diagnostics = GetDiagnosticLines(document);
 
-		AddMarks(frame, lineNumbers: diagnostics[DiagnosticSeverity.Hint], lane: 2, brush: HintBrush, lineCount, documentHeight, height);
-		AddMarks(frame, lineNumbers: diagnostics[DiagnosticSeverity.Information], lane: 2, brush: InformationBrush, lineCount, documentHeight, height);
-		AddMarks(frame, lineNumbers: diagnostics[DiagnosticSeverity.Warning], lane: 2, brush: WarningBrush, lineCount, documentHeight, height);
-		AddMarks(frame, lineNumbers: diagnostics[DiagnosticSeverity.Error], lane: 2, brush: ErrorBrush, lineCount, documentHeight, height);
-		AddMarks(frame, lineNumbers: [_editor.TextArea.Caret.Line], lane: 3, brush: CaretBrush, lineCount, documentHeight, height);
+		AddDiagnosticBands(frame, severity: DiagnosticSeverity.Hint, diagnostics, brush: HintBrush, version, lineCount, documentHeight, height);
+		AddDiagnosticBands(frame, severity: DiagnosticSeverity.Information, diagnostics, brush: InformationBrush, version, lineCount, documentHeight, height);
+		AddDiagnosticBands(frame, severity: DiagnosticSeverity.Warning, diagnostics, brush: WarningBrush, version, lineCount, documentHeight, height);
+		AddDiagnosticBands(frame, severity: DiagnosticSeverity.Error, diagnostics, brush: ErrorBrush, version, lineCount, documentHeight, height);
+
+		AddBands(frame, bands: MapMarks(lineNumbers: [_editor.TextArea.Caret.Line], lineCount, documentHeight, height), lane: 3, brush: CaretBrush);
 
 		if (_isMinimapShown)
 			ShapeMinimap(frame, document, textView, height, scrollOffset, viewportHeight, documentHeight);
@@ -278,13 +348,53 @@ public partial class OverviewRuler
 		return frame;
 	}
 
-	private void AddMarks(RulerFrame frame, IReadOnlyList<int> lineNumbers, int lane, Brush brush, int lineCount, double documentHeight, double height)
+	private void AddDiagnosticBands(
+		RulerFrame frame,
+		DiagnosticSeverity severity,
+		IReadOnlyDictionary<DiagnosticSeverity, List<int>> diagnostics,
+		Brush brush,
+		int version,
+		int lineCount,
+		double documentHeight,
+		double height
+	)
 	{
-		if (lineNumbers.Count == 0)
-			return;
+		if (!_diagnosticBands.TryGetValue(severity, out MarkBandCache? cache))
+		{
+			cache = new MarkBandCache();
+			_diagnosticBands.Add(severity, cache);
+		}
 
-		foreach (OverviewBand band in OverviewRulerOperations.MapMarks(lineNumbers, lineCount, GetVisualTop, documentHeight, rulerHeight: height, MinMarkHeight))
+		AddBands(frame, bands: cache.Get(version, lineCount, documentHeight, height, map: () => MapMarks(lineNumbers: diagnostics[severity], lineCount, documentHeight, height)), lane: 2, brush);
+	}
+
+	private IReadOnlyList<OverviewBand> MapMarks(IReadOnlyList<int> lineNumbers, int lineCount, double documentHeight, double height) =>
+		OverviewRulerOperations.MapMarks(lineNumbers, lineCount, GetVisualTop, documentHeight, rulerHeight: height, MinMarkHeight);
+
+	private static void AddBands(RulerFrame frame, IReadOnlyList<OverviewBand> bands, int lane, Brush brush)
+	{
+		foreach (OverviewBand band in bands)
 			frame.Marks.Add(new RulerMark(band, lane, brush));
+	}
+
+	// A change of a source, of the matches, of the diagnostics or of the text moves marks, so the bands mapped before it are mapped again. A
+	// source may raise its event on any thread.
+	private void DiscardBands() => Interlocked.Increment(ref _marksVersion);
+
+	/// <summary>Copies rows of the minimap surface into the buffer the ruler keeps, and returns that buffer for a bitmap to read.</summary>
+	/// <remarks>
+	/// The buffer is at least as long as the rows and may be longer, so the caller reads the first <c>rowCount * Width</c> pixels.
+	/// </remarks>
+	private uint[] ReadRows(int firstRow, int rowCount)
+	{
+		int length = rowCount * _surface.Width;
+
+		if (_rowBuffer.Length < length)
+			_rowBuffer = new uint[length];
+
+		_surface.CopyRows(firstRow, rowCount, _rowBuffer);
+
+		return _rowBuffer;
 	}
 
 	private double GetVisualTop(int lineNumber) => TextView.GetVisualTopByDocumentLine(lineNumber);
@@ -393,6 +503,8 @@ public partial class OverviewRuler
 		_diagnosticLines = null;
 		_findLines = null;
 
+		DiscardBands();
+
 		if (_document is not null)
 			_document.Changed += HandleDocumentChanged;
 
@@ -412,6 +524,8 @@ public partial class OverviewRuler
 		// next set of the host or the controller replaces them.
 		_diagnosticLines = null;
 		_findLines = null;
+
+		DiscardBands();
 
 		if (lineCount == _lastLineCount)
 		{
@@ -441,6 +555,8 @@ public partial class OverviewRuler
 	private void HandleFindMatchesChanged(object? sender, EventArgs e)
 	{
 		_findLines = null;
+
+		DiscardBands();
 		RequestRender();
 	}
 
@@ -480,4 +596,7 @@ public partial class OverviewRuler
 	}
 
 	internal void EndDrag() => _dragFirstLine = null;
+
+	/// <summary>Whether a minimap drag is under way, so the minimap window stays where the press found it.</summary>
+	internal bool IsDragging => _dragFirstLine is not null;
 }

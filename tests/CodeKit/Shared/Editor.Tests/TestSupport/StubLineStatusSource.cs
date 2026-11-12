@@ -48,6 +48,9 @@ internal sealed class StubLineStatusSource : IBookmarkSource, IBookmarkToggler, 
 	/// <summary>The number of times <see cref="ToggleBookmark"/> was called.</summary>
 	public int ToggleCalls { get; private set; }
 
+	/// <summary>The number of times <see cref="GetMarkedLineNumbers"/> was called.</summary>
+	public int ReadCalls { get; private set; }
+
 	/// <summary>The line number the last <see cref="ToggleBookmark"/> call resolved.</summary>
 	public int ToggledLineNumber { get; private set; }
 
@@ -57,6 +60,8 @@ internal sealed class StubLineStatusSource : IBookmarkSource, IBookmarkToggler, 
 	/// <inheritdoc/>
 	public IReadOnlyList<int> GetMarkedLineNumbers()
 	{
+		ReadCalls++;
+
 		TextDocument? document = _documentProvider();
 
 		// A missing document yields no marks, mirroring the production sources: the read runs inside a
@@ -68,6 +73,9 @@ internal sealed class StubLineStatusSource : IBookmarkSource, IBookmarkToggler, 
 		// how BookmarkTracker.RestoreBookmarks ignores line numbers outside the document.
 		return [.. _lineNumbers.Where(lineNumber => lineNumber >= 1 && lineNumber <= document.LineCount)];
 	}
+
+	/// <summary>Raises <see cref="Changed"/> as a source does after its marked lines changed.</summary>
+	public void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
 
 	/// <inheritdoc/>
 	public void ToggleBookmark(int documentOffset)

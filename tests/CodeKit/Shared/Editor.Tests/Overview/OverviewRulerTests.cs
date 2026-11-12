@@ -1,10 +1,12 @@
 using Nickelony.CodeKit.Editor.FindReplace;
+using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Overview;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniaEdit;
@@ -15,6 +17,7 @@ using Nickelony.CodeKit.Editor.Avalonia.Overview;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
@@ -117,6 +120,80 @@ public sealed class OverviewRulerTests
 	}
 
 	[TestMethod]
+	public void BuildFrame_ASourceThatNotifiesItsChanges_IsReadAgainOnlyAfterItChangedOrTheTextDid()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(100));
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor);
+		var source = new StubLineStatusSource(() => editor.Document, [10, 60]);
+
+		ruler.AddTrack(source, Brushes.Green);
+
+		IReadOnlyList<OverviewBand> first = [.. ruler.BuildFrame(RulerHeight).Marks.Where(mark => mark.Lane == 0).Select(mark => mark.Band)];
+
+		editor.TextArea.Caret.Line = 5;
+		editor.TextArea.Caret.Line = 6;
+
+		IReadOnlyList<OverviewBand> second = [.. ruler.BuildFrame(RulerHeight).Marks.Where(mark => mark.Lane == 0).Select(mark => mark.Band)];
+
+		Assert.AreEqual(1, source.ReadCalls, "A caret move and a second frame do not read the source again.");
+		Assert.AreEqual(2, first.Count);
+		Assert.AreSequenceEqual(first, second);
+
+		source.RaiseChanged();
+		ruler.BuildFrame(RulerHeight);
+
+		Assert.AreEqual(2, source.ReadCalls, "A change of the source reads it again.");
+
+		editor.Document.Insert(0, "added\r\n");
+		ruler.BuildFrame(RulerHeight);
+
+		Assert.AreEqual(3, source.ReadCalls, "An edit of the text reads it again.");
+	}
+
+	[TestMethod]
+	public void BuildFrame_ASourceThatDoesNotNotify_IsReadOnEveryFrame()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(100));
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor);
+		var source = new PlainLineStatusSource([10]);
+
+		ruler.AddTrack(source, Brushes.Green);
+
+		ruler.BuildFrame(RulerHeight);
+		ruler.BuildFrame(RulerHeight);
+
+		Assert.AreEqual(2, source.ReadCalls);
+	}
+
+	[TestMethod]
+	public void LostCapture_EndsAMinimapDragSoTheWindowFollowsTheScrollAgain()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(500));
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+
+		ruler.BuildFrame(RulerHeight);
+		ruler.ScrollToPoint(x: 10.0, y: 50.0, height: RulerHeight, isStart: true);
+
+		Assert.IsTrue(ruler.IsDragging);
+
+		RaiseCaptureLost(ruler);
+
+		Assert.IsFalse(ruler.IsDragging);
+	}
+
+	[TestMethod]
 	public void BuildFrame_PutsTheViewportBandWhereTheScrollIs()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(500));
@@ -200,10 +277,29 @@ public sealed class OverviewRulerTests
 		Assert.AreEqual(MinimapOptions.Default.MaxColumns, ruler.BuildFrame(RulerHeight).StripLeft);
 	}
 
+	private static void RaiseCaptureLost(OverviewRuler ruler) =>
+#if AVALONIAEDIT
+		ruler.RaiseEvent(new PointerCaptureLostEventArgs(ruler, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true)));
+#else
+		ruler.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, timestamp: 0) { RoutedEvent = Mouse.LostMouseCaptureEvent });
+#endif
+
 	private static void ScrollOffsetTo(TextEditor editor, double verticalOffset) =>
 #if AVALONIAEDIT
 		((IScrollable)editor.TextArea.TextView).Offset = new Vector(0.0, verticalOffset);
 #else
 		editor.ScrollToVerticalOffset(verticalOffset);
 #endif
+
+	/// <summary>A source that raises no change notification, so the ruler cannot know when its lines moved.</summary>
+	private sealed class PlainLineStatusSource(IReadOnlyList<int> lineNumbers) : ILineStatusSource
+	{
+		public int ReadCalls { get; private set; }
+
+		public IReadOnlyList<int> GetMarkedLineNumbers()
+		{
+			ReadCalls++;
+			return lineNumbers;
+		}
+	}
 }

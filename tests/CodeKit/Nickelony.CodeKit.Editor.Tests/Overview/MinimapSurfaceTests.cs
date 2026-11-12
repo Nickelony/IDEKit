@@ -25,6 +25,15 @@ public sealed class MinimapSurfaceTests
 
 	private static uint Pixel(MinimapSurface surface, int column, int row) => surface.GetPixel(column, row);
 
+	private static uint[] Rows(MinimapSurface surface, int firstRow, int rowCount)
+	{
+		uint[] rows = new uint[rowCount * surface.Width];
+
+		surface.CopyRows(firstRow, rowCount, rows);
+
+		return rows;
+	}
+
 	private static uint ToPixel(ArgbColor color) => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
 
 	[TestMethod]
@@ -193,7 +202,49 @@ public sealed class MinimapSurfaceTests
 		RenderText(surface, "a", null);
 
 		Assert.AreEqual(1, surface.PaintedLineCount);
-		Assert.IsTrue(surface.CopyRows(0, surface.Height).Skip(surface.Width * 2).All(pixel => pixel == 0u));
+		Assert.IsTrue(Rows(surface, 0, surface.Height).Skip(surface.Width * 2).All(pixel => pixel == 0u));
+	}
+
+	[TestMethod]
+	public void CopyRows_CopiesTheRequestedRowsToTheStartOfTheBufferAndLeavesTheRestOfItAlone()
+	{
+		MinimapSurface surface = Create(3);
+
+		RenderText(surface, "a\nb\nc", null);
+
+		uint[] buffer = new uint[(3 * surface.Width) + 5];
+
+		Array.Fill(buffer, 7u);
+		surface.CopyRows(firstRow: 4, rowCount: 2, buffer);
+
+		Assert.AreSequenceEqual(Rows(surface, 4, 2), buffer.Take(2 * surface.Width));
+		Assert.IsTrue(buffer.Skip(2 * surface.Width).All(pixel => pixel == 7u));
+	}
+
+	[TestMethod]
+	public void CopyRows_IntoABufferThatIsTooShortOrRowsPastTheSurface_Throws()
+	{
+		MinimapSurface surface = Create(2);
+
+		Assert.ThrowsExactly<ArgumentException>(() => surface.CopyRows(0, surface.Height, new uint[surface.Width]));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => surface.CopyRows(1, surface.Height, new uint[surface.Height * surface.Width]));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => surface.CopyRows(-1, 1, new uint[surface.Width]));
+	}
+
+	[TestMethod]
+	public void CopyRows_IntoAReusedBuffer_AllocatesNothing()
+	{
+		MinimapSurface surface = Create(20);
+		uint[] buffer = new uint[surface.Height * surface.Width];
+
+		surface.CopyRows(0, surface.Height, buffer);
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		for (int step = 0; step < 100; step++)
+			surface.CopyRows(0, surface.Height, buffer);
+
+		Assert.AreEqual(0L, GC.GetAllocatedBytesForCurrentThread() - before);
 	}
 
 	[TestMethod]
@@ -217,7 +268,7 @@ public sealed class MinimapSurfaceTests
 		surface.Resize(5);
 
 		Assert.AreEqual((0, 10), surface.TakeDirtyRows());
-		Assert.AreEqual(5 * 2 * surface.Width, surface.CopyRows(0, surface.Height).Length);
+		Assert.AreEqual(5 * 2 * surface.Width, Rows(surface, 0, surface.Height).Length);
 	}
 
 	private sealed class FixedColors(IReadOnlyList<LineColorRun>[] lines) : ILineColorSource

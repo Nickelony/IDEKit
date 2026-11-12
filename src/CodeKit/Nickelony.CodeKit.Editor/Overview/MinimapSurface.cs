@@ -47,12 +47,34 @@ public sealed class MinimapSurface
 	/// <summary>The zero-based index of the first line of the window.</summary>
 	public int FirstLineIndex { get; private set; }
 
+	/// <summary>Copies rows of the surface into a buffer, which a binding writes into its bitmap.</summary>
+	/// <param name="firstRow">The zero-based index of the first row.</param>
+	/// <param name="rowCount">The number of rows.</param>
+	/// <param name="destination">
+	/// Receives the pixels of the rows from its start, row by row, <see cref="Width"/> pixels each; a binding keeps one buffer
+	/// and reuses it, so a scroll step allocates nothing.
+	/// </param>
+	/// <exception cref="ArgumentOutOfRangeException">The rows reach outside the surface.</exception>
+	/// <exception cref="ArgumentException"><paramref name="destination"/> is shorter than the rows.</exception>
+	public void CopyRows(int firstRow, int rowCount, Span<uint> destination)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(firstRow);
+		ArgumentOutOfRangeException.ThrowIfNegative(rowCount);
+
+		ArgumentOutOfRangeException.ThrowIfGreaterThan(firstRow + rowCount, Height);
+
+		_pixels.AsSpan(firstRow * Width, rowCount * Width).CopyTo(destination);
+	}
+
+	/// <summary>The number of line paints since the surface was created, which shows how much a scroll, an edit or a recolor cost.</summary>
+	internal int PaintedLineCount { get; private set; }
+
 	/// <summary>Returns one pixel of the surface.</summary>
 	/// <param name="column">The zero-based column, left to right.</param>
 	/// <param name="row">The zero-based row, top to bottom.</param>
 	/// <returns>The pixel, which is zero where nothing was painted.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">The column or the row lies outside the surface.</exception>
-	public uint GetPixel(int column, int row)
+	internal uint GetPixel(int column, int row)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegative(column);
 		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, Width);
@@ -61,24 +83,6 @@ public sealed class MinimapSurface
 
 		return _pixels[(row * Width) + column];
 	}
-
-	/// <summary>Copies rows of the surface, which a binding writes into its bitmap.</summary>
-	/// <param name="firstRow">The zero-based index of the first row.</param>
-	/// <param name="rowCount">The number of rows.</param>
-	/// <returns>The pixels of the rows, row by row, <see cref="Width"/> pixels each; the caller owns the array.</returns>
-	/// <exception cref="ArgumentOutOfRangeException">The rows reach outside the surface.</exception>
-	public uint[] CopyRows(int firstRow, int rowCount)
-	{
-		ArgumentOutOfRangeException.ThrowIfNegative(firstRow);
-		ArgumentOutOfRangeException.ThrowIfNegative(rowCount);
-
-		ArgumentOutOfRangeException.ThrowIfGreaterThan(firstRow + rowCount, Height);
-
-		return _pixels.AsSpan(firstRow * Width, rowCount * Width).ToArray();
-	}
-
-	/// <summary>The number of line paints since the surface was created, which shows how much a scroll, an edit or a recolor cost.</summary>
-	public int PaintedLineCount { get; private set; }
 
 	/// <summary>Sets how many lines the window holds, and marks every line of the new window.</summary>
 	/// <param name="windowLineCount">The number of lines, at least zero.</param>
