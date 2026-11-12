@@ -125,6 +125,21 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
+	public async Task StartSearch_ADollarAnchorOverACrlfFile_FindsEveryLineAndEndsBeforeTheLineBreak()
+	{
+		using var host = new SearchTestHost();
+
+		host.Write("a.txt", "foo\r\nbar foo\r\nfoo\r\n");
+
+		SearchTestHost.SearchRun run = await host.SearchAsync(new FileSearchQuery("foo$") { UseRegex = true });
+
+		Assert.AreSequenceEqual(
+			[(0, 0, 0, 3), (1, 4, 1, 7), (2, 0, 2, 3)],
+			[.. run.Files.Single().Matches.Select(match => (match.Line, match.Character, match.EndLine, match.EndCharacter))]
+		);
+	}
+
+	[TestMethod]
 	public async Task StartSearch_AMatchOfNoCharacters_IsNotAResult()
 	{
 		using var host = new SearchTestHost();
