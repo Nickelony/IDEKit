@@ -3,7 +3,8 @@ namespace Nickelony.Toolkit.TreeList;
 /// <summary>Turns the pointer position over a row into the placement of a drop, as a pure function of fractions.</summary>
 /// <remarks>
 /// The zones are values and not flags, so no height belongs to two of them. A reorderable leaf splits at half its height. A reorderable container
-/// splits at a quarter and three quarters: before, inside, then after, or, for an expanded container, as its first child.
+/// splits at a quarter and three quarters: before, inside, then after, or, for an expanded container, as its first child. A drop after the last row
+/// of a nested container lands beside the container when the pointer is that far left.
 /// </remarks>
 internal static class DropZoneCalculator
 {
@@ -38,7 +39,7 @@ internal static class DropZoneCalculator
 		double y = hit.YFraction;
 
 		if (!row.IsContainer)
-			return new DropPosition(row.Key, y < 0.5 ? DropPlacementKind.Before : DropPlacementKind.After, row.Depth);
+			return y < 0.5 ? new DropPosition(row.Key, DropPlacementKind.Before, row.Depth) : ResolveAfter(hit, row);
 
 		if (y < UpperQuarter)
 			return new DropPosition(row.Key, DropPlacementKind.Before, row.Depth);
@@ -46,8 +47,24 @@ internal static class DropZoneCalculator
 		if (y < LowerQuarter)
 			return new DropPosition(row.Key, DropPlacementKind.Inside, row.Depth + 1) { SegmentIndex = hit.SegmentIndex };
 
-		return row.IsExpanded
-			? new DropPosition(row.Key, DropPlacementKind.FirstChild, row.Depth + 1)
-			: new DropPosition(row.Key, DropPlacementKind.After, row.Depth);
+		return row.IsExpanded ? new DropPosition(row.Key, DropPlacementKind.FirstChild, row.Depth + 1) : ResolveAfter(hit, row);
+	}
+
+	// A drop after the last row of a nested container lands at the level under the pointer: at the depth of the row, or beside the nearest
+	// ancestor that the row closes whose depth the pointer reaches, and not further out than the outermost ancestor that the row closes.
+	private static DropPosition ResolveAfter(TreeListHit hit, DropRowDescriptor row)
+	{
+		if (hit.PointerLevel < 0 || hit.PointerLevel >= row.Depth || row.ClosedAncestors.Count == 0)
+			return new DropPosition(row.Key, DropPlacementKind.After, row.Depth);
+
+		int depth = Math.Max(hit.PointerLevel, row.Depth - row.ClosedAncestors.Count);
+
+		foreach ((object key, int ancestorDepth) in row.ClosedAncestors)
+		{
+			if (ancestorDepth == depth)
+				return new DropPosition(key, DropPlacementKind.After, ancestorDepth);
+		}
+
+		return new DropPosition(row.Key, DropPlacementKind.After, row.Depth);
 	}
 }

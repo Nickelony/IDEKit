@@ -12,4 +12,7 @@ internal sealed record DropRowDescriptor(object Key, int Depth, bool IsContainer
 
 	/// <summary>The key of the parent item; meaningful when <see cref="HasParent"/> is <see langword="true"/>.</summary>
 	internal object? ParentKey { get; init; }
+
+	/// <summary>The ancestors whose subtree ends with this row, the nearest first, which a drop after this row can land beside.</summary>
+	internal IReadOnlyList<(object Key, int Depth)> ClosedAncestors { get; init; } = [];
 }

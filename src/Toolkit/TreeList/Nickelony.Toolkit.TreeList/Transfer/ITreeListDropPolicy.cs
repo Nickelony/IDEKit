@@ -12,6 +12,10 @@ public interface ITreeListDropPolicy<TItem, TKey>
 {
 	/// <summary>Decides what a drop at the offered position would do, without changing anything; it runs on every pointer move.</summary>
 	/// <param name="offer">The payload, the position and the keys held down.</param>
+	/// <remarks>
+	/// A policy that cannot answer at once returns <see cref="DropDecision.Defer"/>, and the tree asks it once for the position
+	/// instead of on every move.
+	/// </remarks>
 	DropDecision Decide(DropOffer<TItem, TKey> offer);
 
 	/// <summary>Carries out an accepted drop.</summary>

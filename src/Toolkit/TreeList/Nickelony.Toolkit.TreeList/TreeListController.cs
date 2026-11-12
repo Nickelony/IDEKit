@@ -182,6 +182,25 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <param name="index">The index of the row.</param>
 	internal int GetSubtreeRowCount(int index) => index >= 0 && index < RowCount ? _nodes.Tree.GetNode(index).RowCount : 0;
 
+	/// <summary>Gets the ancestors of a row whose subtree ends with that row, the nearest first.</summary>
+	/// <param name="index">The index of the row.</param>
+	/// <remarks>
+	/// An ancestor is closed when the next row sits at its depth or above it, or when the row is the last one.
+	/// </remarks>
+	internal IReadOnlyList<(object Key, int Depth)> GetClosedAncestors(int index)
+	{
+		if (ItemNodeAt(index) is not { } node)
+			return [];
+
+		int nextDepth = index + 1 < RowCount ? _nodes.Tree.GetNode(index + 1).Depth : 0;
+		List<(object Key, int Depth)> closed = [];
+
+		for (RowNode<TItem, TKey>? ancestor = node.Parent; ancestor is { IsRoot: false } && ancestor.Depth >= nextDepth; ancestor = ancestor.Parent)
+			closed.Add((ancestor.Key, ancestor.Depth));
+
+		return closed;
+	}
+
 	/// <summary>Gets the selected rows in the order of their rows.</summary>
 	public IReadOnlyList<TreeListRowSnapshot<TItem, TKey>> GetSelectedRows()
 	{

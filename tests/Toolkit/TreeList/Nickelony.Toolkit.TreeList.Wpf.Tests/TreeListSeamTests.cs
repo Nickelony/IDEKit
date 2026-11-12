@@ -10,7 +10,6 @@ public sealed class TreeListSeamTests
 	private static void Raise(TextBox box, RoutedEvent routedEvent, string compositionText)
 	{
 		FakeComposition composition = new(box, compositionText);
-
 		box.RaiseEvent(new TextCompositionEventArgs(Keyboard.PrimaryDevice, composition) { RoutedEvent = routedEvent });
 	}
 
@@ -64,6 +63,9 @@ public sealed class TreeListSeamTests
 	private sealed class FakeComposition : TextComposition
 	{
 		public FakeComposition(UIElement source, string compositionText)
-			: base(InputManager.Current, source, string.Empty) => CompositionText = compositionText;
+			: base(InputManager.Current, source, string.Empty)
+		{
+			CompositionText = compositionText;
+		}
 	}
 }

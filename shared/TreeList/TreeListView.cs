@@ -603,7 +603,10 @@ public sealed class TreeListView : Border, IDisposable
 		TreeListRow info = _controller.GetRows(row, 1)[0];
 		TreeListRowVisual? visual = _visuals.Find(candidate => candidate.RowIndex == row);
 
-		return new TreeListHit(RowIndex: row, YFraction: fraction, XOffset: x, SegmentIndex: visual?.GetSegmentAt(x, info, CurrentLayout()) ?? -1);
+		// The level is the indent column the pointer is in, so a pointer left of the row's own label asks for a shallower drop.
+		int level = _indentWidth > 0.0 ? Math.Max(0, (int)(x / _indentWidth)) : -1;
+
+		return new TreeListHit(RowIndex: row, YFraction: fraction, XOffset: x, SegmentIndex: visual?.GetSegmentAt(x, info, CurrentLayout()) ?? -1, PointerLevel: level);
 	}
 
 	private void HandleTick()

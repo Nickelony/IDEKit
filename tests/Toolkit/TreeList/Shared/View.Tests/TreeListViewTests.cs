@@ -7,7 +7,9 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
 #endif // AVALONIATREELIST
 
-/// <summary>Covers the tree list view in its toolkit package: the rows it realizes, its scrolling, clicks, keys, rename box and drag and drop.</summary>
+/// <summary>
+/// Covers the tree list view in its toolkit package: the rows it realizes, its scrolling, clicks, keys, rename box and drag and drop.
+/// </summary>
 [STATestClass]
 #if !AVALONIATREELIST
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -211,6 +213,7 @@ public sealed class TreeListViewTests
 		host.EditPolicy.Validated.Clear();
 
 		host.View.RenameBox.HandleCompositionChanged(true);
+
 		Type(host, "n");
 		Type(host, "ni");
 
@@ -252,8 +255,10 @@ public sealed class TreeListViewTests
 		OpenRename(host, 2);
 
 		host.View.RenameBox.HandleCompositionChanged(true);
+
 		Type(host, "ni");
 		Type(host, Finished);
+
 		host.View.RenameBox.HandleCompositionChanged(false);
 
 		Assert.IsTrue(host.View.RenameBox.HandleKey(TreeListEditBoxKind.Enter));
@@ -398,6 +403,29 @@ public sealed class TreeListViewTests
 		host.View.HandleDragLeave();
 
 		Assert.AreEqual(TreeListDragState.Idle, host.Coordinator.State);
+	}
+
+	[TestMethod]
+	public void ADragOverTheLowerHalfOfALastChild_PicksTheLevelFromTheHorizontalPositionOfThePointer()
+	{
+		using ViewTestHost host = new(Tree(), zonePolicy: DropZonePolicy.Reorderable);
+
+		// Rows: src(0), docs(1), readme(2), license(3). The readme ends docs, so a drop below it can land beside docs.
+		host.Controller.ToggleRow(1);
+
+		TreeListDropInput Over(double x) =>
+			new(DescriptorText: null, Files: ["C:\\x.txt"], Text: null, x, Y: (2 * ViewTestHost.RowHeight) + 18.0, Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+
+		_ = host.View.HandleDragOver(Over(x: 5.0));
+
+		Assert.AreEqual(DropIndicatorKind.Line, host.Coordinator.State.Indicator);
+		Assert.AreEqual(2, host.Coordinator.State.IndicatorRowIndex);
+		Assert.AreEqual(0, host.Coordinator.State.IndicatorLevel);
+
+		_ = host.View.HandleDragOver(Over(x: 150.0));
+
+		Assert.AreEqual(2, host.Coordinator.State.IndicatorRowIndex);
+		Assert.AreEqual(1, host.Coordinator.State.IndicatorLevel);
 	}
 
 	[TestMethod]

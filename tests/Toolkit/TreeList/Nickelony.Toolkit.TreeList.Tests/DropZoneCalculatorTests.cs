@@ -116,4 +116,87 @@ public sealed class DropZoneCalculatorTests
 
 		Assert.AreEqual(1, position.SegmentIndex);
 	}
+
+	// A leaf at depth 2 that ends its parent (depth 1) and its grandparent (depth 0).
+	private static readonly DropRowDescriptor s_lastLeaf = new(Key: "leaf", Depth: 2, IsContainer: false, IsExpanded: false)
+	{
+		HasParent = true,
+		ParentKey = "parent",
+		ClosedAncestors = [("parent", 1), ("grand", 0)],
+	};
+
+	private static TreeListHit AtLevel(double y, int level) =>
+		new(RowIndex: 4, YFraction: y, XOffset: level * 16.0, SegmentIndex: -1, PointerLevel: level);
+
+	[TestMethod]
+	[DataRow(2, "leaf", 2)]
+	[DataRow(3, "leaf", 2)]
+	[DataRow(1, "parent", 1)]
+	[DataRow(0, "grand", 0)]
+	[DataRow(-1, "leaf", 2)]
+	public void AfterTheLastChildOfANestedFolder_ThePointerLevelPicksTheFolderToLandBeside(int pointerLevel, string expectedKey, int expectedLevel)
+	{
+		DropPosition position = DropZoneCalculator.Resolve(AtLevel(0.9, pointerLevel), s_lastLeaf, DropZonePolicy.Reorderable);
+
+		Assert.AreEqual(DropPlacementKind.After, position.Placement);
+		Assert.AreEqual(expectedKey, position.TargetKey);
+		Assert.AreEqual(expectedLevel, position.Level);
+	}
+
+	[TestMethod]
+	public void AfterARowThatClosesOneFolder_ThePointerCannotReachFurtherOutThanThatFolder()
+	{
+		DropRowDescriptor closesOne = s_lastLeaf with { ClosedAncestors = [("parent", 1)] };
+
+		DropPosition position = DropZoneCalculator.Resolve(AtLevel(0.9, level: 0), closesOne, DropZonePolicy.Reorderable);
+
+		Assert.AreEqual("parent", position.TargetKey);
+		Assert.AreEqual(1, position.Level);
+	}
+
+	[TestMethod]
+	public void InTheUpperHalfOfTheRow_ThePointerLevelPicksNothing()
+	{
+		DropPosition position = DropZoneCalculator.Resolve(AtLevel(0.2, level: 0), s_lastLeaf, DropZonePolicy.Reorderable);
+
+		Assert.AreEqual(DropPlacementKind.Before, position.Placement);
+		Assert.AreEqual("leaf", position.TargetKey);
+	}
+
+	[TestMethod]
+	public void AfterACollapsedContainerThatEndsItsParent_ThePointerLevelPicksTheParent()
+	{
+		DropRowDescriptor closedLast = s_closed with { ClosedAncestors = [("top", 0)] };
+
+		DropPosition position = DropZoneCalculator.Resolve(AtLevel(0.9, level: 0), closedLast, DropZonePolicy.Reorderable);
+
+		Assert.AreEqual(DropPlacementKind.After, position.Placement);
+		Assert.AreEqual("top", position.TargetKey);
+		Assert.AreEqual(0, position.Level);
+	}
+
+	[TestMethod]
+	public void TheLowerBandOfAnExpandedContainer_StaysTheFirstChildWhateverThePointerLevel()
+	{
+		DropRowDescriptor expandedLast = s_open with { ClosedAncestors = [("top", 0)] };
+
+		DropPosition position = DropZoneCalculator.Resolve(AtLevel(0.9, level: 0), expandedLast, DropZonePolicy.Reorderable);
+
+		Assert.AreEqual(DropPlacementKind.FirstChild, position.Placement);
+		Assert.AreEqual("open", position.TargetKey);
+	}
+
+	[TestMethod]
+	public void ASortedTree_IgnoresThePointerLevel()
+	{
+		DropPosition position = DropZoneCalculator.Resolve(AtLevel(0.9, level: 0), s_lastLeaf, DropZonePolicy.Sorted);
+
+		Assert.AreEqual(DropPlacementKind.Inside, position.Placement);
+		Assert.AreEqual("parent", position.TargetKey);
+		Assert.IsTrue(position.IsBubbled);
+	}
+
+	[TestMethod]
+	public void AHitWithoutAMeasuredLevel_ReadsAsNone() =>
+		Assert.AreEqual(-1, new TreeListHit(RowIndex: 1, YFraction: 0.5, XOffset: 0.0, SegmentIndex: -1).PointerLevel);
 }

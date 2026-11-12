@@ -50,6 +50,7 @@ Nickelony.Toolkit.TreeList.DropDecision.ExpandsTarget.init -> void
 Nickelony.Toolkit.TreeList.DropDecision.Hint.get -> string?
 Nickelony.Toolkit.TreeList.DropDecision.Hint.init -> void
 Nickelony.Toolkit.TreeList.DropDecision.IsAccepted.get -> bool
+Nickelony.Toolkit.TreeList.DropDecision.IsPending.get -> bool
 Nickelony.Toolkit.TreeList.DropDecision.Reason.get -> string?
 Nickelony.Toolkit.TreeList.DropIndexOperations
 Nickelony.Toolkit.TreeList.DropIndicatorKind
@@ -431,15 +432,17 @@ Nickelony.Toolkit.TreeList.TreeListEditState.Text.get -> string!
 Nickelony.Toolkit.TreeList.TreeListEditState.Text.init -> void
 Nickelony.Toolkit.TreeList.TreeListEditState.TreeListEditState(Nickelony.Toolkit.TreeList.TreeListEditKind Kind, int RowIndex, bool IsContainer, string! Text, Nickelony.Toolkit.TreeList.NameSelectionRange Selection) -> void
 Nickelony.Toolkit.TreeList.TreeListHit
-Nickelony.Toolkit.TreeList.TreeListHit.Deconstruct(out int RowIndex, out double YFraction, out double XOffset, out int SegmentIndex) -> void
+Nickelony.Toolkit.TreeList.TreeListHit.Deconstruct(out int RowIndex, out double YFraction, out double XOffset, out int SegmentIndex, out int PointerLevel) -> void
 Nickelony.Toolkit.TreeList.TreeListHit.Equals(Nickelony.Toolkit.TreeList.TreeListHit other) -> bool
 Nickelony.Toolkit.TreeList.TreeListHit.HasRow.get -> bool
+Nickelony.Toolkit.TreeList.TreeListHit.PointerLevel.get -> int
+Nickelony.Toolkit.TreeList.TreeListHit.PointerLevel.init -> void
 Nickelony.Toolkit.TreeList.TreeListHit.RowIndex.get -> int
 Nickelony.Toolkit.TreeList.TreeListHit.RowIndex.init -> void
 Nickelony.Toolkit.TreeList.TreeListHit.SegmentIndex.get -> int
 Nickelony.Toolkit.TreeList.TreeListHit.SegmentIndex.init -> void
 Nickelony.Toolkit.TreeList.TreeListHit.TreeListHit() -> void
-Nickelony.Toolkit.TreeList.TreeListHit.TreeListHit(int RowIndex, double YFraction, double XOffset, int SegmentIndex) -> void
+Nickelony.Toolkit.TreeList.TreeListHit.TreeListHit(int RowIndex, double YFraction, double XOffset, int SegmentIndex, int PointerLevel = -1) -> void
 Nickelony.Toolkit.TreeList.TreeListHit.XOffset.get -> double
 Nickelony.Toolkit.TreeList.TreeListHit.XOffset.init -> void
 Nickelony.Toolkit.TreeList.TreeListHit.YFraction.get -> double
@@ -624,6 +627,7 @@ override Nickelony.Toolkit.TreeList.UndoResult.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.UndoResult.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.UndoResult.ToString() -> string!
 static Nickelony.Toolkit.TreeList.DropDecision.Accept(Nickelony.Toolkit.TreeList.TransferEffects effect) -> Nickelony.Toolkit.TreeList.DropDecision!
+static Nickelony.Toolkit.TreeList.DropDecision.Defer(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.DropDecision!>!>! resolve) -> Nickelony.Toolkit.TreeList.DropDecision!
 static Nickelony.Toolkit.TreeList.DropDecision.operator !=(Nickelony.Toolkit.TreeList.DropDecision? left, Nickelony.Toolkit.TreeList.DropDecision? right) -> bool
 static Nickelony.Toolkit.TreeList.DropDecision.operator ==(Nickelony.Toolkit.TreeList.DropDecision? left, Nickelony.Toolkit.TreeList.DropDecision? right) -> bool
 static Nickelony.Toolkit.TreeList.DropDecision.Reject(string? reason = null) -> Nickelony.Toolkit.TreeList.DropDecision!

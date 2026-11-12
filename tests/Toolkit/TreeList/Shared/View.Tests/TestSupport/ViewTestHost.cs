@@ -19,7 +19,8 @@ internal sealed class ViewTestHost : IDisposable
 		TreeListDragHub? hub = null,
 		double width = 400.0,
 		double height = 110.0,
-		Func<TreeListDragRequest, Task<TransferEffects>>? startDrag = null
+		Func<TreeListDragRequest, Task<TransferEffects>>? startDrag = null,
+		DropZonePolicy zonePolicy = DropZonePolicy.Sorted
 	)
 	{
 #if !AVALONIATREELIST
@@ -38,7 +39,14 @@ internal sealed class ViewTestHost : IDisposable
 
 		Hub = hub ?? new TreeListDragHub();
 		Policy = new ScriptedViewPolicy();
-		Coordinator = new TreeListDragCoordinator<FakeViewNode, string>(Controller, Hub, sourcePolicy: Policy, dropPolicy: Policy);
+
+		Coordinator = new TreeListDragCoordinator<FakeViewNode, string>(
+			Controller,
+			Hub,
+			sourcePolicy: Policy,
+			dropPolicy: Policy,
+			options: TreeListDragCoordinatorOptions.Default with { ZonePolicy = zonePolicy }
+		);
 
 		View = new TreeListView(
 			Controller,

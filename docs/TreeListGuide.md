@@ -97,12 +97,20 @@ feeds it with the pointer.
   with a `DropPlacementKind`. A reorderable tree splits a leaf at half its height and a container at a quarter and three
   quarters, and an expanded container turns its lower band into a first-child drop. A sorted tree, such as a file
   tree, accepts only a drop inside a container, and a drop on a leaf goes to its parent.
+- **A reorderable tree takes the level of a drop from the pointer.** The view reports the indent column the pointer
+  is in as `TreeListHit.PointerLevel`. A drop below the last child of a nested container lands after that container,
+  beside it, when the pointer is that far left, and after the child when it is not. The pointer reaches no further
+  out than the outermost container the row ends, and `DropPosition.Level` carries the result.
 - **A reorder inside one list does its index arithmetic with `DropIndexOperations`.** `GetInsertionIndex` gives the
   index to insert at once the moved items are removed, and `IsNoOp` recognizes a drop that leaves the list as it is.
 - **The policy decides and works.** `ITreeListDropPolicy.Decide` answers from an offer on every pointer move, and
   `DropAsync` carries out an accepted drop and returns a `TransferResult` with the keys to select; a result with no
   keys leaves the selection alone. The coordinator refuses a drop on a dragged item or below it before it asks, and
   refuses an effect that the source does not allow.
+- **A slow policy answers later.** `DropDecision.Defer` takes the work that produces the answer, such as reading a
+  file. The coordinator calls it once for a position, refuses the drop and shows the hint while it runs, and shows the
+  answer only if the pointer is still there. A pointer that moved on or left cancels the work with its token, so a late
+  answer never draws a stale indicator. The system learns the effect at the first pointer move after the answer.
 - **A drop has one effect.** `TransferEffects` is a set for what the source and the system allow and one flag for a
   decision, because the operating system applies its own modifier rules to a set. `TransferEffectOperations.Choose`
   picks the effect from the allowed set and the keys held down, with the copy key of the platform in the options.

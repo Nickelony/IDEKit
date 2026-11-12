@@ -733,18 +733,6 @@ is a projection of the controller, so any source gets it. Additive: a controller
 Done when a filter over a ten-thousand-row tree answers in the time of one frame and clearing it restores the earlier
 expand state and selection.
 
-### TREELIST-4 - Choose the level of a drop below an expanded folder
-**P3 · feature**
-
-A drop in the lower band of an expanded folder is always a first-child drop. Editors let the pointer's horizontal position pick
-the level, so a drop after the last child of a nested folder can land beside the folder instead of inside it. Add the level to
-`DropPosition` from the pointer's offset, for reorderable trees only. A policy that needs a slow answer, such as one that reads a
-file before it accepts, also has no way to return a pending decision; add one. Additive: a `DropPosition.Level` value that the
-view fills in, and a pending member of `DropDecision`.
-
-Done when a drop after the last child of a nested folder lands at the level under the pointer, and a policy can answer after the
-pointer left the row without a stale indicator.
-
 ### TREELIST-6 - A drag preview that follows the pointer on every system
 **P4 · platform**
 

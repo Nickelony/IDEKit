@@ -35,6 +35,9 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 	private TKey? _hoverKey;
 	private long _hoverSince;
 
+	private PendingDecision? _pending;
+	private (DropContext Context, double AutoScrollStep)? _latest;
+
 	/// <summary>Creates a coordinator for a tree.</summary>
 	/// <param name="controller">The controller of the tree.</param>
 	/// <param name="hub">The hub that holds the drag in progress; trees that exchange items share one.</param>
@@ -168,9 +171,16 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 	{
 		ArgumentNullException.ThrowIfNull(payload);
 
+		// An answer that completes inside the evaluation has nothing to publish yet; the state built below already carries it.
+		_latest = null;
+
 		DropContext evaluation = Evaluate(payload, hit, modifiers, osAllowed: allowedEffects);
+		double step = AutoScrollOperations.GetStep(pointerY, viewportHeight);
+
+		_latest = (evaluation, step);
+
 		UpdateHover(evaluation);
-		Publish(BuildState(evaluation, AutoScrollOperations.GetStep(pointerY, viewportHeight)));
+		Publish(BuildState(evaluation, step));
 
 		return evaluation.Decision.Effect;
 	}
@@ -178,6 +188,7 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 	/// <inheritdoc/>
 	public void HandleDragLeave()
 	{
+		CancelPending();
 		ClearHover();
 		Publish(TreeListDragState.Idle);
 	}
@@ -188,6 +199,8 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		ArgumentNullException.ThrowIfNull(payload);
 
 		DropContext evaluation = Evaluate(payload, hit, modifiers, osAllowed: allowedEffects);
+
+		CancelPending();
 		ClearHover();
 		Publish(TreeListDragState.Idle);
 
@@ -216,6 +229,8 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 	/// <summary>Cancels the drops in flight.</summary>
 	public void Dispose()
 	{
+		CancelPending();
+
 		_lifetime.Cancel();
 		_lifetime.Dispose();
 	}
@@ -224,12 +239,16 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 	{
 		TreeListRowSnapshot<TItem, TKey>? hovered = hit.HasRow ? _controller.GetRowSnapshot(hit.RowIndex) : null;
 
+		// Only a reorderable tree puts a drop beside an ancestor, and only a pointer left of the row can ask for it.
+		bool choosesLevel = hovered is not null && _options.ZonePolicy == DropZonePolicy.Reorderable && hit.PointerLevel >= 0 && hit.PointerLevel < hovered.Depth;
+
 		DropRowDescriptor? row = hovered is null
 			? null
 			: new DropRowDescriptor(Key: hovered.Key, Depth: hovered.Depth, IsContainer: hovered.IsContainer, IsExpanded: hovered.IsExpanded)
 			{
 				HasParent = hovered.HasParent,
 				ParentKey = hovered.ParentKey,
+				ClosedAncestors = choosesLevel ? _controller.GetClosedAncestors(hit.RowIndex) : [],
 			};
 
 		DropPosition position = DropZoneCalculator.Resolve(hit, row, _options.ZonePolicy);
@@ -264,6 +283,17 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 				return DropDecision.Reject("An item cannot be dropped into itself.");
 		}
 
+		// A policy that answered slowly is asked once for a position, so the pointer resting on it does not start the work again.
+		DecisionKey key = new(offer.Position, offer.Modifiers, session);
+
+		if (_pending is { } pending)
+		{
+			if (pending.Key.Equals(key))
+				return pending.Current;
+
+			CancelPending();
+		}
+
 		DropDecision decision;
 
 		try
@@ -276,10 +306,95 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 			return DropDecision.Reject(exception.Message);
 		}
 
+		if (decision.Resolver is { } resolver)
+			return StartPending(key, decision, resolver, allowedEffects: offer.AllowedEffects);
+
 		if (decision.IsAccepted && (decision.Effect & offer.AllowedEffects) != decision.Effect)
 			return DropDecision.Reject("The source does not allow that effect.");
 
 		return decision;
+	}
+
+	private DropDecision StartPending(DecisionKey key, DropDecision decision, Func<CancellationToken, Task<DropDecision>> resolver, TransferEffects allowedEffects)
+	{
+		CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+		Task<DropDecision> work;
+
+		try
+		{
+			work = resolver(cancellation.Token);
+		}
+		catch (Exception exception)
+		{
+			cancellation.Dispose();
+			ReportFault(exception);
+
+			return DropDecision.Reject(exception.Message);
+		}
+
+		PendingDecision pending = new(key, cancellation) { Current = decision };
+
+		_pending = pending;
+		_ = ResolvePendingAsync(pending, work, allowedEffects);
+
+		// Work that finished at once has already replaced the pending decision.
+		return pending.Current;
+	}
+
+	// The answer shows only while the pointer is still at the position it was asked for: a pointer that moved on or left cancels the work,
+	// and an answer that arrives anyway changes nothing.
+	private async Task ResolvePendingAsync(PendingDecision pending, Task<DropDecision> work, TransferEffects allowedEffects)
+	{
+		DropDecision answer;
+
+		try
+		{
+			answer = await work.ConfigureAwait(true);
+		}
+		catch (OperationCanceledException)
+		{
+			return;
+		}
+		catch (Exception exception)
+		{
+			ReportFault(exception);
+			answer = DropDecision.Reject(exception.Message);
+		}
+		finally
+		{
+			pending.Cancellation.Dispose();
+		}
+
+		if (_pending != pending)
+			return;
+
+		if (answer.IsPending)
+			answer = DropDecision.Reject("A deferred decision cannot defer again.");
+		else if (answer.IsAccepted && (answer.Effect & allowedEffects) != answer.Effect)
+			answer = DropDecision.Reject("The source does not allow that effect.");
+
+		pending.Current = answer;
+
+		if (_latest is { } latest)
+			Publish(BuildState(latest.Context with { Decision = answer }, latest.AutoScrollStep));
+	}
+
+	private void CancelPending()
+	{
+		if (_pending is not { } pending)
+			return;
+
+		_pending = null;
+		_latest = null;
+
+		try
+		{
+			pending.Cancellation.Cancel();
+		}
+		catch (ObjectDisposedException)
+		{
+			// The work finished and released its token first, so there is nothing left to cancel.
+		}
 	}
 
 	private TreeListDragState BuildState(DropContext evaluation, double autoScrollStep)
@@ -292,7 +407,7 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 			IsOver = true,
 			IsAccepted = decision.IsAccepted,
 			Effect = decision.Effect,
-			Text = decision.IsAccepted ? decision.Hint : decision.Reason,
+			Text = decision.IsAccepted || decision.IsPending ? decision.Hint : decision.Reason,
 			AutoScrollStep = autoScrollStep,
 		};
 
@@ -313,10 +428,11 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 				return feedback with { Indicator = DropIndicatorKind.Line, IndicatorRowIndex = index, IndicatorLevel = position.Level };
 
 			case DropPlacementKind.After:
+				// The line sits below the last row of the target's subtree, which is the row of the target itself unless it is expanded.
 				return feedback with
 				{
 					Indicator = DropIndicatorKind.Line,
-					IndicatorRowIndex = index,
+					IndicatorRowIndex = index + _controller.GetSubtreeRowCount(index) - 1,
 					IsIndicatorBelow = true,
 					IndicatorLevel = position.Level,
 				};
@@ -446,4 +562,16 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 	}
 
 	private sealed record DropContext(DropOffer<TItem, TKey> Offer, DropDecision Decision);
+
+	private readonly record struct DecisionKey(DropPosition Position, InputModifiers Modifiers, TreeListDragSession? Session);
+
+	private sealed class PendingDecision(DecisionKey key, CancellationTokenSource cancellation)
+	{
+		internal DecisionKey Key { get; } = key;
+
+		internal CancellationTokenSource Cancellation { get; } = cancellation;
+
+		/// <summary>The decision that stands for the position: the pending one until the answer arrives, then the answer.</summary>
+		internal required DropDecision Current { get; set; }
+	}
 }

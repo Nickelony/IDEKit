@@ -1,0 +1,164 @@
+namespace Nickelony.Toolkit.TreeList.Tests;
+
+[TestClass]
+public sealed class TreeListDragCoordinatorLevelTests
+{
+	private const TransferEffects Both = TransferEffects.Move | TransferEffects.Copy;
+
+	private static readonly TreeListDragCoordinatorOptions s_reorderable = TreeListDragCoordinatorOptions.Default with { ZonePolicy = DropZonePolicy.Reorderable };
+
+	private readonly ScriptedDragPolicy _policy = new();
+
+	// Rows: top(0), mid(1), leaf(2), other(3). The leaf is the last child of mid, and mid is the last child of top.
+	private static async Task<TreeListTestHost> CreateHostAsync()
+	{
+		TreeListTestHost host = new(
+			[
+				TreeListTestHost.Folder("top", TreeListTestHost.Folder("mid", TreeListTestHost.File("leaf"))),
+				TreeListTestHost.File("other"),
+			]
+		);
+
+		await host.Controller.ExpandSubtreeAsync("top");
+		return host;
+	}
+
+	private TreeListDragCoordinator<FakeNode, string> CreateCoordinator(TreeListTestHost host, TreeListDragCoordinatorOptions options) =>
+		new(controller: host.Controller, hub: new TreeListDragHub(), sourcePolicy: _policy, dropPolicy: _policy, options);
+
+	private static TreeListDragPayload ExternalFiles() => new TreeListDragHub().ReadPayload(null, ["x"], null);
+
+	private static TransferEffects Over(TreeListDragCoordinator<FakeNode, string> coordinator, int row, double y, int level)
+	{
+		return coordinator.HandleDragOver(
+		payload: ExternalFiles(),
+		hit: new TreeListHit(RowIndex: row, YFraction: y, XOffset: level * 16.0, SegmentIndex: -1, PointerLevel: level),
+		modifiers: InputModifiers.None,
+		allowedEffects: Both,
+		pointerY: 100.0,
+		viewportHeight: 400.0
+	);
+	}
+
+	[TestMethod]
+	public async Task ADropBelowTheLastChildOfANestedFolder_LandsBesideTheFolderUnderThePointer()
+	{
+		using TreeListTestHost host = await CreateHostAsync();
+		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host, s_reorderable);
+
+		_ = Over(coordinator, row: 2, y: 0.9, level: 2);
+
+		Assert.AreEqual("leaf", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual(DropPlacementKind.After, _policy.Decided[^1].Position.Placement);
+		Assert.AreEqual(2, _policy.Decided[^1].Position.Level);
+
+		_ = Over(coordinator, row: 2, y: 0.9, level: 1);
+
+		Assert.AreEqual("mid", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual(DropPlacementKind.After, _policy.Decided[^1].Position.Placement);
+		Assert.AreEqual(1, _policy.Decided[^1].Position.Level);
+
+		_ = Over(coordinator, row: 2, y: 0.9, level: 0);
+
+		Assert.AreEqual("top", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual(0, _policy.Decided[^1].Position.Level);
+	}
+
+	[TestMethod]
+	public async Task TheLineBesideAnExpandedFolder_SitsBelowTheLastRowOfItsSubtreeAtTheLevelOfTheFolder()
+	{
+		using TreeListTestHost host = await CreateHostAsync();
+		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host, s_reorderable);
+
+		_ = Over(coordinator, row: 2, y: 0.9, level: 1);
+
+		Assert.AreEqual(DropIndicatorKind.Line, coordinator.State.Indicator);
+		Assert.AreEqual(2, coordinator.State.IndicatorRowIndex);
+		Assert.IsTrue(coordinator.State.IsIndicatorBelow);
+		Assert.AreEqual(1, coordinator.State.IndicatorLevel);
+
+		_ = Over(coordinator, row: 2, y: 0.9, level: 0);
+
+		Assert.AreEqual(2, coordinator.State.IndicatorRowIndex);
+		Assert.AreEqual(0, coordinator.State.IndicatorLevel);
+	}
+
+	[TestMethod]
+	public async Task APointerRightOfTheLabel_OrWithoutALevel_KeepsTheDropAtTheDepthOfTheRow()
+	{
+		using TreeListTestHost host = await CreateHostAsync();
+		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host, s_reorderable);
+
+		_ = Over(coordinator, row: 2, y: 0.9, level: 7);
+
+		Assert.AreEqual("leaf", _policy.Decided[^1].TargetKey);
+
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles(),
+			hit: new TreeListHit(RowIndex: 2, YFraction: 0.9, XOffset: 0.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
+		Assert.AreEqual("leaf", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual(2, _policy.Decided[^1].Position.Level);
+	}
+
+	[TestMethod]
+	public async Task AFolderThatIsNotClosedByTheRow_IsNeverChosen()
+	{
+		using TreeListTestHost host = await CreateHostAsync();
+		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host, s_reorderable);
+
+		// Row 3 is a top-level file after the folder: nothing is left of it to land beside.
+		_ = Over(coordinator, row: 3, y: 0.9, level: 0);
+
+		Assert.AreEqual("other", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual(DropPlacementKind.After, _policy.Decided[^1].Position.Placement);
+	}
+
+	[TestMethod]
+	public async Task ASortedTree_IgnoresTheLevelOfThePointer()
+	{
+		using TreeListTestHost host = await CreateHostAsync();
+		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host, TreeListDragCoordinatorOptions.Default);
+
+		_ = Over(coordinator, row: 2, y: 0.9, level: 0);
+
+		Assert.AreEqual("mid", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual(DropPlacementKind.Inside, _policy.Decided[^1].Position.Placement);
+		Assert.IsTrue(_policy.Decided[^1].Position.IsBubbled);
+	}
+
+	[TestMethod]
+	public async Task TheClosedAncestorsOfARow_AreTheFoldersWhoseSubtreeItEnds()
+	{
+		using TreeListTestHost host = await CreateHostAsync();
+
+		CollectionAssert.AreEqual(new[] { "mid", "top" }, host.Controller.GetClosedAncestors(2).Select(ancestor => (string)ancestor.Key).ToArray());
+		CollectionAssert.AreEqual(new[] { 1, 0 }, host.Controller.GetClosedAncestors(2).Select(ancestor => ancestor.Depth).ToArray());
+
+		// The folder with children, and the file below the folder, end no subtree of an ancestor.
+		Assert.IsEmpty(host.Controller.GetClosedAncestors(0));
+		Assert.IsEmpty(host.Controller.GetClosedAncestors(1));
+		Assert.IsEmpty(host.Controller.GetClosedAncestors(3));
+	}
+
+	[TestMethod]
+	public async Task TheClosedAncestorsOfARowThatIsNotLast_StopAtTheFolderThatContinues()
+	{
+		using TreeListTestHost host = new(
+			[
+				TreeListTestHost.Folder("a", TreeListTestHost.Folder("b", TreeListTestHost.File("c")), TreeListTestHost.File("d")),
+			]
+		);
+
+		await host.Controller.ExpandSubtreeAsync("a");
+
+		// Rows: a(0), b(1), c(2), d(3). Row c ends b but not a, because d follows in a.
+		CollectionAssert.AreEqual(new[] { "b" }, host.Controller.GetClosedAncestors(2).Select(ancestor => (string)ancestor.Key).ToArray());
+		CollectionAssert.AreEqual(new[] { "a" }, host.Controller.GetClosedAncestors(3).Select(ancestor => (string)ancestor.Key).ToArray());
+	}
+}
