@@ -593,6 +593,17 @@ closed block shows the whole code.
 Done when a stream of an unclosed fence costs the view time linear in its length, covered by a test that counts the characters
 the view hands to the layout, and a cap on the shown tail is an option whose default shows all the code.
 
+### EDITOR-162 - Let a long row of an inline review block scroll into view
+**P4 · feature · trigger-gated**
+
+`ReviewBlockGenerator` draws the rows of a block in a zero-width canvas, so the block adds no width to the line it stands on and
+the text of that line does not move. A removed or proposed line that is wider than the viewport therefore adds nothing to the
+horizontal scroll extent, and the part beyond the viewport stays out of reach unless another line of the document scrolls the
+editor that far. The extent follows the width of the visual line, so a wider tint cannot reach it. The shapes are to wrap a long
+row over several row heights, or to give the line a width that the block alone accounts for.
+
+Done when a row that is wider than the viewport has its whole text reachable, covered by a test on both engines.
+
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### INTEL-7 - Collection snapshot allocation policy

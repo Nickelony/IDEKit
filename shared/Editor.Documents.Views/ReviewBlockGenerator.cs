@@ -1,3 +1,4 @@
+using System.Text;
 using Nickelony.CodeKit.Editor.Diff;
 #if AVALONIAEDIT
 using Avalonia.Controls;
@@ -7,6 +8,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 using Brush = Avalonia.Media.IBrush;
+using Size = Avalonia.Size;
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 
@@ -18,6 +20,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
 using Brush = System.Windows.Media.Brush;
+using Size = System.Windows.Size;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf;
@@ -41,8 +44,8 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// </remarks>
 internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 {
-	private const double RowWidth = 4096.0;
-	private const int TabWidth = 4;
+	// The tint reaches at least this far, and a longer row reaches as far as its text does.
+	private const double MinimumRowWidth = 4096.0;
 
 	private readonly TextEditor _editor;
 
@@ -78,6 +81,26 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		_editor.TextArea.TextView.Redraw();
 	}
 
+	/// <summary>Replaces each tab with the spaces up to the next multiple of <paramref name="tabSize"/>, as the editor lays a tab out.</summary>
+	/// <param name="text">The text of a row.</param>
+	/// <param name="tabSize">The width of a tab stop in characters; a value below one counts as one.</param>
+	internal static string ExpandTabs(string text, int tabSize)
+	{
+		tabSize = Math.Max(1, tabSize);
+
+		var expanded = new StringBuilder(text.Length);
+
+		foreach (char character in text)
+		{
+			if (character == '\t')
+				expanded.Append(' ', tabSize - (expanded.Length % tabSize));
+			else
+				expanded.Append(character);
+		}
+
+		return expanded.ToString();
+	}
+
 	/// <inheritdoc/>
 	public override int GetFirstInterestedOffset(int startOffset)
 	{
@@ -94,7 +117,7 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 	public override VisualLineElement? ConstructElement(int offset)
 	{
 		DocumentLine line = CurrentContext.VisualLine.FirstDocumentLine;
-		return _blocks.TryGetValue(line.LineNumber - 1, out ReviewBlock? block) ? new BlockElement(CreateBlock(block), CurrentContext.VisualLine) : null;
+		return _blocks.TryGetValue(line.LineNumber - 1, out ReviewBlock? block) ? new BlockElement(CreateBlock(block)) : null;
 	}
 
 	// The block is as tall as its rows plus the line it belongs to, and it sits on the baseline of that line's text, so the rows fill the part above
@@ -126,16 +149,18 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 	{
 		var label = new TextBlock
 		{
-			Text = text.TrimEnd('\r', '\n').Replace("\t", new string(' ', TabWidth), StringComparison.Ordinal),
+			Text = ExpandTabs(text.TrimEnd('\r', '\n'), _editor.Options.IndentationSize),
 			FontFamily = _editor.FontFamily,
 			FontSize = _editor.FontSize,
 			Foreground = _editor.Foreground,
 		};
 
+		label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
 		var tinted = new Border
 		{
 			Background = tint,
-			Width = RowWidth,
+			Width = Math.Max(MinimumRowWidth, label.DesiredSize.Width),
 			Height = lineHeight,
 			Child = label,
 		};
@@ -143,20 +168,26 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		return new Border { Background = _editor.Background, Child = tinted };
 	}
 
-	/// <summary>The block of one line, which holds no caret stop of its own.</summary>
-	private sealed class BlockElement(Canvas block, VisualLine visualLine) : InlineObjectElement(0, block)
+	/// <summary>The block of one line, which holds no length in the document and one caret stop, on its far side.</summary>
+	private sealed class BlockElement(Canvas block) : InlineObjectElement(0, block)
 	{
+		/// <inheritdoc/>
+		/// <remarks>
+		/// The block claims the borders of its line, so the line adds no stop in front of it. That stop would stand at the same document offset
+		/// as the stop behind the block, and the key press that moves between them would move nothing.
+		/// </remarks>
+		public override bool HandlesLineBorders => true;
+
 		/// <inheritdoc/>
 		public override int GetNextCaretPosition(int visualColumn, LogicalDirection direction, CaretPositioningMode mode)
 		{
-			// A caret on the near side of the block leaves for the stop beyond it, as if the block were not there, so it costs no key press.
-			if (direction == LogicalDirection.Forward && visualColumn == VisualColumn)
-				return visualLine.GetNextCaretPosition(visualColumn: VisualColumn + VisualLength, direction, mode, allowVirtualSpace: false);
+			// The only stop is behind the block, where the text of the line starts. A line without text, such as the empty last line, has no other.
+			int stop = VisualColumn + VisualLength;
 
-			if (direction == LogicalDirection.Backward && visualColumn > VisualColumn)
-				return visualLine.GetNextCaretPosition(VisualColumn, direction, mode, allowVirtualSpace: false);
+			if (direction == LogicalDirection.Forward)
+				return visualColumn < stop ? stop : -1;
 
-			return -1;
+			return visualColumn > stop ? stop : -1;
 		}
 	}
 }

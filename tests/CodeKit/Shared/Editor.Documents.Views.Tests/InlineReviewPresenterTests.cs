@@ -11,6 +11,7 @@ using Nickelony.Toolkit.TextFiles;
 using Avalonia;
 using Avalonia.Threading;
 using AvaloniaEdit;
+using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 
@@ -20,8 +21,10 @@ namespace Nickelony.CodeKit.Documents.Views.Avalonia.Tests;
 using System.Windows;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
+using LogicalDirection = System.Windows.Documents.LogicalDirection;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf.Tests;
 
@@ -284,6 +287,43 @@ public sealed class InlineReviewPresenterTests
 	}
 
 	[TestMethod]
+	[DataRow("a\tb", 4, "a   b")]
+	[DataRow("\tx", 4, "    x")]
+	[DataRow("abcd\te", 4, "abcd    e")]
+	[DataRow("ab\tc", 8, "ab      c")]
+	[DataRow("a\t\tb", 2, "a   b")]
+	[DataRow("no tab", 4, "no tab")]
+	[DataRow("a\tb", 0, "a b")]
+	public void ABlockRow_LaysATabOutAtTheNextTabStop_AsTheEditorDoes(string text, int tabSize, string expected) =>
+		Assert.AreEqual(expected, ReviewBlockGenerator.ExpandTabs(text, tabSize));
+
+	[TestMethod]
+	public void ALineThatCarriesABlock_HasNoCaretStopBeforeTheBlock_SoLeftLeavesTheLineAtOnce()
+	{
+		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+
+		TextView textView = host.Editor.TextArea.TextView;
+
+		textView.EnsureVisualLines();
+
+		// The first line carries a block of one row above it. The block has no length in the document, so the stop in front of the text stands at the
+		// same offset as the stop in front of the block, and the first of the two is the one to leave out.
+		VisualLine visualLine = textView.GetOrConstructVisualLine(host.Editor.Document.GetLineByNumber(1));
+
+		host.Editor.TextArea.Caret.Offset = 0;
+
+		int lineStart = host.Editor.TextArea.Caret.VisualColumn;
+
+		Assert.AreEqual(1, lineStart, "The caret at the start of the line stands after the block.");
+		Assert.AreEqual(-1, Next(visualLine, lineStart, LogicalDirection.Backward), "Left goes to the previous line, not to the column before the block.");
+		Assert.AreEqual(lineStart, Next(visualLine, -1, LogicalDirection.Forward), "Entering the line from above stops in front of the text.");
+		Assert.AreEqual(lineStart + 1, Next(visualLine, lineStart, LogicalDirection.Forward));
+		Assert.AreEqual(lineStart, Next(visualLine, lineStart + 1, LogicalDirection.Backward));
+	}
+
+	[TestMethod]
 	public void TheAcceptIcon_KeepsTheHunk_AndTheRejectIcon_GivesTheEditorTheEarlierLines()
 	{
 		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
@@ -339,6 +379,9 @@ public sealed class InlineReviewPresenterTests
 
 		task.GetAwaiter().GetResult();
 	}
+
+	private static int Next(VisualLine line, int visualColumn, LogicalDirection direction) =>
+		line.GetNextCaretPosition(visualColumn, direction, mode: CaretPositioningMode.Normal, allowVirtualSpace: false);
 
 	private static void PumpUntil(Func<bool> condition)
 	{
