@@ -267,6 +267,29 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_ARegistrationThatChangesNothing_ReportsNoChange()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/definition")]));
+		Assert.IsFalse(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/definition")]));
+		Assert.IsFalse(state.TryRegisterCapabilities(1, [Registration("2", "textDocument/definition")]));
+	}
+
+	[TestMethod]
+	public void TryUnregisterCapabilities_AnIdentifierNothingRegistered_ReportsNoChange()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsFalse(state.TryUnregisterCapabilities(1, ["unknown"]));
+
+		state.TryRegisterCapabilities(1, [Registration("1", "textDocument/definition")]);
+
+		Assert.IsFalse(state.TryUnregisterCapabilities(1, ["unknown"]));
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_ForAStaleGeneration_ChangesNothing()
 	{
 		ConnectionState state = ReadyState(generation: 2);
@@ -292,7 +315,8 @@ public sealed class DynamicRegistrationTests
 		var state = new ConnectionState(requireTextDocumentSynchronization: false, new DynamicCapabilityMerger(NullLogger.Instance));
 		state.SetActiveSession(ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(1, process: null));
 
-		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/definition")]));
+		// The registration waits, so the published capabilities stay as they were.
+		Assert.IsFalse(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/definition")]));
 		Assert.IsFalse(state.Capabilities.SupportsDefinition);
 
 		state.CaptureServerCapabilitiesForGeneration(1, s_hoverServer);

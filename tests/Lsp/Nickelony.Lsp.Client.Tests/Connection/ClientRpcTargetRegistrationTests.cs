@@ -177,6 +177,27 @@ public sealed class ClientRpcTargetRegistrationTests
 	}
 
 	[TestMethod]
+	public async Task RegisterCapability_AndUnregisterCapability_ThatChangeNothing_TellTheHostNothingMore()
+	{
+		using var fixture = new TestHost();
+		int changes = 0;
+
+		fixture.Host.Subscribers.AddNegotiatedCapabilitiesChangedSubscriber((_, _) => Interlocked.Increment(ref changes));
+		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
+
+		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/hover")]));
+		await TestPolling.UntilAsync(() => Volatile.Read(ref changes) == 1 && fixture.Host.Router.IsDrained, TestPolling.DefaultTimeout);
+
+		// The same registration again, and the unregistration of an identifier nothing carries, leave the capabilities as they are.
+		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/hover")]));
+		fixture.Target.UnregisterCapability(new CapabilityUnregistrationParams([new CapabilityUnregistrationPayload("missing", "textDocument/hover")]));
+
+		await Task.Delay(TestPolling.AbsenceWindow);
+
+		Assert.AreEqual(1, Volatile.Read(ref changes));
+	}
+
+	[TestMethod]
 	public async Task RegisterCapability_OfAnIgnoredMethod_TellsTheHostNothing()
 	{
 		using var fixture = new TestHost();

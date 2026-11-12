@@ -37,7 +37,7 @@ public sealed record ResponsivenessProbe
 		}
 	}
 
-	/// <summary>The parameters of the request, or <see langword="null"/> to send the request without parameters.</summary>
+	/// <summary>The parameters of the request, or <see langword="null"/> to send an empty object as the parameters.</summary>
 	public object? Parameters { get; init; }
 
 	/// <summary>The time the server has to answer the request; defaults to 2 seconds.</summary>

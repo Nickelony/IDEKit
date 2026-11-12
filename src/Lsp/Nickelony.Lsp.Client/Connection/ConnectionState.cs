@@ -271,7 +271,8 @@ internal sealed class ConnectionState
 	/// The registrations in the order the server sent them; one that repeats an identifier replaces the earlier one.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the generation was still current and the registrations were recorded; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the generation was still current and the registrations changed
+	/// the published capabilities; otherwise, <see langword="false"/>.
 	/// </returns>
 	internal bool TryRegisterCapabilities(long connectionGeneration, IReadOnlyList<DynamicCapabilityDescriptor> registrations)
 	{
@@ -284,14 +285,20 @@ internal sealed class ConnectionState
 	/// <summary>Removes dynamic registrations from a connection generation and publishes the capabilities that remain.</summary>
 	/// <param name="connectionGeneration">The generation of the connection that received the unregistrations.</param>
 	/// <param name="registrationIds">The identifiers to remove; an identifier no registration carries is ignored.</param>
-	/// <returns><see langword="true"/> when the generation was still current; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the generation was still current and the unregistrations changed
+	/// the published capabilities; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool TryUnregisterCapabilities(long connectionGeneration, IReadOnlyList<string> registrationIds) =>
 		TryChangeRegistrations(connectionGeneration, current => [.. current.Where(existing => !registrationIds.Contains(existing.Id))]);
 
 	/// <summary>Replaces the registrations of a connection generation and publishes the capabilities they produce.</summary>
 	/// <param name="connectionGeneration">The generation that must still be current.</param>
 	/// <param name="change">Derives the new registrations from the current ones.</param>
-	/// <returns><see langword="true"/> when the generation was current and the change was published; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the generation was current and the change altered the published capabilities, which a registration that waits
+	/// for the initialize response does not; otherwise, <see langword="false"/>.
+	/// </returns>
 	private bool TryChangeRegistrations(
 		long connectionGeneration,
 		Func<IReadOnlyList<DynamicCapabilityDescriptor>, IReadOnlyList<DynamicCapabilityDescriptor>> change
@@ -319,7 +326,7 @@ internal sealed class ConnectionState
 
 			PublishCapabilitySnapshot(currentSnapshot with { Capabilities = capabilities, Registrations = registrations });
 
-			return true;
+			return !capabilities.Equals(currentSnapshot.Capabilities);
 		}
 	}
 
