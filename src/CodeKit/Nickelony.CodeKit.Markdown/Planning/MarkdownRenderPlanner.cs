@@ -62,9 +62,10 @@ public static class MarkdownRenderPlanner
 	/// <paramref name="plans"/>, <paramref name="theme"/> or <paramref name="options"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A table needs a fixed width for each column, so the width grows with its column count and the theme
-	/// limit never applies to it. An unbounded limit has nothing to exceed, so the result is then <c>0</c>. An emitter gives the content this width,
-	/// and the viewer scrolls to the part that the host leaves out.
+	/// A table needs a fixed width for each column,
+	/// so the width grows with its column count and the theme limit never applies to it. The text is not measured, so a cell that holds a token
+	/// that cannot wrap, such as a long URL, adds nothing. An unbounded limit has nothing to exceed, so the result is then <c>0</c>. An emitter gives
+	/// the content this width, and the viewer scrolls to the part that the host leaves out.
 	/// </remarks>
 	public static double GetRequiredWidth(IReadOnlyList<MarkdownBlockPlan> plans, MarkdownRenderTheme theme, MarkdownRenderOptions options)
 	{

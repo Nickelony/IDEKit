@@ -38,8 +38,14 @@ public sealed partial class MarkdownRendererTests
 		var options = new MarkdownRenderOptions { WideContent = MarkdownWideContentMode.ScrollHorizontally, AllowScrolling = false };
 		using HostWindow window = ShowWideTable(options, out FlowDocumentScrollViewer viewer);
 
+		ScrollViewer inner = WpfTestHost.FindVisualDescendants<ScrollViewer>(viewer).First();
+
 		Assert.AreEqual(ScrollBarVisibility.Disabled, viewer.HorizontalScrollBarVisibility);
 		Assert.AreEqual(MarkdownRenderTheme.Default.MaxWidth, viewer.ActualWidth, 1.0);
+
+		// The paragraph before the table wraps at the viewer width. A page as wide as the table would lay it out wider and clip it.
+		Assert.AreEqual(viewer.ActualWidth, inner.ExtentWidth, 1.0);
+		Assert.AreEqual(0.0, ((FlowDocument)viewer.Document).MinPageWidth);
 	}
 
 	[TestMethod]
@@ -82,6 +88,8 @@ public sealed partial class MarkdownRendererTests
 		string separator = "|" + string.Concat(Enumerable.Repeat("---|", ColumnsBeyondTheThemeWidth));
 		string row = "| " + string.Join(" | ", Enumerable.Range(0, ColumnsBeyondTheThemeWidth).Select(column => "v" + column)) + " |";
 
-		return string.Join('\n', "Text before the table.", string.Empty, header, separator, row);
+		string paragraph = string.Join(' ', Enumerable.Repeat("A sentence of prose that is longer than the width of the viewer.", 20));
+
+		return string.Join('\n', paragraph, string.Empty, header, separator, row);
 	}
 }

@@ -279,8 +279,9 @@ transcript.Complete(answer);
 
 Text wraps at the width it is given, and a table wraps the text of each cell inside its column, so most content
 fits `MaxWidth`. A table with many columns is the exception: its columns stop wrapping at a narrow width, and the
-rest is clipped. `MarkdownRenderOptions.WideContent` chooses what happens, and its `MarkdownWideContentMode` is an
-enum that can grow:
+rest is clipped. So is a cell that holds a token that cannot wrap, such as a long URL or path, which stays as wide as
+the token. `MarkdownRenderOptions.WideContent` chooses what happens, and its `MarkdownWideContentMode` is an enum
+that can grow:
 
 | Strategy | What the host sees | Verdict |
 | --- | --- | --- |
@@ -293,7 +294,10 @@ enum that can grow:
 - **`ScrollHorizontally` widens the content.** It applies when the widest table needs more than a finite
   `MaxWidth`, and a table needs a fixed width for each column. The content, prose included, takes that width, and
   the viewer shows a horizontal scroll bar, so the host reads the rest by scrolling.
-- **`AllowScrolling = false` wins.** The viewer shows no scroll bar, and the wide content is clipped at `MaxWidth`.
+- **The width counts columns and does not measure text.** A cell with a token that cannot wrap, such as a long URL,
+  can be wider than the column the width allows, and that part is clipped under `ScrollHorizontally` too.
+- **`AllowScrolling = false` wins.** The viewer shows no scroll bar, the prose wraps at `MaxWidth`, and the wide
+  table is clipped there.
 - **An unbounded `MaxWidth` has nothing to exceed**, so it never widens the content.
 - **The tree entry points carry the width.** `CreateContentTree` returns the document with `MinPageWidth` set in
   WPF and the panel with a fixed `Width` in Avalonia, and the host's own container decides whether to scroll.

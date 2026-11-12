@@ -156,6 +156,11 @@ public static class MarkdownRenderer
 
 	private static ScrollViewer CreateViewer(Control content, MarkdownRenderTheme theme, MarkdownRenderOptions options)
 	{
+		// A viewer that cannot scroll horizontally shows the content at its own width. A panel wider than the viewer would lay every paragraph out at
+		// that width and clip it, so the width that the emitter gave for a table is taken back.
+		if (!options.AllowScrolling)
+			content.ClearValue(Layoutable.WidthProperty);
+
 		var viewer = new ScrollViewer
 		{
 			Content = content,

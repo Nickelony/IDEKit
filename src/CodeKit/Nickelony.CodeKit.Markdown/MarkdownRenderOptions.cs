@@ -46,7 +46,9 @@ public sealed record MarkdownRenderOptions
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// A table wraps its cells down to a narrow column before it needs more room, so only a table with many columns reaches the limit.
+	/// A table wraps its cells down to a narrow column before it needs more room,
+	/// so a table with many columns reaches the limit. The width it needs counts a fixed minimum for each column and does not measure the text,
+	/// so a cell that holds a token that cannot wrap, such as a long URL, can need more, and the part beyond the counted width is clipped.
 	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md#wide-content">Markdown guide</see> owns the strategies
 	/// and the width a table needs.
 	/// </para>

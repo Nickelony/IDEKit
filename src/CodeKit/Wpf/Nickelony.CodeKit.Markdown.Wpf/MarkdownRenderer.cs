@@ -161,6 +161,11 @@ public static class MarkdownRenderer
 
 	private static ContentSizedFlowDocumentScrollViewer CreateViewer(FlowDocument document, MarkdownRenderTheme theme, MarkdownRenderOptions options)
 	{
+		// A viewer that cannot scroll horizontally shows the document at its own width. A page wider than the viewer would lay every paragraph out at
+		// that width and clip it, so the widening that the emitter gave for a table is taken back.
+		if (!options.AllowScrolling)
+			document.MinPageWidth = 0.0;
+
 		var viewer = new ContentSizedFlowDocumentScrollViewer
 		{
 			Document = document,
