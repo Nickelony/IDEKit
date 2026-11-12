@@ -70,6 +70,77 @@ public sealed class CommandMcpServerApprovalTests
 	}
 
 	[TestMethod]
+	public async Task RunCommand_TheCallbackAllowsOnce_RunsTheCommandAndAsksAgainOnTheNextCall()
+	{
+		var commands = new RecordingMcpCommands();
+		var probe = new RecordingApprovalCallback { DecideWith = _ => CommandMcpApprovalDecision.AllowOnce };
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult first = await client.CallAsync("run_command", Rotate);
+		CallToolResult second = await client.CallAsync("run_command", Rotate);
+
+		Assert.AreNotEqual(true, first.IsError);
+		Assert.AreNotEqual(true, second.IsError);
+		Assert.AreEqual(2, commands.RotateRuns);
+		Assert.HasCount(2, probe.Asks);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_TheCallbackAllowsOnceAndThenForTheSession_StopsAskingAfterTheSecondAnswer()
+	{
+		var commands = new RecordingMcpCommands();
+		int answers = 0;
+
+		var probe = new RecordingApprovalCallback
+		{
+			DecideWith = _ => ++answers == 1 ? CommandMcpApprovalDecision.AllowOnce : CommandMcpApprovalDecision.AllowForSession,
+		};
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
+		McpClient client = await host.ConnectAsync();
+
+		await client.CallAsync("run_command", Rotate);
+		await client.CallAsync("run_command", Rotate);
+		await client.CallAsync("run_command", Rotate);
+
+		Assert.HasCount(2, probe.Asks);
+		Assert.AreEqual(3, commands.RotateRuns);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_TheCallbackReturnsAnUndefinedDecision_RefusesWithoutRunningAndAsksAgainOnTheNextCall()
+	{
+		var commands = new RecordingMcpCommands();
+		var probe = new RecordingApprovalCallback { DecideWith = _ => (CommandMcpApprovalDecision)99 };
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult first = await client.CallAsync("run_command", Rotate);
+		CallToolResult second = await client.CallAsync("run_command", Rotate);
+
+		Assert.AreEqual(true, first.IsError);
+		Assert.StartsWith("Refused: ", first.Text());
+		Assert.AreEqual(true, second.IsError);
+		Assert.AreEqual(0, commands.RotateRuns);
+		Assert.HasCount(2, probe.Asks);
+	}
+
+	[TestMethod]
+	public void TheDefaultDecision_RefusesAndAnApprovalRequestStartsWithNoClientName()
+	{
+		CommandDescriptor command = new RecordingMcpCommands().All()[0];
+
+		CommandMcpApprovalDecision[] unset = new CommandMcpApprovalDecision[1];
+
+		Assert.AreEqual(CommandMcpApprovalDecision.Refuse, unset[0]);
+		Assert.AreEqual(string.Empty, new CommandMcpApprovalRequest { Command = command }.ClientName);
+		Assert.IsNull(new CommandMcpApprovalRequest { Command = command }.Arguments);
+	}
+
+	[TestMethod]
 	public async Task RunCommand_TheCallbackDenies_AnswersRefusedWithoutRunningAndAsksAgainOnTheNextCall()
 	{
 		var commands = new RecordingMcpCommands();

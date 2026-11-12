@@ -5,8 +5,11 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// <summary>How an approval question ended.</summary>
 internal enum CommandMcpApprovalOutcome
 {
-	/// <summary>The host allowed the command, and the allowance holds for the rest of the session.</summary>
+	/// <summary>The host allowed the command for the session, and the allowance holds for the rest of it.</summary>
 	Allowed,
+
+	/// <summary>The host allowed the calls that waited for the question, and the next call for the command asks again.</summary>
+	AllowedOnce,
 
 	/// <summary>The host refused the command.</summary>
 	Denied,
@@ -29,7 +32,7 @@ internal enum CommandMcpApprovalOutcome
 /// </summary>
 /// <remarks>
 /// <para>
-/// Only an allowance is remembered for good. A timeout, a fault and a cancellation leave no entry, so the next
+/// Only an allowance for the session is remembered for good. A timeout, a fault and a cancellation leave no entry, so the next
 /// call for the command asks again, and a refusal holds the question back only for the cooldown of the options. A question runs on its own token,
 /// which the session and the loss of the last waiting call cancel, so one call that gives up does not cancel the question another call
 /// still waits for.
@@ -46,7 +49,7 @@ internal enum CommandMcpApprovalOutcome
 /// </remarks>
 internal sealed class CommandMcpApprovalGate
 {
-	private readonly Func<CommandMcpApprovalRequest, CancellationToken, Task<bool>> _approveAsync;
+	private readonly Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>> _approveAsync;
 
 	private readonly TimeSpan _timeout;
 	private readonly TimeSpan _noticeInterval;
@@ -85,7 +88,7 @@ internal sealed class CommandMcpApprovalGate
 	{
 		IsEnabled = options.ApproveAsync is not null;
 
-		_approveAsync = options.ApproveAsync ?? ((_, _) => Task.FromResult(true));
+		_approveAsync = options.ApproveAsync ?? ((_, _) => Task.FromResult(CommandMcpApprovalDecision.AllowForSession));
 		_timeout = options.ApprovalTimeout;
 		_cancellationToken = cancellationToken;
 		_turn = turn;
@@ -168,7 +171,7 @@ internal sealed class CommandMcpApprovalGate
 		}
 
 		if (isNew)
-			_ = RunAskAsync(ask, new CommandMcpApprovalRequest(command, arguments?.Clone(), clientName));
+			_ = RunAskAsync(ask, new CommandMcpApprovalRequest { Command = command, Arguments = arguments?.Clone(), ClientName = clientName });
 
 		using var stopNotices = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
@@ -203,7 +206,7 @@ internal sealed class CommandMcpApprovalGate
 			if (!await _turn.WaitAsync(_timeout, ask.Cancellation.Token).ConfigureAwait(false))
 				throw new TimeoutException();
 
-			Task<bool> callback = CallAsync(request, ask.Cancellation.Token);
+			Task<CommandMcpApprovalDecision> callback = CallAsync(request, ask.Cancellation.Token);
 
 			// The turn goes back when the callback returns and not when the wait gives up on it, so a dialog that ignored its token stays alone.
 			_ = callback.ContinueWith(
@@ -218,8 +221,8 @@ internal sealed class CommandMcpApprovalGate
 				scheduler: TaskScheduler.Default
 			);
 
-			bool isAllowed = await callback.WaitAsync(_timeout, ask.Cancellation.Token).ConfigureAwait(false);
-			outcome = isAllowed ? CommandMcpApprovalOutcome.Allowed : CommandMcpApprovalOutcome.Denied;
+			CommandMcpApprovalDecision decision = await callback.WaitAsync(_timeout, ask.Cancellation.Token).ConfigureAwait(false);
+			outcome = ToOutcome(decision, request.Command.Id);
 		}
 		catch (TimeoutException)
 		{
@@ -244,6 +247,7 @@ internal sealed class CommandMcpApprovalGate
 				_refusedAt[request.Command.Id] = _time.GetTimestamp();
 		}
 
+		// Only an allowance for the session keeps its entry, so every other answer, allow once included, lets the next call ask again.
 		if (outcome != CommandMcpApprovalOutcome.Allowed)
 			Remove(request.Command.Id, ask);
 
@@ -251,10 +255,29 @@ internal sealed class CommandMcpApprovalGate
 		ask.Cancellation.Dispose();
 	}
 
-	// The host shows a dialog, so the callback starts on the thread of the runner's dispatcher, as the handlers of the runner do.
-	private async Task<bool> CallAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken)
+	private CommandMcpApprovalOutcome ToOutcome(CommandMcpApprovalDecision decision, string commandId)
 	{
-		var started = new TaskCompletionSource<Task<bool>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		switch (decision)
+		{
+			case CommandMcpApprovalDecision.Refuse:
+				return CommandMcpApprovalOutcome.Denied;
+
+			case CommandMcpApprovalDecision.AllowOnce:
+				return CommandMcpApprovalOutcome.AllowedOnce;
+
+			case CommandMcpApprovalDecision.AllowForSession:
+				return CommandMcpApprovalOutcome.Allowed;
+
+			default:
+				_logger.LogError("The approval callback of the agent bridge returned the undefined decision {Decision} for the command '{CommandId}'.", (int)decision, commandId);
+				return CommandMcpApprovalOutcome.Failed;
+		}
+	}
+
+	// The host shows a dialog, so the callback starts on the thread of the runner's dispatcher, as the handlers of the runner do.
+	private async Task<CommandMcpApprovalDecision> CallAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken)
+	{
+		var started = new TaskCompletionSource<Task<CommandMcpApprovalDecision>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		await _invokeOnHandlerThread(() => started.SetResult(_approveAsync(request, cancellationToken))).ConfigureAwait(false);
 

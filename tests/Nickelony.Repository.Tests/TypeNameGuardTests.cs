@@ -309,6 +309,7 @@ public sealed class TypeNameGuardTests
 		("ChatToolCallState", "A State word of the table: where one tool call stands, from the approval of the person to its result."),
 		("AbortReason", "Names the property the value sets: why an operation stopped."),
 		("Claim", "Names the property the value sets: whether a view or its id is already registered."),
+		("CommandMcpApprovalDecision", "A Decision word of the table: the host's answer to the question the bridge asks before an agent runs a command."),
 		("CompletionInsertTextFormat", "The LSP names this enumeration, and the model keeps the specification name."),
 		("CompletionItemTag", "The LSP names this enumeration, and the model keeps the specification name."),
 		("DiagnosticTag", "The LSP names this enumeration, and the model keeps the specification name."),

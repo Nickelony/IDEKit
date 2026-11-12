@@ -33,7 +33,7 @@ public sealed class LuaScriptToolApprovalTests
 					throw;
 				}
 
-				return true;
+				return CommandMcpApprovalDecision.AllowForSession;
 			}
 		);
 
@@ -55,7 +55,7 @@ public sealed class LuaScriptToolApprovalTests
 			approve: async (_, token) =>
 			{
 				await Task.Delay(TimeSpan.FromMilliseconds(600.0), token);
-				return true;
+				return CommandMcpApprovalDecision.AllowForSession;
 			}
 		);
 
@@ -72,7 +72,7 @@ public sealed class LuaScriptToolApprovalTests
 		(CallToolResult result, List<RanEventArgs> ran) = await RunAsync(
 			"local ok, message = pcall(commands['a']) return { ok = ok, message = message }",
 			[Query("a", 1)],
-			approve: (_, _) => Task.FromResult(false)
+			approve: (_, _) => Task.FromResult(CommandMcpApprovalDecision.Refuse)
 		);
 
 		Assert.AreNotEqual(true, result.IsError, TextOf(result));
@@ -95,7 +95,7 @@ public sealed class LuaScriptToolApprovalTests
 			approve: (_, _) =>
 			{
 				asks++;
-				return Task.FromResult(true);
+				return Task.FromResult(CommandMcpApprovalDecision.AllowForSession);
 			}
 		);
 

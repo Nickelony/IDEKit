@@ -16,7 +16,7 @@ internal static class LuaScriptToolTestHost
 		IReadOnlyList<CommandDescriptor> commands,
 		LuaScriptToolOptions? options = null,
 		Func<CommandDescriptor, bool>? isExposed = null,
-		Func<CommandMcpApprovalRequest, CancellationToken, Task<bool>>? approve = null,
+		Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>>? approve = null,
 		IReadOnlyDictionary<string, object?>? extraArguments = null
 	)
 	{

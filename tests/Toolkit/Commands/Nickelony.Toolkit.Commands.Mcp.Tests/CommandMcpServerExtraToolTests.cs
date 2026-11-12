@@ -126,7 +126,7 @@ public sealed class CommandMcpServerExtraToolTests
 	{
 		var options = new CommandMcpServerOptions
 		{
-			ApproveAsync = (_, _) => Task.FromResult(false),
+			ApproveAsync = (_, _) => Task.FromResult(CommandMcpApprovalDecision.Refuse),
 			ExtraTools = [Tool("run_a", async (request, cancellationToken) => await request.RunCommandAsync("a", null, cancellationToken))],
 		};
 

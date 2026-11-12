@@ -4,14 +4,18 @@ namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 internal sealed class RecordingApprovalCallback
 {
 	private readonly List<Ask> _asks = [];
-	private readonly Queue<TaskCompletionSource<bool>> _pending = new();
+	private readonly Queue<TaskCompletionSource<CommandMcpApprovalDecision>> _pending = new();
 
-	private TaskCompletionSource<bool> _held = new(TaskCreationOptions.RunContinuationsAsynchronously);
+	private TaskCompletionSource<CommandMcpApprovalDecision> _held = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 	private int _running;
 	private int _maxRunning;
 
+	/// <summary>Whether the callback allows the command for the session; <see cref="DecideWith"/> takes precedence.</summary>
 	public Func<Ask, bool> Decide { get; set; } = _ => true;
+
+	/// <summary>The decision the callback returns, in place of the one <see cref="Decide"/> states, or <see langword="null"/>.</summary>
+	public Func<Ask, CommandMcpApprovalDecision>? DecideWith { get; set; }
 
 	/// <summary>Holds each question until <see cref="Answer"/>.</summary>
 	public bool Hold { get; set; }
@@ -54,20 +58,27 @@ internal sealed class RecordingApprovalCallback
 		return Asks[0];
 	}
 
-	public void Answer(bool allow) => _held.SetResult(allow);
+	public void Answer(bool allow) => Answer(ToDecision(allow));
+
+	public void Answer(CommandMcpApprovalDecision decision) => _held.SetResult(decision);
 
 	/// <summary>Answers the question that has waited longest.</summary>
-	public void AnswerNext(bool allow)
+	public void AnswerNext(bool allow) => AnswerNext(ToDecision(allow));
+
+	public void AnswerNext(CommandMcpApprovalDecision decision)
 	{
-		TaskCompletionSource<bool> next;
+		TaskCompletionSource<CommandMcpApprovalDecision> next;
 
 		lock (_pending)
 			next = _pending.Dequeue();
 
-		next.SetResult(allow);
+		next.SetResult(decision);
 	}
 
-	private async Task<bool> AskAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken)
+	private static CommandMcpApprovalDecision ToDecision(bool allow) =>
+		allow ? CommandMcpApprovalDecision.AllowForSession : CommandMcpApprovalDecision.Refuse;
+
+	private async Task<CommandMcpApprovalDecision> AskAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken)
 	{
 		var ask = new Ask(
 			CommandId: request.Command.Id,
@@ -96,7 +107,7 @@ internal sealed class RecordingApprovalCallback
 
 			if (HoldEach)
 			{
-				var own = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+				var own = new TaskCompletionSource<CommandMcpApprovalDecision>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 				lock (_pending)
 					_pending.Enqueue(own);
@@ -107,7 +118,7 @@ internal sealed class RecordingApprovalCallback
 			if (Hold)
 				return await _held.Task.WaitAsync(cancellationToken);
 
-			return Decide(ask);
+			return DecideWith?.Invoke(ask) ?? ToDecision(Decide(ask));
 		}
 		finally
 		{

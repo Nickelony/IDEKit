@@ -1,4 +1,8 @@
 #nullable enable
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision.AllowForSession = 2 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision.AllowOnce = 1 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision.Refuse = 0 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Arguments.get -> System.Text.Json.JsonElement?
@@ -7,8 +11,7 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.ClientName.get -> strin
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.ClientName.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Command.get -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Command.init -> void
-Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.CommandMcpApprovalRequest(Nickelony.Toolkit.Commands.CommandDescriptor! Command, System.Text.Json.JsonElement? Arguments, string! ClientName) -> void
-Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Deconstruct(out Nickelony.Toolkit.Commands.CommandDescriptor! Command, out System.Text.Json.JsonElement? Arguments, out string! ClientName) -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.CommandMcpApprovalRequest() -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Equals(Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest? other) -> bool
 Nickelony.Toolkit.Commands.Mcp.CommandMcpRelay
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServer
@@ -19,7 +22,7 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApprovalTimeout.get -> Sy
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApprovalTimeout.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.RefusalCooldown.get -> System.TimeSpan
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.RefusalCooldown.init -> void
-Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApproveAsync.get -> System.Func<Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApproveAsync.get -> System.Func<Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision>!>?
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApproveAsync.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.CommandMcpServerOptions() -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Equals(Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions? other) -> bool

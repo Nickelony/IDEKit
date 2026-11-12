@@ -92,8 +92,11 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 		}
 	}
 
-	private Task<bool> AskAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken) =>
-		ApproveAsync(request.Command.Title ?? request.Command.Id, request.ClientName, cancellationToken);
+	private async Task<CommandMcpApprovalDecision> AskAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken)
+	{
+		bool isAllowed = await ApproveAsync(request.Command.Title ?? request.Command.Id, request.ClientName, cancellationToken);
+		return isAllowed ? CommandMcpApprovalDecision.AllowForSession : CommandMcpApprovalDecision.Refuse;
+	}
 
 	/// <summary>Stops the agent bridge when it runs.</summary>
 	internal async Task StopAsync()

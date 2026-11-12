@@ -76,8 +76,8 @@ public sealed record CommandMcpServerOptions
 	/// <remarks>
 	/// <para>
 	/// The bridge asks before <c>run_command</c> or <c>query_command</c> starts a command, never for <c>list_commands</c> or <c>describe_command</c>.
-	/// The callback returns <see langword="true"/> to allow the run and <see langword="false"/> to refuse it. The token is canceled
-	/// when the wait ends, when every call that waits for the answer is canceled, and when the session ends.
+	/// The callback answers with a <see cref="CommandMcpApprovalDecision"/>: refuse the run, allow it once, or allow the command for the session.
+	/// The token is canceled when the wait ends, when every call that waits for the answer is canceled, and when the session ends.
 	/// </para>
 	/// <para>
 	/// The bridge calls it on the thread that runs the handlers of the runner (<see cref="CommandRunner.InvokeOnHandlerThreadAsync"/>),
@@ -87,15 +87,15 @@ public sealed record CommandMcpServerOptions
 	/// after the bound keeps the turn until it returns.
 	/// </para>
 	/// <para>
-	/// An allowed command stays
-	/// allowed for the rest of the session, so the person answers once for each command, and concurrent calls for one command share one question.
-	/// A refusal is remembered only for <see cref="RefusalCooldown"/>. An unanswered question within <see cref="ApprovalTimeout"/>
+	/// A command that is allowed for the session stays allowed for the rest of it, so the person answers once for each command,
+	/// and concurrent calls for one command share one question and its answer. An answer of allow once is not remembered, so the next
+	/// call asks again. A refusal is remembered only for <see cref="RefusalCooldown"/>. An unanswered question within <see cref="ApprovalTimeout"/>
 	/// and a callback that throws are not remembered at all. In each case the agent gets <c>Refused</c> with a reason that says when a later
 	/// call asks again. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ask-the-person-first">guide</see> describes
 	/// the policy and what an approval does not cover.
 	/// </para>
 	/// </remarks>
-	public Func<CommandMcpApprovalRequest, CancellationToken, Task<bool>>? ApproveAsync { get; init; }
+	public Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>>? ApproveAsync { get; init; }
 
 	/// <summary>
 	/// How long the bridge answers <c>Refused</c> without asking again after the person refused a command in a session; defaults to 30 seconds,

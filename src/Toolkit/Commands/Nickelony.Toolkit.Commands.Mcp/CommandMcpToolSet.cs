@@ -62,7 +62,7 @@ internal sealed class CommandMcpToolSet(
 
 		return "The person at the application approves the commands you run: the first run_command or query_command call for a command asks them and waits up to "
 			+ Duration(timeout)
-			+ " for the answer, and an approved command runs without another question for the rest of this session. "
+			+ " for the answer. A command they approve for the session runs without another question for the rest of it, and one they approve once asks again on your next call. "
 			+ refusal
 			+ " list_commands and describe_command never ask.";
 	}
@@ -629,6 +629,7 @@ internal sealed class CommandMcpToolSet(
 		switch (outcome)
 		{
 			case CommandMcpApprovalOutcome.Allowed:
+			case CommandMcpApprovalOutcome.AllowedOnce:
 				return null;
 
 			case CommandMcpApprovalOutcome.Denied:

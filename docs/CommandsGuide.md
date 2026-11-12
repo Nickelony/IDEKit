@@ -738,7 +738,8 @@ bridge does not reach it, and the logger of `Start` records a warning that a ses
 
 Without an approval, any client that connects runs every command the rule exposes. A host that wants a person to decide
 sets `CommandMcpServerOptions.ApproveAsync`, a callback that receives a `CommandMcpApprovalRequest` (the command, the
-arguments of the call and the name the client gave itself) and returns `true` to allow the run or `false` to refuse it:
+arguments of the call and the name the client gave itself) and returns a `CommandMcpApprovalDecision`: `Refuse`,
+`AllowOnce` or `AllowForSession`:
 
 ```csharp
 var options = new CommandMcpServerOptions
@@ -746,7 +747,9 @@ var options = new CommandMcpServerOptions
     ApproveAsync = async (request, cancellationToken) =>
     {
         // The dialog is the host's own. It shows the title of the command and the client's claimed name, and the person decides.
-        return await ShowApprovalDialogAsync(request.Command.Title ?? request.Command.Id, request.ClientName, cancellationToken);
+        return await ShowApprovalDialogAsync(request.Command.Title ?? request.Command.Id, request.ClientName, cancellationToken)
+            ? CommandMcpApprovalDecision.AllowForSession
+            : CommandMcpApprovalDecision.Refuse;
     },
     ApprovalTimeout = TimeSpan.FromMinutes(1),
 };
@@ -757,11 +760,12 @@ The policy is fixed, so an agent can expect it:
 - **Only `run_command` and `query_command` ask.** `list_commands` and `describe_command` change nothing and never ask. A
   command that the rule rejects, an interactive command, a preset and an `Action` sent to `query_command` are refused before
   any question, so the person never sees them. An allowance covers a command whichever of the two tools runs it.
-- **A command is asked once for each session.** An allowance holds until the agent disconnects and covers every later
-  call for that command, with any arguments. Each session keeps its own allowances.
+- **A command is asked once for each session.** An `AllowForSession` holds until the agent disconnects and covers every
+  later call for that command, with any arguments. Each session keeps its own allowances. An `AllowOnce` lets the calls
+  that waited for that question run and is not remembered, so the next call asks again.
 - **Concurrent calls share a question.** A call for a command that is already being asked waits for that answer, and the
   callback runs once. The arguments the callback sees are those of the call that raised the question.
-- **A refusal holds the question back for a short time.** A `false` ends the call as `Refused`, and the same command
+- **A refusal holds the question back for a short time.** A `Refuse` ends the call as `Refused`, and the same command
   in the same session answers `Refused` without a question until `RefusalCooldown` has passed, so an agent that
   retries at once raises one dialog and not one for each call. The answer names the seconds that remain. Another
   command and another session are asked as before, and `TimeSpan.Zero` turns the cooldown off.
