@@ -819,7 +819,9 @@ FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooks
 `ChangeReviewPanel` of `Nickelony.CodeKit.Documents.Views.Wpf` and `Nickelony.CodeKit.Documents.Views.Avalonia` shows a
 session in a [diff view](EditorGuide.md#diff-view): the text before the change on the original side and the text
 after it on the modified side, with the stage icon of a hunk accepting it and the revert icon rejecting it. A host
-that closes its window when the person decided everything listens to `Resolved`.
+that closes its window when the person decided everything listens to `Resolved`. The panel follows every change of
+the session, so a decision made through an inline presenter or a command shows in the panel too, and a click on a
+hunk of texts the session has left behind decides nothing and shows the review again.
 
 `InlineReviewPresenter` of the same packages shows one document of a session inside the editor that holds it, so the
 person decides in the text itself:

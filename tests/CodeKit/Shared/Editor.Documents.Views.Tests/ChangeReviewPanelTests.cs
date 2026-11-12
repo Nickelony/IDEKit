@@ -4,11 +4,14 @@ using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.CodeKit.Editor.Diff;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 #if AVALONIAEDIT
 using Avalonia;
+using Avalonia.Controls;
 using AvaloniaEdit.Rendering;
+using Element = Avalonia.Controls.Control;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 
@@ -16,7 +19,9 @@ namespace Nickelony.CodeKit.Documents.Views.Avalonia.Tests;
 
 #else
 using System.Windows;
+using System.Windows.Controls;
 using ICSharpCode.AvalonEdit.Rendering;
+using Element = System.Windows.UIElement;
 using Nickelony.CodeKit.Documents.Views.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
 
@@ -163,6 +168,75 @@ public sealed class ChangeReviewPanelTests
 	}
 
 	[TestMethod]
+	public void ADecisionMadeThroughTheSession_UpdatesThePanelWithoutAnActionOfThePanel()
+	{
+		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+
+		Assert.AreEqual(FirstText, panel.DiffPanel.OriginalText);
+
+		host.Session.AcceptHunkAsync(TestDocumentUris.Of(host.First), host.Session.Documents[0].Diff.Hunks[0]).GetAwaiter().GetResult();
+
+		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\n", panel.DiffPanel.OriginalText, "The panel shows the document the decision left.");
+		Assert.Contains("2 change(s) to review in 2 file(s)", panel.StatusText);
+	}
+
+	[TestMethod]
+	public void UndoAccepted_IsEnabledWhereADocumentDiffersFromItsOriginalText_AndNotOnceARefreshTookTheTypedTextAsTheOriginal()
+	{
+		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+		Button undo = FindButton(panel, "Undo");
+
+		Assert.IsFalse(undo.IsEnabled);
+
+		panel.AcceptAllAsync().GetAwaiter().GetResult();
+
+		Assert.IsTrue(undo.IsEnabled);
+
+		host.Type(host.First, "ONE\ntwo\nthree typed\nfour\nFIVE\n");
+		host.Type(host.Second, "alpha typed\nbeta\ngamma\n");
+
+		panel.RefreshAsync().GetAwaiter().GetResult();
+
+		Assert.AreEqual(2, host.Session.Documents[0].AcceptedHunkCount, "The acceptances still hold.");
+		Assert.IsFalse(undo.IsEnabled, "A refresh takes the typed text as the original text, so a restore would change nothing.");
+	}
+
+	[TestMethod]
+	public void HunkIcon_AfterTheSessionLeftTheShownTextsBehind_DecidesNothingAndShowsTheReviewAgain()
+	{
+		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+
+		using HostWindow window = TestHost.ShowInHostWindow(panel);
+
+		DocumentUri uri = TestDocumentUris.Of(host.First);
+
+		// A decision of another thread reaches the panel through its dispatcher, which this thread does not run before the click.
+		Task.Run(() => host.Session.AcceptHunkAsync(uri, host.Session.Documents[0].Diff.Hunks[0])).GetAwaiter().GetResult();
+
+		Assert.AreEqual(FirstText, panel.DiffPanel.OriginalText, "The panel still shows the texts of the older diff.");
+
+		DiffHunkMargin stage = panel.DiffPanel.OriginalEditor.TextArea.LeftMargins.OfType<DiffHunkMargin>().Single();
+		TextView original = panel.DiffPanel.OriginalEditor.TextArea.TextView;
+
+		Assert.IsNotEmpty(original.VisualLines);
+
+		VisualLine fifth = original.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 5);
+
+		Assert.IsTrue(stage.TryHandleClickAt(new Point(2.0, fifth.VisualTop - original.VerticalOffset + 2.0)));
+
+		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\n", host.ContentOf(host.First), "The click on the older hunk decided nothing.");
+		Assert.AreEqual(1, host.Session.Documents[0].AcceptedHunkCount);
+		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\n", panel.DiffPanel.OriginalText, "The panel shows the review as the session has it now.");
+		Assert.Contains("already settled", panel.StatusText);
+	}
+
+	[TestMethod]
 	public void Session_AnAppliedChange_ShowsTheTextBeforeOnTheOriginalSideAndTheDocumentOnTheModifiedSide()
 	{
 		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken, applied: true);
@@ -196,11 +270,29 @@ public sealed class ChangeReviewPanelTests
 		Assert.AreEqual(SecondProposal, host.ContentOf(host.Second));
 	}
 
-	// Two tracked files, a coordinator whose dispatcher runs each action inline, and a review of both.
+	private static Button FindButton(ChangeReviewPanel panel, string captionPart)
+	{
+		foreach (Element child in panel.Children)
+		{
+			if (child is StackPanel toolbar)
+			{
+				foreach (Element item in toolbar.Children)
+				{
+					if (item is Button { Content: string caption } button && caption.Contains(captionPart, StringComparison.Ordinal))
+						return button;
+				}
+			}
+		}
+
+		throw new AssertFailedException($"The panel has no button with '{captionPart}'.");
+	}
+
+	// Two open files, each with a view that holds its text, a coordinator whose dispatcher runs each action inline, and a review of both.
 	private sealed class ReviewHost : IDisposable
 	{
 		private readonly TemporaryDirectory _directory = new();
 		private readonly DocumentStore _store = new(new LocalDocumentFileSystem());
+		private readonly Dictionary<string, StringView> _views = [];
 
 		private DocumentViewCoordinator? _coordinator;
 
@@ -224,10 +316,12 @@ public sealed class ChangeReviewPanelTests
 			File.WriteAllText(host.First, FirstText);
 			File.WriteAllText(host.Second, SecondText);
 
-			host._coordinator = new DocumentViewCoordinator(host._store, new FakeUiDispatcher());
+			var dispatcher = new FakeUiDispatcher();
 
-			host._coordinator.OpenAsync(host.First, s_openOptions, cancellationToken).GetAwaiter().GetResult();
-			host._coordinator.OpenAsync(host.Second, s_openOptions, cancellationToken).GetAwaiter().GetResult();
+			host._coordinator = new DocumentViewCoordinator(host._store, dispatcher);
+
+			host.Open(host.First, dispatcher, cancellationToken);
+			host.Open(host.Second, dispatcher, cancellationToken);
 
 			if (applied)
 			{
@@ -259,11 +353,13 @@ public sealed class ChangeReviewPanelTests
 				: throw new AssertFailedException($"{path} is not open.");
 		}
 
-		// Closes a document that no view shows, so the store stops tracking it.
+		// Closes a document as a host does: the last view detaches, and the store stops tracking the document.
 		internal void Close(string path)
 		{
+			_coordinator!.DetachView(_views[path]);
+
 			Assert.IsTrue(_store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? closing));
-			_coordinator!.ReleaseAsync(new DocumentReleaseRequest(closing.Identity)).GetAwaiter().GetResult();
+			_coordinator.ReleaseAsync(new DocumentReleaseRequest(closing.Identity)).GetAwaiter().GetResult();
 		}
 
 		// Changes a document in the store directly, as the publication of another view does.
@@ -271,6 +367,14 @@ public sealed class ChangeReviewPanelTests
 		{
 			Assert.IsTrue(_store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? snapshot));
 			Assert.AreEqual(DocumentMutationOutcome.Changed, _store.Replace(new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat)).Outcome);
+		}
+
+		private void Open(string path, IUiDispatcher dispatcher, CancellationToken cancellationToken)
+		{
+			var view = new StringView(path, dispatcher);
+
+			_views[path] = view;
+			_coordinator!.OpenWithViewAsync(filePath: path, options: s_openOptions, view, cancellationToken).GetAwaiter().GetResult();
 		}
 
 		public void Dispose()
@@ -283,6 +387,22 @@ public sealed class ChangeReviewPanelTests
 			_store.DisposeAsync().AsTask().GetAwaiter().GetResult();
 
 			_directory.Dispose();
+		}
+	}
+
+	// A view over a string, which the coordinator keeps in step with the store.
+	private sealed class StringView(string viewId, IUiDispatcher dispatcher) : DocumentTextViewBase(viewId, dispatcher, publishDelay: null)
+	{
+		private string _text = string.Empty;
+
+		protected override bool IsReadOnly { get; set; }
+
+		protected override string ReadText() => _text;
+
+		protected override void ReplaceText(string text)
+		{
+			_text = text;
+			HandleTextChanged();
 		}
 	}
 }

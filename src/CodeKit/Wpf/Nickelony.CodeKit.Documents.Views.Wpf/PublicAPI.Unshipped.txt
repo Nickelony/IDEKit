@@ -11,7 +11,6 @@ Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Resolved -> System.Event
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RestoreAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Session.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession?
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Session.set -> void
-Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.StatusText.get -> string!
 
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.AcceptHunkAsync(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult!>!

@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Element = Avalonia.Controls.Control;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 
@@ -16,6 +17,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Element = System.Windows.UIElement;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
@@ -31,8 +33,9 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// with whichever of the two its change needs. A change that someone else makes to a reviewed document diffs the review again, and the panel says so.
 /// </para>
 /// <para>
-/// Every action runs through the session, so the panel keeps no state of its own besides the selected document. The panel awaits on the context
-/// of the thread that owns it.
+/// Every action runs through the session, so the panel keeps no state of its own besides the selected document and the texts it shows.
+/// The panel follows a decision that was made elsewhere, such as in an inline presenter or by a command, and it awaits on the context of the thread
+/// that owns it. A click on a hunk of texts that the session has left behind decides nothing and shows the review again.
 /// </para>
 /// </remarks>
 public sealed class ChangeReviewPanel : Grid
@@ -41,13 +44,20 @@ public sealed class ChangeReviewPanel : Grid
 	private readonly ListBox _documents = new();
 	private readonly TextBlock _status = new();
 	private readonly Button _restore = CreateButton("_Undo accepted");
+	private readonly UiDispatcher _dispatcher;
 
 	private ChangeReviewSession? _session;
 	private bool _isUpdatingList;
 
+	// What the panel shows now: the list the session gave, and the document of that list whose texts the diff panel holds.
+	private IReadOnlyList<ChangeReviewDocument>? _shownDocuments;
+	private ChangeReviewDocument? _shownDocument;
+
 	/// <summary>Creates a panel that shows no review.</summary>
 	public ChangeReviewPanel()
 	{
+		_dispatcher = UiDispatcher.From(Dispatcher);
+
 		RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 		RowDefinitions.Add(new RowDefinition { Height = new GridLength(1.0, GridUnitType.Star) });
 		ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -83,7 +93,8 @@ public sealed class ChangeReviewPanel : Grid
 
 	/// <summary>The review the panel shows, or <see langword="null"/> for none.</summary>
 	/// <remarks>
-	/// The panel subscribes to the session and shows its first document with a pending hunk. The host disposes the session.
+	/// The panel subscribes to the session and shows its first document with a pending hunk. The host disposes the session, and the panel follows
+	/// every change of the session until the host assigns another review or <see langword="null"/>.
 	/// </remarks>
 	public ChangeReviewSession? Session
 	{
@@ -94,19 +105,25 @@ public sealed class ChangeReviewPanel : Grid
 				return;
 
 			if (_session is not null)
+			{
 				_session.ReviewedDocumentChanged -= HandleReviewedDocumentChanged;
+				_session.DocumentsChanged -= HandleDocumentsChanged;
+			}
 
 			_session = value;
 
 			if (_session is not null)
+			{
 				_session.ReviewedDocumentChanged += HandleReviewedDocumentChanged;
+				_session.DocumentsChanged += HandleDocumentsChanged;
+			}
 
 			ShowSession(selectFirstPending: true);
 		}
 	}
 
 	/// <summary>The status line the panel shows beside the buttons.</summary>
-	public string StatusText => _status.Text ?? string.Empty;
+	internal string StatusText => _status.Text ?? string.Empty;
 
 	/// <summary>Accepts every pending hunk of every document.</summary>
 	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
@@ -116,7 +133,9 @@ public sealed class ChangeReviewPanel : Grid
 	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
 	public Task RejectAllAsync() => RunAsync(static (session, cancellationToken) => session.RejectAllAsync(cancellationToken));
 
-	/// <summary>Gives every document the text it had when the review started, so the decisions that changed it are pending again.</summary>
+	/// <summary>
+	/// Gives every document the text it held when the review started or last diffed it again, so the decisions that changed it are pending again.
+	/// </summary>
 	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
 	public Task RestoreAsync() => RunAsync(static (session, cancellationToken) => session.RestoreAsync(cancellationToken));
 
@@ -176,11 +195,20 @@ public sealed class ChangeReviewPanel : Grid
 		// The session applies or drops the hunk, so the panel does not change its own texts.
 		e.Handled = true;
 
-		if (_session is not { } session || SelectedUri() is not { } documentUri)
+		if (_session is not { } session || _shownDocument is not { } shown)
 			return;
+
+		// The diff panel computes its own hunks from the texts it shows, so a hunk of older texts must not land on a newer pending hunk that
+		// happens to cover the same lines.
+		if (session.Documents.FirstOrDefault(document => document.DocumentKey == shown.DocumentKey) is not { } current || !ReferenceEquals(current.Diff, shown.Diff))
+		{
+			ShowSession(selectFirstPending: false, new ChangeReviewResult(ChangeReviewOutcome.UnknownHunk, shown.DocumentUri));
+			return;
+		}
 
 		bool accept = e.Action == DiffHunkActionKind.Stage;
 		DiffHunk hunk = e.Hunk;
+		DocumentUri documentUri = current.DocumentUri;
 
 		_ = RunAsync((target, cancellationToken) =>
 			accept ? target.AcceptHunkAsync(documentUri, hunk, cancellationToken) : target.RejectHunkAsync(documentUri, hunk, cancellationToken)
@@ -189,16 +217,25 @@ public sealed class ChangeReviewPanel : Grid
 
 	private void HandleReviewedDocumentChanged(object? sender, ReviewedDocumentChangedEventArgs e) => _ = RefreshAsync();
 
+	// A decision made outside the panel, such as in an inline presenter or by a command, leaves the panel showing older texts.
+	private void HandleDocumentsChanged(object? sender, EventArgs e)
+	{
+		void Show()
+		{
+			if (_session is { } session && !ReferenceEquals(session.Documents, _shownDocuments))
+				ShowSession(selectFirstPending: false);
+		}
+
+		if (_dispatcher.CheckAccess())
+			Show();
+		else
+			_dispatcher.Post(Show);
+	}
+
 	private void HandleSelectionChanged()
 	{
 		if (!_isUpdatingList)
 			ShowSelectedDocument();
-	}
-
-	private DocumentUri? SelectedUri()
-	{
-		int index = _documents.SelectedIndex;
-		return _session is { } session && index >= 0 && index < session.Documents.Count ? session.Documents[index].DocumentUri : null;
 	}
 
 	private async Task RunAsync(Func<ChangeReviewSession, CancellationToken, Task<ChangeReviewResult>> action)
@@ -227,6 +264,8 @@ public sealed class ChangeReviewPanel : Grid
 		IReadOnlyList<ChangeReviewDocument> documents = _session?.Documents ?? [];
 		int selected = _documents.SelectedIndex;
 
+		_shownDocuments = documents;
+
 		if (selectFirstPending || selected < 0 || selected >= documents.Count)
 		{
 			int first = -1;
@@ -254,7 +293,8 @@ public sealed class ChangeReviewPanel : Grid
 
 		SetVisible(_documents, documents.Count > 1);
 
-		_restore.IsEnabled = documents.Any(document => document.IsApplied ? document.RejectedHunkCount > 0 : document.AcceptedHunkCount > 0);
+		// Restoring gives a document its original text, so it does something only where the document differs from it.
+		_restore.IsEnabled = documents.Any(document => !string.Equals(document.OriginalText, document.CurrentText, StringComparison.Ordinal));
 		_restore.Content = documents.Any(document => document.IsApplied) ? "_Undo rejected" : "_Undo accepted";
 
 		ShowSelectedDocument();
@@ -267,6 +307,8 @@ public sealed class ChangeReviewPanel : Grid
 
 		if (_session is not { } session || index < 0 || index >= session.Documents.Count)
 		{
+			_shownDocument = null;
+
 			_diff.OriginalText = string.Empty;
 			_diff.ModifiedText = string.Empty;
 
@@ -274,6 +316,8 @@ public sealed class ChangeReviewPanel : Grid
 		}
 
 		ChangeReviewDocument document = session.Documents[index];
+
+		_shownDocument = document;
 
 		_diff.OriginalText = document.BeforeText;
 		_diff.ModifiedText = document.AfterText;
