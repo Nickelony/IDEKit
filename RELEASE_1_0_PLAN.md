@@ -157,7 +157,10 @@ CodeKit:
 Toolkit:
 
 - [x] **1.12 (V2-5)** Asynchronous stores for key bindings and recent items.
-- [ ] **1.13 (V2-9)** Rename the public roles the vocabulary stretches.
+- [x] **1.13 (V2-9)** Rename the public roles the vocabulary stretches. Status: `13c4621b4`
+  (`FileWatchSupervisorRequest`), `9a7425fdc` (`StopGate` in `Nickelony.Toolkit.AsyncCoordination.Teardown`),
+  `0a56c316f` (`PrimaryModifierProfile.Windows`, `Linux` and `MacOS` like the key display presets; `Default`
+  removed); a scan of the public surface found no other stretched role.
 - [ ] **1.14 (KEYS-29)** A `when`-expression subset for bindings. Status: decided, not built: the existing
   answer (chain tiers gated by `CanRunCommand`) is documented and both rejected options are recorded in
   `docs/KeyBindingContextDesign.md`; awaiting the owner's review.
