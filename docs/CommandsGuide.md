@@ -774,10 +774,17 @@ it to one short line.
 ### The editor commands
 
 `Nickelony.CodeKit.Editor.Commands` creates the commands of a code editor for the catalog of a runner, so an
-agent reads what the person sees and moves around the open documents:
+agent reads what the person sees, moves around the open documents, reads the problems and the symbols of the
+workspace, and proposes a change for the person to review:
 
 ```csharp
-var hooks = new EditorCommandHooks { OpenDocumentAsync = ShowDocumentAsync };
+var hooks = new EditorCommandHooks
+{
+    OpenDocumentAsync = ShowDocumentAsync,
+    ReadTextAsync = ReadTextAsync,
+    ReadDiagnosticsAsync = ReadDiagnosticsAsync,
+    ReviewChangeAsync = ShowReviewAsync,
+};
 
 var options = new EditorCommandOptions { WorkspaceRoots = [folder] };
 
@@ -792,6 +799,11 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 | `editor.select` | `Action` | Selects a range, with the caret at its end, and scrolls it into view. |
 | `editor.revealLine` | `Action` | Scrolls a line into view and leaves the caret and the selection. |
 | `editor.runCommand` | `Action` | Runs an editor command by its id; it exists only when the host gives `RunEditorCommandAsync`, which decides the ids. |
+| `editor.getDiagnostics` | `Query` | Reads the diagnostics of a document, open or not, with the document version they were computed for; it needs `ReadDiagnosticsAsync`. |
+| `editor.getWorkspaceDiagnostics` | `Query` | Reads the diagnostics of every document that has some, grouped by document; it needs `ReadWorkspaceDiagnosticsAsync`. |
+| `editor.getDocumentSymbols` | `Query` | Lists the symbols of a document as a tree with the range of each; it needs `GetDocumentSymbolProvider` and `ReadTextAsync`. |
+| `editor.searchWorkspaceSymbols` | `Query` | Searches the symbols of the workspace by name across the providers of `GetWorkspaceSymbolProviders`, and resolves the range of each answer. |
+| `editor.proposeChange` | `Action` | Proposes edits for the person to review and waits until the review closes; it needs `ReviewChangeAsync` and `ReadTextAsync`. |
 
 - **Positions are zero-based**, characters count UTF-16 code units and the end of a range is exclusive. A
   position outside the document is an `InvalidArguments` error that names the bounds, because a miscounted
@@ -800,6 +812,18 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
   the first folder. A document that is no file, such as an untitled one, is the host's to accept in
   `OpenDocumentAsync`.
 - **The handlers touch the editors**, so the runner needs a dispatcher of the thread that owns them.
+- **A command exists only when the host gives its hook**, so a host offers what its editor can answer. A hook that
+  needs the text of a document throws from `CreateCommands` when `ReadTextAsync` is missing: the symbol provider and
+  the review both work on the text.
+- **A diagnostics answer names the document version.** An empty list reads the same before and after the analysis of
+  an edit has finished, so the answer carries the version the host computed it for, and a caller compares it with the
+  version of its edit before it trusts the list. The version is absent for a document that is not open.
+- **An edit names its text, not an offset.** The old text of each edit of `editor.proposeChange` must occur once in
+  the document as the edits before it left it, because an offset that is wrong but in range damages the file with no
+  error. A text that occurs no time or more than once ends the call as `Unavailable` before any review opens, and the
+  text of a document with CRLF terminators is edited as LF text and goes back to CRLF.
+- **The call returns when the person has decided.** The answer counts the hunks accepted, rejected and left
+  undecided for each document, and a host that cannot show a review leaves the command out.
 
 ### Add a tool
 

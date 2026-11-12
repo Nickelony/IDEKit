@@ -6,17 +6,25 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Commands;
 
-/// <summary>Creates the commands that let an agent or a script read what the person sees in the editor and move around the open documents.</summary>
+/// <summary>
+/// Creates the commands that let an agent or a script read what the person sees in the editor, move around the open documents and propose a change.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The commands are <c>editor.getContext</c> (a query), <c>editor.openDocument</c>, <c>editor.goTo</c>, <c>editor.select</c>,
-/// <c>editor.revealLine</c> and, when the host gives <see cref="EditorCommandHooks.RunEditorCommandAsync"/>, <c>editor.runCommand</c>.
-/// Every line and character an argument or an answer carries is zero-based and counts UTF-16 code units, and the end of a range is exclusive,
-/// as in the language server protocol.
+/// The commands
+/// are <c>editor.getContext</c> (a query), <c>editor.openDocument</c>, <c>editor.goTo</c>, <c>editor.select</c> and <c>editor.revealLine</c>.
+/// The hooks of the host add the others: <c>editor.runCommand</c> with <see cref="EditorCommandHooks.RunEditorCommandAsync"/>,
+/// <c>editor.getDiagnostics</c> with <see cref="EditorCommandHooks.ReadDiagnosticsAsync"/>,
+/// <c>editor.getWorkspaceDiagnostics</c> with <see cref="EditorCommandHooks.ReadWorkspaceDiagnosticsAsync"/>,
+/// <c>editor.getDocumentSymbols</c> with <see cref="EditorCommandHooks.GetDocumentSymbolProvider"/>,
+/// <c>editor.searchWorkspaceSymbols</c> with <see cref="EditorCommandHooks.GetWorkspaceSymbolProviders"/>
+/// and <c>editor.proposeChange</c> with <see cref="EditorCommandHooks.ReviewChangeAsync"/>. Every line and character an argument or an answer carries
+/// is zero-based and counts UTF-16 code units, and the end of a range is exclusive, as in the language server protocol.
 /// </para>
 /// <para>
-/// A command that names a position or a range refuses one outside the document with the bounds in its message, because an agent that miscounts a line
-/// would otherwise act on the wrong text with no error. The handlers touch the editors, so the runner that runs them needs a dispatcher of the thread
+/// A command that names a position or a range refuses one outside the document with the bounds in its message, because an agent that miscounts
+/// a line would otherwise act on the wrong text with no error. An edit of <c>editor.proposeChange</c> names its target by a text that occurs
+/// once instead of by an offset, for the same reason. The handlers touch the editors, so the runner that runs them needs a dispatcher of the thread
 /// that owns the editors.
 /// </para>
 /// </remarks>
@@ -31,15 +39,15 @@ public sealed class EditorCommandFactory
 
 	private readonly EditorContextService _context;
 	private readonly EditorCommandHooks _hooks;
-	private readonly IReadOnlyList<string>? _roots;
-	private readonly LocalPathComparisonPolicy _comparison = LocalPathComparisonPolicy.ForCurrentPlatform;
+	private readonly EditorCommandOptions _options;
+	private readonly EditorPathResolver _paths;
 
 	private EditorCommandFactory(EditorContextService context, EditorCommandHooks hooks, EditorCommandOptions options)
 	{
 		_context = context;
 		_hooks = hooks;
-
-		_roots = options.WorkspaceRoots is { } roots ? LocalPath.NormalizeRoots(roots, new DocumentIdentityPolicy { FileDefault = _comparison }) : null;
+		_options = options;
+		_paths = new EditorPathResolver(context, options);
 	}
 
 	/// <summary>Creates the editor commands.</summary>
@@ -48,7 +56,10 @@ public sealed class EditorCommandFactory
 	/// <param name="options">The bounds of the commands, or <see langword="null"/> to use <see cref="EditorCommandOptions.Default"/>.</param>
 	/// <returns>The descriptors to add to the catalog of the command runner.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="hooks"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">A workspace root is blank, relative or a duplicate.</exception>
+	/// <exception cref="ArgumentException">
+	/// A workspace root is blank, relative or a duplicate, or the hooks name a symbol provider or review a change
+	/// without <see cref="EditorCommandHooks.ReadTextAsync"/>.
+	/// </exception>
 	public static IReadOnlyList<CommandDescriptor> CreateCommands(EditorContextService context, EditorCommandHooks hooks, EditorCommandOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(context);
@@ -59,6 +70,14 @@ public sealed class EditorCommandFactory
 
 	private List<CommandDescriptor> Create()
 	{
+		if (_hooks.ReadTextAsync is null && (_hooks.GetDocumentSymbolProvider is not null || _hooks.ReviewChangeAsync is not null))
+		{
+			throw new ArgumentException(
+				"A hook that names a symbol provider or reviews a change also needs ReadTextAsync, because both work on the text of a document.",
+				"hooks"
+			);
+		}
+
 		List<CommandDescriptor> commands =
 		[
 			CommandDescriptor
@@ -143,6 +162,10 @@ public sealed class EditorCommandFactory
 			);
 		}
 
+		commands.AddRange(new DiagnosticsCommandFactory(_paths, _hooks).Create());
+		commands.AddRange(new SymbolCommandFactory(_paths, _hooks, _options).Create());
+		commands.AddRange(new ProposeChangeCommandFactory(_paths, _hooks).Create());
+
 		return commands;
 	}
 
@@ -154,7 +177,7 @@ public sealed class EditorCommandFactory
 		ActiveEditorReading? active = current is null
 			? null
 			: new ActiveEditorReading(
-				Path: PathOf(current.DocumentUri),
+				Path: EditorPathResolver.PathOf(current.DocumentUri),
 				Language: current.LanguageId,
 				IsDirty: current.IsDirty,
 				LineCount: current.LineCount,
@@ -175,7 +198,7 @@ public sealed class EditorCommandFactory
 		{
 			open.Add(
 				new OpenDocumentReading(
-					Path: PathOf(document.DocumentUri),
+					Path: EditorPathResolver.PathOf(document.DocumentUri),
 					Language: document.LanguageId,
 					IsActive: document.IsActive,
 					IsDirty: document.IsDirty,
@@ -194,7 +217,7 @@ public sealed class EditorCommandFactory
 
 		var caret = new TextPosition(target.CaretLineNumber - 1, target.CaretColumn - 1);
 
-		return new EditorLocationReading(PathOf(uri), new TextPositionRange(caret, caret));
+		return new EditorLocationReading(EditorPathResolver.PathOf(uri), new TextPositionRange(caret, caret));
 	}
 
 	private async Task<EditorLocationReading> GoToAsync(GoToArguments arguments, CancellationToken cancellationToken)
@@ -206,7 +229,7 @@ public sealed class EditorCommandFactory
 		RequirePosition(target, position, "the position");
 		target.MoveCaret(position.Line + 1, position.Character + 1);
 
-		return new EditorLocationReading(PathOf(uri), new TextPositionRange(position, position));
+		return new EditorLocationReading(EditorPathResolver.PathOf(uri), new TextPositionRange(position, position));
 	}
 
 	private async Task<EditorLocationReading> SelectAsync(SelectRangeArguments arguments, CancellationToken cancellationToken)
@@ -226,7 +249,7 @@ public sealed class EditorCommandFactory
 
 		target.SelectRange(range);
 
-		return new EditorLocationReading(PathOf(uri), range);
+		return new EditorLocationReading(EditorPathResolver.PathOf(uri), range);
 	}
 
 	private async Task<EditorLocationReading> RevealLineAsync(RevealLineArguments arguments, CancellationToken cancellationToken)
@@ -238,7 +261,7 @@ public sealed class EditorCommandFactory
 		RequirePosition(target, position, "the line");
 		target.RevealLine(position.Line + 1);
 
-		return new EditorLocationReading(PathOf(uri), new TextPositionRange(position, position));
+		return new EditorLocationReading(EditorPathResolver.PathOf(uri), new TextPositionRange(position, position));
 	}
 
 	private static async Task<RanEditorCommandReading> RunEditorCommandAsync(
@@ -258,44 +281,11 @@ public sealed class EditorCommandFactory
 
 	private async Task<(DocumentUri Uri, IEditorNavigationTarget Target)> RequireTargetAsync(string? path, CancellationToken cancellationToken)
 	{
-		DocumentUri uri = ResolveUri(path);
+		DocumentUri uri = _paths.ResolveUri(path);
 
 		IEditorNavigationTarget? target = await _hooks.OpenDocumentAsync(uri, cancellationToken).ConfigureAwait(true);
 
-		return (uri, target ?? throw new CommandUnavailableException($"{PathOf(uri)} cannot be shown."));
-	}
-
-	// No path means the active document. A path is a URI or a local path, and a relative path starts at the first workspace folder, because the
-	// working folder of the process means nothing to a caller.
-	private DocumentUri ResolveUri(string? path)
-	{
-		if (string.IsNullOrWhiteSpace(path))
-			return _context.Capture().Active?.DocumentUri ?? throw new CommandUnavailableException("Open a document first.");
-
-		DocumentUri uri = DocumentUri.TryParse(path, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? parsed) ? parsed : FromPath(path);
-
-		if (_roots is not null && uri.IsFile && !_roots.Any(root => LocalPath.IsDirectoryOrDescendant(uri.LocalPath, root, _comparison)))
-			throw new CommandInvalidArgumentsException($"{uri.LocalPath} is outside the workspace folders. Pass a path inside {string.Join(", ", _roots)}.");
-
-		return uri;
-	}
-
-	private DocumentUri FromPath(string path)
-	{
-		try
-		{
-			if (Path.IsPathFullyQualified(path))
-				return DocumentUri.FromLocalPath(path);
-
-			if (_roots is not { Count: > 0 })
-				throw new CommandInvalidArgumentsException($"{path} is not a full path. Pass the full path.");
-
-			return DocumentUri.FromLocalPath(Path.GetFullPath(path, _roots[0]));
-		}
-		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException or UriFormatException)
-		{
-			throw new CommandInvalidArgumentsException($"{path} is not a valid path.", exception);
-		}
+		return (uri, target ?? throw new CommandUnavailableException($"{EditorPathResolver.PathOf(uri)} cannot be shown."));
 	}
 
 	private static void RequirePosition(IEditorNavigationTarget target, TextPosition position, string what)
@@ -308,6 +298,4 @@ public sealed class EditorCommandFactory
 		if (position.Character < 0 || position.Character > length)
 			throw new CommandInvalidArgumentsException($"The character of {what} is {position.Character}, but line {position.Line} has characters 0 to {length}.");
 	}
-
-	private static string PathOf(DocumentUri uri) => uri.LocalPath ?? uri.ToString();
 }

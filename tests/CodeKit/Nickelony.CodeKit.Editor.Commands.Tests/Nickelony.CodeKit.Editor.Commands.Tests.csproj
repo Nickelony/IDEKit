@@ -2,6 +2,8 @@
 	<PropertyGroup>
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
+		<!-- The MCP client of the bridge needs a newer logging abstraction than the central pin holds, so this project turns transitive pinning off like the bridge. -->
+		<CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -13,12 +15,14 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\src\CodeKit\Nickelony.CodeKit.Editor.Commands\Nickelony.CodeKit.Editor.Commands.csproj" />
+		<ProjectReference Include="..\..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands.Mcp\Nickelony.Toolkit.Commands.Mcp.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Compile Include="..\..\TestSupport\FakeUiDispatcher.cs" Link="TestSupport\FakeUiDispatcher.cs" />
 		<Compile Include="..\..\TestSupport\TestDocumentUris.cs" Link="TestSupport\TestDocumentUris.cs" />
 		<Compile Include="..\..\TestSupport\TestPaths.cs" Link="TestSupport\TestPaths.cs" />
+		<Compile Include="..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

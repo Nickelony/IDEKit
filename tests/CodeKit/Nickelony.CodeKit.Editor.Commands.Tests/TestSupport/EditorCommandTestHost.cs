@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Nickelony.CodeKit.Editor.Context;
 using Nickelony.CodeKit.Editor.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
@@ -18,7 +20,13 @@ internal sealed class EditorCommandTestHost : IDisposable
 		EditorCommandOptions? options = null,
 		bool withRunCommand = false,
 		IReadOnlyList<IEditorContextDocument>? documents = null,
-		IContextDiagnosticsSource? diagnostics = null
+		IContextDiagnosticsSource? diagnostics = null,
+		Func<DocumentUri, CancellationToken, Task<DocumentDiagnostics?>>? readDiagnostics = null,
+		Func<CancellationToken, Task<IReadOnlyList<DocumentDiagnostics>>>? readWorkspaceDiagnostics = null,
+		Func<DocumentUri, CancellationToken, Task<string?>>? readText = null,
+		Func<DocumentUri, IDocumentSymbolProvider?>? symbolProviderFor = null,
+		Func<IReadOnlyList<IWorkspaceSymbolProvider>>? workspaceSymbolProviders = null,
+		Func<ChangeReviewRequest, CancellationToken, Task<IReadOnlyList<DocumentReviewDecision>>>? reviewChange = null
 	)
 	{
 		_context = new EditorContextService(_dispatcher, diagnostics);
@@ -39,6 +47,13 @@ internal sealed class EditorCommandTestHost : IDisposable
 					return Task.FromResult(id != "unknown");
 				}
 				: null,
+
+			ReadDiagnosticsAsync = readDiagnostics,
+			ReadWorkspaceDiagnosticsAsync = readWorkspaceDiagnostics,
+			ReadTextAsync = readText,
+			GetDocumentSymbolProvider = symbolProviderFor,
+			GetWorkspaceSymbolProviders = workspaceSymbolProviders,
+			ReviewChangeAsync = reviewChange,
 		};
 
 		Descriptors = EditorCommandFactory.CreateCommands(_context, hooks, options);
@@ -71,6 +86,9 @@ internal sealed class EditorCommandTestHost : IDisposable
 		Assert.IsTrue(CommandRunRequest.TryParse(requestText, out CommandRunRequest? request, out string? error), error);
 		return Runner.RunAsync(request);
 	}
+
+	/// <summary>Runs a command with the arguments serialized as JSON.</summary>
+	internal Task<CommandRunResult> RunAsync(string id, object arguments) => RunAsync($"{id} {JsonSerializer.Serialize(arguments)}");
 
 	internal static JsonElement ValueOf(CommandRunResult result)
 	{

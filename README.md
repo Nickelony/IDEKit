@@ -312,7 +312,7 @@ CodeKit packages:
   CodeKit.Text                          -> Toolkit.TextDiff
   CodeKit.Text.Roslyn                   -> CodeKit.Text, Microsoft.CodeAnalysis.Common
   CodeKit.Editor                        -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.WorkspaceState (UI-framework-neutral)
-  CodeKit.Editor.Commands               -> CodeKit.Text, CodeKit.Editor, Toolkit.Commands, Toolkit.LocalPaths (UI-framework-neutral)
+  CodeKit.Editor.Commands               -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.Commands, Toolkit.LocalPaths (UI-framework-neutral)
   CodeKit.LanguageFeatures              -> CodeKit.Text, Toolkit.LocalPaths
   CodeKit.LanguageFeatures.Controllers  -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.FuzzyMatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
   CodeKit.Markdown                      -> CodeKit.Text, CodeKit.Editor, Markdig, Logging
