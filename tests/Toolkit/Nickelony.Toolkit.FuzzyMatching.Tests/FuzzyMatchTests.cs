@@ -30,6 +30,17 @@ public sealed class FuzzyMatchTests
 	}
 
 	[TestMethod]
+	[DataRow(0)]
+	[DataRow(-1)]
+	[DataRow(int.MinValue)]
+	public void Constructor_ScoreThatIsNotPositive_Throws(int score)
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			new FuzzyMatch(score, kind: FuzzyMatchKind.Label, labelRanges: [], descriptionRanges: [])
+		);
+	}
+
+	[TestMethod]
 	public void Constructor_NullRanges_Throw()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>

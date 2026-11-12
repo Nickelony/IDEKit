@@ -18,11 +18,15 @@ public readonly record struct FuzzyMatch
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="labelRanges"/> or <paramref name="descriptionRanges"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is <see cref="FuzzyMatchKind.None"/> or not a defined value.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="score"/> is not positive, or <paramref name="kind"/> is <see cref="FuzzyMatchKind.None"/> or not a defined value.
+	/// </exception>
 	public FuzzyMatch(int score, FuzzyMatchKind kind, IReadOnlyList<MatchRange> labelRanges, IReadOnlyList<MatchRange> descriptionRanges)
 	{
 		ArgumentNullException.ThrowIfNull(labelRanges);
 		ArgumentNullException.ThrowIfNull(descriptionRanges);
+
+		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(score);
 
 		if (kind == FuzzyMatchKind.None || !Enum.IsDefined(kind))
 			throw new ArgumentOutOfRangeException(nameof(kind), kind, "A match has a defined kind other than None.");
