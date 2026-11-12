@@ -1,0 +1,35 @@
+using Nickelony.Toolkit.TreeList.Files;
+
+namespace Nickelony.CodeKit.Documents.Views.TreeList;
+
+/// <summary>The follow-ups of a host to the file operations that a <see cref="DocumentFileOperationParticipant"/> sees, each optional.</summary>
+/// <remarks>
+/// A hook runs on a pool thread, one at a time, so a hook that touches a window or an editor marshals to the UI thread. A hook that throws
+/// ends the operation: one that throws from <see cref="Deleting"/> refuses the step with the message of the exception, and one that throws
+/// after a step ran leaves the step in the result and in the undo history, as the contract of <see cref="IFileOperationParticipant"/> says.
+/// </remarks>
+public sealed record DocumentFileOperationHooks
+{
+	/// <summary>Runs after a file was created, so the host can open it in an editor.</summary>
+	public Func<FileOperationStep, CancellationToken, ValueTask>? Created { get; init; }
+
+	/// <summary>
+	/// Runs after a file or a folder moved, with the documents below it already re-keyed, so the host can carry the state it keeps by path along.
+	/// </summary>
+	public Func<FileOperationStep, CancellationToken, ValueTask>? Moved { get; init; }
+
+	/// <summary>
+	/// Runs before a delete takes a file or a folder away, once nothing refused it, while the content of the folder can still be listed.
+	/// </summary>
+	public Func<FileOperationStep, CancellationToken, ValueTask>? Deleting { get; init; }
+
+	/// <summary>Runs after a delete took a file or a folder away, with the views of the documents below it already closed.</summary>
+	public Func<FileOperationStep, CancellationToken, ValueTask>? Deleted { get; init; }
+
+	/// <summary>
+	/// Runs when a delete that <see cref="Deleting"/> saw does not run, because the disk failed,
+	/// another participant refused it, or the operation was canceled, so the host drops what it kept for the delete. It receives the failure
+	/// and never a canceled token.
+	/// </summary>
+	public Func<FileOperationStep, Exception, CancellationToken, ValueTask>? DeleteFailed { get; init; }
+}

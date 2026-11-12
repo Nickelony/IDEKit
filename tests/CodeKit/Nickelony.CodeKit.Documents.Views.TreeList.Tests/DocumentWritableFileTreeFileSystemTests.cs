@@ -1,0 +1,311 @@
+using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.TreeList.Files;
+
+namespace Nickelony.CodeKit.Documents.Views.TreeList.Tests;
+
+[TestClass]
+public sealed class DocumentWritableFileTreeFileSystemTests
+{
+	[TestMethod]
+	public void Constructor_NullCoordinator_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentWritableFileTreeFileSystem(null!));
+
+	[TestMethod]
+	public async Task Move_OfAFileThatADocumentTracks_RenamesTheDocumentAndItsView()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string source = host.Write("a.txt", "alpha");
+		string destination = Path.Combine(host.Folder, "b.txt");
+
+		FakePublishingView view = new("view");
+
+		await host.OpenAsync(source, view);
+		await Task.Run(() => host.FileSystem.Move(source, destination, overwrite: false));
+
+		Assert.IsFalse(host.IsTracked(source));
+		Assert.IsTrue(host.IsTracked(destination));
+		Assert.IsFalse(File.Exists(source));
+		Assert.AreEqual("alpha", File.ReadAllText(destination));
+		Assert.AreEqual(destination, view.DocumentPath, "The view follows the document to its new path.");
+	}
+
+	[TestMethod]
+	public async Task Move_OfAFileThatHoldsUnsavedText_KeepsTheTextWithTheRenamedDocument()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string source = host.Write("a.txt", "alpha");
+		string destination = Path.Combine(host.Folder, "b.txt");
+
+		await host.OpenAsync(source);
+		await host.MakeUnsavedAsync(source, "alpha and more");
+		await Task.Run(() => host.FileSystem.Move(source, destination, overwrite: false));
+
+		Assert.IsTrue(host.Store.TryGetSnapshot(DocumentUri.FromLocalPath(destination), out DocumentSnapshot? renamed));
+		Assert.AreEqual("alpha and more", renamed.Content);
+		Assert.IsTrue(renamed.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task Move_OfAFileNoDocumentTracks_IsPlainDiskWork_AndTracksNothing()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string source = host.Write("a.txt", "alpha");
+		string destination = Path.Combine(host.Folder, "b.txt");
+
+		await Task.Run(() => host.FileSystem.Move(source, destination, overwrite: false));
+
+		Assert.IsTrue(File.Exists(destination));
+		Assert.IsFalse(File.Exists(source));
+		Assert.IsEmpty(host.Store.GetSnapshots());
+	}
+
+	[TestMethod]
+	public async Task Move_OfAFolderWithADocumentBelow_RekeysTheDocumentUnderTheNewFolder()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string file = host.Write(Path.Combine("lib", "util.txt"), "util");
+		string lib = Path.Combine(host.Folder, "lib");
+		string library = Path.Combine(host.Folder, "library");
+		string movedFile = Path.Combine(library, "util.txt");
+
+		FakePublishingView view = new("view");
+
+		await host.OpenAsync(file, view);
+		await Task.Run(() => host.FileSystem.Move(lib, library, overwrite: false));
+
+		Assert.IsFalse(host.IsTracked(file));
+		Assert.IsTrue(host.IsTracked(movedFile));
+		Assert.IsFalse(Directory.Exists(lib));
+		Assert.AreEqual(movedFile, view.DocumentPath);
+	}
+
+	[TestMethod]
+	public async Task Move_OfAFolderWithNoDocumentBelow_IsPlainDiskWork()
+	{
+		await using DocumentFileTestHost host = new();
+
+		_ = host.Write(Path.Combine("lib", "util.txt"), "util");
+
+		string lib = Path.Combine(host.Folder, "lib");
+		string library = Path.Combine(host.Folder, "library");
+
+		await Task.Run(() => host.FileSystem.Move(lib, library, overwrite: false));
+
+		Assert.IsTrue(File.Exists(Path.Combine(library, "util.txt")));
+		Assert.IsEmpty(host.Store.GetSnapshots());
+	}
+
+	[TestMethod]
+	public async Task Move_ThatReplacesAnItem_IsPlainDiskWork_AndLeavesTheDocumentOfTheReplacedFileToTheReload()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string source = host.Write("a.txt", "from a");
+		string destination = host.Write("b.txt", "from b");
+
+		await host.OpenAsync(destination);
+		await Task.Run(() => host.FileSystem.Move(source, destination, overwrite: true));
+
+		Assert.AreEqual("from a", File.ReadAllText(destination));
+		Assert.IsTrue(host.IsTracked(destination), "The store still tracks the document of the replaced file, which a reload brings up to date.");
+	}
+
+	[TestMethod]
+	public async Task Move_OfADocumentOntoAnExistingFile_FailsWithAnIOException_AndChangesNothing()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string source = host.Write("a.txt", "alpha");
+		string destination = host.Write("b.txt", "beta");
+
+		await host.OpenAsync(source);
+
+		IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Move(source, destination, overwrite: false)));
+
+		StringAssert.Contains(failure.Message, "a.txt");
+
+		Assert.IsTrue(host.IsTracked(source));
+		Assert.AreEqual("alpha", File.ReadAllText(source));
+		Assert.AreEqual("beta", File.ReadAllText(destination));
+	}
+
+	[TestMethod]
+	public async Task Delete_OfAFileThatADocumentTracks_RemovesTheDocumentAndClosesItsView()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string path = host.Write("a.txt", "alpha");
+		FakePublishingView view = new("view");
+
+		await host.OpenAsync(path, view);
+		await Task.Run(() => host.FileSystem.Delete(path, onlyIfEmpty: false));
+
+		Assert.IsFalse(File.Exists(path));
+		Assert.IsFalse(host.IsTracked(path));
+		Assert.IsTrue(view.IsClosed);
+	}
+
+	[TestMethod]
+	public async Task Delete_OfAFileNoDocumentTracks_IsPlainDiskWork()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string path = host.Write("a.txt", "alpha");
+
+		await Task.Run(() => host.FileSystem.Delete(path, onlyIfEmpty: false));
+
+		Assert.IsFalse(File.Exists(path));
+		Assert.IsEmpty(host.Store.GetSnapshots());
+	}
+
+	[TestMethod]
+	public async Task Delete_OfAFolderWithDocumentsBelow_RemovesThemAndClosesTheirViews()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string first = host.Write(Path.Combine("lib", "a.txt"), "a");
+		string second = host.Write(Path.Combine("lib", "deep", "b.txt"), "b");
+		string lib = Path.Combine(host.Folder, "lib");
+
+		FakePublishingView firstView = new("first");
+		FakePublishingView secondView = new("second");
+
+		await host.OpenAsync(first, firstView);
+		await host.OpenAsync(second, secondView);
+		await Task.Run(() => host.FileSystem.Delete(lib, onlyIfEmpty: false));
+
+		Assert.IsFalse(Directory.Exists(lib));
+		Assert.IsEmpty(host.Store.GetSnapshots());
+		Assert.IsTrue(firstView.IsClosed);
+		Assert.IsTrue(secondView.IsClosed);
+	}
+
+	[TestMethod]
+	public async Task Delete_OfAFolderWithNoDocumentBelow_IsPlainDiskWork()
+	{
+		await using DocumentFileTestHost host = new();
+
+		_ = host.Write(Path.Combine("lib", "a.txt"), "a");
+
+		string lib = Path.Combine(host.Folder, "lib");
+
+		await Task.Run(() => host.FileSystem.Delete(lib, onlyIfEmpty: false));
+
+		Assert.IsFalse(Directory.Exists(lib));
+	}
+
+	[TestMethod]
+	public async Task Delete_OnlyIfEmpty_OfANonEmptyFile_FailsAndKeepsTheDocument()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string path = host.Write("a.txt", "alpha");
+
+		await host.OpenAsync(path);
+
+		IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Delete(path, onlyIfEmpty: true)));
+
+		StringAssert.Contains(failure.Message, "not empty");
+
+		Assert.IsTrue(File.Exists(path));
+		Assert.IsTrue(host.IsTracked(path));
+	}
+
+	[TestMethod]
+	public async Task Delete_OnlyIfEmpty_OfAnEmptyFileThatADocumentTracks_RemovesBoth()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string path = host.Write("a.txt", string.Empty);
+
+		await host.OpenAsync(path);
+		await Task.Run(() => host.FileSystem.Delete(path, onlyIfEmpty: true));
+
+		Assert.IsFalse(File.Exists(path));
+		Assert.IsFalse(host.IsTracked(path));
+	}
+
+	[TestMethod]
+	public async Task Delete_OnlyIfEmpty_OfAFolderWithAFile_FailsWithoutTouchingTheDocuments()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string file = host.Write(Path.Combine("lib", "a.txt"), "a");
+		string lib = Path.Combine(host.Folder, "lib");
+
+		await host.OpenAsync(file);
+
+		_ = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Delete(lib, onlyIfEmpty: true)));
+
+		Assert.IsTrue(host.IsTracked(file));
+	}
+
+	[TestMethod]
+	public async Task Delete_OfADocumentWhoseViewHoldsAnEditItHasNotPublished_FailsAndKeepsTheFile()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string path = host.Write("a.txt", "alpha");
+		FakePublishingView view = new("view");
+
+		await host.OpenAsync(path, view);
+
+		view.Type("alpha and more");
+
+		IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Delete(path, onlyIfEmpty: false)));
+
+		StringAssert.Contains(failure.Message, "not published");
+
+		Assert.IsTrue(File.Exists(path));
+		Assert.IsFalse(view.IsClosed);
+	}
+
+	[TestMethod]
+	public async Task TheOtherMembers_ForwardToTheInnerFileSystem()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string folder = Path.Combine(host.Folder, "made");
+		string file = Path.Combine(folder, "a.txt");
+		string copy = Path.Combine(folder, "copy.txt");
+
+		host.FileSystem.CreateDirectory(folder);
+		host.FileSystem.CreateFile(file);
+		File.WriteAllText(file, "alpha");
+		host.FileSystem.Copy(file, copy, overwrite: false);
+
+		Assert.IsTrue(host.FileSystem.DirectoryExists(folder));
+		Assert.IsTrue(host.FileSystem.FileExists(copy));
+		Assert.AreEqual(5L, host.FileSystem.GetFileLength(copy));
+		Assert.AreEqual("alpha", host.FileSystem.ReadText(copy));
+		Assert.AreEqual(File.GetLastWriteTimeUtc(copy), host.FileSystem.GetLastWriteTimeUtc(copy));
+		Assert.HasCount(2, host.FileSystem.ReadFolder(folder));
+		Assert.AreEqual(File.GetAttributes(copy), host.FileSystem.GetAttributes(copy));
+		Assert.AreEqual(copy, host.FileSystem.GetPathOnDisk(folder, "copy.txt"));
+	}
+
+	[TestMethod]
+	public async Task AServiceBuiltOnTheFileSystem_RenamesAnOpenDocumentThroughAFileOperation()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string source = host.Write("a.txt", "alpha");
+		string destination = Path.Combine(host.Folder, "renamed.txt");
+
+		FakePublishingView view = new("view");
+		FileOperationService service = new(host.FileSystem, participants: [host.Participant]);
+
+		await host.OpenAsync(source, view);
+
+		FileOperationResult result = await service.RenameAsync(source, "renamed.txt", CancellationToken.None);
+
+		Assert.AreEqual(FileOperationOutcome.Completed, result.Outcome);
+		Assert.IsTrue(host.IsTracked(destination));
+		Assert.AreEqual(destination, view.DocumentPath);
+	}
+}

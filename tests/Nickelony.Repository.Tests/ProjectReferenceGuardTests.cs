@@ -55,6 +55,7 @@ public sealed class ProjectReferenceGuardTests
 			["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths", "Toolkit.TextDiff"]
 		),
 
+		("CodeKit.Documents.Views.TreeList", ["CodeKit.Documents.Views", "Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.TreeList.Files"]),
 		("Toolkit.Subprocess", ["Toolkit.Subprocess.Windows"]),
 		("Toolkit.Subprocess.Windows", []),
 		("Toolkit.FileAssociation", ["Toolkit.Subprocess"]),

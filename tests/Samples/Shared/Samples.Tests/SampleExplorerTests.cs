@@ -87,6 +87,55 @@ public sealed class SampleExplorerTests
 	}
 
 	[TestMethod]
+	public async Task DeleteEntry_OfAFileWithUnsavedText_IsRefused_AndKeepsTheFileAndItsTab()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+				SamplePane pane = await workbench.Tabs.OpenAsync(readme);
+
+				pane.Editor.Text = "text that nobody saved";
+
+				await workbench.Entries.DeleteEntryAsync(readme);
+
+				Assert.IsTrue(File.Exists(readme));
+				Assert.Contains(open => open == pane, workbench.Tabs.Panes);
+				Assert.AreEqual(0, workbench.Explorer.Service.History.UndoCount);
+				StringAssert.Contains(workbench.StatusBar.Message, "has unsaved changes");
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task RenameEntry_OfAnOpenFile_MovesTheFileThroughTheStore_SoItsTabFollows()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+				string renamed = Path.Combine(directory.Path, "GUIDE.md");
+				SamplePane pane = await workbench.Tabs.OpenAsync(readme);
+
+				await workbench.Entries.RenameEntryAsync(readme, "GUIDE.md");
+
+				Assert.IsTrue(File.Exists(renamed));
+				Assert.IsFalse(File.Exists(readme));
+
+				await SampleTestHost.WaitUntilAsync(() => pane.FilePath == renamed, "The tab did not follow the rename.");
+			}
+		);
+	}
+
+	[TestMethod]
 	[DataRow(false, TransferOutcome.Canceled, 1)]
 	[DataRow(true, TransferOutcome.Completed, 1)]
 	public async Task DraggingAFileOntoAFolder_AsksOnceBeforeItMoves_AndAnswerNoChangesNothing(bool answer, TransferOutcome expected, int expectedQuestions)

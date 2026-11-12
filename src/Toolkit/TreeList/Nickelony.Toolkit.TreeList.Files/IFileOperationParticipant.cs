@@ -13,6 +13,7 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// </para>
 /// <para>
 /// A participant that wants the unsaved content of a copy reads it through the host's own document store, which the package does not know.
+/// The package <c>Nickelony.CodeKit.Documents.Views.TreeList</c> supplies a participant for a host with a <c>Nickelony.CodeKit.Documents</c> store.
 /// </para>
 /// <para>
 /// The members run on a pool thread, never on the thread that called the service, so a participant marshals to the UI thread to touch

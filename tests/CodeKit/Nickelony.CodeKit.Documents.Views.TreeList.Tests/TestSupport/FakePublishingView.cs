@@ -1,0 +1,81 @@
+using Nickelony.CodeKit.Documents.Views;
+
+namespace Nickelony.CodeKit.Documents.Views.TreeList.Tests;
+
+// A view that holds typed text back until the coordinator asks it to publish, remembers the identity it was told, and records that it was closed.
+internal sealed class FakePublishingView(string viewId) : IDocumentPublishingView
+{
+	private DocumentSnapshot? _synchronized;
+
+	public event EventHandler<ApplyRequestedEventArgs>? ApplyRequested;
+
+	public string ViewId => viewId;
+
+	public DocumentKey? DocumentKey => _synchronized?.DocumentKey;
+
+	public bool HasPendingEdits => _synchronized is not null && Text != _synchronized.Content;
+
+	public bool HasConflict => false;
+
+	public string Text { get; private set; } = string.Empty;
+
+	public bool IsClosed { get; private set; }
+
+	/// <summary>The path the view was last told its document has, or <see langword="null"/> before it showed one.</summary>
+	public string? DocumentPath => _synchronized?.DocumentUri.LocalPath;
+
+	public void Type(string text) => Text = text;
+
+	public ValueTask PublishPendingEditsAsync(CancellationToken cancellationToken = default)
+	{
+		if (HasPendingEdits && _synchronized is { } synchronized)
+		{
+			ApplyRequested?.Invoke(
+				this,
+				new ApplyRequestedEventArgs(new DocumentReplaceRequest(synchronized.Identity, Text, synchronized.FileFormat))
+			);
+		}
+
+		return ValueTask.CompletedTask;
+	}
+
+	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
+	{
+		Adopt(snapshot);
+		return new ValueTask<DocumentViewOpenResult>(new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened));
+	}
+
+	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot)
+	{
+		Adopt(snapshot);
+		return new ValueTask<DocumentViewRefreshResult>(new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed));
+	}
+
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change)
+	{
+		_synchronized = change.Snapshot;
+		return new ValueTask<DocumentViewIdentityResult>(new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated));
+	}
+
+	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result)
+	{
+		if (result.Snapshot is { } snapshot)
+			_synchronized = snapshot;
+
+		return new ValueTask<DocumentViewApplyResult>(new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied));
+	}
+
+	public ValueTask CloseAsync()
+	{
+		IsClosed = true;
+		_synchronized = null;
+
+		return ValueTask.CompletedTask;
+	}
+
+	private void Adopt(DocumentSnapshot snapshot)
+	{
+		_synchronized = snapshot;
+		Text = snapshot.Content;
+	}
+}

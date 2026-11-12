@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.IO;
+using Nickelony.CodeKit.Documents.Views.TreeList;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
@@ -12,10 +13,10 @@ namespace Nickelony.Samples;
 /// document, and closes the tabs and clears the bookmarks of a deleted one.
 /// </summary>
 /// <remarks>
-/// The runner calls a participant on a pool thread, so every touch of a tab goes through the dispatcher. The document store has renamed or
-/// deleted the document by then, because the disk of the explorer routes those steps through it.
+/// The participant of the library calls each hook on a pool thread, so every touch of a tab goes through the dispatcher. The document store
+/// has renamed or deleted the document by then, because the file system of the explorer routes those steps through it.
 /// </remarks>
-internal sealed class SampleExplorerParticipant : IFileOperationParticipant
+internal sealed class SampleExplorerHooks
 {
 	private readonly IUiDispatcher _dispatcher;
 	private readonly SampleTabs _tabs;
@@ -31,54 +32,43 @@ internal sealed class SampleExplorerParticipant : IFileOperationParticipant
 	/// <param name="documents">Tells which views the store still holds after a delete.</param>
 	/// <param name="bookmarks">Carries the bookmarks of a renamed document over to its new path.</param>
 	/// <param name="statusBar">Receives the outcome of each change.</param>
-	internal SampleExplorerParticipant(
-		IUiDispatcher dispatcher,
-		SampleTabs tabs,
-		SampleDocuments documents,
-		IBookmarkStore bookmarks,
-		SampleStatusBar statusBar
-	)
+	internal SampleExplorerHooks(IUiDispatcher dispatcher, SampleTabs tabs, SampleDocuments documents, IBookmarkStore bookmarks, SampleStatusBar statusBar)
 	{
 		_dispatcher = dispatcher;
 		_tabs = tabs;
 		_documents = documents;
 		_bookmarks = bookmarks;
 		_statusBar = statusBar;
-	}
 
-	public ValueTask<string?> PrepareAsync(FileOperationStep operationStep, CancellationToken cancellationToken)
-	{
-		if (operationStep.Kind == FileOperationKind.Delete)
+		Hooks = new DocumentFileOperationHooks
 		{
-			string path = operationStep.Path;
-			_removing[path] = Directory.Exists(path) ? [.. Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories)] : [path];
-		}
-
-		return ValueTask.FromResult<string?>(null);
+			Created = (step, _) => new ValueTask(OpenAsync(step.Path)),
+			Moved = (step, _) => new ValueTask(FollowMoveAsync(step)),
+			Deleting = (step, _) => ListFiles(step.Path),
+			Deleted = (step, _) => new ValueTask(CompleteDeleteAsync(step.Path)),
+			DeleteFailed = (step, _, _) => Forget(step.Path),
+		};
 	}
 
-	public async ValueTask CompleteAsync(FileOperationStep operationStep, CancellationToken cancellationToken)
+	/// <summary>The follow-ups to give the participant of the library.</summary>
+	internal DocumentFileOperationHooks Hooks { get; }
+
+	private ValueTask ListFiles(string path)
 	{
-		switch (operationStep.Kind)
-		{
-			case FileOperationKind.CreateFile:
-				await OpenAsync(operationStep.Path).ConfigureAwait(false);
-				break;
-
-			case FileOperationKind.Move when !operationStep.Overwrite && operationStep.SourcePath is { } source:
-				await ReportMoveAsync(source, operationStep.Path, MoveBookmarks(source, operationStep.Path)).ConfigureAwait(false);
-				break;
-
-			case FileOperationKind.Delete:
-				await CompleteDeleteAsync(operationStep.Path).ConfigureAwait(false);
-				break;
-		}
-	}
-
-	public ValueTask FailedAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken)
-	{
-		_ = _removing.TryRemove(operationStep.Path, out _);
+		_removing[path] = Directory.Exists(path) ? [.. Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories)] : [path];
 		return ValueTask.CompletedTask;
+	}
+
+	private ValueTask Forget(string path)
+	{
+		_ = _removing.TryRemove(path, out _);
+		return ValueTask.CompletedTask;
+	}
+
+	private async Task FollowMoveAsync(FileOperationStep step)
+	{
+		if (step is { Overwrite: false, SourcePath: { } source })
+			await ReportMoveAsync(source, step.Path, MoveBookmarks(source, step.Path)).ConfigureAwait(false);
 	}
 
 	private async Task OpenAsync(string path)

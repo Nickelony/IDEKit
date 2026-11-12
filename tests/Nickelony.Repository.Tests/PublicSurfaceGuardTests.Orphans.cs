@@ -732,7 +732,6 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: DocumentTextViewBase implements it, and a host view of its own that holds typed text back implements it too (DocumentViewsGuide)."
 		),
 
-		("CodeKit.Documents.Views: IDocumentViewCoordinator", "adopter: tomb-gate4 composes its shell and document controllers over it."),
 		("CodeKit.Documents.Views: DocumentViewDeleteLeaseOutcome", "adopter: tomb-gate4 TextEditorWorkspaceView reports its delete lease with it."),
 		("CodeKit.Documents.Views: DocumentViewDeleteLeaseResult", "adopter: tomb-gate4 TextEditorWorkspaceView returns it from ApplyDeleteLease."),
 

@@ -25,7 +25,14 @@ public sealed class ReferenceUsageGuardTests
 
 	// A reference that a library declares and its source does not use, or a project whose type it uses without a reference, keyed
 	// "{project} references {project}" or "{project} names {project}", both below the Nickelony. prefix.
-	private static readonly AllowList s_knownMismatches = new("reference mismatches");
+	private static readonly AllowList s_knownMismatches = new(
+		"reference mismatches",
+
+		(
+			"CodeKit.Documents.Views.TreeList names CodeKit.Documents",
+			"Only Documents.Views references the store, so the package reaches the requests and results of the documents through the coordinator that Documents.Views exposes."
+		)
+	);
 
 	[TestMethod]
 	public void ALibraryReferencesEachProjectWhoseTypeItUsesAndNoOther()

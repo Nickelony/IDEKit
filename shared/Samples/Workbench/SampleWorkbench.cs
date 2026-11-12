@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.CodeKit.Documents.Views.TreeList;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.TreeList;
 #if AVALONIAEDIT
@@ -72,13 +73,13 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		Format = new SampleDocumentFormat(Tabs, documents, StatusBar, operations: Persister);
 		DragHub = new TreeListDragHub();
 
-		var explorerFileSystem = new SampleExplorerFileSystem(documents);
+		var explorerHooks = new SampleExplorerHooks(dispatcher, Tabs, documents, bookmarks, StatusBar);
 
 		Explorer = new SampleExplorer(
 			rootPath: files.Root,
-			fileSystem: explorerFileSystem,
-			participants: [new SampleExplorerParticipant(dispatcher, Tabs, documents, bookmarks, StatusBar)],
-			trash: new SampleExplorerTrash(explorerFileSystem, documents),
+			fileSystem: new DocumentWritableFileTreeFileSystem(documents.Coordinator),
+			participants: [new DocumentFileOperationParticipant(documents.Coordinator, explorerHooks.Hooks)],
+			trash: new SampleExplorerTrash(documents),
 			hub: DragHub,
 			dispatcher,
 			reportFault: exception => StatusBar.Report($"Failed: {exception.Message}")

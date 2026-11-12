@@ -89,6 +89,7 @@ jobs:
           dotnet build tests/CodeKit/Nickelony.CodeKit.Markdown.Tests
           dotnet build tests/CodeKit/Nickelony.CodeKit.TextMate.Tests
           dotnet build tests/CodeKit/Nickelony.CodeKit.Documents.Views.Tests
+          dotnet build tests/CodeKit/Nickelony.CodeKit.Documents.Views.TreeList.Tests
           dotnet build tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.Operations.Tests
@@ -228,6 +229,10 @@ jobs:
       - name: Test Documents.Views
         if: success() || failure()
         run: dotnet test tests/CodeKit/Nickelony.CodeKit.Documents.Views.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Documents.Views.TreeList
+        if: success() || failure()
+        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Documents.Views.TreeList.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test AsyncCoordination
         if: success() || failure()

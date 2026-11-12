@@ -1,0 +1,48 @@
+# Nickelony.CodeKit.Documents.Views.TreeList
+
+**The join between the file explorer of a tree list and the open documents of a store**: a rename in the explorer re-keys the document and moves its tab, a delete closes it, and a delete of unsaved text is refused.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Documents.Views.TreeList.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Documents.Views.TreeList)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The package references `Nickelony.CodeKit.Documents.Views` and `Nickelony.Toolkit.TreeList.Files`, and no UI-framework package. The store changes the file of a document itself, so the explorer moves and deletes those files through the view coordinator that keeps the documents and their views in step.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.CodeKit.Documents.Views.TreeList --prerelease
+```
+
+```csharp
+using Nickelony.CodeKit.Documents.Views.TreeList;
+using Nickelony.Toolkit.TreeList.Files;
+
+var fileSystem = new DocumentWritableFileTreeFileSystem(coordinator);
+
+var participant = new DocumentFileOperationParticipant(
+    coordinator,
+    new DocumentFileOperationHooks
+    {
+        Created = async (step, cancellationToken) => await tabs.OpenAsync(step.Path),
+        Moved = async (step, cancellationToken) => await bookmarks.MoveAsync(step.SourcePath!, step.Path),
+    });
+
+var service = new FileOperationService(fileSystem, participants: [participant]);
+
+// A rename of an open file moves its document and its tab; a delete of a file with unsaved text is refused.
+FileOperationResult result = await service.RenameAsync(path, "renamed.txt", CancellationToken.None);
+```
+
+## Remarks
+
+- **Only a file that a document tracks goes through the coordinator.** A file nobody opened, a move that replaces an item, and the creation and the copy of a file are plain work of the inner file system, the local disk unless the host gives another.
+- **The members block, so the runner calls them on a pool thread.** The coordinator reaches the views through its dispatcher, and a call from the UI thread would wait on itself. `FileOperationService` runs every step on a pool thread.
+- **A delete of unsaved text is refused with the name of the document.** The participant asks the coordinator to publish the pending edits of each view first, so text a view has not handed to the store counts. A host that wants to delete anyway discards the document first.
+- **The hooks are the host's follow-ups, and `tabs` above stands for the host's own object.** `Created` opens a new file, `Moved` carries what the host keeps by path, `Deleting` runs before a delete takes something away, `Deleted` runs after it, and `DeleteFailed` runs when a delete that `Deleting` saw did not happen. Each is optional.
+
+The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md#files) owns the file operations, and the [document store guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md) owns the store.
+
+## License
+
+MIT © 2026 Kewin Kupilas.

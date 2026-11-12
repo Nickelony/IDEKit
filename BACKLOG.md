@@ -738,16 +738,17 @@ Done when the Files tests pass on the Linux leg, and a drive of the Avalonia sam
 the tree, between two trees, from the file manager and to it, and a cut, copy and paste between the tree and the file manager, and
 shows the drag preview following the pointer outside the window on macOS and under X11 and inside the window on native Wayland.
 
-### TREELIST-8 - A document-store participant package
-**P3 · feature**
+### TREELIST-8 - Follow a move that replaces a file, and copy unsaved text, in the document-store bridge
+**P4 · feature**
 
-`IFileOperationParticipant` lets a host keep its documents in step with a file operation, and the sample implements one by hand
-for its document store. Offer the common part as a package beside the document store, so a host with a `DocumentStore` gets the
-refusal of a delete that would lose unsaved text, the re-keying of an open document after a rename and the closing of a deleted one
-without writing the participant. The package sits in the `CodeKit` family and references the Files package; the Toolkit packages
-keep no reference to `CodeKit`.
+`DocumentWritableFileTreeFileSystem` re-keys and closes the documents of a move and a delete, but a move that replaces an item is plain
+disk work. The document of the moved file stays under its old path with no file, and the document of the replaced file waits for the
+reload of a changed file. A copy of a file with an open document reads the disk, so the copy lacks the unsaved text. Close the document
+of the replaced item and re-key the moved one, as the resource operations of a language-server edit do, and let a copy take the unsaved
+text of its source.
 
-Done when the sample's participant is replaced by the package and its tests pass unchanged.
+Done when a move that replaces a file leaves one document at the new path and none at the old one, and a copy of a file with unsaved text
+holds that text.
 
 ### TREELIST-10 - Let a screen reader announce the focused row of the Avalonia list
 **P4 · platform**

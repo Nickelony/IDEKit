@@ -8,11 +8,16 @@ namespace Nickelony.Samples;
 /// The delete closes the tabs and clears the bookmarks of the documents it removes, as every delete of the explorer does. The restore is plain
 /// disk work, so the file returns to its folder and its tab stays closed.
 /// </remarks>
-internal sealed class SampleExplorerTrash(SampleExplorerFileSystem fileSystem, SampleDocuments documents) : IFileTrash
+internal sealed class SampleExplorerTrash(SampleDocuments documents) : IFileTrash
 {
 	public string MoveToTrash(string path)
 	{
-		fileSystem.Delete(path, onlyIfEmpty: false);
+		// The store holds the file system that moves the item, so a file no tab shows goes through it too; the runner calls on a pool thread.
+		Task<string> deleting = Directory.Exists(path) ? documents.DeleteFolderAsync(path) : documents.DeleteFileAsync(path);
+		string outcome = deleting.GetAwaiter().GetResult();
+
+		if (outcome != "Deleted")
+			throw new IOException(outcome);
 
 		return documents.TryTakeTrashedPath(path, out string? trashed)
 			? trashed

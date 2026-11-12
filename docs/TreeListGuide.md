@@ -188,7 +188,11 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   none, such as macOS, hands a cut back as a copy, so the service remembers its own cut.
 - **A document store joins through a participant.** `IFileOperationParticipant` sees each step before and after it
   runs and can refuse it, so an editor host keeps open documents in step with a rename and keeps unsaved ones from a delete,
-  without this package knowing the store.
+  without this package knowing the store. The package `Nickelony.CodeKit.Documents.Views.TreeList` does that for a host with
+  a document store: `DocumentWritableFileTreeFileSystem` moves and deletes the file of an open document through the view
+  coordinator, so the document is re-keyed and its views follow or close, and `DocumentFileOperationParticipant` refuses
+  a delete that would lose unsaved text, edits that a view has not published included. A host reacts to a create, a move
+  and a delete through the `DocumentFileOperationHooks` it gives the participant.
 - **A delete goes to the trash when the service has one.** `DeleteAsync` hands each item to the `IFileTrash` that the
   service was given, and `DeletePermanentlyAsync` deletes for good. `FolderFileTrash` keeps the items in a folder, one
   subfolder for each delete, which should lie outside the folder the tree shows. The recycle bin of a system needs native

@@ -81,6 +81,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>Watches the files and reloads the documents whose files change on disk.</summary>
 	internal SampleFileReloader Reloader { get; }
 
+	/// <summary>The coordinator of the store and its views, which the file operations of the explorer follow the documents through.</summary>
+	internal IDocumentViewCoordinator Coordinator => _coordinator;
+
 	/// <summary>The policy that decides which spellings of a document URI name one document, which every component of the sample shares.</summary>
 	internal static DocumentIdentityPolicy Identity { get; } = new();
 
