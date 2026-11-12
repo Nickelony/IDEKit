@@ -396,10 +396,15 @@ binding surface and a sample.
   `810aef66d..bf5cac80f` (the `TreeList`, `TreeList.Files`, `TreeList.Wpf` and `.Avalonia` packages, the
   explorer and the asset bins on them, every Opus review finding fixed); TREELIST-1 to TREELIST-11 hold what
   is left.
-- [ ] **6.13 (TREELIST-1, TREELIST-2, TREELIST-3, TREELIST-4, TREELIST-5, TREELIST-9, TREELIST-10)** The tree
-  list comforts: clipboard cut, copy and paste of files; type-to-filter; a trash seam for delete; the level
-  of a drop below an expanded folder; the rename box kept out of an IME composition; a question before a
-  drag moves files; the rows exposed to assistive technology.
+- [x] **6.13 (TREELIST-1, TREELIST-2, TREELIST-3, TREELIST-4, TREELIST-5, TREELIST-9, TREELIST-10)** The tree
+  list comforts: clipboard cut, copy and paste of files; type-to-filter; a trash seam for delete; the level of
+  a drop below an expanded folder; the rename box kept out of an IME composition; a question before a drag
+  moves files; the rows exposed to assistive technology. Status: `a2eaabebe` (TREELIST-3, a trash seam that
+  undo restores from), `c017d12c6` (TREELIST-9, a question before a drag moves files), `7a06b1a4e`
+  (TREELIST-1, cut, copy and paste over the system clipboard), `b3e1cb80f` (TREELIST-5, IME composition),
+  `577d4ae06` (TREELIST-4, the level of a drop, and a policy answer that comes later), `fc909a1b2`
+  (TREELIST-2, type-to-filter), `fef3485c7` (TREELIST-10, tree and tree-item automation peers; the nesting by
+  level and the Avalonia focus moved to 6.14).
 - [ ] **6.14 (TREELIST-6, TREELIST-8)** A drag preview that follows the pointer on every system; the
   document-store participant in the home the architecture guide gives it.
 - [ ] **6.9** Phase gate and Opus review.
