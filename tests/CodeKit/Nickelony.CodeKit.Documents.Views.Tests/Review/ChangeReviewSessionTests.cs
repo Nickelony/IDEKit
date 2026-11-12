@@ -818,6 +818,30 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
+	public async Task TryGetCurrent_FindsADocumentFromAnEarlierStateOfIt_AfterARename_AndNotAfterItClosed()
+	{
+		await using var host = new ReviewHost();
+		await host.AttachAsync(host.First, "first");
+		TextView second = await host.AttachAsync(host.Second, "second");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken);
+
+		ChangeReviewDocument earlierFirst = session.Documents[0];
+		ChangeReviewDocument earlierSecond = session.Documents[1];
+
+		string renamedPath = await host.RenameAsync(host.First, "renamed.txt");
+
+		await host.CloseAsync(host.Second, second);
+
+		Assert.AreEqual(ChangeReviewOutcome.DocumentClosed, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+
+		Assert.IsTrue(session.TryGetCurrent(earlierFirst, out ChangeReviewDocument? current));
+		Assert.IsTrue(host.Store.Options.DocumentIdentity.Comparer.Equals(TestDocumentUris.Of(renamedPath), current.DocumentUri));
+		Assert.IsFalse(session.TryGetCurrent(earlierSecond, out _));
+		Assert.ThrowsExactly<ArgumentNullException>(() => session.TryGetCurrent(null!, out _));
+	}
+
+	[TestMethod]
 	public async Task AcceptAllAsync_RightAfterARename_FollowsTheDocumentAndAcceptsEveryDocument()
 	{
 		await using var host = new ReviewHost();

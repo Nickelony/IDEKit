@@ -85,6 +85,19 @@ public sealed class ChangeReviewSession : IDisposable
 		return document is not null;
 	}
 
+	/// <summary>Finds a document of the review again from an earlier state of it, by the key that a rename keeps.</summary>
+	/// <param name="earlier">A state of the document that <see cref="Documents"/> listed earlier.</param>
+	/// <param name="current">The state of the document now, which names it by its current URI.</param>
+	/// <returns><see langword="true"/> when the review still holds the document; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="earlier"/> is <see langword="null"/>.</exception>
+	public bool TryGetCurrent(ChangeReviewDocument earlier, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ChangeReviewDocument? current)
+	{
+		ArgumentNullException.ThrowIfNull(earlier);
+
+		current = _documents.FirstOrDefault(candidate => candidate.DocumentKey == earlier.DocumentKey);
+		return current is not null;
+	}
+
 	/// <summary>Starts a review of the proposals against the text the documents hold now.</summary>
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow an accepted hunk.</param>
 	/// <param name="proposals">The proposed text of each document; each document appears once.</param>

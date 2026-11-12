@@ -200,7 +200,7 @@ public sealed class ChangeReviewPanel : Grid
 
 		// The diff panel computes its own hunks from the texts it shows, so a hunk of older texts must not land on a newer pending hunk that
 		// happens to cover the same lines.
-		if (session.Documents.FirstOrDefault(document => document.DocumentKey == shown.DocumentKey) is not { } current || !ReferenceEquals(current.Diff, shown.Diff))
+		if (!session.TryGetCurrent(shown, out ChangeReviewDocument? current) || !ReferenceEquals(current.Diff, shown.Diff))
 		{
 			ShowSession(selectFirstPending: false, new ChangeReviewResult(ChangeReviewOutcome.UnknownHunk, shown.DocumentUri));
 			return;
