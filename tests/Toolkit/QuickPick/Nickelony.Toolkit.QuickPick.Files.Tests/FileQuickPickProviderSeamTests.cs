@@ -7,8 +7,8 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
 /// <summary>
-/// Covers the options of the files mode that bring a host in: the <c>.gitignore</c> files, the history of the host, the logger of the watchers and
-/// the file system with its watcher.
+/// Covers the options of the files mode that bring a host in: the <c>.gitignore</c> files, the history of the host, the logger of the watchers
+/// and the file system with its watcher.
 /// </summary>
 [TestClass]
 public sealed class FileQuickPickProviderSeamTests
@@ -124,6 +124,50 @@ public sealed class FileQuickPickProviderSeamTests
 
 		Assert.DoesNotContain(host.PathOf("a.cs"), FileListTestHost.PathsOf(tracker));
 		Assert.Contains(host.PathOf("b.log"), FileListTestHost.PathsOf(tracker));
+	}
+
+	[TestMethod]
+	public async Task HonorGitIgnore_ManyGitIgnoreReportsWhileAWalkHandsOverItsList_BuildTheListAgainOnce()
+	{
+		using var host = new FileListTestHost();
+		using var handling = new ManualResetEventSlim();
+		using var release = new ManualResetEventSlim();
+
+		WriteRepository(host);
+
+		host.HonorsGitIgnore = true;
+
+		FileListTracker tracker = host.CreateTracker();
+
+		await tracker.EnsureStartedAsync(CancellationToken.None);
+
+		int raised = 0;
+
+		// The first rebuild holds the walk lock while the handler of Changed waits, with no walk pending, so every report that arrives meanwhile
+		// finds the lock taken.
+		tracker.Changed += (_, _) =>
+		{
+			if (Interlocked.Increment(ref raised) != 1)
+				return;
+
+			handling.Set();
+			release.Wait(s_wait);
+		};
+
+		string gitIgnore = host.Write(".gitignore", "*.cs" + Environment.NewLine);
+
+		await host.DeliverAsync(new FileChange(gitIgnore, FileChangeKind.Changed));
+
+		Assert.IsTrue(await Task.Run(() => handling.Wait(s_wait)));
+
+		for (int report = 0; report < 5; report++)
+			await host.DeliverAsync(new FileChange(gitIgnore, FileChangeKind.Changed));
+
+		release.Set();
+
+		await TestPolling.UntilAsync(() => tracker.WalkCount >= 3, s_wait);
+
+		Assert.IsFalse(await TestPolling.ForConditionAsync(() => tracker.WalkCount > 3, TestPolling.AbsenceWindow), "The reports share one rebuild.");
 	}
 
 	[TestMethod]

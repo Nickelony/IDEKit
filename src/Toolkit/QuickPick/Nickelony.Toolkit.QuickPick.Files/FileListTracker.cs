@@ -51,6 +51,7 @@ internal sealed class FileListTracker : IDisposable
 
 	private bool _isDisposed;
 	private bool _isRescanRequested;
+	private bool _isRescanQueued;
 
 	private int _walkCount;
 
@@ -97,7 +98,7 @@ internal sealed class FileListTracker : IDisposable
 			createWatcher,
 			timeProvider,
 			handleBatch: HandleBatchAsync,
-			rescan: () => Walk(isRescan: true),
+			rescan: () => Walk(isRescan: true, startsQueuedRescan: false),
 			rootMissing: DropRoot,
 			directoryExists: fileSystem.DirectoryExists,
 			reportFault
@@ -210,7 +211,7 @@ internal sealed class FileListTracker : IDisposable
 
 		try
 		{
-			Walk(isRescan: false);
+			Walk(isRescan: false, startsQueuedRescan: false);
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)
 		{
@@ -219,7 +220,7 @@ internal sealed class FileListTracker : IDisposable
 		}
 	}
 
-	private void Walk(bool isRescan)
+	private void Walk(bool isRescan, bool startsQueuedRescan)
 	{
 		lock (_walkLock)
 		{
@@ -232,6 +233,10 @@ internal sealed class FileListTracker : IDisposable
 						return;
 
 					_pending = [];
+
+					// A .gitignore change from now on is held back and requests a rescan after this walk, so the queued rescan has started.
+					if (startsQueuedRescan)
+						_isRescanQueued = false;
 				}
 			}
 
@@ -286,13 +291,26 @@ internal sealed class FileListTracker : IDisposable
 		}
 	}
 
-	private void StartRescan() => _ = Task.Run(RescanAfterGitIgnoreChange);
+	// A rescan that is queued and has not started yet reads every .gitignore as it stands when it starts, so it serves the changes that arrive
+	// before then, and one walk replaces a walk for each report.
+	private void StartRescan()
+	{
+		lock (_stateLock)
+		{
+			if (_isDisposed || _isRescanQueued)
+				return;
+
+			_isRescanQueued = true;
+		}
+
+		_ = Task.Run(RescanAfterGitIgnoreChange);
+	}
 
 	private void RescanAfterGitIgnoreChange()
 	{
 		try
 		{
-			Walk(isRescan: true);
+			Walk(isRescan: true, startsQueuedRescan: true);
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)
 		{
