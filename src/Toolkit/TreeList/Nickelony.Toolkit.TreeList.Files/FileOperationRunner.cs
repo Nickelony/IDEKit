@@ -14,14 +14,17 @@ internal sealed class FileOperationRunner
 {
 	private readonly IWritableFileTreeFileSystem _fileSystem;
 	private readonly IReadOnlyList<IFileOperationParticipant> _participants;
+	private readonly IFileTrash? _trash;
 
 	/// <summary>Creates a runner.</summary>
 	/// <param name="fileSystem">The file system to change.</param>
 	/// <param name="participants">The participants, or <see langword="null"/> for none.</param>
-	internal FileOperationRunner(IWritableFileTreeFileSystem fileSystem, IReadOnlyList<IFileOperationParticipant>? participants = null)
+	/// <param name="trash">The trash that a delete into the trash and a restore use, or <see langword="null"/> for none.</param>
+	internal FileOperationRunner(IWritableFileTreeFileSystem fileSystem, IReadOnlyList<IFileOperationParticipant>? participants = null, IFileTrash? trash = null)
 	{
 		_fileSystem = fileSystem;
 		_participants = participants ?? [];
+		_trash = trash;
 	}
 
 	/// <summary>Runs a plan.</summary>
@@ -77,9 +80,11 @@ internal sealed class FileOperationRunner
 			if (preparation.Refusal is not null)
 				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Refused : FileOperationOutcome.Partial, message: preparation.Refusal);
 
+			FileOperationStep applied;
+
 			try
 			{
-				Apply(step);
+				applied = Apply(step);
 			}
 			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
 			{
@@ -87,10 +92,10 @@ internal sealed class FileOperationRunner
 				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Failed : FileOperationOutcome.Partial, message: exception.Message);
 			}
 
-			completed.Add(step);
+			completed.Add(applied);
 
 			// The step ran, so it stays in the result whatever a participant does after it.
-			if (await CompleteAsync(step, cancellationToken).ConfigureAwait(false) is { } failure)
+			if (await CompleteAsync(applied, cancellationToken).ConfigureAwait(false) is { } failure)
 			{
 				string message = failure is OperationCanceledException && cancellationToken.IsCancellationRequested ? "The operation was canceled." : failure.Message;
 				return Finish(plan, completed, outcome: FileOperationOutcome.Partial, message);
@@ -170,7 +175,8 @@ internal sealed class FileOperationRunner
 		}
 	}
 
-	private void Apply(FileOperationStep step)
+	// Returns the step as it ran: a delete into the trash carries the token that its restore takes.
+	private FileOperationStep Apply(FileOperationStep step)
 	{
 		switch (step.Kind)
 		{
@@ -190,11 +196,22 @@ internal sealed class FileOperationRunner
 				_fileSystem.Copy(step.SourcePath ?? throw new InvalidOperationException("A copy names its source."), step.Path, step.Overwrite);
 				break;
 
+			case FileOperationKind.Restore:
+				GetTrash().Restore(step.TrashToken ?? throw new InvalidOperationException("A restore names its token."), step.Path);
+				break;
+
 			default:
+				if (step.ToTrash)
+					return step with { TrashToken = GetTrash().MoveToTrash(step.Path) };
+
 				_fileSystem.Delete(step.Path, step.OnlyIfEmpty);
 				break;
 		}
+
+		return step;
 	}
+
+	private IFileTrash GetTrash() => _trash ?? throw new InvalidOperationException("A step that uses the trash needs a service with a trash.");
 
 	private readonly record struct Preparation(string? Refusal, bool Canceled);
 }

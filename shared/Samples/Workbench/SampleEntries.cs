@@ -45,7 +45,7 @@ internal sealed class SampleEntries
 
 	/// <summary>
 	/// Moves a file or a folder into the trash through the store, closes the tabs of every document it removes, and clears the bookmarks
-	/// that the store holds for them.
+	/// that the store holds for them. The undo of the explorer puts the entry back.
 	/// </summary>
 	internal async Task DeleteEntryAsync(string path) =>
 		Report(await _explorer.Service.DeleteAsync([path], CancellationToken.None), $"Delete of {Path.GetFileName(path)}");

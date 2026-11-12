@@ -297,17 +297,21 @@ public sealed class FileOperationPlanner
 		return new FileOperationPlan(label, steps) { ResultPaths = results, IsReversible = reversible };
 	}
 
-	/// <summary>Plans the permanent delete of items.</summary>
+	/// <summary>Plans the delete of items, for good or into the trash.</summary>
 	/// <param name="paths">The items to delete.</param>
+	/// <param name="toTrash">
+	/// Whether the items move into a trash, which makes the plan reversible; a delete for good is not. Only a service that has a trash runs
+	/// such a plan.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
-	public FileOperationPlan PlanDelete(IReadOnlyList<string> paths)
+	public FileOperationPlan PlanDelete(IReadOnlyList<string> paths, bool toTrash = false)
 	{
 		ArgumentNullException.ThrowIfNull(paths);
 
-		FileOperationStep[] steps = [.. GetRoots(paths).Select(path => new FileOperationStep(FileOperationKind.Delete, path))];
+		FileOperationStep[] steps = [.. GetRoots(paths).Select(path => new FileOperationStep(FileOperationKind.Delete, path) { ToTrash = toTrash })];
 		string label = steps.Length == 1 ? $"Delete {Path.GetFileName(steps[0].Path)}" : $"Delete {steps.Length} items";
 
-		return new FileOperationPlan(label, steps) { IsReversible = false };
+		return new FileOperationPlan(label, steps) { IsReversible = toTrash };
 	}
 
 	/// <summary>Builds the plan that reverts steps that ran.</summary>
@@ -333,6 +337,10 @@ public sealed class FileOperationPlanner
 
 				case FileOperationKind.Copy when !step.Overwrite:
 					inverse.Add(new FileOperationStep(FileOperationKind.Delete, step.Path));
+					break;
+
+				case FileOperationKind.Delete when step.ToTrash && step.TrashToken is { } token:
+					inverse.Add(new FileOperationStep(FileOperationKind.Restore, step.Path) { TrashToken = token });
 					break;
 
 				default:

@@ -17,6 +17,7 @@ public sealed class EnumValueStabilityTests
 	[DataRow(FileOperationKind.Move, 2)]
 	[DataRow(FileOperationKind.Copy, 3)]
 	[DataRow(FileOperationKind.Delete, 4)]
+	[DataRow(FileOperationKind.Restore, 5)]
 	public void FileOperationKind_Member_KeepsItsValue(FileOperationKind member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
@@ -39,7 +40,7 @@ public sealed class EnumValueStabilityTests
 	public void TheEnums_HaveNoMemberBeyondThePinnedOnes()
 	{
 		Assert.AreEqual(4, Enum.GetValues<FileNameStyle>().Length);
-		Assert.AreEqual(5, Enum.GetValues<FileOperationKind>().Length);
+		Assert.AreEqual(6, Enum.GetValues<FileOperationKind>().Length);
 		Assert.AreEqual(4, Enum.GetValues<FileConflictPolicy>().Length);
 		Assert.AreEqual(6, Enum.GetValues<FileOperationOutcome>().Length);
 	}

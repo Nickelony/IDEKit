@@ -161,10 +161,16 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 - **A document store joins through a participant.** `IFileOperationParticipant` sees each step before and after it
   runs and can refuse it, so an editor host keeps open documents in step with a rename and keeps unsaved ones from a delete,
   without this package knowing the store.
-- **Undo reverts what ran.** The service records the inverse steps of a creation, a rename, a move and a copy. A delete and
-  a move that overwrites empty the history instead, because an undo of an older entry would act on a state that is gone.
-  The undo of a copy deletes the copy, so the service refuses it, and drops the entry, once a file of the copy was
-  edited or a file was added to it.
+- **A delete goes to the trash when the service has one.** `DeleteAsync` hands each item to the `IFileTrash` that the
+  service was given, and `DeletePermanentlyAsync` deletes for good. `FolderFileTrash` keeps the items in a folder, one
+  subfolder for each delete, which should lie outside the folder the tree shows. The recycle bin of a system needs native
+  code for each system to restore an item, so the package leaves it to a host that implements `IFileTrash` over it. A
+  participant sees a trashed delete as a `Delete` step with `ToTrash` set, and its undo as a `Restore` step.
+- **Undo reverts what ran.** The service records the inverse steps of a creation, a rename, a move, a copy and a delete
+  into the trash. A permanent delete and a move that overwrites empty the history instead, because an undo of an older
+  entry would act on a state that is gone. The undo of a copy deletes the copy, so the service refuses it, and drops the
+  entry, once a file of the copy was edited or a file was added to it. The undo of a trashed delete is refused, and the
+  entry dropped, once the trash lost the item or the name or the folder above it is taken or gone.
 
 A drop on the tree follows the zones of a sorted tree: a folder takes the items, a file passes them to its folder, and
 empty space means the root. A drag inside the tree moves, files from the system copy, and Control turns a move into a copy.

@@ -7,7 +7,9 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// <para>
 /// A participant of an editor host vetoes the delete of a file with unsaved changes, applies the edits a language server offers before a rename,
 /// re-keys the open documents after a move and closes them after a delete. With no participant, an operation is a plain file operation.
-/// Participants run in the order they were registered and one step at a time.
+/// Participants run in the order they were registered and one step at a time. A delete into the trash is a <see cref="FileOperationKind.Delete"/>
+/// step with <see cref="FileOperationStep.ToTrash"/> set, so a participant that follows deletes follows it too, and the undo of that delete
+/// is a <see cref="FileOperationKind.Restore"/> step.
 /// </para>
 /// <para>
 /// A participant that wants the unsaved content of a copy reads it through the host's own document store, which the package does not know.

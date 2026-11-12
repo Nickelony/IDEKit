@@ -44,6 +44,49 @@ public sealed class SampleExplorerTests
 	}
 
 	[TestMethod]
+	public async Task DeleteEntry_OfAFileAndOfAFolder_GoesToTheTrash_AndUndoPutsEachBackWithItsContent()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		string trash = $"{directory.Path}.Trash";
+
+		try
+		{
+			await SampleTestHost.RunWorkbenchAsync(
+				directory,
+
+				async workbench =>
+				{
+					string readme = Path.Combine(directory.Path, "README.md");
+					string lib = Path.Combine(directory.Path, "lib");
+					string util = Path.Combine(lib, "util.lua");
+
+					string readmeText = File.ReadAllText(readme);
+					string utilText = File.ReadAllText(util);
+
+					await workbench.Entries.DeleteEntryAsync(readme);
+					await workbench.Entries.DeleteEntryAsync(lib);
+
+					Assert.IsFalse(File.Exists(readme));
+					Assert.IsFalse(Directory.Exists(lib));
+					Assert.AreEqual(2, workbench.Explorer.Service.History.UndoCount);
+
+					Assert.AreEqual(UndoOutcome.Applied, (await workbench.Explorer.Service.History.UndoAsync()).Outcome);
+					Assert.AreEqual(utilText, File.ReadAllText(util));
+					Assert.IsFalse(File.Exists(readme));
+
+					Assert.AreEqual(UndoOutcome.Applied, (await workbench.Explorer.Service.History.UndoAsync()).Outcome);
+					Assert.AreEqual(readmeText, File.ReadAllText(readme));
+					Assert.IsEmpty(Directory.GetFiles(trash, "*", SearchOption.AllDirectories));
+				}
+			);
+		}
+		finally
+		{
+			TemporaryDirectory.DeleteBestEffort(trash);
+		}
+	}
+
+	[TestMethod]
 	public async Task CreateFile_WhoseNameIsTaken_ReportsItAndChangesNothing()
 	{
 		using var directory = new TemporaryDirectory("sample-");

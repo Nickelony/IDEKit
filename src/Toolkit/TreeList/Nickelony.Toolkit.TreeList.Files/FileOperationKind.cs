@@ -15,6 +15,9 @@ public enum FileOperationKind
 	/// <summary>Copies a file or a folder.</summary>
 	Copy = 3,
 
-	/// <summary>Deletes a file or a folder.</summary>
+	/// <summary>Deletes a file or a folder, for good or into the trash.</summary>
 	Delete = 4,
+
+	/// <summary>Puts a file or a folder back from the trash.</summary>
+	Restore = 5,
 }

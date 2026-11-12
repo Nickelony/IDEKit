@@ -24,6 +24,7 @@ internal sealed class SampleExplorer : IDisposable
 	/// <param name="rootPath">The folder the tree shows.</param>
 	/// <param name="fileSystem">The disk the tree reads and the operations change.</param>
 	/// <param name="participants">Follow each step of an operation in the rest of the workbench.</param>
+	/// <param name="trash">Receives the deleted entries, so a delete can be undone.</param>
 	/// <param name="hub">Holds the drag that starts in this tree for the other trees of the window.</param>
 	/// <param name="dispatcher">Brings the reload that an operation raises on a pool thread back to the UI thread.</param>
 	/// <param name="reportFault">Receives the fault of a callback that the tree contains.</param>
@@ -31,6 +32,7 @@ internal sealed class SampleExplorer : IDisposable
 		string rootPath,
 		IWritableFileTreeFileSystem fileSystem,
 		IReadOnlyList<IFileOperationParticipant> participants,
+		IFileTrash trash,
 		TreeListDragHub hub,
 		IUiDispatcher dispatcher,
 		Action<Exception> reportFault
@@ -48,7 +50,7 @@ internal sealed class SampleExplorer : IDisposable
 		);
 
 		// The sample folder may be copied to another system, so a name has to be valid on all of them.
-		Service = new FileOperationService(fileSystem, namePolicy: FileNamePolicy.Portable, participants, ConflictResolver);
+		Service = new FileOperationService(fileSystem, namePolicy: FileNamePolicy.Portable, participants, ConflictResolver, trash: trash);
 		_follow = Source.Follow(Service);
 
 		Source.WatcherFailed += HandleWatcherFailed;

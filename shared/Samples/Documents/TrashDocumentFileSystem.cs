@@ -1,6 +1,9 @@
+using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
@@ -11,12 +14,22 @@ namespace Nickelony.Samples;
 /// <param name="trashRoot">The folder that receives one subfolder per deletion.</param>
 /// <remarks>
 /// The trash lives beside the sample folder, so the explorer and the language servers never see it. A file that changed since the store read
-/// it is not moved, which the stamp check of the inner file system reports as a conflict.
+/// it is not moved, which the stamp check of the inner file system reports as a conflict. The place of each item stays known until
+/// <see cref="TryTakeTrashedPath"/> takes it, so the explorer can put the item back.
 /// </remarks>
 internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string trashRoot) : DocumentFileSystemDecorator(inner)
 {
+	private readonly ConcurrentDictionary<string, string> _trashed = new(SampleDocuments.PathComparer);
+
 	/// <summary>The folder that receives the deleted files and folders.</summary>
 	internal string TrashRoot { get; } = trashRoot;
+
+	/// <summary>Takes the place in the trash of the item that a delete moved from a path.</summary>
+	/// <param name="path">The path the item was deleted from.</param>
+	/// <param name="trashedPath">The path of the item in the trash when the call returns <see langword="true"/>.</param>
+	/// <returns><see langword="false"/> when no delete of the path is on record, or its place was taken already.</returns>
+	internal bool TryTakeTrashedPath(string path, [NotNullWhen(true)] out string? trashedPath) =>
+		_trashed.TryRemove(LocalPath.Normalize(path), out trashedPath);
 
 	public override async Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken = default)
 	{
@@ -25,22 +38,30 @@ internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string 
 		if (actual != expectedStamp)
 			return new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, actual);
 
+		string trashPath = NextTrashPath(path);
+
 		FileMoveResult moved = await Inner
-			.MoveAsync(sourcePath: path, destinationPath: NextTrashPath(path), expectedSourceStamp: expectedStamp, cancellationToken)
+			.MoveAsync(sourcePath: path, destinationPath: trashPath, expectedSourceStamp: expectedStamp, cancellationToken)
 			.ConfigureAwait(false);
 
-		return moved.Outcome == FileMoveOutcome.Moved
-			? new FileDeleteResult(FileDeleteOutcome.Deleted)
-			: new FileDeleteResult(FileDeleteOutcome.DeleteFailed, Failure: moved.Failure);
+		return Describe(moved, path, trashPath);
 	}
 
 	public override async Task<FileDeleteResult> DeleteDirectoryAsync(string path, CancellationToken cancellationToken = default)
 	{
-		FileMoveResult moved = await Inner.MoveDirectoryAsync(path, NextTrashPath(path), cancellationToken).ConfigureAwait(false);
+		string trashPath = NextTrashPath(path);
+		FileMoveResult moved = await Inner.MoveDirectoryAsync(path, trashPath, cancellationToken).ConfigureAwait(false);
 
-		return moved.Outcome == FileMoveOutcome.Moved
-			? new FileDeleteResult(FileDeleteOutcome.Deleted)
-			: new FileDeleteResult(FileDeleteOutcome.DeleteFailed, Failure: moved.Failure);
+		return Describe(moved, path, trashPath);
+	}
+
+	private FileDeleteResult Describe(FileMoveResult moved, string path, string trashPath)
+	{
+		if (moved.Outcome != FileMoveOutcome.Moved)
+			return new FileDeleteResult(FileDeleteOutcome.DeleteFailed, Failure: moved.Failure);
+
+		_trashed[LocalPath.Normalize(path)] = trashPath;
+		return new FileDeleteResult(FileDeleteOutcome.Deleted);
 	}
 
 	// Each deletion gets a folder of its own, so a file deleted twice keeps both copies.

@@ -1,0 +1,34 @@
+namespace Nickelony.Toolkit.TreeList.Files;
+
+/// <summary>
+/// Holds the files and folders that a delete removed, so a delete can be undone: a trash folder, the recycle bin of the system, or the trash
+/// of a document store.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A path is a full path in the form <see cref="IFileTreeFileSystem"/> lists. The members run on a pool thread, one call at a time for one operation,
+/// and throw <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> for a failure that the operation reports.
+/// </para>
+/// <para>
+/// <see cref="FolderFileTrash"/> keeps the items in a folder. A host that sends them to the recycle bin implements this contract over the shell
+/// of its system, and returns as the token whatever its restore needs.
+/// </para>
+/// </remarks>
+public interface IFileTrash
+{
+	/// <summary>Moves a file or a folder with its content into the trash.</summary>
+	/// <param name="path">The file or folder.</param>
+	/// <returns>A token that <see cref="Restore"/> and <see cref="CanRestore"/> take, which the trash alone interprets.</returns>
+	string MoveToTrash(string path);
+
+	/// <summary>Tells whether an item that <see cref="MoveToTrash"/> took is still in the trash.</summary>
+	/// <param name="token">The token <see cref="MoveToTrash"/> returned.</param>
+	bool CanRestore(string token);
+
+	/// <summary>Puts an item back from the trash.</summary>
+	/// <param name="token">The token <see cref="MoveToTrash"/> returned.</param>
+	/// <param name="path">
+	/// The path to restore the item to, which is the path it was taken from; the folder above it exists, and the path does not.
+	/// </param>
+	void Restore(string token, string path);
+}

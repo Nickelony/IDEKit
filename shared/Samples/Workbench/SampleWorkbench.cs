@@ -72,10 +72,13 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		Format = new SampleDocumentFormat(Tabs, documents, StatusBar, operations: Persister);
 		DragHub = new TreeListDragHub();
 
+		var explorerFileSystem = new SampleExplorerFileSystem(documents);
+
 		Explorer = new SampleExplorer(
 			rootPath: files.Root,
-			fileSystem: new SampleExplorerFileSystem(documents),
+			fileSystem: explorerFileSystem,
 			participants: [new SampleExplorerParticipant(dispatcher, Tabs, documents, bookmarks, StatusBar)],
+			trash: new SampleExplorerTrash(explorerFileSystem, documents),
 			hub: DragHub,
 			dispatcher,
 			reportFault: exception => StatusBar.Report($"Failed: {exception.Message}")

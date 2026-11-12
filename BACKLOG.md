@@ -685,16 +685,6 @@ is a projection of the controller, so any source gets it. Additive: a controller
 Done when a filter over a ten-thousand-row tree answers in the time of one frame and clearing it restores the earlier
 expand state and selection.
 
-### TREELIST-3 - A trash seam for delete
-**P3 · feature**
-
-`FileOperationService.DeleteAsync` removes the items for good and empties the undo history, because the disk has no way back.
-Offer an `IFileTrash` seam that moves an item to the recycle bin or a trash folder and returns what an undo needs to restore
-it, so a delete becomes an undoable entry. The sample's document store already moves a deleted file to a trash folder, which is
-the shape the seam abstracts. Additive: an optional constructor argument of the service.
-
-Done when a delete through a service with a trash undoes, and a service without one keeps its barrier.
-
 ### TREELIST-4 - Choose the level of a drop below an expanded folder
 **P3 · feature**
 

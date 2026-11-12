@@ -6,10 +6,11 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The methods run their file work on pool threads and may raise <see cref="FoldersChanged"/> on one, so a host that updates
-/// a window from the event marshals to its UI thread; a <see cref="TreeListController{TItem, TKey}"/> given a dispatcher does it for its source.
-/// An operation that cannot be undone, such as a delete or a move that replaces an item, empties the undo history, because an undo of an older entry
-/// would act on a state that is gone.
+/// The methods run their file work on pool threads and may raise <see cref="FoldersChanged"/> on one, so a host
+/// that updates a window from the event marshals to its UI thread; a <see cref="TreeListController{TItem, TKey}"/> given
+/// a dispatcher does it for its source. An operation that cannot be undone, such as a permanent delete or a move that replaces an item,
+/// empties the undo history, because an undo of an older entry would act on a state that is gone. A service with a <see cref="IFileTrash"/> deletes
+/// into the trash instead, and that delete undoes.
 /// </para>
 /// </remarks>
 public sealed class FileOperationService
@@ -17,6 +18,7 @@ public sealed class FileOperationService
 	private readonly IWritableFileTreeFileSystem _fileSystem;
 	private readonly FileOperationRunner _runner;
 	private readonly IFileConflictResolver? _conflictResolver;
+	private readonly IFileTrash? _trash;
 
 	/// <summary>Creates a service.</summary>
 	/// <param name="fileSystem">The file system to change.</param>
@@ -24,20 +26,25 @@ public sealed class FileOperationService
 	/// <param name="participants">The participants that follow each step, or <see langword="null"/> for none.</param>
 	/// <param name="conflictResolver">Settles the conflicts of a move or a copy, or <see langword="null"/> to keep both items.</param>
 	/// <param name="history">The undo history to record in, or <see langword="null"/> for a new one.</param>
+	/// <param name="trash">
+	/// Receives the items that <see cref="DeleteAsync"/> removes, so the delete can be undone, or <see langword="null"/> to delete for good.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
 	public FileOperationService(
 		IWritableFileTreeFileSystem fileSystem,
 		FileNamePolicy? namePolicy = null,
 		IReadOnlyList<IFileOperationParticipant>? participants = null,
 		IFileConflictResolver? conflictResolver = null,
-		UndoHistory? history = null
+		UndoHistory? history = null,
+		IFileTrash? trash = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(fileSystem);
 
 		_fileSystem = fileSystem;
-		_runner = new FileOperationRunner(fileSystem, participants);
+		_runner = new FileOperationRunner(fileSystem, participants, trash);
 		_conflictResolver = conflictResolver;
+		_trash = trash;
 
 		Planner = new FileOperationPlanner(fileSystem, namePolicy);
 		History = history ?? new UndoHistory();
@@ -110,10 +117,16 @@ public sealed class FileOperationService
 		return await RunAsync(Planner.PlanTransfer(sourcePaths, targetFolder, effect, resolutions), cancellationToken).ConfigureAwait(false);
 	}
 
-	/// <summary>Deletes items permanently.</summary>
+	/// <summary>Deletes items into the trash when the service has one, so the delete undoes; otherwise, deletes them for good.</summary>
 	/// <param name="paths">The items.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken) =>
+		RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), cancellationToken);
+
+	/// <summary>Deletes items for good, whether or not the service has a trash, which empties the undo history.</summary>
+	/// <param name="paths">The items.</param>
+	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken) =>
 		RunAsync(Planner.PlanDelete(paths), cancellationToken);
 
 	private static FileOperationResult CreateCanceledResult() =>
@@ -149,6 +162,7 @@ public sealed class FileOperationService
 				inverse,
 				runner: _runner,
 				fileSystem: _fileSystem,
+				trash: _trash,
 				changed: RaiseFoldersChanged,
 				pathComparer: Planner.NamePolicy.Comparison.Comparer,
 				copies
@@ -181,7 +195,7 @@ public sealed class FileOperationService
 					break;
 
 				default:
-					// A copy leaves its source in place, so it expects no deletion.
+					// A copy leaves its source in place, so it expects no deletion; a restore brings the item back to its path.
 					created.Add(step.Path);
 					break;
 			}

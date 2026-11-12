@@ -111,9 +111,10 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
-				"The parts of the file operations of a tree: the host's contract that follows each step, and the record of the paths that the tree changed itself.",
+				"The parts of the file operations of a tree: the host's contract that follows each step, the record of the paths that the tree changed itself, and the place that holds a deleted item until the delete is undone or the host empties it.",
 				"Ledger",
-				"Participant"
+				"Participant",
+				"Trash"
 			),
 
 			.. Nouns(

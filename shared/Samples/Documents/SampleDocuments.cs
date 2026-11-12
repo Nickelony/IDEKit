@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
@@ -31,6 +32,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	// One options value serves the store, the file system and the coordinator, so the path comparison cannot drift between them.
 
 	private readonly DocumentStore _store;
+	private readonly TrashDocumentFileSystem _trash;
 	private readonly DocumentViewCoordinator _coordinator;
 	private readonly WorkspaceEditApplier _edits;
 	private readonly Action<Action> _runOnUiThread;
@@ -50,7 +52,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		string? ignoredFolderPath = null
 	)
 	{
-		_store = new DocumentStore(new TrashDocumentFileSystem(new LocalDocumentFileSystem(Identity), trashRoot), Options);
+		_trash = new TrashDocumentFileSystem(new LocalDocumentFileSystem(Identity), trashRoot);
+		_store = new DocumentStore(_trash, Options);
 		_coordinator = new DocumentViewCoordinator(_store, dispatcher);
 		_coordinator.AttachedDocumentChanged += (_, _) => DocumentChanged?.Invoke(this, EventArgs.Empty);
 
@@ -463,6 +466,12 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 		return renamed.StoreResult.Outcome.ToString();
 	}
+
+	/// <summary>Takes the place in the trash of the file or folder that a delete moved from a path.</summary>
+	/// <param name="path">The path the item was deleted from.</param>
+	/// <param name="trashedPath">The path of the item in the trash when the call returns <see langword="true"/>.</param>
+	/// <returns><see langword="false"/> when no delete of the path is on record, or its place was taken already.</returns>
+	internal bool TryTakeTrashedPath(string path, [NotNullWhen(true)] out string? trashedPath) => _trash.TryTakeTrashedPath(path, out trashedPath);
 
 	/// <summary>Renames a folder, and every view of a document inside it follows.</summary>
 	internal async Task<string> RenameFolderAsync(string path, string newPath)

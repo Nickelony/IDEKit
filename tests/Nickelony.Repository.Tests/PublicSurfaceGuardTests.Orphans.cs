@@ -128,6 +128,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.TreeList.Files: FolderFileTrash",
+			"scenario: A host that keeps deleted items in a trash folder of its own gives the service a FolderFileTrash, so a delete undoes (TreeListGuide)."
+		),
+
+		(
 			"Toolkit.TreeList.Files: FoldersChangedEventArgs",
 			"scenario: A host with a second view of a folder reloads the folders that an operation of the explorer changed (TreeListGuide)."
 		),

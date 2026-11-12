@@ -31,6 +31,7 @@ Nickelony.Toolkit.TreeList.Files.FileOperationKind.CreateFile = 1 -> Nickelony.T
 Nickelony.Toolkit.TreeList.Files.FileOperationKind.CreateFolder = 0 -> Nickelony.Toolkit.TreeList.Files.FileOperationKind
 Nickelony.Toolkit.TreeList.Files.FileOperationKind.Delete = 4 -> Nickelony.Toolkit.TreeList.Files.FileOperationKind
 Nickelony.Toolkit.TreeList.Files.FileOperationKind.Move = 2 -> Nickelony.Toolkit.TreeList.Files.FileOperationKind
+Nickelony.Toolkit.TreeList.Files.FileOperationKind.Restore = 5 -> Nickelony.Toolkit.TreeList.Files.FileOperationKind
 Nickelony.Toolkit.TreeList.Files.FileOperationOutcome
 Nickelony.Toolkit.TreeList.Files.FileOperationOutcome.Canceled = 3 -> Nickelony.Toolkit.TreeList.Files.FileOperationOutcome
 Nickelony.Toolkit.TreeList.Files.FileOperationOutcome.Completed = 1 -> Nickelony.Toolkit.TreeList.Files.FileOperationOutcome
@@ -60,7 +61,7 @@ Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.FileOperationPlanner(Nicke
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.FindTransferConflicts(System.Collections.Generic.IReadOnlyList<string!>! sourcePaths, string! targetFolder, bool isCopy) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileConflict!>!
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.NamePolicy.get -> Nickelony.Toolkit.TreeList.Files.FileNamePolicy!
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanCreate(string! parentFolder, string! rawInput, bool isFolder) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
-Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanDelete(System.Collections.Generic.IReadOnlyList<string!>! paths) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
+Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanDelete(System.Collections.Generic.IReadOnlyList<string!>! paths, bool toTrash = false) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanRename(string! path, string! newName) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanTransfer(System.Collections.Generic.IReadOnlyList<string!>! sourcePaths, string! targetFolder, Nickelony.Toolkit.TreeList.TransferEffects effect, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.TreeList.Files.FileConflictPolicy>? resolutions = null) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.WithListingCache(System.TimeSpan lifetime, System.TimeProvider? timeProvider = null) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlanner!
@@ -83,7 +84,8 @@ Nickelony.Toolkit.TreeList.Files.FileOperationResult.Succeeded.get -> bool
 Nickelony.Toolkit.TreeList.Files.FileOperationService
 Nickelony.Toolkit.TreeList.Files.FileOperationService.CreateAsync(string! parentFolder, string! rawInput, bool isFolder, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.Files.FileOperationResult!>!
 Nickelony.Toolkit.TreeList.Files.FileOperationService.DeleteAsync(System.Collections.Generic.IReadOnlyList<string!>! paths, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.Files.FileOperationResult!>!
-Nickelony.Toolkit.TreeList.Files.FileOperationService.FileOperationService(Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem! fileSystem, Nickelony.Toolkit.TreeList.Files.FileNamePolicy? namePolicy = null, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.IFileOperationParticipant!>? participants = null, Nickelony.Toolkit.TreeList.Files.IFileConflictResolver? conflictResolver = null, Nickelony.Toolkit.TreeList.UndoHistory? history = null) -> void
+Nickelony.Toolkit.TreeList.Files.FileOperationService.DeletePermanentlyAsync(System.Collections.Generic.IReadOnlyList<string!>! paths, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.Files.FileOperationResult!>!
+Nickelony.Toolkit.TreeList.Files.FileOperationService.FileOperationService(Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem! fileSystem, Nickelony.Toolkit.TreeList.Files.FileNamePolicy? namePolicy = null, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.IFileOperationParticipant!>? participants = null, Nickelony.Toolkit.TreeList.Files.IFileConflictResolver? conflictResolver = null, Nickelony.Toolkit.TreeList.UndoHistory? history = null, Nickelony.Toolkit.TreeList.Files.IFileTrash? trash = null) -> void
 Nickelony.Toolkit.TreeList.Files.FileOperationService.FoldersChanged -> System.EventHandler<Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs!>?
 Nickelony.Toolkit.TreeList.Files.FileOperationService.History.get -> Nickelony.Toolkit.TreeList.UndoHistory!
 Nickelony.Toolkit.TreeList.Files.FileOperationService.Planner.get -> Nickelony.Toolkit.TreeList.Files.FileOperationPlanner!
@@ -104,6 +106,10 @@ Nickelony.Toolkit.TreeList.Files.FileOperationStep.Path.get -> string!
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.Path.init -> void
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.SourcePath.get -> string?
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.SourcePath.init -> void
+Nickelony.Toolkit.TreeList.Files.FileOperationStep.ToTrash.get -> bool
+Nickelony.Toolkit.TreeList.Files.FileOperationStep.ToTrash.init -> void
+Nickelony.Toolkit.TreeList.Files.FileOperationStep.TrashToken.get -> string?
+Nickelony.Toolkit.TreeList.Files.FileOperationStep.TrashToken.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeItem
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileTreeItem!
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.Deconstruct(out string! Path, out string! Name, out bool IsDirectory) -> void
@@ -169,6 +175,11 @@ Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.PathFilter.get -> Nickelo
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.PathFilter.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.ShowRoot.get -> bool
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.ShowRoot.init -> void
+Nickelony.Toolkit.TreeList.Files.FolderFileTrash
+Nickelony.Toolkit.TreeList.Files.FolderFileTrash.CanRestore(string! token) -> bool
+Nickelony.Toolkit.TreeList.Files.FolderFileTrash.FolderFileTrash(Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem! fileSystem, string! trashFolder) -> void
+Nickelony.Toolkit.TreeList.Files.FolderFileTrash.MoveToTrash(string! path) -> string!
+Nickelony.Toolkit.TreeList.Files.FolderFileTrash.Restore(string! token, string! path) -> void
 Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs
 Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.CreatedPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.DeletedPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -181,6 +192,10 @@ Nickelony.Toolkit.TreeList.Files.IFileOperationParticipant
 Nickelony.Toolkit.TreeList.Files.IFileOperationParticipant.CompleteAsync(Nickelony.Toolkit.TreeList.Files.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 Nickelony.Toolkit.TreeList.Files.IFileOperationParticipant.FailedAsync(Nickelony.Toolkit.TreeList.Files.FileOperationStep! operationStep, System.Exception! failure, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 Nickelony.Toolkit.TreeList.Files.IFileOperationParticipant.PrepareAsync(Nickelony.Toolkit.TreeList.Files.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
+Nickelony.Toolkit.TreeList.Files.IFileTrash
+Nickelony.Toolkit.TreeList.Files.IFileTrash.CanRestore(string! token) -> bool
+Nickelony.Toolkit.TreeList.Files.IFileTrash.MoveToTrash(string! path) -> string!
+Nickelony.Toolkit.TreeList.Files.IFileTrash.Restore(string! token, string! path) -> void
 Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem
 Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem.Copy(string! sourcePath, string! destinationPath, bool overwrite) -> void
 Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem.CreateDirectory(string! path) -> void
