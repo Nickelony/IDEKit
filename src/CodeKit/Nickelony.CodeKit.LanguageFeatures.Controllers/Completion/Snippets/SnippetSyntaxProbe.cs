@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 
 /// <summary>Answers the questions about snippet syntax that the expansion path and the brace scans must answer the same way.</summary>
 /// <remarks>
-/// <see cref="SnippetExpander"/> expands a snippet and also scans ahead for the end of a construct. Both read the same escape, brace,
-/// digit-run and choice-terminator rules through this type, so a scan cannot disagree with the expansion about where a construct ends.
+/// <see cref="SnippetExpander"/> expands a snippet and also scans ahead for the end of a construct. Both read the same escape, brace, digit-run,
+/// choice-terminator and transform-head rules through this type, so a scan cannot disagree with the expansion about where a construct ends.
 /// Every probe reads inside the half-open range that ends at <c>endIndex</c> and never throws for an index inside that range.
 /// </remarks>
 internal static class SnippetSyntaxProbe
@@ -67,6 +67,40 @@ internal static class SnippetSyntaxProbe
 	/// </returns>
 	internal static bool IsChoiceTerminatorAt(string snippet, int index, int endIndex) =>
 		snippet[index] == '|' && index + 1 < endIndex && snippet[index + 1] == '}';
+
+	/// <summary>
+	/// Determines whether the body that starts at <paramref name="contentStartIndex"/> opens a transform: a variable name or a digit run,
+	/// then <c>/</c>.
+	/// </summary>
+	/// <param name="snippet">The full snippet text.</param>
+	/// <param name="contentStartIndex">The index right after <c>${</c>.</param>
+	/// <param name="endIndex">The exclusive end of the enclosing range.</param>
+	/// <param name="regexStartIndex">Receives the index right after the slash, which is where the regular expression starts.</param>
+	/// <returns>
+	/// <see langword="true"/> when the name or the digit run is not empty
+	/// and the character after it, inside the range, is <c>/</c>; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <remarks>
+	/// The run is not parsed here, so an index that does not fit <see cref="int"/> still opens a transform, as it does for a choice head.
+	/// </remarks>
+	internal static bool TryReadTransformHead(string snippet, int contentStartIndex, int endIndex, out int regexStartIndex)
+	{
+		int headEndIndex = ScanVariableName(snippet, contentStartIndex, endIndex);
+
+		if (headEndIndex == contentStartIndex)
+			headEndIndex = ScanDigits(snippet, contentStartIndex, endIndex);
+
+		regexStartIndex = headEndIndex + 1;
+
+		return headEndIndex > contentStartIndex && headEndIndex < endIndex && snippet[headEndIndex] == '/';
+	}
+
+	/// <summary>Determines whether the character at <paramref name="index"/> can be part of the options of a transform.</summary>
+	/// <param name="snippet">The full snippet text.</param>
+	/// <param name="index">The index to inspect; it is inside the range.</param>
+	/// <returns><see langword="true"/> for an ASCII letter, digit or underscore; otherwise, <see langword="false"/>.</returns>
+	internal static bool IsOptionCharAt(string snippet, int index) =>
+		snippet[index] is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or (>= '0' and <= '9') or '_';
 
 	/// <summary>Reads a tabstop index: a non-empty run of ASCII digits that fits in <see cref="int"/>.</summary>
 	/// <param name="snippet">The full snippet text.</param>

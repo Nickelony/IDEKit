@@ -162,6 +162,80 @@ public sealed class SnippetConstructScannerTests
 	}
 
 	[TestMethod]
+	[DataRow(@"${YEAR/\d{2}(\d{2})/$1/}")]
+	[DataRow(@"${TM_FILENAME/[^}]+/X/}")]
+	[DataRow(@"${1/(.*)/${1:/upcase}/}")]
+	[DataRow(@"${V/(a)\/(b)/${1:/upcase}\/${2:+x}/gi}")]
+	public void FindEnd_ATransform_ClosesAfterItsOptionsWhateverBracesItsRegexHolds(string snippet)
+	{
+		Assert.AreEqual(snippet.Length - 1, new SnippetConstructScanner(snippet).FindEnd(2, snippet.Length, out bool hasCloseBrace));
+		Assert.IsTrue(hasCloseBrace);
+	}
+
+	[TestMethod]
+	public void FindEnd_ATransformNestedInADefault_IsSkippedAsAUnit()
+	{
+		const string snippet = @"${1:${YEAR/\d{2}/x/}y}";
+
+		var scanner = new SnippetConstructScanner(snippet);
+
+		Assert.AreEqual(snippet.Length - 1, scanner.FindEnd(2, snippet.Length, out _));
+		Assert.AreEqual(snippet.Length - 3, scanner.FindEnd(6, snippet.Length, out _));
+	}
+
+	[TestMethod]
+	public void FindEnd_ATransformAskedBeforeItsEnclosingConstruct_GivesTheSameAnswers()
+	{
+		const string snippet = @"${1:${YEAR/\d{2}/x/}y}";
+
+		var innerFirst = new SnippetConstructScanner(snippet);
+
+		Assert.AreEqual(snippet.Length - 3, innerFirst.FindEnd(6, snippet.Length, out _));
+		Assert.AreEqual(snippet.Length - 1, innerFirst.FindEnd(2, snippet.Length, out _));
+	}
+
+	[TestMethod]
+	[DataRow("${V/a/b}")]
+	[DataRow("${V/a}")]
+	[DataRow("${V/a/b/ x}")]
+	[DataRow("${1/a}")]
+	public void FindEnd_ATransformThatLacksAPartOrHoldsBadOptions_ClosesAtTheFirstUnownedCloseBrace(string snippet) =>
+		Assert.AreEqual(snippet.Length - 1, new SnippetConstructScanner(snippet).FindEnd(2, snippet.Length, out _));
+
+	[TestMethod]
+	public void FindEnd_ABodyThatNamesAVariableButNoSlash_IsNotATransform()
+	{
+		const string snippet = @"${V\/a\/b/}x}";
+		Assert.AreEqual(snippet.Length - 3, new SnippetConstructScanner(snippet).FindEnd(2, snippet.Length, out _));
+	}
+
+	[TestMethod]
+	[DataRow("${A/x/", "}")]
+	[DataRow("${A/x/y/", "}")]
+	[DataRow(@"\${A/", "}")]
+	[DataRow("${A/", "/}")]
+	public void FindEnd_EveryOpenOfALongRunOfTransformHeads_AnswersInLinearTime(string unit, string closers)
+	{
+		const int runLength = 20_000;
+
+		string snippet = string.Concat(Enumerable.Repeat(unit, runLength)) + string.Concat(Enumerable.Repeat(closers, runLength));
+
+		var scanner = new SnippetConstructScanner(snippet);
+		var stopwatch = Stopwatch.StartNew();
+
+		for (int open = 0; open < runLength; open++)
+		{
+			int bodyStart = (open * unit.Length) + unit.IndexOf('{') + 1;
+			_ = scanner.FindEnd(bodyStart, snippet.Length, out _);
+		}
+
+		stopwatch.Stop();
+
+		// Far above the cost of a linear pass, so a loaded machine does not fail it, and far below the cost of a scan per open.
+		Assert.IsLessThan(TimeSpan.FromSeconds(5), stopwatch.Elapsed);
+	}
+
+	[TestMethod]
 	public void FindEnd_EveryOpenOfALongRunOfChoiceLikeOpens_AnswersInLinearTime()
 	{
 		// Each open reads as the head of a choice that never terminates, so the scan from the first one never opens the others.

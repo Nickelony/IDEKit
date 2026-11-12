@@ -198,6 +198,30 @@ public sealed class SnippetSyntaxProbeTests
 	public void ScanDigits_StopsAtTheEndOfTheRange() => Assert.AreEqual(2, SnippetSyntaxProbe.ScanDigits("1234", 0, 2));
 
 	[TestMethod]
+	[DataRow("${TM_FILENAME/a/b/}", 2, 14)]
+	[DataRow("${_x1/a/b/}", 2, 6)]
+	[DataRow("${12/a/b/}", 2, 5)]
+	[DataRow("${99999999999/a/b/}", 2, 14)]
+	public void TryReadTransformHead_ANameOrIndexThenASlash_ReturnsTheStartOfTheRegex(string snippet, int contentStartIndex, int expectedRegexStart)
+	{
+		Assert.IsTrue(SnippetSyntaxProbe.TryReadTransformHead(snippet, contentStartIndex, endIndex: snippet.Length, out int regexStartIndex));
+		Assert.AreEqual(expectedRegexStart, regexStartIndex);
+	}
+
+	[TestMethod]
+	[DataRow("${TM_FILENAME}")]
+	[DataRow("${1:a/b/c}")]
+	[DataRow("${1|a/b|}")]
+	[DataRow(@"${a\/b/c/}")]
+	[DataRow("${/a/b/}")]
+	public void TryReadTransformHead_ABodyWithoutANameOrIndexRightBeforeASlash_ReturnsFalse(string snippet) =>
+		Assert.IsFalse(SnippetSyntaxProbe.TryReadTransformHead(snippet, contentStartIndex: 2, endIndex: snippet.Length, regexStartIndex: out _));
+
+	[TestMethod]
+	public void TryReadTransformHead_ASlashOutsideTheRange_ReturnsFalse() =>
+		Assert.IsFalse(SnippetSyntaxProbe.TryReadTransformHead(snippet: "${a/b/c/}", contentStartIndex: 2, endIndex: 3, regexStartIndex: out _));
+
+	[TestMethod]
 	public void TryParseIndex_AboveTheLargestIntIndex_ReturnsFalse()
 	{
 		Assert.IsFalse(SnippetSyntaxProbe.TryParseIndex(snippet: "99999999999", startIndex: 0, endIndex: 11, out int value));

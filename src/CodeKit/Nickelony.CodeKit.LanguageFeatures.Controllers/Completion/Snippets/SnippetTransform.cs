@@ -39,12 +39,12 @@ internal sealed class SnippetTransform
 	{
 		transform = null;
 
-		int regexEnd = FindUnescapedSlash(snippet, startIndex, endIndex);
+		int regexEnd = FindRegexEnd(snippet, startIndex, endIndex);
 
 		if (regexEnd < 0)
 			return false;
 
-		int formatEnd = FindUnescapedSlash(snippet, regexEnd + 1, endIndex);
+		int formatEnd = FindFormatEnd(snippet, regexEnd + 1, endIndex);
 
 		if (formatEnd < 0)
 			return false;
@@ -109,8 +109,22 @@ internal sealed class SnippetTransform
 		return builder.ToString();
 	}
 
-	// The slash that ends a part of the transform, skipping escaped characters and the braces of a nested ${...} such as ${1:/upcase}.
-	private static int FindUnescapedSlash(string snippet, int startIndex, int endIndex)
+	// The first slash that no backslash escapes. A brace in the regular expression is part of the expression, as in \d{2}.
+	private static int FindRegexEnd(string snippet, int startIndex, int endIndex)
+	{
+		for (int index = startIndex; index < endIndex; index++)
+		{
+			if (snippet[index] == '\\')
+				index++;
+			else if (snippet[index] == '/')
+				return index;
+		}
+
+		return -1;
+	}
+
+	// The slash that ends the format, skipping escaped characters and the braces of a nested ${...} such as ${1:/upcase}.
+	private static int FindFormatEnd(string snippet, int startIndex, int endIndex)
 	{
 		int depth = 0;
 

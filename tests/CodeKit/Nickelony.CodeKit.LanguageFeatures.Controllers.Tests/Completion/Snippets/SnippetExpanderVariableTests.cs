@@ -12,6 +12,7 @@ public sealed class SnippetExpanderVariableTests
 			"TM_FILENAME" => "level_one.lua",
 			"EMPTY" => string.Empty,
 			"WORD" => "hello world",
+			"YEAR" => "2026",
 			_ => null,
 		};
 	}
@@ -71,7 +72,75 @@ public sealed class SnippetExpanderVariableTests
 	[DataRow(@"${WORD/(x)?hello/${1:fallback}/}", "fallback world")]
 	[DataRow(@"${WORD/hello/a\/b/}", "a/b world")]
 	[DataRow(@"${WORD/hello/\$1/}", "$1 world")]
-	public void Expand_ATransform_RewritesTheValue(string snippet, string expected) => Assert.AreEqual(expected, Expand(snippet).Text);
+	[DataRow(@"${YEAR/\d{2}(\d{2})/$1/}", "26")]
+	[DataRow(@"${TM_FILENAME/[^}]+/X/}", "X")]
+	[DataRow(@"${WORD/(\w+)\s{1}(\w+)/${2:/upcase}/}", "WORLD")]
+	[DataRow(@"${WORD/o/0/g}!", "hell0 w0rld!")]
+	public void Expand_ATransform_RewritesTheValue(string snippet, string expected)
+	{
+		SnippetExpansion result = Expand(snippet);
+
+		Assert.AreEqual(expected, result.Text);
+		Assert.IsEmpty(result.Placeholders);
+	}
+
+	[TestMethod]
+	public void Expand_ATransformInsideADefault_RewritesTheValueAndKeepsTheTabstop()
+	{
+		SnippetExpansion result = Expand(@"${1:${YEAR/\d{2}(\d{2})/$1/}}|$0");
+
+		Assert.AreEqual("26|", result.Text);
+		Assert.AreSequenceEqual([1, 0], [.. result.Placeholders.Select(placeholder => placeholder.Index)]);
+		Assert.AreEqual(2, result.Placeholders[0].Range.Length);
+	}
+
+	[TestMethod]
+	[DataRow(@"${MISSING/(a)/$1/}")]
+	[DataRow(@"${WORD/(/$1/}")]
+	[DataRow(@"${MISSING/(h)/\}${1:/upcase}/}")]
+	[DataRow(@"${1/(.*)/$1/}")]
+	[DataRow(@"${1/(.*)/${1:/upcase}/}")]
+	[DataRow(@"${WORD/(h)/$1}")]
+	public void Expand_ATransformThatDoesNotApply_KeepsItsSourceTextAndAddsNoTabstop(string snippet)
+	{
+		SnippetExpansion result = Expand(snippet);
+
+		Assert.AreEqual(snippet, result.Text);
+		Assert.IsEmpty(result.Placeholders);
+	}
+
+	[TestMethod]
+	public void Expand_AMirroredTabstopTransform_KeepsOneTabstopAndTheTransformText()
+	{
+		SnippetExpansion result = Expand("$1 ${1/(.*)/${1:/upcase}/}");
+
+		Assert.AreEqual(" ${1/(.*)/${1:/upcase}/}", result.Text);
+		Assert.HasCount(1, result.Placeholders);
+		Assert.AreEqual(1, result.Placeholders[0].Index);
+		Assert.AreEqual(0, result.Placeholders[0].Range.Offset);
+	}
+
+	[TestMethod]
+	public void Expand_ATransformWithoutAResolver_KeepsItsSourceTextAndAddsNoTabstop()
+	{
+		const string snippet = @"${TM_FILENAME/(.*)\..+$/${1:/upcase}$1/}";
+
+		SnippetExpansion result = SnippetExpander.Default.Expand(snippet);
+
+		Assert.AreEqual(snippet, result.Text);
+		Assert.IsEmpty(result.Placeholders);
+	}
+
+	[TestMethod]
+	public void Expand_ATransformThatBacktracksCatastrophicallyWithAGroupReference_KeepsItsSourceTextAndAddsNoTabstop()
+	{
+		string? Pathological(string name) => new string('a', 40) + "!";
+
+		SnippetExpansion result = SnippetExpander.Default.Expand("${V/(a+)+$/$1/}", Pathological);
+
+		Assert.AreEqual("${V/(a+)+$/$1/}", result.Text);
+		Assert.IsEmpty(result.Placeholders);
+	}
 
 	[TestMethod]
 	public void Expand_ATransformOnAnUnknownVariable_KeepsItsLiteralText() => Assert.AreEqual("${MISSING/a/b/}", Expand("${MISSING/a/b/}").Text);

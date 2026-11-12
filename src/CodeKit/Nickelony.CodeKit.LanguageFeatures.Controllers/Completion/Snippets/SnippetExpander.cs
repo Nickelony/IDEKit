@@ -40,11 +40,12 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snippet"/> or <paramref name="variables"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A variable is <c>$NAME</c>, <c>${NAME}</c>, <c>${NAME:default}</c> or <c>${NAME/regex/format/options}</c>. A name is ASCII letters,
-	/// digits and underscores that do not start with a digit. A value that is <see langword="null"/> or empty takes the default text,
-	/// which may hold placeholders. A variable the host does not know and that has no default keeps its literal text, as does one whose transform
-	/// does not compile. The transform rewrites the value; the format reads the match groups as <c>$1</c>, <c>${1:/upcase}</c>, <c>${1:+text}</c>,
-	/// <c>${1:-text}</c> and <c>${1:?text:other}</c>. A transform on a tabstop stays literal.
+	/// A variable is <c>$NAME</c>, <c>${NAME}</c>, <c>${NAME:default}</c> or <c>${NAME/regex/format/options}</c>.
+	/// A name is ASCII letters, digits and underscores that do not start with a digit. A value that is <see langword="null"/>
+	/// or empty takes the default text, which may hold placeholders. A variable the host does not know and that has no default keeps
+	/// its literal text. The transform rewrites the value; the format reads the match groups as <c>$1</c>, <c>${1:/upcase}</c>, <c>${1:+text}</c>,
+	/// <c>${1:-text}</c> and <c>${1:?text:other}</c>. A transform that does not apply, such as one on a tabstop, on an unknown variable,
+	/// or with a regular expression that does not compile, keeps its source text as written, and its format creates no tabstop.
 	/// </remarks>
 	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "The overload sits beside the instance form that implements the interface.")]
 	public SnippetExpansion Expand(string snippet, Func<string, string?> variables)
@@ -212,6 +213,15 @@ public sealed class SnippetExpander : ISnippetExpander
 				if (TryExpandBracedConstruct(builder, placeholders, scanner, snippet, constructStartIndex: index, closeIndex, depth, variables))
 				{
 					index = closeIndex + 1;
+					continue;
+				}
+
+				// A transform that does not apply keeps its source text as written, so the groups of its format create no tabstop.
+				if (SnippetSyntaxProbe.TryReadTransformHead(snippet, contentStartIndex, endIndex: closeIndex, regexStartIndex: out _))
+				{
+					builder.Append(snippet, index, closeIndex + 1 - index);
+					index = closeIndex + 1;
+
 					continue;
 				}
 

@@ -9,6 +9,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// with a head the expansion path cannot use as a choice is scanned past in the same way.
 /// </para>
 /// <para>
+/// A body that opens with a variable name or a digit run and then <c>/</c> is a transform.
+/// It closes at the first <c>}</c> after the regular expression, the format and the options, which are cut at the first two unescaped slashes,
+/// so a <c>}</c> in the regular expression, such as the quantifier of <c>\d{2}</c>, does not close it. The format skips nested constructs.
+/// A transform without a part, or with a character other than a letter, digit or underscore in its options, is scanned like any other body.
+/// </para>
+/// <para>
 /// Where a construct closes depends only on the position its body starts at. The first ask about a range reads the range once, from its end
 /// back to the asked position, and keeps the answer for every position on the way. The asks about the constructs of that range therefore cost time
 /// linear in its length together, whichever position they name and whether or not a scan that answered an earlier ask passed it.
@@ -38,7 +44,7 @@ internal sealed class SnippetConstructScanner(string snippet)
 		if (contentStartIndex < table.StartIndex)
 			ReadBackTo(table, contentStartIndex);
 
-		int closeIndex = table.CloseIndexAt(contentStartIndex);
+		int closeIndex = FindBodyEnd(table, contentStartIndex);
 
 		hasCloseBrace = closeIndex >= 0 || table.LastCloseBraceIndex >= contentStartIndex;
 		return closeIndex;
@@ -54,44 +60,97 @@ internal sealed class SnippetConstructScanner(string snippet)
 			if (table.LastCloseBraceIndex < 0 && snippet[index] == '}')
 				table.LastCloseBraceIndex = index;
 
-			table.Add(FindEndAt(table, index));
+			table.Add(AnswersAt(table, index));
 		}
 	}
 
 	/// <summary>
-	/// Finds where the scan that starts at a position reaches the first close brace that no construct opened after that position owns.
+	/// Finds where the construct whose body starts at a position closes: as a transform when the body opens one that is well formed,
+	/// otherwise as a plain body.
 	/// </summary>
+	/// <param name="table">
+	/// The table of the range, which already holds the answer of every position from <paramref name="bodyStartIndex"/> on.
+	/// </param>
+	/// <param name="bodyStartIndex">The index of the first body character.</param>
+	/// <returns>The index of the close brace, or <c>-1</c> when the construct is unterminated.</returns>
+	private int FindBodyEnd(CloseIndexTable table, int bodyStartIndex)
+	{
+		if (SnippetSyntaxProbe.TryReadTransformHead(snippet, contentStartIndex: bodyStartIndex, endIndex: table.EndIndex, out int regexStartIndex))
+		{
+			int transformCloseIndex = table.At(regexStartIndex).InRegex;
+
+			if (transformCloseIndex >= 0)
+				return transformCloseIndex;
+		}
+
+		return table.At(bodyStartIndex).Plain;
+	}
+
+	/// <summary>Finds where the scan continues after the <c>${</c> at a position, which is past the construct it opens.</summary>
 	/// <param name="table">The table of the range, which already holds the answer of every position after <paramref name="index"/>.</param>
-	/// <param name="index">The position the scan starts at.</param>
-	/// <returns>The index of that close brace, or <c>-1</c> when the scan reaches the end of the range without one.</returns>
-	private int FindEndAt(CloseIndexTable table, int index)
+	/// <param name="index">The index of the <c>$</c>.</param>
+	/// <returns>
+	/// The index the scan continues at, or <c>-1</c> when the construct is unterminated, so nothing after it can close an enclosing one.
+	/// </returns>
+	private int FindContinuation(CloseIndexTable table, int index)
 	{
 		int endIndex = table.EndIndex;
 
+		// A choice nested in the construct is skipped as a unit because its text may
+		// contain '}' that must not count as a close brace.
+		if (SnippetSyntaxProbe.IsChoiceHeadAt(snippet, contentStartIndex: index + 2, endIndex, out int digitEndIndex))
+		{
+			int terminatorIndex = FindChoiceTerminator(startIndex: digitEndIndex + 1, endIndex);
+
+			// An unterminated choice is not a construct boundary: the '$' is plain text and
+			// scanning resumes at the '{', mirroring the expansion path so both agree on
+			// where the enclosing construct ends.
+			return terminatorIndex >= 0 ? terminatorIndex + 2 : index + 1;
+		}
+
+		// A nested construct opens another level; the scan goes on after its close brace.
+		int nestedCloseIndex = FindBodyEnd(table, index + 2);
+
+		return nestedCloseIndex < 0 ? -1 : nestedCloseIndex + 1;
+	}
+
+	/// <summary>
+	/// Finds where the scans that start at a position reach the close brace of their construct, one answer for each part of a construct the scan
+	/// can start in.
+	/// </summary>
+	/// <param name="table">The table of the range, which already holds the answer of every position after <paramref name="index"/>.</param>
+	/// <param name="index">The position the scans start at.</param>
+	private ScanAnswers AnswersAt(CloseIndexTable table, int index)
+	{
+		int endIndex = table.EndIndex;
+
+		int inOptions = SnippetSyntaxProbe.IsOptionCharAt(snippet, index)
+			? table.At(index + 1).InOptions
+			: (snippet[index] == '}' ? index : -1);
+
 		if (SnippetSyntaxProbe.IsEscapeAt(snippet, index, endIndex))
-			return table.CloseIndexAt(index + 2);
+		{
+			ScanAnswers afterEscape = table.At(index + 2);
+			return new(Plain: afterEscape.Plain, InRegex: afterEscape.InRegex, InFormat: afterEscape.InFormat, inOptions);
+		}
 
 		if (SnippetSyntaxProbe.IsBraceOpenAt(snippet, index, endIndex))
 		{
-			// A choice nested in the construct is skipped as a unit because its text may
-			// contain '}' that must not count as a close brace.
-			if (SnippetSyntaxProbe.IsChoiceHeadAt(snippet, contentStartIndex: index + 2, endIndex, out int digitEndIndex))
-			{
-				int terminatorIndex = FindChoiceTerminator(startIndex: digitEndIndex + 1, endIndex);
+			int continuation = FindContinuation(table, index);
 
-				// An unterminated choice is not a construct boundary: the '$' is plain text and
-				// scanning resumes at the '{', mirroring the expansion path so both agree on
-				// where the enclosing construct ends.
-				return table.CloseIndexAt(terminatorIndex >= 0 ? terminatorIndex + 2 : index + 1);
-			}
-
-			// A nested construct opens another level; the scan goes on after its close brace.
-			int nestedCloseIndex = table.CloseIndexAt(index + 2);
-
-			return nestedCloseIndex < 0 ? -1 : table.CloseIndexAt(nestedCloseIndex + 1);
+			return continuation < 0
+				? new(Plain: -1, InRegex: table.At(index + 1).InRegex, InFormat: -1, inOptions)
+				: new(Plain: table.At(continuation).Plain, InRegex: table.At(index + 1).InRegex, InFormat: table.At(continuation).InFormat, inOptions);
 		}
 
-		return snippet[index] == '}' ? index : table.CloseIndexAt(index + 1);
+		ScanAnswers next = table.At(index + 1);
+
+		return snippet[index] switch
+		{
+			'}' => new(Plain: index, InRegex: next.InRegex, InFormat: next.InFormat, inOptions),
+			'/' => new(Plain: next.Plain, InRegex: next.InFormat, InFormat: next.InOptions, inOptions),
+			_ => new(Plain: next.Plain, InRegex: next.InRegex, InFormat: next.InFormat, inOptions),
+		};
 	}
 
 	/// <summary>
@@ -122,24 +181,33 @@ internal sealed class SnippetConstructScanner(string snippet)
 		return -1;
 	}
 
+	/// <summary>The close brace of the scan that starts at a position, by the part of a construct the scan starts in.</summary>
+	/// <param name="Plain">The close brace of a body that is not a transform.</param>
+	/// <param name="InRegex">The close brace of a transform whose scan starts in its regular expression.</param>
+	/// <param name="InFormat">The close brace of a transform whose scan starts in its format.</param>
+	/// <param name="InOptions">
+	/// The close brace of a transform whose scan starts in its options, or <c>-1</c> when they hold another character.
+	/// </param>
+	private readonly record struct ScanAnswers(int Plain, int InRegex, int InFormat, int InOptions);
+
 	/// <summary>
-	/// The close brace of the scan that starts at each position of a range, from the lowest position read so far to the end of the range.
+	/// The answers of the scan that starts at each position of a range, from the lowest position read so far to the end of the range.
 	/// </summary>
 	/// <param name="endIndex">The exclusive end of the range.</param>
 	private sealed class CloseIndexTable(int endIndex)
 	{
 		// The answer of the position endIndex - k is at k, so reading further down the range appends. The end itself starts no construct.
-		private readonly List<int> _closeIndexes = [-1];
+		private readonly List<ScanAnswers> _answers = [new(Plain: -1, InRegex: -1, InFormat: -1, InOptions: -1)];
 
 		internal int EndIndex => endIndex;
 
-		internal int StartIndex => endIndex - _closeIndexes.Count + 1;
+		internal int StartIndex => endIndex - _answers.Count + 1;
 
 		/// <summary>Gets the index of the last <c>}</c> character at or after <see cref="StartIndex"/>, or <c>-1</c> when there is none.</summary>
 		internal int LastCloseBraceIndex { get; set; } = -1;
 
-		internal int CloseIndexAt(int index) => _closeIndexes[endIndex - index];
+		internal ScanAnswers At(int index) => _answers[endIndex - index];
 
-		internal void Add(int closeIndex) => _closeIndexes.Add(closeIndex);
+		internal void Add(ScanAnswers answers) => _answers.Add(answers);
 	}
 }
