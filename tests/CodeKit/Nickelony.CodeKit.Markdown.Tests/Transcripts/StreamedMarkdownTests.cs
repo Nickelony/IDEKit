@@ -211,7 +211,7 @@ public sealed class StreamedMarkdownTests
 	}
 
 	[TestMethod]
-	public void Append_TwoThousandChunks_ScansEachCharacterOnceAndClosesEachParagraphOnce()
+	public void Append_TwoThousandChunks_ClosesEachParagraphOnce_AndExaminesACharacterAFewTimesAtMost()
 	{
 		var markdown = new StreamedMarkdown();
 		int appended = 0;
@@ -224,8 +224,78 @@ public sealed class StreamedMarkdownTests
 			appended += text.Length;
 		}
 
-		Assert.AreEqual(appended, markdown.ScannedCharacterCount);
 		Assert.HasCount(99, markdown.ClosedBlocks);
 		Assert.IsNotNull(markdown.OpenBlock);
+		Assert.IsLessThanOrEqualTo(3L * appended, markdown.InspectedCharacterCount);
+	}
+
+	[TestMethod]
+	[DataRow("para\n\n  ", 20_000)]
+	[DataRow("para\n\n\t", 20_000)]
+	[DataRow("- item\n\n- ", 20_000)]
+	[DataRow("- item\n\n  - ", 20_000)]
+	public void Append_ALongLineThatContinuesTheBlockAfterABlankLine_IsNotClassifiedAgainForEachCharacter(string start, int length)
+	{
+		var markdown = new StreamedMarkdown();
+
+		markdown.Append(start);
+
+		long before = markdown.InspectedCharacterCount;
+
+		for (int index = 0; index < length; index++)
+			markdown.Append("x");
+
+		Assert.IsEmpty(markdown.ClosedBlocks, "The line continues the block, so nothing closed.");
+		Assert.IsLessThanOrEqualTo(2L * length, markdown.InspectedCharacterCount - before);
+	}
+
+	[TestMethod]
+	[DataRow(1)]
+	[DataRow(2)]
+	[DataRow(3)]
+	[DataRow(100)]
+	public void Append_AListThatAParagraphStartingWithDigitsEnds_ClosesTheListAtAnyChunking(int chunkSize)
+	{
+		const string Text = "- one\n- two\n\n12 apples are left\n\n1. next\n\n10) tenth\n\n1234567890 is no list item\n";
+
+		StreamedMarkdown whole = Stream(Text, chunkSize: Text.Length);
+		StreamedMarkdown chunked = Stream(Text, chunkSize);
+
+		whole.Complete();
+		chunked.Complete();
+
+		Assert.AreSequenceEqual([.. whole.ClosedBlocks], [.. chunked.ClosedBlocks]);
+
+		Assert.AreSequenceEqual(
+			[
+				new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, "- one\n- two"),
+				new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, "12 apples are left"),
+				new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, "1. next\n\n10) tenth"),
+				new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, "1234567890 is no list item"),
+			],
+
+			[.. chunked.ClosedBlocks]
+		);
+	}
+
+	[TestMethod]
+	public void OpenBlock_ReadTwiceWithoutAChunkBetween_IsTheSameBlock_AndAChunkChangesIt()
+	{
+		var markdown = new StreamedMarkdown();
+
+		markdown.Append("```cs\nvar x = 1;\n");
+
+		StreamedMarkdownBlock? first = markdown.OpenBlock;
+
+		Assert.AreSame(first, markdown.OpenBlock);
+
+		markdown.Append("var y = 2;");
+
+		Assert.AreNotSame(first, markdown.OpenBlock);
+		Assert.AreEqual("var x = 1;\nvar y = 2;", markdown.OpenBlock!.Text);
+
+		markdown.Complete();
+
+		Assert.IsNull(markdown.OpenBlock);
 	}
 }

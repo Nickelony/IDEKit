@@ -530,6 +530,19 @@ Done when the Avalonia binding shows a completion tooltip through the members ab
 renders as the built element in it, and the opt-in single-owner mode leaves `Description` unchanged for a
 host that does not select it.
 
+### EDITOR-160 - Stream a long open code block without building it again each turn
+**P4 · perf · measurement-gated**
+
+`ChatMessageElement` removes the element of the open block and builds a new one whenever the block changed. A fenced block that
+never closes, such as a long generated file or an answer that forgets the closing fence, builds a monospace `TextBlock` with the
+whole code once per dispatcher turn, and `StreamedMarkdown.OpenBlock` copies the whole block once per change, so the cost of a
+turn grows with the block. A scripted stream of 20,000 lines in one open fence spent 3.9 s copying the block before any layout.
+The shapes are to append the new lines to the element that exists, or to show a capped tail while the block is open, because the
+closed block shows the whole code.
+
+Done when a stream of an unclosed fence costs the view time linear in its length, covered by a test that counts the characters
+the view hands to the layout, and a cap on the shown tail is an option whose default shows all the code.
+
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### INTEL-7 - Collection snapshot allocation policy

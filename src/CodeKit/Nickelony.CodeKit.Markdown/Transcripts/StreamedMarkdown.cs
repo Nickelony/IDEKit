@@ -11,8 +11,9 @@ namespace Nickelony.CodeKit.Markdown.Transcripts;
 /// </para>
 /// <para>
 /// A line that is indented by two spaces or a tab continues the block before it even after a blank line, and so does a list item after a blank
-/// line in a block that is a list, so a loose list and the continuation of an item stay in one block. Appending the same text in any chunking gives
-/// the same blocks, and every character is scanned once, so the cost of a chunk follows its length and not the length of the text.
+/// line in a block that is a list, so a loose list and the continuation of an item stay in one block. Appending the same text in any chunking
+/// gives the same blocks, and a line is classified once it is decided, so the cost of <see cref="Append"/> follows the length of the chunk
+/// and not the length of the text or of the line.
 /// </para>
 /// <para>
 /// The text is not validated as Markdown: an unterminated code fence keeps the rest of the text as code until <see cref="Complete"/>.
@@ -34,42 +35,42 @@ public sealed class StreamedMarkdown
 	private string? _language;
 	private bool _isComplete;
 
+	// Whether the answer for the line that is still arriving cannot change anymore.
+	private bool _isPartialLineDecided;
+
+	private StreamedMarkdownBlock? _openBlock;
+	private bool _isOpenBlockCurrent;
+
 	/// <summary>The blocks that ended, in order. A closed block never changes after it joined this list.</summary>
 	public IReadOnlyList<StreamedMarkdownBlock> ClosedBlocks => _closed;
 
 	/// <summary>The block that grows with the next chunk, or <see langword="null"/> when no text has arrived since the last block closed.</summary>
+	/// <remarks>
+	/// Reading the block copies its text, so a read costs the length of the open block. The copy is kept until the next chunk,
+	/// which makes every further read of an unchanged block free.
+	/// </remarks>
 	public StreamedMarkdownBlock? OpenBlock
 	{
 		get
 		{
-			if (_state == BlockKind.Code)
+			if (!_isOpenBlockCurrent)
 			{
-				string code = _lines.ToString();
-
-				code = _partialLine.Length == 0 ? code.TrimEnd('\n') : code + _partialLine;
-
-				return new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Code, code, _language);
+				_openBlock = BuildOpenBlock();
+				_isOpenBlockCurrent = true;
 			}
 
-			if (_state == BlockKind.Text)
-			{
-				string text = _lines.ToString().TrimEnd('\n');
-
-				if (_partialLine.Length > 0)
-					text += new string('\n', _heldBlankLines + 1) + _partialLine;
-
-				return new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, text);
-			}
-
-			return _partialLine.Length == 0 ? null : new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, _partialLine.ToString());
+			return _openBlock;
 		}
 	}
 
 	/// <summary>Whether <see cref="Complete"/> ended the text.</summary>
 	public bool IsComplete => _isComplete;
 
-	/// <summary>The number of characters the splitter has looked at, which grows by one for each appended character.</summary>
-	internal long ScannedCharacterCount { get; private set; }
+	/// <summary>
+	/// The number of characters the splitter has examined: each appended character once, and every character a classification or a finished line
+	/// looks at again.
+	/// </summary>
+	internal long InspectedCharacterCount { get; private set; }
 
 	/// <summary>Adds the next chunk of the text.</summary>
 	/// <param name="chunk">The chunk, which may end anywhere, even between the two characters of a line terminator.</param>
@@ -82,9 +83,11 @@ public sealed class StreamedMarkdown
 		if (_isComplete)
 			throw new InvalidOperationException("The text is complete, so it takes no more chunks.");
 
+		_isOpenBlockCurrent = false;
+
 		foreach (char character in chunk)
 		{
-			ScannedCharacterCount++;
+			InspectedCharacterCount++;
 
 			if (character == '\r')
 				continue;
@@ -94,9 +97,9 @@ public sealed class StreamedMarkdown
 				_partialLine.Append(character);
 
 				// The first characters of the line after a blank line say whether it starts a new block, so the block before it closes now
-				// and not when the line ends, which for a paragraph is when the paragraph ends.
-				if (_state == BlockKind.Text && _heldBlankLines > 0 && !char.IsWhiteSpace(character) && ClassifyPartialLineKind() == PartialLineKind.StartsBlock)
-					CloseText();
+				// and not when the line ends, which for a paragraph is when the paragraph ends. A line that is decided stays decided as it grows.
+				if (_state == BlockKind.Text && _heldBlankLines > 0 && !_isPartialLineDecided && !char.IsWhiteSpace(character))
+					DecidePartialLine();
 
 				continue;
 			}
@@ -104,6 +107,8 @@ public sealed class StreamedMarkdown
 			string line = _partialLine.ToString();
 
 			_partialLine.Clear();
+			_isPartialLineDecided = false;
+
 			ProcessLine(line);
 		}
 	}
@@ -117,11 +122,15 @@ public sealed class StreamedMarkdown
 		if (_isComplete)
 			return;
 
+		_isOpenBlockCurrent = false;
+
 		if (_partialLine.Length > 0)
 		{
 			string line = _partialLine.ToString();
 
 			_partialLine.Clear();
+			_isPartialLineDecided = false;
+
 			ProcessLine(line);
 		}
 
@@ -216,6 +225,8 @@ public sealed class StreamedMarkdown
 
 	private void ProcessLine(string line)
 	{
+		InspectedCharacterCount += line.Length;
+
 		if (_state == BlockKind.Code)
 		{
 			if (IsClosingFence(line, _fenceCharacter, _fenceLength))
@@ -259,9 +270,47 @@ public sealed class StreamedMarkdown
 		_heldBlankLines = 0;
 	}
 
+	private StreamedMarkdownBlock? BuildOpenBlock()
+	{
+		if (_state == BlockKind.Code)
+		{
+			string code = _lines.ToString();
+
+			code = _partialLine.Length == 0 ? code.TrimEnd('\n') : code + _partialLine;
+
+			return new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Code, code, _language);
+		}
+
+		if (_state == BlockKind.Text)
+		{
+			string text = _lines.ToString().TrimEnd('\n');
+
+			if (_partialLine.Length > 0)
+				text += new string('\n', _heldBlankLines + 1) + _partialLine;
+
+			return new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, text);
+		}
+
+		return _partialLine.Length == 0 ? null : new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, _partialLine.ToString());
+	}
+
+	// Closes the text block when the line so far starts a new block. A line that continues the block, or starts another, is decided for good,
+	// because more characters change neither answer. Only a prefix of a list marker stays undecided, and that is a dozen characters at most.
+	private void DecidePartialLine()
+	{
+		PartialLineKind kind = ClassifyPartialLineKind();
+
+		if (kind == PartialLineKind.StartsBlock)
+			CloseText();
+
+		_isPartialLineDecided = kind != PartialLineKind.Undecided;
+	}
+
 	private PartialLineKind ClassifyPartialLineKind()
 	{
 		string line = _partialLine.ToString();
+
+		InspectedCharacterCount += line.Length;
 
 		if (ContinuesBlock(line))
 			return PartialLineKind.Continues;
