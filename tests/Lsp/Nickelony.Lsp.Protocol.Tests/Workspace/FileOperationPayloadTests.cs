@@ -34,6 +34,25 @@ public sealed class FileOperationPayloadTests
 	}
 
 	[TestMethod]
+	public void FileOperationsCapability_AMalformedFilter_IsLeftOutAndTheRestOfTheCapabilitiesStay()
+	{
+		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>(
+			"""
+			{ "textDocumentSync": 2, "workspace": { "fileOperations": { "didRename": { "filters": [
+			  { "pattern": { "glob": "**/*.lua", "matches": 1 } },
+			  null,
+			  { "pattern": { "glob": "**/*.md" } }
+			] } } } }
+			"""
+		);
+
+		FileOperationFilterPayload filter = Assert.ContainsSingle(capabilities.Workspace!.FileOperations!.DidRename!.Value.Filters!);
+
+		Assert.AreEqual("**/*.md", filter.Pattern.Glob);
+		Assert.IsNotNull(capabilities.TextDocumentSync);
+	}
+
+	[TestMethod]
 	public void CreateFilesParams_WritesTheFilesWithTheirUris()
 	{
 		string json = JsonSerializer.Serialize(new CreateFilesParams([new FileCreatePayload("file:///a.lua")]), LspSerialization.ForPayloads());
