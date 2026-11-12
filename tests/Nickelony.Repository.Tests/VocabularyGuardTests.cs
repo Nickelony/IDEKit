@@ -51,8 +51,7 @@ public sealed class VocabularyGuardTests
 				"Value"
 			),
 
-			.. Nouns("The caller or the callee of an item of a call hierarchy, named as the LSP's call hierarchy names a call.", "Call"),
-			.. Nouns("The structure a view of a hierarchy binds to, which loads the levels of the call or type hierarchy one at a time.", "Tree"),
+			.. Nouns("The caller or the callee of an item of a call hierarchy, named as the LSP's call hierarchy names a call, and a request of the assistant of a chat to run a tool.", "Call"),
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
 
 			.. Nouns(
@@ -72,8 +71,7 @@ public sealed class VocabularyGuardTests
 			.. Nouns("The part of an operating system that a file association is written for, which the package selects by the platform the host runs on.", "Platform"),
 
 			.. Nouns(
-				"The parts of a chat transcript, named as a conversation with an assistant is: the conversation, who wrote a message, a request of the assistant to run a tool, and the Markdown text that streams into the answer.",
-				"Call",
+				"The parts of a chat transcript, named as a conversation with an assistant is: the conversation, who wrote a message, and the Markdown text that streams into the answer.",
 				"Markdown",
 				"Role",
 				"Transcript"
@@ -100,7 +98,7 @@ public sealed class VocabularyGuardTests
 			.. Nouns("What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.", "Recorder"),
 
 			.. Nouns(
-				"The parts of a tree list that no table word names: the flags of what a drop does, the history of operations to undo, the place of the pointer over the rows, the hub that holds a drag for the trees that share it, and the trees of rows and of sizes that the names state.",
+				"The parts of a tree list that no table word names: the flags of what a drop does, the history of operations to undo, the place of the pointer over the rows, the hub that holds a drag for the trees that share it, the trees of rows and of sizes that the names state, and the structure a hierarchy view binds to, which loads the levels of a call or type hierarchy one at a time.",
 				"Effects",
 				"History",
 				"Hit",
