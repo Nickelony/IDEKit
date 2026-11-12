@@ -78,6 +78,43 @@ public sealed class SemanticTokensControllerFactoryTests
 	}
 
 	[TestMethod]
+	public void Dispose_ADeliveryThatWasQueuedBeforeIt_ColorsNothingAfterwards()
+	{
+		TextEditor editor = TestHost.CreateEditor("local value = 1");
+		SemanticToken[] tokens = [new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)];
+
+		var source = new RecordingSource { Current = tokens };
+
+		// The first delivery is queued on the dispatcher when the controller is created.
+		SemanticTokensController controller = Create(editor, source);
+
+		controller.Dispose();
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		// A set that nothing applied is not a repeat.
+		Assert.IsTrue(controller.Colorizer.ApplyTokens(tokens));
+	}
+
+	[TestMethod]
+	public void Dispose_OnAnotherThread_ThrowsAndLeavesTheControllerToBeDisposedOnTheTextAreasThread()
+	{
+		TextEditor editor = TestHost.CreateEditor("local value = 1");
+		var source = new RecordingSource();
+		SemanticTokensController controller = Create(editor, source);
+
+		Assert.IsInstanceOfType<InvalidOperationException>(TestThreads.CaptureFailure(controller.Dispose));
+
+		// The refused call changed nothing, so the call on the right thread still retires the controller.
+		Assert.IsTrue(editor.TextArea.TextView.LineTransformers.Contains(controller.Colorizer));
+		Assert.AreEqual(1, source.HandlerCount);
+
+		controller.Dispose();
+
+		Assert.IsFalse(editor.TextArea.TextView.LineTransformers.Contains(controller.Colorizer));
+		Assert.AreEqual(0, source.HandlerCount);
+	}
+
+	[TestMethod]
 	public void DocumentSwap_RetiresTheController()
 	{
 		TextEditor editor = TestHost.CreateEditor("local value = 1");

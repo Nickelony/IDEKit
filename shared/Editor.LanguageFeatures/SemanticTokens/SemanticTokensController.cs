@@ -54,6 +54,7 @@ public sealed partial class SemanticTokensController : IDisposable
 	private static partial void LogRangeRequestFailed(ILogger logger, Exception? exception);
 
 	private readonly TextArea _textArea;
+	private readonly UiDispatcher _dispatcher;
 	private readonly SemanticTokensControllerOptions _options;
 	private readonly ILogger _logger;
 	private readonly DispatcherDebouncer? _rangeDebouncer;
@@ -81,7 +82,7 @@ public sealed partial class SemanticTokensController : IDisposable
 		_options = options;
 		_logger = logger ?? NullLogger.Instance;
 
-		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
+		_dispatcher = UiDispatcher.From(textArea.Dispatcher);
 
 		Colorizer = new SemanticTokensColorizer(textArea.TextView, styleResolver);
 
@@ -90,7 +91,7 @@ public sealed partial class SemanticTokensController : IDisposable
 
 		if (options.RequestRangeAsync is not null)
 		{
-			_rangeDebouncer = new DispatcherDebouncer(options.RangeSettleDelay, dispatcher);
+			_rangeDebouncer = new DispatcherDebouncer(options.RangeSettleDelay, _dispatcher);
 
 			textArea.TextView.VisualLinesChanged += HandleViewChanged;
 			Attach(textArea.Document);
@@ -99,7 +100,7 @@ public sealed partial class SemanticTokensController : IDisposable
 		try
 		{
 			// The first delivery colors the tokens that the source published before this editor opened the document.
-			_subscription = source.Subscribe(documentUri, dispatcher, onChanged: HandleDelivered, documentUriComparer);
+			_subscription = source.Subscribe(documentUri, dispatcher: _dispatcher, onChanged: HandleDelivered, documentUriComparer);
 		}
 		catch
 		{
@@ -215,6 +216,9 @@ public sealed partial class SemanticTokensController : IDisposable
 	{
 		if (_isRetired)
 			return;
+
+		// A call from another thread is refused before it changes anything, so the controller can still retire on the right thread.
+		_dispatcher.VerifyAccess();
 
 		_isRetired = true;
 
