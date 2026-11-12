@@ -43,10 +43,10 @@ public readonly record struct InitializeParams(
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public TraceValue? Trace { get; init; }
 
-	/// <summary>The members of the request that no property names, keyed by their wire name, or <see langword="null"/> to send none.</summary>
+	/// <summary>The members of the request that no property names, keyed by wire name, or <see langword="null"/> to send none.</summary>
 	/// <remarks>
-	/// Each entry is written beside the modeled members, so a key that names a modeled member would repeat it: a host sets that member through
-	/// its property.
+	/// Each entry is written beside the modeled members, so a key that names a modeled member would repeat it. A host sets that member
+	/// through its property.
 	/// </remarks>
 	[JsonExtensionData]
 	public IDictionary<string, JsonElement>? ExtensionData { get; init; }

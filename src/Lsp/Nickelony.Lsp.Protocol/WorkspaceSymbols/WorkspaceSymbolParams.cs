@@ -5,8 +5,8 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>The parameters of a <c>workspace/symbol</c> request.</summary>
 /// <param name="Query">The text the server filters the symbols by; the matching rule is the server's own.</param>
 /// <remarks>
-/// A server that streams under <see cref="PartialResultToken"/> answers the request with an empty list, and a server that ignores the token
-/// answers the whole list.
+/// A server that streams under <see cref="PartialResultToken"/> answers the request with an empty list, and a server that ignores the token answers
+/// the whole list.
 /// </remarks>
 public readonly record struct WorkspaceSymbolParams([property: JsonPropertyName("query")] string Query)
 {
