@@ -40,6 +40,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// A replacement is one edit batch, so it is one undo step and anchors in the document move per match.
 /// </para>
 /// <para>
+/// While the bar is open with a query typed, a burst of edits reads the whole text and evaluates the query over it once, at background priority,
+/// so the cost grows with the document: a text of tens of millions of characters pays a copy of it and several milliseconds of matching
+/// after each burst. Close the bar to stop that cost.
+/// </para>
+/// <para>
 /// The bar paints with its <c>Background</c>, <c>BorderBrush</c> and <see cref="Foreground"/>, which an <c>EditorVisualPalette</c> sets in one call.
 /// The call members run on the thread that owns the editor.
 /// </para>
@@ -440,7 +445,10 @@ public partial class FindBar
 
 			if (_isOpen)
 			{
-				SyncText();
+				// With no query there is nothing to match, so the text is read when a query or a move needs it.
+				if (_controller.Query.Text.Length > 0)
+					SyncText();
+
 				_controller.UpdateSelection(ReadSelection());
 			}
 		});

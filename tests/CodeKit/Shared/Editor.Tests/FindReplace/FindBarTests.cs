@@ -178,6 +178,26 @@ public sealed class FindBarTests
 	}
 
 	[TestMethod]
+	public void TextChange_WithNoQueryTyped_ReadsNoTextUntilAQueryNeedsIt()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("abc");
+		using HostWindow _ = hostWindow;
+
+		var bar = new FindBar(editor);
+
+		bar.Open(showReplace: false);
+		editor.Document.Insert(3, "d");
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+
+		Assert.AreEqual("abc", bar.Controller.Text, "With nothing to find, an edit does not copy the text of the document.");
+
+		bar.Query = new FindQuery("d");
+
+		Assert.AreEqual("abcd", bar.Controller.Text);
+		Assert.HasCount(1, bar.Controller.Matches);
+	}
+
+	[TestMethod]
 	public void ReplaceAll_ReplacesEveryMatchInOneUndoStepAndKeepsAnAnchor()
 	{
 		(TextEditor editor, FindBar bar, HostWindow hostWindow) = Show("a x a x\nend", "a");
