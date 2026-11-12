@@ -212,7 +212,7 @@ internal static class WorkspaceEditParser
 		{
 			if (step.IsResourceOperation)
 			{
-				if (step.ToTypedChange() is not { } typed || ToOperation(typed, authority) is not { } operation)
+				if (ToOperation(step, authority) is not { } operation)
 				{
 					logger?.LogWarning(
 						"Ignoring workspace edit because a file operation lacks a member or names a target that is not a local file (kind: '{Kind}', uri: '{Uri}', oldUri: '{OldUri}', newUri: '{NewUri}').",
@@ -253,20 +253,21 @@ internal static class WorkspaceEditParser
 		return changes.Count == 0 ? null : new WorkspaceEdit(changes);
 	}
 
-	// An option the server left out is false.
-	private static ResourceOperation? ToOperation(WorkspaceChangePayload change, FileUriAuthorityPolicy authority)
+	// An option the server left out is false. An entry that lacks a member of its operation, or names a target that is no local file, has no operation.
+	private static ResourceOperation? ToOperation(WorkspaceDocumentChangePayload change, FileUriAuthorityPolicy authority)
 	{
-		switch (change)
+		WorkspaceResourceOperationOptionsPayload? options = change.Options;
+
+		switch (change.Kind)
 		{
-			case CreateFilePayload create when TryReadFile(create.Uri, authority, out DocumentUri? target):
-				return new CreateFile(target) { Overwrite = create.Options?.Overwrite == true, IgnoreIfExists = create.Options?.IgnoreIfExists == true };
+			case "create" when TryReadFile(change.Uri, authority, out DocumentUri? target):
+				return new CreateFile(target) { Overwrite = options?.Overwrite == true, IgnoreIfExists = options?.IgnoreIfExists == true };
 
-			case RenameFilePayload rename
-				when TryReadFile(rename.OldUri, authority, out DocumentUri? source) && TryReadFile(rename.NewUri, authority, out DocumentUri? destination):
-				return new RenameFile(source, destination) { Overwrite = rename.Options?.Overwrite == true, IgnoreIfExists = rename.Options?.IgnoreIfExists == true };
+			case "rename" when TryReadFile(change.OldUri, authority, out DocumentUri? source) && TryReadFile(change.NewUri, authority, out DocumentUri? destination):
+				return new RenameFile(source, destination) { Overwrite = options?.Overwrite == true, IgnoreIfExists = options?.IgnoreIfExists == true };
 
-			case DeleteFilePayload delete when TryReadFile(delete.Uri, authority, out DocumentUri? doomed):
-				return new DeleteFile(doomed) { Recursive = delete.Options?.Recursive == true, IgnoreIfNotExists = delete.Options?.IgnoreIfNotExists == true };
+			case "delete" when TryReadFile(change.Uri, authority, out DocumentUri? doomed):
+				return new DeleteFile(doomed) { Recursive = options?.Recursive == true, IgnoreIfNotExists = options?.IgnoreIfNotExists == true };
 
 			default:
 				return null;

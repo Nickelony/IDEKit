@@ -527,6 +527,22 @@ public sealed class WorkspaceEditParserTests
 	}
 
 	[TestMethod]
+	[DataRow("create")]
+	[DataRow("delete")]
+	public void Parse_AHostThatAppliesResourceOperations_FailsClosedForACreateOrDeleteWithoutATarget(string kind)
+	{
+		var response = new WorkspaceEditPayload(changes: null, documentChanges: [CreateOperation(kind)]);
+		Assert.IsNull(ParseAllowingOperations(response));
+	}
+
+	[TestMethod]
+	public void Parse_AHostThatAppliesResourceOperations_FailsClosedForAnEntryOfAnUnknownKind()
+	{
+		var response = new WorkspaceEditPayload(changes: null, documentChanges: [CreateOperation("copy", uri: CreateTarget("target.lua").Uri)]);
+		Assert.IsNull(ParseAllowingOperations(response));
+	}
+
+	[TestMethod]
 	public void Parse_AHostThatAppliesResourceOperations_FailsClosedForATextEntryOnAnUnresolvableUri()
 	{
 		(string createdUri, _) = CreateTarget("created-before.lua");

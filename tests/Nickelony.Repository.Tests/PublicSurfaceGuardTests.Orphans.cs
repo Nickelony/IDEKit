@@ -888,7 +888,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Provider: DocumentRequest", "scenario: A language package sends a request that only its server defines, about one document, through the provider (ProviderAuthoring)."),
 		("Lsp.Provider: RequestedDocument", "scenario: A language package reads the document and the line map in the delegates of a request that only its server defines (ProviderAuthoring)."),
 		("Lsp.Protocol: CodeActionTriggerKind","wire: A host sets the trigger kind of the code-action context that it sends."),
-		("Lsp.Protocol: TextDocumentEditPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: CodeDescriptionPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: CompletionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: DiagnosticRelatedInformationPayload", "wire: A host reads the wire record through a Client event or a request result."),
