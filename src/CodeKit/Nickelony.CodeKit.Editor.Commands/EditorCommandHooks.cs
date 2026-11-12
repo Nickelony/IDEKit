@@ -24,7 +24,14 @@ public sealed class EditorCommandHooks
 	/// that runs an editor command by id.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// The host decides which ids an agent may run, because the callback is the only way the command reaches an editor action.
+	/// </para>
+	/// <para>
+	/// A run that the callback starts is nested in the run of <c>editor.runCommand</c>. The approval of the agent bridge covers that one command
+	/// and neither asks about the id it names nor keeps the turn of the actions for it, so the callback answers <see langword="false"/> for every id
+	/// that the person has not accepted with that approval, such as one that closes, reverts or deletes.
+	/// </para>
 	/// </remarks>
 	public Func<string, CancellationToken, Task<bool>>? RunEditorCommandAsync { get; init; }
 

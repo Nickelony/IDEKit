@@ -23,12 +23,35 @@ namespace Nickelony.Samples;
 /// <remarks>
 /// The service follows the open tabs: each document is the pane that shows it, the active pane
 /// when a split shows the document twice, and the diagnostics are the ones the language session of that pane shows. The editor commands refuse a path
-/// outside the open folder, and the command that runs an editor command by id reaches the action commands of the window. The diagnostics of a file
+/// outside the open folder, and the command that runs an editor command by id reaches only the editing commands of a fixed list, because its run is
+/// outside the approval of the bridge. The diagnostics of a file
 /// that no tab shows are the ones the running language servers hold, and the version of the diagnostics of a tab is the version of the document store
 /// when the controller last delivered them.
 /// </remarks>
 internal sealed class SampleEditorContext : IDisposable
 {
+	// The person approves "Run editor command" once, and the run of the id it names starts inside that run, outside the approval of the bridge.
+	// The ids are therefore a fixed list of commands that reshape the text of a document or move its selection, each as one undo step, so what
+	// the approval allows is something the person can undo. No command of the list closes, saves, reverts, deletes or replaces across files.
+	private static readonly HashSet<string> s_runnableByAgents =
+	[
+		SampleCommandIds.Format,
+		SampleCommandIds.FormatSelection,
+		SampleCommandIds.ToggleComment,
+		SampleCommandIds.ToggleBlockComment,
+		SampleCommandIds.TrimWhitespace,
+		SampleCommandIds.ExpandSelection,
+		SampleCommandIds.ShrinkSelection,
+		SampleCommandIds.DuplicateLinesUp,
+		SampleCommandIds.DuplicateLinesDown,
+		SampleCommandIds.MoveLinesUp,
+		SampleCommandIds.MoveLinesDown,
+		SampleCommandIds.JoinLines,
+		SampleCommandIds.ConvertIndentationToSpaces,
+		SampleCommandIds.ConvertIndentationToTabs,
+		SampleCommandIds.ReindentSpaces,
+	];
+
 	private readonly SampleTabs _tabs;
 	private readonly SampleDocuments _documents;
 	private readonly SampleServerSet _servers;
@@ -69,6 +92,9 @@ internal sealed class SampleEditorContext : IDisposable
 
 	/// <summary>The runner that runs the editor command of an id, which the command set sets once the runner exists.</summary>
 	internal CommandRunner? Runner { get; set; }
+
+	/// <summary>The ids that <c>editor.runCommand</c> runs, which the approval of that one command covers.</summary>
+	internal static IReadOnlyCollection<string> RunnableByAgents => s_runnableByAgents;
 
 	internal IReadOnlyList<CommandDescriptor> CreateCommands()
 	{
@@ -128,15 +154,11 @@ internal sealed class SampleEditorContext : IDisposable
 		}
 	}
 
-	// An agent runs the action commands of the window by id, never one that needs a person or one that the bridge keeps from agents.
 	private async Task<bool> RunEditorCommandAsync(string id, CancellationToken cancellationToken)
 	{
 		CommandRunner runner = Runner ?? throw new CommandUnavailableException("The commands are not ready yet.");
 
-		if (!runner.Catalog.TryGetDescriptor(id, out CommandDescriptor? descriptor) || descriptor.Kind != CommandKind.Action || descriptor.IsPreset)
-			return false;
-
-		if (!SampleAgentBridge.IsExposedToAgents(descriptor) || id.StartsWith("editor.", StringComparison.Ordinal))
+		if (!s_runnableByAgents.Contains(id) || !runner.Catalog.TryGetDescriptor(id, out CommandDescriptor? descriptor) || descriptor.Kind != CommandKind.Action)
 			return false;
 
 		CommandRunResult result = await runner.RunAsync(new CommandRunRequest(id), cancellationToken);

@@ -249,6 +249,76 @@ public sealed class SampleEditorCommandTests
 		);
 	}
 
+	[TestMethod]
+	public async Task RunCommand_AnActionThatDestroysTheWorkOfThePerson_IsRefusedAndLeavesTheTabAndItsText()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "local unsaved = 1\nprint(unsaved)\n";
+				workbench.Tabs.ActivePane = pane;
+
+				string[] guarded =
+				[
+					SampleCommandIds.Revert,
+					SampleCommandIds.CloseTab,
+					SampleCommandIds.Save,
+					SampleCommandIds.SaveAll,
+					SampleCommandIds.DeleteLines,
+					SampleCommandIds.ReplaceAll,
+					SampleCommandIds.ReplaceInFiles,
+					SampleCommandIds.AcceptOutsideChanges,
+					SampleCommandIds.RejectOutsideChanges,
+					SampleCommandIds.Undo,
+				];
+
+				foreach (string id in guarded)
+				{
+					CommandRunResult refused = await RunAsync(workbench, "editor.runCommand", Json(new { id }));
+
+					Assert.AreEqual(CommandRunOutcome.InvalidArguments, refused.Outcome, id);
+					StringAssert.Contains(refused.Message, $"No editor command has the id '{id}'");
+				}
+
+				Assert.AreEqual("local unsaved = 1\nprint(unsaved)\n", pane.Editor.Text.Replace("\r\n", "\n", StringComparison.Ordinal));
+				Assert.IsTrue(pane.View.IsDirty);
+				Assert.Contains(pane, workbench.Tabs.Panes);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_EveryIdOfTheFixedList_IsAnActionTheBridgeExposesAndNoEditorCommand()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				Assert.IsNotEmpty(SampleEditorContext.RunnableByAgents);
+
+				foreach (string id in SampleEditorContext.RunnableByAgents)
+				{
+					Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(id, out CommandDescriptor? descriptor), id);
+					Assert.AreEqual(CommandKind.Action, descriptor.Kind, id);
+					Assert.IsFalse(descriptor.IsPreset, id);
+					Assert.IsTrue(SampleAgentBridge.IsExposedToAgents(descriptor), id);
+					Assert.IsFalse(id.StartsWith("editor.", StringComparison.Ordinal), id);
+				}
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
 	private static async Task WaitForTrailingWhitespaceAsync(SamplePane pane)
 	{
 		await SampleTestHost.WaitUntilAsync(

@@ -815,6 +815,11 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
   against the first folder and tested like `src/a.cs`. A document of a listed scheme is no file, so the folders
   cannot bound it, and the host accepts it in `OpenDocumentAsync`.
 - **The handlers touch the editors**, so the runner needs a dispatcher of the thread that owns them.
+- **`editor.runCommand` runs outside the approval.** The bridge asks the person about `editor.runCommand` and not about
+  the id it names, and the nested run is not a call of the bridge, so it neither asks nor waits for the turn of the
+  actions. `RunEditorCommandAsync` answers `false` for every id that the approval of that one command should not
+  cover: the sample lists the editing commands that the person can undo and refuses the ones that close, revert,
+  save or delete.
 - **A command exists only when the host gives its hook**, so a host offers what its editor can answer. A hook that
   needs the text of a document throws from `CreateCommands` when `ReadTextAsync` is missing: the symbol provider and
   the review both work on the text.
@@ -915,7 +920,9 @@ of the samples does, and take an optional version so an edit fails when the docu
 - **What asks first.** With `ApproveAsync` set, a person answers for each command before the agent runs it for the first
   time in a session, and the answer to a refusal or a missing answer is never remembered
   ([Ask the person first](#ask-the-person-first)). The approval names a command and not a call, so it does not limit the
-  arguments, and a client name is a claim: an approval is as good as the dialog's text and the person reading it.
+  arguments, and a client name is a claim: an approval is as good as the dialog's text and the person reading it. A
+  command whose handler runs other commands through the runner, such as `editor.runCommand`, carries the approval to
+  each of them, so its handler limits the commands it runs ([the editor commands](#the-editor-commands)).
 - **What stops the rest.** The bridge does not exist until `Start`. It opens no TCP port, so a web page or a remote
   machine cannot reach it. The pipe refuses other users, and on Windows an elevated host and an
   unelevated client of the same user do not reach each other. The bridge refuses interactive commands and presets.
