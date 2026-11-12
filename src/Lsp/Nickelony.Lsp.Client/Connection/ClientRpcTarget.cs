@@ -79,14 +79,16 @@ internal sealed class ClientRpcTarget
 	}
 
 	/// <summary>Returns the workspace folders advertised to the language server.</summary>
-	/// <returns>The current workspace folder array.</returns>
+	/// <returns>
+	/// The current workspace folder array, or <see langword="null"/> for a session without workspace folders, as <c>initialize</c> states it.
+	/// </returns>
 	[JsonRpcMethod(LspMethodNames.WorkspaceFolders)]
-	public WorkspaceFolder[] WorkspaceFolders()
+	public WorkspaceFolder[]? WorkspaceFolders()
 	{
 		if (!_canAcceptServerMessagesForGeneration(_connectionGeneration))
 			return [];
 
-		return [.. _roots.Folders];
+		return _roots.Folders.Count > 0 ? [.. _roots.Folders] : null;
 	}
 
 	/// <summary>Acknowledges a semantic tokens refresh request and notifies the owner.</summary>

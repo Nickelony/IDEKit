@@ -309,8 +309,8 @@ public sealed class ConnectionSessionFactoryTests
 	{
 		var host = new ClientCollaboratorTestHost(canAcceptServerMessagesForGeneration: static generation => generation == 5);
 
-		Assert.HasCount(1, host.SessionFactory.CreateRpcTarget(5).WorkspaceFolders());
-		Assert.IsEmpty(host.SessionFactory.CreateRpcTarget(4).WorkspaceFolders());
+		Assert.HasCount(1, host.SessionFactory.CreateRpcTarget(5).WorkspaceFolders()!);
+		Assert.IsEmpty(host.SessionFactory.CreateRpcTarget(4).WorkspaceFolders()!);
 	}
 
 	[TestMethod]

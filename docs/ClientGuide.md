@@ -483,7 +483,7 @@ A malformed protocol payload follows a per-feature tolerance policy:
   is advertised through `workspace/workspaceFolders`, with the first as the primary `rootUri`. A host that never calls
   the [folder members](#workspace-folders) keeps that list for the life of the client.
 - **An empty list models a folderless session.** The list is valid, and `rootUri` and `workspaceFolders` are sent
-  as `null`.
+  as `null`. The client answers a `workspace/workspaceFolders` request of such a session with `null` as well.
 - **Positions are UTF-16 code units.** The client advertises `general.positionEncodings: ["utf-16"]` and fails
   the startup when a server selects another encoding.
 - **Text-document synchronization is required by default.** `RequireTextDocumentSynchronization` rejects servers

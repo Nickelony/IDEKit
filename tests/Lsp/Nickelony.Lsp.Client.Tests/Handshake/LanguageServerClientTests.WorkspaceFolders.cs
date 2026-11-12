@@ -125,13 +125,20 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
+	public async Task WorkspaceFolders_OfAFolderlessSession_AnswersNullAsInitializeStatesIt()
+	{
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootDirectoryPaths: []).ConfigureAwait(false);
+		Assert.IsNull(scripted.Session.RpcTarget!.WorkspaceFolders());
+	}
+
+	[TestMethod]
 	public async Task AddWorkspaceFolderAsync_AnswersTheServersWorkspaceFoldersRequestWithTheCurrentFolders()
 	{
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootDirectoryPaths: [TestPaths.Root]).ConfigureAwait(false);
 
 		await scripted.Client.AddWorkspaceFolderAsync(FolderPath("second"), CancellationToken.None).ConfigureAwait(false);
 
-		WorkspaceFolder[] answered = scripted.Session.RpcTarget!.WorkspaceFolders();
+		WorkspaceFolder[] answered = scripted.Session.RpcTarget!.WorkspaceFolders()!;
 
 		Assert.AreSequenceEqual([FileUriConversion.FromPath(TestPaths.Root), FileUriConversion.FromPath(FolderPath("second"))], [.. answered.Select(static folder => folder.Uri)]);
 	}

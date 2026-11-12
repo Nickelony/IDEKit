@@ -140,7 +140,7 @@ public sealed partial class LanguageServerClientTests
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
-		WorkspaceFolder[] workspaceFolders = rpcTarget.WorkspaceFolders();
+		WorkspaceFolder[] workspaceFolders = rpcTarget.WorkspaceFolders()!;
 
 		Assert.HasCount(1, workspaceFolders);
 		Assert.AreEqual(FileUriConversion.FromPath(@"C:\"), workspaceFolders[0].Uri);
@@ -184,7 +184,7 @@ public sealed partial class LanguageServerClientTests
 		await scripted.RestartAsync().ConfigureAwait(false);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, staleGeneration);
-		WorkspaceFolder[] workspaceFolders = rpcTarget.WorkspaceFolders();
+		WorkspaceFolder[] workspaceFolders = rpcTarget.WorkspaceFolders()!;
 
 		Assert.IsEmpty(workspaceFolders);
 	}
@@ -198,7 +198,7 @@ public sealed partial class LanguageServerClientTests
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
-		WorkspaceFolder[] workspaceFolders = rpcTarget.WorkspaceFolders();
+		WorkspaceFolder[] workspaceFolders = rpcTarget.WorkspaceFolders()!;
 
 		Assert.HasCount(2, workspaceFolders);
 		Assert.AreEqual(FileUriConversion.FromPath(LocalPath.Normalize(TestPaths.Root)), workspaceFolders[0].Uri);

@@ -162,8 +162,8 @@ public sealed class ClientRpcTargetTests
 	{
 		using var fixture = new TestHost();
 
-		WorkspaceFolder[] first = fixture.Target.WorkspaceFolders();
-		WorkspaceFolder[] second = fixture.Target.WorkspaceFolders();
+		WorkspaceFolder[] first = fixture.Target.WorkspaceFolders()!;
+		WorkspaceFolder[] second = fixture.Target.WorkspaceFolders()!;
 
 		Assert.HasCount(1, first);
 		Assert.AreEqual("Workspace", first[0].Name);
@@ -176,7 +176,7 @@ public sealed class ClientRpcTargetTests
 		using var fixture = new TestHost();
 		fixture.CloseGate();
 
-		Assert.IsEmpty(fixture.Target.WorkspaceFolders());
+		Assert.IsEmpty(fixture.Target.WorkspaceFolders()!);
 	}
 
 	[TestMethod]
