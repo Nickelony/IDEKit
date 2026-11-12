@@ -19,12 +19,8 @@ public sealed class TreeListAutomationTests
 
 	private static HostWindow Show(ViewTestHost host, double height = 300.0)
 	{
-		HostWindow window = new() { Width = 400.0, Height = height, Content = host.View };
-
-		window.Show();
-		host.View.Refresh();
-
-		return window;
+		host.Resize(width: 400.0, height);
+		return host.Window;
 	}
 
 	// The rows come in the order of the list, a row before the rows that nest under it.

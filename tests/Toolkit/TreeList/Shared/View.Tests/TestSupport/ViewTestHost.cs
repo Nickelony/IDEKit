@@ -1,5 +1,6 @@
 #if AVALONIATREELIST
 using Avalonia;
+using Avalonia.Layout;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 
@@ -13,6 +14,10 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 internal sealed class ViewTestHost : IDisposable
 {
 	public const double RowHeight = 22.0;
+
+#if AVALONIATREELIST
+	private readonly HostWindow _window;
+#endif // AVALONIATREELIST
 
 	public ViewTestHost(
 		IReadOnlyList<FakeViewNode> roots,
@@ -55,8 +60,19 @@ internal sealed class ViewTestHost : IDisposable
 			startDrag: (_, _, request) => startDrag is null ? Task.FromResult(TransferEffects.None) : startDrag(request)
 		);
 
+#if AVALONIATREELIST
+		// An Avalonia control gets its template when a visual root holds it, so the view stands in a window of the headless platform.
+		View.HorizontalAlignment = HorizontalAlignment.Left;
+		View.VerticalAlignment = VerticalAlignment.Top;
+		View.Width = width;
+		View.Height = height;
+
+		_window = AvaloniaToolkitTestHost.ShowInHostWindow(View);
+#else
 		View.Measure(new Size(width, height));
 		View.Arrange(new Rect(x: 0.0, y: 0.0, width, height));
+#endif // AVALONIATREELIST
+
 		View.Refresh();
 	}
 
@@ -86,8 +102,30 @@ internal sealed class ViewTestHost : IDisposable
 
 	public void Release(int row, InputModifiers modifiers = InputModifiers.None) => View.HandleReleased(Pointer(100.0, RowY(row), modifiers));
 
+#if AVALONIATREELIST
+	/// <summary>The window of the headless platform that holds the view.</summary>
+	public HostWindow Window => _window;
+
+	/// <summary>Gives the view another size and lays it out again.</summary>
+	public void Resize(double width, double height)
+	{
+		View.Width = width;
+		View.Height = height;
+
+		View.UpdateLayout();
+		View.Refresh();
+	}
+
+#endif // AVALONIATREELIST
+	/// <summary>Runs the layout pass that follows a change of the rows, as the dispatcher does before the next frame.</summary>
+	public void UpdateLayout() => View.UpdateLayout();
+
 	public void Dispose()
 	{
+#if AVALONIATREELIST
+		_window.Dispose();
+#endif // AVALONIATREELIST
+
 		View.Dispose();
 		Coordinator.Dispose();
 		Controller.Dispose();
