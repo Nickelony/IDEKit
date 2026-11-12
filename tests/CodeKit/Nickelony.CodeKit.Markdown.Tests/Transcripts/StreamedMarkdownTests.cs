@@ -3,8 +3,8 @@ using Nickelony.CodeKit.Markdown.Transcripts;
 namespace Nickelony.CodeKit.Markdown.Tests;
 
 /// <summary>
-/// Covers how a Markdown text that arrives in chunks splits into blocks: where a block closes, that the split does not depend on the chunking, and that
-/// the cost of the splitter follows the characters appended and not the length of the text.
+/// Covers how a Markdown text that arrives in chunks splits into blocks: where a block closes, that the split does not depend on the chunking,
+/// and that the cost of the splitter follows the characters appended and not the length of the text.
 /// </summary>
 [TestClass]
 public sealed class StreamedMarkdownTests
@@ -220,6 +220,7 @@ public sealed class StreamedMarkdownTests
 		const string Text = "intro\n\n  ```csharp\n  var x = 1;\n\n\n    var y = 2;\n   \n  ```\n\n```\r\nline\r\n\r\n   \r\nend";
 
 		var markdown = new StreamedMarkdown();
+
 		StreamedMarkdownBlockKind? heldKind = null;
 		string held = string.Empty;
 		int closed = 0;
