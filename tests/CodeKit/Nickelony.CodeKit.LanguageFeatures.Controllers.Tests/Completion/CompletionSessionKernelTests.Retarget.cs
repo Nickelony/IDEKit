@@ -42,7 +42,7 @@ public sealed partial class CompletionSessionKernelTests
 	}
 
 	[TestMethod]
-	public void TryRetarget_WordGrewByTyping_MovesTheDecisionToTheGrownWord()
+	public void TryRetarget_WordGrewByTyping_MovesTheDecisionToTheGrownWordAndFiltersItsItems()
 	{
 		var decision = CompletionSessionDirective.Open(s_retargetItems, new TextRange(7, 0));
 
@@ -56,7 +56,58 @@ public sealed partial class CompletionSessionKernelTests
 
 		Assert.IsTrue(retargeted);
 		Assert.AreEqual(new TextRange(7, 2), result.ReplacementRange);
-		Assert.AreSame(decision.Items, result.Items);
+		Assert.AreSequenceEqual(["rep"], [.. result.Items!.Select(item => item.Label)]);
+	}
+
+	[TestMethod]
+	public void TryRetarget_WordGrewByTyping_FiltersTheItemsWithTheConfiguredFilter()
+	{
+		var kernel = new CompletionSessionKernel(filter: CompletionFilter.FilterByFuzzyWord);
+
+		CompletionItem[] items = [new("print"), new("print_screen_buffer"), new("unrelated")];
+
+		bool retargeted = kernel.TryRetarget(
+			directive: CompletionSessionDirective.Open(items, new TextRange(7, 0)),
+			requestSnapshot: new StringTextSnapshot("string."),
+			snapshot: new StringTextSnapshot("string.psb"),
+			caretOffset: 10,
+			retargeted: out CompletionSessionDirective result
+		);
+
+		Assert.IsTrue(retargeted);
+		Assert.AreEqual(new TextRange(7, 3), result.ReplacementRange);
+		Assert.AreSequenceEqual(["print_screen_buffer"], [.. result.Items!.Select(item => item.Label)]);
+	}
+
+	[TestMethod]
+	public void TryRetarget_NoItemMatchesTheGrownWord_ReportsNoMatches()
+	{
+		bool retargeted = new CompletionSessionKernel().TryRetarget(
+			directive: CompletionSessionDirective.Open(s_retargetItems, new TextRange(7, 0)),
+			requestSnapshot: new StringTextSnapshot("string."),
+			snapshot: new StringTextSnapshot("string.zz"),
+			caretOffset: 9,
+			retargeted: out CompletionSessionDirective result
+		);
+
+		Assert.IsTrue(retargeted);
+		Assert.AreEqual(CompletionSessionDirective.NoMatches, result);
+	}
+
+	[TestMethod]
+	public void TryRetarget_TheFilterReturnsNull_Throws()
+	{
+		var kernel = new CompletionSessionKernel(filter: (_, _) => null!);
+
+		Assert.ThrowsExactly<InvalidOperationException>(() =>
+			kernel.TryRetarget(
+				directive: CompletionSessionDirective.Open(s_retargetItems, new TextRange(7, 0)),
+				requestSnapshot: new StringTextSnapshot("string."),
+				snapshot: new StringTextSnapshot("string.re"),
+				caretOffset: 9,
+				retargeted: out _
+			)
+		);
 	}
 
 	[TestMethod]
@@ -224,7 +275,7 @@ public sealed partial class CompletionSessionKernelTests
 			}
 		);
 
-		var decision = CompletionSessionDirective.Open(s_retargetItems, new TextRange(4, 3));
+		var decision = CompletionSessionDirective.Open([new CompletionItem("hel-lo")], new TextRange(4, 3));
 
 		bool retargeted = kernel.TryRetarget(
 			directive: decision,

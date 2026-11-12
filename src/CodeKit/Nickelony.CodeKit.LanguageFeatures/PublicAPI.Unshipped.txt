@@ -93,8 +93,6 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithRequestContext(
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithResolveCallback(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>!>! resolveAsync) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithResolvedContent(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem! resolvedItem) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithoutTextEdit() -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
-Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemComparer
-Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemComparer.Compare(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem? x, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem? y) -> int
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Equals(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Identifier.get -> string!
@@ -788,7 +786,7 @@ static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext.FromIdent
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext.Invoked.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext!
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext.operator !=(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? left, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext.operator ==(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? left, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemComparer.BySortText.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemComparer!
+static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.SortTextComparer.get -> System.Collections.Generic.IComparer<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>!
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Array.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind!
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Class.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind!
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Color.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind!

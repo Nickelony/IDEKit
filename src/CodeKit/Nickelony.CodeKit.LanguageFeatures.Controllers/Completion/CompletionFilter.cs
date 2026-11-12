@@ -56,12 +56,13 @@ public static class CompletionFilter
 		return matches is null ? Array.Empty<CompletionItem>() : matches;
 	}
 
-	/// <summary>Reduces a completion item set to the items whose filter text holds the typed word as a fuzzy subsequence.</summary>
+	/// <summary>Reduces a completion item set to the items whose filter text holds the typed word as a fuzzy subsequence, best match first.</summary>
 	/// <param name="items">The candidate completion items; the list must not contain <see langword="null"/> elements.</param>
 	/// <param name="word">The word being typed.</param>
 	/// <returns>
-	/// A fresh caller-owned list containing the matching completion items in their input order, so the order a server ranked them in is kept.
-	/// An empty or whitespace-only word returns every item.
+	/// A fresh caller-owned list containing the matching completion items ranked by their score, highest first.
+	/// Items of an equal score follow <see cref="CompletionItem.SortTextComparer"/>, and items that still compare equal keep their input order.
+	/// An empty or whitespace-only word returns every item in its input order.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="items"/> or <paramref name="word"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="items"/> contains a <see langword="null"/> element.</exception>
@@ -83,14 +84,34 @@ public static class CompletionFilter
 		}
 
 		var matcher = new FuzzyMatcher(word);
-		var matches = new List<CompletionItem>(items.Count);
+
+		if (matcher.IsEmpty)
+			return [.. items];
+
+		var matches = new List<(CompletionItem Item, int Score, int Index)>(items.Count);
 
 		for (int i = 0; i < items.Count; i++)
 		{
-			if (matcher.IsEmpty || matcher.Score(items[i].FilterText) > 0)
-				matches.Add(items[i]);
+			int score = matcher.Score(items[i].FilterText);
+
+			if (score > 0)
+				matches.Add((items[i], score, i));
 		}
 
-		return matches;
+		matches.Sort(CompareRanked);
+
+		return [.. matches.Select(static match => match.Item)];
+	}
+
+	private static int CompareRanked((CompletionItem Item, int Score, int Index) left, (CompletionItem Item, int Score, int Index) right)
+	{
+		int byScore = right.Score.CompareTo(left.Score);
+
+		if (byScore != 0)
+			return byScore;
+
+		int bySortText = CompletionItem.SortTextComparer.Compare(left.Item, right.Item);
+
+		return bySortText != 0 ? bySortText : left.Index.CompareTo(right.Index);
 	}
 }

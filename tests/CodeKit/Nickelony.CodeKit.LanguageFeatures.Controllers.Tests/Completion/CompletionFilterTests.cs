@@ -1,6 +1,7 @@
 using System.Globalization;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.Toolkit.FuzzyMatching;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -152,22 +153,61 @@ public sealed class CompletionFilterTests
 	}
 
 	[TestMethod]
-	public void FilterByFuzzyWord_MatchesTheFilterTextIgnoringCaseAndKeepsTheInputOrder()
+	public void FilterByFuzzyWord_MatchesTheFilterTextIgnoringCase()
 	{
 		CompletionItem[] items = [new("zeta") { FilterText = "alpha" }, new("Alpha"), new("beta"), new("alphabet")];
-		Assert.AreSequenceEqual(["zeta", "Alpha", "alphabet"], [.. CompletionFilter.FilterByFuzzyWord(items, "ALPH").Select(item => item.Label)]);
+
+		string[] labels = [.. CompletionFilter.FilterByFuzzyWord(items, "ALPH").Select(item => item.Label)];
+
+		Assert.HasCount(3, labels);
+		Assert.DoesNotContain("beta", labels);
 	}
 
 	[TestMethod]
-	public void FilterByFuzzyWord_AnEmptyOrWhitespaceWord_KeepsEveryItemInAFreshList()
+	public void FilterByFuzzyWord_RanksTheBestScoreFirst()
 	{
-		CompletionItem[] items = [new("a"), new("b")];
+		CompletionItem[] items = [new("xget_value_extra"), new("getValue"), new("GetVersion")];
+
+		var matcher = new FuzzyMatcher("getv");
+
+		IReadOnlyList<CompletionItem> ranked = CompletionFilter.FilterByFuzzyWord(items, "getv");
+		int[] scores = [.. ranked.Select(item => matcher.Score(item.FilterText))];
+
+		Assert.HasCount(3, ranked);
+		Assert.AreSequenceEqual([.. scores.OrderByDescending(score => score)], scores);
+		Assert.AreEqual("xget_value_extra", ranked[^1].Label);
+	}
+
+	[TestMethod]
+	public void FilterByFuzzyWord_ItemsOfEqualScoreFollowTheirSortText()
+	{
+		CompletionItem[] items =
+		[
+			new("last") { FilterText = "alpha", SortText = "2" },
+			new("first") { FilterText = "alpha", SortText = "1" },
+			new("unsorted") { FilterText = "alpha" },
+		];
+
+		Assert.AreSequenceEqual(["first", "last", "unsorted"], [.. CompletionFilter.FilterByFuzzyWord(items, "alp").Select(item => item.Label)]);
+	}
+
+	[TestMethod]
+	public void FilterByFuzzyWord_ItemsThatCompareEqual_KeepTheirInputOrder()
+	{
+		CompletionItem[] items = [new("same") { FilterText = "alpha", Detail = "first" }, new("same") { FilterText = "alpha", Detail = "second" }];
+		Assert.AreSequenceEqual(["first", "second"], [.. CompletionFilter.FilterByFuzzyWord(items, "alp").Select(item => item.Detail)]);
+	}
+
+	[TestMethod]
+	public void FilterByFuzzyWord_AnEmptyOrWhitespaceWord_KeepsEveryItemInInputOrderInAFreshList()
+	{
+		CompletionItem[] items = [new("b") { SortText = "2" }, new("a") { SortText = "1" }];
 
 		IReadOnlyList<CompletionItem> empty = CompletionFilter.FilterByFuzzyWord(items, string.Empty);
 		IReadOnlyList<CompletionItem> blank = CompletionFilter.FilterByFuzzyWord(items, "  ");
 
-		Assert.HasCount(2, empty);
-		Assert.HasCount(2, blank);
+		Assert.AreSequenceEqual(["b", "a"], [.. empty.Select(item => item.Label)]);
+		Assert.AreSequenceEqual(["b", "a"], [.. blank.Select(item => item.Label)]);
 		Assert.AreNotSame(items, empty);
 	}
 

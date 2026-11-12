@@ -113,7 +113,7 @@ per-feature notes that do not belong on a signature.
   reserved name of the trigger-character trigger, which `ForCharacter` alone creates.
 - `CompletionTriggerPolicy.AcceptsTriggerCharacter` rejects the announced trigger characters that should not open
   completion, such as the space or the parenthesis that LuaLS announces; it accepts every character by default.
-  `CompletionItemComparer.BySortText` orders items by sort text, falling back to the label.
+  `CompletionItem.SortTextComparer` orders items by sort text, falling back to the label.
 
 ### Snippet grammar
 
@@ -189,9 +189,11 @@ A host runs the completion calls in this order:
 
 The kernel narrows the items with `CompletionFilter.FilterByWord`, which keeps an item whose `FilterText` contains the
 word, unless the host passes another filter. `CompletionFilter.FilterByFuzzyWord` keeps an item that holds the word as a
-subsequence, as a server that ranks by fuzzy match, such as LuaLS, expects, and it keeps the input order. Pair it with
-`FiltersList = false` in the presentation options of an editor binding, because the engine's own list match would hide
-
+subsequence, as a server that ranks by fuzzy match, such as LuaLS, expects, and it ranks the items by fuzzy score, then
+by sort text. Pair it with `FiltersList = false` in the presentation options of an editor binding, because the engine's
+own list match would hide the items that hold the word only as a subsequence. With that option the list keeps the
+kernel's order and selects its first item when the engine's match rejects every item, and `TryRetarget` filters the
+items again by the word typed since the request.
 
 Steps 2 and 3 run on an item whose provider attached a resolve callback. The callback below answers with the
 detail that the list left out, and the merge adopts it:

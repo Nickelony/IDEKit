@@ -66,15 +66,22 @@ internal static class CompletionListSelection
 	/// <summary>Selects the best match for the typed word and applies the provider's preselection.</summary>
 	/// <param name="completionWindow">The window whose list is selected.</param>
 	/// <param name="textArea">The text area whose document holds the typed word.</param>
-	internal static void SelectInitialItem(CompletionPopup completionWindow, TextArea textArea)
+	/// <param name="isListUnfiltered">
+	/// Whether the engine leaves the items the kernel kept in the list, so an item that its own match rejects is listed unselected.
+	/// </param>
+	internal static void SelectInitialItem(CompletionPopup completionWindow, TextArea textArea, bool isListUnfiltered)
 	{
 		completionWindow.CompletionList.SelectItem(GetQuery(completionWindow, textArea));
+		SelectFirstItemWhenNoneIsSelected(completionWindow, isListUnfiltered);
 		ApplyPreselection(completionWindow);
 	}
 
 	/// <summary>Re-filters the list against the typed word after its item set was replaced, then applies the provider's preselection.</summary>
 	/// <param name="completionWindow">The window whose list is refreshed.</param>
 	/// <param name="textArea">The text area whose document holds the typed word.</param>
+	/// <param name="isListUnfiltered">
+	/// Whether the engine leaves the items the kernel kept in the list, so an item that its own match rejects is listed unselected.
+	/// </param>
 	/// <remarks>
 	/// The completion list memoizes the query it last applied, returns early for the same one, and filters from the item
 	/// view it held when that query ran. A refresh that replaced the item set under an unchanged
@@ -82,7 +89,7 @@ internal static class CompletionListSelection
 	/// so it can neither match an item nor extend the memoized query - invalidates that memo, and the real query then re-filters the replaced items.
 	/// Both behaviors are the engine's own, not a documented contract: re-check the sequence against the engine source.
 	/// </remarks>
-	internal static void RefreshFilter(CompletionPopup completionWindow, TextArea textArea)
+	internal static void RefreshFilter(CompletionPopup completionWindow, TextArea textArea, bool isListUnfiltered)
 	{
 		CompletionList completionList = completionWindow.CompletionList;
 		string query = GetQuery(completionWindow, textArea);
@@ -90,7 +97,24 @@ internal static class CompletionListSelection
 		completionList.SelectItem(FilterResetQuery);
 		completionList.SelectItem(query);
 
+		SelectFirstItemWhenNoneIsSelected(completionWindow, isListUnfiltered);
 		ApplyPreselection(completionWindow);
+	}
+
+	// The engine selects an item only when its own match accepts it. A list it does not filter can hold items it rejects, such as a subsequence
+	// match, and then the kernel's order is the only ranking, so its first item is the selection.
+	private static void SelectFirstItemWhenNoneIsSelected(CompletionPopup completionWindow, bool isListUnfiltered)
+	{
+		ListBox listBox = completionWindow.CompletionList.ListBox;
+
+		if (!isListUnfiltered || listBox.SelectedItem is not null || listBox.Items.Count == 0)
+			return;
+
+		if (listBox.Items[0] is not ICompletionData firstItem)
+			return;
+
+		listBox.SelectedItem = firstItem;
+		completionWindow.CompletionList.ScrollIntoView(firstItem);
 	}
 
 	// A provider may mark one item as preselected (LSP's "preselect"); a surviving marked item becomes the

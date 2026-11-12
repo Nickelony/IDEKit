@@ -395,7 +395,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 			ApplyWindowConfiguration(completionWindow, completionItems);
 
 			// The refresh must display the replaced item set even when the query did not change.
-			CompletionListSelection.RefreshFilter(completionWindow, _textArea);
+			CompletionListSelection.RefreshFilter(completionWindow, _textArea, isListUnfiltered: !_filtersList);
 
 			DismissWhenEmpty();
 		}
@@ -588,7 +588,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		if (WindowPresenter.ActiveWindow is not CompletionPopup completionWindow)
 			return;
 
-		CompletionListSelection.SelectInitialItem(completionWindow, _textArea);
+		CompletionListSelection.SelectInitialItem(completionWindow, _textArea, isListUnfiltered: !_filtersList);
 		DismissWhenEmpty();
 	}
 

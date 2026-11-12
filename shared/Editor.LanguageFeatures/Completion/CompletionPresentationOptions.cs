@@ -79,7 +79,8 @@ public sealed record CompletionPresentationOptions
 	/// <remarks>
 	/// The engine hides an item whose text its own match rejects, after the session kernel filtered the items.
 	/// A host that keeps items the engine would reject, such as the subsequence matches of <see cref="CompletionFilter.FilterByFuzzyWord"/>,
-	/// sets this option to <see langword="false"/>, so the list shows every item the kernel kept and the engine only selects the best match.
+	/// sets this option to <see langword="false"/>, so the list shows every item the kernel kept in the kernel's order. The engine selects
+	/// its best match, and the first item when its match rejects every item.
 	/// </remarks>
 	public bool FiltersList { get; init; } = true;
 

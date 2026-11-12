@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Identifiers;
@@ -156,13 +155,18 @@ public sealed class CompletionSessionKernel
 	/// <paramref name="requestSnapshot"/> or <paramref name="snapshot"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="caretOffset"/> is negative or greater than the snapshot text length.</exception>
-	/// <exception cref="InvalidOperationException">The configured word locator returned a range that lies outside the snapshot.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The configured word locator returned a range that lies outside the snapshot, or the configured filter returned <see langword="null"/>
+	/// or a list that contains a <see langword="null"/> item.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The configured <see cref="CompletionWordLocator"/> finds the word at the caret now. The decision stays valid when that word
-	/// starts where the decision's replacement range starts, ends no earlier than the range does, and begins with the text the range held
-	/// in the request snapshot. The returned decision then replaces the grown word, so a list opens filtered by the text typed since the request,
-	/// and the items need no new request because the filter over a longer word only narrows them.
+	/// The configured <see cref="CompletionWordLocator"/> finds the word at the caret now. The decision stays
+	/// valid when that word starts where the decision's replacement range starts, ends no earlier than the range does, and begins with the text
+	/// the range held in the request snapshot. The returned decision then replaces the grown word and carries
+	/// the items filtered again by it with the configured filter, so a list opens filtered by the text typed since the request without a new request,
+	/// because the filter over a longer word only narrows the items. When no item matches the grown word, the returned decision
+	/// is <see cref="CompletionSessionDirective.NoMatches"/>.
 	/// </para>
 	/// <para>
 	/// A caret that left the word, moved back into it, or sits in text that an edit before the word shifted fails the test.
@@ -193,12 +197,12 @@ public sealed class CompletionSessionKernel
 			return true;
 		}
 
-		TextRange word = _wordLocator(snapshot, caretOffset).Range;
+		CompletionWordSpan word = _wordLocator(snapshot, caretOffset);
 
-		if (!word.FitsWithin(snapshot.TextLength))
+		if (!word.Range.FitsWithin(snapshot.TextLength))
 			throw new InvalidOperationException("The completion word locator returned a range outside the snapshot.");
 
-		return RetargetCore(directive, requestSnapshot, snapshot, word, out retargeted);
+		return RetargetCore(directive, requestSnapshot, snapshot, currentWord: word, out retargeted);
 	}
 
 	/// <summary>
@@ -223,11 +227,13 @@ public sealed class CompletionSessionKernel
 	/// outside the snapshot.
 	/// </exception>
 	/// <exception cref="ArgumentException">The range of <paramref name="currentWord"/> does not contain the caret.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The configured filter returned <see langword="null"/> or a list that contains a <see langword="null"/> item.
+	/// </exception>
 	/// <remarks>
 	/// The span is validated like the explicit span of <see cref="GetDirectiveForWordSpanAsync"/>, and the decision is tested
 	/// as <see cref="TryRetarget(CompletionSessionDirective, ITextSnapshot, ITextSnapshot, int, out CompletionSessionDirective)"/> tests it.
 	/// </remarks>
-	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "The overload sits beside the instance form that finds the word with the configured locator.")]
 	public bool TryRetarget(
 		CompletionSessionDirective directive,
 		ITextSnapshot requestSnapshot,
@@ -257,21 +263,24 @@ public sealed class CompletionSessionKernel
 		if (caretOffset < currentWord.Range.Offset || caretOffset > currentWord.Range.EndOffset)
 			throw new ArgumentException("The word span must contain the caret.", nameof(currentWord));
 
-		return RetargetCore(directive, requestSnapshot, snapshot, word: currentWord.Range, out retargeted);
+		return RetargetCore(directive, requestSnapshot, snapshot, currentWord, out retargeted);
 	}
 
-	private static bool RetargetCore(
+	private bool RetargetCore(
 		CompletionSessionDirective directive,
 		ITextSnapshot requestSnapshot,
 		ITextSnapshot snapshot,
-		TextRange word,
+		CompletionWordSpan currentWord,
 		out CompletionSessionDirective retargeted
 	)
 	{
 		retargeted = directive;
 
-		if (directive.ReplacementRange is not { } range)
+		// A decision with a replacement range carries items by its state invariant, so the second test never fails.
+		if (directive.ReplacementRange is not { } range || directive.Items is not { } directiveItems)
 			return true;
+
+		TextRange word = currentWord.Range;
 
 		if (
 			word.Offset != range.Offset
@@ -288,8 +297,15 @@ public sealed class CompletionSessionKernel
 			return false;
 		}
 
-		if (word != range)
-			retargeted = new CompletionSessionDirective(directive.ShouldClose, directive.Items, word);
+		if (word == range)
+			return true;
+
+		// The items were filtered for the shorter word, so the grown word narrows them; an engine that does not filter its list cannot do it.
+		IReadOnlyList<CompletionItem> items = FilterItems(directiveItems, currentWord.Word);
+
+		retargeted = items.Count > 0
+			? new CompletionSessionDirective(directive.ShouldClose, items, word)
+			: CompletionSessionDirective.NoMatches with { ShouldClose = directive.ShouldClose };
 
 		return true;
 	}
@@ -386,10 +402,7 @@ public sealed class CompletionSessionKernel
 
 		ValidateItems(items, "completion provider");
 
-		IReadOnlyList<CompletionItem> filtered =
-			_filter(items, wordSpan.Word) ?? throw new InvalidOperationException("The configured completion item filter returned null.");
-
-		ValidateItems(filtered, "configured completion item filter");
+		IReadOnlyList<CompletionItem> filtered = FilterItems(items, wordSpan.Word);
 
 		// The filtered list is freshly owned per call (or transferred by the filter), so the decision
 		// adopts it directly instead of copying it again through Open. An empty provider result and a
@@ -399,6 +412,16 @@ public sealed class CompletionSessionKernel
 			return new CompletionSessionDirective(false, filtered, wordSpan.Range);
 
 		return items.Count == 0 ? CompletionSessionDirective.None : CompletionSessionDirective.NoMatches;
+	}
+
+	private IReadOnlyList<CompletionItem> FilterItems(IReadOnlyList<CompletionItem> items, string word)
+	{
+		IReadOnlyList<CompletionItem> filtered =
+			_filter(items, word) ?? throw new InvalidOperationException("The configured completion item filter returned null.");
+
+		ValidateItems(filtered, "configured completion item filter");
+
+		return filtered;
 	}
 
 	/// <summary>

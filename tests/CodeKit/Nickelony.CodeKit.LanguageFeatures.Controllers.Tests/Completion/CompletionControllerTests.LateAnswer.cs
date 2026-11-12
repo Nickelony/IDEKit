@@ -18,9 +18,9 @@ public sealed partial class CompletionControllerTests
 		Assert.IsTrue(host.Answer());
 		Assert.HasCount(1, host.Host.Presenter.Applied);
 
-		// The decision spans the typed word, so the list filters by it, as a list opened before the typing would.
+		// The decision spans the typed word and holds the items that match it, as a list opened before the typing would.
 		Assert.AreEqual(new TextRange(MemberAccess.Length, 2), host.Host.Presenter.Applied[0].ReplacementRange);
-		Assert.HasCount(3, host.Host.Presenter.Applied[0].Items!);
+		Assert.AreSequenceEqual(["rep"], [.. host.Host.Presenter.Applied[0].Items!.Select(item => item.Label)]);
 	}
 
 	[TestMethod]

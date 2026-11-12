@@ -473,11 +473,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.LanguageFeatures: CompletionItemComparer",
-			"scenario: A host that ranks its own completion list orders it by sort text with the comparer (LanguageFeaturesGuide)."
-		),
-
-		(
 			"CodeKit.LanguageFeatures.Wpf: IndicatorPressedEventArgs",
 			"scenario: A host that shows its own popup handles IndicatorPressed on the margin of the presenter (EditorLanguageFeaturesGuide)."
 		),

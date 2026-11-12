@@ -26,7 +26,7 @@ public sealed partial class CompletionSessionKernelTests
 
 		Assert.IsTrue(retargeted);
 		Assert.AreEqual(new TextRange(7, 2), result.ReplacementRange);
-		Assert.AreSame(decision.Items, result.Items);
+		Assert.AreSequenceEqual(["rep"], [.. result.Items!.Select(item => item.Label)]);
 	}
 
 	[TestMethod]

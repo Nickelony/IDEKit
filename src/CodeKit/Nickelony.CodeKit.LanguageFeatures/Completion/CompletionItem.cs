@@ -124,8 +124,8 @@ public sealed class CompletionItem
 
 	/// <summary>The protocol sort text that orders this item relative to other items.</summary>
 	/// <remarks>
-	/// Stored as supplied and read as <see langword="null"/> when blank. The library never orders by it: a host ranks by this value,
-	/// falling back to the label when it is unset, and uses <see cref="Priority"/> only when its list cannot rank by sort text.
+	/// Stored as supplied and read as <see langword="null"/> when blank. The item never orders itself: a host ranks
+	/// by this value through <see cref="SortTextComparer"/>, and uses <see cref="Priority"/> only when its list cannot rank by sort text.
 	/// </remarks>
 	public string? SortText
 	{
@@ -136,6 +136,14 @@ public sealed class CompletionItem
 		}
 		init => _sortText = value;
 	}
+
+	/// <summary>Orders completion items by their sort text, as the protocol defines the order of a list.</summary>
+	/// <remarks>
+	/// An item orders by <see cref="SortText"/>, and by <see cref="Label"/> when it has none, compared ordinally. Two items with the same key
+	/// order by label, so the order is total, and a <see langword="null"/> item orders first. A host that ranks by this comparer needs
+	/// no <see cref="Priority"/> that could drift from the sort text.
+	/// </remarks>
+	public static IComparer<CompletionItem> SortTextComparer { get; } = Comparer<CompletionItem>.Create(CompareBySortText);
 
 	/// <summary>Indicates whether the producer requested this item to be preselected.</summary>
 	/// <remarks>
@@ -446,6 +454,22 @@ public sealed class CompletionItem
 	{
 		ArgumentNullException.ThrowIfNull(resolvedItem);
 		return CompletionItemMerge.Apply(this, resolvedItem);
+	}
+
+	private static int CompareBySortText(CompletionItem? x, CompletionItem? y)
+	{
+		if (ReferenceEquals(x, y))
+			return 0;
+
+		if (x is null)
+			return -1;
+
+		if (y is null)
+			return 1;
+
+		int byKey = string.CompareOrdinal(x.SortText ?? x.Label, y.SortText ?? y.Label);
+
+		return byKey != 0 ? byKey : string.CompareOrdinal(x.Label, y.Label);
 	}
 
 	private static T? ValidateStamp<T>(T? value, string parameterName)

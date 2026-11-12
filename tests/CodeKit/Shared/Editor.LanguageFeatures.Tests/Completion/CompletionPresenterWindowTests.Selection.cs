@@ -144,6 +144,96 @@ public sealed partial class CompletionPresenterWindowTests
 		Assert.AreEqual(1, count);
 	}
 
+	[TestMethod]
+	public void OpenOrRefresh_FiltersListDisabled_SelectsTheFirstItemWhenTheEngineMatchesNone()
+	{
+		CompletionPresentationOptions presentation =
+			CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { DismissWhenEmpty = false }) with { FiltersList = false };
+
+		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CompletionTestHelpers.CreateHostedController(presentation: presentation);
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("s_a_m_p_l_e"), CreateItem("xsxaxmxpxlxe")], TextRange.FromBounds(0, 6)));
+
+					CompletionPopup completionWindow =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
+					DispatcherTestHelpers.PumpUntilIdle(DispatcherPriority.ApplicationIdle);
+
+					ListBox listBox = completionWindow.CompletionList.ListBox;
+
+					Assert.AreEqual(2, listBox.Items.Count);
+					Assert.AreEqual("s_a_m_p_l_e", (listBox.SelectedItem as ICompletionData)?.Text);
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void OpenOrRefresh_FiltersListDisabled_AnInPlaceRefreshSelectsTheFirstItemWhenTheEngineMatchesNone()
+	{
+		CompletionPresentationOptions presentation =
+			CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { DismissWhenEmpty = false }) with { FiltersList = false };
+
+		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CompletionTestHelpers.CreateHostedController(presentation: presentation);
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 6)));
+
+					CompletionPopup completionWindow =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
+					DispatcherTestHelpers.PumpUntilIdle(DispatcherPriority.ApplicationIdle);
+
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("s_a_m_p_l_e"), CreateItem("xsxaxmxpxlxe")], TextRange.FromBounds(0, 6)));
+
+					ListBox listBox = completionWindow.CompletionList.ListBox;
+
+					Assert.AreEqual(2, listBox.Items.Count);
+					Assert.AreEqual("s_a_m_p_l_e", (listBox.SelectedItem as ICompletionData)?.Text);
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void OpenOrRefresh_FiltersListEnabled_TheEngineSelectsTheItemItKept()
+	{
+		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CompletionTestHelpers.CreateHostedController();
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("zebra")], TextRange.FromBounds(0, 6)));
+
+					CompletionPopup completionWindow =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
+					DispatcherTestHelpers.PumpUntilIdle(DispatcherPriority.ApplicationIdle);
+
+					// The engine narrowed the list to the item it matches and selected it.
+					Assert.AreEqual("sample", (completionWindow.CompletionList.ListBox.SelectedItem as ICompletionData)?.Text);
+				}
+			}
+		}
+	}
+
 	// Opens a window over the text "sample" with an item that holds the text only as a subsequence, and counts the items the list shows once the
 	// posted initial selection ran.
 	private static int CountListedItemsForSubsequenceQuery(CompletionPresentationOptions presentation)

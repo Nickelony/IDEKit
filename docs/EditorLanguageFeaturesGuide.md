@@ -658,8 +658,10 @@ at the caret when the answer arrives, using the kernel's `CompletionWordLocator`
 
 - **The answer stays valid** while the word at the caret starts where the answer's word started, reaches at least
   as far as it did, and still begins with its text.
-- **It then opens on the word as it stands now**: the window spans the text typed since the request, so the
-  engine's list filters by it and selects the best match.
+- **It then opens on the word as it stands now**: the window spans the text typed since the request, and the
+  kernel filters the answer's items by that word again with its configured filter, so the list holds the items
+  that match it, whichever filter the engine applies. An answer that no item matches any more is a `NoMatches`
+  decision.
 - **For example,** an answer for `string.` with `re` typed after it opens the items that match `re`, and with the
   caret moved back between `r` and `e` it opens those that match `r`.
 - **Any other change discards the answer.** A space or a line terminator after the word, a move to another word,
