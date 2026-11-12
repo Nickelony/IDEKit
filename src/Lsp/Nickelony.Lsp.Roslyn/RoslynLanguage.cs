@@ -3,8 +3,8 @@ namespace Nickelony.Lsp.Roslyn;
 /// <summary>The language that a Roslyn profile serves.</summary>
 /// <remarks>
 /// The Roslyn language server serves C# and Visual Basic from one process, so a profile differs by language only in the document language identifier,
-/// the display name and the source and project patterns it mirrors. A workspace that holds both languages uses one provider per language,
-/// and each starts its own server process.
+/// the display name and the source and project patterns it mirrors. A workspace that holds both languages uses one provider and one server
+/// process, through <see cref="RoslynLanguageServerProfileFactory.CreateForLanguages"/>.
 /// </remarks>
 public enum RoslynLanguage
 {

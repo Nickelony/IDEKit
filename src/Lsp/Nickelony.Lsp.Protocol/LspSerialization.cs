@@ -58,6 +58,22 @@ public static class LspSerialization
 			)
 		);
 
+		// The list responses of the remaining features follow the same rule: an entry that is null or has a member of the wrong type is skipped. An
+		// entry that lacks a member stays with that member null, and the reader of the feature decides whether the rest is usable.
+		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<DocumentHighlightPayload>(logger));
+		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<DocumentLinkPayload>(logger));
+		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<InlayHintPayload>(logger));
+		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<CodeLensPayload>(logger));
+		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<InlineValuePayload>(logger));
+		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<HierarchyItemPayload>(logger));
+		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<CallHierarchyIncomingCallPayload>(logger));
+		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<CallHierarchyOutgoingCallPayload>(logger));
+		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<ColorInformationPayload>(logger));
+		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<ColorPresentationPayload>(logger));
+
+		// The answer to a selection range request is positional, one chain for each requested position, so a malformed chain keeps its slot.
+		serializerOptions.Converters.Add(new SelectionRangeChainsJsonConverter(logger));
+
 		serializerOptions.Converters.Add(
 			new TolerantCollectionJsonConverter<TextEditPayload>(
 				logger,
