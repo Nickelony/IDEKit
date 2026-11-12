@@ -131,6 +131,20 @@ delivery.
 Done when `DiagnosticsCoalescer` is deleted, a stale generation is still dropped, and the diagnostics and
 teardown suites pass unchanged.
 
+### CLIENT-53 - One event for every server refresh request
+**P3 · refactor · trigger-gated**
+
+`ILanguageServerClient` raises the refresh requests of a server through three mechanisms: `SemanticTokensRefreshRequested`,
+`DiagnosticRefreshRequested`, and `ServerRefreshRequested` with a `ServerRefreshKind` (inlay hints, code lenses, inline values).
+They answer one job, the host asking again for a feature, and the dispatcher, the subscriber sets, the
+`LanguageServerFeatureProvider` handlers and both fake clients carry the three side by side. Fold the first two into
+`ServerRefreshRequested` by adding `SemanticTokens` and `Diagnostics` to `ServerRefreshKind`, and delete the two dedicated events,
+which is a breaking change that lands before publication. The change reaches the provider's diagnostics and semantic-token
+handlers and their tests, so its trigger is a point where no other change edits them.
+
+Done when `ILanguageServerClient` declares `ServerRefreshRequested` alone for the refresh requests, the provider handles every
+feature from it, the public API baseline lists no dedicated refresh event, and the client and provider suites pass.
+
 ## Nickelony.Lsp.Provider
 
 ### PROVIDER-14 - Nested-root ownership index
