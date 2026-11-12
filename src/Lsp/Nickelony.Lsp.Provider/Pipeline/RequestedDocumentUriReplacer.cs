@@ -44,10 +44,10 @@ internal static class RequestedDocumentUriReplacer
 			return null;
 
 		return new WorkspaceEdit([
-			.. edit.DocumentEdits.Select(documentEdit =>
-				comparer.Equals(documentEdit.DocumentUri, requestDocumentUri)
+			.. edit.Changes.Select(change =>
+				change is TextDocumentEdit documentEdit && comparer.Equals(documentEdit.DocumentUri, requestDocumentUri)
 					? new TextDocumentEdit(requestDocumentUri, documentEdit.TextEdits) { Version = documentEdit.Version }
-					: documentEdit
+					: change
 			),
 		]);
 	}

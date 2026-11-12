@@ -10,7 +10,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <remarks>
 /// An apply opens the documents the store does not track, has the views
 /// of each document publish their pending edits, and then plans the edit against the published text. The plan is all or nothing, but the replacements
-/// run one document at a time and are not atomic, so a confirmed change stays applied when a later document is not replaced.
+/// run one document at a time and are not atomic, so a confirmed change stays applied when a later document
+/// is not replaced. An edit with file operations applies its steps in order and stops at the first step that fails, keeping the steps before it.
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#language-server-edits">document views guide</see>
 /// describes the steps and the result.
 /// </remarks>
@@ -60,10 +61,122 @@ public sealed class WorkspaceEditApplier
 	public Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(edit);
-		return ApplyCoreAsync(edit, cancellationToken);
+		return edit.HasResourceOperations ? ApplyOrderedAsync(edit, cancellationToken) : ApplyTextAsync(edit, cancellationToken);
 	}
 
-	private async Task<WorkspaceEditApplyResult> ApplyCoreAsync(WorkspaceEdit edit, CancellationToken cancellationToken)
+	// Carries out the steps in the order the edit lists them: a run of text edits is planned and replaced as a whole, each file operation
+	// runs on its own, and the first step that does not complete ends the apply, which keeps the steps before it. That is the abort handling
+	// the client advertises.
+	private async Task<WorkspaceEditApplyResult> ApplyOrderedAsync(WorkspaceEdit edit, CancellationToken cancellationToken)
+	{
+		var runner = new ResourceOperationRunner(_coordinator, _openOptions);
+
+		List<WorkspaceEditApplyResult> texts = [];
+		List<ResourceOperationResult> operations = [];
+
+		IReadOnlyList<WorkspaceChange> changes = edit.Changes;
+		int index = 0;
+
+		while (index < changes.Count)
+		{
+			if (changes[index] is ResourceOperation operation)
+			{
+				ResourceOperationResult done = await runner.RunAsync(operation, cancellationToken).ConfigureAwait(false);
+
+				operations.Add(done);
+				index++;
+
+				if (done.Outcome == ResourceOperationOutcome.Failed)
+					break;
+
+				continue;
+			}
+
+			List<TextDocumentEdit> run = [];
+
+			for (; index < changes.Count && changes[index] is TextDocumentEdit documentEdit; index++)
+				run.Add(documentEdit);
+
+			WorkspaceEditApplyResult applied = await ApplyTextAsync(new WorkspaceEdit(run), cancellationToken).ConfigureAwait(false);
+
+			texts.Add(applied);
+
+			if (!applied.Plan.Succeeded || applied.Replacement is { Outcome: not DocumentReplacementOutcome.Completed })
+				break;
+		}
+
+		return Combine(texts, operations, _coordinator.Documents.Options);
+	}
+
+	// The result of an ordered apply speaks as the result of a text-only apply does: the plan lists the targets and issues of every text step that
+	// was planned, and the replacement the confirmed replacements of the steps that ran.
+	private static WorkspaceEditApplyResult Combine(
+		List<WorkspaceEditApplyResult> texts,
+		List<ResourceOperationResult> operations,
+		DocumentStoreOptions options
+	)
+	{
+		var plan = new WorkspaceEditPlan(
+			targets: [.. texts.SelectMany(static text => text.Plan.Targets)],
+			issues: [.. texts.SelectMany(static text => text.Plan.Issues)]
+		);
+
+		Dictionary<DocumentUri, DocumentViewSynchronizationResult> viewSynchronization = new(options.DocumentIdentity.Comparer);
+
+		foreach (WorkspaceEditApplyResult text in texts)
+		{
+			foreach ((DocumentUri documentUri, DocumentViewSynchronizationResult synchronization) in text.ViewSynchronization)
+				viewSynchronization[documentUri] = synchronization;
+		}
+
+		Dictionary<DocumentUri, DocumentCommitResult> failedCommits = new(options.DocumentIdentity.Comparer);
+
+		foreach (WorkspaceEditApplyResult text in texts)
+		{
+			foreach ((DocumentUri documentUri, DocumentCommitResult failed) in text.FailedCommits)
+				failedCommits[documentUri] = failed;
+		}
+
+		return new WorkspaceEditApplyResult(plan, CombineReplacements(texts, plan.Succeeded, options), viewSynchronization)
+		{
+			CommittedDocuments = [.. texts.SelectMany(static text => text.CommittedDocuments)],
+			FailedCommits = failedCommits,
+			ResourceOperations = operations,
+		};
+	}
+
+	private static DocumentReplacementResult? CombineReplacements(List<WorkspaceEditApplyResult> texts, bool planSucceeded, DocumentStoreOptions options)
+	{
+		List<DocumentReplacementResult> replacements = [.. texts.Select(static text => text.Replacement).OfType<DocumentReplacementResult>()];
+
+		// An edit of file operations alone has no text to replace, which is a completed replacement of nothing, as an edit that changes no text is.
+		if (replacements.Count == 0)
+			return planSucceeded ? DocumentReplacementResult.Completed([], new DocumentReplacementChanges([]), options) : null;
+
+		if (replacements.Count == 1)
+			return replacements[0];
+
+		var targetResults = replacements.SelectMany(static replacement => replacement.TargetResults).ToList();
+		var changes = new DocumentReplacementChanges([.. replacements.SelectMany(static replacement => replacement.Changes.DocumentChanges)]);
+
+		DocumentReplacementResult last = replacements[^1];
+
+		if (last.Outcome == DocumentReplacementOutcome.Completed)
+			return DocumentReplacementResult.Completed(targetResults, changes, options);
+
+		if (last.Outcome == DocumentReplacementOutcome.Canceled && !changes.HasChanges)
+			return DocumentReplacementResult.Canceled(targetResults, last.Failure, options);
+
+		return DocumentReplacementResult.PartiallyApplied(
+			targetResults,
+			unknownDocumentUris: [.. replacements.SelectMany(static replacement => replacement.UnknownDocumentUris)],
+			failure: last.Failure ?? new DocumentOperationFailure(DocumentOperationFailureCodes.Canceled, "The apply ended before every text step completed."),
+			changes,
+			options
+		);
+	}
+
+	private async Task<WorkspaceEditApplyResult> ApplyTextAsync(WorkspaceEdit edit, CancellationToken cancellationToken)
 	{
 		IDocumentReader documents = _coordinator.Documents;
 		DocumentUriComparer comparer = documents.Options.DocumentIdentity.Comparer;

@@ -62,6 +62,11 @@ public sealed class RecordEqualityGuardTests
 		(
 			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Completion/CompletionRequest.cs: CompletionRequest.Snapshot",
 			"Equality compares the text, which a request over a snapshot and a request over its text share."
+		),
+
+		(
+			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Editing/WorkspaceEdit.cs: WorkspaceEdit.HasResourceOperations",
+			"The flag is derived from Changes, which the equality compares."
 		)
 	);
 

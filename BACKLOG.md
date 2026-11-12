@@ -210,19 +210,6 @@ only by case, and a watch specification matches a file name by the rule of the v
 
 ## Nickelony.Lsp.Lua
 
-### LUA-1 - Workspace-edit resource operations
-**P3 · feature**
-
-`WorkspaceEdit` (Nickelony.CodeKit.LanguageFeatures) represents text edits only, so a rename edit that carries
-file create, rename or delete operations is dropped whole. `docs/LuaGuide.md` lists the limitation, and code
-actions drop only the affected action. If a host needs resource operations end to end, extend the edit model
-with new init-only members beside the text edits, and return such an edit only to a host that opts in, because a host
-that applies only text edits would otherwise miss the file operations. Without the option the edit is still
-dropped.
-
-Done when a rename whose server edit creates, renames or deletes a file returns that operation to a host that
-opts in, and is still dropped for one that does not, covered by a Lua test.
-
 ## Nickelony.Lsp.Provider.Abstractions
 
 ### ABS-6 - Measure the full-text-per-request hand-off

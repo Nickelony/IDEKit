@@ -45,4 +45,18 @@ public static class DocumentViewOperationFailureCodes
 
 	/// <summary>A view could not enter or release the delete lease of a delete or directory move.</summary>
 	public const string DeleteLeaseFailed = "DeleteLeaseFailed";
+
+	/// <summary>
+	/// The target of a file operation of a language-server edit exists, and the operation allows neither overwriting nor skipping it.
+	/// </summary>
+	public const string ResourceExists = "ResourceExists";
+
+	/// <summary>The target of a file operation of a language-server edit is missing, and the operation does not allow skipping it.</summary>
+	public const string ResourceNotFound = "ResourceNotFound";
+
+	/// <summary>The target of a file operation of a language-server edit is a folder, which the operation cannot act on as asked.</summary>
+	public const string ResourceIsFolder = "ResourceIsFolder";
+
+	/// <summary>The target of a file operation of a language-server edit is no local file or folder, so there is nothing on disk to change.</summary>
+	public const string ResourceNotLocal = "ResourceNotLocal";
 }

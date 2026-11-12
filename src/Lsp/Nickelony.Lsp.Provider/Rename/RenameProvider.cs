@@ -77,7 +77,8 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 								isTracked: context.Documents.IsTracked,
 								authority: context.Options.FileUriAuthority,
 								maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters,
-								positions: context.PositionMapper
+								positions: context.PositionMapper,
+								allowsResourceOperations: context.Options.ApplyResourceOperations
 							),
 
 							requestDocumentUri: request.DocumentUri,

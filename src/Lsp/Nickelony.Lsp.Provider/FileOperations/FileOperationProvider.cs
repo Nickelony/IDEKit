@@ -13,8 +13,8 @@ namespace Nickelony.Lsp.Provider;
 /// nothing and starts nothing: a server that starts later learns of the files by scanning them.
 /// </para>
 /// <para>
-/// The edit of a <c>will</c> request is parsed as every other workspace edit is, so an edit that contains a file operation of its own, or a document
-/// the provider cannot map, is dropped whole.
+/// The edit of a <c>will</c> request is parsed as every other workspace edit is, so an edit that contains a file operation of its own is dropped
+/// whole unless the host applies resource operations, and so is an edit with a document the provider cannot map.
 /// </para>
 /// </remarks>
 internal sealed class FileOperationProvider(ProviderContext context, RequestRunner requestRunner, ProviderLifecycleCoordinator lifecycle)
@@ -78,7 +78,8 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 			isTracked: context.Documents.IsTracked,
 			authority: context.Options.FileUriAuthority,
 			maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters,
-			positions: context.PositionMapper
+			positions: context.PositionMapper,
+			allowsResourceOperations: context.Options.ApplyResourceOperations
 		);
 	}
 

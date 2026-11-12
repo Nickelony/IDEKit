@@ -311,9 +311,12 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 
 ### Editing
 
-- `WorkspaceEdit` represents text edits only, so a file create, rename, or delete cannot be expressed.
-  A provider fails such a result closed instead of applying a partial edit: the language-server provider returns
-  `null` for the whole response, so a rename request yields no edit.
+- `WorkspaceEdit.Changes` lists the steps of an edit in the order they apply: a `TextDocumentEdit` for the text of one
+  document, or a `CreateFile`, `RenameFile` or `DeleteFile` for a file operation. `DocumentEdits` lists the text steps
+  alone, so a host that applies only text reads it and misses the file operations.
+  A provider returns a file operation only to a host that opted in. For any other host it fails such a result closed
+  instead of applying a partial edit: the language-server provider returns `null` for the whole response, so a rename
+  request yields no edit.
 
 ### Hover
 

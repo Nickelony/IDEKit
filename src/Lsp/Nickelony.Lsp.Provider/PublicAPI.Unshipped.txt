@@ -374,3 +374,7 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProvider.GetWorkspaceDiagnostics() -
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.WorkspaceDiagnosticsUpdated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnosticsUpdatedEventArgs!>?
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics.get -> bool
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ApplyResourceOperations.get -> bool
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ApplyResourceOperations.init -> void
+Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.SupportsResourceOperations.get -> bool
+Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.SupportsResourceOperations.init -> void

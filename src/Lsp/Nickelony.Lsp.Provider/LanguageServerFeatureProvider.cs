@@ -618,7 +618,8 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 				? null
 				: new ServerPositionMapper(profile.ServerLineTerminators, trackedDocuments.TextOf),
 
-			observeProgress: progress.Observe
+			observeProgress: progress.Observe,
+			allowsResourceOperations: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).ApplyResourceOperations
 		);
 
 		var client = new LanguageServerClient(

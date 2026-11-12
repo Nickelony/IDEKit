@@ -361,6 +361,27 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </remarks>
 	public bool ReportWorkspaceDiagnostics { get; init; }
 
+	/// <summary>
+	/// Whether the host carries out the file operations of a workspace edit, so a server may create, rename and delete files in the edits it returns
+	/// and in the edits it asks the host to apply; defaults to <see langword="false"/>, which drops such an edit whole.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The setting is what the provider tells a server it supports: it advertises <c>workspace.workspaceEdit.documentChanges</c>,
+	/// <c>resourceOperations</c> for create, rename and delete, and the <c>abort</c> failure handling, under which the host stops at the first
+	/// step that fails and keeps the steps before it. Without it the provider advertises none of them, and drops an edit with a file operation
+	/// that a server sends anyway, so a host that applies only text never applies half of an edit.
+	/// </para>
+	/// <para>
+	/// A host that sets it applies the edits with <c>WorkspaceEditApplier</c>,
+	/// which carries out the steps in order, or with an applier of its own that does the same. A rename edit and a code
+	/// action then carry the operations as <see cref="ResourceOperation"/> steps in <see cref="WorkspaceEdit.Changes"/>, and an edit the server
+	/// asks for through <see cref="LanguageServerFeatureProviderHooks.ApplyWorkspaceEdit"/> reaches the hook with them. A file URI of another machine
+	/// is dropped as <see cref="FileUriAuthority"/> decides.
+	/// </para>
+	/// </remarks>
+	public bool ApplyResourceOperations { get; init; }
+
 	/// <summary>Resolves the document identity of a collaborator that takes the options as an optional argument.</summary>
 	/// <param name="options">The provider options, or <see langword="null"/> for <see cref="Default"/>.</param>
 	/// <returns>The document identity of <paramref name="options"/>, or of <see cref="Default"/> when it is <see langword="null"/>.</returns>

@@ -6,8 +6,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Rename;
 
 /// <summary>Builds the <see cref="RenamePreview"/> of a rename edit from the texts the edit addresses.</summary>
 /// <remarks>
-/// The builder reads the texts and applies nothing. A document whose text the host cannot supply still appears with its changes,
-/// which carry no original text, so the preview lists every document that the rename would touch.
+/// The builder reads the texts and applies nothing, and it lists the text edits of the edit alone, not its file operations. A document whose text
+/// the host cannot supply still appears with its changes, which carry no original text, so the preview lists every document that the rename
+/// would touch.
 /// </remarks>
 public static class RenamePreviewBuilder
 {

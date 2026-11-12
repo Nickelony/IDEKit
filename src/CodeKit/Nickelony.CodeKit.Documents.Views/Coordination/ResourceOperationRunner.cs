@@ -1,0 +1,360 @@
+using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.Toolkit.LocalPaths;
+
+namespace Nickelony.CodeKit.Documents.Views.Coordination;
+
+/// <summary>
+/// Carries out the file operations of a language-server edit through a view coordinator, so the store and its views follow each one.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The store changes files only through documents, so an operation opens its file first: a create writes the new document, a rename moves
+/// the document and rebases the identity its views hold, and a delete removes the document and closes its views. A file the store cannot load
+/// as text therefore fails its operation. A folder is told from a file by the failed open, and a folder rename or delete moves every tracked document
+/// below it with it.
+/// </para>
+/// <para>
+/// Each operation reports how it ended and never throws for a refusal; a canceled token ends the operation as a failure with the canceled code.
+/// </para>
+/// </remarks>
+internal sealed class ResourceOperationRunner
+{
+	private readonly IDocumentViewCoordinator _coordinator;
+
+	private readonly DocumentOpenOptions _existingOnly;
+	private readonly DocumentOpenOptions _creating;
+
+	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow them.</param>
+	/// <param name="openOptions">
+	/// The encoding and new-file format defaults for the files the runner opens, or <see langword="null"/> for the defaults.
+	/// </param>
+	internal ResourceOperationRunner(IDocumentViewCoordinator coordinator, DocumentOpenOptions? openOptions)
+	{
+		DocumentOpenOptions options = openOptions ?? DocumentOpenOptions.Default;
+
+		_coordinator = coordinator;
+		_existingOnly = options with { CreateIfMissing = false };
+		_creating = options with { CreateIfMissing = true };
+	}
+
+	/// <summary>Carries out an operation.</summary>
+	/// <param name="operation">The operation to carry out.</param>
+	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <returns>How the operation ended.</returns>
+	internal async Task<ResourceOperationResult> RunAsync(ResourceOperation operation, CancellationToken cancellationToken)
+	{
+		try
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+
+			return operation switch
+			{
+				CreateFile create => await CreateAsync(create, cancellationToken).ConfigureAwait(false),
+				RenameFile rename => await RenameAsync(rename, cancellationToken).ConfigureAwait(false),
+				DeleteFile delete => await DeleteAsync(delete, cancellationToken).ConfigureAwait(false),
+				_ => throw new ArgumentException("The operation is not a case of the closed hierarchy.", nameof(operation)),
+			};
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return Failed(operation, DocumentOperationFailureCodes.Canceled, "The file operation was canceled.");
+		}
+	}
+
+	private async Task<ResourceOperationResult> CreateAsync(CreateFile create, CancellationToken cancellationToken)
+	{
+		if (create.DocumentUri.LocalPath is not { } path)
+			return NotLocal(create, create.DocumentUri);
+
+		Probe probe = await ProbeAsync(path, cancellationToken).ConfigureAwait(false);
+
+		if (probe.Snapshot is { } existing)
+		{
+			if (create.Overwrite)
+				return await WriteEmptyAsync(create, existing, cancellationToken).ConfigureAwait(false);
+
+			return create.IgnoreIfExists
+				? new ResourceOperationResult(create, ResourceOperationOutcome.Ignored)
+				: Failed(create, DocumentViewOperationFailureCodes.ResourceExists, $"'{path}' exists.");
+		}
+
+		if (probe.Kind == ProbeKind.Folder)
+			return Failed(create, DocumentViewOperationFailureCodes.ResourceIsFolder, $"'{path}' is a folder, so it cannot be created as a file.");
+
+		if (probe.Kind == ProbeKind.Unreadable)
+			return Failed(create, probe.FailureOrUnknown(path));
+
+		if (EnsureFolderAbove(path) is { } notCreated)
+			return Failed(create, notCreated);
+
+		DocumentViewCoordinatorOpenResult opened = await _coordinator.OpenAsync(path, _creating, cancellationToken).ConfigureAwait(false);
+
+		return opened.Snapshot is { } created && opened.Outcome is DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen
+			? await WriteEmptyAsync(create, created, cancellationToken).ConfigureAwait(false)
+			: Failed(create, opened.Failure ?? new DocumentOperationFailure(opened.Outcome.ToString(), $"'{path}' could not be created."));
+	}
+
+	// The document starts empty and clean, so a commit with nothing to write would leave a new file unwritten; the replace makes the empty text a
+	// change the commit persists, and an existing file is emptied the same way.
+	private async Task<ResourceOperationResult> WriteEmptyAsync(CreateFile create, DocumentSnapshot snapshot, CancellationToken cancellationToken)
+	{
+		DocumentSnapshot current = snapshot;
+
+		if (current.Content.Length > 0)
+		{
+			DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await _coordinator
+				.ReplaceAsync(new DocumentReplaceRequest(current.Identity, string.Empty, current.FileFormat), cancellationToken)
+				.ConfigureAwait(false);
+
+			if (replaced.StoreResult is not { Applied: true, Snapshot: { } emptied })
+				return Refused(create, replaced, "emptied");
+
+			current = emptied;
+		}
+
+		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await _coordinator
+			.CommitAsync(new DocumentCommitRequest(current.Identity, current.OnDiskStamp), cancellationToken)
+			.ConfigureAwait(false);
+
+		return committed.StoreResult is { Outcome: DocumentCommitOutcome.Committed } && committed.StoreResult.Snapshot is { ExistsOnDisk: true }
+			? new ResourceOperationResult(create, ResourceOperationOutcome.Applied)
+			: committed.StoreResult is { } rejected
+				? Failed(create, rejected.Failure ?? new DocumentOperationFailure(rejected.Outcome.ToString(), $"'{current.DisplayPath}' was not written."))
+				: Refused(create, committed, "written");
+	}
+
+	private async Task<ResourceOperationResult> RenameAsync(RenameFile rename, CancellationToken cancellationToken)
+	{
+		if (rename.OldUri.LocalPath is not { } sourcePath)
+			return NotLocal(rename, rename.OldUri);
+
+		if (rename.NewUri.LocalPath is not { } destinationPath)
+			return NotLocal(rename, rename.NewUri);
+
+		Probe source = await ProbeAsync(sourcePath, cancellationToken).ConfigureAwait(false);
+
+		if (source.Snapshot is not { } snapshot)
+		{
+			return source.Kind switch
+			{
+				ProbeKind.Missing => Failed(rename, DocumentViewOperationFailureCodes.ResourceNotFound, $"'{sourcePath}' does not exist."),
+				ProbeKind.Folder => await RenameFolderAsync(rename, sourcePath, destinationPath, cancellationToken).ConfigureAwait(false),
+				_ => Failed(rename, source.FailureOrUnknown(sourcePath)),
+			};
+		}
+
+		if (EnsureFolderAbove(destinationPath) is { } notCreated)
+			return Failed(rename, notCreated);
+
+		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> moved = await MoveAsync(snapshot, destinationPath, cancellationToken).ConfigureAwait(false);
+
+		if (moved.StoreResult.Outcome is DocumentRenameOutcome.DestinationExists or DocumentRenameOutcome.DestinationInUse)
+		{
+			if (!rename.Overwrite)
+			{
+				return rename.IgnoreIfExists
+					? new ResourceOperationResult(rename, ResourceOperationOutcome.Ignored)
+					: Failed(rename, DocumentViewOperationFailureCodes.ResourceExists, $"'{destinationPath}' exists.");
+			}
+
+			if (await DeleteDestinationAsync(rename, destinationPath, cancellationToken).ConfigureAwait(false) is { } refused)
+				return refused;
+
+			moved = await MoveAsync(snapshot, destinationPath, cancellationToken).ConfigureAwait(false);
+		}
+
+		DocumentRenameResult result = moved.StoreResult;
+
+		return result.Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.NoChange
+			? new ResourceOperationResult(rename, ResourceOperationOutcome.Applied)
+			: Failed(rename, result.Failure ?? new DocumentOperationFailure(result.Outcome.ToString(), $"'{sourcePath}' was not renamed."));
+	}
+
+	private Task<DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>> MoveAsync(
+		DocumentSnapshot snapshot,
+		string destinationPath,
+		CancellationToken cancellationToken
+	)
+	{
+		return _coordinator.RenameAsync(new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, destinationPath), cancellationToken);
+	}
+
+	// A rename that overwrites replaces a file and never a folder. The destination is opened to delete it, so the delete reaches its views too.
+	private async Task<ResourceOperationResult?> DeleteDestinationAsync(RenameFile rename, string destinationPath, CancellationToken cancellationToken)
+	{
+		Probe destination = await ProbeAsync(destinationPath, cancellationToken).ConfigureAwait(false);
+
+		if (destination.Snapshot is not { } existing)
+		{
+			return destination.Kind switch
+			{
+				ProbeKind.Missing => null,
+				ProbeKind.Folder => Failed(rename, DocumentViewOperationFailureCodes.ResourceIsFolder, $"'{destinationPath}' is a folder, which a rename does not overwrite."),
+				_ => Failed(rename, destination.FailureOrUnknown(destinationPath)),
+			};
+		}
+
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await _coordinator
+			.DeleteAsync(new DocumentDeleteRequest(existing.Identity, existing.OnDiskStamp), cancellationToken)
+			.ConfigureAwait(false);
+
+		return deleted.StoreResult is { Outcome: DocumentDeleteOutcome.Deleted }
+			? null
+			: deleted.StoreResult is { } failed
+				? Failed(rename, failed.Failure ?? new DocumentOperationFailure(failed.Outcome.ToString(), $"'{destinationPath}' was not replaced."))
+				: Refused(rename, deleted, "replaced");
+	}
+
+	private async Task<ResourceOperationResult> RenameFolderAsync(
+		RenameFile rename,
+		string sourcePath,
+		string destinationPath,
+		CancellationToken cancellationToken
+	)
+	{
+		if (EnsureFolderAbove(destinationPath) is { } notCreated)
+			return Failed(rename, notCreated);
+
+		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> moved = await _coordinator
+			.RenameDirectoryAsync(new DocumentDirectoryRenameRequest(sourcePath, destinationPath), cancellationToken)
+			.ConfigureAwait(false);
+
+		if (moved.StoreResult is not { } result)
+			return Failed(rename, DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, $"A view below '{sourcePath}' blocked the rename.");
+
+		switch (result.Outcome)
+		{
+			case DocumentDirectoryRenameOutcome.Renamed or DocumentDirectoryRenameOutcome.NoChange:
+				return new ResourceOperationResult(rename, ResourceOperationOutcome.Applied);
+
+			case DocumentDirectoryRenameOutcome.DestinationExists or DocumentDirectoryRenameOutcome.DestinationInUse when rename.IgnoreIfExists && !rename.Overwrite:
+				return new ResourceOperationResult(rename, ResourceOperationOutcome.Ignored);
+
+			case DocumentDirectoryRenameOutcome.DestinationExists or DocumentDirectoryRenameOutcome.DestinationInUse:
+				return Failed(rename, DocumentViewOperationFailureCodes.ResourceExists, $"'{destinationPath}' exists, and a folder rename does not overwrite.");
+
+			default:
+				return Failed(rename, result.Failure ?? new DocumentOperationFailure(result.Outcome.ToString(), $"'{sourcePath}' was not renamed."));
+		}
+	}
+
+	private async Task<ResourceOperationResult> DeleteAsync(DeleteFile delete, CancellationToken cancellationToken)
+	{
+		if (delete.DocumentUri.LocalPath is not { } path)
+			return NotLocal(delete, delete.DocumentUri);
+
+		Probe probe = await ProbeAsync(path, cancellationToken).ConfigureAwait(false);
+
+		if (probe.Snapshot is not { } snapshot)
+		{
+			return probe.Kind switch
+			{
+				ProbeKind.Missing => delete.IgnoreIfNotExists
+					? new ResourceOperationResult(delete, ResourceOperationOutcome.Ignored)
+					: Failed(delete, DocumentViewOperationFailureCodes.ResourceNotFound, $"'{path}' does not exist."),
+
+				ProbeKind.Folder => await DeleteFolderAsync(delete, path, cancellationToken).ConfigureAwait(false),
+				_ => Failed(delete, probe.FailureOrUnknown(path)),
+			};
+		}
+
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await _coordinator
+			.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
+			.ConfigureAwait(false);
+
+		return deleted.StoreResult is { Outcome: DocumentDeleteOutcome.Deleted }
+			? new ResourceOperationResult(delete, ResourceOperationOutcome.Applied)
+			: deleted.StoreResult is { } failed
+				? Failed(delete, failed.Failure ?? new DocumentOperationFailure(failed.Outcome.ToString(), $"'{path}' was not deleted."))
+				: Refused(delete, deleted, "deleted");
+	}
+
+	private async Task<ResourceOperationResult> DeleteFolderAsync(DeleteFile delete, string path, CancellationToken cancellationToken)
+	{
+		if (!delete.Recursive)
+			return Failed(delete, DocumentViewOperationFailureCodes.ResourceIsFolder, $"'{path}' is a folder, and the delete is not recursive.");
+
+		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult> deleted = await _coordinator
+			.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(path), cancellationToken)
+			.ConfigureAwait(false);
+
+		if (deleted.StoreResult is not { } result)
+			return Failed(delete, DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, $"A view below '{path}' blocked the delete.");
+
+		return result.Outcome == DocumentDirectoryDeleteOutcome.Deleted
+			? new ResourceOperationResult(delete, ResourceOperationOutcome.Applied)
+			: Failed(delete, result.Failure ?? new DocumentOperationFailure(result.Outcome.ToString(), $"'{path}' was not deleted."));
+	}
+
+	private async Task<Probe> ProbeAsync(string path, CancellationToken cancellationToken)
+	{
+		DocumentViewCoordinatorOpenResult open = await _coordinator.OpenAsync(path, _existingOnly, cancellationToken).ConfigureAwait(false);
+
+		return open switch
+		{
+			{ Outcome: DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen, Snapshot: { } snapshot } => new Probe(
+				ProbeKind.File,
+				snapshot,
+				Failure: null
+			),
+
+			{ Outcome: DocumentViewCoordinatorOpenOutcome.NotFound } => new Probe(ProbeKind.Missing, Snapshot: null, Failure: null),
+			{ Outcome: DocumentViewCoordinatorOpenOutcome.IsDirectory } => new Probe(ProbeKind.Folder, Snapshot: null, Failure: null),
+
+			_ => new Probe(
+				ProbeKind.Unreadable,
+				Snapshot: null,
+				open.Failure ?? new DocumentOperationFailure(open.Outcome.ToString(), $"'{path}' could not be opened.")
+			),
+		};
+	}
+
+	// The store moves and writes files but never makes the folders above them, which a language server takes for granted when it moves a file into
+	// a new folder or creates one there. The folders are made with the local file system, because the targets are local paths.
+	private static DocumentOperationFailure? EnsureFolderAbove(string path)
+	{
+		try
+		{
+			if (Path.GetDirectoryName(path) is { Length: > 0 } folder)
+				Directory.CreateDirectory(folder);
+
+			return null;
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+		{
+			return new DocumentOperationFailure(DocumentOperationFailureCodes.CreateDirectoryFailed, exception.Message, exception);
+		}
+	}
+
+	private static ResourceOperationResult NotLocal(ResourceOperation operation, DocumentUri documentUri) =>
+		Failed(operation, DocumentViewOperationFailureCodes.ResourceNotLocal, $"'{documentUri}' is no local file or folder.");
+
+	// A view of the document held edits the store does not have, so the store was not reached.
+	private static ResourceOperationResult Refused<T>(ResourceOperation operation, DocumentViewCoordinatorResult<T> blocked, string verb)
+		where T : class
+	{
+		string viewIds = string.Join(", ", blocked.ViewSynchronization.Issues.Select(static issue => issue.ViewId));
+		return Failed(operation, DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, $"The views {viewIds} hold edits the store does not have, so the file was not {verb}.");
+	}
+
+	private static ResourceOperationResult Failed(ResourceOperation operation, string code, string message) =>
+		Failed(operation, new DocumentOperationFailure(code, message));
+
+	private static ResourceOperationResult Failed(ResourceOperation operation, DocumentOperationFailure failure) =>
+		new(operation, ResourceOperationOutcome.Failed, failure);
+
+	private enum ProbeKind
+	{
+		Missing,
+		File,
+		Folder,
+		Unreadable,
+	}
+
+	private readonly record struct Probe(ProbeKind Kind, DocumentSnapshot? Snapshot, DocumentOperationFailure? Failure)
+	{
+		internal DocumentOperationFailure FailureOrUnknown(string path) =>
+			Failure ?? new DocumentOperationFailure(Kind.ToString(), $"'{path}' could not be opened.");
+	}
+}

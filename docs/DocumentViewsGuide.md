@@ -686,6 +686,29 @@ What follows an apply is host code, such as saving the documents that no view sh
 leaves them tracked too and names none of them, so a host that releases what an apply opened lists the tracked
 documents with `GetSnapshots` of `coordinator.Documents` before the apply and after it.
 
+### File operations in an edit
+
+An edit that `WorkspaceEdit.Changes` lists with a `CreateFile`, `RenameFile` or `DeleteFile` applies its steps in the
+order of the list. A run of text edits is planned and replaced as above, and each file operation runs on its own through the
+coordinator, so the store and every attached view follow it. The first step that does not complete ends the apply and keeps
+the steps before it, which is the `abort` failure handling that a provider advertises to a server. The provider returns such
+an edit only when `LanguageServerFeatureProviderOptions.ApplyResourceOperations` is set.
+
+| Step | What the applier does |
+| --- | --- |
+| `CreateFile` | writes an empty file and tracks it, so a later text edit of the new file applies; an existing file is emptied with `Overwrite`, left alone with `IgnoreIfExists`, and otherwise fails the step. |
+| `RenameFile` | moves the file or folder and rebases the tracked documents and their views; an existing destination file is replaced with `Overwrite`, left alone with `IgnoreIfExists`, and otherwise fails the step. |
+| `DeleteFile` | removes the file and closes its views; a folder needs `Recursive`, and a missing target is skipped with `IgnoreIfNotExists`. |
+
+A step reads the files through the store, so it opens them first, with `OpenOptions` when it is set. A file the store cannot
+load as text fails its step, and so does a file whose view holds edits the store lacks. A create or a rename makes the missing
+folders above its target. A text edit after a rename names the new URI, as the server sends it.
+
+`ResourceOperations` of the result lists each step that ran, in order, as a `ResourceOperationResult` with an
+`Applied`, `Ignored` or `Failed` outcome and the failure of a failed one; the failed step is the last. For an edit with file
+operations, `Plan` and `Replacement` cover the runs of text edits that were planned and applied, so a plan with an issue can come
+with the replacement of the steps before it. An edit of file operations alone reports a completed replacement of no document.
+
 ## Reviewing a proposed change
 
 An agent or an outside tool proposes the new text of one or more documents, and the person decides hunk by hunk what

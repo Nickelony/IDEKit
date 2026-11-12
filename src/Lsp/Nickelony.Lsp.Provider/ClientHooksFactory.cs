@@ -25,6 +25,9 @@ internal static class ClientHooksFactory
 	/// Sees each work-done report before the host hook does, or <see langword="null"/> for none. A set observer installs the progress hook
 	/// of the client even when the host set none, so the client advertises work-done progress and a server reports the work it runs.
 	/// </param>
+	/// <param name="allowsResourceOperations">
+	/// Whether an edit that creates, renames or deletes a file reaches the host instead of being refused.
+	/// </param>
 	internal static LanguageServerClientHooks Create(
 		LanguageServerFeatureProviderHooks hooks,
 		DocumentIdentityPolicy documentIdentity,
@@ -33,7 +36,8 @@ internal static class ClientHooksFactory
 		int? maxLoggedTextCharacters = null,
 		Func<DocumentUri, bool>? isTracked = null,
 		ServerPositionMapper? positions = null,
-		Action<WorkDoneProgress>? observeProgress = null
+		Action<WorkDoneProgress>? observeProgress = null,
+		bool allowsResourceOperations = false
 	)
 	{
 		return new LanguageServerClientHooks
@@ -63,6 +67,7 @@ internal static class ClientHooksFactory
 						maxLoggedTextCharacters,
 						isTracked,
 						positions,
+						allowsResourceOperations,
 						cancellationToken
 					)
 				: null,
@@ -140,6 +145,7 @@ internal static class ClientHooksFactory
 		int? maxLoggedTextCharacters,
 		Func<DocumentUri, bool>? isTracked,
 		ServerPositionMapper? positions,
+		bool allowsResourceOperations,
 		CancellationToken cancellationToken
 	)
 	{
@@ -150,14 +156,18 @@ internal static class ClientHooksFactory
 			authority: authority,
 			maxLoggedTextCharacters: maxLoggedTextCharacters,
 			isTracked: isTracked,
-			positions: positions
+			positions: positions,
+			allowsResourceOperations: allowsResourceOperations
 		);
 
 		if (edit is null)
 		{
 			return new ApplyWorkspaceEditResponse(
 				Applied: false,
-				"The edit changes no text, or it contains a file operation or a document that is neither a local file nor tracked."
+
+				allowsResourceOperations
+					? "The edit changes nothing, or it names a document that is neither a local file nor tracked, or a file operation on something that is no local file."
+					: "The edit changes no text, or it contains a file operation or a document that is neither a local file nor tracked."
 			);
 		}
 

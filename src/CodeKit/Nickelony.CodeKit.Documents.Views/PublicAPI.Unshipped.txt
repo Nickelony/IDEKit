@@ -484,3 +484,30 @@ static Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.operator ==
 static Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult.operator !=(Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult? left, Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult.operator ==(Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult? left, Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession.StartAsync(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Documents.Views.Review.ChangeProposal!>! proposals, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession!>!
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome.Applied = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome.Failed = 3 -> Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome.Ignored = 2 -> Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult!
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Deconstruct(out Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation! Operation, out Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome Outcome, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Equals(Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? other) -> bool
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Failure.init -> void
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Operation.get -> Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation!
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Operation.init -> void
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Outcome.init -> void
+Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.ResourceOperationResult(Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation! Operation, Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome Outcome, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.ResourceOperations.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult!>!
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.ResourceOperations.init -> void
+const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ResourceExists = "ResourceExists" -> string!
+const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ResourceIsFolder = "ResourceIsFolder" -> string!
+const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ResourceNotFound = "ResourceNotFound" -> string!
+const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ResourceNotLocal = "ResourceNotLocal" -> string!
+override Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.ToString() -> string!
+static Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.operator !=(Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? left, Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.operator ==(Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? left, Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? right) -> bool

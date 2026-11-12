@@ -256,8 +256,8 @@ batch sends only its matching files and a batch without one sends nothing. The g
 matching the registered file watchers use. A provider whose server is not ready sends nothing and starts nothing, because
 starting a server to ask about one rename would cost more than the edit is worth, and the server scans the files when it starts.
 The edit a `will` request answers is parsed like every other workspace edit, so an edit with a resource operation is dropped
-whole. A `did` notification that fails on the connection marks it unavailable and still completes, because the operation
-already happened.
+whole unless the host set `ApplyResourceOperations`. A `did` notification that fails on the connection marks it
+unavailable and still completes, because the operation already happened.
 
 ## Semantic-token deltas and ranges
 
@@ -522,9 +522,15 @@ server did not send.
   and of a formatting response are then converted back to the host's lines through the text the provider holds
   for the document (`ServerPositionMapper`); an edit for a document the provider holds no text of keeps its
   positions.
-- An unresolvable URI or a resource operation (create, rename, or delete) fails the whole edit closed, because
-  a partial rename must not be applied. A text edit that cannot be mapped or has no `newText` is skipped,
-  never turned into a deletion.
+- An unresolvable URI fails the whole edit closed, and so does a resource operation (create, rename, or delete) unless
+  the host set `ApplyResourceOperations`, because a partial rename must not be applied. A text edit that cannot be
+  mapped or has no `newText` is skipped, never turned into a deletion.
+- With `ApplyResourceOperations`, a `documentChanges` list that holds a resource operation parses as an ordered edit:
+  each text entry stays a step of its own, so entries of one document stay apart around an operation, and each carries the
+  host version its own stated version maps to. An operation needs file targets, and one that lacks a member or names a
+  document that is no file fails the whole edit closed. The option also decides the `workspace.workspaceEdit` capability
+  (`documentChanges`, create, rename and delete, and the `abort` failure handling), which `LanguageServerClientCapabilitiesBuilder`
+  leaves out without it, so a server that is told nothing sends no operation.
 
 Provider is the one boundary that sees both a model type and a wire type of the same name, such as the
 diagnostic severity enums. A file that names both qualifies the wire side with `Protocol.`, which a file under

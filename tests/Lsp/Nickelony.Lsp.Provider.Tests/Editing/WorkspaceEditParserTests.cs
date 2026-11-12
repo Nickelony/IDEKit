@@ -354,6 +354,240 @@ public sealed class WorkspaceEditParserTests
 		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.Identity));
 	}
 
+	private static WorkspaceDocumentChangePayload CreateOperation(
+		string kind,
+		string? uri = null,
+		string? oldUri = null,
+		string? newUri = null,
+		WorkspaceResourceOperationOptionsPayload? options = null
+	)
+	{
+		return new(textDocument: null, edits: null, kind, uri, oldUri, newUri, options);
+	}
+
+	private static WorkspaceEdit? ParseAllowingOperations(WorkspaceEditPayload response, ILogger? logger = null) =>
+		WorkspaceEditParser.Parse(response, documentIdentity: TestPaths.Identity, logger, allowsResourceOperations: true);
+
+	[TestMethod]
+	public void Parse_AHostThatAppliesResourceOperations_KeepsTheStepsInTheOrderOfTheServer()
+	{
+		(string newUri, _) = CreateTarget("created.lua");
+		(string oldUri, _) = CreateTarget("old.lua");
+		(string movedUri, _) = CreateTarget("moved.lua");
+		(string doomedUri, _) = CreateTarget("doomed.lua");
+
+		var response = new WorkspaceEditPayload(
+			changes: null,
+
+			documentChanges:
+			[
+				CreateOperation("create", uri: newUri),
+				CreateDocumentChange(newUri, CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "return 1")),
+				CreateOperation("rename", oldUri: oldUri, newUri: movedUri),
+				CreateDocumentChange(movedUri, CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "-- moved")),
+				CreateOperation("delete", uri: doomedUri),
+			]
+		);
+
+		WorkspaceEdit? edit = ParseAllowingOperations(response);
+
+		Assert.IsNotNull(edit);
+		Assert.HasCount(5, edit.Changes);
+		Assert.IsInstanceOfType<CreateFile>(edit.Changes[0]);
+		Assert.AreEqual(newUri, ((TextDocumentEdit)edit.Changes[1]).DocumentUri.ToString(), ignoreCase: true);
+		Assert.IsInstanceOfType<RenameFile>(edit.Changes[2]);
+		Assert.AreEqual(movedUri, ((TextDocumentEdit)edit.Changes[3]).DocumentUri.ToString(), ignoreCase: true);
+		Assert.IsInstanceOfType<DeleteFile>(edit.Changes[4]);
+		Assert.AreEqual(2, edit.DocumentEdits.Count);
+		Assert.IsTrue(edit.HasResourceOperations);
+	}
+
+	[TestMethod]
+	public void Parse_AHostThatAppliesResourceOperations_ReadsTheOptionsOfEachOperation()
+	{
+		(string firstUri, _) = CreateTarget("first.lua");
+		(string secondUri, _) = CreateTarget("second.lua");
+
+		var response = new WorkspaceEditPayload(
+			changes: null,
+
+			documentChanges:
+			[
+				CreateOperation("create", uri: firstUri, options: new WorkspaceResourceOperationOptionsPayload(Overwrite: true, IgnoreIfExists: true)),
+				CreateOperation(kind: "rename", oldUri: firstUri, newUri: secondUri, options: new WorkspaceResourceOperationOptionsPayload(IgnoreIfExists: true)),
+				CreateOperation("delete", uri: secondUri, options: new WorkspaceResourceOperationOptionsPayload(Recursive: true, IgnoreIfNotExists: true)),
+				CreateOperation("delete", uri: firstUri),
+			]
+		);
+
+		WorkspaceEdit edit = ParseAllowingOperations(response)!;
+
+		var create = (CreateFile)edit.Changes[0];
+		var rename = (RenameFile)edit.Changes[1];
+		var delete = (DeleteFile)edit.Changes[2];
+		var plainDelete = (DeleteFile)edit.Changes[3];
+
+		Assert.IsTrue(create.Overwrite && create.IgnoreIfExists);
+		Assert.IsTrue(rename.IgnoreIfExists);
+		Assert.IsFalse(rename.Overwrite);
+		Assert.IsTrue(delete.Recursive && delete.IgnoreIfNotExists);
+		Assert.IsFalse(plainDelete.Recursive || plainDelete.IgnoreIfNotExists);
+	}
+
+	[TestMethod]
+	public void Parse_AHostThatAppliesResourceOperations_KeepsTwoTextEntriesOfOneDocumentApartAroundAnOperation()
+	{
+		(string uri, _) = CreateTarget("around.lua");
+		(string movedUri, _) = CreateTarget("around-moved.lua");
+
+		var response = new WorkspaceEditPayload(
+			changes: null,
+
+			documentChanges:
+			[
+				CreateDocumentChange(uri, CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "a")),
+				CreateOperation("rename", oldUri: uri, newUri: movedUri),
+				CreateDocumentChange(uri, CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "b")),
+			]
+		);
+
+		WorkspaceEdit edit = ParseAllowingOperations(response)!;
+
+		Assert.HasCount(3, edit.Changes);
+		Assert.AreEqual("a", ((TextDocumentEdit)edit.Changes[0]).TextEdits[0].NewText);
+		Assert.AreEqual("b", ((TextDocumentEdit)edit.Changes[2]).TextEdits[0].NewText);
+	}
+
+	[TestMethod]
+	public void Parse_AHostThatAppliesResourceOperations_MapsTheVersionOfEachTextEntry()
+	{
+		(string uri, _) = CreateTarget("versioned.lua");
+		(string createdUri, _) = CreateTarget("versioned-new.lua");
+
+		var response = new WorkspaceEditPayload(
+			changes: null,
+
+			documentChanges:
+			[
+				CreateOperation("create", uri: createdUri),
+				CreateVersionedDocumentChange(uri, version: 3, CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "a")),
+			]
+		);
+
+		WorkspaceEdit edit = WorkspaceEditParser.Parse(
+			response,
+			documentIdentity: TestPaths.Identity,
+			hostVersionOf: (_, serverVersion) => serverVersion * 10L,
+			allowsResourceOperations: true
+		)!;
+
+		Assert.AreEqual(30L, ((TextDocumentEdit)edit.Changes[1]).Version);
+	}
+
+	[TestMethod]
+	public void Parse_AHostThatAppliesResourceOperations_DropsATextEntryWithoutConvertibleEdits()
+	{
+		(string uri, _) = CreateTarget("empty.lua");
+		(string createdUri, _) = CreateTarget("empty-new.lua");
+
+		var response = new WorkspaceEditPayload(
+			changes: null,
+			documentChanges: [CreateDocumentChange(uri), CreateOperation("create", uri: createdUri)]
+		);
+
+		WorkspaceEdit edit = ParseAllowingOperations(response)!;
+
+		Assert.IsInstanceOfType<CreateFile>(Assert.ContainsSingle(edit.Changes));
+	}
+
+	[TestMethod]
+	public void Parse_AHostThatAppliesResourceOperations_FailsClosedForATargetThatIsNoFile()
+	{
+		(string fileUri, _) = CreateTarget("file.lua");
+
+		foreach (WorkspaceDocumentChangePayload operation in new[]
+		{
+			CreateOperation("create", uri: "untitled:Untitled-1"),
+			CreateOperation("delete", uri: "untitled:Untitled-1"),
+			CreateOperation("rename", oldUri: fileUri, newUri: "untitled:Untitled-1"),
+			CreateOperation("rename", oldUri: "untitled:Untitled-1", newUri: fileUri),
+			CreateOperation("create", uri: "file://server/share/remote.lua"),
+		})
+		{
+			var response = new WorkspaceEditPayload(changes: null, documentChanges: [operation]);
+			Assert.IsNull(ParseAllowingOperations(response, logger: null), $"{operation.Kind} {operation.Uri} {operation.OldUri} {operation.NewUri}");
+		}
+	}
+
+	[TestMethod]
+	public void Parse_AHostThatAppliesResourceOperations_FailsClosedForAnOperationWithoutItsMembers()
+	{
+		var response = new WorkspaceEditPayload(changes: null, documentChanges: [CreateOperation("rename", oldUri: CreateTarget("only-old.lua").Uri)]);
+		Assert.IsNull(ParseAllowingOperations(response));
+	}
+
+	[TestMethod]
+	public void Parse_AHostThatAppliesResourceOperations_FailsClosedForATextEntryOnAnUnresolvableUri()
+	{
+		(string createdUri, _) = CreateTarget("created-before.lua");
+
+		var response = new WorkspaceEditPayload(
+			changes: null,
+
+			documentChanges:
+			[
+				CreateOperation("create", uri: createdUri),
+				CreateDocumentChange("file://server/share/remote.lua", CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x")),
+			]
+		);
+
+		Assert.IsNull(ParseAllowingOperations(response));
+	}
+
+	[TestMethod]
+	public void Parse_AHostThatAppliesResourceOperations_StillFailsClosedForATextEntryOnAnUntrackedDocumentThatIsNoFile()
+	{
+		(string createdUri, _) = CreateTarget("created-with-untitled.lua");
+
+		var response = new WorkspaceEditPayload(
+			changes: null,
+
+			documentChanges:
+			[
+				CreateOperation("create", uri: createdUri),
+				CreateDocumentChange("untitled:Untitled-1", CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x")),
+			]
+		);
+
+		Assert.IsNull(ParseAllowingOperations(response));
+		Assert.IsNotNull(WorkspaceEditParser.Parse(response, documentIdentity: TestPaths.Identity, isTracked: uri => uri.ToString() == "untitled:Untitled-1", allowsResourceOperations: true));
+	}
+
+	[TestMethod]
+	public void Parse_AHostThatAppliesResourceOperations_KeepsTheTextOnlyBehaviorForAListWithoutOperations()
+	{
+		(string uri, _) = CreateTarget("text-only.lua");
+		TextEditPayload edit = CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x");
+
+		var response = new WorkspaceEditPayload(changes: null, documentChanges: [CreateDocumentChange(uri, edit), CreateDocumentChange(uri, edit)]);
+
+		WorkspaceEdit parsed = ParseAllowingOperations(response)!;
+
+		Assert.IsFalse(parsed.HasResourceOperations);
+		Assert.HasCount(1, parsed.DocumentEdits);
+		Assert.HasCount(2, parsed.DocumentEdits[0].TextEdits);
+	}
+
+	[TestMethod]
+	public void Parse_AHostThatAppliesResourceOperations_LogsAWarningForAnOperationItCannotCarryOut()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		var response = new WorkspaceEditPayload(changes: null, documentChanges: [CreateOperation("create", uri: "untitled:Untitled-1")]);
+
+		Assert.IsNull(ParseAllowingOperations(response, logger));
+		Assert.Contains("not a local file", Assert.ContainsSingle(logger.Logs));
+	}
+
 	[TestMethod]
 	public void Parse_UnsupportedResourceOperation_LogsAWarningThatNamesBothUris()
 	{

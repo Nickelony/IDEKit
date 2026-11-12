@@ -33,7 +33,8 @@ public sealed record WorkspaceEditApplierOptions
 	/// </summary>
 	/// <remarks>
 	/// With <see cref="DocumentOpenOptions.CreateIfMissing"/> set, an edit that names a missing file opens it as a new empty document; a failed open
-	/// is a <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/> issue that carries the open result.
+	/// is a <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/> issue that carries the open result. The file operations of an edit open
+	/// the files they act on with these options, apart from <see cref="DocumentOpenOptions.CreateIfMissing"/>, which each operation decides itself.
 	/// </remarks>
 	public DocumentOpenOptions? OpenOptions { get; init; }
 

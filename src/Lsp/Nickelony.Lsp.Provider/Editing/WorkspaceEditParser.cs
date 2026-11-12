@@ -7,11 +7,16 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Converts an LSP <c>WorkspaceEdit</c> payload into the shared <see cref="WorkspaceEdit"/> model.</summary>
 /// <remarks>
 /// <para>
-/// The rules are protocol-level, not language-specific: LSP defines <c>changes</c> and <c>documentChanges</c> as alternative
-/// representations of the same edit set, so <c>documentChanges</c> takes precedence; a list that yields no usable edit falls back to a populated
-/// <c>changes</c> map instead of discarding the edit. An unresolvable URI, a target in a document that is no file and that the provider
-/// does not track, or an unsupported resource operation fails the whole response closed, because a partial rename must not be produced from a target
+/// The rules are protocol-level, not language-specific: LSP defines <c>changes</c> and <c>documentChanges</c> as alternative representations
+/// of the same edit set, so <c>documentChanges</c> takes precedence; a list that yields no usable edit falls back to a populated <c>changes</c> map
+/// instead of discarding the edit. An unresolvable URI, a target in a document that is no file and that the provider does not track, or a resource
+/// operation that the host did not opt in to fails the whole response closed, because a partial rename must not be produced from a target
 /// that cannot be represented.
+/// </para>
+/// <para>
+/// For a host that opted in, a <c>documentChanges</c> list with a resource operation becomes an ordered edit, so each text entry stays
+/// a step of its own and keeps its place beside the operations. A file operation needs file targets under the same authority rule, and an operation
+/// that lacks a member or names another kind of target fails the response closed. The <c>changes</c> map is not read for such a list.
 /// </para>
 /// <para>
 /// Individual text edits that cannot be mapped to a document range, or whose <c>newText</c> is missing, are skipped rather than approximated:
@@ -34,12 +39,13 @@ internal static class WorkspaceEditParser
 	/// an unsupported resource operation, an unresolvable URI or an untracked document that is no file.
 	/// </returns>
 	/// <remarks>
-	/// The <paramref name="hostVersionOf"/> delegate maps a document and the version the server states for it to the host's
-	/// version of that text, to <see cref="long.MinValue"/> when the host numbers the document but not that text, or to <see langword="null"/>
-	/// when the document has no host versions; a <see langword="null"/> delegate states no version. A document URI with a remote
-	/// authority becomes what <paramref name="authority"/> decides, and the edit fails closed when the URI is rejected. A document that is no file
-	/// is a target only when <paramref name="isTracked"/> says the provider tracks it; a <see langword="null"/> delegate tracks none, so such an edit
-	/// fails closed.
+	/// The <paramref name="hostVersionOf"/> delegate
+	/// maps a document and the version the server states for it to the host's version of that text, to <see cref="long.MinValue"/> when the host
+	/// numbers the document but not that text, or to <see langword="null"/> when the document has no host versions;
+	/// a <see langword="null"/> delegate states no version. A document URI with a remote authority becomes what <paramref name="authority"/> decides,
+	/// and the edit fails closed when the URI is rejected. A document that is no file is a target only when <paramref name="isTracked"/>
+	/// says the provider tracks it; a <see langword="null"/> delegate tracks none, so such an edit fails closed. A create, rename or delete
+	/// in the response is kept only with <paramref name="allowsResourceOperations"/>.
 	/// </remarks>
 	internal static WorkspaceEdit? Parse(
 		WorkspaceEditPayload? response,
@@ -49,7 +55,8 @@ internal static class WorkspaceEditParser
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null,
 		Func<DocumentUri, bool>? isTracked = null,
-		ServerPositionMapper? positions = null
+		ServerPositionMapper? positions = null,
+		bool allowsResourceOperations = false
 	)
 	{
 		if (response is null)
@@ -59,6 +66,10 @@ internal static class WorkspaceEditParser
 
 		var editsByDocument = new Dictionary<DocumentUri, List<TextEdit>>(documentIdentity.Comparer);
 		var statedVersions = new Dictionary<DocumentUri, int>(documentIdentity.Comparer);
+
+		// A list with a file operation keeps the order of its steps, because a later step can address the file an earlier step created or moved.
+		if (allowsResourceOperations && response.Value.DocumentChanges is { } steps && steps.Any(static step => step.IsResourceOperation))
+			return ParseOrdered(steps, hostVersionOf, logger, authority, isTracked, maxLoggedTextCharacters, lineMaps);
 
 		// documentChanges takes precedence; it fails closed for resource operations and unresolvable URIs.
 		if (
@@ -182,6 +193,89 @@ internal static class WorkspaceEditParser
 
 		return true;
 	}
+
+	// Keeps every step in the order the server sent it. A text entry becomes a document edit of its own, so entries of one document stay apart
+	// when a file operation lies between them, and an entry with no convertible edit is dropped.
+	private static WorkspaceEdit? ParseOrdered(
+		IReadOnlyList<WorkspaceDocumentChangePayload> steps,
+		Func<DocumentUri, int, long?>? hostVersionOf,
+		ILogger? logger,
+		FileUriAuthorityPolicy authority,
+		Func<DocumentUri, bool>? isTracked,
+		int? maxLoggedTextCharacters,
+		ServerLineMapCache? lineMaps
+	)
+	{
+		List<WorkspaceChange> changes = new(steps.Count);
+
+		foreach (WorkspaceDocumentChangePayload step in steps)
+		{
+			if (step.IsResourceOperation)
+			{
+				if (step.ToTypedChange() is not { } typed || ToOperation(typed, authority) is not { } operation)
+				{
+					logger?.LogWarning(
+						"Ignoring workspace edit because a file operation lacks a member or names a target that is not a local file (kind: '{Kind}', uri: '{Uri}', oldUri: '{OldUri}', newUri: '{NewUri}').",
+						TextTruncator.Truncate(step.Kind, maxLoggedTextCharacters),
+						TextTruncator.Truncate(step.Uri, maxLoggedTextCharacters) ?? string.Empty,
+						TextTruncator.Truncate(step.OldUri, maxLoggedTextCharacters) ?? string.Empty,
+						TextTruncator.Truncate(step.NewUri, maxLoggedTextCharacters) ?? string.Empty
+					);
+
+					return null; // Fail closed so a file operation that cannot be carried out cannot produce a partial edit.
+				}
+
+				changes.Add(operation);
+				continue;
+			}
+
+			if (!TryReadTarget(uriText: step.TextDocument?.Uri, authority, isTracked, out DocumentUri? documentUri))
+			{
+				logger?.LogWarning(
+					"Ignoring workspace edit because a document-change URI could not be resolved to a file or a tracked document (uri: '{Uri}').",
+					TextTruncator.Truncate(step.TextDocument?.Uri, maxLoggedTextCharacters) ?? string.Empty
+				);
+
+				return null; // Fail closed so an unresolvable target cannot produce a partial edit.
+			}
+
+			List<TextEdit> textEdits = [];
+			AppendTextEdits(edits: step.Edits, textEdits, documentUri, lineMaps);
+
+			if (textEdits.Count == 0)
+				continue;
+
+			long? version = step.TextDocument?.Version is { } statedVersion && hostVersionOf is not null ? hostVersionOf(documentUri, statedVersion) : null;
+
+			changes.Add(new TextDocumentEdit(documentUri, textEdits) { Version = version });
+		}
+
+		return changes.Count == 0 ? null : new WorkspaceEdit(changes);
+	}
+
+	// An option the server left out is false.
+	private static ResourceOperation? ToOperation(WorkspaceChangePayload change, FileUriAuthorityPolicy authority)
+	{
+		switch (change)
+		{
+			case CreateFilePayload create when TryReadFile(create.Uri, authority, out DocumentUri? target):
+				return new CreateFile(target) { Overwrite = create.Options?.Overwrite == true, IgnoreIfExists = create.Options?.IgnoreIfExists == true };
+
+			case RenameFilePayload rename
+				when TryReadFile(rename.OldUri, authority, out DocumentUri? source) && TryReadFile(rename.NewUri, authority, out DocumentUri? destination):
+				return new RenameFile(source, destination) { Overwrite = rename.Options?.Overwrite == true, IgnoreIfExists = rename.Options?.IgnoreIfExists == true };
+
+			case DeleteFilePayload delete when TryReadFile(delete.Uri, authority, out DocumentUri? doomed):
+				return new DeleteFile(doomed) { Recursive = delete.Options?.Recursive == true, IgnoreIfNotExists = delete.Options?.IgnoreIfNotExists == true };
+
+			default:
+				return null;
+		}
+	}
+
+	// A file operation changes the file system, so its target must be a file; a tracked document that is no file has none to change.
+	private static bool TryReadFile(string? uriText, FileUriAuthorityPolicy authority, [NotNullWhen(true)] out DocumentUri? documentUri) =>
+		DocumentUri.TryParse(uriText, authority, out documentUri) && documentUri.IsFile;
 
 	private static bool ParseDocumentChanges(
 		IReadOnlyList<WorkspaceDocumentChangePayload>? documentChanges,

@@ -271,6 +271,25 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
+	public void Constructor_WithAHostThatAppliesResourceOperations_AdvertisesTheWorkspaceEditToTheServer()
+	{
+		using var applying = new LanguageServerFeatureProvider(
+			profile: TestProviders.Profile,
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
+			options: new LanguageServerFeatureProviderOptions { ApplyResourceOperations = true }
+		);
+
+		using LanguageServerFeatureProvider plain = CreateProvider(TestProviders.Profile);
+
+		var advertised = RequireSpecification(applying).Options.ClientCapabilitiesFactory([TestPaths.Root]) as JsonNode;
+		var unadvertised = RequireSpecification(plain).Options.ClientCapabilitiesFactory([TestPaths.Root]) as JsonNode;
+
+		Assert.IsNotNull(advertised?["workspace"]?["workspaceEdit"]?["resourceOperations"]);
+		Assert.IsNull(unadvertised?["workspace"]?["workspaceEdit"]);
+	}
+
+	[TestMethod]
 	public void Constructor_WithASettingsHook_HandsTheSettingsToTheClient()
 	{
 		var settings = new JsonObject { ["probe"] = true };

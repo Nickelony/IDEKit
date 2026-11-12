@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -88,6 +89,89 @@ public sealed class WorkspaceEditTests
 	{
 		var workspaceEdit = new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(default, string.Empty)])]);
 		Assert.IsFalse(workspaceEdit.HasChanges);
+	}
+
+	private static DocumentUri FileUri(string name) => TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "workspace-edit-tests", name));
+
+	[TestMethod]
+	public void Changes_KeepTheOrderOfTextEditsAndFileOperations()
+	{
+		var create = new CreateFile(FileUri("new.lua"));
+		var edit = new TextDocumentEdit(FileUri("new.lua"), [new TextEdit(default, "x")]);
+		var delete = new DeleteFile(FileUri("old.lua"));
+
+		var workspaceEdit = new WorkspaceEdit([create, edit, delete]);
+
+		Assert.AreSequenceEqual<WorkspaceChange>([create, edit, delete], [.. workspaceEdit.Changes]);
+		Assert.IsTrue(workspaceEdit.HasResourceOperations);
+		Assert.AreEqual(2, workspaceEdit.Changes.OfType<ResourceOperation>().Count());
+	}
+
+	[TestMethod]
+	public void DocumentEdits_ListOnlyTheTextEditsInOrder()
+	{
+		var first = new TextDocumentEdit(FileUri("a.lua"), [new TextEdit(default, "a")]);
+		var second = new TextDocumentEdit(FileUri("b.lua"), [new TextEdit(default, "b")]);
+
+		var workspaceEdit = new WorkspaceEdit([first, new RenameFile(FileUri("a.lua"), FileUri("c.lua")), second]);
+
+		Assert.AreSequenceEqual([first, second], [.. workspaceEdit.DocumentEdits]);
+	}
+
+	[TestMethod]
+	public void HasResourceOperations_AnEditOfTextAlone_IsFalse()
+	{
+		var workspaceEdit = new WorkspaceEdit([new TextDocumentEdit(FileUri("a.lua"), [new TextEdit(default, "a")])]);
+		Assert.IsFalse(workspaceEdit.HasResourceOperations);
+	}
+
+	[TestMethod]
+	public void HasChanges_AFileOperationAlone_IsTrue()
+	{
+		var workspaceEdit = new WorkspaceEdit([new CreateFile(FileUri("new.lua"))]);
+
+		Assert.IsEmpty(workspaceEdit.DocumentEdits);
+		Assert.IsTrue(workspaceEdit.HasChanges);
+	}
+
+	[TestMethod]
+	public void Equals_TheSameStepsInAnotherOrder_AreNotEqual()
+	{
+		var create = new CreateFile(FileUri("new.lua"));
+		var edit = new TextDocumentEdit(FileUri("new.lua"), [new TextEdit(default, "x")]);
+
+		Assert.AreNotEqual(new WorkspaceEdit([create, edit]), new WorkspaceEdit([edit, create]));
+	}
+
+	[TestMethod]
+	public void Equals_IndependentlyConstructedFileOperations_AreEqual()
+	{
+		var first = new WorkspaceEdit([new RenameFile(FileUri("a.lua"), FileUri("b.lua")) { Overwrite = true }, new DeleteFile(FileUri("c.lua")) { Recursive = true }]);
+		var second = new WorkspaceEdit([new RenameFile(FileUri("a.lua"), FileUri("b.lua")) { Overwrite = true }, new DeleteFile(FileUri("c.lua")) { Recursive = true }]);
+
+		Assert.AreEqual(first, second);
+		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
+	}
+
+	[TestMethod]
+	public void Equals_FileOperationsWithOtherOptions_AreNotEqual()
+	{
+		Assert.AreNotEqual(new WorkspaceEdit([new CreateFile(FileUri("a.lua"))]), new WorkspaceEdit([new CreateFile(FileUri("a.lua")) { IgnoreIfExists = true }]));
+		Assert.AreNotEqual(new WorkspaceEdit([new DeleteFile(FileUri("a.lua"))]), new WorkspaceEdit([new DeleteFile(FileUri("a.lua")) { IgnoreIfNotExists = true }]));
+		Assert.AreNotEqual(new WorkspaceEdit([new RenameFile(FileUri("a.lua"), FileUri("b.lua"))]), new WorkspaceEdit([new RenameFile(FileUri("a.lua"), FileUri("c.lua"))]));
+	}
+
+	[TestMethod]
+	public void Equals_ADifferentKindOfFileOperation_IsNotEqual() =>
+		Assert.AreNotEqual(new WorkspaceEdit([new CreateFile(FileUri("a.lua"))]), new WorkspaceEdit([new DeleteFile(FileUri("a.lua"))]));
+
+	[TestMethod]
+	public void FileOperations_RejectAMissingUri()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => new CreateFile(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DeleteFile(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new RenameFile(null!, FileUri("b.lua")));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new RenameFile(FileUri("a.lua"), null!));
 	}
 
 	[TestMethod]

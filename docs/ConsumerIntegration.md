@@ -145,7 +145,11 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
 - `ApplyWorkspaceEdit` receives a `WorkspaceEdit` that names its documents by `DocumentUri`, and a host that
   tracks its documents applies it with `WorkspaceEditApplier`. The edit states no document version, so the applier
   plans it against the text its documents hold.
-- An edit with a file operation is answered as not applied without reaching the `ApplyWorkspaceEdit` hook.
+- An edit with a file operation is answered as not applied without reaching the `ApplyWorkspaceEdit` hook unless
+  `LanguageServerFeatureProviderOptions.ApplyResourceOperations` is set. A host that sets it receives the create, rename
+  and delete steps in `WorkspaceEdit.Changes`, in the order the server sent them, and applies them with
+  `WorkspaceEditApplier`. The option also advertises the operations and the `abort` failure handling to the server,
+  so a host that sets it must stop at the first step that fails.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
   the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEdit` hook.
 - When the `ApplyWorkspaceEdit` hook throws, the server hears only that the host did not apply the edit.

@@ -23,6 +23,15 @@ public sealed record WorkspaceEditApplyResult(
 	IReadOnlyDictionary<DocumentUri, DocumentViewSynchronizationResult> ViewSynchronization
 )
 {
+	/// <summary>The file operations the apply ran, in the order of the edit; empty for an edit of text alone.</summary>
+	/// <remarks>
+	/// The apply stops at the first operation that failed, so that one is the last entry and the steps after it did not run.
+	/// For an edit with file operations, <see cref="Plan"/> lists the targets and issues of every run of text edits that was planned
+	/// and <see cref="Replacement"/> the confirmed replacements of the runs that were applied, so a plan with an issue can come with the replacement
+	/// of the steps before it. An edit of file operations alone reports a completed replacement of no document.
+	/// </remarks>
+	public IReadOnlyList<ResourceOperationResult> ResourceOperations { get; init; } = [];
+
 	/// <summary>
 	/// The documents that <see cref="WorkspaceEditApplierOptions.CommitsUnattachedDocuments"/> committed, in the order of their replacement,
 	/// each as the snapshot the commit left; empty when the option is off or no document was committed.

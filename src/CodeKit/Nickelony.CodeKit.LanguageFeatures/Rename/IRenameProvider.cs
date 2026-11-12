@@ -24,7 +24,12 @@ public interface IRenameProvider
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// The workspace edit to apply, or <see langword="null"/> when rename is unsupported, the requested name is invalid (for example blank),
-	/// no changes are available, or the provider's edit contains resource operations that <see cref="WorkspaceEdit"/> cannot represent.
+	/// no changes are available, or the provider's edit contains file operations that the host did not ask for.
 	/// </returns>
+	/// <remarks>
+	/// A provider returns a file operation as a <see cref="ResourceOperation"/> step of <see cref="WorkspaceEdit.Changes"/> only to a host
+	/// that opted in. The preview of <see cref="RenamePreviewBuilder"/> lists the text changes alone, so a host that shows the file operations reads
+	/// them from the edit.
+	/// </remarks>
 	Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default);
 }

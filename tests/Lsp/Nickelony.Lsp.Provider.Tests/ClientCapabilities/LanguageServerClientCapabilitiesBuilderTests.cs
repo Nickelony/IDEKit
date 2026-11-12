@@ -357,6 +357,25 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_ForAHostThatAppliesResourceOperations_AdvertisesTheOperationsAndAbortHandling()
+	{
+		JsonElement capabilities = Build(new LanguageServerClientCapabilitiesOptions { SupportsResourceOperations = true });
+
+		JsonElement workspaceEdit = capabilities.GetProperty("workspace").GetProperty("workspaceEdit");
+
+		Assert.IsTrue(workspaceEdit.GetProperty("documentChanges").GetBoolean());
+		Assert.AreSequenceEqual(["create", "rename", "delete"], Strings(workspaceEdit.GetProperty("resourceOperations")));
+		Assert.AreEqual("abort", workspaceEdit.GetProperty("failureHandling").GetString());
+	}
+
+	[TestMethod]
+	public void Create_ForAHostThatDoesNotApplyResourceOperations_AdvertisesNoWorkspaceEdit()
+	{
+		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);
+		Assert.IsFalse(capabilities.GetProperty("workspace").TryGetProperty("workspaceEdit", out _));
+	}
+
+	[TestMethod]
 	public void Create_ReturnsAFreshPayloadEachCall()
 	{
 		JsonObject first = LanguageServerClientCapabilitiesBuilder.Build(LanguageServerClientCapabilitiesOptions.Default);

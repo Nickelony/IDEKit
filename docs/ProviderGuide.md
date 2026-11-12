@@ -75,6 +75,11 @@ the server sent, with the line and character it gave, because the provider reads
 leaves that set and reports through `IDiagnosticsSource`. The [internals guide](ProviderInternals.md#diagnostics-for-documents-nothing-tracks)
 owns the rules.
 
+`ApplyResourceOperations` tells the server that the host creates, renames and deletes files as part of an edit. Without it a
+rename or code action whose edit holds a file operation yields no edit, and with it the edit lists the operations in
+`WorkspaceEdit.Changes` beside the text edits, in the order to apply them. A host that sets it applies the edit with
+`WorkspaceEditApplier`, which the [document views guide](DocumentViewsGuide.md#file-operations-in-an-edit) describes.
+
 `RefreshDebounceDelay` is how long the provider waits after the last change of a document before it requests the
 semantic tokens and pulls the diagnostics of that document. A burst of edits then starts one request per feature,
 where each request in the middle of the burst would be superseded by the next edit before the server answered it.

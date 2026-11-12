@@ -4,7 +4,7 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// <para>
 /// Override individual values on <see cref="Default"/> with a <c>with</c> expression or an object initializer, then pass the instance
-/// to <see cref="LanguageServerClientCapabilitiesBuilder.Build"/>.
+/// to <see cref="LanguageServerClientCapabilitiesBuilder.Build(LanguageServerClientCapabilitiesOptions)"/>.
 /// </para>
 /// <para>
 /// Record equality compares <see cref="CodeActionKinds"/> and <see cref="ExtraSemanticTokenModifiers"/> by reference, and each initializer stores
@@ -50,6 +50,13 @@ public sealed record LanguageServerClientCapabilitiesOptions
 	/// over push diagnostics.
 	/// </remarks>
 	public bool SupportsPullDiagnostics { get; init; }
+
+	/// <summary>Indicates whether the host carries out the file operations of a workspace edit, which defaults to <see langword="false"/>.</summary>
+	/// <remarks>
+	/// When <see langword="true"/>, the payload also advertises <c>workspace.workspaceEdit</c> with the create, rename and delete operations.
+	/// The provider sets it from the <c>ApplyResourceOperations</c> option of the host, so a profile leaves it alone.
+	/// </remarks>
+	public bool SupportsResourceOperations { get; init; }
 
 	/// <summary>The non-standard semantic-token modifiers the language adds to the shared vocabulary, which defaults to an empty list.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>

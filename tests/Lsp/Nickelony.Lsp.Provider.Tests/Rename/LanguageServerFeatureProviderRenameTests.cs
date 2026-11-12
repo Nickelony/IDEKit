@@ -153,6 +153,78 @@ public sealed class LanguageServerFeatureProviderRenameTests
 	}
 
 	[TestMethod]
+	public async Task GetRenameEditsAsync_WhenTheServerRenamesAFileToo_ReturnsTheOperationOnlyToAHostThatAppliesResourceOperations()
+	{
+		string filePath = TestPaths.Script("test.test");
+		string renamedPath = TestPaths.Script("renamed.test");
+
+		const string content = "local value = target";
+
+		JsonElement response = JsonSerializer.SerializeToElement(
+			new
+			{
+				documentChanges = new object[]
+				{
+					new
+					{
+						textDocument = new { uri = new Uri(filePath).AbsoluteUri },
+
+						edits = new object[]
+						{
+							new
+							{
+								range = new { start = new { line = 0, character = 14 }, end = new { line = 0, character = 20 } },
+								newText = "renamed",
+							},
+						},
+					},
+
+					new
+					{
+						kind = "rename",
+						oldUri = new Uri(filePath).AbsoluteUri,
+						newUri = new Uri(renamedPath).AbsoluteUri,
+						options = new { overwrite = true },
+					},
+				},
+			}
+		);
+
+		FakeStatefulLanguageServerClient CreateClient() => new() { SupportsRename = true, RenameResponse = response };
+
+		var request = new RenameRequest(
+			documentUri: TestDocumentUris.Of(filePath),
+			documentText: content,
+			symbolOffset: content.OffsetAt(new TextPosition(0, 14)),
+			newName: "renamed"
+		);
+
+		using FakeStatefulLanguageServerClient plainClient = CreateClient();
+		using LanguageServerFeatureProvider plain = TestProviders.Create([TestPaths.Root], plainClient);
+
+		Assert.IsNull(await plain.GetRenameEditsAsync(request, TestContext.CancellationToken));
+
+		using FakeStatefulLanguageServerClient applyingClient = CreateClient();
+
+		using LanguageServerFeatureProvider applying = TestProviders.Create(
+			[TestPaths.Root],
+			applyingClient,
+			new LanguageServerFeatureProviderOptions { ApplyResourceOperations = true }
+		);
+
+		WorkspaceEdit? workspaceEdit = await applying.GetRenameEditsAsync(request, TestContext.CancellationToken);
+
+		Assert.IsNotNull(workspaceEdit);
+		Assert.HasCount(2, workspaceEdit.Changes);
+		Assert.AreEqual("renamed", Assert.IsInstanceOfType<TextDocumentEdit>(workspaceEdit.Changes[0]).TextEdits[0].NewText);
+
+		var rename = Assert.IsInstanceOfType<RenameFile>(workspaceEdit.Changes[1]);
+
+		Assert.AreEqual(TestDocumentUris.Of(renamedPath).ToString(), rename.NewUri.ToString());
+		Assert.IsTrue(rename.Overwrite);
+	}
+
+	[TestMethod]
 	public async Task GetRenameEditsAsync_ForTheTextTheHostNumbered_StatesTheHostVersion()
 	{
 		using FakeLanguageServerClient client = CreateVersionedClient();

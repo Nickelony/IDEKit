@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 /// snapshots with equal values are equal. Equality visits every edit, so a host that compares a large edit set repeatedly should store the result
 /// instead of comparing again.
 /// </remarks>
-public sealed record TextDocumentEdit
+public sealed record TextDocumentEdit : WorkspaceChange
 {
 	/// <param name="documentUri">The URI of the document to update.</param>
 	/// <param name="textEdits">The edits to apply.</param>

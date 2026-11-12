@@ -9,8 +9,8 @@ internal static class CodeActionResponseParser
 	/// <returns>The parsed actions in response order, or an empty list when no usable action is present.</returns>
 	/// <remarks>
 	/// <para>
-	/// One action's edit is independent of the other actions, so an edit that cannot be represented (an unsupported resource operation
-	/// or an unresolvable target URI) drops that action only instead of failing the whole response. An action is kept when it carries an edit,
+	/// One action's edit is independent of the other actions, so an edit that cannot be represented (a resource operation the host did not opt
+	/// in to or an unresolvable target URI) drops that action only instead of failing the whole response. An action is kept when it carries an edit,
 	/// a command that the server executes, or resolve data for a server that resolves actions; otherwise, it does nothing and is skipped.
 	/// An action whose command the server does not execute, such as a command that the client is to interpret, is skipped whole
 	/// unless <paramref name="clientCodeActions"/> builds the actions to offer in its place.
@@ -203,7 +203,8 @@ internal static class CodeActionResponseParser
 				authority,
 				maxLoggedTextCharacters,
 				isTracked: targets?.IsTracked,
-				positions: targets?.Positions
+				positions: targets?.Positions,
+				allowsResourceOperations: targets?.AllowsResourceOperations == true
 			);
 
 			if (edit is null)

@@ -385,22 +385,29 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// The applier opens a document that no view shows and commits
 	/// each one the edit changed, so the edit does not leave a change nobody can see, and the sample then releases it, so the store does not keep its text.
 	/// A document that the coordinator reports a view of keeps its edited text unsaved. An edit with a plan issue, such as an invalid range or a view
-	/// that did not publish its text, changes nothing; a replacement that fails keeps the documents replaced before it.
+	/// that did not publish its text, changes nothing; a replacement that fails keeps the documents replaced before it. The file operations of an edit
+	/// run in order, and the first one that fails ends the edit and keeps the steps before it.
 	/// </remarks>
 	internal async Task<int> ApplyEditAsync(WorkspaceEdit edit)
 	{
 		WorkspaceEditApplyResult applied = await _edits.ApplyAsync(edit);
 
-		// The replacement result is absent exactly when the plan has an issue.
-		if (applied.Replacement is not { } replaced)
+		// A committed document is clean, so the store need not keep it; a document whose commit failed keeps its text.
+		foreach (DocumentSnapshot committed in applied.CommittedDocuments)
+			await _coordinator.ReleaseAsync(new DocumentReleaseRequest(committed.Identity));
+
+		ResourceOperationResult? failedStep = applied.ResourceOperations.FirstOrDefault(static step => step.Outcome == ResourceOperationOutcome.Failed);
+
+		if (failedStep is not null)
+			throw new InvalidOperationException($"A file operation of the edit failed and ended it: {failedStep.Failure?.Message}");
+
+		if (!applied.Plan.Succeeded)
 		{
 			WorkspaceEditPlanIssue issue = applied.Plan.Issues[0];
 			throw new InvalidOperationException($"The edit cannot be applied: {issue.Kind} in {Path.GetFileName(PathOf(issue.DocumentUri))}.");
 		}
 
-		// A committed document is clean, so the store need not keep it; a document whose commit failed keeps its text.
-		foreach (DocumentSnapshot committed in applied.CommittedDocuments)
-			await _coordinator.ReleaseAsync(new DocumentReleaseRequest(committed.Identity));
+		DocumentReplacementResult replaced = applied.Replacement!;
 
 		if (replaced.Outcome != DocumentReplacementOutcome.Completed)
 		{

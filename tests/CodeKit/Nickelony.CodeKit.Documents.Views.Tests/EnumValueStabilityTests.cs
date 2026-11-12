@@ -20,6 +20,17 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
+	public void ResourceOperationOutcomeValues_AreStable()
+	{
+		AssertPinnedValues(
+			(ResourceOperationOutcome.Unknown, 0),
+			(ResourceOperationOutcome.Applied, 1),
+			(ResourceOperationOutcome.Ignored, 2),
+			(ResourceOperationOutcome.Failed, 3)
+		);
+	}
+
+	[TestMethod]
 	public void ChangeReviewOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(

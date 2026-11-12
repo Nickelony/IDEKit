@@ -785,7 +785,8 @@ hooks [`SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/
 `DocumentReplacementApplier` applies whole-content replacements to existing tracked documents through a
 replacement delegate, and it awaits each replacement before it attempts the next target. It is narrower than the
 Language Server Protocol's `WorkspaceEdit`: it does not create, rename, or delete resources or compute edits from
-scratch.
+scratch. The [document views guide](DocumentViewsGuide.md#language-server-edits) describes the applier that carries out
+the file operations of an edit.
 
 ```csharp
 var applier = new DocumentReplacementApplier(

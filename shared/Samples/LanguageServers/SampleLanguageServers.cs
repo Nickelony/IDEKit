@@ -36,7 +36,7 @@ internal static class SampleLanguageServers
 				workspaceRootDirectoryPaths: [files.Root],
 				serverExecutablePath: executablePath,
 				hooks,
-				options: new LanguageServerFeatureProviderOptions { DocumentIdentity = SampleDocuments.Identity, Trace = trace, ReportWorkspaceDiagnostics = true },
+				options: new LanguageServerFeatureProviderOptions { DocumentIdentity = SampleDocuments.Identity, Trace = trace, ReportWorkspaceDiagnostics = true, ApplyResourceOperations = true },
 				logger
 			),
 
@@ -73,7 +73,7 @@ internal static class SampleLanguageServers
 				workspaceRootDirectoryPaths: [files.Root],
 				serverExecutablePath: executablePath,
 				hooks,
-				options: new LanguageServerFeatureProviderOptions { DocumentIdentity = SampleDocuments.Identity, Trace = trace, ReportWorkspaceDiagnostics = true },
+				options: new LanguageServerFeatureProviderOptions { DocumentIdentity = SampleDocuments.Identity, Trace = trace, ReportWorkspaceDiagnostics = true, ApplyResourceOperations = true },
 				logger
 			),
 

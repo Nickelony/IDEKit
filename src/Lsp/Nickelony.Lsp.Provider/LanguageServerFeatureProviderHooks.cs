@@ -51,10 +51,11 @@ public sealed class LanguageServerFeatureProviderHooks
 	/// Applies an edit that the server asks the host to apply, and answers whether it did, or is <see langword="null"/> to answer that it did not.
 	/// </summary>
 	/// <remarks>
-	/// The edit names its documents by URI: a file, or a document
-	/// that is no file only when the provider tracks it. A host that tracks its documents applies the edit with <c>WorkspaceEditApplier</c>.
-	/// The edit states no version of its documents, so the applier plans it against the text they hold. An edit that the shared
-	/// model cannot represent, such as one that creates, renames or deletes a file, is answered as not applied without reaching the hook.
+	/// The edit
+	/// names its documents by URI: a file, or a document that is no file only when the provider tracks it. A host that tracks its documents applies
+	/// the edit with <c>WorkspaceEditApplier</c>. The edit states no version of its documents, so the applier plans it against the text they hold.
+	/// An edit that the shared model cannot represent is answered as not applied without reaching the hook, and that includes
+	/// an edit that creates, renames or deletes a file unless <see cref="LanguageServerFeatureProviderOptions.ApplyResourceOperations"/> is set.
 	/// The edit can name any file the user can write, whatever the workspace roots are, so a host that confines the server to its workspace
 	/// refuses an edit outside it. A hook that throws is logged, and the server is told only what an unset hook tells it: that the host
 	/// did not apply the edit. The hook runs while later edits wait, so it must not wait on a server request whose answer

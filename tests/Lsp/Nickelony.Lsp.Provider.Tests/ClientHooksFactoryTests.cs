@@ -279,6 +279,56 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
+	public async Task ApplyWorkspaceEdit_WithAFileOperation_ReachesTheHostOnlyWhenTheHostAppliesResourceOperations()
+	{
+		string created = Path.Combine(Path.GetTempPath(), "hooks-created.lua");
+		string moved = Path.Combine(Path.GetTempPath(), "hooks-moved.lua");
+
+		var parameters = new ApplyWorkspaceEditParams(
+			Label: null,
+
+			new WorkspaceEditPayload(
+				changes: null,
+
+				documentChanges:
+				[
+					new WorkspaceDocumentChangePayload(textDocument: null, edits: null, kind: "create", uri: FileUriConversion.FromPath(created), oldUri: null, newUri: null),
+					new WorkspaceDocumentChangePayload(textDocument: null, edits: null, kind: "rename", uri: null, oldUri: FileUriConversion.FromPath(created), newUri: FileUriConversion.FromPath(moved)),
+				]
+			)
+		);
+
+		var received = new List<WorkspaceEdit>();
+
+		LanguageServerFeatureProviderHooks hooks = new()
+		{
+			ApplyWorkspaceEdit = (edit, _) =>
+			{
+				received.Add(edit);
+				return Task.FromResult(true);
+			},
+		};
+
+		ApplyWorkspaceEditResponse refused = await ClientHooksFactory
+			.Create(hooks, TestPaths.Identity, NullLogger.Instance)
+			.ApplyWorkspaceEdit!(parameters, CancellationToken.None);
+
+		Assert.IsFalse(refused.Applied);
+		Assert.IsEmpty(received);
+
+		ApplyWorkspaceEditResponse accepted = await ClientHooksFactory
+			.Create(hooks, documentIdentity: TestPaths.Identity, logger: NullLogger.Instance, allowsResourceOperations: true)
+			.ApplyWorkspaceEdit!(parameters, CancellationToken.None);
+
+		Assert.IsTrue(accepted.Applied);
+
+		WorkspaceEdit edit = Assert.ContainsSingle(received);
+
+		Assert.IsInstanceOfType<CreateFile>(edit.Changes[0]);
+		Assert.IsInstanceOfType<RenameFile>(edit.Changes[1]);
+	}
+
+	[TestMethod]
 	public async Task ApplyWorkspaceEdit_ForADocumentThatIsNoFile_ReachesTheHostOnlyWhileTheProviderTracksIt()
 	{
 		var received = new List<WorkspaceEdit>();

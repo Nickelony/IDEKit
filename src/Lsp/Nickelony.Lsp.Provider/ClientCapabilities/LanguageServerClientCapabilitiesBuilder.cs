@@ -59,6 +59,12 @@ public static class LanguageServerClientCapabilitiesBuilder
 	/// <param name="options">The per-language deltas.</param>
 	/// <returns>The capabilities payload.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The payload omits <c>workspace.workspaceEdit</c>
+	/// unless <see cref="LanguageServerClientCapabilitiesOptions.SupportsResourceOperations"/> is set, so a server keeps the simple changes
+	/// form and sends no file operation. With it, the payload declares <c>documentChanges</c>, create, rename and delete, and the <c>abort</c>
+	/// failure handling.
+	/// </remarks>
 	public static JsonObject Build(LanguageServerClientCapabilitiesOptions options)
 	{
 		ArgumentNullException.ThrowIfNull(options);
@@ -67,8 +73,6 @@ public static class LanguageServerClientCapabilitiesBuilder
 		{
 			["workspaceFolders"] = true,
 			["configuration"] = true,
-			// workspaceEdit is omitted so the server keeps the simple changes form; the versioned form can
-			// carry resource operations the workspace-edit model cannot represent.
 			["didChangeWatchedFiles"] = new JsonObject { ["dynamicRegistration"] = false },
 
 			// A host that creates, renames or deletes a file asks the server for its edit first and tells it afterwards.
@@ -225,6 +229,18 @@ public static class LanguageServerClientCapabilitiesBuilder
 			// Versioned diagnostics are the precondition for the cached-diagnostics version fences.
 			["publishDiagnostics"] = new JsonObject { ["versionSupport"] = true },
 		};
+
+		if (options.SupportsResourceOperations)
+		{
+			// The applier stops at the first step that fails and keeps the steps before it, which is the protocol's abort handling. It cannot
+			// undo a step, so the transactional modes stay unsaid.
+			workspace["workspaceEdit"] = new JsonObject
+			{
+				["documentChanges"] = true,
+				["resourceOperations"] = new JsonArray("create", "rename", "delete"),
+				["failureHandling"] = "abort",
+			};
+		}
 
 		if (options.SupportsPullDiagnostics)
 		{
