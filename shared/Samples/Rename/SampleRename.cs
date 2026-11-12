@@ -31,11 +31,11 @@ internal sealed class SampleRename
 	}
 
 	/// <summary>Asks whether the symbol at the caret can be renamed.</summary>
-	/// <returns>The range and the name of the symbol, or <see langword="null"/> when no provider is configured or the caret is on no symbol.</returns>
-	internal Task<RenamePreparation?> PrepareAsync()
+	/// <returns>The range and the name of the symbol, or the reason there is none; a document without a provider cannot prepare a rename.</returns>
+	internal Task<RenamePreparationResult> PrepareAsync()
 	{
 		if (_provider is not { } provider)
-			return Task.FromResult<RenamePreparation?>(null);
+			return Task.FromResult(RenamePreparationResult.Unsupported());
 
 		return provider.PrepareRenameAsync(new RenamePreparationRequest(documentUri: _documentUri, documentText: _editor.Text, symbolOffset: _editor.CaretOffset));
 	}

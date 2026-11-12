@@ -176,25 +176,25 @@ public sealed class SampleLuaProviderTests
 
 		int offset = module.IndexOf("shout", StringComparison.Ordinal) + 2;
 
-		RenamePreparation? preparation = await provider.PrepareRenameAsync(
+		RenamePreparationResult result = await provider.PrepareRenameAsync(
 			new RenamePreparationRequest(TestDocumentUris.Of(TempFile("lib.lua")), module, offset)
 		);
 
-		Assert.IsNotNull(preparation);
-		Assert.AreEqual("shout", preparation.Placeholder);
-		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 14), new TextPosition(1, 19)), preparation.Range);
+		Assert.AreEqual(RenamePreparationOutcome.Renameable, result.Outcome);
+		Assert.AreEqual("shout", result.Preparation?.Placeholder);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 14), new TextPosition(1, 19)), result.Preparation?.Range);
 	}
 
 	[TestMethod]
-	public async Task PrepareRename_OffAnyName_NamesNoSymbol()
+	public async Task PrepareRename_OffAnyName_IsNotRenameable()
 	{
 		var provider = new IdentifierRenameProvider(() => []);
 
-		RenamePreparation? preparation = await provider.PrepareRenameAsync(
+		RenamePreparationResult result = await provider.PrepareRenameAsync(
 			new RenamePreparationRequest(TestDocumentUris.Of(TempFile("lib.lua")), "  ", 1)
 		);
 
-		Assert.IsNull(preparation);
+		Assert.AreEqual(RenamePreparationResult.NotRenameable(), result);
 	}
 
 	[TestMethod]

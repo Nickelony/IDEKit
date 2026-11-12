@@ -10,12 +10,12 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal sealed class RequestAttemptRunner
 {
-	private const int MethodNotFoundErrorCode = -32601;
+	internal const int MethodNotFoundErrorCode = -32601;
 
 	// The protocol's answers for a request that the server dropped because its content changed or the request was canceled; a caller that needs
 	// the result asks again, so neither is a fault.
-	private const int ContentModifiedErrorCode = -32801;
-	private const int RequestCancelledErrorCode = -32800;
+	internal const int ContentModifiedErrorCode = -32801;
+	internal const int RequestCancelledErrorCode = -32800;
 
 	private readonly TimeSpan _requestTimeout;
 	private readonly string _workspaceRootsDisplayText;

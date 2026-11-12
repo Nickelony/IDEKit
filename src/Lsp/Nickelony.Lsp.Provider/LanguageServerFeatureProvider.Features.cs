@@ -141,7 +141,7 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public Task<RenamePreparation?> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default)
+	public Task<RenamePreparationResult> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.Rename.PrepareRenameAsync(request, cancellationToken);

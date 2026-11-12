@@ -337,12 +337,12 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		using FakeLanguageServerClient client = CreateClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		RenamePreparation? preparation = await provider.PrepareRenameAsync(
+		RenamePreparationResult result = await provider.PrepareRenameAsync(
 			new RenamePreparationRequest(TestDocumentUris.Of(s_filePath), Content, symbolOffset: 6)
 		);
 
-		Assert.IsNotNull(preparation);
-		Assert.AreEqual("a", preparation.Placeholder);
+		Assert.AreEqual(RenamePreparationOutcome.Renameable, result.Outcome);
+		Assert.AreEqual("a", result.Preparation?.Placeholder);
 		Assert.DoesNotContain(LspMethodNames.PrepareRename, client.GetSentMethodNames());
 	}
 

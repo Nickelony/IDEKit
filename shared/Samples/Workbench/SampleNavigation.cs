@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
@@ -15,6 +16,8 @@ namespace Nickelony.Samples;
 /// <summary>Goes to the definition, the references and the problems of a document, and renames the symbol at the caret.</summary>
 internal sealed class SampleNavigation
 {
+	private const string NoSymbolToRename = "There is no symbol to rename at the caret.";
+
 	private readonly SampleTabs _tabs;
 	private readonly SampleDocuments _documents;
 	private readonly SamplePanels _panels;
@@ -37,6 +40,34 @@ internal sealed class SampleNavigation
 
 	/// <summary>Returns the word at the caret of the pane, which the rename window offers as the new name to edit.</summary>
 	internal static string GetSymbolAtCaret(SamplePane pane) => pane.Editor.TextArea.GetWordFromOffset(pane.Editor.CaretOffset) ?? string.Empty;
+
+	/// <summary>Asks the language provider whether the symbol at the caret can be renamed, before the rename window opens.</summary>
+	/// <param name="pane">The pane whose caret names the symbol.</param>
+	/// <returns>
+	/// The name that the rename window offers for editing: the placeholder that the provider prepared, or the word at the caret when the
+	/// provider cannot prepare a rename. It is <see langword="null"/> when the window does not open: the symbol cannot be renamed, which
+	/// the status bar says with the explanation of the provider, or the request was canceled.
+	/// </returns>
+	internal async Task<string?> PrepareRenameAsync(SamplePane pane)
+	{
+		RenamePreparationResult result = await pane.Session.Language.Rename.PrepareAsync();
+
+		switch (result.Outcome)
+		{
+			case RenamePreparationOutcome.Renameable when result.Preparation is { } preparation:
+				return preparation.Placeholder;
+
+			case RenamePreparationOutcome.NotRenameable:
+				_statusBar.Report(result.Message ?? NoSymbolToRename);
+				return null;
+
+			case RenamePreparationOutcome.Canceled:
+				return null;
+
+			default:
+				return GetSymbolAtCaret(pane);
+		}
+	}
 
 	/// <summary>Lists the references of the symbol at the caret of the pane in <see cref="SamplePanels.References"/>.</summary>
 	internal async Task FindReferencesAsync(SamplePane? pane)
@@ -119,11 +150,13 @@ internal sealed class SampleNavigation
 		if (string.IsNullOrWhiteSpace(newName))
 			throw new CommandUnavailableException("The new name is empty.");
 
-		if (await pane.Session.Language.Rename.PrepareAsync() is null)
-			throw new CommandUnavailableException("There is no symbol to rename at the caret.");
+		RenamePreparationResult preparation = await pane.Session.Language.Rename.PrepareAsync();
+
+		if (preparation.Outcome == RenamePreparationOutcome.NotRenameable)
+			throw new CommandUnavailableException(preparation.Message ?? NoSymbolToRename);
 
 		if (await pane.Session.Language.Rename.RequestEditsAsync(newName.Trim()) is not { } edit)
-			throw new CommandUnavailableException("There is no symbol to rename at the caret.");
+			throw new CommandUnavailableException(NoSymbolToRename);
 
 		int changed = await _documents.ApplyEditAsync(edit);
 		_statusBar.Report($"Renamed in {changed} document(s)");

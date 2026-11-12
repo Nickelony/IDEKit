@@ -22,7 +22,7 @@ internal sealed class IdentifierRenameProvider : IRenameProvider
 	/// </param>
 	internal IdentifierRenameProvider(Func<IReadOnlyList<(string DocumentId, string Text)>> openDocuments) => _openDocuments = openDocuments;
 
-	public Task<RenamePreparation?> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default)
+	public Task<RenamePreparationResult> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default)
 	{
 		string text = request.DocumentText;
 
@@ -37,12 +37,12 @@ internal sealed class IdentifierRenameProvider : IRenameProvider
 						text.Substring(segment.Offset, segment.Length)
 					);
 
-					return Task.FromResult<RenamePreparation?>(preparation);
+					return Task.FromResult(RenamePreparationResult.Renameable(preparation));
 				}
 			}
 		}
 
-		return Task.FromResult<RenamePreparation?>(null);
+		return Task.FromResult(RenamePreparationResult.NotRenameable());
 	}
 
 	public Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)

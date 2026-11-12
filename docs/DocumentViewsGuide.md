@@ -602,14 +602,23 @@ WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
 ```
 
 A host that wants the user to see a rename before it applies shows a `RenamePreview`. `IRenameProvider` first
-answers `PrepareRenameAsync` with the range and the placeholder of the symbol, or `null` when the position cannot be
-renamed, so the user learns that before typing a name. `RenamePreviewBuilder.Build` then turns the edit of
-`GetRenameEditsAsync` and the current text of each document into the model:
+answers `PrepareRenameAsync` with a `RenamePreparationResult`, so the user learns that a position cannot be
+renamed before typing a name:
+
+- `Renameable` carries the range and the placeholder of the symbol, and the placeholder fills the prompt.
+- `NotRenameable` carries the message of the language server when it gave one.
+- `Unsupported` means the provider cannot prepare a rename, so the host prompts without a prefill.
+- `Failed` means the question got no answer, and `Canceled` means the caller canceled it.
+
+`RenamePreviewBuilder.Build` then turns the edit of `GetRenameEditsAsync` and the current text of each document
+into the model:
 
 ```csharp
-RenamePreparation? symbol = await renames.PrepareRenameAsync(new RenamePreparationRequest(uri, text, caretOffset));
+RenamePreparationResult symbol = await renames.PrepareRenameAsync(new RenamePreparationRequest(uri, text, caretOffset));
 
-if (symbol is not null && await renames.GetRenameEditsAsync(new RenameRequest(uri, text, caretOffset, newName)) is { } edit)
+if (symbol.Outcome == RenamePreparationOutcome.NotRenameable)
+    ShowStatus(symbol.Message ?? "There is nothing to rename here.");
+else if (await renames.GetRenameEditsAsync(new RenameRequest(uri, text, caretOffset, newName)) is { } edit)
 {
     RenamePreview preview = RenamePreviewBuilder.Build(edit, documentUri => store.TryGetSnapshot(documentUri, out var snapshot) ? snapshot.Content : null);
 

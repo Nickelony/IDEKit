@@ -14,10 +14,23 @@ public interface IRenameProvider
 	/// <param name="request">The document and the symbol position.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// The symbol's range and placeholder, or <see langword="null"/> when no symbol that can be renamed lies at the offset or the provider
-	/// does not support rename. A host asks before it prompts for a new name, so the user learns that a position cannot be renamed before typing one.
+	/// A result that states how the check ended: the symbol's range and placeholder, a position that cannot be renamed together with the explanation
+	/// of the language server, a provider that cannot prepare a rename, a request that got no answer, or a canceled request.
 	/// </returns>
-	Task<RenamePreparation?> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default);
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// A host asks before it prompts for a new name, so the user learns that a position cannot be renamed before typing one.
+	/// </para>
+	/// <para>
+	/// The default implementation answers <see cref="RenamePreparationOutcome.Unsupported"/>, so an existing provider compiles unchanged.
+	/// </para>
+	/// </remarks>
+	Task<RenamePreparationResult> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Task.FromResult(cancellationToken.IsCancellationRequested ? RenamePreparationResult.Canceled() : RenamePreparationResult.Unsupported());
+	}
 
 	/// <summary>Returns the edits that rename the symbol at the requested offset.</summary>
 	/// <param name="request">The document, symbol position, and replacement name.</param>

@@ -1184,12 +1184,13 @@ internal sealed class SampleWindow : Window
 		switch (dialog)
 		{
 			case SampleDialogKind.Rename when Workbench.Tabs.ActivePane is { } pane:
-				string? newName = await new SampleInputWindow(
-					title: "Rename symbol",
-					prompt: "New name",
-					accept: "_Rename",
-					initialText: SampleNavigation.GetSymbolAtCaret(pane)
-				).ShowDialog<string?>(this);
+				// The provider is asked first, so the window opens with the name it prepared and never for a position that cannot be renamed.
+				if (await Workbench.Navigation.PrepareRenameAsync(pane) is not { } offeredName)
+					break;
+
+				string? newName = await new SampleInputWindow(title: "Rename symbol", prompt: "New name", accept: "_Rename", initialText: offeredName).ShowDialog<string?>(
+					this
+				);
 
 				if (newName is not null)
 					await Workbench.Commands.RenameSymbolAsync(newName);
