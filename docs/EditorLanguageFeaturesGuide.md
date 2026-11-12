@@ -1015,8 +1015,10 @@ using InlineCompletionController suggestions = InlineCompletionControllerFactory
 - Typing the characters the suggestion continues with shortens the faded text and asks nothing. Any other edit or caret
   move removes the suggestion, and an edit asks again after the settle delay.
 - An answer that arrives after an edit or a caret move is dropped, because its offsets and its caret describe text that is
-  gone. A suggestion whose replaced text does not start with the text before the caret is left out, and a snippet is shown as
-  the text of its default values.
+  gone. A suggestion whose replaced text does not start with the text before the caret is left out, and so is one that adds
+  nothing the document does not hold. A snippet is shown as the text of its default values.
+- The faded text leaves out the end of the suggestion that the text after the caret, which the range replaces, holds already.
+  With the caret in `foo(|)`, the suggestion `foo(bar)` over `foo()` shows `bar`, and accepting it yields `foo(bar)`.
 - When the editor replaces its document, the controller removes the suggestion and asks nothing more, so a host recreates it,
   as the [document rule](#one-controller-per-document) says.
 - A host with its own editor drives `InlineCompletionController` directly: it supplies the text, the caret and the display

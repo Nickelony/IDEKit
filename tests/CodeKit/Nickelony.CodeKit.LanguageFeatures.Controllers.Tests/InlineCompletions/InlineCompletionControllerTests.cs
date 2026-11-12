@@ -55,6 +55,75 @@ public sealed class InlineCompletionControllerTests
 	}
 
 	[TestMethod]
+	public void ARangeThatRunsPastTheCaret_ShowsOnlyWhatTheTextAfterTheCaretDoesNotHold_AndAcceptingReplacesIt()
+	{
+		using var host = new Host { Text = "foo()", Caret = 4 };
+		using InlineCompletionController controller = host.Create();
+
+		host.Provider.Answer = [Item("foo(bar)", new TextRange(0, 5))];
+		host.Ask(controller);
+
+		Assert.AreEqual("bar", host.LastShown!.Value.Text);
+
+		Assert.IsTrue(controller.AcceptAll());
+
+		Assert.AreEqual((new TextRange(4, 1), "bar)"), Assert.ContainsSingle(host.Replacements));
+		Assert.AreEqual("foo(bar)", host.Text);
+	}
+
+	[TestMethod]
+	public void ARangeThatRunsPastTheCaret_AcceptsTheWordsOfTheShownText()
+	{
+		using var host = new Host { Text = "foo()", Caret = 4 };
+		using InlineCompletionController controller = host.Create();
+
+		host.Provider.Answer = [Item("foo(bar, baz)", new TextRange(0, 5))];
+		host.Ask(controller);
+
+		Assert.AreEqual("bar, baz", host.LastShown!.Value.Text);
+
+		Assert.IsTrue(controller.AcceptNextWord());
+		Assert.AreEqual((new TextRange(4, 0), "bar"), host.Replacements[^1]);
+		Assert.AreEqual(", baz", controller.Current!.Value.Text);
+
+		Assert.IsTrue(controller.AcceptNextWord());
+		Assert.IsTrue(controller.AcceptNextWord());
+		Assert.IsFalse(controller.AcceptNextWord());
+		Assert.AreEqual("foo(bar, baz)", host.Text);
+	}
+
+	[TestMethod]
+	public void ASuggestionThatAddsNothingTheTextAfterTheCaretDoesNotHold_IsLeftOut()
+	{
+		using var host = new Host { Text = "foo()", Caret = 4 };
+		using InlineCompletionController controller = host.Create();
+
+		host.Provider.Answer = [Item("foo()", new TextRange(0, 5))];
+		host.Ask(controller);
+
+		Assert.IsNull(controller.Current);
+		Assert.IsNull(host.LastShown);
+	}
+
+	[TestMethod]
+	public void TypingTheLastShownCharacterOfARangeThatRunsPastTheCaret_EndsTheSuggestion()
+	{
+		using var host = new Host { Text = "foo()", Caret = 4 };
+		using InlineCompletionController controller = host.Create();
+
+		host.Provider.Answer = [Item("foo(ab)", new TextRange(0, 5))];
+		host.Ask(controller);
+
+		host.Type(controller, "a");
+
+		Assert.AreEqual(new InlineCompletionGhost(Offset: 5, Text: "b", Index: 0, Count: 1), controller.Current);
+
+		host.Type(controller, "b");
+
+		Assert.IsNull(controller.Current);
+	}
+
+	[TestMethod]
 	public void AnItemWithoutARange_InsertsAtTheCaret()
 	{
 		using var host = new Host { Text = "x = ", Caret = 4 };

@@ -15,7 +15,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 /// <para>
 /// The controller asks once the text has stayed unchanged for the settle delay, and cancels the request in flight at the next edit or caret move.
 /// An answer that arrives after either is dropped, because its offsets and its caret describe text that is gone. A suggestion whose replaced
-/// text does not start with the text before the caret is left out, and an empty answer removes the suggestion on show. A request that fails keeps
+/// text does not start with the text before the caret, and one that adds nothing the document does not hold, is left out, and an empty answer
+/// removes the suggestion on show. A request that fails keeps
 /// the suggestion on show and logs the failure, and an answer of <see langword="null"/> keeps it without a log entry.
 /// </para>
 /// <para>
@@ -291,16 +292,17 @@ public sealed partial class InlineCompletionController : IDisposable
 	/// </remarks>
 	public bool AcceptNextWord()
 	{
-		if (!TryGetCurrent(out _, out string remainder))
+		if (!TryGetCurrent(out Suggestion? suggestion, out _))
 			return false;
 
-		int length = NextWordLength(remainder);
+		string shown = GetShown(suggestion, _caret);
+		int length = NextWordLength(shown);
 
-		if (length >= remainder.Length)
+		if (length >= shown.Length)
 			return AcceptAll();
 
 		// The host reports the insertion as an edit at the caret, which the suggestion continues with, so the rest stays on show.
-		Accept(new TextRange(_caret, 0), remainder[..length]);
+		Accept(new TextRange(_caret, 0), shown[..length]);
 
 		return true;
 	}
@@ -374,10 +376,18 @@ public sealed partial class InlineCompletionController : IDisposable
 
 	private static string GetRemainder(Suggestion suggestion, int caret) => suggestion.InsertText[(caret - suggestion.Start)..];
 
+	// The part of the remainder that the document does not hold: when the suggestion ends with the text after the caret that it replaces, that end
+	// stands in the document already, so drawing it would show it twice.
+	private static string GetShown(Suggestion suggestion, int caret)
+	{
+		string remainder = GetRemainder(suggestion, caret);
+		return suggestion.Tail.Length > 0 && remainder.EndsWith(suggestion.Tail, StringComparison.Ordinal) ? remainder[..^suggestion.Tail.Length] : remainder;
+	}
+
 	private InlineCompletionGhost? GetGhost()
 	{
 		return _suggestions is { } suggestions
-			? new InlineCompletionGhost(Offset: _caret, Text: GetRemainder(suggestions[_index], _caret), Index: _index, Count: suggestions.Count)
+			? new InlineCompletionGhost(Offset: _caret, Text: GetShown(suggestions[_index], _caret), Index: _index, Count: suggestions.Count)
 			: null;
 	}
 
@@ -428,9 +438,9 @@ public sealed partial class InlineCompletionController : IDisposable
 
 		foreach (Suggestion suggestion in suggestions)
 		{
-			string remainder = GetRemainder(suggestion, _caret);
+			string shown = GetShown(suggestion, _caret);
 
-			if (remainder.Length > insertedText.Length && remainder.StartsWith(insertedText, StringComparison.Ordinal))
+			if (shown.Length > insertedText.Length && shown.StartsWith(insertedText, StringComparison.Ordinal))
 				kept.Add(suggestion with { End = suggestion.End + insertedText.Length });
 		}
 
@@ -560,7 +570,11 @@ public sealed partial class InlineCompletionController : IDisposable
 				continue;
 			}
 
-			suggestions.Add(new Suggestion(insertText, range.Offset, range.EndOffset));
+			var suggestion = new Suggestion(insertText, Start: range.Offset, End: range.EndOffset, Tail: text[caret..range.EndOffset]);
+
+			// A suggestion that adds nothing the document does not hold has nothing to show.
+			if (GetShown(suggestion, caret).Length > 0)
+				suggestions.Add(suggestion);
 		}
 
 		if (suggestions.Count == 0)
@@ -595,5 +609,8 @@ public sealed partial class InlineCompletionController : IDisposable
 	/// <param name="InsertText">The text that replaces the range.</param>
 	/// <param name="Start">The start of the replaced range, which is not after the caret.</param>
 	/// <param name="End">The end of the replaced range, which is not before the caret.</param>
-	private sealed record Suggestion(string InsertText, int Start, int End);
+	/// <param name="Tail">
+	/// The text from the caret to the end of the replaced range, which stays in the document until the suggestion is accepted.
+	/// </param>
+	private sealed record Suggestion(string InsertText, int Start, int End, string Tail);
 }
