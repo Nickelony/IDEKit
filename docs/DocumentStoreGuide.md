@@ -533,8 +533,8 @@ code page. The presets, such as `TextEncoding.Utf8`, need no factory; `TextEncod
 other, and `FromCodePage(65001)` equals `TextEncoding.Utf8`. UTF-32 and UTF-7 are rejected.
 
 A host that wants the encoding, the line ending, the indentation and the final newline that a project asks for reads them with
-`EditorConfigReader.Read` of the same package, which returns an `EditorConfigSettings` with an `IndentStyle` and an `EndOfLineStyle`
-and leaves a setting `null` where no `.editorconfig` file sets it. The store applies none of them: a host maps them onto
+`EditorConfigReader.Read` of the same package, which returns an `EditorConfigSettings` with an `IndentStyle`, an `EndOfLineStyle`
+and a `CharsetKind`, and leaves a setting `null` where no `.editorconfig` file sets it. The store applies none of them: a host maps them onto
 `DocumentOpenOptions` itself.
 
 The stateless `TextFileCodec` decodes and encodes strictly. An invalid sequence fails a decode, and a
