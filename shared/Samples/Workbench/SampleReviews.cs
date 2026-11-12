@@ -12,16 +12,17 @@ namespace Nickelony.Samples;
 /// of another program to the file of an open document.
 /// </summary>
 /// <remarks>
-/// A change becomes a <see cref="ChangeReviewSession"/> over the open documents and a window that shows it. The command that proposed
-/// a change waits for the person to close the window, so an agent learns what was kept. A document that changes during the review is diffed
+/// A change becomes a <see cref="ChangeReviewSession"/> over the open documents. A proposal appears in a window, and the command
+/// that proposed it waits for the person to close the window, so an agent learns what was kept. A write of another program appears inline in the tabs
+/// of the document, where the editor shows the new text already and the person undoes a hunk. A document that changes during the review is diffed
 /// again and never overwritten blindly.
 /// </remarks>
-internal sealed class SampleReviews
+internal sealed class SampleReviews : IDisposable
 {
 	private readonly SampleTabs _tabs;
 	private readonly SampleDocuments _documents;
 	private readonly SampleStatusBar _statusBar;
-	private readonly HashSet<DocumentUri> _outsideReviews = new(SampleDocuments.UriComparer);
+	private readonly Dictionary<DocumentUri, SampleOutsideReview?> _outsideReviews = new(SampleDocuments.UriComparer);
 
 	/// <param name="tabs">Shows the documents a proposal changes.</param>
 	/// <param name="documents">Starts the review over the documents of the store.</param>
@@ -56,7 +57,37 @@ internal sealed class SampleReviews
 						+ "step that leaves the file unsaved. The answer says how many hunks were accepted and rejected for each file. Prefer it to edit.replaceText "
 						+ "when the person should see the change before it happens."
 				),
+
+			CommandDescriptor
+				.CreateWithoutResult(SampleCommandIds.AcceptOutsideChanges, CommandKind.Action, (_, _) => DecideOutsideAsync(accept: true))
+				.WithTitle("Keep changes made outside")
+				.WithCategory("Edit")
+				.WithDescription(
+					"Keeps every change that another program made to the active document, which the editor shows inline until it is decided. "
+						+ "The document keeps the text it holds. Unavailable when the active document has no change to decide."
+				),
+
+			CommandDescriptor
+				.CreateWithoutResult(SampleCommandIds.RejectOutsideChanges, CommandKind.Action, (_, _) => DecideOutsideAsync(accept: false))
+				.WithTitle("Undo changes made outside")
+				.WithCategory("Edit")
+				.WithDescription(
+					"Gives the active document the text it held before another program changed its file, as one undo step that leaves the document unsaved. "
+						+ "Unavailable when the active document has no change to decide."
+				),
 		];
+	}
+
+	/// <summary>The review of an outside write to a file, or <see langword="null"/> when none is under way.</summary>
+	internal SampleOutsideReview? FindOutsideReview(string path) =>
+		_outsideReviews.GetValueOrDefault(SampleDocuments.UriOf(path));
+
+	public void Dispose()
+	{
+		foreach (SampleOutsideReview? review in _outsideReviews.Values)
+			review?.Dispose();
+
+		_outsideReviews.Clear();
 	}
 
 	/// <summary>Reviews the text of a file as a change to the active document, hunk by hunk.</summary>
@@ -100,37 +131,70 @@ internal sealed class SampleReviews
 	{
 		string name = Path.GetFileName(SampleDocuments.PathOf(e.DocumentUri));
 
-		if (ReviewRequested is null || !_outsideReviews.Add(e.DocumentUri))
+		// The key is taken before the first await, so a second write that arrives meanwhile starts nothing.
+		if (!_outsideReviews.TryAdd(e.DocumentUri, null))
 			return;
+
+		ChangeReviewSession session;
 
 		try
 		{
-			using ChangeReviewSession session = await _documents.StartAppliedReviewAsync(e.DocumentUri, e.TextBefore);
-
-			if (session.IsResolved)
-				return;
-
-			var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-			_statusBar.Report($"{name} changed on disk: {session.Documents[0].Diff.Hunks.Count} change(s) to review");
-			ReviewRequested.Invoke(this, new ReviewRequestedEventArgs(session, $"{name} changed on disk", closed));
-
-			await closed.Task;
-
-			ChangeReviewDocument document = session.Documents[0];
-
-			_statusBar.Report(
-				$"{name}: {document.AcceptedHunkCount} change(s) kept, {document.RejectedHunkCount} undone, {document.Diff.Hunks.Count} left as the file has them"
-			);
+			session = await _documents.StartAppliedReviewAsync(e.DocumentUri, e.TextBefore);
 		}
 		catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
 		{
+			_outsideReviews.Remove(e.DocumentUri);
 			_statusBar.Report($"{name} changed on disk, and the change cannot be reviewed: {exception.Message}");
+
+			return;
 		}
-		finally
+
+		if (session.IsResolved || _tabs.IsStopped)
 		{
 			_outsideReviews.Remove(e.DocumentUri);
+			session.Dispose();
+
+			return;
 		}
+
+		var review = new SampleOutsideReview(session, documentUri: e.DocumentUri, tabs: _tabs, report: _statusBar.Report);
+
+		_outsideReviews[e.DocumentUri] = review;
+		review.Ended += (_, _) => EndOutsideReview(e.DocumentUri, name);
+
+		// A document that no tab shows has no marks, and nobody to decide.
+		if (!review.IsShown)
+		{
+			EndOutsideReview(e.DocumentUri, name);
+			return;
+		}
+
+		_statusBar.Report($"{name} changed on disk: {session.Documents[0].Diff.Hunks.Count} change(s) to keep or undo in the gutter");
+	}
+
+	private void EndOutsideReview(DocumentUri documentUri, string name)
+	{
+		if (!_outsideReviews.Remove(documentUri, out SampleOutsideReview? review) || review is null)
+			return;
+
+		ChangeReviewDocument document = review.Session.Documents[0];
+
+		review.Dispose();
+
+		_statusBar.Report($"{name}: {document.AcceptedHunkCount} change(s) kept, {document.RejectedHunkCount} undone, {document.Diff.Hunks.Count} left as the file has them");
+	}
+
+	private async Task DecideOutsideAsync(bool accept)
+	{
+		SamplePane pane = _tabs.RequirePane();
+
+		if (FindOutsideReview(pane.FilePath) is not { } review)
+			throw new CommandUnavailableException($"{pane.Title} has no change made outside to decide.");
+
+		ChangeReviewResult result = accept ? await review.Session.AcceptAllAsync() : await review.Session.RejectAllAsync();
+
+		if (!result.Succeeded)
+			throw new CommandUnavailableException($"{pane.Title} was not decided: {result.Outcome}.");
 	}
 
 	private async Task<ProposedChangeResult> ProposeAsync(ProposeChangeArguments arguments, CancellationToken cancellationToken)

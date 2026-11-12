@@ -556,6 +556,45 @@ public sealed class ChangeReviewSessionTests
 		Assert.AreEqual(0, view.ReplaceCount);
 	}
 
+	[TestMethod]
+	public async Task DocumentsChanged_IsRaisedForAnActionThatChangedTheDocuments_AndNotForOneThatChangedNothing()
+	{
+		await using var host = new ReviewHost();
+		await host.AttachAsync(host.First, "first");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
+
+		int raised = 0;
+
+		session.DocumentsChanged += (_, _) => raised++;
+
+		DocumentUri uri = TestDocumentUris.Of(host.First);
+
+		Assert.IsTrue((await session.RefreshAsync(TestContext.CancellationToken)).Succeeded);
+		Assert.AreEqual(0, raised);
+
+		DiffHunk first = session.Documents[0].Diff.Hunks[0];
+
+		Assert.IsTrue((await session.AcceptHunkAsync(uri, first, TestContext.CancellationToken)).Succeeded);
+		Assert.AreEqual(1, raised);
+
+		Assert.AreEqual(ChangeReviewOutcome.UnknownHunk, (await session.AcceptHunkAsync(uri, first, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(1, raised);
+	}
+
+	[TestMethod]
+	public async Task TryGetDocument_FindsADocumentOfTheReview_AndNothingElse()
+	{
+		await using var host = new ReviewHost();
+		await host.AttachAsync(host.First, "first");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
+
+		Assert.IsTrue(session.TryGetDocument(TestDocumentUris.Of(host.First), out ChangeReviewDocument? found));
+		Assert.AreEqual(FirstText, found.BeforeText);
+		Assert.IsFalse(session.TryGetDocument(TestDocumentUris.Of(host.Second), out _));
+	}
+
 	// Two files and a coordinator whose dispatcher runs each action inline on the calling thread.
 	private sealed class ReviewHost : IAsyncDisposable
 	{

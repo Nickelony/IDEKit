@@ -81,6 +81,8 @@ internal static class SampleCommandIds
 	internal const string ReplaceText = "edit.replaceText";
 	internal const string ReplaceRange = "edit.replaceRange";
 	internal const string ProposeChange = "edit.proposeChange";
+	internal const string AcceptOutsideChanges = "edit.acceptOutsideChanges";
+	internal const string RejectOutsideChanges = "edit.rejectOutsideChanges";
 	internal const string Undo = "edit.undo";
 	internal const string SetSelection = "selection.set";
 	internal const string StreamAnswer = "chat.streamAnswer";

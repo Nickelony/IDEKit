@@ -76,6 +76,11 @@ public sealed partial class AwaitContextGuardTests
 		(
 			"shared/Editor.Documents.Views/ChangeReviewPanel.cs: ChangeReviewPanel.RunAsync",
 			"The panel is a control of the editor bindings, which a shared home compiles, and it shows the result of each action in its own controls after the await."
+		),
+
+		(
+			"shared/Editor.Documents.Views/InlineReviewPresenter.cs: InlineReviewPresenter.ReportAsync",
+			"The presenter belongs to the thread of the editor, which a shared home compiles for both bindings, and it raises the completion of a click on that thread after the await."
 		)
 	);
 

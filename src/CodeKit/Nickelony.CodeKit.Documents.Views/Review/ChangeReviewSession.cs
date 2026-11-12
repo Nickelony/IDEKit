@@ -47,11 +47,33 @@ public sealed class ChangeReviewSession : IDisposable
 	/// </summary>
 	public event EventHandler<ReviewedDocumentChangedEventArgs>? ReviewedDocumentChanged;
 
+	/// <summary>
+	/// Raised, on the thread that ran the action, after an action changed what <see cref="Documents"/> reports, so every host that shows the review
+	/// shows the new hunks.
+	/// </summary>
+	/// <remarks>
+	/// The thread is any thread, so a handler that touches a control marshals itself.
+	/// </remarks>
+	public event EventHandler? DocumentsChanged;
+
 	/// <summary>The reviewed documents in the order of the proposals, as they stand after the latest action.</summary>
 	public IReadOnlyList<ChangeReviewDocument> Documents => _documents;
 
 	/// <summary>Whether no document has a pending hunk.</summary>
 	public bool IsResolved => _documents.All(document => document.IsResolved);
+
+	/// <summary>Finds the state of one reviewed document.</summary>
+	/// <param name="documentUri">The document to find, compared by the identity policy of the store.</param>
+	/// <param name="document">The state of the document, as it stands after the latest action.</param>
+	/// <returns><see langword="true"/> when the review holds the document; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	public bool TryGetDocument(DocumentUri documentUri, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ChangeReviewDocument? document)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		document = _documents.FirstOrDefault(candidate => _comparer.Equals(candidate.DocumentUri, documentUri));
+		return document is not null;
+	}
 
 	/// <summary>Starts a review of the proposals against the text the documents hold now.</summary>
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow an accepted hunk.</param>
@@ -412,8 +434,13 @@ public sealed class ChangeReviewSession : IDisposable
 		}
 		finally
 		{
+			IReadOnlyList<ChangeReviewDocument> previous = _documents;
+
 			_documents = [.. _states.Select(state => state.ToDocument())];
 			_gate.Release();
+
+			if (!previous.SequenceEqual(_documents))
+				DocumentsChanged?.Invoke(this, EventArgs.Empty);
 		}
 	}
 

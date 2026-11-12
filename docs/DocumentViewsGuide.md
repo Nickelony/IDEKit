@@ -777,10 +777,36 @@ FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooks
 - **A second write extends the review.** The session sees the new text of the document, diffs it again against the
   text before the first write, and the person decides on the combined change.
 
+### Showing a review
+
 `ChangeReviewPanel` of `Nickelony.CodeKit.Documents.Views.Wpf` and `Nickelony.CodeKit.Documents.Views.Avalonia` shows a
 session in a [diff view](EditorGuide.md#diff-view): the text before the change on the original side and the text
 after it on the modified side, with the stage icon of a hunk accepting it and the revert icon rejecting it. A host
 that closes its window when the person decided everything listens to `Resolved`.
+
+`InlineReviewPresenter` of the same packages shows one document of a session inside the editor that holds it, so the
+person decides in the text itself:
+
+```csharp
+using var presenter = new InlineReviewPresenter(editor, review, documentUri);
+
+presenter.Resolved += (_, _) => review.Dispose(); // every hunk is decided
+```
+
+- **The editor keeps its text, its caret and its undo history.** The lines of a hunk that the editor holds are tinted,
+  and the lines that it does not hold stand above them as a read-only block that no caret or selection enters.
+- **Which lines the editor holds follows the kind of change.** An applied change leaves the added lines in the editor
+  and shows the removed lines in the block. A proposal leaves the lines it would replace in the editor and shows the
+  proposed lines in the block after them, or below the last line when nothing follows.
+- **A gutter offers an accept icon and a reject icon at the first line of each hunk.** A click runs
+  `AcceptHunkAsync` or `RejectHunkAsync`, so the document changes in one undo step of every view, and
+  `ReviewActionCompleted` reports how the action ended.
+- **Typing hides the marks until the session diffs the new text.** A mark names a line number, so the presenter clears
+  every mark at the first edit and draws the hunks again when the session answers `Rebased`.
+- **A second editor of the document needs a presenter of its own.** Every presenter follows
+  `ChangeReviewSession.DocumentsChanged`, so a decision made through one editor updates the marks of the others.
+- **Accept all and reject all belong to the session.** `AcceptAllAsync` and `RejectAllAsync` settle every document of
+  the review, and each presenter shows the result.
 
 ## Mirroring documents to a language server
 

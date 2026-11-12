@@ -1,0 +1,304 @@
+using Nickelony.CodeKit.Documents.Views.Review;
+using Nickelony.CodeKit.Editor.Diff;
+using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.TextDiff;
+#if AVALONIAEDIT
+using Avalonia.Media;
+using Avalonia.Threading;
+using AvaloniaEdit;
+using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Diff;
+
+namespace Nickelony.CodeKit.Documents.Views.Avalonia;
+
+#else
+using System.Windows.Media;
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Diff;
+
+namespace Nickelony.CodeKit.Documents.Views.Wpf;
+
+#endif // AVALONIAEDIT
+
+/// <summary>Shows the pending hunks of one document of a <see cref="ChangeReviewSession"/> inside the open editor of that document.</summary>
+/// <remarks>
+/// <para>
+/// The editor keeps its text, its caret and its undo history. The lines of a hunk that the editor holds are tinted, the lines that it does not hold
+/// stand above them as a read-only block, and a gutter shows an accept icon and a reject icon at the first line of each hunk. For an applied change,
+/// such as a write of another program, the editor holds the lines the change added, and the block shows the lines it removed. For a proposal,
+/// the editor holds the lines the change would replace, and the block shows the lines it would add after them.
+/// </para>
+/// <para>
+/// Accepting or rejecting a hunk runs through the session, so the document changes in one undo step of every view and the presenter shows
+/// the hunks that remain. A typed or undone edit hides the marks until the session diffs the new text, and a second presenter over another editor
+/// of the same document follows the session too. The presenter belongs to the thread that owns the editor. The host disposes the presenter
+/// before the editor and the session.
+/// </para>
+/// </remarks>
+public sealed class InlineReviewPresenter : IDisposable
+{
+	private const string AcceptIconData = "M 1,5 L 4,8 L 9,1.5 L 7.8,0.6 L 3.9,5.9 L 2.1,4 Z";
+	private const string RejectIconData = "M 1.5,0.5 L 5,4 L 8.5,0.5 L 9.5,1.5 L 6,5 L 9.5,8.5 L 8.5,9.5 L 5,6 L 1.5,9.5 L 0.5,8.5 L 4,5 L 0.5,1.5 Z";
+
+	private readonly TextEditor _editor;
+	private readonly ChangeReviewSession _session;
+	private readonly DocumentUri _documentUri;
+	private readonly bool _isApplied;
+	private readonly DiffHighlightRenderer _highlights;
+
+	private readonly DiffHunkMargin _acceptMargin;
+	private readonly DiffHunkMargin _rejectMargin;
+
+	private readonly ReviewBlockGenerator _blocks;
+
+	private DiffTheme _theme = DiffTheme.Default;
+
+	private bool _hadHunks;
+	private bool _isDisposed;
+
+	/// <summary>Shows a document of a review in its editor.</summary>
+	/// <param name="editor">The editor that holds the text of the document, which the document view keeps in step with the store.</param>
+	/// <param name="session">The review.</param>
+	/// <param name="documentUri">The document of the review that <paramref name="editor"/> shows.</param>
+	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">The review does not hold <paramref name="documentUri"/>.</exception>
+	public InlineReviewPresenter(TextEditor editor, ChangeReviewSession session, DocumentUri documentUri)
+	{
+		ArgumentNullException.ThrowIfNull(editor);
+		ArgumentNullException.ThrowIfNull(session);
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		if (!session.TryGetDocument(documentUri, out ChangeReviewDocument? document))
+			throw new ArgumentException($"The review does not hold {documentUri}.", nameof(documentUri));
+
+		_editor = editor;
+		_session = session;
+		_documentUri = documentUri;
+		_isApplied = document.IsApplied;
+
+		TextView textView = editor.TextArea.TextView;
+
+		// The editor holds the modified side of an applied change and the original side of a proposal.
+		Func<DiffHunk, LineSpan> heldLines = _isApplied ? static hunk => hunk.Modified : static hunk => hunk.Original;
+
+		_highlights = new DiffHighlightRenderer(textView);
+		_acceptMargin = new DiffHunkMargin(Geometry.Parse(AcceptIconData), heldLines, hunk => _ = ReportAsync(AcceptHunkAsync(hunk)));
+		_rejectMargin = new DiffHunkMargin(Geometry.Parse(RejectIconData), heldLines, hunk => _ = ReportAsync(RejectHunkAsync(hunk)));
+		_blocks = new ReviewBlockGenerator(editor);
+
+		textView.BackgroundRenderers.Add(_highlights);
+		textView.ElementGenerators.Add(_blocks);
+		editor.TextArea.LeftMargins.Add(_acceptMargin);
+		editor.TextArea.LeftMargins.Add(_rejectMargin);
+
+		ApplyTheme();
+
+		_session.DocumentsChanged += HandleDocumentsChanged;
+		_session.ReviewedDocumentChanged += HandleReviewedDocumentChanged;
+		_editor.Document.TextChanged += HandleTextChanged;
+
+		Update();
+	}
+
+	/// <summary>Raised after the person settled the last pending hunk of the document.</summary>
+	public event EventHandler? Resolved;
+
+	/// <summary>Raised on the thread of the editor after the action behind a click on an icon ended.</summary>
+	public event EventHandler<ReviewActionCompletedEventArgs>? ReviewActionCompleted;
+
+	/// <summary>The colors of the tints and the icons. The default is <see cref="DiffTheme.Default"/>.</summary>
+	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	public DiffTheme Theme
+	{
+		get => _theme;
+		set
+		{
+			_theme = value ?? throw new ArgumentNullException(nameof(value));
+			ApplyTheme();
+		}
+	}
+
+	/// <summary>Accepts one pending hunk of the document, so the document holds its lines of the after text.</summary>
+	/// <param name="hunk">A pending hunk of <see cref="ChangeReviewDocument.Diff"/>.</param>
+	/// <returns>How the action ended.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="hunk"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
+	public Task<ChangeReviewResult> AcceptHunkAsync(DiffHunk hunk) => _session.AcceptHunkAsync(_documentUri, hunk);
+
+	/// <summary>Rejects one pending hunk of the document, so the document holds its lines of the before text.</summary>
+	/// <param name="hunk">A pending hunk of <see cref="ChangeReviewDocument.Diff"/>.</param>
+	/// <returns>How the action ended.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="hunk"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
+	public Task<ChangeReviewResult> RejectHunkAsync(DiffHunk hunk) => _session.RejectHunkAsync(_documentUri, hunk);
+
+	/// <summary>Removes the marks from the editor and stops following the session.</summary>
+	public void Dispose()
+	{
+		if (_isDisposed)
+			return;
+
+		_isDisposed = true;
+
+		_session.DocumentsChanged -= HandleDocumentsChanged;
+		_session.ReviewedDocumentChanged -= HandleReviewedDocumentChanged;
+		_editor.Document.TextChanged -= HandleTextChanged;
+
+		TextView textView = _editor.TextArea.TextView;
+
+		textView.BackgroundRenderers.Remove(_highlights);
+		textView.ElementGenerators.Remove(_blocks);
+		_editor.TextArea.LeftMargins.Remove(_acceptMargin);
+		_editor.TextArea.LeftMargins.Remove(_rejectMargin);
+
+		textView.Redraw();
+	}
+
+	private static List<string> TakeLines(IReadOnlyList<string> lines, LineSpan span)
+	{
+		var taken = new List<string>(span.Count);
+
+		for (int index = span.Start; index < span.End; index++)
+			taken.Add(lines[index]);
+
+		return taken;
+	}
+
+	private void ApplyTheme()
+	{
+		_highlights.Theme = _theme;
+		_blocks.Theme = _theme;
+
+		_acceptMargin.IconBrush = _theme.ActionIconBrush;
+		_rejectMargin.IconBrush = _theme.ActionIconBrush;
+	}
+
+	// Shows the hunks of the document when the editor holds the text they were computed for, and hides every mark otherwise.
+	private void Update()
+	{
+		if (_isDisposed)
+			return;
+
+		if (!_session.TryGetDocument(_documentUri, out ChangeReviewDocument? document) || !HoldsText(document.CurrentText))
+		{
+			Clear();
+			return;
+		}
+
+		DiffResult diff = document.Diff;
+		DiffHighlightMap lines = _isApplied ? DiffHighlightMap.ForModified(diff) : DiffHighlightMap.ForOriginal(diff);
+
+		// An empty run marks where the other side has lines, which the block shows in full.
+		_highlights.Highlights = DiffHighlightMap.Create([.. lines.LineSpans.Where(span => !span.Lines.IsEmpty)], lines.WordSpans);
+
+		_acceptMargin.SetHunks(diff.Hunks);
+		_rejectMargin.SetHunks(diff.Hunks);
+
+		_blocks.SetBlocks(CreateBlocks(diff));
+
+		bool hasHunks = diff.HasChanges;
+		bool settled = _hadHunks && !hasHunks;
+
+		_hadHunks = hasHunks;
+
+		if (settled)
+			Resolved?.Invoke(this, EventArgs.Empty);
+	}
+
+	private void Clear()
+	{
+		_highlights.Highlights = DiffHighlightMap.Empty;
+
+		_acceptMargin.SetHunks([]);
+		_rejectMargin.SetHunks([]);
+
+		_blocks.SetBlocks([]);
+	}
+
+	private bool HoldsText(string text) =>
+		_editor.Document.TextLength == text.Length && string.Equals(_editor.Document.Text, text, StringComparison.Ordinal);
+
+	private List<ReviewBlock> CreateBlocks(DiffResult diff)
+	{
+		int lineCount = _editor.Document.LineCount;
+		var blocks = new List<ReviewBlock>(diff.Hunks.Count);
+
+		foreach (DiffHunk hunk in diff.Hunks)
+		{
+			// The lines the editor lacks come first for an applied change, which the editor holds from the first changed line on, and follow the
+			// lines the editor holds for a proposal.
+			LineSpan lacking = _isApplied ? hunk.Original : hunk.Modified;
+
+			if (lacking.IsEmpty)
+				continue;
+
+			IReadOnlyList<string> source = _isApplied ? diff.OriginalLines : diff.ModifiedLines;
+			DiffHighlightKind kind = _isApplied ? DiffHighlightKind.Removed : DiffHighlightKind.Added;
+			int anchor = _isApplied ? hunk.Modified.Start : hunk.Original.End;
+
+			blocks.Add(
+				anchor < lineCount
+					? new ReviewBlock(Line: anchor, Below: false, Lines: TakeLines(source, lacking), kind)
+					: new ReviewBlock(Line: lineCount - 1, Below: true, Lines: TakeLines(source, lacking), kind)
+			);
+		}
+
+		return blocks;
+	}
+
+	// Awaits on the thread of the editor, which reports the result of a click.
+	private async Task ReportAsync(Task<ChangeReviewResult> action)
+	{
+		ChangeReviewResult result;
+
+		try
+		{
+			result = await action.ConfigureAwait(true);
+		}
+		catch (ObjectDisposedException)
+		{
+			// The host disposed the session while the click was in flight, so no review is left to act on.
+			return;
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			result = new ChangeReviewResult(ChangeReviewOutcome.Failed, _documentUri);
+		}
+
+		ReviewActionCompleted?.Invoke(this, new ReviewActionCompletedEventArgs(result));
+	}
+
+	private async Task RefreshAsync()
+	{
+		try
+		{
+			await _session.RefreshAsync().ConfigureAwait(false);
+		}
+		catch (ObjectDisposedException)
+		{
+			// The host disposed the session while the refresh was in flight.
+		}
+	}
+
+	private void RunOnEditorThread(Action action)
+	{
+#if AVALONIAEDIT
+		if (Dispatcher.UIThread.CheckAccess())
+			action();
+		else
+			Dispatcher.UIThread.Post(action);
+#else
+		if (_editor.Dispatcher.CheckAccess())
+			action();
+		else
+			_editor.Dispatcher.BeginInvoke(action);
+#endif
+	}
+
+	private void HandleDocumentsChanged(object? sender, EventArgs e) => RunOnEditorThread(Update);
+
+	private void HandleReviewedDocumentChanged(object? sender, ReviewedDocumentChangedEventArgs e) => _ = RefreshAsync();
+
+	private void HandleTextChanged(object? sender, EventArgs e) => Update();
+}

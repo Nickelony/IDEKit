@@ -590,12 +590,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("CodeKit.Editor: InlineDiffLine", "scenario: InlineDiffDocument lists it for a host that maps a row of an inline diff back to the lines of the two texts (EditorGuide)."),
-		("CodeKit.Editor.Wpf: DiffHighlightRenderer", "scenario: A host that draws its own diff view adds it to the background renderers of a text view to tint changed lines and words (EditorGuide)."),
-		("CodeKit.Editor.Wpf: DiffHunkMargin", "scenario: A host that draws its own diff view adds it to the left margins of an editor to offer one action per hunk (EditorGuide)."),
-		("CodeKit.Editor.Wpf: DiffTheme", "scenario: A host assigns the brushes of its own theme to a diff panel (EditorGuide)."),
-		("CodeKit.Editor.Avalonia: DiffHighlightRenderer", "scenario: A host that draws its own diff view adds it to the background renderers of a text view to tint changed lines and words (EditorGuide)."),
-		("CodeKit.Editor.Avalonia: DiffHunkMargin", "scenario: A host that draws its own diff view adds it to the left margins of an editor to offer one action per hunk (EditorGuide)."),
-		("CodeKit.Editor.Avalonia: DiffTheme", "scenario: A host assigns the brushes of its own theme to a diff panel (EditorGuide)."),
 		("Toolkit.TextDiff: InlineDiffMode", "scenario: A host that wants a diff by character sets it on DiffOptions (TextDiffGuide)."),
 		("Toolkit.TextDiff: LineComparisonMode", "scenario: A host that compares texts and ignores whitespace sets it on DiffOptions (TextDiffGuide)."),
 		("Toolkit.TextDiff: MergeSegmentKind", "scenario: A MergeSegment reports it to a host that tells a conflict from an automatic merge (TextDiffGuide)."),

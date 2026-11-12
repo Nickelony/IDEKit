@@ -285,6 +285,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		// The project check and the palette stop on the UI thread, which this call runs on until its first await.
 		_projectDiagnostics.Dispose();
 		EditorContext.Dispose();
+		Reviews.Dispose();
 		Chat.Dispose();
 		Commands.Dispose();
 
