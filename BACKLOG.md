@@ -591,7 +591,7 @@ row over several row heights, or to give the line a width that the block alone a
 
 Done when a row that is wider than the viewport has its whole text reachable, covered by a test on both engines.
 
-### EDITOR-162 - Rescan the brackets of an edit without reading the whole document
+### EDITOR-163 - Rescan the brackets of an edit without reading the whole document
 **P3 · perf · measurement-gated**
 
 `BracketPairColorizer` copies `TextDocument.Text` and runs `BracketOperations.Scan` over all of it on each edit while pair
