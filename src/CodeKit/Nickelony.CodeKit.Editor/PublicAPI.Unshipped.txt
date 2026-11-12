@@ -316,8 +316,8 @@ Nickelony.CodeKit.Editor.FindReplace.FindController.CurrentMatch.get -> Nickelon
 Nickelony.CodeKit.Editor.FindReplace.FindController.FailureKind.get -> Nickelony.CodeKit.Editor.FindReplace.FindFailureKind
 Nickelony.CodeKit.Editor.FindReplace.FindController.FailureMessage.get -> string?
 Nickelony.CodeKit.Editor.FindReplace.FindController.FindController() -> void
-Nickelony.CodeKit.Editor.FindReplace.FindController.GetReplaceAllEdits() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
-Nickelony.CodeKit.Editor.FindReplace.FindController.GetReplaceCurrentEdit() -> Nickelony.CodeKit.Text.Editing.TextIncrementalEdit?
+Nickelony.CodeKit.Editor.FindReplace.FindController.GetReplaceAllEdits(string! replacement, bool preserveCase = false) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+Nickelony.CodeKit.Editor.FindReplace.FindController.GetReplaceCurrentEdit(string! replacement, bool preserveCase = false) -> Nickelony.CodeKit.Text.Editing.TextIncrementalEdit?
 Nickelony.CodeKit.Editor.FindReplace.FindController.HasMoreMatches.get -> bool
 Nickelony.CodeKit.Editor.FindReplace.FindController.MatchTimeout.get -> System.TimeSpan
 Nickelony.CodeKit.Editor.FindReplace.FindController.MatchTimeout.set -> void
@@ -325,12 +325,8 @@ Nickelony.CodeKit.Editor.FindReplace.FindController.Matches.get -> System.Collec
 Nickelony.CodeKit.Editor.FindReplace.FindController.MoveToNearest(int offset) -> Nickelony.CodeKit.Text.TextRange?
 Nickelony.CodeKit.Editor.FindReplace.FindController.MoveToNext(Nickelony.CodeKit.Text.TextRange selection) -> Nickelony.CodeKit.Text.TextRange?
 Nickelony.CodeKit.Editor.FindReplace.FindController.MoveToPrevious(Nickelony.CodeKit.Text.TextRange selection) -> Nickelony.CodeKit.Text.TextRange?
-Nickelony.CodeKit.Editor.FindReplace.FindController.PreserveCase.get -> bool
-Nickelony.CodeKit.Editor.FindReplace.FindController.PreserveCase.set -> void
 Nickelony.CodeKit.Editor.FindReplace.FindController.Query.get -> Nickelony.CodeKit.Editor.FindReplace.FindQuery
 Nickelony.CodeKit.Editor.FindReplace.FindController.Query.set -> void
-Nickelony.CodeKit.Editor.FindReplace.FindController.ReplaceText.get -> string!
-Nickelony.CodeKit.Editor.FindReplace.FindController.ReplaceText.set -> void
 Nickelony.CodeKit.Editor.FindReplace.FindController.Scope.get -> Nickelony.CodeKit.Text.TextRange?
 Nickelony.CodeKit.Editor.FindReplace.FindController.Scope.set -> void
 Nickelony.CodeKit.Editor.FindReplace.FindController.Text.get -> string!

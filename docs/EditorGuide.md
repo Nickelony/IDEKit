@@ -179,8 +179,8 @@ own:
   repeated calls walk through the matches, and a zero-width match at the caret is skipped once it is current.
 - **A replacement is a batch of one edit per match.** `GetReplaceAllEdits` and `GetReplaceCurrentEdit` build
   `TextIncrementalEdit` values, and the host applies them as one batch, so the replacement is one undo step and
-  anchors move per match. In a regular-expression query the replacement text is a substitution pattern, and
-  `PreserveCase` gives a replacement the case shape of its match.
+  anchors move per match. Both take the replacement text as an argument: in a regular-expression query it is a
+  substitution pattern, and `preserveCase` gives a replacement the case shape of its match.
 - **`Scope` limits the matches to a range**, such as the selection, and a match that crosses its end is left out.
 
 Each binding ships a `FindMatchRenderer`, which paints the matches of the visible lines and marks the current one

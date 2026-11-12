@@ -29,7 +29,6 @@ public sealed class FindController
 	private FindQuery _query = FindQuery.Empty;
 
 	private string _text = string.Empty;
-	private string _replaceText = string.Empty;
 
 	private TextRange? _scope;
 	private TimeSpan _matchTimeout = TimeSpan.FromSeconds(1);
@@ -99,24 +98,6 @@ public sealed class FindController
 			Evaluate();
 		}
 	}
-
-	/// <summary>The text that replaces a match; in a regular-expression query it is a substitution pattern, so <c>$1</c> inserts a group.</summary>
-	/// <exception cref="ArgumentNullException">The assigned text is <see langword="null"/>.</exception>
-	public string ReplaceText
-	{
-		get => _replaceText;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			_replaceText = value;
-		}
-	}
-
-	/// <summary>
-	/// Whether a replacement takes the case shape of the match it replaces: upper case over an upper-case match, lower case over a lower-case match,
-	/// and a capital first letter over a match that starts with a capital.
-	/// </summary>
-	public bool PreserveCase { get; set; }
 
 	/// <summary>The longest time one match attempt may take; a longer attempt reports <see cref="FindFailureKind.TimedOut"/>.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned time is zero or negative.</exception>
@@ -212,9 +193,19 @@ public sealed class FindController
 	}
 
 	/// <summary>Builds the edit that replaces the current match.</summary>
+	/// <param name="replacement">
+	/// The text that replaces the match; in a regular-expression query it is a substitution pattern, so <c>$1</c> inserts a group.
+	/// </param>
+	/// <param name="preserveCase">
+	/// Whether the replacement takes the case shape of the match: upper case over an upper-case match, lower case over a lower-case match,
+	/// and a capital first letter over a match that starts with a capital.
+	/// </param>
 	/// <returns>The edit, or <see langword="null"/> when no match is current or the find failed.</returns>
-	public TextIncrementalEdit? GetReplaceCurrentEdit()
+	/// <exception cref="ArgumentNullException"><paramref name="replacement"/> is <see langword="null"/>.</exception>
+	public TextIncrementalEdit? GetReplaceCurrentEdit(string replacement, bool preserveCase = false)
 	{
+		ArgumentNullException.ThrowIfNull(replacement);
+
 		if (_currentIndex < 0 || FailureKind != FindFailureKind.None)
 			return null;
 
@@ -225,7 +216,7 @@ public sealed class FindController
 			Match? match = FindReplaceOperations.FindNextMatch(_text, range.Offset, CreateSearchQuery());
 
 			return match is not null && match.Index == range.Offset && match.Length == range.Length
-				? new TextIncrementalEdit(range, ReplacementFor(match))
+				? new TextIncrementalEdit(range, ReplacementFor(match, replacement, preserveCase))
 				: null;
 		}
 		catch (RegexMatchTimeoutException)
@@ -236,13 +227,18 @@ public sealed class FindController
 	}
 
 	/// <summary>Builds one edit per match of the query inside the scope.</summary>
+	/// <param name="replacement">The text that replaces each match, read as <see cref="GetReplaceCurrentEdit"/> reads it.</param>
+	/// <param name="preserveCase">Whether each replacement takes the case shape of its match, as <see cref="GetReplaceCurrentEdit"/> says.</param>
 	/// <returns>The edits in text order, which do not overlap; empty when the query finds nothing or the find failed.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="replacement"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The edits cover every match, also those past <see cref="MaxMatchCount"/>. A host applies them as one batch, so the replacement
 	/// is one undo step.
 	/// </remarks>
-	public IReadOnlyList<TextIncrementalEdit> GetReplaceAllEdits()
+	public IReadOnlyList<TextIncrementalEdit> GetReplaceAllEdits(string replacement, bool preserveCase = false)
 	{
+		ArgumentNullException.ThrowIfNull(replacement);
+
 		if (_query.Text.Length == 0 || FailureKind != FindFailureKind.None)
 			return s_noEdits;
 
@@ -250,7 +246,10 @@ public sealed class FindController
 
 		try
 		{
-			EnumerateMatches(match => edits.Add(new TextIncrementalEdit(new TextRange(match.Index, match.Length), ReplacementFor(match))), limit: int.MaxValue);
+			EnumerateMatches(
+				match => edits.Add(new TextIncrementalEdit(new TextRange(match.Index, match.Length), ReplacementFor(match, replacement, preserveCase))),
+				limit: int.MaxValue
+			);
 		}
 		catch (RegexMatchTimeoutException)
 		{
@@ -348,10 +347,10 @@ public sealed class FindController
 		}
 	}
 
-	private string ReplacementFor(Match match)
+	private string ReplacementFor(Match match, string replacement, bool preserveCase)
 	{
-		string replacement = _query.UseRegex ? match.Result(_replaceText) : _replaceText;
-		return PreserveCase ? ApplyCaseOf(match.Value, replacement) : replacement;
+		string text = _query.UseRegex ? match.Result(replacement) : replacement;
+		return preserveCase ? ApplyCaseOf(match.Value, text) : text;
 	}
 
 	private static string ApplyCaseOf(string matched, string replacement)

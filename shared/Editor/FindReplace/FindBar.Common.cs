@@ -145,7 +145,10 @@ public partial class FindBar
 		}
 	}
 
-	/// <summary>Whether a replacement takes the case shape of the match it replaces, as <see cref="FindController.PreserveCase"/> says.</summary>
+	/// <summary>
+	/// Whether a replacement takes the case shape of the match it replaces,
+	/// as <c>preserveCase</c> of <see cref="FindController.GetReplaceCurrentEdit"/> says.
+	/// </summary>
 	public bool PreserveCase
 	{
 		get => PreserveCaseOn;
@@ -239,12 +242,9 @@ public partial class FindBar
 
 		SyncText();
 
-		_controller.ReplaceText = ReplaceInput;
-		_controller.PreserveCase = PreserveCaseOn;
-
 		_controller.UpdateSelection(ReadSelection());
 
-		if (_controller.GetReplaceCurrentEdit() is not { } edit)
+		if (_controller.GetReplaceCurrentEdit(ReplaceInput, PreserveCaseOn) is not { } edit)
 		{
 			FindNext();
 			return false;
@@ -273,10 +273,7 @@ public partial class FindBar
 
 		SyncText();
 
-		_controller.ReplaceText = ReplaceInput;
-		_controller.PreserveCase = PreserveCaseOn;
-
-		IReadOnlyList<TextIncrementalEdit> edits = _controller.GetReplaceAllEdits();
+		IReadOnlyList<TextIncrementalEdit> edits = _controller.GetReplaceAllEdits(ReplaceInput, PreserveCaseOn);
 
 		if (edits.Count == 0)
 			return 0;

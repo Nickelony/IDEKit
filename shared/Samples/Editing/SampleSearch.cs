@@ -77,9 +77,7 @@ internal sealed class SampleSearch
 	{
 		FindController controller = Load(options);
 
-		controller.ReplaceText = replacement;
-
-		IReadOnlyList<TextIncrementalEdit> edits = controller.GetReplaceAllEdits();
+		IReadOnlyList<TextIncrementalEdit> edits = controller.GetReplaceAllEdits(replacement);
 
 		if (edits.Count > 0)
 			new TextEditorEditTarget(_editor).Apply(TextEditKernel.Prepare(new StringTextSnapshot(controller.Text), edits).Edits);

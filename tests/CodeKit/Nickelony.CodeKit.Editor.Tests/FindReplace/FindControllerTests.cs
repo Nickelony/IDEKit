@@ -54,11 +54,9 @@ public sealed class FindControllerTests
 		{
 			FindController controller = Create(text, find: pattern, matchCase: true, regex: true);
 
-			controller.ReplaceText = "[$0]";
-
 			string replaced = text;
 
-			foreach (TextIncrementalEdit edit in controller.GetReplaceAllEdits().Reverse())
+			foreach (TextIncrementalEdit edit in controller.GetReplaceAllEdits("[$0]").Reverse())
 				replaced = string.Concat(replaced.AsSpan(0, edit.Range.Offset), edit.NewText, replaced.AsSpan(edit.Range.EndOffset));
 
 			Assert.AreEqual(bracketed, replaced, $"pattern {pattern}");
@@ -196,7 +194,7 @@ public sealed class FindControllerTests
 		Assert.IsNotNull(controller.FailureMessage);
 		Assert.IsEmpty(controller.Matches);
 		Assert.IsNull(controller.MoveToNext(new TextRange(0, 0)));
-		Assert.IsEmpty(controller.GetReplaceAllEdits());
+		Assert.IsEmpty(controller.GetReplaceAllEdits(string.Empty));
 
 		controller.Query = new FindQuery("a");
 
@@ -226,7 +224,7 @@ public sealed class FindControllerTests
 
 		Assert.HasCount(bound, controller.Matches);
 		Assert.IsTrue(controller.HasMoreMatches);
-		Assert.HasCount(bound + 5, controller.GetReplaceAllEdits());
+		Assert.HasCount(bound + 5, controller.GetReplaceAllEdits(string.Empty));
 	}
 
 	[TestMethod]
@@ -234,13 +232,11 @@ public sealed class FindControllerTests
 	{
 		FindController controller = Create("a b a", "a");
 
-		controller.ReplaceText = "xy";
-
-		Assert.IsNull(controller.GetReplaceCurrentEdit());
+		Assert.IsNull(controller.GetReplaceCurrentEdit("xy"));
 
 		controller.MoveToNext(new TextRange(1, 0));
 
-		Assert.AreEqual(new TextIncrementalEdit(new TextRange(4, 1), "xy"), controller.GetReplaceCurrentEdit());
+		Assert.AreEqual(new TextIncrementalEdit(new TextRange(4, 1), "xy"), controller.GetReplaceCurrentEdit("xy"));
 	}
 
 	[TestMethod]
@@ -248,12 +244,11 @@ public sealed class FindControllerTests
 	{
 		FindController controller = Create("a a a", "a");
 
-		controller.ReplaceText = "b";
 		controller.Scope = new TextRange(2, 3);
 
 		Assert.AreSequenceEqual(
 			[new TextIncrementalEdit(new TextRange(2, 1), "b"), new TextIncrementalEdit(new TextRange(4, 1), "b")],
-			controller.GetReplaceAllEdits()
+			controller.GetReplaceAllEdits("b")
 		);
 	}
 
@@ -262,15 +257,11 @@ public sealed class FindControllerTests
 	{
 		FindController regex = Create("k=1 j=2", @"(\w)=(\d)", regex: true);
 
-		regex.ReplaceText = "$2:$1";
-
-		Assert.AreSequenceEqual(["1:k", "2:j"], regex.GetReplaceAllEdits().Select(edit => edit.NewText));
+		Assert.AreSequenceEqual(["1:k", "2:j"], regex.GetReplaceAllEdits("$2:$1").Select(edit => edit.NewText));
 
 		FindController literal = Create("a", "a");
 
-		literal.ReplaceText = "$1";
-
-		Assert.AreEqual("$1", literal.GetReplaceAllEdits()[0].NewText);
+		Assert.AreEqual("$1", literal.GetReplaceAllEdits("$1")[0].NewText);
 	}
 
 	[TestMethod]
@@ -278,14 +269,28 @@ public sealed class FindControllerTests
 	{
 		FindController controller = Create("foo Foo FOO", "foo");
 
-		controller.ReplaceText = "bar";
-		controller.PreserveCase = true;
+		Assert.AreSequenceEqual(["bar", "Bar", "BAR"], controller.GetReplaceAllEdits("bar", preserveCase: true).Select(edit => edit.NewText));
+		Assert.AreSequenceEqual(["bar", "bar", "bar"], controller.GetReplaceAllEdits("bar").Select(edit => edit.NewText));
+	}
 
-		Assert.AreSequenceEqual(["bar", "Bar", "BAR"], controller.GetReplaceAllEdits().Select(edit => edit.NewText));
+	[TestMethod]
+	public void GetReplaceCurrentEdit_WithPreserveCase_FollowsTheCaseOfTheCurrentMatch()
+	{
+		FindController controller = Create("foo Foo", "foo");
 
-		controller.PreserveCase = false;
+		controller.MoveToNext(new TextRange(3, 0));
 
-		Assert.AreSequenceEqual(["bar", "bar", "bar"], controller.GetReplaceAllEdits().Select(edit => edit.NewText));
+		Assert.AreEqual("Bar", controller.GetReplaceCurrentEdit("bar", preserveCase: true)?.NewText);
+		Assert.AreEqual("bar", controller.GetReplaceCurrentEdit("bar")?.NewText);
+	}
+
+	[TestMethod]
+	public void GetReplaceEdits_ANullReplacement_Throws()
+	{
+		FindController controller = Create("a", "a");
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => controller.GetReplaceCurrentEdit(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => controller.GetReplaceAllEdits(null!));
 	}
 
 	[TestMethod]
@@ -293,9 +298,7 @@ public sealed class FindControllerTests
 	{
 		FindController controller = Create("one two one", "one");
 
-		controller.ReplaceText = "1";
-
-		PreparedTextEdits prepared = TextEditKernel.Prepare(new StringTextSnapshot("one two one"), controller.GetReplaceAllEdits()).Edits;
+		PreparedTextEdits prepared = TextEditKernel.Prepare(new StringTextSnapshot("one two one"), controller.GetReplaceAllEdits("1")).Edits;
 
 		Assert.AreEqual("1 two 1", prepared.ApplyTo("one two one"));
 	}
