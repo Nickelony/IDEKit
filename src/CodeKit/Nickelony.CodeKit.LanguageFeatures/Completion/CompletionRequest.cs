@@ -1,3 +1,4 @@
+using System.Text;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -9,6 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 /// A provider that needs additional contextual state resolves it from <see cref="DocumentText"/> and <see cref="CaretOffset"/> itself, so the request
 /// carries no language-specific fields. A request built over an <see cref="ITextSnapshot"/> copies the text
 /// only when <see cref="DocumentText"/> is read, so a provider that reads ranges from <see cref="Snapshot"/> pays for no document-sized copy.
+/// Hashing and describing a request read the length of its text and never the text, so a host that caches by request copies no snapshot.
 /// </remarks>
 public sealed record CompletionRequest
 {
@@ -82,21 +84,41 @@ public sealed record CompletionRequest
 		init => _context = value ?? CompletionContext.Invoked;
 	}
 
+	// The length is known without a copy of a snapshot, so the comparison and the hash start from it.
+	private int TextLength => _documentText?.Length ?? Snapshot?.TextLength ?? 0;
+
 	/// <summary>Determines whether another request names the same document, caret, trigger and text.</summary>
 	/// <param name="other">The request to compare with.</param>
 	/// <returns>
 	/// <see langword="true"/> when the requests agree on <see cref="DocumentUri"/>, <see cref="CaretOffset"/>,
 	/// <see cref="Context"/> and <see cref="DocumentText"/>.
 	/// </returns>
+	/// <remarks>
+	/// Two requests over the same snapshot agree on the text, and two texts of different lengths differ, so neither case copies a snapshot.
+	/// </remarks>
 	public bool Equals(CompletionRequest? other)
 	{
-		return other is not null
-			&& CaretOffset == other.CaretOffset
-			&& Equals(DocumentUri, other.DocumentUri)
-			&& Equals(Context, other.Context)
-			&& string.Equals(DocumentText, other.DocumentText, StringComparison.Ordinal);
+		if (other is null || CaretOffset != other.CaretOffset || !Equals(DocumentUri, other.DocumentUri) || !Equals(Context, other.Context))
+			return false;
+
+		if (Snapshot is not null && ReferenceEquals(Snapshot, other.Snapshot))
+			return true;
+
+		return TextLength == other.TextLength && string.Equals(DocumentText, other.DocumentText, StringComparison.Ordinal);
 	}
 
 	/// <inheritdoc/>
-	public override int GetHashCode() => HashCode.Combine(value1: DocumentUri, value2: CaretOffset, value3: Context, value4: DocumentText);
+	/// <remarks>
+	/// The hash reads the length of the text and not the text, so it copies no snapshot.
+	/// </remarks>
+	public override int GetHashCode() => HashCode.Combine(value1: DocumentUri, value2: CaretOffset, value3: Context, value4: TextLength);
+
+	// The text of a document is neither short nor harmless in a log line, and reading it copies a snapshot, so the description holds its length.
+	private bool PrintMembers(StringBuilder builder)
+	{
+		builder.Append("DocumentUri = ").Append(DocumentUri).Append(", CaretOffset = ").Append(CaretOffset);
+		builder.Append(", Context = ").Append(Context).Append(", TextLength = ").Append(TextLength);
+
+		return true;
+	}
 }

@@ -93,6 +93,59 @@ public sealed class CompletionRequestTests
 		Assert.IsNull(overText.Snapshot);
 	}
 
+	[TestMethod]
+	public void Equality_RequestsOverTheSameSnapshot_CompareAndHashWithoutCopyingTheText()
+	{
+		var snapshot = new CountingSnapshot("text");
+		var left = new CompletionRequest(DocumentUri, snapshot, caretOffset: 2);
+		var right = new CompletionRequest(DocumentUri, snapshot, caretOffset: 2);
+
+		Assert.AreEqual(left, right);
+		Assert.AreEqual(left.GetHashCode(), right.GetHashCode());
+		Assert.AreNotEqual(left, new CompletionRequest(DocumentUri, snapshot, caretOffset: 1));
+		Assert.AreEqual(0, snapshot.TextCopies);
+	}
+
+	[TestMethod]
+	public void Equality_RequestsOverSnapshotsOfDifferentLength_DifferWithoutCopyingTheText()
+	{
+		var shorter = new CountingSnapshot("text");
+		var longer = new CountingSnapshot("texts");
+
+		Assert.AreNotEqual(new CompletionRequest(DocumentUri, shorter, caretOffset: 2), new CompletionRequest(DocumentUri, longer, caretOffset: 2));
+		Assert.AreNotEqual(new CompletionRequest(DocumentUri, "text", caretOffset: 2), new CompletionRequest(DocumentUri, longer, caretOffset: 2));
+		Assert.AreEqual(0, shorter.TextCopies + longer.TextCopies);
+	}
+
+	[TestMethod]
+	public void Equality_RequestsOverTwoSnapshotsOfTheSameText_AreEqualAndHashAlike()
+	{
+		var left = new CompletionRequest(DocumentUri, new CountingSnapshot("text"), caretOffset: 2);
+		var right = new CompletionRequest(DocumentUri, new CountingSnapshot("text"), caretOffset: 2);
+
+		Assert.AreEqual(left, right);
+		Assert.AreEqual(left.GetHashCode(), right.GetHashCode());
+		Assert.AreNotEqual(left, new CompletionRequest(DocumentUri, new CountingSnapshot("tent"), caretOffset: 2));
+	}
+
+	[TestMethod]
+	public void ToString_OverASnapshot_LeavesTheTextOutAndCopiesNothing()
+	{
+		var snapshot = new CountingSnapshot("secret document text");
+		var request = new CompletionRequest(DocumentUri, snapshot, caretOffset: 2);
+
+		string description = request.ToString();
+
+		Assert.DoesNotContain("secret", description);
+		Assert.Contains("CaretOffset = 2", description);
+		Assert.Contains("TextLength = 20", description);
+		Assert.AreEqual(0, snapshot.TextCopies);
+	}
+
+	[TestMethod]
+	public void ToString_OverText_LeavesTheTextOut() =>
+		Assert.DoesNotContain("secret", new CompletionRequest(DocumentUri, "secret document text", caretOffset: 2).ToString());
+
 	private sealed class CountingSnapshot(string text) : ITextSnapshot
 	{
 		private readonly StringTextSnapshot _inner = new(text);
