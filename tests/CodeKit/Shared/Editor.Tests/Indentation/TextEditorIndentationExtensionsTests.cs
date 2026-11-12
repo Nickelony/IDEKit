@@ -522,7 +522,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		TextEditor editor = CreateEditor(SpaceIndented);
 		var target = new FakeEditTarget(editor);
 
-		editor.ConvertIndentationToTabs(target);
+		editor.ConvertIndentationToTabs(editTarget: target);
 
 		Assert.AreEqual(ToTabs(SpaceIndented), editor.Text);
 		Assert.AreEqual(editor.Text, target.Text);
@@ -535,7 +535,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		TextEditor editor = CreateEditor(SpaceIndented);
 		var target = new RecordingEditTarget("other");
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => editor.ConvertIndentationToTabs(target));
+		Assert.ThrowsExactly<InvalidOperationException>(() => editor.ConvertIndentationToTabs(editTarget: target));
 
 		Assert.AreEqual(SpaceIndented, editor.Text);
 		Assert.AreEqual(0, target.ApplyCalls);

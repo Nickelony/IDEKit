@@ -44,25 +44,6 @@ public static class TextEditorIndentationExtensions
 {
 	/// <summary>Converts the leading tabs of every line to spaces, and makes the editor indent with spaces.</summary>
 	/// <param name="textEditor">The editor whose document is converted.</param>
-	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
-	/// <returns><see langword="true"/> when any line changed; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="textEditor"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">
-	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
-	/// </exception>
-	/// <remarks>
-	/// Each tab advances to the next tab stop of <see cref="TextEditorOptions.IndentationSize"/> columns,
-	/// so the indentation keeps its width, and a tab after the first other character of a line stays.
-	/// The rules are those of <see cref="WhitespaceOperations.ConvertIndentationToSpaces"/>.
-	/// </remarks>
-	public static bool ConvertIndentationToSpaces(this TextEditor textEditor, ITextEditTarget? editTarget) =>
-		ConvertIndentationToSpaces(textEditor, IndentationCaretMode.Anchored, editTarget);
-
-	/// <inheritdoc cref="ConvertIndentationToSpaces(TextEditor, ITextEditTarget?)"/>
-	public static bool ConvertIndentationToSpaces(this TextEditor textEditor) => ConvertIndentationToSpaces(textEditor, editTarget: null);
-
-	/// <summary>Converts the leading tabs of every line to spaces, and makes the editor indent with spaces, placing the caret as asked.</summary>
-	/// <param name="textEditor">The editor whose document is converted.</param>
 	/// <param name="caretMode">Where the caret and the selection go when they sit inside an indentation that the conversion replaces.</param>
 	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
 	/// <returns><see langword="true"/> when any line changed; otherwise, <see langword="false"/>.</returns>
@@ -72,12 +53,22 @@ public static class TextEditorIndentationExtensions
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
 	/// <remarks>
+	/// <para>
+	/// Each tab advances to the next tab stop of <see cref="TextEditorOptions.IndentationSize"/> columns,
+	/// so the indentation keeps its width, and a tab after the first other character of a line stays.
+	/// The rules are those of <see cref="WhitespaceOperations.ConvertIndentationToSpaces"/>.
+	/// </para>
+	/// <para>
 	/// <see cref="IndentationCaretMode.VisualColumn"/> keeps the visual column of a caret or a selection end that sits in a replaced indentation,
 	/// by the rules of <see cref="IndentationCaretMapper"/>. It sets the selection after the edit, so a supplied target must apply the edit
-	/// before it returns; a rectangular selection stays as the engine's anchors leave it. The rules of the conversion are those of the overload
-	/// that takes no mode.
+	/// before it returns; a rectangular selection stays as the engine's anchors leave it.
+	/// </para>
 	/// </remarks>
-	public static bool ConvertIndentationToSpaces(this TextEditor textEditor, IndentationCaretMode caretMode, ITextEditTarget? editTarget = null)
+	public static bool ConvertIndentationToSpaces(
+		this TextEditor textEditor,
+		IndentationCaretMode caretMode = IndentationCaretMode.Anchored,
+		ITextEditTarget? editTarget = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(textEditor);
 
@@ -95,27 +86,6 @@ public static class TextEditorIndentationExtensions
 
 	/// <summary>Converts the leading groups of spaces that fill a tab stop of every line to tabs, and makes the editor indent with tabs.</summary>
 	/// <param name="textEditor">The editor whose document is converted.</param>
-	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
-	/// <returns><see langword="true"/> when any line changed; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="textEditor"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">
-	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
-	/// </exception>
-	/// <remarks>
-	/// The tab stops are <see cref="TextEditorOptions.IndentationSize"/> columns apart, and the rules
-	/// are those of <see cref="WhitespaceOperations.ConvertIndentationToTabs"/>.
-	/// </remarks>
-	public static bool ConvertIndentationToTabs(this TextEditor textEditor, ITextEditTarget? editTarget) =>
-		ConvertIndentationToTabs(textEditor, IndentationCaretMode.Anchored, editTarget);
-
-	/// <inheritdoc cref="ConvertIndentationToTabs(TextEditor, ITextEditTarget?)"/>
-	public static bool ConvertIndentationToTabs(this TextEditor textEditor) => ConvertIndentationToTabs(textEditor, editTarget: null);
-
-	/// <summary>
-	/// Converts the leading groups of spaces that fill a tab stop of every line to tabs, and makes the editor indent with tabs, placing the caret
-	/// as asked.
-	/// </summary>
-	/// <param name="textEditor">The editor whose document is converted.</param>
 	/// <param name="caretMode">Where the caret and the selection go when they sit inside an indentation that the conversion replaces.</param>
 	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
 	/// <returns><see langword="true"/> when any line changed; otherwise, <see langword="false"/>.</returns>
@@ -125,10 +95,15 @@ public static class TextEditorIndentationExtensions
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
 	/// <remarks>
-	/// The caret rules are those of <see cref="ConvertIndentationToSpaces(TextEditor, IndentationCaretMode, ITextEditTarget?)"/>, and the conversion
-	/// rules are those of the overload that takes no mode.
+	/// The tab stops are <see cref="TextEditorOptions.IndentationSize"/> columns apart,
+	/// and the rules are those of <see cref="WhitespaceOperations.ConvertIndentationToTabs"/>. The caret rules
+	/// are those of <see cref="ConvertIndentationToSpaces(TextEditor, IndentationCaretMode, ITextEditTarget?)"/>.
 	/// </remarks>
-	public static bool ConvertIndentationToTabs(this TextEditor textEditor, IndentationCaretMode caretMode, ITextEditTarget? editTarget = null)
+	public static bool ConvertIndentationToTabs(
+		this TextEditor textEditor,
+		IndentationCaretMode caretMode = IndentationCaretMode.Anchored,
+		ITextEditTarget? editTarget = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(textEditor);
 
