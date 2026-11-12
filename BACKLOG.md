@@ -306,7 +306,7 @@ scan through it allocates no per-line string.
 (Tomb's find/replace view) should cache one `FindAllMatches` enumeration or consume a stateful search helper. Revisit with the next
 find/replace feature.
 
-### CORE-31 - Match a CRLF line break as one unit in a find regular expression
+### CORE-36 - Match a CRLF line break as one unit in a find regular expression
 **P3 · design**
 
 A find regular expression runs over the text as it is stored, so on CRLF text `\n` matches the LF of a line break
