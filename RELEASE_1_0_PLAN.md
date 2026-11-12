@@ -232,7 +232,11 @@ binding surface and a sample.
 
 ### Phase 4 - The editing experience
 
-- [ ] **4.1 (EDITOR-19)** Carry semantic tokens through edits and redraw only what changed (the carry half).
+- [x] **4.1 (EDITOR-19)** Carry semantic tokens through edits and redraw only what changed (the carry half).
+  Status: `ff96ac263` (the redraw, multi-line tokens and paint-time styles) and `5387d6a7c` (the carry and the
+  range request). The carry runs when the host gives the controller the `ChangeTracker` of its text and states one
+  more than its `Version` for each text. The provider stamps its own sequence and drops a late set, so its sets
+  apply as the text is until the Lsp side stamps the host version and stores a late set.
 - [x] **4.2 (EDITOR-147)** Keep the TextMate colors of an edited line until the new pass lands. Status: closed
   without a change, as the entry allows (`14ce88e65`): a probe in the paint path of the WPF sample saw
   no invalid line painted while typing, on Enter, or on opening a block comment, also under a heavy CPU load.
