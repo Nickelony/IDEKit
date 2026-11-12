@@ -2,9 +2,9 @@ namespace Nickelony.Toolkit.FileWatching.Tests;
 
 /// <summary>Covers the argument checks, the optional logger and the stock factories of the supervisor constructor.</summary>
 [TestClass]
-public sealed class FileWatchSupervisorSpecificationTests
+public sealed class FileWatchSupervisorRequestTests
 {
-	private static FileWatchSupervisorSpecification CreateSpecification()
+	private static FileWatchSupervisorRequest CreateRequest()
 	{
 		return new(
 			RootFolderPath: TestPaths.Root,
@@ -28,9 +28,9 @@ public sealed class FileWatchSupervisorSpecificationTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithACompleteSpecification_Succeeds()
+	public void Constructor_WithACompleteRequest_Succeeds()
 	{
-		using var supervisor = new FileWatchSupervisor(CreateSpecification(), CreateHooks());
+		using var supervisor = new FileWatchSupervisor(CreateRequest(), CreateHooks());
 		Assert.AreEqual(TestPaths.Root, supervisor.RootFolderPath);
 	}
 
@@ -51,7 +51,7 @@ public sealed class FileWatchSupervisorSpecificationTests
 			ObserveBackgroundTask = static (_, _) => { },
 		};
 
-		using var supervisor = new FileWatchSupervisor(CreateSpecification() with { FileWatcherFactory = watchers.Factory }, hooks);
+		using var supervisor = new FileWatchSupervisor(CreateRequest() with { FileWatcherFactory = watchers.Factory }, hooks);
 
 		await supervisor.EnsureWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
@@ -59,22 +59,22 @@ public sealed class FileWatchSupervisorSpecificationTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithoutASpecification_Throws() =>
+	public void Constructor_WithoutARequest_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatchSupervisor(null!, CreateHooks()));
 
 	[TestMethod]
 	[DataRow(0, "RootFolderPath")]
 	[DataRow(1, "DisplayName")]
 	[DataRow(2, "WatchSpecifications")]
-	public void Constructor_WithANullMemberOfTheSpecification_Throws(int member, string name)
+	public void Constructor_WithANullMemberOfTheRequest_Throws(int member, string name)
 	{
-		FileWatchSupervisorSpecification specification = CreateSpecification();
+		FileWatchSupervisorRequest request = CreateRequest();
 
-		FileWatchSupervisorSpecification invalid = member switch
+		FileWatchSupervisorRequest invalid = member switch
 		{
-			0 => specification with { RootFolderPath = null! },
-			1 => specification with { DisplayName = null! },
-			_ => specification with { WatchSpecifications = null! },
+			0 => request with { RootFolderPath = null! },
+			1 => request with { DisplayName = null! },
+			_ => request with { WatchSpecifications = null! },
 		};
 
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatchSupervisor(invalid, CreateHooks()));
@@ -84,7 +84,7 @@ public sealed class FileWatchSupervisorSpecificationTests
 
 	[TestMethod]
 	public void Constructor_WithoutHooks_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatchSupervisor(CreateSpecification(), null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatchSupervisor(CreateRequest(), null!));
 
 	[TestMethod]
 	[DataRow(0, "IsEnabled")]
@@ -103,7 +103,7 @@ public sealed class FileWatchSupervisorSpecificationTests
 			DispatchAsync = member == 3 ? null! : complete.DispatchAsync,
 		};
 
-		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatchSupervisor(CreateSpecification(), invalid));
+		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatchSupervisor(CreateRequest(), invalid));
 
 		Assert.AreEqual(name, exception.ParamName?.Split('.').Last(), "The guard names the callback that is null.");
 	}
@@ -114,7 +114,7 @@ public sealed class FileWatchSupervisorSpecificationTests
 	public void Constructor_WithANonPositiveRootRetryInterval_Throws(int seconds)
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			new FileWatchSupervisor(specification: CreateSpecification(), hooks: CreateHooks(), rootRetryInterval: TimeSpan.FromSeconds(seconds), timeProvider: TimeProvider.System, logger: null)
+			new FileWatchSupervisor(request: CreateRequest(), hooks: CreateHooks(), rootRetryInterval: TimeSpan.FromSeconds(seconds), timeProvider: TimeProvider.System, logger: null)
 		);
 	}
 
@@ -122,16 +122,16 @@ public sealed class FileWatchSupervisorSpecificationTests
 	public void Constructor_WithARootRetryIntervalAndNoTimeProvider_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new FileWatchSupervisor(specification: CreateSpecification(), hooks: CreateHooks(), rootRetryInterval: TimeSpan.FromSeconds(1), timeProvider: null!, logger: null)
+			new FileWatchSupervisor(request: CreateRequest(), hooks: CreateHooks(), rootRetryInterval: TimeSpan.FromSeconds(1), timeProvider: null!, logger: null)
 		);
 	}
 
 	[TestMethod]
 	public void Constructor_WithoutFactories_Succeeds()
 	{
-		FileWatchSupervisorSpecification specification = CreateSpecification() with { FileWatcherFactory = null, FileSnapshotTrackerFactory = null };
+		FileWatchSupervisorRequest request = CreateRequest() with { FileWatcherFactory = null, FileSnapshotTrackerFactory = null };
 
-		using var supervisor = new FileWatchSupervisor(specification, CreateHooks());
+		using var supervisor = new FileWatchSupervisor(request, CreateHooks());
 
 		Assert.AreEqual(TestPaths.Root, supervisor.RootFolderPath);
 	}
@@ -167,7 +167,7 @@ public sealed class FileWatchSupervisorSpecificationTests
 		};
 
 		using var supervisor = new FileWatchSupervisor(
-			new FileWatchSupervisorSpecification(root, "Test", [new FileWatchSpecification("*.test", IncludeSubdirectories: true)]),
+			new FileWatchSupervisorRequest(root, "Test", [new FileWatchSpecification("*.test", IncludeSubdirectories: true)]),
 			hooks
 		);
 

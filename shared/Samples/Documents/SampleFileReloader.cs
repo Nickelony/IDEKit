@@ -69,7 +69,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 		FileWatchFailure? startFailure = null;
 
 		var supervisor = new FileWatchSupervisor(
-			new FileWatchSupervisorSpecification(
+			new FileWatchSupervisorRequest(
 				RootFolderPath: LocalPath.Normalize(folder),
 				DisplayName: "Sample",
 				// The watcher coalesces a burst of events into one batch, so the sample needs no timer of its own.

@@ -529,7 +529,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	)
 	{
 		return new FileWatchSupervisor(
-			new FileWatchSupervisorSpecification(
+			new FileWatchSupervisorRequest(
 				RootFolderPath: folderPath,
 				DisplayName: _context.ProviderDisplayName,
 				watchSpecifications,

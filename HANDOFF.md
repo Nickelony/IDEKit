@@ -21,8 +21,8 @@ These findings are not filed, for the reason each bullet gives:
 
 - **Names that already fit their role.** `FuzzyMatcher` and the matcher mode names (decision D7), `CommandMcpToolSet`
   (a set of tools that answers as one unit), `CommandRunState` (the live state of one run), `NoResult` (the result type
-  of a command that returns nothing, beside `NoArguments`), `FileWatchSupervisorSpecification` (what one supervisor
-  watches and builds), and `...Hooks` beside `...TestHooks`, which the vocabulary table defines apart.
+  of a command that returns nothing, beside `NoArguments`), and `...Hooks` beside `...TestHooks`, which the vocabulary
+  table defines apart.
 - **Splits.** `QuickPickController`, `QuickPickRanker`, `CommandMcpToolSet` and `Nickelony.Toolkit.Subprocess` each
   hold one job; a split would move code without making it clearer.
 - **Unifications with different semantics.** The three debouncers, the WPF and Avalonia memory of a consumed press,

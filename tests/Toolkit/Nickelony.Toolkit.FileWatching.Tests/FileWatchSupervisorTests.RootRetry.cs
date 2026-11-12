@@ -214,7 +214,7 @@ public sealed partial class FileWatchSupervisorTests
 		Directory.CreateDirectory(root);
 
 		using var supervisor = new FileWatchSupervisor(
-			specification: new FileWatchSupervisorSpecification(root, "Test", [new FileWatchSpecification("*.test", IncludeSubdirectories: true)]),
+			request: new FileWatchSupervisorRequest(root, "Test", [new FileWatchSpecification("*.test", IncludeSubdirectories: true)]),
 			hooks,
 			rootRetryInterval: TimeSpan.FromMilliseconds(100),
 			timeProvider: TimeProvider.System,

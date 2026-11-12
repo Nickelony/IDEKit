@@ -271,7 +271,7 @@ unchanged and older than the margin opens none of them.
 `IFileWatcher` and `IFileSnapshotTracker` are the two seams. A host that observes a different file view than the real
 file system, such as a virtual folder, returns its own implementations from a `FileWatcherFactory` and a
 `FileSnapshotTrackerFactory`. The two must agree on the file view: a tracker that captures from the real file system
-produces a delta that does not match the changes of a substituted watcher. A `FileWatchSupervisorSpecification` that
+produces a delta that does not match the changes of a substituted watcher. A `FileWatchSupervisorRequest` that
 leaves both factories `null` selects the stock `FileWatcher` and `FileSnapshotTracker`, each with the path comparison
 of the platform and the logger of the supervisor.
 
@@ -296,7 +296,7 @@ the reload did not see:
 
 ```csharp
 var supervisor = new FileWatchSupervisor(
-    new FileWatchSupervisorSpecification(
+    new FileWatchSupervisorRequest(
         LocalPath.Normalize(folder),
         "Editor",
         specifications),

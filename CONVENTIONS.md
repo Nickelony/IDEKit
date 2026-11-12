@@ -65,7 +65,7 @@ as a test-double prefix, so a role word is written with its dots (`...Set`).
 | `...Snapshot` | an immutable copy of an owner's data | `ITextSnapshot`, `DocumentSnapshot` |
 | `...Options` | an options bag, shaped as K1 says | `AutoClosingOptions` |
 | `...Context` | what an operation needs from its surroundings: request data in LanguageFeatures, as the LSP's `SignatureHelpContext` does, the editor state a controller captures for one request, a collaborator bundle in an internal type, or, in Commands, the object a handler receives for one run, through which it hands back what its typed answer cannot hold | `SignatureHelpContext`, `CompletionEditorContext`, `CommandContext` |
-| `...Request` | the complete input of one call | `ProcessRunRequest`, `AutoClosingRequest`, `CommandRunRequest` |
+| `...Request` | the complete input of one call, or of the construction of one component | `ProcessRunRequest`, `AutoClosingRequest`, `CommandRunRequest`, `FileWatchSupervisorRequest` |
 | `...Query` | what a search or a typed position asks for, as a value: a pattern with its options, or the line and column typed after a name | `SearchQuery`, `LineColumnQuery` |
 | `...Information` | a feature's answer whose LSP name is the slice name; an LSP or Win32 structure whose own name ends in the word keeps that name (`ParameterInformation`) | `HoverInformation`, `SignatureHelpInformation` |
 | `...Decision` | a host's answer to a question the library asks | `HoverDecision` |

@@ -11,7 +11,7 @@ internal sealed class SupervisorContext
 	private readonly Lazy<IFileSnapshotTracker> _snapshotTracker;
 
 	internal SupervisorContext(
-		FileWatchSupervisorSpecification specification,
+		FileWatchSupervisorRequest request,
 		FileWatchSupervisorHooks hooks,
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
 		Action<IFileWatcher, Exception?> onWatcherFailed,
@@ -19,9 +19,9 @@ internal sealed class SupervisorContext
 		ILogger logger
 	)
 	{
-		RootFolderPath = specification.RootFolderPath;
-		DisplayName = specification.DisplayName;
-		FileWatcherFactory = specification.FileWatcherFactory ?? CreateStockWatcher(specification.WatchSpecifications, logger);
+		RootFolderPath = request.RootFolderPath;
+		DisplayName = request.DisplayName;
+		FileWatcherFactory = request.FileWatcherFactory ?? CreateStockWatcher(request.WatchSpecifications, logger);
 		IsEnabled = hooks.IsEnabled;
 		IsOwnerDisposed = hooks.IsDisposed;
 		ReportFailure = hooks.ReportFailure;
@@ -32,10 +32,10 @@ internal sealed class SupervisorContext
 
 		ObserveBackgroundTask = hooks.ObserveBackgroundTask ?? LogBackgroundFault;
 
-		FileSnapshotTrackerFactory snapshotTrackerFactory = specification.FileSnapshotTrackerFactory ?? CreateStockTracker(logger);
+		FileSnapshotTrackerFactory snapshotTrackerFactory = request.FileSnapshotTrackerFactory ?? CreateStockTracker(logger);
 
 		_snapshotTracker = new Lazy<IFileSnapshotTracker>(() =>
-			snapshotTrackerFactory(specification.RootFolderPath, specification.WatchSpecifications)
+			snapshotTrackerFactory(request.RootFolderPath, request.WatchSpecifications)
 		);
 	}
 

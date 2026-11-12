@@ -54,7 +54,7 @@ public sealed partial class FileWatchSupervisorTests
 				},
 			};
 
-			var specification = new FileWatchSupervisorSpecification(
+			var request = new FileWatchSupervisorRequest(
 				RootFolderPath: Root,
 				DisplayName: "Test",
 				WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],
@@ -70,8 +70,8 @@ public sealed partial class FileWatchSupervisorTests
 			);
 
 			Supervisor = rootRetryInterval is { } interval
-				? new FileWatchSupervisor(specification, hooks, rootRetryInterval: interval, timeProvider: Time, Logger)
-				: new FileWatchSupervisor(specification, hooks, Logger) { Clock = Time };
+				? new FileWatchSupervisor(request, hooks, rootRetryInterval: interval, timeProvider: Time, Logger)
+				: new FileWatchSupervisor(request, hooks, Logger) { Clock = Time };
 		}
 
 		internal string Root { get; }
@@ -927,7 +927,7 @@ public sealed partial class FileWatchSupervisorTests
 		var time = new FakeTimeProvider();
 
 		using var supervisor = new FileWatchSupervisor(
-			specification: new FileWatchSupervisorSpecification(
+			request: new FileWatchSupervisorRequest(
 				RootFolderPath: TestPaths.Root,
 				DisplayName: "Test",
 				WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],

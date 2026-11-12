@@ -19,7 +19,7 @@ public sealed class FileWatchSupervisor : IDisposable
 	private readonly CancellationTokenSource _lifetime = new();
 
 	/// <summary>Creates a supervisor with a no-op logger, which does not report a missing root.</summary>
-	/// <param name="specification">
+	/// <param name="request">
 	/// The root, the display name, the watch patterns and, optionally, the watcher and tracker factories. A missing root is not reported,
 	/// and the watcher starts again only when the owner calls <see cref="EnsureWatcherStartedAsync"/>.
 	/// </param>
@@ -27,27 +27,27 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// The owner callbacks: the enabled and disposed probes, the failure report, the dispatch and, optionally, the background-task observer.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="specification"/> or <paramref name="hooks"/>, a member of the specification other than a factory or a delegate of the hooks
+	/// <paramref name="request"/> or <paramref name="hooks"/>, a member of the request other than a factory or a delegate of the hooks
 	/// is <see langword="null"/>.
 	/// </exception>
-	public FileWatchSupervisor(FileWatchSupervisorSpecification specification, FileWatchSupervisorHooks hooks)
-		: this(specification, hooks, logger: null, rootRetryInterval: null, timeProvider: null) { }
+	public FileWatchSupervisor(FileWatchSupervisorRequest request, FileWatchSupervisorHooks hooks)
+		: this(request, hooks, logger: null, rootRetryInterval: null, timeProvider: null) { }
 
 	/// <summary>Creates a supervisor that logs to the given logger and does not report a missing root.</summary>
-	/// <param name="specification">The root, the display name, the watch patterns and, optionally, the watcher and tracker factories.</param>
+	/// <param name="request">The root, the display name, the watch patterns and, optionally, the watcher and tracker factories.</param>
 	/// <param name="hooks">
 	/// The owner callbacks: the enabled and disposed probes, the failure report, the dispatch and, optionally, the background-task observer.
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="specification"/> or <paramref name="hooks"/>, a member of the specification other than a factory or a delegate of the hooks
+	/// <paramref name="request"/> or <paramref name="hooks"/>, a member of the request other than a factory or a delegate of the hooks
 	/// is <see langword="null"/>.
 	/// </exception>
-	public FileWatchSupervisor(FileWatchSupervisorSpecification specification, FileWatchSupervisorHooks hooks, ILogger? logger)
-		: this(specification, hooks, logger, rootRetryInterval: null, timeProvider: null) { }
+	public FileWatchSupervisor(FileWatchSupervisorRequest request, FileWatchSupervisorHooks hooks, ILogger? logger)
+		: this(request, hooks, logger, rootRetryInterval: null, timeProvider: null) { }
 
 	/// <summary>Creates a supervisor that reports a missing root and starts its watcher again when the root reappears.</summary>
-	/// <param name="specification">The root, the display name, the watch patterns and, optionally, the watcher and tracker factories.</param>
+	/// <param name="request">The root, the display name, the watch patterns and, optionally, the watcher and tracker factories.</param>
 	/// <param name="hooks">
 	/// The owner callbacks: the enabled and disposed probes, the failure report, the dispatch and, optionally, the background-task observer.
 	/// </param>
@@ -58,41 +58,41 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <param name="timeProvider">The clock that times the retry.</param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="specification"/>, <paramref name="hooks"/> or <paramref name="timeProvider"/>, a member of the specification
-	/// other than a factory or a delegate of the hooks is <see langword="null"/>.
+	/// <paramref name="request"/>, <paramref name="hooks"/> or <paramref name="timeProvider"/>, a member of the request other than a factory
+	/// or a delegate of the hooks is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="rootRetryInterval"/> is not positive.</exception>
 	public FileWatchSupervisor(
-		FileWatchSupervisorSpecification specification,
+		FileWatchSupervisorRequest request,
 		FileWatchSupervisorHooks hooks,
 		TimeSpan rootRetryInterval,
 		TimeProvider timeProvider,
 		ILogger? logger
 	)
-		: this(specification, hooks, logger, rootRetryInterval, timeProvider) { }
+		: this(request, hooks, logger, rootRetryInterval, timeProvider) { }
 
 	private FileWatchSupervisor(
-		FileWatchSupervisorSpecification specification,
+		FileWatchSupervisorRequest request,
 		FileWatchSupervisorHooks hooks,
 		ILogger? logger,
 		TimeSpan? rootRetryInterval,
 		TimeProvider? timeProvider
 	)
 	{
-		ArgumentNullException.ThrowIfNull(specification);
+		ArgumentNullException.ThrowIfNull(request);
 		ArgumentNullException.ThrowIfNull(hooks);
-		ArgumentNullException.ThrowIfNull(specification.RootFolderPath);
-		ArgumentNullException.ThrowIfNull(specification.DisplayName);
-		ArgumentNullException.ThrowIfNull(specification.WatchSpecifications);
+		ArgumentNullException.ThrowIfNull(request.RootFolderPath);
+		ArgumentNullException.ThrowIfNull(request.DisplayName);
+		ArgumentNullException.ThrowIfNull(request.WatchSpecifications);
 		ArgumentNullException.ThrowIfNull(hooks.IsEnabled);
 		ArgumentNullException.ThrowIfNull(hooks.IsDisposed);
 		ArgumentNullException.ThrowIfNull(hooks.ReportFailure);
 		ArgumentNullException.ThrowIfNull(hooks.DispatchAsync);
 
-		RootFolderPath = specification.RootFolderPath;
+		RootFolderPath = request.RootFolderPath;
 
 		_context = new SupervisorContext(
-			specification,
+			request,
 			hooks,
 			dispatchAsync: (batch, cancellationToken) => hooks.DispatchAsync(this, batch, cancellationToken),
 			onWatcherFailed: HandleWatcherFailure,

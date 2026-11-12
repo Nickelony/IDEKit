@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>
-/// The inputs of one root that a <see cref="FileWatchSupervisor"/> is built from, and the two factories that build its watcher
-/// and its snapshot tracker.
+/// The complete input that builds a <see cref="FileWatchSupervisor"/> for one root: the root, its display name, the patterns, and the two factories
+/// that build its watcher and its snapshot tracker.
 /// </summary>
 /// <param name="RootFolderPath">The normalized root folder the supervisor owns.</param>
 /// <param name="DisplayName">The name of the owner in log text.</param>
@@ -14,7 +14,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// and a <see cref="FileSnapshotTracker"/>, each with the path comparison of the platform and the logger of the supervisor. A host that observes
 /// another file view than the real file system supplies both factories, because the two must agree on it.
 /// </remarks>
-public sealed record FileWatchSupervisorSpecification(
+public sealed record FileWatchSupervisorRequest(
 	string RootFolderPath,
 	string DisplayName,
 	IReadOnlyList<FileWatchSpecification> WatchSpecifications,
