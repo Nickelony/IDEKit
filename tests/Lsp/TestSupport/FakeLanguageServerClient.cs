@@ -408,7 +408,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	/// <summary>Raises <see cref="ServerRefreshRequested"/> for one feature, so a provider test can drive the refresh fan-out the way a server would.</summary>
 	/// <param name="kind">The one feature the server asked about.</param>
-	public void RaiseServerRefreshRequested(ServerRefreshKinds kind) =>
+	public void RaiseServerRefreshRequested(ServerRefreshKind kind) =>
 		_serverRefreshRequested?.Invoke(this, new ServerRefreshRequestedEventArgs(kind));
 
 	/// <summary>The number of handlers subscribed to <see cref="ServerRefreshRequested"/>.</summary>

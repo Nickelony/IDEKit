@@ -196,7 +196,7 @@ public sealed class ClientRpcTargetRegistrationTests
 	public async Task RegisterCapability_OfTheInlineValueProvider_AsksTheHostToRequestTheValuesAgain()
 	{
 		using var fixture = new TestHost();
-		var kinds = new System.Collections.Concurrent.ConcurrentQueue<ServerRefreshKinds>();
+		var kinds = new System.Collections.Concurrent.ConcurrentQueue<ServerRefreshKind>();
 
 		fixture.Host.Subscribers.AddServerRefreshSubscriber((_, args) => kinds.Enqueue(args.Kind));
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
@@ -207,7 +207,7 @@ public sealed class ClientRpcTargetRegistrationTests
 
 		await TestPolling.UntilAsync(() => !kinds.IsEmpty, TestPolling.DefaultTimeout);
 
-		Assert.AreSequenceEqual([ServerRefreshKinds.InlineValues], [.. kinds]);
+		Assert.AreSequenceEqual([ServerRefreshKind.InlineValues], [.. kinds]);
 		Assert.IsTrue(fixture.Capabilities.SupportsInlineValues);
 	}
 

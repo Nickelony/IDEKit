@@ -1,5 +1,3 @@
-using Nickelony.CodeKit.LanguageFeatures.Refresh;
-
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Composes one language-server session's collaborators behind the aggregate provider contract.</summary>
@@ -634,12 +632,8 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		return new CreatedClient(client, specification, Hooks: clientHooks, trackedDocuments, progress);
 	}
 
-	// The client and the host name the same features by the same numbers.
-	private void HandleServerRefreshRequested(object? sender, ServerRefreshRequestedEventArgs eventArgs)
-	{
-		ServerRefreshKinds kind = eventArgs.Kind;
-		Composition.Events.RaiseFeatureRefreshRequested((FeatureRefreshKinds)kind);
-	}
+	private void HandleServerRefreshRequested(object? sender, ServerRefreshRequestedEventArgs eventArgs) =>
+		Composition.Events.RaiseFeatureRefreshRequested(ServerRefreshKindConversion.ToFeatureRefreshKind(eventArgs.Kind));
 
 	private void HandleConnectionUnavailable(object? sender, ConnectionUnavailableEventArgs eventArgs)
 	{

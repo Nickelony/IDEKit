@@ -245,7 +245,7 @@ public sealed class ClientRpcTargetTests
 	public async Task RefreshRequests_WhenTheGateIsOpen_RaiseOneEventForEachFeatureAndNameIt()
 	{
 		using var fixture = new TestHost();
-		var kinds = new System.Collections.Concurrent.ConcurrentQueue<ServerRefreshKinds>();
+		var kinds = new System.Collections.Concurrent.ConcurrentQueue<ServerRefreshKind>();
 
 		fixture.Host.Subscribers.AddServerRefreshSubscriber((_, args) => kinds.Enqueue(args.Kind));
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
@@ -257,7 +257,7 @@ public sealed class ClientRpcTargetTests
 		await TestPolling.UntilAsync(() => kinds.Count >= 3, TestPolling.DefaultTimeout).ConfigureAwait(false);
 
 		CollectionAssert.AreEquivalent(
-			new[] { ServerRefreshKinds.InlayHints, ServerRefreshKinds.CodeLenses, ServerRefreshKinds.InlineValues },
+			new[] { ServerRefreshKind.InlayHints, ServerRefreshKind.CodeLenses, ServerRefreshKind.InlineValues },
 			kinds.ToArray()
 		);
 	}

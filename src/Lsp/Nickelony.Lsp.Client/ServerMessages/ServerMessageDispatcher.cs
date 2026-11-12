@@ -22,7 +22,7 @@ internal sealed class ServerMessageDispatcher
 	private readonly Action _invokeSemanticTokensRefreshRequested;
 	private readonly Action _invokeDiagnosticRefreshRequested;
 
-	private readonly Action<ServerRefreshKinds> _invokeServerRefreshRequested;
+	private readonly Action<ServerRefreshKind> _invokeServerRefreshRequested;
 	private readonly Action _invokeNegotiatedCapabilitiesChanged;
 
 	private readonly Action<DiagnosticsDocumentKey, PublishDiagnosticsParams> _invokeDiagnosticsPublished;
@@ -38,7 +38,7 @@ internal sealed class ServerMessageDispatcher
 	/// <param name="canAcceptServerMessagesForGeneration">Reports whether a connection generation still accepts server messages.</param>
 	/// <param name="invokeSemanticTokensRefreshRequested">Delivers one semantic-token refresh request to the subscribers.</param>
 	/// <param name="invokeDiagnosticRefreshRequested">Delivers one diagnostic refresh request to the subscribers.</param>
-	/// <param name="invokeServerRefreshRequested">Delivers the refresh requests of the named features to the subscribers.</param>
+	/// <param name="invokeServerRefreshRequested">Delivers the refresh request of one named feature to the subscribers.</param>
 	/// <param name="invokeNegotiatedCapabilitiesChanged">Delivers one notice of a changed capability set to the subscribers.</param>
 	/// <param name="invokeDiagnosticsPublished">Delivers one diagnostics payload to the subscribers.</param>
 	/// <param name="documentKeyComparer">The identity under which a newer payload replaces a queued one for the same document.</param>
@@ -47,7 +47,7 @@ internal sealed class ServerMessageDispatcher
 		Func<long, bool> canAcceptServerMessagesForGeneration,
 		Action invokeSemanticTokensRefreshRequested,
 		Action invokeDiagnosticRefreshRequested,
-		Action<ServerRefreshKinds> invokeServerRefreshRequested,
+		Action<ServerRefreshKind> invokeServerRefreshRequested,
 		Action invokeNegotiatedCapabilitiesChanged,
 		Action<DiagnosticsDocumentKey, PublishDiagnosticsParams> invokeDiagnosticsPublished,
 		IEqualityComparer<DiagnosticsDocumentKey> documentKeyComparer,
@@ -116,13 +116,13 @@ internal sealed class ServerMessageDispatcher
 
 	/// <summary>Queues the refresh request of a feature for background subscriber dispatch.</summary>
 	/// <param name="kind">The feature the server asked the client to request again.</param>
-	internal void QueueServerRefreshRequested(ServerRefreshKinds kind)
+	internal void QueueServerRefreshRequested(ServerRefreshKind kind)
 	{
 		// A refresh request queued after the signal channel completed has no dispatcher left to drain it, so it is dropped like the others.
 		if (_worker.IsCompleted)
 			return;
 
-		Interlocked.Or(ref _pendingServerRefresh, (int)kind);
+		Interlocked.Or(ref _pendingServerRefresh, 1 << (int)kind);
 
 		if (!_worker.TrySignal())
 			Interlocked.Exchange(ref _pendingServerRefresh, 0);
@@ -200,7 +200,12 @@ internal sealed class ServerMessageDispatcher
 
 			if (Interlocked.Exchange(ref _pendingServerRefresh, 0) is var pendingKinds && pendingKinds != 0)
 			{
-				_invokeServerRefreshRequested((ServerRefreshKinds)pendingKinds);
+				foreach (ServerRefreshKind kind in Enum.GetValues<ServerRefreshKind>())
+				{
+					if ((pendingKinds & (1 << (int)kind)) != 0)
+						_invokeServerRefreshRequested(kind);
+				}
+
 				dispatchedMessages = true;
 			}
 

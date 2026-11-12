@@ -24,20 +24,20 @@ public sealed class ServerMessageDispatcherTests
 	}
 
 	[TestMethod]
-	public async Task QueueServerRefreshRequested_DeliversOneRequestNamingTheFeaturesAfterTheDiagnosticRefresh_AndCollapsesRepeats()
+	public async Task QueueServerRefreshRequested_DeliversOneRequestForEachFeatureAfterTheDiagnosticRefresh_AndCollapsesRepeats()
 	{
 		var callbacks = new RecordingCallbacks();
 		ServerMessageDispatcher dispatcher = callbacks.CreateDispatcher();
 
 		for (int i = 0; i < 3; i++)
-			dispatcher.QueueServerRefreshRequested(ServerRefreshKinds.InlayHints);
+			dispatcher.QueueServerRefreshRequested(ServerRefreshKind.InlayHints);
 
-		dispatcher.QueueServerRefreshRequested(ServerRefreshKinds.CodeLenses);
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.CodeLenses);
 		dispatcher.QueueDiagnosticRefreshRequested();
 
 		await RunUntilIdleAsync(dispatcher).ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(["refresh", "server:InlayHints, CodeLenses"], [.. callbacks.Events]);
+		Assert.AreSequenceEqual(["refresh", "server:InlayHints", "server:CodeLenses"], [.. callbacks.Events]);
 	}
 
 	[TestMethod]
@@ -344,7 +344,7 @@ public sealed class ServerMessageDispatcherTests
 				canAcceptServerMessagesForGeneration: canAcceptServerMessagesForGeneration ?? (static _ => true),
 				invokeSemanticTokensRefreshRequested: () => Events.Enqueue("semantic"),
 				invokeDiagnosticRefreshRequested: () => Events.Enqueue("refresh"),
-				invokeServerRefreshRequested: kinds => Events.Enqueue("server:" + kinds),
+				invokeServerRefreshRequested: kind => Events.Enqueue("server:" + kind),
 				invokeNegotiatedCapabilitiesChanged: () => Events.Enqueue("capabilities"),
 
 				invokeDiagnosticsPublished: (documentKey, parameters) =>

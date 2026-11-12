@@ -301,8 +301,9 @@ stateful tracker of the documents, with its request leases and close outcomes, i
 
 ## Server events
 
-The client raises `DiagnosticsPublished`, `SemanticTokensRefreshRequested`, `DiagnosticRefreshRequested`,
-`NegotiatedCapabilitiesChanged` and `ConnectionUnavailable`. It pushes `workspace/didChangeConfiguration` once during initialization with the
+The client raises the events that `ILanguageServerClient` declares for what the server pushes (diagnostics and
+refresh requests) and for what changes on the connection (the negotiated capabilities, the workspace folders and the
+availability of the server). It pushes `workspace/didChangeConfiguration` once during initialization with the
 document that `SettingsFactory` returns, and `PushSettingsAsync` pushes the current document again after the
 host's settings change. `SettingsFactory` returns a `JsonNode`, so the server receives every member name as
 the document spells it.

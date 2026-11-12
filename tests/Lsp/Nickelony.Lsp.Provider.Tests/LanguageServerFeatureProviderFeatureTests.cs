@@ -284,9 +284,9 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 
 		((IFeatureRefreshSource)provider).FeatureRefreshRequested += (_, args) => kinds.Add(args.Kind);
 
-		client.RaiseServerRefreshRequested(ServerRefreshKinds.InlayHints);
-		client.RaiseServerRefreshRequested(ServerRefreshKinds.CodeLenses);
-		client.RaiseServerRefreshRequested(ServerRefreshKinds.InlineValues);
+		client.RaiseServerRefreshRequested(ServerRefreshKind.InlayHints);
+		client.RaiseServerRefreshRequested(ServerRefreshKind.CodeLenses);
+		client.RaiseServerRefreshRequested(ServerRefreshKind.InlineValues);
 
 		CollectionAssert.AreEqual(new[] { FeatureRefreshKinds.InlayHints, FeatureRefreshKinds.CodeLenses, FeatureRefreshKinds.InlineValues }, kinds);
 	}

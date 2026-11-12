@@ -118,17 +118,17 @@ internal sealed class ClientRpcTarget
 	/// <summary>Acknowledges an inlay hint refresh request and notifies the owner.</summary>
 	/// <returns>A completed task that resolves to <see langword="null"/>.</returns>
 	[JsonRpcMethod(LspMethodNames.InlayHintRefresh)]
-	public Task<object?> RefreshInlayHintsAsync() => AcknowledgeRefreshAsync(ServerRefreshKinds.InlayHints);
+	public Task<object?> RefreshInlayHintsAsync() => AcknowledgeRefreshAsync(ServerRefreshKind.InlayHints);
 
 	/// <summary>Acknowledges a code lens refresh request and notifies the owner.</summary>
 	/// <returns>A completed task that resolves to <see langword="null"/>.</returns>
 	[JsonRpcMethod(LspMethodNames.CodeLensRefresh)]
-	public Task<object?> RefreshCodeLensesAsync() => AcknowledgeRefreshAsync(ServerRefreshKinds.CodeLenses);
+	public Task<object?> RefreshCodeLensesAsync() => AcknowledgeRefreshAsync(ServerRefreshKind.CodeLenses);
 
 	/// <summary>Acknowledges an inline value refresh request and notifies the owner.</summary>
 	/// <returns>A completed task that resolves to <see langword="null"/>.</returns>
 	[JsonRpcMethod(LspMethodNames.InlineValueRefresh)]
-	public Task<object?> RefreshInlineValuesAsync() => AcknowledgeRefreshAsync(ServerRefreshKinds.InlineValues);
+	public Task<object?> RefreshInlineValuesAsync() => AcknowledgeRefreshAsync(ServerRefreshKind.InlineValues);
 
 	/// <summary>Records the capabilities the server registers dynamically, or ignores them when the client does not honor registration.</summary>
 	/// <param name="parameters">The capability registration payload.</param>
@@ -224,14 +224,14 @@ internal sealed class ClientRpcTarget
 		else if (method == LspMethodNames.SemanticTokens)
 			_serverMessageRouter.QueueSemanticTokensRefreshRequested();
 		else if (method == LspMethodNames.InlayHint)
-			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKinds.InlayHints);
+			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKind.InlayHints);
 		else if (method == LspMethodNames.CodeLens)
-			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKinds.CodeLenses);
+			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKind.CodeLenses);
 		else if (method == LspMethodNames.InlineValue)
-			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKinds.InlineValues);
+			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKind.InlineValues);
 	}
 
-	private Task<object?> AcknowledgeRefreshAsync(ServerRefreshKinds kind)
+	private Task<object?> AcknowledgeRefreshAsync(ServerRefreshKind kind)
 	{
 		if (_canAcceptServerMessagesForGeneration(_connectionGeneration))
 			_serverMessageRouter.QueueServerRefreshRequested(kind);

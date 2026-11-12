@@ -10,7 +10,8 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 internal sealed class ServerMessageSubscriberSet
 {
-	private static readonly ServerRefreshKinds[] s_refreshKinds = [ServerRefreshKinds.InlayHints, ServerRefreshKinds.CodeLenses, ServerRefreshKinds.InlineValues];
+	// The kinds in the order of their values, which are the indexes of the subscriber sets.
+	private static readonly ServerRefreshKind[] s_refreshKinds = Enum.GetValues<ServerRefreshKind>();
 
 	private readonly SequentialDiagnosticsSubscriberSet<EventHandler<DiagnosticsPublishedEventArgs>> _diagnosticsPublishedSubscribers;
 
@@ -141,16 +142,9 @@ internal sealed class ServerMessageSubscriberSet
 	/// <summary>Dispatches one diagnostic refresh signal to every current subscriber.</summary>
 	internal void InvokeDiagnosticRefreshRequested() => _diagnosticRefreshSubscribers.Dispatch();
 
-	/// <summary>Dispatches one refresh signal for each named feature to every current subscriber.</summary>
-	/// <param name="kinds">The features the server asked about.</param>
-	internal void InvokeServerRefreshRequested(ServerRefreshKinds kinds)
-	{
-		for (int i = 0; i < s_refreshKinds.Length; i++)
-		{
-			if ((kinds & s_refreshKinds[i]) != 0)
-				_serverRefreshSubscribers[i].Dispatch();
-		}
-	}
+	/// <summary>Dispatches one refresh signal for a feature to every current subscriber.</summary>
+	/// <param name="kind">The feature the server asked about.</param>
+	internal void InvokeServerRefreshRequested(ServerRefreshKind kind) => _serverRefreshSubscribers[(int)kind].Dispatch();
 
 	/// <summary>Dispatches one diagnostics payload to every current subscriber.</summary>
 	/// <param name="documentKey">The document identity that coalesces repeated payloads per subscriber.</param>

@@ -774,7 +774,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 	public void RaiseDiagnosticRefreshRequested() => DiagnosticRefreshRequested?.Invoke(this, EventArgs.Empty);
 
-	public void RaiseServerRefreshRequested(ServerRefreshKinds kind) =>
+	public void RaiseServerRefreshRequested(ServerRefreshKind kind) =>
 		ServerRefreshRequested?.Invoke(this, new ServerRefreshRequestedEventArgs(kind));
 
 	public void RaiseNegotiatedCapabilitiesChanged() => NegotiatedCapabilitiesChanged?.Invoke(this, EventArgs.Empty);
