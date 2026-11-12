@@ -145,7 +145,7 @@ public sealed class TreeListSeamTests
 	[TestMethod]
 	public void TheEditBox_ReportsTheComposition_FromThePreeditTextOfItsPresenter()
 	{
-		TextBox box = TreeListSeam.CreateEditBox();
+		TextBox box = new TextBox();
 		List<bool> states = [];
 
 		TreeListSeam.AttachEditBox(box, changed: _ => { }, key: _ => true, lostFocus: () => { }, compositionChanged: states.Add);

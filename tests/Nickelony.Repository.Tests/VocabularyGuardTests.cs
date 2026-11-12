@@ -121,12 +121,11 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
-				"The parts of a tree list view and of a message box: the neutral form of an event of a toolkit, the layer drawn over the rows or over the owner window of a box, the preview that follows the pointer and the editor term for the changes a rename shows before the edit applies, the elements of one row, and the point of the native cursor.",
+				"The parts of a tree list view and of a message box: the neutral form of an event of a toolkit, the layer drawn over the rows or over the owner window of a box, the preview that follows the pointer and the editor term for the changes a rename shows before the edit applies, and the point of the native cursor.",
 				"Input",
 				"Overlay",
 				"Point",
-				"Preview",
-				"Visual"
+				"Preview"
 			),
 
 			.. Nouns(

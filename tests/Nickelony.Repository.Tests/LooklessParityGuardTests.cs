@@ -178,7 +178,7 @@ public sealed partial class LooklessParityGuardTests
 				{
 					states++;
 
-					if (!avaloniaText.Contains($"^:{state} ", StringComparison.Ordinal))
+					if (!SelectsState(avaloniaText, state))
 						violations.Add($"{package.Name}: WPF triggers on the state '{state}' of {type}, and the Avalonia theme selects no '^:{state}'.");
 
 					if (!code.Contains($"\":{state}\"", StringComparison.Ordinal))
@@ -437,7 +437,7 @@ public sealed partial class LooklessParityGuardTests
 	}
 
 	// The states that the template of a control triggers on, as the names of their pseudo-classes: the member of an enum that a trigger names by
-	// value, and a bool property that a trigger sets to True, whose name loses its Is prefix. A trigger of a template inside the template, such
+	// value, and a bool property that a trigger or a condition of a multi-trigger sets to True, whose name loses its Is prefix. A trigger of a template inside the template, such
 	// as the one of a list item, is no state of the control, and a null or an empty value is no state.
 	private static IEnumerable<string> StateTriggers(string wpfFile, string type)
 	{
@@ -449,7 +449,13 @@ public sealed partial class LooklessParityGuardTests
 				&& ((string?)element.Attribute("TargetType"))?.EndsWith($":{type}}}", StringComparison.Ordinal) == true
 			)
 			.SelectMany(template => template.Elements().Where(child => child.Name.LocalName == "ControlTemplate.Triggers"))
-			.SelectMany(triggerList => triggerList.Elements().Where(trigger => trigger.Name.LocalName == "Trigger"));
+			.SelectMany(triggerList => triggerList.Elements())
+			.SelectMany(trigger => trigger.Name.LocalName switch
+			{
+				"Trigger" => [trigger],
+				"MultiTrigger" => trigger.Elements().Where(child => child.Name.LocalName == "MultiTrigger.Conditions").SelectMany(conditions => conditions.Elements()),
+				_ => [],
+			});
 
 		foreach (XElement trigger in triggers)
 		{
@@ -462,6 +468,10 @@ public sealed partial class LooklessParityGuardTests
 				yield return Kebab(value);
 		}
 	}
+
+	// A selector of an Avalonia theme that starts at the themed control selects a state when the pseudo-class stands in it, alone or with others.
+	private static bool SelectsState(string avaloniaText, string state) =>
+		Regex.IsMatch(avaloniaText, $@"Selector=""\^[^""]*:{Regex.Escape(state)}(?![\w-])");
 
 	private static string Kebab(string value) => Regex.Replace(value, "(?<!^)([A-Z])", "-$1").ToLowerInvariant();
 

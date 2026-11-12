@@ -62,7 +62,7 @@ public sealed class MemberModifierGuardTests
 		"null guards in non-public members",
 
 		(
-			"shared/TreeList/TreeListView.cs: TreeListView..ctor",
+			"shared/TreeList/TreeListView.Common.cs: TreeListView..ctor",
 			"The public constructor chains to this one, so the guard stands before the first statement that any caller reaches."
 		),
 

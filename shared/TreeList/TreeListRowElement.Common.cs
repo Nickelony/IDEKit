@@ -1,0 +1,203 @@
+#if AVALONIATREELIST
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Element = Avalonia.Controls.Control;
+#else
+using System.Windows;
+using System.Windows.Controls;
+using Element = System.Windows.FrameworkElement;
+#endif // AVALONIATREELIST
+
+#if AVALONIATREELIST
+
+namespace Nickelony.Toolkit.TreeList.Avalonia;
+
+#else
+
+namespace Nickelony.Toolkit.TreeList.Wpf;
+
+#endif
+
+/// <summary>The element of one row of the list, a lookless control that assistive technology reads as a tree item.</summary>
+/// <remarks>
+/// <para>
+/// The list reuses a few of these for whichever rows are on screen, so the element holds
+/// the row it shows now, applies its template once, and a rebind sets its states and its text. The element has no public constructor; a host restyles
+/// the rows with a style or a template of this type.
+/// </para>
+/// <para>
+/// The default template names these parts: <c>PART_Indent</c> (a border), <c>PART_Expander</c> and <c>PART_Icon</c> (text blocks)
+/// and <c>PART_Label</c> (a stack panel that the element fills with one text block for each segment of the label). A template that lacks a part
+/// leaves what the part shows out.
+/// </para>
+/// <para>
+/// The row is described by states: WPF templates trigger on the properties, and Avalonia themes
+/// select the pseudo-classes <c>:selected</c>, <c>:active</c>, <c>:current</c>, <c>:muted</c> and <c>:read-only</c>. A look is a key
+/// of <see cref="TreeListResourceKeys"/> or a standard property of the control.
+/// </para>
+/// </remarks>
+public sealed partial class TreeListRowElement
+{
+	internal const string IndentPartName = "PART_Indent";
+	internal const string ExpanderPartName = "PART_Expander";
+	internal const string IconPartName = "PART_Icon";
+	internal const string LabelPartName = "PART_Label";
+
+	internal const double ExpanderWidth = 16.0;
+	internal const double IconWidth = 20.0;
+
+	// The triangles of an expanded and a collapsed row, spelled as code points so the file stays plain ASCII.
+	private static readonly string s_expandedGlyph = char.ConvertFromUtf32(0x25BE);
+	private static readonly string s_collapsedGlyph = char.ConvertFromUtf32(0x25B8);
+
+	private Border? _indent;
+
+	private TextBlock? _expander;
+	private TextBlock? _icon;
+
+	private StackPanel? _label;
+
+	private TreeListRow? _row;
+	private TreeListViewLayout _layout;
+	private string _iconGlyph = string.Empty;
+
+	/// <summary>The list that the row belongs to.</summary>
+	internal TreeListView View { get; }
+
+	/// <summary>The row the element shows, or <see langword="null"/> while the element is unused.</summary>
+	internal TreeListRow? Row => _row;
+
+	/// <summary>The index of the row that the element shows, or -1 while it is unused.</summary>
+	internal int RowIndex { get; private set; } = -1;
+
+	/// <summary>The rows that nest under this row and the row this row nests under, which assistive technology reads as the level.</summary>
+	internal TreeListRowPlacement Placement { get; } = new();
+
+	/// <summary>The parts of the applied template, which a test reads; each is <see langword="null"/> while the template lacks it.</summary>
+	internal Border? IndentPart => _indent;
+
+	internal TextBlock? ExpanderPart => _expander;
+
+	internal TextBlock? IconPart => _icon;
+
+	internal StackPanel? LabelPart => _label;
+
+	/// <summary>The number of times the template of this element was applied, which stays at one while the list recycles the element.</summary>
+	internal int TemplateApplyCount { get; private set; }
+
+	/// <summary>Binds the element to a row and tells assistive technology what changed.</summary>
+	/// <param name="row">The row to show.</param>
+	/// <param name="layout">The measures of the list.</param>
+	/// <param name="listHasFocus">Whether the keyboard focus is in the list.</param>
+	/// <param name="iconGlyph">The text that the icon shows.</param>
+	internal void Bind(TreeListRow row, TreeListViewLayout layout, bool listHasFocus, string iconGlyph)
+	{
+		RowIndex = row.Index;
+
+		Height = layout.RowHeight;
+		Width = layout.Width;
+
+		IsSelected = row.IsSelected;
+		IsActive = listHasFocus;
+		IsCurrent = row.IsFocused && listHasFocus;
+		IsMuted = row.Kind != TreeListRowKind.Item;
+		IsReadOnly = row.Descriptor.IsReadOnly;
+
+		_layout = layout;
+		_iconGlyph = iconGlyph;
+
+		TreeListSeam.SetToolTip(this, row.Descriptor.Tooltip);
+		SetRow(row, listHasFocus);
+		ShowRow();
+	}
+
+	/// <summary>Takes the row off the element, which the list hides.</summary>
+	internal void Clear()
+	{
+		RowIndex = -1;
+		SetRow(null, listHasFocus: false);
+	}
+
+	private void SetRow(TreeListRow? row, bool listHasFocus)
+	{
+		TreeListRow? previous = _row;
+
+		_row = row;
+		NotifyRowChanged(previous, row, listHasFocus);
+	}
+
+	/// <summary>Gets the index of the segment of a compact label under a horizontal position, or -1 when the label has no segments.</summary>
+	/// <param name="x">The position relative to the left edge of the row.</param>
+	/// <param name="row">The row that the element shows.</param>
+	/// <param name="layout">The measures of the list.</param>
+	internal int GetSegmentAt(double x, TreeListRow row, TreeListViewLayout layout)
+	{
+		if (_label is null || row.Descriptor.Segments.Count < 2)
+			return -1;
+
+		double left = (row.Depth * layout.IndentWidth) + ExpanderWidth + IconWidth;
+
+		for (int index = 0; index < _label.Children.Count; index++)
+		{
+			double width = TreeListSeam.GetWidth((Element)_label.Children[index]);
+
+			if (index % 2 == 0 && x < left + width)
+				return index / 2;
+
+			left += width;
+		}
+
+		return row.Descriptor.Segments.Count - 1;
+	}
+
+	private void AttachParts(Border? indent, TextBlock? expander, TextBlock? icon, StackPanel? label)
+	{
+		_indent = indent;
+		_expander = expander;
+		_icon = icon;
+		_label = label;
+
+		if (_expander is not null)
+			_expander.Width = ExpanderWidth;
+
+		if (_icon is not null)
+			_icon.Width = IconWidth;
+
+		TemplateApplyCount++;
+		ShowRow();
+	}
+
+	// The parts hold what the bound row shows, so a template that arrives after the bind shows the row too.
+	private void ShowRow()
+	{
+		if (_row is not { } row)
+			return;
+
+		if (_indent is not null)
+			_indent.Width = row.Depth * _layout.IndentWidth;
+
+		if (_expander is not null)
+			_expander.Text = row.IsExpandable ? (row.IsExpanded ? s_expandedGlyph : s_collapsedGlyph) : string.Empty;
+
+		if (_icon is not null)
+			_icon.Text = _iconGlyph;
+
+		if (_label is not null)
+			ShowLabel(_label, row);
+	}
+
+	private static void ShowLabel(StackPanel label, TreeListRow row)
+	{
+		IReadOnlyList<string> segments = row.Descriptor.Segments.Count > 1 ? row.Descriptor.Segments : [row.Descriptor.Label];
+		int needed = (segments.Count * 2) - 1;
+
+		while (label.Children.Count < needed)
+			label.Children.Add(new TextBlock { VerticalAlignment = VerticalAlignment.Center });
+
+		while (label.Children.Count > needed)
+			label.Children.RemoveAt(label.Children.Count - 1);
+
+		for (int index = 0; index < needed; index++)
+			((TextBlock)label.Children[index]).Text = index % 2 == 0 ? segments[index / 2] : "/";
+	}
+}

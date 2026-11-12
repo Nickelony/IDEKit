@@ -1,0 +1,112 @@
+#if AVALONIATREELIST
+using ResourceKey = string;
+#else
+using System.Windows;
+using ResourceKey = System.Windows.ComponentResourceKey;
+#endif // AVALONIATREELIST
+
+#if AVALONIATREELIST
+
+namespace Nickelony.Toolkit.TreeList.Avalonia;
+
+#else
+
+namespace Nickelony.Toolkit.TreeList.Wpf;
+
+#endif // AVALONIATREELIST
+
+/// <summary>The resource keys of the tree list theme, and the addresses of the theme files.</summary>
+/// <remarks>
+/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named exactly as its key string.
+/// A theme file and the code both refer to a key through this class, so a host overrides one without spelling it.
+/// </remarks>
+public static class TreeListResourceKeys
+{
+	/// <summary>The background of the list.</summary>
+	public static ResourceKey TreeListViewBackground { get; } = Create(typeof(TreeListView), nameof(TreeListViewBackground));
+
+	/// <summary>The border brush of the frame of the list.</summary>
+	public static ResourceKey TreeListViewBorderBrush { get; } = Create(typeof(TreeListView), nameof(TreeListViewBorderBrush));
+
+	/// <summary>The border thickness of the frame of the list.</summary>
+	public static ResourceKey TreeListViewBorderThickness { get; } = Create(typeof(TreeListView), nameof(TreeListViewBorderThickness));
+
+	/// <summary>The background of the rename box, its message and the filter box.</summary>
+	public static ResourceKey TreeListViewEditBackground { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditBackground));
+
+	/// <summary>The text of the rename box and the filter box.</summary>
+	public static ResourceKey TreeListViewEditForeground { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditForeground));
+
+	/// <summary>The outline of the rename box and the filter box while they show no issue.</summary>
+	public static ResourceKey TreeListViewEditBorderBrush { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditBorderBrush));
+
+	/// <summary>The outline of the rename box while its name has an error, and of the filter box while no row matches.</summary>
+	public static ResourceKey TreeListViewEditBorderBrushError { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditBorderBrushError));
+
+	/// <summary>The outline of the rename box while its name has a warning.</summary>
+	public static ResourceKey TreeListViewEditBorderBrushWarning { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditBorderBrushWarning));
+
+	/// <summary>The text and the outline of the message below the rename box while its name has an error.</summary>
+	public static ResourceKey TreeListViewEditMessageForegroundError { get; } =
+		Create(typeof(TreeListView), nameof(TreeListViewEditMessageForegroundError));
+
+	/// <summary>The text and the outline of the message below the rename box while its name has a warning.</summary>
+	public static ResourceKey TreeListViewEditMessageForegroundWarning { get; } =
+		Create(typeof(TreeListView), nameof(TreeListViewEditMessageForegroundWarning));
+
+	/// <summary>The background of a row that is not selected.</summary>
+	public static ResourceKey TreeListRowElementBackground { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementBackground));
+
+	/// <summary>The text of a row.</summary>
+	public static ResourceKey TreeListRowElementForeground { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementForeground));
+
+	/// <summary>The text of a loading row, a message and a read-only row, and the expander of every row.</summary>
+	public static ResourceKey TreeListRowElementSecondaryForeground { get; } =
+		Create(typeof(TreeListRowElement), nameof(TreeListRowElementSecondaryForeground));
+
+	/// <summary>The outline of a row that is not the focused one.</summary>
+	public static ResourceKey TreeListRowElementBorderBrush { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderBrush));
+
+	/// <summary>The thickness of the outline of a row.</summary>
+	public static ResourceKey TreeListRowElementBorderThickness { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderThickness));
+
+	/// <summary>The background of a selected row while the list has the keyboard focus.</summary>
+	public static ResourceKey TreeListRowElementBackgroundSelected { get; } =
+		Create(typeof(TreeListRowElement), nameof(TreeListRowElementBackgroundSelected));
+
+	/// <summary>The background of a selected row while the list has no keyboard focus.</summary>
+	public static ResourceKey TreeListRowElementBackgroundSelectedInactive { get; } =
+		Create(typeof(TreeListRowElement), nameof(TreeListRowElementBackgroundSelectedInactive));
+
+	/// <summary>The text of a selected row while the list has the keyboard focus.</summary>
+	public static ResourceKey TreeListRowElementForegroundSelected { get; } =
+		Create(typeof(TreeListRowElement), nameof(TreeListRowElementForegroundSelected));
+
+	/// <summary>The outline of the focused row while the list has the keyboard focus.</summary>
+	public static ResourceKey TreeListRowElementBorderBrushCurrent { get; } =
+		Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderBrushCurrent));
+
+#if AVALONIATREELIST
+	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
+	public static Uri ThemeUri { get; } = new("avares://Nickelony.Toolkit.TreeList.Avalonia/Themes/Generic.axaml");
+#else
+	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
+	public static Uri LightThemeUri { get; } = new("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Light.xaml");
+
+	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
+	public static Uri DarkThemeUri { get; } = new("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Dark.xaml");
+#endif // AVALONIATREELIST
+
+	// A key starts with the name of its owner, so the owner of a key can be read from the key itself.
+	private static ResourceKey Create(Type owner, string id)
+	{
+		if (!id.StartsWith(owner.Name, StringComparison.Ordinal))
+			throw new ArgumentException($"The key '{id}' does not start with the name of its owner '{owner.Name}'.", nameof(id));
+
+#if AVALONIATREELIST
+		return id;
+#else
+		return new ComponentResourceKey(owner, id);
+#endif // AVALONIATREELIST
+	}
+}

@@ -184,12 +184,21 @@ variant while the platform asks for high contrast, and `NICKELONY_SAMPLE_HIGH_CO
 asking. The WPF head merges the Dark dictionary of the package for the dark theme and merges none under high contrast,
 where WPF loads the Classic dictionary by itself.
 
-## Quick pick themes
+## The quick pick theme
 
 The command palette and the quick open window are one lookless `QuickPickBox`, and **View > Toggle theme** restyles an open
 window between Light and Dark without a render: the Avalonia head changes `RequestedThemeVariant`, and the WPF head merges
 the Dark dictionary of the package. `NICKELONY_SAMPLE_HIGH_CONTRAST` shows the `HighContrast` variant in the Avalonia head, and
 the WPF head follows the system colors while Windows runs a high-contrast theme.
+
+## The tree list theme
+
+The explorer and the two asset lists are lookless `TreeListView` controls, and **View > Toggle theme** restyles their rows,
+boxes and frame between Light and Dark through the keys of the package. The Avalonia head selects the `HighContrast`
+variant by the rule above. The WPF head merges the Dark dictionary of the package for the dark theme, and
+`NICKELONY_SAMPLE_HIGH_CONTRAST` merges the Classic dictionary, which reads the system colors in force, so the keys show
+without switching Windows into high contrast. The drop indicator and the drag preview still take their brushes from
+`TreeListTheme`, which the sample sets with the theme.
 
 ## Language servers
 

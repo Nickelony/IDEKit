@@ -13,6 +13,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.Toolkit.TreeList\Nickelony.Toolkit.TreeList.csproj" />
+		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

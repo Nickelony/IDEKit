@@ -380,7 +380,7 @@ Toolkit tree list packages:
   Toolkit.TreeList                      -> Toolkit.AsyncCoordination
   Toolkit.TreeList.Files                -> Toolkit.TreeList, Toolkit.FileEnumeration, Toolkit.FileWatching, Toolkit.LocalPaths
   Toolkit.TreeList.Wpf                  -> Toolkit.TreeList (WPF)
-  Toolkit.TreeList.Avalonia             -> Toolkit.TreeList, Avalonia
+  Toolkit.TreeList.Avalonia             -> Toolkit.TreeList, Toolkit.Theming.Avalonia, Avalonia
 
 Toolkit localization packages:
   Toolkit.Localization                  no references

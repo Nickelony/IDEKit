@@ -24,7 +24,7 @@ public sealed class TreeListViewPerformanceTests
 	private const int ViewportRows = 40;
 	private const int FramesPerSample = 60;
 
-	private const double FrameBudgetMilliseconds = 100.0;
+	private const double FrameBudgetMilliseconds = 20.0;
 
 	private static FakeViewNode[] Flat(int count) => [.. Enumerable.Range(0, count).Select(index => new FakeViewNode($"item{index}"))];
 

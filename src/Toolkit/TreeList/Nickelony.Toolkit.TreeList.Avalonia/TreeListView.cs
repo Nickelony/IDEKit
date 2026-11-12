@@ -1,0 +1,108 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Nickelony.Toolkit.Theming.Avalonia;
+
+namespace Nickelony.Toolkit.TreeList.Avalonia;
+
+public sealed partial class TreeListView : TemplatedControl
+{
+	private const double DefaultRowHeight = 22.0;
+	private const double DefaultIndentWidth = 16.0;
+
+	/// <summary>Identifies the <see cref="RowHeight"/> styled property.</summary>
+	public static readonly StyledProperty<double> RowHeightProperty = AvaloniaProperty.Register<TreeListView, double>(
+		nameof(RowHeight),
+		DefaultRowHeight,
+		validate: IsPositive
+	);
+
+	/// <summary>Identifies the <see cref="IndentWidth"/> styled property.</summary>
+	public static readonly StyledProperty<double> IndentWidthProperty = AvaloniaProperty.Register<TreeListView, double>(
+		nameof(IndentWidth),
+		DefaultIndentWidth,
+		validate: IsNonNegative
+	);
+
+	/// <summary>Identifies the <see cref="HasEditError"/> styled property.</summary>
+	public static readonly StyledProperty<bool> HasEditErrorProperty = AvaloniaProperty.Register<TreeListView, bool>(nameof(HasEditError));
+
+	/// <summary>Identifies the <see cref="HasEditWarning"/> styled property.</summary>
+	public static readonly StyledProperty<bool> HasEditWarningProperty = AvaloniaProperty.Register<TreeListView, bool>(nameof(HasEditWarning));
+
+	/// <summary>Identifies the <see cref="HasNoMatches"/> styled property.</summary>
+	public static readonly StyledProperty<bool> HasNoMatchesProperty = AvaloniaProperty.Register<TreeListView, bool>(nameof(HasNoMatches));
+
+	static TreeListView()
+	{
+		RowHeightProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.Refresh());
+		IndentWidthProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.Refresh());
+
+		HasEditErrorProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.PseudoClasses.Set(":has-edit-error", view.HasEditError));
+		HasEditWarningProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.PseudoClasses.Set(":has-edit-warning", view.HasEditWarning));
+		HasNoMatchesProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.PseudoClasses.Set(":has-no-matches", view.HasNoMatches));
+	}
+
+	/// <summary>The height of every row; defaults to <c>22</c>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is not positive or not finite.</exception>
+	public double RowHeight
+	{
+		get => GetValue(RowHeightProperty);
+		set => SetValue(RowHeightProperty, value);
+	}
+
+	/// <summary>The indent of each level of the tree; defaults to <c>16</c>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
+	public double IndentWidth
+	{
+		get => GetValue(IndentWidthProperty);
+		set => SetValue(IndentWidthProperty, value);
+	}
+
+	/// <summary>Whether the name in the rename box has an error; the view sets it.</summary>
+	public bool HasEditError
+	{
+		get => GetValue(HasEditErrorProperty);
+		private set => SetValue(HasEditErrorProperty, value);
+	}
+
+	/// <summary>Whether the name in the rename box has a warning; the view sets it.</summary>
+	public bool HasEditWarning
+	{
+		get => GetValue(HasEditWarningProperty);
+		private set => SetValue(HasEditWarningProperty, value);
+	}
+
+	/// <summary>Whether the filter box holds text that no row contains; the view sets it.</summary>
+	public bool HasNoMatches
+	{
+		get => GetValue(HasNoMatchesProperty);
+		private set => SetValue(HasNoMatchesProperty, value);
+	}
+
+	/// <inheritdoc/>
+	protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+	{
+		base.OnApplyTemplate(e);
+
+		AttachParts(
+			canvas: e.NameScope.Find<Canvas>(CanvasPartName),
+			scrollBar: e.NameScope.Find<ScrollBar>(ScrollBarPartName),
+			renameBox: e.NameScope.Find<TextBox>(RenameBoxPartName),
+			renameMessageFrame: e.NameScope.Find<Border>(RenameMessageFramePartName),
+			renameMessage: e.NameScope.Find<TextBlock>(RenameMessagePartName),
+			filterBox: e.NameScope.Find<TextBox>(FilterBoxPartName)
+		);
+	}
+
+	/// <inheritdoc/>
+	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnAttachedToVisualTree(e);
+		MissingTemplateReporter.ReportIfMissing(this, TreeListResourceKeys.ThemeUri);
+	}
+
+	private static bool IsPositive(double value) => double.IsFinite(value) && value > 0.0;
+
+	private static bool IsNonNegative(double value) => double.IsFinite(value) && value >= 0.0;
+}

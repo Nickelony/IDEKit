@@ -1,0 +1,78 @@
+<!--
+	The default style and template of TreeListView: a framed canvas that holds the rows, the rename box with its message and the filter box,
+	and a scroll bar beside it. The view fills the boxes and places them, and the states of the view set their outlines.
+-->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.Toolkit.TreeList.Wpf"
+>
+	<Style TargetType="{x:Type local:TreeListView}">
+		<Setter Property="Background" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewBackground}}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewBorderBrush}}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewBorderThickness}}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type local:TreeListView}">
+					<Border
+						Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						SnapsToDevicePixels="True"
+					>
+						<DockPanel>
+							<ScrollBar x:Name="PART_ScrollBar" DockPanel.Dock="Right" Minimum="0" Orientation="Vertical" />
+							<Canvas x:Name="PART_Canvas" Background="Transparent" ClipToBounds="True">
+								<TextBox
+									x:Name="PART_RenameBox"
+									Padding="2,0"
+									VerticalContentAlignment="Center"
+									Background="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBackground}}"
+									BorderBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrush}}"
+									BorderThickness="1"
+									Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}"
+									Visibility="Collapsed"
+								/>
+								<Border
+									x:Name="PART_RenameMessageFrame"
+									Padding="6,2"
+									Background="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBackground}}"
+									BorderBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrush}}"
+									BorderThickness="1"
+									Visibility="Collapsed"
+								>
+									<TextBlock x:Name="PART_RenameMessage" Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}" />
+								</Border>
+								<TextBox
+									x:Name="PART_FilterBox"
+									Padding="2,0"
+									VerticalContentAlignment="Center"
+									Background="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBackground}}"
+									BorderBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrush}}"
+									BorderThickness="1"
+									Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}"
+									Visibility="Collapsed"
+								/>
+							</Canvas>
+						</DockPanel>
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="HasEditError" Value="True">
+							<Setter TargetName="PART_RenameBox" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}}" />
+							<Setter TargetName="PART_RenameMessageFrame" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundError}}" />
+							<Setter TargetName="PART_RenameMessage" Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundError}}" />
+						</Trigger>
+						<Trigger Property="HasEditWarning" Value="True">
+							<Setter TargetName="PART_RenameBox" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushWarning}}" />
+							<Setter TargetName="PART_RenameMessageFrame" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundWarning}}" />
+							<Setter TargetName="PART_RenameMessage" Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundWarning}}" />
+						</Trigger>
+						<Trigger Property="HasNoMatches" Value="True">
+							<Setter TargetName="PART_FilterBox" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+</ResourceDictionary>

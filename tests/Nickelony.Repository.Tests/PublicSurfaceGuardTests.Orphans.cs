@@ -333,6 +333,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.TreeList.Wpf: TreeListRowElement",
+			"scenario: A WPF host restyles the rows of the list with a style or a template of the row element, which the list creates (TreeListGuide)."
+		),
+
+		(
+			"Toolkit.TreeList.Avalonia: TreeListRowElement",
+			"scenario: An Avalonia host restyles the rows of the list with a style or a control theme of the row element, which the list creates (TreeListGuide)."
+		),
+
+		(
 			"Toolkit.Operations: OperationState",
 			"scenario: A progress surface of a host tells a running operation from one that completed, failed or was canceled (OperationsGuide)."
 		),

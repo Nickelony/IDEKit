@@ -223,6 +223,11 @@ engine reflects it:
 - **The engine's own states keep the engine's own names.** The table maps the ones the controls use.
 - **Triggers carry WPF states.** `VisualStateManager` needs `GoToState` calls in code and a state group in
   every template, and it buys transitions that no control here uses.
+- **A look that needs two states is a multi-trigger in WPF and a compound selector in Avalonia.** A selected row of
+  the tree list looks one way while the list has the keyboard focus and another while it has none, so WPF reads
+  `IsSelected` and `IsActive` as the conditions of one `MultiTrigger`, and Avalonia selects `^:selected:active`. The
+  parity guard reads each property of a condition as a state of its own, and a state may stand alone or in a compound
+  selector that starts at the control.
 
 ### 5.3 Resource keys
 

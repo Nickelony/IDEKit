@@ -8,6 +8,7 @@ using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using Nickelony.Toolkit.MessageBox.Avalonia;
 using Nickelony.Toolkit.QuickPick.Avalonia;
+using Nickelony.Toolkit.TreeList.Avalonia;
 
 namespace Nickelony.Samples.Avalonia;
 
@@ -30,6 +31,9 @@ internal sealed class SampleApplication : Application
 		// The quick pick window is a lookless control too.
 		Uri quickPickThemeUri = QuickPickResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(quickPickThemeUri) { Source = quickPickThemeUri });
+		// The tree list is a lookless control too.
+		Uri treeListThemeUri = TreeListResourceKeys.ThemeUri;
+		Styles.Add(new StyleInclude(treeListThemeUri) { Source = treeListThemeUri });
 
 		// The Fluent defaults size tabs and list rows for touch, and an editor window wants them compact.
 		Styles.Add(

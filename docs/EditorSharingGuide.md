@@ -132,7 +132,9 @@ compiles the `#else` branch:
 - `AVALONIAMESSAGEBOX` selects them for the one source of `MessageBoxWindowOptions` and `MessageBoxResourceKeys`, and for the shared
   half of `MessageBoxContent`, `MessageBoxOverlay`, `MessageBoxWindow` and `MessageBoxPresenter`, under `shared/MessageBox/`;
   each package keeps the toolkit half of each type in its own file and the theme files of the controls in its `Themes` folder.
-- `AVALONIATREELIST` selects them for the one source of `TreeListView` under `shared/TreeList/`.
+- `AVALONIATREELIST` selects them for the one source of `TreeListResourceKeys`, the boxes and the drop overlay, and for the shared
+  half of `TreeListView` and `TreeListRowElement`, under `shared/TreeList/`; each package keeps the engine half of each type in its
+  own file and the theme files of the controls in its `Themes` folder.
 - `AVALONIALOCALIZATION` selects them for the one source of `LocalizeExtension` under `shared/Localization/`.
 
 None of these projects states an editor engine, because they reference no editor.

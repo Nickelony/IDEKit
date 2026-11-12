@@ -14,6 +14,12 @@ The view draws the rows of a `Nickelony.Toolkit.TreeList` controller and reports
 dotnet add package Nickelony.Toolkit.TreeList.Wpf --prerelease
 ```
 
+The Light theme needs no include. For Dark, merge the dictionary into the resources of the application:
+
+```csharp
+Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = TreeListResourceKeys.DarkThemeUri });
+```
+
 A view over a controller, with a hub that the trees which exchange items share:
 
 ```csharp
@@ -32,6 +38,8 @@ var view = new TreeListView(controller, coordinator)
 
 ## Remarks
 
+- **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless controls, `TreeListResourceKeys` declares their keys, and a style or a template of either type restyles the list. `ViewTheme` still colors the drop indicator and the drag preview.
+- **High contrast needs no code.** WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. A merged `Dark.xaml` outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
 - **Rows are drawn by the view, with text.** An icon is a string that `IconGlyphs` returns for the icon key of a row, such as an emoji or a glyph of an icon font; a host that wants images draws its own rows.
 - **A drag out and a drop in go through the coordinator.** Trees that share one `TreeListDragHub` exchange items across windows and item types, and a tree with its own hub stays apart. The view hands the operating system exactly one effect.
 - **Cut, copy and paste go through `TreeListFileClipboard`.** The view turns Control+X, C and V into clipboard keys of the controller, and the clipboard reads and fills the files of the system clipboard, with the cut flag of a Windows file manager.

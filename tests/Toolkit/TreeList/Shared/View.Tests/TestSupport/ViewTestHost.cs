@@ -69,6 +69,9 @@ internal sealed class ViewTestHost : IDisposable
 
 		_window = AvaloniaToolkitTestHost.ShowInHostWindow(View);
 #else
+		// A WPF control that no window shows finds its default style, and so its template, only after it is initialized.
+		_ = WpfToolkitTestHost.Realize(View);
+
 		View.Measure(new Size(width, height));
 		View.Arrange(new Rect(x: 0.0, y: 0.0, width, height));
 #endif // AVALONIATREELIST

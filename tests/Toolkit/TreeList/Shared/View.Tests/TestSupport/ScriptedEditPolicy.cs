@@ -16,12 +16,15 @@ internal sealed class ScriptedEditPolicy : ITreeListEditPolicy<FakeViewNode, str
 
 	public List<string> Committed { get; } = [];
 
+	/// <summary>The issue that every validation reports, or <see langword="null"/> for none.</summary>
+	public TreeListEditIssue? Issue { get; set; }
+
 	public bool CanRename(FakeViewNode item) => true;
 
 	public TreeListEditIssue? Validate(TreeListEditRequest<FakeViewNode, string> request)
 	{
 		Validated.Add(request.Text);
-		return null;
+		return Issue;
 	}
 
 	public Task<TreeListEditResult> CommitAsync(TreeListEditRequest<FakeViewNode, string> request, CancellationToken cancellationToken)

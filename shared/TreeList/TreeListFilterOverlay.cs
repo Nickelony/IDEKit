@@ -14,15 +14,18 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 
 #endif
 /// <summary>The filter box of a list: a text box in the top right corner whose text keeps the rows that contain it.</summary>
+/// <remarks>
+/// The box is a part of the template of the view, so the overlay positions and fills it and leaves its look to the theme.
+/// </remarks>
 internal sealed class TreeListFilterOverlay
 {
 	private const double MaxBoxWidth = 220.0;
 	private const double MinBoxWidth = 80.0;
 	private const double Margin = 8.0;
 
-	private readonly Canvas _canvas;
 	private readonly ITreeListController _controller;
 	private readonly Action _focusList;
+	private readonly Action<bool> _noMatchesChanged;
 	private readonly TextBox _box;
 
 	private bool _isOpen;
@@ -32,20 +35,18 @@ internal sealed class TreeListFilterOverlay
 	private double _boxLeft;
 	private double _boxTop;
 
-	internal TreeListFilterOverlay(Canvas canvas, ITreeListController controller, Action focusList)
+	internal TreeListFilterOverlay(TextBox box, ITreeListController controller, Action focusList, Action<bool> noMatchesChanged)
 	{
-		_canvas = canvas;
+		_box = box;
 		_controller = controller;
 		_focusList = focusList;
-		_box = TreeListSeam.CreateEditBox();
+		_noMatchesChanged = noMatchesChanged;
 
 		TreeListSeam.SetVisible(_box, false);
 		TreeListSeam.SetZIndex(_box, 20);
 		TreeListSeam.SetAccessibleName(_box, "Filter");
 
 		TreeListSeam.AttachEditBox(box: _box, changed: HandleTextChanged, key: HandleKey, lostFocus: () => { }, compositionChanged: HandleCompositionChanged);
-
-		_canvas.Children.Add(_box);
 	}
 
 	/// <summary>Whether the box is shown.</summary>
@@ -61,7 +62,7 @@ internal sealed class TreeListFilterOverlay
 	internal bool Contains(double x, double y) =>
 		_isOpen && x >= _boxLeft && x <= _boxLeft + _box.Width && y >= _boxTop && y <= _boxTop + _box.Height;
 
-	internal void Update(string? text, int rowCount, TreeListViewLayout layout, TreeListTheme theme)
+	internal void Update(string? text, int rowCount, TreeListViewLayout layout)
 	{
 		if (text is null)
 		{
@@ -79,9 +80,6 @@ internal sealed class TreeListFilterOverlay
 
 			_box.Width = width;
 			_box.Height = layout.RowHeight;
-			_box.Background = theme.EditBackground;
-			_box.Foreground = theme.EditForeground;
-			_box.BorderBrush = text.Length > 0 && rowCount == 0 ? theme.ErrorForeground : theme.FocusBorder;
 
 			_boxLeft = Math.Max(0.0, layout.Width - width - Margin);
 			_boxTop = Margin / 2.0;
@@ -89,6 +87,8 @@ internal sealed class TreeListFilterOverlay
 			Canvas.SetLeft(_box, _boxLeft);
 			Canvas.SetTop(_box, _boxTop);
 			TreeListSeam.SetVisible(_box, true);
+
+			_noMatchesChanged(text.Length > 0 && rowCount == 0);
 
 			if (opening)
 			{
@@ -122,6 +122,7 @@ internal sealed class TreeListFilterOverlay
 		_isComposing = false;
 
 		TreeListSeam.SetVisible(_box, false);
+		_noMatchesChanged(false);
 	}
 
 	private void HandleTextChanged(string text)

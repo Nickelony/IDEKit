@@ -99,7 +99,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.AsyncCoordination", []),
 		("Toolkit.AsyncCoordination.{Engine}", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.TreeList", ["Toolkit.AsyncCoordination"]),
-		("Toolkit.TreeList.{Engine}", ["Toolkit.TreeList"]),
+		("Toolkit.TreeList.{Engine}", ["Toolkit.TreeList", "Toolkit.Theming.Avalonia"]),
 		("Toolkit.TreeList.Files", ["Toolkit.TreeList", "Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.LocalPaths"]),
 		("Toolkit.Theming.Avalonia", []),
 		("Toolkit.MessageBox", []),

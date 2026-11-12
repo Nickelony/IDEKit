@@ -1,0 +1,89 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of TreeListRowElement, the keys that are the same in every variant, and the control theme of
+	the control. The states of the row select the standard properties of the control, which the template binds.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Nickelony.Toolkit.TreeList.Avalonia" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="TreeListRowElementForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="TreeListRowElementSecondaryForeground" Color="#767676" />
+			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelected" Color="#0078D4" />
+			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelectedInactive" Color="#E0E0E0" />
+			<SolidColorBrush x:Key="TreeListRowElementForegroundSelected" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="TreeListRowElementBorderBrushCurrent" Color="#005A9E" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="TreeListRowElementForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="TreeListRowElementSecondaryForeground" Color="#8C8C8C" />
+			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelected" Color="#094F8B" />
+			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelectedInactive" Color="#3A3D41" />
+			<SolidColorBrush x:Key="TreeListRowElementForegroundSelected" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="TreeListRowElementBorderBrushCurrent" Color="#007FD4" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="TreeListRowElementForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="TreeListRowElementSecondaryForeground" Color="#3FF23F" />
+			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelected" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelectedInactive" Color="#404040" />
+			<SolidColorBrush x:Key="TreeListRowElementForegroundSelected" Color="#000000" />
+			<SolidColorBrush x:Key="TreeListRowElementBorderBrushCurrent" Color="#FFFF00" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<SolidColorBrush x:Key="TreeListRowElementBackground" Color="Transparent" />
+	<SolidColorBrush x:Key="TreeListRowElementBorderBrush" Color="Transparent" />
+	<Thickness x:Key="TreeListRowElementBorderThickness">1</Thickness>
+
+	<ControlTheme x:Key="{x:Type local:TreeListRowElement}" TargetType="local:TreeListRowElement">
+		<Setter Property="Background" Value="{DynamicResource TreeListRowElementBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementForeground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource TreeListRowElementBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource TreeListRowElementBorderThickness}" />
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+					<StackPanel Orientation="Horizontal">
+						<Border Name="PART_Indent" />
+						<TextBlock Name="PART_Expander" VerticalAlignment="Center" TextAlignment="Center" />
+						<TextBlock Name="PART_Icon" VerticalAlignment="Center" TextAlignment="Center" />
+						<StackPanel Name="PART_Label" VerticalAlignment="Center" Orientation="Horizontal" />
+					</StackPanel>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^ /template/ TextBlock#PART_Expander">
+			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementSecondaryForeground}" />
+		</Style>
+
+		<Style Selector="^:muted">
+			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementSecondaryForeground}" />
+			<Setter Property="FontStyle" Value="Italic" />
+		</Style>
+
+		<Style Selector="^:read-only">
+			<Setter Property="FontStyle" Value="Italic" />
+		</Style>
+
+		<Style Selector="^:selected">
+			<Setter Property="Background" Value="{DynamicResource TreeListRowElementBackgroundSelectedInactive}" />
+		</Style>
+
+		<Style Selector="^:selected:active">
+			<Setter Property="Background" Value="{DynamicResource TreeListRowElementBackgroundSelected}" />
+			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementForegroundSelected}" />
+		</Style>
+
+		<Style Selector="^:selected:active /template/ TextBlock#PART_Expander">
+			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementForegroundSelected}" />
+		</Style>
+
+		<Style Selector="^:current:active">
+			<Setter Property="BorderBrush" Value="{DynamicResource TreeListRowElementBorderBrushCurrent}" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

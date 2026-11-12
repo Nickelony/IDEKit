@@ -39,8 +39,6 @@ internal static class TreeListSeam
 
 	internal static void SetToolTip(Element element, string? text) => ToolTip.SetTip(element, text);
 
-	internal static void SetItalic(TextBlock block, bool italic) => block.FontStyle = italic ? FontStyle.Italic : FontStyle.Normal;
-
 	internal static double GetWidth(Element element) => element.Bounds.Width;
 
 	internal static double GetHeight(Element element) => element.Bounds.Height;
@@ -70,6 +68,9 @@ internal static class TreeListSeam
 	}
 
 	internal static void FocusElement(Element element) => _ = element.Focus();
+
+	// A row element that joins a list in a window has its template at once, so the parts exist when the first row binds.
+	internal static void ApplyTemplate(Element element) => element.ApplyTemplate();
 
 	// A command that opens the box can come from a menu, whose closing gives the focus back to the list after the command ran.
 	internal static void FocusElementLater(Element element, Func<bool> stillWanted)
@@ -124,19 +125,7 @@ internal static class TreeListSeam
 			args.Pointer.Capture(null);
 	}
 
-	internal static ScrollBar CreateScrollBar(Action<double> valueChanged)
-	{
-		ScrollBar bar = new()
-		{
-			Orientation = Orientation.Vertical,
-			Minimum = 0.0,
-			Visibility = ScrollBarVisibility.Visible,
-			AllowAutoHide = false,
-		};
-
-		bar.ValueChanged += (_, e) => valueChanged(e.NewValue);
-		return bar;
-	}
+	internal static void AttachScrollBar(ScrollBar bar, Action<double> valueChanged) => bar.ValueChanged += (_, e) => valueChanged(e.NewValue);
 
 	internal static void SetScrollBar(ScrollBar bar, double maximum, double viewport, double value)
 	{
@@ -145,17 +134,6 @@ internal static class TreeListSeam
 		bar.LargeChange = Math.Max(viewport, 1.0);
 		bar.SmallChange = 22.0;
 		bar.Value = value;
-	}
-
-	internal static TextBox CreateEditBox()
-	{
-		return new()
-		{
-			Padding = new Thickness(left: 2.0, top: 0.0, right: 2.0, bottom: 0.0),
-			MinHeight = 0.0,
-			VerticalContentAlignment = VerticalAlignment.Center,
-			BorderThickness = new Thickness(1.0),
-		};
 	}
 
 	internal static void SelectRange(TextBox box, int start, int length)
@@ -307,14 +285,9 @@ internal static class TreeListSeam
 		return new TimerHandle(timer);
 	}
 
-	internal static void AttachInput(Element view, Element surface, TreeListInputHooks hooks)
+	// The view takes the keys once, and the surface takes the pointer and the drops again each time a template gives the view a new canvas.
+	internal static void AttachKeyInput(Element view, TreeListInputHooks hooks)
 	{
-		surface.PointerPressed += (_, e) => hooks.Pressed(ReadPointer(e, surface, isPrimary: e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed, clickCount: e.ClickCount));
-		surface.PointerMoved += (_, e) => hooks.Moved(ReadPointer(e, surface, isPrimary: e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed, clickCount: 0));
-		surface.PointerReleased += (_, e) => hooks.Released(ReadPointer(e, surface, isPrimary: e.InitialPressMouseButton == MouseButton.Left, clickCount: 0));
-		surface.PointerCaptureLost += (_, _) => hooks.CaptureLost();
-		surface.PointerWheelChanged += (_, e) => hooks.Wheel(e.Delta.Y > 0.0 ? -1 : 1);
-
 		view.KeyDown += (_, e) =>
 		{
 			InputModifiers modifiers = ReadModifiers(e.KeyModifiers);
@@ -328,6 +301,15 @@ internal static class TreeListSeam
 			if (!string.IsNullOrEmpty(e.Text) && !char.IsControl(e.Text[0]) && hooks.Key(new TreeListKeyInput(Key: null, e.Text, InputModifiers.None)))
 				e.Handled = true;
 		};
+	}
+
+	internal static void AttachSurfaceInput(Element surface, TreeListInputHooks hooks)
+	{
+		surface.PointerPressed += (_, e) => hooks.Pressed(ReadPointer(e, surface, isPrimary: e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed, clickCount: e.ClickCount));
+		surface.PointerMoved += (_, e) => hooks.Moved(ReadPointer(e, surface, isPrimary: e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed, clickCount: 0));
+		surface.PointerReleased += (_, e) => hooks.Released(ReadPointer(e, surface, isPrimary: e.InitialPressMouseButton == MouseButton.Left, clickCount: 0));
+		surface.PointerCaptureLost += (_, _) => hooks.CaptureLost();
+		surface.PointerWheelChanged += (_, e) => hooks.Wheel(e.Delta.Y > 0.0 ? -1 : 1);
 
 		DragDrop.SetAllowDrop(surface, true);
 		DragDrop.AddDragEnterHandler(surface, (_, e) => HandleDragOver(e, surface, hooks));

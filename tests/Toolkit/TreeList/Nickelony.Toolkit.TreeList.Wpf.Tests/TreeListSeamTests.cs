@@ -19,7 +19,7 @@ public sealed class TreeListSeamTests
 	[TestMethod]
 	public void ACompositionOfAnInputMethodEditor_IsReportedFromItsFirstTextToTheFinishedText()
 	{
-		TextBox box = TreeListSeam.CreateEditBox();
+		TextBox box = new TextBox();
 		List<bool> states = [];
 
 		TreeListSeam.AttachEditBox(box, changed: _ => { }, key: _ => true, lostFocus: () => { }, compositionChanged: states.Add);
@@ -37,7 +37,7 @@ public sealed class TreeListSeamTests
 	[TestMethod]
 	public void ACompositionThatTheUserEmptiesWithoutFinishing_EndsWithoutAFinishedText()
 	{
-		TextBox box = TreeListSeam.CreateEditBox();
+		TextBox box = new TextBox();
 		List<bool> states = [];
 
 		TreeListSeam.AttachEditBox(box, changed: _ => { }, key: _ => true, lostFocus: () => { }, compositionChanged: states.Add);
@@ -51,7 +51,7 @@ public sealed class TreeListSeamTests
 	[TestMethod]
 	public void TheFinishedText_EndsTheCompositionEvenWhenTheBoxMarkedTheEventHandled()
 	{
-		TextBox box = TreeListSeam.CreateEditBox();
+		TextBox box = new TextBox();
 		List<bool> states = [];
 
 		box.AddHandler(TextCompositionManager.TextInputEvent, new TextCompositionEventHandler((_, e) => e.Handled = true));

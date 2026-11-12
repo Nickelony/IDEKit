@@ -1,0 +1,74 @@
+<!--
+	The default style and template of TreeListRowElement, and the keys that are the same in every variant and so live here and not in the variant
+	files. The states of the row set the standard properties of the control, which the template binds.
+-->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.Toolkit.TreeList.Wpf"
+>
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBackground}" Color="Transparent" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBorderBrush}" Color="Transparent" />
+	<Thickness x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBorderThickness}">1</Thickness>
+
+	<Style TargetType="{x:Type local:TreeListRowElement}">
+		<Setter Property="Background" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackground}}" />
+		<Setter Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForeground}}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBorderBrush}}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBorderThickness}}" />
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type local:TreeListRowElement}">
+					<Border
+						Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						SnapsToDevicePixels="True"
+					>
+						<StackPanel Orientation="Horizontal">
+							<Border x:Name="PART_Indent" />
+							<TextBlock
+								x:Name="PART_Expander"
+								VerticalAlignment="Center"
+								Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementSecondaryForeground}}"
+								TextAlignment="Center"
+							/>
+							<TextBlock x:Name="PART_Icon" VerticalAlignment="Center" TextAlignment="Center" />
+							<StackPanel x:Name="PART_Label" VerticalAlignment="Center" Orientation="Horizontal" />
+						</StackPanel>
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMuted" Value="True">
+							<Setter Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementSecondaryForeground}}" />
+							<Setter Property="FontStyle" Value="Italic" />
+						</Trigger>
+						<Trigger Property="IsReadOnly" Value="True">
+							<Setter Property="FontStyle" Value="Italic" />
+						</Trigger>
+						<Trigger Property="IsSelected" Value="True">
+							<Setter Property="Background" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive}}" />
+						</Trigger>
+						<MultiTrigger>
+							<MultiTrigger.Conditions>
+								<Condition Property="IsSelected" Value="True" />
+								<Condition Property="IsActive" Value="True" />
+							</MultiTrigger.Conditions>
+							<Setter Property="Background" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelected}}" />
+							<Setter Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}}" />
+							<Setter TargetName="PART_Expander" Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}}" />
+						</MultiTrigger>
+						<MultiTrigger>
+							<MultiTrigger.Conditions>
+								<Condition Property="IsCurrent" Value="True" />
+								<Condition Property="IsActive" Value="True" />
+							</MultiTrigger.Conditions>
+							<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBorderBrushCurrent}}" />
+						</MultiTrigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+</ResourceDictionary>

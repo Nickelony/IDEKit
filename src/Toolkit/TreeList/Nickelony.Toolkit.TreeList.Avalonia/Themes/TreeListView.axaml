@@ -1,0 +1,118 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of TreeListView, and the control theme of the control: a framed canvas that holds the
+	rows, the rename box with its message and the filter box, and a scroll bar beside it. The view fills the boxes and places them, and the states
+	of the view select their outlines.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Nickelony.Toolkit.TreeList.Avalonia" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="TreeListViewBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="TreeListViewBorderBrush" Color="Transparent" />
+			<Thickness x:Key="TreeListViewBorderThickness">0</Thickness>
+			<SolidColorBrush x:Key="TreeListViewEditBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="TreeListViewEditForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="TreeListViewEditBorderBrush" Color="#005A9E" />
+			<SolidColorBrush x:Key="TreeListViewEditBorderBrushError" Color="#C42B1C" />
+			<SolidColorBrush x:Key="TreeListViewEditBorderBrushWarning" Color="#9D5D00" />
+			<SolidColorBrush x:Key="TreeListViewEditMessageForegroundError" Color="#C42B1C" />
+			<SolidColorBrush x:Key="TreeListViewEditMessageForegroundWarning" Color="#9D5D00" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="TreeListViewBackground" Color="#252526" />
+			<SolidColorBrush x:Key="TreeListViewBorderBrush" Color="Transparent" />
+			<Thickness x:Key="TreeListViewBorderThickness">0</Thickness>
+			<SolidColorBrush x:Key="TreeListViewEditBackground" Color="#3C3C3C" />
+			<SolidColorBrush x:Key="TreeListViewEditForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="TreeListViewEditBorderBrush" Color="#007FD4" />
+			<SolidColorBrush x:Key="TreeListViewEditBorderBrushError" Color="#F48771" />
+			<SolidColorBrush x:Key="TreeListViewEditBorderBrushWarning" Color="#CCA700" />
+			<SolidColorBrush x:Key="TreeListViewEditMessageForegroundError" Color="#F48771" />
+			<SolidColorBrush x:Key="TreeListViewEditMessageForegroundWarning" Color="#CCA700" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="TreeListViewBackground" Color="#000000" />
+			<SolidColorBrush x:Key="TreeListViewBorderBrush" Color="#FFFFFF" />
+			<Thickness x:Key="TreeListViewBorderThickness">1</Thickness>
+			<SolidColorBrush x:Key="TreeListViewEditBackground" Color="#000000" />
+			<SolidColorBrush x:Key="TreeListViewEditForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="TreeListViewEditBorderBrush" Color="#FFFF00" />
+			<SolidColorBrush x:Key="TreeListViewEditBorderBrushError" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="TreeListViewEditBorderBrushWarning" Color="#3FF23F" />
+			<SolidColorBrush x:Key="TreeListViewEditMessageForegroundError" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="TreeListViewEditMessageForegroundWarning" Color="#3FF23F" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<ControlTheme x:Key="{x:Type local:TreeListView}" TargetType="local:TreeListView">
+		<Setter Property="Background" Value="{DynamicResource TreeListViewBackground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource TreeListViewBorderThickness}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+					<DockPanel>
+						<ScrollBar Name="PART_ScrollBar" DockPanel.Dock="Right" AllowAutoHide="False" Minimum="0" Orientation="Vertical" Visibility="Visible" />
+						<Canvas Name="PART_Canvas" Background="Transparent" ClipToBounds="True">
+							<TextBox Name="PART_RenameBox" MinHeight="0" Padding="2,0" VerticalContentAlignment="Center" BorderThickness="1" IsVisible="False" />
+							<Border Name="PART_RenameMessageFrame" Padding="6,2" BorderThickness="1" IsVisible="False">
+								<TextBlock Name="PART_RenameMessage" />
+							</Border>
+							<TextBox Name="PART_FilterBox" MinHeight="0" Padding="2,0" VerticalContentAlignment="Center" BorderThickness="1" IsVisible="False" />
+						</Canvas>
+					</DockPanel>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^ /template/ TextBox#PART_RenameBox">
+			<Setter Property="Background" Value="{DynamicResource TreeListViewEditBackground}" />
+			<Setter Property="Foreground" Value="{DynamicResource TreeListViewEditForeground}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrush}" />
+		</Style>
+
+		<Style Selector="^ /template/ TextBox#PART_FilterBox">
+			<Setter Property="Background" Value="{DynamicResource TreeListViewEditBackground}" />
+			<Setter Property="Foreground" Value="{DynamicResource TreeListViewEditForeground}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrush}" />
+		</Style>
+
+		<Style Selector="^ /template/ Border#PART_RenameMessageFrame">
+			<Setter Property="Background" Value="{DynamicResource TreeListViewEditBackground}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrush}" />
+		</Style>
+
+		<Style Selector="^ /template/ TextBlock#PART_RenameMessage">
+			<Setter Property="Foreground" Value="{DynamicResource TreeListViewEditForeground}" />
+		</Style>
+
+		<Style Selector="^:has-edit-error /template/ TextBox#PART_RenameBox">
+			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrushError}" />
+		</Style>
+
+		<Style Selector="^:has-edit-error /template/ Border#PART_RenameMessageFrame">
+			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditMessageForegroundError}" />
+		</Style>
+
+		<Style Selector="^:has-edit-error /template/ TextBlock#PART_RenameMessage">
+			<Setter Property="Foreground" Value="{DynamicResource TreeListViewEditMessageForegroundError}" />
+		</Style>
+
+		<Style Selector="^:has-edit-warning /template/ TextBox#PART_RenameBox">
+			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrushWarning}" />
+		</Style>
+
+		<Style Selector="^:has-edit-warning /template/ Border#PART_RenameMessageFrame">
+			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditMessageForegroundWarning}" />
+		</Style>
+
+		<Style Selector="^:has-edit-warning /template/ TextBlock#PART_RenameMessage">
+			<Setter Property="Foreground" Value="{DynamicResource TreeListViewEditMessageForegroundWarning}" />
+		</Style>
+
+		<Style Selector="^:has-no-matches /template/ TextBox#PART_FilterBox">
+			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrushError}" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

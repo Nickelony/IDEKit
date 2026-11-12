@@ -34,6 +34,8 @@ internal sealed class SampleWindow : Window
 {
 	private ResourceDictionary? _messageBoxDark;
 	private ResourceDictionary? _quickPickDark;
+	private ResourceDictionary? _treeListDark;
+	private ResourceDictionary? _treeListClassic;
 
 	private readonly TabControl _tabs = new();
 	private readonly TabControl _tabsBeside = new() { Visibility = Visibility.Collapsed };
@@ -343,6 +345,7 @@ internal sealed class SampleWindow : Window
 
 		ApplyQuickPickVariant(application);
 		ApplyMessageBoxVariant(application);
+		ApplyTreeListVariant(application);
 
 		TreeListTheme listTheme = Workbench.Tabs.Theme.IsDark ? TreeListTheme.Dark : TreeListTheme.Light;
 
@@ -380,6 +383,27 @@ internal sealed class SampleWindow : Window
 		application.Resources.MergedDictionaries.Remove(dark);
 
 		if (Workbench.Tabs.Theme.IsDark && !SystemParameters.HighContrast)
+			application.Resources.MergedDictionaries.Add(dark);
+	}
+
+	// The tree list shows Light until its Dark dictionary is merged into the application. Under high contrast WPF selects the Classic dictionary
+	// of the package by itself, and NICKELONY_SAMPLE_HIGH_CONTRAST merges that dictionary without the system asking, which shows the keys read
+	// from the system colors in force.
+	private void ApplyTreeListVariant(Application application)
+	{
+		ResourceDictionary dark = _treeListDark ??= new ResourceDictionary { Source = TreeListResourceKeys.DarkThemeUri };
+
+		ResourceDictionary classic = _treeListClassic ??= new ResourceDictionary
+		{
+			Source = new Uri("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Classic.xaml"),
+		};
+
+		application.Resources.MergedDictionaries.Remove(dark);
+		application.Resources.MergedDictionaries.Remove(classic);
+
+		if (Environment.GetEnvironmentVariable("NICKELONY_SAMPLE_HIGH_CONTRAST") is not null)
+			application.Resources.MergedDictionaries.Add(classic);
+		else if (Workbench.Tabs.Theme.IsDark && !SystemParameters.HighContrast)
 			application.Resources.MergedDictionaries.Add(dark);
 	}
 

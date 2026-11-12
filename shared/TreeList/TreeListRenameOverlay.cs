@@ -1,16 +1,7 @@
 #if AVALONIATREELIST
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
-using Avalonia.Media;
-using Brush = Avalonia.Media.IBrush;
-using Element = Avalonia.Controls.Control;
 #else
-using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
-using Brush = System.Windows.Media.Brush;
-using Element = System.Windows.FrameworkElement;
 #endif // AVALONIATREELIST
 
 #if AVALONIATREELIST
@@ -23,15 +14,18 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 
 #endif
 /// <summary>The inline rename box of a list: a text box over the label of the row being edited, and the message below it.</summary>
+/// <remarks>
+/// The boxes are parts of the template of the view, so the overlay positions and fills them and leaves their look to the theme.
+/// </remarks>
 internal sealed class TreeListRenameOverlay
 {
-	private readonly Canvas _canvas;
 	private readonly ITreeListController _controller;
 	private readonly Action _focusList;
 	private readonly Action<Exception>? _reportFault;
+	private readonly Action<TreeListEditSeverity?> _issueChanged;
 	private readonly TextBox _box;
-	private readonly Border _messageFrame = new() { Padding = new Thickness(left: 6.0, top: 2.0, right: 6.0, bottom: 2.0), BorderThickness = new Thickness(1.0) };
-	private readonly TextBlock _message = new();
+	private readonly Border _messageFrame;
+	private readonly TextBlock _message;
 
 	private bool _isOpen;
 	private bool _isUpdating;
@@ -44,15 +38,23 @@ internal sealed class TreeListRenameOverlay
 	private double _boxLeft;
 	private double _boxTop;
 
-	internal TreeListRenameOverlay(Canvas canvas, ITreeListController controller, Action focusList, Action<Exception>? reportFault)
+	internal TreeListRenameOverlay(
+		TextBox box,
+		Border messageFrame,
+		TextBlock message,
+		ITreeListController controller,
+		Action focusList,
+		Action<Exception>? reportFault,
+		Action<TreeListEditSeverity?> issueChanged
+	)
 	{
-		_canvas = canvas;
+		_box = box;
+		_messageFrame = messageFrame;
+		_message = message;
 		_controller = controller;
 		_focusList = focusList;
 		_reportFault = reportFault;
-		_box = TreeListSeam.CreateEditBox();
-
-		_messageFrame.Child = _message;
+		_issueChanged = issueChanged;
 
 		TreeListSeam.SetVisible(_box, false);
 		TreeListSeam.SetVisible(_messageFrame, false);
@@ -61,9 +63,6 @@ internal sealed class TreeListRenameOverlay
 		TreeListSeam.SetZIndex(_messageFrame, 21);
 
 		TreeListSeam.AttachEditBox(box: _box, changed: HandleTextChanged, key: HandleKey, lostFocus: HandleLostFocus, compositionChanged: HandleCompositionChanged);
-
-		_canvas.Children.Add(_box);
-		_canvas.Children.Add(_messageFrame);
 	}
 
 	/// <summary>Whether the box is open.</summary>
@@ -75,11 +74,16 @@ internal sealed class TreeListRenameOverlay
 	/// <summary>The text box, which a test types into.</summary>
 	internal TextBox EditBox => _box;
 
+	/// <summary>The frame and the text of the message below the box, which a test reads.</summary>
+	internal Border MessageFrame => _messageFrame;
+
+	internal TextBlock MessageText => _message;
+
 	/// <summary>Tells whether a point of the list is inside the open box, so a press on the box does not count as a press on the list.</summary>
 	internal bool Contains(double x, double y) =>
 		_isOpen && x >= _boxLeft && x <= _boxLeft + _box.Width && y >= _boxTop && y <= _boxTop + _box.Height;
 
-	internal void Update(TreeListEditState? state, TreeListViewLayout layout, double offset, TreeListTheme theme)
+	internal void Update(TreeListEditState? state, TreeListViewLayout layout, double offset)
 	{
 		if (state is null)
 		{
@@ -96,7 +100,7 @@ internal sealed class TreeListRenameOverlay
 			return;
 		}
 
-		double left = (row.Depth * layout.IndentWidth) + TreeListRowVisual.ExpanderWidth + TreeListRowVisual.IconWidth - 2.0;
+		double left = (row.Depth * layout.IndentWidth) + TreeListRowElement.ExpanderWidth + TreeListRowElement.IconWidth - 2.0;
 		double top = (state.RowIndex * layout.RowHeight) - offset;
 
 		bool opening = !_isOpen;
@@ -107,9 +111,6 @@ internal sealed class TreeListRenameOverlay
 		{
 			_box.Width = Math.Max(120.0, layout.Width - left - 8.0);
 			_box.Height = layout.RowHeight;
-			_box.Background = theme.EditBackground;
-			_box.Foreground = theme.EditForeground;
-			_box.BorderBrush = state.Issue is null ? theme.FocusBorder : (state.Issue.Severity == TreeListEditSeverity.Error ? theme.ErrorForeground : theme.WarningForeground);
 
 			_boxLeft = left;
 			_boxTop = top;
@@ -132,7 +133,7 @@ internal sealed class TreeListRenameOverlay
 				_isSelectionRequested = false;
 			}
 
-			UpdateMessage(issue: state.Issue, left, top: top + layout.RowHeight, theme);
+			UpdateMessage(issue: state.Issue, left, top: top + layout.RowHeight);
 		}
 		finally
 		{
@@ -156,10 +157,14 @@ internal sealed class TreeListRenameOverlay
 
 		TreeListSeam.SetVisible(_box, false);
 		TreeListSeam.SetVisible(_messageFrame, false);
+
+		_issueChanged(null);
 	}
 
-	private void UpdateMessage(TreeListEditIssue? issue, double left, double top, TreeListTheme theme)
+	private void UpdateMessage(TreeListEditIssue? issue, double left, double top)
 	{
+		_issueChanged(issue?.Severity);
+
 		if (issue is null)
 		{
 			TreeListSeam.SetVisible(_messageFrame, false);
@@ -167,9 +172,6 @@ internal sealed class TreeListRenameOverlay
 		}
 
 		_message.Text = issue.Message;
-		_message.Foreground = issue.Severity == TreeListEditSeverity.Error ? theme.ErrorForeground : theme.WarningForeground;
-		_messageFrame.Background = theme.EditBackground;
-		_messageFrame.BorderBrush = _message.Foreground;
 
 		Canvas.SetLeft(_messageFrame, left);
 		Canvas.SetTop(_messageFrame, top);

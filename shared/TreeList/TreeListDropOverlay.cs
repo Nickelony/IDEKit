@@ -59,7 +59,7 @@ internal sealed class TreeListDropOverlay
 		if (!visible)
 			return;
 
-		double left = (state.IndicatorLevel * layout.IndentWidth) + TreeListRowVisual.ExpanderWidth;
+		double left = (state.IndicatorLevel * layout.IndentWidth) + TreeListRowElement.ExpanderWidth;
 
 		_line.Background = theme.DropLine;
 		_line.Width = Math.Max(0.0, layout.Width - left);

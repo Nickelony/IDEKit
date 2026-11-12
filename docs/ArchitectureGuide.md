@@ -384,7 +384,10 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `Nickelony.CodeKit.Documents.Views.TreeList` is the home of the join for a host with a document store: a file system
   that moves and deletes through the view coordinator, so open documents are re-keyed and closed, and a participant that
   refuses to delete unsaved text. It takes the coordinator, the one entry to the store and its views, and sits among the
-  `Documents.Views` packages for that reason.
+  `Documents.Views` packages for that reason. The `TreeListView` and `TreeListRowElement` of `Nickelony.Toolkit.TreeList.Wpf`
+  and `Nickelony.Toolkit.TreeList.Avalonia`, their key holder `TreeListResourceKeys` and the shared halves of the view, the
+  row and the boxes are one source that both compile. The theme files stay per engine, and the Avalonia package references
+  `Nickelony.Toolkit.Theming.Avalonia`.
 - The lookup of localized strings, with its fallback chain, plural forms, reports and key check, is in
   `Nickelony.Toolkit.Localization`. The `Localize` markup extension of `Nickelony.Toolkit.Localization.Wpf` and
   `Nickelony.Toolkit.Localization.Avalonia` is one source that both compile, so a host with no code editor takes

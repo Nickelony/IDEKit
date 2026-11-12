@@ -1,18 +1,12 @@
 #if AVALONIATREELIST
-using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Media;
-using Brush = Avalonia.Media.IBrush;
 using Element = Avalonia.Controls.Control;
 #else
-using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Media;
-using Brush = System.Windows.Media.Brush;
 using Element = System.Windows.FrameworkElement;
 #endif // AVALONIATREELIST
 
@@ -38,34 +32,51 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// which hold all the meaning.
 /// </para>
 /// <para>
+/// The view is a lookless control. The default template names these parts: <c>PART_Canvas</c> (a canvas that holds the rows,
+/// the boxes and the drop indicator), <c>PART_ScrollBar</c> (a scroll bar), <c>PART_RenameBox</c> and <c>PART_FilterBox</c> (text boxes),
+/// <c>PART_RenameMessageFrame</c> (a border) and <c>PART_RenameMessage</c> (a text block). A template that lacks a part leaves
+/// its behavior off, and a template without the canvas shows no rows.
+/// </para>
+/// <para>
+/// The look is a key of <see cref="TreeListResourceKeys"/> or a standard property of the control, and a host
+/// restyles the rows through <see cref="TreeListRowElement"/>. The states of the rename box and the filter box are <see cref="HasEditError"/>,
+/// <see cref="HasEditWarning"/> and <see cref="HasNoMatches"/>: WPF templates trigger on the properties, and Avalonia themes select
+/// the pseudo-classes <c>:has-edit-error</c>, <c>:has-edit-warning</c> and <c>:has-no-matches</c>.
+/// </para>
+/// <para>
 /// The view must be created and used on the thread of its toolkit. Disposing it detaches it from the controller and the coordinator;
 /// it does not dispose them. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md">guide</see> describes the keys
 /// and the drag and drop.
 /// </para>
 /// </remarks>
-public sealed class TreeListView : Border, IDisposable
+public sealed partial class TreeListView : IDisposable
 {
-	private const double DefaultRowHeight = 22.0;
-	private const double DefaultIndentWidth = 16.0;
+	internal const string CanvasPartName = "PART_Canvas";
+	internal const string ScrollBarPartName = "PART_ScrollBar";
+	internal const string RenameBoxPartName = "PART_RenameBox";
+	internal const string RenameMessageFramePartName = "PART_RenameMessageFrame";
+	internal const string RenameMessagePartName = "PART_RenameMessage";
+	internal const string FilterBoxPartName = "PART_FilterBox";
+
 	private const double WheelRows = 3.0;
 
 	private readonly ITreeListController _controller;
 	private readonly ITreeListDragCoordinator? _coordinator;
 	private readonly Action<Exception>? _reportFault;
 	private readonly Func<Element, object?, TreeListDragRequest, Task<TransferEffects>> _startDrag;
-	private readonly Canvas _canvas = new();
-	private readonly ScrollBar _scrollBar;
-	private readonly List<TreeListRowVisual> _visuals = [];
-	private readonly TreeListRenameOverlay _rename;
-	private readonly TreeListFilterOverlay _filter;
-	private readonly TreeListDropOverlay _drop;
+	private readonly TreeListInputHooks _hooks;
+	private readonly List<TreeListRowElement> _visuals = [];
 	private readonly TreeListDragPreview _preview = new();
+
+	private Canvas? _canvas;
+	private ScrollBar? _scrollBar;
+	private TreeListRenameOverlay? _rename;
+	private TreeListFilterOverlay? _filter;
+	private TreeListDropOverlay? _drop;
 
 	private TreeListTheme _theme = TreeListTheme.Light;
 	private Func<string?, string?>? _iconGlyphs;
 
-	private double _rowHeight = DefaultRowHeight;
-	private double _indentWidth = DefaultIndentWidth;
 	private double _offset;
 	private double _maxOffset;
 
@@ -119,55 +130,33 @@ public sealed class TreeListView : Border, IDisposable
 		_controller = controller;
 		_coordinator = dragCoordinator;
 		_reportFault = reportFault;
-		_scrollBar = TreeListSeam.CreateScrollBar(HandleScrolled);
-		_rename = new TreeListRenameOverlay(canvas: _canvas, controller, FocusList, reportFault);
-		_filter = new TreeListFilterOverlay(_canvas, controller, FocusList);
-		_drop = new TreeListDropOverlay(_canvas);
 
-		DockPanel panel = new();
-
-		DockPanel.SetDock(_scrollBar, Dock.Right);
-
-		panel.Children.Add(_scrollBar);
-		panel.Children.Add(_canvas);
-
-		Child = panel;
-		_canvas.ClipToBounds = true;
-		_canvas.Background = Brushes.Transparent;
+		_hooks = new TreeListInputHooks
+		{
+			Pressed = HandlePressed,
+			Moved = HandleMoved,
+			Released = HandleReleased,
+			CaptureLost = HandleCaptureLost,
+			Wheel = HandleWheel,
+			Key = HandleKey,
+			DragOver = HandleDragOver,
+			DragLeave = HandleDragLeave,
+			Drop = HandleDrop,
+		};
 
 		TreeListSeam.SetFocusable(this);
 		TreeListSeam.SetAccessibleName(this, "Tree list");
 
-		TreeListSeam.AttachInput(
-			this,
-			_canvas,
-
-			new TreeListInputHooks
-			{
-				Pressed = HandlePressed,
-				Moved = HandleMoved,
-				Released = HandleReleased,
-				CaptureLost = HandleCaptureLost,
-				Wheel = HandleWheel,
-				Key = HandleKey,
-				DragOver = HandleDragOver,
-				DragLeave = HandleDragLeave,
-				Drop = HandleDrop,
-			}
-		);
-
+		TreeListSeam.AttachKeyInput(this, _hooks);
 		TreeListSeam.AttachFocus(this, HandleFocusChanged);
-		TreeListSeam.AttachSizeChanged(_canvas, Refresh);
 
 		_controller.StateChanged += HandleStateChanged;
 
 		if (_coordinator is not null)
 			_coordinator.StateChanged += HandleDragStateChanged;
-
-		Refresh();
 	}
 
-	/// <summary>The brushes of the view.</summary>
+	/// <summary>The brushes of the drop indicator, the text beside it and the drag preview.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public TreeListTheme ViewTheme
 	{
@@ -195,51 +184,33 @@ public sealed class TreeListView : Border, IDisposable
 		}
 	}
 
-	/// <summary>The height of every row.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
-	public double RowHeight
-	{
-		get => _rowHeight;
-		set
-		{
-			ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
-
-			_rowHeight = value;
-			Refresh();
-		}
-	}
-
-	/// <summary>The indent of each level of the tree.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
-	public double IndentWidth
-	{
-		get => _indentWidth;
-		set
-		{
-			ArgumentOutOfRangeException.ThrowIfNegative(value);
-
-			_indentWidth = value;
-			Refresh();
-		}
-	}
-
 	/// <summary>The index of the first row that is at least partly in the viewport.</summary>
-	public int FirstVisibleRow => (int)(_offset / _rowHeight);
+	public int FirstVisibleRow => (int)(_offset / RowHeight);
 
 	/// <summary>The number of rows the viewport holds, counting a row that is cut off at the bottom.</summary>
-	public int VisibleRowCount => (int)Math.Ceiling(TreeListSeam.GetHeight(_canvas) / _rowHeight);
+	public int VisibleRowCount => _canvas is null ? 0 : (int)Math.Ceiling(TreeListSeam.GetHeight(_canvas) / RowHeight);
+
+	/// <summary>
+	/// The canvas and the scroll bar of the applied template, which a test reads; each is <see langword="null"/> while the template lacks it.
+	/// </summary>
+	internal Canvas? CanvasPart => _canvas;
+
+	internal ScrollBar? ScrollBarPart => _scrollBar;
 
 	/// <summary>The number of row elements in use, which stays near the height of the viewport however long the list is.</summary>
 	internal int RealizedRowCount => _visuals.Count(visual => visual.RowIndex >= 0);
 
+	/// <summary>The number of times a template was applied to a row element, which stays at the number of elements while the list scrolls.</summary>
+	internal int RowTemplateApplyCount => _visuals.Sum(visual => visual.TemplateApplyCount);
+
 	/// <summary>Whether the inline rename box is open.</summary>
-	internal bool IsRenameOpen => _rename.IsOpen;
+	internal bool IsRenameOpen => _rename?.IsOpen == true;
 
 	/// <summary>The inline rename box, which a test types into.</summary>
-	internal TreeListRenameOverlay RenameBox => _rename;
+	internal TreeListRenameOverlay RenameBox => _rename ?? throw new InvalidOperationException("The template has no rename box.");
 
 	/// <summary>The filter box, which a test types into.</summary>
-	internal TreeListFilterOverlay FilterBox => _filter;
+	internal TreeListFilterOverlay FilterBox => _filter ?? throw new InvalidOperationException("The template has no filter box.");
 
 	/// <summary>The controller whose rows the view shows, which the automation peers act through.</summary>
 	internal ITreeListController Controller => _controller;
@@ -259,19 +230,19 @@ public sealed class TreeListView : Border, IDisposable
 			foreach (TreeListRowElement row in _topLevelRows)
 				yield return row;
 
-			if (_maxOffset > 0.0)
+			if (_scrollBar is not null && _maxOffset > 0.0)
 				yield return _scrollBar;
 
-			if (_rename.IsOpen)
+			if (_rename is { IsOpen: true })
 				yield return _rename.EditBox;
 
-			if (_filter.IsOpen)
+			if (_filter is { IsOpen: true })
 				yield return _filter.FilterBox;
 		}
 	}
 
 	/// <summary>The row elements that show a row now, in the order of their slots.</summary>
-	internal IEnumerable<TreeListRowElement> RealizedRows => _visuals.Where(visual => visual.RowIndex >= 0).Select(visual => visual.Element);
+	internal IEnumerable<TreeListRowElement> RealizedRows => _visuals.Where(visual => visual.RowIndex >= 0);
 
 	/// <summary>The offset of the viewport from the top of the list.</summary>
 	internal double ScrollOffset => _offset;
@@ -305,15 +276,18 @@ public sealed class TreeListView : Border, IDisposable
 
 	internal void Refresh()
 	{
-		if (_isDisposed)
+		if (_isDisposed || _canvas is not { } canvas)
 			return;
 
-		double height = TreeListSeam.GetHeight(_canvas);
-		double width = TreeListSeam.GetWidth(_canvas);
+		double rowHeight = RowHeight;
+		double indentWidth = IndentWidth;
+
+		double height = TreeListSeam.GetHeight(canvas);
+		double width = TreeListSeam.GetWidth(canvas);
 
 		int focus = _controller.FocusIndex;
 
-		_maxOffset = Math.Max(0.0, (_controller.RowCount * _rowHeight) - height);
+		_maxOffset = Math.Max(0.0, (_controller.RowCount * rowHeight) - height);
 
 		if (focus != _lastFocusIndex && focus >= 0 && !_isDragging && height > 0.0)
 			EnsureVisible(focus);
@@ -321,30 +295,31 @@ public sealed class TreeListView : Border, IDisposable
 		_lastFocusIndex = focus;
 		_offset = Math.Clamp(_offset, 0.0, _maxOffset);
 
-		Background = _theme.Background;
+		if (_scrollBar is not null)
+		{
+			_isUpdatingScrollBar = true;
+			TreeListSeam.SetScrollBar(bar: _scrollBar, maximum: _maxOffset, viewport: height, value: _offset);
+			TreeListSeam.SetVisible(_scrollBar, _maxOffset > 0.0);
+			_isUpdatingScrollBar = false;
+		}
 
-		_isUpdatingScrollBar = true;
-		TreeListSeam.SetScrollBar(bar: _scrollBar, maximum: _maxOffset, viewport: height, value: _offset);
-		TreeListSeam.SetVisible(_scrollBar, _maxOffset > 0.0);
-		_isUpdatingScrollBar = false;
-
-		TreeListViewLayout layout = new(_rowHeight, _indentWidth, width);
-		IReadOnlyList<TreeListRow> rows = _controller.GetRows(FirstVisibleRow, (int)Math.Ceiling(height / _rowHeight) + 1);
+		TreeListViewLayout layout = new(rowHeight, indentWidth, width);
+		IReadOnlyList<TreeListRow> rows = _controller.GetRows(FirstVisibleRow, (int)Math.Ceiling(height / rowHeight) + 1);
 
 		for (int index = 0; index < rows.Count; index++)
 		{
-			TreeListRowVisual visual = GetVisual(index);
+			TreeListRowElement element = GetVisual(index, canvas);
 			TreeListRow row = rows[index];
 
-			visual.Bind(row, layout, theme: _theme, listHasFocus: _hasFocus, iconGlyph: _iconGlyphs?.Invoke(row.Descriptor.IconKey) ?? string.Empty);
-			Canvas.SetLeft(visual.Element, 0.0);
-			Canvas.SetTop(visual.Element, (row.Index * _rowHeight) - _offset);
-			TreeListSeam.SetVisible(visual.Element, true);
+			element.Bind(row, layout, listHasFocus: _hasFocus, iconGlyph: _iconGlyphs?.Invoke(row.Descriptor.IconKey) ?? string.Empty);
+			Canvas.SetLeft(element, 0.0);
+			Canvas.SetTop(element, (row.Index * rowHeight) - _offset);
+			TreeListSeam.SetVisible(element, true);
 		}
 
 		for (int index = rows.Count; index < _visuals.Count; index++)
 		{
-			TreeListSeam.SetVisible(_visuals[index].Element, false);
+			TreeListSeam.SetVisible(_visuals[index], false);
 			_visuals[index].Clear();
 		}
 
@@ -356,20 +331,82 @@ public sealed class TreeListView : Border, IDisposable
 			TreeListSeam.InvalidateAutomationChildren(this);
 		}
 
-		_rename.Update(state: _controller.Edit, layout, offset: _offset, theme: _theme);
-		_filter.Update(text: _controller.FilterText, rowCount: _controller.RowCount, layout, theme: _theme);
+		_rename?.Update(state: _controller.Edit, layout, offset: _offset);
+		_filter?.Update(text: _controller.FilterText, rowCount: _controller.RowCount, layout);
 
 		UpdateDropOverlay(layout, height);
 	}
 
-	private TreeListRowVisual GetVisual(int slot)
+	// The template gives the view its parts. A template applied again replaces them, and the rows realized in the old canvas go with it.
+	private void AttachParts(
+		Canvas? canvas,
+		ScrollBar? scrollBar,
+		TextBox? renameBox,
+		Border? renameMessageFrame,
+		TextBlock? renameMessage,
+		TextBox? filterBox
+	)
+	{
+		_visuals.Clear();
+
+		_topLevelRows = [];
+		_lastBoundRowCount = -1;
+
+		_rename = null;
+		_filter = null;
+		_drop = null;
+
+		_canvas = canvas;
+		_scrollBar = scrollBar;
+
+		if (scrollBar is not null)
+			TreeListSeam.AttachScrollBar(scrollBar, HandleScrolled);
+
+		if (canvas is not null)
+		{
+			TreeListSeam.AttachSurfaceInput(canvas, _hooks);
+			TreeListSeam.AttachSizeChanged(canvas, Refresh);
+
+			_drop = new TreeListDropOverlay(canvas);
+
+			if (renameBox is not null && renameMessageFrame is not null && renameMessage is not null)
+			{
+				_rename = new TreeListRenameOverlay(
+					box: renameBox,
+					messageFrame: renameMessageFrame,
+					message: renameMessage,
+					controller: _controller,
+					FocusList,
+					reportFault: _reportFault,
+					issueChanged: SetEditIssue
+				);
+			}
+
+			if (filterBox is not null)
+				_filter = new TreeListFilterOverlay(box: filterBox, controller: _controller, FocusList, noMatchesChanged: SetNoMatches);
+		}
+
+		Refresh();
+	}
+
+	private void SetEditIssue(TreeListEditSeverity? severity)
+	{
+		HasEditError = severity == TreeListEditSeverity.Error;
+		HasEditWarning = severity == TreeListEditSeverity.Warning;
+	}
+
+	private void SetNoMatches(bool hasNoMatches) => HasNoMatches = hasNoMatches;
+
+	private TreeListRowElement GetVisual(int slot, Canvas canvas)
 	{
 		while (_visuals.Count <= slot)
 		{
-			TreeListRowVisual visual = new(this);
+			TreeListRowElement element = new(this);
 
-			_visuals.Add(visual);
-			_canvas.Children.Add(visual.Element);
+			_visuals.Add(element);
+			canvas.Children.Add(element);
+
+			TreeListSeam.ApplyTemplate(element);
 		}
 
 		return _visuals[slot];
@@ -379,7 +416,7 @@ public sealed class TreeListView : Border, IDisposable
 	// derives the level of a row from its place in the tree. A row whose parent is not on screen stands directly under the list.
 	private bool UpdateNesting(IReadOnlyList<TreeListRow> rows)
 	{
-		List<TreeListRowElement> elements = [.. _visuals.Take(rows.Count).Select(visual => visual.Element)];
+		List<TreeListRowElement> elements = [.. _visuals.Take(rows.Count)];
 		int[] parents = TreeListNestingCalculator.GetParents([.. rows.Select(row => row.Depth)]);
 		List<TreeListRowElement>?[] nested = new List<TreeListRowElement>?[elements.Count];
 		List<TreeListRowElement> topLevel = [];
@@ -400,8 +437,8 @@ public sealed class TreeListView : Border, IDisposable
 				TreeListSeam.InvalidateAutomationChildren(elements[index]);
 		}
 
-		foreach (TreeListRowVisual visual in _visuals.Skip(rows.Count))
-			_ = visual.Element.Placement.Set(parent: null, rows: []);
+		foreach (TreeListRowElement visual in _visuals.Skip(rows.Count))
+			_ = visual.Placement.Set(parent: null, rows: []);
 
 		bool isChanged = !topLevel.SequenceEqual(_topLevelRows);
 
@@ -412,18 +449,19 @@ public sealed class TreeListView : Border, IDisposable
 	private void UpdateDropOverlay(TreeListViewLayout layout, double height)
 	{
 		TreeListDragState state = _coordinator?.State ?? TreeListDragState.Idle;
-		_drop.Update(state, layout, offset: _offset, height, pointerX: _pointerX, pointerY: _pointerY, theme: _theme);
+		_drop?.Update(state, layout, offset: _offset, height, pointerX: _pointerX, pointerY: _pointerY, theme: _theme);
 	}
 
 	private void EnsureVisible(int rowIndex)
 	{
-		double height = TreeListSeam.GetHeight(_canvas);
-		double top = rowIndex * _rowHeight;
+		double rowHeight = RowHeight;
+		double height = _canvas is null ? 0.0 : TreeListSeam.GetHeight(_canvas);
+		double top = rowIndex * rowHeight;
 
 		if (top < _offset)
 			_offset = top;
-		else if (top + _rowHeight > _offset + height)
-			_offset = top + _rowHeight - height;
+		else if (top + rowHeight > _offset + height)
+			_offset = top + rowHeight - height;
 	}
 
 	private void FocusList() => TreeListSeam.FocusElement(this);
@@ -449,7 +487,7 @@ public sealed class TreeListView : Border, IDisposable
 
 	internal void HandleWheel(int rows)
 	{
-		_offset = Math.Clamp(_offset + (rows * WheelRows * _rowHeight), 0.0, _maxOffset);
+		_offset = Math.Clamp(_offset + (rows * WheelRows * RowHeight), 0.0, _maxOffset);
 		Refresh();
 	}
 
@@ -460,19 +498,19 @@ public sealed class TreeListView : Border, IDisposable
 		if (position < 0.0)
 			return -1;
 
-		int row = (int)(position / _rowHeight);
+		int row = (int)(position / RowHeight);
 		return row < _controller.RowCount ? row : -1;
 	}
 
-	private TreeListViewLayout CurrentLayout() => new(_rowHeight, _indentWidth, TreeListSeam.GetWidth(_canvas));
+	private TreeListViewLayout CurrentLayout() => new(RowHeight, IndentWidth, _canvas is null ? 0.0 : TreeListSeam.GetWidth(_canvas));
 
 	internal bool HandleKey(TreeListKeyInput input)
 	{
-		if (_rename.IsOpen)
+		if (IsRenameOpen)
 			return false;
 
 		// The filter box keeps its own keys; the keys that move through the rows it filters still reach the list.
-		if (_filter.HasFocus && input.Key is not (TreeListKeyKind.Up or TreeListKeyKind.Down or TreeListKeyKind.PageUp or TreeListKeyKind.PageDown or TreeListKeyKind.Filter))
+		if (_filter is { HasFocus: true } && input.Key is not (TreeListKeyKind.Up or TreeListKeyKind.Down or TreeListKeyKind.PageUp or TreeListKeyKind.PageDown or TreeListKeyKind.Filter))
 			return false;
 
 		if (input.Text is { Length: > 0 } text)
@@ -483,7 +521,7 @@ public sealed class TreeListView : Border, IDisposable
 
 	internal void HandlePressed(TreeListPointerInput input)
 	{
-		if (_rename.Contains(input.X, input.Y) || _filter.Contains(input.X, input.Y))
+		if (_rename?.Contains(input.X, input.Y) == true || _filter?.Contains(input.X, input.Y) == true)
 			return;
 
 		if (!input.IsPrimary)
@@ -520,7 +558,8 @@ public sealed class TreeListView : Border, IDisposable
 		_pressY = input.Y;
 		_pressSource = input.Source;
 
-		TreeListSeam.CapturePointer(_canvas, input.Source);
+		if (_canvas is not null)
+			TreeListSeam.CapturePointer(_canvas, input.Source);
 
 		if (_coordinator is not null)
 			_coordinator.HandlePress(row, input.Modifiers);
@@ -540,13 +579,13 @@ public sealed class TreeListView : Border, IDisposable
 
 	private bool IsOnExpander(double x, TreeListRow row)
 	{
-		double left = row.Depth * _indentWidth;
-		return x >= left && x < left + TreeListRowVisual.ExpanderWidth;
+		double left = row.Depth * IndentWidth;
+		return x >= left && x < left + TreeListRowElement.ExpanderWidth;
 	}
 
 	internal void HandleMoved(TreeListPointerInput input)
 	{
-		if (_pressedRow < 0 || _isDragging || !input.IsPrimary || _coordinator is null)
+		if (_pressedRow < 0 || _isDragging || !input.IsPrimary || _coordinator is null || _canvas is not { } canvas)
 			return;
 
 		(double thresholdX, double thresholdY) = TreeListSeam.GetDragThreshold();
@@ -558,13 +597,14 @@ public sealed class TreeListView : Border, IDisposable
 		object? source = _pressSource;
 
 		_pressedRow = -1;
-		TreeListSeam.ReleasePointer(_canvas, source);
+
+		TreeListSeam.ReleasePointer(canvas, source);
 
 		if (request is not null)
-			_ = RunDragAsync(request, source);
+			_ = RunDragAsync(request, source, canvas);
 	}
 
-	private async Task RunDragAsync(TreeListDragRequest request, object? pressSource)
+	private async Task RunDragAsync(TreeListDragRequest request, object? pressSource, Canvas canvas)
 	{
 		TransferEffects effect = TransferEffects.None;
 
@@ -573,7 +613,7 @@ public sealed class TreeListView : Border, IDisposable
 		try
 		{
 			ShowPreview(request.Label);
-			effect = await _startDrag(_canvas, pressSource, request).ConfigureAwait(true);
+			effect = await _startDrag(canvas, pressSource, request).ConfigureAwait(true);
 		}
 		catch (Exception exception)
 		{
@@ -609,7 +649,9 @@ public sealed class TreeListView : Border, IDisposable
 		int row = _pressedRow;
 
 		_pressedRow = -1;
-		TreeListSeam.ReleasePointer(_canvas, _pressSource);
+
+		if (_canvas is not null)
+			TreeListSeam.ReleasePointer(_canvas, _pressSource);
 
 		if (_coordinator is not null)
 			_coordinator.HandleRelease(row, input.Modifiers);
@@ -643,7 +685,7 @@ public sealed class TreeListView : Border, IDisposable
 			modifiers: input.Modifiers,
 			allowedEffects: input.AllowedEffects,
 			pointerY: input.Y,
-			viewportHeight: TreeListSeam.GetHeight(_canvas)
+			viewportHeight: _canvas is null ? 0.0 : TreeListSeam.GetHeight(_canvas)
 		);
 
 		Refresh();
@@ -692,12 +734,15 @@ public sealed class TreeListView : Border, IDisposable
 		if (row < 0)
 			return TreeListHit.None;
 
-		double fraction = ((y + _offset) % _rowHeight) / _rowHeight;
+		double rowHeight = RowHeight;
+		double indentWidth = IndentWidth;
+
+		double fraction = ((y + _offset) % rowHeight) / rowHeight;
 		TreeListRow info = _controller.GetRows(row, 1)[0];
-		TreeListRowVisual? visual = _visuals.Find(candidate => candidate.RowIndex == row);
+		TreeListRowElement? visual = _visuals.Find(candidate => candidate.RowIndex == row);
 
 		// The level is the indent column the pointer is in, so a pointer left of the row's own label asks for a shallower drop.
-		int level = _indentWidth > 0.0 ? Math.Max(0, (int)(x / _indentWidth)) : -1;
+		int level = indentWidth > 0.0 ? Math.Max(0, (int)(x / indentWidth)) : -1;
 
 		return new TreeListHit(RowIndex: row, YFraction: fraction, XOffset: x, SegmentIndex: visual?.GetSegmentAt(x, info, CurrentLayout()) ?? -1, PointerLevel: level);
 	}

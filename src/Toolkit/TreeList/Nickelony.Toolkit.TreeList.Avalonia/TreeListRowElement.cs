@@ -1,36 +1,101 @@
+using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Nickelony.Toolkit.Theming.Avalonia;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 
-/// <summary>The element of one row of the list, which assistive technology reads as a tree item.</summary>
-/// <remarks>
-/// The list reuses a few of these for whichever rows are on screen, so the element holds the row it shows now and its peer reads the row when asked.
-/// </remarks>
-internal sealed class TreeListRowElement : Border
+public sealed partial class TreeListRowElement : TemplatedControl
 {
+	/// <summary>Identifies the <see cref="IsSelected"/> styled property.</summary>
+	public static readonly StyledProperty<bool> IsSelectedProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsSelected));
+
+	/// <summary>Identifies the <see cref="IsActive"/> styled property.</summary>
+	public static readonly StyledProperty<bool> IsActiveProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsActive));
+
+	/// <summary>Identifies the <see cref="IsCurrent"/> styled property.</summary>
+	public static readonly StyledProperty<bool> IsCurrentProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsCurrent));
+
+	/// <summary>Identifies the <see cref="IsMuted"/> styled property.</summary>
+	public static readonly StyledProperty<bool> IsMutedProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsMuted));
+
+	/// <summary>Identifies the <see cref="IsReadOnly"/> styled property.</summary>
+	public static readonly StyledProperty<bool> IsReadOnlyProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsReadOnly));
+
+	static TreeListRowElement()
+	{
+		IsSelectedProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":selected", row.IsSelected));
+		IsActiveProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":active", row.IsActive));
+		IsCurrentProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":current", row.IsCurrent));
+		IsMutedProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":muted", row.IsMuted));
+		IsReadOnlyProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":read-only", row.IsReadOnly));
+	}
+
 	internal TreeListRowElement(TreeListView view) => View = view;
 
-	/// <summary>The list that the row belongs to.</summary>
-	internal TreeListView View { get; }
-
-	/// <summary>The row the element shows, or <see langword="null"/> while the element is unused.</summary>
-	internal TreeListRow? Row { get; private set; }
-
-	/// <summary>The rows that nest under this row and the row this row nests under, which assistive technology reads as the level.</summary>
-	internal TreeListRowPlacement Placement { get; } = new();
-
-	/// <summary>Binds the element to a row and tells assistive technology what changed.</summary>
-	/// <param name="row">The row, or <see langword="null"/> when the element goes unused.</param>
-	/// <param name="listHasFocus">Whether the keyboard focus is in the list; the toolkit keeps the focus on the list, so it is not used here.</param>
-	internal void SetRow(TreeListRow? row, bool listHasFocus)
+	/// <summary>Whether the row is selected; the list sets it.</summary>
+	public bool IsSelected
 	{
-		TreeListRow? previous = Row;
-		Row = row;
+		get => GetValue(IsSelectedProperty);
+		private set => SetValue(IsSelectedProperty, value);
+	}
 
+	/// <summary>Whether the list has the keyboard focus, which tells a selection that is in use from one that rests; the list sets it.</summary>
+	public bool IsActive
+	{
+		get => GetValue(IsActiveProperty);
+		private set => SetValue(IsActiveProperty, value);
+	}
+
+	/// <summary>Whether the row is the focused one of the list, which the keyboard acts on; the list sets it.</summary>
+	public bool IsCurrent
+	{
+		get => GetValue(IsCurrentProperty);
+		private set => SetValue(IsCurrentProperty, value);
+	}
+
+	/// <summary>Whether the row is no item but a loading row or a message; the list sets it.</summary>
+	public bool IsMuted
+	{
+		get => GetValue(IsMutedProperty);
+		private set => SetValue(IsMutedProperty, value);
+	}
+
+	/// <summary>Whether the item of the row is read-only; the list sets it.</summary>
+	public bool IsReadOnly
+	{
+		get => GetValue(IsReadOnlyProperty);
+		private set => SetValue(IsReadOnlyProperty, value);
+	}
+
+	/// <inheritdoc/>
+	protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+	{
+		base.OnApplyTemplate(e);
+
+		AttachParts(
+			indent: e.NameScope.Find<Border>(IndentPartName),
+			expander: e.NameScope.Find<TextBlock>(ExpanderPartName),
+			icon: e.NameScope.Find<TextBlock>(IconPartName),
+			label: e.NameScope.Find<StackPanel>(LabelPartName)
+		);
+	}
+
+	/// <inheritdoc/>
+	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnAttachedToVisualTree(e);
+		MissingTemplateReporter.ReportIfMissing(this, TreeListResourceKeys.ThemeUri);
+	}
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new TreeListRowAutomationPeer(this);
+
+	// The toolkit keeps the keyboard focus on the list, so the focus of a row is not announced here.
+	private void NotifyRowChanged(TreeListRow? previous, TreeListRow? row, bool listHasFocus)
+	{
 		if (ControlAutomationPeer.FromElement(this) is TreeListRowAutomationPeer peer)
 			peer.NotifyRowChanged(previous, row);
 	}
-
-	protected override AutomationPeer OnCreateAutomationPeer() => new TreeListRowAutomationPeer(this);
 }

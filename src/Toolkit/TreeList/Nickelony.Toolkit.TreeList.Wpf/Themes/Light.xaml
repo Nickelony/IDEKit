@@ -1,0 +1,26 @@
+<!-- Every key of the package with its Light value. A section heads each control. -->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.Toolkit.TreeList.Wpf"
+>
+	<!-- TreeListView -->
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewBackground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewBorderBrush}" Color="Transparent" />
+	<Thickness x:Key="{x:Static local:TreeListResourceKeys.TreeListViewBorderThickness}">0</Thickness>
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditBackground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrush}" Color="#005A9E" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}" Color="#C42B1C" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushWarning}" Color="#9D5D00" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundError}" Color="#C42B1C" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundWarning}" Color="#9D5D00" />
+
+	<!-- TreeListRowElement -->
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementSecondaryForeground}" Color="#767676" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelected}" Color="#0078D4" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive}" Color="#E0E0E0" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBorderBrushCurrent}" Color="#005A9E" />
+</ResourceDictionary>

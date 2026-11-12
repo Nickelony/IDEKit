@@ -1,37 +1,103 @@
+using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
-/// <summary>The element of one row of the list, which assistive technology reads as a tree item.</summary>
-/// <remarks>
-/// The list reuses a few of these for whichever rows are on screen, so the element holds the row it shows now and its peer reads the row when asked.
-/// </remarks>
-internal sealed class TreeListRowElement : Border
+public sealed partial class TreeListRowElement : Control
 {
+	private static readonly DependencyPropertyKey s_isSelectedKey = RegisterState(nameof(IsSelected));
+	private static readonly DependencyPropertyKey s_isActiveKey = RegisterState(nameof(IsActive));
+	private static readonly DependencyPropertyKey s_isCurrentKey = RegisterState(nameof(IsCurrent));
+	private static readonly DependencyPropertyKey s_isMutedKey = RegisterState(nameof(IsMuted));
+	private static readonly DependencyPropertyKey s_isReadOnlyKey = RegisterState(nameof(IsReadOnly));
+
+	/// <summary>Identifies the <see cref="IsSelected"/> dependency property.</summary>
+	public static readonly DependencyProperty IsSelectedProperty = s_isSelectedKey.DependencyProperty;
+
+	/// <summary>Identifies the <see cref="IsActive"/> dependency property.</summary>
+	public static readonly DependencyProperty IsActiveProperty = s_isActiveKey.DependencyProperty;
+
+	/// <summary>Identifies the <see cref="IsCurrent"/> dependency property.</summary>
+	public static readonly DependencyProperty IsCurrentProperty = s_isCurrentKey.DependencyProperty;
+
+	/// <summary>Identifies the <see cref="IsMuted"/> dependency property.</summary>
+	public static readonly DependencyProperty IsMutedProperty = s_isMutedKey.DependencyProperty;
+
+	/// <summary>Identifies the <see cref="IsReadOnly"/> dependency property.</summary>
+	public static readonly DependencyProperty IsReadOnlyProperty = s_isReadOnlyKey.DependencyProperty;
+
 	private bool _isFocusAnnounced;
+
+	static TreeListRowElement() =>
+		DefaultStyleKeyProperty.OverrideMetadata(typeof(TreeListRowElement), new FrameworkPropertyMetadata(typeof(TreeListRowElement)));
 
 	internal TreeListRowElement(TreeListView view) => View = view;
 
-	/// <summary>The list that the row belongs to.</summary>
-	internal TreeListView View { get; }
-
-	/// <summary>The row the element shows, or <see langword="null"/> while the element is unused.</summary>
-	internal TreeListRow? Row { get; private set; }
-
-	/// <summary>The rows that nest under this row and the row this row nests under, which assistive technology reads as the level.</summary>
-	internal TreeListRowPlacement Placement { get; } = new();
-
-	/// <summary>Binds the element to a row and tells assistive technology what changed.</summary>
-	/// <param name="row">The row, or <see langword="null"/> when the element goes unused.</param>
-	/// <param name="listHasFocus">
-	/// Whether the keyboard focus is in the list, so the focused row is the focused element for assistive technology.
-	/// </param>
-	internal void SetRow(TreeListRow? row, bool listHasFocus)
+	/// <summary>Whether the row is selected; the list sets it.</summary>
+	public bool IsSelected
 	{
-		TreeListRow? previous = Row;
-		Row = row;
+		get => (bool)GetValue(IsSelectedProperty);
+		private set => SetValue(s_isSelectedKey, value);
+	}
 
+	/// <summary>Whether the list has the keyboard focus, which tells a selection that is in use from one that rests; the list sets it.</summary>
+	public bool IsActive
+	{
+		get => (bool)GetValue(IsActiveProperty);
+		private set => SetValue(s_isActiveKey, value);
+	}
+
+	/// <summary>Whether the row is the focused one of the list, which the keyboard acts on; the list sets it.</summary>
+	public bool IsCurrent
+	{
+		get => (bool)GetValue(IsCurrentProperty);
+		private set => SetValue(s_isCurrentKey, value);
+	}
+
+	/// <summary>Whether the row is no item but a loading row or a message; the list sets it.</summary>
+	public bool IsMuted
+	{
+		get => (bool)GetValue(IsMutedProperty);
+		private set => SetValue(s_isMutedKey, value);
+	}
+
+	/// <summary>Whether the item of the row is read-only; the list sets it.</summary>
+	public bool IsReadOnly
+	{
+		get => (bool)GetValue(IsReadOnlyProperty);
+		private set => SetValue(s_isReadOnlyKey, value);
+	}
+
+	/// <inheritdoc/>
+	public override void OnApplyTemplate()
+	{
+		base.OnApplyTemplate();
+
+		AttachParts(
+			indent: GetTemplateChild(IndentPartName) as Border,
+			expander: GetTemplateChild(ExpanderPartName) as TextBlock,
+			icon: GetTemplateChild(IconPartName) as TextBlock,
+			label: GetTemplateChild(LabelPartName) as StackPanel
+		);
+	}
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new TreeListRowAutomationPeer(this);
+
+	private static DependencyPropertyKey RegisterState(string name)
+	{
+		return DependencyProperty.RegisterReadOnly(
+			name,
+			propertyType: typeof(bool),
+			ownerType: typeof(TreeListRowElement),
+			typeMetadata: new FrameworkPropertyMetadata(false)
+		);
+	}
+
+	// The focused row is the focused element for assistive technology while the list has the keyboard focus.
+	private void NotifyRowChanged(TreeListRow? previous, TreeListRow? row, bool listHasFocus)
+	{
 		bool isFocused = row is { IsFocused: true } && listHasFocus;
 
 		if (UIElementAutomationPeer.FromElement(this) is TreeListRowAutomationPeer peer)
@@ -44,6 +110,4 @@ internal sealed class TreeListRowElement : Border
 
 		_isFocusAnnounced = isFocused;
 	}
-
-	protected override AutomationPeer OnCreateAutomationPeer() => new TreeListRowAutomationPeer(this);
 }

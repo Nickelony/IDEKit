@@ -210,14 +210,19 @@ empty space means the root. A drag inside the tree moves, files from the system 
 ## Windows
 
 `Nickelony.Toolkit.TreeList.Wpf` and `Nickelony.Toolkit.TreeList.Avalonia` show a controller as a `TreeListView` from one
-shared source, so both answer the same way. The view is a `Border` that a host places like any element.
+shared source, so both answer the same way. The view is a lookless control that a host places like any element.
 
 - **The view draws only its viewport.** A few row elements are reused for whichever rows are on screen, every row has the
   same height, and a list of a million rows realizes as many elements as a list of a hundred.
 - **Icons are text.** `IconGlyphs` maps the icon key of a row to the string that the view draws, such as an emoji or a
   glyph of an icon font.
-- **The brushes are a theme.** `TreeListTheme.Light` and `TreeListTheme.Dark` are complete, and a host that follows its
-  application builds its own with a `with` expression.
+- **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless controls, and the package ships their
+  Light, Dark and high-contrast themes. The [theming guide](ThemingGuide.md) says what a host includes, how it selects a
+  variant and how it overrides a key of `TreeListResourceKeys`. `RowHeight` and `IndentWidth` are properties of the view,
+  and a host restyles the rows with a style or a template of `TreeListRowElement`.
+- **The drop indicator and the drag preview read `TreeListTheme`.** `TreeListTheme.Light` and `TreeListTheme.Dark` hold the
+  brushes of the drop line, the drop highlight, the text beside the pointer and the preview, and a host that follows its
+  application builds its own with a `with` expression and assigns it to `ViewTheme`.
 - **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,
   Escape cancels, and losing the focus commits or cancels. An issue shows below the box in the color of its severity.
 - **Assistive technology reads the list as a tree.** The rows on screen are tree items with their name, selection and
