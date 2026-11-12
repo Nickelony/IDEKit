@@ -255,6 +255,7 @@ names the package a common host references. Each package name links to its folde
 | **Operations** (UI-framework-neutral) | [`Nickelony.Toolkit.Operations`](src/Toolkit/Nickelony.Toolkit.Operations/) | A tracker for the long operations an application runs: a handle with a title, a progress value and a cancel request, a snapshot of the running operations, and a change event marshaled to the UI thread, which the command runner can feed. |
 | **Single instance** (UI-framework-neutral) | [`Nickelony.Toolkit.SingleInstance`](src/Toolkit/Nickelony.Toolkit.SingleInstance/), [`Nickelony.Toolkit.UserPipes`](src/Toolkit/Nickelony.Toolkit.UserPipes/) | A gate that lets the first instance of a desktop application own its name and lets a later instance hand its command line to the owner on Windows, Linux and macOS, and the per-user named pipes that it and the agent bridge are built on. |
 | **Shell integration** (no editor) | [`Nickelony.Toolkit.FileAssociation`](src/Toolkit/Nickelony.Toolkit.FileAssociation/), [`Nickelony.Toolkit.Icons`](src/Toolkit/Nickelony.Toolkit.Icons/) | The association of a file extension with an application for the current user on Windows and Linux, with the `Info.plist` entries that macOS declares at build time instead, and the icons of an application on Windows, macOS and Linux, written from one image on any host, with the icon that the operating system shows for a file. |
+| **Theming** (Avalonia) | [`Nickelony.Toolkit.Theming.Avalonia`](src/Toolkit/Theming/Nickelony.Toolkit.Theming.Avalonia/) | What the lookless controls of the Toolkit share in Avalonia: the warning that names the theme to include when a control has no template, and the HighContrast theme variant that follows the contrast preference of the platform. |
 | **Settings** (UI-framework-neutral) | [`Nickelony.Toolkit.Settings`](src/Toolkit/Settings/Nickelony.Toolkit.Settings/), [`Nickelony.Toolkit.Settings.KeyBindings`](src/Toolkit/Settings/Nickelony.Toolkit.Settings.KeyBindings/), [`Nickelony.Toolkit.Settings.QuickPick`](src/Toolkit/Settings/Nickelony.Toolkit.Settings.QuickPick/) | A JSON settings file with defaults, a normalize step, an atomic save and a reload event, which never overwrites a file it cannot read, and the stores that keep the key-binding overrides and the quick-pick recent items in such a file. |
 | **UI-thread dispatch** (no editor) | [`Nickelony.Toolkit.AsyncCoordination.Wpf`](src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Wpf/), [`Nickelony.Toolkit.AsyncCoordination.Avalonia`](src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Avalonia/) | WPF and Avalonia adapters of the UI-dispatcher contract of `Nickelony.Toolkit.AsyncCoordination`, so the command runner and the other packages that take one marshal to the UI thread of an application with no code editor. |
 
@@ -369,6 +370,9 @@ Toolkit message box packages:
   Toolkit.MessageBox                    no references
   Toolkit.MessageBox.Wpf                -> Toolkit.MessageBox (WPF)
   Toolkit.MessageBox.Avalonia           -> Toolkit.MessageBox, Avalonia
+
+Toolkit theming package:
+  Toolkit.Theming.Avalonia              -> Avalonia
 
 Toolkit spaced panel package:
   Toolkit.SpacedPanels.Wpf              no references (WPF)

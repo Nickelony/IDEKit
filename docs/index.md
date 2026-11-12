@@ -52,6 +52,8 @@ command and a runnable example.
   read the [text diff guide](TextDiffGuide.md).
 - To ask one question with a message box in WPF or Avalonia, with the same answers in both, read the
   [message box guide](MessageBoxGuide.md).
+- To include the theme of a lookless control, select Light, Dark or high contrast, and override a few keys, read the
+  [theming guide](ThemingGuide.md).
 - To space the rows, columns and children of a WPF layout the way Avalonia 12 does, read the
   [spaced panels guide](SpacedPanelsGuide.md).
 - To show a tree or a list of any items with selection, inline rename and drag and drop between trees, read the

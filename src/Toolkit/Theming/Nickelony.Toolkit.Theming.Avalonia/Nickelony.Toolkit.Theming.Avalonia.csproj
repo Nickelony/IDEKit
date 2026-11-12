@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Avalonia is cross-platform, so this adapter targets net8.0 (not net8.0-windows). -->
+		<TargetFramework>net8.0</TargetFramework>
+		<Description>Avalonia theming support for the lookless controls of Nickelony.Toolkit: the warning a control logs when the host did not include its theme, and the HighContrast theme variant that follows the contrast preference of the platform.</Description>
+		<PackageTags>avalonia;theming;theme-variant;high-contrast;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Avalonia</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Theming.Avalonia.Tests" />
+	</ItemGroup>
+</Project>

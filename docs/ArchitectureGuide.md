@@ -363,6 +363,10 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   framework. The `MessageBoxWindowOptions` of `Nickelony.Toolkit.MessageBox.Wpf` and `Nickelony.Toolkit.MessageBox.Avalonia`
   is one source that both compile, because its sizes, brushes and alignments are toolkit types, and so is the shared half of
   `MessageBoxWindow`, so both windows answer by the same roles and read the same options.
+- The warning that a lookless Avalonia control logs when its theme is not included, and the HighContrast theme variant, are
+  in `Nickelony.Toolkit.Theming.Avalonia`. It is a `Toolkit` leaf because the controls of the `Toolkit` packages and of the
+  editor bindings both need it and a `Toolkit` package references no `CodeKit` package. It ships no theme and no key, since
+  a key has one home, the package of its owner type.
 - The spacing panels of `Nickelony.Toolkit.SpacedPanels.Wpf` reference no other package and have no Avalonia counterpart,
   because Avalonia 12 spaces its grid, stack, dock, uniform and wrap panels natively with the same property names.
 - The rows, the selection, the keyboard, the inline edit, the drag-and-drop decisions and the undo history of a tree or a list

@@ -1,0 +1,6 @@
+#nullable enable
+Nickelony.Toolkit.Theming.Avalonia.MissingTemplateReporter
+Nickelony.Toolkit.Theming.Avalonia.ThemeVariantResolver
+static Nickelony.Toolkit.Theming.Avalonia.MissingTemplateReporter.ReportIfMissing(Avalonia.Controls.Primitives.TemplatedControl! control, System.Uri! includeUri) -> void
+static Nickelony.Toolkit.Theming.Avalonia.ThemeVariantResolver.HighContrast.get -> Avalonia.Styling.ThemeVariant!
+static Nickelony.Toolkit.Theming.Avalonia.ThemeVariantResolver.Resolve(Avalonia.Styling.ThemeVariant! requested, Avalonia.Platform.IPlatformSettings? platformSettings) -> Avalonia.Styling.ThemeVariant!

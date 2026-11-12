@@ -101,6 +101,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.TreeList", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.TreeList.{Engine}", ["Toolkit.TreeList"]),
 		("Toolkit.TreeList.Files", ["Toolkit.TreeList", "Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.LocalPaths"]),
+		("Toolkit.Theming.Avalonia", []),
 		("Toolkit.MessageBox", []),
 		("Toolkit.MessageBox.{Engine}", ["Toolkit.MessageBox"]),
 		("Toolkit.SpacedPanels.Wpf", []),

@@ -1,0 +1,67 @@
+# Theming guide
+
+A lookless control keeps its behavior in code and its look in a theme, so a host changes one key, one property or the
+whole template without touching the control. This guide owns what a host includes, how it selects Light, Dark and
+high contrast, and how it overrides a few keys. [The design note](LooklessControlsDesign.md) gives the reasons.
+
+## What a package ships
+
+Each package that holds a lookless control ships its theme beside its controls and declares a static
+`{Package}ResourceKeys` class. Its properties are the keys, named exactly as the key string and typed
+`ComponentResourceKey` in WPF and `string` in Avalonia, and its `Uri` properties name the theme files, so a host spells
+no `pack://` or `avares://` address. `Keys` below stands for the key holder of a package.
+
+## Include a theme
+
+A WPF assembly that declares `ThemeInfo` styles its controls from `Themes/Generic.xaml`, so a WPF host includes nothing
+for Light. An Avalonia assembly loads nothing by itself, so an Avalonia host includes the theme of each package once:
+
+```csharp
+// Avalonia: one include for each package.
+Uri theme = Keys.ThemeUri;
+Styles.Add(new StyleInclude(theme) { Source = theme });
+
+// WPF: nothing for Light. For Dark, merge the Dark file into the application resources.
+Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = Keys.DarkThemeUri });
+```
+
+An Avalonia control whose theme is missing draws nothing. It logs one warning for its type through the Avalonia
+logger, under the control area, and the message names the address to include. A lookless control of the host's own
+does the same by calling `MissingTemplateReporter.ReportIfMissing(this, includeUri)` in `OnAttachedToVisualTree`, after
+the base call.
+
+## Select Light, Dark or high contrast
+
+| Variant | WPF | Avalonia |
+| --- | --- | --- |
+| Light | The default; `Themes/Light.xaml` is merged by `Generic.xaml`. | `RequestedThemeVariant` is `Light`. |
+| Dark | Merge `Themes/Dark.xaml` into the application resources; replace it with `Light.xaml`, or remove it, to go back. | `RequestedThemeVariant` is `Dark`. |
+| High contrast | WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. The host writes no code. | `ThemeVariantResolver.Resolve(requested, application.PlatformSettings)` returns the `HighContrast` variant while the platform asks for high contrast. |
+
+- **A merged `Dark.xaml` outranks the themed dictionary.** A WPF host merges no variant while
+  `SystemParameters.HighContrast` is set, so the system colors reach the controls.
+- **The `HighContrast` variant inherits Dark.** An entry of an Avalonia theme dictionary that lacks a key falls back to
+  the `Dark` entry.
+- **Fluent has no high-contrast variant.** The host assigns the resolved variant to `RequestedThemeVariant`, and does so
+  again when `PlatformSettings.ColorValuesChanged` is raised.
+
+## Change a few keys
+
+| Level | WPF | Avalonia | Reaches |
+| --- | --- | --- | --- |
+| One key, every variant | `Application.Current.Resources[Keys.Key] = brush` | `Application.Current.Resources[Keys.Key] = brush` | Every control of the application |
+| One key, one variant | The key in a dictionary of the host's own, merged after ours | The key in the host's `Dark` entry of `ThemeDictionaries` | That variant |
+| One subtree | The key in the `Resources` of an ancestor | The key in the `Resources` of an ancestor, or a `ThemeVariantScope` | The controls below it |
+| One property | A `Style` for the control type | A `Style` that selects the control type | The controls the selector matches |
+| One control | A local value, or a `Template` | A local value, or `Theme` | That control |
+
+A host retemplates only when it needs another structure: WPF sets `Template` and Avalonia sets `Theme` to a
+`ControlTheme` that declares its own template. A template that lacks a part leaves the behavior of that part off and
+never throws.
+
+## What stays out
+
+- A package ships no fallback theme for a missing Avalonia include, because a theme loaded into a control's own
+  resources would outrank the overrides of the host.
+- The theme files are not shared between engines. Triggers, selectors and key forms differ, so each engine writes its
+  own.

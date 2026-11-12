@@ -303,6 +303,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Theming.Avalonia: MissingTemplateReporter",
+			"scenario: An Avalonia host that builds a lookless control of its own reports a missing theme include with the warning of the Toolkit controls (ThemingGuide)."
+		),
+
+		(
+			"Toolkit.Theming.Avalonia: ThemeVariantResolver",
+			"scenario: An Avalonia host selects the HighContrast variant while the platform asks for high contrast (ThemingGuide)."
+		),
+
+		(
 			"Toolkit.Operations: OperationState",
 			"scenario: A progress surface of a host tells a running operation from one that completed, failed or was canceled (OperationsGuide)."
 		),
