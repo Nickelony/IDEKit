@@ -48,10 +48,10 @@ public sealed class CompletionItemAdapterHooks
 	/// </remarks>
 	public Func<ITextSnapshot, int, CompletionInsertion, CompletionInsertion>? AdjustInsertion { get; init; }
 
-	/// <summary>The expander of the snippet text of an item whose format is a snippet, or <see langword="null"/> for the LSP dialect.</summary>
+	/// <summary>The hook that expands the snippet text of an item whose format is a snippet, or <see langword="null"/> for the LSP dialect.</summary>
 	/// <remarks>
-	/// A host whose items use another placeholder syntax supplies its own expander, and the commit then inserts the text and the placeholders
-	/// that expander returns.
+	/// A host whose items use another placeholder syntax supplies its own function, and the commit then inserts the text and the placeholders
+	/// that it returns. A function that implements <see cref="ISnippetExpander"/> passes its <see cref="ISnippetExpander.Expand"/> method.
 	/// </remarks>
-	public ISnippetExpander? SnippetExpander { get; init; }
+	public Func<string, SnippetExpansion>? ExpandSnippet { get; init; }
 }

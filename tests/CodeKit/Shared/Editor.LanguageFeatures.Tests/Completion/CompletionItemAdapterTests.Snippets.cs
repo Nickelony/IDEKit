@@ -328,13 +328,13 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
-	public void Complete_SnippetExpanderHook_InsertsWhatTheHostExpanderReturns()
+	public void Complete_ExpandSnippetHook_InsertsWhatTheHostFunctionReturns()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("re");
 
 		var data = new CompletionItemAdapter(
 			new CompletionItem("rep") { InsertText = "rep<name>", InsertTextFormat = CompletionInsertTextFormat.Snippet },
-			new CompletionItemAdapterHooks { SnippetExpander = new AngleBracketExpander() }
+			new CompletionItemAdapterHooks { ExpandSnippet = new AngleBracketExpander().Expand }
 		);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);

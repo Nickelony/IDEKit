@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 #if AVALONIAEDIT
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -194,7 +195,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 			new CompletionCommitRequest(
 				textArea,
 				completionSegment,
-				Insertion: CompletionInsertionResolver.Resolve(Item, _hooks?.SnippetExpander),
+				Insertion: CompletionInsertionResolver.Resolve(Item, _hooks?.ExpandSnippet is { } expand ? new HookSnippetExpander(expand) : null),
 				AdditionalTextEdits: Item.AdditionalTextEdits,
 				PrimaryEdit: Item.TextEdit,
 				InsertTextMode: Item.InsertTextMode ?? CompletionInsertTextMode.AdjustIndentation,
@@ -242,5 +243,11 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		}
 
 		return data;
+	}
+
+	// The commit path resolves a snippet through the interface, so the hook function is wrapped once per commit.
+	private sealed class HookSnippetExpander(Func<string, SnippetExpansion> expand) : ISnippetExpander
+	{
+		public SnippetExpansion Expand(string snippet) => expand(snippet);
 	}
 }

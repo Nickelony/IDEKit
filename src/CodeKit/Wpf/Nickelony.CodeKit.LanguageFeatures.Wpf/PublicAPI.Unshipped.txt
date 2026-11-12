@@ -79,8 +79,8 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.Can
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.CompletionItemAdapterHooks() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.ImageFor.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!, System.Windows.Media.ImageSource?>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.ImageFor.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.SnippetExpander.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.ISnippetExpander?
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.SnippetExpander.init -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.ExpandSnippet.get -> System.Func<string!, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion>?
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.ExpandSnippet.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup.Close() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup.Closed -> System.EventHandler?
