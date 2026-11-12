@@ -265,6 +265,15 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_DefaultOptions_AdvertisePrepareRenameWithTheDefaultBehaviorAnswer()
+	{
+		JsonElement rename = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("textDocument").GetProperty("rename");
+
+		Assert.IsTrue(rename.GetProperty("prepareSupport").GetBoolean());
+		Assert.AreEqual(1, rename.GetProperty("prepareSupportDefaultBehavior").GetInt32());
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_PinTheSharedSemanticTokenLegend()
 	{
 		JsonElement semanticTokens = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("textDocument").GetProperty("semanticTokens");

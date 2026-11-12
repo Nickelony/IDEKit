@@ -212,7 +212,14 @@ public static class LanguageServerClientCapabilitiesBuilder
 				},
 			},
 
-			["rename"] = new JsonObject { ["dynamicRegistration"] = false, ["prepareSupport"] = true },
+			// The provider reads the default-behavior answer of prepareRename, which a server sends only to a client that asks for it by the
+			// value 1 of the prepareSupportDefaultBehavior enumeration (Identifier).
+			["rename"] = new JsonObject
+			{
+				["dynamicRegistration"] = false,
+				["prepareSupport"] = true,
+				["prepareSupportDefaultBehavior"] = 1,
+			},
 			["formatting"] = new JsonObject { ["dynamicRegistration"] = false },
 			["rangeFormatting"] = new JsonObject { ["dynamicRegistration"] = false },
 			["onTypeFormatting"] = new JsonObject { ["dynamicRegistration"] = false },
