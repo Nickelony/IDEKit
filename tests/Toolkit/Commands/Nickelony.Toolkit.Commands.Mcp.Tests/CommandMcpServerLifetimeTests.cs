@@ -388,7 +388,7 @@ public sealed class CommandMcpServerLifetimeTests
 
 		int entriesAtReturn = logger.Entries.Count;
 
-		// The accept loop had accepted this connection just before it saw the canceled token.
+		// The accept loop accepted this connection before it saw the canceled token.
 		await using NamedPipeServerStream late = UserPipe.CreateServer(CommandMcpPipe.PipeName(McpTestHost.UniqueName()), isFirstInstance: true);
 
 		Assert.IsFalse(server.TryStartSession(late));
