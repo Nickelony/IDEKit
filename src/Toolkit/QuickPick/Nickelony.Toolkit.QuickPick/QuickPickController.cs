@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <remarks>
 /// <para>
 /// The controller presents nothing itself. A presenter, or a host window, reads <see cref="State"/> when <see cref="Changed"/> is raised
-/// and calls <see cref="SetText"/>, <see cref="MoveActive"/>, <see cref="SetActiveRow"/>, <see cref="AcceptAsync()"/> and <see cref="Dismiss"/>
+/// and calls <see cref="SetText"/>, <see cref="MoveActive"/>, <see cref="SetActiveRow"/>, <see cref="AcceptAsync"/> and <see cref="Dismiss"/>
 /// for the user's input. The controller belongs to the thread that created it, its dispatcher thread: it starts the queries, calls the providers
 /// and publishes its state there, and the continuation of a query returns there through the synchronization context of that thread.
 /// Only <see cref="Dispose"/> may run on another thread, and it hands the teardown to the dispatcher thread.
@@ -25,7 +25,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <para>
 /// The first selectable row is active after each answer, except that a <see cref="Refresh"/> keeps the item that is active when the answer arrives.
 /// The active item is previewed through its provider; a session that ends without an accept, a change of mode, and an answer without an active
-/// item cancel the preview. <see cref="AcceptAsync()"/> records the item as recently used, then calls the provider. The accepts of the providers run
+/// item cancel the preview. <see cref="AcceptAsync"/> records the item as recently used, then calls the provider. The accepts of the providers run
 /// one after another.
 /// </para>
 /// <para>
@@ -298,6 +298,9 @@ public sealed class QuickPickController : IDisposable
 	}
 
 	/// <summary>Accepts the active item: it waits for the answer to the typed text, closes the session, and calls the provider.</summary>
+	/// <param name="opensToSide">
+	/// The value of <see cref="QuickPickAcceptRequest.OpensToSide"/> that the provider reads, which asks it to open the item beside the current view.
+	/// </param>
 	/// <returns>
 	/// A task that completes after the provider's accept ended, and reports <see langword="true"/>
 	/// when an item was accepted. It reports <see langword="false"/> when no session is open, another call is already accepting, no item is active,
@@ -309,15 +312,7 @@ public sealed class QuickPickController : IDisposable
 	/// A session accepts at most once, because the session is closed before the provider runs. A call that waited when its session
 	/// ended accepts nothing, even in a session that opened since. The provider's accept starts when the earlier accept of any session completed.
 	/// </remarks>
-	public Task<bool> AcceptAsync() => AcceptAsync(opensToSide: false);
-
-	/// <summary>
-	/// Accepts the active item as <see cref="AcceptAsync()"/> does, and tells the provider whether to open it beside the current view.
-	/// </summary>
-	/// <param name="opensToSide">The value of <see cref="QuickPickAcceptRequest.OpensToSide"/> that the provider reads.</param>
-	/// <returns>The task and its result are those of <see cref="AcceptAsync()"/>.</returns>
-	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread; the call throws.</exception>
-	public Task<bool> AcceptAsync(bool opensToSide)
+	public Task<bool> AcceptAsync(bool opensToSide = false)
 	{
 		if (_lifetime.IsDisposed)
 			return Task.FromResult(false);

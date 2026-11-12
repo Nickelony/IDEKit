@@ -232,7 +232,7 @@ thread that created the controller.
 | `SetText(text)` | Changes the text, as typing does. The query starts after `QueryDebounceDelay`. |
 | `MoveActive(delta, wrap)` | Moves the active row over the enabled items, skipping separators. |
 | `SetActiveRow(index)` | Makes an enabled row active, as a click does. |
-| `AcceptAsync()` | Waits for the answer to the typed text, closes the session, then calls the provider. `AcceptAsync(opensToSide: true)` sets `QuickPickAcceptRequest.OpensToSide` for the provider, as Ctrl+Enter or a Ctrl-click does in the window. |
+| `AcceptAsync(opensToSide)` | Waits for the answer to the typed text, closes the session, then calls the provider. `opensToSide: true` sets `QuickPickAcceptRequest.OpensToSide` for the provider, as Ctrl+Enter or a Ctrl-click does in the window. |
 | `Dismiss()` | Ends the session without an accept and cancels the preview. |
 | `Refresh()` | Runs the query again and keeps the item that is active when the answer arrives, unless typed text still waits for its answer. |
 | `RequestRefresh()` | Asks for `Refresh()` from any thread, such as the pool thread that raises `FilesChanged`; the dispatcher thread runs it, and a disposed controller ignores it. |
