@@ -53,6 +53,17 @@ public sealed class UnderlineGeometryOptionsTests
 	}
 
 	[TestMethod]
+	[DataRow(double.Epsilon)]
+	[DataRow(1e-4)]
+	[DataRow(0.4999)]
+	public void SquiggleStep_ShorterThanTheMinimum_Throws(double value) =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => UnderlineGeometryOptions.Default with { SquiggleStep = value });
+
+	[TestMethod]
+	public void SquiggleStep_AtTheMinimum_IsAccepted() =>
+		Assert.AreEqual(UnderlineGeometryOptions.MinSquiggleStep, (UnderlineGeometryOptions.Default with { SquiggleStep = UnderlineGeometryOptions.MinSquiggleStep }).SquiggleStep);
+
+	[TestMethod]
 	[DataRow(-0.1)]
 	[DataRow(double.NaN)]
 	[DataRow(double.NegativeInfinity)]

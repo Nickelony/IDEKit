@@ -286,9 +286,9 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
 - Assigning a pen does not redraw, so invalidate the view after it, for example with `TextView.Redraw()`.
 - `DiagnosticsRenderer.GeometryOptions` sets the shape of the underline of each severity and the layout of a squiggle:
   `ShapeSelector` maps a severity to `UnderlineShapeKind.Squiggle` or `Straight`, and `SquiggleAmplitude`,
-  `SquiggleStep`, `SquiggleInset` and `StraightInset` size them. The defaults draw a squiggle for an error, a warning
-  and an information and a straight line for a hint, and the pens keep the colors and the thickness. Assigning options
-  redraws the layer.
+  `SquiggleStep` (at least `MinSquiggleStep`), `SquiggleInset` and `StraightInset` size them. The defaults
+  draw a squiggle for an error, a warning and an information and a straight line for a hint, and the pens keep
+  the colors and the thickness. Assigning options redraws the layer.
 
 ## Theming the visuals
 

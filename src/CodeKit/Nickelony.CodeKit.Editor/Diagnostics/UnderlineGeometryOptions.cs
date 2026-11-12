@@ -32,12 +32,21 @@ public sealed record UnderlineGeometryOptions
 	}
 
 	/// <summary>The horizontal length of one full wave of a squiggle; defaults to 4.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite and positive.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite or is less than <see cref="MinSquiggleStep"/>.</exception>
+	/// <remarks>
+	/// The renderer adds two points for each step of an underline's width, so a step near zero would build a figure of millions of points.
+	/// </remarks>
 	public double SquiggleStep
 	{
 		get => _squiggleStep;
-		init => _squiggleStep = NumericValidation.FinitePositive(value, nameof(SquiggleStep));
+		init =>
+			_squiggleStep = double.IsFinite(value) && value >= MinSquiggleStep
+				? value
+				: throw new ArgumentOutOfRangeException(nameof(SquiggleStep), value, $"The squiggle step must be finite and at least {MinSquiggleStep}.");
 	}
+
+	/// <summary>The shortest squiggle step the options accept, in device-independent units.</summary>
+	public static double MinSquiggleStep => 0.5;
 
 	/// <summary>The distance the lowest point of a squiggle keeps above the bottom of the line box; defaults to 0.7.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite and non-negative.</exception>

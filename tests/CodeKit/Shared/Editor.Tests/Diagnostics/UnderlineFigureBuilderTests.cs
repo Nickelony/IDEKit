@@ -54,6 +54,20 @@ public sealed class UnderlineFigureBuilderTests
 	}
 
 	[TestMethod]
+	public void BuildSquiggle_AtTheShortestStep_BuildsAFigureWhoseSizeFollowsTheWidth()
+	{
+		var builder = new UnderlineFigureBuilder
+		{
+			Options = UnderlineGeometryOptions.Default with { SquiggleStep = UnderlineGeometryOptions.MinSquiggleStep },
+		};
+
+		IReadOnlyList<Point> figure = builder.BuildSquiggle(new Rect(x: 0.0, y: 0.0, width: 1_000.0, height: 17.0));
+
+		// The start point, then two points for each step of the width.
+		Assert.AreEqual(1 + (2 * (int)(1_000.0 / UnderlineGeometryOptions.MinSquiggleStep)), figure.Count);
+	}
+
+	[TestMethod]
 	public void BuildStraight_Options_SetTheInset()
 	{
 		var builder = new UnderlineFigureBuilder { Options = UnderlineGeometryOptions.Default with { StraightInset = 3.0 } };
