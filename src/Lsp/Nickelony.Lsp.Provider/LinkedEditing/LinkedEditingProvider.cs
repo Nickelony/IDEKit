@@ -24,7 +24,7 @@ internal sealed class LinkedEditingProvider(IDocumentRequestPipeline pipeline) :
 					ServerRequest.Create(
 						LspMethodNames.LinkedEditingRange,
 						new TextDocumentPositionParams(textDocument, position),
-						LanguageServerClientExtensions.RequestLinkedEditingRangesAsync
+						LanguageServerClientExtensions.RequestLinkedEditingRangeAsync
 					),
 
 				parseResponse: static (response, document) => Parse(response, document),

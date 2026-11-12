@@ -25,7 +25,7 @@ public sealed partial class LanguageServerClientTests
 			response => batches.Add([.. response.Symbols.Select(symbol => symbol.Name!)])
 		);
 
-		Task<WorkspaceSymbolResponse?> request = client.RequestWorkspaceSymbolsAsync(
+		Task<WorkspaceSymbolResponse?> request = client.RequestWorkspaceSymbolAsync(
 			new WorkspaceSymbolParams("a", PartialResultToken: "symbols-1"),
 			CancellationToken.None
 		);
@@ -65,7 +65,7 @@ public sealed partial class LanguageServerClientTests
 			response => names.AddRange(response.Symbols.Select(symbol => symbol.Name!))
 		);
 
-		Task<WorkspaceSymbolResponse?> request = client.RequestWorkspaceSymbolsAsync(
+		Task<WorkspaceSymbolResponse?> request = client.RequestWorkspaceSymbolAsync(
 			new WorkspaceSymbolParams("a", PartialResultToken: "symbols-2"),
 			CancellationToken.None
 		);

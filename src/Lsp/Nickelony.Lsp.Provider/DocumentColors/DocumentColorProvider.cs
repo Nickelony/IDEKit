@@ -23,7 +23,7 @@ internal sealed class DocumentColorProvider(IDocumentRequestPipeline pipeline) :
 					ServerRequest.Create(
 						LspMethodNames.DocumentColor,
 						new DocumentColorParams(textDocument),
-						LanguageServerClientExtensions.RequestDocumentColorsAsync
+						LanguageServerClientExtensions.RequestDocumentColorAsync
 					),
 
 				parseResponse: static (response, document) => DocumentColorResponseParser.ParseColors(response, document),
@@ -57,7 +57,7 @@ internal sealed class DocumentColorProvider(IDocumentRequestPipeline pipeline) :
 								ProtocolRangeConversion.ToProtocolRange(document.LineMap.GetPositionRange(request.Range))
 							),
 
-							LanguageServerClientExtensions.RequestColorPresentationsAsync
+							LanguageServerClientExtensions.RequestColorPresentationAsync
 						),
 
 					parseResponse: (response, document) => DocumentColorResponseParser.ParsePresentations(response, document, request.Range),

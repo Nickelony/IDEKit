@@ -25,7 +25,7 @@ internal sealed class SelectionRangeProvider(IDocumentRequestPipeline pipeline) 
 						ServerRequest.Create(
 							LspMethodNames.SelectionRange,
 							new SelectionRangeParams(textDocument, [position]),
-							LanguageServerClientExtensions.RequestSelectionRangesAsync
+							LanguageServerClientExtensions.RequestSelectionRangeAsync
 						),
 
 					parseResponse: static (response, document) => Parse(response, document),

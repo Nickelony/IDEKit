@@ -207,7 +207,7 @@ internal sealed class DiagnosticsPullCoordinator
 					Identifier = identifier,
 				},
 
-				LanguageServerClientExtensions.RequestDocumentDiagnosticsAsync
+				LanguageServerClientExtensions.RequestDocumentDiagnosticAsync
 			),
 
 			fallbackValue: null,

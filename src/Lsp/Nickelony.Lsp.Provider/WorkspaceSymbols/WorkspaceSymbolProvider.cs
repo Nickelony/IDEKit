@@ -66,7 +66,7 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 				ServerRequest.Create(
 					LspMethodNames.WorkspaceSymbol,
 					new WorkspaceSymbolParams(request.Query, token),
-					LanguageServerClientExtensions.RequestWorkspaceSymbolsAsync
+					LanguageServerClientExtensions.RequestWorkspaceSymbolAsync
 				),
 
 				cancellationToken

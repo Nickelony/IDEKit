@@ -283,7 +283,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 					ServerRequest.Create(
 						LspMethodNames.SemanticTokensFullDelta,
 						new SemanticTokensDeltaParams(new TextDocumentIdentifier(document.DocumentUri.ToString()), previous.ResultId),
-						LanguageServerClientExtensions.RequestSemanticTokensDeltaAsync
+						LanguageServerClientExtensions.RequestSemanticTokensFullDeltaAsync
 					),
 
 					fallbackValue: null,
@@ -462,7 +462,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 			ServerRequest.Create(
 				LspMethodNames.SemanticTokensFull,
 				new SemanticTokensParams(new TextDocumentIdentifier(document.DocumentUri.ToString())),
-				LanguageServerClientExtensions.RequestSemanticTokensAsync
+				LanguageServerClientExtensions.RequestSemanticTokensFullAsync
 			),
 
 			fallbackValue: null,

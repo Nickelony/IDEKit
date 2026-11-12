@@ -157,7 +157,7 @@ internal sealed class WorkspaceDiagnosticsRunner
 
 		(bool succeeded, WorkspaceDiagnosticReportPayload? response) = await _requestRunner
 			.SendOnceAsync(
-				ServerRequest.Create(LspMethodNames.WorkspaceDiagnostic, parameters, LanguageServerClientExtensions.RequestWorkspaceDiagnosticsAsync),
+				ServerRequest.Create(LspMethodNames.WorkspaceDiagnostic, parameters, LanguageServerClientExtensions.RequestWorkspaceDiagnosticAsync),
 				cancellationToken
 			)
 			.ConfigureAwait(false);

@@ -30,7 +30,7 @@ internal sealed class InlineValueProvider(IDocumentRequestPipeline pipeline) : I
 							)
 						),
 
-						LanguageServerClientExtensions.RequestInlineValuesAsync
+						LanguageServerClientExtensions.RequestInlineValueAsync
 					),
 
 				parseResponse: (response, document) => InlineValueResponseParser.Parse(response, document, request.DocumentText),

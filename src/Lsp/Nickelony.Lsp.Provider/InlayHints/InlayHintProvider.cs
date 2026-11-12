@@ -27,7 +27,7 @@ internal sealed class InlayHintProvider(IDocumentRequestPipeline pipeline, Provi
 					ServerRequest.Create(
 						LspMethodNames.InlayHint,
 						new InlayHintParams(textDocument, ProtocolRangeConversion.ToProtocolRange(document.LineMap.GetPositionRange(request.Range))),
-						LanguageServerClientExtensions.RequestInlayHintsAsync
+						LanguageServerClientExtensions.RequestInlayHintAsync
 					),
 
 				parseResponse: (response, document) =>

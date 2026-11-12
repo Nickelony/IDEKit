@@ -20,7 +20,7 @@ internal sealed class FoldingRangeProvider(IDocumentRequestPipeline pipeline) : 
 					ServerRequest.Create(
 						LspMethodNames.FoldingRange,
 						new FoldingRangeParams(textDocument),
-						LanguageServerClientExtensions.RequestFoldingRangesAsync
+						LanguageServerClientExtensions.RequestFoldingRangeAsync
 					),
 
 				parseResponse: static (response, document) => FoldingRangeResponseParser.Parse(response, document),

@@ -55,7 +55,7 @@ internal sealed class CodeActionProvider(
 							CodeActionContextConversion.ToProtocol(request, lineMap, diagnostics, sourceContent)
 						),
 
-						LanguageServerClientExtensions.RequestCodeActionsAsync
+						LanguageServerClientExtensions.RequestCodeActionAsync
 					);
 				},
 
@@ -219,7 +219,7 @@ internal sealed class CodeActionProvider(
 				ServerRequest.Create(
 					LspMethodNames.ExecuteCommand,
 					new ExecuteCommandParams(command.Name, ToElements(command.Arguments)),
-					LanguageServerClientExtensions.ExecuteCommandAsync
+					LanguageServerClientExtensions.RequestExecuteCommandAsync
 				),
 
 				cancellationToken

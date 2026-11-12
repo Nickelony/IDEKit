@@ -27,7 +27,7 @@ internal sealed class DocumentLinkProvider(IDocumentRequestPipeline pipeline, Pr
 					ServerRequest.Create(
 						LspMethodNames.DocumentLink,
 						new DocumentLinkParams(textDocument),
-						LanguageServerClientExtensions.RequestDocumentLinksAsync
+						LanguageServerClientExtensions.RequestDocumentLinkAsync
 					),
 
 				parseResponse: (response, document) =>

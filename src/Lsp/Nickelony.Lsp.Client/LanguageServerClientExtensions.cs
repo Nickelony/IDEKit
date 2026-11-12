@@ -12,6 +12,11 @@ namespace Nickelony.Lsp.Client;
 /// a result is <see langword="null"/> when the server answered with JSON <c>null</c>.
 /// </para>
 /// <para>
+/// A method that sends a request is named <c>Request{Name}Async</c> for the <see cref="LspMethodNames"/>
+/// constant <c>{Name}</c> it sends, so its number is the specification's: <c>RequestDocumentSymbolAsync</c> sends <c>textDocument/documentSymbol</c>
+/// and <c>RequestReferencesAsync</c> sends <c>textDocument/references</c>. A method that resolves an item is named <c>Resolve{Item}Async</c>.
+/// </para>
+/// <para>
 /// A request that no method here models goes through <see cref="ILanguageServerClient.SendRequestAsync{TResult}"/> directly.
 /// </para>
 /// </remarks>
@@ -57,7 +62,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The code actions, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static Task<CodeActionResponse?> RequestCodeActionsAsync(
+	public static Task<CodeActionResponse?> RequestCodeActionAsync(
 		this ILanguageServerClient client,
 		CodeActionParams parameters,
 		CancellationToken cancellationToken
@@ -91,7 +96,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The result the command returned, which is <see langword="null"/> for a command that returns none.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static Task<JsonElement?> ExecuteCommandAsync(
+	public static Task<JsonElement?> RequestExecuteCommandAsync(
 		this ILanguageServerClient client,
 		ExecuteCommandParams parameters,
 		CancellationToken cancellationToken
@@ -107,7 +112,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The symbols, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static Task<DocumentSymbolResponse?> RequestDocumentSymbolsAsync(
+	public static Task<DocumentSymbolResponse?> RequestDocumentSymbolAsync(
 		this ILanguageServerClient client,
 		DocumentSymbolParams parameters,
 		CancellationToken cancellationToken
@@ -123,7 +128,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The matching symbols, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static Task<WorkspaceSymbolResponse?> RequestWorkspaceSymbolsAsync(
+	public static Task<WorkspaceSymbolResponse?> RequestWorkspaceSymbolAsync(
 		this ILanguageServerClient client,
 		WorkspaceSymbolParams parameters,
 		CancellationToken cancellationToken
@@ -176,7 +181,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The occurrences of the symbol, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<DocumentHighlightPayload>?> RequestDocumentHighlightsAsync(
+	public static async Task<IReadOnlyList<DocumentHighlightPayload>?> RequestDocumentHighlightAsync(
 		this ILanguageServerClient client,
 		TextDocumentPositionParams parameters,
 		CancellationToken cancellationToken
@@ -195,7 +200,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>One chain for each position, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<SelectionRangePayload>?> RequestSelectionRangesAsync(
+	public static async Task<IReadOnlyList<SelectionRangePayload>?> RequestSelectionRangeAsync(
 		this ILanguageServerClient client,
 		SelectionRangeParams parameters,
 		CancellationToken cancellationToken
@@ -214,7 +219,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The links of the document, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<DocumentLinkPayload>?> RequestDocumentLinksAsync(
+	public static async Task<IReadOnlyList<DocumentLinkPayload>?> RequestDocumentLinkAsync(
 		this ILanguageServerClient client,
 		DocumentLinkParams parameters,
 		CancellationToken cancellationToken
@@ -251,7 +256,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The hints of the range, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<InlayHintPayload>?> RequestInlayHintsAsync(
+	public static async Task<IReadOnlyList<InlayHintPayload>?> RequestInlayHintAsync(
 		this ILanguageServerClient client,
 		InlayHintParams parameters,
 		CancellationToken cancellationToken
@@ -267,7 +272,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The values of the range, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<InlineValuePayload>?> RequestInlineValuesAsync(
+	public static async Task<IReadOnlyList<InlineValuePayload>?> RequestInlineValueAsync(
 		this ILanguageServerClient client,
 		InlineValueParams parameters,
 		CancellationToken cancellationToken
@@ -297,7 +302,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The lenses of the document, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<CodeLensPayload>?> RequestCodeLensesAsync(
+	public static async Task<IReadOnlyList<CodeLensPayload>?> RequestCodeLensAsync(
 		this ILanguageServerClient client,
 		CodeLensParams parameters,
 		CancellationToken cancellationToken
@@ -451,7 +456,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The colors of the document, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<ColorInformationPayload>?> RequestDocumentColorsAsync(
+	public static async Task<IReadOnlyList<ColorInformationPayload>?> RequestDocumentColorAsync(
 		this ILanguageServerClient client,
 		DocumentColorParams parameters,
 		CancellationToken cancellationToken
@@ -470,7 +475,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The presentations of the color, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<ColorPresentationPayload>?> RequestColorPresentationsAsync(
+	public static async Task<IReadOnlyList<ColorPresentationPayload>?> RequestColorPresentationAsync(
 		this ILanguageServerClient client,
 		ColorPresentationParams parameters,
 		CancellationToken cancellationToken
@@ -489,7 +494,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The linked ranges, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static Task<LinkedEditingRangesPayload?> RequestLinkedEditingRangesAsync(
+	public static Task<LinkedEditingRangesPayload?> RequestLinkedEditingRangeAsync(
 		this ILanguageServerClient client,
 		TextDocumentPositionParams parameters,
 		CancellationToken cancellationToken
@@ -759,7 +764,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The folding ranges, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<FoldingRangePayload>?> RequestFoldingRangesAsync(
+	public static async Task<IReadOnlyList<FoldingRangePayload>?> RequestFoldingRangeAsync(
 		this ILanguageServerClient client,
 		FoldingRangeParams parameters,
 		CancellationToken cancellationToken
@@ -778,7 +783,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The encoded tokens, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static Task<SemanticTokensResponse?> RequestSemanticTokensAsync(
+	public static Task<SemanticTokensResponse?> RequestSemanticTokensFullAsync(
 		this ILanguageServerClient client,
 		SemanticTokensParams parameters,
 		CancellationToken cancellationToken
@@ -794,7 +799,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The edits or the new tokens, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static Task<SemanticTokensDeltaResponse?> RequestSemanticTokensDeltaAsync(
+	public static Task<SemanticTokensDeltaResponse?> RequestSemanticTokensFullDeltaAsync(
 		this ILanguageServerClient client,
 		SemanticTokensDeltaParams parameters,
 		CancellationToken cancellationToken
@@ -830,7 +835,7 @@ public static class LanguageServerClientExtensions
 	/// A server that streams answers with an empty list and sends its reports to the subscriber of the partial-result token. The request can stay
 	/// open until the server has something to report, so the caller owns its timeout.
 	/// </remarks>
-	public static Task<WorkspaceDiagnosticReportPayload?> RequestWorkspaceDiagnosticsAsync(
+	public static Task<WorkspaceDiagnosticReportPayload?> RequestWorkspaceDiagnosticAsync(
 		this ILanguageServerClient client,
 		WorkspaceDiagnosticParams parameters,
 		CancellationToken cancellationToken
@@ -848,7 +853,7 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The diagnostic report, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static Task<DocumentDiagnosticReportPayload?> RequestDocumentDiagnosticsAsync(
+	public static Task<DocumentDiagnosticReportPayload?> RequestDocumentDiagnosticAsync(
 		this ILanguageServerClient client,
 		DocumentDiagnosticParams parameters,
 		CancellationToken cancellationToken

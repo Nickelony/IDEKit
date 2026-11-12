@@ -27,7 +27,7 @@ internal sealed class DocumentHighlightProvider(IDocumentRequestPipeline pipelin
 						ServerRequest.Create(
 							LspMethodNames.DocumentHighlight,
 							new TextDocumentPositionParams(textDocument, position),
-							LanguageServerClientExtensions.RequestDocumentHighlightsAsync
+							LanguageServerClientExtensions.RequestDocumentHighlightAsync
 						),
 
 					parseResponse: static (response, document) => Parse(response, document),

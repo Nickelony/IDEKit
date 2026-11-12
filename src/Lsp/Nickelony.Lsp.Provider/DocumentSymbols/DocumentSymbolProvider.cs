@@ -23,7 +23,7 @@ internal sealed class DocumentSymbolProvider(IDocumentRequestPipeline pipeline, 
 					ServerRequest.Create(
 						LspMethodNames.DocumentSymbol,
 						new DocumentSymbolParams(textDocument),
-						LanguageServerClientExtensions.RequestDocumentSymbolsAsync
+						LanguageServerClientExtensions.RequestDocumentSymbolAsync
 					),
 
 				parseResponse: (response, document) =>

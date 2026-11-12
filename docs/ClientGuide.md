@@ -328,7 +328,7 @@ hands each value to the handler as `TResult`, and disposing the returned handle 
 ```csharp
 using IDisposable subscription = client.SubscribePartialResults<WorkspaceSymbolResponse>(token, batch => received.Add(batch));
 
-WorkspaceSymbolResponse? response = await client.RequestWorkspaceSymbolsAsync(new WorkspaceSymbolParams(query, token), cancellationToken);
+WorkspaceSymbolResponse? response = await client.RequestWorkspaceSymbolAsync(new WorkspaceSymbolParams(query, token), cancellationToken);
 ```
 
 - **Subscribe before the request goes out**, so no value is missed, and give each request a token of its own. A token
@@ -522,7 +522,9 @@ A malformed protocol payload follows a per-feature tolerance policy:
   `SendRequestAsync<TResult>`/`SendNotificationAsync` plus the records of `Nickelony.Lsp.Protocol`. The extension
   methods of `LanguageServerClientExtensions`, such as `RequestHoverAsync`, pair a method name with its parameter and
   result types and forward to `SendRequestAsync<TResult>`, so a fake or a decorator of the interface sees the same
-  call. A request they do not model goes through the generic member. `LspMethodNames` holds the method strings
+  call. A method is named `Request{Name}Async` for the `LspMethodNames` constant it sends, so its number is the
+  specification's (`RequestDocumentSymbolAsync`, `RequestReferencesAsync`). A request they do not model goes through
+  the generic member. `LspMethodNames` holds the method strings
   those two members take, and a host sends only the client-to-server methods: the client sends the lifecycle
   methods and handles every server-to-client method itself.
 - **A payload a host builds itself is serialized with `LspSerialization.ForPayloads()`.** The client normalizes only

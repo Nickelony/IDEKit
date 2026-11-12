@@ -24,7 +24,7 @@ internal sealed class CodeLensProvider(IDocumentRequestPipeline pipeline, Provid
 			// The fallback is null, which a controller reads as no answer, so a timeout or an error response never removes the lenses on show.
 			request: new DocumentRequestDescriptor<IReadOnlyList<CodeLensPayload>?, IReadOnlyList<CodeLens>?>(
 				buildRequest: static (textDocument, _, _) =>
-					ServerRequest.Create(LspMethodNames.CodeLens, new CodeLensParams(textDocument), LanguageServerClientExtensions.RequestCodeLensesAsync),
+					ServerRequest.Create(LspMethodNames.CodeLens, new CodeLensParams(textDocument), LanguageServerClientExtensions.RequestCodeLensAsync),
 
 				parseResponse: (response, document) =>
 					CodeLensResponseParser.Parse(
