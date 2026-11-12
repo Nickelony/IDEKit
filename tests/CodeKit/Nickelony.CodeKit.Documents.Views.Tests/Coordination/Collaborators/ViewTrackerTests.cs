@@ -57,7 +57,7 @@ public sealed class ViewTrackerTests
 		fixture.Register(view, TestHost.Snapshot("doc"));
 
 		Assert.IsTrue(fixture.Tracker.Contains(view));
-		Assert.AreSame(TestDocumentUris.Of("doc"), fixture.Tracker.GetDocumentUri(view));
+		Assert.AreEqual(TestDocumentUris.Of("doc"), fixture.Tracker.GetDocumentUri(view));
 		Assert.AreSequenceEqual([view], fixture.Tracker.GetPeers(TestDocumentUris.Of("doc"), sourceView: null));
 		Assert.AreEqual(ViewTracker.Claim.ViewRegistered, fixture.Tracker.FindClaim(view, "a"));
 	}
@@ -325,7 +325,7 @@ public sealed class ViewTrackerTests
 		Assert.IsEmpty(fixture.Tracker.GetPeers(TestDocumentUris.Of("old"), sourceView: null));
 		Assert.AreSequenceEqual([view], fixture.Tracker.GetPeers(TestDocumentUris.Of("new"), sourceView: null));
 		Assert.AreSequenceEqual([view], fixture.Tracker.GetPeersByDocumentKey(renamed.DocumentKey));
-		Assert.AreSame(TestDocumentUris.Of("new"), fixture.Tracker.GetDocumentUri(view));
+		Assert.AreEqual(TestDocumentUris.Of("new"), fixture.Tracker.GetDocumentUri(view));
 		Assert.IsFalse(fixture.Tracker.IsMarkedUnsynchronized(view));
 		Assert.IsFalse(fixture.Tracker.IsBehind(view, TestHost.Snapshot("doc", version: 5)));
 	}
@@ -371,7 +371,7 @@ public sealed class ViewTrackerTests
 		Assert.IsTrue(fixture.Tracker.UpdateIdentity(view, TestHost.Snapshot("newest", version: 3, key: opened.DocumentKey)));
 		Assert.IsFalse(fixture.Tracker.UpdateIdentity(view, TestHost.Snapshot("older", version: 2, key: opened.DocumentKey)));
 
-		Assert.AreSame(TestDocumentUris.Of("newest"), fixture.Tracker.GetDocumentUri(view));
+		Assert.AreEqual(TestDocumentUris.Of("newest"), fixture.Tracker.GetDocumentUri(view));
 		Assert.AreSequenceEqual([view], fixture.Tracker.GetPeers(TestDocumentUris.Of("newest"), sourceView: null));
 		Assert.IsEmpty(fixture.Tracker.GetPeers(TestDocumentUris.Of("older"), sourceView: null));
 	}

@@ -158,7 +158,7 @@ internal sealed class LogicalDocument
 	}
 
 	/// <summary>Moves the document to another URI, display path and file stamp, and moves the version on.</summary>
-	/// <param name="documentUri">The new <c>file</c> URI of the document; the document keeps its own URI when the path is spelled alike.</param>
+	/// <param name="documentUri">The new <c>file</c> URI of the document.</param>
 	/// <param name="displayPath">The new display path.</param>
 	/// <param name="onDiskStamp">The stamp of the file at the new path, or the missing stamp when the file did not move.</param>
 	/// <exception cref="InvalidOperationException">The URI is no <c>file</c> URI, or the caller does not hold the store lock.</exception>
@@ -169,12 +169,10 @@ internal sealed class LogicalDocument
 	{
 		RequireStoreLock();
 
-		string filePath = documentUri.GetFilePath();
+		// The document moves onto a file, so a URI without one is rejected before anything changes.
+		_ = documentUri.GetFilePath();
 
-		// A move onto the spelling the document already has keeps its URI instance, so a save in place changes no identity.
-		if (!string.Equals(DocumentUri.LocalPath, filePath, StringComparison.Ordinal))
-			DocumentUri = documentUri;
-
+		DocumentUri = documentUri;
 		DisplayPath = displayPath;
 		OnDiskStamp = onDiskStamp;
 		Version++;

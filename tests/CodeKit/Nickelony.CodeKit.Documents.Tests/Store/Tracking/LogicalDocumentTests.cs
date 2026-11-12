@@ -323,7 +323,7 @@ public sealed class LogicalDocumentTests
 		{
 			Assert.ThrowsExactly<InvalidOperationException>(run, $"{name} must require the store lock.");
 
-			Assert.AreSame(TestDocumentUris.Of(s_documentPath), document.DocumentUri, name);
+			Assert.AreEqual(TestDocumentUris.Of(s_documentPath), document.DocumentUri, name);
 			Assert.AreEqual("content", document.Content, name);
 			Assert.AreEqual("content", document.PersistedContent, name);
 			Assert.AreEqual(TestSnapshots.FileFormat, document.FileFormat, name);

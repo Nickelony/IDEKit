@@ -206,12 +206,63 @@ public sealed class DocumentUriTests
 	}
 
 	[TestMethod]
-	public void TheType_HasNoEqualityOfItsOwn()
+	public void Equality_OfTwoUrisBuiltFromOneSpelling_HoldsWhateverTheInstance()
 	{
-		DocumentUri first = DocumentUri.Untitled("Untitled-1");
-		DocumentUri second = DocumentUri.Untitled("Untitled-1");
+		string path = Path.Combine(s_base, "Equality", "a.cs");
 
-		Assert.AreNotEqual(first, second);
-		Assert.IsTrue(new DocumentIdentityPolicy().Comparer.Equals(first, second));
+		DocumentUri first = DocumentUri.FromLocalPath(path);
+		DocumentUri second = DocumentUri.FromLocalPath(path);
+
+		Assert.IsTrue(DocumentUri.TryParse(first.ToString(), FileUriAuthorityPolicy.LocalOnly, out DocumentUri? reparsed));
+
+		Assert.AreNotSame(first, second);
+		Assert.AreEqual(first, second);
+		Assert.IsTrue(first == second);
+		Assert.IsFalse(first != second);
+		Assert.IsTrue(first.Equals((object)second));
+		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
+		Assert.AreEqual(first, reparsed);
+		Assert.AreEqual(first.GetHashCode(), reparsed.GetHashCode());
+		Assert.AreEqual(DocumentUri.Untitled("Untitled-1"), DocumentUri.Untitled("Untitled-1"));
+	}
+
+	[TestMethod]
+	public void Equality_ComparesTheNormalizedTextOrdinally_SoACaseVariantIsAnotherUriAndAPolicyWidensIt()
+	{
+		DocumentUri lower = DocumentUri.Untitled("scratch");
+		DocumentUri upper = DocumentUri.Untitled("Scratch");
+		DocumentUri file = DocumentUri.FromLocalPath(Path.Combine(s_base, "Equality", "a.cs"));
+		DocumentUri fileVariant = DocumentUri.FromLocalPath(Path.Combine(s_base, "Equality", "A.cs"));
+
+		Assert.AreNotEqual(lower, upper);
+		Assert.AreNotEqual(file, fileVariant);
+		Assert.IsFalse(file == fileVariant);
+		Assert.IsFalse(file.Equals(null));
+		Assert.IsFalse(file.Equals("not a uri"));
+		Assert.IsTrue(new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer.Equals(file, fileVariant));
+	}
+
+	[TestMethod]
+	public void Equality_OfNullOperands_FollowsTheUsualRules()
+	{
+		DocumentUri uri = DocumentUri.Untitled("Untitled-1");
+		DocumentUri? none = null;
+
+		Assert.IsTrue(none == null);
+		Assert.IsFalse(uri == none);
+		Assert.IsFalse(none == uri);
+		Assert.IsTrue(uri != none);
+		Assert.IsFalse(none != null);
+	}
+
+	[TestMethod]
+	public void ARecordWithAUri_ComparesByTheUriValue()
+	{
+		string path = Path.Combine(s_base, "Equality", "a.cs");
+		Dictionary<DocumentUri, int> byUri = new() { [DocumentUri.FromLocalPath(path)] = 1 };
+
+		Assert.IsTrue(byUri.TryGetValue(DocumentUri.FromLocalPath(path), out int value));
+		Assert.AreEqual(1, value);
+		Assert.AreEqual((DocumentUri.FromLocalPath(path), 3), (DocumentUri.FromLocalPath(path), 3));
 	}
 }

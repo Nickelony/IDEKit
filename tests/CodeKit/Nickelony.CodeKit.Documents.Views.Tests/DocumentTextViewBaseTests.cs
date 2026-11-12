@@ -197,7 +197,7 @@ public sealed partial class DocumentTextViewBaseTests
 		var change = new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentUri, renamed);
 
 		Assert.AreEqual(DocumentViewIdentityOutcome.Updated, view.AcknowledgeIdentity(change).Outcome);
-		Assert.AreSame(TestDocumentUris.Of("renamed.lua"), view.DocumentUri);
+		Assert.AreEqual(TestDocumentUris.Of("renamed.lua"), view.DocumentUri);
 		Assert.AreEqual("print(typed)", view.Text);
 		Assert.IsTrue(view.HasPendingEdits);
 	}

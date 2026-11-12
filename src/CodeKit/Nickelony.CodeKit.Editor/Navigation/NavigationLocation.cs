@@ -9,44 +9,39 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// <param name="Selection">The selected range; an empty range is a caret without a selection.</param>
 /// <param name="PreferredDocumentLine">The one-based document line the host should prefer when restoring the view, when known.</param>
 /// <remarks>
-/// Equality compares the navigation identity - the document under the comparer of the default <see cref="DocumentIdentityPolicy"/>, the caret offset,
+/// Equality compares the navigation identity - the document by its <see cref="Nickelony.Toolkit.LocalPaths.DocumentUri"/> equality, the caret offset,
 /// and the selection - and ignores <see cref="PreferredDocumentLine"/>, which is view state for scroll restoration rather than part of the position.
-/// Two locations without a document URI are equivalent under <see cref="IsEquivalentTo(NavigationLocation, IEqualityComparer{DocumentUri}?)"/>
-/// when their offsets match, keeping identity stable for an untitled document.
+/// Two locations without a document URI match when their offsets and selections match. A host whose identity policy folds case compares
+/// with <see cref="IsEquivalentTo(NavigationLocation, DocumentIdentityPolicy)"/> instead.
 /// </remarks>
 public readonly record struct NavigationLocation(DocumentUri? DocumentUri, int CaretOffset, TextRange Selection, int? PreferredDocumentLine)
 {
-	private static readonly DocumentUriComparer s_defaultComparer = new DocumentIdentityPolicy().Comparer;
-
 	/// <summary>Determines whether this location describes the same logical position as <paramref name="other"/>.</summary>
 	/// <remarks>
-	/// This overload compares documents with the comparer of the default <see cref="DocumentIdentityPolicy"/>, so a host with its own policy uses
-	/// <see cref="IsEquivalentTo(NavigationLocation, IEqualityComparer{DocumentUri}?)"/> instead.
+	/// The documents match when their URIs are equal, so two spellings of one path that differ by case
+	/// are two documents here; compare with <see cref="IsEquivalentTo(NavigationLocation, DocumentIdentityPolicy)"/> to apply the policy of a host.
 	/// </remarks>
-	public bool Equals(NavigationLocation other) => IsEquivalentTo(other);
+	public bool Equals(NavigationLocation other) =>
+		DocumentUri == other.DocumentUri && CaretOffset == other.CaretOffset && Selection == other.Selection;
 
 	/// <inheritdoc/>
-	public override int GetHashCode() =>
-		HashCode.Combine(value1: DocumentUri is null ? 0 : s_defaultComparer.GetHashCode(DocumentUri), value2: CaretOffset, value3: Selection);
+	public override int GetHashCode() => HashCode.Combine(DocumentUri, CaretOffset, Selection);
 
 	/// <summary>
 	/// Determines whether this location represents the same logical position as <paramref name="other"/>, ignoring the preferred document line.
 	/// </summary>
 	/// <param name="other">The location to compare with.</param>
-	/// <param name="documentUriComparer">
-	/// Decides whether two document URIs name one document, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>.
-	/// </param>
+	/// <param name="identity">Decides whether two document URIs name one document.</param>
 	/// <returns><see langword="true"/> when the documents, the caret offsets and the selections match; otherwise, <see langword="false"/>.</returns>
-	/// <remarks>
-	/// A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy, so every document comparison uses one policy.
-	/// </remarks>
-	public bool IsEquivalentTo(NavigationLocation other, IEqualityComparer<DocumentUri>? documentUriComparer = null)
+	/// <exception cref="ArgumentNullException"><paramref name="identity"/> is <see langword="null"/>.</exception>
+	public bool IsEquivalentTo(NavigationLocation other, DocumentIdentityPolicy identity)
 	{
+		ArgumentNullException.ThrowIfNull(identity);
+
 		bool sameDocument =
 			DocumentUri is null || other.DocumentUri is null
 				? DocumentUri is null && other.DocumentUri is null
-				: (documentUriComparer ?? s_defaultComparer).Equals(DocumentUri, other.DocumentUri);
+				: identity.Comparer.Equals(DocumentUri, other.DocumentUri);
 
 		return sameDocument && CaretOffset == other.CaretOffset && Selection == other.Selection;
 	}

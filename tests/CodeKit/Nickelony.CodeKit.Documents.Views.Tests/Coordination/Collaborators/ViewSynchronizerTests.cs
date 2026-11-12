@@ -491,9 +491,9 @@ public sealed class ViewSynchronizerTests
 		DocumentViewSynchronizationResult result = await fixture.Synchronizer.SynchronizeIdentitiesAsync(TestDocumentUris.Of("old"), key, renamed).ConfigureAwait(false);
 
 		Assert.AreSame(DocumentViewSynchronizationResult.Synchronized, result);
-		Assert.AreSame(TestDocumentUris.Of("new"), fixture.Tracker.GetDocumentUri(first));
-		Assert.AreSame(TestDocumentUris.Of("new"), fixture.Tracker.GetDocumentUri(second));
-		Assert.AreSame(TestDocumentUris.Of("old"), first.LastIdentityChange?.OldDocumentUri);
+		Assert.AreEqual(TestDocumentUris.Of("new"), fixture.Tracker.GetDocumentUri(first));
+		Assert.AreEqual(TestDocumentUris.Of("new"), fixture.Tracker.GetDocumentUri(second));
+		Assert.AreEqual(TestDocumentUris.Of("old"), first.LastIdentityChange?.OldDocumentUri);
 		Assert.AreEqual(key, first.LastIdentityChange?.OldDocumentKey);
 		Assert.AreSame(renamed, first.LastIdentityChange?.Snapshot);
 		Assert.IsEmpty(fixture.Tracker.GetPeers(TestDocumentUris.Of("old"), sourceView: null));
@@ -514,8 +514,8 @@ public sealed class ViewSynchronizerTests
 			.Synchronizer.SynchronizeIdentitiesAsync(TestDocumentUris.Of("path"), renamedKey, TestHost.Snapshot("moved", version: 2, key: renamedKey))
 			.ConfigureAwait(false);
 
-		Assert.AreSame(TestDocumentUris.Of("moved"), fixture.Tracker.GetDocumentUri(renamedView));
-		Assert.AreSame(TestDocumentUris.Of("path"), fixture.Tracker.GetDocumentUri(reopenedView));
+		Assert.AreEqual(TestDocumentUris.Of("moved"), fixture.Tracker.GetDocumentUri(renamedView));
+		Assert.AreEqual(TestDocumentUris.Of("path"), fixture.Tracker.GetDocumentUri(reopenedView));
 		Assert.IsNull(reopenedView.LastIdentityChange);
 	}
 
@@ -538,7 +538,7 @@ public sealed class ViewSynchronizerTests
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.Outcome);
 		Assert.AreSame(failure, result.Issues.Single().Failure);
-		Assert.AreSame(TestDocumentUris.Of("old"), fixture.Tracker.GetDocumentUri(view));
+		Assert.AreEqual(TestDocumentUris.Of("old"), fixture.Tracker.GetDocumentUri(view));
 		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out DocumentOperationFailure? recorded));
 		Assert.AreSame(failure, recorded);
 	}

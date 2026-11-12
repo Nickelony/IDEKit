@@ -70,7 +70,7 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.AreEqual(DocumentViewIdentityOutcome.Failed, acknowledged.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed, acknowledged.Failure?.Code);
 		Assert.IsInstanceOfType<InvalidOperationException>(acknowledged.Failure?.Exception);
-		Assert.AreSame(TestDocumentUris.Of(DocumentName), view.DocumentUri);
+		Assert.AreEqual(TestDocumentUris.Of(DocumentName), view.DocumentUri);
 	}
 
 	[TestMethod]

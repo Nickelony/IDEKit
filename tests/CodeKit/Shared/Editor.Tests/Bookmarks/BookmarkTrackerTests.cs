@@ -159,7 +159,7 @@ public sealed class BookmarkTrackerTests : IDisposable
 
 		Assert.IsTrue(tracker.SaveTo(store, TestDocumentUris.Of("document.txt")));
 		Assert.HasCount(1, store.SavedEntries);
-		Assert.AreSame(TestDocumentUris.Of("document.txt"), store.SavedEntries[0].DocumentUri);
+		Assert.AreEqual(TestDocumentUris.Of("document.txt"), store.SavedEntries[0].DocumentUri);
 		Assert.AreSequenceEqual([2, 4], store.SavedEntries[0].LineNumbers);
 	}
 

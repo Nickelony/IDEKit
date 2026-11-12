@@ -291,7 +291,7 @@ public sealed class DocumentReplacementResultTests
 
 		Assert.IsTrue(result.Changes.HasChanges);
 		Assert.HasCount(1, result.Changes.DocumentChanges);
-		Assert.AreSame(Document("doc.lua"), result.Changes.DocumentChanges[0].DocumentUri);
+		Assert.AreEqual(Document("doc.lua"), result.Changes.DocumentChanges[0].DocumentUri);
 	}
 
 	[TestMethod]
@@ -319,7 +319,7 @@ public sealed class DocumentReplacementResultTests
 
 		Assert.AreEqual(change, same);
 		Assert.AreEqual(change.GetHashCode(), same.GetHashCode());
-		Assert.AreSame(Document("doc.lua"), updated.DocumentUri);
+		Assert.AreEqual(Document("doc.lua"), updated.DocumentUri);
 		Assert.AreEqual("before", updated.BeforeContent);
 		Assert.AreEqual("updated", updated.AfterContent);
 		Assert.AreEqual(TestSnapshots.FileFormat, updated.AfterFileFormat);
@@ -511,7 +511,7 @@ public sealed class DocumentReplacementResultTests
 		);
 
 		Assert.HasCount(1, captured.DocumentChanges);
-		Assert.AreSame(Document("doc.lua"), captured.DocumentChanges[0].DocumentUri);
+		Assert.AreEqual(Document("doc.lua"), captured.DocumentChanges[0].DocumentUri);
 	}
 
 	private static DocumentReplacementTarget CreateTarget()

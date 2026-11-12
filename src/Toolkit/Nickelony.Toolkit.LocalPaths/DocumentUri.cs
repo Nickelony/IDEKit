@@ -7,10 +7,11 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// <remarks>
 /// A <c>file</c> URI carries the normalized local path it names, and its text is the form <see cref="FileUriConversion.FromPath"/> builds
 /// for that path. A URI of any other scheme is opaque text with no local path: only the scheme is lowercased and the percent-escapes are uppercased.
-/// The type has no equality of its own, because whether two spellings name one document depends on the case rules of a host, so compare,
-/// hash and order documents with <see cref="DocumentIdentityPolicy.Comparer"/>.
+/// Equality is ordinal over the normalized text, so two URIs built from one spelling are equal and hash alike, which makes the type a safe key
+/// of a record or a default dictionary. Whether two different spellings name one document, such as two paths that differ by case, depends on the case
+/// rules of a host, so compare, hash and order documents with <see cref="DocumentIdentityPolicy.Comparer"/> wherever a host's policy applies.
 /// </remarks>
-public sealed class DocumentUri
+public sealed class DocumentUri : IEquatable<DocumentUri>
 {
 	private const string FileScheme = "file";
 	private const string UntitledScheme = "untitled";
@@ -106,6 +107,36 @@ public sealed class DocumentUri
 
 		return new DocumentUri(UntitledScheme, UntitledScheme + ":" + Uri.EscapeDataString(name), localPath: null);
 	}
+
+	/// <summary>Determines whether two URIs have the same normalized text.</summary>
+	/// <param name="left">The first URI, or <see langword="null"/>.</param>
+	/// <param name="right">The second URI, or <see langword="null"/>.</param>
+	/// <returns><see langword="true"/> when both are <see langword="null"/> or their text is equal; otherwise, <see langword="false"/>.</returns>
+	public static bool operator ==(DocumentUri? left, DocumentUri? right) => left is null ? right is null : left.Equals(right);
+
+	/// <summary>Determines whether two URIs differ in their normalized text.</summary>
+	/// <param name="left">The first URI, or <see langword="null"/>.</param>
+	/// <param name="right">The second URI, or <see langword="null"/>.</param>
+	/// <returns>
+	/// <see langword="true"/> when exactly one is <see langword="null"/> or their text differs; otherwise, <see langword="false"/>.
+	/// </returns>
+	public static bool operator !=(DocumentUri? left, DocumentUri? right) => !(left == right);
+
+	/// <summary>Determines whether another URI has the same normalized text.</summary>
+	/// <param name="other">The URI to compare with, or <see langword="null"/>.</param>
+	/// <returns><see langword="true"/> when the text is equal, compared ordinally; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// Every <see cref="DocumentIdentityPolicy"/> treats URIs that are equal here as one document, so a policy only widens this equality.
+	/// </remarks>
+	public bool Equals(DocumentUri? other) =>
+		other is not null && (ReferenceEquals(this, other) || string.Equals(_text, other._text, StringComparison.Ordinal));
+
+	/// <inheritdoc cref="Equals(DocumentUri?)"/>
+	public override bool Equals(object? obj) => obj is DocumentUri other && Equals(other);
+
+	/// <summary>Gets a hash code over the normalized text, which is the same for every URI that is equal to this one.</summary>
+	/// <returns>The hash code.</returns>
+	public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(_text);
 
 	/// <summary>Returns the text a server sees as the URI of the document.</summary>
 	/// <returns>

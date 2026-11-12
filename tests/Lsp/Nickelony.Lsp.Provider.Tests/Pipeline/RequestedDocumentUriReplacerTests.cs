@@ -112,7 +112,7 @@ public sealed class RequestedDocumentUriReplacerTests
 			comparer: ComparerOf(new LocalPathComparisonPolicy(ignoreCase))
 		);
 
-		Assert.AreSame(expectedRewritten ? RequestDocumentUri : TestDocumentUris.Of(s_requestPathInOtherCase), replaced.Single().DocumentUri);
+		Assert.AreEqual(expectedRewritten ? RequestDocumentUri : TestDocumentUris.Of(s_requestPathInOtherCase), replaced.Single().DocumentUri);
 	}
 
 	[TestMethod]

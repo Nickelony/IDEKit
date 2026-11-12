@@ -149,8 +149,10 @@ var titles = new Dictionary<DocumentUri, string>(identity.Comparer) { [unsaved] 
   drive whether a separator follows it or not, and `TryParse` also rejects a backslash.
 - **`Untitled` names a document that has no file.** It escapes what a URI reserves, so `Untitled("My file")`
   is `untitled:My%20file`.
-- **`DocumentUri` has no equality of its own.** Whether two spellings are one document depends on the policy,
-  so a dictionary or a set of documents takes the `Comparer` of one, as the example shows.
+- **`DocumentUri` is equal to another URI with the same normalized text.** `Equals`, `==` and `GetHashCode`
+  compare that text ordinally, so a record that holds a URI and a default dictionary behave by value. Two
+  spellings that differ by case are two URIs here, because whether they are one document depends on the
+  policy, so a dictionary or a set of documents takes the `Comparer` of one, as the example shows.
 
 ### The policy
 
