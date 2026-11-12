@@ -465,7 +465,15 @@ binding surface and a sample.
   `81f2ed36e` (`editor.getDiagnostics`, `editor.getWorkspaceDiagnostics`, `editor.getDocumentSymbols`,
   `editor.searchWorkspaceSymbols`, `editor.proposeChange`, and an MCP client test over the real bridge pipe),
   `06f0d7475` (both samples serve them).
-- [ ] **7.6** Phase gate and Opus review.
+- [x] **7.6** Phase gate and Opus review. Status: two Opus reviews at `6504f3e97` (the agent bridge: 3 High
+  security defects, a drive-relative path read as a URI, one approval of `editor.runCommand` running every
+  action, and Lua limits that held inside no library call; change review and the transcript: 2 High), every
+  finding fixed, filed or disproved: `33b68a1a7` to `fb646eba0` as merged (listed document schemes, a fixed
+  list of editing commands, bounded Lua memory, JSON and patterns, the approval callback on the handler thread
+  with a refusal cooldown), `b21a6b5a8..b2f6f9d38` (typing carried under a review, renamed and closed
+  documents, linear streamed Markdown) and the ten commits after `7eae4c3bd` that end at `129421934` (the rest
+  of change review and the transcript); filed INTEL-53 and EDITOR-162; gate m30 green but for a WPF test-host
+  crash that passes alone.
 
 ### Phase 8 - Measure everything that waits on a measurement (D5)
 
