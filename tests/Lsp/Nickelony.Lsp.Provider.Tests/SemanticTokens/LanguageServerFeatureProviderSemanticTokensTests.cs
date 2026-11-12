@@ -797,5 +797,51 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		Assert.IsFalse(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 2, TimeSpan.FromMilliseconds(250)));
 	}
 
+	[TestMethod]
+	public async Task RenameDocument_AndBackAgain_RefreshesWithAFullRequestBecauseTheServerReopenedTheDocument()
+	{
+		DocumentUri original = TestDocumentUris.Of(TestPaths.Script("test.test"));
+		DocumentUri renamed = TestDocumentUris.Of(TestPaths.Script("renamed.test"));
+
+		var requests = new List<string>();
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = 1,
+			SupportsSemanticTokensFull = true,
+			SupportsSemanticTokensDelta = true,
+			SemanticTokenTypes = ["variable"],
+
+			SendRequestHandler = (method, _, _) =>
+			{
+				lock (requests)
+					requests.Add(method);
+
+				return Task.FromResult<object?>(
+					method == "textDocument/semanticTokens/full/delta" ? null : new Protocol.SemanticTokensResponse([0, 6, 5, 0, 0]) { ResultId = $"r{requests.Count}" }
+				);
+			},
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		provider.OpenDocument(original, "local value = 1");
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout));
+
+		// The server closes and opens a document it is told is renamed, so the result id of the first open means nothing to the reopened one.
+		provider.RenameDocument(original, renamed, "local value = 1");
+		provider.RenameDocument(renamed, original, "local value = 1");
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 3, TestPolling.DefaultTimeout));
+
+		client.RaiseSemanticTokensRefreshRequested();
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 2, TestPolling.DefaultTimeout));
+		await provider.WaitForBackgroundTasksAsync();
+
+		lock (requests)
+			Assert.DoesNotContain("textDocument/semanticTokens/full/delta", requests);
+	}
+
 	public required TestContext TestContext { get; set; }
 }

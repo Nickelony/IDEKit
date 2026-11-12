@@ -63,7 +63,8 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 		object[] serverActions,
 		bool supportsResolve = true,
 		string[]? commands = null,
-		LanguageServerFeatureProviderOptions? options = null
+		LanguageServerFeatureProviderOptions? options = null,
+		LanguageServerProfile? profile = null
 	)
 	{
 		var client = new FakeStatefulLanguageServerClient
@@ -73,7 +74,7 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 			CodeActionResponse = JsonSerializer.SerializeToElement(serverActions),
 		};
 
-		LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, options);
+		LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client, options, profile: profile);
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
@@ -238,6 +239,63 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 				Assert.AreEqual("quickfix", resolved.Kind);
 				Assert.AreEqual("using System.Collections.Generic;\n", resolved.Edit!.DocumentEdits[0].TextEdits[0].NewText);
 				Assert.AreEqual(TestDocumentUris.Of(s_filePath).ToString(), resolved.Edit.DocumentEdits[0].DocumentUri.ToString());
+			}
+		}
+	}
+
+	private static LanguageServerProfile ProfileWithClientAction(JsonElement resolveParameters)
+	{
+		return TestProviders.CreateProfile() with
+		{
+			Hooks = new LanguageServerProfileHooks
+			{
+				IsConfigurationPath = static path => Path.GetFileName(path).StartsWith(".test", StringComparison.Ordinal),
+
+				ClientCodeActionsFactory = _ =>
+				[
+					new ClientCodeAction
+					{
+						Title = "Fix all",
+						Kind = "source.fixAll",
+						ResolveMethod = "codeAction/resolveFixAll",
+						ResolveParameters = resolveParameters,
+					},
+				],
+			},
+		};
+	}
+
+	[TestMethod]
+	public async Task ResolveAsync_ForAnActionAProfileBuiltFromAClientCommand_SendsItsResolveMethodWithItsParameters()
+	{
+		JsonElement resolveParameters = JsonSerializer.SerializeToElement(new { scope = "document", fixes = new[] { "using" } });
+
+		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider, IReadOnlyList<CodeAction> actions) = await OfferAsync(
+			[new { title = "Fix all", command = new { title = "Fix all", command = "roslyn.client.fixAllCodeAction", arguments = new object[] { new { id = 1 } } } }],
+			profile: ProfileWithClientAction(resolveParameters)
+		);
+
+		using (client)
+		{
+			using (provider)
+			{
+				client.CustomRequestHandlers["codeAction/resolveFixAll"] = (_, _) => Task.FromResult(ResolvedUsingAction());
+
+				CodeAction offered = Assert.ContainsSingle(actions);
+
+				Assert.AreEqual("Fix all", offered.Title);
+				Assert.AreEqual("source.fixAll", offered.Kind);
+				Assert.IsNull(offered.Edit);
+
+				CodeAction resolved = await ((ICodeActionResolver)provider).ResolveAsync(offered, TestContext.CancellationToken);
+
+				JsonElement sent = client.GetLastRequestParameters("codeAction/resolveFixAll");
+
+				Assert.AreEqual("document", sent.GetProperty("scope").GetString());
+				Assert.AreEqual("using", Assert.ContainsSingle(sent.GetProperty("fixes").EnumerateArray().ToArray()).GetString());
+				Assert.AreEqual(0, client.GetSentMethodCount("codeAction/resolve"));
+
+				Assert.AreEqual("using System.Collections.Generic;\n", resolved.Edit!.DocumentEdits[0].TextEdits[0].NewText);
 			}
 		}
 	}
