@@ -357,7 +357,8 @@ a rename between them is a rename.
   `FileUriAuthorityPolicy.LocalOnly`. A file target keeps the authority rule.
 - **Diagnostics are keyed by `DocumentUri`** in the client and the provider, so a payload for a tracked
   non-file document reaches its record, and a payload for a document that nothing tracks is dropped for every
-  scheme.
+  scheme unless `ReportWorkspaceDiagnostics` asks for it, as [the section on unopened
+  documents](#diagnostics-for-documents-nothing-tracks) describes.
 - **A read-only result passes a non-file URI through.** A definition, reference or symbol target with a
   non-file URI reaches the host with a `null` `LocalPath`, and the host decides how to show it.
 
@@ -588,8 +589,9 @@ a newer report of another source already covers does not raise the update event.
 A diagnostics payload reaches the cache through one path for push and pull delivery, and each stage after the
 first rejects a stale payload. Semantic tokens pass the last two stages.
 
-1. A push notification for a document that is not tracked is ignored. A pull report is parsed against the
-   snapshot taken when the request was issued, and its version is that snapshot's version.
+1. A push notification for a document that is not tracked takes the path of
+   [an unopened document](#diagnostics-for-documents-nothing-tracks), and the cache never sees it. A pull report is
+   parsed against the snapshot taken when the request was issued, and its version is that snapshot's version.
 2. `DiagnosticsParser.TryParse` rejects a payload whose known version differs from the snapshot version it
    parses against. A payload without a version passes.
 3. `MirroredDocumentTrackerDiagnosticsExtensions.TryStoreDiagnostics` runs under the tracker lock and rejects
@@ -602,6 +604,23 @@ A rejected payload raises no `DiagnosticsUpdated`. `InvalidateServerSynchronizat
 `MarkServerContentUnknown` reset the cached versions, so the next payload is accepted whatever version it
 reports. An unchanged pull report advances the stored result id only while the tracked version still equals
 the snapshot version.
+
+## Diagnostics for documents nothing tracks
+
+A server that analyzes a workspace publishes diagnostics for files the host never opened. The provider drops
+them by default, and `ReportWorkspaceDiagnostics` makes it report them through `IWorkspaceDiagnosticsSource`.
+
+- **The positions are the server's.** The provider holds no text of such a document and reads no file on the
+  connection thread, so `WorkspaceDiagnosticsParser` keeps the line and character of the server instead of an
+  offset. A negative coordinate collapses to zero, and a reversed range collapses to its start.
+- **The URI is parsed under `FileUriAuthority`.** The host receives it as the identity of a file it may open,
+  so a file URI that names another machine is dropped under the default policy. A scheme the profile does not
+  serve is dropped as well.
+- **`WorkspaceDiagnosticsStore` keeps the last set of each document.** An empty publication removes the entry, and
+  a set equal to the stored one raises nothing, so a server that republishes unchanged sets does not wake the host.
+- **A document the host opens leaves the store.** `DiagnosticsSource.Trigger` and a payload for a tracked document
+  drop its entry and raise an empty set, so the document is listed once, by `IDiagnosticsSource`.
+- **A pull report never reaches the store.** The pull coordinator applies the reports of tracked documents only.
 
 ## Request leases, deferred closes, and restart replay
 

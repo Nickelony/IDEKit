@@ -108,7 +108,7 @@ internal static class DiagnosticsParser
 	/// <remarks>
 	/// The enum values are stable identifiers rather than a ranking, so the order is defined explicitly (error first).
 	/// </remarks>
-	private static int GetSeverityRank(DiagnosticSeverity severity)
+	internal static int GetSeverityRank(DiagnosticSeverity severity)
 	{
 		return severity switch
 		{
@@ -191,7 +191,7 @@ internal static class DiagnosticsParser
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
 	/// <param name="policy">The language-specific mapping rules.</param>
 	/// <returns>The display message.</returns>
-	private static string GetMessage(Protocol.DiagnosticPayload diagnosticPayload, DiagnosticMappingPolicy policy)
+	internal static string GetMessage(Protocol.DiagnosticPayload diagnosticPayload, DiagnosticMappingPolicy policy)
 	{
 		string? message = diagnosticPayload.Message?.Trim();
 		return string.IsNullOrWhiteSpace(message) ? policy.UnknownMessage : message;
@@ -200,7 +200,7 @@ internal static class DiagnosticsParser
 	/// <summary>Returns the diagnostic source attribution, or <see langword="null"/> when the server supplied none.</summary>
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
 	/// <returns>The trimmed source, or <see langword="null"/>.</returns>
-	private static string? GetSource(Protocol.DiagnosticPayload diagnosticPayload) => OptionalTextNormalizer.Normalize(diagnosticPayload.Source);
+	internal static string? GetSource(Protocol.DiagnosticPayload diagnosticPayload) => OptionalTextNormalizer.Normalize(diagnosticPayload.Source);
 
 	/// <summary>Returns the diagnostic code attribution, or <see langword="null"/> when the server supplied none.</summary>
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
@@ -208,7 +208,7 @@ internal static class DiagnosticsParser
 	/// <remarks>
 	/// A string code is trimmed and a numeric code keeps its raw JSON text, so the value stays stable across number formats.
 	/// </remarks>
-	private static string? GetCode(Protocol.DiagnosticPayload diagnosticPayload)
+	internal static string? GetCode(Protocol.DiagnosticPayload diagnosticPayload)
 	{
 		string? code = diagnosticPayload.Code switch
 		{

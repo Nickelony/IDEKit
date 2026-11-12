@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Defines the tunable provider framework defaults used by <c>LanguageServerFeatureProvider</c>.</summary>
@@ -257,11 +259,12 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="FileUriAuthorityPolicy"/>.</exception>
 	/// <remarks>
-	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> drops a definition, a reference, a workspace symbol or an edit target
-	/// whose URI names another machine, because a UNC path can make Windows authenticate to the machine a server named. A URI of another scheme
-	/// has no authority to resolve, so the policy does not touch it. Diagnostics and outlines only match documents the provider tracks,
-	/// so they hand the host no path and are not affected. A host whose workspace sits on a network share, and whose server answers
-	/// with <c>file://server/share/...</c> URIs, sets <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
+	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> drops a definition, a reference,
+	/// a workspace symbol or an edit target whose URI names another machine, because a UNC path can make Windows authenticate to the machine
+	/// a server named. A URI of another scheme has no authority to resolve, so the policy does not touch it. Diagnostics and outlines of a tracked
+	/// document hand the host no path and are not affected, while <see cref="ReportWorkspaceDiagnostics"/> names a document that nothing tracks
+	/// and so applies the policy. A host whose workspace sits on a network share, and whose server answers with <c>file://server/share/...</c> URIs,
+	/// sets <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
 	/// </remarks>
 	public FileUriAuthorityPolicy FileUriAuthority
 	{
@@ -337,6 +340,25 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// is pulled once per source identifier.
 	/// </remarks>
 	public bool HonorDynamicRegistration { get; init; }
+
+	/// <summary>
+	/// Whether the provider reports the diagnostics that the server publishes for documents the provider
+	/// does not track, through <see cref="IWorkspaceDiagnosticsSource"/>; defaults to <see langword="false"/>, which drops them.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A server that analyzes
+	/// a whole workspace publishes diagnostics for files the host never opened. Each report carries the line and character the server gave,
+	/// because the provider reads no file, and it names the document by the URI the server sent, so a file URI that names another machine
+	/// is dropped unless <see cref="FileUriAuthority"/> allows it. A profile without a <see cref="LanguageServerProfile.DiagnosticMappingPolicy"/>
+	/// reports nothing.
+	/// </para>
+	/// <para>
+	/// The provider keeps the last report of each document until the server replaces it, and drops a document's report when the host
+	/// opens that document, so a list never shows a file twice.
+	/// </para>
+	/// </remarks>
+	public bool ReportWorkspaceDiagnostics { get; init; }
 
 	/// <summary>Resolves the document identity of a collaborator that takes the options as an optional argument.</summary>
 	/// <param name="options">The provider options, or <see langword="null"/> for <see cref="Default"/>.</param>

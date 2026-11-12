@@ -370,3 +370,7 @@ override Nickelony.Lsp.Provider.DocumentRequest<TResult>.GetHashCode() -> int
 override Nickelony.Lsp.Provider.DocumentRequest<TResult>.ToString() -> string!
 static Nickelony.Lsp.Provider.DocumentRequest<TResult>.operator !=(Nickelony.Lsp.Provider.DocumentRequest<TResult>? left, Nickelony.Lsp.Provider.DocumentRequest<TResult>? right) -> bool
 static Nickelony.Lsp.Provider.DocumentRequest<TResult>.operator ==(Nickelony.Lsp.Provider.DocumentRequest<TResult>? left, Nickelony.Lsp.Provider.DocumentRequest<TResult>? right) -> bool
+Nickelony.Lsp.Provider.LanguageServerFeatureProvider.GetWorkspaceDiagnostics() -> System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic!>!>!
+Nickelony.Lsp.Provider.LanguageServerFeatureProvider.WorkspaceDiagnosticsUpdated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnosticsUpdatedEventArgs!>?
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics.get -> bool
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics.init -> void

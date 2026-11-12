@@ -67,6 +67,13 @@ messages by the locale and log the name of the application, and a host that sets
 trace messages reach `LanguageServerFeatureProviderHooks.LogTrace`, `SetTraceAsync` changes the level of a running
 server, and a restart starts the new session with the level set last.
 
+`ReportWorkspaceDiagnostics` makes the provider report the diagnostics that the server publishes for documents the
+host never opened, such as the other files of the workspace. The default drops them. They arrive through
+`WorkspaceDiagnosticsUpdated` and `GetWorkspaceDiagnostics` of `IWorkspaceDiagnosticsSource`, keyed by the `DocumentUri`
+the server sent, with the line and character it gave, because the provider reads no file. A document the host opens
+leaves that set and reports through `IDiagnosticsSource`. The [internals guide](ProviderInternals.md#diagnostics-for-documents-nothing-tracks)
+owns the rules.
+
 `RefreshDebounceDelay` is how long the provider waits after the last change of a document before it requests the
 semantic tokens and pulls the diagnostics of that document. A burst of edits then starts one request per feature,
 where each request in the middle of the burst would be superseded by the next edit before the server answered it.

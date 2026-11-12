@@ -13,12 +13,18 @@ namespace Nickelony.Lsp.Provider;
 /// policy the provider supplies. The pull side is a <see cref="DiagnosticsPullCoordinator"/>, which runs only against a server that advertises
 /// pull diagnostics.
 /// </para>
+/// <para>
+/// A payload for a document
+/// that nothing tracks is dropped, unless <see cref="LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics"/> asks for it: it then reaches
+/// <see cref="WorkspaceDiagnosticsUpdated"/> through a <see cref="WorkspaceDiagnosticsStore"/>, with the positions the server gave.
+/// </para>
 /// </remarks>
-internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefresher
+internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnosticsSource, IServerPayloadRefresher
 {
 	private readonly ProviderContext _context;
 	private readonly ProviderEvents _events;
 	private readonly DiagnosticMappingPolicy? _diagnosticMappingPolicy;
+	private readonly WorkspaceDiagnosticsStore _workspaceDiagnostics;
 
 	/// <param name="context">The client, the tracked documents and the logger the provider shares.</param>
 	/// <param name="requestRunner">The runner that sends each pull request under the timeout and restart policy.</param>
@@ -38,6 +44,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 		_context = context;
 		_events = events;
 		_diagnosticMappingPolicy = diagnosticMappingPolicy;
+		_workspaceDiagnostics = new WorkspaceDiagnosticsStore(context.Options.DocumentIdentity.Comparer);
 
 		Pulls = new DiagnosticsPullCoordinator(
 			context,
@@ -59,6 +66,22 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 	}
 
 	/// <inheritdoc/>
+	public event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated
+	{
+		add => _events.WorkspaceDiagnosticsUpdated += value;
+		remove => _events.WorkspaceDiagnosticsUpdated -= value;
+	}
+
+	/// <inheritdoc/>
+	public IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> GetWorkspaceDiagnostics()
+	{
+		if (_context.Disposal.IsDisposed)
+			return new Dictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>>();
+
+		return _workspaceDiagnostics.Snapshot();
+	}
+
+	/// <inheritdoc/>
 	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri)
 	{
 		if (_context.Disposal.IsDisposed)
@@ -72,7 +95,11 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 
 	/// <summary>Queues a pull-diagnostics request for a document that was synchronized or reopened.</summary>
 	/// <param name="document">The synchronized tracked document snapshot.</param>
-	public void Trigger(MirroredDocumentSnapshot document) => Pulls.Trigger(document);
+	public void Trigger(MirroredDocumentSnapshot document)
+	{
+		ForgetWorkspaceDiagnostics(document.HostDocumentUri);
+		Pulls.Trigger(document);
+	}
 
 	/// <summary>Pulls the diagnostics of every open document after a pull-only server asks the client to re-pull.</summary>
 	/// <param name="sender">The client that raised the event.</param>
@@ -115,11 +142,15 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 
 		MirroredDocumentSnapshot? document = _context.Documents.GetDocumentSnapshot(documentUri);
 
-		// Diagnostics for documents that are not tracked locally are ignored: without a tracked snapshot, there is no
-		// synchronized content to map them to document ranges, and reading the file from disk on the LSP read loop only to
-		// discard the result is wasteful.
+		// Without a tracked snapshot there is no synchronized content to map the diagnostics to document offsets, and reading the file from disk
+		// on the LSP read loop for it is wasteful, so a payload for such a document keeps the positions the server gave, or it is dropped.
 		if (document is null)
+		{
+			HandleUntracked(parameters);
 			return;
+		}
+
+		ForgetWorkspaceDiagnostics(document.HostDocumentUri);
 
 		IReadOnlyList<Diagnostic>? diagnostics = HandlePayload(parameters, document);
 
@@ -127,6 +158,39 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 			return;
 
 		_events.RaiseDiagnosticsUpdated(document.HostDocumentUri, diagnostics);
+	}
+
+	/// <summary>Reports the diagnostics a server published for a document that nothing tracks, when the options ask for them.</summary>
+	/// <param name="parameters">The published payload.</param>
+	/// <remarks>
+	/// The document is named by the URI the server sent, parsed under the provider's file URI authority policy, because the host receives
+	/// it as the identity of a file it may open. A set equal to the stored one raises nothing.
+	/// </remarks>
+	private void HandleUntracked(PublishDiagnosticsParams parameters)
+	{
+		if (!_context.Options.ReportWorkspaceDiagnostics || _diagnosticMappingPolicy is not { } policy)
+			return;
+
+		if (
+			!DocumentUri.TryParse(parameters.Uri, _context.Options.FileUriAuthority, out DocumentUri? documentUri)
+			|| !_context.AcceptsDocument(documentUri, "Workspace diagnostics")
+		)
+		{
+			return;
+		}
+
+		ReadOnlyCollection<WorkspaceDiagnostic> diagnostics = WorkspaceDiagnosticsParser.Parse(parameters.Diagnostics, policy);
+
+		if (_workspaceDiagnostics.Replace(documentUri, diagnostics))
+			_events.RaiseWorkspaceDiagnosticsUpdated(documentUri, diagnostics);
+	}
+
+	/// <summary>Drops the workspace diagnostics of a document the host now tracks, and announces the empty set.</summary>
+	/// <param name="documentUri">The URI the host knows the document by.</param>
+	private void ForgetWorkspaceDiagnostics(DocumentUri documentUri)
+	{
+		if (_workspaceDiagnostics.Remove(documentUri))
+			_events.RaiseWorkspaceDiagnosticsUpdated(documentUri, []);
 	}
 
 	/// <summary>Maps a payload for a tracked document with the provider's policy and stores it, containing a fault of that policy.</summary>

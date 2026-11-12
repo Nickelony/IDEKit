@@ -23,6 +23,7 @@ internal sealed class ProviderEvents
 	private readonly ILogger _logger;
 
 	private EventHandler<DiagnosticsUpdatedEventArgs>? _diagnosticsUpdated;
+	private EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? _workspaceDiagnosticsUpdated;
 	private EventHandler<SemanticTokensUpdatedEventArgs>? _semanticTokensUpdated;
 	private EventHandler? _capabilitiesChanged;
 	private EventHandler<FeatureRefreshRequestedEventArgs>? _featureRefreshRequested;
@@ -43,6 +44,12 @@ internal sealed class ProviderEvents
 	{
 		add => Add(ref _diagnosticsUpdated, value);
 		remove => Remove(ref _diagnosticsUpdated, value);
+	}
+
+	internal event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated
+	{
+		add => Add(ref _workspaceDiagnosticsUpdated, value);
+		remove => Remove(ref _workspaceDiagnosticsUpdated, value);
 	}
 
 	internal event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated
@@ -84,6 +91,7 @@ internal sealed class ProviderEvents
 		lock (_syncRoot)
 		{
 			_diagnosticsUpdated = null;
+			_workspaceDiagnosticsUpdated = null;
 			_semanticTokensUpdated = null;
 			_capabilitiesChanged = null;
 			_featureRefreshRequested = null;
@@ -98,6 +106,15 @@ internal sealed class ProviderEvents
 			() => _diagnosticsUpdated,
 			handler => handler(_sender, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics)),
 			"Diagnostics subscriber"
+		);
+	}
+
+	internal void RaiseWorkspaceDiagnosticsUpdated(DocumentUri documentUri, IReadOnlyList<WorkspaceDiagnostic> diagnostics)
+	{
+		Raise<EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>>(
+			() => _workspaceDiagnosticsUpdated,
+			handler => handler(_sender, new WorkspaceDiagnosticsUpdatedEventArgs(documentUri, diagnostics)),
+			"Workspace-diagnostics subscriber"
 		);
 	}
 

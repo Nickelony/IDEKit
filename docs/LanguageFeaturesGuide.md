@@ -600,7 +600,9 @@ projects server payloads onto the shared values.
 A feature whose results reach the host without a request is a source instead: `IDiagnosticsSource` and
 `ISemanticTokensSource` raise an event when the current values of a document change, and return the latest
 values on demand. A producer that answers a diagnostics request for one snapshot implements
-`IDiagnosticsProvider`. An editor of one document subscribes through the `Subscribe` extension of
+`IDiagnosticsProvider`. A source that also reports the documents the host has not opened implements the sibling
+`IWorkspaceDiagnosticsSource`, which keys line-and-character diagnostics by `DocumentUri` for a problems list; a host
+reads it with a type test. An editor of one document subscribes through the `Subscribe` extension of
 `Nickelony.CodeKit.LanguageFeatures.Controllers`, which delivers the current values first and then each change of
 that document on the UI thread:
 

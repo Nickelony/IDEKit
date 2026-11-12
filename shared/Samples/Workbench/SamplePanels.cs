@@ -35,6 +35,7 @@ internal sealed class SamplePanels
 
 	private HierarchyTree? _hierarchyTree;
 	private Func<string, string?>? _hierarchyReadText;
+	private IReadOnlyList<SampleLocation> _workspaceProblems = [];
 	private SamplePane? _active;
 	private string _outlineFilter = string.Empty;
 
@@ -59,7 +60,7 @@ internal sealed class SamplePanels
 	/// <summary>The symbols of the active pane, a child indented below its parent.</summary>
 	internal IReadOnlyList<SampleLocation> Outline { get; private set; } = [];
 
-	/// <summary>The diagnostics of the active pane, in text order.</summary>
+	/// <summary>The diagnostics of the active pane in text order, followed by those a language server reported for files that no tab shows.</summary>
 	internal IReadOnlyList<SampleLocation> Problems { get; private set; } = [];
 
 	/// <summary>The references the last search found, in open tabs and in files on disk.</summary>
@@ -130,7 +131,7 @@ internal sealed class SamplePanels
 		if (pane is null)
 		{
 			Outline = [];
-			Problems = [];
+			Problems = _workspaceProblems;
 
 			OutlineChanged?.Invoke(this, EventArgs.Empty);
 			ProblemsChanged?.Invoke(this, EventArgs.Empty);
@@ -429,8 +430,53 @@ internal sealed class SamplePanels
 			}
 		}
 
-		Problems = [.. rows.OrderBy(row => row.Range.Offset)];
+		Problems = [.. rows.OrderBy(row => row.Range.Offset), .. _workspaceProblems];
 
+		ProblemsChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	/// <summary>Lists the problems that a language server reported for files that no tab shows, below those of the active pane.</summary>
+	/// <param name="files">The diagnostics by the path of each file.</param>
+	/// <param name="readText">Returns the text of a file, or <see langword="null"/> when it cannot be read.</param>
+	/// <param name="isShown">Tells whether a tab shows the file, which then lists its own problems.</param>
+	/// <remarks>
+	/// The server numbers lines and characters, and the list converts them to offsets with the text of the file, so a row opens its file at the
+	/// problem. A file that cannot be read has no row.
+	/// </remarks>
+	internal void ShowWorkspaceProblems(
+		IReadOnlyList<(string Path, IReadOnlyList<WorkspaceDiagnostic> Diagnostics)> files,
+		Func<string, string?> readText,
+		Func<string, bool> isShown
+	)
+	{
+		List<SampleLocation> rows = [];
+
+		foreach ((string path, IReadOnlyList<WorkspaceDiagnostic> diagnostics) in files.OrderBy(file => file.Path, SampleDocuments.PathComparer))
+		{
+			if (isShown(path) || readText(path) is not { } text)
+				continue;
+
+			var lineMap = TextLineMap.Build(text);
+
+			foreach (WorkspaceDiagnostic diagnostic in diagnostics)
+			{
+				if (!lineMap.TryGetOffsets(diagnostic.Range, out TextRange range))
+					continue;
+
+				TextPosition start = diagnostic.Range.Start;
+				rows.Add(new SampleLocation($"{diagnostic.Severity}  {DisplayName(path)}:{start.Line + 1}:{start.Character + 1}  {diagnostic.Message}", path, range));
+			}
+		}
+
+		_workspaceProblems = rows;
+
+		if (_active is not null)
+		{
+			RefreshProblemsOf(_active);
+			return;
+		}
+
+		Problems = rows;
 		ProblemsChanged?.Invoke(this, EventArgs.Empty);
 	}
 

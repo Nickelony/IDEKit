@@ -1230,3 +1230,26 @@ static Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.opera
 ~override Nickelony.CodeKit.LanguageFeatures.InlineValues.InlineValueContext.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue.ToString() -> string
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.IWorkspaceDiagnosticsSource
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.IWorkspaceDiagnosticsSource.GetWorkspaceDiagnostics() -> System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic!>!>!
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.IWorkspaceDiagnosticsSource.WorkspaceDiagnosticsUpdated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnosticsUpdatedEventArgs!>?
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic!
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.Code.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.Code.init -> void
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.Equals(Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.Message.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.Range.get -> Nickelony.CodeKit.Text.TextPositionRange
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.Severity.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.Source.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.Source.init -> void
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.WorkspaceDiagnostic(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity severity, string! message, Nickelony.CodeKit.Text.TextPositionRange range) -> void
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnosticsUpdatedEventArgs
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnosticsUpdatedEventArgs.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic!>!
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnosticsUpdatedEventArgs.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnosticsUpdatedEventArgs.WorkspaceDiagnosticsUpdatedEventArgs(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic!>! diagnostics) -> void
+override Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.operator !=(Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic? left, Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.operator ==(Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic? left, Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic? right) -> bool

@@ -113,6 +113,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		Tabs.CommandRunner = Commands.RunCommand;
 
+		Servers.WorkspaceDiagnosticsChanged += (_, _) =>
+			Panels.ShowWorkspaceProblems(Servers.WorkspaceDiagnostics, readText: Tabs.Panes.ReadText, isShown: path => Tabs.Panes.Showing(path).Any());
+
 		documents.DocumentChanged += (_, _) => StatusBar.NotifyFormatChanged();
 		documents.StatusChanged += (_, e) => StatusBar.Report(e.Message);
 

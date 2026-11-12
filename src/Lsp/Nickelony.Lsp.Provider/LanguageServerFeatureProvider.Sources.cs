@@ -19,6 +19,27 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
+	/// The event is raised only when <see cref="LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics"/> is set. It is raised synchronously
+	/// on the thread that reads the server's messages, with the back-pressure that <see cref="DiagnosticsUpdated"/> describes, and it names
+	/// the document by the URI the server sent. A publication that equals the stored set raises nothing, and an empty publication, or the host
+	/// opening the document, raises an empty set.
+	/// </remarks>
+	public event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated
+	{
+		add => Composition.DiagnosticsSource.WorkspaceDiagnosticsUpdated += value;
+		remove => Composition.DiagnosticsSource.WorkspaceDiagnosticsUpdated -= value;
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The read never starts the server, and it returns an empty dictionary when the option is off, before the first publication and after disposal.
+	/// A document the host tracks is not listed.
+	/// </remarks>
+	public IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> GetWorkspaceDiagnostics() =>
+		Composition.DiagnosticsSource.GetWorkspaceDiagnostics();
+
+	/// <inheritdoc/>
+	/// <remarks>
 	/// A supported document's tokens refresh after each successful open or change synchronization and after a restart reopen, and a server
 	/// refresh request re-requests the full set. The event is raised when a refreshed set is stored, when a rename carries a document's cached
 	/// tokens to its new path, and with an empty list when a content-changing rename clears them. A failed refresh keeps the last cached tokens

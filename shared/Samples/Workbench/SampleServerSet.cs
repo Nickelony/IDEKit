@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.Lsp.Provider;
@@ -70,6 +71,29 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	/// <summary>Raised after a language server started or stopped, so the status line follows.</summary>
 	internal event EventHandler? Changed;
 
+	/// <summary>Raised on the UI thread after a language server changed its diagnostics for a file that no tab shows.</summary>
+	internal event EventHandler? WorkspaceDiagnosticsChanged;
+
+	/// <summary>The diagnostics that the running language servers hold for files that no tab shows, by the path of each file.</summary>
+	internal IReadOnlyList<(string Path, IReadOnlyList<WorkspaceDiagnostic> Diagnostics)> WorkspaceDiagnostics
+	{
+		get
+		{
+			List<(string Path, IReadOnlyList<WorkspaceDiagnostic> Diagnostics)> files = [];
+
+			foreach (IWorkspaceDiagnosticsSource source in new[] { _luaServer, _cSharpServer, _visualBasicServer }.OfType<IWorkspaceDiagnosticsSource>())
+			{
+				foreach ((DocumentUri documentUri, IReadOnlyList<WorkspaceDiagnostic> diagnostics) in source.GetWorkspaceDiagnostics())
+				{
+					if (documentUri.LocalPath is { } path)
+						files.Add((path, diagnostics));
+				}
+			}
+
+			return files;
+		}
+	}
+
 	/// <summary>The language servers that run now, which the workspace symbol mode searches.</summary>
 	/// <remarks>
 	/// The in-process providers of the sample language list no workspace symbol, so a language that none of them serves is not searched.
@@ -104,6 +128,8 @@ internal sealed class SampleServerSet : IAsyncDisposable
 				trace: _serverTrace,
 				report: ReportFromAnyThread
 			);
+
+			WatchWorkspaceDiagnostics(_luaServer);
 		}
 
 		if (options.RoslynServerPath is { } roslynServerPath)
@@ -134,6 +160,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		ILanguageServerFeatureProvider? previous = _luaServer;
 
 		_luaServer = server;
+		WatchWorkspaceDiagnostics(server);
 		await ReplaceFeaturesAsync(SampleDocumentKind.Lua, previous);
 
 		_statusBar.Report(
@@ -280,8 +307,17 @@ internal sealed class SampleServerSet : IAsyncDisposable
 			reportFailure: ReportFromAnyThread
 		);
 
+		WatchWorkspaceDiagnostics(_cSharpServer);
+
 		if (servesVisualBasic)
 			_visualBasicServer = _cSharpServer;
+	}
+
+	// The event arrives on a connection thread, and the window reads the diagnostics on the UI thread.
+	private void WatchWorkspaceDiagnostics(ILanguageServerFeatureProvider? server)
+	{
+		if (server is IWorkspaceDiagnosticsSource source)
+			source.WorkspaceDiagnosticsUpdated += (_, _) => _dispatcher.Post(() => WorkspaceDiagnosticsChanged?.Invoke(this, EventArgs.Empty));
 	}
 
 	private async Task ReplaceFeaturesAsync(SampleDocumentKind kind, ILanguageServerFeatureProvider? previous)

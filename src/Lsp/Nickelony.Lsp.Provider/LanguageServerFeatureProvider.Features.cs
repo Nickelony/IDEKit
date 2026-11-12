@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
@@ -42,6 +43,7 @@ public sealed partial class LanguageServerFeatureProvider
 		ICallHierarchyProvider,
 		ITypeHierarchyProvider,
 		IFeatureRefreshSource,
+		IWorkspaceDiagnosticsSource,
 		IWorkspaceFolderTarget,
 		IWillSaveTarget,
 		IFileOperationTarget,
