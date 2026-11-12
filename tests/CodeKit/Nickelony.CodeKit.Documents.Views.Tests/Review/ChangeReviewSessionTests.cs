@@ -704,6 +704,144 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
+	public async Task AcceptAllAsync_AfterTheFirstDocumentClosed_SkipsItAndAcceptsTheSecond()
+	{
+		await using var host = new ReviewHost();
+		TextView first = await host.AttachAsync(host.First, "first");
+		await host.AttachAsync(host.Second, "second");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken);
+
+		int raised = 0;
+
+		session.DocumentsChanged += (_, _) => raised++;
+
+		await host.CloseAsync(host.First, first);
+
+		ChangeReviewResult result = await session.AcceptAllAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(ChangeReviewOutcome.DocumentClosed, result.Outcome);
+		Assert.AreEqual(TestDocumentUris.Of(host.First), result.DocumentUri);
+		Assert.AreEqual(SecondProposal, host.ContentOf(host.Second), "The document after the closed one took the action.");
+		Assert.AreEqual(TestDocumentUris.Of(host.Second), Assert.ContainsSingle(session.Documents).DocumentUri);
+		Assert.IsFalse(session.TryGetDocument(TestDocumentUris.Of(host.First), out _));
+		Assert.IsTrue(session.IsResolved);
+		Assert.AreEqual(1, raised);
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptAllAsync(TestContext.CancellationToken)).Outcome, "The closed document is reported once.");
+	}
+
+	[TestMethod]
+	public async Task RefreshAsync_AfterTheSecondDocumentClosed_ReportsItOnceAndKeepsTheFirst()
+	{
+		await using var host = new ReviewHost();
+		await host.AttachAsync(host.First, "first");
+		TextView second = await host.AttachAsync(host.Second, "second");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken);
+
+		await host.CloseAsync(host.Second, second);
+
+		ChangeReviewResult refresh = await session.RefreshAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(ChangeReviewOutcome.DocumentClosed, refresh.Outcome);
+		Assert.AreEqual(TestDocumentUris.Of(host.Second), refresh.DocumentUri);
+		Assert.AreEqual(TestDocumentUris.Of(host.First), Assert.ContainsSingle(session.Documents).DocumentUri);
+		Assert.IsFalse(session.IsResolved);
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RejectAllAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RestoreAsync(TestContext.CancellationToken)).Outcome);
+	}
+
+	[TestMethod]
+	public async Task HunkActions_OnADocumentThatClosed_ReportDocumentClosed()
+	{
+		await using var host = new ReviewHost();
+		TextView first = await host.AttachAsync(host.First, "first");
+		await host.AttachAsync(host.Second, "second");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken);
+
+		DiffHunk hunk = session.Documents[0].Diff.Hunks[0];
+		DocumentUri uri = TestDocumentUris.Of(host.First);
+
+		await host.CloseAsync(host.First, first);
+
+		Assert.AreEqual(ChangeReviewOutcome.DocumentClosed, (await session.AcceptHunkAsync(uri, hunk, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(ChangeReviewOutcome.DocumentClosed, (await session.RejectHunkAsync(uri, hunk, TestContext.CancellationToken)).Outcome);
+	}
+
+	[TestMethod]
+	public async Task Actions_AfterTheDocumentWasRenamed_FollowItToItsNewUri()
+	{
+		await using var host = new ReviewHost();
+
+		await host.AttachAsync(host.First, "first");
+		await host.AttachAsync(host.Second, "second");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken);
+
+		string renamedPath = await host.RenameAsync(host.First, "renamed.txt");
+		DocumentUri renamed = TestDocumentUris.Of(renamedPath);
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+		Assert.IsTrue(host.Store.Options.DocumentIdentity.Comparer.Equals(renamed, session.Documents[0].DocumentUri), "The review names the document by its new URI.");
+		Assert.IsTrue(session.TryGetDocument(renamed, out _));
+		Assert.IsFalse(session.TryGetDocument(TestDocumentUris.Of(host.First), out _));
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptHunkAsync(renamed, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptAllAsync(TestContext.CancellationToken)).Outcome);
+
+		Assert.AreEqual(FirstProposal, host.ContentOf(renamedPath));
+		Assert.AreEqual(SecondProposal, host.ContentOf(host.Second));
+		Assert.IsTrue(session.IsResolved);
+	}
+
+	[TestMethod]
+	public async Task AcceptAllAsync_RightAfterARename_FollowsTheDocumentAndAcceptsEveryDocument()
+	{
+		await using var host = new ReviewHost();
+
+		await host.AttachAsync(host.First, "first");
+		await host.AttachAsync(host.Second, "second");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken);
+
+		string renamedPath = await host.RenameAsync(host.First, "renamed.txt");
+
+		ChangeReviewResult result = await session.AcceptAllAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, result.Outcome);
+		Assert.AreEqual(FirstProposal, host.ContentOf(renamedPath));
+		Assert.AreEqual(SecondProposal, host.ContentOf(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ReviewedDocumentChanged_IsRaisedForARenameAndForAClose()
+	{
+		await using var host = new ReviewHost();
+		await host.AttachAsync(host.First, "first");
+		TextView second = await host.AttachAsync(host.Second, "second");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken);
+
+		var raised = new List<DocumentUri>();
+
+		session.ReviewedDocumentChanged += (_, e) => raised.Add(e.DocumentUri);
+
+		await host.RenameAsync(host.First, "renamed.txt");
+
+		Assert.AreEqual(TestDocumentUris.Of(host.First), Assert.ContainsSingle(raised));
+
+		raised.Clear();
+
+		await host.CloseAsync(host.Second, second);
+
+		Assert.AreEqual(TestDocumentUris.Of(host.Second), Assert.ContainsSingle(raised));
+	}
+
+	[TestMethod]
 	public async Task TryGetDocument_FindsADocumentOfTheReview_AndNothingElse()
 	{
 		await using var host = new ReviewHost();
@@ -783,6 +921,33 @@ public sealed class ChangeReviewSessionTests
 			);
 
 			Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult?.Outcome);
+		}
+
+		// Closes a document as a host does: the last view detaches, and the store stops tracking the document.
+		internal async Task CloseAsync(string path, IDocumentView view)
+		{
+			Coordinator.DetachView(view);
+
+			Assert.IsTrue(Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? closing));
+
+			await Coordinator.ReleaseAsync(new DocumentReleaseRequest(closing.Identity));
+
+			Assert.IsFalse(Store.TryGetSnapshot(TestDocumentUris.Of(path), out _), "The document is closed.");
+		}
+
+		// Renames the file of a document through the coordinator, so the store gives the document its new URI.
+		internal async Task<string> RenameAsync(string path, string newName)
+		{
+			Assert.IsTrue(Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? current));
+
+			string newPath = Path.Combine(Path.GetDirectoryName(path)!, newName);
+
+			DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await Coordinator.RenameAsync(
+				new DocumentRenameRequest(current.Identity, current.OnDiskStamp, newPath)
+			);
+
+			Assert.AreEqual(DocumentRenameOutcome.Renamed, renamed.StoreResult.Outcome);
+			return newPath;
 		}
 
 		internal Task<ChangeReviewSession> StartAppliedAsync(CancellationToken cancellationToken) =>

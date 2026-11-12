@@ -754,6 +754,10 @@ await review.RejectAllAsync();                                             // th
   typing and the change touch the same lines, the document keeps the typed lines and the hunk adds the lines of the
   other side after them, so the person decides about the second version. A proposal that deletes lines the person
   edited loses that hunk.
+- **A renamed document stays in the review, and a closed document leaves it.** The session finds a renamed document
+  by its key and names it by its new URI. The action that notices a closed document skips it, lets the other
+  documents take the action and reports `DocumentClosed` with its URI, and `Documents` does not list it.
+  `ReviewedDocumentChanged` also fires for a rename and a close, so a host calls `RefreshAsync`.
 - **`RestoreAsync` takes the decisions that changed the documents back.** It gives each document the text it held
   when the review started or last diffed it again, in one replacement, so those hunks are pending again and the
   other decisions stay. A document that changed after the last action keeps its text and the call reports `Rebased`.

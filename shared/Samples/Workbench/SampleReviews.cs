@@ -184,9 +184,17 @@ internal sealed class SampleReviews : IDisposable
 		if (!_outsideReviews.Remove(documentUri, out SampleOutsideReview? review) || review is null)
 			return;
 
-		ChangeReviewDocument document = review.Session.Documents[0];
+		// A document that closed has left the review, so it has no counts to report.
+		IReadOnlyList<ChangeReviewDocument> documents = review.Session.Documents;
+		ChangeReviewDocument? document = documents.Count > 0 ? documents[0] : null;
 
 		review.Dispose();
+
+		if (document is null)
+		{
+			_statusBar.Report($"{name} was closed, so its review ended");
+			return;
+		}
 
 		_statusBar.Report($"{name}: {document.AcceptedHunkCount} change(s) kept, {document.RejectedHunkCount} undone, {document.Diff.Hunks.Count} left as the file has them");
 	}

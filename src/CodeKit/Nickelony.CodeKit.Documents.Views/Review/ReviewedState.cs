@@ -13,9 +13,14 @@ internal sealed class ReviewedState
 	private int _acceptedCount;
 	private int _rejectedCount;
 
+	// The session follows a rename while it holds its gate, and a handler on another thread reads the URI to name the document.
+	private volatile DocumentUri _documentUri;
+
 	internal ReviewedState(DocumentUri documentUri, DocumentSnapshot snapshot, string other, bool isApplied)
 	{
-		DocumentUri = documentUri;
+		_documentUri = documentUri;
+
+		DocumentKey = snapshot.DocumentKey;
 		Snapshot = snapshot;
 		IsApplied = isApplied;
 		Original = snapshot.Content;
@@ -24,7 +29,14 @@ internal sealed class ReviewedState
 		Diff = Compare();
 	}
 
-	internal DocumentUri DocumentUri { get; }
+	// The URI the review names the document by, which follows a rename of the document.
+	internal DocumentUri DocumentUri => _documentUri;
+
+	// The identity that survives a rename, so a change of the store finds the document whatever its URI is.
+	internal DocumentKey DocumentKey { get; }
+
+	// Whether the document is closed, so the review of it ended and no action touches it.
+	internal bool IsEnded { get; private set; }
 
 	// Whether the document holds the after text of the change, as it does once an outside writer applied it.
 	internal bool IsApplied { get; }
@@ -52,6 +64,11 @@ internal sealed class ReviewedState
 	// Whether the text is one the review expects to find in the store.
 	internal bool Knows(string text) =>
 		string.Equals(text, Current, StringComparison.Ordinal) || string.Equals(text, Writing, StringComparison.Ordinal);
+
+	// Names the document by the URI the store gave it.
+	internal void Follow(DocumentUri renamed) => _documentUri = renamed;
+
+	internal void End() => IsEnded = true;
 
 	// Takes the snapshot the store holds, and diffs again when its text is not the current text. Returns whether it did.
 	//

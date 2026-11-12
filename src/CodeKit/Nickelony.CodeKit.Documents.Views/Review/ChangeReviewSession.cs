@@ -22,9 +22,16 @@ namespace Nickelony.CodeKit.Documents.Views.Review;
 /// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reviewing-a-change">document views guide</see> says
 /// what a hunk shows where the typing and the change touch the same lines. The actions run one at a time, and they are safe to call from any thread.
 /// </para>
+/// <para>
+/// A document that took another URI keeps its place in the review under the new one. A document that closed leaves the review, and the action
+/// that notices it reports <see cref="ChangeReviewOutcome.DocumentClosed"/> after the other documents took the action.
+/// </para>
 /// </remarks>
 public sealed class ChangeReviewSession : IDisposable
 {
+	// A document can take another URI again while the session looks for its new one; a few attempts settle every realistic race.
+	private const int MaxFollowAttempts = 3;
+
 	private readonly IDocumentViewCoordinator _coordinator;
 	private readonly DocumentUriComparer _comparer;
 	private readonly SemaphoreSlim _gate = new(1, 1);
@@ -44,8 +51,8 @@ public sealed class ChangeReviewSession : IDisposable
 	}
 
 	/// <summary>
-	/// Raised, on the thread of the coordinator's dispatcher, after the text of a reviewed document changed without an action of this session,
-	/// so a host that shows the review calls <see cref="RefreshAsync"/>.
+	/// Raised, on the thread of the coordinator's dispatcher, after the text of a reviewed document changed without an action of this session
+	/// or the document took another URI or closed, so a host that shows the review calls <see cref="RefreshAsync"/>.
 	/// </summary>
 	public event EventHandler<ReviewedDocumentChangedEventArgs>? ReviewedDocumentChanged;
 
@@ -169,6 +176,9 @@ public sealed class ChangeReviewSession : IDisposable
 				if (!TryFind(documentUri, out ReviewedState? state))
 					return new ChangeReviewResult(ChangeReviewOutcome.UnknownDocument, documentUri);
 
+				if (state.IsEnded)
+					return new ChangeReviewResult(ChangeReviewOutcome.DocumentClosed, state.DocumentUri);
+
 				if (await SyncAsync(state, cancellationToken).ConfigureAwait(false) is { } stopped)
 					return stopped;
 
@@ -205,6 +215,9 @@ public sealed class ChangeReviewSession : IDisposable
 				if (!TryFind(documentUri, out ReviewedState? state))
 					return new ChangeReviewResult(ChangeReviewOutcome.UnknownDocument, documentUri);
 
+				if (state.IsEnded)
+					return new ChangeReviewResult(ChangeReviewOutcome.DocumentClosed, state.DocumentUri);
+
 				if (await SyncAsync(state, cancellationToken).ConfigureAwait(false) is { } stopped)
 					return stopped;
 
@@ -224,30 +237,19 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <param name="cancellationToken">A token that can cancel the action before it changes the next document.</param>
 	/// <returns>
 	/// How the action ended. A document that stopped it keeps its pending hunks, and the documents before it keep the change they took.
+	/// A document that closed is skipped, and the action reports <see cref="ChangeReviewOutcome.DocumentClosed"/> after the others took it.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
 	public Task<ChangeReviewResult> AcceptAllAsync(CancellationToken cancellationToken = default)
 	{
 		return RunAsync(
-			async () =>
-			{
-				foreach (ReviewedState state in _states)
-				{
-					if (await SyncAsync(state, cancellationToken).ConfigureAwait(false) is { } stopped)
-						return stopped;
+			() => ForEachDocumentAsync(
+				(state, token) => state.Diff.HasChanges
+					? DecideAsync(state, before: state.After, after: state.After, accepted: state.Diff.Hunks.Count, rejected: 0, cancellationToken: token)
+					: Task.FromResult(Complete()),
 
-					if (!state.Diff.HasChanges)
-						continue;
-
-					ChangeReviewResult decided = await DecideAsync(state, before: state.After, after: state.After, accepted: state.Diff.Hunks.Count, rejected: 0, cancellationToken)
-						.ConfigureAwait(false);
-
-					if (!decided.Succeeded)
-						return decided;
-				}
-
-				return Complete();
-			},
+				cancellationToken
+			),
 
 			cancellationToken
 		);
@@ -257,30 +259,19 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <param name="cancellationToken">A token that can cancel the action before it changes the next document.</param>
 	/// <returns>
 	/// How the action ended. A document that stopped it keeps its pending hunks, and the documents before it keep the change they took.
+	/// A document that closed is skipped, and the action reports <see cref="ChangeReviewOutcome.DocumentClosed"/> after the others took it.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
 	public Task<ChangeReviewResult> RejectAllAsync(CancellationToken cancellationToken = default)
 	{
 		return RunAsync(
-			async () =>
-			{
-				foreach (ReviewedState state in _states)
-				{
-					if (await SyncAsync(state, cancellationToken).ConfigureAwait(false) is { } stopped)
-						return stopped;
+			() => ForEachDocumentAsync(
+				(state, token) => state.Diff.HasChanges
+					? DecideAsync(state, before: state.Before, after: state.Before, accepted: 0, rejected: state.Diff.Hunks.Count, cancellationToken: token)
+					: Task.FromResult(Complete()),
 
-					if (!state.Diff.HasChanges)
-						continue;
-
-					ChangeReviewResult decided = await DecideAsync(state, before: state.Before, after: state.Before, accepted: 0, rejected: state.Diff.Hunks.Count, cancellationToken)
-						.ConfigureAwait(false);
-
-					if (!decided.Succeeded)
-						return decided;
-				}
-
-				return Complete();
-			},
+				cancellationToken
+			),
 
 			cancellationToken
 		);
@@ -292,6 +283,7 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <param name="cancellationToken">A token that can cancel the action before it changes the next document.</param>
 	/// <returns>
 	/// How the action ended. A document that changed meanwhile is diffed again and keeps its text, so no change of the person is overwritten.
+	/// A document that closed is skipped, and the action reports <see cref="ChangeReviewOutcome.DocumentClosed"/> after the others took it.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
 	/// <remarks>
@@ -301,27 +293,7 @@ public sealed class ChangeReviewSession : IDisposable
 	public Task<ChangeReviewResult> RestoreAsync(CancellationToken cancellationToken = default)
 	{
 		return RunAsync(
-			async () =>
-			{
-				foreach (ReviewedState state in _states)
-				{
-					if (await SyncAsync(state, cancellationToken).ConfigureAwait(false) is { } stopped)
-						return stopped;
-
-					if (string.Equals(state.Current, state.Original, StringComparison.Ordinal))
-						continue;
-
-					ChangeReviewResult replaced = await ReplaceCurrentAsync(state, text: state.Original, cancellationToken).ConfigureAwait(false);
-
-					if (!replaced.Succeeded)
-						return replaced;
-
-					state.ForgetChangingDecisions();
-				}
-
-				return Complete();
-			},
-
+			() => ForEachDocumentAsync(RestoreDocumentAsync, cancellationToken),
 			cancellationToken
 		);
 	}
@@ -329,7 +301,9 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <summary>Compares each document with the text the review addressed and diffs the ones that changed again.</summary>
 	/// <param name="cancellationToken">A token that can cancel the action.</param>
 	/// <returns>
-	/// <see cref="ChangeReviewOutcome.Rebased"/> when at least one document changed, and <see cref="ChangeReviewOutcome.Completed"/> when none did.
+	/// <see cref="ChangeReviewOutcome.DocumentClosed"/> when a document
+	/// closed since the last action, otherwise <see cref="ChangeReviewOutcome.Rebased"/> when at least one document changed,
+	/// and <see cref="ChangeReviewOutcome.Completed"/> when none did.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
 	public Task<ChangeReviewResult> RefreshAsync(CancellationToken cancellationToken = default)
@@ -337,19 +311,32 @@ public sealed class ChangeReviewSession : IDisposable
 		return RunAsync(
 			async () =>
 			{
+				ChangeReviewResult? closed = null;
 				ChangeReviewResult? rebased = null;
 
-				foreach (ReviewedState state in _states)
+				foreach (ReviewedState state in _states.Where(state => !state.IsEnded))
 				{
 					ChangeReviewResult? stopped = await SyncAsync(state, cancellationToken).ConfigureAwait(false);
 
-					if (stopped is { Outcome: not ChangeReviewOutcome.Rebased })
-						return stopped;
+					switch (stopped?.Outcome)
+					{
+						case null:
+							break;
 
-					rebased ??= stopped;
+						case ChangeReviewOutcome.DocumentClosed:
+							closed ??= stopped;
+							break;
+
+						case ChangeReviewOutcome.Rebased:
+							rebased ??= stopped;
+							break;
+
+						default:
+							return stopped;
+					}
 				}
 
-				return rebased ?? Complete();
+				return closed ?? rebased ?? Complete();
 			},
 
 			cancellationToken
@@ -407,6 +394,21 @@ public sealed class ChangeReviewSession : IDisposable
 
 	private static ChangeReviewResult Complete() => new(ChangeReviewOutcome.Completed);
 
+	private static bool IsUntracked(DocumentViewCoordinatorPublicationResult published) =>
+		published.Snapshot is null && published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Synchronized;
+
+	// The URI the store tracks the document under now, or null when no tracked document has its key.
+	private DocumentUri? FindRenamed(ReviewedState state)
+	{
+		foreach (DocumentSnapshot snapshot in _coordinator.Documents.GetSnapshots())
+		{
+			if (snapshot.DocumentKey == state.DocumentKey)
+				return snapshot.DocumentUri;
+		}
+
+		return null;
+	}
+
 	private bool TryFind(DocumentUri documentUri, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ReviewedState? state)
 	{
 		state = _states.Find(candidate => _comparer.Equals(candidate.DocumentUri, documentUri));
@@ -438,12 +440,47 @@ public sealed class ChangeReviewSession : IDisposable
 		{
 			IReadOnlyList<ChangeReviewDocument> previous = _documents;
 
-			_documents = [.. _states.Select(state => state.ToDocument())];
+			_documents = [.. _states.Where(state => !state.IsEnded).Select(state => state.ToDocument())];
 			_gate.Release();
 
 			if (!previous.SequenceEqual(_documents))
 				DocumentsChanged?.Invoke(this, EventArgs.Empty);
 		}
+	}
+
+	// Runs a step on every document that is still in the review, in order. A document that closed is skipped and reported once the others took
+	// the step, and any other result that is not a success stops the action at that document.
+	private async Task<ChangeReviewResult> ForEachDocumentAsync(
+		Func<ReviewedState, CancellationToken, Task<ChangeReviewResult>> step,
+		CancellationToken cancellationToken
+	)
+	{
+		ChangeReviewResult? closed = null;
+
+		foreach (ReviewedState state in _states.Where(state => !state.IsEnded))
+		{
+			ChangeReviewResult result = await SyncAsync(state, cancellationToken).ConfigureAwait(false) ?? await step(state, cancellationToken).ConfigureAwait(false);
+
+			if (result.Outcome == ChangeReviewOutcome.DocumentClosed)
+				closed ??= result;
+			else if (!result.Succeeded)
+				return result;
+		}
+
+		return closed ?? Complete();
+	}
+
+	private async Task<ChangeReviewResult> RestoreDocumentAsync(ReviewedState state, CancellationToken cancellationToken)
+	{
+		if (string.Equals(state.Current, state.Original, StringComparison.Ordinal))
+			return Complete();
+
+		ChangeReviewResult replaced = await ReplaceCurrentAsync(state, text: state.Original, cancellationToken).ConfigureAwait(false);
+
+		if (replaced.Succeeded)
+			state.ForgetChangingDecisions();
+
+		return replaced;
 	}
 
 	// Has the views publish, then compares the store's text with the text the review addressed. Null means the document is as the review saw it.
@@ -452,6 +489,22 @@ public sealed class ChangeReviewSession : IDisposable
 		DocumentViewCoordinatorPublicationResult published = await _coordinator
 			.PublishPendingEditsAsync(state.DocumentUri, cancellationToken)
 			.ConfigureAwait(false);
+
+		// The store tracks no document under the URI, because the document took another URI or closed. Its key tells the two apart.
+		for (int attempt = 0; attempt < MaxFollowAttempts && IsUntracked(published); attempt++)
+		{
+			DocumentUri? renamed = FindRenamed(state);
+
+			if (renamed is null)
+			{
+				state.End();
+				return new ChangeReviewResult(ChangeReviewOutcome.DocumentClosed, state.DocumentUri);
+			}
+
+			state.Follow(renamed);
+
+			published = await _coordinator.PublishPendingEditsAsync(state.DocumentUri, cancellationToken).ConfigureAwait(false);
+		}
 
 		if (published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Canceled)
 			return new ChangeReviewResult(ChangeReviewOutcome.Canceled, state.DocumentUri);
@@ -518,8 +571,8 @@ public sealed class ChangeReviewSession : IDisposable
 				state.Take(stored);
 				return Complete();
 
-			case DocumentMutationOutcome.StaleDocument or DocumentMutationOutcome.StaleDocumentInstance:
-				// The document moved on between the check and the replacement, so the review looks at it again.
+			case DocumentMutationOutcome.StaleDocument or DocumentMutationOutcome.StaleDocumentInstance or DocumentMutationOutcome.DocumentNotFound:
+				// The document moved on, took another URI or closed between the check and the replacement, so the review looks at it again.
 				return await SyncAsync(state, cancellationToken).ConfigureAwait(false)
 					?? new ChangeReviewResult(ChangeReviewOutcome.Rebased, state.DocumentUri);
 
@@ -531,14 +584,15 @@ public sealed class ChangeReviewSession : IDisposable
 		}
 	}
 
+	// The session changes a state only while it holds its gate, so the handler reports and leaves the follow-up to the host's refresh.
 	private void HandleAttachedDocumentChanged(object? sender, AttachedDocumentChangedEventArgs e)
 	{
-		if (e.Kind != AttachedDocumentChangeKind.ContentChanged)
+		if (e.Kind is not (AttachedDocumentChangeKind.ContentChanged or AttachedDocumentChangeKind.Renamed or AttachedDocumentChangeKind.Closed))
 			return;
 
-		ReviewedState? state = _states.Find(candidate => _comparer.Equals(candidate.DocumentUri, e.Snapshot.DocumentUri));
+		ReviewedState? state = _states.Find(candidate => candidate.DocumentKey == e.Snapshot.DocumentKey);
 
-		if (state is null || state.Knows(e.Snapshot.Content))
+		if (state is null || state.IsEnded || (e.Kind == AttachedDocumentChangeKind.ContentChanged && state.Knows(e.Snapshot.Content)))
 			return;
 
 		ReviewedDocumentChanged?.Invoke(this, new ReviewedDocumentChangedEventArgs(state.DocumentUri));

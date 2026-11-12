@@ -212,7 +212,8 @@ public sealed class ChangeReviewPanel : Grid
 
 			ShowSession(selectFirstPending: false, result);
 
-			if (result.Succeeded && session.IsResolved)
+			// A document that closed has left the review, so the others settling it resolves the review.
+			if (result.Outcome is ChangeReviewOutcome.Completed or ChangeReviewOutcome.DocumentClosed && session.IsResolved)
 				Resolved?.Invoke(this, EventArgs.Empty);
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
@@ -289,6 +290,7 @@ public sealed class ChangeReviewPanel : Grid
 			ChangeReviewOutcome.Rebased => $"A file changed, so the review was recomputed. {state}",
 			ChangeReviewOutcome.Blocked => $"A file has edits that are not published yet, so nothing changed. {state}",
 			ChangeReviewOutcome.Failed => $"The store refused the change. {state}",
+			ChangeReviewOutcome.DocumentClosed => $"A file was closed, so it left the review. {state}",
 			ChangeReviewOutcome.UnknownHunk => $"That change was already settled. {state}",
 			_ => state,
 		};

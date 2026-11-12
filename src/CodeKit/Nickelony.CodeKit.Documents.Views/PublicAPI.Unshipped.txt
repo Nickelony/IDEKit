@@ -451,6 +451,7 @@ Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome.Blocked = 3 -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome.Canceled = 7 -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome.Completed = 1 -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome.DocumentClosed = 8 -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome.Failed = 6 -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome.Rebased = 2 -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewOutcome

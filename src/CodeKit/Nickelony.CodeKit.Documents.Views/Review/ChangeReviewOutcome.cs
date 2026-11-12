@@ -24,9 +24,15 @@ public enum ChangeReviewOutcome
 	/// <summary>The review holds no document with that URI.</summary>
 	UnknownDocument = 5,
 
-	/// <summary>A document is gone from the store, or the store refused the replacement.</summary>
+	/// <summary>The store refused the replacement of a document.</summary>
 	Failed = 6,
 
 	/// <summary>The caller's token was canceled before the action changed the document.</summary>
 	Canceled = 7,
+
+	/// <summary>A document of the review is closed, so its review ended and the action skipped it.</summary>
+	/// <remarks>
+	/// The result names the document, and <see cref="ChangeReviewSession.Documents"/> does not list it.
+	/// </remarks>
+	DocumentClosed = 8,
 }

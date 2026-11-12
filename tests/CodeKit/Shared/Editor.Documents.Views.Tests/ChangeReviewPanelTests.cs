@@ -120,6 +120,27 @@ public sealed class ChangeReviewPanelTests
 	}
 
 	[TestMethod]
+	public void AcceptAllAsync_AfterADocumentClosed_AcceptsTheOthersAndSaysSo()
+	{
+		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+		int resolved = 0;
+
+		panel.Resolved += (_, _) => resolved++;
+
+		host.Close(host.First);
+
+		panel.AcceptAllAsync().GetAwaiter().GetResult();
+
+		Assert.AreEqual(1, resolved, "The review is resolved once the others took the action.");
+		Assert.AreEqual(SecondProposal, host.ContentOf(host.Second));
+		Assert.Contains("closed", panel.StatusText);
+		Assert.Contains("No change is left", panel.StatusText);
+		Assert.AreEqual(SecondProposal, panel.DiffPanel.OriginalText, "The panel shows the document that is still in the review.");
+	}
+
+	[TestMethod]
 	public void HunkIcons_AcceptAndRejectThroughTheSession_AndLeaveThePanelTextsToIt()
 	{
 		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
@@ -236,6 +257,13 @@ public sealed class ChangeReviewPanelTests
 			return _store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? snapshot)
 				? snapshot.Content
 				: throw new AssertFailedException($"{path} is not open.");
+		}
+
+		// Closes a document that no view shows, so the store stops tracking it.
+		internal void Close(string path)
+		{
+			Assert.IsTrue(_store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? closing));
+			_coordinator!.ReleaseAsync(new DocumentReleaseRequest(closing.Identity)).GetAwaiter().GetResult();
 		}
 
 		// Changes a document in the store directly, as the publication of another view does.
