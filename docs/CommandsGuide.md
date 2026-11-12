@@ -649,7 +649,8 @@ sets no bound).
 
 A run with a larger attachment has already run, and the agent gets a `TooLarge` error that names the
 limit and none of its attachments, so a command that captures an image takes a size argument and keeps below the bound
-itself.
+itself. The text of an answer has a bound too, `CommandMcpServerOptions.MaxTextBytes`, which counts the UTF-8 bytes of
+the JSON and answers `TooLarge` the same way, so a command that can answer much takes a filter or a page argument.
 
 Every other outcome is a tool error whose text starts with the outcome, so an agent tells a missing command
 from an unavailable one and from arguments that do not bind:

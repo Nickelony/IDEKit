@@ -178,6 +178,22 @@ public sealed class LuaScriptToolTests
 	}
 
 	[TestMethod]
+	public async Task RunScript_AMemberTheSchemaDoesNotDeclare_IsInvalidAndRunsNothing()
+	{
+		(CallToolResult result, List<RanEventArgs> ran) = await RunAsync(
+			"return commands['a']()",
+			[Query("a", 1)],
+			extraArguments: new Dictionary<string, object?> { ["timeout"] = 5 }
+		);
+
+		Assert.AreEqual(true, result.IsError);
+		Assert.StartsWith("InvalidArguments:", TextOf(result));
+		Assert.Contains("'timeout'", TextOf(result));
+		Assert.Contains("It takes: script.", TextOf(result));
+		Assert.IsEmpty(ran);
+	}
+
+	[TestMethod]
 	public async Task RunScript_AMissingScript_IsInvalid()
 	{
 		string name = $"t{Guid.NewGuid():N}"[..20];

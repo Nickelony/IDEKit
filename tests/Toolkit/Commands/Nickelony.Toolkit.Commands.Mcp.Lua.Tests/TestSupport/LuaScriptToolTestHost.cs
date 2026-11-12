@@ -16,7 +16,8 @@ internal static class LuaScriptToolTestHost
 		IReadOnlyList<CommandDescriptor> commands,
 		LuaScriptToolOptions? options = null,
 		Func<CommandDescriptor, bool>? isExposed = null,
-		Func<CommandMcpApprovalRequest, CancellationToken, Task<bool>>? approve = null
+		Func<CommandMcpApprovalRequest, CancellationToken, Task<bool>>? approve = null,
+		IReadOnlyDictionary<string, object?>? extraArguments = null
 	)
 	{
 		string name = $"t{Guid.NewGuid():N}"[..20];
@@ -45,8 +46,13 @@ internal static class LuaScriptToolTestHost
 
 			await using McpClient client = await McpClient.CreateAsync(new StreamClientTransport(pipe, pipe));
 
+			var arguments = new Dictionary<string, object?> { ["script"] = script };
+
+			foreach ((string key, object? value) in extraArguments ?? new Dictionary<string, object?>())
+				arguments[key] = value;
+
 			CallToolResult result = await client
-				.CallToolAsync(LuaScriptToolFactory.ToolName, new Dictionary<string, object?> { ["script"] = script })
+				.CallToolAsync(LuaScriptToolFactory.ToolName, arguments)
 				.AsTask()
 				.WaitAsync(AnswerWait);
 

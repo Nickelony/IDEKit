@@ -27,6 +27,8 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Instructions.get -> strin
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Instructions.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxAttachmentBytes.get -> int?
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxAttachmentBytes.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxTextBytes.get -> int?
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxTextBytes.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ShutdownGrace.get -> System.TimeSpan
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ShutdownGrace.init -> void
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Equals(object? obj) -> bool

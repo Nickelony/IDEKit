@@ -7,6 +7,8 @@ public sealed record CommandMcpServerOptions
 {
 	private const int DefaultMaxAttachmentBytes = 3 * 1024 * 1024;
 
+	private const int DefaultMaxTextBytes = 1024 * 1024;
+
 	private static readonly TimeSpan s_defaultApprovalTimeout = TimeSpan.FromMinutes(2);
 
 	private static readonly TimeSpan s_maxApprovalTimeout = TimeSpan.FromDays(1);
@@ -20,6 +22,7 @@ public sealed record CommandMcpServerOptions
 	private static readonly TimeSpan s_maxShutdownGrace = TimeSpan.FromDays(1);
 
 	private int? _maxAttachmentBytes = DefaultMaxAttachmentBytes;
+	private int? _maxTextBytes = DefaultMaxTextBytes;
 
 	private IReadOnlyList<CommandMcpToolDescriptor> _extraTools = [];
 
@@ -189,6 +192,29 @@ public sealed record CommandMcpServerOptions
 			}
 
 			_maxAttachmentBytes = value;
+		}
+	}
+
+	/// <summary>
+	/// The most bytes of text one answer of a run or of an extra tool may hold before the bridge withholds it; defaults to 1 MiB,
+	/// and <see langword="null"/> sets no bound.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
+	/// <remarks>
+	/// The bound counts the UTF-8 bytes of the JSON text. An agent reads the whole answer into its context, so one that large costs the agent
+	/// more than it can use, and a script that builds a text in a loop could otherwise send the client any number of megabytes. A run that answers
+	/// more has already run, so a command that changes state has changed it, and the agent gets <c>TooLarge</c>, as it does for an attachment.
+	/// A command that can answer much takes a filter or a page argument.
+	/// </remarks>
+	public int? MaxTextBytes
+	{
+		get => _maxTextBytes;
+		init
+		{
+			if (value is <= 0)
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The text maximum must be a positive byte count, or null for no bound.");
+
+			_maxTextBytes = value;
 		}
 	}
 }

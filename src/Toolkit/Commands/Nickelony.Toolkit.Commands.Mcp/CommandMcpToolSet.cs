@@ -231,6 +231,9 @@ internal sealed class CommandMcpToolSet(
 		if (tool is null)
 			throw new McpProtocolException($"The tool '{request.Name}' does not exist.", McpErrorCode.InvalidParams);
 
+		if (!TryGetKnownKeys(tool, arguments, out string? problem))
+			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem);
+
 		JsonElement argumentsObject = JsonSerializer.SerializeToElement(arguments);
 
 		var toolRequest = new CommandMcpToolRequest(
@@ -262,9 +265,31 @@ internal sealed class CommandMcpToolSet(
 
 		CommandMcpToolResult answer = await tool.CallAsync(toolRequest, cancellationToken).ConfigureAwait(false);
 
-		return answer.IsError
-			? new CallToolResult { IsError = true, Content = [new TextContentBlock { Text = answer.Text }] }
-			: CommandMcpToolResultFactory.CreateText(answer.Text);
+		if (answer.IsError)
+			return new CallToolResult { IsError = true, Content = [new TextContentBlock { Text = answer.Text }] };
+
+		return CommandMcpToolResultFactory.TooLargeText(answer.Text, options.MaxTextBytes) ?? CommandMcpToolResultFactory.CreateText(answer.Text);
+	}
+
+	// A tool that declares additionalProperties false takes only the members of its schema, as the built-in tools do, and a misspelled member would
+	// otherwise be dropped without a word. Only the top level is read, as for a command.
+	private static bool TryGetKnownKeys(CommandMcpToolDescriptor tool, IDictionary<string, JsonElement> arguments, [NotNullWhen(false)] out string? problem)
+	{
+		problem = null;
+
+		if (
+			!tool.InputSchema.TryGetProperty("additionalProperties", out JsonElement additional)
+			|| additional.ValueKind != JsonValueKind.False
+			|| !tool.InputSchema.TryGetProperty("properties", out JsonElement properties)
+			|| properties.ValueKind != JsonValueKind.Object
+		)
+		{
+			return true;
+		}
+
+		string[] allowed = [.. properties.EnumerateObject().Select(property => property.Name)];
+
+		return TryGetKnownKeys(arguments, tool: tool.Name, allowed, out problem);
 	}
 
 	// The question of a run, asked without the run, for a tool that keeps the wait for the person out of its own clock.
@@ -517,6 +542,7 @@ internal sealed class CommandMcpToolSet(
 			return CommandMcpToolResultFactory.CreateFromRun(
 				result: await RunAsync(request, progress, cancellationToken).ConfigureAwait(false),
 				maxAttachmentBytes: options.MaxAttachmentBytes,
+				maxTextBytes: options.MaxTextBytes,
 				descriptor,
 				arguments: commandArguments
 			);
@@ -539,6 +565,7 @@ internal sealed class CommandMcpToolSet(
 			return CommandMcpToolResultFactory.CreateFromRun(
 				result: await RunAsync(request, progress, cancellationToken).ConfigureAwait(false),
 				maxAttachmentBytes: options.MaxAttachmentBytes,
+				maxTextBytes: options.MaxTextBytes,
 				descriptor,
 				arguments: commandArguments
 			);

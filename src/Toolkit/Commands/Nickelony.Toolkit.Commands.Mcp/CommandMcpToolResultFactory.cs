@@ -30,6 +30,7 @@ internal static class CommandMcpToolResultFactory
 	/// <summary>Creates the result of the call that ran a command.</summary>
 	/// <param name="result">The result of the run.</param>
 	/// <param name="maxAttachmentBytes">The most bytes that one attachment may hold, or <see langword="null"/> for no bound.</param>
+	/// <param name="maxTextBytes">The most bytes that the text of the answer may hold, or <see langword="null"/> for no bound.</param>
 	/// <param name="descriptor">The command that ran.</param>
 	/// <param name="arguments">The arguments the agent sent.</param>
 	/// <remarks>
@@ -45,6 +46,7 @@ internal static class CommandMcpToolResultFactory
 	internal static CallToolResult CreateFromRun(
 		CommandRunResult result,
 		int? maxAttachmentBytes,
+		int? maxTextBytes,
 		CommandDescriptor descriptor,
 		JsonElement? arguments
 	)
@@ -77,12 +79,36 @@ internal static class CommandMcpToolResultFactory
 			}
 		}
 
-		var content = new List<ContentBlock> { new TextContentBlock { Text = result.Value is { } value ? ToJson(value.WriteTo) : "Completed." } };
+		string text = result.Value is { } value ? ToJson(value.WriteTo) : "Completed.";
+
+		if (TooLargeText(text, maxTextBytes) is { } tooLarge)
+			return tooLarge;
+
+		var content = new List<ContentBlock> { new TextContentBlock { Text = text } };
 
 		foreach (CommandAttachment attachment in result.Attachments)
 			content.Add(ToBlock(attachment));
 
 		return new CallToolResult { Content = content };
+	}
+
+	/// <summary>Creates the error for a text above the bound the bridge sends.</summary>
+	/// <param name="text">The text to send.</param>
+	/// <param name="maxTextBytes">The most bytes that the text may hold, or <see langword="null"/> for no bound.</param>
+	/// <returns>The <c>TooLarge</c> error, or <see langword="null"/> when the text may go out.</returns>
+	internal static CallToolResult? TooLargeText(string text, int? maxTextBytes)
+	{
+		if (maxTextBytes is not { } maximum || text.Length <= maximum / 3 || Encoding.UTF8.GetByteCount(text) <= maximum)
+			return null;
+
+		return CreateError(
+			TooLarge,
+
+			string.Create(
+				CultureInfo.InvariantCulture,
+				$"The answer holds {Encoding.UTF8.GetByteCount(text):N0} bytes of text and the bridge sends at most {maximum:N0} bytes, so it sent none. Ask for less data, for example with a filter or a page."
+			)
+		);
 	}
 
 	/// <summary>Writes JSON for an agent, which reads a quote or a plus as itself and not as a six-character escape that costs it context.</summary>
