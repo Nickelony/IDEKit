@@ -74,8 +74,10 @@ thousand children costs one splice and no rebuild.
   selected too.
 - **A filter keeps the rows that match and the rows above them.** `SetFilterText` keeps the items whose label
   contains the text, ignoring case, and their ancestors, which show expanded. The filter is a view of the rows and
-  reads no expand state, so `ClearFilter` shows the tree and the selection as they were. Selected rows that the
-  filter hides are not counted and not carried by a delete or a drag. The filter looks into the children that the
+  reads no expand state, so `ClearFilter` shows the tree and the selection as they were. A focus that the filter
+  moved to the first match goes back to the row it left, and a focus that the user moved to a row inside a collapsed
+  folder opens the folders above it. Selected rows that the filter hides are not counted and not carried by a delete
+  or a drag. The filter looks into the children that the
   source holds in memory and the folders that were opened, so a source that lists on demand matches the folders the
   user has opened. A new item clears the filter, and `TreeListKeyKind.Filter` opens the box.
 
@@ -214,6 +216,12 @@ shared source, so both answer the same way. The view is a `Border` that a host p
   application builds its own with a `with` expression.
 - **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,
   Escape cancels, and losing the focus commits or cancels. An issue shows below the box in the color of its severity.
+- **Assistive technology reads the list as a tree.** The rows on screen are tree items with their name, selection and
+  expand state, and with the actions to select, expand and collapse them; the list offers the selection pattern, and
+  a row that is no item or that the list does not show is no part of what a client reads. Neither toolkit has a UI
+  Automation property for the level of a tree item, so the item status of a row says `Level 2`. The WPF list tells
+  assistive technology that the focused row has the focus while the list has it, and Avalonia, which keeps the focus
+  on the list, announces the change of selection of a row.
 - **The filter box sits in the top right corner.** Control+F (Command+F on macOS in Avalonia) opens it, typing
   filters the rows, Enter hands the focus back to the list, and Escape closes it. The arrow and page keys still move
   through the rows it keeps.

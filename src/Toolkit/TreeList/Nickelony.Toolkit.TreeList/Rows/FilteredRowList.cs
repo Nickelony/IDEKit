@@ -13,6 +13,9 @@ internal sealed class FilteredRowList<TItem, TKey>
 
 	internal int Count => _rows.Count;
 
+	/// <summary>The index of the first row whose own label matches, or -1 when no row does.</summary>
+	internal int FirstMatchIndex { get; private set; } = -1;
+
 	internal RowNode<TItem, TKey> GetNode(int index) => _rows[index];
 
 	/// <summary>Gets the index of a node in the list, or -1 when the filter hides it.</summary>
@@ -34,6 +37,8 @@ internal sealed class FilteredRowList<TItem, TKey>
 		_sizes.Clear();
 		_indexes.Clear();
 
+		FirstMatchIndex = -1;
+
 		foreach (RowNode<TItem, TKey> root in nodes.Tree.Root.Children)
 			_ = Visit(node: root, nodes, describe, text);
 
@@ -48,6 +53,9 @@ internal sealed class FilteredRowList<TItem, TKey>
 
 		int at = _rows.Count;
 		bool matches = describe(node.Item).Label.Contains(text, StringComparison.OrdinalIgnoreCase);
+
+		if (matches && FirstMatchIndex < 0)
+			FirstMatchIndex = at;
 
 		_rows.Add(node);
 		_sizes.Add(0);

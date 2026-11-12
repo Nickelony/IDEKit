@@ -38,6 +38,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	private int _lastFocusIndex = -1;
 
 	private string? _filterText;
+	private (bool HadFocus, TKey? Focus) _focusBeforeFilter;
+	private ValueTuple<TKey>? _focusOfFilter;
 	private FilteredRowList<TItem, TKey>? _filter;
 
 	private bool _isFilterStale;
@@ -128,7 +130,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <inheritdoc/>
 	public string? FilterText => _filterText;
 
-	/// <summary>How many rows the user can select.</summary>
+	/// <inheritdoc/>
 	public TreeListSelectionMode SelectionMode => _options.SelectionMode;
 
 	/// <summary>Compares the keys of the items, as the source does.</summary>
@@ -649,13 +651,24 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (text == _filterText)
 			return;
 
+		if (_filter is null && text.Length > 0)
+		{
+			_focusBeforeFilter = (_selection.HasFocus, _selection.Focus);
+			_focusOfFilter = null;
+		}
+
 		_filterText = text;
 		_filter = text.Length == 0 ? null : _filter ?? new FilteredRowList<TItem, TKey>();
 		_isFilterStale = true;
 
 		// A focus on a hidden row leaves the keyboard with nothing to move, so the first match takes it; the selection stays as the user left it.
-		if (Filter is { Count: > 0 } filter && FocusIndex < 0)
-			_selection.SetFocus(filter.GetNode(0).Key);
+		if (Filter is { Count: > 0 } filtered && FocusIndex < 0)
+		{
+			TKey first = filtered.GetNode(Math.Max(0, filtered.FirstMatchIndex)).Key;
+
+			_selection.SetFocus(first);
+			_focusOfFilter = ValueTuple.Create(first);
+		}
 
 		Publish();
 	}
@@ -669,9 +682,36 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	private void CloseFilter()
 	{
+		// A focus that the filter moved to its first match goes back to the row it left, or goes away when there was none, unless the user moved it since.
+		if (_focusOfFilter is { Item1: var auto } && _selection.IsFocus(auto))
+		{
+			if (_focusBeforeFilter is { HadFocus: true, Focus: { } before })
+				_selection.SetFocus(before);
+			else
+				_selection.ClearFocus();
+		}
+
+		_focusOfFilter = null;
 		_filterText = null;
 		_filter = null;
 		_isFilterStale = false;
+
+		RevealFocus();
+	}
+
+	// A focus that the user moved to a row inside a folder that is collapsed in the tree stays in view, so the filter does not take the place away.
+	private void RevealFocus()
+	{
+		if (!_selection.HasFocus || _selection.Focus is not { } focus || _nodes.FindNode(focus) is not { } node || _nodes.Tree.IndexOf(node) >= 0)
+			return;
+
+		Stack<RowNode<TItem, TKey>> ancestors = new();
+
+		for (RowNode<TItem, TKey>? ancestor = node.Parent; ancestor is { IsRoot: false }; ancestor = ancestor.Parent)
+			ancestors.Push(ancestor);
+
+		while (ancestors.Count > 0)
+			_ = _nodes.ExpandAsync(ancestors.Pop());
 	}
 
 	/// <summary>Stops listening to the source and cancels the loads in flight.</summary>

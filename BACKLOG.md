@@ -756,14 +756,17 @@ keep no reference to `CodeKit`.
 
 Done when the sample's participant is replaced by the package and its tests pass unchanged.
 
-### TREELIST-10 - Expose the rows to assistive technology
-**P3 · feature**
+### TREELIST-10 - Let a screen reader announce the level and the focus of a row itself
+**P4 · feature**
 
-The view draws rows as elements of its own, so UI Automation sees the text of a row and not a list or tree item with a selected and
-an expanded state. Add automation peers to `TreeListView` in both toolkits that report the rows as tree items with their level,
-selection and expand state and the actions to expand, collapse and select.
+The peers of the rows state the level of a row in its item status (`Level 2`), because neither WPF nor Avalonia has a UI Automation
+property for the level of a tree item, and a screen reader derives that level from the nesting of the peers. Nest the peer of each row
+on screen under the peer of the nearest row above it with a smaller depth, and keep a row whose parent has scrolled out under the list.
+The Avalonia list also keeps the focus on itself, so a screen reader hears of a row through its selection only; offer the focused row as
+the focused element, if Avalonia gives a peer a way to do it.
 
-Done when a screen reader announces the selected row with its level and expand state, and the samples' automation drive reads them.
+Done when Narrator announces the level of the selected row in both toolkits, and moving the focus with the arrow keys in the Avalonia
+sample announces the row.
 
 ### TREELIST-11 - Compact folders for any tree
 **P4 · design**

@@ -22,6 +22,9 @@ public interface ITreeListController
 	/// <summary>The number of selected items.</summary>
 	int SelectedCount { get; }
 
+	/// <summary>How many rows the user can select.</summary>
+	TreeListSelectionMode SelectionMode { get; }
+
 	/// <summary>The inline edit in progress, or <see langword="null"/>.</summary>
 	TreeListEditState? Edit { get; }
 

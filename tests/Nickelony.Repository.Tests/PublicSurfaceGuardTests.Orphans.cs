@@ -108,11 +108,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.TreeList: TreeListSelectionMode",
-			"scenario: A host with a picker list lets the user select one row, and a host with a display-only list selects none (TreeListGuide)."
-		),
-
-		(
 			"Toolkit.TreeList.Files: FileNameStyle",
 			"scenario: A host that stores its files on one known system checks names by the rules of that system instead of the portable ones (TreeListGuide)."
 		),

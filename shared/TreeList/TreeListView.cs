@@ -1,5 +1,6 @@
 #if AVALONIATREELIST
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
@@ -7,6 +8,7 @@ using Brush = Avalonia.Media.IBrush;
 using Element = Avalonia.Controls.Control;
 #else
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
@@ -72,6 +74,7 @@ public sealed class TreeListView : Border, IDisposable
 	private bool _isDisposed;
 
 	private int _lastFocusIndex = -1;
+	private int _lastBoundRowCount = -1;
 
 	private int _pressedRow = -1;
 
@@ -236,6 +239,36 @@ public sealed class TreeListView : Border, IDisposable
 	/// <summary>The filter box, which a test types into.</summary>
 	internal TreeListFilterOverlay FilterBox => _filter;
 
+	/// <summary>The controller whose rows the view shows, which the automation peers act through.</summary>
+	internal ITreeListController Controller => _controller;
+
+	/// <summary>
+	/// What assistive technology reads inside the list: the rows on screen in their order, then the scroll bar and the boxes that are open.
+	/// </summary>
+	/// <remarks>
+	/// The visual tree also holds the spare row elements and the closed boxes, which assistive technology has no use for.
+	/// </remarks>
+	internal IEnumerable<Element> AutomationChildren
+	{
+		get
+		{
+			foreach (TreeListRowElement row in RealizedRows)
+				yield return row;
+
+			if (_maxOffset > 0.0)
+				yield return _scrollBar;
+
+			if (_rename.IsOpen)
+				yield return _rename.EditBox;
+
+			if (_filter.IsOpen)
+				yield return _filter.FilterBox;
+		}
+	}
+
+	/// <summary>The row elements that show a row now, in the order of their slots.</summary>
+	internal IEnumerable<TreeListRowElement> RealizedRows => _visuals.Where(visual => visual.RowIndex >= 0).Select(visual => visual.Element);
+
 	/// <summary>The offset of the viewport from the top of the list.</summary>
 	internal double ScrollOffset => _offset;
 
@@ -246,6 +279,9 @@ public sealed class TreeListView : Border, IDisposable
 		EnsureVisible(rowIndex);
 		Refresh();
 	}
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new TreeListViewAutomationPeer(this);
 
 	/// <summary>Stops listening to the controller and the coordinator and closes the drag preview.</summary>
 	public void Dispose()
@@ -308,6 +344,12 @@ public sealed class TreeListView : Border, IDisposable
 			_visuals[index].Clear();
 		}
 
+		if (rows.Count != _lastBoundRowCount)
+		{
+			_lastBoundRowCount = rows.Count;
+			TreeListSeam.InvalidateAutomationChildren(this);
+		}
+
 		_rename.Update(state: _controller.Edit, layout, offset: _offset, theme: _theme);
 		_filter.Update(text: _controller.FilterText, rowCount: _controller.RowCount, layout, theme: _theme);
 
@@ -318,7 +360,7 @@ public sealed class TreeListView : Border, IDisposable
 	{
 		while (_visuals.Count <= slot)
 		{
-			TreeListRowVisual visual = new();
+			TreeListRowVisual visual = new(this);
 
 			_visuals.Add(visual);
 			_canvas.Children.Add(visual.Element);

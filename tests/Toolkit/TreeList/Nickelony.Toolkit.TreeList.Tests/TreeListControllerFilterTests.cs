@@ -224,12 +224,35 @@ public sealed class TreeListControllerFilterTests
 		host.Controller.SelectRow(2, InputModifiers.None);
 		host.Controller.SetFilterText("readme");
 
-		Assert.AreEqual(0, host.Controller.FocusIndex);
+		// Rows: docs(0), readme(1). The first match is the readme and not the folder above it.
+		Assert.AreEqual(1, host.Controller.FocusIndex);
 		Assert.AreEqual(0, host.Controller.SelectedCount);
 
 		host.Controller.ClearFilter();
 
 		CollectionAssert.AreEqual(new[] { "license" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreEqual(2, host.Controller.FocusIndex);
+	}
+
+	[TestMethod]
+	public void TheFocus_StaysWhereTheUserMovedItInTheFilter_AndItsFoldersOpenWhenTheFilterClears()
+	{
+		using TreeListTestHost host = CreateHost();
+
+		host.Controller.SelectRow(2, InputModifiers.None);
+		host.Controller.SetFilterText("a.");
+
+		// Rows: src(0), core(1), a.cs(2), tests(3), a.test.cs(4). The first match, a.cs, took the focus; Down moves it to tests.
+		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.None, pageSize: 5));
+
+		host.Controller.ClearFilter();
+
+		Assert.AreEqual(host.Controller.FindRowIndex("tests"), host.Controller.FocusIndex);
+		Assert.IsGreaterThanOrEqualTo(0, host.Controller.FocusIndex);
+
+		CollectionAssert.Contains(host.Labels(), "tests");
+		CollectionAssert.DoesNotContain(host.Labels(), "a.cs");
 	}
 
 	[TestMethod]

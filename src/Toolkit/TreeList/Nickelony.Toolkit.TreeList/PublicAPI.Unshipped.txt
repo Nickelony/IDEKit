@@ -144,6 +144,7 @@ Nickelony.Toolkit.TreeList.ITreeListController.HandleKey(Nickelony.Toolkit.TreeL
 Nickelony.Toolkit.TreeList.ITreeListController.HandleTextInput(string! text) -> bool
 Nickelony.Toolkit.TreeList.ITreeListController.RowCount.get -> int
 Nickelony.Toolkit.TreeList.ITreeListController.SelectedCount.get -> int
+Nickelony.Toolkit.TreeList.ITreeListController.SelectionMode.get -> Nickelony.Toolkit.TreeList.TreeListSelectionMode
 Nickelony.Toolkit.TreeList.ITreeListController.SelectRow(int rowIndex, Nickelony.Toolkit.TreeList.InputModifiers modifiers) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.SetEditText(string! text) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.StateChanged -> System.EventHandler?

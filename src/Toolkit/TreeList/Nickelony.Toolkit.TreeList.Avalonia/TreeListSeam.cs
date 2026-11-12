@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -51,6 +52,13 @@ internal static class TreeListSeam
 	internal static void SetFocusable(Element element) => element.Focusable = true;
 
 	internal static void SetAccessibleName(Element element, string name) => AutomationProperties.SetName(element, name);
+
+	// A client of the automation tree keeps the children of the list it read, which the rows that appear or vanish make stale.
+	internal static void InvalidateAutomationChildren(Element element)
+	{
+		if (ControlAutomationPeer.FromElement(element) is TreeListViewAutomationPeer peer)
+			peer.RefreshChildren();
+	}
 
 	internal static void FocusElement(Element element) => _ = element.Focus();
 

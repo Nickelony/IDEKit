@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -44,6 +45,13 @@ internal static class TreeListSeam
 	}
 
 	internal static void SetAccessibleName(Element element, string name) => AutomationProperties.SetName(element, name);
+
+	// A client of the automation tree keeps the children of the list it read, which the rows that appear or vanish make stale.
+	internal static void InvalidateAutomationChildren(Element element)
+	{
+		if (UIElementAutomationPeer.FromElement(element) is { } peer)
+			peer.InvalidatePeer();
+	}
 
 	internal static void FocusElement(Element element) => _ = element.Focus();
 

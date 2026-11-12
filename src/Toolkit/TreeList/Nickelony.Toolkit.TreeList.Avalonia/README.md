@@ -35,6 +35,7 @@ var view = new TreeListView(controller, coordinator)
 - **Rows are drawn by the view, with text.** An icon is a string that `IconGlyphs` returns for the icon key of a row, such as an emoji or a glyph of an icon font; a host that wants images draws its own rows.
 - **A drag out and a drop in go through the coordinator.** Trees that share one `TreeListDragHub` exchange items across windows and item types, and a tree with its own hub stays apart. The view hands the operating system exactly one effect.
 - **Cut, copy and paste go through `TreeListFileClipboard`.** The view turns Control or Command with X, C and V into clipboard keys of the controller, and the clipboard reads and fills the files of the system clipboard, with the cut flag of a Windows file manager and of GNOME and KDE file managers; macOS has no cut flag, so a cut there pastes as a copy unless the file service made the cut itself.
+- **The list is a tree to assistive technology.** Its rows on screen are tree items with a name, a selection and an expand state, and the item status says the level, because Avalonia has no automation property for it. The list keeps the focus on itself, so a screen reader hears of a row through its selection.
 - **The preview follows the pointer on Windows.** Elsewhere the drop indicator and its text carry the feedback.
 - **Create and use the view on the UI thread.** Disposing it detaches it from the controller and the coordinator and does not dispose them.
 

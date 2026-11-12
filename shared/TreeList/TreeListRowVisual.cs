@@ -29,7 +29,7 @@ internal sealed class TreeListRowVisual
 	internal const double ExpanderWidth = 16.0;
 	internal const double IconWidth = 20.0;
 
-	private readonly Border _root;
+	private readonly TreeListRowElement _root;
 	private readonly Border _indent = new();
 
 	private readonly TextBlock _expander = new() { Width = ExpanderWidth, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -37,7 +37,7 @@ internal sealed class TreeListRowVisual
 
 	private readonly StackPanel _label = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
 
-	internal TreeListRowVisual()
+	internal TreeListRowVisual(TreeListView view)
 	{
 		StackPanel panel = new() { Orientation = Orientation.Horizontal };
 
@@ -46,11 +46,11 @@ internal sealed class TreeListRowVisual
 		panel.Children.Add(_icon);
 		panel.Children.Add(_label);
 
-		_root = new Border { Child = panel, BorderThickness = new Thickness(1.0), Background = Brushes.Transparent };
+		_root = new TreeListRowElement(view) { Child = panel, BorderThickness = new Thickness(1.0), Background = Brushes.Transparent };
 	}
 
 	/// <summary>The element to place in the list.</summary>
-	internal Border Element => _root;
+	internal TreeListRowElement Element => _root;
 
 	/// <summary>The index of the row that the visual shows, or -1 while it is unused.</summary>
 	internal int RowIndex { get; private set; } = -1;
@@ -77,9 +77,14 @@ internal sealed class TreeListRowVisual
 
 		BindLabel(row, isItem ? foreground : muted);
 		TreeListSeam.SetToolTip(_root, row.Descriptor.Tooltip);
+		_root.SetRow(row, listHasFocus);
 	}
 
-	internal void Clear() => RowIndex = -1;
+	internal void Clear()
+	{
+		RowIndex = -1;
+		_root.SetRow(null, listHasFocus: false);
+	}
 
 	/// <summary>Gets the index of the segment of a compact label under a horizontal position, or -1 when the label has no segments.</summary>
 	/// <param name="x">The position relative to the left edge of the row.</param>
