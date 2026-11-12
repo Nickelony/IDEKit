@@ -2487,10 +2487,10 @@ static Nickelony.Lsp.Protocol.InlineCompletionParams.operator ==(Nickelony.Lsp.P
 ~override Nickelony.Lsp.Protocol.InlineCompletionContextPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.InlineCompletionParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.InlineCompletionParams.ToString() -> string
-Nickelony.Lsp.Protocol.WorkspaceSymbolParams.Deconstruct(out string! Query, out string? PartialResultToken) -> void
 Nickelony.Lsp.Protocol.WorkspaceSymbolParams.PartialResultToken.get -> string?
 Nickelony.Lsp.Protocol.WorkspaceSymbolParams.PartialResultToken.init -> void
-Nickelony.Lsp.Protocol.WorkspaceSymbolParams.WorkspaceSymbolParams(string! Query, string? PartialResultToken = null) -> void
+Nickelony.Lsp.Protocol.WorkspaceSymbolParams.Deconstruct(out string! Query) -> void
+Nickelony.Lsp.Protocol.WorkspaceSymbolParams.WorkspaceSymbolParams(string! Query) -> void
 Nickelony.Lsp.Protocol.ColorInformationPayload
 Nickelony.Lsp.Protocol.ColorInformationPayload.Color.get -> Nickelony.Lsp.Protocol.ColorPayload?
 Nickelony.Lsp.Protocol.ColorInformationPayload.Color.init -> void

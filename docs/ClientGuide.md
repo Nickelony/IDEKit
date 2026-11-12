@@ -328,7 +328,7 @@ hands each value to the handler as `TResult`, and disposing the returned handle 
 ```csharp
 using IDisposable subscription = client.SubscribePartialResults<WorkspaceSymbolResponse>(token, batch => received.Add(batch));
 
-WorkspaceSymbolResponse? response = await client.RequestWorkspaceSymbolAsync(new WorkspaceSymbolParams(query, token), cancellationToken);
+WorkspaceSymbolResponse? response = await client.RequestWorkspaceSymbolAsync(new WorkspaceSymbolParams(query) { PartialResultToken = token }, cancellationToken);
 ```
 
 - **Subscribe before the request goes out**, so no value is missed, and give each request a token of its own. A token

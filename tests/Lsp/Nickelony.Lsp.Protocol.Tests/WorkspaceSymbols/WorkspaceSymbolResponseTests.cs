@@ -180,7 +180,7 @@ public sealed class WorkspaceSymbolResponseTests
 	{
 		Assert.AreEqual(
 			"""{"query":"util","partialResultToken":"symbols-1"}""",
-			JsonSerializer.Serialize(new WorkspaceSymbolParams("util", PartialResultToken: "symbols-1"))
+			JsonSerializer.Serialize(new WorkspaceSymbolParams("util") { PartialResultToken = "symbols-1" })
 		);
 	}
 }

@@ -26,7 +26,7 @@ public sealed partial class LanguageServerClientTests
 		);
 
 		Task<WorkspaceSymbolResponse?> request = client.RequestWorkspaceSymbolAsync(
-			new WorkspaceSymbolParams("a", PartialResultToken: "symbols-1"),
+			new WorkspaceSymbolParams("a") { PartialResultToken = "symbols-1" },
 			CancellationToken.None
 		);
 
@@ -66,7 +66,7 @@ public sealed partial class LanguageServerClientTests
 		);
 
 		Task<WorkspaceSymbolResponse?> request = client.RequestWorkspaceSymbolAsync(
-			new WorkspaceSymbolParams("a", PartialResultToken: "symbols-2"),
+			new WorkspaceSymbolParams("a") { PartialResultToken = "symbols-2" },
 			CancellationToken.None
 		);
 
