@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -8,6 +9,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Element = Avalonia.Controls.Control;
 using AvaloniaBrush = Avalonia.Media.IBrush;
 
@@ -145,10 +147,37 @@ internal static class TreeListSeam
 		box.SelectionEnd = start + length;
 	}
 
-	internal static void AttachEditBox(TextBox box, Action<string> changed, Action<TreeListEditBoxKind> key, Action lostFocus)
+	// The box keeps the unfinished text of an input method editor out of its own text and hands it to the presenter, so the composition is read
+	// from the presenter. The view holds the validation back until the composition ends, and the editor keeps the keys it processed.
+	internal static void AttachEditBox(
+		TextBox box,
+		Action<string> changed,
+		Func<TreeListEditBoxKind, bool> key,
+		Action lostFocus,
+		Action<bool> compositionChanged
+	)
 	{
 		box.TextChanged += (_, _) => changed(box.Text ?? string.Empty);
 		box.LostFocus += (_, _) => lostFocus();
+
+		TextPresenter? presenter = null;
+
+		void HandlePresenterChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+		{
+			if (e.Property == TextPresenter.PreeditTextProperty)
+				compositionChanged(!string.IsNullOrEmpty(e.GetNewValue<string?>()));
+		}
+
+		box.TemplateApplied += (_, e) =>
+		{
+			if (presenter is not null)
+				presenter.PropertyChanged -= HandlePresenterChanged;
+
+			presenter = e.NameScope.Find<TextPresenter>("PART_TextPresenter") ?? box.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault();
+
+			if (presenter is not null)
+				presenter.PropertyChanged += HandlePresenterChanged;
+		};
 
 		box.AddHandler(
 			InputElement.KeyDownEvent,
@@ -163,11 +192,8 @@ internal static class TreeListSeam
 					_ => null,
 				};
 
-				if (mapped is { } value)
-				{
+				if (mapped is { } value && key(value))
 					e.Handled = true;
-					key(value);
-				}
 			},
 
 			global::Avalonia.Interactivity.RoutingStrategies.Tunnel

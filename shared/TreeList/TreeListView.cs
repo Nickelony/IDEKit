@@ -228,6 +228,9 @@ public sealed class TreeListView : Border, IDisposable
 	/// <summary>Whether the inline rename box is open.</summary>
 	internal bool IsRenameOpen => _rename.IsOpen;
 
+	/// <summary>The inline rename box, which a test types into.</summary>
+	internal TreeListRenameOverlay RenameBox => _rename;
+
 	/// <summary>The offset of the viewport from the top of the list.</summary>
 	internal double ScrollOffset => _offset;
 

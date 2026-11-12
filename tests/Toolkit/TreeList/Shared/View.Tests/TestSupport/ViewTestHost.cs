@@ -28,11 +28,12 @@ internal sealed class ViewTestHost : IDisposable
 #endif // AVALONIATREELIST
 
 		Roots = [.. roots];
+		EditPolicy = new ScriptedEditPolicy();
 
 		Controller = new TreeListController<FakeViewNode, string>(
 			new DelegateTreeListSource<FakeViewNode, string>(getKey: node => node.Name, getRoots: () => Roots, getChildren: node => node.Children, keyComparer: StringComparer.Ordinal),
 			new TreeListControllerHooks<FakeViewNode> { DescribeItem = node => new TreeListItemDescriptor(node.Name) { IsContainer = node.Children.Count > 0 } },
-			new ScriptedEditPolicy()
+			EditPolicy
 		);
 
 		Hub = hub ?? new TreeListDragHub();
@@ -52,6 +53,8 @@ internal sealed class ViewTestHost : IDisposable
 	}
 
 	public List<FakeViewNode> Roots { get; }
+
+	public ScriptedEditPolicy EditPolicy { get; }
 
 	public List<Exception> Faults { get; } = [];
 

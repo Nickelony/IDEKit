@@ -109,10 +109,24 @@ internal static class TreeListSeam
 
 	internal static void SelectRange(TextBox box, int start, int length) => box.Select(start, length);
 
-	internal static void AttachEditBox(TextBox box, Action<string> changed, Action<TreeListEditBoxKind> key, Action lostFocus)
+	// A key that an input method editor processed arrives as Key.ImeProcessed, so it maps to none here and the editor keeps it. The composition
+	// text is part of the text of the box while the user composes, so a composition event tells the view to hold the text back until it ends.
+	internal static void AttachEditBox(
+		TextBox box,
+		Action<string> changed,
+		Func<TreeListEditBoxKind, bool> key,
+		Action lostFocus,
+		Action<bool> compositionChanged
+	)
 	{
 		box.TextChanged += (_, _) => changed(box.Text);
 		box.LostKeyboardFocus += (_, _) => lostFocus();
+
+		TextCompositionManager.AddPreviewTextInputStartHandler(box, (_, e) => compositionChanged(IsComposing(e)));
+		TextCompositionManager.AddPreviewTextInputUpdateHandler(box, (_, e) => compositionChanged(IsComposing(e)));
+
+		// The finished text reaches the box before this bubbling event does, even though the box marks the event handled.
+		box.AddHandler(TextCompositionManager.TextInputEvent, new TextCompositionEventHandler((_, _) => compositionChanged(false)), handledEventsToo: true);
 
 		box.PreviewKeyDown += (_, e) =>
 		{
@@ -124,13 +138,12 @@ internal static class TreeListSeam
 				_ => null,
 			};
 
-			if (mapped is { } value)
-			{
+			if (mapped is { } value && key(value))
 				e.Handled = true;
-				key(value);
-			}
 		};
 	}
+
+	private static bool IsComposing(TextCompositionEventArgs e) => !string.IsNullOrEmpty(e.TextComposition.CompositionText);
 
 	// The clipboard of WPF needs the thread of its dispatcher, and a paste of cut files empties it from a pool thread.
 	internal static Task InvokeAsync(Element owner, Func<Task> work) =>

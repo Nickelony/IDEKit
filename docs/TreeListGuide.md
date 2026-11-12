@@ -200,6 +200,9 @@ shared source, so both answer the same way. The view is a `Border` that a host p
   application builds its own with a `with` expression.
 - **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,
   Escape cancels, and losing the focus commits or cancels. An issue shows below the box in the color of its severity.
+- **An input method composition is left alone.** While an input method editor composes text in the box, the view
+  validates nothing and passes Enter, Escape and F2 on to the editor, so the unfinished text neither commits nor
+  cancels the rename. The name is validated once the composition ends.
 - **The clipboard is a class beside the view.** The view maps Control+X, C and V to the clipboard keys of the
   controller (Command on macOS in Avalonia), and `TreeListFileClipboard` reads and fills the clipboard of the system for
   files, with the cut flag in the format that a Windows file manager writes, and on Linux in the formats that GNOME and

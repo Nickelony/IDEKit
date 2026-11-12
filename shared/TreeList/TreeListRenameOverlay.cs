@@ -36,6 +36,7 @@ internal sealed class TreeListRenameOverlay
 	private bool _isOpen;
 	private bool _isUpdating;
 	private bool _isCommitting;
+	private bool _isComposing;
 
 	// The selection of the state follows the text, so it applies when the box opens and when the user cycles it, and never while the user types.
 	private bool _isSelectionRequested;
@@ -59,7 +60,7 @@ internal sealed class TreeListRenameOverlay
 		TreeListSeam.SetZIndex(_box, 20);
 		TreeListSeam.SetZIndex(_messageFrame, 21);
 
-		TreeListSeam.AttachEditBox(box: _box, changed: HandleTextChanged, key: HandleKey, lostFocus: HandleLostFocus);
+		TreeListSeam.AttachEditBox(box: _box, changed: HandleTextChanged, key: HandleKey, lostFocus: HandleLostFocus, compositionChanged: HandleCompositionChanged);
 
 		_canvas.Children.Add(_box);
 		_canvas.Children.Add(_messageFrame);
@@ -67,6 +68,12 @@ internal sealed class TreeListRenameOverlay
 
 	/// <summary>Whether the box is open.</summary>
 	internal bool IsOpen => _isOpen;
+
+	/// <summary>Whether an input method editor is composing text in the box, which is not part of the name yet.</summary>
+	internal bool IsComposing => _isComposing;
+
+	/// <summary>The text box, which a test types into.</summary>
+	internal TextBox EditBox => _box;
 
 	/// <summary>Tells whether a point of the list is inside the open box, so a press on the box does not count as a press on the list.</summary>
 	internal bool Contains(double x, double y) =>
@@ -145,6 +152,7 @@ internal sealed class TreeListRenameOverlay
 			return;
 
 		_isOpen = false;
+		_isComposing = false;
 
 		TreeListSeam.SetVisible(_box, false);
 		TreeListSeam.SetVisible(_messageFrame, false);
@@ -170,12 +178,35 @@ internal sealed class TreeListRenameOverlay
 
 	private void HandleTextChanged(string text)
 	{
-		if (!_isUpdating && _isOpen)
+		if (!_isUpdating && _isOpen && !_isComposing)
 			_controller.SetEditText(text);
 	}
 
-	private void HandleKey(TreeListEditBoxKind key)
+	/// <summary>Tells the box that a composition of an input method editor began or ended.</summary>
+	/// <remarks>
+	/// The name is validated when the composition ends, because the unfinished text is not a name yet.
+	/// </remarks>
+	internal void HandleCompositionChanged(bool isComposing)
 	{
+		if (_isComposing == isComposing)
+			return;
+
+		_isComposing = isComposing;
+
+		if (!isComposing && _isOpen && !_isUpdating)
+			_controller.SetEditText(_box.Text ?? string.Empty);
+	}
+
+	/// <summary>Reacts to a key of the box.</summary>
+	/// <returns>
+	/// <see langword="false"/> while a composition runs, because the input method editor owns Enter, Escape and F2 then and the key
+	/// must reach it; otherwise, <see langword="true"/>.
+	/// </returns>
+	internal bool HandleKey(TreeListEditBoxKind key)
+	{
+		if (_isComposing)
+			return false;
+
 		switch (key)
 		{
 			case TreeListEditBoxKind.Enter:
@@ -192,6 +223,8 @@ internal sealed class TreeListRenameOverlay
 				_controller.CycleEditSelection();
 				break;
 		}
+
+		return true;
 	}
 
 	private void HandleLostFocus()

@@ -185,6 +185,101 @@ public sealed class TreeListViewTests
 		Assert.IsFalse(host.View.IsRenameOpen);
 	}
 
+	// The text a person finishes with an input method editor, spelled without a literal so the file stays plain ASCII.
+	private static readonly string Finished = char.ConvertFromUtf32(0x4F60) + char.ConvertFromUtf32(0x597D);
+
+	// A toolkit may raise the change of the text after the call that set it, so a test that waits for a validation pumps the dispatcher.
+	private static void Type(ViewTestHost host, string text) => host.View.RenameBox.EditBox.Text = text;
+
+	private static void OpenRename(ViewTestHost host, int row)
+	{
+		host.Press(row);
+		host.Release(row);
+
+		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Rename, Text: null, InputModifiers.None)));
+		host.EditPolicy.Validated.Clear();
+	}
+
+	[TestMethod]
+	public void TheRenameBox_ValidatesWhatIsTyped_ButNotTheUnfinishedTextOfAComposition()
+	{
+		using ViewTestHost host = new(Tree());
+		OpenRename(host, 2);
+
+		Type(host, "lic");
+		DispatcherTestHelpers.PumpUntil(() => host.EditPolicy.Validated.Contains("lic"));
+		host.EditPolicy.Validated.Clear();
+
+		host.View.RenameBox.HandleCompositionChanged(true);
+		Type(host, "n");
+		Type(host, "ni");
+
+		Assert.IsTrue(host.View.RenameBox.IsComposing);
+		Assert.IsEmpty(host.EditPolicy.Validated);
+		Assert.AreEqual("lic", host.Controller.Edit?.Text);
+
+		Type(host, Finished);
+		host.View.RenameBox.HandleCompositionChanged(false);
+		DispatcherTestHelpers.PumpUntil(() => host.Controller.Edit?.Text == Finished);
+
+		CollectionAssert.AreEqual(new[] { Finished }, host.EditPolicy.Validated.Distinct().ToArray());
+		Assert.IsFalse(host.View.RenameBox.IsComposing);
+	}
+
+	[TestMethod]
+	public void EnterEscapeAndTheSelectionKey_DuringAComposition_ReachTheInputMethodEditorAndChangeNothing()
+	{
+		using ViewTestHost host = new(Tree());
+		OpenRename(host, 2);
+
+		NameSelectionRange selection = host.Controller.Edit!.Selection;
+
+		host.View.RenameBox.HandleCompositionChanged(true);
+
+		Assert.IsFalse(host.View.RenameBox.HandleKey(TreeListEditBoxKind.Enter));
+		Assert.IsFalse(host.View.RenameBox.HandleKey(TreeListEditBoxKind.Escape));
+		Assert.IsFalse(host.View.RenameBox.HandleKey(TreeListEditBoxKind.CycleSelection));
+
+		Assert.IsTrue(host.View.IsRenameOpen);
+		Assert.IsEmpty(host.EditPolicy.Committed);
+		Assert.AreEqual(selection, host.Controller.Edit!.Selection);
+	}
+
+	[TestMethod]
+	public void Enter_AfterAComposition_CommitsTheFinishedTextOnly()
+	{
+		using ViewTestHost host = new(Tree());
+		OpenRename(host, 2);
+
+		host.View.RenameBox.HandleCompositionChanged(true);
+		Type(host, "ni");
+		Type(host, Finished);
+		host.View.RenameBox.HandleCompositionChanged(false);
+
+		Assert.IsTrue(host.View.RenameBox.HandleKey(TreeListEditBoxKind.Enter));
+		DispatcherTestHelpers.PumpUntil(() => host.EditPolicy.Committed.Count == 1);
+
+		CollectionAssert.AreEqual(new[] { Finished }, host.EditPolicy.Committed);
+		Assert.IsFalse(host.View.IsRenameOpen);
+	}
+
+	[TestMethod]
+	public void ACompositionThatEndsWithTheBoxClosed_LeavesNoCompositionForTheNextRename()
+	{
+		using ViewTestHost host = new(Tree());
+		OpenRename(host, 2);
+
+		host.View.RenameBox.HandleCompositionChanged(true);
+		host.Controller.CancelEdit();
+
+		Assert.IsFalse(host.View.RenameBox.IsComposing);
+
+		OpenRename(host, 1);
+
+		Assert.IsTrue(host.View.RenameBox.HandleKey(TreeListEditBoxKind.Escape));
+		Assert.IsFalse(host.View.IsRenameOpen);
+	}
+
 	[TestMethod]
 	public void AKeyPress_WhileTheRenameBoxIsOpen_IsLeftToTheBox()
 	{

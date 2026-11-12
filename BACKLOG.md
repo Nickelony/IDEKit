@@ -745,15 +745,6 @@ view fills in, and a pending member of `DropDecision`.
 Done when a drop after the last child of a nested folder lands at the level under the pointer, and a policy can answer after the
 pointer left the row without a stale indicator.
 
-### TREELIST-5 - Keep the rename box out of an IME composition
-**P3 · feature**
-
-Typing in the rename box validates after every text change, and Enter commits. While an input method editor composes text,
-neither the validation nor Enter should act on the unfinished composition. Read the composition state in the seam of each toolkit
-and defer the commit, the validation and the selection cycle until it ends.
-
-Done when typing a composed name in an input method editor commits the finished text only.
-
 ### TREELIST-6 - A drag preview that follows the pointer on every system
 **P4 · platform**
 
