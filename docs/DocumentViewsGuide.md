@@ -774,15 +774,33 @@ that passes `reportReloaded` to `DocumentViewReloadHooksFactory.Create` receives
 snapshot after each reload that changed the text, and starts the review from it:
 
 ```csharp
+// One review per document, keyed by the identity policy of the store.
+DocumentUriComparer identity = coordinator.Documents.Options.DocumentIdentity.Comparer;
+var reviews = new Dictionary<DocumentUri, ChangeReviewSession?>(identity);
+
 FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
     coordinator,
     dispatcher,
     decideConflict,
     reportReloaded: async (before, after, cancellationToken) =>
-        session = await ChangeReviewSession.StartAppliedAsync(
-            coordinator,
-            [new AppliedChange(after.DocumentUri, before.Content)],
-            cancellationToken));
+    {
+        // The key is taken before the first await, so a second write that arrives meanwhile starts nothing.
+        if (!reviews.TryAdd(after.DocumentUri, null))
+            return;
+
+        try
+        {
+            reviews[after.DocumentUri] = await ChangeReviewSession.StartAppliedAsync(
+                coordinator,
+                [new AppliedChange(after.DocumentUri, before.Content)],
+                cancellationToken);
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+        {
+            reviews.Remove(after.DocumentUri);
+            ShowStatus($"{after.DocumentUri} changed on disk, and the change cannot be reviewed: {exception.Message}");
+        }
+    });
 ```
 
 - **The review starts after every view follows the file.** The callback runs on the dispatcher thread and the reload
@@ -790,7 +808,11 @@ FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooks
 - **A document with unsaved changes keeps the conflict path.** The reload reports a conflict instead of replacing the
   text, so no review starts.
 - **A second write extends the review.** The session sees the new text of the document, diffs it again against the
-  text before the first write, and the person decides on the combined change.
+  text before the first write, and the person decides on the combined change. The callback starts a review only for
+  a document that has none, because a second session over one document would compete with the first.
+- **A fault of the callback does not fail the reload.** The reload has succeeded by then, so the hooks post the
+  fault to the dispatcher, where the unhandled-exception handler sees it, and the files that wait behind it still
+  reload. A start that cannot succeed, such as a document that closed meanwhile, is caught in the callback.
 
 ### Showing a review
 

@@ -211,6 +211,58 @@ public sealed class DocumentViewReloadHooksFactoryTests
 	}
 
 	[TestMethod]
+	public async Task ReloadHooks_AFaultOfTheReloadReport_DoesNotFailThePass_AndPostsTheFaultToTheDispatcher()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		string otherPath = Path.Combine(fixture.DirectoryPath, "other.txt");
+
+		File.WriteAllText(otherPath, "other initial");
+
+		var view = new FakePublishingView("first");
+		var otherView = new FakePublishingView("second");
+
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+		await fixture.Coordinator.OpenWithViewAsync(otherPath, s_openOptions, otherView);
+
+		File.WriteAllText(fixture.DocumentPath, "changed on disk");
+		File.WriteAllText(otherPath, "other changed on disk");
+
+		var fault = new InvalidOperationException("The review cannot start.");
+		int reports = 0;
+
+		var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
+			fixture.Store,
+
+			DocumentViewReloadHooksFactory.Create(
+				coordinator: fixture.Coordinator,
+				dispatcher: fixture.Dispatcher,
+				decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
+				reportFailure: null,
+
+				reportReloaded: (_, _, _) =>
+				{
+					reports++;
+					throw fault;
+				}
+			)
+		);
+
+		reloads.QueueFiles([fixture.DocumentPath, otherPath]);
+		await reloads.ProcessQueuedFilesAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(2, reports, "The fault of the first report does not keep the file behind it from reloading.");
+		Assert.AreEqual("changed on disk", view.Text);
+		Assert.AreEqual("other changed on disk", otherView.Text);
+
+		Assert.HasCount(2, fixture.Posted);
+
+		InvalidOperationException thrown = Assert.ThrowsExactly<InvalidOperationException>(() => fixture.Posted[0]());
+
+		Assert.AreSame(fault, thrown);
+	}
+
+	[TestMethod]
 	public async Task ReloadHooks_AFileWrittenWithTheSameText_ReportsNoReload()
 	{
 		await using var fixture = new CoordinatorTestHost();

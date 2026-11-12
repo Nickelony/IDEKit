@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Reloading;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -22,9 +23,10 @@ public static class DocumentViewReloadHooksFactory
 	/// Receives a reload that failed and a conflict that stayed, or <see langword="null"/> to report nothing. It starts on the dispatcher thread.
 	/// </param>
 	/// <param name="reportReloaded">
-	/// Receives a reload that replaced the text of a document, with the snapshot
-	/// before and the snapshot after, or <see langword="null"/> to report nothing. It starts on the dispatcher thread once every view
-	/// follows the file, and the reload pass waits for it, so it returns without waiting for a person.
+	/// Receives a reload that replaced the text
+	/// of a document, with the snapshot before and the snapshot after, or <see langword="null"/> to report nothing. It starts on the dispatcher
+	/// thread once every view follows the file, and the reload pass waits for it, so it returns without waiting for a person. A fault of the callback
+	/// does not fail the pass: the hooks post it to the dispatcher, where the toolkit's unhandled-exception handler sees it.
 	/// </param>
 	/// <returns>The hooks, which a host decorates to observe a reload or a resolution, for example to move a change-marker baseline.</returns>
 	/// <exception cref="ArgumentNullException">
@@ -110,7 +112,17 @@ public static class DocumentViewReloadHooksFactory
 
 					async () =>
 					{
-						await reportReloaded(snapshot, reloaded, cancellationToken).ConfigureAwait(false);
+						try
+						{
+							await reportReloaded(snapshot, reloaded, cancellationToken).ConfigureAwait(false);
+						}
+						catch (Exception exception) when (exception is not OutOfMemoryException && !cancellationToken.IsCancellationRequested)
+						{
+							// The reload succeeded and the views follow the file, so a fault of the host's report neither fails the pass nor keeps the
+							// files that wait behind this one from reloading.
+							Surface(dispatcher, ExceptionDispatchInfo.Capture(exception));
+						}
+
 						return true;
 					}
 				)
@@ -118,6 +130,20 @@ public static class DocumentViewReloadHooksFactory
 		}
 
 		return result;
+	}
+
+	// Rethrows the fault on the dispatcher, where the toolkit's unhandled-exception handler sees it, as the coordinator does for a handler of
+	// AttachedDocumentChanged.
+	private static void Surface(IUiDispatcher dispatcher, ExceptionDispatchInfo fault)
+	{
+		try
+		{
+			dispatcher.Post(fault.Throw);
+		}
+		catch (Exception exception) when (exception is OperationCanceledException or InvalidOperationException)
+		{
+			// A dispatcher that is shutting down rejects the post, and the reload keeps its result either way.
+		}
 	}
 
 	private static async Task<DocumentConflictResolutionResult?> ResolveAsync(
