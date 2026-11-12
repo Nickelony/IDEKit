@@ -166,9 +166,8 @@ them unset; a never-assigned value counts as unset. `Tags` is the union of both:
 | `FilterText` | adopted when the current item never set it |
 | `Label`, `Priority`, `IsPreselected`, request stamps | always from the current item |
 
-`HasInsertText` and `HasFilterText` report whether the item set the value, which `InsertText` and `FilterText` cannot
-show because both read as the label when unset. A blank `FilterText` counts as unset, and a whitespace-only `InsertText`
-counts as set.
+Both `InsertText` and `FilterText` read as the label when unset. A blank `FilterText` counts as unset, and a
+whitespace-only `InsertText` counts as set.
 
 ### Host-side lifecycle
 
@@ -343,10 +342,10 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   modeled. Providers should keep `SelectionRange` contained in `Range` when both are known, but the library
   stores ranges as supplied and does not validate containment, because a provider may supply partial range
   data.
-- `DocumentSymbolOutlineBuilder` serves editor hosts that show a document outline. The hook overloads produce
-  one grouping level; a caller that needs deeper nesting passes a `Func<TItem, DocumentSymbol>` factory that builds
-  each entry and its children. `DocumentSymbolOutlineHooks` holds the selectors of one item type; the name and
-  kind selectors are required.
+- `DocumentSymbolOutlineBuilder` serves editor hosts that show a document outline. The overloads produce
+  one grouping level; a caller that needs deeper nesting builds the `DocumentSymbol` tree itself, because a
+  symbol takes its children as an init-only list. `DocumentSymbolOutlineHooks` holds the selectors of one item
+  type; the name and kind selectors are required.
 
 ### Folding
 

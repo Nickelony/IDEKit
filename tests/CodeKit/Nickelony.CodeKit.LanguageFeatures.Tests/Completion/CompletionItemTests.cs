@@ -36,34 +36,24 @@ public sealed partial class CompletionItemTests
 	}
 
 	[TestMethod]
-	public void HasInsertText_TellsAnUnsetValueFromTheLabelFallback()
-	{
-		Assert.IsFalse(new CompletionItem("label").HasInsertText);
-		Assert.IsFalse(new CompletionItem("label") { InsertText = null }.HasInsertText);
-		Assert.IsTrue(new CompletionItem("label") { InsertText = "label" }.HasInsertText);
-		Assert.IsTrue(new CompletionItem("label") { InsertText = "  " }.HasInsertText);
-	}
-
-	[TestMethod]
-	public void HasInsertText_AfterAResolvedMergeThatSuppliesTheText_IsTrue()
+	public void WithResolvedContent_ThatSuppliesTheInsertText_AdoptsItAndLeavesTheOriginalOnTheLabel()
 	{
 		var item = new CompletionItem("label");
 		var resolved = new CompletionItem("label") { InsertText = "resolved" };
 
 		CompletionItem merged = item.WithResolvedContent(resolved);
 
-		Assert.IsTrue(merged.HasInsertText);
 		Assert.AreEqual("resolved", merged.InsertText);
-		Assert.IsFalse(item.HasInsertText);
+		Assert.AreEqual("label", item.InsertText);
 	}
 
 	[TestMethod]
-	public void HasFilterText_TellsAnUnsetValueFromTheLabelFallback()
+	public void FilterText_BlankOrUnset_FallsBackToTheLabel()
 	{
-		Assert.IsFalse(new CompletionItem("label").HasFilterText);
-		Assert.IsFalse(new CompletionItem("label") { FilterText = null }.HasFilterText);
-		Assert.IsFalse(new CompletionItem("label") { FilterText = "   " }.HasFilterText);
-		Assert.IsTrue(new CompletionItem("label") { FilterText = "label" }.HasFilterText);
+		Assert.AreEqual("label", new CompletionItem("label").FilterText);
+		Assert.AreEqual("label", new CompletionItem("label") { FilterText = null }.FilterText);
+		Assert.AreEqual("label", new CompletionItem("label") { FilterText = "   " }.FilterText);
+		Assert.AreEqual("other", new CompletionItem("label") { FilterText = "other" }.FilterText);
 	}
 
 	[TestMethod]

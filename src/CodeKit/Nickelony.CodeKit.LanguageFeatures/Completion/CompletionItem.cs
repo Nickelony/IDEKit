@@ -96,9 +96,6 @@ public sealed class CompletionItem
 		init => _insertText = value;
 	}
 
-	/// <summary>Whether <see cref="InsertText"/> was set, so it is not the <see cref="Label"/> fallback.</summary>
-	public bool HasInsertText => _insertText is not null;
-
 	/// <summary>The optional documentation content shown for the item, with the markup kind that decides how a host renders it.</summary>
 	/// <remarks>
 	/// Blank content is treated as absent.
@@ -196,9 +193,6 @@ public sealed class CompletionItem
 		get => _filterText ?? Label;
 		init => _filterText = string.IsNullOrWhiteSpace(value) ? null : value;
 	}
-
-	/// <summary>Whether <see cref="FilterText"/> was set to a non-blank value, so it is not the <see cref="Label"/> fallback.</summary>
-	public bool HasFilterText => _filterText is not null;
 
 	/// <summary>The optional explicit edit payload used when committing the item.</summary>
 	/// <remarks>
