@@ -16,6 +16,8 @@ namespace Nickelony.CodeKit.Markdown.Transcripts;
 /// and not the length of the text or of the line.
 /// </para>
 /// <para>
+/// A code fence ends the text block before it even inside a list item, and the list goes on in the block after the code. The code loses
+/// the indentation of its opening fence, as CommonMark says, so the code of a fence that stands under a list item starts at its own indentation.
 /// The text is not validated as Markdown: an unterminated code fence keeps the rest of the text as code until <see cref="Complete"/>.
 /// The class belongs to one thread.
 /// </para>
@@ -31,7 +33,10 @@ public sealed class StreamedMarkdown
 	private bool _blockIsList;
 	private int _heldBlankLines;
 	private char _fenceCharacter;
+
 	private int _fenceLength;
+	private int _fenceIndent;
+
 	private string? _language;
 	private bool _isComplete;
 
@@ -142,13 +147,13 @@ public sealed class StreamedMarkdown
 		_isComplete = true;
 	}
 
-	private static bool TryReadOpeningFence(string line, out char character, out int length, out string? language)
+	private static bool TryReadOpeningFence(string line, out char character, out int length, out int indent, out string? language)
 	{
 		character = '\0';
 		length = 0;
 		language = null;
 
-		int indent = CountLeadingSpaces(line);
+		indent = CountLeadingSpaces(line);
 
 		if (indent > 3 || indent >= line.Length || line[indent] is not ('`' or '~'))
 			return false;
@@ -232,18 +237,19 @@ public sealed class StreamedMarkdown
 			if (IsClosingFence(line, _fenceCharacter, _fenceLength))
 				CloseCode();
 			else
-				_lines.Append(line).Append('\n');
+				_lines.Append(RemoveFenceIndent(line)).Append('\n');
 
 			return;
 		}
 
-		if (TryReadOpeningFence(line, character: out char fenceCharacter, length: out int fenceLength, out string? language))
+		if (TryReadOpeningFence(line, character: out char fenceCharacter, length: out int fenceLength, indent: out int fenceIndent, out string? language))
 		{
 			CloseText();
 
 			_state = BlockKind.Code;
 			_fenceCharacter = fenceCharacter;
 			_fenceLength = fenceLength;
+			_fenceIndent = fenceIndent;
 			_language = language;
 
 			return;
@@ -270,13 +276,16 @@ public sealed class StreamedMarkdown
 		_heldBlankLines = 0;
 	}
 
+	// CommonMark removes up to as many leading spaces from each line of the code as the opening fence has.
+	private string RemoveFenceIndent(string line) => line[Math.Min(CountLeadingSpaces(line), _fenceIndent)..];
+
 	private StreamedMarkdownBlock? BuildOpenBlock()
 	{
 		if (_state == BlockKind.Code)
 		{
 			string code = _lines.ToString();
 
-			code = _partialLine.Length == 0 ? code.TrimEnd('\n') : code + _partialLine;
+			code = _partialLine.Length == 0 ? code.TrimEnd('\n') : code + RemoveFenceIndent(_partialLine.ToString());
 
 			return new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Code, code, _language);
 		}

@@ -194,8 +194,16 @@ public sealed class ChatTranscript
 	}
 
 	/// <summary>Removes every message.</summary>
+	/// <exception cref="InvalidOperationException">A message still streams.</exception>
+	/// <remarks>
+	/// A message that streams when the transcript clears would belong to no transcript, so the host's next chunk would fail. The host stops
+	/// its stream and calls <see cref="Cancel"/> first.
+	/// </remarks>
 	public void Clear()
 	{
+		if (StreamingMessage is not null)
+			throw new InvalidOperationException("An answer still streams. Complete or cancel it first.");
+
 		foreach (ChatMessage message in _messages)
 			message.Owner = null;
 
@@ -223,11 +231,16 @@ public sealed class ChatTranscript
 		message.State = state;
 		message.FailureReason = failureReason;
 
-		// A call that was not decided or not finished cannot go on once its answer ended.
+		// A call that was not decided or not finished cannot go on once its answer ended, and a view hears each call it ended.
 		if (state != ChatMessageState.Completed)
 		{
-			foreach (ChatToolCall call in message.ToolCalls.Where(call => call.State is ChatToolCallState.AwaitingApproval or ChatToolCallState.Running))
+			ChatToolCall[] unfinished = [.. message.ToolCalls.Where(call => call.State is ChatToolCallState.AwaitingApproval or ChatToolCallState.Running)];
+
+			foreach (ChatToolCall call in unfinished)
 				call.State = ChatToolCallState.Canceled;
+
+			foreach (ChatToolCall call in unfinished)
+				Raise(ChatTranscriptChangeKind.ToolCallChanged, message, call);
 		}
 
 		Raise(ChatTranscriptChangeKind.MessageStateChanged, message);

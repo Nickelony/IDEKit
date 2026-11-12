@@ -106,6 +106,51 @@ public sealed class ChatTranscriptTests
 	}
 
 	[TestMethod]
+	public void Cancel_AnnouncesEachCallThatItCanceled_BeforeTheStateOfTheMessage()
+	{
+		var transcript = new ChatTranscript();
+		ChatMessage answer = transcript.BeginAnswer();
+
+		ChatToolCall waiting = transcript.AddToolCall(message: answer, id: "t1", name: "read_file", arguments: "{}", requiresApproval: true);
+		ChatToolCall running = transcript.AddToolCall(message: answer, id: "t2", name: "list", arguments: "{}", requiresApproval: false);
+		ChatToolCall done = transcript.AddToolCall(message: answer, id: "t3", name: "stat", arguments: "{}", requiresApproval: false);
+
+		transcript.SetToolCallState(running, ChatToolCallState.Running);
+		transcript.SetToolCallState(done, ChatToolCallState.Completed, "ok");
+
+		List<(ChatTranscriptChangeKind Kind, ChatToolCall? ToolCall)> changes = [];
+
+		transcript.MessagesChanged += (object? _, MessagesChangedEventArgs e) => changes.Add((e.Kind, e.ToolCall));
+
+		transcript.Cancel(answer);
+
+		Assert.AreSequenceEqual(
+			[
+				(ChatTranscriptChangeKind.ToolCallChanged, (ChatToolCall?)waiting),
+				(ChatTranscriptChangeKind.ToolCallChanged, (ChatToolCall?)running),
+				(ChatTranscriptChangeKind.MessageStateChanged, null),
+			],
+
+			[.. changes]
+		);
+	}
+
+	[TestMethod]
+	public void Complete_RaisesNoToolCallChange()
+	{
+		var transcript = new ChatTranscript();
+		ChatMessage answer = transcript.BeginAnswer();
+
+		transcript.AddToolCall(message: answer, id: "t1", name: "list", arguments: "{}", requiresApproval: false);
+
+		var changes = Record(transcript);
+
+		transcript.Complete(answer);
+
+		Assert.AreSequenceEqual([(ChatTranscriptChangeKind.MessageStateChanged, (ChatMessage?)answer)], [.. changes]);
+	}
+
+	[TestMethod]
 	public void Fail_KeepsTheTextAndTheReason()
 	{
 		var transcript = new ChatTranscript();
@@ -229,6 +274,24 @@ public sealed class ChatTranscriptTests
 		Assert.IsEmpty(transcript.Messages);
 		Assert.AreSequenceEqual([(ChatTranscriptChangeKind.Cleared, (ChatMessage?)null)], [.. changes]);
 		Assert.ThrowsExactly<InvalidOperationException>(() => transcript.AddToolCall(message, id: "t", name: "n", arguments: "{}", requiresApproval: false));
+	}
+
+	[TestMethod]
+	public void Clear_WhileAMessageStreams_Throws_AndWorksOnceTheMessageEnded()
+	{
+		var transcript = new ChatTranscript();
+		ChatMessage answer = transcript.BeginAnswer();
+
+		transcript.Append(answer, "Partial");
+
+		Assert.ThrowsExactly<InvalidOperationException>(transcript.Clear);
+		Assert.AreSequenceEqual([answer], [.. transcript.Messages]);
+
+		transcript.Append(answer, " and more");
+		transcript.Cancel(answer);
+		transcript.Clear();
+
+		Assert.IsEmpty(transcript.Messages);
 	}
 
 	[TestMethod]

@@ -251,11 +251,13 @@ transcript.Complete(answer);
 - **The model is the host's to drive.** `AddMessage`, `BeginAnswer`, `Append`, `Complete`, `Fail` and `Cancel`
   change the transcript, and `MessagesChanged` says what changed. The person acts through the view, which raises
   `CancelRequested` and `ToolCallDecided`, and the host answers them. A message that is not streaming takes no
-  more chunks, so the host stops its stream before it cancels the message.
+  more chunks, so the host stops its stream before it cancels the message, and `Clear` throws while a message
+  streams. `Cancel` and `Fail` raise a `ToolCallChanged` for each call they end.
 - **A block renders once.** `StreamedMarkdown` splits the text into blocks as it arrives. A block closes when
   a later line proves it ended, such as a blank line followed by a line that starts a new block, and a closed
   block never changes. The view renders it once and renders the block that still grows again at most once for
-  each turn of the dispatcher, however many chunks arrived.
+  each turn of the dispatcher, however many chunks arrived. A code fence ends the block before it even under a
+  list item, and the code loses the indentation of its fence.
 - **A code block streams as plain text.** While a fenced block grows, the view shows its code in a monospace
   block, and the highlighted editor replaces it when the closing fence arrives.
 - **A code block offers actions.** `ChatCodeBlockHooks` gives the view the callbacks for insert and propose,

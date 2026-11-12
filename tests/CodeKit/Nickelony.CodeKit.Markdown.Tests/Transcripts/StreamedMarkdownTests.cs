@@ -169,6 +169,48 @@ public sealed class StreamedMarkdownTests
 	}
 
 	[TestMethod]
+	[DataRow(1)]
+	[DataRow(2)]
+	[DataRow(5)]
+	[DataRow(1000)]
+	public void Append_AFenceUnderAListItem_LeavesTheListAndLosesItsIndentationInTheCode(int chunkSize)
+	{
+		StreamedMarkdown markdown = Stream("1. install\n   ```bash\n   npm i\n     --save\n   ```\n2. run", chunkSize);
+
+		markdown.Complete();
+
+		Assert.AreSequenceEqual(
+			[
+				new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, "1. install"),
+				new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Code, "npm i\n  --save", "bash"),
+				new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, "2. run"),
+			],
+
+			[.. markdown.ClosedBlocks]
+		);
+	}
+
+	[TestMethod]
+	public void Append_ACodeLineWithLessIndentationThanItsFence_LosesOnlyTheSpacesItHas()
+	{
+		var markdown = new StreamedMarkdown();
+
+		markdown.Append("  ```\nflush\n    deep\n  ```\n");
+
+		Assert.AreEqual(new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Code, "flush\n  deep"), Assert.ContainsSingle(markdown.ClosedBlocks));
+	}
+
+	[TestMethod]
+	public void OpenBlock_ACodeLineThatIsStillArriving_ShowsItWithoutTheIndentationOfItsFence()
+	{
+		var markdown = new StreamedMarkdown();
+
+		markdown.Append("  ```\n  first\n    sec");
+
+		Assert.AreEqual(new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Code, "first\n  sec"), markdown.OpenBlock);
+	}
+
+	[TestMethod]
 	public void Complete_AnUnterminatedFence_ClosesTheCodeBlockAsItIs()
 	{
 		var markdown = new StreamedMarkdown();
