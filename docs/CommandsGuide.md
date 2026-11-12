@@ -849,6 +849,9 @@ it always listed. The handler receives a `CommandMcpToolRequest` with the argume
 can reach (`GetCommands`), and `RunCommandAsync`, which runs a command through the policy of `run_command`: the rule that
 exposes it, the refusal of interactive commands and presets, the approval of the person, and the turn of the actions. The
 answer is a `CommandMcpToolResult`, which carries text and an error flag. The attachments of a run do not reach the handler.
+A client that sent a progress token receives the waiting notices of those commands, as it does for `run_command`.
+`EnsureApprovedAsync` asks the person about a command without running it, so a tool that bounds its own time asks first,
+with its clock stopped, and then runs the command.
 
 ### Batch commands with a script
 
@@ -865,7 +868,8 @@ its outcome and that `pcall` catches. The script returns its result with `return
 with only the keys 1 to n is a JSON array, any other table is an object, and an empty table is an empty object.
 
 - **Each call is a run.** It raises `CommandRunner.Ran`, asks the approval of the person, and waits for its turn among
-  the actions, so a script cannot do what `run_command` could not.
+  the actions, so a script cannot do what `run_command` could not. The time that a script waits for the person is not
+  part of its `Timeout`.
 - **The interpreter is sandboxed.** It opens the basic, string, table, math and bit libraries and removes `print`,
   `dofile`, `loadfile`, `require` and `collectgarbage`.
 - **A script is bounded.** `LuaScriptToolOptions` caps what a script costs, and the tool answers with the bound that

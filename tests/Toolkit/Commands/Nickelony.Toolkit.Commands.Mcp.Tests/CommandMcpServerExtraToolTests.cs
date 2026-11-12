@@ -141,6 +141,112 @@ public sealed class CommandMcpServerExtraToolTests
 	}
 
 	[TestMethod]
+	public async Task EnsureApproved_AnAllowedCommand_ReturnsNullAndTheRunAfterItAsksNothing()
+	{
+		var probe = new RecordingApprovalCallback();
+
+		CommandMcpServerOptions options = probe.Options() with
+		{
+			ExtraTools =
+			[
+				Tool(
+					"ensure_then_run",
+
+					async (request, cancellationToken) =>
+					{
+						CommandMcpToolResult? refusal = await request.EnsureApprovedAsync("a", null, cancellationToken);
+						return refusal ?? await request.RunCommandAsync("a", null, cancellationToken);
+					}
+				),
+			],
+		};
+
+		await using var host = McpTestHost.Start([Query("a", 1)], serverOptions: options);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("ensure_then_run");
+
+		Assert.AreNotEqual(true, result.IsError);
+		Assert.AreEqual("1", result.Text());
+		Assert.HasCount(1, probe.Asks);
+		Assert.AreEqual("a", probe.Single().CommandId);
+	}
+
+	[TestMethod]
+	public async Task EnsureApproved_ARefusedOrUnknownCommand_ReturnsTheErrorAWouldBeRunAnswers()
+	{
+		var probe = new RecordingApprovalCallback { Decide = _ => false };
+
+		CommandMcpServerOptions options = probe.Options() with
+		{
+			ExtraTools =
+			[
+				Tool(
+					"ensure_both",
+
+					async (request, cancellationToken) =>
+					{
+						CommandMcpToolResult? denied = await request.EnsureApprovedAsync("a", null, cancellationToken);
+						CommandMcpToolResult? unknown = await request.EnsureApprovedAsync("missing", null, cancellationToken);
+						CommandMcpToolResult? hidden = await request.EnsureApprovedAsync("hidden", null, cancellationToken);
+
+						return new CommandMcpToolResult(string.Join("|", denied?.Text.Split(':')[0], unknown?.Text.Split(':')[0], hidden?.Text.Split(':')[0]));
+					}
+				),
+			],
+		};
+
+		await using var host = McpTestHost.Start([Query("a", 1), Query("hidden", 2)], isExposed: command => command.Id != "hidden", serverOptions: options);
+		McpClient client = await host.ConnectAsync();
+
+		Assert.AreEqual("Refused|NotFound|NotFound", (await client.CallAsync("ensure_both")).Text());
+		Assert.IsEmpty(host.Ran);
+		Assert.HasCount(1, probe.Asks, "A command that does not exist or is hidden raises no question.");
+	}
+
+	[TestMethod]
+	public async Task EnsureApproved_WhenTheHostAsksNobody_ReturnsNull()
+	{
+		var options = new CommandMcpServerOptions
+		{
+			ExtraTools = [Tool("ensure", async (request, cancellationToken) => new CommandMcpToolResult((await request.EnsureApprovedAsync("a", null, cancellationToken) is null).ToString()))],
+		};
+
+		await using var host = McpTestHost.Start([Query("a", 1)], serverOptions: options);
+		McpClient client = await host.ConnectAsync();
+
+		Assert.AreEqual("True", (await client.CallAsync("ensure")).Text());
+	}
+
+	[TestMethod]
+	public async Task CallTool_AnExtraToolThatRunsAnUnapprovedCommand_SendsTheWaitingNoticeToTheClientUntilTheAnswer()
+	{
+		var probe = new RecordingApprovalCallback { Hold = true };
+
+		CommandMcpServerOptions options = probe.Options() with
+		{
+			ExtraTools = [Tool("run_a", (request, cancellationToken) => request.RunCommandAsync("a", null, cancellationToken))],
+		};
+
+		await using var host = McpTestHost.Start([Query("a", 1)], serverOptions: options);
+		await using FakeRawMcpClient session = await FakeRawMcpClient.ConnectAsync(host);
+
+		await session.SendCallWithProgressAsync(requestId: 2, "run_a", "a");
+
+		FakeRawMcpClient.ProgressMessage notice = await session.ReadProgressAsync();
+
+		Assert.Contains("Waiting for the person", notice.Message!);
+		Assert.Contains("'a'", notice.Message!);
+
+		probe.Answer(true);
+
+		FakeRawMcpClient.AnswerMessage answer = await session.ReadAnswerAsync(requestId: 2);
+
+		Assert.IsFalse(answer.IsError);
+		Assert.AreEqual("1", answer.Text);
+	}
+
+	[TestMethod]
 	public async Task CallTool_AHandlerThatThrows_AnswersFailed()
 	{
 		var options = new CommandMcpServerOptions { ExtraTools = [Tool("boom", (_, _) => throw new InvalidOperationException("broke"))] };

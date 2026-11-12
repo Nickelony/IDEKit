@@ -71,6 +71,7 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult.Deconstruct(out string! Text
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolRequest
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult.CommandMcpToolResult(string! Text, bool IsError = false) -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolRequest.Arguments.get -> System.Text.Json.JsonElement
+Nickelony.Toolkit.Commands.Mcp.CommandMcpToolRequest.EnsureApprovedAsync(string! id, System.Text.Json.JsonElement? arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult?>!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolRequest.GetCommands() -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolRequest.RunCommandAsync(string! id, System.Text.Json.JsonElement? arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult!>!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ExtraTools.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor!>!

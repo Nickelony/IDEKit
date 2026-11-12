@@ -6,23 +6,27 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// <remarks>
 /// A command that the request runs goes through the policy of the bridge, as a <c>run_command</c> call does: the rule of the host
 /// that exposes the command, the refusal of interactive commands and presets, the approval of the person, and the turn of the actions.
-/// The runner reports the run through <see cref="CommandRunner.Ran"/>.
+/// The runner reports the run through <see cref="CommandRunner.Ran"/>. A client that sent a progress token receives the notices of a command
+/// that waits for the person or for the turn of the actions, as it does for <c>run_command</c>.
 /// </remarks>
 public sealed class CommandMcpToolRequest
 {
 	private readonly Func<IReadOnlyList<CommandDescriptor>> _listCommands;
 	private readonly Func<string, JsonElement?, CancellationToken, Task<CommandMcpToolResult>> _runCommandAsync;
+	private readonly Func<string, JsonElement?, CancellationToken, Task<CommandMcpToolResult?>> _ensureApprovedAsync;
 
 	internal CommandMcpToolRequest(
 		JsonElement arguments,
 		Func<IReadOnlyList<CommandDescriptor>> listCommands,
-		Func<string, JsonElement?, CancellationToken, Task<CommandMcpToolResult>> runCommandAsync
+		Func<string, JsonElement?, CancellationToken, Task<CommandMcpToolResult>> runCommandAsync,
+		Func<string, JsonElement?, CancellationToken, Task<CommandMcpToolResult?>> ensureApprovedAsync
 	)
 	{
 		Arguments = arguments;
 
 		_listCommands = listCommands;
 		_runCommandAsync = runCommandAsync;
+		_ensureApprovedAsync = ensureApprovedAsync;
 	}
 
 	/// <summary>The arguments the agent sent, as a JSON object that matches the input schema of the tool.</summary>
@@ -44,5 +48,29 @@ public sealed class CommandMcpToolRequest
 	{
 		ArgumentNullException.ThrowIfNull(id);
 		return _runCommandAsync(id, arguments, cancellationToken);
+	}
+
+	/// <summary>
+	/// Asks the person to approve a command now, without running it, so a tool that bounds its own time can leave the wait for the answer
+	/// out of that time.
+	/// </summary>
+	/// <param name="id">The id of the command.</param>
+	/// <param name="arguments">The arguments of the call that raised the question, which the host shows, or <see langword="null"/> for none.</param>
+	/// <param name="cancellationToken">A token that ends the wait.</param>
+	/// <returns>
+	/// <see langword="null"/> when the command is allowed, or when the host asks nobody; otherwise, the error the run would have answered:
+	/// <c>NotFound</c> for a command the agent cannot reach, <c>Refused</c> for a refusal, a missing answer, an interactive command or a preset,
+	/// or <c>Canceled</c>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="id"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// An approval holds for the rest of the session, so a later <see cref="RunCommandAsync"/>
+	/// of the command asks nothing. The question is the one <see cref="RunCommandAsync"/> would raise: concurrent calls share it, and a refusal
+	/// starts the cooldown of <see cref="CommandMcpServerOptions.RefusalCooldown"/>.
+	/// </remarks>
+	public Task<CommandMcpToolResult?> EnsureApprovedAsync(string id, JsonElement? arguments, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(id);
+		return _ensureApprovedAsync(id, arguments, cancellationToken);
 	}
 }

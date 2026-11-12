@@ -63,15 +63,14 @@ public static class LuaScriptToolFactory
 			return Error("InvalidArguments", "'script' is required and must be a string.");
 
 		using var run = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-
-		run.CancelAfter(options.Timeout);
+		using var timer = new LuaScriptTimer(options.Timeout, run);
 
 		LuaState state = LuaState.Create();
 		LuaMemoryWatcher? watcher = null;
 
 		try
 		{
-			watcher = Open(state, request, options, run);
+			watcher = Open(state, request, options, run, timer);
 
 			LuaValue[] results = await state.DoStringAsync(script.GetString() ?? string.Empty, "script", run.Token).ConfigureAwait(false);
 
@@ -96,7 +95,13 @@ public static class LuaScriptToolFactory
 
 	// A script gets the pure libraries and the bindings of the commands, and nothing that reaches the machine. The library functions that build a
 	// string of any size are replaced, and the watcher ends a script that outgrows the memory bound.
-	private static LuaMemoryWatcher Open(LuaState state, CommandMcpToolRequest request, LuaScriptToolOptions options, CancellationTokenSource run)
+	private static LuaMemoryWatcher Open(
+		LuaState state,
+		CommandMcpToolRequest request,
+		LuaScriptToolOptions options,
+		CancellationTokenSource run,
+		LuaScriptTimer timer
+	)
 	{
 		CancellationToken cancellationToken = run.Token;
 
@@ -143,6 +148,23 @@ public static class LuaScriptToolFactory
 						}
 
 						using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, cancellationToken);
+
+						// The wait for the person is not the time of the script, so the question is asked with the timer paused and the run follows.
+						timer.Pause();
+
+						CommandMcpToolResult? refusal;
+
+						try
+						{
+							refusal = await request.EnsureApprovedAsync(id, arguments, linked.Token).ConfigureAwait(false);
+						}
+						finally
+						{
+							timer.Resume();
+						}
+
+						if (refusal is not null)
+							throw Raise(context.State, refusal.Text);
 
 						CommandMcpToolResult result = await request.RunCommandAsync(id, arguments, linked.Token).ConfigureAwait(false);
 

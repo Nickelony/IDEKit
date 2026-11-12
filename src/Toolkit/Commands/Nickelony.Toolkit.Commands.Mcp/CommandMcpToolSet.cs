@@ -203,7 +203,7 @@ internal sealed class CommandMcpToolSet(
 				DescribeCommandName => DescribeCommand(arguments),
 				RunCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: false, progress, cancellationToken).ConfigureAwait(false),
 				QueryCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: true, progress, cancellationToken).ConfigureAwait(false),
-				_ => await CallExtraToolAsync(request, arguments, approvals, clientName, cancellationToken).ConfigureAwait(false),
+				_ => await CallExtraToolAsync(request, arguments, approvals, clientName, progress, cancellationToken).ConfigureAwait(false),
 			};
 		}
 		catch (Exception exception) when (exception is not (OperationCanceledException or McpProtocolException))
@@ -220,6 +220,7 @@ internal sealed class CommandMcpToolSet(
 		IDictionary<string, JsonElement> arguments,
 		CommandMcpApprovalGate approvals,
 		string clientName,
+		IProgress<CommandProgress>? progress,
 		CancellationToken cancellationToken
 	)
 	{
@@ -231,7 +232,7 @@ internal sealed class CommandMcpToolSet(
 		JsonElement argumentsObject = JsonSerializer.SerializeToElement(arguments);
 
 		var toolRequest = new CommandMcpToolRequest(
-			argumentsObject,
+			arguments: argumentsObject,
 			listCommands: () => [.. runner.Catalog.Descriptors.Where(IsOffered)],
 
 			runCommandAsync: async (id, commandArguments, token) =>
@@ -246,13 +247,15 @@ internal sealed class CommandMcpToolSet(
 						approvals,
 						clientName,
 						queriesOnly: false,
-						progress: null,
+						progress,
 						cancellationToken: token
 					)
 					.ConfigureAwait(false);
 
-				return new CommandMcpToolResult(string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text)), result.IsError == true);
-			}
+				return ToToolResult(result);
+			},
+
+			ensureApprovedAsync: (id, commandArguments, token) => EnsureApprovedAsync(id, commandArguments, approvals, clientName, progress, cancellationToken: token)
 		);
 
 		CommandMcpToolResult answer = await tool.CallAsync(toolRequest, cancellationToken).ConfigureAwait(false);
@@ -261,6 +264,33 @@ internal sealed class CommandMcpToolSet(
 			? new CallToolResult { IsError = true, Content = [new TextContentBlock { Text = answer.Text }] }
 			: CommandMcpToolResultFactory.CreateText(answer.Text);
 	}
+
+	// The question of a run, asked without the run, for a tool that keeps the wait for the person out of its own clock.
+	private async Task<CommandMcpToolResult?> EnsureApprovedAsync(
+		string id,
+		JsonElement? commandArguments,
+		CommandMcpApprovalGate approvals,
+		string clientName,
+		IProgress<CommandProgress>? progress,
+		CancellationToken cancellationToken
+	)
+	{
+		if (!TryFind(id, out CommandDescriptor? descriptor))
+			return ToToolResult(NotFound(id));
+
+		if (RefusalReason(descriptor) is { } reason)
+			return ToToolResult(Refuse(descriptor, reason));
+
+		if (!approvals.IsEnabled)
+			return null;
+
+		CallToolResult? refusal = await AskAsync(descriptor, commandArguments, approvals, clientName, progress, cancellationToken).ConfigureAwait(false);
+
+		return refusal is null ? null : ToToolResult(refusal);
+	}
+
+	private static CommandMcpToolResult ToToolResult(CallToolResult result) =>
+		new(string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text)), result.IsError == true);
 
 	private CallToolResult ListCommands(IDictionary<string, JsonElement> arguments)
 	{
