@@ -200,6 +200,42 @@ state take one `LocalPathComparisonPolicy` as well and need the same decision.
 Done when a test with a case-sensitive volume below a case-insensitive default reports two changes for two files that differ
 only by case, and a watch specification matches a file name by the rule of the volume that holds the file.
 
+### PROVIDER-71 - Keep the tracked version of a document from wrapping
+**P3 · design**
+
+`LanguageServerFeatureProviderOptions.InitialDocumentVersion` accepts every value up to `int.MaxValue`, and each change of a
+document adds 1 to its tracked version in `TrackedDocumentState`, so a document that starts near `int.MaxValue` wraps to a
+negative version after a few changes. The version fences of the diagnostics and the semantic tokens then reject every payload of
+that document. The change either gives the option an upper bound that leaves room for the changes of a session, or makes the
+tracked version saturate or fail closed at `int.MaxValue`.
+
+Done when a document that starts at the largest accepted initial version keeps a version that never decreases across more
+changes than a session can send, or the option rejects a value that leaves too little room.
+
+### PROVIDER-72 - List a document that is tracked only for a request
+**P3 · design**
+
+A request about a file the host has not opened, such as a hover, mirrors that file to the server until its request lease and the
+idle trim release it. While it is mirrored, `DiagnosticsSource` treats it as tracked: a published payload takes the tracked path,
+and a workspace report for it is skipped, so the file leaves the workspace set although the documents say that only the host
+opening a document removes it. The host never opened the file, so it lists the file's diagnostics nowhere. The change decides
+tracked by the host's open lease and not by the tracker holding a record, which the tracker has no query for today.
+
+Done when a test sends a request about an unopened file that a workspace report lists, and the file stays in
+`GetWorkspaceDiagnostics` until the host opens it.
+
+### PROVIDER-73 - Return a closed document to the workspace set without waiting for the next answer
+**P3 · design**
+
+A document that the host opens leaves the workspace set with its result id, and the workspace pull sends no id for it from then on.
+When the host closes the document, it returns with the next answer of the pull, which a server that holds the request open sends
+when something changes in the workspace. A server that does not treat the close as a change keeps the document out of the list until
+the next change elsewhere. The change restarts the pull when a document that the workspace pull listed is closed, so the request
+that goes out carries no id for it and the server answers with a full report at once.
+
+Done when a test closes a document that an earlier pull listed, with a server that holds the request open, and the document is listed
+again without any other change.
+
 ## Nickelony.Lsp.Lua
 
 ## Nickelony.Lsp.Provider.Abstractions
