@@ -286,6 +286,91 @@ public sealed class TreeListViewTests
 	}
 
 	[TestMethod]
+	public void TheFilterKey_ShowsTheBox_AndTheTextOfTheBoxFiltersTheRows()
+	{
+		using ViewTestHost host = new(Tree());
+
+		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Filter, Text: null, InputModifiers.Control)));
+		Assert.IsTrue(host.View.FilterBox.IsOpen);
+		Assert.AreEqual(string.Empty, host.Controller.FilterText);
+
+		host.View.FilterBox.FilterBox.Text = "readme";
+		DispatcherTestHelpers.PumpUntil(() => host.Controller.FilterText == "readme");
+
+		Assert.AreEqual(2, host.Controller.RowCount);
+		Assert.AreEqual(2, host.View.RealizedRowCount);
+	}
+
+	[TestMethod]
+	public void EscapeInTheFilterBox_ClosesItAndShowsEveryRowAgain()
+	{
+		using ViewTestHost host = new(Tree());
+
+		host.Controller.SetFilterText("readme");
+
+		Assert.IsTrue(host.View.FilterBox.IsOpen);
+		Assert.IsTrue(host.View.FilterBox.HandleKey(TreeListEditBoxKind.Escape));
+		Assert.IsFalse(host.View.FilterBox.IsOpen);
+		Assert.IsNull(host.Controller.FilterText);
+		Assert.AreEqual(3, host.Controller.RowCount);
+	}
+
+	[TestMethod]
+	public void AFilterTheControllerSets_ShowsItsTextInTheBox()
+	{
+		using ViewTestHost host = new(Tree());
+
+		host.Controller.SetFilterText("lic");
+
+		Assert.IsTrue(host.View.FilterBox.IsOpen);
+		Assert.AreEqual("lic", host.View.FilterBox.FilterBox.Text);
+	}
+
+	[TestMethod]
+	public void APress_OnTheFilterBox_IsNoPressOnTheRowBelowIt()
+	{
+		using ViewTestHost host = new(Flat(10));
+
+		host.Controller.BeginFilter();
+		host.View.HandlePressed(ViewTestHost.Pointer(x: 300.0, y: 10.0));
+
+		Assert.AreEqual(0, host.Controller.SelectedCount);
+	}
+
+	[TestMethod]
+	public void TheFilterBox_HoldsTheFilterBackWhileACompositionRuns()
+	{
+		using ViewTestHost host = new(Tree());
+
+		host.Controller.BeginFilter();
+		host.View.FilterBox.HandleCompositionChanged(true);
+
+		host.View.FilterBox.FilterBox.Text = "l";
+		host.View.FilterBox.FilterBox.Text = "li";
+
+		Assert.AreEqual(string.Empty, host.Controller.FilterText);
+
+		host.View.FilterBox.FilterBox.Text = "lic";
+		host.View.FilterBox.HandleCompositionChanged(false);
+
+		Assert.AreEqual("lic", host.Controller.FilterText);
+		Assert.AreEqual(1, host.Controller.RowCount);
+	}
+
+	[TestMethod]
+	public void EscapeAndEnterInTheFilterBox_DuringAComposition_ReachTheInputMethodEditor()
+	{
+		using ViewTestHost host = new(Tree());
+
+		host.Controller.SetFilterText("lic");
+		host.View.FilterBox.HandleCompositionChanged(true);
+
+		Assert.IsFalse(host.View.FilterBox.HandleKey(TreeListEditBoxKind.Escape));
+		Assert.IsFalse(host.View.FilterBox.HandleKey(TreeListEditBoxKind.Enter));
+		Assert.AreEqual("lic", host.Controller.FilterText);
+	}
+
+	[TestMethod]
 	public void AKeyPress_WhileTheRenameBoxIsOpen_IsLeftToTheBox()
 	{
 		using ViewTestHost host = new(Tree());

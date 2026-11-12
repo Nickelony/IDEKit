@@ -55,6 +55,7 @@ public sealed class TreeListView : Border, IDisposable
 	private readonly ScrollBar _scrollBar;
 	private readonly List<TreeListRowVisual> _visuals = [];
 	private readonly TreeListRenameOverlay _rename;
+	private readonly TreeListFilterOverlay _filter;
 	private readonly TreeListDropOverlay _drop;
 	private readonly TreeListDragPreview _preview = new();
 
@@ -115,6 +116,7 @@ public sealed class TreeListView : Border, IDisposable
 		_reportFault = reportFault;
 		_scrollBar = TreeListSeam.CreateScrollBar(HandleScrolled);
 		_rename = new TreeListRenameOverlay(canvas: _canvas, controller, FocusList, reportFault);
+		_filter = new TreeListFilterOverlay(_canvas, controller, FocusList);
 		_drop = new TreeListDropOverlay(_canvas);
 
 		DockPanel panel = new();
@@ -231,6 +233,9 @@ public sealed class TreeListView : Border, IDisposable
 	/// <summary>The inline rename box, which a test types into.</summary>
 	internal TreeListRenameOverlay RenameBox => _rename;
 
+	/// <summary>The filter box, which a test types into.</summary>
+	internal TreeListFilterOverlay FilterBox => _filter;
+
 	/// <summary>The offset of the viewport from the top of the list.</summary>
 	internal double ScrollOffset => _offset;
 
@@ -304,6 +309,8 @@ public sealed class TreeListView : Border, IDisposable
 		}
 
 		_rename.Update(state: _controller.Edit, layout, offset: _offset, theme: _theme);
+		_filter.Update(text: _controller.FilterText, rowCount: _controller.RowCount, layout, theme: _theme);
+
 		UpdateDropOverlay(layout, height);
 	}
 
@@ -382,6 +389,10 @@ public sealed class TreeListView : Border, IDisposable
 		if (_rename.IsOpen)
 			return false;
 
+		// The filter box keeps its own keys; the keys that move through the rows it filters still reach the list.
+		if (_filter.HasFocus && input.Key is not (TreeListKeyKind.Up or TreeListKeyKind.Down or TreeListKeyKind.PageUp or TreeListKeyKind.PageDown or TreeListKeyKind.Filter))
+			return false;
+
 		if (input.Text is { Length: > 0 } text)
 			return _controller.HandleTextInput(text);
 
@@ -390,7 +401,7 @@ public sealed class TreeListView : Border, IDisposable
 
 	internal void HandlePressed(TreeListPointerInput input)
 	{
-		if (_rename.Contains(input.X, input.Y))
+		if (_rename.Contains(input.X, input.Y) || _filter.Contains(input.X, input.Y))
 			return;
 
 		if (!input.IsPrimary)

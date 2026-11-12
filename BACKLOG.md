@@ -723,16 +723,6 @@ Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the 
 
 ## Nickelony.Toolkit.TreeList, Nickelony.Toolkit.TreeList.Files and the window packages
 
-### TREELIST-2 - Filter the rows by typed text
-**P3 · feature**
-
-A tree of thousands of rows is searched by type-ahead only. Add a filter that keeps the rows whose label matches the text and
-their ancestors, expands the matches, and leaves the expand state of the unfiltered tree untouched when it clears. The filter
-is a projection of the controller, so any source gets it. Additive: a controller member and a key of the keyboard model.
-
-Done when a filter over a ten-thousand-row tree answers in the time of one frame and clearing it restores the earlier
-expand state and selection.
-
 ### TREELIST-6 - A drag preview that follows the pointer on every system
 **P4 · platform**
 

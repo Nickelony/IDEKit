@@ -112,6 +112,7 @@ public sealed class EnumValueStabilityTests
 	[DataRow(TreeListKeyKind.Cut, 15)]
 	[DataRow(TreeListKeyKind.Copy, 16)]
 	[DataRow(TreeListKeyKind.Paste, 17)]
+	[DataRow(TreeListKeyKind.Filter, 18)]
 	public void TreeListKeyKind_Member_KeepsItsValue(TreeListKeyKind member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
@@ -137,7 +138,7 @@ public sealed class EnumValueStabilityTests
 		Assert.AreEqual(5, Enum.GetValues<DropIndicatorKind>().Length);
 		Assert.AreEqual(5, Enum.GetValues<TransferOutcome>().Length);
 		Assert.AreEqual(6, Enum.GetValues<UndoOutcome>().Length);
-		Assert.AreEqual(18, Enum.GetValues<TreeListKeyKind>().Length);
+		Assert.AreEqual(19, Enum.GetValues<TreeListKeyKind>().Length);
 		Assert.AreEqual(3, Enum.GetValues<TreeListClipboardKind>().Length);
 	}
 }

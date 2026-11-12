@@ -800,6 +800,7 @@ internal sealed class SampleWindow : Window
 		menu.Items.Add(new Separator());
 		menu.Items.Add(CreateMenuItem("_New file", () => _ = Workbench.Explorer.BeginCreateAsync(isFolder: false)));
 		menu.Items.Add(CreateMenuItem("New f_older", () => _ = Workbench.Explorer.BeginCreateAsync(isFolder: true)));
+		menu.Items.Add(CreateMenuItem("Fi_lter the rows", Workbench.Explorer.Controller.BeginFilter));
 		menu.Items.Add(new Separator());
 		menu.Items.Add(CreateMenuItem("_Rename", () => Workbench.Explorer.Controller.BeginRename()));
 		menu.Items.Add(CreateMenuItem("_Delete", () => _ = OpenSelectedAsync(SampleDialogKind.DeleteEntry)));

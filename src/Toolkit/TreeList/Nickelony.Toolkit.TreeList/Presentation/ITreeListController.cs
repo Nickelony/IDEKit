@@ -25,6 +25,12 @@ public interface ITreeListController
 	/// <summary>The inline edit in progress, or <see langword="null"/>.</summary>
 	TreeListEditState? Edit { get; }
 
+	/// <summary>
+	/// The text of the filter box, or <see langword="null"/> while the box is closed. An empty text keeps every row; any other text keeps the rows
+	/// whose label contains it and the ancestors of those rows.
+	/// </summary>
+	string? FilterText { get; }
+
 	/// <summary>Gets the rows of a window of the list.</summary>
 	/// <param name="start">The index of the first row.</param>
 	/// <param name="count">The number of rows; fewer are returned at the end of the list.</param>
@@ -94,4 +100,14 @@ public interface ITreeListController
 
 	/// <summary>Ends the inline edit without a commit.</summary>
 	void CancelEdit();
+
+	/// <summary>Opens the filter box, which keeps the text it holds.</summary>
+	void BeginFilter();
+
+	/// <summary>Sets the text of the filter box, which filters the rows and opens the box when it is closed.</summary>
+	/// <param name="text">The text; empty keeps every row.</param>
+	void SetFilterText(string text);
+
+	/// <summary>Closes the filter box and shows every row again, with the expand state and the selection from before the filter.</summary>
+	void ClearFilter();
 }

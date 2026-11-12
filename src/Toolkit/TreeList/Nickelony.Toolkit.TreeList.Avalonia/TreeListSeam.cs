@@ -467,15 +467,16 @@ internal static class TreeListSeam
 			Key.Multiply => TreeListKeyKind.ExpandSubtree,
 			Key.Escape => TreeListKeyKind.Escape,
 			Key.A when modifiers.HasFlag(InputModifiers.Control) => TreeListKeyKind.SelectAll,
-			Key.X when IsClipboardChord(modifiers) => TreeListKeyKind.Cut,
-			Key.C when IsClipboardChord(modifiers) => TreeListKeyKind.Copy,
-			Key.V when IsClipboardChord(modifiers) => TreeListKeyKind.Paste,
+			Key.X when IsCommandChord(modifiers) => TreeListKeyKind.Cut,
+			Key.C when IsCommandChord(modifiers) => TreeListKeyKind.Copy,
+			Key.V when IsCommandChord(modifiers) => TreeListKeyKind.Paste,
+			Key.F when IsCommandChord(modifiers) => TreeListKeyKind.Filter,
 			_ => null,
 		};
 	}
 
 	// Control, or Command on macOS, with the letter alone: Shift or Alt makes the stroke another shortcut of the application.
-	private static bool IsClipboardChord(InputModifiers modifiers)
+	private static bool IsCommandChord(InputModifiers modifiers)
 	{
 		return (modifiers.HasFlag(InputModifiers.Control) || modifiers.HasFlag(InputModifiers.Meta))
 			&& !modifiers.HasFlag(InputModifiers.Shift)

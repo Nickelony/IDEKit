@@ -126,15 +126,19 @@ Nickelony.Toolkit.TreeList.ITreeListAncestorSource<TKey>.GetAncestorKeys(TKey ke
 Nickelony.Toolkit.TreeList.ITreeListController
 Nickelony.Toolkit.TreeList.ITreeListController.ActivateRow(int rowIndex) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.BeginPress(int rowIndex, Nickelony.Toolkit.TreeList.InputModifiers modifiers) -> bool
+Nickelony.Toolkit.TreeList.ITreeListController.BeginFilter() -> void
 Nickelony.Toolkit.TreeList.ITreeListController.BeginRename() -> bool
 Nickelony.Toolkit.TreeList.ITreeListController.CancelEdit() -> void
 Nickelony.Toolkit.TreeList.ITreeListController.CancelPress() -> void
+Nickelony.Toolkit.TreeList.ITreeListController.ClearFilter() -> void
 Nickelony.Toolkit.TreeList.ITreeListController.ClearSelection() -> void
 Nickelony.Toolkit.TreeList.ITreeListController.CommitEditAsync(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.TreeListEditOutcome>!
 Nickelony.Toolkit.TreeList.ITreeListController.CompletePress(int rowIndex, Nickelony.Toolkit.TreeList.InputModifiers modifiers) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.CycleEditSelection() -> void
 Nickelony.Toolkit.TreeList.ITreeListController.Edit.get -> Nickelony.Toolkit.TreeList.TreeListEditState?
+Nickelony.Toolkit.TreeList.ITreeListController.FilterText.get -> string?
 Nickelony.Toolkit.TreeList.ITreeListController.FocusIndex.get -> int
+Nickelony.Toolkit.TreeList.ITreeListController.SetFilterText(string! text) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.GetRows(int start, int count) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListRow!>!
 Nickelony.Toolkit.TreeList.ITreeListController.HandleKey(Nickelony.Toolkit.TreeList.TreeListKeyKind key, Nickelony.Toolkit.TreeList.InputModifiers modifiers, int pageSize) -> bool
 Nickelony.Toolkit.TreeList.ITreeListController.HandleTextInput(string! text) -> bool
@@ -221,9 +225,11 @@ Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ActivateRow(int rowIn
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginCreateAsync(TKey parentKey, bool isContainer) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginCreateInRootAsync(bool isContainer) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginPress(int rowIndex, Nickelony.Toolkit.TreeList.InputModifiers modifiers) -> bool
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginFilter() -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginRename() -> bool
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.CancelEdit() -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.CancelPress() -> void
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ClearFilter() -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ClearSelection() -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.Collapse(TKey key) -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.CommitEditAsync(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.TreeListEditOutcome>!
@@ -235,7 +241,9 @@ Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.Edit.get -> Nickelony
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ExpandAsync(TKey key) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ExpandSubtreeAsync(TKey key) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FindRowIndex(TKey key) -> int
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FilterText.get -> string?
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FocusIndex.get -> int
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SetFilterText(string! text) -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetRows(int start, int count) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListRow!>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetRowSnapshot(int index) -> Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>?
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetSelectedRoots() -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>!>!
@@ -472,6 +480,7 @@ Nickelony.Toolkit.TreeList.TreeListKeyKind.Down = 1 -> Nickelony.Toolkit.TreeLis
 Nickelony.Toolkit.TreeList.TreeListKeyKind.End = 5 -> Nickelony.Toolkit.TreeList.TreeListKeyKind
 Nickelony.Toolkit.TreeList.TreeListKeyKind.Enter = 9 -> Nickelony.Toolkit.TreeList.TreeListKeyKind
 Nickelony.Toolkit.TreeList.TreeListKeyKind.Escape = 14 -> Nickelony.Toolkit.TreeList.TreeListKeyKind
+Nickelony.Toolkit.TreeList.TreeListKeyKind.Filter = 18 -> Nickelony.Toolkit.TreeList.TreeListKeyKind
 Nickelony.Toolkit.TreeList.TreeListKeyKind.ExpandSubtree = 12 -> Nickelony.Toolkit.TreeList.TreeListKeyKind
 Nickelony.Toolkit.TreeList.TreeListKeyKind.Home = 4 -> Nickelony.Toolkit.TreeList.TreeListKeyKind
 Nickelony.Toolkit.TreeList.TreeListKeyKind.Left = 6 -> Nickelony.Toolkit.TreeList.TreeListKeyKind

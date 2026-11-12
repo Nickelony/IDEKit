@@ -67,6 +67,19 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		return node.LoadTask;
 	}
 
+	/// <summary>
+	/// Reads the children of a node that the source holds in memory and that are not loaded yet, without expanding the node, so a search
+	/// can look into them. A node whose children load on demand is left as it is.
+	/// </summary>
+	internal void LoadChildrenQuietly(RowNode<TItem, TKey> node)
+	{
+		if (node.IsDetached || !node.IsExpandable || node.AreChildrenLoaded || node.IsLoading)
+			return;
+
+		if (_source.TryGetChildren(node.Item, out IReadOnlyList<TItem> items))
+			ApplyChildren(node, items);
+	}
+
 	internal void Collapse(RowNode<TItem, TKey> node)
 	{
 		if (node.IsDetached || node.Kind != TreeListRowKind.Item)

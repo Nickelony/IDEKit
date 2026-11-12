@@ -7,6 +7,7 @@ internal sealed class TreeListEditSession<TItem, TKey>
 	private readonly ITreeListEditPolicy<TItem, TKey> _policy;
 	private readonly TreeListNodeTracker<TItem, TKey> _nodes;
 	private readonly Func<TItem, TreeListItemDescriptor> _describe;
+	private readonly Func<RowNode<TItem, TKey>, int> _indexOf;
 
 	private RowNode<TItem, TKey>? _node;
 	private RowNode<TItem, TKey>? _parent;
@@ -24,12 +25,14 @@ internal sealed class TreeListEditSession<TItem, TKey>
 	internal TreeListEditSession(
 		ITreeListEditPolicy<TItem, TKey> policy,
 		TreeListNodeTracker<TItem, TKey> nodes,
-		Func<TItem, TreeListItemDescriptor> describe
+		Func<TItem, TreeListItemDescriptor> describe,
+		Func<RowNode<TItem, TKey>, int> indexOf
 	)
 	{
 		_policy = policy;
 		_nodes = nodes;
 		_describe = describe;
+		_indexOf = indexOf;
 	}
 
 	internal bool IsActive => _node is not null;
@@ -39,7 +42,7 @@ internal sealed class TreeListEditSession<TItem, TKey>
 		if (_node is null)
 			return null;
 
-		int row = _nodes.Tree.IndexOf(_node);
+		int row = _indexOf(_node);
 
 		if (row < 0)
 			return null;
@@ -167,7 +170,7 @@ internal sealed class TreeListEditSession<TItem, TKey>
 	/// <summary>Ends the edit when its row left the tree or lies below a collapsed node, because nothing shows its box any more.</summary>
 	internal void CancelIfRowGone()
 	{
-		if (_node is not null && (_node.IsDetached || _nodes.Tree.IndexOf(_node) < 0))
+		if (_node is not null && (_node.IsDetached || _indexOf(_node) < 0))
 			Cancel();
 	}
 

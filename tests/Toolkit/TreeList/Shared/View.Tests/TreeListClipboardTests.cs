@@ -10,7 +10,9 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
 #endif // AVALONIATREELIST
 
-/// <summary>Covers the clipboard keys of the view and the files clipboard of the toolkit, the half of cut, copy and paste that only a toolkit can do.</summary>
+/// <summary>
+/// Covers the clipboard keys of the view and the files clipboard of the toolkit, the half of cut, copy and paste that only a toolkit can do.
+/// </summary>
 [STATestClass]
 #if !AVALONIATREELIST
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -36,7 +38,20 @@ public sealed class TreeListClipboardTests
 		Assert.IsNull(TreeListSeam.MapKey(letter, InputModifiers.Shift));
 	}
 
+	[TestMethod]
+	public void MapKey_OfFWithControl_GivesTheFilterKey_AndOfFWithShiftOrAltOrNoControl_GivesNone()
+	{
+		Assert.AreEqual(TreeListKeyKind.Filter, TreeListSeam.MapKey(Key.F, InputModifiers.Control));
+
+		Assert.IsNull(TreeListSeam.MapKey(Key.F, InputModifiers.None));
+		Assert.IsNull(TreeListSeam.MapKey(Key.F, InputModifiers.Control | InputModifiers.Shift));
+		Assert.IsNull(TreeListSeam.MapKey(Key.F, InputModifiers.Control | InputModifiers.Alt));
+	}
+
 #if AVALONIATREELIST
+	[TestMethod]
+	public void MapKey_OfFWithCommand_GivesTheFilterKey() => Assert.AreEqual(TreeListKeyKind.Filter, TreeListSeam.MapKey(Key.F, InputModifiers.Meta));
+
 	[TestMethod]
 	[DataRow(Key.X, TreeListKeyKind.Cut)]
 	[DataRow(Key.C, TreeListKeyKind.Copy)]

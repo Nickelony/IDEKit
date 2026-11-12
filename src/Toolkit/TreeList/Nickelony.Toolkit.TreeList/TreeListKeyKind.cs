@@ -56,4 +56,7 @@ public enum TreeListKeyKind
 
 	/// <summary>Control+V: asks the host to paste into the focused row.</summary>
 	Paste = 17,
+
+	/// <summary>Control+F: opens the filter box.</summary>
+	Filter = 18,
 }

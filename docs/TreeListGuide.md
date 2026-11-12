@@ -72,6 +72,12 @@ thousand children costs one splice and no rebuild.
   unused. `HandleTextInput` jumps to the next row whose label starts with the typed text, and a pause ends the text.
 - **Delete and drag carry the roots of the selection.** `GetSelectedRoots` leaves out an item whose ancestor is
   selected too.
+- **A filter keeps the rows that match and the rows above them.** `SetFilterText` keeps the items whose label
+  contains the text, ignoring case, and their ancestors, which show expanded. The filter is a view of the rows and
+  reads no expand state, so `ClearFilter` shows the tree and the selection as they were. Selected rows that the
+  filter hides are not counted and not carried by a delete or a drag. The filter looks into the children that the
+  source holds in memory and the folders that were opened, so a source that lists on demand matches the folders the
+  user has opened. A new item clears the filter, and `TreeListKeyKind.Filter` opens the box.
 
 ## Editing
 
@@ -208,6 +214,9 @@ shared source, so both answer the same way. The view is a `Border` that a host p
   application builds its own with a `with` expression.
 - **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,
   Escape cancels, and losing the focus commits or cancels. An issue shows below the box in the color of its severity.
+- **The filter box sits in the top right corner.** Control+F (Command+F on macOS in Avalonia) opens it, typing
+  filters the rows, Enter hands the focus back to the list, and Escape closes it. The arrow and page keys still move
+  through the rows it keeps.
 - **An input method composition is left alone.** While an input method editor composes text in the box, the view
   validates nothing and passes Enter, Escape and F2 on to the editor, so the unfinished text neither commits nor
   cancels the rename. The name is validated once the composition ends.

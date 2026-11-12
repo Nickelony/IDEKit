@@ -37,6 +37,12 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	private int _version;
 	private int _lastFocusIndex = -1;
 
+	private string? _filterText;
+	private FilteredRowList<TItem, TKey>? _filter;
+
+	private bool _isFilterStale;
+	private bool _isBuildingFilter;
+
 	private bool _hasDeferredPress;
 	private bool _isDisposed;
 
@@ -79,14 +85,14 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_nodes = new TreeListNodeTracker<TItem, TKey>(
 			source,
 			sort: hooks.SortComparison,
-			changed: Publish,
+			changed: HandleStructureChanged,
 			removed: HandleNodesRemoved,
 			ReportFault,
 			cancellationToken: _lifetime.Token
 		);
 
 		if (editPolicy is not null)
-			_edit = new TreeListEditSession<TItem, TKey>(editPolicy, _nodes, hooks.DescribeItem);
+			_edit = new TreeListEditSession<TItem, TKey>(policy: editPolicy, nodes: _nodes, describe: hooks.DescribeItem, IndexOf);
 
 		_source.ItemsChanged += HandleSourceChanged;
 		_nodes.Reset();
@@ -111,13 +117,16 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	public int Version => _version;
 
 	/// <inheritdoc/>
-	public int RowCount => _nodes.Tree.Count;
+	public int RowCount => Filter?.Count ?? _nodes.Tree.Count;
 
 	/// <inheritdoc/>
-	public int SelectedCount => _selection.Keys.Count(_nodes.IsNode);
+	public int SelectedCount => _selection.Keys.Count(key => _nodes.FindNode(key) is { } node && IndexOf(node) >= 0);
 
 	/// <inheritdoc/>
 	public TreeListEditState? Edit => _edit?.GetState();
+
+	/// <inheritdoc/>
+	public string? FilterText => _filterText;
 
 	/// <summary>How many rows the user can select.</summary>
 	public TreeListSelectionMode SelectionMode => _options.SelectionMode;
@@ -133,7 +142,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			if (!_selection.HasFocus || _selection.Focus is not { } focus || _nodes.FindNode(focus) is not { } node)
 				return -1;
 
-			return _nodes.Tree.IndexOf(node);
+			return IndexOf(node);
 		}
 	}
 
@@ -149,15 +158,23 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			return [];
 
 		List<TreeListRow> rows = new(Math.Min(count, RowCount - start));
-		RowNode<TItem, TKey>? node = _nodes.Tree.GetNode(start);
-		int index = start;
+		int end = Math.Min(RowCount, start + count);
 
-		while (node is not null && rows.Count < count)
+		// The tree walks from node to node, which costs less than a lookup of each index; a filter holds its rows in a list.
+		if (Filter is null)
 		{
-			rows.Add(CreateRow(index, node));
+			RowNode<TItem, TKey>? node = _nodes.Tree.GetNode(start);
 
-			node = RowTree<TItem, TKey>.Next(node);
-			index++;
+			for (int index = start; index < end && node is not null; index++)
+			{
+				rows.Add(CreateRow(index, node));
+				node = RowTree<TItem, TKey>.Next(node);
+			}
+		}
+		else
+		{
+			for (int index = start; index < end; index++)
+				rows.Add(CreateRow(index, NodeAt(index)));
 		}
 
 		return rows;
@@ -167,20 +184,26 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <param name="index">The index of the row.</param>
 	/// <returns>The detail, or <see langword="null"/> when the index is out of range or the row is no item.</returns>
 	public TreeListRowSnapshot<TItem, TKey>? GetRowSnapshot(int index) =>
-		index >= 0 && index < RowCount && _nodes.Tree.GetNode(index) is { Kind: TreeListRowKind.Item } node ? CreateDetail(index, node) : null;
+		ItemNodeAt(index) is { } node ? CreateDetail(index, node) : null;
 
 	/// <summary>Gets the row index of an item.</summary>
 	/// <param name="key">The key of the item.</param>
-	/// <returns>The index, or -1 when the item is unknown or hidden below a collapsed node.</returns>
+	/// <returns>The index, or -1 when the item is unknown, hidden below a collapsed node or hidden by the filter.</returns>
 	public int FindRowIndex(TKey key)
 	{
 		ArgumentNullException.ThrowIfNull(key);
-		return _nodes.FindNode(key) is { } node ? _nodes.Tree.IndexOf(node) : -1;
+		return _nodes.FindNode(key) is { } node ? IndexOf(node) : -1;
 	}
 
 	/// <summary>Gets the number of rows of an item and the rows below it.</summary>
 	/// <param name="index">The index of the row.</param>
-	internal int GetSubtreeRowCount(int index) => index >= 0 && index < RowCount ? _nodes.Tree.GetNode(index).RowCount : 0;
+	internal int GetSubtreeRowCount(int index)
+	{
+		if (index < 0 || index >= RowCount)
+			return 0;
+
+		return Filter is { } filter ? filter.GetSubtreeRowCount(index) : _nodes.Tree.GetNode(index).RowCount;
+	}
 
 	/// <summary>Gets the ancestors of a row whose subtree ends with that row, the nearest first.</summary>
 	/// <param name="index">The index of the row.</param>
@@ -192,7 +215,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (ItemNodeAt(index) is not { } node)
 			return [];
 
-		int nextDepth = index + 1 < RowCount ? _nodes.Tree.GetNode(index + 1).Depth : 0;
+		int nextDepth = index + 1 < RowCount ? NodeAt(index + 1).Depth : 0;
 		List<(object Key, int Depth)> closed = [];
 
 		for (RowNode<TItem, TKey>? ancestor = node.Parent; ancestor is { IsRoot: false } && ancestor.Depth >= nextDepth; ancestor = ancestor.Parent)
@@ -211,7 +234,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			if (_nodes.FindNode(key) is not { } node)
 				continue;
 
-			int index = _nodes.Tree.IndexOf(node);
+			int index = IndexOf(node);
 
 			if (index >= 0)
 				rows.Add(CreateDetail(index, node));
@@ -346,6 +369,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (_edit is null || _nodes.FindNode(parentKey) is not { } parent)
 			return false;
 
+		// The new row sits in the tree as it is, and the filter would hide it.
+		CloseFilter();
+
 		bool opened = await _edit.BeginCreateAsync(parent, isContainer).ConfigureAwait(true);
 		Publish();
 
@@ -359,6 +385,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	{
 		if (_edit is null)
 			return false;
+
+		CloseFilter();
 
 		bool opened = await _edit.BeginCreateAsync(_nodes.Tree.Root, isContainer).ConfigureAwait(true);
 		Publish();
@@ -430,7 +458,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <inheritdoc/>
 	public void ToggleRow(int rowIndex)
 	{
-		if (ItemNodeAt(rowIndex) is not { IsExpandable: true } node)
+		// A filter shows every ancestor of a match expanded, so there is nothing to toggle until it clears.
+		if (_filter is not null || ItemNodeAt(rowIndex) is not { IsExpandable: true } node)
 			return;
 
 		if (node.IsExpanded)
@@ -506,11 +535,21 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			case TreeListKeyKind.SelectAll:
 				return HandleSelectAll();
 
+			case TreeListKeyKind.Filter:
+				BeginFilter();
+				return true;
+
 			case TreeListKeyKind.Escape:
-				if (_edit is not { IsActive: true })
+				if (_edit is { IsActive: true })
+				{
+					CancelEdit();
+					return true;
+				}
+
+				if (_filterText is null)
 					return false;
 
-				CancelEdit();
+				ClearFilter();
 				return true;
 
 			default:
@@ -536,7 +575,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (found < 0)
 			return false;
 
-		ApplySelection(index: found, node: _nodes.Tree.GetNode(found), modifiers: InputModifiers.None, keyboard: true);
+		ApplySelection(index: found, node: NodeAt(found), modifiers: InputModifiers.None, keyboard: true);
 		Publish();
 
 		return true;
@@ -595,6 +634,46 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		Publish();
 	}
 
+	/// <inheritdoc/>
+	public void BeginFilter()
+	{
+		_filterText ??= string.Empty;
+		Publish();
+	}
+
+	/// <inheritdoc/>
+	public void SetFilterText(string text)
+	{
+		ArgumentNullException.ThrowIfNull(text);
+
+		if (text == _filterText)
+			return;
+
+		_filterText = text;
+		_filter = text.Length == 0 ? null : _filter ?? new FilteredRowList<TItem, TKey>();
+		_isFilterStale = true;
+
+		// A focus on a hidden row leaves the keyboard with nothing to move, so the first match takes it; the selection stays as the user left it.
+		if (Filter is { Count: > 0 } filter && FocusIndex < 0)
+			_selection.SetFocus(filter.GetNode(0).Key);
+
+		Publish();
+	}
+
+	/// <inheritdoc/>
+	public void ClearFilter()
+	{
+		CloseFilter();
+		Publish();
+	}
+
+	private void CloseFilter()
+	{
+		_filterText = null;
+		_filter = null;
+		_isFilterStale = false;
+	}
+
 	/// <summary>Stops listening to the source and cancels the loads in flight.</summary>
 	public void Dispose()
 	{
@@ -619,8 +698,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			case TreeListRowKind.Item:
 				return new TreeListRow(index, Key: node.Key, Kind: TreeListRowKind.Item, Depth: node.Depth, Descriptor: _hooks.DescribeItem(node.Item))
 				{
-					IsExpandable = node.IsExpandable,
-					IsExpanded = node.IsExpanded,
+					IsExpandable = IsExpandableInView(node),
+					IsExpanded = IsExpandedInView(node),
 					IsSelected = _selection.IsSelected(node.Key),
 					IsFocused = _selection.IsFocus(node.Key),
 				};
@@ -654,13 +733,13 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		{
 			HasParent = node.Parent is { IsRoot: false },
 			ParentKey = node.Parent is { IsRoot: false } parent ? parent.Key : default,
-			IsExpandable = node.IsExpandable,
-			IsExpanded = node.IsExpanded,
+			IsExpandable = IsExpandableInView(node),
+			IsExpanded = IsExpandedInView(node),
 		};
 	}
 
 	private RowNode<TItem, TKey>? ItemNodeAt(int index) =>
-		index >= 0 && index < RowCount && _nodes.Tree.GetNode(index) is { Kind: TreeListRowKind.Item } node ? node : null;
+		index >= 0 && index < RowCount && NodeAt(index) is { Kind: TreeListRowKind.Item } node ? node : null;
 
 	private bool HasSelectedAncestor(RowNode<TItem, TKey>? node)
 	{
@@ -712,14 +791,11 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		int high = Math.Max(fromIndex, toIndex);
 
 		List<TKey> keys = [];
-		RowNode<TItem, TKey>? node = _nodes.Tree.GetNode(low);
 
-		for (int index = low; index <= high && node is not null; index++)
+		for (int index = low; index <= high; index++)
 		{
-			if (node.Kind == TreeListRowKind.Item)
+			if (NodeAt(index) is { Kind: TreeListRowKind.Item } node)
 				keys.Add(node.Key);
-
-			node = RowTree<TItem, TKey>.Next(node);
 		}
 
 		_selection.SelectRange(keys, additive);
@@ -734,7 +810,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			return false;
 
 		int index = Math.Clamp(target, 0, count - 1);
-		RowNode<TItem, TKey> node = _nodes.Tree.GetNode(index);
+		RowNode<TItem, TKey> node = NodeAt(index);
 
 		while (node.Kind != TreeListRowKind.Item)
 		{
@@ -743,7 +819,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			if (index < 0 || index >= count)
 				return false;
 
-			node = _nodes.Tree.GetNode(index);
+			node = NodeAt(index);
 		}
 
 		ApplySelection(index, node, modifiers, keyboard: true);
@@ -757,7 +833,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (ItemNodeAt(focus) is not { } node)
 			return false;
 
-		if (node.IsExpandable && node.IsExpanded)
+		if (_filter is null && node.IsExpandable && node.IsExpanded)
 		{
 			CollapseNode(node);
 			return true;
@@ -766,7 +842,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (node.Parent is not { IsRoot: false } parent)
 			return false;
 
-		ApplySelection(index: _nodes.Tree.IndexOf(parent), node: parent, modifiers: InputModifiers.None, keyboard: true);
+		ApplySelection(index: IndexOf(parent), node: parent, modifiers: InputModifiers.None, keyboard: true);
 		Publish();
 
 		return true;
@@ -774,7 +850,14 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	private bool HandleRight(int focus)
 	{
-		if (ItemNodeAt(focus) is not { } node || !node.IsExpandable)
+		if (ItemNodeAt(focus) is not { } node)
+			return false;
+
+		// A filter shows a node with kept descendants as expanded, so the right key goes to the first of them.
+		if (Filter is { } filter)
+			return filter.HasChildren(node) && MoveFocus(focus + 1, 1, InputModifiers.None);
+
+		if (!node.IsExpandable)
 			return false;
 
 		if (!node.IsExpanded)
@@ -841,7 +924,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	private bool HandleExpandSubtree(int focus)
 	{
-		if (ItemNodeAt(focus) is not { IsExpandable: true } node)
+		if (_filter is not null || ItemNodeAt(focus) is not { IsExpandable: true } node)
 			return false;
 
 		_ = _nodes.ExpandSubtreeAsync(node);
@@ -876,7 +959,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		for (int offset = 0; offset < count; offset++)
 		{
 			int index = (Math.Max(startIndex, 0) + offset) % count;
-			RowNode<TItem, TKey> node = _nodes.Tree.GetNode(index);
+			RowNode<TItem, TKey> node = NodeAt(index);
 
 			if (node.Kind == TreeListRowKind.Item && _hooks.DescribeItem(node.Item).Label.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
 				return index;
@@ -995,6 +1078,53 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			}
 		}
 	}
+
+	/// <summary>The rows that the filter keeps, rebuilt when the tree changed since; <see langword="null"/> while no text filters.</summary>
+	private FilteredRowList<TItem, TKey>? Filter
+	{
+		get
+		{
+			if (_filter is { } filter && _filterText is { } text && _isFilterStale)
+				RebuildFilter(filter, text);
+
+			return _filter;
+		}
+	}
+
+	// The tree reports every change of its rows here. The walk of a filter loads children and so reports changes too, which need no answer: its
+	// own result already reflects them.
+	private void HandleStructureChanged()
+	{
+		if (_isBuildingFilter)
+			return;
+
+		_isFilterStale = true;
+		Publish();
+	}
+
+	private void RebuildFilter(FilteredRowList<TItem, TKey> filter, string text)
+	{
+		_isBuildingFilter = true;
+
+		try
+		{
+			filter.Build(_nodes, _hooks.DescribeItem, text);
+		}
+		finally
+		{
+			_isBuildingFilter = false;
+		}
+
+		_isFilterStale = false;
+	}
+
+	private int IndexOf(RowNode<TItem, TKey> node) => Filter is { } filter ? filter.IndexOf(node) : _nodes.Tree.IndexOf(node);
+
+	private RowNode<TItem, TKey> NodeAt(int index) => Filter is { } filter ? filter.GetNode(index) : _nodes.Tree.GetNode(index);
+
+	private bool IsExpandableInView(RowNode<TItem, TKey> node) => Filter is { } filter ? filter.HasChildren(node) : node.IsExpandable;
+
+	private bool IsExpandedInView(RowNode<TItem, TKey> node) => Filter is { } filter ? filter.HasChildren(node) : node.IsExpanded;
 
 	private void Publish()
 	{
