@@ -56,7 +56,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 		string policy = options.ApproveAsync is null
 			? CommandMcpToolSet.Instructions
-			: $"{CommandMcpToolSet.Instructions}\n\n{CommandMcpToolSet.ApprovalInstructions(options.ApprovalTimeout)}";
+			: $"{CommandMcpToolSet.Instructions}\n\n{CommandMcpToolSet.ApprovalInstructions(options.ApprovalTimeout, options.RefusalCooldown)}";
 
 		_instructions = string.IsNullOrWhiteSpace(options.Instructions) ? policy : $"{policy}\n\n{options.Instructions}";
 	}

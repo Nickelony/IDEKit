@@ -14,6 +14,9 @@ internal enum CommandMcpApprovalOutcome
 	/// <summary>The host did not answer within the bound.</summary>
 	TimedOut,
 
+	/// <summary>The host refused the command a moment ago, so it was not asked again.</summary>
+	CoolingDown,
+
 	/// <summary>The callback of the host threw.</summary>
 	Failed,
 
@@ -26,9 +29,10 @@ internal enum CommandMcpApprovalOutcome
 /// </summary>
 /// <remarks>
 /// <para>
-/// Only an allowance is remembered. A refusal, a timeout, a fault and a cancellation leave no entry, so the next
-/// call for the command asks again. A question runs on its own token, which the session and the loss of the last waiting call cancel, so one call
-/// that gives up does not cancel the question another call still waits for.
+/// Only an allowance is remembered for good. A timeout, a fault and a cancellation leave no entry, so the next
+/// call for the command asks again, and a refusal holds the question back only for the cooldown of the options. A question runs on its own token,
+/// which the session and the loss of the last waiting call cancel, so one call that gives up does not cancel the question another call
+/// still waits for.
 /// </para>
 /// <para>
 /// The wait is bounded by <see cref="Task.WaitAsync(TimeSpan, CancellationToken)"/> and not by the token alone, because a callback that ignores
@@ -49,6 +53,9 @@ internal sealed class CommandMcpApprovalGate
 
 	private readonly CancellationToken _cancellationToken;
 	private readonly SemaphoreSlim _turn;
+	private readonly TimeSpan _refusalCooldown;
+	private readonly TimeProvider _time;
+	private readonly Dictionary<string, long> _refusedAt = new(StringComparer.Ordinal);
 	private readonly Func<Action, Task> _invokeOnHandlerThread;
 	private readonly ILogger _logger;
 	private readonly object _sync = new();
@@ -65,13 +72,15 @@ internal sealed class CommandMcpApprovalGate
 	/// <param name="noticeInterval">
 	/// How often a call that waits repeats its notice, or <see langword="null"/> for <see cref="DefaultNoticeInterval"/>.
 	/// </param>
+	/// <param name="timeProvider">The clock of the refusal cooldown, or <see langword="null"/> for the system clock.</param>
 	internal CommandMcpApprovalGate(
 		CommandMcpServerOptions options,
 		ILogger logger,
 		SemaphoreSlim turn,
 		CancellationToken cancellationToken,
 		Func<Action, Task>? invokeOnHandlerThread = null,
-		TimeSpan? noticeInterval = null
+		TimeSpan? noticeInterval = null,
+		TimeProvider? timeProvider = null
 	)
 	{
 		IsEnabled = options.ApproveAsync is not null;
@@ -83,6 +92,8 @@ internal sealed class CommandMcpApprovalGate
 		_invokeOnHandlerThread = invokeOnHandlerThread ?? (static action => Task.Run(action));
 		_logger = logger;
 		_noticeInterval = noticeInterval ?? DefaultNoticeInterval;
+		_refusalCooldown = options.RefusalCooldown;
+		_time = timeProvider ?? TimeProvider.System;
 	}
 
 	/// <summary>How often a call that waits for the person repeats its progress notice, so a client that gives up on silence keeps waiting.</summary>
@@ -93,6 +104,30 @@ internal sealed class CommandMcpApprovalGate
 
 	/// <summary>The bound on the wait for the host.</summary>
 	internal TimeSpan Timeout => _timeout;
+
+	/// <summary>How long a refusal holds the question for the same command back.</summary>
+	internal TimeSpan RefusalCooldown => _refusalCooldown;
+
+	/// <summary>How much of the cooldown after a refusal of a command is left.</summary>
+	/// <param name="commandId">The id of the command.</param>
+	/// <returns>The time left, or <see cref="TimeSpan.Zero"/> when the command was not refused or the cooldown is over.</returns>
+	internal TimeSpan GetCooldownRemaining(string commandId)
+	{
+		lock (_sync)
+		{
+			if (!_refusedAt.TryGetValue(commandId, out long refusedAt))
+				return TimeSpan.Zero;
+
+			TimeSpan left = _refusalCooldown - _time.GetElapsedTime(refusedAt);
+
+			if (left > TimeSpan.Zero)
+				return left;
+
+			_refusedAt.Remove(commandId);
+
+			return TimeSpan.Zero;
+		}
+	}
 
 	/// <summary>Waits until the host has approved the command in this session, or has not.</summary>
 	/// <param name="command">The command the agent asked to run.</param>
@@ -113,6 +148,9 @@ internal sealed class CommandMcpApprovalGate
 		CancellationToken cancellationToken
 	)
 	{
+		if (GetCooldownRemaining(command.Id) > TimeSpan.Zero)
+			return CommandMcpApprovalOutcome.CoolingDown;
+
 		QuestionState ask;
 		bool isNew = false;
 
@@ -214,7 +252,14 @@ internal sealed class CommandMcpApprovalGate
 			outcome = CommandMcpApprovalOutcome.Failed;
 		}
 
-		// The entry goes before the answer is published, so a call that reads a refusal and tries again finds no entry and asks again.
+		// The entry goes before the answer is published, so a call that reads a refusal and tries again finds no entry. After a refusal it finds the
+		// cooldown instead, which is recorded first for the same reason.
+		if (outcome == CommandMcpApprovalOutcome.Denied && _refusalCooldown > TimeSpan.Zero)
+		{
+			lock (_sync)
+				_refusedAt[request.Command.Id] = _time.GetTimestamp();
+		}
+
 		if (outcome != CommandMcpApprovalOutcome.Allowed)
 			Remove(request.Command.Id, ask);
 

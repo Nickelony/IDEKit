@@ -21,6 +21,7 @@
 
 	<ItemGroup>
 		<Compile Include="..\TestSupport\FakeThreadDispatcher.cs" Link="TestSupport\FakeThreadDispatcher.cs" />
+		<Compile Include="..\..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
 		<Compile Include="..\..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
 		<Compile Include="..\..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
 	</ItemGroup>

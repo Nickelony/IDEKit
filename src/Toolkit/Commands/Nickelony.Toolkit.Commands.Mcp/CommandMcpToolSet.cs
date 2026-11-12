@@ -51,12 +51,19 @@ internal sealed class CommandMcpToolSet(
 
 	/// <summary>Describes the approval policy to an agent, for a server whose host asks the person before a command runs.</summary>
 	/// <param name="timeout">How long the bridge waits for the person.</param>
-	internal static string ApprovalInstructions(TimeSpan timeout)
+	/// <param name="refusalCooldown">How long the bridge holds back the question after a refusal.</param>
+	internal static string ApprovalInstructions(TimeSpan timeout, TimeSpan refusalCooldown)
 	{
+		string refusal = refusalCooldown > TimeSpan.Zero
+			? $"If they refuse, the call returns Refused and the bridge asks no more about that command for {Duration(refusalCooldown)}, so do not call it again at once: "
+				+ "tell the person what you need instead. If they do not answer in time, the call returns Refused too, and a later call asks again."
+			: "If they refuse, or do not answer in time, the call returns Refused and does not run the command; call it again to ask again.";
+
 		return "The person at the application approves the commands you run: the first run_command or query_command call for a command asks them and waits up to "
 			+ Duration(timeout)
-			+ " for the answer, and an approved command runs without another question for the rest of this session. If they refuse, or do not "
-			+ "answer in time, the call returns Refused and does not run the command; call it again to ask again. list_commands and describe_command never ask.";
+			+ " for the answer, and an approved command runs without another question for the rest of this session. "
+			+ refusal
+			+ " list_commands and describe_command never ask.";
 	}
 
 	private const string ListSchema = """
@@ -546,7 +553,18 @@ internal sealed class CommandMcpToolSet(
 
 				return CommandMcpToolResultFactory.CreateError(
 					CommandMcpToolResultFactory.Refused,
-					$"The person at the application did not allow the command '{id}', so it did not run. Calling it again asks again."
+
+					approvals.RefusalCooldown > TimeSpan.Zero
+						? $"The person at the application did not allow the command '{id}', so it did not run. The bridge asks about it again only after {Duration(approvals.RefusalCooldown)}, so tell the person what you need instead of calling it again."
+						: $"The person at the application did not allow the command '{id}', so it did not run. Calling it again asks again."
+				);
+
+			case CommandMcpApprovalOutcome.CoolingDown:
+				logger.LogInformation("The agent called the command '{CommandId}' again within the refusal cooldown.", id);
+
+				return CommandMcpToolResultFactory.CreateError(
+					CommandMcpToolResultFactory.Refused,
+					$"The person at the application did not allow the command '{id}' a moment ago, so the bridge did not ask again and it did not run. A call asks again after {Duration(approvals.GetCooldownRemaining(id))}."
 				);
 
 			case CommandMcpApprovalOutcome.TimedOut:

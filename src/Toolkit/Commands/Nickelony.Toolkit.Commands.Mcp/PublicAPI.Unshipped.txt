@@ -17,6 +17,8 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApprovalTimeout.get -> System.TimeSpan
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApprovalTimeout.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.RefusalCooldown.get -> System.TimeSpan
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.RefusalCooldown.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApproveAsync.get -> System.Func<Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApproveAsync.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.CommandMcpServerOptions() -> void

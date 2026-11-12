@@ -758,14 +758,18 @@ The policy is fixed, so an agent can expect it:
   call for that command, with any arguments. Each session keeps its own allowances.
 - **Concurrent calls share a question.** A call for a command that is already being asked waits for that answer, and the
   callback runs once. The arguments the callback sees are those of the call that raised the question.
-- **A refusal is never remembered.** A `false`, an answer that does not arrive within `ApprovalTimeout` (two minutes by
-  default) and a callback that throws all end the call as `Refused`, and the next call for the command asks again. The
-  text says so, and a thrown exception never reaches the agent.
+- **A refusal holds the question back for a short time.** A `false` ends the call as `Refused`, and the same command
+  in the same session answers `Refused` without a question until `RefusalCooldown` has passed, so an agent that
+  retries at once raises one dialog and not one for each call. The answer names the seconds that remain. Another
+  command and another session are asked as before, and `TimeSpan.Zero` turns the cooldown off.
+- **A missing answer and a fault are never remembered.** An answer that does not arrive within `ApprovalTimeout` and a
+  callback that throws end the call as `Refused`, and the next call for the command asks again. The text says so, and
+  a thrown exception never reaches the agent.
 - **The wait is bounded even for a callback that ignores its token.** The token is canceled at the bound, when every call
   that waits for the answer is canceled and when the session ends, so a dialog can close itself.
 - **The question comes before the turn of the actions.** A question nobody answers holds no other agent's action back.
-- **The server instructions name the policy** and the bound, so an agent waits for the person and does not retry
-  at once.
+- **The server instructions name the policy**, the bound and the cooldown, so an agent waits for the person and does
+  not retry at once.
 
 The callback starts on the thread that runs the handlers of the runner (`CommandRunner.InvokeOnHandlerThreadAsync`),
 where a host shows its dialog; a runner without a dispatcher has it called on a bridge thread. It never runs twice
@@ -936,8 +940,8 @@ of the samples does, and take an optional version so an edit fails when the docu
 - **What steers an agent.** An agent obeys what it reads, and a document, a command answer or a description can tell it
   to run something. A narrow reach is the defense, because a hostile text can ask only for what the rule exposes.
 - **What asks first.** With `ApproveAsync` set, a person answers for each command before the agent runs it for the first
-  time in a session, and the answer to a refusal or a missing answer is never remembered
-  ([Ask the person first](#ask-the-person-first)). The approval names a command and not a call, so it does not limit the
+  time in a session, and a missing answer is never remembered while a refusal is remembered only for a short
+  cooldown ([Ask the person first](#ask-the-person-first)). The approval names a command and not a call, so it does not limit the
   arguments, and a client name is a claim: an approval is as good as the dialog's text and the person reading it. A
   command whose handler runs other commands through the runner, such as `editor.runCommand`, carries the approval to
   each of them, so its handler limits the commands it runs ([the editor commands](#the-editor-commands)).

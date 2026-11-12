@@ -37,8 +37,16 @@ internal sealed class RecordingApprovalCallback
 		}
 	}
 
-	public CommandMcpServerOptions Options(TimeSpan? timeout = null) =>
-		new CommandMcpServerOptions { ApproveAsync = AskAsync, ApprovalTimeout = timeout ?? TimeSpan.FromSeconds(30) };
+	/// <summary>The options of a server that asks this callback; the refusal cooldown is off unless a test asks for it.</summary>
+	public CommandMcpServerOptions Options(TimeSpan? timeout = null, TimeSpan? refusalCooldown = null)
+	{
+		return new CommandMcpServerOptions
+		{
+			ApproveAsync = AskAsync,
+			ApprovalTimeout = timeout ?? TimeSpan.FromSeconds(30),
+			RefusalCooldown = refusalCooldown ?? TimeSpan.Zero,
+		};
+	}
 
 	public Ask Single()
 	{

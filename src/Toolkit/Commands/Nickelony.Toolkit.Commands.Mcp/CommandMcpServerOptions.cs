@@ -11,6 +11,10 @@ public sealed record CommandMcpServerOptions
 
 	private static readonly TimeSpan s_maxApprovalTimeout = TimeSpan.FromDays(1);
 
+	private static readonly TimeSpan s_defaultRefusalCooldown = TimeSpan.FromSeconds(30);
+
+	private static readonly TimeSpan s_maxRefusalCooldown = TimeSpan.FromDays(1);
+
 	private static readonly TimeSpan s_defaultShutdownGrace = TimeSpan.FromSeconds(5);
 
 	private static readonly TimeSpan s_maxShutdownGrace = TimeSpan.FromDays(1);
@@ -20,6 +24,7 @@ public sealed record CommandMcpServerOptions
 	private IReadOnlyList<CommandMcpToolDescriptor> _extraTools = [];
 
 	private TimeSpan _approvalTimeout = s_defaultApprovalTimeout;
+	private TimeSpan _refusalCooldown = s_defaultRefusalCooldown;
 	private TimeSpan _shutdownGrace = s_defaultShutdownGrace;
 
 	/// <summary>
@@ -79,14 +84,40 @@ public sealed record CommandMcpServerOptions
 	/// after the bound keeps the turn until it returns.
 	/// </para>
 	/// <para>
-	/// An allowed command stays allowed for the rest of the session, so the person answers once for each command,
-	/// and concurrent calls for one command share one question. A refusal, an unanswered question within <see cref="ApprovalTimeout"/>
-	/// and a callback that throws are not remembered: the agent gets <c>Refused</c> with a reason that says a later
+	/// An allowed command stays
+	/// allowed for the rest of the session, so the person answers once for each command, and concurrent calls for one command share one question.
+	/// A refusal is remembered only for <see cref="RefusalCooldown"/>. An unanswered question within <see cref="ApprovalTimeout"/>
+	/// and a callback that throws are not remembered at all. In each case the agent gets <c>Refused</c> with a reason that says when a later
 	/// call asks again. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ask-the-person-first">guide</see> describes
 	/// the policy and what an approval does not cover.
 	/// </para>
 	/// </remarks>
 	public Func<CommandMcpApprovalRequest, CancellationToken, Task<bool>>? ApproveAsync { get; init; }
+
+	/// <summary>
+	/// How long the bridge answers <c>Refused</c> without asking again after the person refused a command in a session; defaults to 30 seconds,
+	/// and <see cref="TimeSpan.Zero"/> asks again on every call.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is negative or longer than one day.</exception>
+	/// <remarks>
+	/// <para>
+	/// An agent that is refused tends to call again at once, and each call raised a dialog. Only a refusal starts the cooldown,
+	/// for that command in that session: a timeout or a callback that throws ends the call without one, and another command or another session
+	/// is asked as before. The answer names the seconds that remain, and the server instructions tell the agent to stop and tell the person
+	/// what it needs.
+	/// </para>
+	/// </remarks>
+	public TimeSpan RefusalCooldown
+	{
+		get => _refusalCooldown;
+		init
+		{
+			if (value < TimeSpan.Zero || value > s_maxRefusalCooldown)
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The refusal cooldown must not be negative and at most one day.");
+
+			_refusalCooldown = value;
+		}
+	}
 
 	/// <summary>How long the bridge waits for <see cref="ApproveAsync"/> to answer before it refuses the run; defaults to two minutes.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero, negative or longer than one day.</exception>
