@@ -65,6 +65,8 @@
 	<!--
 		UI-framework-neutral guard: a library under src whose name ends in neither .Wpf nor .Avalonia is UI-framework-neutral and
 		must not gain a UI-framework dependency, move to a -windows TFM, or reference a library typed to one engine by its name.
+		The temporary project that the WPF markup compiler builds for a library with XAML (its name ends in _wpftmp) belongs to the
+		.Wpf library and is skipped with it.
 	-->
 	<PropertyGroup>
 		<!-- The list is wrapped in separators so a Contains(';name;') test matches every entry, including the first. -->
@@ -74,7 +76,7 @@
 	<Target
 		Name="GuardUiFrameworkNeutralPackages"
 		BeforeTargets="CoreCompile"
-		Condition="'$(IsSourceLibrary)' == 'true' and !$(MSBuildProjectName.EndsWith('.Wpf')) and !$(MSBuildProjectName.EndsWith('.Avalonia'))"
+		Condition="'$(IsSourceLibrary)' == 'true' and !$(MSBuildProjectName.EndsWith('.Wpf')) and !$(MSBuildProjectName.EndsWith('.Avalonia')) and !$(MSBuildProjectName.EndsWith('_wpftmp'))"
 	>
 		<Error
 			Condition="'$(UseWPF)' == 'true' or '$(UseWindowsForms)' == 'true'"
