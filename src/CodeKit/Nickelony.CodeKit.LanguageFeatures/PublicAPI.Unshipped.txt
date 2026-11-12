@@ -29,6 +29,11 @@ Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest.Equals(Nickelon
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest.Only.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest.Only.init -> void
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest.TriggerKind.get -> Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionTriggerKind?
+Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest.TriggerKind.init -> void
+Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionTriggerKind
+Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionTriggerKind.Automatic = 1 -> Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionTriggerKind
+Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionTriggerKind.Invoked = 0 -> Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionTriggerKind
 Nickelony.CodeKit.LanguageFeatures.CodeActions.ICodeActionCommandRunner
 Nickelony.CodeKit.LanguageFeatures.CodeActions.ICodeActionCommandRunner.TryRunAsync(Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand! command, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.LanguageFeatures.CodeActions.ICodeActionProvider

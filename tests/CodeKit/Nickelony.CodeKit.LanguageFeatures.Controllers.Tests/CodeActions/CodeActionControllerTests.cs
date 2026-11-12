@@ -32,7 +32,11 @@ public sealed partial class CodeActionControllerTests
 
 		Assert.AreEqual("one\ntwo\nthree", context.GetText());
 		Assert.AreEqual(new TextRange(2, 3), context.Range);
-		Assert.AreEqual(new CodeActionRequest(CodeActionTestHost.DocumentUri, "one\ntwo\nthree", new TextRange(2, 3)), host.Requests[0]);
+
+		Assert.AreEqual(
+			new CodeActionRequest(CodeActionTestHost.DocumentUri, "one\ntwo\nthree", new TextRange(2, 3)) { TriggerKind = CodeActionTriggerKind.Invoked },
+			host.Requests[0]
+		);
 	}
 
 	[TestMethod]
@@ -150,7 +154,26 @@ public sealed partial class CodeActionControllerTests
 
 		host.RunToCompletion(controller.RequestAsync());
 
-		Assert.AreEqual(new CodeActionRequest(CodeActionTestHost.DocumentUri, "one\ntwo\nthree", new TextRange(0, 13)), host.Requests[0]);
+		Assert.AreEqual(
+			new CodeActionRequest(CodeActionTestHost.DocumentUri, "one\ntwo\nthree", new TextRange(0, 13)) { TriggerKind = CodeActionTriggerKind.Invoked },
+			host.Requests[0]
+		);
+	}
+
+	[TestMethod]
+	public void RequestAsync_HostStatedTriggerKind_IsKept()
+	{
+		using var host = new CodeActionTestHost
+		{
+			BuildRequest = static context =>
+				new CodeActionRequest(CodeActionTestHost.DocumentUri, context.GetText(), context.Range) { TriggerKind = CodeActionTriggerKind.Automatic },
+		};
+
+		using CodeActionController controller = host.CreateController();
+
+		host.RunToCompletion(controller.RequestAsync());
+
+		Assert.AreEqual(CodeActionTriggerKind.Automatic, host.Requests[0].TriggerKind);
 	}
 
 	[TestMethod]

@@ -56,6 +56,16 @@ public sealed class CodeActionRequestTests
 	}
 
 	[TestMethod]
+	public void Request_TriggerKind_DefaultsToNoneAndTakesPartInEquality()
+	{
+		var request = new CodeActionRequest(DocumentUri, "text", new TextRange(0, 2));
+
+		Assert.IsNull(request.TriggerKind);
+		Assert.AreNotEqual(request, request with { TriggerKind = CodeActionTriggerKind.Automatic });
+		Assert.AreEqual(request with { TriggerKind = CodeActionTriggerKind.Invoked }, request with { TriggerKind = CodeActionTriggerKind.Invoked });
+	}
+
+	[TestMethod]
 	public void Request_Diagnostics_AreCopiedAndMayBeEmpty()
 	{
 		var diagnostic = new Diagnostic(DiagnosticSeverity.Error, "bad", new TextRange(0, 2));

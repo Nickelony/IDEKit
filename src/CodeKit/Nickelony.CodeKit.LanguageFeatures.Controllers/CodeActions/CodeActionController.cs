@@ -163,8 +163,16 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread; the returned task faults.</exception>
 	/// <remarks>
+	/// <para>
 	/// The request discards a result that was still in flight when it started, even when the request itself concludes without admitting a replacement
 	/// (a vetoed context or a failing request builder), so a superseded request can never publish after this call.
+	/// </para>
+	/// <para>
+	/// The request states <see cref="CodeActionTriggerKind.Invoked"/> unless the request builder of the host states another kind.
+	/// </para>
+	/// <para>
+	/// A request that the controller schedules after the context settles states <see cref="CodeActionTriggerKind.Automatic"/> in the same way.
+	/// </para>
 	/// </remarks>
 	public async Task RequestAsync(CancellationToken cancellationToken = default)
 	{
@@ -174,7 +182,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		_dispatcher.VerifyAccess();
 
 		_debouncer.Cancel();
-		await RequestActionsAsync(cancellationToken).ConfigureAwait(true);
+		await RequestActionsAsync(CodeActionTriggerKind.Invoked, cancellationToken).ConfigureAwait(true);
 	}
 
 	/// <summary>
@@ -325,9 +333,9 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		ScheduleRequest();
 	}
 
-	private void ScheduleRequest() => _debouncer.Arm(() => _ = RequestActionsAsync(CancellationToken.None));
+	private void ScheduleRequest() => _debouncer.Arm(() => _ = RequestActionsAsync(CodeActionTriggerKind.Automatic, CancellationToken.None));
 
-	private async Task RequestActionsAsync(CancellationToken cancellationToken)
+	private async Task RequestActionsAsync(CodeActionTriggerKind triggerKind, CancellationToken cancellationToken)
 	{
 		if (_lifetime.IsDisposed)
 			return;
@@ -375,6 +383,9 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 				ClearIfCurrent(generation);
 				return;
 			}
+
+			// The host states a trigger kind only when it knows better, such as a menu it opened itself; the controller knows the rest.
+			providerRequest = providerRequest.TriggerKind is null ? providerRequest with { TriggerKind = triggerKind } : providerRequest;
 
 			// A context change or a document replacement during the capture or the request builder made this attempt stale. The change
 			// already scheduled its own refresh, and admitting the attempt would only supersede a newer request.

@@ -292,9 +292,10 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   action, because the opaque data of an action means something to one server on one connection.
 - The language-server provider sends a command once, without a request timeout and without a retry across a
   connection boundary, because a second send could repeat the command's change.
-- `CodeActionRequest.Diagnostics` names the diagnostics the host reports for the range, and `Only` filters the
-  action kinds. A provider that is given none of them uses what it knows: the language-server provider sends the
-  diagnostics it cached for the request's exact text.
+- `CodeActionRequest.Diagnostics` names the diagnostics the host reports for the range, `Only` filters the
+  action kinds, and `TriggerKind` says whether the user asked or the caret movement did. A provider that is given
+  none of them uses what it knows: the language-server provider sends the diagnostics it cached for the request's
+  exact text, and no trigger kind.
 
 ### Diagnostics
 

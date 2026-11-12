@@ -1330,10 +1330,13 @@ using StickyScrollController sticky = StickyScrollControllerFactory.Create(
 ## Code actions
 
 `CodeActionController` is host-driven and engine-free: the host's `BuildRequest` hook builds a
-`CodeActionRequest` from the editor context (returning `null` vetoes the context), the provider supplies
-the actions, and the host's `ExecuteActionAsync` hook applies the invoked action. An action's edit can name
-several documents, so a host applies it as it applies a rename, for example through `WorkspaceEditApplier`,
-which plans every document's edits against the text its views published and changes nothing when the plan fails.
+`CodeActionRequest` from the editor context (returning `null` vetoes the context), the provider supplies the
+actions, and the host's `ExecuteActionAsync` hook applies the invoked action. The controller sets the
+`TriggerKind` of a request that leaves it unset: `Automatic` after the caret settles, `Invoked` for
+`RequestAsync`, so a server that trims automatic answers does so only for the lightbulb. An action's edit can
+name several documents, so a host applies it as it applies a rename, for example through
+`WorkspaceEditApplier`, which plans every document's edits against the text its views published and changes
+nothing when the plan fails.
 
 `CodeActionControllerFactory.Create` supplies the engine side: it reads the caret, the selection, and the document
 of the text area, and runs the controller on the text area's dispatcher.

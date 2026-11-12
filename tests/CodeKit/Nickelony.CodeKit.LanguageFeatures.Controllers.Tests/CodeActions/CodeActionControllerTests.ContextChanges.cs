@@ -26,6 +26,18 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
+	public void ContextChange_Settles_RequestsWithTheAutomaticTriggerKind()
+	{
+		using var host = new CodeActionTestHost();
+		using CodeActionController controller = host.CreateController();
+
+		host.Source.MoveCaret(4);
+		host.SettleDebounce();
+
+		Assert.AreEqual(CodeActionTriggerKind.Automatic, host.Requests[^1].TriggerKind);
+	}
+
+	[TestMethod]
 	public void ContextChange_WithinTheSameLine_KeepsTheIndicatorUntilTheRefreshClearsIt()
 	{
 		using var host = new CodeActionTestHost { RequestCodeActionsAsync = static (_, _) => CodeActionTestHost.OneItem() };

@@ -2,6 +2,7 @@ using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
+using FeatureTriggerKind = Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionTriggerKind;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -41,11 +42,14 @@ internal static class CodeActionContextConversion
 			return new CodeActionContextPayload(
 				[.. named.Select(diagnostic => ToProtocol(diagnostic, lineMap, cacheMatchesRequest ? diagnostics : []))],
 				request.Only
-			);
+			)
+			{
+				TriggerKind = ToProtocol(request.TriggerKind),
+			};
 		}
 
 		if (!cacheMatchesRequest)
-			return new CodeActionContextPayload([], request.Only);
+			return new CodeActionContextPayload([], request.Only) { TriggerKind = ToProtocol(request.TriggerKind) };
 
 		var result = new List<DiagnosticPayload>();
 
@@ -58,7 +62,17 @@ internal static class CodeActionContextConversion
 				result.Add(ToProtocol(entry, lineMap));
 		}
 
-		return new CodeActionContextPayload(result, request.Only);
+		return new CodeActionContextPayload(result, request.Only) { TriggerKind = ToProtocol(request.TriggerKind) };
+	}
+
+	private static Protocol.CodeActionTriggerKind? ToProtocol(FeatureTriggerKind? kind)
+	{
+		return kind switch
+		{
+			FeatureTriggerKind.Invoked => Protocol.CodeActionTriggerKind.Invoked,
+			FeatureTriggerKind.Automatic => Protocol.CodeActionTriggerKind.Automatic,
+			_ => null,
+		};
 	}
 
 	private static DiagnosticPayload ToProtocol(Diagnostic diagnostic, TextLineMap lineMap, IReadOnlyList<DiagnosticEntry> cached)

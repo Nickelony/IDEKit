@@ -13,8 +13,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 /// because the request rejects a reversed or out-of-range one.
 /// </para>
 /// <para>
-/// <see cref="Diagnostics"/> and <see cref="Only"/> are optional context that a host sets with an object initializer. Record equality compares
-/// both lists by reference.
+/// <see cref="Diagnostics"/>, <see cref="Only"/> and <see cref="TriggerKind"/> are optional context that a host sets with an object initializer.
+/// Record equality compares both lists by reference.
 /// </para>
 /// </remarks>
 public sealed record CodeActionRequest
@@ -119,4 +119,11 @@ public sealed record CodeActionRequest
 			_only = kinds.AsReadOnly();
 		}
 	}
+
+	/// <summary>Why the host asks for code actions, or <see langword="null"/> when it states none.</summary>
+	/// <remarks>
+	/// The provider forwards the kind to the server, and a request that states none sends none. The controller fills in the kind of a request
+	/// that leaves it unset, because it knows whether the user or the caret movement caused the request.
+	/// </remarks>
+	public CodeActionTriggerKind? TriggerKind { get; init; }
 }

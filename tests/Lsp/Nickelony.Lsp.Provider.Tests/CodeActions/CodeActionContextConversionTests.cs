@@ -107,6 +107,25 @@ public sealed class CodeActionContextConversionTests
 	}
 
 	[TestMethod]
+	[DataRow(null, null)]
+	[DataRow(CodeActionTriggerKind.Invoked, Protocol.CodeActionTriggerKind.Invoked)]
+	[DataRow(CodeActionTriggerKind.Automatic, Protocol.CodeActionTriggerKind.Automatic)]
+	public void ToProtocol_CarriesTheTriggerKindOfTheRequestOnEveryPath(CodeActionTriggerKind? kind, Protocol.CodeActionTriggerKind? expected)
+	{
+		var plain = new CodeActionRequest(TestDocumentUris.Of("doc"), Text, new TextRange(0, 5)) { TriggerKind = kind };
+
+		CodeActionRequest named = plain with { Diagnostics = [] };
+		DiagnosticEntry entry = Entry(new TextRange(2, 2), "inside", new Protocol.RangePayload(new(9, 9), new(9, 9)));
+
+		TextLineMap lineMap = TextLineMap.Build(Text);
+
+		Assert.AreEqual(expected, CodeActionContextConversion.ToProtocol(request: plain, lineMap, diagnostics: [], sourceContent: Text).TriggerKind);
+		Assert.AreEqual(expected, CodeActionContextConversion.ToProtocol(request: plain, lineMap, diagnostics: [entry], sourceContent: "other text").TriggerKind);
+		Assert.AreEqual(expected, CodeActionContextConversion.ToProtocol(request: plain, lineMap, diagnostics: [entry], sourceContent: Text).TriggerKind);
+		Assert.AreEqual(expected, CodeActionContextConversion.ToProtocol(request: named, lineMap, diagnostics: [entry], sourceContent: Text).TriggerKind);
+	}
+
+	[TestMethod]
 	public void ToProtocol_WithDiagnosticsNamedByTheRequest_SendsThemInsteadOfTheCache()
 	{
 		var named = new Diagnostic(DiagnosticSeverity.Error, "host says", new TextRange(1, 3)) { Source = "host", Code = "H1" };
