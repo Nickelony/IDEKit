@@ -419,6 +419,23 @@ binding surface and a sample.
   a fix for a 150% monitor, and has macOS, X11 and native-Wayland paths that TREELIST-7 drives), `c5711c857`
   and `306435100` (TREELIST-8, the package `Nickelony.CodeKit.Documents.Views.TreeList`: a rename or move of
   an open file re-keys its document, and a delete of unsaved text is refused).
+- [ ] **6.15 new** Lookless controls, the design (owner decision of 2026-11-13: every control that composes a look
+  is a lookless templated control with a default theme; a control that paints in a render pass takes its brushes
+  and pens from theme resources; a layout panel stays as it is). A design note under `docs/` names the template
+  parts, the visual states and pseudo-classes, the resource keys, where each engine's theme files live, how the
+  shared source finds its parts, and how a test applies a template; an Opus review settles it before 6.16 to
+  6.19 start, and they run once the review-fix lanes of 4.18, 5.11 and 7.6 are merged.
+- [ ] **6.16 new** Lookless Toolkit controls: the quick pick, the tree list and its rows, and the message box
+  window, each with a default theme with Light and Dark variants per engine; the message box keeps its options
+  record for content and behavior.
+- [ ] **6.17 new** Lookless editor surfaces: the hover, signature-help, completion and code-action popups, the
+  find bar, the breadcrumb bar and the sticky-scroll strip; the theme records they take today are deleted in favor
+  of the theme resources.
+- [ ] **6.18 new** Lookless panels: the diff, merge and change-review panels and the chat transcript view;
+  `DiffTheme` gives way to the theme resources.
+- [ ] **6.19 new** The drawn surfaces (the overview ruler and the minimap, the diff and review highlights, the
+  squiggles, the indent guides, the bracket colors, the review blocks) take their brushes and pens from the same
+  theme resources, so a host restyles every part of the look through one mechanism.
 - [ ] **6.9** Phase gate and Opus review.
 
 ### Phase 7 - Agent support
