@@ -12,6 +12,7 @@ namespace Nickelony.CodeKit.Documents;
 public sealed record DocumentStoreOptions
 {
 	private DocumentOpenOptions _openDefaults = DocumentOpenOptions.Default;
+	private DocumentIdentityPolicy _documentIdentity = new();
 
 	public static DocumentStoreOptions Default { get; } = new();
 
@@ -28,10 +29,15 @@ public sealed record DocumentStoreOptions
 	}
 
 	/// <summary>The policy that decides which spellings of a document URI name one document.</summary>
+	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// Defaults to the operating system's case rule; declare the volumes whose semantics differ, for example a case-sensitive volume on macOS.
 	/// The store compares documents with the policy's comparer, and decides which documents lie under a directory with the same comparer,
 	/// so each part of a path is read by the case rule of the volume that holds it.
 	/// </remarks>
-	public DocumentIdentityPolicy DocumentIdentity { get; init; } = new();
+	public DocumentIdentityPolicy DocumentIdentity
+	{
+		get => _documentIdentity;
+		init => _documentIdentity = value ?? throw new ArgumentNullException(nameof(DocumentIdentity));
+	}
 }

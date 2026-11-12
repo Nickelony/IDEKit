@@ -18,6 +18,10 @@ public sealed class DocumentStoreOpenDefaultsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentStoreOptions { OpenDefaults = null! });
 
 	[TestMethod]
+	public void DocumentIdentity_Null_ThrowsWhereTheValueIsSet() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentStoreOptions { DocumentIdentity = null! });
+
+	[TestMethod]
 	public void OpenDefaults_WithNothingSet_AreTheDefaultOpenOptions() =>
 		Assert.AreSame(DocumentOpenOptions.Default, DocumentStoreOptions.Default.OpenDefaults);
 

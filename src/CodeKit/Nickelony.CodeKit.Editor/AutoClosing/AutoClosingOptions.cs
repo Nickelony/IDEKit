@@ -126,13 +126,26 @@ public sealed record AutoClosingOptions
 	/// </remarks>
 	public AutoClosingTrackingMode PairDeletionTracking { get; init; } = AutoClosingTrackingMode.TrackedOnly;
 
+	private AutoClosingSurroundMode _surroundMode = AutoClosingSurroundMode.LanguageDefined;
+
 	/// <summary>
 	/// Which pair kinds wrap a selection when the opening token is typed over it; defaults to <see cref="AutoClosingSurroundMode.LanguageDefined"/>.
 	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a defined mode.</exception>
 	/// <remarks>
 	/// The mode narrows <see cref="AutoClosingPair.WrapSelection"/> and never widens it: a pair that does not wrap stays unwrapped in every mode.
 	/// </remarks>
-	public AutoClosingSurroundMode SurroundMode { get; init; } = AutoClosingSurroundMode.LanguageDefined;
+	public AutoClosingSurroundMode SurroundMode
+	{
+		get => _surroundMode;
+		init
+		{
+			if (!Enum.IsDefined(value))
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The surround mode must be a defined value.");
+
+			_surroundMode = value;
+		}
+	}
 
 	/// <summary>
 	/// Classifies the insertion point at an offset of a snapshot as plain code, a string literal or a comment, or <see langword="null"/> to treat
