@@ -56,7 +56,7 @@ public sealed class WorkspaceEditApplier
 	/// returns a plan that names no target and no issue, with a <see cref="DocumentReplacementOutcome.Canceled"/> replacement result,
 	/// so no document changed. From the first replacement on, a cancellation or a stop of the coordinator ends the apply with a canceled
 	/// or partial <see cref="WorkspaceEditApplyResult.Replacement"/>. A document the apply opened stays tracked with its changes unsaved,
-	/// a canceled apply included, and the result of a canceled apply names none of them.
+	/// a canceled apply included, and <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it.
 	/// </remarks>
 	public Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken = default)
 	{
@@ -139,7 +139,9 @@ public sealed class WorkspaceEditApplier
 
 		return new WorkspaceEditApplyResult(plan, CombineReplacements(texts, plan.Succeeded, options), viewSynchronization)
 		{
+			OpenedDocuments = [.. texts.SelectMany(static text => text.OpenedDocuments).Distinct(options.DocumentIdentity.Comparer)],
 			CommittedDocuments = [.. texts.SelectMany(static text => text.CommittedDocuments)],
+			UncommittedDocuments = [.. texts.SelectMany(static text => text.UncommittedDocuments)],
 			FailedCommits = failedCommits,
 			ResourceOperations = operations,
 		};
@@ -178,6 +180,14 @@ public sealed class WorkspaceEditApplier
 
 	private async Task<WorkspaceEditApplyResult> ApplyTextAsync(WorkspaceEdit edit, CancellationToken cancellationToken)
 	{
+		List<DocumentUri> opened = [];
+		WorkspaceEditApplyResult result = await ApplyTextCoreAsync(edit, opened, cancellationToken).ConfigureAwait(false);
+
+		return result with { OpenedDocuments = opened };
+	}
+
+	private async Task<WorkspaceEditApplyResult> ApplyTextCoreAsync(WorkspaceEdit edit, List<DocumentUri> opened, CancellationToken cancellationToken)
+	{
 		IDocumentReader documents = _coordinator.Documents;
 		DocumentUriComparer comparer = documents.Options.DocumentIdentity.Comparer;
 		List<DocumentUri> documentUris = [.. edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentUri).Distinct(comparer)];
@@ -208,6 +218,8 @@ public sealed class WorkspaceEditApplier
 
 				if (open.Outcome is not (DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen))
 					issues[documentUri] = new WorkspaceEditPlanIssue(documentUri, WorkspaceEditPlanIssueKind.DocumentNotTracked, open);
+				else if (open.StoreResult is { Outcome: DocumentOpenOutcome.Opened })
+					opened.Add(documentUri);
 			}
 		}
 
@@ -266,7 +278,8 @@ public sealed class WorkspaceEditApplier
 	}
 
 	// Each changed document that no view shows is committed on its own, and a failed commit is reported without touching the others: the
-	// replacement already reached the store, and a document that a view shows is left for the person who sees it to save.
+	// replacement already reached the store, and a document that a view shows is left for the person who sees it to save. Only a completed
+	// replacement is committed, so a file never holds half of an edit; the other changed documents are reported as uncommitted.
 	private async Task<WorkspaceEditApplyResult> CommitUnattachedDocumentsAsync(
 		WorkspaceEditApplyResult applied,
 		DocumentReplacementResult replacement,
@@ -274,16 +287,23 @@ public sealed class WorkspaceEditApplier
 		CancellationToken cancellationToken
 	)
 	{
-		if (cancellationToken.IsCancellationRequested)
-			return applied;
+		bool commits = replacement.Outcome == DocumentReplacementOutcome.Completed && !cancellationToken.IsCancellationRequested;
 
 		List<DocumentSnapshot> committed = [];
+		List<DocumentSnapshot> uncommitted = [];
+
 		Dictionary<DocumentUri, DocumentCommitResult> failed = new(documents.Options.DocumentIdentity.Comparer);
 
 		foreach (DocumentUri changed in replacement.ChangedDocumentUris)
 		{
 			if (_coordinator.GetAttachedViews(changed).Count > 0 || !documents.TryGetSnapshot(changed, out DocumentSnapshot? current))
 				continue;
+
+			if (!commits)
+			{
+				uncommitted.Add(current);
+				continue;
+			}
 
 			DocumentViewCoordinatorDocumentResult<DocumentCommitResult> result = await _coordinator
 				.CommitAsync(new DocumentCommitRequest(current.Identity, current.OnDiskStamp), cancellationToken)
@@ -295,7 +315,7 @@ public sealed class WorkspaceEditApplier
 				failed[changed] = rejected;
 		}
 
-		return applied with { CommittedDocuments = committed, FailedCommits = failed };
+		return applied with { CommittedDocuments = committed, UncommittedDocuments = uncommitted, FailedCommits = failed };
 	}
 
 	// A cancellation before the plan reports what a cancellation before the first replacement does: a canceled replacement result, here with no

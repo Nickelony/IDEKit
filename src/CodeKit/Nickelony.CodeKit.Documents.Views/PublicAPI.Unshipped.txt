@@ -407,6 +407,10 @@ Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.Committe
 Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.CommittedDocuments.init -> void
 Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.FailedCommits.get -> System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, Nickelony.CodeKit.Documents.DocumentCommitResult!>!
 Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.FailedCommits.init -> void
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.OpenedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>!
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.OpenedDocuments.init -> void
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.UncommittedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.UncommittedDocuments.init -> void
 Nickelony.CodeKit.Documents.Views.Review.AppliedChange
 Nickelony.CodeKit.Documents.Views.Review.AppliedChange.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Review.AppliedChange!
 Nickelony.CodeKit.Documents.Views.Review.AppliedChange.AppliedChange(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, string! TextBefore) -> void

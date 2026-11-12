@@ -32,16 +32,34 @@ public sealed record WorkspaceEditApplyResult(
 	/// </remarks>
 	public IReadOnlyList<ResourceOperationResult> ResourceOperations { get; init; } = [];
 
+	/// <summary>The documents that the text steps of the apply opened because the store did not track them, in the order they opened.</summary>
+	/// <remarks>
+	/// The apply leaves these tracked, a canceled or partial apply included, so a host that wants the store to forget what the apply loaded releases
+	/// the ones it saved or discarded through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>. A document the store tracked before the apply
+	/// is never listed, so it stays tracked for whatever else holds it.
+	/// </remarks>
+	public IReadOnlyList<DocumentUri> OpenedDocuments { get; init; } = [];
+
 	/// <summary>
 	/// The documents that <see cref="WorkspaceEditApplierOptions.CommitsUnattachedDocuments"/> committed, in the order of their replacement,
 	/// each as the snapshot the commit left; empty when the option is off or no document was committed.
 	/// </summary>
 	/// <remarks>
-	/// These are the changed documents that no view showed, apart from <see cref="Replacement"/>, which lists every document the apply changed.
-	/// A committed document is clean, so the host releases it through <see cref="IDocumentViewCoordinator.ReleaseAsync"/> with the identity
-	/// in its snapshot.
+	/// These are the changed documents that no view showed and that a completed replacement left, unlike <see cref="Replacement"/>,
+	/// which lists every document the apply changed. A committed document is clean, so the host releases
+	/// it through <see cref="IDocumentViewCoordinator.ReleaseAsync"/> with the identity in its snapshot when <see cref="OpenedDocuments"/> names it.
 	/// </remarks>
 	public IReadOnlyList<DocumentSnapshot> CommittedDocuments { get; init; } = [];
+
+	/// <summary>
+	/// The changed documents that no view showed and that the apply left unsaved without trying a commit, because the replacement did not complete
+	/// or the token was canceled first; empty when the option is off or every such document was committed or failed its commit.
+	/// </summary>
+	/// <remarks>
+	/// Each is the snapshot of the document with its replacement, so the host saves it through <see cref="IDocumentViewCoordinator.CommitAsync"/>
+	/// or discards the change, and the files hold the text from before the apply meanwhile.
+	/// </remarks>
+	public IReadOnlyList<DocumentSnapshot> UncommittedDocuments { get; init; } = [];
 
 	/// <summary>The commits that did not write their file, keyed by document URI; empty when the option is off or every commit succeeded.</summary>
 	/// <remarks>

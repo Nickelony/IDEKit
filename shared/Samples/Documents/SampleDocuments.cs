@@ -427,9 +427,13 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	{
 		WorkspaceEditApplyResult applied = await _edits.ApplyAsync(edit);
 
-		// A committed document is clean, so the store need not keep it; a document whose commit failed keeps its text.
+		// A committed document is clean, so the store need not keep the ones the apply opened; a document whose commit failed or that stayed
+		// uncommitted keeps its text, and a document the store tracked before the apply stays tracked.
 		foreach (DocumentSnapshot committed in applied.CommittedDocuments)
-			await _coordinator.ReleaseAsync(new DocumentReleaseRequest(committed.Identity));
+		{
+			if (applied.OpenedDocuments.Contains(committed.DocumentUri, _coordinator.Documents.Options.DocumentIdentity.Comparer))
+				await _coordinator.ReleaseAsync(new DocumentReleaseRequest(committed.Identity));
+		}
 
 		ResourceOperationResult? failedStep = applied.ResourceOperations.FirstOrDefault(static step => step.Outcome == ResourceOperationOutcome.Failed);
 

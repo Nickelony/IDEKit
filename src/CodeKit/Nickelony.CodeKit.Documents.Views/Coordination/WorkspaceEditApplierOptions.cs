@@ -43,9 +43,15 @@ public sealed record WorkspaceEditApplierOptions
 	/// <see langword="false"/> by default, which leaves such a document changed in the store and unsaved.
 	/// </summary>
 	/// <remarks>
-	/// A document that a view shows keeps its change unsaved, because the person who sees it decides whether to save.
-	/// The result names the documents that were committed and the commits that failed, and a committed document is clean, so the host releases
-	/// it through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>.
+	/// <para>
+	/// The apply commits only after a replacement that completed, so a partial or canceled replacement never writes half an edit: the result lists
+	/// those documents as <see cref="WorkspaceEditApplyResult.UncommittedDocuments"/> for the host to save or discard. A document that a view shows
+	/// keeps its change unsaved, because the person who sees it decides whether to save.
+	/// </para>
+	/// <para>
+	/// The result names the documents that were committed and the commits that failed. A committed document is clean, so the host releases
+	/// it through <see cref="IDocumentViewCoordinator.ReleaseAsync"/> when <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it.
+	/// </para>
 	/// </remarks>
 	public bool CommitsUnattachedDocuments { get; init; }
 

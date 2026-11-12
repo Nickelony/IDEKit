@@ -672,11 +672,14 @@ Either way an earlier document keeps its confirmed change. The [change-set appli
 owns the replacement rules, from version chaining to cancellation.
 
 A replaced document that no view shows has its change in the store and nowhere a user sees it. The option
-`CommitsUnattachedDocuments`, off by default, makes the apply commit each such document after its replacement, so the change
-reaches the file. The result lists the committed documents as `CommittedDocuments`, each as the clean snapshot the commit left,
-which the host releases through `ReleaseAsync` with the identity in the snapshot, and it reports a commit that did not write its file
-in `FailedCommits`, keyed by document. A failed commit leaves its document changed and unsaved, and it undoes no replacement and no
-other commit. A document that a view shows is never committed, because the person who sees it decides whether to save.
+`CommitsUnattachedDocuments`, off by default, makes the apply commit each such document once all the replacements of a run
+completed, so the change reaches the file. A replacement that is partial or canceled commits nothing, because a file would
+hold half of an edit; the result lists the changed documents that no view shows as `UncommittedDocuments`, each as the snapshot
+with its change, for the host to save through `CommitAsync` or to discard. The result lists the committed documents as
+`CommittedDocuments`, each as the clean snapshot the commit left, and it reports a commit that did not write its file in
+`FailedCommits`, keyed by document, a commit that the token canceled included. A failed commit leaves its document changed and
+unsaved, and it undoes no replacement and no other commit. A document that a view shows is never committed, because the person
+who sees it decides whether to save.
 
 A canceled token never throws. A cancellation before the plan returns a plan with no target and no issue and a
 `Canceled` replacement result, so the host reads the same outcome as after the first replacement, and no document
@@ -686,9 +689,10 @@ which documents changed. A stop of the coordinator before the plan throws `Objec
 changed.
 
 What follows an apply is host code, such as saving the documents that no view shows and then
-[releasing](#releasing-documents) them, because the apply leaves every document it opened tracked. A canceled apply
-leaves them tracked too and names none of them, so a host that releases what an apply opened lists the tracked
-documents with `GetSnapshots` of `coordinator.Documents` before the apply and after it.
+[releasing](#releasing-documents) them, because the apply leaves every document its text steps opened tracked.
+`OpenedDocuments` names them, a canceled or partial apply included, and never a document the store tracked before the
+apply, so a host releases a committed document only when `OpenedDocuments` names it and leaves the others to whatever
+else holds them.
 
 ### File operations in an edit
 

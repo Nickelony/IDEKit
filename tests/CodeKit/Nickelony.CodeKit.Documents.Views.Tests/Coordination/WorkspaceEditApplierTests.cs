@@ -905,6 +905,119 @@ public sealed class WorkspaceEditApplierTests
 		}
 	}
 
+	[TestMethod]
+	public async Task ApplyAsync_APartiallyAppliedEdit_CommitsNoDocument()
+	{
+		await using var host = new TestHost();
+
+		// The second document is shown in a view, and the first one is opened by the apply and shown by none.
+		await host.AttachAsync(host.Second, "second");
+
+		int replaces = 0;
+
+		// The user types in the second document after the plan, while the first one is replaced, so the replacement of the second one is refused.
+		host.Recorder.OnMember = member =>
+		{
+			if (member == nameof(IDocumentStore.Replace) && ++replaces == 1)
+				host.Type(host.Second, "return typed");
+		};
+
+		var applier = new WorkspaceEditApplier(
+			host.Coordinator,
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true }
+		);
+
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Replacement?.Outcome);
+		Assert.IsEmpty(result.CommittedDocuments, "A half-applied edit is not written to disk.");
+		Assert.IsEmpty(result.FailedCommits);
+		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
+		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
+
+		// The replaced document that no view shows is reported for the host to save or discard, and the apply opened it.
+		DocumentSnapshot uncommitted = Assert.ContainsSingle(result.UncommittedDocuments);
+
+		Assert.AreEqual(host.First, uncommitted.DocumentUri.LocalPath);
+		Assert.IsTrue(uncommitted.IsDirty);
+		Assert.AreEqual(host.First, Assert.ContainsSingle(result.OpenedDocuments).LocalPath);
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ATokenCanceledAfterTheLastReplacement_ReportsTheChangedDocumentsAsUncommitted()
+	{
+		await using var host = new TestHost();
+		using var cancellation = new CancellationTokenSource();
+
+		// The view of the second document cancels while the second replacement refreshes it, after the replacement reached the store.
+		TextView second = await host.AttachAsync(host.Second, "second");
+		second.OnReplaced = cancellation.Cancel;
+
+		var applier = new WorkspaceEditApplier(
+			host.Coordinator,
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true }
+		);
+
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), cancellation.Token);
+
+		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.IsEmpty(result.CommittedDocuments);
+		Assert.IsEmpty(result.FailedCommits);
+		Assert.AreEqual(host.First, Assert.ContainsSingle(result.UncommittedDocuments).DocumentUri.LocalPath);
+		Assert.AreEqual(FirstText, File.ReadAllText(host.First), "The file of the replaced document keeps its text.");
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ATokenCanceledDuringTheCommits_ReportsTheRemainingDocumentsAsFailedCommitsAndKeepsTheCommitted()
+	{
+		await using var host = new TestHost();
+		using var cancellation = new CancellationTokenSource();
+
+		int commits = 0;
+
+		host.Recorder.OnMember = member =>
+		{
+			if (member == nameof(IDocumentStore.CommitAsync) && ++commits == 2)
+				cancellation.Cancel();
+		};
+
+		var applier = new WorkspaceEditApplier(
+			host.Coordinator,
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true }
+		);
+
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), cancellation.Token);
+
+		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(host.First, Assert.ContainsSingle(result.CommittedDocuments).DocumentUri.LocalPath);
+		Assert.AreEqual(DocumentCommitOutcome.Canceled, result.FailedCommits[TestDocumentUris.Of(host.Second)].Outcome);
+		Assert.IsEmpty(result.UncommittedDocuments);
+		Assert.AreEqual("local renamed = 1\nprint(renamed)", File.ReadAllText(host.First));
+		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ListsOnlyTheDocumentsItOpened()
+	{
+		await using var host = new TestHost();
+
+		// The store tracks the first document before the apply, so only the second one is the apply's to open.
+		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenAsync(host.First, s_openOptions, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
+
+		var applier = new WorkspaceEditApplier(
+			host.Coordinator,
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true }
+		);
+
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(host.Second, Assert.ContainsSingle(result.OpenedDocuments).LocalPath);
+		Assert.HasCount(2, result.CommittedDocuments);
+	}
+
 	// Two Lua files and a coordinator whose dispatcher runs each action inline on the calling thread.
 	private sealed class TestHost : IAsyncDisposable
 	{
