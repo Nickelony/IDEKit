@@ -60,7 +60,7 @@ internal sealed class SnippetConstructScanner(string snippet)
 			if (table.LastCloseBraceIndex < 0 && snippet[index] == '}')
 				table.LastCloseBraceIndex = index;
 
-			table.Add(AnswersAt(table, index));
+			table.Add(EntryAt(table, index));
 		}
 	}
 
@@ -120,7 +120,7 @@ internal sealed class SnippetConstructScanner(string snippet)
 	/// </summary>
 	/// <param name="table">The table of the range, which already holds the answer of every position after <paramref name="index"/>.</param>
 	/// <param name="index">The position the scans start at.</param>
-	private ScanAnswers AnswersAt(CloseIndexTable table, int index)
+	private CloseIndexEntry EntryAt(CloseIndexTable table, int index)
 	{
 		int endIndex = table.EndIndex;
 
@@ -130,7 +130,7 @@ internal sealed class SnippetConstructScanner(string snippet)
 
 		if (SnippetSyntaxProbe.IsEscapeAt(snippet, index, endIndex))
 		{
-			ScanAnswers afterEscape = table.At(index + 2);
+			CloseIndexEntry afterEscape = table.At(index + 2);
 			return new(Plain: afterEscape.Plain, InRegex: afterEscape.InRegex, InFormat: afterEscape.InFormat, inOptions);
 		}
 
@@ -143,7 +143,7 @@ internal sealed class SnippetConstructScanner(string snippet)
 				: new(Plain: table.At(continuation).Plain, InRegex: table.At(index + 1).InRegex, InFormat: table.At(continuation).InFormat, inOptions);
 		}
 
-		ScanAnswers next = table.At(index + 1);
+		CloseIndexEntry next = table.At(index + 1);
 
 		return snippet[index] switch
 		{
@@ -188,26 +188,26 @@ internal sealed class SnippetConstructScanner(string snippet)
 	/// <param name="InOptions">
 	/// The close brace of a transform whose scan starts in its options, or <c>-1</c> when they hold another character.
 	/// </param>
-	private readonly record struct ScanAnswers(int Plain, int InRegex, int InFormat, int InOptions);
+	private readonly record struct CloseIndexEntry(int Plain, int InRegex, int InFormat, int InOptions);
 
 	/// <summary>
-	/// The answers of the scan that starts at each position of a range, from the lowest position read so far to the end of the range.
+	/// The entry of the scan that starts at each position of a range, from the lowest position read so far to the end of the range.
 	/// </summary>
 	/// <param name="endIndex">The exclusive end of the range.</param>
 	private sealed class CloseIndexTable(int endIndex)
 	{
 		// The answer of the position endIndex - k is at k, so reading further down the range appends. The end itself starts no construct.
-		private readonly List<ScanAnswers> _answers = [new(Plain: -1, InRegex: -1, InFormat: -1, InOptions: -1)];
+		private readonly List<CloseIndexEntry> _entries = [new(Plain: -1, InRegex: -1, InFormat: -1, InOptions: -1)];
 
 		internal int EndIndex => endIndex;
 
-		internal int StartIndex => endIndex - _answers.Count + 1;
+		internal int StartIndex => endIndex - _entries.Count + 1;
 
 		/// <summary>Gets the index of the last <c>}</c> character at or after <see cref="StartIndex"/>, or <c>-1</c> when there is none.</summary>
 		internal int LastCloseBraceIndex { get; set; } = -1;
 
-		internal ScanAnswers At(int index) => _answers[endIndex - index];
+		internal CloseIndexEntry At(int index) => _entries[endIndex - index];
 
-		internal void Add(ScanAnswers answers) => _answers.Add(answers);
+		internal void Add(CloseIndexEntry entry) => _entries.Add(entry);
 	}
 }
