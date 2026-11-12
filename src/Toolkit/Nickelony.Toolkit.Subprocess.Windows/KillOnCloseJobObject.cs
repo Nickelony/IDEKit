@@ -89,7 +89,7 @@ public sealed class KillOnCloseJobObject : IDisposable
 			if (job is null)
 				return false;
 
-			// The marshaller holds a reference on both handles for the call, so a Dispose on another thread closes the job after the call.
+			// The call holds a reference on both handles while it runs, so a Dispose on another thread closes the job after the call.
 			if (!AssignProcessToJobObject(job, process.SafeHandle))
 			{
 				int errorCode = Marshal.GetLastWin32Error();
@@ -204,7 +204,7 @@ public sealed class KillOnCloseJobObject : IDisposable
 	// reaching a handle value that the operating system may have given to another object.
 	private sealed class SafeJobObjectHandle : SafeHandleZeroOrMinusOneIsInvalid
 	{
-		public SafeJobObjectHandle()
+		internal SafeJobObjectHandle()
 			: base(ownsHandle: true) { }
 
 		protected override bool ReleaseHandle() => CloseHandle(handle);
