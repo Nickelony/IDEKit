@@ -91,6 +91,10 @@ public sealed class LanguageServerProfileHooks
 	/// and a throw is logged and omits it too.
 	/// </para>
 	/// <para>
+	/// It runs, and the actions it builds resolve, only against a server that advertises <c>codeAction/resolve</c>, also for an entry
+	/// whose <see cref="ClientCodeAction.ResolveMethod"/> names another request.
+	/// </para>
+	/// <para>
 	/// The result takes the place of the server's action, in the same position. A menu that cannot show a submenu cannot present
 	/// an entry with <see cref="ClientCodeAction.Children"/>, so a profile sets the hook only for a host that opts in.
 	/// </para>

@@ -29,6 +29,7 @@ public interface IFileOperationTarget
 	/// <paramref name="files"/> contains a <see langword="null"/> entry, or <paramref name="kind"/> is <see cref="FileOperationKind.Rename"/>
 	/// and an entry has no <see cref="FileOperationDescriptor.NewUri"/>.
 	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined operation.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the call completes.</exception>
 	Task<WorkspaceEdit?> WillRunFileOperationAsync(
 		FileOperationKind kind,
@@ -46,6 +47,7 @@ public interface IFileOperationTarget
 	/// <paramref name="files"/> contains a <see langword="null"/> entry, or <paramref name="kind"/> is <see cref="FileOperationKind.Rename"/>
 	/// and an entry has no <see cref="FileOperationDescriptor.NewUri"/>.
 	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined operation.</exception>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> is canceled before the notification is dispatched.
 	/// </exception>
