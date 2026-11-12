@@ -27,7 +27,8 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 				.WithDescription(
 					"Proposes edits to one or more documents and waits while the person reviews them: each edit finds its old text, which must occur exactly "
 						+ "once, and the person accepts or rejects each changed hunk in a diff. Nothing changes until the person accepts a hunk, and an accepted hunk is "
-						+ "one undo step that leaves the document unsaved. The answer says how many hunks were accepted and rejected for each document. Prefer it to an "
+						+ "one undo step that leaves the document unsaved. The answer says how many hunks were accepted and rejected for each document, and the version of "
+						+ "the text after them, which a diagnostics answer names once the analysis has caught up. Prefer it to an "
 						+ "edit that applies at once when the person should see the change before it happens. The call returns only when the review closes, which can "
 						+ "take minutes, and the application runs one action at a time, so every other action waits for it."
 				);
@@ -79,7 +80,7 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 			await notices.ConfigureAwait(true);
 		}
 
-		return Describe(decisions);
+		return await DescribeAsync(decisions, cancellationToken).ConfigureAwait(true);
 	}
 
 	private async Task ReportWaitAsync(CommandContext context, int documentCount, CancellationToken cancellationToken)
@@ -102,12 +103,29 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 		}
 	}
 
-	private static ProposedChangeReading Describe(IReadOnlyList<DocumentReviewDecision> decisions)
+	private async Task<ProposedChangeReading> DescribeAsync(IReadOnlyList<DocumentReviewDecision> decisions, CancellationToken cancellationToken)
 	{
-		ReviewedDocumentReading[] files =
-		[
-			.. decisions.Select(decision => new ReviewedDocumentReading(Path: EditorPathResolver.PathOf(decision.DocumentUri), Accepted: decision.Accepted, Rejected: decision.Rejected, Pending: decision.Pending)),
-		];
+		List<ReviewedDocumentReading> reviewed = [];
+
+		foreach (DocumentReviewDecision decision in decisions)
+		{
+			// The version is read after the review, so it numbers the text with the hunks that the person accepted.
+			long? version = hooks.GetDocumentVersionAsync is { } getVersion
+				? await getVersion(decision.DocumentUri, cancellationToken).ConfigureAwait(true)
+				: null;
+
+			reviewed.Add(
+				new ReviewedDocumentReading(
+					Path: EditorPathResolver.PathOf(decision.DocumentUri),
+					version,
+					Accepted: decision.Accepted,
+					Rejected: decision.Rejected,
+					Pending: decision.Pending
+				)
+			);
+		}
+
+		ReviewedDocumentReading[] files = [.. reviewed];
 
 		int accepted = files.Sum(file => file.Accepted);
 		int rejected = files.Sum(file => file.Rejected);

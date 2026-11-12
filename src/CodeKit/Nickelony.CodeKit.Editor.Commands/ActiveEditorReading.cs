@@ -4,6 +4,7 @@ namespace Nickelony.CodeKit.Editor.Commands;
 
 /// <summary>The active document as the command that reads the editor context reports it.</summary>
 /// <param name="Path">The local path of the document, or its URI when it is not a file.</param>
+/// <param name="Version">The version of the text of the document, or <see langword="null"/> when the host numbers none.</param>
 /// <param name="Language">The language of the document, or <see langword="null"/> when the host names none.</param>
 /// <param name="IsDirty">Whether the document has changes that are not saved to its file.</param>
 /// <param name="LineCount">The number of lines of the document.</param>
@@ -18,6 +19,7 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <param name="LastVisibleLine">The zero-based last line the editor shows, or <see langword="null"/> when it has not been laid out.</param>
 internal sealed record ActiveEditorReading(
 	string Path,
+	long? Version,
 	string? Language,
 	bool IsDirty,
 	int LineCount,

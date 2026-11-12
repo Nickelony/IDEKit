@@ -39,10 +39,14 @@ internal sealed class EditorPathResolver
 	/// </remarks>
 	internal DocumentUri ResolveUri(string? path)
 	{
-		if (string.IsNullOrWhiteSpace(path))
-			return _context.Capture().Active?.DocumentUri ?? throw new CommandUnavailableException("Open a document first.");
+		if (!string.IsNullOrWhiteSpace(path))
+			return ResolveGivenUri(path);
 
-		return ResolveGivenUri(path);
+		ActiveEditorContext active = _context.Capture().Active ?? throw new CommandUnavailableException("Open a document first.");
+
+		return IsReachable(active.DocumentUri)
+			? active.DocumentUri
+			: throw new CommandUnavailableException("The active document is outside the workspace folders. Name a document with its path.");
 	}
 
 	/// <summary>Resolves a path argument that the command cannot do without.</summary>
@@ -71,6 +75,18 @@ internal sealed class EditorPathResolver
 	/// </summary>
 	internal bool IsReachable(DocumentUri uri) =>
 		uri.IsFile ? _roots is null || _roots.Any(root => LocalPath.IsDirectoryOrDescendant(uri.LocalPath, root, Comparison)) : IsServedScheme(uri);
+
+	/// <summary>Captures the editor context without the documents that the commands refuse to reach.</summary>
+	/// <returns>The snapshot of the context service, whose active document and open documents are all reachable.</returns>
+	internal EditorContextSnapshot CaptureReachable()
+	{
+		EditorContextSnapshot snapshot = _context.Capture();
+
+		return new EditorContextSnapshot(
+			snapshot.Active is { } active && IsReachable(active.DocumentUri) ? active : null,
+			[.. snapshot.OpenDocuments.Where(document => IsReachable(document.DocumentUri))]
+		);
+	}
 
 	private bool IsServedScheme(DocumentUri uri) => _schemes.Contains(uri.Scheme, StringComparer.Ordinal);
 

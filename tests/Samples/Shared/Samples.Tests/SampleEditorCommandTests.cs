@@ -73,6 +73,63 @@ public sealed class SampleEditorCommandTests
 	}
 
 	[TestMethod]
+	public async Task GetContext_NamesTheVersionOfTheStoreThatAnEditAnswersAndTheDiagnosticsCompareWith()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "local a = 1\n";
+				workbench.Tabs.ActivePane = pane;
+
+				JsonElement before = Answer(await RunAsync(workbench, "editor.getContext")).GetProperty("active");
+				long readVersion = Answer(await RunAsync(workbench, "document.read")).GetProperty("version").GetInt64();
+
+				Assert.AreEqual(readVersion, before.GetProperty("version").GetInt64(), "the context and document.read number the text alike");
+
+				JsonElement edited = Answer(await RunAsync(workbench, "edit.replaceText", Json(new { oldText = "a = 1", newText = "a = 2" })));
+				long editVersion = edited.GetProperty("version").GetInt64();
+
+				JsonElement after = Answer(await RunAsync(workbench, "editor.getContext")).GetProperty("active");
+
+				Assert.IsGreaterThan(readVersion, editVersion);
+				Assert.AreEqual(editVersion, after.GetProperty("version").GetInt64(), "the version of the edit is the one the context reports after it");
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task GetContext_AnOpenDocumentOutsideTheOpenFolder_IsLeftOutByTheCommandsAndNotByASecondRule()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string outside = Path.Combine(Path.GetDirectoryName(workbench.Files.Root)!, "outside.lua");
+
+				await File.WriteAllTextAsync(outside, "return 1\n");
+
+				SamplePane pane = await workbench.Tabs.OpenAsync(outside);
+
+				workbench.Tabs.ActivePane = pane;
+
+				JsonElement answer = Answer(await RunAsync(workbench, "editor.getContext"));
+
+				Assert.AreEqual(JsonValueKind.Null, answer.GetProperty("active").ValueKind);
+				Assert.IsFalse(answer.GetProperty("openDocuments").EnumerateArray().Any(document => document.GetProperty("path").GetString() == outside));
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task GoTo_AndSelect_MoveTheEditorOfTheNamedDocument()
 	{
 		using var directory = new TemporaryDirectory("sample-");

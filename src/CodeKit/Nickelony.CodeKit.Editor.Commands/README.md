@@ -40,9 +40,9 @@ var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = 
 ## Remarks
 
 - **Positions are zero-based.** A line and a character count from 0, a character counts UTF-16 code units, and the end of a range is exclusive. A position outside the document is an `InvalidArguments` error that names the bounds.
-- **A path outside the workspace folders is refused** before the host sees it. A relative path starts at the first folder, and a URI of a scheme other than `file` and the ones `DocumentSchemes` lists (`untitled` by default) is refused. A text such as `C:..` is a drive-relative path, checked like any other.
+- **A path outside the workspace folders is refused** before the host sees it. A relative path starts at the first folder, and a URI of a scheme other than `file` and the ones `DocumentSchemes` lists (`untitled` by default) is refused. A text such as `C:..` is a drive-relative path, checked like any other. `editor.getContext` leaves out a document outside the folders, and the check follows no symbolic link.
 - **A hook adds a command.** Only `OpenDocumentAsync` is required, and the factory leaves out each command whose hook the host does not give. `editor.runCommand` needs `RunEditorCommandAsync`, which decides what an id means. The bridge's approval covers `editor.runCommand` and not the id it names, so the callback answers `false` for an id that closes, reverts or deletes.
-- **A diagnostics answer names the document version** it was computed for, so an agent that edited a document compares it with the version of its edit before it trusts an empty list.
+- **A diagnostics answer names the document version** it was computed for, so an agent that edited a document compares it with the version of its edit before it trusts an empty list. With `GetDocumentVersionAsync`, `editor.getContext` and `editor.proposeChange` name the version of a document in the same numbering.
 - **An edit of a proposed change names its text, not an offset.** The old text must occur once, or the call ends as `Unavailable` before any review opens, and the call returns when the person has decided. It reports that it waits while the review is open, and it holds the turn of the actions of the agent bridge, so every other action waits for it.
 - **The handlers touch the editors**, so the runner needs a dispatcher of the thread that owns them.
 

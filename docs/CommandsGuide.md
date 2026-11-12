@@ -804,7 +804,7 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 
 | Command | Kind | What it does |
 | --- | --- | --- |
-| `editor.getContext` | `Query` | Reads the [editor context](EditorGuide.md#editor-context): the active document, its selection and the lines on screen, and the open documents with their diagnostics. |
+| `editor.getContext` | `Query` | Reads the [editor context](EditorGuide.md#editor-context): the active document, its selection and the lines on screen, and the open documents with their versions and diagnostics. |
 | `editor.openDocument` | `Action` | Shows a document and makes it the active one; the answer is its caret. |
 | `editor.goTo` | `Action` | Moves the caret to a line and a character and scrolls it into view. |
 | `editor.select` | `Action` | Selects a range, with the caret at its end, and scrolls it into view. |
@@ -824,7 +824,11 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
   (`untitled` by default), and any other scheme is refused, so no text reaches a hook as a document that the
   folders did not test. A text of one letter and a colon is a drive and so a local path: `C:..` is resolved
   against the first folder and tested like `src/a.cs`. A document of a listed scheme is no file, so the folders
-  cannot bound it, and the host accepts it in `OpenDocumentAsync`.
+  cannot bound it, and the host accepts it in `OpenDocumentAsync`. `editor.getContext` leaves out an open document
+  outside the folders too, so the host sets them once and needs no second rule on the context service.
+- **The folder check follows no link.** It compares the text of paths, so a path inside a folder reaches what a
+  symbolic link or a junction inside the folder points to, even outside it. A host whose folders hold such links keeps
+  their targets out of its hooks.
 - **The handlers touch the editors**, so the runner needs a dispatcher of the thread that owns them.
 - **`editor.runCommand` runs outside the approval.** The bridge asks the person about `editor.runCommand` and not about
   the id it names, and the nested run is not a call of the bridge, so it neither asks nor waits for the turn of the
@@ -836,7 +840,10 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
   the review both work on the text.
 - **A diagnostics answer names the document version.** An empty list reads the same before and after the analysis of
   an edit has finished, so the answer carries the version the host computed it for, and a caller compares it with the
-  version of its edit before it trusts the list. The version is absent for a document that is not open.
+  version of its edit before it trusts the list. The version is absent for a document that is not open. With
+  `GetDocumentVersionAsync`, `editor.getContext` names the version of each open document and `editor.proposeChange`
+  names the version after the accepted hunks, in the numbering of the diagnostics, so an agent that used no edit
+  command of the host still has a version to compare.
 - **An edit names its text, not an offset.** The old text of each edit of `editor.proposeChange` must occur once in
   the document as the edits before it left it, because an offset that is wrong but in range damages the file with no
   error. A text that occurs no time or more than once ends the call as `Unavailable` before any review opens, and the
@@ -944,7 +951,8 @@ of the samples does, and take an optional version so an edit fails when the docu
   - The relay checks the pipe's owner, so it refuses a pipe that another user created first.
 - **What they reach.** The `Query` and `Action` commands that the rule exposes, with the arguments their handlers
   accept, and nothing else: no file, no shell and no other process. A handler that takes a path or a script is the
-  host's to restrict, because the agent supplies the argument.
+  host's to restrict, because the agent supplies the argument. The workspace folders of the editor commands compare
+  the text of paths and follow no link.
 - **What a failure tells it.** A run that fails answers with the message of the exception, and so does a catalog or a
   rule that throws. The agent reads that message and never a stack trace, so a handler keeps a path, a connection
   string and other private data out of the message of an exception it throws.

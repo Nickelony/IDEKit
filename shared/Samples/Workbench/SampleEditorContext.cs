@@ -76,10 +76,8 @@ internal sealed class SampleEditorContext : IDisposable
 		_reviews = reviews;
 		_root = LocalPath.Normalize(root);
 
-		// A document outside the open folder is the person's own business, so the context leaves it out.
-		var options = new EditorContextOptions { IsDocumentExposed = uri => !uri.IsFile || IsInsideRoot(uri.LocalPath) };
-
-		Service = new EditorContextService(dispatcher, _diagnostics, options);
+		// The commands leave out a document outside the open folder, so the context service has no second rule for it.
+		Service = new EditorContextService(dispatcher, _diagnostics);
 
 		_tabs.TabsChanged += (_, _) => Synchronize();
 		_tabs.ActivePaneChanged += (_, _) => Synchronize();
@@ -103,6 +101,7 @@ internal sealed class SampleEditorContext : IDisposable
 			OpenDocumentAsync = OpenDocumentAsync,
 			RunEditorCommandAsync = RunEditorCommandAsync,
 			ReadTextAsync = ReadTextAsync,
+			GetDocumentVersionAsync = GetDocumentVersionAsync,
 			ReadDiagnosticsAsync = ReadDiagnosticsAsync,
 			ReadWorkspaceDiagnosticsAsync = ReadWorkspaceDiagnosticsAsync,
 			GetDocumentSymbolProvider = GetDocumentSymbolProvider,
@@ -126,8 +125,6 @@ internal sealed class SampleEditorContext : IDisposable
 
 		_contextDocuments.Clear();
 	}
-
-	private bool IsInsideRoot(string path) => LocalPath.IsDirectoryOrDescendant(path, _root, LocalPathComparisonPolicy.ForCurrentPlatform);
 
 	private async Task<IEditorNavigationTarget?> OpenDocumentAsync(DocumentUri uri, CancellationToken cancellationToken)
 	{
@@ -285,6 +282,18 @@ internal sealed class SampleEditorContext : IDisposable
 			await _documents.PublishAsync(path);
 
 		return _tabs.Panes.ReadText(path);
+	}
+
+	// The version of an open document is the one of the store after the pending edits of its editors are published, which is the number that
+	// document.read and edit.replaceText answer with.
+	private async Task<long?> GetDocumentVersionAsync(DocumentUri uri, CancellationToken cancellationToken)
+	{
+		if (SampleDocuments.DocumentIdOf(uri) is not { } path || _tabs.Panes.Find(path) is null)
+			return null;
+
+		await _documents.PublishAsync(path);
+
+		return _documents.GetVersion(path);
 	}
 
 	private Task<DocumentDiagnostics?> ReadDiagnosticsAsync(DocumentUri uri, CancellationToken cancellationToken)

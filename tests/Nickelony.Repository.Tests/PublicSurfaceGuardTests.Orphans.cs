@@ -428,6 +428,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Editor: EditorContextOptions",
+			"scenario: A host that keeps a document private to the person inside its workspace folders, or bounds the selected text, sets it on the context service (EditorGuide)."
+		),
+
+		(
 			"Toolkit.Commands: ICommandCatalog",
 			"scenario: A host whose commands change while it runs, such as one that loads scripts, implements it (CommandsGuide)."
 		),

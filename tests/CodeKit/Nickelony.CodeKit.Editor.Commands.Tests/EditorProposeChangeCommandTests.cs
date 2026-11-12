@@ -162,6 +162,45 @@ public sealed class EditorProposeChangeCommandTests
 	}
 
 	[TestMethod]
+	public async Task ProposeChange_NamesTheVersionTheHostGivesAfterTheReviewClosed()
+	{
+		bool reviewClosed = false;
+		long version = 4;
+
+		using var host = new EditorCommandTestHost(
+			readText: (_, _) => Task.FromResult<string?>("alpha"),
+
+			reviewChange: (request, _) =>
+			{
+				reviewClosed = true;
+				version = 5;
+
+				return Task.FromResult<IReadOnlyList<DocumentReviewDecision>>([new DocumentReviewDecision(DocumentUri: request.Documents[0].DocumentUri, Accepted: 1, Rejected: 0, Pending: 0)]);
+			},
+
+			getDocumentVersion: (_, _) =>
+			{
+				Assert.IsTrue(reviewClosed, "the version is read after the review, so it numbers the text with the accepted hunks");
+				return Task.FromResult<long?>(version);
+			}
+		);
+
+		JsonElement answer = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } }));
+
+		Assert.AreEqual(5, answer.GetProperty("files")[0].GetProperty("version").GetInt64());
+	}
+
+	[TestMethod]
+	public async Task ProposeChange_WithoutAVersionHook_NamesNoVersion()
+	{
+		using var host = new ReviewingHost(new Dictionary<string, string> { [s_firstPath] = "alpha" });
+
+		JsonElement answer = EditorCommandTestHost.ValueOf(await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } }));
+
+		Assert.AreEqual(JsonValueKind.Null, answer.GetProperty("files")[0].GetProperty("version").ValueKind);
+	}
+
+	[TestMethod]
 	public async Task ProposeChange_WithoutADescription_UsesAGenericTitle()
 	{
 		using var host = new ReviewingHost(new Dictionary<string, string> { [s_firstPath] = "alpha" });

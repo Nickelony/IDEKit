@@ -37,6 +37,8 @@ Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.Rejected.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandFactory
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.EditorCommandHooks() -> void
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetDocumentVersionAsync.get -> System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<long?>!>?
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetDocumentVersionAsync.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetDocumentSymbolProvider.get -> System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider?>?
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetDocumentSymbolProvider.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetWorkspaceSymbolProviders.get -> System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider!>!>?

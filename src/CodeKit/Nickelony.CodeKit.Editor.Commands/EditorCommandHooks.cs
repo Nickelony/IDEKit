@@ -47,6 +47,17 @@ public sealed class EditorCommandHooks
 	public Func<DocumentUri, CancellationToken, Task<string?>>? ReadTextAsync { get; init; }
 
 	/// <summary>
+	/// Reads the version of the text of an open document as the host numbers it now, or returns <see langword="null"/> when the host numbers
+	/// no such document, or is <see langword="null"/> itself to report no versions.
+	/// </summary>
+	/// <remarks>
+	/// The number is the one that <see cref="DocumentDiagnostics.Version"/> names, so an agent that edited a document compares the version
+	/// that <c>editor.getContext</c> or <c>editor.proposeChange</c> reports with the version of a diagnostics answer. The text it numbers includes
+	/// the edits that the editor has not yet published to a document store, so the version follows what the person sees.
+	/// </remarks>
+	public Func<DocumentUri, CancellationToken, Task<long?>>? GetDocumentVersionAsync { get; init; }
+
+	/// <summary>
 	/// Reads the diagnostics of a document, open or not, or returns <see langword="null"/> when the host
 	/// has no answer for it, or <see langword="null"/> itself to leave out the command that reads the diagnostics of a document.
 	/// </summary>

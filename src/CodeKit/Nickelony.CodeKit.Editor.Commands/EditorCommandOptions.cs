@@ -16,8 +16,16 @@ public sealed record EditorCommandOptions
 	/// at the first folder.
 	/// </summary>
 	/// <remarks>
-	/// A path outside every folder is refused before the host sees it. A document that is not a file has no path to test, so only the schemes
-	/// of <see cref="DocumentSchemes"/> reach the host, and the host decides about those in <see cref="EditorCommandHooks.OpenDocumentAsync"/>.
+	/// <para>
+	/// A path outside every folder is refused before the host sees it, and <c>editor.getContext</c> leaves
+	/// out an open document outside them, so the host sets the folders once and needs no second rule for the context.
+	/// A document that is not a file has no path to test, so only the schemes of <see cref="DocumentSchemes"/> reach the host, and the host decides
+	/// about those in <see cref="EditorCommandHooks.OpenDocumentAsync"/>.
+	/// </para>
+	/// <para>
+	/// The test compares the text of paths and follows no link, so a path inside a folder reaches whatever a symbolic link or junction
+	/// inside the folder points to. A host whose folders hold links to places outside them keeps those places out of its hooks.
+	/// </para>
 	/// </remarks>
 	public IReadOnlyList<string>? WorkspaceRoots { get; init; }
 

@@ -99,14 +99,15 @@ public sealed class EditorCommandFactory
 		List<CommandDescriptor> commands =
 		[
 			CommandDescriptor
-				.Create<EditorContextReading>(GetContext, CommandKind.Query, (_, _) => Task.FromResult(ReadContext()))
+				.Create<EditorContextReading>(GetContext, CommandKind.Query, (_, cancellationToken) => ReadContextAsync(cancellationToken))
 				.WithTitle("Read editor context")
 				.WithCategory("Editor")
 				.WithDescription(
 					"Reads what the person sees: the active document with its language, caret, selection with its text and the lines on screen, and every open "
-						+ "document with its unsaved state and diagnostics. Call it to learn what the person means by this or here. The answer is read-only, and a "
-						+ "diagnostic can lag a recent edit by a moment. Lines and characters are zero-based, characters count UTF-16 code units, and the end of a "
-						+ "range is exclusive."
+						+ "document with its unsaved state, version and diagnostics. Call it to learn what the person means by this or here. The version is the number "
+						+ "the application gives the text of a document, absent when it numbers none, and the one that a diagnostics answer names. The answer is "
+						+ "read-only, and a diagnostic can lag a recent edit by a moment. Lines and characters are zero-based, characters count UTF-16 code units, and "
+						+ "the end of a range is exclusive."
 				),
 
 			CommandDescriptor
@@ -187,15 +188,16 @@ public sealed class EditorCommandFactory
 		return commands;
 	}
 
-	private EditorContextReading ReadContext()
+	private async Task<EditorContextReading> ReadContextAsync(CancellationToken cancellationToken)
 	{
-		EditorContextSnapshot snapshot = _context.Capture();
+		EditorContextSnapshot snapshot = _paths.CaptureReachable();
 		ActiveEditorContext? current = snapshot.Active;
 
 		ActiveEditorReading? active = current is null
 			? null
 			: new ActiveEditorReading(
 				Path: EditorPathResolver.PathOf(current.DocumentUri),
+				Version: await GetVersionAsync(current.DocumentUri, cancellationToken).ConfigureAwait(true),
 				Language: current.LanguageId,
 				IsDirty: current.IsDirty,
 				LineCount: current.LineCount,
@@ -217,6 +219,7 @@ public sealed class EditorCommandFactory
 			open.Add(
 				new OpenDocumentReading(
 					Path: EditorPathResolver.PathOf(document.DocumentUri),
+					Version: await GetVersionAsync(document.DocumentUri, cancellationToken).ConfigureAwait(true),
 					Language: document.LanguageId,
 					IsActive: document.IsActive,
 					IsDirty: document.IsDirty,
@@ -228,6 +231,9 @@ public sealed class EditorCommandFactory
 
 		return new EditorContextReading(active, open);
 	}
+
+	private async Task<long?> GetVersionAsync(DocumentUri uri, CancellationToken cancellationToken) =>
+		_hooks.GetDocumentVersionAsync is { } getVersion ? await getVersion(uri, cancellationToken).ConfigureAwait(true) : null;
 
 	private async Task<EditorLocationReading> OpenDocumentAsync(OpenDocumentArguments arguments, CancellationToken cancellationToken)
 	{

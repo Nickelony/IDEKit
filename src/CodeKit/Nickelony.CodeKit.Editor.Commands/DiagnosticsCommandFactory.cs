@@ -24,8 +24,9 @@ internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, Editor
 				.WithCategory("Editor")
 				.WithDescription(
 					"Reads the diagnostics of a document, open or not, in document order with the range each one covers. Call it after an edit to check the "
-						+ "result: the answer names the version of the document that the diagnostics were computed for, so compare it with the version of your edit "
-						+ "and read again while it is older, because an empty list before the analysis has finished reads the same as one after it. A document that "
+						+ "result: the answer names the version of the document that the diagnostics were computed for, so compare it with the version that "
+						+ "editor.getContext or editor.proposeChange reported after your edit, or that the edit command of the application did, and read again while it "
+						+ "is older, because an empty list before the analysis has finished reads the same as one after it. A document that "
 						+ "is not open reports only what the language server analyzed of the files, and the version is absent when the application does not number "
 						+ "the document. The answer is read-only. Lines and characters are zero-based, characters count UTF-16 code units, and the end of a range is "
 						+ "exclusive."

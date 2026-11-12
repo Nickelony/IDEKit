@@ -6,8 +6,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Commands.Tests;
 
 /// <summary>
-/// Covers the editor commands through a command runner: the context a query reads, the commands that open a document and move the caret, the
-/// selection and the scroll position, the bounds they refuse, the workspace folders, and the command that runs an editor command by id.
+/// Covers the editor commands through a command runner: the context a query reads, the commands that open a document and move the caret,
+/// the selection and the scroll position, the bounds they refuse, the workspace folders, and the command that runs an editor command by id.
 /// </summary>
 [TestClass]
 public sealed class EditorCommandFactoryTests
@@ -94,6 +94,125 @@ public sealed class EditorCommandFactoryTests
 		Assert.AreEqual(1, open[0].GetProperty("diagnostics")[0].GetProperty("range").GetProperty("start").GetProperty("line").GetInt32());
 		Assert.AreEqual(s_secondPath, open[1].GetProperty("path").GetString());
 		Assert.IsTrue(open[1].GetProperty("isDirty").GetBoolean());
+	}
+
+	[TestMethod]
+	public async Task GetContext_ADocumentOutsideTheWorkspaceFolders_IsLeftOutOfTheActiveDocumentAndTheOpenDocuments()
+	{
+		DocumentUri outside = TestDocumentUris.Of(Path.Combine(TestPaths.SecondaryRoot, "other.lua"));
+
+		var inside = new FakeContextDocument(s_first, "one");
+		var elsewhere = new FakeContextDocument(outside, "two") { IsActive = true };
+
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] }, documents: [inside, elsewhere]);
+
+		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getContext"));
+
+		Assert.AreEqual(JsonValueKind.Null, value.GetProperty("active").ValueKind, "the active document lies outside the folders");
+		Assert.AreEqual(1, value.GetProperty("openDocuments").GetArrayLength());
+		Assert.AreEqual(s_firstPath, value.GetProperty("openDocuments")[0].GetProperty("path").GetString());
+
+		CommandRunResult noPath = await host.RunAsync("editor.goTo {\"line\":0}");
+
+		Assert.AreEqual(CommandRunOutcome.Unavailable, noPath.Outcome);
+		StringAssert.Contains(noPath.Message, "outside the workspace folders");
+		Assert.IsEmpty(host.Opened);
+	}
+
+	[TestMethod]
+	public async Task GetContext_WithoutWorkspaceFolders_ShowsEveryDocument()
+	{
+		DocumentUri elsewhere = TestDocumentUris.Of(Path.Combine(TestPaths.SecondaryRoot, "other.lua"));
+
+		using var host = new EditorCommandTestHost(documents: [new FakeContextDocument(s_first, "one"), new FakeContextDocument(elsewhere, "two") { IsActive = true }]);
+
+		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getContext"));
+
+		Assert.AreEqual(2, value.GetProperty("openDocuments").GetArrayLength());
+		Assert.AreEqual(Path.Combine(TestPaths.SecondaryRoot, "other.lua"), value.GetProperty("active").GetProperty("path").GetString());
+	}
+
+	[TestMethod]
+	public async Task GetContext_NamesTheVersionTheHostGivesEachOpenDocument_AndNoneWithoutTheHook()
+	{
+		var first = new FakeContextDocument(s_first, "one") { IsActive = true };
+		var second = new FakeContextDocument(s_second, "two");
+
+		using var versioned = new EditorCommandTestHost(
+			documents: [first, second],
+			getDocumentVersion: (uri, _) => Task.FromResult<long?>(uri.LocalPath == s_firstPath ? 7 : null)
+		);
+
+		using var unversioned = new EditorCommandTestHost(documents: [first, second]);
+
+		JsonElement with = EditorCommandTestHost.ValueOf(await versioned.RunAsync("editor.getContext"));
+		JsonElement without = EditorCommandTestHost.ValueOf(await unversioned.RunAsync("editor.getContext"));
+
+		Assert.AreEqual(7, with.GetProperty("active").GetProperty("version").GetInt64());
+		Assert.AreEqual(7, with.GetProperty("openDocuments")[0].GetProperty("version").GetInt64());
+		Assert.AreEqual(JsonValueKind.Null, with.GetProperty("openDocuments")[1].GetProperty("version").ValueKind, "the host numbers no such document");
+
+		Assert.AreEqual(JsonValueKind.Null, without.GetProperty("active").GetProperty("version").ValueKind);
+		Assert.AreEqual(JsonValueKind.Null, without.GetProperty("openDocuments")[0].GetProperty("version").ValueKind);
+	}
+
+	// A symbolic link needs a privilege on Windows, where a junction does not, so the test falls back to one.
+	private static bool TryCreateDirectoryLink(string link, string target)
+	{
+		try
+		{
+			Directory.CreateSymbolicLink(link, target);
+			return true;
+		}
+		catch (Exception exception) when (exception is UnauthorizedAccessException or IOException or PlatformNotSupportedException)
+		{
+			if (!OperatingSystem.IsWindows())
+				return false;
+		}
+
+		using var mklink = System.Diagnostics.Process.Start(
+			new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"") { CreateNoWindow = true, UseShellExecute = false }
+		);
+
+		mklink?.WaitForExit();
+
+		return Directory.Exists(link);
+	}
+
+	[TestMethod]
+	public async Task OpenDocument_ThroughALinkInsideAWorkspaceFolder_IsAcceptedBecauseTheCheckComparesText()
+	{
+		string root = Path.Combine(Path.GetTempPath(), "editor-link-" + Guid.NewGuid().ToString("N"));
+		string target = Path.Combine(Path.GetTempPath(), "editor-target-" + Guid.NewGuid().ToString("N"));
+		string link = Path.Combine(root, "linked");
+
+		Directory.CreateDirectory(root);
+		Directory.CreateDirectory(target);
+
+		try
+		{
+			if (!TryCreateDirectoryLink(link, target))
+				Assert.Inconclusive("The test account may create neither a symbolic link nor a junction.");
+
+			string reached = Path.Combine(link, "secret.lua");
+
+			using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [root] });
+
+			host.AddEditor(TestDocumentUris.Of(reached), 3);
+
+			CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = reached })}");
+
+			Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, "the check follows no link, as the guide says");
+		}
+		finally
+		{
+			// Deleting the link itself leaves its target alone, whereas a recursive delete of the folder would stop at the link.
+			if (Directory.Exists(link))
+				Directory.Delete(link);
+
+			Directory.Delete(root, recursive: true);
+			Directory.Delete(target, recursive: true);
+		}
 	}
 
 	[TestMethod]
