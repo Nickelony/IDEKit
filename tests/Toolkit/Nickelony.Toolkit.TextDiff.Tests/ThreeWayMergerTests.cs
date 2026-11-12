@@ -99,6 +99,17 @@ public sealed class ThreeWayMergerTests
 	}
 
 	[TestMethod]
+	public void GetText_ASideThatEndsWithTheEmptyLineAfterAFinalTerminator_AddsNoBlankLine()
+	{
+		MergeResult theirsLast = ThreeWayMerger.Merge("a\nb", "a\nB", "a\nb\n");
+		MergeResult oursLast = ThreeWayMerger.Merge("a\nb", "a\nb\n", "a\nB");
+
+		Assert.AreEqual("a\n<<<<<<< ours\nB\n=======\nb\n>>>>>>> theirs\n", theirsLast.GetText());
+		Assert.AreEqual("a\n<<<<<<< ours\nb\n=======\nB\n>>>>>>> theirs\n", oursLast.GetText());
+		Assert.AreEqual("a\nB\nb\n", theirsLast.DecideAll(MergeDecision.Both).GetText());
+	}
+
+	[TestMethod]
 	public void Decide_OneConflictAtATime_LeavesTheOthersUndecided()
 	{
 		MergeResult merged = ThreeWayMerger.Merge("a\nb\nc\nd\ne\n", "a\nX\nc\nY\ne\n", "a\nP\nc\nQ\ne\n");

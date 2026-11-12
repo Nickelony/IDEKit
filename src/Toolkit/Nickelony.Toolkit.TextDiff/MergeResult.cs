@@ -192,15 +192,16 @@ public sealed class MergeResult
 		}
 	}
 
-	// A side that ends the text has no terminator on its last line, so one is added where another line follows.
+	// A side that ends the text has no terminator on its last line, so one is added where another line follows. The empty line after a final
+	// terminator is no line to end, and takes none.
 	private void AddTerminated(List<string> lines, IReadOnlyList<string> side)
 	{
 		for (int index = 0; index < side.Count; index++)
 		{
 			string line = side[index];
-			bool ends = line.EndsWith('\n') || line.EndsWith('\r');
+			bool needsTerminator = index == side.Count - 1 && line.Length > 0 && !line.EndsWith('\n') && !line.EndsWith('\r');
 
-			lines.Add(index == side.Count - 1 && !ends ? line + _lineTerminator : line);
+			lines.Add(needsTerminator ? line + _lineTerminator : line);
 		}
 	}
 }
