@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
@@ -83,6 +84,55 @@ public sealed class SampleServerVersionsTests
 			Assert.IsNull(versions.Resolve(5));
 			Assert.AreEqual(0L, versions.Resolve(6));
 			Assert.AreEqual(0L, versions.Resolve(69));
+
+			return Task.CompletedTask;
+		});
+	}
+
+	[TestMethod]
+	public async Task Note_ForgetsTheChangesBeforeTheOldestVersionItKeeps()
+	{
+		await SampleTestHost.RunAsync(() =>
+		{
+			var editor = new TextEditor { Text = "x" };
+
+			using var changes = new TextEditorChangeTracker(editor);
+			var versions = new SampleEditorVersions(editor, changes.Tracker);
+
+			for (int storeVersion = 0; storeVersion < 100; storeVersion++)
+			{
+				editor.Document.Insert(0, "x");
+				versions.Note(storeVersion, editor.Document.Text);
+			}
+
+			long oldest = versions.Resolve(36) ?? throw new InvalidOperationException("The oldest kept version is missing.");
+
+			Assert.IsNull(versions.Resolve(35));
+			Assert.IsFalse(changes.Tracker.TryGetChangesSince(oldest - 1, out _));
+			Assert.IsTrue(changes.Tracker.TryGetChangesSince(oldest, out _));
+			Assert.IsTrue(changes.Tracker.TryGetChangesSince(versions.Resolve(99) ?? -1L, out _));
+
+			return Task.CompletedTask;
+		});
+	}
+
+	[TestMethod]
+	public async Task TheInProcessTokenizer_ForgetsTheChangesOlderThanTheRetainedOnes()
+	{
+		await SampleTestHost.RunAsync(() =>
+		{
+			var editor = new TextEditor { Text = "x" };
+			SampleTheme theme = SampleThemes.Catalog.GetTheme("Light");
+
+			using var tokens = new SampleSemanticTokens(editor, source: new FunctionSemanticTokensSource(), documentUri: s_documentUri, theme);
+
+			ChangeTracker changes = tokens.Changes ?? throw new InvalidOperationException("The in-process tokenizer follows the changes.");
+
+			for (int count = 0; count < 200; count++)
+				editor.Document.Insert(0, "x");
+
+			Assert.IsFalse(changes.TryGetChangesSince(0, out _));
+			Assert.IsTrue(changes.TryGetChangesSince(changes.Version - 10, out _));
 
 			return Task.CompletedTask;
 		});

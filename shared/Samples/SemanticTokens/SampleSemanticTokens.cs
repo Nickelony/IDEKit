@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Lsp.Provider.Abstractions;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
@@ -27,6 +28,9 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SampleSemanticTokens : IDisposable
 {
+	// The changes the in-process tokenizer keeps for a set that arrives after more typing.
+	private const int RetainedChangeCount = 64;
+
 	private readonly TextEditor _editor;
 	private readonly FunctionSemanticTokensSource? _tokenizer;
 	private readonly TextEditorChangeTracker? _changes;
@@ -109,6 +113,9 @@ internal sealed class SampleSemanticTokens : IDisposable
 		}
 	}
 
+	/// <summary>The tracker of the editor's changes, or <see langword="null"/> when the source needs none.</summary>
+	internal ChangeTracker? Changes => _changes?.Tracker;
+
 	internal void ApplyTheme(SampleTheme theme)
 	{
 		_styles.ApplyTheme(theme);
@@ -127,5 +134,11 @@ internal sealed class SampleSemanticTokens : IDisposable
 	// The version of the text is one past the changes recorded so far, because 0 stands for a source that numbers no document.
 	private int StampOfText() => (int)((_changes?.Tracker.Version ?? 0) + 1);
 
-	private void HandleTextChanged(object? sender, EventArgs e) => _tokenizer?.Update(_documentUri, _editor.Text, StampOfText());
+	private void HandleTextChanged(object? sender, EventArgs e)
+	{
+		_tokenizer?.Update(_documentUri, _editor.Text, StampOfText());
+
+		// A set that describes a text older than the retained changes is superseded, so the tracker forgets the changes before them.
+		_changes?.Tracker.Discard(_changes.Tracker.Version - RetainedChangeCount);
+	}
 }
