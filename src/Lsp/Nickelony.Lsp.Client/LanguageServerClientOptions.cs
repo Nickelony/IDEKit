@@ -282,6 +282,17 @@ public sealed record LanguageServerClientOptions
 	public bool HonorDynamicRegistration { get; init; }
 
 	/// <summary>
+	/// Names the folder of a workspace root in the workspace folders that the client advertises, or is <see langword="null"/> to name
+	/// it after the last segment of its path.
+	/// </summary>
+	/// <remarks>
+	/// The delegate receives the normalized root directory path and returns the display name a server shows for the folder.
+	/// It runs when the client is built and when a root is added, and a blank name counts as the last segment of the path. The roots keep their paths
+	/// whatever the names are, so the name never decides which folders are duplicates.
+	/// </remarks>
+	public Func<string, string>? WorkspaceFolderName { get; init; }
+
+	/// <summary>
 	/// The policy that decides whether two spellings of a URI identify one workspace root or one document; defaults to a policy with the case rule
 	/// of the current platform and no declared volume.
 	/// </summary>

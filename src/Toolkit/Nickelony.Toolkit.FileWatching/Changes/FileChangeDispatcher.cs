@@ -25,7 +25,7 @@ internal sealed class FileChangeDispatcher
 {
 	// Bounded dispatch retry policy: a failed dispatch is requeued with exponential backoff started at the retry base delay; when the
 	// attempt limit is reached the owner is told once and the batch is dropped.
-	private const int MaxDispatchFailureAttempts = 3;
+	private readonly int _maxDispatchAttempts;
 
 	private readonly FileChangeDebouncer _debouncer;
 	private readonly Func<FileChangeBatch, CancellationToken, Task> _dispatchAsync;
@@ -48,6 +48,7 @@ internal sealed class FileChangeDispatcher
 	/// <param name="dispatchAsync">The callback that delivers one drained batch to the owner.</param>
 	/// <param name="isDisposed">Reports whether the owner is disposed.</param>
 	/// <param name="retryBaseDelay">The delay before the first retry; each further retry doubles it.</param>
+	/// <param name="maxDispatchAttempts">The number of consecutive failures after which a batch is dropped.</param>
 	/// <param name="onRetriesExhausted">
 	/// Invoked with the last failure, the number of consecutive failures and the number of dropped changes when a batch used up its attempts.
 	/// </param>
@@ -59,6 +60,7 @@ internal sealed class FileChangeDispatcher
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
 		Func<bool> isDisposed,
 		TimeSpan retryBaseDelay,
+		int maxDispatchAttempts,
 		Action<Exception, int, int> onRetriesExhausted,
 		string rootFolderPath,
 		ILogger logger,
@@ -69,6 +71,7 @@ internal sealed class FileChangeDispatcher
 		_dispatchAsync = dispatchAsync;
 		_isDisposed = isDisposed;
 		_retryBaseDelay = retryBaseDelay;
+		_maxDispatchAttempts = maxDispatchAttempts;
 		_onRetriesExhausted = onRetriesExhausted;
 		_rootFolderPath = rootFolderPath;
 		_logger = logger;
@@ -136,7 +139,7 @@ internal sealed class FileChangeDispatcher
 
 			int consecutiveDispatchFailures = Interlocked.Increment(ref _consecutiveDispatchFailures);
 
-			if (consecutiveDispatchFailures < MaxDispatchFailureAttempts)
+			if (consecutiveDispatchFailures < _maxDispatchAttempts)
 			{
 				TimeSpan retryDelay = GetDispatchRetryDelay(consecutiveDispatchFailures);
 
@@ -171,8 +174,8 @@ internal sealed class FileChangeDispatcher
 	/// <param name="consecutiveDispatchFailures">The number of consecutive dispatch failures.</param>
 	private TimeSpan GetDispatchRetryDelay(int consecutiveDispatchFailures)
 	{
-		// Bounded attempts keep the shift small: the first retry waits the base delay, the second waits two base delays.
-		int exponentialShift = consecutiveDispatchFailures - 1;
+		// The first retry waits the base delay and the second waits two base delays; the shift is capped so a large attempt limit cannot overflow.
+		int exponentialShift = Math.Min(consecutiveDispatchFailures - 1, 20);
 		double retryDelayMilliseconds = _retryBaseDelay.TotalMilliseconds * (1 << exponentialShift);
 
 		return TimeSpan.FromMilliseconds(retryDelayMilliseconds);

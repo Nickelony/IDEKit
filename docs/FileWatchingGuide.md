@@ -60,7 +60,8 @@ when a specification of that value matches its file name. Each `FileSystemWatche
 and before .NET 11 its own inotify instance on Linux, against a default limit of 128 per user.
 
 - Changes within the debounce delay of each other form one batch. A sustained stream still dispatches at least
-  once per maximum dispatch delay. Both values are fixed in `FileWatcher`.
+  once per maximum dispatch delay. `FileWatcherOptions` sets both values, the attempt limit below and the buffer size of
+  each native watcher, and a `FileWatcher` built without options uses `FileWatcherOptions.Default`.
 - One dispatch runs at a time, and the same path coalesces to one change: a delete followed by a create keeps
   both entries in order, so a replacement is never reported as nothing.
 - A failed dispatch retries with bounded exponential backoff that starts at the debounce delay. When the

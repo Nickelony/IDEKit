@@ -24,6 +24,27 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 	}
 
 	[TestMethod]
+	public void Default_KeepsTheStockWatcherChoicesTheFirstDocumentVersionAndNoFolderNames()
+	{
+		LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default;
+
+		Assert.AreSame(FileWatcherOptions.Default, options.FileWatching);
+		Assert.AreEqual(1, options.InitialDocumentVersion);
+		Assert.IsNull(options.WorkspaceFolderName);
+		Assert.IsFalse(options.ApplyResourceOperations);
+	}
+
+	[TestMethod]
+	public void FileWatching_Null_ThrowsArgumentNullException() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LanguageServerFeatureProviderOptions { FileWatching = null! });
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(-3)]
+	public void InitialDocumentVersion_BelowOne_ThrowsArgumentOutOfRangeException(int version) =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { InitialDocumentVersion = version });
+
+	[TestMethod]
 	public void Trace_UndefinedValue_ThrowsArgumentOutOfRangeException() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { Trace = (ServerTraceMode)99 });
 

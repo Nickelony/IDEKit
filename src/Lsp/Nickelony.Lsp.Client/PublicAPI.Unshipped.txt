@@ -461,3 +461,5 @@ static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestInlineValuesAs
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceDiagnostics.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceDiagnostics.init -> void
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestWorkspaceDiagnosticsAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.WorkspaceDiagnosticParams! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.WorkspaceDiagnosticReportPayload?>!
+Nickelony.Lsp.Client.LanguageServerClientOptions.WorkspaceFolderName.get -> System.Func<string!, string!>?
+Nickelony.Lsp.Client.LanguageServerClientOptions.WorkspaceFolderName.init -> void

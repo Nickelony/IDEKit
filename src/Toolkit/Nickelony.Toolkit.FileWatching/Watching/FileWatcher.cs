@@ -14,12 +14,6 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 {
 	private readonly ILogger _logger;
 
-	// Debounce policy: changes within the debounce delay of each other coalesce into one dispatch, but a sustained
-	// edit stream still dispatches at least once per maximum dispatch delay. A failed dispatch is retried with the debounce
-	// delay as the base of its exponential backoff.
-	private static readonly TimeSpan s_dispatchDebounce = TimeSpan.FromMilliseconds(250);
-	private static readonly TimeSpan s_maxDispatchDelay = TimeSpan.FromSeconds(2.0);
-
 	// Watcher registration state.
 	private readonly string _rootFolderPath;
 	private readonly ReadOnlyCollection<FileWatchSpecification> _watchSpecifications;
@@ -55,6 +49,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// The comparison that decides whether file-name casing matters, or <see langword="null"/> for the current platform's.
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
+	/// <param name="options">The debounce, retry and buffer choices, or <see langword="null"/> for <see cref="FileWatcherOptions.Default"/>.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="rootFolderPath"/>, <paramref name="dispatchAsync"/> or <paramref name="watchSpecifications"/> is <see langword="null"/>.
 	/// </exception>
@@ -68,9 +63,19 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		IReadOnlyList<FileWatchSpecification> watchSpecifications,
 		Action<FileWatcher, Exception?>? onWatcherFailed = null,
 		LocalPathComparisonPolicy? pathComparison = null,
-		ILogger? logger = null
+		ILogger? logger = null,
+		FileWatcherOptions? options = null
 	)
-		: this(rootFolderPath, dispatchAsync, watchSpecifications, createFileSystemWatcher: null, onWatcherFailed, pathComparison, logger) { }
+		: this(
+			rootFolderPath,
+			dispatchAsync,
+			watchSpecifications,
+			createFileSystemWatcher: null,
+			options: options ?? FileWatcherOptions.Default,
+			onWatcherFailed,
+			pathComparison,
+			logger
+		) { }
 
 	/// <param name="rootFolderPath">The root folder to watch.</param>
 	/// <param name="dispatchAsync">The callback that forwards coalesced changes to the owner.</param>
@@ -84,7 +89,16 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		IReadOnlyList<FileWatchSpecification> watchSpecifications,
 		Func<string, FileWatchSpecification, FileSystemWatcher> createFileSystemWatcher
 	)
-		: this(rootFolderPath, dispatchAsync, watchSpecifications, createFileSystemWatcher, onWatcherFailed: null, pathComparison: null, logger: null)
+		: this(
+			rootFolderPath,
+			dispatchAsync,
+			watchSpecifications,
+			createFileSystemWatcher,
+			options: FileWatcherOptions.Default,
+			onWatcherFailed: null,
+			pathComparison: null,
+			logger: null
+		)
 	{ }
 
 	private FileWatcher(
@@ -92,6 +106,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
 		IReadOnlyList<FileWatchSpecification> watchSpecifications,
 		Func<string, FileWatchSpecification, FileSystemWatcher>? createFileSystemWatcher,
+		FileWatcherOptions options,
 		Action<FileWatcher, Exception?>? onWatcherFailed,
 		LocalPathComparisonPolicy? pathComparison,
 		ILogger? logger
@@ -100,6 +115,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		ArgumentNullException.ThrowIfNull(rootFolderPath);
 		ArgumentNullException.ThrowIfNull(dispatchAsync);
 		ArgumentNullException.ThrowIfNull(watchSpecifications);
+		ArgumentNullException.ThrowIfNull(options);
 
 		if (watchSpecifications.Count == 0)
 			throw new ArgumentException("At least one watch specification is required.", nameof(watchSpecifications));
@@ -119,12 +135,15 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 			QueueChange,
 			handleError: HandleWatcherFailure,
 			createFileSystemWatcher,
+			bufferSize: options.BufferSize,
 			logger: _logger
 		);
 
+		// Changes within the debounce delay of each other coalesce into one dispatch, but a sustained edit stream still dispatches at least once
+		// per maximum dispatch delay. A failed dispatch is retried with the debounce delay as the base of its exponential backoff.
 		_changeDebouncer = new FileChangeDebouncer(
-			debounceDelay: s_dispatchDebounce,
-			maxDispatchDelay: s_maxDispatchDelay,
+			debounceDelay: options.DispatchDebounce,
+			maxDispatchDelay: options.MaxDispatchDelay,
 			dispatchPendingChanges: () => _ = DispatchPendingChangesAsync(),
 			pathComparison: pathComparison
 		);
@@ -133,7 +152,8 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 			debouncer: _changeDebouncer,
 			dispatchAsync,
 			isDisposed: () => _isDisposed,
-			retryBaseDelay: s_dispatchDebounce,
+			retryBaseDelay: options.DispatchDebounce,
+			maxDispatchAttempts: options.MaxDispatchAttempts,
 			onRetriesExhausted: HandleDispatchRetriesExhausted,
 			rootFolderPath,
 			logger: _logger,

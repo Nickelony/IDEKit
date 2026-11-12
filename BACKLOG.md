@@ -86,14 +86,6 @@ Done when 20 parallel runs of the solution tests show none of the four, and then
 
 ## Nickelony.Lsp.Client
 
-### CLIENT-12 - Remaining host-flavored knobs
-**P3 · feature · trigger-gated**
-
-The watcher timing constants are fixed in the FileWatching package: 250 ms and 2 s in `FileWatcher`, 3 attempts in
-`FileChangeDispatcher` and a 64 KiB buffer in `FileSystemWatcherSet`. Workspace folder display names are derived from the
-path, and the document version policy is internal and starts at 1. Promote each when a host needs it, through an options
-type or a constructor overload and never an optional parameter of an existing constructor.
-
 ### CLIENT-16 - Diagnostics delivery measurement
 **P3 · perf · measurement-gated**
 

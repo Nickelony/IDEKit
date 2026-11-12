@@ -339,7 +339,7 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 			owner: this,
 			hooks: hooks ?? new LanguageServerClientHooks(),
 			options: clientOptions,
-			workspaceRoots: WorkspaceRoots.Create(workspaceRootDirectoryPaths, clientOptions.DocumentIdentity),
+			workspaceRoots: WorkspaceRoots.Create(workspaceRootDirectoryPaths, clientOptions.DocumentIdentity, clientOptions.WorkspaceFolderName),
 			transport,
 			testHooks: testHooks ?? LanguageServerClientTestHooks.None,
 			serverMessageGate,

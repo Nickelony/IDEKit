@@ -29,13 +29,18 @@ internal sealed class MirroredDocumentTracker
 	/// The policy that decides which spellings of a URI identify one document, or <see langword="null"/> for the platform default.
 	/// </param>
 	/// <param name="serverLineTerminators">The characters that end a line for the server, which the incremental change ranges are counted in.</param>
-	internal MirroredDocumentTracker(DocumentIdentityPolicy? identity = null, LineTerminatorMode serverLineTerminators = LineTerminatorMode.Standard)
+	/// <param name="initialDocumentVersion">The version a document gets when it is first tracked.</param>
+	internal MirroredDocumentTracker(
+		DocumentIdentityPolicy? identity = null,
+		LineTerminatorMode serverLineTerminators = LineTerminatorMode.Standard,
+		int initialDocumentVersion = 1
+	)
 	{
 		identity ??= new DocumentIdentityPolicy();
 
 		_comparer = identity.Comparer;
 		_documents = new TrackedDocumentSet(_syncRoot, identity);
-		_committer = new DocumentSynchronizationCommitter(_syncRoot, _documents, serverLineTerminators);
+		_committer = new DocumentSynchronizationCommitter(syncRoot: _syncRoot, documents: _documents, serverLineTerminators, initialVersion: initialDocumentVersion);
 	}
 
 	/// <summary>Returns the current snapshot for a tracked document.</summary>

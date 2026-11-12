@@ -80,6 +80,11 @@ rename or code action whose edit holds a file operation yields no edit, and with
 `WorkspaceEdit.Changes` beside the text edits, in the order to apply them. A host that sets it applies the edit with
 `WorkspaceEditApplier`, which the [document views guide](DocumentViewsGuide.md#file-operations-in-an-edit) describes.
 
+`FileWatching` (a `FileWatcherOptions`) sets the debounce, the retry limit and the buffer size of the watcher that follows each
+workspace root, as the [file-watching guide](FileWatchingGuide.md) describes. `WorkspaceFolderName` names the folder of a root in
+the workspace folders that the client advertises, where the default is the last segment of the path, and `InitialDocumentVersion`
+is the version a document gets when the provider first mirrors it to the server, where the default is 1.
+
 `RefreshDebounceDelay` is how long the provider waits after the last change of a document before it requests the
 semantic tokens and pulls the diagnostics of that document. A burst of edits then starts one request per feature,
 where each request in the middle of the burst would be superseded by the next edit before the server answered it.

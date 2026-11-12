@@ -24,6 +24,29 @@ public sealed class WorkspaceRootsTests
 	}
 
 	[TestMethod]
+	public void Create_WithAFolderNameDelegate_NamesEachFolderByIt()
+	{
+		var roots = WorkspaceRoots.Create(
+			[TestPaths.Root, TestPaths.SecondaryRoot],
+			TestPaths.Identity,
+			folderName: static path => "project:" + Path.GetFileName(path)
+		);
+
+		Assert.AreSequenceEqual(["project:Workspace", "project:Secondary"], [.. roots.Folders.Select(static folder => folder.Name)]);
+
+		roots.Add(Path.Combine(TestPaths.Root, "Added"));
+
+		Assert.AreEqual("project:Added", roots.Folders[^1].Name);
+	}
+
+	[TestMethod]
+	public void Create_WithAFolderNameDelegateThatReturnsABlankName_FallsBackToThePath()
+	{
+		var roots = WorkspaceRoots.Create([TestPaths.Root], TestPaths.Identity, folderName: static _ => " ");
+		Assert.AreEqual("Workspace", Assert.ContainsSingle(roots.Folders).Name);
+	}
+
+	[TestMethod]
 	public void Add_AppendsTheRootAndPublishesTheNextVersion()
 	{
 		var roots = WorkspaceRoots.Create([TestPaths.Root], TestPaths.Identity);

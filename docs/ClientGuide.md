@@ -169,7 +169,9 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
 ## Workspace folders
 
 `ILanguageServerClient.WorkspaceFolders` holds the folders as one immutable snapshot with a version, and
-`AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync` change it at run time.
+`AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync` change it at run time. Each folder is named after the last
+segment of its path unless `LanguageServerClientOptions.WorkspaceFolderName` names it, which a host uses to show a server the
+name of a project; a blank name falls back to the path.
 
 - **A change publishes a new snapshot.** The version starts at `0` and grows by one for every folder that joins or
   leaves. A call for a folder the client already holds, or does not hold, returns `false` and changes nothing.

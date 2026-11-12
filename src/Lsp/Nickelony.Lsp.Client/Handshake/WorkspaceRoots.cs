@@ -18,14 +18,16 @@ namespace Nickelony.Lsp.Client;
 internal sealed class WorkspaceRoots
 {
 	private readonly DocumentIdentityPolicy _identity;
+	private readonly Func<string, string>? _folderName;
 	private readonly object _syncRoot = new();
 
 	private WorkspaceFoldersSnapshot _snapshot;
 
-	private WorkspaceRoots(DocumentIdentityPolicy identity, WorkspaceFoldersSnapshot snapshot)
+	private WorkspaceRoots(DocumentIdentityPolicy identity, WorkspaceFoldersSnapshot snapshot, Func<string, string>? folderName)
 	{
 		_identity = identity;
 		_snapshot = snapshot;
+		_folderName = folderName;
 	}
 
 	/// <summary>Admits one change and its notification at a time, in the order the changes apply.</summary>
@@ -46,21 +48,30 @@ internal sealed class WorkspaceRoots
 	/// <summary>Normalizes the host's root directory paths and derives the workspace folders for them.</summary>
 	/// <param name="workspaceRootDirectoryPaths">The host's root directories, or an empty list for a folderless session.</param>
 	/// <param name="identity">The policy that decides whether two roots are duplicates, by the case rule of the volume that holds them.</param>
+	/// <param name="folderName">Names the folder of a root, or <see langword="null"/> to name it after the last segment of its path.</param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="workspaceRootDirectoryPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative, or duplicate entry.
 	/// </exception>
 	/// <exception cref="NotSupportedException">A root uses a path form the host cannot normalize.</exception>
 	/// <exception cref="PathTooLongException">A root exceeds the host path-length limit.</exception>
-	internal static WorkspaceRoots Create(IReadOnlyList<string> workspaceRootDirectoryPaths, DocumentIdentityPolicy identity)
+	internal static WorkspaceRoots Create(
+		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		DocumentIdentityPolicy identity,
+		Func<string, string>? folderName = null
+	)
 	{
 		string[] normalizedPaths = [.. LocalPath.NormalizeRoots(workspaceRootDirectoryPaths, identity, nameof(workspaceRootDirectoryPaths))];
 
 		var folders = new WorkspaceFolder[normalizedPaths.Length];
 
 		for (int i = 0; i < normalizedPaths.Length; i++)
-			folders[i] = CreateFolder(normalizedPaths[i]);
+			folders[i] = CreateFolder(normalizedPaths[i], folderName);
 
-		return new WorkspaceRoots(identity, new WorkspaceFoldersSnapshot(Version: 0, Array.AsReadOnly(normalizedPaths), Array.AsReadOnly(folders)));
+		return new WorkspaceRoots(
+			identity,
+			new WorkspaceFoldersSnapshot(Version: 0, Array.AsReadOnly(normalizedPaths), Array.AsReadOnly(folders)),
+			folderName
+		);
 	}
 
 	/// <summary>Adds a root unless the set already holds it.</summary>
@@ -80,7 +91,7 @@ internal sealed class WorkspaceRoots
 			if (IndexOf(before.Paths, normalizedPath) >= 0)
 				return null;
 
-			WorkspaceFolder folder = CreateFolder(normalizedPath);
+			WorkspaceFolder folder = CreateFolder(normalizedPath, _folderName);
 
 			var after = new WorkspaceFoldersSnapshot(
 				before.Version + 1,
@@ -154,8 +165,11 @@ internal sealed class WorkspaceRoots
 		return -1;
 	}
 
-	private static WorkspaceFolder CreateFolder(string normalizedPath) =>
-		new(FileUriConversion.FromPath(normalizedPath), GetFolderName(normalizedPath));
+	private static WorkspaceFolder CreateFolder(string normalizedPath, Func<string, string>? folderName)
+	{
+		string? name = folderName?.Invoke(normalizedPath);
+		return new WorkspaceFolder(FileUriConversion.FromPath(normalizedPath), string.IsNullOrWhiteSpace(name) ? GetFolderName(normalizedPath) : name);
+	}
 
 	/// <summary>Derives the workspace-folder display name from the normalized workspace root path.</summary>
 	/// <param name="workspaceRootDirectoryPath">The normalized workspace root path.</param>

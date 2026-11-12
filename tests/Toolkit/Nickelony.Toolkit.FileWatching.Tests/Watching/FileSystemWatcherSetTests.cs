@@ -27,7 +27,8 @@ public sealed class FileSystemWatcherSetTests
 		internal TestHost(
 			Func<string, FileWatchSpecification, FileSystemWatcher>? createFileSystemWatcher = null,
 			IReadOnlyList<FileWatchSpecification>? specifications = null,
-			LocalPathComparisonPolicy? pathComparison = null
+			LocalPathComparisonPolicy? pathComparison = null,
+			int bufferSize = 64 * 1024
 		)
 		{
 			_specifications = specifications ?? s_twoSpecifications;
@@ -44,6 +45,7 @@ public sealed class FileSystemWatcherSetTests
 
 				handleError: (_, _) => { },
 				createFileSystemWatcher,
+				bufferSize,
 				logger: NullLogger.Instance
 			);
 		}
@@ -101,6 +103,19 @@ public sealed class FileSystemWatcherSetTests
 		Assert.AreEqual(FileSystemWatcherActivationOutcome.Started, outcome);
 		Assert.AreEqual(2, fixture.Set.Count);
 		Assert.AreEqual(1, activations);
+	}
+
+	[TestMethod]
+	[DataRow(4 * 1024)]
+	[DataRow(64 * 1024)]
+	public void Activate_GivesEachWatcherTheConfiguredBufferSize(int bufferSize)
+	{
+		using var fixture = new TestHost(bufferSize: bufferSize);
+		var sizes = new List<int>();
+
+		fixture.Activate(onRegistered: watcher => sizes.Add(watcher.InternalBufferSize));
+
+		Assert.AreSequenceEqual([bufferSize, bufferSize], sizes);
 	}
 
 	[TestMethod]

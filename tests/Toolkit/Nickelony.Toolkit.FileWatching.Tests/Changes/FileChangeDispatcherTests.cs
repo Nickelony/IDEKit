@@ -19,7 +19,7 @@ public sealed class FileChangeDispatcherTests
 		private int _dispatchCount;
 		private volatile bool _isDisposed;
 
-		internal TestHost()
+		internal TestHost(int maxDispatchAttempts = 3)
 		{
 			Debouncer = new FileChangeDebouncer(
 				debounceDelay: s_retryBase,
@@ -33,6 +33,7 @@ public sealed class FileChangeDispatcherTests
 				DispatchAsync,
 				isDisposed: () => _isDisposed,
 				retryBaseDelay: s_retryBase,
+				maxDispatchAttempts,
 				OnRetriesExhausted,
 				rootFolderPath: "folder",
 				Logger,
@@ -237,6 +238,40 @@ public sealed class FileChangeDispatcherTests
 
 		Assert.AreEqual(3, fixture.DispatchCount);
 		Assert.IsTrue(fixture.Debouncer.IsEmpty);
+	}
+
+	[TestMethod]
+	public async Task DispatchPendingAsync_WithOneAttempt_DropsTheBatchAtTheFirstFailure()
+	{
+		using var fixture = new TestHost(maxDispatchAttempts: 1);
+
+		fixture.Behavior = FailFirst(int.MaxValue);
+		fixture.Queue();
+
+		await fixture.Dispatcher.DispatchPendingAsync().WaitAsync(TestPolling.DefaultTimeout);
+
+		(_, int failures, int dropped) = Assert.ContainsSingle(fixture.Exhausted);
+
+		Assert.AreEqual(1, failures);
+		Assert.AreEqual(1, dropped);
+		Assert.AreEqual(1, fixture.DispatchCount);
+	}
+
+	[TestMethod]
+	public async Task DispatchPendingAsync_WithMoreAttempts_RetriesUntilTheLimit()
+	{
+		using var fixture = new TestHost(maxDispatchAttempts: 5);
+
+		fixture.Behavior = FailFirst(int.MaxValue);
+		fixture.Queue();
+
+		await fixture.Dispatcher.DispatchPendingAsync().WaitAsync(TestPolling.DefaultTimeout);
+
+		for (int retry = 0; retry < 4; retry++)
+			fixture.Time.Advance((s_retryBase * (1 << retry)) + TimeSpan.FromMilliseconds(1));
+
+		Assert.AreEqual(5, fixture.DispatchCount);
+		Assert.AreEqual(5, Assert.ContainsSingle(fixture.Exhausted).Failures);
 	}
 
 	[TestMethod]

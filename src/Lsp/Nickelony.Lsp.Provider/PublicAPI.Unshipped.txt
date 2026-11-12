@@ -378,3 +378,9 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ApplyResourceOperati
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ApplyResourceOperations.init -> void
 Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.SupportsResourceOperations.get -> bool
 Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.SupportsResourceOperations.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.FileWatching.get -> Nickelony.Toolkit.FileWatching.FileWatcherOptions!
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.FileWatching.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.InitialDocumentVersion.get -> int
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.InitialDocumentVersion.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.WorkspaceFolderName.get -> System.Func<string!, string!>?
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.WorkspaceFolderName.init -> void

@@ -290,6 +290,21 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
+	public void Constructor_WithAWorkspaceFolderName_HandsItToTheClient()
+	{
+		Func<string, string> name = static path => path;
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: TestProviders.Profile,
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
+			options: new LanguageServerFeatureProviderOptions { WorkspaceFolderName = name }
+		);
+
+		Assert.AreSame(name, RequireSpecification(provider).Options.WorkspaceFolderName);
+	}
+
+	[TestMethod]
 	public void Constructor_WithASettingsHook_HandsTheSettingsToTheClient()
 	{
 		var settings = new JsonObject { ["probe"] = true };

@@ -46,7 +46,8 @@ internal sealed class WorkspaceWatchingFactory(
 				watchSpecifications: specifications,
 				onWatcherFailed,
 				pathComparison: options.DocumentIdentity.FileDefault,
-				logger
+				logger,
+				options: options.FileWatching
 			);
 	}
 

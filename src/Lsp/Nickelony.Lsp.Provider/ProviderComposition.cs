@@ -34,7 +34,7 @@ internal sealed class ProviderComposition
 		Disposal = new ProviderLifetime(logger);
 		Events = new ProviderEvents(owner, Disposal, logger);
 		Scheduler = new DocumentOperationScheduler(options);
-		Documents = new MirroredDocumentTracker(options.DocumentIdentity, profile.ServerLineTerminators);
+		Documents = new MirroredDocumentTracker(options.DocumentIdentity, profile.ServerLineTerminators, options.InitialDocumentVersion);
 
 		Context = new ProviderContext(
 			client,

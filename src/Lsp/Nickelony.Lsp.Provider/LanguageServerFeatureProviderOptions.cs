@@ -27,6 +27,8 @@ public sealed record LanguageServerFeatureProviderOptions
 	private HangReportOptions _hangReport = HangReportOptions.Default;
 	private DocumentIdentityPolicy _documentIdentity = new();
 	private ServerTraceMode _trace;
+	private FileWatcherOptions _fileWatching = FileWatcherOptions.Default;
+	private int _initialDocumentVersion = 1;
 
 	public static LanguageServerFeatureProviderOptions Default { get; } = new();
 
@@ -381,6 +383,50 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </para>
 	/// </remarks>
 	public bool ApplyResourceOperations { get; init; }
+
+	/// <summary>
+	/// The debounce, retry and buffer choices of the watcher that follows each workspace root; defaults to <see cref="FileWatcherOptions.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The options reach the stock watcher the provider creates. A watcher a host supplies through the factory of the provider keeps its own choices.
+	/// </remarks>
+	public FileWatcherOptions FileWatching
+	{
+		get => _fileWatching;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_fileWatching = value;
+		}
+	}
+
+	/// <summary>
+	/// Names the folder of a workspace root in the workspace folders that the client advertises, or is <see langword="null"/> to name
+	/// it after the last segment of its path.
+	/// </summary>
+	/// <remarks>
+	/// The delegate receives the normalized root directory path and returns the display name a server shows for the folder, such as the name
+	/// of a project. It runs when the client builds its roots and when a root is added, and a name that is blank counts as the path's last segment.
+	/// A server may use the name in its own messages, and the roots keep their paths whatever the names are.
+	/// </remarks>
+	public Func<string, string>? WorkspaceFolderName { get; init; }
+
+	/// <summary>The version the provider gives a document it first mirrors to the server; defaults to 1.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is below 1.</exception>
+	/// <remarks>
+	/// Each change of the document adds 1 to its version, which a server uses to tell the texts of one document apart. The version zero is reserved
+	/// to mean that no version is known, so the first version is at least 1.
+	/// </remarks>
+	public int InitialDocumentVersion
+	{
+		get => _initialDocumentVersion;
+		init
+		{
+			ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+			_initialDocumentVersion = value;
+		}
+	}
 
 	/// <summary>Resolves the document identity of a collaborator that takes the options as an optional argument.</summary>
 	/// <param name="options">The provider options, or <see langword="null"/> for <see cref="Default"/>.</param>

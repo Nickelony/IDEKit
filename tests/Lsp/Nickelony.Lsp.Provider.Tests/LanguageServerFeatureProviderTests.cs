@@ -21,6 +21,26 @@ public sealed class LanguageServerFeatureProviderTests
 	private static readonly TimeSpan s_waitTimeout = TimeSpan.FromSeconds(2);
 
 	[TestMethod]
+	public async Task OpenDocument_WithAnInitialDocumentVersion_SendsItAsTheFirstVersion()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false, SupportsReferences = true };
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			[s_workspaceRoot],
+			client,
+			new LanguageServerFeatureProviderOptions { InitialDocumentVersion = 40 }
+		);
+
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
+
+		JsonElement textDocument = client.GetLastNotificationParameters("textDocument/didOpen").GetProperty("textDocument");
+
+		Assert.AreEqual(40, textDocument.GetProperty("version").GetInt32());
+	}
+
+	[TestMethod]
 	public async Task OpenDocument_StartsLazilyAndSendsDidOpenFromHooks()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false, SupportsReferences = true };

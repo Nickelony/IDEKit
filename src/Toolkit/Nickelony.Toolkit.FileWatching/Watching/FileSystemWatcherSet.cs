@@ -17,6 +17,7 @@ internal sealed class FileSystemWatcherSet
 	private readonly Action<Exception?, FileSystemWatcher> _handleError;
 	private readonly Func<string, FileWatchSpecification, FileSystemWatcher> _createFileSystemWatcher;
 	private readonly ILogger _logger;
+	private readonly int _bufferSize;
 	private readonly List<FileSystemWatcher> _watchers = [];
 	private readonly object _syncRoot = new();
 
@@ -28,6 +29,7 @@ internal sealed class FileSystemWatcherSet
 	/// Creates the file-system watcher of one scope, or <see langword="null"/> for the built-in one. The set passes the scope specification:
 	/// the filter <c>*</c> with the <see cref="FileWatchSpecification.IncludeSubdirectories"/> value the scope shares.
 	/// </param>
+	/// <param name="bufferSize">The internal buffer size in bytes that each watcher is given.</param>
 	/// <param name="logger">The logger instance.</param>
 	internal FileSystemWatcherSet(
 		string rootFolderPath,
@@ -35,9 +37,11 @@ internal sealed class FileSystemWatcherSet
 		Action<string, FileChangeKind> queueChange,
 		Action<Exception?, FileSystemWatcher> handleError,
 		Func<string, FileWatchSpecification, FileSystemWatcher>? createFileSystemWatcher,
+		int bufferSize,
 		ILogger logger
 	)
 	{
+		_bufferSize = bufferSize;
 		_rootFolderPath = rootFolderPath;
 		_pathComparison = pathComparison;
 		_queueChange = queueChange;
@@ -164,9 +168,9 @@ internal sealed class FileSystemWatcherSet
 			watcher.NotifyFilter =
 				NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.CreationTime | NotifyFilters.DirectoryName | NotifyFilters.Size;
 
-			// 64 KiB gives the internal change buffer headroom for bursty writes on large folders; the watcher reports
+			// A larger buffer gives the internal change buffer headroom for bursty writes on large folders; the watcher reports
 			// a buffer overflow through its Error event, which is handled as a watcher failure.
-			watcher.InternalBufferSize = 64 * 1024;
+			watcher.InternalBufferSize = _bufferSize;
 
 			watcher.Created += (_, e) => QueueMatching(scope, e.FullPath, FileChangeKind.Created);
 			watcher.Changed += (_, e) => QueueMatching(scope, e.FullPath, FileChangeKind.Changed);

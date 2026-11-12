@@ -108,9 +108,21 @@ Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.WatchSpecificati
 Nickelony.Toolkit.FileWatching.FileWatcher
 Nickelony.Toolkit.FileWatching.FileWatcher.Dispose() -> void
 Nickelony.Toolkit.FileWatching.FileWatcher.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Nickelony.Toolkit.FileWatching.FileWatcher.FileWatcher(string! rootFolderPath, System.Func<Nickelony.Toolkit.FileWatching.FileChangeBatch!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! dispatchAsync, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! watchSpecifications, System.Action<Nickelony.Toolkit.FileWatching.FileWatcher!, System.Exception?>? onWatcherFailed = null, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy? pathComparison = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.Toolkit.FileWatching.FileWatcher.FileWatcher(string! rootFolderPath, System.Func<Nickelony.Toolkit.FileWatching.FileChangeBatch!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! dispatchAsync, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! watchSpecifications, System.Action<Nickelony.Toolkit.FileWatching.FileWatcher!, System.Exception?>? onWatcherFailed = null, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy? pathComparison = null, Microsoft.Extensions.Logging.ILogger? logger = null, Nickelony.Toolkit.FileWatching.FileWatcherOptions? options = null) -> void
 Nickelony.Toolkit.FileWatching.FileWatcher.Start() -> Nickelony.Toolkit.FileWatching.FileWatcherStartResult
 Nickelony.Toolkit.FileWatching.FileWatcherFactory
+Nickelony.Toolkit.FileWatching.FileWatcherOptions
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.<Clone>$() -> Nickelony.Toolkit.FileWatching.FileWatcherOptions!
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.BufferSize.get -> int
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.BufferSize.init -> void
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.DispatchDebounce.get -> System.TimeSpan
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.DispatchDebounce.init -> void
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.Equals(Nickelony.Toolkit.FileWatching.FileWatcherOptions? other) -> bool
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.FileWatcherOptions() -> void
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.MaxDispatchAttempts.get -> int
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.MaxDispatchAttempts.init -> void
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.MaxDispatchDelay.get -> System.TimeSpan
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.MaxDispatchDelay.init -> void
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.AlreadyRunning = 2 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.Disposed = 3 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
@@ -148,6 +160,9 @@ override Nickelony.Toolkit.FileWatching.FileWatchSpecification.GetHashCode() -> 
 override Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.Equals(object? obj) -> bool
 override Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.GetHashCode() -> int
 override Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.ToString() -> string!
+override Nickelony.Toolkit.FileWatching.FileWatcherOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.FileWatching.FileWatcherOptions.GetHashCode() -> int
+override Nickelony.Toolkit.FileWatching.FileWatcherOptions.ToString() -> string!
 override Nickelony.Toolkit.FileWatching.FileWatcherStartResult.GetHashCode() -> int
 static Nickelony.Toolkit.FileWatching.FileChange.operator !=(Nickelony.Toolkit.FileWatching.FileChange left, Nickelony.Toolkit.FileWatching.FileChange right) -> bool
 static Nickelony.Toolkit.FileWatching.FileChange.operator ==(Nickelony.Toolkit.FileWatching.FileChange left, Nickelony.Toolkit.FileWatching.FileChange right) -> bool
@@ -161,6 +176,9 @@ static Nickelony.Toolkit.FileWatching.FileWatchSpecification.operator !=(Nickelo
 static Nickelony.Toolkit.FileWatching.FileWatchSpecification.operator ==(Nickelony.Toolkit.FileWatching.FileWatchSpecification left, Nickelony.Toolkit.FileWatching.FileWatchSpecification right) -> bool
 static Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.operator !=(Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification? left, Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification? right) -> bool
 static Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.operator ==(Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification? left, Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification? right) -> bool
+static Nickelony.Toolkit.FileWatching.FileWatcherOptions.Default.get -> Nickelony.Toolkit.FileWatching.FileWatcherOptions!
+static Nickelony.Toolkit.FileWatching.FileWatcherOptions.operator !=(Nickelony.Toolkit.FileWatching.FileWatcherOptions? left, Nickelony.Toolkit.FileWatching.FileWatcherOptions? right) -> bool
+static Nickelony.Toolkit.FileWatching.FileWatcherOptions.operator ==(Nickelony.Toolkit.FileWatching.FileWatcherOptions? left, Nickelony.Toolkit.FileWatching.FileWatcherOptions? right) -> bool
 static Nickelony.Toolkit.FileWatching.FileWatcherStartResult.operator !=(Nickelony.Toolkit.FileWatching.FileWatcherStartResult left, Nickelony.Toolkit.FileWatching.FileWatcherStartResult right) -> bool
 static Nickelony.Toolkit.FileWatching.FileWatcherStartResult.operator ==(Nickelony.Toolkit.FileWatching.FileWatcherStartResult left, Nickelony.Toolkit.FileWatching.FileWatcherStartResult right) -> bool
 virtual Nickelony.Toolkit.FileWatching.FileSnapshotTrackerFactory.Invoke(string! rootFolderPath, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! watchSpecifications) -> Nickelony.Toolkit.FileWatching.IFileSnapshotTracker!
