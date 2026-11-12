@@ -83,13 +83,13 @@ Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPairKind.Quote = 1 -> Nickelony.
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPlanner
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.AutoClosingRequest() -> void
-Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.AutoClosingRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, int CaretOffset, string! InputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! Options, bool IsWrappingSelection = false, System.Func<int, bool>? IsTrackedClosingText = null, System.Func<int, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingScopeKinds>? GetScopeAt = null) -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.AutoClosingRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, int CaretOffset, string! InputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! Options, bool IsWrappingSelection = false, System.Func<int, bool>? IsTrackedClosingText = null, System.Func<int, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingScopeKinds>? ScopeAtOffset = null) -> void
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.CaretOffset.get -> int
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.CaretOffset.init -> void
-Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out int CaretOffset, out string! InputText, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! Options, out bool IsWrappingSelection, out System.Func<int, bool>? IsTrackedClosingText, out System.Func<int, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingScopeKinds>? GetScopeAt) -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out int CaretOffset, out string! InputText, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! Options, out bool IsWrappingSelection, out System.Func<int, bool>? IsTrackedClosingText, out System.Func<int, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingScopeKinds>? ScopeAtOffset) -> void
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Equals(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest other) -> bool
-Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.GetScopeAt.get -> System.Func<int, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingScopeKinds>?
-Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.GetScopeAt.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.ScopeAtOffset.get -> System.Func<int, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingScopeKinds>?
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.ScopeAtOffset.init -> void
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.InputText.get -> string!
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.InputText.init -> void
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.IsTrackedClosingText.get -> System.Func<int, bool>?

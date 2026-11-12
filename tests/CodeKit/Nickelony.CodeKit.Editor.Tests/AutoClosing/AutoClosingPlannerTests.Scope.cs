@@ -17,7 +17,7 @@ public sealed class AutoClosingPlannerScopeTests
 		var probe = new AutoClosingScopeProbe(snapshot, s_syntax);
 
 		return AutoClosingPlanner.TryPlanAction(
-			new AutoClosingRequest(snapshot, CaretOffset: caret, InputText: input, options) { GetScopeAt = classify ? probe.GetScopeAt : null },
+			new AutoClosingRequest(snapshot, CaretOffset: caret, InputText: input, options) { ScopeAtOffset = classify ? probe.GetScopeAt : null },
 			out _
 		);
 	}

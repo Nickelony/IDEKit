@@ -139,7 +139,7 @@ public sealed record AutoClosingOptions
 	/// all text as code.
 	/// </summary>
 	/// <remarks>
-	/// An editor service passes the classification to the resolver as <see cref="AutoClosingRequest.GetScopeAt"/>, so the pairs
+	/// An editor service passes the classification to the resolver as <see cref="AutoClosingRequest.ScopeAtOffset"/>, so the pairs
 	/// that name a kind in <see cref="AutoClosingPair.NotIn"/> stay out of it. <see cref="AutoClosingScopeProbe"/> answers from a comment syntax;
 	/// a host with a tokenizer answers from its tokens. Record equality compares the delegate by reference.
 	/// </remarks>

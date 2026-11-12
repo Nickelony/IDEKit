@@ -133,7 +133,7 @@ policy: no policy interface replaces them until a second host needs rules the fl
   `TryPlanPairDeletion` removes a pair, only when the request's `IsTrackedClosingText` callback reports the
   text at the caret as inserted by the binding. A caller that resolves without that callback gets neither, so it
   selects `Always` or `Never` explicitly.
-- **A host that knows its scopes keeps a pair out of strings and comments.** `AutoClosingRequest.GetScopeAt`
+- **A host that knows its scopes keeps a pair out of strings and comments.** `AutoClosingRequest.ScopeAtOffset`
   classifies the insertion point at an offset as `StringLiteral`, `Comment` or plain code (`None`), and a pair whose
   `NotIn` names that kind inserts no closing text there; a skip over a typed closing text and the wrap of a
   selection ignore the scope. The editor services take the same classification as `AutoClosingOptions.GetScopeAt`,

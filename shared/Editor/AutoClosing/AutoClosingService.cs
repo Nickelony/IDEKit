@@ -73,7 +73,7 @@ public sealed class AutoClosingService : IAutoClosingService
 			new AutoClosingRequest(snapshot, caretOffset, inputText, options)
 			{
 				IsTrackedClosingText = _tracking.GetResolverCallback(document),
-				GetScopeAt = BindScope(options, snapshot),
+				ScopeAtOffset = BindScope(options, snapshot),
 			},
 
 			out action
@@ -118,7 +118,7 @@ public sealed class AutoClosingService : IAutoClosingService
 				{
 					IsWrappingSelection = wrappingSelection,
 					IsTrackedClosingText = _tracking.GetResolverCallback(document),
-					GetScopeAt = BindScope(options, snapshot),
+					ScopeAtOffset = BindScope(options, snapshot),
 				},
 
 				out AutoClosingAction action
