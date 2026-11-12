@@ -92,7 +92,7 @@ public sealed class CommentContinuationPlannerTests
 
 		EnterAction action = policy.GetEnterAction(new IndentationRequest(PreviousLineText: "// then", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true));
 
-		Assert.AreEqual(new EnterAction(EnterActionKind.None, "// "), action);
+		Assert.AreEqual(EnterAction.None with { AppendText = "// " }, action);
 	}
 
 	[TestMethod]
@@ -126,7 +126,7 @@ public sealed class CommentContinuationPlannerTests
 			}
 		);
 
-		Assert.AreEqual(new EnterAction(EnterActionKind.None, "* "), action);
+		Assert.AreEqual(EnterAction.None with { AppendText = "* " }, action);
 	}
 
 	[TestMethod]

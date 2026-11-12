@@ -37,7 +37,7 @@ public sealed class CommentContinuationPolicy : IIndentationPolicy
 			&& CommentContinuationPlanner.TryPlan(previousLineText: request.PreviousLineText, syntax: _syntax, snapshot: request.Snapshot, previousLineOffset: request.PreviousLineOffset, out string? continuation)
 		)
 		{
-			return new EnterAction(EnterActionKind.None, continuation);
+			return new EnterAction { Kind = EnterActionKind.None, AppendText = continuation };
 		}
 
 		return _inner.GetEnterAction(in request);

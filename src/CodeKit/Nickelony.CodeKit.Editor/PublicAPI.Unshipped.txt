@@ -412,9 +412,7 @@ Nickelony.CodeKit.Editor.Highlighting.RuleSetCache<TRuleSet>.Value.get -> TRuleS
 Nickelony.CodeKit.Editor.Indentation.EnterAction
 Nickelony.CodeKit.Editor.Indentation.EnterAction.AppendText.get -> string?
 Nickelony.CodeKit.Editor.Indentation.EnterAction.AppendText.init -> void
-Nickelony.CodeKit.Editor.Indentation.EnterAction.Deconstruct(out Nickelony.CodeKit.Editor.Indentation.EnterActionKind Kind, out string? AppendText) -> void
 Nickelony.CodeKit.Editor.Indentation.EnterAction.EnterAction() -> void
-Nickelony.CodeKit.Editor.Indentation.EnterAction.EnterAction(Nickelony.CodeKit.Editor.Indentation.EnterActionKind Kind, string? AppendText = null) -> void
 Nickelony.CodeKit.Editor.Indentation.EnterAction.Equals(Nickelony.CodeKit.Editor.Indentation.EnterAction other) -> bool
 Nickelony.CodeKit.Editor.Indentation.EnterAction.Kind.get -> Nickelony.CodeKit.Editor.Indentation.EnterActionKind
 Nickelony.CodeKit.Editor.Indentation.EnterAction.Kind.init -> void

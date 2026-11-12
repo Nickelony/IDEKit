@@ -14,12 +14,21 @@ public sealed class EnterActionTests
 	}
 
 	[TestMethod]
+	public void AWithExpression_SetsTheTextAndKeepsTheKindOfThePreset()
+	{
+		EnterAction action = EnterAction.IndentOutdent with { AppendText = "// " };
+
+		Assert.AreEqual(EnterActionKind.IndentOutdent, action.Kind);
+		Assert.AreEqual("// ", action.AppendText);
+	}
+
+	[TestMethod]
 	public void Factories_CarryTheirKindAndNoText()
 	{
-		Assert.AreEqual(new EnterAction(EnterActionKind.Indent), EnterAction.Indent);
-		Assert.AreEqual(new EnterAction(EnterActionKind.Outdent), EnterAction.Outdent);
-		Assert.AreEqual(new EnterAction(EnterActionKind.IndentOutdent), EnterAction.IndentOutdent);
-		Assert.AreEqual(new EnterAction(EnterActionKind.Keep), EnterAction.Keep);
+		Assert.AreEqual(new EnterAction { Kind = EnterActionKind.Indent }, EnterAction.Indent);
+		Assert.AreEqual(new EnterAction { Kind = EnterActionKind.Outdent }, EnterAction.Outdent);
+		Assert.AreEqual(new EnterAction { Kind = EnterActionKind.IndentOutdent }, EnterAction.IndentOutdent);
+		Assert.AreEqual(new EnterAction { Kind = EnterActionKind.Keep }, EnterAction.Keep);
 	}
 
 	[TestMethod]

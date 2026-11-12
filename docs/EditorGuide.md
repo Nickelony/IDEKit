@@ -228,7 +228,8 @@ indentation, as the [editor conventions](#editor-conventions) state.
   `IndentationRequest.UseSmartIndent` set to `false`, a policy returns `EnterAction.None` instead of applying
   language rules.
 - **`AppendText` and `IndentOutdent` apply only to a line that a line break created.** `AppendText` goes
-  after the indentation of the new line, and `IndentOutdent` moves the text after the caret to a further line at
+  after the indentation of the new line, and a policy sets it on a preset, as in
+  `EnterAction.None with { AppendText = " * " }`. `IndentOutdent` moves the text after the caret to a further line at
   the indentation of the line above, as between `{` and `}`. A range that is re-indented applies the
   indentation alone, and `IndentOutdent` counts as `None` there, because the text of the line ends up on the
   outdented line. `IndentationOperations.ApplyEnterIndent` computes the indentation of the new line.
