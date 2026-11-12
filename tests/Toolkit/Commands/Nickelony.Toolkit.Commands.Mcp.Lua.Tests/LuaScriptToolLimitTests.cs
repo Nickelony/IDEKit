@@ -183,12 +183,12 @@ public sealed class LuaScriptToolLimitTests
 	public async Task AScriptThatBuildsALargeTableAndIsWithinTheBound_Completes()
 	{
 		(CallToolResult result, _) = await RunAsync(
-			"local t = {} for i = 1, 100000 do t[i] = i * 2 end local sum = 0 for i = 1, #t do sum = sum + t[i] end return sum",
+			"local t = {} for i = 1, 3000000 do t[i] = i * 2 end local sum = 0 for i = 1, #t do sum = sum + t[i] end return sum",
 			[Query("a", 1)]
 		);
 
 		Assert.AreNotEqual(true, result.IsError, TextOf(result));
-		Assert.AreEqual("10000100000", TextOf(result));
+		Assert.AreEqual("9000003000000", TextOf(result));
 	}
 
 	[TestMethod]
@@ -221,6 +221,21 @@ public sealed class LuaScriptToolLimitTests
 		Assert.StartsWith("Failed:", TextOf(result));
 		Assert.Contains("longer than", TextOf(result));
 		Assert.IsLessThan(10_000, watch.ElapsedMilliseconds, "the matcher must check the token while it backtracks");
+	}
+
+	[TestMethod]
+	[DataRow("string.rep('', 1000000000)")]
+	[DataRow("string.rep('', 1000000000, '')")]
+	[DataRow("(''):rep(1000000000)")]
+	[DataRow("string.rep('', 1e15, '')")]
+	public async Task StringRep_OfNothing_AnswersAtOnceWhateverTheCount(string call)
+	{
+		var watch = Stopwatch.StartNew();
+
+		(CallToolResult result, _) = await RunAsync($"return #{call}", [Query("a", 1)], new LuaScriptToolOptions { Timeout = TimeSpan.FromSeconds(20.0) });
+
+		Assert.AreNotEqual(true, result.IsError, TextOf(result));
+		Assert.IsLessThan(5_000, watch.ElapsedMilliseconds, "a count of a billion over an empty string must not loop a billion times");
 	}
 
 	[TestMethod]

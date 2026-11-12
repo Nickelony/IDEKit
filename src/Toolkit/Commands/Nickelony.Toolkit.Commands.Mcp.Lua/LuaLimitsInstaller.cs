@@ -59,6 +59,10 @@ internal static class LuaLimitsInstaller
 			double copies = Math.Floor(count);
 			double separatorLength = arguments.Length >= 3 && arguments[2].Type != LuaValueType.Nil ? TextLength(arguments[2]) ?? 0 : 0;
 
+			// Nothing repeated is nothing, whatever the count, and the library function would still loop that many times.
+			if (length == 0 && separatorLength == 0)
+				return context.Return(new LuaValue(string.Empty));
+
 			if (copies * length + (copies - 1) * separatorLength > maxCharacters)
 				throw Raise(state, $"The string that string.rep would build is longer than {maxCharacters} characters.");
 		}

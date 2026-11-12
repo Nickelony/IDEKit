@@ -7,11 +7,12 @@ namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 /// <para>
 /// The interpreter calls a count hook every few instructions. The watcher reads the allocation of the executing thread there, which is cheap,
 /// and reads the size of the managed heap only after a few megabytes of allocation. A heap above the bound is collected once, and the script ends
-/// when it still lies above the bound, so garbage is not mistaken for growth.
+/// when it still lies above the bound, so garbage, such as the arrays that a growing table leaves behind, is not mistaken for growth.
 /// </para>
 /// <para>
-/// A single instruction can allocate without a bound, such as a concatenation that doubles a string, so a hook interval that allocates a quarter
-/// of the bound ends the script without the collection.
+/// The bound is checked between instructions, so one instruction can pass it by what it allocates: a concatenation that doubles a string
+/// takes the heap to twice the string before the next check, and a few doublings can come between two checks. The heap therefore passes the bound
+/// by a small factor at most before the script ends.
 /// </para>
 /// </remarks>
 internal sealed class LuaMemoryWatcher
@@ -22,6 +23,7 @@ internal sealed class LuaMemoryWatcher
 	private const long HeapProbeStepBytes = 8L * 1024 * 1024;
 
 	private readonly long _maxBytes;
+	private readonly long _probeStepBytes;
 	private readonly long _baselineBytes = GC.GetTotalMemory(forceFullCollection: false);
 
 	private readonly CancellationTokenSource _run;
@@ -34,6 +36,7 @@ internal sealed class LuaMemoryWatcher
 	private LuaMemoryWatcher(long maxBytes, CancellationTokenSource run)
 	{
 		_maxBytes = maxBytes;
+		_probeStepBytes = Math.Min(HeapProbeStepBytes, Math.Max(1, maxBytes / 16));
 		_run = run;
 	}
 
@@ -71,7 +74,7 @@ internal sealed class LuaMemoryWatcher
 		_allocatedBytes = allocated;
 		_bytesSinceProbe += interval;
 
-		if (interval > _maxBytes / 4 || (_bytesSinceProbe >= HeapProbeStepBytes && IsHeapOverBound()))
+		if (_bytesSinceProbe >= _probeStepBytes && IsHeapOverBound())
 		{
 			IsTripped = true;
 			_run.Cancel();
