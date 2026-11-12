@@ -54,6 +54,23 @@ public sealed class DynamicRegistrationPayloadTests
 	}
 
 	[TestMethod]
+	[DataRow("\"7\"")]
+	[DataRow("null")]
+	[DataRow("true")]
+	[DataRow("{ }")]
+	public void FileSystemWatcherPayload_WithAKindThatIsNoNumber_CountsAsEveryKindAndKeepsTheNextWatcher(string kind)
+	{
+		DidChangeWatchedFilesRegistrationPayload options = WireJsonTestHelpers.Deserialize<DidChangeWatchedFilesRegistrationPayload>(
+			"{ \"watchers\": [ { \"globPattern\": \"**/*.lua\", \"kind\": " + kind + " }, { \"globPattern\": \"**/*.md\" } ] }"
+		);
+
+		IReadOnlyList<FileSystemWatcherPayload> watchers = options.Watchers!;
+
+		Assert.HasCount(2, watchers);
+		Assert.AreEqual(WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete, watchers[0].Kind);
+	}
+
+	[TestMethod]
 	public void FileSystemWatcherPayload_WritesTheFormItRead()
 	{
 		string plain = JsonSerializer.Serialize(new FileSystemWatcherPayload("**/*.cs", BaseUri: null, WatchKinds.Change));

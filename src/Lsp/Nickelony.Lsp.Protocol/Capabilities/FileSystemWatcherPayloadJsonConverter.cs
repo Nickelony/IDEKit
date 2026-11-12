@@ -18,9 +18,12 @@ internal sealed class FileSystemWatcherPayloadJsonConverter : JsonConverter<File
 		using var document = JsonDocument.ParseValue(ref reader);
 		JsonElement root = document.RootElement;
 
-		WatchKinds kind = JsonElementReader.TryGetProperty(root, "kind", out JsonElement kindElement) && kindElement.TryGetInt32(out int kindValue)
-			? (WatchKinds)kindValue
-			: AllKinds;
+		WatchKinds kind =
+			JsonElementReader.TryGetProperty(root, "kind", out JsonElement kindElement)
+			&& kindElement.ValueKind == JsonValueKind.Number
+			&& kindElement.TryGetInt32(out int kindValue)
+				? (WatchKinds)kindValue
+				: AllKinds;
 
 		if (!JsonElementReader.TryGetProperty(root, "globPattern", out JsonElement glob))
 			return new(string.Empty, BaseUri: null, kind);
