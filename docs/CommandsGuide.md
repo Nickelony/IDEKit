@@ -728,11 +728,17 @@ runner holds no queue, so a key press or a menu click during an agent's action s
 
 ### Stop the bridge
 
-Disposing the `CommandMcpServer` stops accepting agents, ends the sessions, cancels the token of every command that an
-agent started, and waits for the accept loop and then for the sessions. `CommandMcpServerOptions.ShutdownGrace` bounds
-each of the two waits: five seconds by default, and from a tick to one day. A host that must exit quickly shortens it, and a
-host whose commands cancel slowly lengthens it. A handler that ignores its token keeps running after the wait, the
-bridge does not reach it, and the logger of `Start` records a warning that a session was still running a command.
+Disposing the `CommandMcpServer` stops accepting agents, ends the sessions, cancels the token of every command
+that an agent started, and waits for the accept loop and the sessions. `CommandMcpServerOptions.ShutdownGrace`
+bounds the whole wait: five seconds by default, and from a tick to one day. A host that must exit quickly
+shortens it, and a host whose commands cancel slowly lengthens it. A handler that ignores its token keeps
+running after the wait, the bridge does not reach it, and the logger of `Start` records a warning that a
+session was still running a command.
+
+A session runs until its pipe is closed, its `AgentDisconnected` handler returned and it logged its last line.
+A disposal that finishes within the grace therefore leaves no session running, starts none and logs nothing
+afterwards, and a handler of `AgentDisconnected` must not wait for the disposal of its server, because the
+disposal waits for the handler.
 
 ### Ask the person first
 

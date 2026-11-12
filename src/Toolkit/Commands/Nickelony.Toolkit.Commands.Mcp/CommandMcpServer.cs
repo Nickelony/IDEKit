@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.IO.Pipes;
 using Nickelony.Toolkit.UserPipes;
 
@@ -30,10 +29,14 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 	// Each pipe instance holds a slot, the one that listens and each one that serves an agent, so the instances never pass MaxInstances.
 	private readonly SemaphoreSlim _slots = new(UserPipe.MaxInstances, UserPipe.MaxInstances);
-	private readonly ConcurrentDictionary<long, Session> _sessions = new();
+
+	// A session stays in the dictionary until its last line has run, and the gate closes when the disposal lists the sessions, so the list is complete.
+	private readonly object _sessionsGate = new();
+	private readonly Dictionary<long, Session> _sessions = [];
 
 	private Task _acceptLoop = Task.CompletedTask;
 	private long _lastSessionId;
+	private bool _sessionsClosed;
 	private int _isDisposed;
 
 	private CommandMcpServer(
@@ -138,7 +141,8 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// <summary>Raised after the session of an agent ended, whether the agent left or the server stopped it.</summary>
 	/// <remarks>
 	/// The event runs on the thread-pool thread that served the session, after its pipe is closed, and is raised
-	/// once for each <see cref="AgentConnected"/>. A server that is disposed raises it for the sessions it ends. A handler that throws is logged.
+	/// once for each <see cref="AgentConnected"/>. A server that is disposed raises it for the sessions it ends, and <see cref="DisposeAsync"/> waits
+	/// for the handler, so a handler must not wait for the disposal of its server. A handler that throws is logged.
 	/// </remarks>
 	public event EventHandler<AgentDisconnectedEventArgs>? AgentDisconnected;
 
@@ -151,11 +155,13 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	public event EventHandler<AcceptLoopStoppedEventArgs>? AcceptLoopStopped;
 
 	/// <summary>
-	/// Stops accepting agents, ends the sessions that are open and waits for the accept loop, and then for the sessions,
-	/// each up to <see cref="CommandMcpServerOptions.ShutdownGrace"/>, so the stop takes up to twice that.
+	/// Stops accepting agents, ends the sessions that are open and waits for the accept loop and the sessions,
+	/// up to <see cref="CommandMcpServerOptions.ShutdownGrace"/> in all.
 	/// </summary>
 	/// <remarks>
-	/// A command whose handler ignores its token keeps running after the wait, and the bridge does not reach it. Disposing again does nothing.
+	/// A session counts as running until its pipe is closed, its <see cref="AgentDisconnected"/> handler returned and it logged its last line,
+	/// so when this method returns within the grace, no session runs, none can start and nothing is logged afterwards. A command whose handler
+	/// ignores its token keeps running after the wait, and the bridge does not reach it. Disposing again does nothing.
 	/// </remarks>
 	public async ValueTask DisposeAsync()
 	{
@@ -164,15 +170,19 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 		await _lifetime.CancelAsync().ConfigureAwait(false);
 
-		// The loop ends on the canceled token. A session that it starts while it is still ending runs on the same token and ends at once, so the
-		// snapshot below holds every session that can outlast the wait.
-		await Task.WhenAny(_acceptLoop, Task.Delay(_options.ShutdownGrace)).ConfigureAwait(false);
+		Session[] sessions;
 
-		foreach (Session session in _sessions.Values)
+		// A connection that the loop accepts from here on starts no session, so the list below holds every session that can outlast the wait.
+		lock (_sessionsGate)
+		{
+			_sessionsClosed = true;
+			sessions = [.. _sessions.Values];
+		}
+
+		foreach (Session session in sessions)
 			session.Pipe.Dispose();
 
-		Task[] running = [_acceptLoop, .. _sessions.Values.Select(session => session.Task)];
-		var finished = Task.WhenAll(running);
+		var finished = Task.WhenAll([_acceptLoop, .. sessions.Select(session => session.Task)]);
 
 		if (await Task.WhenAny(finished, Task.Delay(_options.ShutdownGrace)).ConfigureAwait(false) != finished)
 		{
@@ -221,11 +231,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		{
 			while (true)
 			{
-				if (await WaitForAgentAsync(current, _lifetimeToken).ConfigureAwait(false))
-				{
-					StartSession(current);
-				}
-				else
+				if (!await WaitForAgentAsync(current, _lifetimeToken).ConfigureAwait(false) || !TryStartSession(current))
 				{
 					await current.DisposeAsync().ConfigureAwait(false);
 					_slots.Release();
@@ -295,21 +301,22 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		}
 	}
 
-	private void StartSession(NamedPipeServerStream pipe)
+	/// <summary>Starts the session of an agent that connected, unless the disposal listed the sessions already.</summary>
+	/// <returns><see langword="true"/> when the session runs and owns <paramref name="pipe"/>; otherwise, <see langword="false"/>.</returns>
+	internal bool TryStartSession(NamedPipeServerStream pipe)
 	{
-		long id = Interlocked.Increment(ref _lastSessionId);
-
-		// The session starts only after the publish below, so its finally block cannot remove an entry that is not there yet.
-		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-		var task = Task.Run(async () =>
+		lock (_sessionsGate)
 		{
-			await started.Task.ConfigureAwait(false);
-			await RunSessionAsync(id, pipe).ConfigureAwait(false);
-		});
+			if (_sessionsClosed)
+				return false;
 
-		_sessions[id] = new Session(pipe, task);
-		started.SetResult();
+			long id = Interlocked.Increment(ref _lastSessionId);
+
+			// The session removes itself under the same lock, so it cannot do that before the dictionary holds it.
+			_sessions[id] = new Session(pipe, Task.Run(() => RunSessionAsync(id, pipe)));
+
+			return true;
+		}
 	}
 
 	private async Task RunSessionAsync(long id, NamedPipeServerStream pipe)
@@ -333,11 +340,18 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		}
 		finally
 		{
-			await pipe.DisposeAsync().ConfigureAwait(false);
-			_sessions.TryRemove(id, out _);
-			_slots.Release();
-			_logger.LogInformation("An agent disconnected from the agent bridge '{Name}'.", _name);
-			Raise(AgentDisconnected, new AgentDisconnectedEventArgs(id));
+			try
+			{
+				await pipe.DisposeAsync().ConfigureAwait(false);
+				_slots.Release();
+				_logger.LogInformation("An agent disconnected from the agent bridge '{Name}'.", _name);
+				Raise(AgentDisconnected, new AgentDisconnectedEventArgs(id));
+			}
+			finally
+			{
+				lock (_sessionsGate)
+					_ = _sessions.Remove(id);
+			}
 		}
 	}
 

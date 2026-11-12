@@ -283,6 +283,123 @@ public sealed class CommandMcpServerLifetimeTests
 	}
 
 	[TestMethod]
+	public async Task DisposeAsync_WhileASessionStillLogsItsDisconnect_WaitsForTheLogBeforeItReturns()
+	{
+		var logger = new GatedDisconnectLogger();
+
+		string name = McpTestHost.UniqueName();
+		CommandMcpServer server = StartServer(name, new RecordingMcpCommands(), logger);
+
+		var connected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		server.AgentConnected += (_, _) => connected.TrySetResult();
+
+		NamedPipeClientStream pipe = McpTestHost.ConnectPipe(name);
+		await pipe.ConnectAsync(5000);
+
+		await connected.Task.WaitAsync(s_timeout);
+
+		// The agent leaves, so the session ends by itself and stops inside the log call of its disconnect.
+		await pipe.DisposeAsync();
+		await logger.Reached.Task.WaitAsync(s_timeout);
+
+		try
+		{
+			Task disposing = server.DisposeAsync().AsTask();
+
+			Assert.AreNotSame(
+				disposing,
+				await Task.WhenAny(disposing, Task.Delay(TestPolling.AbsenceWindow)),
+				"DisposeAsync returned while a session was still logging."
+			);
+
+			logger.Release();
+			await disposing.WaitAsync(s_timeout);
+
+			Assert.IsTrue(logger.Disconnects.Any(), "The session logged its disconnect before DisposeAsync returned.");
+		}
+		finally
+		{
+			logger.Release();
+		}
+	}
+
+	[TestMethod]
+	public async Task DisposeAsync_WhileAHandlerOfAgentDisconnectedRuns_WaitsForTheHandlerBeforeItReturns()
+	{
+		string name = McpTestHost.UniqueName();
+		CommandMcpServer server = StartServer(name, new RecordingMcpCommands());
+
+		var connected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var inHandler = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		int handlerReturned = 0;
+
+		server.AgentConnected += (_, _) => connected.TrySetResult();
+
+		server.AgentDisconnected += (_, _) =>
+		{
+			inHandler.TrySetResult();
+			release.Task.Wait();
+			Volatile.Write(ref handlerReturned, 1);
+		};
+
+		NamedPipeClientStream pipe = McpTestHost.ConnectPipe(name);
+		await pipe.ConnectAsync(5000);
+
+		await connected.Task.WaitAsync(s_timeout);
+
+		await pipe.DisposeAsync();
+		await inHandler.Task.WaitAsync(s_timeout);
+
+		try
+		{
+			Task disposing = server.DisposeAsync().AsTask();
+
+			Assert.AreNotSame(
+				disposing,
+				await Task.WhenAny(disposing, Task.Delay(TestPolling.AbsenceWindow)),
+				"DisposeAsync returned while a handler of AgentDisconnected was still running."
+			);
+
+			release.TrySetResult();
+			await disposing.WaitAsync(s_timeout);
+
+			Assert.AreEqual(1, Volatile.Read(ref handlerReturned), "The handler returned before DisposeAsync did.");
+		}
+		finally
+		{
+			release.TrySetResult();
+		}
+	}
+
+	[TestMethod]
+	public async Task TryStartSession_AfterTheDisposalListedTheSessions_StartsNoSession()
+	{
+		using var logger = new RecordingLogger();
+
+		string name = McpTestHost.UniqueName();
+		CommandMcpServer server = StartServer(name, new RecordingMcpCommands(), logger);
+
+		int connectedEvents = 0;
+		server.AgentConnected += (_, _) => Interlocked.Increment(ref connectedEvents);
+
+		await server.DisposeAsync();
+
+		int entriesAtReturn = logger.Entries.Count;
+
+		// The accept loop had accepted this connection just before it saw the canceled token.
+		await using NamedPipeServerStream late = UserPipe.CreateServer(CommandMcpPipe.PipeName(McpTestHost.UniqueName()), isFirstInstance: true);
+
+		Assert.IsFalse(server.TryStartSession(late));
+
+		await Task.Delay(TestPolling.AbsenceWindow);
+
+		Assert.AreEqual(0, Volatile.Read(ref connectedEvents));
+		Assert.HasCount(entriesAtReturn, logger.Entries);
+	}
+
+	[TestMethod]
 	public async Task DisposeAsync_CalledTwice_DoesNothingTheSecondTime()
 	{
 		CommandMcpServer server = StartServer(McpTestHost.UniqueName(), new RecordingMcpCommands());
@@ -461,6 +578,49 @@ public sealed class CommandMcpServerLifetimeTests
 
 		Assert.IsTrue(logger.Messages.Any(message => message.Contains("is listening", StringComparison.Ordinal)));
 		Assert.IsTrue(logger.Messages.Any(message => message.Contains("An agent connected", StringComparison.Ordinal)));
+	}
+
+	/// <summary>Holds the log call that reports a disconnect until the test releases it, as a session thread that the scheduler pauses at that point.</summary>
+	private sealed class GatedDisconnectLogger : ILogger
+	{
+		private readonly TaskCompletionSource _release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		private readonly List<string> _disconnects = [];
+
+		public TaskCompletionSource Reached { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		/// <summary>The disconnect messages whose log call returned.</summary>
+		public IReadOnlyList<string> Disconnects
+		{
+			get
+			{
+				lock (_disconnects)
+					return [.. _disconnects];
+			}
+		}
+
+		public void Release() => _release.TrySetResult();
+
+		public IDisposable? BeginScope<TState>(TState state)
+			where TState : notnull
+		{
+			return null;
+		}
+
+		public bool IsEnabled(LogLevel logLevel) => true;
+
+		public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+		{
+			string message = formatter(state, exception);
+
+			if (!message.Contains("disconnected", StringComparison.Ordinal))
+				return;
+
+			Reached.TrySetResult();
+			_release.Task.Wait();
+
+			lock (_disconnects)
+				_disconnects.Add(message);
+		}
 	}
 
 	private static CommandMcpServer StartServer(string name, RecordingMcpCommands commands, ILogger? logger = null)

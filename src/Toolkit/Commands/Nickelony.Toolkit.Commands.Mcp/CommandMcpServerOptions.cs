@@ -146,13 +146,12 @@ public sealed record CommandMcpServerOptions
 	}
 
 	/// <summary>
-	/// How long <see cref="CommandMcpServer.DisposeAsync"/> waits for the accept loop, and then for the sessions, before it gives up on a handler
+	/// How long <see cref="CommandMcpServer.DisposeAsync"/> waits for the accept loop and the sessions, in all, before it gives up on a handler
 	/// that is still running; defaults to five seconds.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero, negative or longer than one day.</exception>
 	/// <remarks>
-	/// Each of the two waits has the whole grace, so a stop that finds a stuck handler takes up to twice as long. A host that must exit
-	/// quickly shortens it, and a host whose commands cancel slowly lengthens it.
+	/// A host that must exit quickly shortens it, and a host whose commands cancel slowly lengthens it.
 	/// </remarks>
 	public TimeSpan ShutdownGrace
 	{
