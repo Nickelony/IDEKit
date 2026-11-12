@@ -443,6 +443,17 @@ binding surface and a sample.
 - [ ] **6.19 new** The drawn surfaces (the overview ruler and the minimap, the diff and review highlights, the
   squiggles, the indent guides, the bracket colors, the review blocks) take their brushes and pens from the same
   theme resources, so a host restyles every part of the look through one mechanism.
+- [ ] **6.20 new** Drag and drop for any control (owner decision of 2026-11-13; the first consumer is the
+  reorderable trigger list of Tomb Editor). The engine-free core moves out of the tree list into
+  `Nickelony.Toolkit.DragDrop`: a drag source and a drop target any element can be, a small typed drop request
+  and decision, the drop policy with a later answer, the hub that moves items between controls, auto-scroll,
+  copy and move by modifier, and payloads from other applications (files, text). `.Wpf` and `.Avalonia`
+  packages attach it by an attached property, with a built-in handler for the standard items controls
+  (reorder within, move or copy between, before, after and inside a tree node with auto-expand, multi-select,
+  the insertion line and the drag preview, their look from the theme resources of 6.15). The tree list keeps
+  its own control and moves onto the same core and hub, so a drag between a tree list and a list box works.
+  Design first: the design pass compares the feature list of gong-wpf-dragdrop with this one and checks what
+  Avalonia offers today, and the samples gain a reorderable list. Runs after 6.15.
 - [ ] **6.9** Phase gate and Opus review.
 
 ### Phase 7 - Agent support
