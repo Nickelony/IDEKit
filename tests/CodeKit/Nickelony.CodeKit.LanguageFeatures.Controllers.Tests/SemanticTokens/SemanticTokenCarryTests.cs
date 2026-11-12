@@ -93,9 +93,9 @@ public sealed class SemanticTokenCarryTests
 
 		// Each change addresses the text as the ones before it left it: the first removes "ph" inside "alpha", the second removes the
 		// two characters before "beta", and the third removes the last character of the text.
-		tracker.Record(offset: 2, removedLength: 2, insertedLength: 0);
-		tracker.Record(offset: 6, removedLength: 2, insertedLength: 0);
-		tracker.Record(offset: 25, removedLength: 1, insertedLength: 0);
+		tracker.Record(new TextChange(Offset: 2, RemovedLength: 2, InsertedLength: 0));
+		tracker.Record(new TextChange(Offset: 6, RemovedLength: 2, InsertedLength: 0));
+		tracker.Record(new TextChange(Offset: 25, RemovedLength: 1, InsertedLength: 0));
 
 		IReadOnlyList<SemanticToken> carried = Carry(tracker, version, textLength: 25);
 
@@ -112,7 +112,7 @@ public sealed class SemanticTokenCarryTests
 		long version = tracker.Version;
 
 		// Removing [12, 22) crosses the end of "beta" and the start of "gamma".
-		tracker.Record(offset: 12, removedLength: 10, insertedLength: 0);
+		tracker.Record(new TextChange(Offset: 12, RemovedLength: 10, InsertedLength: 0));
 
 		IReadOnlyList<SemanticToken> carried = Carry(tracker, version, textLength: 20);
 
@@ -125,7 +125,7 @@ public sealed class SemanticTokenCarryTests
 		var tracker = new ChangeTracker();
 		long version = tracker.Version;
 
-		tracker.Record(offset: 0, removedLength: 3, insertedLength: 0);
+		tracker.Record(new TextChange(Offset: 0, RemovedLength: 3, InsertedLength: 0));
 
 		// The text had 15 characters, so the token that reached to 20 ends at 15, and the removal moves it back by 3.
 		Assert.IsTrue(
@@ -142,7 +142,7 @@ public sealed class SemanticTokenCarryTests
 		long version = tracker.Version;
 
 		for (int index = 0; index < 4; index++)
-			tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
+			tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
 
 		Assert.IsFalse(SemanticTokenMapper.TryCarry(tokens: s_tokens, version, changes: tracker, textLength: 34, maxChanges: 3, out IReadOnlyList<SemanticToken> carried));
 		Assert.IsEmpty(carried);
@@ -155,8 +155,8 @@ public sealed class SemanticTokenCarryTests
 		var tracker = new ChangeTracker();
 		long version = tracker.Version;
 
-		tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
-		tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
+		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
+		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
 
 		Assert.IsFalse(SemanticTokenMapper.TryCarry(tokens: s_tokens, version: tracker.Version + 1, changes: tracker, textLength: 32, MaxChanges, carried: out _));
 
@@ -182,7 +182,7 @@ public sealed class SemanticTokenCarryTests
 		var tracker = new ChangeTracker();
 		long version = tracker.Version;
 
-		tracker.Record(offset: 0, removedLength: 0, insertedLength: 50);
+		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 50));
 
 		// The text now would be shorter than the insertion alone, so the version cannot be the one the tokens describe.
 		Assert.IsFalse(SemanticTokenMapper.TryCarry(tokens: s_tokens, version, changes: tracker, textLength: 10, MaxChanges, carried: out _));

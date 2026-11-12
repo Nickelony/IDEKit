@@ -26,20 +26,6 @@ public sealed class ChangeTracker
 	public long Version => _firstVersion + _changes.Count;
 
 	/// <summary>Records one change that replaced a range of the text.</summary>
-	/// <param name="offset">The offset of the replaced range in the text before the change.</param>
-	/// <param name="removedLength">The length of the replaced range.</param>
-	/// <param name="insertedLength">The length of the text that replaced it.</param>
-	/// <exception cref="ArgumentOutOfRangeException">An argument is negative.</exception>
-	public void Record(int offset, int removedLength, int insertedLength)
-	{
-		ArgumentOutOfRangeException.ThrowIfNegative(offset);
-		ArgumentOutOfRangeException.ThrowIfNegative(removedLength);
-		ArgumentOutOfRangeException.ThrowIfNegative(insertedLength);
-
-		_changes.Add(new TextChange(offset, removedLength, insertedLength));
-	}
-
-	/// <summary>Records one change that replaced a range of the text.</summary>
 	/// <param name="change">The change, whose offset addresses the text before it.</param>
 	/// <exception cref="ArgumentOutOfRangeException">A length or the offset of <paramref name="change"/> is negative.</exception>
 	/// <remarks>

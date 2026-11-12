@@ -19,7 +19,6 @@ Nickelony.CodeKit.Text.Editing.ChangeTracker
 Nickelony.CodeKit.Text.Editing.ChangeTracker.ChangeTracker() -> void
 Nickelony.CodeKit.Text.Editing.ChangeTracker.Discard(long version) -> void
 Nickelony.CodeKit.Text.Editing.ChangeTracker.Record(Nickelony.CodeKit.Text.Editing.TextChange change) -> void
-Nickelony.CodeKit.Text.Editing.ChangeTracker.Record(int offset, int removedLength, int insertedLength) -> void
 Nickelony.CodeKit.Text.Editing.ChangeTracker.Reset() -> void
 Nickelony.CodeKit.Text.Editing.ChangeTracker.TryGetChangesSince(long sinceVersion, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextChange>? changes) -> bool
 Nickelony.CodeKit.Text.Editing.ChangeTracker.TryMap(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, long sinceVersion, out Nickelony.CodeKit.Text.Editing.PreparedTextEdits? mapped) -> bool

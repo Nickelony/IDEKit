@@ -46,11 +46,11 @@ public sealed class TextChangeTests
 	{
 		var tracker = new ChangeTracker();
 
-		tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
+		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
 
 		long since = tracker.Version;
 
-		tracker.Record(offset: 4, removedLength: 2, insertedLength: 0);
+		tracker.Record(new TextChange(Offset: 4, RemovedLength: 2, InsertedLength: 0));
 		tracker.Record(TextChange.FromInsertedText(offset: 1, removedLength: 0, insertedText: "ab"));
 
 		Assert.IsTrue(tracker.TryGetChangesSince(since, out IReadOnlyList<TextChange>? changes));
@@ -64,7 +64,7 @@ public sealed class TextChangeTests
 	{
 		var tracker = new ChangeTracker();
 
-		tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
+		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
 
 		Assert.IsTrue(tracker.TryGetChangesSince(tracker.Version, out IReadOnlyList<TextChange>? changes));
 		Assert.IsEmpty(changes);
@@ -76,8 +76,8 @@ public sealed class TextChangeTests
 		var tracker = new ChangeTracker();
 		long first = tracker.Version;
 
-		tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
-		tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
+		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
+		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
 
 		Assert.IsFalse(tracker.TryGetChangesSince(tracker.Version + 1, out IReadOnlyList<TextChange>? changes));
 		Assert.IsNull(changes);

@@ -24,7 +24,7 @@ public sealed class ChangeTrackerTests
 		var tracker = new ChangeTracker();
 		long since = tracker.Version;
 
-		tracker.Record(offset: 1, removedLength: 0, insertedLength: 2);
+		tracker.Record(new TextChange(Offset: 1, RemovedLength: 0, InsertedLength: 2));
 
 		Assert.IsTrue(tracker.TryMap(Replacing4To7(), since, out PreparedTextEdits? mapped));
 		Assert.AreEqual(new TextRange(6, 3), mapped.Operations[0].Range);
@@ -36,7 +36,7 @@ public sealed class ChangeTrackerTests
 		var tracker = new ChangeTracker();
 		long since = tracker.Version;
 
-		tracker.Record(offset: 0, removedLength: 3, insertedLength: 0);
+		tracker.Record(new TextChange(Offset: 0, RemovedLength: 3, InsertedLength: 0));
 
 		Assert.IsTrue(tracker.TryMap(Replacing4To7(), since, out PreparedTextEdits? mapped));
 		Assert.AreEqual(new TextRange(1, 3), mapped.Operations[0].Range);
@@ -48,7 +48,7 @@ public sealed class ChangeTrackerTests
 		var tracker = new ChangeTracker();
 		long since = tracker.Version;
 
-		tracker.Record(offset: 8, removedLength: 1, insertedLength: 5);
+		tracker.Record(new TextChange(Offset: 8, RemovedLength: 1, InsertedLength: 5));
 
 		Assert.IsTrue(tracker.TryMap(Replacing4To7(), since, out PreparedTextEdits? mapped));
 		Assert.AreEqual(new TextRange(4, 3), mapped.Operations[0].Range);
@@ -60,7 +60,7 @@ public sealed class ChangeTrackerTests
 		var tracker = new ChangeTracker();
 		long since = tracker.Version;
 
-		tracker.Record(offset: 4, removedLength: 0, insertedLength: 1);
+		tracker.Record(new TextChange(Offset: 4, RemovedLength: 0, InsertedLength: 1));
 
 		Assert.IsTrue(tracker.TryMap(Replacing4To7(), since, out PreparedTextEdits? mapped));
 		Assert.AreEqual(new TextRange(5, 3), mapped.Operations[0].Range);
@@ -72,7 +72,7 @@ public sealed class ChangeTrackerTests
 		var tracker = new ChangeTracker();
 		long since = tracker.Version;
 
-		tracker.Record(offset: 7, removedLength: 0, insertedLength: 1);
+		tracker.Record(new TextChange(Offset: 7, RemovedLength: 0, InsertedLength: 1));
 
 		Assert.IsTrue(tracker.TryMap(Replacing4To7(), since, out PreparedTextEdits? mapped));
 		Assert.AreEqual(new TextRange(4, 3), mapped.Operations[0].Range);
@@ -84,7 +84,7 @@ public sealed class ChangeTrackerTests
 		var tracker = new ChangeTracker();
 		long since = tracker.Version;
 
-		tracker.Record(offset: 5, removedLength: 0, insertedLength: 1);
+		tracker.Record(new TextChange(Offset: 5, RemovedLength: 0, InsertedLength: 1));
 
 		Assert.IsFalse(tracker.TryMap(Replacing4To7(), since, out PreparedTextEdits? mapped));
 		Assert.IsNull(mapped);
@@ -100,7 +100,7 @@ public sealed class ChangeTrackerTests
 		var tracker = new ChangeTracker();
 		long since = tracker.Version;
 
-		tracker.Record(offset, removedLength, insertedLength: 0);
+		tracker.Record(new TextChange(offset, removedLength, InsertedLength: 0));
 
 		Assert.IsFalse(tracker.TryMap(Replacing4To7(), since, out _));
 	}
@@ -111,7 +111,7 @@ public sealed class ChangeTrackerTests
 		var tracker = new ChangeTracker();
 		long since = tracker.Version;
 
-		tracker.Record(offset: 4, removedLength: 0, insertedLength: 2);
+		tracker.Record(new TextChange(Offset: 4, RemovedLength: 0, InsertedLength: 2));
 
 		Assert.IsTrue(tracker.TryMap(Prepare((4, 0, "X")), since, out PreparedTextEdits? mapped));
 		Assert.AreEqual(new TextRange(6, 0), mapped.Operations[0].Range);
@@ -124,8 +124,8 @@ public sealed class ChangeTrackerTests
 		long since = tracker.Version;
 
 		// Each change addresses the text as the earlier ones left it.
-		tracker.Record(offset: 0, removedLength: 0, insertedLength: 3);
-		tracker.Record(offset: 2, removedLength: 2, insertedLength: 0);
+		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 3));
+		tracker.Record(new TextChange(Offset: 2, RemovedLength: 2, InsertedLength: 0));
 
 		Assert.IsTrue(tracker.TryMap(Replacing4To7(), since, out PreparedTextEdits? mapped));
 		Assert.AreEqual(new TextRange(5, 3), mapped.Operations[0].Range);
@@ -137,7 +137,7 @@ public sealed class ChangeTrackerTests
 		var tracker = new ChangeTracker();
 		long since = tracker.Version;
 
-		tracker.Record(offset: 8, removedLength: 1, insertedLength: 1);
+		tracker.Record(new TextChange(Offset: 8, RemovedLength: 1, InsertedLength: 1));
 
 		Assert.IsFalse(tracker.TryMap(Prepare((1, 1, "A"), (8, 1, "B")), since, out _));
 	}
@@ -148,7 +148,7 @@ public sealed class ChangeTrackerTests
 		var tracker = new ChangeTracker();
 		long since = tracker.Version;
 
-		tracker.Record(offset: 5, removedLength: 0, insertedLength: 3);
+		tracker.Record(new TextChange(Offset: 5, RemovedLength: 0, InsertedLength: 3));
 
 		Assert.IsTrue(tracker.TryMap(Prepare((1, 1, "A"), (8, 1, "B")), since, out PreparedTextEdits? mapped));
 		Assert.AreSequenceEqual([new TextRange(11, 1), new TextRange(1, 1)], mapped.Operations.Select(operation => operation.Range));
@@ -172,11 +172,11 @@ public sealed class ChangeTrackerTests
 		var tracker = new ChangeTracker();
 		long first = tracker.Version;
 
-		tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
+		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
 
 		long second = tracker.Version;
 
-		tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
+		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
 		tracker.Discard(second);
 
 		Assert.IsFalse(tracker.TryMap(Replacing4To7(), first, out _));
