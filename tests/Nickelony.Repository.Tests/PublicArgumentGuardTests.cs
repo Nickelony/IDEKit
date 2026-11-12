@@ -22,7 +22,7 @@ public sealed class PublicArgumentGuardTests
 {
 	private const string Guard = nameof(PublicArgumentGuardTests);
 
-	// The value types that the repository's source names but does not declare: the framework's, and the editor engines' structs and enums.
+	// The value types that the repository's source names but does not declare: the framework's, Roslyn's (by the alias a file gives one), and the editor engines' structs and enums.
 	// A name that is missing here is read as a reference type, so a parameter of a struct that is missing from the list needs this entry or a row.
 	private static readonly HashSet<string> s_engineValueTypes = new(StringComparer.Ordinal)
 	{
@@ -53,6 +53,7 @@ public sealed class PublicArgumentGuardTests
 		"RegexOptions",
 		"ReadOnlySpan",
 		"Rect",
+		"RoslynTextChange",
 		"Rune",
 		"Size",
 		"Span",
