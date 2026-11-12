@@ -344,7 +344,7 @@ public sealed class AtomicFileWriter
 		IOException replaceException
 	)
 	{
-		if (await TryMoveIntoFreeDestinationAsync(stagedPath, destinationPath).ConfigureAwait(false) is not { } moveException)
+		if (await MoveWhileTheDestinationIsFreeAsync(stagedPath, destinationPath).ConfigureAwait(false) is not { } moveException)
 			return (new AtomicWriteResult(AtomicWriteOutcome.Written), false, false);
 
 		var causes = new List<Exception> { replaceException, moveException };
@@ -356,7 +356,7 @@ public sealed class AtomicFileWriter
 
 		if (_primitives.FileExists(backupPath))
 		{
-			if (await TryMoveIntoFreeDestinationAsync(backupPath, destinationPath).ConfigureAwait(false) is not { } restoreException)
+			if (await MoveWhileTheDestinationIsFreeAsync(backupPath, destinationPath).ConfigureAwait(false) is not { } restoreException)
 				return (new AtomicWriteResult(AtomicWriteOutcome.Failed, new AggregateException(causes)), false, false);
 
 			causes.Add(restoreException);
@@ -375,7 +375,7 @@ public sealed class AtomicFileWriter
 	}
 
 	// Moves a file onto the destination and returns the failure that the retries did not cure, or null when the move succeeded.
-	private async Task<Exception?> TryMoveIntoFreeDestinationAsync(string sourcePath, string destinationPath)
+	private async Task<Exception?> MoveWhileTheDestinationIsFreeAsync(string sourcePath, string destinationPath)
 	{
 		try
 		{
