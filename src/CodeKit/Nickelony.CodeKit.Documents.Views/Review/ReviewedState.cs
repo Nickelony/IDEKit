@@ -139,6 +139,7 @@ internal sealed class ReviewedState
 	{
 		return new(
 			DocumentUri,
+			DocumentKey,
 			OriginalText: Original,
 			BeforeText: Before,
 			AfterText: After,

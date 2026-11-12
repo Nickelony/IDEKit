@@ -432,11 +432,13 @@ Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.AfterText.init -> 
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.BeforeText.get -> string!
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.BeforeText.init -> void
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.AcceptedHunkCount.init -> void
-Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.ChangeReviewDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, string! OriginalText, string! BeforeText, string! AfterText, bool IsApplied, Nickelony.Toolkit.TextDiff.DiffResult! Diff, int AcceptedHunkCount, int RejectedHunkCount) -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.ChangeReviewDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, Nickelony.CodeKit.Documents.DocumentKey DocumentKey, string! OriginalText, string! BeforeText, string! AfterText, bool IsApplied, Nickelony.Toolkit.TextDiff.DiffResult! Diff, int AcceptedHunkCount, int RejectedHunkCount) -> void
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.CurrentText.get -> string!
-Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out string! OriginalText, out string! BeforeText, out string! AfterText, out bool IsApplied, out Nickelony.Toolkit.TextDiff.DiffResult! Diff, out int AcceptedHunkCount, out int RejectedHunkCount) -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out Nickelony.CodeKit.Documents.DocumentKey DocumentKey, out string! OriginalText, out string! BeforeText, out string! AfterText, out bool IsApplied, out Nickelony.Toolkit.TextDiff.DiffResult! Diff, out int AcceptedHunkCount, out int RejectedHunkCount) -> void
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.Diff.get -> Nickelony.Toolkit.TextDiff.DiffResult!
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.Diff.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.DocumentKey.get -> Nickelony.CodeKit.Documents.DocumentKey
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.DocumentKey.init -> void
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.DocumentUri.init -> void
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument.Equals(Nickelony.CodeKit.Documents.Views.Review.ChangeReviewDocument? other) -> bool

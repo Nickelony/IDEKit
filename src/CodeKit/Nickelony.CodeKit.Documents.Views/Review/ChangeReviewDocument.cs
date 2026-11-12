@@ -1,10 +1,12 @@
+using Nickelony.CodeKit.Documents;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextDiff;
 
 namespace Nickelony.CodeKit.Documents.Views.Review;
 
 /// <summary>The state of one reviewed document: the two sides of the change that is still pending, and the hunks between them.</summary>
-/// <param name="DocumentUri">The reviewed document.</param>
+/// <param name="DocumentUri">The URI the document has now, which changes when the document is renamed.</param>
+/// <param name="DocumentKey">The identity of the document, which stays the same through a rename.</param>
 /// <param name="OriginalText">
 /// The text the document held when the review started or last diffed it again, which <see cref="ChangeReviewSession.RestoreAsync"/> restores.
 /// </param>
@@ -32,6 +34,7 @@ namespace Nickelony.CodeKit.Documents.Views.Review;
 /// </remarks>
 public sealed record ChangeReviewDocument(
 	DocumentUri DocumentUri,
+	DocumentKey DocumentKey,
 	string OriginalText,
 	string BeforeText,
 	string AfterText,

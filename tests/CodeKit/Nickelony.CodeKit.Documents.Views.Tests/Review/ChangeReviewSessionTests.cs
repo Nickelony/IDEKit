@@ -799,6 +799,25 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
+	public async Task Documents_AfterARename_KeepTheKeyOfTheDocumentUnderItsNewUri()
+	{
+		await using var host = new ReviewHost();
+		await host.AttachAsync(host.First, "first");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
+
+		DocumentKey key = session.Documents[0].DocumentKey;
+		DocumentUri before = session.Documents[0].DocumentUri;
+
+		string renamedPath = await host.RenameAsync(host.First, "renamed.txt");
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(key, session.Documents[0].DocumentKey);
+		Assert.AreNotEqual(before, session.Documents[0].DocumentUri);
+		Assert.IsTrue(host.Store.Options.DocumentIdentity.Comparer.Equals(TestDocumentUris.Of(renamedPath), session.Documents[0].DocumentUri));
+	}
+
+	[TestMethod]
 	public async Task AcceptAllAsync_RightAfterARename_FollowsTheDocumentAndAcceptsEveryDocument()
 	{
 		await using var host = new ReviewHost();
