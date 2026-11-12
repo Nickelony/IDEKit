@@ -637,19 +637,23 @@ them by default, and `ReportWorkspaceDiagnostics` makes it report them through `
 - **The URI is parsed under `FileUriAuthority`.** The host receives it as the identity of a file it may open,
   so a file URI that names another machine is dropped under the default policy. A scheme the profile does not
   serve is dropped as well.
-- **`WorkspaceDiagnosticsStore` keeps the last set of each document.** An empty publication removes the entry, and
-  a set equal to the stored one raises nothing, so a server that republishes unchanged sets does not wake the host.
-- **A document the host opens leaves the store.** `DiagnosticsSource.Trigger` and a payload for a tracked document
-  drop its entry and raise an empty set, so the document is listed once, by `IDiagnosticsSource`.
+- **`WorkspaceDiagnosticsStore` keeps the last set of each document, with the result id of its pull report.** A
+  document with no diagnostic is not listed, and an empty publication ends its entry unless a result id keeps it. A set
+  equal to the stored one raises nothing, so a server that republishes unchanged sets does not wake the host.
+- **A document the host opens leaves the store.** `DiagnosticsSource.Trigger`, a payload for a tracked document and a
+  pull report of a tracked document drop its entry with its result id and raise an empty set under the URI the entry
+  is stored under, so the document is listed once, by `IDiagnosticsSource`. The next pull after the host closes it
+  sends no result id for it, so the server answers with a full report.
 - **`WorkspaceDiagnosticsRunner` pulls the other files of a workspace.** For a server that advertises
   `workspaceDiagnostics`, it sends `workspace/diagnostic` when the provider becomes ready and again on
   `workspace/diagnostic/refresh`, and a newer pull replaces the running one. The request goes out once and takes no
   timeout, because a server may hold it open until it has something to report, so only a newer pull, the loss of
   the connection and disposal end it. A server that streams answers each batch in `$/progress` under the partial-result
   token, and the batches and the response apply in the order they arrive.
-- **A pull report applies to a document that nothing tracks.** The runner skips the report of a tracked document, which
-  its own pull delivers with offsets, keeps the result id of every report, and sends them back as `previousResultIds`.
-  An unchanged report keeps the stored set, and a full report goes through the path of a published payload.
+- **A pull report applies to a document that nothing tracks.** `DiagnosticsSource` forgets the document of a report
+  that the provider tracks, because its own pull delivers it with offsets, and stores the result id of every other
+  report, which the runner sends back as `previousResultIds`. An unchanged report keeps the stored set, and a full
+  report goes through the path of a published payload.
   `DiagnosticsPullCoordinator` pulls tracked documents and never reaches the store.
 
 ## Request leases, deferred closes, and restart replay

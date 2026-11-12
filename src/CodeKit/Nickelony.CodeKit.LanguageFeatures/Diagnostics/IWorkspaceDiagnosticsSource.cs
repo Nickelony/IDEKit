@@ -18,8 +18,9 @@ public interface IWorkspaceDiagnosticsSource
 {
 	/// <summary>Raised when the source's current diagnostics for an unopened document change.</summary>
 	/// <remarks>
-	/// The diagnostics list is an owned immutable snapshot that remains valid after the callback returns. An empty list means the source holds
-	/// no diagnostic for the document.
+	/// The diagnostics list is an owned immutable snapshot that remains valid after the callback returns. An empty list
+	/// means the source holds no diagnostic for the document. The event names the document by the key that <see cref="GetWorkspaceDiagnostics"/>
+	/// lists it under, also for an empty list, so a host that keys its list by the URI text removes the row it added.
 	/// </remarks>
 	event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated;
 

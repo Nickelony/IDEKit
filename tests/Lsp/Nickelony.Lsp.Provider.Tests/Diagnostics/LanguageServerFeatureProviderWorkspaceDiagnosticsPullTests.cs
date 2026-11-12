@@ -137,6 +137,64 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 	}
 
 	[TestMethod]
+	public async Task Pull_ADocumentTheHostOpenedAndClosedReturnsWithItsNextFullReport()
+	{
+		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
+
+		int requests = 0;
+
+		client.CustomRequestHandlers[Method] = (parameters, _) =>
+		{
+			Interlocked.Increment(ref requests);
+			bool sentId = parameters.GetProperty("previousResultIds").EnumerateArray().Any(entry => entry.GetProperty("value").GetString() == "r1");
+
+			// A server answers unchanged for a result id that still describes the document.
+			return Task.FromResult(sentId ? Report(Item("other.test", "unchanged", "r1")) : Report(Item("other.test", "full", "r1", "Unopened.")));
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
+
+		await StartAsync(provider, client);
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 1, TestPolling.DefaultTimeout));
+
+		DocumentUri other = TestDocumentUris.Of(TestPaths.Script("other.test"));
+
+		provider.OpenDocument(other, "x");
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 0, TestPolling.DefaultTimeout));
+
+		provider.CloseDocument(other);
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, TestPolling.DefaultTimeout));
+
+		client.RaiseDiagnosticRefreshRequested();
+		Assert.IsTrue(await client.WaitForMethodCountAsync(Method, 2, TestPolling.DefaultTimeout));
+
+		Assert.IsEmpty(client.GetLastRequestParameters(Method).GetProperty("previousResultIds").EnumerateArray().ToArray());
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 1, TestPolling.DefaultTimeout));
+	}
+
+	[TestMethod]
+	public async Task Pull_SendsNoResultIdForADocumentTheHostHoldsOpen()
+	{
+		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
+		client.CustomRequestHandlers[Method] = (_, _) => Task.FromResult(Report(Item("other.test", "full", "r1", "Reported.")));
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
+
+		await StartAsync(provider, client);
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 1, TestPolling.DefaultTimeout));
+
+		provider.OpenDocument(TestDocumentUris.Of(TestPaths.Script("other.test")), "x");
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 0, TestPolling.DefaultTimeout));
+
+		client.RaiseDiagnosticRefreshRequested();
+		Assert.IsTrue(await client.WaitForMethodCountAsync(Method, 2, TestPolling.DefaultTimeout));
+		await Task.Delay(200, TestContext.CancellationToken);
+
+		Assert.IsEmpty(client.GetLastRequestParameters(Method).GetProperty("previousResultIds").EnumerateArray().ToArray());
+		Assert.IsEmpty(provider.GetWorkspaceDiagnostics());
+	}
+
+	[TestMethod]
 	public async Task Pull_IsCanceledWhenTheProviderIsDisposed()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };

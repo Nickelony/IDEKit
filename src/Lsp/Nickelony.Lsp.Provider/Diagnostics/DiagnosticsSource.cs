@@ -17,7 +17,9 @@ namespace Nickelony.Lsp.Provider;
 /// A payload for a document
 /// that nothing tracks is dropped, unless <see cref="LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics"/> asks for it: it then reaches
 /// <see cref="WorkspaceDiagnosticsUpdated"/> through a <see cref="WorkspaceDiagnosticsStore"/>, with the positions the server gave.
-/// A <see cref="WorkspaceDiagnosticsRunner"/> feeds the same store from a server that answers <c>workspace/diagnostic</c>.
+/// A <see cref="WorkspaceDiagnosticsRunner"/> feeds the same store from a server that answers <c>workspace/diagnostic</c>. The store also keeps
+/// the result id of each pulled report, so a document that the provider starts to track loses its diagnostics and its result id in one step,
+/// and the next pull after the host closes it asks the server for a full report.
 /// </para>
 /// </remarks>
 internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnosticsSource, IServerPayloadRefresher
@@ -52,7 +54,8 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 			context,
 			requestRunner,
 			isEnabled: context.Options.ReportWorkspaceDiagnostics && diagnosticMappingPolicy is not null,
-			applyReport: ApplyUntracked
+			previousResultIds: _workspaceDiagnostics.ResultIds,
+			applyItem: ApplyWorkspaceReport
 		);
 
 		Pulls = new DiagnosticsPullCoordinator(
@@ -201,29 +204,61 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 			return;
 		}
 
-		ApplyUntracked(documentUri, parameters.Diagnostics);
+		ApplyUntracked(documentUri, parameters.Diagnostics, resultId: null);
+	}
+
+	/// <summary>Stores and announces the report that a workspace pull carries for one document.</summary>
+	/// <param name="item">The report, whose URI is the server's.</param>
+	/// <remarks>
+	/// A document that the provider tracks has a snapshot to map offsets against, and the pull
+	/// of that document reports it, so its entry is forgotten. An unchanged report keeps the stored diagnostics and takes the new result id.
+	/// </remarks>
+	private void ApplyWorkspaceReport(WorkspaceDocumentDiagnosticReportPayload item)
+	{
+		if (item.Uri is not { } uriText || !DocumentUri.TryParse(uriText, _context.Options.FileUriAuthority, out DocumentUri? documentUri))
+			return;
+
+		if (!_context.AcceptsDocument(documentUri, "Workspace diagnostics"))
+			return;
+
+		if (_context.Documents.GetDocumentSnapshot(documentUri) is not null)
+		{
+			ForgetWorkspaceDiagnostics(documentUri);
+			return;
+		}
+
+		PreviousResultIdPayload? resultId = item.ResultId is { Length: > 0 } value ? new PreviousResultIdPayload(uriText, value) : null;
+
+		if (item.IsFull)
+			ApplyUntracked(documentUri, item.Items, resultId);
+		else if (item.IsUnchanged && resultId is { } unchangedId)
+			_workspaceDiagnostics.KeepDiagnostics(documentUri, unchangedId);
 	}
 
 	/// <summary>Maps the diagnostics of a document that nothing tracks, stores them and announces a change.</summary>
 	/// <param name="documentUri">The document, named as the server named it.</param>
 	/// <param name="payloads">The diagnostics the server reported for it, or <see langword="null"/> for none.</param>
-	private void ApplyUntracked(DocumentUri documentUri, IReadOnlyList<DiagnosticPayload>? payloads)
+	/// <param name="resultId">The result id of the report, or <see langword="null"/> for a publication or a report without one.</param>
+	private void ApplyUntracked(DocumentUri documentUri, IReadOnlyList<DiagnosticPayload>? payloads, PreviousResultIdPayload? resultId)
 	{
 		if (_diagnosticMappingPolicy is not { } policy)
 			return;
 
 		ReadOnlyCollection<WorkspaceDiagnostic> diagnostics = WorkspaceDiagnosticsParser.Parse(payloads, policy);
 
-		if (_workspaceDiagnostics.Replace(documentUri, diagnostics))
+		if (_workspaceDiagnostics.Replace(documentUri, diagnostics, resultId))
 			_events.RaiseWorkspaceDiagnosticsUpdated(documentUri, diagnostics);
 	}
 
-	/// <summary>Drops the workspace diagnostics of a document the host now tracks, and announces the empty set.</summary>
-	/// <param name="documentUri">The URI the host knows the document by.</param>
+	/// <summary>Drops the workspace diagnostics and the result id of a document the host now tracks, and announces the empty set.</summary>
+	/// <param name="documentUri">The document, in any spelling the identity treats as the stored one.</param>
+	/// <remarks>
+	/// The empty set names the document by the URI it is stored under, which is the one the event that listed it carried.
+	/// </remarks>
 	private void ForgetWorkspaceDiagnostics(DocumentUri documentUri)
 	{
-		if (_workspaceDiagnostics.Remove(documentUri))
-			_events.RaiseWorkspaceDiagnosticsUpdated(documentUri, []);
+		if (_workspaceDiagnostics.Remove(documentUri) is { } listed)
+			_events.RaiseWorkspaceDiagnosticsUpdated(listed, []);
 	}
 
 	/// <summary>Maps a payload for a tracked document with the provider's policy and stores it, containing a fault of that policy.</summary>

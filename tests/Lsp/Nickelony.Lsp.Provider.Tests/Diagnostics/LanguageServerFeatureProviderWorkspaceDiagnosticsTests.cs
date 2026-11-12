@@ -126,6 +126,37 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 	}
 
 	[TestMethod]
+	public async Task WithTheOption_TheEmptySetOfADocumentTheHostOpensNamesTheUriTheServerSent()
+	{
+		string serverSpelling = new Uri(TestPaths.Script("Other.test")).AbsoluteUri;
+
+		using var client = new FakeStatefulLanguageServerClient();
+
+		// Below a case-insensitive identity the host's spelling of the file and the server's name one document.
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			[TestPaths.Root],
+			client,
+			s_reporting with { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }
+		);
+
+		var updates = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
+		provider.WorkspaceDiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs);
+
+		client.PublishDiagnostics(Publish(serverSpelling, (1, 2, "Unused local.")));
+
+		string listedKey = Assert.ContainsSingle(provider.GetWorkspaceDiagnostics()).Key.ToString();
+
+		provider.OpenDocument(TestDocumentUris.Of(TestPaths.Script("other.test")), "local a = 1\n");
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 0, TestPolling.DefaultTimeout));
+
+		Assert.IsEmpty(updates[^1].Diagnostics);
+		Assert.AreEqual(listedKey, updates[^1].DocumentUri.ToString());
+		Assert.AreEqual(updates[0].DocumentUri.ToString(), updates[^1].DocumentUri.ToString());
+	}
+
+	[TestMethod]
 	public void WithTheOption_AProfileWithoutAMappingPolicyReportsNothing()
 	{
 		using var client = new FakeStatefulLanguageServerClient();
