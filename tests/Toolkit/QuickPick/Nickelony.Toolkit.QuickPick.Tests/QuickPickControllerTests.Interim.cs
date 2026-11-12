@@ -251,6 +251,83 @@ public sealed partial class QuickPickControllerTests
 	}
 
 	[TestMethod]
+	public void ReportInterimItems_TheAnswerKeepsTheItemTheUserMovedToAfterALaterInterimList()
+	{
+		var provider = new ScriptedQuickPickProvider();
+		var queries = new InterimQueries(provider);
+
+		using var host = new QuickPickTestHost(provider);
+
+		host.Controller.Open();
+		queries.Report(["a", "b", "c"]);
+		host.Dispatcher.PumpUntil(() => host.Keys.Count == 3);
+		host.Controller.MoveActive(2);
+
+		queries.Report(["a", "b", "c", "d"]);
+		host.Dispatcher.PumpUntil(() => host.Keys.Count == 4);
+
+		Assert.AreEqual("c", host.Controller.State.ActiveItem!.Key);
+
+		queries.Release(["z", "a", "b", "c", "d"]);
+		host.Dispatcher.PumpUntil(() => host.Keys.Count == 5);
+
+		Assert.AreEqual("c", host.Controller.State.ActiveItem!.Key);
+	}
+
+	[TestMethod]
+	public void ReportInterimItems_TheAnswerOfANewTextStartsOnTheFirstItemEvenAfterTheUserMoved()
+	{
+		var provider = new ScriptedQuickPickProvider();
+		var queries = new InterimQueries(provider);
+
+		using var host = new QuickPickTestHost(provider);
+
+		host.Controller.Open();
+		queries.Report(["a", "b", "c"]);
+		host.Dispatcher.PumpUntil(() => host.Keys.Count == 3);
+		host.Controller.MoveActive(2);
+
+		host.Controller.SetText("x");
+		host.PassDebounce();
+
+		queries.Report(["x1", "x2"], query: 1);
+		host.Dispatcher.PumpUntil(() => host.Keys.Count == 2);
+
+		queries.Release(["x0", "x1", "x2"], query: 1);
+		host.Dispatcher.PumpUntil(() => host.Keys.Count == 3);
+
+		Assert.AreEqual("x0", host.Controller.State.ActiveItem!.Key);
+	}
+
+	[TestMethod]
+	public void Refresh_DuringAStreamedQuery_KeepsTheActiveItemThroughTheInterimListAndTheAnswer()
+	{
+		var provider = new ScriptedQuickPickProvider();
+		var queries = new InterimQueries(provider);
+
+		using var host = new QuickPickTestHost(provider);
+
+		host.Controller.Open();
+		queries.Release(["a", "b", "c"]);
+		host.Dispatcher.PumpUntil(() => host.Keys.Count == 3);
+		host.Controller.MoveActive(2);
+
+		Assert.AreEqual("c", host.Controller.State.ActiveItem!.Key);
+
+		host.Controller.Refresh();
+		host.Dispatcher.PumpUntil(() => queries.Count == 2);
+		queries.Report(["a", "b", "c", "d"], query: 1);
+		host.Dispatcher.PumpUntil(() => host.Keys.Count == 4);
+
+		Assert.AreEqual("c", host.Controller.State.ActiveItem!.Key);
+
+		queries.Release(["a", "b", "c", "d", "e"]);
+		host.Dispatcher.PumpUntil(() => host.Keys.Count == 5);
+
+		Assert.AreEqual("c", host.Controller.State.ActiveItem!.Key);
+	}
+
+	[TestMethod]
 	public void ReportInterimItems_TheAnswerStartsOnTheFirstItemWhenTheUserDidNotMove()
 	{
 		var provider = new ScriptedQuickPickProvider();

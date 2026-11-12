@@ -249,7 +249,8 @@ thread that created the controller.
   - Each call replaces the interim list of the earlier calls, and an empty list changes nothing.
   - A call after the answer applied, or for a query that a newer text superseded, is ignored.
   - The first interim list of a session starts on `InitialActiveKey`, and a later one keeps the active item. The
-    answer starts on its first item unless the user moved off the item that the interim list made active.
+    answer starts on its first item unless the user made a row active while the interim lists were on screen, and
+    then it keeps that item. After `Refresh`, the first interim list keeps the item that is active.
   - `AcceptAsync` still waits for the answer, so an accept never takes an item of the interim list.
 - **Failures stay inside.** A provider, a store or a handler that throws is passed to the fault callback of the
   constructor, and the controller goes on.

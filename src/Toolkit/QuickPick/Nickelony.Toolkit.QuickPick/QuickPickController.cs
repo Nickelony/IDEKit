@@ -73,7 +73,9 @@ public sealed class QuickPickController : IDisposable
 	private int _interimGeneration = -1;
 	private int _interimSequence;
 
-	private string? _interimActiveKey;
+	// Set when the user made a row active, and cleared when the first interim list of a query shows, so the answer keeps the item that a user
+	// chose while the interim lists of that query were on screen.
+	private bool _hasUserChosenDuringInterim;
 
 	// The newest list that a provider reported and the dispatcher has not taken yet.
 	private readonly object _interimSync = new();
@@ -614,16 +616,21 @@ public sealed class QuickPickController : IDisposable
 
 	private void ShowInterimRows(int generation, IReadOnlyList<QuickPickRow> rows)
 	{
-		// The first interim list starts where the final answer would, and a later one keeps the item that is active now.
-		string? preferredKey = _interimGeneration == generation ? State.ActiveItem?.Key : null;
+		// The first interim list of a query starts where the final answer would, and a later one keeps the item that is active now.
+		bool isFirstList = _interimGeneration != generation;
+		string? preferredKey = isFirstList && !_keepsActiveItem ? null : State.ActiveItem?.Key;
 
-		if (_interimGeneration != generation && _awaitsFirstAnswer)
-			preferredKey = Read<string?>(() => _mode.InitialActiveKey, fallback: null);
+		if (isFirstList)
+		{
+			_hasUserChosenDuringInterim = false;
+
+			if (_awaitsFirstAnswer)
+				preferredKey ??= Read<string?>(() => _mode.InitialActiveKey, fallback: null);
+		}
 
 		_rows = rows;
 		_activeRowIndex = ChooseActiveRow(rows, preferredKey);
 		_interimGeneration = generation;
-		_interimActiveKey = _activeRowIndex >= 0 ? rows[_activeRowIndex].Item?.Key : null;
 
 		Publish();
 		SyncPreview();
@@ -667,11 +674,12 @@ public sealed class QuickPickController : IDisposable
 		// A refresh keeps the item that is active now, which is not the item that was active when the query started.
 		string? keptKey = _keepsActiveItem ? State.ActiveItem?.Key : null;
 
-		// A user who moved off the item that the interim list made active keeps that item through the final answer.
-		if (keptKey is null && _interimGeneration == generation && State.ActiveItem?.Key is { } movedTo && movedTo != _interimActiveKey)
-			keptKey = movedTo;
+		// A user who chose an item while the interim lists of this query showed keeps it through the final answer.
+		if (keptKey is null && _interimGeneration == generation && _hasUserChosenDuringInterim)
+			keptKey = State.ActiveItem?.Key;
 
 		_answeredGeneration = generation;
+		_hasUserChosenDuringInterim = false;
 		_keepsActiveItem = false;
 		_isTextAnswerOutstanding = false;
 		_isBusy = false;
@@ -735,6 +743,7 @@ public sealed class QuickPickController : IDisposable
 			return false;
 
 		_activeRowIndex = rowIndex;
+		_hasUserChosenDuringInterim = true;
 
 		Publish();
 		SyncPreview();
