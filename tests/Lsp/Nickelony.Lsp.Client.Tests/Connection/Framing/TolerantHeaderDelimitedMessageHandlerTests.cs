@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Nerdbank.Streams;
 using StreamJsonRpc;
 using StreamJsonRpc.Protocol;
 using StreamJsonRpc.Reflection;
@@ -110,6 +111,105 @@ public sealed class TolerantHeaderDelimitedMessageHandlerTests
 			string.Join(Environment.NewLine, logger.Logs)
 		);
 	}
+
+	[TestMethod]
+	public async Task ReadAsync_ARequestNestedDeeperThanTheParserReads_IsDroppedAndTheNextFrameIsRead()
+	{
+		using var logger = new RecordingLogger(LogLevel.Debug);
+
+		using var client = new LanguageServerClient(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			transport: s_exampleTransport,
+			options: s_clientOptions,
+			logger: logger.CreateLogger<LanguageServerClient>()
+		);
+
+		string payload =
+			JsonRpcFrameTestHelpers.BuildNotification("window/logMessage", NestedObject(depth: 800))
+			+ JsonRpcFrameTestHelpers.BuildRequest(3, "textDocument/diagnostic", """{"textDocument":{"uri":"file:///C:/Workspace/test.ext"}}""");
+
+		using var readStream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(payload));
+		using var writeStream = new MemoryStream();
+
+		using HeaderDelimitedMessageHandler handler = client.Composition.SessionFactory.CreateMessageHandler(
+			writeStream,
+			readStream,
+			connectionGeneration: 1
+		);
+
+		JsonRpcMessage? message = await handler.ReadAsync(CancellationToken.None);
+
+		Assert.AreEqual("textDocument/diagnostic", Assert.IsInstanceOfType<JsonRpcRequest>(message).Method);
+		Assert.Contains(log => log.Contains("malformed language server frame", StringComparison.Ordinal), logger.Logs);
+	}
+
+	[TestMethod]
+	public async Task ReadAsync_AResponseNestedDeeperThanTheParserReads_AnswersTheRequestThroughJsonRpc()
+	{
+		using var logger = new RecordingLogger(LogLevel.Debug);
+
+		using var client = new LanguageServerClient(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			transport: s_exampleTransport,
+			options: s_clientOptions,
+			logger: logger.CreateLogger<LanguageServerClient>()
+		);
+
+		(Stream clientEnd, Stream serverEnd) = FullDuplexStream.CreatePair();
+
+		using (serverEnd)
+		await using (clientEnd)
+		{
+			await using TolerantHeaderDelimitedMessageHandler handler = client.Composition.SessionFactory.CreateMessageHandler(
+				clientEnd,
+				clientEnd,
+				connectionGeneration: 1
+			);
+
+			using var jsonRpc = new JsonRpc(handler);
+			jsonRpc.StartListening();
+
+			Task<SelectionRangePayload[]> request = jsonRpc.InvokeWithParameterObjectAsync<SelectionRangePayload[]>(
+				"textDocument/selectionRange",
+				new { },
+				CancellationToken.None
+			);
+
+			const string range = """{ "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }""";
+
+			string chain = "{ \"range\": " + range + " }";
+
+			for (int level = 1; level < 100; level++)
+				chain = "{ \"range\": " + range + ", \"parent\": " + chain + " }";
+
+			// The response names the id that the request carried.
+			var sent = new List<byte>();
+			var buffer = new byte[4096];
+
+			int requestId;
+
+			while (!JsonRpcFrameTestHelpers.TryExtractRequestId([.. sent], out requestId))
+			{
+				int read = await serverEnd.ReadAsync(buffer, TestContext.CancellationToken);
+				sent.AddRange(buffer.Take(read));
+			}
+
+			byte[] response = System.Text.Encoding.UTF8.GetBytes(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "[" + chain + "]"));
+			await serverEnd.WriteAsync(response, TestContext.CancellationToken);
+
+			SelectionRangePayload? step = Assert.ContainsSingle(await request.WaitAsync(TestPolling.DefaultTimeout));
+			int steps = 0;
+
+			for (; step is not null; step = step.Parent)
+				steps++;
+
+			Assert.AreEqual(100, steps);
+		}
+	}
+
+	private static string NestedObject(int depth) => new string('[', depth) + new string(']', depth);
+
+	public TestContext TestContext { get; set; } = null!;
 
 	[TestMethod]
 	public async Task ReadAsync_ThrowsWhenDecodeKeepsFailingWithoutProgress()

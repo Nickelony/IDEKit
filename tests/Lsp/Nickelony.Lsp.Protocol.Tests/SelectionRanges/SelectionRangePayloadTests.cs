@@ -27,6 +27,27 @@ public sealed class SelectionRangePayloadTests
 	}
 
 	[TestMethod]
+	[DataRow(70)]
+	[DataRow(400)]
+	public void Deserialize_AChainOfMoreThanSixtyFourParents_ReadsEveryStep(int depth)
+	{
+		const string range = """{ "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }""";
+
+		string chain = "{ \"range\": " + range + " }";
+
+		for (int level = 1; level < depth; level++)
+			chain = "{ \"range\": " + range + ", \"parent\": " + chain + " }";
+
+		SelectionRangePayload? step = Assert.ContainsSingle(WireJsonTestHelpers.Deserialize<SelectionRangePayload[]>("[" + chain + "]"));
+		int steps = 0;
+
+		for (; step is not null; step = step.Parent)
+			steps++;
+
+		Assert.AreEqual(depth, steps);
+	}
+
+	[TestMethod]
 	public void Deserialize_AStepWithoutARange_KeepsTheRangeNullInsteadOfFailingTheResponse()
 	{
 		SelectionRangePayload[] chains = WireJsonTestHelpers.Deserialize<SelectionRangePayload[]>("""[ { "parent": null } ]""");

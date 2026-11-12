@@ -10,6 +10,10 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 public static class LspSerialization
 {
+	// A selection range answer nests one level per syntax ancestor of the position, and a position inside a long call chain passes the default
+	// depth of 64. The client formatter bounds its own read of a deep response by this depth as well.
+	private const int MaxMessageDepth = 512;
+
 	// The one instance that every payload serialization shares (client capabilities, initialization options, the settings snapshot and
 	// outgoing parameters). It is read-only, so a caller that extends the options works on a copy and this instance is never mutated.
 	private static readonly JsonSerializerOptions s_payloads = CreatePayloadOptions();
@@ -28,7 +32,7 @@ public static class LspSerialization
 	{
 		ArgumentNullException.ThrowIfNull(logger);
 
-		var serializerOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+		var serializerOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, MaxDepth = MaxMessageDepth };
 
 		// Normalizes an unset JsonElement member to a JSON null so a host-assigned default(JsonElement) cannot make
 		// serialization throw.

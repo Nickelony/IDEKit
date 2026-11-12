@@ -1,4 +1,5 @@
 using System.IO.Pipelines;
+using System.Text.Json;
 using StreamJsonRpc;
 using StreamJsonRpc.Protocol;
 
@@ -8,10 +9,11 @@ namespace Nickelony.Lsp.Client;
 /// A header-delimited JSON-RPC message handler that drops a frame the formatter cannot decode instead of faulting the whole connection.
 /// </summary>
 /// <remarks>
-/// Only an <see cref="InvalidOperationException"/> from the base read is dropped; any other exception, including cancellation, propagates.
-/// A run of consecutive decode failures is bounded, so a non-decode failure faults the connection instead of spinning. StreamJsonRpc otherwise treats
-/// any decode failure as fatal, and the System.Text.Json formatter rejects a frame whose <c>params</c> member is neither a JSON array,
-/// a JSON object nor <c>null</c>, which <see cref="TolerantSystemTextJsonFormatter"/> reads as absent.
+/// Only an <see cref="InvalidOperationException"/> or a <see cref="JsonException"/>
+/// from the base read is dropped; any other exception, including cancellation, propagates. A run of consecutive decode failures is bounded,
+/// so a non-decode failure faults the connection instead of spinning. StreamJsonRpc otherwise treats any decode failure as fatal,
+/// and the System.Text.Json formatter rejects a frame whose <c>params</c> member is neither a JSON array, a JSON object nor <c>null</c>,
+/// which <see cref="TolerantSystemTextJsonFormatter"/> reads as absent, and a request or a notification nested deeper than its parser reads.
 /// </remarks>
 internal sealed class TolerantHeaderDelimitedMessageHandler : HeaderDelimitedMessageHandler
 {
@@ -73,7 +75,7 @@ internal sealed class TolerantHeaderDelimitedMessageHandler : HeaderDelimitedMes
 			{
 				return await base.ReadCoreAsync(cancellationToken).ConfigureAwait(false);
 			}
-			catch (InvalidOperationException exception)
+			catch (Exception exception) when (exception is InvalidOperationException or JsonException)
 			{
 				consecutiveFailures++;
 

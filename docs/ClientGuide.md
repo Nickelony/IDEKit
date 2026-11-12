@@ -459,6 +459,8 @@ A malformed protocol payload follows a per-feature tolerance policy:
 | Documentation member that is neither a string nor a markup object | read as absent with a warning; the item or signature is kept |
 | Parameter `label` that is neither a string nor a pair of integers | read as the empty label, so the parameter keeps its position |
 | Definition target without a usable absolute URI | skipped; the definition reader is deliberately stricter than its sibling readers because a target is dereferenced to open a document |
+| Response nested deeper than the base parser reads, such as a selection range chain or a tree of document symbols | read in full, up to the depth limit of the options from `LspSerialization.ForMessages` |
+| Request, notification or error nested deeper than the base parser reads | the frame is dropped with a warning and the connection stays open |
 
 ## Limitations
 

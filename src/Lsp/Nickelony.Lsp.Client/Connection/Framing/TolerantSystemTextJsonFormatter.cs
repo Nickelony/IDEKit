@@ -103,14 +103,64 @@ internal sealed class TolerantSystemTextJsonFormatter : SystemTextJsonFormatter,
 
 	private JsonRpcMessage DeserializeTolerantly(ReadOnlySequence<byte> contentBuffer, Encoding encoding)
 	{
-		// The rewrite runs only for a frame the base formatter rejected, so a well-formed message costs nothing extra.
+		// The rewrites run only for a frame the base formatter rejected, so a well-formed message costs nothing extra.
 		try
 		{
 			return Deserialize(contentBuffer, encoding);
 		}
+		catch (JsonException) when (TryReadResultBeyondBaseDepth(contentBuffer, out JsonRpcResult? deepResult))
+		{
+			return deepResult;
+		}
 		catch (Exception) when (TryRemoveNullParams(contentBuffer, encoding, out byte[]? rewritten))
 		{
 			return Deserialize(new ReadOnlySequence<byte>(rewritten), encoding);
+		}
+	}
+
+	// The base formatter parses a frame to a fixed depth of 64, which a selection range chain or a tree of document symbols passes. The depth of
+	// the serializer options bounds this read, and the result keeps its own copy of the data, so the pipe can release the frame at once.
+	private bool TryReadResultBeyondBaseDepth(ReadOnlySequence<byte> contentBuffer, [NotNullWhen(true)] out JsonRpcResult? result)
+	{
+		result = null;
+
+		try
+		{
+			using var document = JsonDocument.Parse(contentBuffer, new JsonDocumentOptions { MaxDepth = JsonSerializerOptions.MaxDepth });
+
+			if (
+				document.RootElement.ValueKind != JsonValueKind.Object
+				|| !document.RootElement.TryGetProperty("result", out JsonElement resultElement)
+				|| document.RootElement.TryGetProperty("method", out _)
+				|| !document.RootElement.TryGetProperty("id", out JsonElement idElement)
+			)
+			{
+				return false;
+			}
+
+			RequestId requestId;
+
+			switch (idElement.ValueKind)
+			{
+				case JsonValueKind.Number when idElement.TryGetInt64(out long number):
+					requestId = new RequestId(number);
+					break;
+
+				case JsonValueKind.String:
+					requestId = new RequestId(idElement.GetString());
+					break;
+
+				default:
+					return false;
+			}
+
+			result = new DetachedJsonRpcResult(resultElement.Clone(), JsonSerializerOptions) { RequestId = requestId };
+			return true;
+		}
+		catch (JsonException)
+		{
+			// A frame deeper than the options allow, or one that is not JSON at all, stays the failure the base formatter reported.
+			return false;
 		}
 	}
 
@@ -136,5 +186,11 @@ internal sealed class TolerantSystemTextJsonFormatter : SystemTextJsonFormatter,
 		rewritten = encoding.GetBytes(message.ToJsonString());
 
 		return true;
+	}
+
+	// A response whose result the formatter read from a copy of the frame, so it does not hold the buffer of the pipe.
+	private sealed class DetachedJsonRpcResult(JsonElement result, JsonSerializerOptions serializerOptions) : JsonRpcResult
+	{
+		public override T GetResult<T>() => result.Deserialize<T>(serializerOptions)!;
 	}
 }

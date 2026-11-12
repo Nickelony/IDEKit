@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using StreamJsonRpc;
+using StreamJsonRpc.Protocol;
 
 namespace Nickelony.Lsp.Client.Tests;
 
@@ -61,6 +62,33 @@ public sealed class TolerantSystemTextJsonFormatterTests
 		Read(formatter, """{"jsonrpc":"2.0","method":"$/progress","params":null}""");
 
 		Assert.AreEqual(0, deliveries);
+	}
+
+	[TestMethod]
+	[DataRow(30)]
+	[DataRow(70)]
+	[DataRow(400)]
+	public void Deserialize_ASelectionRangeAnswerWithADeepChainOfParents_ReadsTheWholeChain(int depth)
+	{
+		const string range = """{ "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }""";
+
+		string chain = "{ \"range\": " + range + " }";
+
+		for (int level = 1; level < depth; level++)
+			chain = "{ \"range\": " + range + ", \"parent\": " + chain + " }";
+
+		TolerantSystemTextJsonFormatter formatter = CreateFormatter(deliver: null);
+		byte[] frame = Encoding.UTF8.GetBytes("{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":[" + chain + "]}");
+
+		var result = (JsonRpcResult)((IJsonRpcMessageTextFormatter)formatter).Deserialize(new ReadOnlySequence<byte>(frame), Encoding.UTF8);
+
+		SelectionRangePayload? step = Assert.ContainsSingle(result.GetResult<SelectionRangePayload[]>()!);
+		int steps = 0;
+
+		for (; step is not null; step = step.Parent)
+			steps++;
+
+		Assert.AreEqual(depth, steps);
 	}
 
 	[TestMethod]
