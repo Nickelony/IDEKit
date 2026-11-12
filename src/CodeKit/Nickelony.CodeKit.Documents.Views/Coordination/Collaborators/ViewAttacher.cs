@@ -105,20 +105,22 @@ internal sealed class ViewAttacher
 
 					section.Call(
 						view,
-						() => ProbeOpenStateAsync(view),
+						start: () => ProbeOpenStateAsync(view),
 
-						probe =>
+						completed: probe =>
 						{
-							if (probe.Failure is { } exception)
+							if (probe.Failure is { } probeFailure)
 							{
 								rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
-								failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, exception.Message, exception);
+								failure = probeFailure;
 							}
 							else if (probe.HoldsState)
 							{
 								rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
 							}
-						}
+						},
+
+						unavailable: unavailable => new OpenStateProbe(HoldsState: true, unavailable)
 					);
 				}
 			)
@@ -408,7 +410,12 @@ internal sealed class ViewAttacher
 								return;
 							}
 
-							section.Call(view, () => view.OpenAsync(attached), openResult => result = RegisterOpenedView(section, view, opened: attached, openResult));
+							section.Call(
+								view,
+								start: () => view.OpenAsync(attached),
+								completed: openResult => result = RegisterOpenedView(section, view, opened: attached, openResult),
+								unavailable: unavailable => new DocumentViewOpenResult(DocumentViewOpenOutcome.Unavailable, unavailable)
+							);
 						},
 
 						cancellationToken
@@ -679,20 +686,15 @@ internal sealed class ViewAttacher
 
 		section.Call(
 			view,
-			() => CloseAsync(view),
+			start: () => CloseAsync(view),
 
-			exception =>
+			completed: failure =>
 			{
-				if (exception is null)
-					return;
+				if (failure is not null)
+					failedViewIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), failure));
+			},
 
-				failedViewIssues.Add(
-					DocumentViewSynchronizationIssue.FailedView(
-						ViewIdReader.Read(view),
-						new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewCloseFailed, exception.Message, exception)
-					)
-				);
-			}
+			unavailable: unavailable => unavailable
 		);
 	}
 
@@ -738,13 +740,15 @@ internal sealed class ViewAttacher
 		{
 			section.Call(
 				view,
-				() => ValueTask.FromResult(TargetsDeletedInstance(view, deletedDocumentKey)),
+				start: () => ValueTask.FromResult(TargetsDeletedInstance(view, deletedDocumentKey)),
 
-				targetsDeletedInstance =>
+				completed: targetsDeletedInstance =>
 				{
 					if (targetsDeletedInstance)
 						CloseDeletedView(section, view, failedViewIssues);
-				}
+				},
+
+				unavailable: _ => true
 			);
 		}
 	}
@@ -772,14 +776,16 @@ internal sealed class ViewAttacher
 		}
 		catch (Exception exception)
 		{
-			return ValueTask.FromResult(new OpenStateProbe(HoldsState: true, exception));
+			return ValueTask.FromResult(
+				new OpenStateProbe(HoldsState: true, new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, exception.Message, exception))
+			);
 		}
 	}
 
-	private readonly record struct OpenStateProbe(bool HoldsState, Exception? Failure);
+	private readonly record struct OpenStateProbe(bool HoldsState, DocumentOperationFailure? Failure);
 
-	// Closes the view, answering the exception of a close that threw, synchronously or through its task.
-	private static async ValueTask<Exception?> CloseAsync(IDocumentView view)
+	// Closes the view, answering the failure of a close that threw, synchronously or through its task.
+	private static async ValueTask<DocumentOperationFailure?> CloseAsync(IDocumentView view)
 	{
 		try
 		{
@@ -788,7 +794,7 @@ internal sealed class ViewAttacher
 		}
 		catch (Exception exception)
 		{
-			return exception;
+			return new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewCloseFailed, exception.Message, exception);
 		}
 	}
 
@@ -796,7 +802,7 @@ internal sealed class ViewAttacher
 	{
 		try
 		{
-			await ViewSection.RunAsync(_dispatch, section => section.Call(view, () => view.CloseAsync(), () => { })).ConfigureAwait(false);
+			await ViewSection.RunAsync(_dispatch, section => section.Call(view, start: () => view.CloseAsync(), completed: () => { }, unavailable: _ => { })).ConfigureAwait(false);
 		}
 		catch (Exception)
 		{

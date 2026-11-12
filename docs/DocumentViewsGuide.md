@@ -504,7 +504,7 @@ members belong to the view's dispatcher:
 | `ViewId`, `Dispatcher` and the `ApplyRequested` accessors | On any thread, so they must not depend on the thread. |
 
 A view whose dispatcher is the coordinator's, whose dispatcher owns the thread that runs the step, or that
-implements only `IDocumentView`, is called inline in the coordinator's action, as before.
+implements only `IDocumentView`, is called inline in the coordinator's action.
 
 A call marshaled to another dispatcher is a call that [completes later](#views-that-complete-later): the section
 awaits it without blocking and continues in a new action of the coordinator's dispatcher. Each row of that table
@@ -518,8 +518,11 @@ call run on different threads. The refresh probes and refreshes a view in one ac
 keeps that typing, and the result reports it as an unsynchronized view with the kind `PendingEdits`.
 
 - A view raises `ApplyRequested` on its own thread, and the store mutation of the apply runs there.
-- A dispatcher that faults before it runs a view's action fails the operation, as a fault of the coordinator's
-  dispatcher does.
+- A dispatcher of a view that refuses a call, as the dispatcher of a closed window does, fails that view only. The
+  failure has the code `ViewDispatcherUnavailable`, and the coordinator treats the view as one whose member threw:
+  it records the view as unsynchronized and reports it as a `Failed` issue. A replacement still reaches the store
+  and the other views, a publication or a delete is blocked by the view like by any view that failed, and a stop
+  still unsubscribes and closes every other view. Detach a view before the dispatcher of its window shuts down.
 
 ## Reuse and closure
 
@@ -544,9 +547,9 @@ keeps that typing, and the result reports it as an unsynchronized view with the 
   operation. Request the stop from outside the operation.
 - The check follows the operation's flow, so work the member starts, a `Task.Run` call included, and code that
   runs on the member's thread meanwhile, a nested message loop included, throws too.
-- A dispatcher that faults before it runs its action, which breaks the dispatcher contract, faults the stop
-  completion. Every later caller observes the same fault, the registered views may stay unclosed and subscribed,
-  and the coordinator stays stopped.
+- A coordinator dispatcher that faults before it runs its action, which breaks the dispatcher contract, faults the
+  stop completion. Every later caller observes the same fault, the registered views may stay unclosed and
+  subscribed, and the coordinator stays stopped.
 
 ## Reading documents
 

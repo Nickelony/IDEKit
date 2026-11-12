@@ -94,19 +94,7 @@ internal sealed class CoordinatorTeardown
 						section =>
 						{
 							foreach ((IDocumentView view, ViewEntry registration) in registeredViews)
-							{
-								try
-								{
-									view.ApplyRequested -= registration.Forwarder.Handler;
-								}
-								catch (Exception)
-								{
-									// A throwing event accessor must not fault the memoized stop task for later callers, and the
-									// teardown has no logger or result to report it through; the remaining views are still released.
-								}
-
-								section.Call(view, () => CloseContainedAsync(view), () => { });
-							}
+								ReleaseContained(section, view, registration);
 						}
 					)
 					.ConfigureAwait(false);
@@ -118,6 +106,29 @@ internal sealed class CoordinatorTeardown
 		catch (Exception exception)
 		{
 			completion.TrySetException(exception);
+		}
+	}
+
+	// Whatever one view throws, from its event accessor, its dispatcher or its close, must not fault the memoized stop task for later callers,
+	// and the teardown has no logger or result to report it through; the remaining views are still unsubscribed and closed.
+	private static void ReleaseContained(ViewSection section, IDocumentView view, ViewEntry registration)
+	{
+		try
+		{
+			view.ApplyRequested -= registration.Forwarder.Handler;
+		}
+		catch (Exception)
+		{
+			// The view is closed below all the same.
+		}
+
+		try
+		{
+			section.Call(view, start: () => CloseContainedAsync(view), completed: () => { }, unavailable: _ => { });
+		}
+		catch (Exception)
+		{
+			// The other views are released all the same.
 		}
 	}
 

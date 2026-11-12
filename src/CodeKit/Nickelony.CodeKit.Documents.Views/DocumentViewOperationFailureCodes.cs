@@ -32,6 +32,12 @@ public static class DocumentViewOperationFailureCodes
 	/// <summary>A view threw when it was closed because its document was removed.</summary>
 	public const string ViewCloseFailed = "ViewCloseFailed";
 
+	/// <summary>
+	/// The dispatcher of a view refused a call of the coordinator, as the dispatcher of a closed window does, so the view was not reached
+	/// and is reported as failed. The host detaches a view before its dispatcher shuts down.
+	/// </summary>
+	public const string ViewDispatcherUnavailable = "ViewDispatcherUnavailable";
+
 	/// <summary>A view could not apply a document identity change.</summary>
 	public const string ViewIdentityUpdateFailed = "ViewIdentityUpdateFailed";
 

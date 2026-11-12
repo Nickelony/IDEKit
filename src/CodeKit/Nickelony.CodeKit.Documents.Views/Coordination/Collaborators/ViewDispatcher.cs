@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
@@ -11,11 +12,16 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// A view that implements <see cref="IDocumentDispatcherView"/> and whose dispatcher is not the thread that runs the coordinator's step is remote.
 /// Every call to a remote view starts as one action on its dispatcher, and the task it returns completes after the view's own task completed,
 /// so <see cref="ViewSection"/> treats it as a call that completes later: the step continues in a new action of the coordinator's dispatcher.
-/// A call to any other view starts inline in the coordinator's action, as before.
+/// A call to any other view starts inline in the coordinator's action.
 /// </para>
 /// <para>
 /// The coordinator's state is therefore read and changed only in actions of the coordinator's dispatcher, and a remote dispatcher runs
 /// nothing but view code.
+/// </para>
+/// <para>
+/// A remote dispatcher that refuses the action, as the dispatcher
+/// of a closed window does, fails that view's call and no other: the call then completes with the result that its caller built for a refusal,
+/// which carries <see cref="DocumentViewOperationFailureCodes.ViewDispatcherUnavailable"/>, instead of faulting the operation.
 /// </para>
 /// </remarks>
 internal sealed class ViewDispatcher
@@ -49,21 +55,31 @@ internal sealed class ViewDispatcher
 	/// <typeparam name="T">The result type of the call.</typeparam>
 	/// <param name="view">The view the call is for.</param>
 	/// <param name="call">The call, which touches only the members of <paramref name="view"/>.</param>
+	/// <param name="unavailable">
+	/// Builds the result of the call when the dispatcher of <paramref name="view"/> refuses it, from the failure that says so.
+	/// </param>
 	/// <returns>The task of the call, which is the task of an action on the view's dispatcher when the view is remote.</returns>
-	internal ValueTask<T> StartAsync<T>(IDocumentView view, Func<ValueTask<T>> call) =>
-		FindRemote(view) is { } remote ? new ValueTask<T>(StartRemoteAsync(remote, call)) : call();
+	internal ValueTask<T> StartAsync<T>(IDocumentView view, Func<ValueTask<T>> call, Func<DocumentOperationFailure, T> unavailable) =>
+		FindRemote(view) is { } remote ? new ValueTask<T>(StartRemoteAsync(remote, call, unavailable)) : call();
 
 	/// <summary>Starts a view call that returns no result where the view's members may run.</summary>
 	/// <param name="view">The view the call is for.</param>
 	/// <param name="call">The call, which touches only the members of <paramref name="view"/>.</param>
-	/// <returns>The task of the call, which is the task of an action on the view's dispatcher when the view is remote.</returns>
-	internal ValueTask StartAsync(IDocumentView view, Func<ValueTask> call) =>
-		FindRemote(view) is { } remote ? new ValueTask(StartRemoteAsync(remote, () => CompleteAsync(call))) : call();
+	/// <returns>
+	/// The task of the call, which is the task of an action on the view's dispatcher when the view is remote. The result is <see langword="null"/>
+	/// when the call ran, and the failure that says so when the dispatcher of <paramref name="view"/> refused it.
+	/// </returns>
+	internal ValueTask<DocumentOperationFailure?> StartAsync(IDocumentView view, Func<ValueTask> call)
+	{
+		return FindRemote(view) is { } remote
+			? new ValueTask<DocumentOperationFailure?>(StartRemoteAsync(remote, () => CompleteAsync(call), failure => failure))
+			: CompleteAsync(call);
+	}
 
-	private static async ValueTask<bool> CompleteAsync(Func<ValueTask> call)
+	private static async ValueTask<DocumentOperationFailure?> CompleteAsync(Func<ValueTask> call)
 	{
 		await call().ConfigureAwait(false);
-		return true;
+		return null;
 	}
 
 	// The call starts inline when the view has no dispatcher of its own, carries the coordinator's dispatcher, or owns the thread that runs the step.
@@ -75,7 +91,7 @@ internal sealed class ViewDispatcher
 		return dispatcher.CheckAccess() ? null : dispatcher;
 	}
 
-	private Task<T> StartRemoteAsync<T>(IUiDispatcher remote, Func<ValueTask<T>> call)
+	private Task<T> StartRemoteAsync<T>(IUiDispatcher remote, Func<ValueTask<T>> call, Func<DocumentOperationFailure, T> unavailable)
 	{
 		var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
 		Task invoked;
@@ -86,32 +102,31 @@ internal sealed class ViewDispatcher
 		}
 		catch (Exception exception)
 		{
-			completion.TrySetException(exception);
+			completion.TrySetResult(unavailable(Refusal(exception)));
 			return completion.Task;
 		}
 
-		// A dispatcher that never runs the action faults or cancels its task, and the call then ends the same way.
+		// A dispatcher that never runs the action cancels or faults its task, and the call then ends with the result for a refusal.
 		if (!invoked.IsCompletedSuccessfully)
-			_ = EndWithDispatcherAsync(invoked, completion);
+			_ = EndWithDispatcherAsync(invoked, completion, unavailable);
 
 		return completion.Task;
 	}
 
-	private static async Task EndWithDispatcherAsync<T>(Task invoked, TaskCompletionSource<T> completion)
+	private static async Task EndWithDispatcherAsync<T>(Task invoked, TaskCompletionSource<T> completion, Func<DocumentOperationFailure, T> unavailable)
 	{
 		try
 		{
 			await invoked.ConfigureAwait(false);
 		}
-		catch (OperationCanceledException)
-		{
-			completion.TrySetCanceled();
-		}
 		catch (Exception exception)
 		{
-			completion.TrySetException(exception);
+			completion.TrySetResult(unavailable(Refusal(exception)));
 		}
 	}
+
+	private static DocumentOperationFailure Refusal(Exception exception) =>
+		new(DocumentViewOperationFailureCodes.ViewDispatcherUnavailable, "The dispatcher of the view did not run the call.", exception);
 
 	// Runs on the dispatcher of the view: it starts the call, and a call that has not completed finishes the task from wherever it resumes.
 	private static void Forward<T>(Func<ValueTask<T>> call, TaskCompletionSource<T> completion)

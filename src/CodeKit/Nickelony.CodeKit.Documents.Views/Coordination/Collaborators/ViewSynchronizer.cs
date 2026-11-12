@@ -7,10 +7,10 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Synchronizes attached views with the document store's state, reporting the views that stay out of sync.</summary>
 /// <remarks>
-/// A view that throws or faults from a probe, a refresh or an acknowledgment is recorded as unsynchronized and reported as an issue
-/// instead of faulting the operation. A member that starts a view access dispatches it through the dispatch; a member that the coordinator
-/// calls from inside its own dispatched action says so, and one that takes a <see cref="ViewSection"/> starts view calls whose continuations run
-/// in that section. None reads a view while the coordinator's lock is held.
+/// A view that throws or faults from a probe, a refresh or an acknowledgment is recorded as unsynchronized
+/// and reported as an issue instead of faulting the operation, and so is a view whose dispatcher refuses the call. A member that starts a view
+/// access dispatches it through the dispatch; a member that the coordinator calls from inside its own dispatched action says so, and one that takes
+/// a <see cref="ViewSection"/> starts view calls whose continuations run in that section. None reads a view while the coordinator's lock is held.
 /// </remarks>
 internal sealed class ViewSynchronizer
 {
@@ -93,12 +93,16 @@ internal sealed class ViewSynchronizer
 		{
 			section.Call(
 				view,
-				() => ProbeUnpublishedStateAsync(view),
+				start: () => ProbeUnpublishedStateAsync(view),
 
-				probe =>
+				completed: probe =>
 				{
 					DocumentOperationFailure? failure = null;
 					DocumentViewSynchronizationIssueKind? kind = null;
+
+					// A view that its dispatcher did not reach is recorded as unsynchronized, so it blocks the operations that check that state.
+					if (probe.Unavailable is not null)
+						_views.RecordFailure(view, probe.Unavailable);
 
 					if (includeUnsynchronizedState && _views.TryGetUnsynchronized(view, out DocumentOperationFailure? unsynchronizedFailure))
 					{
@@ -121,7 +125,9 @@ internal sealed class ViewSynchronizer
 
 					if (kind is { } blockingKind)
 						blockingIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), failure) { Kind = blockingKind });
-				}
+				},
+
+				unavailable: unavailable => new UnpublishedProbe(Kind: null, Failure: null, unavailable)
 			);
 		}
 	}
@@ -169,9 +175,9 @@ internal sealed class ViewSynchronizer
 
 			section.Call(
 				view,
-				() => ProbeAndRefreshAsync(view, snapshot),
+				start: () => ProbeAndRefreshAsync(view, snapshot),
 
-				attempt =>
+				completed: attempt =>
 				{
 					if (attempt.Skipped is { } stateKind)
 					{
@@ -193,7 +199,13 @@ internal sealed class ViewSynchronizer
 
 					if (!refreshed)
 						failedViewIssues?.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), refresh.Failure));
-				}
+				},
+
+				unavailable: unavailable => new ProbedRefreshResult(
+					Skipped: null,
+					ProbeFailure: null,
+					new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Failed, unavailable)
+				)
 			);
 		}
 	}
@@ -215,7 +227,12 @@ internal sealed class ViewSynchronizer
 	);
 
 	// What a view answered when asked for the state a refresh or an operation that destroys the document must not overwrite.
-	private readonly record struct UnpublishedProbe(DocumentViewSynchronizationIssueKind? Kind, DocumentOperationFailure? Failure);
+	// A view that its dispatcher did not reach answers with the failure of the dispatcher and no state.
+	private readonly record struct UnpublishedProbe(
+		DocumentViewSynchronizationIssueKind? Kind,
+		DocumentOperationFailure? Failure,
+		DocumentOperationFailure? Unavailable = null
+	);
 
 	private static ValueTask<UnpublishedProbe> ProbeUnpublishedStateAsync(IDocumentView view)
 	{
@@ -336,9 +353,9 @@ internal sealed class ViewSynchronizer
 	{
 		section.Call(
 			view,
-			() => AcknowledgeApplyAsync(view, result),
+			start: () => AcknowledgeApplyAsync(view, result),
 
-			acknowledgment =>
+			completed: acknowledgment =>
 			{
 				bool applied = acknowledgment.Outcome == DocumentViewApplyOutcome.Applied;
 
@@ -346,7 +363,9 @@ internal sealed class ViewSynchronizer
 
 				if (!applied)
 					failedViewIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), acknowledgment.Failure));
-			}
+			},
+
+			unavailable: unavailable => new DocumentViewApplyResult(DocumentViewApplyOutcome.Failed, unavailable)
 		);
 	}
 
@@ -517,9 +536,9 @@ internal sealed class ViewSynchronizer
 
 			section.Call(
 				view,
-				() => ValueTask.FromResult(TryGetViewDocumentKey(view, out DocumentKey? reported) ? reported : null),
+				start: () => ValueTask.FromResult(TryGetViewDocumentKey(view, out DocumentKey? reported) ? reported : null),
 
-				viewDocumentKey =>
+				completed: viewDocumentKey =>
 				{
 					if (viewDocumentKey is not { } documentKey || !snapshotsByKey.TryGetValue(documentKey, out DocumentSnapshot? lateSnapshot))
 						return;
@@ -530,7 +549,9 @@ internal sealed class ViewSynchronizer
 						return;
 
 					AcknowledgeIdentity(section, view, change: new DocumentViewIdentityChange(documentKey, lateDocumentUri, lateSnapshot), failedViewIssues);
-				}
+				},
+
+				unavailable: _ => null
 			);
 		}
 	}
@@ -547,9 +568,9 @@ internal sealed class ViewSynchronizer
 	{
 		section.Call(
 			view,
-			() => AcknowledgeIdentityAsync(view, change),
+			start: () => AcknowledgeIdentityAsync(view, change),
 
-			acknowledgment =>
+			completed: acknowledgment =>
 			{
 				if (acknowledgment.Outcome == DocumentViewIdentityOutcome.Updated)
 				{
@@ -562,7 +583,9 @@ internal sealed class ViewSynchronizer
 					_views.RecordFailure(view, acknowledgment.Failure);
 					failedViewIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), acknowledgment.Failure));
 				}
-			}
+			},
+
+			unavailable: unavailable => new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Failed, unavailable)
 		);
 	}
 

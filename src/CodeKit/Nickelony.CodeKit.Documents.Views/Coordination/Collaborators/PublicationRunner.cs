@@ -127,14 +127,16 @@ internal sealed class PublicationRunner
 				continue;
 
 			section.Call(
-				publishingView,
-				() => PublishAsync(publishingView, cancellationToken),
+				view: publishingView,
+				start: () => PublishAsync(publishingView, cancellationToken),
 
-				failure =>
+				completed: failure =>
 				{
 					if (failure is not null)
 						_views.RecordFailure(view, failure);
-				}
+				},
+
+				unavailable: unavailable => unavailable
 			);
 		}
 	}
@@ -199,7 +201,19 @@ internal sealed class PublicationRunner
 	{
 		try
 		{
-			await ViewSection.RunAsync(_dispatch, section => section.Call(view, () => EndLostPublicationOnViewAsync(view, request), () => { })).ConfigureAwait(false);
+			await ViewSection
+				.RunAsync(
+					_dispatch,
+
+					section =>
+						section.Call(
+							view,
+							start: () => EndLostPublicationOnViewAsync(view, request),
+							completed: () => { },
+							unavailable: unavailable => _views.RecordFailure(view, unavailable)
+						)
+				)
+				.ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{

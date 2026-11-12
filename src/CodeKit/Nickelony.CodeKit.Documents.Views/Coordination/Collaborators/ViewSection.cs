@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Documents.Failures;
+
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
@@ -53,17 +55,38 @@ internal sealed class ViewSection
 	/// <param name="view">The view the call is for.</param>
 	/// <param name="start">The call, which touches only the members of <paramref name="view"/>.</param>
 	/// <param name="completed">The continuation, which runs inside a dispatched action of the coordinator's dispatcher.</param>
+	/// <param name="unavailable">
+	/// Builds the result that <paramref name="completed"/> receives when the dispatcher of <paramref name="view"/> refuses the call, from the failure
+	/// that says so.
+	/// </param>
 	/// <remarks>
 	/// A call to a view with a dispatcher of its own starts on that dispatcher, so it has not completed when this member returns and the continuation
 	/// runs in a later action. A call to any other view starts inline in the running action.
 	/// </remarks>
-	internal void Call<T>(IDocumentView view, Func<ValueTask<T>> start, Action<T> completed) => Call(_dispatch.StartAsync(view, start), completed);
+	internal void Call<T>(IDocumentView view, Func<ValueTask<T>> start, Action<T> completed, Func<DocumentOperationFailure, T> unavailable) =>
+		Call(_dispatch.StartAsync(view, start, unavailable), completed);
 
 	/// <summary>Starts a call to a view where its members may run, and runs <paramref name="completed"/> after it.</summary>
 	/// <param name="view">The view the call is for.</param>
 	/// <param name="start">The call, which touches only the members of <paramref name="view"/>.</param>
 	/// <param name="completed">The continuation, which runs inside a dispatched action of the coordinator's dispatcher.</param>
-	internal void Call(IDocumentView view, Func<ValueTask> start, Action completed) => Call(_dispatch.StartAsync(view, start), completed);
+	/// <param name="unavailable">
+	/// Receives the failure when the dispatcher of <paramref name="view"/> refuses the call, in place of <paramref name="completed"/>.
+	/// </param>
+	internal void Call(IDocumentView view, Func<ValueTask> start, Action completed, Action<DocumentOperationFailure> unavailable)
+	{
+		Call(
+			_dispatch.StartAsync(view, start),
+
+			refusal =>
+			{
+				if (refusal is null)
+					completed();
+				else
+					unavailable(refusal);
+			}
+		);
+	}
 
 	/// <summary>Observes a view call and runs <paramref name="completed"/> with its result, inline when the call already completed.</summary>
 	/// <typeparam name="T">The result type of the call.</typeparam>
@@ -83,34 +106,6 @@ internal sealed class ViewSection
 
 		Task<T> task = call.AsTask();
 		_calls.Enqueue(new CallEntry(task, () => completed(task.GetAwaiter().GetResult())));
-	}
-
-	/// <summary>Observes a view call and runs <paramref name="completed"/> after it, inline when the call already completed.</summary>
-	/// <param name="call">The call, started by the caller inside the dispatched action.</param>
-	/// <param name="completed">The continuation, which runs inside a dispatched action.</param>
-	internal void Call(ValueTask call, Action completed)
-	{
-		if (call.IsCompleted)
-		{
-			call.GetAwaiter().GetResult();
-			completed();
-
-			return;
-		}
-
-		Task task = call.AsTask();
-
-		_calls.Enqueue(
-			new CallEntry(
-				task,
-
-				() =>
-				{
-					task.GetAwaiter().GetResult();
-					completed();
-				}
-			)
-		);
 	}
 
 	/// <summary>Runs a step once every call started before it completed, inline when none is pending.</summary>

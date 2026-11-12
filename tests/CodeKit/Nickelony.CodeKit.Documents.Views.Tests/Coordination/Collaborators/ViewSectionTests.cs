@@ -91,8 +91,10 @@ public sealed class ViewSectionTests
 
 			section =>
 			{
-				section.Call(ValueTask.CompletedTask, () => log.Add("completed"));
-				section.Call(new ValueTask(gate.Task), () => log.Add("later"));
+				var view = new FakeDocumentView();
+
+				section.Call(view, start: () => ValueTask.CompletedTask, completed: () => log.Add("completed"), unavailable: _ => log.Add("refused"));
+				section.Call(view, start: () => new ValueTask(gate.Task), completed: () => log.Add("later"), unavailable: _ => log.Add("refused"));
 
 				log.Add("after");
 			}

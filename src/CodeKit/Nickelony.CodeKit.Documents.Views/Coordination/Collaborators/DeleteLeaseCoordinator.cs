@@ -181,9 +181,9 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 
 			section.Call(
 				view,
-				() => ReleaseLeaseAsync(view),
+				start: () => ReleaseLeaseAsync(view),
 
-				release =>
+				completed: release =>
 				{
 					if (!release.Failed)
 						return;
@@ -192,7 +192,9 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 						viewTracker.RecordFailure(view, release.Failure);
 
 					failedViewIssues?.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), release.Failure));
-				}
+				},
+
+				unavailable: unavailable => (Failed: true, Failure: unavailable)
 			);
 		}
 	}
@@ -286,16 +288,18 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 				continue;
 
 			section.Call(
-				leaseView,
-				() => EnterLeaseAsync(leaseView),
+				view: leaseView,
+				start: () => EnterLeaseAsync(leaseView),
 
-				lease =>
+				completed: lease =>
 				{
 					if (lease.Outcome == DocumentViewDeleteLeaseOutcome.Entered)
 						enteredLeases.Add(leaseView);
 					else
 						failedLeaseIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), lease.Failure));
-				}
+				},
+
+				unavailable: unavailable => new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Failed, unavailable)
 			);
 		}
 	}

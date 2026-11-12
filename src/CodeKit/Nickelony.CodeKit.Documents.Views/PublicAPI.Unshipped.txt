@@ -312,6 +312,7 @@ const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.OpenFa
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ViewAcknowledgeFailed = "ViewAcknowledgeFailed" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ViewApplyFailed = "ViewApplyFailed" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ViewCloseFailed = "ViewCloseFailed" -> string!
+const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ViewDispatcherUnavailable = "ViewDispatcherUnavailable" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ViewHoldsPendingEdits = "ViewHoldsPendingEdits" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed = "ViewIdentityUpdateFailed" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ViewPublishFailed = "ViewPublishFailed" -> string!
