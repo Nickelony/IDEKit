@@ -306,6 +306,18 @@ scan through it allocates no per-line string.
 (Tomb's find/replace view) should cache one `FindAllMatches` enumeration or consume a stateful search helper. Revisit with the next
 find/replace feature.
 
+### CORE-31 - Match a CRLF line break as one unit in a find regular expression
+**P3 · design**
+
+A find regular expression runs over the text as it is stored, so on CRLF text `\n` matches the LF of a line break
+alone, and `.` and a class such as `\s` match its CR. A match can then start or end between the CR and the LF, and a
+replacement leaves a lone CR or LF: replacing `\n` with a space turns `a\r\nb` into `a\r b`. The anchoring `$` of
+`FindReplaceOperations.BuildPattern` and of the search of `Nickelony.Toolkit.FileSearch` already skips that position.
+
+Done when both regular-expression builders keep a match from starting or ending between a CR and an LF and let `\n`
+match a whole CRLF, with the cases added to the shared table of `TestLineAnchors` and a test in the find controller
+and in the search of a folder.
+
 ### CORE-3 - `RegexCache` eviction policy or removal
 **P3 · perf · measurement-gated**
 
