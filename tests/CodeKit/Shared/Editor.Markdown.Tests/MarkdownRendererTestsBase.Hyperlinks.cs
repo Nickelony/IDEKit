@@ -262,7 +262,7 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_FocusableLinksWithoutContentInteraction_MakesAnOpenableLinkFocusable()
+	public void CreateContent_FocusableLinksWithoutContentInteraction_MarksAnOpenableLinkFocusable()
 	{
 		var options = new MarkdownRenderOptions { FocusableLinks = true };
 

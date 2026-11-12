@@ -156,6 +156,34 @@ public sealed partial class MarkdownRendererTests
 
 	protected override bool PressPrimaryButtonOn(EditorControl editor) => RaisePointerPressed(editor, PointerUpdateKind.LeftButtonPressed).Handled;
 
+	protected override IReadOnlyList<string> TabThrough(Control content)
+	{
+		using HostWindow window = AvaloniaTestHost.ShowInHostWindow(content);
+
+		List<string> stops = [];
+		IInputElement? first = null;
+
+		for (int press = 0; press < 8; press++)
+		{
+			// The focused element is read instead of the return value, which is false when the focus lands on a code-block editor.
+			_ = window.FocusManager!.TryMoveFocus(NavigationDirection.Next);
+
+			if (window.FocusManager.GetFocusedElement() is not { } focused || focused is Window || ReferenceEquals(focused, first))
+				break;
+
+			first ??= focused;
+
+			stops.Add(focused switch
+			{
+				MarkdownLinkElement => LinkStop,
+				AvaloniaEdit.Editing.TextArea => EditorStop,
+				_ => focused.GetType().Name,
+			});
+		}
+
+		return stops;
+	}
+
 	protected override bool PressPrimaryButtonOnScrollBarOf(EditorControl editor)
 	{
 		ScrollBar scrollBar = editor.GetVisualDescendants().OfType<ScrollBar>().First(bar => bar.Orientation == Orientation.Vertical);

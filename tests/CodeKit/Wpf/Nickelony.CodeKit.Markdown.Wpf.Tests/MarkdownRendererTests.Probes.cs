@@ -182,6 +182,35 @@ public sealed partial class MarkdownRendererTests
 		];
 	}
 
+	protected override IReadOnlyList<string> TabThrough(FrameworkElement content)
+	{
+		using HostWindow window = WpfTestHost.ShowInHostWindow(content);
+
+		List<string> stops = [];
+		IInputElement? first = null;
+
+		window.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+
+		for (int press = 0; press < 8; press++)
+		{
+			if (Keyboard.FocusedElement is not { } focused || focused is Window || ReferenceEquals(focused, first))
+				break;
+
+			first ??= focused;
+
+			stops.Add(focused switch
+			{
+				Hyperlink => LinkStop,
+				ICSharpCode.AvalonEdit.Editing.TextArea => EditorStop,
+				_ => focused.GetType().Name,
+			});
+
+			window.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+		}
+
+		return stops;
+	}
+
 	protected override bool PressPrimaryButtonOn(EditorControl editor) => RaisePreviewMouseLeftButtonDown(editor);
 
 	protected override bool PressPrimaryButtonOnScrollBarOf(EditorControl editor)

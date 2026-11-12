@@ -76,7 +76,7 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_CodeBlockFocusTabStop_PutsTheEditorInTheTabOrder()
+	public void CreateContent_CodeBlockFocusTabStop_MarksTheEditorAsATabStop()
 	{
 		var options = new MarkdownRenderOptions { CodeBlockFocus = MarkdownCodeBlockFocusMode.TabStop };
 
