@@ -8,7 +8,7 @@ namespace Nickelony.Lsp.Provider;
 /// LSP positions are zero-based line and character coordinates, so the conversion validates the protocol values and copies them without changing
 /// their basis.
 /// </remarks>
-internal static class ProtocolRangeConversion
+public static class ProtocolRangeConversion
 {
 	/// <summary>Converts a protocol range payload into a zero-based text-position range.</summary>
 	/// <param name="rangePayload">The protocol range payload to convert.</param>
@@ -17,7 +17,7 @@ internal static class ProtocolRangeConversion
 	/// <see langword="true"/> when the range payload contained non-negative start and end positions and the end is not positioned
 	/// before the start; otherwise, <see langword="false"/>.
 	/// </returns>
-	internal static bool TryGetTextPositionRange(RangePayload? rangePayload, out TextPositionRange range)
+	public static bool TryGetTextPositionRange(RangePayload? rangePayload, out TextPositionRange range)
 	{
 		range = default;
 
@@ -45,6 +45,7 @@ internal static class ProtocolRangeConversion
 	/// <see langword="true"/> when the range has non-negative coordinates and its end does not precede its start, both on the raw coordinates
 	/// and after the line map clamps them; otherwise, <see langword="false"/>.
 	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="lineMap"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
 	/// This is the rule of a range that only selects or highlights text, such as a hover range or an outline range. A malformed range is rejected
@@ -57,8 +58,10 @@ internal static class ProtocolRangeConversion
 	/// of the internals guide describes.
 	/// </para>
 	/// </remarks>
-	internal static bool TryGetOffsetRange(RangePayload? rangePayload, TextLineMap lineMap, out TextRange offsetRange)
+	public static bool TryGetOffsetRange(RangePayload? rangePayload, TextLineMap lineMap, out TextRange offsetRange)
 	{
+		ArgumentNullException.ThrowIfNull(lineMap);
+
 		offsetRange = default;
 		return TryGetTextPositionRange(rangePayload, out TextPositionRange positionRange) && lineMap.TryGetOffsets(positionRange, out offsetRange);
 	}
@@ -66,6 +69,17 @@ internal static class ProtocolRangeConversion
 	/// <summary>Converts a text-position range into a protocol range, clamping negative coordinates to zero.</summary>
 	/// <param name="range">The text-position range to convert.</param>
 	/// <returns>The protocol range with non-negative coordinates.</returns>
-	internal static RangePayload ToProtocolRange(TextPositionRange range) =>
+	public static RangePayload ToProtocolRange(TextPositionRange range) =>
 		new(ProtocolPositionConversion.ToProtocolPosition(range.Start), ProtocolPositionConversion.ToProtocolPosition(range.End));
+
+	/// <summary>Converts an offset range of the document that a line map describes into a protocol range.</summary>
+	/// <param name="range">The offset range to convert, which the line map clamps to the document.</param>
+	/// <param name="lineMap">The line map of the document, which numbers lines as the protocol side of the conversion does.</param>
+	/// <returns>The protocol range.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="lineMap"/> is <see langword="null"/>.</exception>
+	public static RangePayload ToProtocolRange(TextRange range, TextLineMap lineMap)
+	{
+		ArgumentNullException.ThrowIfNull(lineMap);
+		return ToProtocolRange(lineMap.GetPositionRange(range));
+	}
 }

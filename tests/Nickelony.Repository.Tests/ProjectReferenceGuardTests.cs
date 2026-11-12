@@ -25,6 +25,7 @@ public sealed class ProjectReferenceGuardTests
 	private static readonly (string Library, string[] MayReference)[] s_allowedReferences =
 	[
 		("CodeKit.Text", ["Toolkit.TextDiff"]),
+		("CodeKit.Text.Roslyn", ["CodeKit.Text"]),
 		("CodeKit.Editor", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.LocalPaths", "Toolkit.TextDiff", "Toolkit.WorkspaceState"]),
 		("CodeKit.Editor.Commands", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.Commands", "Toolkit.LocalPaths"]),
 		("CodeKit.LanguageFeatures", ["CodeKit.Text", "Toolkit.LocalPaths"]),

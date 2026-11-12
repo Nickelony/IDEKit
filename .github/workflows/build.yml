@@ -81,6 +81,7 @@ jobs:
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Tests
           dotnet build tests/CodeKit/Nickelony.CodeKit.Documents.Tests
           dotnet build tests/CodeKit/Nickelony.CodeKit.Text.Tests
+          dotnet build tests/CodeKit/Nickelony.CodeKit.Text.Roslyn.Tests
           dotnet build tests/CodeKit/Nickelony.CodeKit.Editor.Tests
           dotnet build tests/CodeKit/Nickelony.CodeKit.Editor.Commands.Tests
           dotnet build tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Tests
@@ -195,6 +196,10 @@ jobs:
       - name: Test Text
         if: success() || failure()
         run: dotnet test tests/CodeKit/Nickelony.CodeKit.Text.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Text.Roslyn
+        if: success() || failure()
+        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Text.Roslyn.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Editor
         if: success() || failure()

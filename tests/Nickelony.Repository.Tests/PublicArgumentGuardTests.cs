@@ -71,6 +71,16 @@ public sealed class PublicArgumentGuardTests
 		"unguarded public arguments",
 
 		(
+			"src/CodeKit/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextRange(span)",
+			"A Roslyn span is a value type, so it has no null to reject."
+		),
+
+		(
+			"src/CodeKit/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextPositionRange(span)",
+			"A Roslyn line position span is a value type, so it has no null to reject, and the member rejects a null source first."
+		),
+
+		(
 			"shared/Editor.LanguageFeatures/Completion/CompletionItemAdapter.cs: CompletionItemAdapter.Complete(insertionRequestEventArgs)",
 			"ICompletionData of the engine declares the member, and the engine supplies the argument."
 		),

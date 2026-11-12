@@ -94,7 +94,8 @@ shared rather than reimplemented per provider:
   share them through the provider.
 
 Keeping the mapping internal avoids committing a large new public surface before an external provider needs it;
-it is promoted to public only then.
+it is promoted to public only then. The conversions of a position, a range and a text edit are the exception, because a
+host that holds a protocol value converts it without the provider ([Text guide](TextGuide.md#converting-from-the-models-of-roslyn-and-the-language-server-protocol)).
 
 The framework owns the pipeline, and each package owns only what is language-specific: the settings document, the
 configuration-file rule, the failure wording where it differs from the default, and the watch patterns.

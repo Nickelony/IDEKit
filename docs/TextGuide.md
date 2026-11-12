@@ -104,6 +104,26 @@ text.
 `MapOffset` maps an offset from the prepared content to the text after the batch. An offset that coincides with an
 insertion stays before the inserted text, so an insertion at the end of the text leaves the old end offset before it.
 
+## Converting from the models of Roslyn and the Language Server Protocol
+
+A host that holds positions, ranges and edits in another model converts them through a static helper of the model's own
+package, so the text types keep their members.
+
+| Model | Helper | Package |
+| --- | --- | --- |
+| LSP position | `ProtocolPositionConversion` | `Nickelony.Lsp.Provider` |
+| LSP range | `ProtocolRangeConversion` | `Nickelony.Lsp.Provider` |
+| LSP text edit | `ProtocolEditConversion` | `Nickelony.Lsp.Provider` |
+| Roslyn span, change, line position and line position span | `RoslynTextConversion` | `Nickelony.CodeKit.Text.Roslyn` |
+
+- **An LSP value converts to `TextPosition`, `TextPositionRange`, `TextRange`, `TextEdit` or `TextIncrementalEdit` and back.** The
+  `Try...` members reject a negative coordinate and a reversed range, and an edit without a range or without text, instead of turning
+  a malformed payload into a real edit. The members that read offsets take the `TextLineMap` of the document and clamp to it.
+- **A Roslyn span and change convert to `TextRange` and `TextIncrementalEdit` without the text.** A line position converts through the
+  `SourceText` it was counted in, because Roslyn ends a line at U+0085, U+2028 and U+2029 too, so its line numbers differ from a
+  `TextLineMap` built in the standard mode wherever one of them occurs.
+- **A character is one UTF-16 code unit in each of these models,** so no conversion changes a column.
+
 ## Diagnostic anchoring
 
 `DiagnosticAnchorResolver` turns the position range of a diagnostic into an offset range that selects text, and it

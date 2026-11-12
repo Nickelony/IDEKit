@@ -340,15 +340,6 @@ Passenger's snapshot shows the shape: a read into a span and a chunk visitor, a 
 block with no string per line (`LineWalk`), and one forward pass for many offsets. Its rope does not transfer,
 so `TextDocumentSnapshot` would read through the engine's own text source instead of building the whole text.
 
-### CORE-10 - LSP and Roslyn conversion helpers
-**P3 · feature**
-
-A host that adopts `Nickelony.CodeKit.Text` next to an LSP or Roslyn model converts its positions, ranges and edits by
-hand. Add the conversion helpers as new types, so the existing `Text` types keep their members.
-
-Done when a host converts an LSP or Roslyn position, range and text edit to the `Text` types through the
-helpers, covered by a test.
-
 ### CORE-15 - Comment-scanner dialect gaps
 **P3 · feature · trigger-gated**
 

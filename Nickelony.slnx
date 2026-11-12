@@ -9,6 +9,7 @@
 		<Project Path="src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
 		<Project Path="src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.csproj" />
 		<Project Path="src/CodeKit/Nickelony.CodeKit.Markdown/Nickelony.CodeKit.Markdown.csproj" />
+		<Project Path="src/CodeKit/Nickelony.CodeKit.Text.Roslyn/Nickelony.CodeKit.Text.Roslyn.csproj" />
 		<Project Path="src/CodeKit/Nickelony.CodeKit.Text/Nickelony.CodeKit.Text.csproj" />
 		<Project Path="src/CodeKit/Nickelony.CodeKit.TextMate/Nickelony.CodeKit.TextMate.csproj" />
 	</Folder>
@@ -133,6 +134,7 @@
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests.csproj" />
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Tests/Nickelony.CodeKit.LanguageFeatures.Tests.csproj" />
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.Markdown.Tests/Nickelony.CodeKit.Markdown.Tests.csproj" />
+		<Project Path="tests/CodeKit/Nickelony.CodeKit.Text.Roslyn.Tests/Nickelony.CodeKit.Text.Roslyn.Tests.csproj" />
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.Text.Tests/Nickelony.CodeKit.Text.Tests.csproj" />
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.TextMate.Tests/Nickelony.CodeKit.TextMate.Tests.csproj" />
 	</Folder>

@@ -332,3 +332,16 @@ Nickelony.Lsp.Provider.ClientCodeCommand.Name.get -> string!
 Nickelony.Lsp.Provider.ClientCodeCommand.Name.init -> void
 Nickelony.Lsp.Provider.ClientCodeCommand.Title.get -> string!
 Nickelony.Lsp.Provider.ClientCodeCommand.Title.init -> void
+static Nickelony.Lsp.Provider.ProtocolEditConversion.ToProtocolEdit(Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit! edit) -> Nickelony.Lsp.Protocol.TextEditPayload
+static Nickelony.Lsp.Provider.ProtocolEditConversion.ToProtocolEdit(Nickelony.CodeKit.Text.Editing.TextIncrementalEdit edit, Nickelony.CodeKit.Text.TextLineMap! lineMap) -> Nickelony.Lsp.Protocol.TextEditPayload
+static Nickelony.Lsp.Provider.ProtocolEditConversion.TryGetIncrementalEdit(Nickelony.Lsp.Protocol.TextEditPayload edit, Nickelony.CodeKit.Text.TextLineMap! lineMap, out Nickelony.CodeKit.Text.Editing.TextIncrementalEdit incrementalEdit) -> bool
+static Nickelony.Lsp.Provider.ProtocolEditConversion.TryGetTextEdit(Nickelony.Lsp.Protocol.TextEditPayload edit, out Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit? textEdit) -> bool
+static Nickelony.Lsp.Provider.ProtocolPositionConversion.ToProtocolPosition(Nickelony.CodeKit.Text.TextPosition position) -> Nickelony.Lsp.Protocol.PositionPayload
+static Nickelony.Lsp.Provider.ProtocolPositionConversion.TryGetTextPosition(Nickelony.Lsp.Protocol.PositionPayload position, out Nickelony.CodeKit.Text.TextPosition textPosition) -> bool
+static Nickelony.Lsp.Provider.ProtocolRangeConversion.ToProtocolRange(Nickelony.CodeKit.Text.TextPositionRange range) -> Nickelony.Lsp.Protocol.RangePayload
+static Nickelony.Lsp.Provider.ProtocolRangeConversion.ToProtocolRange(Nickelony.CodeKit.Text.TextRange range, Nickelony.CodeKit.Text.TextLineMap! lineMap) -> Nickelony.Lsp.Protocol.RangePayload
+static Nickelony.Lsp.Provider.ProtocolRangeConversion.TryGetOffsetRange(Nickelony.Lsp.Protocol.RangePayload? rangePayload, Nickelony.CodeKit.Text.TextLineMap! lineMap, out Nickelony.CodeKit.Text.TextRange offsetRange) -> bool
+static Nickelony.Lsp.Provider.ProtocolRangeConversion.TryGetTextPositionRange(Nickelony.Lsp.Protocol.RangePayload? rangePayload, out Nickelony.CodeKit.Text.TextPositionRange range) -> bool
+Nickelony.Lsp.Provider.ProtocolEditConversion
+Nickelony.Lsp.Provider.ProtocolPositionConversion
+Nickelony.Lsp.Provider.ProtocolRangeConversion

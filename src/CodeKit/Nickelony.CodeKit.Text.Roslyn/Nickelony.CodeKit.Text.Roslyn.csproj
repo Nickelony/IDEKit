@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Conversions between the text model of Nickelony.CodeKit.Text and the text types of the Roslyn compiler platform: spans, changes, line positions and line position spans.</Description>
+		<PackageTags>text-editor;editor;roslyn;text;conversion;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.CodeAnalysis.Common" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
+	</ItemGroup>
+</Project>
