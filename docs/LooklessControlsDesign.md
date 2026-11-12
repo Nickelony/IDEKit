@@ -3,8 +3,9 @@
 A control is **lookless** when its class holds behavior and its look lives in a theme that a host can change
 in part or replace whole. This note decides how every visual control of the editor bindings and the Toolkit
 adapters keeps the two apart in WPF and in Avalonia, from one shared source. It covers the classification of
-the controls, the base classes, the names, the theme files and their Light and Dark variants, the fate of the
-theme records, the tests, the limits on what a template may cost, and the order of the work.
+the controls, the base classes, the names, the theme files and their Light, Dark and HighContrast variants, the
+fate of the theme records, the content that follows a variant, drag and drop, the tests and the limits on what
+a template may cost.
 
 ## 1. Why
 
@@ -17,6 +18,8 @@ shape costs:
   one call looks different per engine, and only the tree list has a Dark variant.
 - **A change of theme is a walk.** The host applies a record again to every live presenter, margin and
   renderer.
+- **Content keeps the colors of its render.** Markdown that a host renders into a themed popup holds fixed
+  brushes, so after a variant switch the frame is Dark and the text stays Light until the host renders again.
 - **Composed chrome cannot be retemplated.** `FlatButton` parses a template from a string, and the message box
   builds its panels in a constructor from a long list of options.
 
@@ -27,19 +30,26 @@ These facts hold for the engine versions the repository pins. Each rule below re
 | Engine | Fact | The rule that rests on it |
 | --- | --- | --- |
 | WPF | `Themes/Generic.xaml` of an assembly that declares `ThemeInfo` styles every control of that assembly, and the host includes nothing. | A WPF host needs no include (section 6). |
-| WPF | A control that is not shown has no template. `ApplyTemplate` alone returns `false`, and `BeginInit` then `EndInit` make the control find its default style, with no window and no `Application`. | The test helper realizes a WPF control without a window (section 9). |
+| WPF | An implicit style in `Themes/Generic.xaml` reaches only the types of that assembly, so it never styles an engine type such as `TextBox`. | The code that creates an engine control applies our style by key (section 3). |
+| WPF | A control that is not shown has no template. `ApplyTemplate` alone returns `false`, and `BeginInit` then `EndInit` make the control find its default style, with no window and no `Application`. | The test helper realizes a WPF control without a window (section 11). |
 | WPF | A resource of a theme dictionary is found by `DynamicResource` only under a `ComponentResourceKey`. A plain string key in that dictionary resolves to nothing. | Every WPF key is a `ComponentResourceKey` (section 5). |
+| WPF | A theme dictionary cannot alias a key with `StaticResource`, and a brush there cannot take its color from a `DynamicResource`: the XAML reader fails on the alias, and the brush cannot freeze. `x:Static` of a `SystemColors` member loads. | Each variant gives every key a value of its own, and the high-contrast dictionary reads system colors through `x:Static` (sections 5.3 and 6.2). |
 | WPF | A key set in `Application.Resources`, in the `Resources` of a control or in those of an ancestor wins over the theme dictionary. | A host overrides a key where it likes (section 6). |
-| WPF | A dictionary with the same keys, merged into `Application.Resources`, restyles new controls at once and shown controls when the resources are invalidated. An object outside the tree never updates. | A drawn surface follows a variant through an element in the tree (section 7). |
+| WPF | A dictionary with the same keys, merged into `Application.Resources`, restyles the controls of a window or a popup at once, and so does an override in the `Resources` of the window. A realized control that is in neither keeps its old value, and an object outside the tree never updates. | A drawn surface follows a variant through an element in the tree (section 7). |
+| WPF | A popup that a presenter builds in code, with only its placement target set, resolves resources through that target, so a swap or an override reaches its content while it is open and after it reopens. A separate window gets the keys of the theme dictionary and the overrides of `Application.Resources`, and loses an override that sits on an ancestor element only. | A popup needs no wiring beyond its placement target, and a window that shows a drag preview resolves the keys of its owner when the drag starts (section 9). |
+| WPF | An element that holds a resource reference follows a swap: a `Run` of an emitted `FlowDocument`, an element with an attached property that holds the reference, and a templated control inside an adorner. | Emitted content refers to resources (section 8), a drawn surface binds to an element (section 7), and a drop indicator is a templated adorner (section 9). |
 | WPF | A relative `Source` in a dictionary that `Generic.xaml` merges fails with "Cannot locate resource", and the pack form `/{Assembly};component/Themes/Light.xaml` resolves. | `Generic.xaml` merges by the pack form (section 6). |
-| WPF | AvalonEdit declares its completion list, insight window and search panel as XAML resources of its own assembly: `codecompletion/completionlist.baml`, `codecompletion/insightwindow.baml`, `search/searchpanel.baml` and `themes/generic.baml`. | An engine control keeps its template, and ours adds a style by key (section 3). |
+| WPF | AvalonEdit declares its completion list, insight window and search panel as XAML resources of its own assembly: `codecompletion/completionlist.baml`, `codecompletion/insightwindow.baml`, `search/searchpanel.baml` and `themes/generic.baml`. Its editor, completion list and insight window take their default colors from `SystemColors`. | An engine control keeps its template, and ours adds a style by key (section 3). The editor needs that style too, or a Dark variant paints dark chrome around a white editor. |
+| WPF | `SystemParameters.HighContrast` makes WPF select the `classic` theme. With `ThemeInfo(SourceAssembly, SourceAssembly)`, a `Themes/Classic.xaml` of the assembly then overrides the generic keys. Without an `Aero2.NormalColor.xaml`, WPF falls back to `Classic.xaml` on a normal desktop too, and an empty `Aero2.NormalColor.xaml`, `Aero.NormalColor.xaml` and `AeroLite.NormalColor.xaml` stop that. A change of the system theme drops the themed dictionaries and keeps the generic one. | High contrast is a third variant that needs no host code in WPF, and its system colors are read again at each change (section 6.2). |
 | Avalonia | A theme is a `ControlTheme` that the type of the control selects, and the assembly of the control loads nothing by itself. `Themes/Fluent/AvaloniaEdit.xaml` declares one `ControlTheme` for each of `TextEditor`, `TextArea`, `CompletionList`, `CompletionListBox`, `CompletionTipContentControl`, `OverloadViewer` and `SearchPanel`, plus keyed icon geometries, and an editor without it never realizes its template. | Each package ships one style file, and the host includes it (section 6). |
-| Avalonia | A control gets its template when it is attached to a visual root. An unattached control gets none. | The test helper shows the control in the headless window (section 9). |
-| Avalonia | The child of a popup, and a control that is only a visual child of another control, gets no theme until the popup or the host is its logical parent (`ISetLogicalParent`). | A popup or a layer host sets the logical parent of what it shows (section 3). |
-| Avalonia | A `Light` and a `Dark` entry of `ThemeDictionaries` follow `RequestedThemeVariant` of the application at once for shown controls, and `ThemeVariantScope` does the same for a subtree. A plain key in `Application.Resources` overrides both entries. | A variant is a dictionary entry, and an override is a plain key (section 6). |
-| Avalonia | `GetResourceObservable` on an element in the tree reports the new value after a variant switch. | A drawn surface follows a variant through an element in the tree (section 7). |
+| Avalonia | A control of ours whose theme is not included lays out at full size with no template, and nothing reports it. | Each lookless control reports a missing template (section 6.3). |
+| Avalonia | A control gets its template when it is attached to a visual root. An unattached control gets none. | The test helper shows the control in the headless window (section 11). |
+| Avalonia | The child of a popup, and a control that is only a visual child of another control, gets no theme until the popup or the host is its logical parent (`ISetLogicalParent`). A control that `TextView.InsertLayer` inserts has neither parent nor template until `SetParent` gives it the text view, and then it follows a variant switch. A margin in `TextArea.LeftMargins` has an `ItemsControl` as its logical parent, and it resolves and follows a key. | A popup or a layer host sets the logical parent of what it shows (section 3). |
+| Avalonia | A `Light` and a `Dark` entry of `ThemeDictionaries` follow `RequestedThemeVariant` of the application at once for shown controls, and `ThemeVariantScope` does the same for a subtree. A plain key in `Application.Resources` overrides both entries, and the resources of an element outrank the application's. | A variant is a dictionary entry, and an override is a plain key (section 6). |
+| Avalonia | A `ThemeVariant` created as `new ThemeVariant("HighContrast", ThemeVariant.Dark)` falls back to the `Dark` entry for a key it lacks. The platform reports `ContrastPreference` through `PlatformSettings.GetColorValues()`, and Fluent defines no high-contrast variant. | High contrast is a third variant that the host selects (section 6.2). |
+| Avalonia | `GetResourceObservable` on an element in the tree reports the new value after a variant switch. Subscribed before the element is attached, it reports `UnsetValue`, then the value on attach, then the Dark value after a switch to Dark. | A drawn surface follows a variant through an element in the tree, and the source reads `UnsetValue` as unresolved (section 7). |
 | Avalonia | A pseudo-class of the control selects a part in a theme, as in `^:active /template/ Border#PART_Frame`. | A state is a pseudo-class (section 5). |
-| Both | Applying a template costs tens to hundreds of microseconds per control (measured on a development machine). | A template is applied per realized slot, never per keystroke or per inline element (section 10). |
+| Both | Applying a template costs tens to hundreds of microseconds per control (measured on a development machine). | A template is applied per realized slot, never per keystroke or per inline element (section 12). |
 
 ## 3. Classification
 
@@ -50,57 +60,70 @@ and is composite.
 | --- | --- | --- |
 | Composite | it composes elements into a look: a frame, text, icons, buttons, a list | A lookless templated control with a default theme. |
 | Drawn | it paints in a render pass or a draw callback: an `OnRender`, a background renderer, a colorizer, a line-element generator, a margin | It keeps its code and reads brushes and pens from theme resources through a `ThemeResourceSource` (section 7). |
-| Hosted engine control | an engine or a platform control that a presenter configures: a completion list, an insight window, a context menu, a tooltip | The engine template stays, and the theme adds a style keyed by type or class. |
-| Content emitter | it builds an element tree from a model in one call: Markdown, a drag preview | No control of ours. The elements it builds refer to theme resources, or take them from the element that asked. |
+| Hosted engine control | an engine or a platform control that a presenter or a host creates and configures: a text editor, a completion list, an insight window, a context menu, a tooltip, a menu, a toolbar | The engine template stays, and the theme adds a style under a key (WPF) or a style class (Avalonia) that the code creating the control applies. |
+| Content emitter | it builds an element tree from a model in one call: Markdown | No control of ours. The elements it builds refer to theme resources, so they follow the variant of the frame that shows them (section 8). |
 | Layout panel | it arranges children and has no look | Unchanged. |
 | Behavior only | a presenter, a seam, an automation peer, a window that shows a lookless control | Unchanged, except that it assigns no look. |
 
 - **A popup or a layer host sets the logical parent of what it shows.** The presenters already do it for
   popups (`PopupSeam`). The sticky-scroll strip is a text-view layer, so its factory does the same.
 - **An engine control keeps its template.** AvalonEdit's completion list and insight window and AvaloniaEdit's
-  completion window, list and overload viewer are styled in place. The theme adds a style that targets them by
-  class (Avalonia) or by a `ComponentResourceKey` style (WPF) and sets only the properties the engine exposes,
-  such as `Background` and `Foreground`. Retemplating the list would fork its selection and key handling.
+  completion window, list and overload viewer are styled in place. The theme sets only the properties the
+  engine exposes, such as `Background` and `Foreground`. Retemplating the list would fork its selection and key
+  handling.
+- **The code that creates an engine control applies our style.** A WPF implicit style in our `Generic.xaml`
+  never reaches an engine type, so a presenter or a panel calls `SetResourceReference(StyleProperty, key)` with
+  a key of its package, and a host does the same for an engine control of its own through the key holder
+  (section 5.4). An Avalonia style selects a style class that the creating code adds, and never the type,
+  because a type selector in our include would restyle every instance of the engine control in the host.
+- **The text editor is a hosted engine control.** Its colors are look: the background, the foreground, the
+  selection, the line numbers, the current line, the link text and AvalonEdit's static folding placeholder
+  brush. The Editor package owns their keys and ships the keyed style that sets them on `TextEditor` and
+  `TextArea`. Every place that creates an editor applies it, including the editors inside the diff and merge
+  panels. The folding presenter reads the placeholder key through a source (section 7), because the engine holds
+  that brush statically and a style cannot reach it.
 - **A drawn control is not a composite one.** A margin, a renderer or the overview ruler has no template,
   because a template would add elements to a surface that exists to paint pixels itself.
 
-The table lists the controls, and its Stage column names the entry of section 11 that converts each one. A
-control marked `(new)` is the lookless control that replaces the chrome a presenter or a window builds today,
-and each new name is a concept noun that `VocabularyGuardTests` lists with its reason.
+The table lists the controls and what makes each look. Each new control name is a concept noun that
+`VocabularyGuardTests` lists with its reason (section 5.5).
 
-| Control | Today | Group | Stage |
-| --- | --- | --- | --- |
-| `QuickPickBox` (new) | The popup frame, input, placeholder, busy bar and list that `QuickPickPresenter` builds. | Composite | 1 |
-| Quick-pick row | A dock panel that `QuickPickRowEmitter` builds for each row. | Composite: the default `ItemTemplate` of the box | 1 |
-| `TreeListView` | A `Border` over a canvas, a scroll bar and the overlays. | Composite | 1 |
-| `TreeListRowElement` | An internal `Border` for each realized slot. | Composite: public, so a host can retemplate a row | 1 |
-| Rename box, filter box, drop indicator | Classes that add elements to the canvas. | Composite: parts of `TreeListView` | 1 |
-| Tree-list drag preview | A small window for each drag, or a layer of the host window where the platform allows no window. | Content emitter: it takes its two brushes from the list when the drag starts, because a separate window inherits nothing | 1 |
-| `MessageBoxContent` (new) | The panels that `MessageBoxWindow` builds in its constructor. | Composite | 1 |
-| `MessageBoxWindow` | A `Window`. | Behavior only: it shows the content, owns the owner, the sound and the outcome | 1 |
-| `FeaturePopupFrame` (new) | The `Border` of `FeaturePopupPresenter` that frames hover and signature help. | Composite | 2 |
-| Completion popup frame (WPF) | The `Border` of `CompletionPopup` around the list of AvalonEdit. | Composite | 2 |
-| Completion row | Item templates built in code. | Composite: a data template of the theme | 2 |
-| Completion list, insight window, overload viewer | Controls of AvalonEdit and AvaloniaEdit. | Hosted engine control | 2 |
-| Completion tooltip, code-action menu, breadcrumb sibling list | A platform `ToolTip` and `ContextMenu` that presenters configure. | Hosted engine control | 2 |
-| `FindBar` | A `Border` that builds its boxes and toggles in code. | Composite | 2 |
-| `BreadcrumbBar` | A `UserControl` over a stack panel. | Composite | 2 |
-| `StickyScrollStrip` | A `Border` inserted as a text-view layer. | Composite: its rows are plain elements | 2 |
-| `FlatButton` | A factory with an inline template. | Replaced by a style of the bar and the strip | 2 |
-| `DiffPanel`, `MergePanel` | A `Grid` that holds editors and a splitter. | Composite | 4 |
-| `ChangeReviewPanel` | A `Grid` of a diff panel, a list, a status text and a button. | Composite | 4 |
-| `ChatTranscriptView`, `ChatMessageElement` | A `UserControl` over an items control, and a `Border` for each message. | Composite | 4 |
-| Markdown renderer, emitters, code-block factory | Trees built for each render. | Content emitter | - |
-| `OverviewRuler` with its minimap | An element with an `OnRender`. | Drawn | 3 |
-| `FindMatchRenderer` | A background renderer. | Drawn | 2 |
-| `DiagnosticsRenderer`, `IndentationGuideRenderer`, `DocumentHighlightRenderer` | Background renderers. | Drawn | 3 |
-| `DiffHighlightRenderer`, `MergeRegionRenderer` | Background renderers. | Drawn | 3 |
-| `BracketPairColorizer` | A colorizing transformer. | Drawn | 3 |
-| `BookmarkMargin`, `ChangeMarkerMargin`, `FoldingChevronMargin`, `CodeActionMargin`, `DiffHunkMargin`, `MergeConflictMargin` | Margins of a text area. | Drawn | 3 |
-| `ReviewBlockGenerator`, the highlights of `InlineReviewPresenter` | A line-element generator, and renderers. | Drawn | 3 |
-| Inlay-hint, code-lens, document-color, inline-value and inline-completion generators, link, semantic-token and TextMate colorizers | Generators and colorizers that take a `TextRunStyle` or a token theme from the host. | Unchanged: text styling that the host passes in | - |
-| `SpacedGrid`, `SpacedStackPanel`, `SpacedDockPanel`, `SpacedUniformGrid`, `SpacedWrapPanel` | WPF panels. | Layout panel | - |
-| `CommandSurfaceEmitter` | Native menus and toolbars from a catalog. | Behavior only | - |
+| Control | Look | Group |
+| --- | --- | --- |
+| `QuickPickBox` | A popup frame, an input, a placeholder, a busy bar and a list. | Composite |
+| Quick-pick row | An item, a separator or a message. | Composite: the default `ItemTemplate` of the box, one template for each kind (section 4.3) |
+| `TreeListView` | A `Border` over a canvas, a scroll bar and the overlays. | Composite |
+| `TreeListRowElement` | One realized slot of the list. | Composite: public, so a host can retemplate a row |
+| Rename box, filter box, frame of the tree list | Elements that the list adds to its canvas. | Composite: parts of `TreeListView` |
+| Drop line, drop highlight and drag preview | The insertion line, the highlight of the target and the preview of the dragged items. | Composite elements of the drag-and-drop packages, which the tree list uses too (section 9) |
+| `MessageBoxContent` | The icon, the message and the buttons of a message box. | Composite |
+| `MessageBoxOverlay` | The dimming layer, the caption and the frame around the content of a box that shows in the owner window. | Composite (section 10.2) |
+| `MessageBoxWindow` | A `Window`. | Behavior only: it shows the content in an OS window, and owns the owner, the sound and the outcome |
+| `FeaturePopupChrome` | The border, background and padding that frame hover and signature help. | Composite |
+| Completion popup frame (WPF) | The `Border` of `CompletionPopup` around the list of AvalonEdit. | Composite |
+| Completion row | The item of a completion list. | Composite: a data template of the theme |
+| Text editor | `TextEditor` and `TextArea`, with their colors. | Hosted engine control: a keyed style of the Editor package |
+| Completion list, insight window, overload viewer | Controls of AvalonEdit and AvaloniaEdit. | Hosted engine control |
+| Completion tooltip (WPF), code-action menu, breadcrumb sibling list | A platform `ToolTip` and `ContextMenu` that presenters configure. | Hosted engine control |
+| Menus and toolbars of a command catalog | The `Menu` and `ToolBar` controls that `CommandSurfaceEmitter` builds. | Hosted engine control: a host's styles reach them, and the emitter assigns no look |
+| `FindBar` | A `Border` with boxes and toggles. | Composite |
+| `BreadcrumbBar` | A stack of segments and separators. | Composite |
+| `StickyScrollStrip` | A strip of rows inserted as a text-view layer. | Composite: its rows are plain elements |
+| `FlatButton` | A button with an inline template. | Replaced by a style of the bar and the strip |
+| `DiffPanel`, `MergePanel` | A `Grid` that holds editors and a splitter. | Composite |
+| `ChangeReviewPanel` | A diff panel, a list, a status text and a button. | Composite |
+| `ChatTranscriptView`, `ChatMessageElement` | An items control, and a `Border` for each message. | Composite |
+| Markdown renderer, emitters, code-block factory | Trees built for each render. | Content emitter |
+| `OverviewRuler` with its minimap | An element with an `OnRender`. | Drawn |
+| `FindMatchRenderer` | A background renderer. | Drawn |
+| `DiagnosticsRenderer`, `IndentationGuideRenderer`, `DocumentHighlightRenderer` | Background renderers. | Drawn |
+| `DiffHighlightRenderer`, `MergeRegionRenderer` | Background renderers. | Drawn |
+| `BracketPairColorizer` | A colorizing transformer that cycles its colors by depth. | Drawn |
+| `BookmarkMargin`, `ChangeMarkerMargin`, `FoldingChevronMargin`, `CodeActionMargin`, `DiffHunkMargin`, `MergeConflictMargin` | Margins of a text area, with the gray default of the line-status icon and of the code-action icon. | Drawn |
+| `ReviewBlockGenerator`, the highlights of `InlineReviewPresenter` | A line-element generator, and renderers. | Drawn |
+| Inlay-hint, inline-value, inline-completion and code-lens generators, the swatch border of the document-color generator, the link decoration | Generators and a decoration whose default colors are fixed in code. | Drawn: the defaults are keys, and the `Style` property stays as the local override (section 7) |
+| Semantic-token and TextMate colorizers | Colorizers that take a token theme from the host. | Unchanged: syntax data that the host passes in |
+| `SpacedGrid`, `SpacedStackPanel`, `SpacedDockPanel`, `SpacedUniformGrid`, `SpacedWrapPanel` | WPF panels. | Layout panel |
 
 ## 4. The shape of a lookless control
 
@@ -140,6 +163,11 @@ diverge.
   `[TemplatePart]`, whose shape differs per engine and which nothing enforces.
 - **Theme files are not shared.** XAML and AXAML differ in triggers, selectors and key forms, so each engine
   writes its own, and the same guard compares their key sets.
+- **An engine-only key or part is a row of the guard's allow-list, with its reason.** WPF has its own completion
+  popup frame and a completion tooltip (`CompletionPopup`, `CompletionTooltipPresenter`), and Avalonia styles
+  AvaloniaEdit's completion window and `CompletionTipContentControl` instead. The guard fails any other key or
+  part that one engine lacks, as [CONVENTIONS.md](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md)
+  asks of an exception.
 - **Behavior touches a part only after `AttachParts`.** A presenter that opens a popup waits for the control's
   internal `TemplateAttached` event, because an Avalonia control gets its template on attach.
 - **A missing part disables its behavior and never throws.** A host that retemplates in part keeps a working
@@ -147,6 +175,23 @@ diverge.
 - **A heavy child with a life of its own is created by the control and handed to a host part.** An editor
   exists before the template does, so a test or a host configures it without a template. The part is a
   `ContentPresenter` named `PART_{Role}Host`, and `DiffPanel` hands its three editors to such parts.
+
+### 4.3 The row of a list
+
+A list shows data through a template, so a row is a model and one template for each kind of row. The quick pick
+is the worked case:
+
+- **The row model holds what the template needs.** The presenter maps each `QuickPickRow` to a model with the
+  kind (item, separator or message), the text, the resolved icon, the highlight runs, and the dimmed and
+  disabled states. The box's default `ItemTemplate` picks one template for each kind.
+- **The presenter resolves the icon.** `ResolveIcon` is a host hook, and a data template cannot call a hook, so
+  the model carries the resolved image.
+- **An attached property writes the highlight runs.** WPF's `TextBlock.Inlines` cannot be bound, so a template
+  sets an attached property of the box that builds the inlines from the text and its runs. Avalonia uses the
+  same property, so the template reads alike.
+- **The opacities are keys.** The dimmed and the disabled opacity of a row and the opacity of the placeholder
+  are `double` keys (`QuickPickBoxRowOpacityDimmed`, `QuickPickBoxRowOpacityDisabled`,
+  `QuickPickBoxPlaceholderOpacity`), not constants of the emitter.
 
 ## 5. Names
 
@@ -187,7 +232,7 @@ separator:
 - `{Element}` is an optional name for the part, item or mark that the value styles, such as `Input`, `Row` or
   `Error`.
 - `{Property}` is the property the value sets: `Background`, `Foreground`, `BorderBrush`, `BorderThickness`,
-  `CornerRadius`, `Padding`, `Brush`, `Thickness` or `Geometry`.
+  `CornerRadius`, `Padding`, `Opacity`, `Brush`, `Thickness` or `Geometry`.
 - `{State}` is an optional state name in Pascal case.
 
 Examples: `QuickPickBoxBackground`, `QuickPickBoxRowBackgroundActive`, `TreeListRowElementBackgroundSelected`,
@@ -199,17 +244,56 @@ Examples: `QuickPickBoxBackground`, `QuickPickBoxRowBackgroundActive`, `TreeList
 - **Avalonia uses the string itself.** The type name in front keeps keys of different packages apart in the
   one namespace that application resources share.
 - **Every key lives in the variant dictionaries of its owner's package, and each variant defines it.** The
-  guard fails a key that one variant lacks, a key that one engine lacks, and a key defined twice.
+  guard fails a key that one variant lacks, a key that one engine lacks, and a key defined twice. A WPF
+  dictionary gives every key a value of its own and aliases none (section 2).
 - **A pen is two keys.** `...Brush` and `...Thickness` build the pen on the drawn surface, which keeps a dash
   pattern that the look does not change in code.
+- **An indexed look is a fixed set of keys.** The bracket-pair colorizer cycles its colors by depth, so it
+  reads `BracketPairColorizerDepth1Brush` to `BracketPairColorizerDepth{N}Brush`, with N stated once on the
+  colorizer. Its `PairBrushes` property stays as the local override for another count.
 - **A value the control reads for layout or behavior is a property, and a value only the template reads is a
   key.** `RowHeight` of the tree list and `MaxVisibleRows` of the quick pick are properties whose defaults the
   theme sets.
 
-### 5.4 Properties that replace a record
+### 5.4 Key holders
+
+Each package that holds a lookless control declares one static class, `{Package}ResourceKeys`, such as
+`QuickPickResourceKeys`, from one shared source that both engines compile.
+
+- **Its static read-only properties are the keys** (C20 of
+  [CONVENTIONS.md](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md)). Each is named exactly as
+  its key string and typed `ComponentResourceKey` in WPF and `string` in Avalonia.
+- **XAML refers to a key with `x:Static`**, so a theme file and the code share one declaration, and a WPF host
+  never builds a `ComponentResourceKey` by hand.
+- **The parity guard reads the holder as the one declaration of the key set**, as it reads the part constants.
+- **A shared test reaches a key through the holder.**
+- **The holder also exposes the `Uri` of the package's theme files**, so a host's include spells no pack or
+  `avares://` string (section 6.3).
+
+### 5.5 New type names
+
+A type name whose last word the vocabulary table lacks is added to the table in the change that adds the type.
+
+- **`QuickPickBox` and `MessageBoxContent`** name the lookless control that shows a quick pick and the lookless
+  control that fills a message box window. `Box` is listed only as a framework word and `Content` only as a
+  specification noun, so each takes a row with its own reason.
+- **`MessageBoxOverlay` and `MessageBoxPresentationMode`** name the lookless layer that shows a box inside its
+  owner window and the enum that selects it. `Overlay` is listed for the parts of a tree list view and
+  `Presentation` for a message box, so the reasons widen to cover them, and the enum ends in `Mode` as N7 asks.
+- **`FeaturePopupChrome`** names the border, background and padding around the host content of a popup, as
+  `WindowChrome` names the frame of a window. The name avoids `Frame`, because WPF's
+  `System.Windows.Controls.Frame` is a navigation host and the vocabulary gives `Frame` to the render frame of
+  the minimap.
+- **`TreeListRowElement`** is public so a style can target it. Its constructor is internal, and a `scenario:`
+  row in `PublicSurfaceGuardTests` names the host that restyles a row.
+- **`ThemeResourceSource`** follows the `...Source` row: it produces a resolved value and a change event
+  without a request.
+- **`{Package}ResourceKeys`** takes a row of its own as the holder of the keys of one package (section 5.4).
+
+### 5.6 Properties that replace a record
 
 A member of a theme record becomes the standard property of the same name when the base class has one, and
-otherwise a property named for what it sets. Section 8 maps each record.
+otherwise a property named for what it sets. Section 10 maps each record.
 
 ## 6. Themes
 
@@ -222,31 +306,45 @@ Nickelony.Toolkit.QuickPick.Wpf/Themes/
     Generic.xaml          merges the files below by pack URI; ThemeInfo points WPF at it
     Light.xaml            every key of the package with its Light value, as ComponentResourceKey entries
     Dark.xaml             the same keys with their Dark values
+    Classic.xaml          the same keys, each read from SystemColors through x:Static
+    Aero2.NormalColor.xaml, Aero.NormalColor.xaml, AeroLite.NormalColor.xaml
+                          empty, so that WPF does not fall back to Classic.xaml on a normal desktop
     QuickPickBox.xaml     the default Style and ControlTemplate of one control
 
 Nickelony.Toolkit.QuickPick.Avalonia/Themes/
     Generic.axaml         a Styles file that merges the control files as resource includes
-    QuickPickBox.axaml    the Light and Dark entries of one control's keys, and its ControlTheme keyed by its type
+    QuickPickBox.axaml    the Light, Dark and HighContrast entries of one control's keys, and its ControlTheme
+                          keyed by its type
 ```
 
-- **`ThemeInfo` is declared once per WPF package**, with `ResourceDictionaryLocation.None` for the themes of
-  the system and `SourceAssembly` for the generic dictionary.
-- **`Light.xaml` and `Dark.xaml` list a package's keys in sections headed by the control**, so a change to one
-  control edits one section.
+- **`ThemeInfo` is declared once per WPF package**, as `ThemeInfo(SourceAssembly, SourceAssembly)`: the first
+  argument points WPF at the themed dictionaries (`Classic.xaml` and the empty ones) and the second at the
+  generic dictionary.
+- **`Light.xaml`, `Dark.xaml` and `Classic.xaml` list a package's keys in sections headed by the control**, so
+  a change to one control edits one section.
 - **A package ships no file for a control that it does not hold.** A key has one home, the package of its
   owner type.
 
 ### 6.2 Variants
 
-- **Light and Dark are the variants.** Light carries the fixed colors of today's Avalonia defaults. Dark
-  carries the dark values of the tree-list record and values chosen to match for the other controls. A WPF
-  default that read `SystemColors` becomes the same fixed color, so one pair of variants means one look in
-  both engines.
-- **Avalonia selects a variant natively.** The `Light` and `Dark` entries of `ThemeDictionaries` follow
+- **Light and Dark are fixed palettes, the same in both engines.** Dark carries the dark values of the
+  tree-list record and values chosen to match for the other controls, so one pair of variants means one look.
+- **HighContrast follows the system in both engines.** A fixed palette alone would take the system's colors
+  away from the users who need them.
+- **WPF selects Light and Dark by dictionary.** `Generic.xaml` merges `Light.xaml` as the default. A host
+  merges `Dark.xaml` into `Application.Resources` for Dark and replaces it with `Light.xaml`, or removes it, to
+  go back.
+- **WPF selects HighContrast by theme.** Under high contrast WPF loads `Classic.xaml`, so the host merges
+  nothing and writes no code. A host's merged `Dark.xaml` outranks the themed dictionary, so the readme tells a
+  host to merge no variant while `SystemParameters.HighContrast` is set. No test switches the system's
+  contrast, so a person checks a live switch in the sample.
+- **Avalonia selects Light and Dark natively.** The `Light` and `Dark` entries of `ThemeDictionaries` follow
   `RequestedThemeVariant`. A host's own variant inherits from one of them.
-- **WPF selects a variant by dictionary.** `Generic.xaml` merges `Light.xaml` as the default. A host merges
-  `Dark.xaml` into `Application.Resources` for Dark and replaces it with `Light.xaml`, or removes it, to go
-  back.
+- **Avalonia selects HighContrast by variant.** Each theme dictionary gains a `HighContrast` entry with a fixed
+  high-contrast palette, under a `ThemeVariant` that inherits `Dark`, so a key an entry lacks falls back to
+  Dark. The host sets `RequestedThemeVariant` to it when `PlatformSettings.GetColorValues().ContrastPreference`
+  is `High`, because Fluent has no such variant to inherit.
+- **The parity guard treats HighContrast as a third variant.** The focus border is a key in every variant.
 
 ### 6.3 How a host includes a theme
 
@@ -262,15 +360,23 @@ Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary
 });
 ```
 
-An Avalonia host that includes nothing gets a control without a template, as an AvaloniaEdit host without its
-theme does. Each package readme states its include next to its install line.
+- **A host finds the packages to include in one list.** The [consumer integration guide](ConsumerIntegration.md)
+  names the packages that hold a lookless control once, each package readme states its own include beside its
+  install line, and the key holder of the package exposes the URIs (section 5.4).
+- **An Avalonia host that includes nothing gets a warning.** Each lookless control checks, when it is attached,
+  that a template was applied. If none was, it writes one warning for each control type through Avalonia's
+  logger (`Logger.TryGet(LogEventLevel.Warning, LogArea.Control)`) that names the `avares://` URI to include.
+  The realize tests pin the warning.
+- **There is no fallback theme.** A fallback must load the theme into the control's own resources, which would
+  outrank the host's application-level overrides, or into the application, which is the side effect that
+  section 13 rejects. A drawn surface keeps its color fallback (section 7).
 
 ### 6.4 How a host changes a few keys
 
 | Level | WPF | Avalonia | Reaches |
 | --- | --- | --- | --- |
-| One key, all variants | `Application.Resources[new ComponentResourceKey(typeof(QuickPickBox), "QuickPickBoxRowBackgroundActive")] = brush` | `Application.Resources["QuickPickBoxRowBackgroundActive"] = brush` | Every control of the application |
-| One key, one variant | The key in the `Dark.xaml` the host merges | The key in the `Dark` entry of `ThemeDictionaries` | The variant |
+| One key, all variants | `Application.Resources[QuickPickResourceKeys.QuickPickBoxRowBackgroundActive] = brush` | `Application.Resources[QuickPickResourceKeys.QuickPickBoxRowBackgroundActive] = brush` | Every control of the application |
+| One key, one variant | The key in a dictionary of the host's own, merged after ours | The key in the host's `Dark` entry of `ThemeDictionaries` | The variant |
 | One subtree | The key in the `Resources` of an ancestor | The key in the `Resources` of an ancestor, or a `ThemeVariantScope` | The controls below it |
 | One property | A `Style` for the type in the host's resources | A `Style` that selects the type | The controls the selector matches |
 | One control | A local value, or a `Template` | A local value, or `Theme` | That control |
@@ -288,17 +394,83 @@ drawn object that is not an element (a renderer, a colorizer, a generator).
   in, and a renderer or a generator uses the text view it draws on. WPF calls `SetResourceReference` on the
   owner through an attached property that the source registers for each key, and Avalonia subscribes to
   `GetResourceObservable`. Both report a new value after a variant switch or an override.
+- **The source treats `UnsetValue` as unresolved.** Avalonia reports it before the element is attached and the
+  value on attach, so the source keeps the fallback until a value arrives.
 - **The source caches the resolved brush and raises one change event.** The surface reads the cached value in
   its render pass, its colorizer call or its generator call, and invalidates its layer when the event fires.
   No render pass calls a resource lookup.
 - **A public brush or pen property of a drawn type stays as a local override.** A value set by the host wins,
   and an unset value falls back to the resolved resource.
 - **A key that resolves to nothing falls back to the built-in sample color.** A host that forgot an Avalonia
-  include still sees squiggles and guides.
-- **The source is public API of the base binding.** The language-feature and document-view bindings read it
-  from `Nickelony.CodeKit.Editor.Wpf` and `Nickelony.CodeKit.Editor.Avalonia`, as they read `ToBrush`.
+  include still sees squiggles and guides. A fallback repeats the Light value of its key, so the parity guard
+  compares each fallback in code with the Light entry and a value has one home.
+- **The look defaults of a generator are keys.** The default foreground of the inlay-hint, inline-value,
+  inline-completion and code-lens generators, the swatch border of the color generator and the link decoration
+  are keys owned by each type, read through a source bound to the text view. The `Style` property stays as the
+  local override, like a drawn surface's public brush. A gray fixed in code is look, and the owner wants one
+  mechanism for every part of the look.
+- **Syntax styles stay host input.** Semantic-token and TextMate styles are syntax data from a token theme, as
+  `TextMateTokenTheme` is, and no control look.
 
-## 8. The theme records
+### 7.1 Where the source lives
+
+`ThemeResourceSource` is public API of a Toolkit leaf per engine, `Nickelony.Toolkit.Theming.Wpf` and
+`Nickelony.Toolkit.Theming.Avalonia`. They are a group of two packages with no neutral package, because every
+member names an engine type.
+
+- **Consumers in both families need it.** The editor bindings read the source for their drawn surfaces. The
+  Toolkit controls need the check for a missing Avalonia template and the one `HighContrast` variant, and the
+  drag-and-drop packages resolve the keys of a source element when a drag starts (section 9). A `Toolkit`
+  package references no `CodeKit` package, so a home in `Nickelony.CodeKit.Editor.{Engine}` would serve the
+  editor only.
+- **A rule that two families need lives in a Toolkit leaf.** The
+  [architecture guide](ArchitectureGuide.md#one-home-for-a-rule) gives the reason. A public type is also not
+  linked into two assemblies, because each would declare its own type of that name.
+- **The leaf holds only what several packages share.** It ships no key and no theme file, because a key has
+  one home, the package of its owner type (section 6.1).
+- **The editor bindings reference the leaf.** The language-feature, document-view and Markdown bindings reach
+  the source through that reference.
+- **The leaf is a new type's first home and no split.** No existing type moves, and consumers in both families
+  exist already.
+
+## 8. Content that follows a variant
+
+Hover and signature help show content that a host builds, in practice Markdown, inside a themed frame. The
+content follows a variant switch with no render, because the frame follows it at once.
+
+- **Emitters write resource references and not brushes.** WPF emitters call `SetResourceReference` on the
+  element or the run, and Avalonia emitters set a dynamic resource binding. A reference resolves through the
+  tree, so the content follows the variant of whatever frame shows it (a hover, the transcript, a preview) with
+  no owner element at emit time and no re-render.
+- **`MarkdownRenderTheme` stays the explicit input for typography and metrics.** The engine-free planner reads
+  the metrics, and a static call keeps its explicit argument.
+- **The colors of `MarkdownRenderTheme` are optional.** An unset color makes the emitters write a reference to
+  a Markdown key. A set color stays an explicit override, which a host that renders into a tooltip of its own
+  passes.
+- **The derived colors are keys of their own.** The code background, the border and the muted text have a
+  value in each variant.
+- **The transcript passes unset colors.** `ChatTranscriptView` renders a closed block once, and a variant
+  switch restyles every block through resources. A re-render of each closed block on a switch is the walk that
+  section 1 sets out to remove.
+
+## 9. Drag and drop
+
+Drag and drop for any control shares one look between the tree list and every control that takes a drop. The
+insertion line, the drop highlight and the drag preview are elements and never drawn surfaces, so they need
+nothing from the editor packages.
+
+- **The insertion line and the drop highlight are a templated control in an adorner.** A templated control
+  inside an adorner follows a variant switch (section 2).
+- **The drag preview is a lookless control with a content template.** A host templates the preview for each
+  kind of dragged item, and the preview takes no brush copied at drag start.
+- **The keys belong to a public type of the drag-and-drop packages.** The tree list uses the same keys and
+  elements, so a drag from a tree list to a list box shows one look behind one key set.
+- **A preview window resolves the keys of its source at drag start.** A separate window gets the application's
+  overrides and the theme keys, and loses an override that sits on an ancestor of the source only. The drag
+  start therefore captures the brushes that the source resolves, through the theming leaf (section 7.1), so an
+  ancestor override still applies in the preview window.
+
+## 10. The theme records
 
 The records go, because a record is a second place that a look lives in, and two places drift. A member that
 is look becomes a key and a standard property. A member that decides layout or behavior stays as a property or
@@ -307,33 +479,34 @@ an option.
 | Record | The look moves to | The other members go to |
 | --- | --- | --- |
 | `QuickPickTheme` | Keys and standard properties of `QuickPickBox`. The row template is the `ItemTemplate` of the box | `MaxVisibleRows`, `RowHeight` and `TopOffset` become properties of the box, and `Width` is its standard `Width`, which the presenter still clamps to the host |
-| `TreeListTheme` | Keys of `TreeListView` and `TreeListRowElement` for selection, focus, drop, edit and preview | Nothing |
-| `FeaturePopupTheme` | Keys and standard properties of `FeaturePopupFrame` | `MaxWidth` is the standard property |
+| `TreeListTheme` | Keys of `TreeListView` and `TreeListRowElement` for rows, selection, focus and edit, and the keys of the drag-and-drop packages for the drop line, the drop highlight and the preview | Nothing |
+| `FeaturePopupTheme` | Keys and standard properties of `FeaturePopupChrome` | `MaxWidth` is the standard property |
 | `CompletionWindowTheme` | Keys of the completion frame and a style for the engine's completion list | Nothing |
 | `CompletionTooltipTheme` | Keys on the tooltip style (WPF) | `Placement` and `HorizontalOffset` stay options of the completion presentation |
 | `CodeActionMenuTheme` | Keys on the menu style | Nothing |
-| `DiffTheme` | Keys of the diff and merge panels and of the highlight renderers | Nothing |
+| `DiffTheme` | Keys of the diff and merge panels and of the highlights, margins and review blocks that read it | Nothing |
 | `EditorVisualPalette` | The keys of each drawn surface it names | Nothing |
 | `MessageBoxWindowOptions`, its look members | Properties and keys of `MessageBoxContent` | The content and behavior members stay |
 
+- **A record goes in the change that makes its last consumer read keys.** No change then leaves a record with
+  no job or a look with two homes. The consumers of `DiffTheme` are the highlight renderers, the diff and merge
+  margins, the review block generator, the highlights and action margins of the inline review presenter, and
+  the panels that push the record into them, so the change that converts the panels converts all of them.
 - **Every `with`-based customization becomes a key or a property.**
   `FeaturePopupTheme.Default with { MaxWidth = 480 }` becomes a style that sets `MaxWidth`, or a key when the
   value varies by variant.
 - **The properties of a presenter or a panel that took a record go with it.** `QuickPickPresenter.Theme`,
-  `TreeListView.ViewTheme`, `DiffPanel.DiffTheme` and the theme members of the presentation options are
-  deleted from the surface, and the baselines list the removals.
+  `TreeListView.ViewTheme`, `DiffPanel.DiffTheme`, `MergePanel.DiffTheme`, `InlineReviewPresenter.Theme` and the
+  theme members of the presentation options are deleted from the surface, and the baselines list the removals.
 - **`TextMateTokenTheme` and `ThemeCatalog<TTheme>` stay.** They hold syntax token data and a generic catalog,
   and no control look.
-- **`MarkdownRenderTheme` stays.** It is the explicit input of a content emitter, which is a static call with
-  no owner element, and it carries typography and metrics that the engine-free planner reads.
-  `ChatTranscriptView` builds the theme it passes from its own keys, so the transcript restyles through
-  resources while a direct caller of the renderer keeps the explicit argument.
-- **The vocabulary rows of `...Theme` and `...Palette` change with the records.** Only the TextMate term
-  remains.
+- **`MarkdownRenderTheme` stays for typography and metrics**, with optional colors (section 8).
+- **The vocabulary rows follow the records.** The `...Theme` row narrows to the records that stay
+  (`MarkdownRenderTheme` and `TextMateTokenTheme`), and the `...Palette` row goes with `EditorVisualPalette`.
 - **The samples map each sample theme to a set of keys.** The sample host sets the keys on its application
   resources, so the sample exercises the override path that a host uses.
 
-### 8.1 The message box
+### 10.1 The message box
 
 The options record keeps what a box says and does. The look moves to the content control.
 
@@ -341,22 +514,74 @@ The options record keeps what a box says and does. The look moves to the content
 | --- | --- |
 | `Labels`, `CustomIcon`, the four icon overrides | The path-icon geometries and brushes, as `MessageBoxContent...IconGeometry` and `...IconBrush` keys |
 | `UsePathIcons`, `PlaysSound`, `SoundOverride`, `OwnerHandle` (WPF) | `MaxIconWidth`, `MaxIconHeight`, `MinButtonWidth`, `MinButtonHeight`, `MaxTextWidth` |
-| `WindowStartupLocation`, `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon` | The spacings, the paddings, the orientations and the alignments |
-| A `ConfigureContent` hook that receives the content before the window shows | `ButtonsPanelBackground`, which exists in both engines once the look is a template |
+| `WindowStartupLocation`, `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `Presentation` | The spacings, the paddings, the orientations and the alignments |
+| `WindowStyleOverrideKey` | `ButtonsPanelBackground`, which exists in both engines once the look is a template |
+| A `ConfigureContent` hook that receives the content before the box shows | |
 
-- **The settings that exist in one engine only disappear.** Each content has the same properties and keys in
-  its engine, and the defaults differ in the theme of each.
-- **A style cannot be passed for one call.** An Avalonia style has one parent and a message box opens many
-  times, so a change for one box goes through `ConfigureContent`, which sets properties of the content or its
-  template.
-- **`DefaultButtonStyleKey`, `WindowStyleOverrideKey`, `ButtonStyleOverrideKey` and the two style-key statics
-  of the window are deleted.** The button that answers Enter takes the `IsDefault` state that the platform
-  button already styles, and the theme or a style of the content replaces the rest.
-  `MessageBoxButton<TOutcome>.StyleKey` stays, because it names a style that the host owns.
+- **A setting that one engine's record had alone becomes a property or key of the content in both engines.**
+  The WPF-only `MessagePanelPadding`, `ButtonsPanelPadding` and `ButtonsPanelBackground`, and the
+  Avalonia-only `MessagePanelToButtonsPanelSpacing`, `HorizontalButtonContentAlignment` and
+  `VerticalButtonContentAlignment`, move to the content, and the defaults differ in the theme of each engine.
+  `UsePathIcons`, `PlaysSound`, `SoundOverride` and `OwnerHandle` describe the WPF window and stay in the
+  record.
+- **`WindowStyleOverrideKey` stays**, with `MessageBoxWindow.WindowStyleKey`, the key it replaces. The window
+  stays a `Window`, and a WPF implicit style matches the exact type, so a host's app-wide `Window` style never
+  reaches `MessageBoxWindow` without it. It names a style the host owns, as
+  `MessageBoxButton<TOutcome>.StyleKey` does for one button.
+- **`DefaultButtonStyleKey`, `ButtonStyleOverrideKey` and the style-key static of the buttons go.** The button
+  that answers Enter takes the `IsDefault` state that the platform button already styles, and the buttons of the
+  content are platform buttons that the theme and a host's `Button` style reach.
+- **The message box guide maps every original setting.** Its table of the original libraries names, for each
+  setting, the key, the property of the content or the `ConfigureContent` call that replaces it, in the same
+  change that removes the setting.
+- **`ConfigureContent` is one optional `Action<MessageBoxContent>`.** It runs on the UI thread before the box
+  shows (C18), in both presentations, and sets properties of the content or its template. An options record
+  already holds an optional delegate where one is enough (`MarkdownRenderOptions.OpenHyperlink`,
+  `AutoClosingOptions.GetScopeAt`), and a `...Hooks` bundle needs at least one required delegate, which a
+  message box has not.
+- **A style or a theme cannot be passed for one call.** A per-call style or theme replaces the whole look and
+  needs an engine-specific type, while the hook sets one property.
 
-## 9. Tests
+### 10.2 Presentation
 
-### 9.1 Applying a template without a desktop
+A box has one content and two ways to show it. `MessageBoxPresentationMode` has the members `Automatic`,
+`Window` and `Overlay`, and the `Presentation` member of `MessageBoxWindowOptions` selects one.
+
+- **`Window` shows the content in an OS window**, `MessageBoxWindow`. It is the only mode with the synchronous
+  WPF `Show`, because a window can run a modal loop on the thread of its caller and an overlay cannot.
+- **`Overlay` shows the same content in the overlay layer of the owner window**: the adorner layer in WPF and
+  the `OverlayLayer` in Avalonia. A lookless `MessageBoxOverlay` hosts the content and draws the caption and the
+  frame that the platform draws around a window. It dims the window behind it, keeps keyboard focus inside the
+  box, closes on Escape, exposes itself to automation as a dialog named by the caption, and is shown with
+  `ShowAsync` only.
+- **`Automatic` is the default.** It resolves to `Window` in WPF and on an Avalonia desktop lifetime, and to
+  `Overlay` where the lifetime has no windows, such as Avalonia's single-view lifetime on mobile or in the
+  browser. An explicit `Window` where no window can open shows an overlay, because a message box must be able
+  to ask its question wherever the host runs.
+- **The option lives in the options record.** It is behavior and not look, a call chooses it for one box, and
+  the record already holds the members that say how a box shows (`WindowStartupLocation`, `ShowInTaskbar`,
+  `Topmost`). The enum names no engine type, so it sits in the neutral `Nickelony.Toolkit.MessageBox` package
+  beside the outcomes.
+- **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`,
+  `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `OwnerHandle` and `WindowStyleOverrideKey`, and their docs say
+  so. The overlay centers itself in the owner and uses the owner rule of the window: the given owner, the
+  active window, then the main window or the single view.
+- **The overlay has keys of its own.** `MessageBoxOverlayBackground` is the dimming brush, the standard
+  `Background` of the overlay, and `MessageBoxOverlayChromeBackground`, `MessageBoxOverlayChromeBorderBrush` and
+  `MessageBoxOverlayCaptionForeground` style the frame and the caption. Every variant defines them,
+  HighContrast included, and the dimming brush is translucent so the owner stays readable behind the box.
+- **Focus stays inside the box.** The overlay swallows pointer input over the owner, cycles Tab within the
+  content, and returns focus to the element that had it when the box closes.
+- **Both modes share one result path.** The call builds the `MessageBoxContent` from the options, runs
+  `ConfigureContent`, and presents the content in the chosen host. The content turns a button, Enter or Escape
+  into one outcome through the roles of the button factory and raises it once. The window and the overlay only
+  display the content and close on that outcome, and `ShowAsync` returns it. The table of what a close answers
+  therefore holds for both, the options validate once, and a test of the answers runs against the content with
+  no window.
+
+## 11. Tests
+
+### 11.1 Applying a template without a desktop
 
 A helper pair in `tests/TestSupport` gives a shared test one call shape, as the sharing guide asks of helpers:
 
@@ -367,75 +592,54 @@ A helper pair in `tests/TestSupport` gives a shared test one call shape, as the 
 
 - **An Avalonia test application includes the theme of the package under test.** `AvaloniaTestApp` of a family
   adds the `StyleInclude` for its packages, as the editor family already does for AvaloniaEdit.
-- **A key helper builds the key of an engine.** It returns a `ComponentResourceKey` in WPF and the string in
-  Avalonia, so a shared test overrides a key in one call and restores it.
+- **A shared test reaches a key through the key holder** (section 5.4), so it overrides a key in one call and
+  restores it.
 - **A control that must exist before its template does** (an editor in `DiffPanel`) is tested without
   `Realize`.
 
-### 9.2 What the tests pin
+### 11.2 What the tests pin
 
 - **A realize test for every composite control**, in each engine, asserts that the default template finds
   every part.
 - **A default test** reads one Light and one Dark value from the realized template.
 - **An override test** sets one key and asserts that the part changed, without touching the template.
 - **The parity guard** compares the part constants with the templates of each engine, the state properties
-  with the triggers and the pseudo-classes, and the key sets of each engine and each variant.
+  with the triggers and the pseudo-classes, and the key sets of each engine and each variant, with the
+  allow-list of section 4.2 for the pieces one engine lacks. It also compares each color fallback in code with
+  its Light entry.
+- **A missing include warns once.** A realize test of an Avalonia control without its include asserts one
+  warning for each control type.
 - **Behavior tests keep their bodies.** They reach the elements through the control's part accessors instead
   of through the presenter's `Frame`, `Input` and `List`.
-
-### 9.3 What changes in the existing tests
-
-- A test that applies a theme record and reads a brush asserts the default or the effect of an override.
-- A test of a record's validation is deleted with the record. A property that keeps a rule, such as a positive
-  `RowHeight`, keeps its test on the control.
-- The message-box theming and settings tests move to the content control. Its behavior tests stay.
-- The sample tests run with the themes included and assert the override path through the sample's theme
+- **A message box test runs in both presentations.** It asserts the same outcome for the same key, and a
+  headless single-view Avalonia test asserts that `Automatic` shows the overlay.
+- **A property that keeps a rule keeps its test on the control**, such as a positive `RowHeight`.
+- **The sample tests run with the themes included** and assert the override path through the sample's theme
   picker.
 
-## 10. Cost
+## 12. Cost
 
 | Thing | Templated for each instance | Why |
 | --- | --- | --- |
-| A realized slot of a virtualized list (tree-list row, quick-pick row, completion row) | Once for the slot, then reused while the list recycles it | The slots are bounded by the viewport, so the cost does not grow with the items. |
-| A row bound again on scroll or on a keystroke | Never | A rebind sets properties and text. It sets no `Template`, `Theme` or `Style`. |
+| A realized slot of a virtualized list (tree-list row, completion row) | Once for the slot, then reused while the list recycles it | The slots are bounded by the viewport, so the cost does not grow with the items. |
+| The visible containers of the quick-pick list | At most `MaxVisibleRows` for each keystroke | The presenter replaces the rows of the list for each state, and WPF's default virtualization does not recycle containers, so a keystroke templates the visible ones again. |
+| A row bound again on scroll | Never | A rebind sets properties and text. It sets no `Template`, `Theme` or `Style`. |
 | A streamed chat message | Once for the message | A token updates a part and does not apply the template again. |
+| A drag preview | Once for each drag | The drag start creates it, and the pointer moving does not. |
 | A sticky-scroll row, a breadcrumb separator | Never | They are plain elements rebuilt on scroll and caret moves, styled by a shared style. |
 | A text run or an inline element (inlay hint, code lens, color swatch, review row) | Never | The editor rebuilds them for each visual line. |
 | A render pass, a colorizer call, a generator call | Never | They read cached fields from `ThemeResourceSource`. |
 
 - **A template is applied once for each control instance.** A recycled slot keeps its template.
-- **The per-keystroke and per-scroll paths create no templated control.** They update parts and properties,
-  may create plain elements, and may instantiate the data template of the visible rows of a list.
+- **A scroll path creates no templated control.** It updates parts and properties, and may create plain
+  elements. A keystroke in the quick pick creates the visible containers of its list, which `MaxVisibleRows`
+  bounds, and nothing else.
 - **A test counts template applications.** After the first screen, scrolling a list of any length applies
   none, and the count of realized slots is independent of the number of items.
-- **The `Performance` tests stay green, and each control records a before and after measurement.** The
-  tree-list refresh, the quick-pick keystroke and the chat-message stream are measured, because their rebind
-  paths change from assigning a brush to setting a state.
+- **The `Performance` tests stay green.** The tree-list refresh, the quick-pick keystroke and the chat-message
+  stream are measured, because their rebind paths set a state where they assigned a brush.
 
-## 11. The order of the work
-
-The controls convert in groups, and the dependencies set the order.
-
-| Order | Group | Why it comes here |
-| --- | --- | --- |
-| 1 | The Toolkit controls: the quick pick, the tree list and its rows, the message box | They reference no editor, and the quick pick is the smallest composite with a popup, an input, a virtualized list and a keystroke path, so it proves the foundation. The group also adds the helpers, the guard, the vocabulary rows and the naming rows of section 5 to [CONVENTIONS.md](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md). |
-| 2 | The editor surfaces: the popup frame, the completion styles, the find bar, the breadcrumb bar, the sticky-scroll strip | They add `ThemeResourceSource` and `ThemeInfo` to the editor packages. The find bar and its match renderer are the first consumers of the source. |
-| 3 | The drawn surfaces: the overview ruler and minimap, squiggles, indent guides, bracket colors, margins, the diff and review highlights, the review blocks | They use the source from group 2. The diff and review highlights must read keys before `DiffTheme` can be deleted. |
-| 4 | The panels: the diff, merge and change-review panels and the chat transcript | They read the diff keys and the highlight renderers of group 3, then delete `DiffTheme`. |
-
-A group is done when all of these hold:
-
-- Every control of the group is a lookless control or a drawn surface by this note, with parts, states and
-  keys named by section 5.
-- Each engine ships its theme with Light and Dark, and the parity guard passes.
-- The records of the group are deleted, the `PublicAPI.Unshipped.txt` baselines list the removals and
-  additions, and no presenter assigns a brush, a pen or a look metric.
-- The tests of section 9 exist and pass in each engine, the `Performance` tests pass, and the measurements of
-  section 10 are recorded in the commit.
-- The guides that name a deleted record are rewritten, each package readme has its theme section, and the
-  samples show the group in Light and Dark in each engine through the agent bridge.
-
-## 12. Rejected alternatives
+## 13. Rejected alternatives
 
 - **Keep the records and add templates.** Rejected: two places hold a look, and the one a host sets last wins
   by an order that nothing states.
@@ -448,11 +652,25 @@ A group is done when all of these hold:
 - **Plain string keys in WPF.** Rejected: the theme dictionary does not resolve them (section 2).
 - **One theme assembly for each variant**, as AvalonDock does. Rejected: it adds packages for what a
   dictionary does, and the repository keeps no package split until a consumer asks for one.
+- **One WPF variant file for each control.** Rejected: a host would merge a dictionary for each control and
+  package, which is a second aggregation layer. `Light.xaml` and `Dark.xaml` list keys in sections headed by
+  the control, so a change to one control edits one section.
 - **Loading the Avalonia theme from a control's static constructor.** Rejected: it changes the application's
   styles as a side effect, in an order that depends on which control a host builds first.
-- **A `Style` or `ControlTheme` passed to a message box call.** Rejected: an Avalonia style has one parent.
+- **A fallback theme for a missing Avalonia include.** Rejected: it either outranks the host's
+  application-level overrides, because the resources of an element win, or changes the application's styles
+  as the static constructor does (section 6.3).
+- **A `Style` or `ControlTheme` passed to a message box call.** Rejected in section 10.1.
+- **A second answer path for the overlay.** Rejected: the overlay would answer Enter and Escape by rules of its
+  own, and the two presentations would drift (section 10.2).
 - **Dependency or styled properties plus a default style for every drawn surface.** Rejected: a renderer is
   not an element, so a style never reaches it, and one mechanism for elements and objects is smaller than two.
+- **`ThemeResourceSource` in the editor binding.** Rejected: a Toolkit package cannot reference it
+  (section 7.1).
+- **A drawn drop line and a preview built from copied brushes.** Rejected: a drawn line needs a source and an
+  engine-specific render pass, and a copied brush gives a host nothing to template for each item (section 9).
+- **A Markdown re-render on each variant switch.** Rejected: it walks every closed block, and a host that
+  rendered the content would have to learn of the switch (section 8).
 - **An items control for the tree list.** Rejected: the list already virtualizes on a canvas that places its
   slots by offset and drives the drag, the drop and the overlays, so an items control would add a second
   virtualization.
