@@ -47,6 +47,9 @@ internal static class DiffTestHelpers
 		return text;
 	}
 
+	/// <summary>Spells the line terminators of <paramref name="text"/> as escapes, so a failure message shows them.</summary>
+	internal static string Escape(string text) => text.Replace("\r", "\\r", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal);
+
 	/// <summary>Returns <paramref name="count"/> distinct generated lines.</summary>
 	internal static string[] Lines(int count, string prefix = "line") =>
 		[.. Enumerable.Range(0, count).Select(index => $"{prefix} {index}\n")];

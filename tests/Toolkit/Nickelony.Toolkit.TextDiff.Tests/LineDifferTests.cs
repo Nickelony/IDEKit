@@ -125,6 +125,65 @@ public sealed class LineDifferTests
 	}
 
 	[TestMethod]
+	[DataRow(LineComparisonMode.Exact)]
+	[DataRow(LineComparisonMode.IgnoreLineTerminators)]
+	[DataRow(LineComparisonMode.IgnoreTrailingWhitespace)]
+	[DataRow(LineComparisonMode.IgnoreSurroundingWhitespace)]
+	[DataRow(LineComparisonMode.IgnoreAllWhitespace)]
+	public void Compare_ALineWithoutATerminatorBeforeAddedLines_IsAHunkInEveryMode(LineComparisonMode mode)
+	{
+		const string Original = "a\nb";
+		const string Modified = "a\nb\nc";
+
+		DiffResult result = LineDiffer.Compare(Original, Modified, new DiffOptions { Comparison = mode });
+
+		Assert.AreEqual(Modified, DiffTestHelpers.StageAll(result, Original));
+		Assert.AreEqual(Original, DiffTestHelpers.RevertAll(result, Modified));
+	}
+
+	[TestMethod]
+	[DataRow(LineComparisonMode.Exact)]
+	[DataRow(LineComparisonMode.IgnoreLineTerminators)]
+	[DataRow(LineComparisonMode.IgnoreTrailingWhitespace)]
+	[DataRow(LineComparisonMode.IgnoreSurroundingWhitespace)]
+	[DataRow(LineComparisonMode.IgnoreAllWhitespace)]
+	public void Compare_SmallRandomTextsInEveryMode_StageAllAndRevertAllLeaveTheTextsEqualUnderTheMode(LineComparisonMode mode)
+	{
+		var random = new Random(20261112);
+		var options = new DiffOptions { Comparison = mode, ComputeInlineChanges = false };
+
+		string[] terminated = ["a\n", "a  \n", "  a\n", "a\r\n", "b\n", "b  \n", "\n", "  \n"];
+		string[] unterminated = ["a", "a  ", "b", "  ", string.Empty];
+
+		string CreateText()
+		{
+			string lines = string.Concat(Enumerable.Range(0, random.Next(0, 7)).Select(_ => terminated[random.Next(terminated.Length)]));
+			return random.Next(2) == 0 ? lines : lines + unterminated[random.Next(unterminated.Length)];
+		}
+
+		for (int iteration = 0; iteration < 3000; iteration++)
+		{
+			string original = CreateText();
+			string modified = CreateText();
+
+			DiffResult result = LineDiffer.Compare(original, modified, options);
+
+			string staged = DiffTestHelpers.StageAll(result, original);
+			string reverted = DiffTestHelpers.RevertAll(result, modified);
+			string message = $"mode={mode} original={DiffTestHelpers.Escape(original)} modified={DiffTestHelpers.Escape(modified)}";
+
+			Assert.IsFalse(LineDiffer.Compare(staged, modified, options).HasChanges, $"{message} staged={DiffTestHelpers.Escape(staged)}");
+			Assert.IsFalse(LineDiffer.Compare(reverted, original, options).HasChanges, $"{message} reverted={DiffTestHelpers.Escape(reverted)}");
+
+			if (mode == LineComparisonMode.Exact)
+			{
+				Assert.AreEqual(modified, staged, message);
+				Assert.AreEqual(original, reverted, message);
+			}
+		}
+	}
+
+	[TestMethod]
 	public void Compare_HunksNeverTouch()
 	{
 		DiffResult result = LineDiffer.Compare(["a", "b", "c", "d", "e", "f"], ["a", "X", "c", "Y", "e", "Z"], s_lineOnly);

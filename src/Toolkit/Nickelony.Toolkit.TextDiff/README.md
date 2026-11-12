@@ -47,7 +47,8 @@ string merged = merge.GetText();
   keeps the lines it matched, reports the rest as changed and sets `DiffResult.HitTimeout`.
 - **Hunks are independent.** `GetRevertEdit` and `GetStageEdit` return an edit for one hunk, and the edits of several
   hunks apply from the last to the first.
-- **Whitespace modes decide equality only.** A hunk keeps the exact lines, so a revert restores the exact text.
+- **Whitespace modes decide equality only.** A hunk keeps the exact lines, so a revert or a stage writes them as they are; a line
+  that the mode treats as equal is no hunk and keeps its own text. A last line without a terminator never equals a line with one.
 - **The merge compares lines exactly.** A conflict without a decision renders as text-merge conflict markers.
 
 The [text diff guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TextDiffGuide.md) covers the options, the
