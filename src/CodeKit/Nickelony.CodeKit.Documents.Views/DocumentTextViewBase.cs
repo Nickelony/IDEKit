@@ -11,12 +11,15 @@ namespace Nickelony.CodeKit.Documents.Views;
 
 /// <summary>Keeps the text of one editor in step with a document, so a host implements only reading, replacing and locking the text.</summary>
 /// <remarks>
-/// The editor holds pending edits while its text differs from the last snapshot the view acknowledged, and a derived
-/// view calls <see cref="HandleTextChanged"/> after each change of that text. A publication carries the line terminator style of its text,
-/// so converting the terminators of the editor needs no call of the host, and a text without a line terminator keeps the style the document recorded.
-/// The coordinator calls every member on <see cref="Dispatcher"/>, and every member returns a completed task, so the coordinator treats
-/// each call as a synchronous one. A <see cref="ReplaceText"/> or <see cref="IsReadOnly"/> that throws turns into the failed or unavailable outcome
-/// of the call, with the exception attached; a <see cref="ReadText"/> that throws propagates to the caller.
+/// The editor
+/// holds pending edits while its text differs from the last snapshot the view acknowledged, and a derived view calls <see cref="HandleTextChanged"/>
+/// after each change of that text. A publication carries the line terminator style of its text, so converting the terminators
+/// of the editor needs no call of the host, and a text without a line terminator keeps the style the document recorded. The coordinator calls
+/// every member on <see cref="Dispatcher"/>, and every member returns a completed task. A call to a view on the thread of the coordinator's
+/// own step is therefore a synchronous one, and a call to a view on another dispatcher is one that completes later, which leaves the windows that
+/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#views-on-their-own-dispatcher">document views guide</see>
+/// describes. A <see cref="ReplaceText"/> or <see cref="IsReadOnly"/> that throws turns into the failed or unavailable outcome of the call,
+/// with the exception attached; a <see cref="ReadText"/> that throws propagates to the caller.
 /// </remarks>
 public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocumentPublishingView, IDocumentDispatcherView, ISavedTextSource, IDisposable
 {
