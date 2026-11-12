@@ -113,12 +113,13 @@ public static class DocumentHighlightControllerFactory
 			textArea.TextView.InvalidateLayer(renderer.Layer);
 		}
 
-		var hooks = new DocumentHighlightControllerHooks(
-			GetText: () => textArea.Document?.Text ?? string.Empty,
-			GetCaretOffset: () => textArea.Caret.Offset,
-			ShowHighlights: renderer.SetHighlights,
-			Detach
-		);
+		var hooks = new DocumentHighlightControllerHooks
+		{
+			GetText = () => textArea.Document?.Text ?? string.Empty,
+			GetCaretOffset = () => textArea.Caret.Offset,
+			ShowHighlights = renderer.SetHighlights,
+			Detach = Detach,
+		};
 
 		textArea.TextView.BackgroundRenderers.Add(renderer);
 

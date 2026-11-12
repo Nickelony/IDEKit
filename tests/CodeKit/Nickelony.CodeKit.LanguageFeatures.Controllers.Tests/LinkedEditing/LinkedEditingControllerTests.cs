@@ -427,16 +427,67 @@ public sealed class LinkedEditingControllerTests
 	{
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
 
-		var hooks = new LinkedEditingControllerHooks(static () => string.Empty, static () => 0, static _ => { });
+		var hooks = new LinkedEditingControllerHooks
+		{
+			GetText = static () => string.Empty,
+			GetCaretOffset = static () => 0,
+			ApplyEdits = static _ => { },
+		};
+
 		var provider = new ScriptedProvider();
 
 		Assert.ThrowsExactly<ArgumentException>(() => new LinkedEditingController(documentUri: TestDocumentUris.Of(" "), provider, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new LinkedEditingController(DocumentUri, provider: null!, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new LinkedEditingController(DocumentUri, provider, hooks, dispatcher: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new LinkedEditingController(DocumentUri, provider, hooks: default, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new LinkedEditingController(DocumentUri, provider, hooks: hooks with { GetText = null! }, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new LinkedEditingController(DocumentUri, provider, hooks: hooks with { GetCaretOffset = null! }, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new LinkedEditingController(DocumentUri, provider, hooks: hooks with { ApplyEdits = null! }, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new LinkedEditingController(DocumentUri, provider, hooks: null!, dispatcher));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new LinkedEditingController(
+				DocumentUri,
+				provider,
+
+				hooks: new LinkedEditingControllerHooks
+				{
+					GetText = null!,
+					GetCaretOffset = hooks.GetCaretOffset,
+					ApplyEdits = hooks.ApplyEdits,
+				},
+
+				dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new LinkedEditingController(
+				DocumentUri,
+				provider,
+
+				hooks: new LinkedEditingControllerHooks
+				{
+					GetText = hooks.GetText,
+					GetCaretOffset = null!,
+					ApplyEdits = hooks.ApplyEdits,
+				},
+
+				dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new LinkedEditingController(
+				DocumentUri,
+				provider,
+
+				hooks: new LinkedEditingControllerHooks
+				{
+					GetText = hooks.GetText,
+					GetCaretOffset = hooks.GetCaretOffset,
+					ApplyEdits = null!,
+				},
+
+				dispatcher
+			)
+		);
 
 		Exception? offThreadFailure = null;
 
@@ -550,13 +601,14 @@ public sealed class LinkedEditingControllerTests
 
 		internal LinkedEditingController Create()
 		{
-			var hooks = new LinkedEditingControllerHooks(
-				GetText: () => Text,
-				GetCaretOffset: () => Caret,
-				ApplyEdits: Apply,
-				ShowRanges: ranges => Shown.Add(ranges),
-				Detach: () => DetachCount++
-			);
+			var hooks = new LinkedEditingControllerHooks
+			{
+				GetText = () => Text,
+				GetCaretOffset = () => Caret,
+				ApplyEdits = Apply,
+				ShowRanges = ranges => Shown.Add(ranges),
+				Detach = () => DetachCount++,
+			};
 
 			_controller = new LinkedEditingController(
 				DocumentUri,

@@ -119,12 +119,13 @@ public static class DocumentColorControllerFactory
 			textView.Redraw();
 		}
 
-		var hooks = new DocumentColorControllerHooks(
-			GetText: () => textArea.Document?.Text ?? string.Empty,
-			ShowColors: generator.SetColors,
-			ApplyEdits: edits => Apply(editor, edits),
-			Detach
-		);
+		var hooks = new DocumentColorControllerHooks
+		{
+			GetText = () => textArea.Document?.Text ?? string.Empty,
+			ShowColors = generator.SetColors,
+			ApplyEdits = edits => Apply(editor, edits),
+			Detach = Detach,
+		};
 
 		textView.ElementGenerators.Add(generator);
 		textArea.DocumentChanged += HandleDocumentChanged;

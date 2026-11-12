@@ -402,16 +402,67 @@ public sealed class InlayHintControllerTests
 	{
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
 
-		var hooks = new InlayHintControllerHooks(static () => string.Empty, static () => null, static (_, _) => { });
+		var hooks = new InlayHintControllerHooks
+		{
+			GetText = static () => string.Empty,
+			GetVisibleRange = static () => null,
+			ShowHints = static (_, _) => { },
+		};
+
 		var provider = new ScriptedInlayHintProvider();
 
 		Assert.ThrowsExactly<ArgumentException>(() => new InlayHintController(documentUri: TestDocumentUris.Of(" "), provider, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new InlayHintController(DocumentUri, provider: null!, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new InlayHintController(DocumentUri, provider, hooks, dispatcher: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlayHintController(DocumentUri, provider, hooks: default, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlayHintController(DocumentUri, provider, hooks: hooks with { GetText = null! }, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlayHintController(DocumentUri, provider, hooks: hooks with { GetVisibleRange = null! }, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlayHintController(DocumentUri, provider, hooks: hooks with { ShowHints = null! }, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new InlayHintController(DocumentUri, provider, hooks: null!, dispatcher));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new InlayHintController(
+				DocumentUri,
+				provider,
+
+				hooks: new InlayHintControllerHooks
+				{
+					GetText = null!,
+					GetVisibleRange = hooks.GetVisibleRange,
+					ShowHints = hooks.ShowHints,
+				},
+
+				dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new InlayHintController(
+				DocumentUri,
+				provider,
+
+				hooks: new InlayHintControllerHooks
+				{
+					GetText = hooks.GetText,
+					GetVisibleRange = null!,
+					ShowHints = hooks.ShowHints,
+				},
+
+				dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new InlayHintController(
+				DocumentUri,
+				provider,
+
+				hooks: new InlayHintControllerHooks
+				{
+					GetText = hooks.GetText,
+					GetVisibleRange = hooks.GetVisibleRange,
+					ShowHints = null!,
+				},
+
+				dispatcher
+			)
+		);
 
 		Exception? offThreadFailure = null;
 
@@ -537,11 +588,12 @@ public sealed class InlayHintControllerTests
 
 		internal InlayHintController Create()
 		{
-			var hooks = new InlayHintControllerHooks(
-				GetText: () => Text,
-				GetVisibleRange: () => Visible,
+			var hooks = new InlayHintControllerHooks
+			{
+				GetText = () => Text,
+				GetVisibleRange = () => Visible,
 
-				ShowHints: (range, hints) =>
+				ShowHints = (range, hints) =>
 				{
 					Shown.Add((range, hints));
 
@@ -549,8 +601,8 @@ public sealed class InlayHintControllerTests
 						throw failure;
 				},
 
-				Detach: () => DetachCount++
-			);
+				Detach = () => DetachCount++,
+			};
 
 			return new InlayHintController(
 				DocumentUri,

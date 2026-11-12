@@ -75,8 +75,8 @@ public sealed partial class InlineValueController : IDisposable
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request, evaluation and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
-	/// is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="provider"/>,
+	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
 	public InlineValueController(
@@ -92,6 +92,7 @@ public sealed partial class InlineValueController : IDisposable
 
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(dispatcher);
+		ArgumentNullException.ThrowIfNull(hooks);
 		ArgumentNullException.ThrowIfNull(hooks.GetText);
 		ArgumentNullException.ThrowIfNull(hooks.GetVisibleRange);
 		ArgumentNullException.ThrowIfNull(hooks.ShowValues);

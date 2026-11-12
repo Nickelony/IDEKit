@@ -143,12 +143,13 @@ public static class DocumentLinkControllerFactory
 			textArea.TextView.Redraw();
 		}
 
-		var hooks = new DocumentLinkControllerHooks(
-			GetText: () => textArea.Document?.Text ?? string.Empty,
-			ShowLinks: colorizer.SetLinks,
-			tryOpenAsync,
-			Detach
-		);
+		var hooks = new DocumentLinkControllerHooks
+		{
+			GetText = () => textArea.Document?.Text ?? string.Empty,
+			ShowLinks = colorizer.SetLinks,
+			TryOpenAsync = tryOpenAsync,
+			Detach = Detach,
+		};
 
 		textArea.TextView.LineTransformers.Add(colorizer);
 

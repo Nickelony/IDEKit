@@ -248,15 +248,67 @@ public sealed class CodeLensControllerTests
 	{
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
 
-		var hooks = new CodeLensControllerHooks(static () => string.Empty, static _ => { }, static (_, _) => Task.FromResult(true));
+		var hooks = new CodeLensControllerHooks
+		{
+			GetText = static () => string.Empty,
+			ShowLenses = static _ => { },
+			TryRunAsync = static (_, _) => Task.FromResult(true),
+		};
+
 		var provider = new ScriptedProvider();
 
 		Assert.ThrowsExactly<ArgumentException>(() => new CodeLensController(documentUri: TestDocumentUris.Of(" "), provider, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeLensController(DocumentUri, provider: null!, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeLensController(DocumentUri, provider, hooks, dispatcher: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeLensController(DocumentUri, provider, hooks: hooks with { GetText = null! }, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeLensController(DocumentUri, provider, hooks: hooks with { ShowLenses = null! }, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeLensController(DocumentUri, provider, hooks: hooks with { TryRunAsync = null! }, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeLensController(DocumentUri, provider, hooks: null!, dispatcher));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new CodeLensController(
+				DocumentUri,
+				provider,
+
+				hooks: new CodeLensControllerHooks
+				{
+					GetText = null!,
+					ShowLenses = hooks.ShowLenses,
+					TryRunAsync = hooks.TryRunAsync,
+				},
+
+				dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new CodeLensController(
+				DocumentUri,
+				provider,
+
+				hooks: new CodeLensControllerHooks
+				{
+					GetText = hooks.GetText,
+					ShowLenses = null!,
+					TryRunAsync = hooks.TryRunAsync,
+				},
+
+				dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new CodeLensController(
+				DocumentUri,
+				provider,
+
+				hooks: new CodeLensControllerHooks
+				{
+					GetText = hooks.GetText,
+					ShowLenses = hooks.ShowLenses,
+					TryRunAsync = null!,
+				},
+
+				dispatcher
+			)
+		);
 	}
 
 	[TestMethod]
@@ -360,10 +412,11 @@ public sealed class CodeLensControllerTests
 
 		internal CodeLensController Create()
 		{
-			var hooks = new CodeLensControllerHooks(
-				GetText: () => Text,
+			var hooks = new CodeLensControllerHooks
+			{
+				GetText = () => Text,
 
-				ShowLenses: lenses =>
+				ShowLenses = lenses =>
 				{
 					Shown.Add(lenses);
 
@@ -371,14 +424,14 @@ public sealed class CodeLensControllerTests
 						throw failure;
 				},
 
-				TryRunAsync: (command, _) =>
+				TryRunAsync = (command, _) =>
 				{
 					Run.Add(command);
 					return Task.FromResult(true);
 				},
 
-				Detach: () => DetachCount++
-			);
+				Detach = () => DetachCount++,
+			};
 
 			return new CodeLensController(
 				DocumentUri,

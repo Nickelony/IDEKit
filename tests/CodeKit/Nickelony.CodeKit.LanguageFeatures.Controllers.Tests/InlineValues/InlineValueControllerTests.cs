@@ -509,16 +509,67 @@ public sealed class InlineValueControllerTests
 	{
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
 
-		var hooks = new InlineValueControllerHooks(static () => string.Empty, static () => null, static (_, _) => { });
+		var hooks = new InlineValueControllerHooks
+		{
+			GetText = static () => string.Empty,
+			GetVisibleRange = static () => null,
+			ShowValues = static (_, _) => { },
+		};
+
 		var provider = new ScriptedInlineValueProvider();
 
 		Assert.ThrowsExactly<ArgumentException>(() => new InlineValueController(documentUri: TestDocumentUris.Of(" "), provider, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineValueController(DocumentUri, provider: null!, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineValueController(DocumentUri, provider, hooks, dispatcher: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineValueController(DocumentUri, provider, hooks: default, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineValueController(DocumentUri, provider, hooks: hooks with { GetText = null! }, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineValueController(DocumentUri, provider, hooks: hooks with { GetVisibleRange = null! }, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineValueController(DocumentUri, provider, hooks: hooks with { ShowValues = null! }, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineValueController(DocumentUri, provider, hooks: null!, dispatcher));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new InlineValueController(
+				DocumentUri,
+				provider,
+
+				hooks: new InlineValueControllerHooks
+				{
+					GetText = null!,
+					GetVisibleRange = hooks.GetVisibleRange,
+					ShowValues = hooks.ShowValues,
+				},
+
+				dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new InlineValueController(
+				DocumentUri,
+				provider,
+
+				hooks: new InlineValueControllerHooks
+				{
+					GetText = hooks.GetText,
+					GetVisibleRange = null!,
+					ShowValues = hooks.ShowValues,
+				},
+
+				dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new InlineValueController(
+				DocumentUri,
+				provider,
+
+				hooks: new InlineValueControllerHooks
+				{
+					GetText = hooks.GetText,
+					GetVisibleRange = hooks.GetVisibleRange,
+					ShowValues = null!,
+				},
+
+				dispatcher
+			)
+		);
 
 		Exception? offThreadFailure = null;
 
@@ -621,11 +672,12 @@ public sealed class InlineValueControllerTests
 
 		internal InlineValueController Create()
 		{
-			var hooks = new InlineValueControllerHooks(
-				GetText: () => Text,
-				GetVisibleRange: () => Visible,
+			var hooks = new InlineValueControllerHooks
+			{
+				GetText = () => Text,
+				GetVisibleRange = () => Visible,
 
-				ShowValues: (range, values) =>
+				ShowValues = (range, values) =>
 				{
 					Shown.Add((range, values));
 
@@ -633,7 +685,7 @@ public sealed class InlineValueControllerTests
 						throw failure;
 				},
 
-				EvaluateAsync: HasEvaluator
+				EvaluateAsync = HasEvaluator
 					? (value, token) =>
 					{
 						Evaluations.Add((value, token, Dispatcher.CheckAccess()));
@@ -641,8 +693,8 @@ public sealed class InlineValueControllerTests
 					}
 					: null,
 
-				Detach: () => DetachCount++
-			);
+				Detach = () => DetachCount++,
+			};
 
 			return new InlineValueController(
 				DocumentUri,

@@ -253,9 +253,55 @@ public sealed class DocumentHighlightControllerTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentHighlightController(documentUri: null!, provider: host.Provider, hooks, dispatcher: host.Dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentHighlightController(DocumentUri, provider: null!, hooks, dispatcher: host.Dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentHighlightController(DocumentUri, provider: host.Provider, hooks, dispatcher: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentHighlightController(DocumentUri, provider: host.Provider, hooks: hooks with { GetText = null! }, dispatcher: host.Dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentHighlightController(DocumentUri, provider: host.Provider, hooks: hooks with { GetCaretOffset = null! }, dispatcher: host.Dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentHighlightController(DocumentUri, provider: host.Provider, hooks: hooks with { ShowHighlights = null! }, dispatcher: host.Dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentHighlightController(DocumentUri, provider: host.Provider, hooks: null!, dispatcher: host.Dispatcher));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new DocumentHighlightController(
+				DocumentUri,
+				provider: host.Provider,
+
+				hooks: new DocumentHighlightControllerHooks
+				{
+					GetText = null!,
+					GetCaretOffset = hooks.GetCaretOffset,
+					ShowHighlights = hooks.ShowHighlights,
+				},
+
+				dispatcher: host.Dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new DocumentHighlightController(
+				DocumentUri,
+				provider: host.Provider,
+
+				hooks: new DocumentHighlightControllerHooks
+				{
+					GetText = hooks.GetText,
+					GetCaretOffset = null!,
+					ShowHighlights = hooks.ShowHighlights,
+				},
+
+				dispatcher: host.Dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new DocumentHighlightController(
+				DocumentUri,
+				provider: host.Provider,
+
+				hooks: new DocumentHighlightControllerHooks
+				{
+					GetText = hooks.GetText,
+					GetCaretOffset = hooks.GetCaretOffset,
+					ShowHighlights = null!,
+				},
+
+				dispatcher: host.Dispatcher
+			)
+		);
 	}
 
 	[TestMethod]
@@ -326,12 +372,13 @@ public sealed class DocumentHighlightControllerTests
 
 		internal DocumentHighlightControllerHooks Hooks()
 		{
-			return new DocumentHighlightControllerHooks(
-				GetText: () => Text,
-				GetCaretOffset: () => Caret,
-				ShowHighlights: highlights => Shown.Add(highlights),
-				Detach: () => DetachCount++
-			);
+			return new DocumentHighlightControllerHooks
+			{
+				GetText = () => Text,
+				GetCaretOffset = () => Caret,
+				ShowHighlights = highlights => Shown.Add(highlights),
+				Detach = () => DetachCount++,
+			};
 		}
 
 		internal DocumentHighlightController Create()

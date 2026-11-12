@@ -312,7 +312,14 @@ public sealed class DocumentLinkPointerSessionTests
 			var controller = new DocumentLinkController(
 				DocumentUri,
 				provider: new FixedProvider(),
-				hooks: new DocumentLinkControllerHooks(() => editor.Document.Text, colorizer.SetLinks, tryOpenAsync),
+
+				hooks: new DocumentLinkControllerHooks
+				{
+					GetText = () => editor.Document.Text,
+					ShowLinks = colorizer.SetLinks,
+					TryOpenAsync = tryOpenAsync,
+				},
+
 				dispatcher: UiDispatcher.From(editor.Dispatcher),
 				logger: logger
 			);

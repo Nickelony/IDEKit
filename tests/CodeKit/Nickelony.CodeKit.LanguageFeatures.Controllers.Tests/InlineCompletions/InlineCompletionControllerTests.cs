@@ -496,7 +496,26 @@ public sealed class InlineCompletionControllerTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineCompletionController(documentUri: null!, provider: host.Provider, hooks: host.Hooks(), dispatcher: host.Dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineCompletionController(DocumentUri, provider: null!, hooks: host.Hooks(), dispatcher: host.Dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineCompletionController(DocumentUri, provider: host.Provider, hooks: host.Hooks(), dispatcher: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineCompletionController(DocumentUri, provider: host.Provider, hooks: host.Hooks() with { ReplaceText = null! }, dispatcher: host.Dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineCompletionController(DocumentUri, provider: host.Provider, hooks: null!, dispatcher: host.Dispatcher));
+
+		InlineCompletionControllerHooks hooks = host.Hooks();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new InlineCompletionController(
+				DocumentUri,
+				provider: host.Provider,
+
+				hooks: new InlineCompletionControllerHooks
+				{
+					GetText = hooks.GetText,
+					GetCaretOffset = hooks.GetCaretOffset,
+					ShowGhost = hooks.ShowGhost,
+					ReplaceText = null!,
+				},
+
+				dispatcher: host.Dispatcher
+			)
+		);
 	}
 
 	[TestMethod]
@@ -570,11 +589,12 @@ public sealed class InlineCompletionControllerTests
 
 		internal InlineCompletionControllerHooks Hooks()
 		{
-			return new(
-				GetText: () => Text,
-				GetCaretOffset: () => Caret,
+			return new InlineCompletionControllerHooks
+			{
+				GetText = () => Text,
+				GetCaretOffset = () => Caret,
 
-				ShowGhost: ghost =>
+				ShowGhost = ghost =>
 				{
 					LastShown = ghost;
 
@@ -583,7 +603,7 @@ public sealed class InlineCompletionControllerTests
 				},
 
 				// The host applies the replacement to its text and reports it like any other edit, as an editor does.
-				ReplaceText: (range, text) =>
+				ReplaceText = (range, text) =>
 				{
 					Replacements.Add((range, text));
 
@@ -593,8 +613,8 @@ public sealed class InlineCompletionControllerTests
 					_reportsTo?.HandleTextChanged(range.Offset, range.Length, text);
 				},
 
-				Detach: () => DetachCount++
-			);
+				Detach = () => DetachCount++,
+			};
 		}
 
 		private InlineCompletionController? _reportsTo;

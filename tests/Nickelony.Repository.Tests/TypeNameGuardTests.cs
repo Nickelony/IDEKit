@@ -12,7 +12,8 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>A type name carries one meaning per role suffix, so a new use forces a naming decision.</summary>
 /// <remarks>
-/// An enum that classifies is an outcome and never a result, an outcome's zero value is Unknown, and an event payload is named after its event.
+/// An enum that classifies is an outcome and never a result, an outcome's zero value is Unknown, an event payload is named after its event, and a
+/// hooks record is positional for at most three delegates.
 /// A public type takes no product prefix and never its namespace's name, and it sits in a namespace that names its feature. A key-binding type leaves
 /// the word Command to the command package.
 /// </remarks>
@@ -649,6 +650,39 @@ public sealed class TypeNameGuardTests
 		];
 
 		Assert.IsEmpty(violations, "Types named like their namespace:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+	}
+
+	[TestMethod]
+	public void APositionalHooksRecordHoldsAtMostThreeDelegates()
+	{
+		HashSet<string> violations = new(StringComparer.Ordinal);
+		int positional = 0;
+
+		foreach (RecordDeclarationSyntax record in LibraryNodes().OfType<RecordDeclarationSyntax>())
+		{
+			if (!record.Identifier.ValueText.EndsWith("Hooks", StringComparison.Ordinal) || record.ParameterList is not { } parameters)
+				continue;
+
+			positional++;
+
+			int delegates = parameters.Parameters.Count(parameter =>
+				parameter.Type is { } type && SimpleName(type) is { Identifier.ValueText: "Action" or "Func" }
+			);
+
+			if (delegates > 3)
+			{
+				violations.Add(
+					$"{record.SyntaxTree.FilePath}: {record.Identifier.ValueText} is a positional record of {delegates} delegates. A hooks bundle of more than three delegates is a sealed class with init-only properties, required for each required delegate, so a call site names each hook."
+				);
+			}
+		}
+
+		Assert.IsGreaterThan(0, positional, "No positional hooks record was found, so the guard checks nothing.");
+
+		Assert.IsEmpty(
+			violations,
+			"Hooks records:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal))
+		);
 	}
 
 	[TestMethod]

@@ -179,13 +179,14 @@ public static class LinkedEditingControllerFactory
 			textArea.TextView.InvalidateLayer(renderer.Layer);
 		}
 
-		var hooks = new LinkedEditingControllerHooks(
-			GetText: () => textArea.Document?.Text ?? string.Empty,
-			GetCaretOffset: () => textArea.Caret.Offset,
-			ApplyEdits: edits => Apply(editor, edits),
-			ShowRanges: ranges => renderer.SetHighlights([.. ranges.Select(range => new DocumentHighlight(range, DocumentHighlightKind.Text))]),
-			Detach
-		);
+		var hooks = new LinkedEditingControllerHooks
+		{
+			GetText = () => textArea.Document?.Text ?? string.Empty,
+			GetCaretOffset = () => textArea.Caret.Offset,
+			ApplyEdits = edits => Apply(editor, edits),
+			ShowRanges = ranges => renderer.SetHighlights([.. ranges.Select(range => new DocumentHighlight(range, DocumentHighlightKind.Text))]),
+			Detach = Detach,
+		};
 
 		textArea.TextView.BackgroundRenderers.Add(renderer);
 

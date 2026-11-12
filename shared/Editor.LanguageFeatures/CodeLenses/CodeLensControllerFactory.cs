@@ -136,12 +136,13 @@ public static partial class CodeLensControllerFactory
 			textArea.TextView.Redraw();
 		}
 
-		var hooks = new CodeLensControllerHooks(
-			GetText: () => textArea.Document?.Text ?? string.Empty,
-			ShowLenses: generator.SetLenses,
-			tryRunAsync,
-			Detach
-		);
+		var hooks = new CodeLensControllerHooks
+		{
+			GetText = () => textArea.Document?.Text ?? string.Empty,
+			ShowLenses = generator.SetLenses,
+			TryRunAsync = tryRunAsync,
+			Detach = Detach,
+		};
 
 		textArea.TextView.ElementGenerators.Add(generator);
 

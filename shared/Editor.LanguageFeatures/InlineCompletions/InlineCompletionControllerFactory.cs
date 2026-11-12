@@ -178,13 +178,14 @@ public static class InlineCompletionControllerFactory
 			textView.Redraw();
 		}
 
-		var hooks = new InlineCompletionControllerHooks(
-			GetText: () => textArea.Document?.Text ?? string.Empty,
-			GetCaretOffset: () => textArea.Caret.Offset,
-			ShowGhost: generator.SetGhost,
-			ReplaceText: (range, text) => Replace(textArea, offset: range.Offset, length: range.Length, text),
-			Detach
-		);
+		var hooks = new InlineCompletionControllerHooks
+		{
+			GetText = () => textArea.Document?.Text ?? string.Empty,
+			GetCaretOffset = () => textArea.Caret.Offset,
+			ShowGhost = generator.SetGhost,
+			ReplaceText = (range, text) => Replace(textArea, offset: range.Offset, length: range.Length, text),
+			Detach = Detach,
+		};
 
 		textView.ElementGenerators.Add(generator);
 		textView.LineTransformers.Add(generator);

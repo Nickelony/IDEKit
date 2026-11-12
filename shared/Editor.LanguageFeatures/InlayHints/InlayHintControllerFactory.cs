@@ -131,12 +131,13 @@ public static class InlayHintControllerFactory
 			textView.Redraw();
 		}
 
-		var hooks = new InlayHintControllerHooks(
-			GetText: () => textArea.Document?.Text ?? string.Empty,
-			GetVisibleRange: () => GetVisibleRange(textArea, margin),
-			ShowHints: generator.SetHints,
-			Detach
-		);
+		var hooks = new InlayHintControllerHooks
+		{
+			GetText = () => textArea.Document?.Text ?? string.Empty,
+			GetVisibleRange = () => GetVisibleRange(textArea, margin),
+			ShowHints = generator.SetHints,
+			Detach = Detach,
+		};
 
 		textView.ElementGenerators.Add(generator);
 		textView.LineTransformers.Add(generator);

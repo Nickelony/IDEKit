@@ -328,24 +328,66 @@ public sealed class DocumentLinkControllerTests
 	{
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
 
-		var hooks = new DocumentLinkControllerHooks(static () => string.Empty, static _ => { }, static (_, _) => Task.FromResult(true));
+		var hooks = new DocumentLinkControllerHooks
+		{
+			GetText = static () => string.Empty,
+			ShowLinks = static _ => { },
+			TryOpenAsync = static (_, _) => Task.FromResult(true),
+		};
+
 		var provider = new ScriptedDocumentLinkProvider();
 
 		Assert.ThrowsExactly<ArgumentException>(() => new DocumentLinkController(documentUri: TestDocumentUris.Of(" "), provider, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentLinkController(DocumentUri, provider: null!, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentLinkController(DocumentUri, provider, hooks, dispatcher: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentLinkController(DocumentUri, provider, hooks: default, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentLinkController(DocumentUri, provider, hooks: null!, dispatcher));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new DocumentLinkController(DocumentUri, provider, hooks: hooks with { GetText = null! }, dispatcher)
+			new DocumentLinkController(
+				DocumentUri,
+				provider,
+
+				hooks: new DocumentLinkControllerHooks
+				{
+					GetText = null!,
+					ShowLinks = hooks.ShowLinks,
+					TryOpenAsync = hooks.TryOpenAsync,
+				},
+
+				dispatcher
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new DocumentLinkController(DocumentUri, provider, hooks: hooks with { ShowLinks = null! }, dispatcher)
+			new DocumentLinkController(
+				DocumentUri,
+				provider,
+
+				hooks: new DocumentLinkControllerHooks
+				{
+					GetText = hooks.GetText,
+					ShowLinks = null!,
+					TryOpenAsync = hooks.TryOpenAsync,
+				},
+
+				dispatcher
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new DocumentLinkController(DocumentUri, provider, hooks: hooks with { TryOpenAsync = null! }, dispatcher)
+			new DocumentLinkController(
+				DocumentUri,
+				provider,
+
+				hooks: new DocumentLinkControllerHooks
+				{
+					GetText = hooks.GetText,
+					ShowLinks = hooks.ShowLinks,
+					TryOpenAsync = null!,
+				},
+
+				dispatcher
+			)
 		);
 
 		Exception? offThreadFailure = null;
@@ -468,10 +510,11 @@ public sealed class DocumentLinkControllerTests
 
 		internal DocumentLinkController Create()
 		{
-			var hooks = new DocumentLinkControllerHooks(
-				GetText: () => Text,
+			var hooks = new DocumentLinkControllerHooks
+			{
+				GetText = () => Text,
 
-				ShowLinks: links =>
+				ShowLinks = links =>
 				{
 					Shown.Add(links);
 
@@ -479,14 +522,14 @@ public sealed class DocumentLinkControllerTests
 						throw failure;
 				},
 
-				TryOpenAsync: (target, _) =>
+				TryOpenAsync = (target, _) =>
 				{
 					Opened.Add(target);
 					return OpenFailure is { } failure ? Task.FromException<bool>(failure) : Task.FromResult(OpenResult);
 				},
 
-				Detach: () => DetachCount++
-			);
+				Detach = () => DetachCount++,
+			};
 
 			return new DocumentLinkController(
 				DocumentUri,

@@ -138,13 +138,14 @@ public static class InlineValueControllerFactory
 			textView.Redraw();
 		}
 
-		var hooks = new InlineValueControllerHooks(
-			GetText: () => textArea.Document?.Text ?? string.Empty,
-			GetVisibleRange: () => GetVisibleRange(textArea, margin),
-			ShowValues: generator.SetValues,
-			evaluateAsync,
-			Detach
-		);
+		var hooks = new InlineValueControllerHooks
+		{
+			GetText = () => textArea.Document?.Text ?? string.Empty,
+			GetVisibleRange = () => GetVisibleRange(textArea, margin),
+			ShowValues = generator.SetValues,
+			EvaluateAsync = evaluateAsync,
+			Detach = Detach,
+		};
 
 		textView.ElementGenerators.Add(generator);
 		textView.LineTransformers.Add(generator);

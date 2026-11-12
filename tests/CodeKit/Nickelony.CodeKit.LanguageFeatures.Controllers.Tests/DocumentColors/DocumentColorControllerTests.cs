@@ -402,15 +402,31 @@ public sealed class DocumentColorControllerTests
 	{
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
 
-		var hooks = new DocumentColorControllerHooks(static () => string.Empty, static _ => { });
+		var hooks = new DocumentColorControllerHooks { GetText = static () => string.Empty, ShowColors = static _ => { } };
 		var provider = new ScriptedProvider();
 
 		Assert.ThrowsExactly<ArgumentException>(() => new DocumentColorController(documentUri: TestDocumentUris.Of(" "), provider, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider: null!, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider, hooks, dispatcher: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider, hooks: default, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider, hooks: hooks with { GetText = null! }, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider, hooks: hooks with { ShowColors = null! }, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider, hooks: null!, dispatcher));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new DocumentColorController(
+				DocumentUri,
+				provider,
+				hooks: new DocumentColorControllerHooks { GetText = null!, ShowColors = hooks.ShowColors },
+				dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new DocumentColorController(
+				DocumentUri,
+				provider,
+				hooks: new DocumentColorControllerHooks { GetText = hooks.GetText, ShowColors = null! },
+				dispatcher
+			)
+		);
 
 		Exception? offThreadFailure = null;
 
@@ -547,10 +563,11 @@ public sealed class DocumentColorControllerTests
 
 		internal DocumentColorController Create()
 		{
-			var hooks = new DocumentColorControllerHooks(
-				GetText: () => Text,
+			var hooks = new DocumentColorControllerHooks
+			{
+				GetText = () => Text,
 
-				ShowColors: colors =>
+				ShowColors = colors =>
 				{
 					Shown.Add(colors);
 
@@ -558,7 +575,7 @@ public sealed class DocumentColorControllerTests
 						throw failure;
 				},
 
-				ApplyEdits: Applies
+				ApplyEdits = Applies
 					? edits =>
 					{
 						if (ApplyFailure is { } failure)
@@ -568,8 +585,8 @@ public sealed class DocumentColorControllerTests
 					}
 					: null,
 
-				Detach: () => DetachCount++
-			);
+				Detach = () => DetachCount++,
+			};
 
 			return new DocumentColorController(
 				DocumentUri,
