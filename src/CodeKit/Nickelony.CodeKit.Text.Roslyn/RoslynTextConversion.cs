@@ -1,5 +1,6 @@
 using Microsoft.CodeAnalysis.Text;
 using Nickelony.CodeKit.Text.Editing;
+using RoslynTextChange = Microsoft.CodeAnalysis.Text.TextChange;
 
 namespace Nickelony.CodeKit.Text.Roslyn;
 
@@ -30,12 +31,12 @@ public static class RoslynTextConversion
 	/// <summary>Converts a Roslyn change into an edit.</summary>
 	/// <param name="change">The change to convert.</param>
 	/// <returns>The edit, whose replacement text is empty for a change that deletes its span.</returns>
-	public static TextIncrementalEdit ToTextEdit(TextChange change) => new(ToTextRange(change.Span), change.NewText ?? string.Empty);
+	public static TextIncrementalEdit ToTextEdit(RoslynTextChange change) => new(ToTextRange(change.Span), change.NewText ?? string.Empty);
 
 	/// <summary>Converts an edit into a Roslyn change.</summary>
 	/// <param name="edit">The edit to convert.</param>
 	/// <returns>The change, whose replacement text is empty for a <see langword="default"/> edit.</returns>
-	public static TextChange ToTextChange(TextIncrementalEdit edit) => new(ToTextSpan(edit.Range), edit.NewText ?? string.Empty);
+	public static RoslynTextChange ToTextChange(TextIncrementalEdit edit) => new(ToTextSpan(edit.Range), edit.NewText ?? string.Empty);
 
 	/// <summary>Converts a Roslyn line position into a position that the host's line map numbers.</summary>
 	/// <param name="position">The line position, counted in <paramref name="source"/>.</param>
