@@ -188,6 +188,68 @@ public sealed class RequestAttemptRunnerTests
 	}
 
 	[TestMethod]
+	public async Task SendAsync_WhenTheTimeoutRestartEndsTheSession_RecordsTheRestartRequestBeforeAStartCanSettle()
+	{
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 1);
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+			SendRequestHandler = (_, _, token) => DelayUntilCanceledAsync(token),
+		};
+
+		// A start that settles as soon as the mark ends the session takes the request at that moment, as the lifecycle coordinator does.
+		bool settlingStartFoundTheRequest = false;
+
+		client.ConnectionUnavailable += (_, _) => settlingStartFoundTheRequest = timeouts.TryTakeRestartRequest();
+
+		await AttemptAsync(CreateRunner(timeouts: timeouts, requestTimeout: TimeSpan.FromMilliseconds(20)), client)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.IsTrue(settlingStartFoundTheRequest, "The restart request was recorded after the session ended, so a start that settled in between exempted nothing.");
+		Assert.IsFalse(timeouts.TryTakeRestartRequest(), "The start took the request.");
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTheClientDeclinesTheUnhealthyMark_LeavesNoRestartRequestBehind()
+	{
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 1);
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+			TryMarkConnectionUnhealthyResult = false,
+			SendRequestHandler = (_, _, token) => DelayUntilCanceledAsync(token),
+		};
+
+		await AttemptAsync(CreateRunner(timeouts: timeouts, requestTimeout: TimeSpan.FromMilliseconds(20)), client)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.IsFalse(timeouts.TryTakeRestartRequest(), "No session was ended, so a later crash must not be exempt from the restart limit.");
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTheUnhealthyMarkThrows_LeavesNoRestartRequestBehind()
+	{
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 1);
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+			ThrowOnTryMarkConnectionUnhealthy = true,
+			SendRequestHandler = (_, _, token) => DelayUntilCanceledAsync(token),
+		};
+
+		await Assert
+			.ThrowsAsync<InvalidOperationException>(() => AttemptAsync(CreateRunner(timeouts: timeouts, requestTimeout: TimeSpan.FromMilliseconds(20)), client))
+			.ConfigureAwait(false);
+
+		Assert.IsFalse(timeouts.TryTakeRestartRequest());
+	}
+
+	[TestMethod]
 	public async Task SendAsync_WhenTheClientDeclinesTheUnhealthyMark_StillFallsBackAndLogsAtDebug()
 	{
 		using var logger = new RecordingLogger();

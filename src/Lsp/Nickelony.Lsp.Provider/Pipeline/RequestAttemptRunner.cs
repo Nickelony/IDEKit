@@ -311,11 +311,24 @@ internal sealed class RequestAttemptRunner
 
 		if (restartDue)
 		{
-			if (client.TryMarkConnectionUnresponsive(connectionGeneration))
-			{
-				// The start that replaces this session answers the provider's own decision, so it does not count toward the restart limit.
-				_timeouts.RecordRestartRequested();
+			// The start that replaces this session answers the provider's own decision, so it does not count toward the restart limit. The request
+			// is recorded before the mark, because a start can settle as soon as the mark ends the session and must find it.
+			_timeouts.RecordRestartRequested();
 
+			bool marked = false;
+
+			try
+			{
+				marked = client.TryMarkConnectionUnresponsive(connectionGeneration);
+			}
+			finally
+			{
+				if (!marked)
+					_timeouts.WithdrawRestartRequest();
+			}
+
+			if (marked)
+			{
 				_logger.LogWarning(
 					"The language server request '{Method}' for workspace '{Workspace}' timed out after {Timeout}s {Count} consecutive times on connection generation {Generation} (threshold {Threshold}); marking that connection unhealthy so the next request restarts it.",
 					method,

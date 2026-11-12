@@ -78,11 +78,22 @@ internal sealed class RequestTimeoutCounter
 		}
 	}
 
-	/// <summary>Records that the provider ended the session of a connection generation because its requests kept timing out.</summary>
+	/// <summary>Records that the provider is ending the session of a connection generation because its requests kept timing out.</summary>
+	/// <remarks>
+	/// The caller records the request before it ends the session, so a start that settles as soon as the session
+	/// ends finds it, and withdraws it with <see cref="WithdrawRestartRequest"/> when the session was not ended.
+	/// </remarks>
 	internal void RecordRestartRequested()
 	{
 		lock (_syncRoot)
 			_hasPendingRestartRequest = true;
+	}
+
+	/// <summary>Withdraws the request that <see cref="RecordRestartRequested"/> recorded for a session that was not ended after all.</summary>
+	internal void WithdrawRestartRequest()
+	{
+		lock (_syncRoot)
+			_hasPendingRestartRequest = false;
 	}
 
 	/// <summary>Takes the record that the provider ended the session that the start in progress replaces.</summary>
