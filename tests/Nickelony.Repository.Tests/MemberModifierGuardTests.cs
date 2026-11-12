@@ -114,6 +114,11 @@ public sealed class MemberModifierGuardTests
 		(
 			"src/Toolkit/Nickelony.Toolkit.FileWatching/Supervision/WatcherStartCoordinator.cs: WatcherStartCoordinator.Launch",
 			"The guard checks the result of a host-supplied factory, and the enclosing catch classifies the exception."
+		),
+
+		(
+			"src/Toolkit/Nickelony.Toolkit.Subprocess/PosixChildProcessGuard.cs: PosixChildProcessGuard.Bind",
+			"The implementation of the public guard contract is the entry point of the call, and it refuses a null process as the guard of Windows does."
 		)
 	);
 

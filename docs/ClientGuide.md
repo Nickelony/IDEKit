@@ -42,8 +42,8 @@ guard.
 The guard is an `IChildProcessLifetimeGuard` of `Nickelony.Toolkit.Subprocess` that `ChildProcessLifetimeGuardFactory`
 returns once per connect. On Windows the default joins the child to a shared kill-on-close job object and every other
 platform uses a no-op, so a host that owns a container or job of its own supplies a factory that binds the child to it.
-A host on Linux or macOS returns a `PosixChildProcessGuard`, whose watchdog ends the server about a second after the host
-is gone.
+A host on Linux or macOS returns `PlatformChildProcessGuard.WithWatchdog`, whose watchdog ends the server about a second
+after the host is gone.
 A guard reports a failure to bind in its `ChildProcessBindResult`, and the transport logs it at the debug level and
 keeps the connection.
 

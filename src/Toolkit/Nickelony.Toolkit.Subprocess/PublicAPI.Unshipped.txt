@@ -36,9 +36,6 @@ Nickelony.Toolkit.Subprocess.IProcessRunner
 Nickelony.Toolkit.Subprocess.IProcessRunner.Run(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Nickelony.Toolkit.Subprocess.ProcessRunResult!
 Nickelony.Toolkit.Subprocess.IProcessRunner.RunAsync(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Subprocess.ProcessRunResult!>!
 Nickelony.Toolkit.Subprocess.PlatformChildProcessGuard
-Nickelony.Toolkit.Subprocess.PosixChildProcessGuard
-Nickelony.Toolkit.Subprocess.PosixChildProcessGuard.Bind(System.Diagnostics.Process! process) -> Nickelony.Toolkit.Subprocess.ChildProcessBindResult!
-Nickelony.Toolkit.Subprocess.PosixChildProcessGuard.PosixChildProcessGuard() -> void
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Canceled = 5 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome.CanceledBeforeStart = 2 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
@@ -142,6 +139,7 @@ static Nickelony.Toolkit.Subprocess.ChildProcessBindResult.NotGuarded.get -> Nic
 static Nickelony.Toolkit.Subprocess.ChildProcessBindResult.operator !=(Nickelony.Toolkit.Subprocess.ChildProcessBindResult? left, Nickelony.Toolkit.Subprocess.ChildProcessBindResult? right) -> bool
 static Nickelony.Toolkit.Subprocess.ChildProcessBindResult.operator ==(Nickelony.Toolkit.Subprocess.ChildProcessBindResult? left, Nickelony.Toolkit.Subprocess.ChildProcessBindResult? right) -> bool
 static Nickelony.Toolkit.Subprocess.PlatformChildProcessGuard.Instance.get -> Nickelony.Toolkit.Subprocess.IChildProcessLifetimeGuard!
+static Nickelony.Toolkit.Subprocess.PlatformChildProcessGuard.WithWatchdog.get -> Nickelony.Toolkit.Subprocess.IChildProcessLifetimeGuard!
 static Nickelony.Toolkit.Subprocess.ProcessRunRequest.operator !=(Nickelony.Toolkit.Subprocess.ProcessRunRequest? left, Nickelony.Toolkit.Subprocess.ProcessRunRequest? right) -> bool
 static Nickelony.Toolkit.Subprocess.ProcessRunRequest.operator ==(Nickelony.Toolkit.Subprocess.ProcessRunRequest? left, Nickelony.Toolkit.Subprocess.ProcessRunRequest? right) -> bool
 static Nickelony.Toolkit.Subprocess.ProcessRunResult.operator !=(Nickelony.Toolkit.Subprocess.ProcessRunResult? left, Nickelony.Toolkit.Subprocess.ProcessRunResult? right) -> bool

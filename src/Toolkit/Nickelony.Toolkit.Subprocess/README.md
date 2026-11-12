@@ -39,7 +39,7 @@ if (result.Succeeded)
 ## Remarks
 
 - **Batch-scoped by design.** One request runs one process to a terminal outcome, and redirected standard output and error are drained while it runs, so output larger than the operating-system pipe buffer cannot block the run.
-- **`IChildProcessLifetimeGuard` ends a child with its parent.** `PlatformChildProcessGuard.Instance.Bind(process)` assigns a started `Process` to a shared kill-on-close job object on Windows, so the operating system terminates it when the host exits, and does nothing on other platforms. `new PosixChildProcessGuard()` is the opt-in guard of Linux and macOS: a watchdog shell ends the child about a second after the host is gone.
+- **`IChildProcessLifetimeGuard` ends a child with its parent.** `PlatformChildProcessGuard.Instance.Bind(process)` assigns a started `Process` to a shared kill-on-close job object on Windows, so the operating system terminates it when the host exits, and does nothing on other platforms. `PlatformChildProcessGuard.WithWatchdog` is the opt-in guard of Linux and macOS: a watchdog shell ends the child about a second after the host is gone.
 - **`EndDescendantsWithRun` ends a detached descendant with its run.** On Windows the runner puts the process in a job object of its own and releases it when the process has exited, so a descendant that holds the redirected pipes cannot make the output unavailable; on other platforms the option has no effect.
 
 The [subprocess guide](https://github.com/Nickelony/Toolkit/blob/main/docs/SubprocessGuide.md) owns the capture behavior, the request validation, the outcome model, the handle lifetime, the options, and the cancellation contract.

@@ -671,11 +671,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("Toolkit.Subprocess: IProcessHandle", "adopter: tomb-gate4 tests return it from their fake process launcher."),
 
 		(
-			"Toolkit.Subprocess: PosixChildProcessGuard",
-			"scenario: A host on Linux or macOS returns it from the ChildProcessLifetimeGuardFactory of the language-server transport, or binds a helper process with it (SubprocessGuide)."
-		),
-
-		(
 			"Toolkit.Subprocess: IProcessLauncher",
 			"scenario: A host that drives a started process itself takes this seam, and ProcessRunner implements it beside IProcessRunner (SubprocessGuide)."
 		),

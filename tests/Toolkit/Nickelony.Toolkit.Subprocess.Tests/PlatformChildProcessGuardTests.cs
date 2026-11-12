@@ -23,6 +23,23 @@ public sealed class PlatformChildProcessGuardTests
 	public void Instance_OnWindows_IsTheSharedJobObject() => Assert.AreSame(WindowsChildProcessGuard.Instance, PlatformChildProcessGuard.Instance);
 
 	[TestMethod]
+	public void WithWatchdog_IsOneGuardForTheWholeProcess()
+	{
+		IChildProcessLifetimeGuard guard = PlatformChildProcessGuard.WithWatchdog;
+		Assert.AreSame(guard, PlatformChildProcessGuard.WithWatchdog);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void WithWatchdog_OnWindows_IsTheSharedJobObject() =>
+		Assert.AreSame(WindowsChildProcessGuard.Instance, PlatformChildProcessGuard.WithWatchdog);
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	public void WithWatchdog_OnLinuxAndMacOS_IsTheWatchdogGuard() =>
+		Assert.AreSame(PosixChildProcessGuard.Instance, PlatformChildProcessGuard.WithWatchdog);
+
+	[TestMethod]
 	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
 	public void Bind_OnOtherPlatforms_GuardsNothingAndReportsNothing()
 	{
