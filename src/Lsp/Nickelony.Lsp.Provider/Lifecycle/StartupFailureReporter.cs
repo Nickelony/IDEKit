@@ -90,19 +90,19 @@ internal sealed class StartupFailureReporter
 	}
 
 	/// <summary>Logs the refusal to start a server that was restarted too often and reports it to the host once.</summary>
-	/// <param name="startsInWindow">The successful starts inside the restart window.</param>
+	/// <param name="restartsInWindow">The restarts inside the restart window.</param>
 	/// <remarks>
 	/// The refusal is a persistent failure, so it shares the one persistent report with the failures of the start attempts.
 	/// It reaches the host under its own failure code with a message of its own, which names the restarts, and the persistent message of the profile
 	/// does not decide it, because that message words a start that failed.
 	/// </remarks>
-	internal void ReportRestartLimitReached(int startsInWindow)
+	internal void ReportRestartLimitReached(int restartsInWindow)
 	{
 		_logger.LogError(
-			"{DisplayName} language server for workspace '{Workspace}' started {Count} times within {Window}; the limit of {Limit} restarts is reached, so language features are disabled until the provider is recreated.",
+			"{DisplayName} language server for workspace '{Workspace}' restarted {Count} times within {Window}; the limit of {Limit} restarts is reached, so language features are disabled until the provider is recreated.",
 			_providerDisplayName,
 			_workspaceRootsDisplayText,
-			startsInWindow,
+			restartsInWindow,
 			_options.ServerRestartWindow,
 			_options.MaxServerRestarts
 		);

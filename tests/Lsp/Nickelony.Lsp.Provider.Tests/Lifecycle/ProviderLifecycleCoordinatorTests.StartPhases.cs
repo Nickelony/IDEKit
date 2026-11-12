@@ -289,6 +289,33 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task EnsureConnectionStartedAsync_WhenAnInterruptedReplayIsResumedOnAReadyClient_SpendsNoRestartAndLeavesTheClientAlive()
+	{
+		using var fixture = new TestHost();
+
+		Assert.IsTrue(await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false));
+
+		// More cycles than the limit allows restarts. Each one loses the connection, restarts with a replay that stops short, and then resumes
+		// that replay on the client the restart left ready, which starts no process.
+		for (int cycle = 0; cycle <= LanguageServerFeatureProviderOptions.Default.MaxServerRestarts; cycle++)
+		{
+			fixture.Track($"cycle{cycle}.lua");
+			fixture.RequiredClient.IsReady = false;
+
+			fixture.ReopenResult = static documents => documents;
+
+			Assert.IsFalse(await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false));
+
+			fixture.ReopenResult = static _ => null;
+
+			Assert.IsTrue(await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false), $"The resume of cycle {cycle} runs.");
+		}
+
+		Assert.AreEqual(0, fixture.RequiredClient.DisposeCallCount);
+		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, fixture.StartupState.State);
+	}
+
+	[TestMethod]
 	public async Task EnsureConnectionStartedAsync_WhenTheSessionIsReplacedWhileResuming_ReplaysEveryTrackedDocument()
 	{
 		using var fixture = new TestHost();

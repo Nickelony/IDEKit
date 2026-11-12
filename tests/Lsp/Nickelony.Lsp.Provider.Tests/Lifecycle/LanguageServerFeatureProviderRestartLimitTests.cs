@@ -134,36 +134,87 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 	}
 
 	[TestMethod]
-	public void RestartBudget_ForgetsAStartOnceTheWindowPassed()
+	public async Task AServerThatRanLongBeforeItDied_IsRestartedExactlyTheLimitOfTimes()
 	{
+		using var client = new FakeStatefulLanguageServerClient();
 		var time = new FakeTimeProvider();
-		var budget = new RestartBudget(maxRestarts: 1, TimeSpan.FromMinutes(5), time);
 
-		budget.RecordStart();
-		budget.RecordStart();
+		using LanguageServerFeatureProvider provider = CreateProvider(client, time, maxRestarts: 3);
 
-		time.Advance(TimeSpan.FromMinutes(6));
+		// The first start, long before the crashes, leaves the restart window.
+		await RequestAsync(provider).ConfigureAwait(false);
 
-		Assert.IsTrue(budget.TryAdmitStart(out int startsInWindow));
-		Assert.AreEqual(0, startsInWindow);
+		time.Advance(TimeSpan.FromMinutes(10));
+
+		for (int attempt = 0; attempt < 8; attempt++)
+		{
+			client.RaiseConnectionUnavailable(client.ConnectionGeneration);
+			await RequestAsync(provider).ConfigureAwait(false);
+
+			time.Advance(TimeSpan.FromSeconds(1));
+		}
+
+		Assert.AreEqual(1 + 3, client.StartCallCount, "The first start and three restarts run; the fourth restart is refused.");
+		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
 	}
 
 	[TestMethod]
-	public void RestartBudget_OnceRefusing_StaysExhausted()
+	public void RestartBudget_ForgetsARestartOnceTheWindowPassed()
 	{
 		var time = new FakeTimeProvider();
 		var budget = new RestartBudget(maxRestarts: 1, TimeSpan.FromMinutes(5), time);
 
-		budget.RecordStart();
-		budget.RecordStart();
+		budget.RecordRestart();
+		budget.RecordRestart();
 
-		Assert.IsFalse(budget.TryAdmitStart(out int startsInWindow));
-		Assert.AreEqual(2, startsInWindow);
+		time.Advance(TimeSpan.FromMinutes(6));
+
+		Assert.IsTrue(budget.TryAdmitRestart(out int restartsInWindow));
+		Assert.AreEqual(0, restartsInWindow);
+	}
+
+	[TestMethod]
+	public void RestartBudget_OnceTheLimitIsRecorded_RefusesTheNextRestartAndStaysExhausted()
+	{
+		var time = new FakeTimeProvider();
+		var budget = new RestartBudget(maxRestarts: 1, TimeSpan.FromMinutes(5), time);
+
+		Assert.IsTrue(budget.TryAdmitRestart(out _));
+
+		budget.RecordRestart();
+
+		Assert.IsFalse(budget.TryAdmitRestart(out int restartsInWindow));
+		Assert.AreEqual(1, restartsInWindow);
 		Assert.IsTrue(budget.IsExhausted);
 
 		time.Advance(TimeSpan.FromHours(1));
 
-		Assert.IsFalse(budget.TryAdmitStart(out _));
+		Assert.IsFalse(budget.TryAdmitRestart(out _));
+	}
+
+	[TestMethod]
+	public void RestartBudget_OnceAnEarlierRestartLeftTheWindow_AdmitsExactlyTheLimit()
+	{
+		var time = new FakeTimeProvider();
+		var budget = new RestartBudget(maxRestarts: 3, TimeSpan.FromMinutes(5), time);
+
+		Assert.IsTrue(budget.TryAdmitRestart(out _));
+
+		budget.RecordRestart();
+		time.Advance(TimeSpan.FromMinutes(10));
+
+		int restarts = 0;
+
+		// The server now dies right after every start.
+		while (budget.TryAdmitRestart(out _))
+		{
+			budget.RecordRestart();
+			restarts++;
+
+			time.Advance(TimeSpan.FromSeconds(1));
+		}
+
+		Assert.AreEqual(3, restarts);
 	}
 
 	[TestMethod]

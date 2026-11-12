@@ -1,15 +1,15 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Counts the successful starts of the server in a sliding time window, and says when the provider has restarted it too often.</summary>
+/// <summary>Counts the restarts of the server in a sliding time window, and says when the provider has restarted it too often.</summary>
 /// <remarks>
-/// The first start is no restart, so a budget of <c>n</c> restarts allows <c>n + 1</c> starts in the window. Once a start is refused,
-/// the budget stays exhausted, which makes the failed state last until the provider is recreated. The caller records only the starts that follow
-/// a session which exited or lost its connection.
+/// A restart is a start that follows a session which exited or lost its connection, and the caller records only those: the first start and the start
+/// that replaces a session the provider ended itself are no restarts. Once a restart is refused, the budget stays exhausted, which makes the failed
+/// state last until the provider is recreated.
 /// </remarks>
 internal sealed class RestartBudget
 {
 	private readonly object _syncRoot = new();
-	private readonly Queue<long> _startTimestamps = new();
+	private readonly Queue<long> _restartTimestamps = new();
 
 	private readonly int _maxRestarts;
 	private readonly TimeSpan _window;
@@ -27,7 +27,7 @@ internal sealed class RestartBudget
 		_timeProvider = timeProvider;
 	}
 
-	/// <summary>Whether a start was refused, after which the budget stays exhausted.</summary>
+	/// <summary>Whether a restart was refused, after which the budget stays exhausted.</summary>
 	internal bool IsExhausted
 	{
 		get
@@ -37,27 +37,26 @@ internal sealed class RestartBudget
 		}
 	}
 
-	/// <summary>Records one successful start at the current time.</summary>
-	internal void RecordStart()
+	/// <summary>Records one successful restart at the current time.</summary>
+	internal void RecordRestart()
 	{
 		lock (_syncRoot)
-			_startTimestamps.Enqueue(_timeProvider.GetTimestamp());
+			_restartTimestamps.Enqueue(_timeProvider.GetTimestamp());
 	}
 
-	/// <summary>Checks whether one more start fits the window, and exhausts the budget when it does not.</summary>
-	/// <param name="startsInWindow">The number of successful starts inside the window, which the refusal reports.</param>
-	/// <returns><see langword="true"/> when the start may run; otherwise, <see langword="false"/>.</returns>
-	internal bool TryAdmitStart(out int startsInWindow)
+	/// <summary>Checks whether one more restart fits the window, and exhausts the budget when it does not.</summary>
+	/// <param name="restartsInWindow">The number of restarts inside the window, which the refusal reports.</param>
+	/// <returns><see langword="true"/> when the restart may run; otherwise, <see langword="false"/>.</returns>
+	internal bool TryAdmitRestart(out int restartsInWindow)
 	{
 		lock (_syncRoot)
 		{
-			while (_startTimestamps.Count > 0 && _timeProvider.GetElapsedTime(_startTimestamps.Peek()) > _window)
-				_startTimestamps.Dequeue();
+			while (_restartTimestamps.Count > 0 && _timeProvider.GetElapsedTime(_restartTimestamps.Peek()) > _window)
+				_restartTimestamps.Dequeue();
 
-			startsInWindow = _startTimestamps.Count;
+			restartsInWindow = _restartTimestamps.Count;
 
-			// The first start of the window is no restart, so one more start than the limit has already run when the limit is spent.
-			if (_isExhausted || startsInWindow > _maxRestarts)
+			if (_isExhausted || restartsInWindow >= _maxRestarts)
 			{
 				_isExhausted = true;
 				return false;

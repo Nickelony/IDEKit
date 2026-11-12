@@ -148,11 +148,12 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
 	/// <remarks>
-	/// <see cref="HardStartupFailureThreshold"/> counts consecutive start failures, so a server that starts and then crashes
-	/// never reaches it. This limit counts the starts that succeeded after the previous session exited or lost its connection, and not the starts
-	/// that follow a session the provider ended itself because its requests timed out. The start after the last allowed restart is refused,
-	/// and the provider reports it with the failure code <see cref="ProviderFailureCodes.RestartLimitReached"/>. The refusal also disposes
-	/// the provider's client, which ends the process of the last session.
+	/// <see cref="HardStartupFailureThreshold"/> counts consecutive start failures,
+	/// so a server that starts and then crashes never reaches it. This limit counts the starts that succeeded after the previous
+	/// session exited or lost its connection, and not the first start, a replay that resumes on a ready client, or the starts that follow
+	/// a session the provider ended itself because its requests timed out. The start after the last allowed restart is refused, and the provider
+	/// reports it with the failure code <see cref="ProviderFailureCodes.RestartLimitReached"/>. The refusal also disposes the provider's client,
+	/// which ends the process of the last session.
 	/// </remarks>
 	public int MaxServerRestarts
 	{

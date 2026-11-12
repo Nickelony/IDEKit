@@ -163,10 +163,14 @@ internal sealed class ProviderLifecycleCoordinator
 			// The caller owns an attempt from here on, and only an owner writes provider state for it.
 			ownsAttempt = true;
 
-			// A server that starts and dies is started again by the next request, so the starts in the window are counted before another one runs.
-			if (!_restartBudget.TryAdmitStart(out int startsInWindow))
+			// A server that starts and dies is started again by the next request, so the restarts in the window are counted before another one runs.
+			// Only an attempt that finds the client down starts a server, and only one after an earlier session is a restart: a resumed replay on a
+			// ready client starts no process, so the budget neither refuses it nor disposes the live client.
+			bool isRestart = !client.IsReady && _startupState.HasCompletedStartupOnce;
+
+			if (isRestart && !_restartBudget.TryAdmitRestart(out int restartsInWindow))
 			{
-				await RegisterRestartLimitReachedAsync(client, startsInWindow).ConfigureAwait(false);
+				await RegisterRestartLimitReachedAsync(client, restartsInWindow).ConfigureAwait(false);
 				return false;
 			}
 
@@ -190,7 +194,7 @@ internal sealed class ProviderLifecycleCoordinator
 				startupSucceeded = await ReplayTrackedDocumentsAsync(documentsToReopen, effectiveStartupCancellationToken).ConfigureAwait(false);
 			}
 
-			return await SettleStartAsync(startupSucceeded, startedConnectionGeneration, effectiveStartupCancellationToken).ConfigureAwait(false);
+			return await SettleStartAsync(startupSucceeded, startedConnectionGeneration, isRestart, cancellationToken: effectiveStartupCancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (_disposal.IsDisposed)
 		{
@@ -594,16 +598,24 @@ internal sealed class ProviderLifecycleCoordinator
 	/// during the replay fails the start. A completed start resets the timeout tracking for its generation before it restores workspace watching.
 	/// A failed start, including one whose replay left documents, counts toward the hard-failure threshold.
 	/// </remarks>
-	private async Task<bool> SettleStartAsync(bool startupSucceeded, long startedConnectionGeneration, CancellationToken cancellationToken)
+	private async Task<bool> SettleStartAsync(
+		bool startupSucceeded,
+		long startedConnectionGeneration,
+		bool isRestart,
+		CancellationToken cancellationToken
+	)
 	{
 		startupSucceeded = startupSucceeded && TryCompleteSuccessfulStart(startedConnectionGeneration);
 
 		if (startupSucceeded)
 		{
 			// Only a server that dies on its own spends the restart limit: a start that replaces a session the provider ended because its
-			// requests kept timing out is the provider's decision about a slow server, and the request timeout already paces it.
-			if (!_timeouts.TryTakeRestartRequest())
-				_restartBudget.RecordStart();
+			// requests kept timing out is the provider's decision about a slow server, and the request timeout already paces it. The request
+			// is taken at every completed start, so one that no restart consumed does not exempt a later crash.
+			bool endedByTimeouts = _timeouts.TryTakeRestartRequest();
+
+			if (isRestart && !endedByTimeouts)
+				_restartBudget.RecordRestart();
 
 			_timeouts.Reset(startedConnectionGeneration);
 			await WatchRestorer.RestoreWorkspaceWatchingAsync(cancellationToken).ConfigureAwait(false);
@@ -630,15 +642,15 @@ internal sealed class ProviderLifecycleCoordinator
 
 	/// <summary>Enters the failed state because the server was restarted more often than the options allow, and reports it once.</summary>
 	/// <param name="client">The client whose last session is ended.</param>
-	/// <param name="startsInWindow">The successful starts inside the restart window.</param>
+	/// <param name="restartsInWindow">The restarts inside the restart window.</param>
 	/// <remarks>
 	/// The refused start was the one that would have replaced the last session, which the client keeps until a start replaces it, so a server
 	/// that hung or lost its connection would run on. The provider is failed for good, so it disposes the client it owns to end that session.
 	/// </remarks>
-	private async Task RegisterRestartLimitReachedAsync(ILanguageServerClient client, int startsInWindow)
+	private async Task RegisterRestartLimitReachedAsync(ILanguageServerClient client, int restartsInWindow)
 	{
 		SetProviderState(LanguageServerFeatureProviderState.Failed, notifyCapabilitiesChanged: true);
-		_failureReporter.ReportRestartLimitReached(startsInWindow);
+		_failureReporter.ReportRestartLimitReached(restartsInWindow);
 
 		try
 		{
