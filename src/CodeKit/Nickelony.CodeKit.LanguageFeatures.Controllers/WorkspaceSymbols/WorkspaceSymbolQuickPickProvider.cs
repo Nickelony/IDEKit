@@ -208,20 +208,21 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 
 		public void Report(IReadOnlyList<WorkspaceSymbolEntry> value)
 		{
-			if (interval == TimeSpan.Zero)
-			{
-				list(value);
-				return;
-			}
-
 			lock (_sync)
 			{
 				if (_isDisposed)
 					return;
 
-				_latest = value;
-				_timer ??= new Timer(callback: _ => Flush(), state: null, dueTime: interval, period: Timeout.InfiniteTimeSpan);
+				if (interval != TimeSpan.Zero)
+				{
+					_latest = value;
+					_timer ??= new Timer(callback: _ => Flush(), state: null, dueTime: interval, period: Timeout.InfiniteTimeSpan);
+
+					return;
+				}
 			}
+
+			Forward(value);
 		}
 
 		public void Dispose()
@@ -248,16 +249,20 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 				_timer = null;
 			}
 
-			if (entries is null)
-				return;
+			if (entries is not null)
+				Forward(entries);
+		}
 
+		private void Forward(IReadOnlyList<WorkspaceSymbolEntry> entries)
+		{
 			try
 			{
 				list(entries);
 			}
 			catch (Exception)
 			{
-				// The answer lists the same entries and reports the failure on the dispatcher thread, which this pool thread is not.
+				// The answer lists the same entries and reports the failure on the dispatcher thread, which this is not, and a failure must not
+				// reach the progress callback of the provider.
 			}
 		}
 	}

@@ -533,6 +533,49 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetItemsAsync_AReportAfterTheAnswerWithoutAnInterval_ListsNothing()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var server = new RecordingWorkspaceSymbolProvider { Gate = gate };
+
+		int reports = 0;
+
+		Task<IReadOnlyList<QuickPickItem>> listing = StreamingProviderOver([server])
+			.GetItemsAsync(new QuickPickRequest("ut", []) { ReportInterimItems = _ => Interlocked.Increment(ref reports) }, TestContext.CancellationToken);
+
+		gate.SetResult(true);
+
+		await listing;
+
+		// A provider that keeps streaming after its answer must not list anything.
+		server.Progress!.Report([Symbol("Util", DocumentSymbolKind.Class, InRoot("util.lua"))]);
+
+		Assert.AreEqual(0, Volatile.Read(ref reports));
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_AFailingListingWithoutAnInterval_DoesNotThrowIntoTheReportOfTheProvider()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		WorkspaceSymbol util = Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("util.lua"));
+
+		var server = new RecordingWorkspaceSymbolProvider(util) { Gate = gate };
+
+		Task<IReadOnlyList<QuickPickItem>> listing = StreamingProviderOver([server])
+			.GetItemsAsync(
+				new QuickPickRequest("ut", []) { ReportInterimItems = _ => throw new InvalidOperationException("boom") },
+				TestContext.CancellationToken
+			);
+
+		server.Progress!.Report([util]);
+
+		gate.SetResult(true);
+
+		Assert.HasCount(1, await listing);
+	}
+
+	[TestMethod]
 	public async Task GetItemsAsync_AfterTheAnswer_ListsNoStreamedSymbolsThatAreStillWaitingForTheInterval()
 	{
 		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
