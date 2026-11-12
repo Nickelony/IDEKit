@@ -62,10 +62,8 @@ Nickelony.Toolkit.TextDiff.DiffResult.HitTimeout.get -> bool
 Nickelony.Toolkit.TextDiff.DiffResult.Hunks.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextDiff.DiffHunk!>!
 Nickelony.Toolkit.TextDiff.DiffResult.MapModifiedLineToOriginal(int modifiedLine) -> int
 Nickelony.Toolkit.TextDiff.DiffResult.MapOriginalLineToModified(int originalLine) -> int
-Nickelony.Toolkit.TextDiff.DiffResult.ModifiedLineCount.get -> int
 Nickelony.Toolkit.TextDiff.DiffResult.ModifiedLines.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.TextDiff.DiffResult.MovedBlocks.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextDiff.MovedBlock>!
-Nickelony.Toolkit.TextDiff.DiffResult.OriginalLineCount.get -> int
 Nickelony.Toolkit.TextDiff.DiffResult.OriginalLines.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.TextDiff.InlineChange
 Nickelony.Toolkit.TextDiff.InlineChange.Deconstruct(out Nickelony.Toolkit.TextDiff.CharacterSpan Original, out Nickelony.Toolkit.TextDiff.CharacterSpan Modified) -> void

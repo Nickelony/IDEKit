@@ -64,8 +64,8 @@ public sealed class LineDifferTests
 	{
 		DiffResult result = LineDiffer.Compare(string.Empty, "abc");
 
-		Assert.AreEqual(1, result.OriginalLineCount);
-		Assert.AreEqual(1, result.ModifiedLineCount);
+		Assert.HasCount(1, result.OriginalLines);
+		Assert.HasCount(1, result.ModifiedLines);
 		Assert.HasCount(1, result.Hunks);
 		Assert.IsEmpty(LineDiffer.Compare(string.Empty, string.Empty).Hunks);
 	}

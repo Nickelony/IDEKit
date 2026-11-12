@@ -46,7 +46,7 @@ public static class InlineDiffDocumentBuilder
 			modified = hunk.Modified.End;
 		}
 
-		for (; modified < result.ModifiedLineCount; modified++, original++)
+		for (; modified < result.ModifiedLines.Count; modified++, original++)
 			writer.Append(result.ModifiedLines[modified], new InlineDiffLine(InlineDiffLineKind.Unchanged, original, modified), null);
 
 		return writer.ToDocument();

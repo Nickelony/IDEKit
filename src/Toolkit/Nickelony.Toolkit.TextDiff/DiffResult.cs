@@ -62,12 +62,6 @@ public sealed class DiffResult
 	/// <summary>The lines of the modified text as they were compared, with the terminators the caller left on them.</summary>
 	public IReadOnlyList<string> ModifiedLines => _modifiedLines;
 
-	/// <summary>The number of lines of the original text.</summary>
-	public int OriginalLineCount => _originalLines.Length;
-
-	/// <summary>The number of lines of the modified text.</summary>
-	public int ModifiedLineCount => _modifiedLines.Length;
-
 	/// <summary>Returns the offsets of the lines of the original text.</summary>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="lines"/> reaches past the original text.</exception>
 	public CharacterSpan GetOriginalSpan(LineSpan lines) => GetSpan(_originalLineStarts, lines);
