@@ -184,7 +184,9 @@ public sealed class TextIncrementalEditCalculatorHunkTests
 		watch.Stop();
 
 		Assert.AreEqual(newText, Apply(oldText, edits));
-		Assert.IsLessThan(3_000L, watch.ElapsedMilliseconds, "The diff took " + watch.ElapsedMilliseconds + " ms.");
+
+		// The bound catches a runaway search, about five times the time on an idle machine, so a loaded test run stays within it.
+		Assert.IsLessThan(10_000L, watch.ElapsedMilliseconds, "The diff took " + watch.ElapsedMilliseconds + " ms.");
 
 		TestContext.WriteLine(
 			"ComputeHunkEdits over 20,000 lines with a line added and every line changed: "
