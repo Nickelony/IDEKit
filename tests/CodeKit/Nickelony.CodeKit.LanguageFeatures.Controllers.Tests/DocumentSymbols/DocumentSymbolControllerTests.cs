@@ -55,6 +55,44 @@ public sealed class DocumentSymbolControllerTests
 	}
 
 	[TestMethod]
+	public void IsSnapshotCurrent_IsFalseFromAnEditUntilTheAnswerToIt()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		Assert.IsTrue(controller.IsSnapshotCurrent);
+
+		controller.HandleTextChanged();
+
+		Assert.IsFalse(controller.IsSnapshotCurrent);
+
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 2);
+
+		Assert.IsTrue(controller.IsSnapshotCurrent);
+	}
+
+	[TestMethod]
+	public void IsSnapshotCurrent_StaysFalseWhenTheAnswerToTheEditFails()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		host.Provider.Failure = () => new InvalidOperationException("boom");
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.Provider.CallCount == 2);
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.IsFalse(controller.IsSnapshotCurrent);
+		Assert.AreSame(s_symbol, Assert.ContainsSingle(controller.Snapshot.Symbols));
+	}
+
+	[TestMethod]
 	public void AnswerArrivingAfterAnEdit_IsDropped()
 	{
 		using var host = new Host();

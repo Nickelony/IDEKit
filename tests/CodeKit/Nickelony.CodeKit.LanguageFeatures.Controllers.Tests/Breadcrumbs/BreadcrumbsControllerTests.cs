@@ -83,6 +83,26 @@ public sealed class BreadcrumbsControllerTests
 	}
 
 	[TestMethod]
+	public void Pick_BetweenAnEditAndTheAnswerToIt_MovesNothingBecauseTheOffsetsAddressTextThatIsGone()
+	{
+		using var host = new DocumentSymbolControllerTestHost();
+		using var shown = new Shown(host);
+
+		var target = new DocumentSymbol(name: "n", kind: DocumentSymbolKind.Function, range: TextRange.FromBounds(5, 50), selectionRange: TextRange.FromBounds(9, 10));
+
+		host.Controller.HandleTextChanged();
+
+		Assert.IsFalse(shown.Controller.Pick(target));
+		Assert.IsEmpty(shown.Moves);
+
+		host.Dispatcher.Advance(TimeSpan.FromMilliseconds(1.0));
+		host.Dispatcher.PumpUntil(() => host.Controller.IsSnapshotCurrent);
+
+		Assert.IsTrue(shown.Controller.Pick(target));
+		Assert.AreEqual(TextRange.FromBounds(9, 10), Assert.ContainsSingle(shown.Moves));
+	}
+
+	[TestMethod]
 	public void Pick_SymbolWithoutARange_MovesNothing()
 	{
 		using var host = new DocumentSymbolControllerTestHost();

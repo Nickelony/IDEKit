@@ -59,6 +59,9 @@ public sealed partial class DocumentSymbolController : IDisposable
 	// Set once the editor replaced its document: a request must never carry another document's text under the fixed id.
 	private bool _isDocumentReplaced;
 
+	// Set by an edit and cleared by the next published snapshot, so it is true while the snapshot answers older text than the editor holds.
+	private bool _isSnapshotStale;
+
 	/// <param name="documentUri">
 	/// The document whose symbols the controller tracks: the URI that each request carries. The controller serves that one document, as
 	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
@@ -112,6 +115,15 @@ public sealed partial class DocumentSymbolController : IDisposable
 	/// <summary>The last answer, or an empty snapshot while none arrived; read it on the dispatcher thread.</summary>
 	public DocumentSymbolSnapshot Snapshot { get; private set; }
 
+	/// <summary>
+	/// Whether <see cref="Snapshot"/> answers the text the editor holds now: <see langword="false"/> from an edit until the answer to it.
+	/// </summary>
+	/// <remarks>
+	/// A feature that moves the caret to an offset of the snapshot checks it first, because the offsets of an older answer address text that is gone.
+	/// A failed request leaves the value <see langword="false"/> until a later request answers.
+	/// </remarks>
+	internal bool IsSnapshotCurrent => !_isSnapshotStale;
+
 	/// <summary>Reports an edit of the document, which drops the answer in flight and restarts the settle delay.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
@@ -123,6 +135,8 @@ public sealed partial class DocumentSymbolController : IDisposable
 			return;
 
 		_dispatcher.VerifyAccess();
+
+		_isSnapshotStale = true;
 
 		// The request in flight asked about text that is gone, so it is canceled and its answer is dropped.
 		_lifetime.CancelAndInvalidate();
@@ -223,6 +237,8 @@ public sealed partial class DocumentSymbolController : IDisposable
 	private void Publish(DocumentSymbolSnapshot snapshot)
 	{
 		Snapshot = snapshot;
+		_isSnapshotStale = false;
+
 		CallbackContainment.TryRun(() => Changed?.Invoke(this, EventArgs.Empty), ReportHostCallbackFault);
 	}
 

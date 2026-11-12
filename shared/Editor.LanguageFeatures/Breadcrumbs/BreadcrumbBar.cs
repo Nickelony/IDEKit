@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using FontWeights = Avalonia.Media.FontWeight;
+using PropertyChangedArgs = Avalonia.AvaloniaPropertyChangedEventArgs;
 using Thickness = Avalonia.Thickness;
 #else
 using System.Windows;
@@ -27,13 +28,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// <summary>A bar of the segments of a symbol path, each of which opens the list of its sibling symbols.</summary>
 /// <remarks>
 /// <para>
-/// The bar draws what <see cref="ShowPath"/> hands it and raises <see cref="SymbolPicked"/> for a symbol the user picks from a list;
-/// a <c>BreadcrumbsController</c> connects it to the caret of an editor. The segments take the bar's foreground, font and font size at the time
-/// <see cref="ShowPath"/> builds them, so a host that changes the look calls <see cref="ShowPath"/> with <see cref="Path"/> again.
+/// The bar draws what <see cref="ShowPath"/> hands it and raises <see cref="SymbolPicked"/> for a symbol the user picks
+/// from a list; a <c>BreadcrumbsController</c> connects it to the caret of an editor. The segments copy the bar's foreground, font and font size
+/// and the <see cref="Separator"/>, and the bar builds them again when one of those changes.
 /// </para>
 /// <para>
-/// The bar must be created and used on the thread that owns it. Its segments do not take keyboard focus, so picking a symbol never moves the focus
-/// out of the editor.
+/// The bar must be created and used on the thread that owns it. Its segments do not take keyboard focus, but the list of a segment is a context menu,
+/// which does while it is open, so a host that wants the editor focused after a pick moves the focus when it handles <see cref="SymbolPicked"/>,
+/// as the factory of the controller does.
 /// </para>
 /// </remarks>
 public sealed class BreadcrumbBar : UserControl
@@ -41,6 +43,7 @@ public sealed class BreadcrumbBar : UserControl
 	private readonly StackPanel _segments = new() { Orientation = Orientation.Horizontal };
 
 	private IReadOnlyList<DocumentSymbolPathSegment> _path = [];
+	private string _separator = "›";
 
 	/// <summary>Creates an empty bar.</summary>
 	public BreadcrumbBar()
@@ -53,7 +56,25 @@ public sealed class BreadcrumbBar : UserControl
 	public event EventHandler<SymbolPickedEventArgs>? SymbolPicked;
 
 	/// <summary>The text between two segments; defaults to a right-pointing angle quote.</summary>
-	public string Separator { get; set; } = "›";
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A change builds the segments on show again.
+	/// </remarks>
+	public string Separator
+	{
+		get => _separator;
+		set
+		{
+			ArgumentNullException.ThrowIfNull(value);
+
+			if (string.Equals(_separator, value, StringComparison.Ordinal))
+				return;
+
+			_separator = value;
+
+			BuildSegments();
+		}
+	}
 
 	/// <summary>The segments on show, from the outermost to the innermost.</summary>
 	public IReadOnlyList<DocumentSymbolPathSegment> Path => _path;
@@ -66,14 +87,40 @@ public sealed class BreadcrumbBar : UserControl
 		ArgumentNullException.ThrowIfNull(path);
 
 		_path = path;
+
+		BuildSegments();
+	}
+
+#if AVALONIAEDIT
+	/// <inheritdoc/>
+	protected override void OnPropertyChanged(PropertyChangedArgs change)
+	{
+		base.OnPropertyChanged(change);
+
+		if (change.Property == ForegroundProperty || change.Property == FontFamilyProperty || change.Property == FontSizeProperty)
+			BuildSegments();
+	}
+#else
+	/// <inheritdoc/>
+	protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+	{
+		base.OnPropertyChanged(e);
+
+		if (e.Property == ForegroundProperty || e.Property == FontFamilyProperty || e.Property == FontSizeProperty)
+			BuildSegments();
+	}
+#endif // AVALONIAEDIT
+
+	private void BuildSegments()
+	{
 		_segments.Children.Clear();
 
-		for (int i = 0; i < path.Count; i++)
+		for (int i = 0; i < _path.Count; i++)
 		{
 			if (i > 0)
 				_segments.Children.Add(CreateSeparator());
 
-			_segments.Children.Add(CreateSegment(path[i]));
+			_segments.Children.Add(CreateSegment(_path[i]));
 		}
 	}
 
@@ -95,7 +142,7 @@ public sealed class BreadcrumbBar : UserControl
 	{
 		return new()
 		{
-			Text = Separator,
+			Text = _separator,
 			Foreground = Foreground,
 			FontFamily = FontFamily,
 			FontSize = FontSize,

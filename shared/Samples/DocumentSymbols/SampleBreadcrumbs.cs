@@ -38,9 +38,6 @@ internal sealed class SampleBreadcrumbs : IDisposable
 	{
 		_bar.Background = theme.Background.ToBrush();
 		_bar.Foreground = theme.Foreground.ToBrush();
-
-		// The segments take the colors when they are built, so the path on show is built again.
-		_bar.ShowPath(_bar.Path);
 	}
 
 	public void Dispose()

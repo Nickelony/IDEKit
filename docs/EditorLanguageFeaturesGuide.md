@@ -1280,12 +1280,13 @@ using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(ed
   symbol (`SelectionRange`, or `Range` without one) and focuses the editor. A symbol without a range cannot be picked. A
   host that runs its own navigation handles `BreadcrumbBar.SymbolPicked` and reads `SymbolPickedEventArgs.Symbol`.
 - The offsets of an answer address the text it was asked about, so between an edit and the answer to it the path is
-  that of the older text. An answer that arrives after an edit is dropped, a failing request keeps the symbols on show and
-  logs, and a provider that answers `null` keeps them without a log entry.
+  that of the older text, and a pick moves nothing. An answer that arrives after an edit is dropped, a failing request
+  keeps the symbols on show and logs, and a provider that answers `null` keeps them without a log entry.
 - A provider whose `Range` covers only the declaration line shows a path only while the caret is on that line. A language
   server answers the whole symbol, and the sample's Markdown provider answers the whole section.
-- A segment takes the bar's foreground, font and font size when `ShowPath` builds it, so a host that changes the look
-  calls `ShowPath(bar.Path)` again.
+- A segment copies the bar's foreground, font and font size, and a separator the `Separator` text, and the bar builds
+  them again when one of those changes. The segments take no keyboard focus, but the list of a segment is a context
+  menu, which does while it is open.
 - The controller serves one document, like the others: when the text area replaces its document the symbols clear, and
   a host creates the controllers again.
 

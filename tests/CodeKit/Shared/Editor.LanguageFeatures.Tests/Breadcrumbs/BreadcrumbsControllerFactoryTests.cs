@@ -5,13 +5,18 @@ using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
+using Avalonia.Controls;
+using Avalonia.Media;
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentSymbols;
+using Brush = Avalonia.Media.IBrush;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
+using System.Windows.Controls;
+using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentSymbols;
@@ -21,8 +26,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIAEDIT
 
 /// <summary>
-/// Verifies that the factory connects the caret of a real text area and the symbols of a document-symbol controller to a breadcrumb bar. The
-/// ordering of the path is covered by the controller tests, which run without an editor.
+/// Verifies that the factory connects the caret of a real text area and the symbols of a document-symbol controller to a breadcrumb bar.
+/// The ordering of the path is covered by the controller tests, which run without an editor.
 /// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
@@ -119,6 +124,38 @@ public sealed class BreadcrumbsControllerFactoryTests
 		Assert.AreEqual(9, editor.TextArea.Selection.SurroundingSegment.Offset);
 		Assert.AreEqual(1, editor.TextArea.Selection.SurroundingSegment.Length);
 	}
+
+	[TestMethod]
+	public void Bar_AChangeOfTheSeparatorTheFontOrTheForeground_BuildsTheSegmentsOnShowAgain()
+	{
+		DocumentSymbol inner = new("inner", DocumentSymbolKind.Function, TextRange.FromBounds(15, 22));
+		DocumentSymbol function = Function(inner);
+
+		var bar = new BreadcrumbBar();
+
+		bar.ShowPath([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(inner, [inner])]);
+
+		bar.Separator = "/";
+		Assert.AreEqual("/", SeparatorsOf(bar).Single().Text);
+
+		bar.FontSize = 31.0;
+		Assert.AreEqual(31.0, SeparatorsOf(bar).Single().FontSize);
+
+		Brush foreground = Brushes.Crimson;
+
+		bar.Foreground = foreground;
+
+		Assert.AreSame(foreground, SeparatorsOf(bar).Single().Foreground);
+		Assert.AreEqual(2, SegmentsOf(bar).Count);
+		Assert.IsTrue(SegmentsOf(bar).All(segment => ReferenceEquals(foreground, segment.Foreground)));
+	}
+
+	[TestMethod]
+	public void Bar_NullSeparator_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new BreadcrumbBar().Separator = null!);
+
+	private static IReadOnlyList<TextBlock> SeparatorsOf(BreadcrumbBar bar) => [.. ((Panel)bar.Content!).Children.OfType<TextBlock>()];
+
+	private static IReadOnlyList<Button> SegmentsOf(BreadcrumbBar bar) => [.. ((Panel)bar.Content!).Children.OfType<Button>()];
 
 	[TestMethod]
 	public void Dispose_DisconnectsTheCaretFromTheBar()

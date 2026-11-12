@@ -18,7 +18,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 /// symbol shows nothing new.
 /// </para>
 /// <para>
-/// The offsets of an answer address the text it was asked about, so between an edit and the answer to it the path is that of the older text.
+/// The offsets of an answer address the text it was asked about, so between an edit and the answer to it the path is that of the older text,
+/// and <see cref="Pick"/> refuses to move the caret.
 /// </para>
 /// <para>
 /// <include file="../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
@@ -85,16 +86,20 @@ public sealed partial class BreadcrumbsController : IDisposable
 
 	/// <summary>Asks the host to move the caret to a symbol that a segment offered.</summary>
 	/// <param name="symbol">The symbol to move to, such as a sibling of a segment.</param>
-	/// <returns><see langword="true"/> when the symbol has a range and the hook was called; <see langword="false"/> otherwise.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the symbol has a range, the symbols are not older than the text, and the hook was called;
+	/// <see langword="false"/> otherwise.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="symbol"/> is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// A call between an edit and the answer to it returns <see langword="false"/>, because the offsets of the symbols address text that is gone.
 	/// A call after disposal returns <see langword="false"/>.
 	/// </remarks>
 	public bool Pick(DocumentSymbol symbol)
 	{
 		ArgumentNullException.ThrowIfNull(symbol);
 
-		if (_isDisposed || (symbol.SelectionRange ?? symbol.Range) is not { } target)
+		if (_isDisposed || !_symbols.IsSnapshotCurrent || (symbol.SelectionRange ?? symbol.Range) is not { } target)
 			return false;
 
 		CallbackContainment.TryRun(() => _moveCaretTo(target), ReportHostCallbackFault);
