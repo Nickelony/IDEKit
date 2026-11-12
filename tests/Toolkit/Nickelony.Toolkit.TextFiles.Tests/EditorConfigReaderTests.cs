@@ -52,7 +52,7 @@ public sealed class EditorConfigReaderTests
 		Assert.AreEqual(4, settings.IndentSize);
 		Assert.AreEqual(4, settings.TabWidth);
 		Assert.AreEqual(EndOfLineStyle.CrLf, settings.EndOfLine);
-		Assert.AreEqual("utf-8-bom", settings.Charset);
+		Assert.AreEqual(CharsetKind.Utf8Bom, settings.Charset);
 		Assert.IsTrue(settings.InsertFinalNewline);
 	}
 
@@ -108,7 +108,7 @@ public sealed class EditorConfigReaderTests
 
 		Assert.IsNull(settings.IndentStyle);
 		Assert.IsNull(settings.EndOfLine);
-		Assert.AreEqual("utf-8", settings.Charset);
+		Assert.AreEqual(CharsetKind.Utf8, settings.Charset);
 	}
 
 	[TestMethod]
@@ -156,6 +156,22 @@ public sealed class EditorConfigReaderTests
 		Write(directory, ".editorconfig", "root = true\n[*]\nindent_style = tab\ntab_width = 6\n");
 
 		Assert.AreEqual(6, EditorConfigReader.Read(Write(directory, "a.txt", "x")).IndentSize);
+	}
+
+	[TestMethod]
+	[DataRow("latin1", CharsetKind.Latin1)]
+	[DataRow("utf-8", CharsetKind.Utf8)]
+	[DataRow("utf-8-bom", CharsetKind.Utf8Bom)]
+	[DataRow("utf-16be", CharsetKind.Utf16BigEndian)]
+	[DataRow("utf-16le", CharsetKind.Utf16LittleEndian)]
+	[DataRow("UTF-16LE", CharsetKind.Utf16LittleEndian)]
+	public void Read_ACharset_IsReadAsItsKind(string value, CharsetKind expected)
+	{
+		using var directory = new TemporaryDirectory("editorconfig-");
+
+		Write(directory, ".editorconfig", $"root = true\n[*]\ncharset = {value}\n");
+
+		Assert.AreEqual(expected, EditorConfigReader.Read(Write(directory, "a.txt", "x")).Charset);
 	}
 
 	[TestMethod]

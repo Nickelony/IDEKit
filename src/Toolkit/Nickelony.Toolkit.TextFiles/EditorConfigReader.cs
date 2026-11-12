@@ -105,7 +105,6 @@ public static class EditorConfigReader
 		int? tabWidth = ParseSize(properties.GetValueOrDefault("tab_width"));
 		string? sizeText = properties.GetValueOrDefault("indent_size")?.ToLowerInvariant();
 		int? indentSize = ParseSize(sizeText);
-		string? charset = properties.GetValueOrDefault("charset")?.ToLowerInvariant();
 
 		// An indent size of "tab", or no size with tabs, follows the tab width, and a tab width that no file sets follows a numeric indent size.
 		if (sizeText == "tab" || (sizeText is null && style == IndentStyle.Tabs))
@@ -127,7 +126,15 @@ public static class EditorConfigReader
 				_ => null,
 			},
 
-			Charset = charset is "latin1" or "utf-8" or "utf-8-bom" or "utf-16be" or "utf-16le" ? charset : null,
+			Charset = properties.GetValueOrDefault("charset")?.ToLowerInvariant() switch
+			{
+				"latin1" => CharsetKind.Latin1,
+				"utf-8" => CharsetKind.Utf8,
+				"utf-8-bom" => CharsetKind.Utf8Bom,
+				"utf-16be" => CharsetKind.Utf16BigEndian,
+				"utf-16le" => CharsetKind.Utf16LittleEndian,
+				_ => null,
+			},
 
 			InsertFinalNewline = properties.GetValueOrDefault("insert_final_newline")?.ToLowerInvariant() switch
 			{

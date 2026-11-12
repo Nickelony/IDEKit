@@ -606,6 +606,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.TextFiles: CharsetKind",
+			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreGuide)."
+		),
+
+		(
 			"Toolkit.TextFiles: EndOfLineStyle",
 			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreGuide)."
 		),

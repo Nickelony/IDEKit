@@ -1,8 +1,14 @@
 #nullable enable
+Nickelony.Toolkit.TextFiles.CharsetKind
+Nickelony.Toolkit.TextFiles.CharsetKind.Latin1 = 0 -> Nickelony.Toolkit.TextFiles.CharsetKind
+Nickelony.Toolkit.TextFiles.CharsetKind.Utf16BigEndian = 3 -> Nickelony.Toolkit.TextFiles.CharsetKind
+Nickelony.Toolkit.TextFiles.CharsetKind.Utf16LittleEndian = 4 -> Nickelony.Toolkit.TextFiles.CharsetKind
+Nickelony.Toolkit.TextFiles.CharsetKind.Utf8 = 1 -> Nickelony.Toolkit.TextFiles.CharsetKind
+Nickelony.Toolkit.TextFiles.CharsetKind.Utf8Bom = 2 -> Nickelony.Toolkit.TextFiles.CharsetKind
 Nickelony.Toolkit.TextFiles.EditorConfigReader
 Nickelony.Toolkit.TextFiles.EditorConfigSettings
 Nickelony.Toolkit.TextFiles.EditorConfigSettings.<Clone>$() -> Nickelony.Toolkit.TextFiles.EditorConfigSettings!
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.Charset.get -> string?
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.Charset.get -> Nickelony.Toolkit.TextFiles.CharsetKind?
 Nickelony.Toolkit.TextFiles.EditorConfigSettings.Charset.init -> void
 Nickelony.Toolkit.TextFiles.EditorConfigSettings.EditorConfigSettings() -> void
 Nickelony.Toolkit.TextFiles.EditorConfigSettings.EndOfLine.get -> Nickelony.Toolkit.TextFiles.EndOfLineStyle?

@@ -28,10 +28,8 @@ public sealed record EditorConfigSettings
 	/// <summary>The line terminator of the file, from <c>end_of_line</c>.</summary>
 	public EndOfLineStyle? EndOfLine { get; init; }
 
-	/// <summary>
-	/// The charset of the file in lower case, from <c>charset</c>: <c>latin1</c>, <c>utf-8</c>, <c>utf-8-bom</c>, <c>utf-16be</c> or <c>utf-16le</c>.
-	/// </summary>
-	public string? Charset { get; init; }
+	/// <summary>The charset of the file, from <c>charset</c>.</summary>
+	public CharsetKind? Charset { get; init; }
 
 	/// <summary>Whether the file ends with a line terminator, from <c>insert_final_newline</c>.</summary>
 	public bool? InsertFinalNewline { get; init; }
