@@ -35,14 +35,14 @@ internal sealed class DynamicCapabilityMerger
 		var diagnosticIdentifiers = new List<string?>();
 
 		// The registrations of one method, in the order of the first one, so the overlay of that method reads all of them.
-		var overlays = new Dictionary<string, List<DynamicCapabilityDescriptor>>(StringComparer.Ordinal);
+		var overlays = new Dictionary<string, (HonoredDynamicCapability Honored, List<DynamicCapabilityDescriptor> Registrations)>(StringComparer.Ordinal);
 
 		if (server.DiagnosticProvider is { IsSupported: true } staticDiagnostics)
 			diagnosticIdentifiers.Add(staticDiagnostics.Identifier);
 
 		foreach (DynamicCapabilityDescriptor registration in registrations)
 		{
-			if (FindHonored(registration.Method) is null)
+			if (FindHonored(registration.Method) is not { } honored)
 				continue;
 
 			switch (registration.Method)
@@ -56,16 +56,16 @@ internal sealed class DynamicCapabilityMerger
 					break;
 
 				default:
-					if (!overlays.TryGetValue(registration.Method, out List<DynamicCapabilityDescriptor>? sameMethod))
-						overlays[registration.Method] = sameMethod = [];
+					if (!overlays.TryGetValue(registration.Method, out (HonoredDynamicCapability Honored, List<DynamicCapabilityDescriptor> Registrations) sameMethod))
+						overlays[registration.Method] = sameMethod = (honored, []);
 
-					sameMethod.Add(registration);
+					sameMethod.Registrations.Add(registration);
 					break;
 			}
 		}
 
-		foreach ((string method, List<DynamicCapabilityDescriptor> sameMethod) in overlays)
-			effective = Overlay(effective, FindHonored(method)!, Combine(sameMethod));
+		foreach ((HonoredDynamicCapability honored, List<DynamicCapabilityDescriptor> sameMethod) in overlays.Values)
+			effective = Overlay(effective, honored, Combine(sameMethod));
 
 		return NegotiatedServerCapabilitiesConversion.Read(effective) with
 		{

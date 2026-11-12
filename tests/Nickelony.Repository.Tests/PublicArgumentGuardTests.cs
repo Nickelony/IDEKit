@@ -77,6 +77,11 @@ public sealed class PublicArgumentGuardTests
 		),
 
 		(
+			"src/CodeKit/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextPosition(position)",
+			"A Roslyn line position is a value type, so it has no null to reject, and the member rejects a null source and line map first."
+		),
+
+		(
 			"src/CodeKit/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextPositionRange(span)",
 			"A Roslyn line position span is a value type, so it has no null to reject, and the member rejects a null source first."
 		),

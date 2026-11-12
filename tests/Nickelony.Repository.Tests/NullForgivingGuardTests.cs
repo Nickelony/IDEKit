@@ -30,6 +30,11 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
+			"src/Lsp/Nickelony.Lsp.Client/Connection/Framing/TolerantSystemTextJsonFormatter.cs: TolerantSystemTextJsonFormatter.DetachedJsonRpcResult.GetResult: result.Deserialize<T>(...)!",
+			"T is unconstrained, and a JSON null result reads as the null that a nullable T accepts, as the result of the base formatter does."
+		),
+
+		(
 			"shared/Editor/Editing/TextEditorEditTarget.cs: TextEditorEditTarget.ReplaceBatch: applicable.First!",
 			"A batch without an offset map holds exactly one operation that changes text, and that operation is First."
 		),

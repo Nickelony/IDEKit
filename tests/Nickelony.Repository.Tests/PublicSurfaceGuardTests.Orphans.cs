@@ -902,7 +902,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: TextDocumentSyncCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: WorkspaceEditChangeAnnotationPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: WorkspaceResourceOperationOptionsPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: WorkspaceSymbolProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it.")
 	);
 }
