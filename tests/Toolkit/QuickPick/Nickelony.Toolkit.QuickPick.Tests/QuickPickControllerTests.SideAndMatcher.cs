@@ -48,6 +48,35 @@ public sealed partial class QuickPickControllerTests
 	}
 
 	[TestMethod]
+	public void RequestRefresh_ManyCallsBeforeTheDispatcherPumps_RunTheQueryAgainOnce()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("", "a", "b");
+		using var host = new QuickPickTestHost(provider);
+
+		host.Controller.Open();
+		host.Dispatcher.PumpUntilIdle();
+
+		int before = provider.Requests.Count;
+
+		provider.Items.Add(ScriptedQuickPickProvider.Item("c"));
+
+		Task.WaitAll([.. Enumerable.Range(0, 20).Select(_ => Task.Run(host.Controller.RequestRefresh))]);
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreEqual(before + 1, provider.Requests.Count);
+		Assert.AreSequenceEqual(["a", "b", "c"], host.Keys);
+
+		// A request that arrives after the refresh ran asks for another one.
+		provider.Items.Add(ScriptedQuickPickProvider.Item("d"));
+
+		Task.Run(host.Controller.RequestRefresh).Wait();
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreEqual(before + 2, provider.Requests.Count);
+		Assert.Contains("d", host.Keys);
+	}
+
+	[TestMethod]
 	public void RequestRefresh_AfterDisposal_DoesNothing()
 	{
 		ScriptedQuickPickProvider provider = ProviderOf("", "a");

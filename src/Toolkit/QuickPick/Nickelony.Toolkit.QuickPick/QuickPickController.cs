@@ -83,6 +83,9 @@ public sealed class QuickPickController : IDisposable
 	private (QueryPlan Plan, IReadOnlyList<QuickPickItem> Items)? _pendingInterim;
 	private bool _isInterimPosted;
 
+	// Whether a refresh that RequestRefresh posted has not run yet; 1 while one is waiting for the dispatcher.
+	private int _isRefreshPosted;
+
 	private Task _queryTask = Task.CompletedTask;
 
 	// A session has a number, so a call that waited across the end of its session can tell. The number of the session whose accept is
@@ -220,15 +223,23 @@ public sealed class QuickPickController : IDisposable
 
 	/// <summary>Asks for <see cref="Refresh"/> from any thread, which runs on the dispatcher thread.</summary>
 	/// <remarks>
-	/// A provider event that arrives on a pool thread, such as the <c>FilesChanged</c> event of the files provider, calls this member directly.
-	/// The refresh runs when the dispatcher thread pumps its context, and a controller that is disposed or whose thread is gone ignores it.
+	/// A provider event that arrives on a pool thread, such as the <c>FilesChanged</c> event of the files provider,
+	/// calls this member directly. The refresh runs when the dispatcher thread pumps its context, and a controller that is disposed or whose thread
+	/// is gone ignores it. Requests that arrive before the dispatcher runs the posted refresh share it, so a burst of events costs one query.
 	/// </remarks>
 	public void RequestRefresh()
 	{
-		if (_lifetime.IsDisposed)
+		if (_lifetime.IsDisposed || Interlocked.Exchange(ref _isRefreshPosted, 1) == 1)
 			return;
 
-		_dispatcher.Post(Refresh);
+		_dispatcher.Post(RunRequestedRefresh);
+	}
+
+	// The flag clears before the refresh runs, so a request that arrives during it posts another refresh, which sees the change behind that request.
+	private void RunRequestedRefresh()
+	{
+		Volatile.Write(ref _isRefreshPosted, 0);
+		Refresh();
 	}
 
 	/// <summary>Moves the active row by a number of selectable rows, skipping separators and disabled items.</summary>
