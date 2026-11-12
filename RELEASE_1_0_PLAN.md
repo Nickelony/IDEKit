@@ -230,6 +230,9 @@ binding surface and a sample.
   code-action commands; the LSP and Roslyn conversion helpers.
 - [ ] **3.16 (LUA-1)** Workspace-edit resource operations.
 - [ ] **3.17 (CLIENT-12)** The host-flavored knobs as options.
+- [ ] **3.19** The provider half of the semantic-token carry of 4.1: stamp each semantic-token set with the
+  host version of its text instead of the provider's own sequence, store a set that arrives after newer edits
+  instead of refusing it, and pass the editor's change tracker for a language server source in both samples.
 - [ ] **3.18** Phase gate and Opus review.
 
 ### Phase 4 - The editing experience
