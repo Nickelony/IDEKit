@@ -335,6 +335,15 @@ default) decide the underline and the hand cursor over an openable link, which s
 openable link takes keyboard focus when `FocusableLinks` is `true`, or when it is unset and content interaction is enabled,
 and a link the options cannot open shows the arrow cursor and stays out of the tab order.
 
+A target without a scheme never opens. A relative link such as `docs/a.md` and an in-page anchor such as `#heading` draw
+like any other link, with the link brush and the underline, and a click does nothing, because the renderer has no base
+address to resolve them against. A host that wants them to open resolves them to absolute targets before it renders.
+
+The `file` scheme depends on the platform. With `file` in `SupportedHyperlinkSchemes`, a rooted path such as `/etc/x`
+becomes an openable `file:` link on Linux and macOS and no link on Windows, where it is not absolute, and a UNC path
+becomes an openable link. The open still runs only through the host's callbacks, so a host that lists `file` decides in
+its callback which local paths it opens.
+
 `CodeBlockFocus` lets a code block take keyboard focus (`Focusable`) or be a Tab stop (`TabStop`), which gives keyboard
 selection and copy of its read-only text; `None` is the default. The theme sets the geometry of a quote bar, a list indent,
 a code block's corner radius and border, and the padding of a table cell and of inline code.
