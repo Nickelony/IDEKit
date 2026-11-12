@@ -20,6 +20,32 @@ public sealed class LineTerminatorsTests
 	public void IsTerminator_AnyOtherCharacter_ReturnsFalse(char character) => Assert.IsFalse(LineTerminators.IsTerminator(character));
 
 	[TestMethod]
+	[DataRow(0x000D, DisplayName = "CarriageReturn")]
+	[DataRow(0x000A, DisplayName = "LineFeed")]
+	[DataRow(0x0085, DisplayName = "NextLine")]
+	[DataRow(0x2028, DisplayName = "LineSeparator")]
+	[DataRow(0x2029, DisplayName = "ParagraphSeparator")]
+	public void IsTerminator_UnicodeMode_AcceptsTheStandardTerminatorsAndTheUnicodeSeparators(int code) =>
+		Assert.IsTrue(LineTerminators.IsTerminator((char)code, LineTerminatorMode.Unicode));
+
+	[TestMethod]
+	[DataRow(0x0085, DisplayName = "NextLine")]
+	[DataRow(0x2028, DisplayName = "LineSeparator")]
+	[DataRow(0x2029, DisplayName = "ParagraphSeparator")]
+	public void IsTerminator_StandardMode_RejectsTheUnicodeSeparators(int code) =>
+		Assert.IsFalse(LineTerminators.IsTerminator((char)code, LineTerminatorMode.Standard));
+
+	[TestMethod]
+	public void GetTerminatorLength_UnicodeMode_CountsASeparatorAsOneTerminatorAndStandardModeCountsNone()
+	{
+		var snapshot = new StringTextSnapshot("a" + (char)0x2028 + "b\r\n");
+
+		Assert.AreEqual(1, LineTerminators.GetTerminatorLength(snapshot, 1, LineTerminatorMode.Unicode));
+		Assert.AreEqual(0, LineTerminators.GetTerminatorLength(snapshot, 1));
+		Assert.AreEqual(2, LineTerminators.GetTerminatorLength(snapshot, 3, LineTerminatorMode.Unicode), "CRLF is one terminator of two units in either mode");
+	}
+
+	[TestMethod]
 	public void IsCrLfPair_CarriageReturnThenLineFeed_ReturnsTrue() => Assert.IsTrue(LineTerminators.IsCrLfPair('\r', '\n'));
 
 	[TestMethod]

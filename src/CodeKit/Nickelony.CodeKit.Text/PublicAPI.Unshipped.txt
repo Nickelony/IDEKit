@@ -280,9 +280,9 @@ static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.GetWordEndingAt(s
 static Nickelony.CodeKit.Text.LineTerminatorDetector.Detect(string! text) -> Nickelony.CodeKit.Text.LineTerminatorStyle
 static Nickelony.CodeKit.Text.LineTerminatorNormalizer.NormalizeToLineFeeds(string! text) -> string!
 static Nickelony.CodeKit.Text.LineTerminatorStyleExtensions.GetDisplayName(this Nickelony.CodeKit.Text.LineTerminatorStyle style) -> string!
-static Nickelony.CodeKit.Text.LineTerminators.GetTerminatorLength(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int offset) -> int
+static Nickelony.CodeKit.Text.LineTerminators.GetTerminatorLength(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int offset, Nickelony.CodeKit.Text.LineTerminatorMode mode = Nickelony.CodeKit.Text.LineTerminatorMode.Standard) -> int
 static Nickelony.CodeKit.Text.LineTerminators.IsCrLfPair(char before, char after) -> bool
-static Nickelony.CodeKit.Text.LineTerminators.IsTerminator(char character) -> bool
+static Nickelony.CodeKit.Text.LineTerminators.IsTerminator(char character, Nickelony.CodeKit.Text.LineTerminatorMode mode = Nickelony.CodeKit.Text.LineTerminatorMode.Standard) -> bool
 static Nickelony.CodeKit.Text.TextLineMap.Build(string? text) -> Nickelony.CodeKit.Text.TextLineMap!
 static Nickelony.CodeKit.Text.TextLineMap.Build(string? text, Nickelony.CodeKit.Text.LineTerminatorMode mode) -> Nickelony.CodeKit.Text.TextLineMap!
 static Nickelony.CodeKit.Text.TextLineMap.GetPositionRange(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Text.TextRange range) -> Nickelony.CodeKit.Text.TextPositionRange
