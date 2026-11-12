@@ -86,6 +86,8 @@
       href: ProviderInternals.md
     - name: Key-binding context tokens
       href: KeyBindingContextDesign.md
+    - name: Lookless controls
+      href: LooklessControlsDesign.md
     - name: Roslyn-backed providers
       href: RoslynProviderDesign.md
 - name: Contributing

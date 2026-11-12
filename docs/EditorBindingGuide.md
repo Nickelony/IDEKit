@@ -245,6 +245,8 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
 - **Themes and style resolution** bind colors, brushes, and metrics to one toolkit's
   rendering model (`CompletionWindowTheme`, `CompletionTooltipTheme`,
   `CodeActionMenuTheme`, and the colorizer's style resolver).
+- **Looks and templates.** The [lookless controls design](LooklessControlsDesign.md) decides how a control separates
+  its look from its behavior and how a host themes it.
 - **Run styles stay engine-typed.** `TextRunStyle` carries brushes, typefaces and decoration collections,
   because a neutral run format would make the binding create an engine brush or typeface for every element on
   every paint pass.
