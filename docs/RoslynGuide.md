@@ -267,4 +267,5 @@ error and report nothing for it.
   - The client timeouts need a host-built `LanguageServerClient` passed to `Create`.
   - The client the provider creates reports its connection and server-message diagnostics to the provider's logger.
 - The project loading reads the roots when a session starts, so a solution or project added later is opened on
-  the next start.
+  the next start. That holds for a root added with `AddWorkspaceFolderAsync` too: it gets no `solution/open` or
+  `project/open` until the next start.

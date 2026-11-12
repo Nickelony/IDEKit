@@ -97,9 +97,11 @@ public sealed record LanguageServerClientOptions
 	/// <remarks>
 	/// The factory receives the <c>scopeUri</c> as the server sent it and returns the settings document of that resource,
 	/// laid out as the document of <see cref="SettingsFactory"/>, or <see langword="null"/> for a resource that has none of its own, which the global
-	/// settings then answer. An item without a <c>scopeUri</c> is always answered from the global settings.
-	/// The factory must be cheap and non-blocking, because other inbound requests and notifications wait until it returns, and a factory that throws
-	/// is logged and answered from the global settings.
+	/// settings then answer. An item without a <c>scopeUri</c> is always answered from the global settings. The document of a resource answers
+	/// the whole item, so a section it leaves out answers <see langword="null"/> and not the global value. The factory runs on a thread-pool thread
+	/// of the connection, once for each item that names a scope, so a factory that touches the UI marshals to it. It must be cheap and non-blocking,
+	/// because other inbound requests and notifications wait until it returns, and a factory that throws is logged and answered
+	/// from the global settings.
 	/// </remarks>
 	public Func<string, JsonNode?>? ResourceSettingsFactory { get; init; }
 
@@ -215,6 +217,11 @@ public sealed record LanguageServerClientOptions
 	/// the second holds the parameters that the other options produced, so the hook adjusts them with a <c>with</c> expression. The client normalizes
 	/// the <see cref="InitializeParams.Capabilities"/> object that the hook returns, whether the hook replaced it or edited it in place, so the hook
 	/// cannot disable a capability rule the client enforces.
+	/// </para>
+	/// <para>
+	/// The client tracks the workspace folders in its own snapshot, and a later change to them is sent as the difference from the snapshot
+	/// the request was built from, not from the folders the hook returned. A hook that adds or removes a folder of <see cref="InitializeParams"/>
+	/// therefore tells the server something the client does not track.
 	/// </para>
 	/// <para>
 	/// A hook that throws fails the start with that exception. The hook may run on a background connection thread during startup.
