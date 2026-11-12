@@ -76,6 +76,9 @@ public static class LineCommentPlanner
 			? FindSharedIndentation(lineTexts)
 			: null;
 
+		// Every line is blank only once for the whole selection, so the check does not run again for each line.
+		bool commentsBlankLines = sharedIndentation is not null && lineTexts.TrueForAll(IsBlank);
+
 		var builder = new StringBuilder();
 
 		int totalLineLength = 0;
@@ -91,7 +94,7 @@ public static class LineCommentPlanner
 					action: effectiveAction,
 					spacing: request.Spacing,
 					sharedIndentation,
-					commentsBlankLines: sharedIndentation is not null && lineTexts.TrueForAll(IsBlank)
+					commentsBlankLines
 				));
 
 			// Preserve the line's original terminator (CRLF, LF, or none for a final unterminated
