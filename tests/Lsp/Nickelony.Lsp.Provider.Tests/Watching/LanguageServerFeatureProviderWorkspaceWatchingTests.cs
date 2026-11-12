@@ -373,10 +373,10 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 	}
 
 	[TestMethod]
-	public async Task MissingWorkspaceRoot_IsSilentWhileRequestsStillSucceed()
+	public async Task MissingWorkspaceRoot_IsReportedOnceWhileRequestsStillSucceed()
 	{
 		// The root intentionally does not exist: the client is available, so the provider serves requests, but its
-		// watcher can never start. A missing root is an expected condition and must not surface a watcher failure.
+		// watcher cannot start until the folder appears. The host learns about it once.
 		string missingRoot = Path.Combine(Path.GetTempPath(), "ls-provider-missing-" + Guid.NewGuid().ToString("N"));
 
 		using var client = new FakeLanguageServerClient { IsReady = false };
@@ -399,7 +399,10 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
-		Assert.IsEmpty(failures, "A missing workspace root must not be reported as a watcher failure.");
+		WorkspaceFileWatchFailure failure = Assert.ContainsSingle(failures);
+
+		Assert.AreEqual(ProviderFailureCodes.FileWatchRootUnavailable, failure.Code);
+		Assert.AreEqual(missingRoot, failure.WorkspaceRootDirectoryPath);
 	}
 
 	[TestMethod]

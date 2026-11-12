@@ -28,6 +28,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	private DocumentIdentityPolicy _documentIdentity = new();
 	private ServerTraceMode _trace;
 	private FileWatcherOptions _fileWatching = FileWatcherOptions.Default;
+	private TimeSpan _missingRootRetryInterval = TimeSpan.FromSeconds(5);
 	private int _initialDocumentVersion = 1;
 
 	public static LanguageServerFeatureProviderOptions Default { get; } = new();
@@ -399,6 +400,28 @@ public sealed record LanguageServerFeatureProviderOptions
 		{
 			ArgumentNullException.ThrowIfNull(value);
 			_fileWatching = value;
+		}
+	}
+
+	/// <summary>
+	/// How long the provider waits before it starts the watcher of a workspace root again while the folder does not exist; defaults to 5 seconds.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is not greater than zero.</exception>
+	/// <remarks>
+	/// A root that is missing at start, or deleted later, is reported once through <c>WorkspaceFileWatchFailed</c>
+	/// with the code <see cref="ProviderFailureCodes.FileWatchRootUnavailable"/>, and the provider starts its watcher again on this interval.
+	/// When a watched root was deleted, the provider compares the files after the folder reappears with the files the server last knew,
+	/// so the changes made meanwhile reach the server.
+	/// </remarks>
+	public TimeSpan MissingRootRetryInterval
+	{
+		get => _missingRootRetryInterval;
+		init
+		{
+			if (value <= TimeSpan.Zero)
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The missing-root retry interval must be greater than zero.");
+
+			_missingRootRetryInterval = value;
 		}
 	}
 

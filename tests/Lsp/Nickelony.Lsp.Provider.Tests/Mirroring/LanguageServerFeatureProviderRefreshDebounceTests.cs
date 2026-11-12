@@ -393,10 +393,14 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 					),
 			};
 
+			// The workspace root does not exist, and a real watcher would arm the missing-root retry on the fake clock that this rig counts timers on.
+			var watchers = new RecordingFileWatcherFactory();
+
 			Host = new LanguageServerFeatureProviderTestHost(
 				workspaceRootDirectoryPaths: [TestPaths.Root],
 				Client,
 				options: options ?? LanguageServerFeatureProviderOptions.Default,
+				workspaceFileWatcherFactory: watchers.Factory,
 				timeProvider: Time
 			);
 		}

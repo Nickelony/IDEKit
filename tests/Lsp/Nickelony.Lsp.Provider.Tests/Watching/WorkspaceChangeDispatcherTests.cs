@@ -20,6 +20,7 @@ public sealed class WorkspaceChangeDispatcherTests
 	{
 		private readonly object _syncRoot = new();
 		private readonly List<long> _unhealthyGenerations = [];
+		private readonly List<WorkspaceFileWatchFailure> _failures = [];
 		private readonly Dictionary<string, RecordingFileSnapshotTracker> _trackers = new(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
 
 		internal TestHost(
@@ -40,7 +41,11 @@ public sealed class WorkspaceChangeDispatcherTests
 						_unhealthyGenerations.Add(generation);
 				},
 
-				RaiseWorkspaceFileWatchFailed: static _ => { }
+				RaiseWorkspaceFileWatchFailed: failure =>
+				{
+					lock (_syncRoot)
+						_failures.Add(failure);
+				}
 			);
 
 			IReadOnlyList<string> workspaceRoots = roots ?? [s_rootA];
@@ -58,6 +63,7 @@ public sealed class WorkspaceChangeDispatcherTests
 					owner,
 					ObserveBackgroundTask: TestProviderContext.Create(client: null, Logger).ObserveBackgroundTask,
 					Options: options ?? LanguageServerFeatureProviderOptions.Default,
+					TimeProvider: Time,
 					Logger
 				)
 			);
@@ -67,7 +73,19 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		internal Func<CancellationToken, Task<bool>> EnsureConnectionStarted { get; set; } = static _ => Task.FromResult(true);
 
+		internal IReadOnlyList<WorkspaceFileWatchFailure> Failures
+		{
+			get
+			{
+				lock (_syncRoot)
+					return [.. _failures];
+			}
+		}
+
 		internal ProviderLifetime Disposal { get; } = new();
+
+		/// <summary>The clock of the missing-root retry, which a test advances.</summary>
+		internal FakeTimeProvider Time { get; } = new();
 
 		internal RecordingLogger Logger { get; } = new();
 
@@ -129,6 +147,9 @@ public sealed class WorkspaceChangeDispatcherTests
 
 	private static string Uri(FileChange change) => FileUriConversion.FromPath(change.FilePath);
 
+	private static StubFileWatcher MissingRootWatcher() =>
+		new() { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.RootFolderMissing, null) };
+
 	[TestMethod]
 	public async Task EnsureWorkspaceFileWatcherStartedAsync_StartsTheWatcherOfEveryRootInOrderAndCapturesEachBaseline()
 	{
@@ -149,6 +170,90 @@ public sealed class WorkspaceChangeDispatcherTests
 		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
 		Assert.IsEmpty(fixture.Watchers.Creations);
+	}
+
+	[TestMethod]
+	public async Task EnsureWorkspaceFileWatcherStartedAsync_ForAMissingRoot_ReportsItOnceAndStartsTheWatcherWhenTheRetryFindsTheFolder()
+	{
+		using var fixture = new TestHost();
+
+		fixture.Watchers.Enqueue(s_rootA, MissingRootWatcher());
+		StubFileWatcher started = fixture.Watchers.Enqueue(s_rootA, new StubFileWatcher());
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		WorkspaceFileWatchFailure failure = Assert.ContainsSingle(fixture.Failures);
+
+		Assert.AreEqual(ProviderFailureCodes.FileWatchRootUnavailable, failure.Code);
+		Assert.AreEqual(s_rootA, failure.WorkspaceRootDirectoryPath);
+		Assert.IsNull(fixture.Watchers.GetActiveWatcher(s_rootA));
+
+		fixture.Time.Advance(LanguageServerFeatureProviderOptions.Default.MissingRootRetryInterval);
+
+		await TestPolling.UntilAsync(() => fixture.Watchers.GetActiveWatcher(s_rootA) is not null, TestPolling.DefaultTimeout, "The retry should start the watcher.").ConfigureAwait(false);
+
+		Assert.AreSame(started, fixture.Watchers.GetActiveWatcher(s_rootA));
+		Assert.ContainsSingle(fixture.Failures, "The missing root is reported once.");
+	}
+
+	[TestMethod]
+	public async Task EnsureWorkspaceFileWatcherStartedAsync_WithAnotherRetryInterval_RetriesOnThatInterval()
+	{
+		TimeSpan interval = TimeSpan.FromMinutes(2);
+
+		using var fixture = new TestHost(options: LanguageServerFeatureProviderOptions.Default with { MissingRootRetryInterval = interval });
+
+		fixture.Watchers.Enqueue(s_rootA, MissingRootWatcher());
+		fixture.Watchers.Enqueue(s_rootA, new StubFileWatcher());
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		fixture.Time.Advance(interval - TimeSpan.FromSeconds(1));
+
+		Assert.IsNull(fixture.Watchers.GetActiveWatcher(s_rootA), "The retry waits for the whole interval.");
+
+		fixture.Time.Advance(TimeSpan.FromSeconds(1));
+
+		await TestPolling.UntilAsync(() => fixture.Watchers.GetActiveWatcher(s_rootA) is not null, TestPolling.DefaultTimeout, "The retry should start the watcher.").ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	public async Task EnsureWorkspaceFileWatcherStartedAsync_WhenTheRootIsDeletedAndRecreated_ForwardsTheChangesMadeMeanwhile()
+	{
+		using var fixture = new TestHost();
+
+		string keptPath = Path.Combine(s_rootA, "kept.test");
+		string createdPath = Path.Combine(s_rootA, "created.test");
+
+		var entry = new FileSnapshotEntry(IsDirectory: false, LastWriteUtcTicks: 1, Length: 10, ContentFingerprint: 100);
+
+		RecordingFileSnapshotTracker tracker = fixture.TrackerFor(s_rootA);
+
+		tracker.PublishesCaptures = true;
+		tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [keptPath] = entry };
+
+		tracker.ExistingPaths.UnionWith([keptPath, createdPath]);
+
+		StubFileWatcher failed = fixture.Watchers.Enqueue(s_rootA, new StubFileWatcher());
+
+		fixture.Watchers.Enqueue(s_rootA, MissingRootWatcher());
+		fixture.Watchers.Enqueue(s_rootA, new StubFileWatcher());
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [keptPath] = entry, [createdPath] = entry };
+
+		fixture.Watchers.Fail(failed, new IOException("The root was deleted."));
+
+		Assert.AreEqual(ProviderFailureCodes.FileWatchRootUnavailable, Assert.ContainsSingle(fixture.Failures).Code);
+		Assert.AreEqual(0, fixture.ForwardedBatchCount);
+
+		fixture.Time.Advance(LanguageServerFeatureProviderOptions.Default.MissingRootRetryInterval);
+
+		await TestPolling.UntilAsync(() => fixture.ForwardedBatchCount == 1, TestPolling.DefaultTimeout, "The changes made while the root was missing should reach the server.").ConfigureAwait(false);
+
+		Assert.AreSequenceEqual([Uri(new FileChange(createdPath, FileChangeKind.Created))], [.. fixture.ForwardedUris()]);
+		Assert.ContainsSingle(fixture.Failures);
 	}
 
 	[TestMethod]

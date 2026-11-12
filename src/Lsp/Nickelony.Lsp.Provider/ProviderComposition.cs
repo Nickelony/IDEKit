@@ -236,6 +236,7 @@ internal sealed class ProviderComposition
 				Owner: workspaceOwner,
 				ObserveBackgroundTask: Context.ObserveBackgroundTask,
 				options,
+				TimeProvider: Context.TimeProvider,
 				logger
 			)
 		);

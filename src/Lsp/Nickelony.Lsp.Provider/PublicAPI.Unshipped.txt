@@ -108,6 +108,8 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxServerRestarts.ge
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxServerRestarts.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxTrackedIdleDocuments.get -> int
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxTrackedIdleDocuments.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MissingRootRetryInterval.get -> System.TimeSpan
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MissingRootRetryInterval.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RefreshDebounceDelay.get -> System.TimeSpan
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RefreshDebounceDelay.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RequestTimeout.get -> System.TimeSpan

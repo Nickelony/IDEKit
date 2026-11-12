@@ -733,9 +733,10 @@ The watching engine (the watcher, the debouncer, the supervisor and the snapshot
 `Nickelony.Toolkit.FileWatching` package, which the [file watching guide](FileWatchingGuide.md) describes. The
 provider adds the part that talks to the server:
 
-- `WorkspaceChangeDispatcher` creates one `FileWatchSupervisor` per root and the shared
-  `WorkspaceChangeForwarder` that forwards their changes to the server, and routes each change to the root
-  with the longest matching prefix. An empty watch-specification list disables workspace watching entirely.
+- `WorkspaceChangeDispatcher` creates one `FileWatchSupervisor` per root, with `MissingRootRetryInterval` and the
+  provider's clock so a missing root is reported and retried, and the shared `WorkspaceChangeForwarder` that forwards
+  their changes to the server, and routes each change to the root with the longest matching prefix. An empty
+  watch-specification list disables workspace watching entirely.
 - The dispatcher follows `ILanguageServerClient.WorkspaceFoldersChanged`. It keeps its roots in an array that a change
   replaces, so a reader iterates the array it read without a lock. A folder that joins gets a supervisor, which starts
   in the background once the roots have started and otherwise with them. A folder that leaves has its supervisor

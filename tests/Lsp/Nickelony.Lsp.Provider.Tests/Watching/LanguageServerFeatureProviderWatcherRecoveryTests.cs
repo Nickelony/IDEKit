@@ -31,14 +31,18 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 			await provider.GetHoverAsync(filePath, content, new TextPosition(0, 0));
 
 			Assert.IsNull(watchers.GetActiveWatcher(workspaceRoot));
-			Assert.IsEmpty(failures);
+
+			WorkspaceFileWatchFailure missingRoot = Assert.ContainsSingle(failures);
+
+			Assert.AreEqual(ProviderFailureCodes.FileWatchRootUnavailable, missingRoot.Code);
+			Assert.AreEqual(workspaceRoot, missingRoot.WorkspaceRootDirectoryPath);
 
 			Directory.CreateDirectory(workspaceRoot);
 
 			await provider.GetHoverAsync(filePath, content, new TextPosition(0, 0));
 
 			Assert.IsNotNull(watchers.GetActiveWatcher(workspaceRoot));
-			Assert.IsEmpty(failures);
+			Assert.ContainsSingle(failures, "The missing root is reported once.");
 		}
 		finally
 		{

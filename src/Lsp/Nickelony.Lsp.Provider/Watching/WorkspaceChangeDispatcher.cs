@@ -534,7 +534,9 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 				DisplayName: _context.ProviderDisplayName,
 				watchSpecifications,
 				fileWatcherFactory,
-				FileSnapshotTrackerFactory: _context.FileSnapshotTrackerFactory
+				FileSnapshotTrackerFactory: _context.FileSnapshotTrackerFactory,
+				RootRetryInterval: _context.Options.MissingRootRetryInterval,
+				TimeProvider: _context.TimeProvider
 			),
 
 			new FileWatchSupervisorHooks

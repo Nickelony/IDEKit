@@ -29,6 +29,7 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default;
 
 		Assert.AreSame(FileWatcherOptions.Default, options.FileWatching);
+		Assert.AreEqual(TimeSpan.FromSeconds(5), options.MissingRootRetryInterval);
 		Assert.AreEqual(1, options.InitialDocumentVersion);
 		Assert.IsNull(options.WorkspaceFolderName);
 		Assert.IsFalse(options.ApplyResourceOperations);
@@ -37,6 +38,16 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 	[TestMethod]
 	public void FileWatching_Null_ThrowsArgumentNullException() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LanguageServerFeatureProviderOptions { FileWatching = null! });
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(-3)]
+	public void MissingRootRetryInterval_NotGreaterThanZero_ThrowsArgumentOutOfRangeException(int seconds)
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new LanguageServerFeatureProviderOptions { MissingRootRetryInterval = TimeSpan.FromSeconds(seconds) }
+		);
+	}
 
 	[TestMethod]
 	[DataRow(0)]
