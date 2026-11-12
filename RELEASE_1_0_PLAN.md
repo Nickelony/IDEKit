@@ -240,9 +240,13 @@ binding surface and a sample.
   `.luarc.jsonc` as configuration files), merge fix `2bbf0613b`, `RoslynGuide` follow-up `f5f10c586`.
 - [x] **3.17 (CLIENT-12)** The host-flavored knobs as options. Status: `af9a0712b` (`FileWatcherOptions`,
   `WorkspaceFolderName`, `InitialDocumentVersion`).
-- [ ] **3.19** The provider half of the semantic-token carry of 4.1: stamp each semantic-token set with the
+- [x] **3.19** The provider half of the semantic-token carry of 4.1: stamp each semantic-token set with the
   host version of its text instead of the provider's own sequence, store a set that arrives after newer edits
   instead of refusing it, and pass the editor's change tracker for a language server source in both samples.
+  Status: `3c2a5ab76` (each set states one more than the host version of its text; a set of an earlier
+  numbered text is stored; `SemanticTokensControllerOptions.ChangesVersionOf` maps the host version to the
+  change tracker; the version members widen to `long`) and `2171cd677` (both samples carry the sets of LuaLS
+  and Roslyn; driven against LuaLS).
 - [ ] **3.18** Phase gate and Opus review.
 
 ### Phase 4 - The editing experience
@@ -250,8 +254,7 @@ binding surface and a sample.
 - [x] **4.1 (EDITOR-19)** Carry semantic tokens through edits and redraw only what changed (the carry half).
   Status: `ff96ac263` (the redraw, multi-line tokens and paint-time styles) and `5387d6a7c` (the carry and the
   range request). The carry runs when the host gives the controller the `ChangeTracker` of its text and states one
-  more than its `Version` for each text. The provider stamps its own sequence and drops a late set, so its sets
-  apply as the text is until the Lsp side stamps the host version and stores a late set.
+  more than its `Version` for each text. The provider half is 3.19.
 - [x] **4.2 (EDITOR-147)** Keep the TextMate colors of an edited line until the new pass lands. Status: closed
   without a change, as the entry allows (`14ce88e65`): a probe in the paint path of the WPF sample saw
   no invalid line painted while typing, on Enter, or on opening a block comment, also under a heavy CPU load.
