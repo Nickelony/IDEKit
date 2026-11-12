@@ -59,6 +59,9 @@ internal static class TestQuickPickInput
 		}
 	}
 
+	/// <summary>Lays out an element and everything below it, which realizes the containers of a list and applies their templates.</summary>
+	public static void UpdateLayout(UIElement element) => element.UpdateLayout();
+
 	/// <summary>Counts the row containers the list realized, which is fewer than its rows when it virtualizes.</summary>
 	public static int RealizedRowCount(ListBox list) => TestHost.FindVisualDescendants<ListBoxItem>(list).Count();
 
