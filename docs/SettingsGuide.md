@@ -130,23 +130,24 @@ using Nickelony.Toolkit.Settings.KeyBindings;
 
 JsonKeyBindingOverrideStore overrides = JsonKeyBindingOverrideStore.Create(Path.Combine(userDataFolder, "keybindings.json"));
 
-KeyBindingServiceCreateResult created = await KeyBindingService.CreateOrReportAsync(catalog, overrides);
+KeyBindingService service;
 
-if (created.Outcome is KeyBindingServiceCreateOutcome.Rejected)
+try
 {
-    statusLine.Show($"keybindings.json is ignored until it is fixed: {created.Message}");
-    overrides.Reject(created.Message!);
-    created = await KeyBindingService.CreateOrReportAsync(catalog, overrides);
+    service = await KeyBindingService.CreateAsync(catalog, overrides);
 }
-
-KeyBindingService service = created.Service!;
+catch (Exception exception) when (exception is InvalidDataException or ArgumentException or NotSupportedException or InvalidOperationException)
+{
+    statusLine.Show($"keybindings.json is ignored until it is fixed: {exception.Message}");
+    overrides.Reject(exception.Message);
+    service = KeyBindingService.Create(catalog, overrides, new KeyBindingOverrides());
+}
 ```
 
 - **A file that is not an override document is a refused document.** `LoadAsync` throws `InvalidDataException`, so
-  `CreateAsync` propagates it and `CreateOrReportAsync` reports it. `ReloadAsync` answers
-  `KeyBindingOutcome.InvalidOverrides` and the service keeps the bindings it holds, because an empty document would
-  replace them. Every rebinding reports `KeyBindingOutcome.PersistenceFailed` until a load reads the file, because the
-  save is refused.
+  `CreateAsync` propagates it. `ReloadAsync` answers `KeyBindingOutcome.InvalidOverrides` and the service keeps the
+  bindings it holds, because an empty document would replace them. Every rebinding reports
+  `KeyBindingOutcome.PersistenceFailed` until a load reads the file, because the save is refused.
 - **A load that reads the file again ends the rejection.** The user fixes the file and the host calls `ReloadAsync`.
 - **A document that the service refuses is rejected by the host.** The service throws for a schema version it does
   not read or for two commands on one chord. The host calls `Reject`, and from then on a load returns no overrides

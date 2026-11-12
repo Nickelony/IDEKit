@@ -58,16 +58,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.KeyBindings: KeyBindingServiceCreateResult",
-			"scenario: A host starts its key bindings from an empty document when the loaded document cannot be applied, without a try block (KeyBindingsGuide)."
-		),
-
-		(
-			"Toolkit.KeyBindings: KeyBindingServiceCreateOutcome",
-			"scenario: A host tells a created service from a rejected document and a canceled load (KeyBindingsGuide)."
-		),
-
-		(
 			"Toolkit.KeyBindings: KeyBindingValidationResult",
 			"scenario: A shortcut editor names the command that owns a colliding chord before it asks to take the chord over (KeyBindingsGuide)."
 		),

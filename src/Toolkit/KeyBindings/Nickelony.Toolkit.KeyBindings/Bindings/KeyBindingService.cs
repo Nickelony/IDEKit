@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 
 namespace Nickelony.Toolkit.KeyBindings;
@@ -9,9 +10,10 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <summary>Runtime key binding service: the default <see cref="IKeyBindingService"/> implementation.</summary>
 /// <remarks>
 /// <para>
-/// The contract lives on <see cref="IKeyBindingService"/>. This implementation owns the runtime state; an internal builder constructs the maps
-/// and an internal detector analyzes proposals. <see cref="CreateAsync"/> reads the overrides store once, and each committed mutation persists
-/// a snapshot before it publishes the rebuilt maps. Mutations run one at a time, in the order they acquire the service.
+/// The contract lives on <see cref="IKeyBindingService"/>.
+/// This implementation owns the runtime state; an internal builder constructs the maps and an internal detector analyzes proposals.
+/// <see cref="CreateAsync"/> reads the overrides store once, <see cref="Create"/> reads none, and each committed mutation persists a snapshot
+/// before it publishes the rebuilt maps. Mutations run one at a time, in the order they acquire the service.
 /// </para>
 /// </remarks>
 [SuppressMessage(
@@ -32,6 +34,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	private readonly ILogger _logger;
 	private readonly IKeyDisplayTextFormatter _displayTextFormatter;
 	private readonly bool _suppressUnchangedApply;
+	private readonly IUiDispatcher? _dispatcher;
 	private readonly KeyBindingCatalog _catalog;
 	private readonly IKeyBindingOverrideStore _overridesStore;
 	private readonly KeyBindingMapBuilder _mapBuilder;
@@ -55,7 +58,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// The store that supplies the initial overrides and persists every committed mutation.
 	/// Its <see cref="IKeyBindingOverrideStore.LoadAsync"/> is called once, by this method.
 	/// </param>
-	/// <param name="options">The optional display-text formatter for the service.</param>
+	/// <param name="options">The optional display-text formatter, dispatcher and behavior for the service.</param>
 	/// <param name="logger">
 	/// The logger for override diagnostics: host-reserved, invalid, or unknown entries; <see langword="null"/> discards them.
 	/// </param>
@@ -77,8 +80,10 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// </exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	/// <remarks>
-	/// Malformed overrides are reported before an unsupported schema version. A store that throws propagates its exception,
-	/// including the <see cref="InvalidDataException"/> of a store that cannot read its document.
+	/// The method loads the document and passes it to <see cref="Create"/>, which checks it. Malformed overrides are reported
+	/// before an unsupported schema version. A store that throws propagates its exception, including the <see cref="InvalidDataException"/>
+	/// of a store that cannot read its document; a host that starts again from the catalog defaults then calls <see cref="Create"/>
+	/// with an empty document.
 	/// </remarks>
 	public static async Task<KeyBindingService> CreateAsync(
 		KeyBindingCatalog catalog,
@@ -91,109 +96,91 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		ArgumentNullException.ThrowIfNull(catalog);
 		ArgumentNullException.ThrowIfNull(overridesStore);
 
+		cancellationToken.ThrowIfCancellationRequested();
+
 		KeyBindingOverrides loadedOverrides =
 			await overridesStore.LoadAsync(cancellationToken).ConfigureAwait(false)
 			?? throw new ArgumentException("The overrides store must return a non-null instance.", nameof(overridesStore));
 
-		return new KeyBindingService(
-			catalog,
-			overridesStore,
-			loadedOverrides,
-			options: options ?? KeyBindingServiceOptions.Default,
-			logger
-		);
+		return Create(catalog, overridesStore, initialOverrides: loadedOverrides, options, logger);
 	}
 
-	/// <summary>
-	/// Creates the service as <see cref="CreateAsync"/> does and reports a document that cannot be applied as a result, not as an exception.
-	/// </summary>
+	/// <summary>Creates the service over overrides the host already holds, and saves every committed mutation through the store.</summary>
 	/// <param name="catalog">The catalog that supplies descriptors and default bindings.</param>
 	/// <param name="overridesStore">
-	/// The store that supplies the initial overrides and persists every committed mutation.
-	/// Its <see cref="IKeyBindingOverrideStore.LoadAsync"/> is called once, by this method.
+	/// The store that persists every committed mutation and that <see cref="IKeyBindingService.ReloadAsync"/> reads again.
 	/// </param>
-	/// <param name="options">The optional display-text formatter and behavior for the service.</param>
+	/// <param name="initialOverrides">
+	/// The overrides to apply. The service keeps its own copy, so the host may change or drop the instance afterwards.
+	/// </param>
+	/// <param name="options">The optional display-text formatter, dispatcher and behavior for the service.</param>
 	/// <param name="logger">
 	/// The logger for override diagnostics: host-reserved, invalid, or unknown entries; <see langword="null"/> discards them.
 	/// </param>
-	/// <param name="cancellationToken">A token that can cancel the load.</param>
-	/// <returns>
-	/// The service when the loaded document was applied; otherwise, the reason it was not, so a host starts again from an empty document
-	/// without a <see langword="try"/> block.
-	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="catalog"/> or <paramref name="overridesStore"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The store returned <see langword="null"/>.</exception>
+	/// <returns>The service, with the initial overrides applied.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="catalog"/>, <paramref name="overridesStore"/> or <paramref name="initialOverrides"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// The overrides contain a <see langword="null"/> override list, a <see langword="null"/> entry,
+	/// a <see langword="null"/> command id, an entry with a <see langword="null"/> binding list, a <see langword="null"/> binding entry,
+	/// a binding with a <see langword="null"/> stroke list, or a <see langword="null"/> stroke element.
+	/// </exception>
+	/// <exception cref="NotSupportedException">
+	/// The overrides use a schema version other than <see cref="KeyBindingOverrides.CurrentVersion"/>.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The overrides contain more than one entry for the same command id, or bind a chord an unremappable command owns or that would displace
+	/// a context-scoped default. They also bind the same chord to two commands in co-active contexts, or bind two chords where one is a strict prefix
+	/// of the other in a co-active context.
+	/// </exception>
 	/// <remarks>
-	/// The document is rejected for a schema version other than <see cref="KeyBindingOverrides.CurrentVersion"/>, for a malformed document,
-	/// for a document whose bindings collide, and for a store that throws <see cref="InvalidDataException"/> because it cannot read its document.
-	/// A store that throws any other exception propagates it.
+	/// <para>
+	/// The method never calls the store, so a host composes the service synchronously, such as in a dependency-injection factory, with the document
+	/// it read through a path of its own. The empty document <c>new KeyBindingOverrides()</c> starts from the catalog defaults, and every later
+	/// mutation still saves through <paramref name="overridesStore"/>; a store that guards a damaged document refuses those saves, which the mutation
+	/// reports as <see cref="KeyBindingOutcome.PersistenceFailed"/>.
+	/// </para>
+	/// <para>
+	/// Malformed overrides are reported before an unsupported schema version.
+	/// </para>
 	/// </remarks>
-	public static async Task<KeyBindingServiceCreateResult> CreateOrReportAsync(
+	public static KeyBindingService Create(
 		KeyBindingCatalog catalog,
 		IKeyBindingOverrideStore overridesStore,
+		KeyBindingOverrides initialOverrides,
 		KeyBindingServiceOptions? options = null,
-		ILogger? logger = null,
-		CancellationToken cancellationToken = default
+		ILogger? logger = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(catalog);
 		ArgumentNullException.ThrowIfNull(overridesStore);
+		ArgumentNullException.ThrowIfNull(initialOverrides);
 
-		KeyBindingOverrides loadedOverrides;
-
-		try
-		{
-			loadedOverrides =
-				await overridesStore.LoadAsync(cancellationToken).ConfigureAwait(false)
-				?? throw new ArgumentException("The overrides store must return a non-null instance.", nameof(overridesStore));
-		}
-		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-		{
-			return new KeyBindingServiceCreateResult(KeyBindingServiceCreateOutcome.Canceled);
-		}
-		catch (InvalidDataException exception)
-		{
-			return new KeyBindingServiceCreateResult(KeyBindingServiceCreateOutcome.Rejected, Message: exception.Message, Exception: exception);
-		}
-
-		try
-		{
-			var service = new KeyBindingService(
-				catalog,
-				overridesStore,
-				loadedOverrides,
-				options: options ?? KeyBindingServiceOptions.Default,
-				logger
-			);
-
-			return new KeyBindingServiceCreateResult(KeyBindingServiceCreateOutcome.Created, service);
-		}
-		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or InvalidOperationException)
-		{
-			return new KeyBindingServiceCreateResult(KeyBindingServiceCreateOutcome.Rejected, Message: exception.Message, Exception: exception);
-		}
+		return new KeyBindingService(catalog, overridesStore, initialOverrides, options: options ?? KeyBindingServiceOptions.Default, logger);
 	}
 
 	private KeyBindingService(
 		KeyBindingCatalog catalog,
 		IKeyBindingOverrideStore overridesStore,
-		KeyBindingOverrides loadedOverrides,
+		KeyBindingOverrides initialOverrides,
 		KeyBindingServiceOptions options,
 		ILogger? logger
 	)
 	{
-		KeyBindingOverrideValidation.ThrowIfMalformed(loadedOverrides, nameof(overridesStore));
+		KeyBindingOverrideValidation.ThrowIfMalformed(initialOverrides, nameof(initialOverrides));
 
-		if (loadedOverrides.Version != KeyBindingOverrides.CurrentVersion)
+		if (initialOverrides.Version != KeyBindingOverrides.CurrentVersion)
 		{
 			throw new NotSupportedException(
-				$"The overrides use schema version {loadedOverrides.Version}, but this package supports only version {KeyBindingOverrides.CurrentVersion}."
+				$"The overrides use schema version {initialOverrides.Version}, but this package supports only version {KeyBindingOverrides.CurrentVersion}."
 			);
 		}
 
 		_logger = logger ?? NullLogger.Instance;
 		_displayTextFormatter = options.DisplayTextFormatter;
 		_suppressUnchangedApply = options.SuppressUnchangedApply;
+		_dispatcher = options.Dispatcher;
 		_catalog = catalog;
 		_overridesStore = overridesStore;
 		_overrideCodec = new KeyBindingOverrideCodec(_logger);
@@ -203,16 +190,16 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		_contexts = catalog.Descriptors.Select(descriptor => descriptor.Context).OfType<string>().ToFrozenSet(StringComparer.Ordinal);
 
-		KeyBindingMapBuilder.MapBuildResult buildResult = _mapBuilder.Build(loadedOverrides, logDiagnostics: true);
+		KeyBindingMapBuilder.MapBuildResult buildResult = _mapBuilder.Build(initialOverrides, logDiagnostics: true);
 
 		if (!buildResult.Succeeded)
 			throw new InvalidOperationException(buildResult.Reason);
 
 		PublishedSnapshot maps = buildResult.Maps;
 
-		LogUnknownOverrideEntries(loadedOverrides);
+		LogUnknownOverrideEntries(initialOverrides);
 
-		_appliedOverrides = loadedOverrides.Clone();
+		_appliedOverrides = initialOverrides.Clone();
 		_published = maps.WithDisplayText(_displayTextFormatter);
 	}
 
@@ -458,9 +445,9 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// <inheritdoc cref="IKeyBindingService.ReloadAsync"/>
 	/// <exception cref="InvalidOperationException">The store returned <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The reload runs as a mutation, one at a time with the others. The loaded document is checked
-	/// as <see cref="CreateAsync"/> checks it, and a document that fails the check leaves the applied overrides, the published maps and the store
-	/// as they were. The store is not written: the document it returned is the one the service now holds.
+	/// The reload runs as a mutation, one at a time with the others. The loaded document is checked as <see cref="Create"/> checks it, and a document
+	/// that fails the check leaves the applied overrides, the published maps and the store as they were. The store is not written:
+	/// the document it returned is the one the service now holds.
 	/// </remarks>
 	public Task<KeyBindingOutcome> ReloadAsync(CancellationToken cancellationToken = default)
 	{
@@ -492,7 +479,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 				_appliedOverrides = loaded.Clone();
 				_published = maps.WithDisplayText(_displayTextFormatter);
 
-				BindingsChanged?.Invoke(this, new BindingsChangedEventArgs(commandId: null, affectsAllCommands: true));
+				RaiseBindingsChanged(new BindingsChangedEventArgs(commandId: null, affectsAllCommands: true));
 
 				return KeyBindingOutcome.Succeeded;
 			},
@@ -675,9 +662,20 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		_appliedOverrides = snapshot.Clone();
 		_published = published;
 
-		BindingsChanged?.Invoke(this, new BindingsChangedEventArgs(affectsAllCommands ? null : commandId, affectsAllCommands));
+		RaiseBindingsChanged(new BindingsChangedEventArgs(affectsAllCommands ? null : commandId, affectsAllCommands));
 
 		return KeyBindingOutcome.Succeeded;
+	}
+
+	/// <summary>
+	/// Raises <see cref="BindingsChanged"/> on the thread that completes the mutation, or posts it to the dispatcher of the options.
+	/// </summary>
+	private void RaiseBindingsChanged(BindingsChangedEventArgs args)
+	{
+		if (_dispatcher is { } dispatcher)
+			dispatcher.Post(() => BindingsChanged?.Invoke(this, args));
+		else
+			BindingsChanged?.Invoke(this, args);
 	}
 
 	/// <summary>Determines whether a candidate override state can be published, and returns the maps to publish.</summary>

@@ -70,6 +70,9 @@ sealed class MemoryOverridesStore : IKeyBindingOverrideStore
 - A WPF host adds `Nickelony.Toolkit.KeyBindings.Wpf` for `KeyEventArgs` conversion, key-down dispatch, and the WPF
   gesture display formatter. An Avalonia host adds `Nickelony.Toolkit.KeyBindings.Avalonia` for key-down conversion and
   dispatch on Avalonia's input model.
+- `BindingsChanged` is raised on the thread that completes the store's task. A host whose handler updates the UI
+  passes its `IUiDispatcher` as `KeyBindingServiceOptions.Dispatcher`, and a host that composes the service
+  synchronously calls `KeyBindingService.Create` with the overrides it already read.
 - A binding is a `KeyChord`: an ordered sequence of one or more `KeyStroke` values, so `Control+K, S` is two
   strokes and a single stroke is a one-stroke chord.
 - `KeyCode` owns its own dense numbering and canonical serialized names, so a toolkit adapter translates

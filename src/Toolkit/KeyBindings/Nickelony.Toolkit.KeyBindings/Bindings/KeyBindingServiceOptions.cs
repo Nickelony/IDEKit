@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Optional configuration for <see cref="KeyBindingService"/>.</summary>
@@ -27,6 +29,18 @@ public sealed record KeyBindingServiceOptions
 	/// </remarks>
 	public bool SuppressUnchangedApply { get; init; }
 
-	/// <summary>The default options: the canonical display-text formatter, and every apply written.</summary>
+	/// <summary>
+	/// The dispatcher that raises <see cref="IKeyBindingService.BindingsChanged"/>, or <see langword="null"/> to raise it on the thread
+	/// that completes the mutation.
+	/// </summary>
+	/// <remarks>
+	/// A host whose handler touches the UI passes the dispatcher of its UI thread, because a store that completes
+	/// on the thread pool, such as <c>JsonKeyBindingOverrideStore</c>, would otherwise raise the event there. The service posts the event
+	/// after it committed the mutation, so the operation does not wait for the handler and a handler that throws reaches the unhandled-exception path
+	/// of the dispatcher.
+	/// </remarks>
+	public IUiDispatcher? Dispatcher { get; init; }
+
+	/// <summary>The default options: the canonical display-text formatter, no dispatcher, and every apply written.</summary>
 	public static KeyBindingServiceOptions Default { get; } = new();
 }

@@ -91,7 +91,7 @@ public sealed class ProjectReferenceGuardTests
 		("CodeKit.Markdown.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.Markdown"]),
 		("CodeKit.TextMate.{Engine}", ["CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.TextMate", "Toolkit.AsyncCoordination.{Engine}"]),
 		("CodeKit.Documents.Views.{Engine}", ["CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.Documents.Views", "Toolkit.AsyncCoordination.{Engine}", "Toolkit.LocalPaths", "Toolkit.TextDiff"]),
-		("Toolkit.KeyBindings", []),
+		("Toolkit.KeyBindings", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.KeyBindings.{Engine}", ["Toolkit.KeyBindings"]),
 		("Toolkit.FuzzyMatching", []),
 		("Toolkit.QuickPick", ["Toolkit.FuzzyMatching", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),

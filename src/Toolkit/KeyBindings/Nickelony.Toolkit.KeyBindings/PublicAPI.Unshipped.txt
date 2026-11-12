@@ -102,27 +102,11 @@ Nickelony.Toolkit.KeyBindings.KeyBindingService.ResetAsync(string! commandId, Sy
 Nickelony.Toolkit.KeyBindings.KeyBindingService.TryGetCommandId(Nickelony.Toolkit.KeyBindings.KeyChord keyChord, string? context, out string? commandId) -> bool
 Nickelony.Toolkit.KeyBindings.KeyBindingService.Validate(string! commandId, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>! bindings, Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy conflictPolicy = Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Reject) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
 Nickelony.Toolkit.KeyBindings.KeyBindingService.ValidateDetailed(string! commandId, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>! bindings, Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy conflictPolicy = Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Reject) -> Nickelony.Toolkit.KeyBindings.KeyBindingValidationResult
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateOutcome
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateOutcome.Canceled = 3 -> Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateOutcome
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateOutcome.Created = 1 -> Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateOutcome
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateOutcome.Rejected = 2 -> Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateOutcome
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateOutcome.Unknown = 0 -> Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateOutcome
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.<Clone>$() -> Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult!
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.Deconstruct(out Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateOutcome Outcome, out Nickelony.Toolkit.KeyBindings.KeyBindingService? Service, out string? Message, out System.Exception? Exception) -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.Equals(Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult? other) -> bool
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.Exception.get -> System.Exception?
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.Exception.init -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.KeyBindingServiceCreateResult(Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateOutcome Outcome, Nickelony.Toolkit.KeyBindings.KeyBindingService? Service = null, string? Message = null, System.Exception? Exception = null) -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.Message.get -> string?
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.Message.init -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.Outcome.get -> Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateOutcome
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.Outcome.init -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.Service.get -> Nickelony.Toolkit.KeyBindings.KeyBindingService?
-Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.Service.init -> void
 Nickelony.Toolkit.KeyBindings.KeyBindingServiceExtensions
 Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions
 Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.<Clone>$() -> Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions!
+Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher?
+Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.Dispatcher.init -> void
 Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.DisplayTextFormatter.get -> Nickelony.Toolkit.KeyBindings.IKeyDisplayTextFormatter!
 Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.DisplayTextFormatter.init -> void
 Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.Equals(Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions? other) -> bool
@@ -385,9 +369,6 @@ Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.Modifier.init -> void
 Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.PrimaryModifierProfile() -> void
 Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.Stroke(Nickelony.Toolkit.KeyBindings.KeyCode key, Nickelony.Toolkit.KeyBindings.KeyModifiers additionalModifiers = Nickelony.Toolkit.KeyBindings.KeyModifiers.None) -> Nickelony.Toolkit.KeyBindings.KeyStroke
 override Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.GetHashCode() -> int
-override Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.Equals(object? obj) -> bool
-override Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.GetHashCode() -> int
-override Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.ToString() -> string!
 override Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.GetHashCode() -> int
 override Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.ToString() -> string!
@@ -406,10 +387,8 @@ override Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.ToString() -> stri
 static Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.operator !=(Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks left, Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks right) -> bool
 static Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.operator ==(Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks left, Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks right) -> bool
 static Nickelony.Toolkit.KeyBindings.KeyBindingOverrides.CurrentVersion.get -> int
+static Nickelony.Toolkit.KeyBindings.KeyBindingService.Create(Nickelony.Toolkit.KeyBindings.KeyBindingCatalog! catalog, Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore! overridesStore, Nickelony.Toolkit.KeyBindings.KeyBindingOverrides! initialOverrides, Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.Toolkit.KeyBindings.KeyBindingService!
 static Nickelony.Toolkit.KeyBindings.KeyBindingService.CreateAsync(Nickelony.Toolkit.KeyBindings.KeyBindingCatalog! catalog, Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore! overridesStore, Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.KeyBindings.KeyBindingService!>!
-static Nickelony.Toolkit.KeyBindings.KeyBindingService.CreateOrReportAsync(Nickelony.Toolkit.KeyBindings.KeyBindingCatalog! catalog, Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore! overridesStore, Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult!>!
-static Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.operator !=(Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult? left, Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult? right) -> bool
-static Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult.operator ==(Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult? left, Nickelony.Toolkit.KeyBindings.KeyBindingServiceCreateResult? right) -> bool
 static Nickelony.Toolkit.KeyBindings.KeyBindingServiceExtensions.AddBindingAsync(this Nickelony.Toolkit.KeyBindings.IKeyBindingService! service, string! commandId, Nickelony.Toolkit.KeyBindings.KeyChord binding, Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy conflictPolicy = Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Reject, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.KeyBindings.KeyBindingOutcome>!
 static Nickelony.Toolkit.KeyBindings.KeyBindingServiceExtensions.RemoveBindingAsync(this Nickelony.Toolkit.KeyBindings.IKeyBindingService! service, string! commandId, Nickelony.Toolkit.KeyBindings.KeyChord binding, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.KeyBindings.KeyBindingOutcome>!
 static Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.Default.get -> Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions!

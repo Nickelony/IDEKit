@@ -6,10 +6,10 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <remarks>
 /// <para>
 /// Mutations run one at a time, in the order they reach the service. The complete candidate state is validated,
-/// persisted through the overrides store, and only then published as one immutable snapshot, so a concurrent reader never observes data
-/// from two rebuilds and a failed or throwing store call leaves the runtime state unchanged. A mutation continues on whichever thread the store's
-/// task completes on, so when the store is truly asynchronous <see cref="BindingsChanged"/> is raised on that thread, and a handler that touches
-/// the UI marshals first.
+/// persisted through the overrides store, and only then published as one immutable snapshot, so a concurrent reader never observes
+/// data from two rebuilds and a failed or throwing store call leaves the runtime state unchanged. A mutation continues on whichever thread
+/// the store's task completes on, and <see cref="BindingsChanged"/> is raised there unless <see cref="KeyBindingServiceOptions.Dispatcher"/> posts
+/// it to the UI thread, which a host whose handler touches the UI sets.
 /// </para>
 /// <para>
 /// A command's bindings can be scoped to a <see cref="KeyBindingDescriptor.Context"/> token; <see langword="null"/> is the only always-active token.
@@ -36,7 +36,9 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// </summary>
 	/// <remarks>
 	/// The event data names the command whose bindings changed, or sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/> when the change
-	/// could reach other commands. An exception thrown by a handler propagates to the operation that raised the event, after the state was committed.
+	/// could reach other commands. An exception thrown by a handler propagates to the operation that raised the event, after the state was committed;
+	/// with a <see cref="KeyBindingServiceOptions.Dispatcher"/> the event is posted, so the exception reaches the unhandled-exception path
+	/// of the dispatcher and the operation does not wait for the handler.
 	/// </remarks>
 	event EventHandler<BindingsChangedEventArgs>? BindingsChanged;
 

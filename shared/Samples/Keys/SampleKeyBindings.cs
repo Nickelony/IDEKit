@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.KeyBindings;
 using Nickelony.Toolkit.Settings.KeyBindings;
 using KeyModifiers = Nickelony.Toolkit.KeyBindings.KeyModifiers;
@@ -33,12 +34,14 @@ internal sealed class SampleKeyBindings
 	/// <param name="overridesStore">
 	/// The store that supplies the saved overrides and persists each change; a rejected file leaves the catalog defaults in force.
 	/// </param>
+	/// <param name="dispatcher">The dispatcher of the UI thread, on which the service raises <see cref="BindingsChanged"/>.</param>
 	/// <param name="isEditorFocused">Tells whether the editor of the active pane has the keyboard focus.</param>
 	/// <param name="runsAnywhere">Tells whether a command acts on the window, so its shortcut works wherever the focus is.</param>
 	/// <param name="canRun">Tells whether a command can start now; the sample passes the check of its command runner.</param>
 	/// <param name="run">Starts a command by its identifier. The sample passes the line that connects the dispatchers to its command runner.</param>
 	internal SampleKeyBindings(
 		JsonKeyBindingOverrideStore overridesStore,
+		IUiDispatcher dispatcher,
 		Func<bool> isEditorFocused,
 		Func<string, bool> runsAnywhere,
 		Func<string, bool> canRun,
@@ -58,11 +61,16 @@ internal sealed class SampleKeyBindings
 
 		_catalog = new KeyBindingCatalog(CreateDescriptors(primary));
 
-		// The store reads one small file and never resumes on the calling context, so waiting for the load on the UI thread cannot deadlock.
-		_service = KeyBindingService
-			.CreateAsync(_catalog, overridesStore, new KeyBindingServiceOptions { DisplayTextFormatter = _formatter })
-			.GetAwaiter()
-			.GetResult();
+		// The store reads one small file. The load runs on the pool, so it cannot resume on the UI thread that waits for it, and the service
+		// posts BindingsChanged to the dispatcher because the store completes saves on the pool.
+		KeyBindingOverrides saved = Task.Run(() => overridesStore.LoadAsync(CancellationToken.None)).GetAwaiter().GetResult();
+
+		_service = KeyBindingService.Create(
+			catalog: _catalog,
+			overridesStore,
+			initialOverrides: saved,
+			options: new KeyBindingServiceOptions { DisplayTextFormatter = _formatter, Dispatcher = dispatcher }
+		);
 
 		// A tier consumes a stroke only for the commands that can run, which the dispatcher also asks for the first stroke of a chord. A command that
 		// is unavailable, such as an editing command with no tab open, lets the stroke through to the next tier.

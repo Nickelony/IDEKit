@@ -31,6 +31,7 @@ internal sealed partial class SampleCommands : IDisposable
 
 	private readonly SampleFiles _files;
 	private readonly ILogger _logger;
+	private readonly IUiDispatcher _dispatcher;
 	private readonly SampleStatusBar _statusBar;
 	private readonly SampleOutputLog _outputLog;
 	private readonly SampleTabs _tabs;
@@ -82,6 +83,7 @@ internal sealed partial class SampleCommands : IDisposable
 	{
 		_files = files;
 		_logger = logger;
+		_dispatcher = dispatcher;
 		_statusBar = statusBar;
 		_outputLog = outputLog;
 		_tabs = tabs;
@@ -251,6 +253,7 @@ internal sealed partial class SampleCommands : IDisposable
 	{
 		return new(
 			overridesStore,
+			dispatcher: _dispatcher,
 			isEditorFocused: () => _tabs.ActivePane?.Editor.TextArea.IsKeyboardFocusWithin == true,
 			runsAnywhere: commandId => MenuCommands.Any(command => command.Id == commandId && command.RunsAnywhere),
 			canRun: Runner.CanRun,

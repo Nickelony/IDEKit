@@ -361,7 +361,7 @@ Toolkit UI-dispatcher packages:
   Toolkit.AsyncCoordination.Avalonia    -> Toolkit.AsyncCoordination, Avalonia
 
 Toolkit key-binding packages:
-  Toolkit.KeyBindings                   -> Logging (UI-framework-neutral)
+  Toolkit.KeyBindings                   -> Toolkit.AsyncCoordination, Logging (UI-framework-neutral)
   Toolkit.KeyBindings.Wpf               -> Toolkit.KeyBindings (WPF)
   Toolkit.KeyBindings.Avalonia          -> Toolkit.KeyBindings, Avalonia
 
