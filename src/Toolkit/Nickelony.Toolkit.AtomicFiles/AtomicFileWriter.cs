@@ -321,7 +321,7 @@ public sealed class AtomicFileWriter
 	}
 
 	// A replace that reports ERROR_UNABLE_TO_MOVE_REPLACEMENT or ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 could not move the staged file onto the
-	// destination name. When the name is then free, the new content survives only in the staged file, and the replaced file waits under the
+	// destination name. When the name is then free, the new content survives only in the staged file, and the replaced file may wait under the
 	// backup name.
 	private bool LeftTheReplacementUnmoved(IOException exception, string destinationPath, string stagedPath)
 	{

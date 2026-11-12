@@ -129,11 +129,13 @@ AtomicWriteResult result = await writer.WriteAsync(path, content, options);
 ## A replace that leaves the destination free
 
 The publish of an existing file is `File.Replace` with `.{guid}.bak` beside the staged file as its backup path.
-On Windows the replace sets the old file aside under that name while it runs, and it can fail with
-`ERROR_UNABLE_TO_MOVE_REPLACEMENT` or `ERROR_UNABLE_TO_MOVE_REPLACEMENT_2` after it did, so the new content survives
-only in the staged file, the old content waits at the backup path, and the destination path is free or held by
-another writer. Without a backup path, Windows names the set-aside file itself, as `name~RF1234abcd.TMP`, and the
-writer could not find it again. A Unix-like system replaces with one rename and sets nothing aside.
+On Windows the replace sets the old file aside under that name while it runs. When it then fails to move the staged
+file onto the destination name, it reports `ERROR_UNABLE_TO_MOVE_REPLACEMENT_2`: the new content survives only in
+the staged file, the old content waits at the backup path, and the destination path is free or held by another
+writer. It reports `ERROR_UNABLE_TO_MOVE_REPLACEMENT` when it set nothing aside, and the writer treats a free
+destination after either error the same way. Without a backup path, Windows names the set-aside file
+itself, as `name~RF1234abcd.TMP`, and the writer could not find it again. A Unix-like system replaces with one
+rename and sets nothing aside.
 
 When the destination path is free, the writer moves the staged file onto it, ignoring the caller's token, because a
 cancellation here would leave the destination missing. It runs the move again a bounded number of times while the
