@@ -11,6 +11,7 @@ namespace Nickelony.Benchmarks;
 public class AutoClosingScopeProbeBenchmarks
 {
 	private StringTextSnapshot _snapshot = new(string.Empty);
+
 	private int _middle;
 	private int _end;
 
@@ -36,7 +37,6 @@ public class AutoClosingScopeProbeBenchmarks
 	private AutoClosingScopeKinds Ask(int caretOffset)
 	{
 		var probe = new AutoClosingScopeProbe(_snapshot, Workloads.CStyleSyntax);
-
 		return probe.GetScopeAt(caretOffset) | probe.GetScopeAt(caretOffset + 1);
 	}
 }

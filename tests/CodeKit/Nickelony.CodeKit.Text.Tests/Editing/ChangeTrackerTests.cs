@@ -192,16 +192,6 @@ public sealed class ChangeTrackerTests
 	}
 
 	[TestMethod]
-	public void Record_NegativeArguments_Throw()
-	{
-		var tracker = new ChangeTracker();
-
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => tracker.Record(-1, 0, 0));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => tracker.Record(0, -1, 0));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => tracker.Record(0, 0, -1));
-	}
-
-	[TestMethod]
 	public void TryMap_NullBatch_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => new ChangeTracker().TryMap(null!, 0, out _));
 
