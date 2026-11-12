@@ -70,6 +70,20 @@ public sealed class HoverPresenter : IDisposable
 		Func<HoverInformation?, Diagnostic?, PopupContent?> buildContent,
 		HoverPresentationOptions? presentation = null
 	)
+		: this(textArea, buildContent, presentation, readsPointerOverPopup: null) { }
+
+	/// <param name="textArea">The text area whose hovers the popup shows.</param>
+	/// <param name="buildContent">Builds the content for a hover, a diagnostic or both.</param>
+	/// <param name="presentation">The popup theme, or <see langword="null"/> for the defaults.</param>
+	/// <param name="readsPointerOverPopup">
+	/// Replaces the engine's answer to whether the pointer is over the popup, or <see langword="null"/> to ask the engine.
+	/// </param>
+	internal HoverPresenter(
+		TextArea textArea,
+		Func<HoverInformation?, Diagnostic?, PopupContent?> buildContent,
+		HoverPresentationOptions? presentation,
+		Func<bool>? readsPointerOverPopup
+	)
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
 		ArgumentNullException.ThrowIfNull(buildContent);
@@ -79,7 +93,7 @@ public sealed class HoverPresenter : IDisposable
 		_buildContent = buildContent;
 		_textArea = textArea;
 
-		Popup = new FeaturePopupPresenter(textArea, closesOnTextChange: true);
+		Popup = new FeaturePopupPresenter(textArea, closesOnTextChange: true, readsPointerOverPopup);
 		_theme = presentation.Theme;
 
 		if (presentation.KeepOpenOverPopup)

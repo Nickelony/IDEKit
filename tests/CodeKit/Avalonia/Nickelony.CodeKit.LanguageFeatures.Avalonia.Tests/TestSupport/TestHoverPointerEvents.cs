@@ -1,4 +1,5 @@
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using AvaloniaEdit.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -34,14 +35,20 @@ internal static class TestHoverPointerEvents
 		);
 	}
 
-	/// <summary>Raises the pointer-leave event of the text area, the way the engine does when the pointer exits it.</summary>
-	/// <param name="textArea">The text area that receives the event.</param>
-	public static void RaiseLeft(TextArea textArea)
+	/// <summary>Raises the pointer-leave event of an element, the way the engine does when the pointer exits it.</summary>
+	/// <param name="element">The element that receives the event, such as a text area or the frame of a popup.</param>
+	public static void RaiseLeft(Interactive element) => RaiseCrossing(element, InputElement.PointerExitedEvent);
+
+	/// <summary>Raises the pointer-enter event of an element, the way the engine does when the pointer enters it.</summary>
+	/// <param name="element">The element that receives the event, such as the frame of a popup.</param>
+	public static void RaiseEntered(Interactive element) => RaiseCrossing(element, InputElement.PointerEnteredEvent);
+
+	private static void RaiseCrossing(Interactive element, RoutedEvent<PointerEventArgs> routedEvent)
 	{
-		textArea.RaiseEvent(
+		element.RaiseEvent(
 			new PointerEventArgs(
-				routedEvent: InputElement.PointerExitedEvent,
-				source: textArea,
+				routedEvent,
+				source: element,
 				pointer: null!,
 				rootVisual: null,
 				rootVisualPosition: default,

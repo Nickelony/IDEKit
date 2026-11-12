@@ -432,6 +432,117 @@ public sealed class HoverPresenterTests
 	}
 
 	[TestMethod]
+	public void Show_WhileThePointerIsOverThePopup_KeepOpenOverPopup_LeavesTheOpenPopupAsItIs()
+	{
+		bool isPointerOver = false;
+		int builds = 0;
+
+		using var host = new PresenterHost(
+			buildContent: (_, _) =>
+			{
+				builds++;
+				return new TextBlock { Text = "content" };
+			},
+
+			presentation: new HoverPresentationOptions { KeepOpenOverPopup = true },
+			readsPointerOverPopup: () => isPointerOver
+		);
+
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+
+		Rect anchor = host.Anchor;
+
+		isPointerOver = true;
+
+		// The text under the popup is not what the pointer addresses, so neither a new hover nor an empty one changes the popup.
+		host.Presenter.Show(new HoverInformation("other"), null, s_thirdLineOffset);
+		host.Presenter.Show(null, null, null);
+
+		Assert.AreEqual(1, builds);
+		Assert.AreEqual(anchor, host.Anchor);
+		Assert.IsTrue(host.Presenter.IsOpen);
+	}
+
+	[TestMethod]
+	public void Show_WhileThePointerIsOverThePopup_ByDefault_ReplacesTheOpenPopup()
+	{
+		int builds = 0;
+
+		using var host = new PresenterHost(
+			buildContent: (_, _) =>
+			{
+				builds++;
+				return new TextBlock { Text = "content" };
+			},
+
+			readsPointerOverPopup: static () => true
+		);
+
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+		host.Presenter.Show(new HoverInformation("other"), null, s_thirdLineOffset);
+
+		Assert.AreEqual(2, builds);
+	}
+
+	[TestMethod]
+	public void PointerEnteringThePopup_KeepOpenOverPopup_CancelsThePendingHide()
+	{
+		bool isPointerOver = false;
+
+		using var host = new PresenterHost(
+			presentation: new HoverPresentationOptions { KeepOpenOverPopup = true },
+			readsPointerOverPopup: () => isPointerOver
+		);
+
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+		host.Presenter.Show(null, null, null);
+
+		isPointerOver = true;
+		host.RaisePopupEntered();
+
+		DispatcherTestHelpers.PumpUntilIdle();
+		Thread.Sleep(400);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsTrue(host.Presenter.IsOpen);
+	}
+
+	[TestMethod]
+	public void PointerLeavingThePopup_KeepOpenOverPopup_ClosesItAfterTheGrace()
+	{
+		bool isPointerOver = true;
+
+		using var host = new PresenterHost(
+			presentation: new HoverPresentationOptions { KeepOpenOverPopup = true },
+			readsPointerOverPopup: () => isPointerOver
+		);
+
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+
+		isPointerOver = false;
+		host.RaisePopupLeft();
+
+		Assert.IsTrue(host.Presenter.IsOpen);
+
+		DispatcherTestHelpers.PumpUntil(() => !host.Presenter.IsOpen);
+	}
+
+	[TestMethod]
+	public void PointerLeavingThePopup_ByDefault_ClosesNothing()
+	{
+		using var host = new PresenterHost();
+
+		host.Presenter.Show(new HoverInformation("hover"), null, 0);
+		host.RaisePopupLeft();
+
+		DispatcherTestHelpers.PumpUntilIdle();
+		Thread.Sleep(400);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsTrue(host.Presenter.IsOpen);
+	}
+
+	[TestMethod]
 	public void Hide_KeepOpenOverPopup_ClosesAtOnce()
 	{
 		using var host = new PresenterHost(presentation: new HoverPresentationOptions { KeepOpenOverPopup = true });
@@ -492,17 +603,25 @@ public sealed class HoverPresenterTests
 		public PresenterHost(
 			bool activate = true,
 			Func<HoverInformation?, Diagnostic?, TextBlock?>? buildContent = null,
-			HoverPresentationOptions? presentation = null
+			HoverPresentationOptions? presentation = null,
+			Func<bool>? readsPointerOverPopup = null
 		)
 		{
 			_host = new PopupTestHost(Text, activate);
 
 			Presenter = new HoverPresenter(
-				_host.Editor.TextArea,
-				buildContent ?? (static (_, _) => new TextBlock { Text = "content" }),
-				presentation
+				textArea: _host.Editor.TextArea,
+				buildContent: buildContent ?? (static (_, _) => new TextBlock { Text = "content" }),
+				presentation,
+				readsPointerOverPopup
 			);
 		}
+
+		/// <summary>Raises the pointer-enter event of the frame of the popup, the way the engine does when the pointer reaches the popup.</summary>
+		public void RaisePopupEntered() => TestHoverPointerEvents.RaiseEntered(Presenter.Popup.Popup.Child!);
+
+		/// <summary>Raises the pointer-leave event of the frame of the popup, the way the engine does when the pointer leaves the popup.</summary>
+		public void RaisePopupLeft() => TestHoverPointerEvents.RaiseLeft(Presenter.Popup.Popup.Child!);
 
 		public TextEditor Editor => _host.Editor;
 

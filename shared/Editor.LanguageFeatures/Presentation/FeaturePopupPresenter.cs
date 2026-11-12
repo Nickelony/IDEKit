@@ -55,6 +55,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 	private readonly TextArea _textArea;
 	private readonly bool _closesOnTextChange;
+	private readonly Func<bool>? _readsPointerOver;
 	private readonly Border _frame = new();
 
 	private IDisposable? _closing;
@@ -67,10 +68,15 @@ internal sealed class FeaturePopupPresenter : IDisposable
 	/// Whether a change of the document's text closes the popup, as it does for a hover, whose text moved, and not for a signature,
 	/// whose call goes on.
 	/// </param>
-	internal FeaturePopupPresenter(TextArea textArea, bool closesOnTextChange)
+	/// <param name="readsPointerOver">
+	/// Replaces the engine's answer to whether the pointer is over the frame, which a test uses because it has no pointer
+	/// to put there, or <see langword="null"/> to ask the engine.
+	/// </param>
+	internal FeaturePopupPresenter(TextArea textArea, bool closesOnTextChange, Func<bool>? readsPointerOver = null)
 	{
 		_textArea = textArea;
 		_closesOnTextChange = closesOnTextChange;
+		_readsPointerOver = readsPointerOver;
 
 		Popup = PopupSeam.CreatePopup(textArea, _frame);
 
@@ -97,9 +103,9 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 	/// <summary>Whether the pointer is over the frame of the popup.</summary>
 #if AVALONIAEDIT
-	internal bool IsPointerOver => _frame.IsPointerOver;
+	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? _frame.IsPointerOver;
 #else
-	internal bool IsPointerOver => _frame.IsMouseOver;
+	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? _frame.IsMouseOver;
 #endif // AVALONIAEDIT
 
 	/// <summary>The toolkit popup, which a test reads for its placement and its logical parent.</summary>

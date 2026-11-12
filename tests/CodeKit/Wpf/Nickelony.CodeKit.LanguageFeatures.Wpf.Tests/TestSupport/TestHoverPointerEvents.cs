@@ -28,8 +28,13 @@ internal static class TestHoverPointerEvents
 		);
 	}
 
-	/// <summary>Raises the pointer-leave event of the text area, the way the engine does when the pointer exits it.</summary>
-	/// <param name="textArea">The text area that receives the event.</param>
-	public static void RaiseLeft(TextArea textArea) =>
-		textArea.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = UIElement.MouseLeaveEvent, Source = textArea });
+	/// <summary>Raises the pointer-leave event of an element, the way the engine does when the pointer exits it.</summary>
+	/// <param name="element">The element that receives the event, such as a text area or the frame of a popup.</param>
+	public static void RaiseLeft(UIElement element) =>
+		element.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = UIElement.MouseLeaveEvent, Source = element });
+
+	/// <summary>Raises the pointer-enter event of an element, the way the engine does when the pointer enters it.</summary>
+	/// <param name="element">The element that receives the event, such as the frame of a popup.</param>
+	public static void RaiseEntered(UIElement element) =>
+		element.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = UIElement.MouseEnterEvent, Source = element });
 }
