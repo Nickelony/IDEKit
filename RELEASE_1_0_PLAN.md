@@ -437,34 +437,101 @@ binding surface and a sample.
   a fix for a 150% monitor, and has macOS, X11 and native-Wayland paths that TREELIST-7 drives), `c5711c857`
   and `306435100` (TREELIST-8, the package `Nickelony.CodeKit.Documents.Views.TreeList`: a rename or move of
   an open file re-keys its document, and a delete of unsaved text is refused).
-- [ ] **6.15 new** Lookless controls, the design (owner decision of 2026-11-13: every control that composes a look
-  is a lookless templated control with a default theme; a control that paints in a render pass takes its brushes
-  and pens from theme resources; a layout panel stays as it is). A design note under `docs/` names the template
-  parts, the visual states and pseudo-classes, the resource keys, where each engine's theme files live, how the
-  shared source finds its parts, and how a test applies a template; an Opus review settles it before 6.16 to
-  6.19 start, and they run once the review-fix lanes of 4.18, 5.11 and 7.6 are merged.
-- [ ] **6.16 new** Lookless Toolkit controls: the quick pick, the tree list and its rows, and the message box
-  window, each with a default theme with Light and Dark variants per engine; the message box keeps its options
-  record for content and behavior.
-- [ ] **6.17 new** Lookless editor surfaces: the hover, signature-help, completion and code-action popups, the
-  find bar, the breadcrumb bar and the sticky-scroll strip; the theme records they take today are deleted in favor
-  of the theme resources.
-- [ ] **6.18 new** Lookless panels: the diff, merge and change-review panels and the chat transcript view;
-  `DiffTheme` gives way to the theme resources.
-- [ ] **6.19 new** The drawn surfaces (the overview ruler and the minimap, the diff and review highlights, the
-  squiggles, the indent guides, the bracket colors, the review blocks) take their brushes and pens from the same
-  theme resources, so a host restyles every part of the look through one mechanism.
+- [x] **6.15 new** Lookless controls, the design (owner decision of 2026-11-13: every control that composes a
+  look is a lookless templated control with a default theme; a control that paints in a render pass takes its
+  brushes and pens from theme resources; a layout panel stays as it is). A design note under `docs/` names the
+  template parts, the visual states and pseudo-classes, the resource keys, where each engine's theme files
+  live, how the shared source finds its parts, and how a test applies a template; an Opus review settles it
+  before 6.16 to 6.19 start, and they run once the review-fix lanes of 4.18, 5.11 and 7.6 are merged. Status:
+  `cc2a0ec26` (`docs/LooklessControlsDesign.md`, with WPF and Avalonia spikes behind every engine fact) and
+  `aaf1c8dc8` (the Opus review applied: the editor as a hosted engine control, room for drag and drop, content
+  that follows a variant switch, a HighContrast variant, `ThemeResourceSource` in the Toolkit leaf
+  `Nickelony.Toolkit.Theming.Wpf` and `.Avalonia`, and the message box presentations).
+- [ ] **6.16 new** Lookless Toolkit controls, the first lookless lane, which starts once the review-fix lanes of
+  4.18, 5.11 and 7.6 are merged: the quick pick (`QuickPickBox`, a row model with one template for each kind of
+  row, the opacities as keys), the tree list's row, rename, filter and frame looks (`TreeListRowElement` public
+  with an internal constructor), and the message box (`MessageBoxContent`, plus `MessageBoxOverlay` and
+  `MessageBoxPresentationMode`, whose members are Automatic, Window and Overlay). Each ships a default theme
+  with Light, Dark and HighContrast variants per engine: WPF `Light.xaml`, `Dark.xaml` and `Classic.xaml`
+  (every key from `SystemColors` through `x:Static`), `ThemeInfo(SourceAssembly, SourceAssembly)` and the
+  empty `Aero2.NormalColor.xaml`, `Aero.NormalColor.xaml` and `AeroLite.NormalColor.xaml`; Avalonia a
+  `HighContrast` entry beside `Light` and `Dark`. The overlay shows the same content in the owner window's
+  overlay layer (the WPF adorner layer, the Avalonia `OverlayLayer`), dims the window behind it with
+  `MessageBoxOverlayBackground`, keeps focus inside the box, closes on Escape, reports a dialog to
+  automation and is shown with `ShowAsync` only; Automatic picks Window on WPF and on an Avalonia desktop
+  lifetime and Overlay on a lifetime with no windows; the window and the overlay share one result path
+  through the content. The lane adds `Nickelony.Toolkit.Theming.Avalonia` (one logged warning for each
+  control type whose include is missing, and the `HighContrast` variant; the WPF half and
+  `ThemeResourceSource` arrive in 6.17, because a public type ships with a consumer), the key holders, the
+  test helpers, the parity guard with its allow-list of engine-only keys and parts, and the vocabulary and
+  naming rows; each new project also gets its `ProjectReferenceGuardTests` row, readme catalog entry and
+  architecture-guide bullet. The message box keeps its options record for content and behavior and keeps
+  `WindowStyleOverrideKey`; its buttons take their style from a button-style key of `MessageBoxContent`, so a host
+  styles the message box buttons apart from the rest of its buttons; and the table of the original libraries in the message box guide maps every
+  original setting to a key, a property or `ConfigureContent` in the same change. The tree list's drop
+  indicator, drag preview and the `TreeListTheme` members they read stay as they are until 6.20. Lane rule: no
+  two lanes edit one package's theme files at the same time. Proven in the first commits of the lane: the WPF
+  realize path on a session with no desktop, highlight runs in a data template, and the tree-list property
+  churn, which stops the lane if a scroll frame grows past its `Performance` gate. Done when the lane gate
+  holds: every control of the lane is lookless or reads keys as `docs/LooklessControlsDesign.md` says; each
+  engine ships Light, Dark and HighContrast and the parity guard passes; the lane's records are deleted, the
+  `PublicAPI.Unshipped.txt` baselines list the removals and additions, and no presenter assigns a brush, a pen
+  or a look metric; the realize, default, override and template-count tests pass in each engine, a message box
+  test runs in both presentations, and a headless single-view Avalonia test shows that Automatic gives the
+  overlay; the `Performance` tests pass; the guides that name a deleted record are rewritten and each package
+  readme has its theme section (the include beside the install line, the high-contrast rule); the samples
+  show the lane in Light, Dark and HighContrast in each engine through the agent bridge, and a live WPF
+  high-contrast switch is checked by hand.
+- [ ] **6.17 new** Lookless editor surfaces, the second lane, which starts once 6.16 is merged:
+  `FeaturePopupChrome` (the frame of hover and signature help), the completion popup frame and the completion
+  styles, the completion tooltip, the code-action menu, the find bar, the breadcrumb bar and the sticky-scroll
+  strip, and the text editor as a hosted engine control: the Editor package's keys for the background,
+  foreground, selection, line numbers, current line, link text and folding placeholder, a keyed WPF style that
+  every place creating an editor applies with `SetResourceReference(StyleProperty, key)`, and an Avalonia style
+  class that the creating code adds. The lane adds `ThemeResourceSource` and the WPF half of the theming leaf
+  (first consumers: the find bar and `FindMatchRenderer`), and the Markdown change: the colors of
+  `MarkdownRenderTheme` become optional, the emitters write resource references, and the derived Markdown
+  colors are keys, so hover and signature-help content follows a variant switch with no render.
+  `FeaturePopupTheme`, `CompletionWindowTheme`, `CompletionTooltipTheme` and `CodeActionMenuTheme` are
+  deleted. Done when the lane gate of 6.16 holds for these controls, a Dark switch in the sample restyles an
+  open hover, its Markdown and the editor behind it with no render, and the Avalonia popups and the sticky
+  strip get their template through `SetParent`.
+- [ ] **6.18 new** Lookless panels, the third lane, which starts once 6.17 is merged: the diff, merge and
+  change-review panels and the chat transcript view, together with every consumer of `DiffTheme`, so that the
+  record dies in the one lane that converts them all: `DiffHighlightRenderer`, `MergeRegionRenderer`,
+  `DiffHunkMargin`, `MergeConflictMargin`, `ReviewBlockGenerator`, and the highlights and action margins of
+  `InlineReviewPresenter`. `DiffTheme`, `DiffPanel.DiffTheme`, `MergePanel.DiffTheme` and
+  `InlineReviewPresenter.Theme` are deleted, and `ChatTranscriptView` passes unset Markdown colors instead of
+  building a theme from its keys. Done when the lane gate of 6.16 holds for these controls, no source file
+  names `DiffTheme`, a variant switch restyles a closed chat block with no re-render, and the chat-stream
+  `Performance` test passes.
+- [ ] **6.19 new** The remaining drawn surfaces, the fourth lane, which starts once 6.18 is merged: the
+  overview ruler and the minimap, squiggles, indent guides, the document-highlight renderer, the margins
+  (bookmark, change marker, folding chevron, code action, and the line-status icon default), the bracket
+  colors (the fixed keys `BracketPairColorizerDepth1Brush` to `Depth{N}Brush`, with N stated once on the
+  colorizer and `PairBrushes` kept as the local override), and the look defaults of the inlay-hint,
+  inline-value, inline-completion and code-lens generators, the color-swatch border and the link decoration,
+  all read through `ThemeResourceSource`; semantic-token and TextMate styles stay host input.
+  `EditorVisualPalette` and its `Apply` overloads are deleted, with the `...Palette` row of the vocabulary.
+  Done when the lane gate of 6.16 holds for these surfaces, the parity guard compares each color fallback in
+  code with its Light entry, and no drawn surface calls a resource lookup in a render, colorizer or generator
+  call.
 - [ ] **6.20 new** Drag and drop for any control (owner decision of 2026-11-13; the first consumer is the
   reorderable trigger list of Tomb Editor). The engine-free core moves out of the tree list into
   `Nickelony.Toolkit.DragDrop`: a drag source and a drop target any element can be, a small typed drop request
   and decision, the drop policy with a later answer, the hub that moves items between controls, auto-scroll,
   copy and move by modifier, and payloads from other applications (files, text). `.Wpf` and `.Avalonia`
-  packages attach it by an attached property, with a built-in handler for the standard items controls
-  (reorder within, move or copy between, before, after and inside a tree node with auto-expand, multi-select,
-  the insertion line and the drag preview, their look from the theme resources of 6.15). The tree list keeps
-  its own control and moves onto the same core and hub, so a drag between a tree list and a list box works.
-  Design first: the design pass compares the feature list of gong-wpf-dragdrop with this one and checks what
-  Avalonia offers today, and the samples gain a reorderable list. Runs after 6.15.
+  packages attach it by an attached property, with a built-in handler for the standard items controls (reorder
+  within, move or copy between, before, after and inside a tree node with auto-expand, multi-select, the
+  insertion line and the drag preview). The insertion line and the drop highlight are a templated adorner and
+  the drag preview is a lookless control with a content template; their keys belong to a public type of the
+  drag-and-drop packages, the tree list moves onto the same keys and `TreeListTheme` is deleted here, and the
+  preview captures the source's resolved brushes at drag start through the theming leaf. The lane may run
+  beside 6.17 to 6.19 only after 6.16 is merged, and then only in the files of the drag-and-drop packages and
+  the drop and preview keys of the tree list. The tree list keeps its own control and moves onto the same core
+  and hub, so a drag between a tree list and a list box works. Design first: the design pass compares the
+  feature list of gong-wpf-dragdrop with this one and checks what Avalonia offers today, and the samples gain
+  a reorderable list. Runs after 6.15.
 - [ ] **6.9** Phase gate and Opus review.
 
 ### Phase 7 - Agent support
