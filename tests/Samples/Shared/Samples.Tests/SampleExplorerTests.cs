@@ -106,6 +106,7 @@ public sealed class SampleExplorerTests
 				Assert.IsTrue(File.Exists(readme));
 				Assert.Contains(open => open == pane, workbench.Tabs.Panes);
 				Assert.AreEqual(0, workbench.Explorer.Service.History.UndoCount);
+
 				StringAssert.Contains(workbench.StatusBar.Message, "has unsaved changes");
 			}
 		);
@@ -123,6 +124,7 @@ public sealed class SampleExplorerTests
 			{
 				string readme = Path.Combine(directory.Path, "README.md");
 				string renamed = Path.Combine(directory.Path, "GUIDE.md");
+
 				SamplePane pane = await workbench.Tabs.OpenAsync(readme);
 
 				await workbench.Entries.RenameEntryAsync(readme, "GUIDE.md");
