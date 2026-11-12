@@ -60,6 +60,38 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 	}
 
 	[TestMethod]
+	public async Task Provider_WithRealRoslynLanguageServerAndBothLanguages_ServesACSharpDocumentFromTheSameSessionThatOpenedAVisualBasicOne()
+	{
+		using var session = new RealRoslynLanguageServerTestSession();
+		using var logger = new RecordingLogger();
+
+		string csharpPath = session.WriteSource(TypeErrorSource);
+		string visualBasicPath = session.WriteFile("Legacy.vb", "Module Legacy\r\nEnd Module\r\n");
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: RoslynLanguageServerProfileFactory.CreateForLanguages([RoslynLanguage.CSharp, RoslynLanguage.VisualBasic]),
+			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			serverExecutablePath: session.ExecutablePath,
+			logger: logger
+		);
+
+		// Both documents open in one session, one process: the server of the C# extension carries no Visual Basic, so the second document is
+		// accepted and left without a feature, and the first still gets its diagnostics.
+		provider.OpenDocument(TestDocumentUris.Of(visualBasicPath), "Module Legacy\r\nEnd Module\r\n");
+		provider.OpenDocument(TestDocumentUris.Of(csharpPath), TypeErrorSource);
+
+		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(csharpPath))),
+			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == TypeErrorCode),
+			timeout: s_diagnosticsTimeout,
+			failureMessage: "Expected the project to load and the server to report the seeded type error of the C# document.",
+			describeLastResult: reported => Describe(reported, logger)
+		);
+
+		Assert.IsTrue(diagnostics.Any(diagnostic => diagnostic.Code == TypeErrorCode));
+	}
+
+	[TestMethod]
 	public async Task Provider_WithRealRoslynLanguageServerAndAutoLoadDisabled_ReportsASyntaxErrorButLoadsNoProject()
 	{
 		using var session = new RealRoslynLanguageServerTestSession();
@@ -235,11 +267,14 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		public string WorkspaceRoot => _workspace.Path;
 
 		/// <summary>Writes <paramref name="source"/> into the scratch project and returns the file's path.</summary>
-		public string WriteSource(string source)
-		{
-			string filePath = _workspace.GetFilePath("Probe.cs");
+		public string WriteSource(string source) => WriteFile("Probe.cs", source);
 
-			File.WriteAllText(filePath, source);
+		/// <summary>Writes <paramref name="content"/> into a file of the scratch workspace and returns the file's path.</summary>
+		public string WriteFile(string name, string content)
+		{
+			string filePath = _workspace.GetFilePath(name);
+
+			File.WriteAllText(filePath, content);
 			return filePath;
 		}
 

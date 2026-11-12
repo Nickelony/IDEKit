@@ -18,7 +18,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: s_csharp,
+				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
 				workspaceRootDirectoryPaths: [root.Path],
 				cancellationToken: CancellationToken.None
@@ -45,7 +45,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: s_csharp,
+				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
 				workspaceRootDirectoryPaths: [root.Path],
 				cancellationToken: CancellationToken.None
@@ -69,7 +69,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: s_csharp,
+				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
 				workspaceRootDirectoryPaths: [root.Path],
 				cancellationToken: CancellationToken.None
@@ -89,7 +89,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: RoslynLanguageDescriptor.For(RoslynLanguage.VisualBasic),
+				descriptors: [RoslynLanguageDescriptor.For(RoslynLanguage.VisualBasic)],
 				options: RoslynLanguageServerOptions.Default,
 				workspaceRootDirectoryPaths: [root.Path],
 				cancellationToken: CancellationToken.None
@@ -97,6 +97,26 @@ public sealed class ProjectLoadNotificationBuilderTests
 		);
 
 		Assert.AreSequenceEqual([FileUriConversion.FromPath(legacy)], ReadProjects(notification));
+	}
+
+	[TestMethod]
+	public void Build_ForBothLanguages_OpensTheProjectsOfEachInOneNotification()
+	{
+		using var root = new TemporaryDirectory("roslyn-mixed-");
+
+		string app = CreateFile(root.Path, "App", "App.csproj");
+		string legacy = CreateFile(root.Path, "Legacy", "Legacy.vbproj");
+
+		SessionStartNotification notification = Assert.ContainsSingle(
+			ProjectLoadNotificationBuilder.Build(
+				descriptors: [s_csharp, RoslynLanguageDescriptor.For(RoslynLanguage.VisualBasic)],
+				options: RoslynLanguageServerOptions.Default,
+				workspaceRootDirectoryPaths: [root.Path],
+				cancellationToken: CancellationToken.None
+			)
+		);
+
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(app), FileUriConversion.FromPath(legacy)], ReadProjects(notification));
 	}
 
 	[TestMethod]
@@ -114,7 +134,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: s_csharp,
+				descriptors: [s_csharp],
 				options,
 				workspaceRootDirectoryPaths: [first.Path, second.Path],
 				cancellationToken: CancellationToken.None
@@ -134,7 +154,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		Assert.IsEmpty(
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: s_csharp,
+				descriptors: [s_csharp],
 				options,
 				workspaceRootDirectoryPaths: [root.Path],
 				cancellationToken: CancellationToken.None
@@ -152,7 +172,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		Assert.IsEmpty(
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: s_csharp,
+				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
 				workspaceRootDirectoryPaths: [root.Path, missing],
 				cancellationToken: CancellationToken.None
@@ -161,7 +181,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		Assert.IsEmpty(
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: s_csharp,
+				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
 				workspaceRootDirectoryPaths: [],
 				cancellationToken: CancellationToken.None
@@ -184,7 +204,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: s_csharp,
+				descriptors: [s_csharp],
 				options,
 				workspaceRootDirectoryPaths: [root.Path],
 				cancellationToken: CancellationToken.None
@@ -204,7 +224,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		Assert.IsEmpty(
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: s_csharp,
+				descriptors: [s_csharp],
 				options,
 				workspaceRootDirectoryPaths: [root.Path],
 				cancellationToken: CancellationToken.None
@@ -222,7 +242,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: s_csharp,
+				descriptors: [s_csharp],
 				options,
 				workspaceRootDirectoryPaths: [root.Path],
 				cancellationToken: CancellationToken.None
@@ -246,7 +266,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: s_csharp,
+				descriptors: [s_csharp],
 				options,
 				workspaceRootDirectoryPaths: [first.Path, second.Path],
 				cancellationToken: CancellationToken.None
@@ -267,7 +287,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		Assert.ThrowsExactly<OperationCanceledException>(() =>
 			ProjectLoadNotificationBuilder.Build(
-				descriptor: s_csharp,
+				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
 				workspaceRootDirectoryPaths: [root.Path],
 				cancellationToken: cancellation.Token

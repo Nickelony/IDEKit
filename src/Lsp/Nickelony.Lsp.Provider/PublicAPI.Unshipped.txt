@@ -137,6 +137,8 @@ Nickelony.Lsp.Provider.LanguageServerProfile.LanguageDisplayName.get -> string!
 Nickelony.Lsp.Provider.LanguageServerProfile.LanguageDisplayName.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.LanguageId.get -> string!
 Nickelony.Lsp.Provider.LanguageServerProfile.LanguageId.init -> void
+Nickelony.Lsp.Provider.LanguageServerProfile.LanguageIdsByExtension.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Nickelony.Lsp.Provider.LanguageServerProfile.LanguageIdsByExtension.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.LanguageServerProfile() -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.Launch.get -> Nickelony.Lsp.Client.StdioLanguageServerTransportOptions!
 Nickelony.Lsp.Provider.LanguageServerProfile.Launch.init -> void

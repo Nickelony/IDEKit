@@ -43,6 +43,66 @@ public sealed class RoslynLanguageScenarioTests
 	}
 
 	[TestMethod]
+	public async Task OpenDocument_OnAProviderOfBothLanguages_SendsEachDocumentWithItsOwnLanguageIdThroughOneClient()
+	{
+		string csharpPath = GetFilePath(RoslynLanguage.CSharp);
+		string visualBasicPath = GetFilePath(RoslynLanguage.VisualBasic);
+
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1 };
+
+		using var provider = LanguageServerFeatureProvider.Create(
+			RoslynLanguageServerProfileFactory.CreateForLanguages([RoslynLanguage.CSharp, RoslynLanguage.VisualBasic]),
+			[s_workspaceRoot],
+			client
+		);
+
+		provider.OpenDocument(TestDocumentUris.Of(csharpPath), "class C { }");
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.DefaultTimeout));
+
+		JsonElement csharp = client.GetLastNotificationParameters(DidOpenMethod).GetProperty("textDocument");
+
+		provider.OpenDocument(TestDocumentUris.Of(visualBasicPath), Content);
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 2, TestPolling.DefaultTimeout));
+
+		JsonElement visualBasic = client.GetLastNotificationParameters(DidOpenMethod).GetProperty("textDocument");
+
+		Assert.AreEqual(new Uri(csharpPath).AbsoluteUri, csharp.GetProperty("uri").GetString());
+		Assert.AreEqual("csharp", csharp.GetProperty("languageId").GetString());
+		Assert.AreEqual(new Uri(visualBasicPath).AbsoluteUri, visualBasic.GetProperty("uri").GetString());
+		Assert.AreEqual("vb", visualBasic.GetProperty("languageId").GetString());
+	}
+
+	[TestMethod]
+	public async Task RenameDocument_OnAProviderOfBothLanguages_ReopensTheDocumentWithTheLanguageIdOfItsNewName()
+	{
+		string csharpPath = GetFilePath(RoslynLanguage.CSharp);
+		string visualBasicPath = GetFilePath(RoslynLanguage.VisualBasic);
+
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1 };
+
+		using var provider = LanguageServerFeatureProvider.Create(
+			RoslynLanguageServerProfileFactory.CreateForLanguages([RoslynLanguage.CSharp, RoslynLanguage.VisualBasic]),
+			[s_workspaceRoot],
+			client
+		);
+
+		provider.OpenDocument(TestDocumentUris.Of(csharpPath), Content);
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.DefaultTimeout));
+
+		provider.RenameDocument(TestDocumentUris.Of(csharpPath), TestDocumentUris.Of(visualBasicPath), Content);
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 2, TestPolling.DefaultTimeout));
+
+		JsonElement reopened = client.GetLastNotificationParameters(DidOpenMethod).GetProperty("textDocument");
+
+		Assert.AreEqual("vb", reopened.GetProperty("languageId").GetString());
+		Assert.AreEqual(new Uri(visualBasicPath).AbsoluteUri, reopened.GetProperty("uri").GetString());
+	}
+
+	[TestMethod]
 	[DynamicData(
 		nameof(TestRoslynLanguages.ShippedLanguageRows),
 		typeof(TestRoslynLanguages),

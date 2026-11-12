@@ -55,6 +55,84 @@ public sealed class LanguageServerProfileTests
 	}
 
 	[TestMethod]
+	public void LanguageIdsByExtension_DefaultToNoneSoEveryDocumentOpensWithTheProfilesLanguageId()
+	{
+		LanguageServerProfile profile = CreateProfile();
+
+		Assert.IsEmpty(profile.LanguageIdsByExtension);
+		Assert.AreEqual("test", profile.GetLanguageId(DocumentUri.FromLocalPath(TestPaths.Script("a.lua"))));
+	}
+
+	[TestMethod]
+	[DataRow("a.vb", "vb")]
+	[DataRow("A.VB", "vb")]
+	[DataRow("a.cs", "csharp")]
+	[DataRow("a.txt", "test")]
+	[DataRow("a", "test")]
+	[DataRow("a.cs.vb", "vb")]
+	public void LanguageIdsByExtension_ChooseTheIdentifierOfTheExtensionAndFallBackToTheProfilesLanguageId(string fileName, string expected)
+	{
+		LanguageServerProfile profile = CreateProfile() with
+		{
+			LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = "vb", [".cs"] = "csharp" },
+		};
+
+		Assert.AreEqual(expected, profile.GetLanguageId(DocumentUri.FromLocalPath(TestPaths.Script(fileName))));
+	}
+
+	[TestMethod]
+	public void LanguageIdsByExtension_ReadTheNameOfADocumentThatIsNoFileWithoutItsQuery()
+	{
+		LanguageServerProfile profile = CreateProfile() with
+		{
+			LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = "vb" },
+		};
+
+		Assert.AreEqual("vb", profile.GetLanguageId(DocumentUri.Untitled("Untitled-1.vb")));
+		Assert.AreEqual("test", profile.GetLanguageId(DocumentUri.Untitled("Untitled-1")));
+	}
+
+	[TestMethod]
+	public void LanguageIdsByExtension_AreCopiedOnAssignment()
+	{
+		var map = new Dictionary<string, string> { [".vb"] = "vb" };
+
+		LanguageServerProfile profile = CreateProfile() with { LanguageIdsByExtension = map };
+
+		map[".cs"] = "csharp";
+
+		Assert.HasCount(1, profile.LanguageIdsByExtension);
+	}
+
+	[TestMethod]
+	public void LanguageIdsByExtension_RejectNullAndANullKeyOrValue()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => CreateProfile() with { LanguageIdsByExtension = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => CreateProfile() with { LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = null! } });
+	}
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow(".")]
+	[DataRow("vb")]
+	[DataRow("*.vb")]
+	[DataRow(".d.ts")]
+	[DataRow(". vb")]
+	[DataRow(".v/b")]
+	public void LanguageIdsByExtension_RejectAKeyThatIsNoExtensionWithItsDot(string key) =>
+		Assert.ThrowsExactly<ArgumentException>(() => CreateProfile() with { LanguageIdsByExtension = new Dictionary<string, string> { [key] = "vb" } });
+
+	[TestMethod]
+	public void LanguageIdsByExtension_RejectABlankValueAndKeysThatDifferOnlyInCase()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => CreateProfile() with { LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = " " } });
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			CreateProfile() with { LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = "vb", [".VB"] = "vb" } }
+		);
+	}
+
+	[TestMethod]
 	public void DocumentSchemes_DefaultToFileAlone() => Assert.AreSequenceEqual(["file"], CreateProfile().DocumentSchemes);
 
 	[TestMethod]

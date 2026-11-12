@@ -75,7 +75,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	/// The in-process providers of the sample language list no workspace symbol, so a language that none of them serves is not searched.
 	/// </remarks>
 	internal IReadOnlyList<IWorkspaceSymbolProvider> WorkspaceSymbolProviders =>
-		[.. new[] { _luaServer, _cSharpServer, _visualBasicServer }.OfType<IWorkspaceSymbolProvider>()];
+		[.. new[] { _luaServer, _cSharpServer, _visualBasicServer }.OfType<IWorkspaceSymbolProvider>().Distinct()];
 
 	/// <summary>Which features answer the Lua files, as the status line shows it.</summary>
 	internal string LuaFeaturesDescription => _luaServer is null ? "Lua: in-process providers" : "Lua: language server";
@@ -156,8 +156,12 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		if (serverPath is not null)
 			StartRoslyn(serverPath);
 
-		await ReplaceFeaturesAsync(SampleDocumentKind.CSharp, previousCSharp);
-		await ReplaceFeaturesAsync(SampleDocumentKind.VisualBasic, previousVisualBasic);
+		await ReplaceFeaturesAsync(SampleDocumentKind.CSharp, previous: null);
+		await ReplaceFeaturesAsync(SampleDocumentKind.VisualBasic, previous: null);
+
+		// One provider can have answered both kinds, and the mirrors of both have closed their documents by now.
+		foreach (ILanguageServerFeatureProvider previous in new[] { previousCSharp, previousVisualBasic }.OfType<ILanguageServerFeatureProvider>().Distinct())
+			await previous.DisposeAsync();
 
 		_statusBar.Report(
 			serverPath is null ? "The C# and Visual Basic files have highlighting only"
@@ -236,11 +240,8 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		foreach (DocumentSynchronizer mirror in _serverMirrors.Values)
 			mirror.Dispose();
 
-		foreach (ILanguageServerFeatureProvider? server in new[] { _luaServer, _cSharpServer, _visualBasicServer })
-		{
-			if (server is not null)
-				await server.DisposeAsync();
-		}
+		foreach (ILanguageServerFeatureProvider server in new[] { _luaServer, _cSharpServer, _visualBasicServer }.OfType<ILanguageServerFeatureProvider>().Distinct())
+			await server.DisposeAsync();
 	}
 
 	private static async Task<ILanguageServerFeatureProvider> StartLuaServerAsync(
@@ -265,29 +266,22 @@ internal sealed class SampleServerSet : IAsyncDisposable
 
 	private void StartRoslyn(string serverPath)
 	{
+		// The build of the server that Visual Studio Code installs carries C# only, so a Visual Basic file stays with highlighting. A build that
+		// carries both answers both from one provider, which starts one process.
+		bool servesVisualBasic = SampleServerOptions.ServesVisualBasic(serverPath);
+
 		_cSharpServer = SampleLanguageServers.CreateRoslyn(
 			files: _files,
 			executablePath: serverPath,
-			language: RoslynLanguage.CSharp,
+			languages: servesVisualBasic ? [RoslynLanguage.CSharp, RoslynLanguage.VisualBasic] : [RoslynLanguage.CSharp],
 			logger: _logger,
-			hooks: CreateServerHooks("C#"),
+			hooks: CreateServerHooks("Roslyn"),
 			trace: _serverTrace,
 			reportFailure: ReportFromAnyThread
 		);
 
-		// The build of the server that Visual Studio Code installs carries C# only, and a Visual Basic server over it would answer nothing.
-		if (SampleServerOptions.ServesVisualBasic(serverPath))
-		{
-			_visualBasicServer = SampleLanguageServers.CreateRoslyn(
-				files: _files,
-				executablePath: serverPath,
-				language: RoslynLanguage.VisualBasic,
-				logger: _logger,
-				hooks: CreateServerHooks("Visual Basic"),
-				trace: _serverTrace,
-				reportFailure: ReportFromAnyThread
-			);
-		}
+		if (servesVisualBasic)
+			_visualBasicServer = _cSharpServer;
 	}
 
 	private async Task ReplaceFeaturesAsync(SampleDocumentKind kind, ILanguageServerFeatureProvider? previous)

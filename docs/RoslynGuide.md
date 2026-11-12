@@ -207,6 +207,25 @@ carries a section for each:
 - `RoslynLanguage.VisualBasic` - the `vb` document language identifier, the `*.vb`/`*.vbproj` watch
   patterns, and the `"Visual Basic"` display name.
 
+### One provider for both languages
+
+`RoslynLanguageServerProfileFactory.CreateForLanguages` builds one profile for several languages, so a workspace
+that holds both starts one server process:
+
+```csharp
+LanguageServerProfile profile = RoslynLanguageServerProfileFactory.CreateForLanguages(
+    [RoslynLanguage.CSharp, RoslynLanguage.VisualBasic]);
+```
+
+The profile opens a document with the language identifier of its file extension (`.cs` as `csharp`, `.vb` as `vb`)
+and any other document as the first language listed. Its watch specifications and the project files that the
+[project loading](#project-loading) opens cover every language listed, and its display name joins the names.
+A rename that changes the extension reopens the document with the identifier of the new name.
+
+A server build that lacks a language answers no feature for a document of that language: the server of the C#
+extension and the `roslyn-language-server` tool carry no Visual Basic, and they accept a `vb` document without an
+error and report nothing for it.
+
 ## Limitations
 
 - Loose source files with no project are loaded in the server's miscellaneous-files mode, where cross-file
@@ -218,8 +237,6 @@ carries a section for each:
   - The sample writes such a project into its starter folder.
 - The settings document models only the options whose `workspace/configuration` section name is fixed by the
   server; the remaining options keep the server's defaults.
-- One profile serves one language. A workspace that holds both languages uses two providers, one per profile, and each
-  starts its own server process, although the server could serve both.
 - The profile keeps `DocumentSchemes` at `file`, so a call about a document that is no file, such as an untitled one,
   is a no-op or answers its fallback: the package has not verified the server against another scheme.
 - The profile probes an unresponsive server with `ResponsivenessProbe.UnknownRequest`, because the Roslyn server has no

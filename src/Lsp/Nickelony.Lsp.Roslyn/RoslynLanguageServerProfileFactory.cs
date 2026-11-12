@@ -7,7 +7,7 @@ namespace Nickelony.Lsp.Roslyn;
 /// Creates the profile that makes <see cref="LanguageServerFeatureProvider"/> serve C# or Visual Basic through the Roslyn language server.
 /// </summary>
 /// <remarks>
-/// Each provider serves one language, so a workspace that holds both languages uses one provider and one profile per language.
+/// A profile serves one language or several, and a profile of several starts one server process for all of them.
 /// The repository's <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md">consumer integration guide</see>
 /// describes the construction, disposal, and threading contract.
 /// </remarks>
@@ -70,21 +70,52 @@ public static class RoslynLanguageServerProfileFactory
 	public static LanguageServerProfile Create(RoslynLanguage language, RoslynLanguageServerOptions? options = null) =>
 		Create(RoslynLanguageDescriptor.For(language), options);
 
+	/// <summary>Creates the profile that serves several languages from one server process.</summary>
+	/// <param name="languages">The languages that the profile serves; a language listed twice counts once.</param>
+	/// <param name="options">The Roslyn session options to apply, or <see langword="null"/> for the defaults.</param>
+	/// <returns>
+	/// A profile that opens each document with the language identifier its file extension names, and whose watch specifications and project files
+	/// cover every language. The options apply to a client that the provider creates itself, not to one that the host supplies.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="languages"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="languages"/> is empty.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">A language is not a defined value.</exception>
+	/// <remarks>
+	/// A document with an extension no listed language owns is opened as the first listed language. A server build that lacks a language,
+	/// such as the one the C# extension of Visual Studio Code installs for Visual Basic, answers no feature for a document of that language.
+	/// </remarks>
+	public static LanguageServerProfile CreateForLanguages(IReadOnlyCollection<RoslynLanguage> languages, RoslynLanguageServerOptions? options = null)
+	{
+		ArgumentNullException.ThrowIfNull(languages);
+
+		if (languages.Count == 0)
+			throw new ArgumentException("The profile needs at least one language.", nameof(languages));
+
+		return Create([.. languages.Distinct().Select(RoslynLanguageDescriptor.For)], options);
+	}
+
 	/// <summary>Creates the profile of a language that a descriptor describes.</summary>
 	/// <param name="descriptor">The language to serve.</param>
 	/// <param name="options">The Roslyn session options to apply, or <see langword="null"/> for the defaults.</param>
 	/// <returns>The profile.</returns>
-	internal static LanguageServerProfile Create(RoslynLanguageDescriptor descriptor, RoslynLanguageServerOptions? options = null)
+	internal static LanguageServerProfile Create(RoslynLanguageDescriptor descriptor, RoslynLanguageServerOptions? options = null) =>
+		Create([descriptor], options);
+
+	/// <summary>Creates the profile of the languages that the descriptors describe.</summary>
+	/// <param name="descriptors">The languages to serve, with at least one; the first is the profile's default language.</param>
+	/// <param name="options">The Roslyn session options to apply, or <see langword="null"/> for the defaults.</param>
+	/// <returns>The profile.</returns>
+	internal static LanguageServerProfile Create(IReadOnlyList<RoslynLanguageDescriptor> descriptors, RoslynLanguageServerOptions? options = null)
 	{
 		RoslynLanguageServerOptions serverOptions = options ?? RoslynLanguageServerOptions.Default;
-		string display = descriptor.DisplayName;
 
 		return new LanguageServerProfile
 		{
-			LanguageId = descriptor.LanguageId,
-			LanguageDisplayName = display,
+			LanguageId = descriptors[0].LanguageId,
+			LanguageIdsByExtension = descriptors.ToDictionary(descriptor => descriptor.SourceFileExtension, descriptor => descriptor.LanguageId),
+			LanguageDisplayName = string.Join(" and ", descriptors.Select(descriptor => descriptor.DisplayName)),
 			ServerDisplayName = "Roslyn language server",
-			WatchSpecifications = WorkspaceConventions.ComposeWatchSpecifications(descriptor.WatchSpecifications),
+			WatchSpecifications = WorkspaceConventions.ComposeWatchSpecifications([.. descriptors.SelectMany(descriptor => descriptor.WatchSpecifications)]),
 			DiagnosticMappingPolicy = s_diagnosticMappingPolicy,
 			ServerLineTerminators = LineTerminatorMode.Unicode,
 			ClientCapabilities = ClientCapabilities,
@@ -99,7 +130,7 @@ public static class RoslynLanguageServerProfileFactory
 				ResponsivenessProbe = ResponsivenessProbe.UnknownRequest,
 
 				SessionStartNotificationsFactory = (roots, cancellationToken) =>
-					ProjectLoadNotificationBuilder.Build(descriptor, options: serverOptions, workspaceRootDirectoryPaths: roots, cancellationToken),
+					ProjectLoadNotificationBuilder.Build(descriptors, options: serverOptions, workspaceRootDirectoryPaths: roots, cancellationToken),
 			},
 		};
 	}

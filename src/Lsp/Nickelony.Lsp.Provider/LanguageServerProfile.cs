@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Text;
 
@@ -21,6 +22,8 @@ namespace Nickelony.Lsp.Provider;
 public sealed record LanguageServerProfile
 {
 	private readonly string _languageId = string.Empty;
+	private readonly ReadOnlyDictionary<string, string> _languageIdsByExtension = ReadOnlyDictionary<string, string>.Empty;
+
 	private readonly string _languageDisplayName = string.Empty;
 	private readonly string _serverDisplayName = string.Empty;
 
@@ -38,6 +41,9 @@ public sealed record LanguageServerProfile
 	/// <summary>The language identifier sent as the <c>languageId</c> of opened documents, for example <c>"lua"</c>.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The value is empty or whitespace-only.</exception>
+	/// <remarks>
+	/// A document whose extension <see cref="LanguageIdsByExtension"/> names is opened with that identifier instead.
+	/// </remarks>
 	public required string LanguageId
 	{
 		get => _languageId;
@@ -45,6 +51,51 @@ public sealed record LanguageServerProfile
 		{
 			ArgumentException.ThrowIfNullOrWhiteSpace(value);
 			_languageId = value;
+		}
+	}
+
+	/// <summary>
+	/// The language identifier of the documents that end in a file extension, which a server of several languages needs; empty by default,
+	/// so every document is opened with <see cref="LanguageId"/>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The value, or one of its keys or values, is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// A key is not a single extension that starts with a dot, a value is blank, or two keys differ only in case.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The key is the last extension of a file name with its dot, such as <c>".vb"</c>, and the provider compares it without regard to case,
+	/// as a file name on Windows compares. A document with another extension, or none, is opened with <see cref="LanguageId"/>. The profile copies
+	/// the map.
+	/// </para>
+	/// <para>
+	/// The identifier is read when a document is opened, and the provider opens it again with the identifier of its new name after a rename.
+	/// </para>
+	/// </remarks>
+	public IReadOnlyDictionary<string, string> LanguageIdsByExtension
+	{
+		get => _languageIdsByExtension;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+
+			var copy = new Dictionary<string, string>(value.Count, StringComparer.OrdinalIgnoreCase);
+
+			foreach ((string? extension, string? languageId) in value)
+			{
+				if (extension is null || languageId is null)
+					throw new ArgumentNullException(nameof(value), "The map holds a null extension or language identifier.");
+
+				if (extension.Length < 2 || extension[0] != '.' || extension.AsSpan(1).IndexOfAny(['.', '/', '\\', ':', ' ']) >= 0)
+					throw new ArgumentException($"'{extension}' is no file extension with its dot.", nameof(value));
+
+				ArgumentException.ThrowIfNullOrWhiteSpace(languageId, nameof(value));
+
+				if (!copy.TryAdd(extension, languageId))
+					throw new ArgumentException($"The extension '{extension}' appears twice.", nameof(value));
+			}
+
+			_languageIdsByExtension = new ReadOnlyDictionary<string, string>(copy);
 		}
 	}
 
@@ -240,6 +291,24 @@ public sealed record LanguageServerProfile
 			_missingClientFailureMessage
 			?? $"The {ServerDisplayName} executable is unavailable, so {LanguageDisplayName} language features are disabled until the provider is recreated with a valid executable path.";
 		init => _missingClientFailureMessage = value;
+	}
+
+	/// <summary>
+	/// Returns the language identifier that a document opens with: the one its extension names, otherwise, <see cref="LanguageId"/>.
+	/// </summary>
+	/// <param name="documentUri">The document.</param>
+	internal string GetLanguageId(DocumentUri documentUri)
+	{
+		if (_languageIdsByExtension.Count == 0)
+			return _languageId;
+
+		// A document that is no file keeps its name after the scheme, and a query or a fragment is no part of the name.
+		string name = documentUri.LocalPath ?? documentUri.ToString();
+		int end = name.AsSpan().IndexOfAny('?', '#');
+
+		string extension = Path.GetExtension(end < 0 ? name : name[..end]);
+
+		return _languageIdsByExtension.TryGetValue(extension, out string? languageId) ? languageId : _languageId;
 	}
 
 	// DocumentUri owns the scheme grammar, so a text is a scheme when a URI built from it reads back with that scheme.

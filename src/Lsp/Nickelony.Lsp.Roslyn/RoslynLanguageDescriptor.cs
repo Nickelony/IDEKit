@@ -3,6 +3,9 @@ namespace Nickelony.Lsp.Roslyn;
 /// <summary>Describes what one language of the Roslyn language server contributes to its profile.</summary>
 /// <param name="LanguageId">The document language identifier that the server uses to pick the language.</param>
 /// <param name="DisplayName">The name that the profile uses in its failure messages and logs.</param>
+/// <param name="SourceFileExtension">
+/// The extension of the language's source files, with its dot, which tells a profile of several languages the language of a document.
+/// </param>
 /// <param name="ProjectFileExtension">The extension of the language's project files, which the profile asks the server to open.</param>
 /// <param name="WatchSpecifications">
 /// The language's own source and project patterns, without the shared build inputs. Both patterns are recursive because the Roslyn language server
@@ -12,6 +15,7 @@ namespace Nickelony.Lsp.Roslyn;
 internal sealed record RoslynLanguageDescriptor(
 	string LanguageId,
 	string DisplayName,
+	string SourceFileExtension,
 	string ProjectFileExtension,
 	IReadOnlyList<FileWatchSpecification> WatchSpecifications
 )
@@ -19,6 +23,7 @@ internal sealed record RoslynLanguageDescriptor(
 	private static readonly RoslynLanguageDescriptor s_csharp = new(
 		LanguageId: "csharp",
 		DisplayName: "C#",
+		SourceFileExtension: ".cs",
 		ProjectFileExtension: ".csproj",
 
 		WatchSpecifications:
@@ -31,6 +36,7 @@ internal sealed record RoslynLanguageDescriptor(
 	private static readonly RoslynLanguageDescriptor s_visualBasic = new(
 		LanguageId: "vb",
 		DisplayName: "Visual Basic",
+		SourceFileExtension: ".vb",
 		ProjectFileExtension: ".vbproj",
 
 		WatchSpecifications:

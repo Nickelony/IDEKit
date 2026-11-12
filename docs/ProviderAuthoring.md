@@ -98,8 +98,9 @@ Roslyn, the `RoslynLanguage` enum) and maps it to an internal descriptor that ho
 composes those patterns with the shared build inputs, declared once, and builds every language-neutral value
 (the handshake, the server arguments, the settings, and the diagnostic mapping) for all of them.
 
-One provider instance serves one language-server session with one language, so a workspace that mixes the languages
-runs one provider, and one server process, for each.
+One provider instance serves one language-server session. A profile for a server of several languages sets
+`LanguageIdsByExtension`, which opens each document with the language identifier of its file extension and falls back
+to `LanguageId` for any other, so a workspace that mixes the languages runs one provider and one server process.
 
 Use this shape when one server binary serves several languages, as `Nickelony.Lsp.Roslyn` does
 for C# and Visual Basic ([Roslyn guide](RoslynGuide.md#position)). Use the standalone shape above
@@ -200,8 +201,8 @@ owned snapshots.
 No profile delegate runs during construction, so the provider never sees a half-initialized profile: the
 identifiers, display names, watch specifications, messages and the mapping policy are data. The profile
 validates its values as they are assigned and copies its lists, and the provider checks each watch specification
-when it is constructed. Every hook runs lazily, on whichever thread reaches it. `LanguageId` is read on demand by
-the synchronization path.
+when it is constructed. Every hook runs lazily, on whichever thread reaches it. The synchronization path reads the
+language identifier of a document on demand, when it opens the document.
 
 ### 2. Client construction and handshake
 
@@ -280,7 +281,8 @@ paths, as a rename uses) and the framework's document tracker.
 
 A profile supplies these values for it:
 
-- `LanguageId` is the `didOpen` language identifier (Lua sends `"lua"`, C# `"csharp"`, Visual Basic `"vb"`).
+- `LanguageId` is the `didOpen` language identifier (Lua sends `"lua"`, C# `"csharp"`, Visual Basic `"vb"`), and
+  `LanguageIdsByExtension` overrides it for the extensions it names.
 - `DiagnosticMappingPolicy` holds the mapping rules that turn diagnostics on. The provider parses and caches
   both a push `textDocument/publishDiagnostics` notification and a pull `textDocument/diagnostic` report with
   this one policy, so a pull-only language supplies only the policy. A profile that supplies none drops every

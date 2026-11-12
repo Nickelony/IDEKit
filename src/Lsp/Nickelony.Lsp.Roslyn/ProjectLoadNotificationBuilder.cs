@@ -35,11 +35,12 @@ internal static class ProjectLoadNotificationBuilder
 
 	/// <summary>Builds the notifications for one session start.</summary>
 	/// <returns>
-	/// The <c>solution/open</c> notifications in root order, then the <c>project/open</c> notification when a project file was found.
+	/// The <c>solution/open</c> notifications in root order, then the <c>project/open</c> notification when a project file of any of the languages
+	/// was found.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	internal static IReadOnlyList<SessionStartNotification> Build(
-		RoslynLanguageDescriptor descriptor,
+		IReadOnlyList<RoslynLanguageDescriptor> descriptors,
 		RoslynLanguageServerOptions options,
 		IReadOnlyList<string> workspaceRootDirectoryPaths,
 		CancellationToken cancellationToken
@@ -54,6 +55,8 @@ internal static class ProjectLoadNotificationBuilder
 		var projectFilePaths = new List<string>();
 		var seenProjectFilePaths = new HashSet<string>(StringComparer.Ordinal);
 		var folderBudget = new FolderBudget(options.MaxAutoLoadFolders);
+
+		string[] projectFileExtensions = [.. descriptors.Select(descriptor => descriptor.ProjectFileExtension)];
 
 		for (int i = 0; i < workspaceRootDirectoryPaths.Count; i++)
 		{
@@ -75,7 +78,7 @@ internal static class ProjectLoadNotificationBuilder
 
 			CollectProjectFiles(
 				root,
-				projectFileExtension: descriptor.ProjectFileExtension,
+				projectFileExtensions,
 				maximum,
 				folderBudget,
 				projectFilePaths,
@@ -120,7 +123,7 @@ internal static class ProjectLoadNotificationBuilder
 
 	/// <summary>Collects the project files under a root, shallower folders first, until a cap is reached.</summary>
 	/// <param name="root">The root directory.</param>
-	/// <param name="projectFileExtension">The project file extension of the language, for example <c>.csproj</c>.</param>
+	/// <param name="projectFileExtensions">The project file extension of each language, for example <c>.csproj</c>.</param>
 	/// <param name="maximum">The cap on the collected project files across every root, or <see langword="null"/> for none.</param>
 	/// <param name="folderBudget">The folders still open to the walk across every root.</param>
 	/// <param name="projectFilePaths">The collected project file paths, in walk order.</param>
@@ -128,7 +131,7 @@ internal static class ProjectLoadNotificationBuilder
 	/// <param name="cancellationToken">A token that can cancel the walk before each folder.</param>
 	private static void CollectProjectFiles(
 		string root,
-		string projectFileExtension,
+		string[] projectFileExtensions,
 		int? maximum,
 		FolderBudget folderBudget,
 		List<string> projectFilePaths,
@@ -155,13 +158,8 @@ internal static class ProjectLoadNotificationBuilder
 				if (projectFilePaths.Count >= maximum)
 					return;
 
-				if (
-					string.Equals(Path.GetExtension(filePath), projectFileExtension, StringComparison.OrdinalIgnoreCase)
-					&& seenProjectFilePaths.Add(filePath)
-				)
-				{
+				if (HasProjectFileExtension(filePath, projectFileExtensions) && seenProjectFilePaths.Add(filePath))
 					projectFilePaths.Add(filePath);
-				}
 			}
 
 			string[] subdirectories = [.. Directory.EnumerateDirectories(directory, "*", s_enumerationOptions)];
@@ -178,6 +176,19 @@ internal static class ProjectLoadNotificationBuilder
 				pending.Enqueue(subdirectory);
 			}
 		}
+	}
+
+	private static bool HasProjectFileExtension(string filePath, string[] projectFileExtensions)
+	{
+		string extension = Path.GetExtension(filePath);
+
+		for (int i = 0; i < projectFileExtensions.Length; i++)
+		{
+			if (string.Equals(extension, projectFileExtensions[i], StringComparison.OrdinalIgnoreCase))
+				return true;
+		}
+
+		return false;
 	}
 
 	private static bool IsSolutionFile(string filePath)

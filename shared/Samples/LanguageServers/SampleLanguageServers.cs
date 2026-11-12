@@ -44,29 +44,26 @@ internal static class SampleLanguageServers
 		);
 	}
 
-	/// <summary>Creates the Roslyn provider of one language over a server executable.</summary>
+	/// <summary>Creates the Roslyn provider over a server executable.</summary>
 	/// <param name="files">The files whose folder is the workspace root.</param>
 	/// <param name="executablePath">The path of the Roslyn language server executable.</param>
-	/// <param name="language">The language the provider serves.</param>
+	/// <param name="languages">The languages the provider serves, which share its one server process.</param>
 	/// <param name="logger">Receives the provider's log entries.</param>
 	/// <param name="hooks">Receives the messages, the progress and the edits that the server sends besides its answers.</param>
 	/// <param name="trace">The trace level the server starts with.</param>
 	/// <param name="reportFailure">Receives the message of a failed start.</param>
-	/// <remarks>
-	/// The server serves C# and Visual Basic, but one provider serves one language, so each language starts its own process.
-	/// </remarks>
 	internal static ILanguageServerFeatureProvider CreateRoslyn(
 		SampleFiles files,
 		string executablePath,
-		RoslynLanguage language,
+		IReadOnlyCollection<RoslynLanguage> languages,
 		ILogger logger,
 		LanguageServerFeatureProviderHooks hooks,
 		ServerTraceMode trace,
 		Action<string> reportFailure
 	)
 	{
-		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(
-			language,
+		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.CreateForLanguages(
+			languages,
 			new RoslynLanguageServerOptions { ShowCompletionItemsFromUnimportedNamespaces = false }
 		);
 

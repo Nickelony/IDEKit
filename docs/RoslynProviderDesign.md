@@ -21,6 +21,12 @@ shape keeps the family's dependency order (`Provider` references `Provider.Abstr
 Roslyn package references `Provider` and `Client`) and a small public surface: one factory, one language selector
 with two values, and the session options.
 
+A workspace that holds both languages still has one server, so it gets one provider. The profile carries the
+difference between documents as data, a map from file extension to language identifier
+(`LanguageServerProfile.LanguageIdsByExtension`), so the provider needs no knowledge of the languages and a
+delegate has no thread or reentrancy contract to state. Two providers over one server executable would start two
+processes that each load every project, and a host would route each call to the provider of the document's language.
+
 The selector is an enum and the descriptor behind it is internal, because the Roslyn language server serves only
 C# and Visual Basic, so the two values are the whole vocabulary. A host that serves another language builds its
 own profile on `Provider`'s authoring surface.

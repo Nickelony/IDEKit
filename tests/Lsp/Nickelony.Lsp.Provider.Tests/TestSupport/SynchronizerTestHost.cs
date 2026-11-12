@@ -96,7 +96,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 			Renamed: documentUri => Record($"moved:{Path.GetFileName(documentUri.LocalPath)}")
 		);
 
-		var notificationSender = new DocumentNotificationSender(Context, languageId: static () => "test");
+		var notificationSender = new DocumentNotificationSender(Context, languageId: static _ => "test");
 
 		Closer = new DocumentCloser(Context, Scheduler, PendingCloses, notificationSender, signals);
 		ReleaseRunner = new DocumentRequestReleaseRunner(Context, Scheduler, PendingCloses, Closer, TestHooks);

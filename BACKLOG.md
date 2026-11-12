@@ -189,17 +189,6 @@ recovery capture already does, or by giving each path a capture generation along
 Done when the delta under the option compares timestamp and length for an entry without a fingerprint, and the default
 comparison is unchanged, covered by a test.
 
-### PROVIDER-37 - One Roslyn provider for a mixed C# and Visual Basic workspace
-**P3 · feature**
-
-The Roslyn language server serves C# and Visual Basic in one process, yet each provider takes a profile with one
-`LanguageId`, so a workspace with both languages starts two servers. A per-document language id on the profile
-would let one provider serve both `RoslynLanguage` values from one session. The additive form is an optional
-init-only property on the profile that overrides `LanguageId` per document and defaults to the profile's single
-language, so `required LanguageId` stays as it is.
-
-Done when one provider opens a C# document and a Visual Basic document in one server process, covered by a test.
-
 ### PROVIDER-38 - A document-scoped custom-request route for language packages
 **P3 · feature · trigger-gated**
 

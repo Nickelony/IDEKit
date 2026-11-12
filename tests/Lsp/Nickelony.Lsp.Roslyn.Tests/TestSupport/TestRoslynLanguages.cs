@@ -21,6 +21,7 @@ internal static class TestRoslynLanguages
 		new(
 			LanguageId: TestLanguageId,
 			DisplayName: TestDisplayName,
+			SourceFileExtension: ".vbtest",
 			ProjectFileExtension: ".vbtestproj",
 			WatchSpecifications: TestWatchSpecifications
 		);

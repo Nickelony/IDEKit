@@ -177,7 +177,7 @@ files have highlighting only until Roslyn starts. The status line names what ans
   executable, and the Lua tabs switch to the server. **Language > Use the in-process Lua providers** switches back.
 - **Language > Start the Roslyn language server** picks `Microsoft.CodeAnalysis.LanguageServer.exe`, and the
   picker starts at the one the C# extension of Visual Studio Code installs. That build carries C# only, so the
-  Visual Basic file needs a build that carries Visual Basic.
+  Visual Basic file needs a build that carries Visual Basic, and one server process then answers both languages.
 - `NICKELONY_SAMPLE_LUA_SERVER` names a Lua archive or executable to start with. Without it, the sample reads
   `NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE`, the variable of the Lua integration tests, so one setting serves both.
 - `NICKELONY_SAMPLE_ROSLYN_SERVER` names a Roslyn server to start with.

@@ -11,10 +11,10 @@ public sealed class DocumentNotificationSenderTests
 	private static DocumentNotificationSender CreateSender(
 		FakeLanguageServerClient? client,
 		RecordingLogger? logger = null,
-		Func<string>? languageId = null
+		Func<DocumentUri, string>? languageId = null
 	)
 	{
-		return new(TestProviderContext.Create(client, logger), languageId ?? (static () => "test"));
+		return new(TestProviderContext.Create(client, logger), languageId ?? (static _ => "test"));
 	}
 
 	private static MirroredDocumentSnapshot CreateDocument(string content = "local a = 1", int version = 1)
@@ -145,7 +145,7 @@ public sealed class DocumentNotificationSenderTests
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1 };
 
 		string languageId = "before";
-		DocumentNotificationSender sender = CreateSender(client, languageId: () => languageId);
+		DocumentNotificationSender sender = CreateSender(client, languageId: _ => languageId);
 		MirroredDocumentSnapshot document = CreateDocument("local a = 1", version: 4);
 
 		// The language identifier is read when the notification is sent, not when the sender is built.

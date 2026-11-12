@@ -48,7 +48,9 @@ The provider launches the `roslyn-language-server` executable at `serverExecutab
   ([project loading](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#project-loading)).
 - **Pass only [trusted](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#trust) roots.** The walk is
   bounded by default, and loading a project can run code that the folder supplies.
-- **One profile serves one language.** A workspace that holds both languages uses two providers, one per profile, and each starts its own server process.
+- **One provider serves both languages.** `RoslynLanguageServerProfileFactory.CreateForLanguages` builds a profile that opens each document
+  with the language identifier of its file extension, so a mixed workspace starts one server process
+  ([languages](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#one-provider-for-both-languages)).
 - **Only `file` documents are served.** A call about an untitled or other document is a no-op or answers its fallback
   ([limitations](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#limitations)).
 - **Diagnostics are pull-oriented,** and a host still observes the one `DiagnosticsUpdated` event

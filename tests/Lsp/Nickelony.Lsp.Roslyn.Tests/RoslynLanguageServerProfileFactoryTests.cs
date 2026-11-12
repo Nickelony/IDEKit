@@ -17,7 +17,7 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 		var specifications = new List<FileWatchSpecification> { new("*.one", IncludeSubdirectories: true) };
 
 		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(
-			new RoslynLanguageDescriptor(LanguageId: "one", DisplayName: "One", ProjectFileExtension: ".oneproj", WatchSpecifications: specifications)
+			new RoslynLanguageDescriptor(LanguageId: "one", DisplayName: "One", SourceFileExtension: ".one", ProjectFileExtension: ".oneproj", WatchSpecifications: specifications)
 		);
 
 		int composedCount = profile.WatchSpecifications.Count;
@@ -78,14 +78,76 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			RoslynLanguageServerProfileFactory.Create(
-				new RoslynLanguageDescriptor(LanguageId: blank, DisplayName: "Name", ProjectFileExtension: ".proj", WatchSpecifications: [])
+				new RoslynLanguageDescriptor(LanguageId: blank, DisplayName: "Name", SourceFileExtension: ".src", ProjectFileExtension: ".proj", WatchSpecifications: [])
 			)
 		);
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			RoslynLanguageServerProfileFactory.Create(
-				new RoslynLanguageDescriptor(LanguageId: "id", DisplayName: blank, ProjectFileExtension: ".proj", WatchSpecifications: [])
+				new RoslynLanguageDescriptor(LanguageId: "id", DisplayName: blank, SourceFileExtension: ".src", ProjectFileExtension: ".proj", WatchSpecifications: [])
 			)
+		);
+	}
+
+	[TestMethod]
+	public void Create_ForOneLanguage_OpensEveryDocumentAsThatLanguage()
+	{
+		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(RoslynLanguage.VisualBasic);
+
+		Assert.AreEqual("vb", profile.LanguageId);
+		Assert.AreEqual("Visual Basic", profile.LanguageDisplayName);
+		Assert.AreEqual("vb", Assert.ContainsSingle(profile.LanguageIdsByExtension).Value);
+		Assert.AreEqual(".vb", profile.LanguageIdsByExtension.Keys.Single());
+	}
+
+	[TestMethod]
+	public void Create_ForBothLanguages_ChoosesTheLanguageIdOfEachDocumentByItsExtension()
+	{
+		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.CreateForLanguages([RoslynLanguage.CSharp, RoslynLanguage.VisualBasic]);
+
+		Assert.AreEqual("csharp", profile.LanguageId);
+		Assert.AreEqual("C# and Visual Basic", profile.LanguageDisplayName);
+		Assert.AreEqual("csharp", profile.LanguageIdsByExtension[".cs"]);
+		Assert.AreEqual("vb", profile.LanguageIdsByExtension[".vb"]);
+		Assert.AreEqual("vb", profile.LanguageIdsByExtension[".VB"]);
+		Assert.HasCount(2, profile.LanguageIdsByExtension);
+	}
+
+	[TestMethod]
+	public void Create_ForBothLanguages_WatchesTheSourceAndProjectFilesOfEachBeforeTheSharedBuildInputs()
+	{
+		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.CreateForLanguages([RoslynLanguage.VisualBasic, RoslynLanguage.CSharp]);
+
+		Assert.AreEqual("vb", profile.LanguageId);
+
+		Assert.AreSequenceEqual(
+			["*.vb", "*.vbproj", "*.cs", "*.csproj"],
+			profile.WatchSpecifications.Take(4).Select(specification => specification.Filter)
+		);
+
+		Assert.AreSequenceEqual(
+			WorkspaceConventions.ComposeWatchSpecifications([]),
+			profile.WatchSpecifications.Skip(4)
+		);
+	}
+
+	[TestMethod]
+	public void Create_ForALanguageListedTwice_CountsItOnce()
+	{
+		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.CreateForLanguages([RoslynLanguage.CSharp, RoslynLanguage.CSharp]);
+
+		Assert.AreEqual("C#", profile.LanguageDisplayName);
+		Assert.HasCount(1, profile.LanguageIdsByExtension);
+	}
+
+	[TestMethod]
+	public void Create_WithNoLanguageOrAnUndefinedOne_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => RoslynLanguageServerProfileFactory.CreateForLanguages(null!));
+		Assert.ThrowsExactly<ArgumentException>(() => RoslynLanguageServerProfileFactory.CreateForLanguages([]));
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			RoslynLanguageServerProfileFactory.CreateForLanguages([RoslynLanguage.CSharp, (RoslynLanguage)99])
 		);
 	}
 

@@ -19,15 +19,15 @@ internal sealed class DocumentNotificationSender
 {
 	private readonly ProviderContext _context;
 	private readonly ILanguageServerClient? _client;
-	private readonly Func<string> _languageId;
+	private readonly Func<DocumentUri, string> _languageId;
 
 	// The connection generation whose first no-synchronization-mode change skip was logged at warning level; later
 	// skips on the same generation drop to debug so a per-keystroke warning is not emitted.
 	private long _changeSkipWarningConnectionGeneration = long.MinValue;
 
 	/// <param name="context">The client, the logger and the display name the notifications and their log text use.</param>
-	/// <param name="languageId">Returns the language identifier sent as the <c>languageId</c> of opened documents.</param>
-	internal DocumentNotificationSender(ProviderContext context, Func<string> languageId)
+	/// <param name="languageId">Returns the language identifier sent as the <c>languageId</c> of an opened document.</param>
+	internal DocumentNotificationSender(ProviderContext context, Func<DocumentUri, string> languageId)
 	{
 		_context = context;
 		_client = context.Client;
@@ -81,7 +81,7 @@ internal sealed class DocumentNotificationSender
 					new DidOpenTextDocumentParams(
 						new TextDocumentItemPayload(
 							Uri: request.Document.DocumentUri.ToString(),
-							LanguageId: _languageId(),
+							LanguageId: _languageId(request.Document.DocumentUri),
 							Version: request.Document.Version,
 							Text: request.Document.Content
 						)

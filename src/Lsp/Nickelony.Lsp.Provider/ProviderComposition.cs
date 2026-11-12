@@ -143,7 +143,7 @@ internal sealed class ProviderComposition
 		);
 
 		var pendingCloses = new PendingCloseTracker(options);
-		var notificationSender = new DocumentNotificationSender(Context, languageId: () => profile.LanguageId);
+		var notificationSender = new DocumentNotificationSender(Context, languageId: profile.GetLanguageId);
 
 		Closer = new DocumentCloser(Context, Scheduler, pendingCloses, notificationSender, signals);
 
