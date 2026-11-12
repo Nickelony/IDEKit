@@ -190,6 +190,7 @@ public sealed class VocabularyGuardTests
 				"A value or a thing named for its concept, which N1 leaves to the name of the type itself.",
 				"Action",
 				"Answer",
+				"Application",
 				"Arguments",
 				"Attachment",
 				"Batch",

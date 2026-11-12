@@ -361,13 +361,13 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithALocaleAndClientInfo_HandsThemToTheClient()
+	public void Constructor_WithALocaleAndAHostApplication_HandsThemToTheClient()
 	{
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
-			options: new LanguageServerFeatureProviderOptions { Locale = "de-DE", ClientInfo = new HostIdentity("Tomb Editor", "2.0") }
+			options: new LanguageServerFeatureProviderOptions { Locale = "de-DE", HostApplication = new HostApplication("Tomb Editor", "2.0") }
 		);
 
 		LanguageServerClientOptions options = RequireSpecification(provider).Options;
@@ -377,7 +377,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithoutALocaleOrClientInfo_SendsNeither()
+	public void Constructor_WithoutALocaleOrAHostApplication_SendsNeither()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.CreateProfile());
 		LanguageServerClientOptions options = RequireSpecification(provider).Options;

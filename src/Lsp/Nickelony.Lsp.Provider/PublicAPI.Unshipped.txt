@@ -7,12 +7,12 @@ Nickelony.Lsp.Provider.DiagnosticMappingPolicy.UnknownMessage.get -> string!
 Nickelony.Lsp.Provider.DiagnosticMappingPolicy.UnknownMessage.init -> void
 Nickelony.Lsp.Provider.DiagnosticMappingPolicy.WordCharacters.get -> Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy!
 Nickelony.Lsp.Provider.DiagnosticMappingPolicy.WordCharacters.init -> void
-Nickelony.Lsp.Provider.HostIdentity
-Nickelony.Lsp.Provider.HostIdentity.<Clone>$() -> Nickelony.Lsp.Provider.HostIdentity!
-Nickelony.Lsp.Provider.HostIdentity.Equals(Nickelony.Lsp.Provider.HostIdentity? other) -> bool
-Nickelony.Lsp.Provider.HostIdentity.HostIdentity(string! name, string? version = null) -> void
-Nickelony.Lsp.Provider.HostIdentity.Name.get -> string!
-Nickelony.Lsp.Provider.HostIdentity.Version.get -> string?
+Nickelony.Lsp.Provider.HostApplication
+Nickelony.Lsp.Provider.HostApplication.<Clone>$() -> Nickelony.Lsp.Provider.HostApplication!
+Nickelony.Lsp.Provider.HostApplication.Equals(Nickelony.Lsp.Provider.HostApplication? other) -> bool
+Nickelony.Lsp.Provider.HostApplication.HostApplication(string! name, string? version = null) -> void
+Nickelony.Lsp.Provider.HostApplication.Name.get -> string!
+Nickelony.Lsp.Provider.HostApplication.Version.get -> string?
 Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesBuilder
 Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions
 Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.<Clone>$() -> Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions!
@@ -88,8 +88,8 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.TelemetryEvent.get -> 
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.TelemetryEvent.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.<Clone>$() -> Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions!
-Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ClientInfo.get -> Nickelony.Lsp.Provider.HostIdentity?
-Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ClientInfo.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HostApplication.get -> Nickelony.Lsp.Provider.HostApplication?
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HostApplication.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.DocumentIdentity.get -> Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy!
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.DocumentIdentity.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Equals(Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions? other) -> bool
@@ -234,9 +234,9 @@ Nickelony.Lsp.Provider.WorkDoneProgressKind.Report = 1 -> Nickelony.Lsp.Provider
 override Nickelony.Lsp.Provider.DiagnosticMappingPolicy.Equals(object? obj) -> bool
 override Nickelony.Lsp.Provider.DiagnosticMappingPolicy.GetHashCode() -> int
 override Nickelony.Lsp.Provider.DiagnosticMappingPolicy.ToString() -> string!
-override Nickelony.Lsp.Provider.HostIdentity.Equals(object? obj) -> bool
-override Nickelony.Lsp.Provider.HostIdentity.GetHashCode() -> int
-override Nickelony.Lsp.Provider.HostIdentity.ToString() -> string!
+override Nickelony.Lsp.Provider.HostApplication.Equals(object? obj) -> bool
+override Nickelony.Lsp.Provider.HostApplication.GetHashCode() -> int
+override Nickelony.Lsp.Provider.HostApplication.ToString() -> string!
 override Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.Equals(object? obj) -> bool
 override Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.GetHashCode() -> int
 override Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.ToString() -> string!
@@ -261,8 +261,8 @@ override Nickelony.Lsp.Provider.WorkDoneProgress.ToString() -> string!
 static Nickelony.Lsp.Provider.DiagnosticMappingPolicy.Default.get -> Nickelony.Lsp.Provider.DiagnosticMappingPolicy!
 static Nickelony.Lsp.Provider.DiagnosticMappingPolicy.operator !=(Nickelony.Lsp.Provider.DiagnosticMappingPolicy? left, Nickelony.Lsp.Provider.DiagnosticMappingPolicy? right) -> bool
 static Nickelony.Lsp.Provider.DiagnosticMappingPolicy.operator ==(Nickelony.Lsp.Provider.DiagnosticMappingPolicy? left, Nickelony.Lsp.Provider.DiagnosticMappingPolicy? right) -> bool
-static Nickelony.Lsp.Provider.HostIdentity.operator !=(Nickelony.Lsp.Provider.HostIdentity? left, Nickelony.Lsp.Provider.HostIdentity? right) -> bool
-static Nickelony.Lsp.Provider.HostIdentity.operator ==(Nickelony.Lsp.Provider.HostIdentity? left, Nickelony.Lsp.Provider.HostIdentity? right) -> bool
+static Nickelony.Lsp.Provider.HostApplication.operator !=(Nickelony.Lsp.Provider.HostApplication? left, Nickelony.Lsp.Provider.HostApplication? right) -> bool
+static Nickelony.Lsp.Provider.HostApplication.operator ==(Nickelony.Lsp.Provider.HostApplication? left, Nickelony.Lsp.Provider.HostApplication? right) -> bool
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesBuilder.Build(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions! options, bool applyResourceOperations = false) -> System.Text.Json.Nodes.JsonObject!
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.Default.get -> Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions!
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.operator !=(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? left, Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? right) -> bool

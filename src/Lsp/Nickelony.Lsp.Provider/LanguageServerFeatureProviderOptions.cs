@@ -313,7 +313,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	public string? Locale { get; init; }
 
 	/// <summary>The name and version of the host application, which the server may log; defaults to none.</summary>
-	public HostIdentity? ClientInfo { get; init; }
+	public HostApplication? HostApplication { get; init; }
 
 	/// <summary>The trace level the language server starts with; defaults to <see cref="ServerTraceMode.Off"/>.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="ServerTraceMode"/>.</exception>

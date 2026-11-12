@@ -20,7 +20,7 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreSame(HangReportOptions.Default, options.HangReport);
 		Assert.AreEqual(ServerTraceMode.Off, options.Trace);
 		Assert.IsNull(options.Locale);
-		Assert.IsNull(options.ClientInfo);
+		Assert.IsNull(options.HostApplication);
 	}
 
 	[TestMethod]

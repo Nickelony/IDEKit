@@ -862,7 +862,7 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: CodeLensProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("CodeKit.LanguageFeatures.Wpf: LensActivatedEventArgs", "scenario: A host that wires the lens generator by hand reads the pressed lens from the LensActivated event (EditorLanguageFeaturesGuide)."),
 		("CodeKit.LanguageFeatures.Avalonia: LensActivatedEventArgs", "scenario: A host that wires the lens generator by hand reads the pressed lens from the LensActivated event (EditorLanguageFeaturesGuide)."),
-		("Lsp.Provider: HostIdentity", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),
+		("Lsp.Provider: HostApplication", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),
 		("Lsp.Provider: ProtocolPositionConversion", "scenario: A host that holds a protocol position converts it to and from the text model (TextGuide)."),
 		("Lsp.Provider: ProtocolRangeConversion", "scenario: A host that holds a protocol range converts it to and from the text model (TextGuide)."),
 		("Lsp.Provider: ProtocolEditConversion", "scenario: A host that holds a protocol text edit converts it to and from the editor edits (TextGuide)."),
