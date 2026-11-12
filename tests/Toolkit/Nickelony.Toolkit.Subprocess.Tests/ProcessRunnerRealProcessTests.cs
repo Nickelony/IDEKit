@@ -538,13 +538,20 @@ public sealed class ProcessRunnerRealProcessTests
 				TestRequests.Default with
 				{
 					FileName = TestCommands.ShellFileName,
-					RawArguments = TestCommands.StartDetachedGrandchildAndExit(s_descendantWorkDelay, startedMarkerPath, finishedMarkerPath),
+					RawArguments = TestCommands.StartDetachedGrandchildAndExitOnceItHasStarted(s_descendantWorkDelay, startedMarkerPath, finishedMarkerPath),
 				},
 
 				TestContext.CancellationToken
 			);
 
 			Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
+
+			// The parent exits only once the descendant recorded its start, so an absence of the completion cannot come from a descendant that never ran.
+			await TestPolling.UntilAsync(
+				() => File.Exists(startedMarkerPath),
+				s_descendantStartDeadline,
+				"The descendant did not start, so the absence of its completion proves nothing."
+			);
 
 			bool survived = await TestPolling.ForConditionAsync(() => File.Exists(finishedMarkerPath), s_descendantWorkDelay + s_descendantStartDeadline);
 
