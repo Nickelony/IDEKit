@@ -66,12 +66,12 @@ public static class LuaLanguageServerProfileFactory
 			LanguageDisplayName = "Lua",
 			ServerDisplayName = "Lua language server",
 			WatchSpecifications = WorkspaceConventions.WatchSpecifications,
+			ConfigurationFileNames = WorkspaceConventions.ConfigurationFileNames,
 			DiagnosticMappingPolicy = s_diagnosticMappingPolicy,
 			ClientCapabilities = ClientCapabilities,
 
 			Hooks = new LanguageServerProfileHooks
 			{
-				IsConfigurationPath = WorkspaceConventions.IsConfigurationPath,
 				SettingsFactory = () => SettingsBuilder.Build(luaOptions),
 				InitializationOptionsFactory = static () => s_initializationOptions,
 				// LuaLS has no request that only answers, so the probe is the reserved one that every server must answer with an error.

@@ -21,32 +21,10 @@ public sealed class WorkspaceConventionsTests
 	}
 
 	[TestMethod]
-	public void IsConfigurationPath_MatchesOnlyTheLoadableLuarcExtensions()
+	public void ConfigurationFileNames_NameOnlyTheLoadableLuarcFiles()
 	{
-		string workspaceRoot = Path.GetTempPath();
-
-		Assert.IsTrue(WorkspaceConventions.IsConfigurationPath(Path.Combine(workspaceRoot, ".luarc.json")));
-		Assert.IsTrue(WorkspaceConventions.IsConfigurationPath(Path.Combine(workspaceRoot, ".luarc.jsonc")));
-
-		// The predicate is a superset of watcher delivery: it accepts the prefix in any directory, while
-		// the root-only watch specification is what decides which paths actually reach it.
-		Assert.IsTrue(WorkspaceConventions.IsConfigurationPath(Path.Combine(workspaceRoot, "scripts", ".luarc.json")));
-
-		Assert.IsFalse(WorkspaceConventions.IsConfigurationPath(Path.Combine(workspaceRoot, "luarc.json")));
-		Assert.IsFalse(WorkspaceConventions.IsConfigurationPath(Path.Combine(workspaceRoot, "config.luarc.json")));
-
-		// Only the two extensions LuaLS loads refresh the settings: a sidecar, an editor backup, or another format
-		// that merely shares the prefix must not trigger a workspace/didChangeConfiguration round trip.
-		Assert.IsFalse(WorkspaceConventions.IsConfigurationPath(Path.Combine(workspaceRoot, ".luarc.json.bak")));
-		Assert.IsFalse(WorkspaceConventions.IsConfigurationPath(Path.Combine(workspaceRoot, ".luarc.json~")));
-		Assert.IsFalse(WorkspaceConventions.IsConfigurationPath(Path.Combine(workspaceRoot, ".luarc.yaml")));
-
-		if (LocalPathComparisonPolicy.ForCurrentPlatform.IgnoreCase)
-		{
-			Assert.IsTrue(
-				WorkspaceConventions.IsConfigurationPath(Path.Combine(workspaceRoot, ".LUARC.JSON")),
-				"Configuration detection follows the local-path comparison policy, which is case-insensitive on this host."
-			);
-		}
+		// Only the two extensions LuaLS loads refresh the settings: a sidecar, an editor backup, or another format that merely shares
+		// the prefix is no name here, so it cannot trigger a workspace/didChangeConfiguration round trip.
+		Assert.AreSequenceEqual([".luarc.json", ".luarc.jsonc"], WorkspaceConventions.ConfigurationFileNames);
 	}
 }

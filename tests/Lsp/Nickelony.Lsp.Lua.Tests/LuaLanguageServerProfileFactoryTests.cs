@@ -30,8 +30,8 @@ public sealed class LuaLanguageServerProfileFactoryTests
 		Assert.IsNotNull(policy);
 		Assert.AreEqual("Unknown Lua diagnostic.", policy.UnknownMessage);
 
-		Assert.IsTrue(profile.Hooks.IsConfigurationPath(Path.Combine(TestPaths.Root, ".luarc.json")));
-		Assert.IsFalse(profile.Hooks.IsConfigurationPath(Path.Combine(TestPaths.Root, "main.lua")));
+		Assert.AreSequenceEqual([".luarc.json", ".luarc.jsonc"], profile.ConfigurationFileNames);
+		Assert.IsFalse(profile.Hooks.IsConfigurationPath(Path.Combine(TestPaths.Root, ".luarc.json")), "The names decide, so the code hook stays unset.");
 	}
 
 	[TestMethod]

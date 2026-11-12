@@ -1,6 +1,6 @@
 namespace Nickelony.Lsp.Lua;
 
-/// <summary>Describes the workspace file patterns and configuration paths the Lua profile mirrors to the language server.</summary>
+/// <summary>Describes the workspace file patterns and configuration file names the Lua profile mirrors to the language server.</summary>
 internal static class WorkspaceConventions
 {
 	internal const string ConfigurationFilePrefix = ".luarc.";
@@ -23,24 +23,11 @@ internal static class WorkspaceConventions
 		new FileWatchSpecification(ConfigurationFilePattern, IncludeSubdirectories: false),
 	];
 
-	/// <summary>Determines whether a normalized workspace path should refresh the language-server settings.</summary>
-	/// <param name="normalizedPath">The normalized path of the changed file.</param>
-	/// <returns><see langword="true"/> when the path is a LuaLS configuration file.</returns>
+	/// <summary>The file names whose change refreshes the language-server settings.</summary>
 	/// <remarks>
-	/// The comparison uses the <see cref="LocalPathComparisonPolicy"/> of the current platform, whatever document identity the host
-	/// sets on the provider options. Only the <c>.json</c> and <c>.jsonc</c> extensions are accepted, so a sidecar such as <c>.luarc.json.bak</c>
-	/// or an editor backup like <c>.luarc.json~</c> does not trigger a settings refresh.
+	/// Only the <c>.json</c> and <c>.jsonc</c> extensions are named, so a sidecar such as <c>.luarc.json.bak</c> or an editor backup
+	/// like <c>.luarc.json~</c> does not trigger a settings refresh. The provider compares a name under the file case rule of its document identity
+	/// and accepts it in any directory, while the root-only watch specification decides which paths reach it.
 	/// </remarks>
-	internal static bool IsConfigurationPath(string normalizedPath)
-	{
-		string fileName = Path.GetFileName(normalizedPath);
-
-		if (!fileName.StartsWith(ConfigurationFilePrefix, LocalPathComparisonPolicy.ForCurrentPlatform.Comparison))
-			return false;
-
-		string extension = Path.GetExtension(fileName);
-
-		return extension.Equals(".json", LocalPathComparisonPolicy.ForCurrentPlatform.Comparison)
-			|| extension.Equals(".jsonc", LocalPathComparisonPolicy.ForCurrentPlatform.Comparison);
-	}
+	internal static IReadOnlyList<string> ConfigurationFileNames { get; } = [ConfigurationFilePrefix + "json", ConfigurationFilePrefix + "jsonc"];
 }
