@@ -551,8 +551,9 @@ public sealed class ChangeReviewSessionTests
 
 		Assert.AreEqual(ChangeReviewOutcome.Rebased, result.Outcome);
 		Assert.AreEqual(typed, host.ContentOf(host.First));
-		Assert.AreEqual(FirstText, session.Documents[0].BeforeText, "The earlier text stays the baseline of the hunks.");
+		Assert.AreEqual(FirstText + "typed\n", session.Documents[0].BeforeText, "The earlier text takes the typed line, so no hunk reverts it.");
 		Assert.AreEqual(typed, session.Documents[0].AfterText);
+		Assert.HasCount(2, session.Documents[0].Diff.Hunks);
 		Assert.AreEqual(0, view.ReplaceCount);
 	}
 
@@ -580,6 +581,126 @@ public sealed class ChangeReviewSessionTests
 
 		Assert.AreEqual(ChangeReviewOutcome.UnknownHunk, (await session.AcceptHunkAsync(uri, first, TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual(1, raised);
+	}
+
+	[TestMethod]
+	public async Task AcceptAllAsync_AfterTypingOnALineTheProposalLeavesAlone_KeepsTheTypedLine()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "view");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
+
+		view.Type("one\ntwo\nthree\nfour\nMY LINE\nfive\nsix\nseven\neight\n");
+
+		Assert.AreEqual(ChangeReviewOutcome.Rebased, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+		Assert.HasCount(2, session.Documents[0].Diff.Hunks, "The typed line is no hunk of the proposal.");
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptAllAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("ONE\ntwo\nthree\nfour\nMY LINE\nfive\nsix\nseven\nEIGHT\n", host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public async Task AcceptHunkAsync_AfterTypingOnALineTheProposalLeavesAlone_AppliesTheHunkToTheTypedText()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "view");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
+
+		view.Type("typed\n" + FirstText);
+
+		Assert.AreEqual(ChangeReviewOutcome.Rebased, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+
+		DocumentUri uri = TestDocumentUris.Of(host.First);
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptHunkAsync(uri, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("typed\nONE\ntwo\nthree\nfour\nfive\nsix\nseven\neight\n", host.ContentOf(host.First));
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RejectAllAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("typed\nONE\ntwo\nthree\nfour\nfive\nsix\nseven\neight\n", host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public async Task AcceptAllAsync_AfterTypingOverALineTheProposalChanges_KeepsTheTypedLineAndAddsTheProposedOneAfterIt()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "view");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
+
+		view.Type("one\ntwo\nthree\nfour\nfive\nsix\nseven\neight typed\n");
+
+		Assert.AreEqual(ChangeReviewOutcome.Rebased, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+
+		ChangeReviewDocument document = session.Documents[0];
+
+		Assert.HasCount(2, document.Diff.Hunks);
+
+		foreach (DiffHunk hunk in document.Diff.Hunks)
+		{
+			for (int index = hunk.Original.Start; index < hunk.Original.End; index++)
+				Assert.AreNotEqual("eight typed\n", document.Diff.OriginalLines[index], "A hunk never removes a line the person typed.");
+		}
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptAllAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\nsix\nseven\neight typed\nEIGHT\n", host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public async Task AcceptAllAsync_AfterUndoingAnAcceptance_OffersTheHunkAgain()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "view");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
+
+		DocumentUri uri = TestDocumentUris.Of(host.First);
+
+		Assert.IsTrue((await session.AcceptHunkAsync(uri, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Succeeded);
+
+		view.Type(FirstText);
+
+		Assert.AreEqual(ChangeReviewOutcome.Rebased, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+		Assert.HasCount(2, session.Documents[0].Diff.Hunks, "The undone hunk is pending again.");
+
+		Assert.IsTrue((await session.AcceptAllAsync(TestContext.CancellationToken)).Succeeded);
+		Assert.AreEqual(FirstProposal, host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public async Task RejectAllAsync_OnAnAppliedChange_AfterTypingOnALineTheChangeLeavesAlone_KeepsTheTypedLine()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "view");
+		await host.ApplyAsync(host.First, FirstProposal);
+
+		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
+
+		view.Type("ONE\ntwo\nthree\nfour\nMY LINE\nfive\nsix\nseven\nEIGHT\n");
+
+		Assert.AreEqual(ChangeReviewOutcome.Rebased, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+		Assert.HasCount(2, session.Documents[0].Diff.Hunks, "The typed line is no hunk of the change.");
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RejectAllAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("one\ntwo\nthree\nfour\nMY LINE\nfive\nsix\nseven\neight\n", host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public async Task RejectAllAsync_OnAnAppliedChange_AfterTypingOverALineTheChangeTouched_KeepsTheTypedLineAndRestoresTheEarlierOneAfterIt()
+	{
+		await using var host = new ReviewHost();
+		TextView view = await host.AttachAsync(host.First, "view");
+		await host.ApplyAsync(host.First, FirstProposal);
+
+		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
+
+		view.Type("ONE\ntwo\nthree\nfour\nfive\nsix\nseven\nEIGHT typed\n");
+
+		Assert.AreEqual(ChangeReviewOutcome.Rebased, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RejectAllAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("one\ntwo\nthree\nfour\nfive\nsix\nseven\nEIGHT typed\neight\n", host.ContentOf(host.First));
 	}
 
 	[TestMethod]

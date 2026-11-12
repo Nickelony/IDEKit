@@ -178,7 +178,7 @@ public sealed class InlineReviewPresenterTests
 		TestHost.PumpDispatcher(host.Editor.Dispatcher, DispatcherPriority.Background);
 
 		Assert.HasCount(2, host.Highlights.Highlights.LineSpans);
-		Assert.AreEqual(Before, host.Session.Documents[0].BeforeText);
+		Assert.AreEqual(Before + "typed\n", host.Session.Documents[0].BeforeText, "The typed line is on both sides, so no hunk reverts it.");
 		Assert.AreEqual(After + "typed\n", host.Session.Documents[0].AfterText);
 	}
 

@@ -748,7 +748,12 @@ await review.RejectAllAsync();                                             // th
   the text of the store with the text the review addressed. When they differ, because the person typed or undid a
   decision, the review takes the new text as its current and original text, the action does nothing and reports
   `Rebased`, and the person decides on the new hunks. `ReviewedDocumentChanged` tells a host to call `RefreshAsync`.
-  An applied change keeps its text before the change as the earlier side, so typed lines show as part of the change.
+- **Typing carries into the other side of the change.** The review merges the typed text into the proposal, or into
+  the text before an applied change, with `ThreeWayMerger` of `Nickelony.Toolkit.TextDiff`, against the text it last
+  diffed. A hunk therefore never removes a line the person typed, and Accept all and Reject all keep it. Where the
+  typing and the change touch the same lines, the document keeps the typed lines and the hunk adds the lines of the
+  other side after them, so the person decides about the second version. A proposal that deletes lines the person
+  edited loses that hunk.
 - **`RestoreAsync` takes the decisions that changed the documents back.** It gives each document the text it held
   when the review started or last diffed it again, in one replacement, so those hunks are pending again and the
   other decisions stay. A document that changed after the last action keeps its text and the call reports `Rebased`.

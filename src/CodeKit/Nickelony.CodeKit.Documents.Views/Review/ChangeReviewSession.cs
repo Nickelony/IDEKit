@@ -15,10 +15,12 @@ namespace Nickelony.CodeKit.Documents.Views.Review;
 /// with the earlier lines of that hunk in one undo step.
 /// </para>
 /// <para>
-/// Every action first has the views publish their edits and compares the store's text with the text
-/// the review last saw. A document that changed since then, because the person typed or undid a decision, is diffed again and the action
-/// does nothing and reports <see cref="ChangeReviewOutcome.Rebased"/>, so a hunk never lands on text it was not computed for. The actions run
-/// one at a time, and they are safe to call from any thread.
+/// Every action first has the views
+/// publish their edits and compares the store's text with the text the review last saw. A document that changed since then, because the person typed
+/// or undid a decision, is diffed again and the action does nothing and reports <see cref="ChangeReviewOutcome.Rebased"/>, so a hunk never lands
+/// on text it was not computed for. The typed text carries into the other side of the change, so a hunk never removes a line the person typed;
+/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reviewing-a-change">document views guide</see> says
+/// what a hunk shows where the typing and the change touch the same lines. The actions run one at a time, and they are safe to call from any thread.
 /// </para>
 /// </remarks>
 public sealed class ChangeReviewSession : IDisposable

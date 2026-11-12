@@ -54,6 +54,10 @@ internal sealed class ReviewedState
 		string.Equals(text, Current, StringComparison.Ordinal) || string.Equals(text, Writing, StringComparison.Ordinal);
 
 	// Takes the snapshot the store holds, and diffs again when its text is not the current text. Returns whether it did.
+	//
+	// The other side is the proposal or the text before an applied change, and it does not contain what the person typed. It takes the typed text in
+	// through a three-way merge against the text the review last diffed, so a hunk never removes the person's lines. A region that the typing and the
+	// other side both changed keeps the typed lines and then the lines of the other side, so the person decides about the second version.
 	internal bool Observe(DocumentSnapshot snapshot)
 	{
 		Snapshot = snapshot;
@@ -63,6 +67,7 @@ internal sealed class ReviewedState
 		if (string.Equals(text, Current, StringComparison.Ordinal))
 			return false;
 
+		Other = ThreeWayMerger.Merge(baseText: Original, ourText: text, theirText: Other).DecideAll(MergeDecision.Both).GetText();
 		Original = text;
 		Current = text;
 		Diff = Compare();
