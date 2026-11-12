@@ -145,8 +145,8 @@ var titles = new Dictionary<DocumentUri, string>(identity.Comparer) { [unsaved] 
 - **Any other scheme is opaque.** The scheme is lowercased and the percent-escapes are uppercased, and the
   rest of the text, its case included, is the identity. `LocalPath` is `null` for it, so code that opens,
   watches or reads a document as a file branches on `IsFile` and leaves the document alone otherwise. A Windows
-  path such as `C:\a.cs` or `C:/a.cs` is no URI, because a one-letter scheme before a separator is a drive, and
-  `TryParse` also rejects a backslash.
+  path such as `C:\a.cs`, `C:/a.cs` or the drive-relative `C:a.cs` is no URI, because a one-letter scheme is a
+  drive whether a separator follows it or not, and `TryParse` also rejects a backslash.
 - **`Untitled` names a document that has no file.** It escapes what a URI reserves, so `Untitled("My file")`
   is `untitled:My%20file`.
 - **`DocumentUri` has no equality of its own.** Whether two spellings are one document depends on the policy,

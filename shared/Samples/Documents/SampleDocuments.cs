@@ -110,6 +110,20 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>The local path of a store document, or the text of its URI for a document without a file.</summary>
 	internal static string PathOf(DocumentUri documentUri) => documentUri.LocalPath ?? documentUri.ToString();
 
+	/// <summary>
+	/// The identity of the document in the store when the sample can show it: the path of a file, or the text of an untitled URI. A URI of any other
+	/// scheme names nothing the sample owns, and its text is never a path, so the result is <see langword="null"/>.
+	/// </summary>
+	internal static string? DocumentIdOf(DocumentUri documentUri)
+	{
+		if (documentUri.LocalPath is { } path)
+			return path;
+
+		string text = documentUri.ToString();
+
+		return IsUntitled(text) ? text : null;
+	}
+
 	/// <summary>Whether the identity of a document is the URI of an untitled document and not the path of a file.</summary>
 	internal static bool IsUntitled(string documentId) => documentId.StartsWith(UntitledPrefix, StringComparison.Ordinal);
 

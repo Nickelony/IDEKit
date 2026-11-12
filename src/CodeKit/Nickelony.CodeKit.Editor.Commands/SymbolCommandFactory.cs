@@ -102,7 +102,7 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 		if (merged.Entries.Count == 0 && await WaitForLoadingAsync(providers, cancellationToken).ConfigureAwait(true))
 			merged = await merger.MergeAsync(request, cancellationToken).ConfigureAwait(true);
 
-		List<WorkspaceSymbolEntry> inside = [.. merged.Entries.Where(entry => paths.IsInsideRoots(entry.Symbol.Location.DocumentUri))];
+		List<WorkspaceSymbolEntry> inside = [.. merged.Entries.Where(entry => paths.IsReachable(entry.Symbol.Location.DocumentUri))];
 
 		if (inside.Count == 0 && merged.Faults.Count > 0)
 			throw new CommandUnavailableException($"The language server failed to search: {merged.Faults[0].Message}", merged.Faults[0]);

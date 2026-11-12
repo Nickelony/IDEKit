@@ -191,6 +191,7 @@ public sealed class LanguageServerProfileTests
 	[DataRow("un titled")]
 	[DataRow("1scheme")]
 	[DataRow("a:b")]
+	[DataRow("c", DisplayName = "A one-letter scheme is the drive of a Windows path")]
 	public void DocumentSchemes_RejectAnEmptyListAndAnEntryThatIsNoScheme(string entry)
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => CreateProfile() with { DocumentSchemes = [] });

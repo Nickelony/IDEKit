@@ -809,8 +809,11 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
   position outside the document is an `InvalidArguments` error that names the bounds, because a miscounted
   line would otherwise act on the wrong text.
 - **A path outside the workspace folders is refused** before the host sees it, and a relative path starts at
-  the first folder. A document that is no file, such as an untitled one, is the host's to accept in
-  `OpenDocumentAsync`.
+  the first folder. A path is a local path, a `file` URI, or a URI of a scheme that `DocumentSchemes` lists
+  (`untitled` by default), and any other scheme is refused, so no text reaches a hook as a document that the
+  folders did not test. A text of one letter and a colon is a drive and so a local path: `C:..` is resolved
+  against the first folder and tested like `src/a.cs`. A document of a listed scheme is no file, so the folders
+  cannot bound it, and the host accepts it in `OpenDocumentAsync`.
 - **The handlers touch the editors**, so the runner needs a dispatcher of the thread that owns them.
 - **A command exists only when the host gives its hook**, so a host offers what its editor can answer. A hook that
   needs the text of a document throws from `CreateCommands` when `ReadTextAsync` is missing: the symbol provider and

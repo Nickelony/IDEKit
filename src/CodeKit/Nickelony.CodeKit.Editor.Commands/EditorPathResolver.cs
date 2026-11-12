@@ -9,11 +9,14 @@ internal sealed class EditorPathResolver
 {
 	private readonly EditorContextService _context;
 	private readonly IReadOnlyList<string>? _roots;
+	private readonly IReadOnlyList<string> _schemes;
 
 	/// <exception cref="ArgumentException">A workspace root is blank, relative or a duplicate.</exception>
 	internal EditorPathResolver(EditorContextService context, EditorCommandOptions options)
 	{
 		_context = context;
+		_schemes = options.DocumentSchemes;
+
 		DocumentComparer = new DocumentIdentityPolicy { FileDefault = Comparison }.Comparer;
 
 		_roots = options.WorkspaceRoots is { } roots
@@ -31,8 +34,8 @@ internal sealed class EditorPathResolver
 
 	/// <summary>Resolves a path argument, where no path means the active document.</summary>
 	/// <remarks>
-	/// A path is a URI or a local path, and a relative path starts at the first workspace folder, because the working folder of the process means
-	/// nothing to a caller.
+	/// A path is a <c>file</c> URI, a URI of a scheme the options list, or a local path, and a relative path starts at the first workspace folder,
+	/// because the working folder of the process means nothing to a caller. A text of one letter and a colon is a drive, so it is a local path.
 	/// </remarks>
 	internal DocumentUri ResolveUri(string? path)
 	{
@@ -50,18 +53,26 @@ internal sealed class EditorPathResolver
 
 		DocumentUri uri = DocumentUri.TryParse(path, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? parsed) ? parsed : FromPath(path);
 
-		if (!IsInsideRoots(uri))
+		if (!uri.IsFile && !IsServedScheme(uri))
+		{
+			string served = string.Join(", ", _schemes.Prepend("file"));
+			throw new CommandInvalidArgumentsException($"The scheme '{uri.Scheme}' is not served. Pass a local path or a URI with the scheme {served}.");
+		}
+
+		if (!IsReachable(uri))
 			throw new CommandInvalidArgumentsException($"{uri.LocalPath} is outside the workspace folders. Pass a path inside {string.Join(", ", _roots ?? [])}.");
 
 		return uri;
 	}
 
 	/// <summary>
-	/// Tells whether a document may be reached: any document when no folders bound the commands, a document that is no file, or a file
-	/// inside a folder.
+	/// Tells whether a document may be reached: a file inside a folder, or any file when no folders bound the commands, and a document
+	/// that is no file when its scheme is one the options list.
 	/// </summary>
-	internal bool IsInsideRoots(DocumentUri uri) =>
-		_roots is null || !uri.IsFile || _roots.Any(root => LocalPath.IsDirectoryOrDescendant(uri.LocalPath, root, Comparison));
+	internal bool IsReachable(DocumentUri uri) =>
+		uri.IsFile ? _roots is null || _roots.Any(root => LocalPath.IsDirectoryOrDescendant(uri.LocalPath, root, Comparison)) : IsServedScheme(uri);
+
+	private bool IsServedScheme(DocumentUri uri) => _schemes.Contains(uri.Scheme, StringComparer.Ordinal);
 
 	private DocumentUri FromPath(string path)
 	{

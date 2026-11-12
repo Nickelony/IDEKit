@@ -164,6 +164,10 @@ public sealed class DocumentUriTests
 	[DataRow("file:")]
 	[DataRow(@"C:\Work\a.cs", DisplayName = "A Windows path is no URI with the scheme c")]
 	[DataRow("c:/Work/a.cs", DisplayName = "A drive path with slashes is no URI with the scheme c")]
+	[DataRow("c:a.cs", DisplayName = "A drive-relative path is no URI with the scheme c")]
+	[DataRow("c:../../../Windows/win.ini", DisplayName = "A drive-relative path that climbs is no URI with the scheme c")]
+	[DataRow("Z:..", DisplayName = "A drive-relative parent is no URI with the scheme z")]
+	[DataRow("x:y", DisplayName = "Any one-letter scheme is a drive")]
 	[DataRow(@"\\server\share\a.cs")]
 	[DataRow(@"git:/repo\A.cs", DisplayName = "A backslash is no URI character")]
 	public void TryParse_TextThatIsNoDocumentUri_ReturnsFalse(string? text)

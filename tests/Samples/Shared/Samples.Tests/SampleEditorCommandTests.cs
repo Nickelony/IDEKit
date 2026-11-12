@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -172,6 +173,52 @@ public sealed class SampleEditorCommandTests
 				Assert.AreEqual(CommandRunOutcome.Unavailable, missing.Outcome);
 			}
 		);
+	}
+
+	[TestMethod]
+	public async Task OpenDocument_ADriveRelativeTextOrAForeignScheme_ShowsNoTabAndReadsNoFile()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				int tabs = workbench.Tabs.Panes.Count;
+				string[] paths = ["c:../../../../../../../../../../Windows/win.ini", "c:foo.txt", "https://example.com/a.txt", "git:/repo/a.txt"];
+
+				foreach (string path in paths)
+				{
+					CommandRunResult opened = await RunAsync(workbench, "editor.openDocument", Json(new { path }));
+					CommandRunResult read = await RunAsync(workbench, "editor.getDiagnostics", Json(new { path }));
+
+					Assert.AreNotEqual(CommandRunOutcome.Completed, opened.Outcome, path);
+					Assert.AreNotEqual(CommandRunOutcome.Completed, read.Outcome, path);
+				}
+
+				Assert.AreEqual(tabs, workbench.Tabs.Panes.Count);
+			}
+		);
+	}
+
+	[TestMethod]
+	[DataRow("git:/repo/a.txt")]
+	[DataRow("https://example.com/a.txt")]
+	[DataRow("c:..\\a.txt")]
+	public void DocumentIdOf_AUriThatIsNeitherAFileNorUntitled_NamesNoDocument(string text)
+	{
+		Assert.IsFalse(DocumentUri.TryParse(text, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? uri) && SampleDocuments.DocumentIdOf(uri) is not null);
+	}
+
+	[TestMethod]
+	public void DocumentIdOf_AFileAndAnUntitledDocument_NameTheirStoreIdentity()
+	{
+		DocumentUri file = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "a.txt"));
+		DocumentUri untitled = DocumentUri.Untitled("Untitled-1");
+
+		Assert.AreEqual(file.LocalPath, SampleDocuments.DocumentIdOf(file));
+		Assert.AreEqual("untitled:Untitled-1", SampleDocuments.DocumentIdOf(untitled));
 	}
 
 	[TestMethod]

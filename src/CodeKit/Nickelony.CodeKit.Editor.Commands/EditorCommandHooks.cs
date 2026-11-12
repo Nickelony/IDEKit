@@ -8,8 +8,8 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <summary>The host callbacks that the editor commands call to reach a document, to read what the host knows of it and to show a change.</summary>
 /// <remarks>
 /// Only <see cref="OpenDocumentAsync"/> is required. Each other hook adds the command that needs it, and the factory leaves the command
-/// out when the host gives none, so a host offers what its editor can answer. Every hook runs on the thread of the editors, and only for a document
-/// inside the workspace roots of the options.
+/// out when the host gives none, so a host offers what its editor can answer. Every hook runs on the thread of the editors, and only for a file
+/// inside the workspace roots of the options or a document of a scheme that <see cref="EditorCommandOptions.DocumentSchemes"/> lists.
 /// </remarks>
 public sealed class EditorCommandHooks
 {

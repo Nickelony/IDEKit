@@ -55,6 +55,8 @@ Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.RunEditorCommandAsync.get -
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.RunEditorCommandAsync.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandOptions
 Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Commands.EditorCommandOptions!
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.DocumentSchemes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.DocumentSchemes.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.EditorCommandOptions() -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.Equals(Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? other) -> bool
 Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.WorkspaceRoots.get -> System.Collections.Generic.IReadOnlyList<string!>?

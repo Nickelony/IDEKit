@@ -105,7 +105,9 @@ internal sealed class SampleEditorContext : IDisposable
 
 	private async Task<IEditorNavigationTarget?> OpenDocumentAsync(DocumentUri uri, CancellationToken cancellationToken)
 	{
-		string path = SampleDocuments.PathOf(uri);
+		// The text of a URI that is neither a file nor an untitled document is no path, so it is never handed to the file system.
+		if (SampleDocuments.DocumentIdOf(uri) is not { } path)
+			return null;
 
 		// A path that names no file would open as a new empty document, which an agent that mistyped a name does not mean.
 		if (!SampleDocuments.IsUntitled(path) && !File.Exists(path))
@@ -254,7 +256,8 @@ internal sealed class SampleEditorContext : IDisposable
 	// text that the store holds. A file that no tab shows is read from disk.
 	private async Task<string?> ReadTextAsync(DocumentUri uri, CancellationToken cancellationToken)
 	{
-		string path = SampleDocuments.PathOf(uri);
+		if (SampleDocuments.DocumentIdOf(uri) is not { } path)
+			return null;
 
 		if (_tabs.Panes.Find(path) is not null)
 			await _documents.PublishAsync(path);
@@ -264,7 +267,8 @@ internal sealed class SampleEditorContext : IDisposable
 
 	private Task<DocumentDiagnostics?> ReadDiagnosticsAsync(DocumentUri uri, CancellationToken cancellationToken)
 	{
-		string path = SampleDocuments.PathOf(uri);
+		if (SampleDocuments.DocumentIdOf(uri) is not { } path)
+			return Task.FromResult<DocumentDiagnostics?>(null);
 
 		if (_tabs.Panes.Find(path) is { } pane)
 			return Task.FromResult<DocumentDiagnostics?>(DescribeOpen(pane));
@@ -318,5 +322,5 @@ internal sealed class SampleEditorContext : IDisposable
 	// The provider of a tab is the one its language session uses, which is the language server once it answers the language. A file that no tab shows
 	// has no session, so the outline of a file lists only after it is opened.
 	private IDocumentSymbolProvider? GetDocumentSymbolProvider(DocumentUri uri) =>
-		_tabs.Panes.Find(SampleDocuments.PathOf(uri))?.Session.Features.DocumentSymbols;
+		SampleDocuments.DocumentIdOf(uri) is { } path ? _tabs.Panes.Find(path)?.Session.Features.DocumentSymbols : null;
 }

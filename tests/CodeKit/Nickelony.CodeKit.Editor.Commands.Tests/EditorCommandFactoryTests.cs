@@ -325,6 +325,85 @@ public sealed class EditorCommandFactoryTests
 	}
 
 	[TestMethod]
+	[DataRow("c:../../../../../../../../../../Windows/win.ini")]
+	[DataRow("c:foo.lua")]
+	[DataRow("Z:..")]
+	public async Task ADriveRelativePath_IsALocalPathAndNeverReachesTheHostAsAUri(string path)
+	{
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
+
+		CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path })}");
+
+		foreach (DocumentUri opened in host.Opened)
+		{
+			Assert.IsTrue(opened.IsFile, $"{opened} reached the hook as a {opened.Scheme} URI");
+			Assert.IsTrue(opened.LocalPath.StartsWith(TestPaths.Root, StringComparison.OrdinalIgnoreCase), $"{opened} lies outside the workspace folders");
+		}
+
+		if (OperatingSystem.IsWindows())
+		{
+			Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome, result.Message);
+			StringAssert.Contains(result.Message, "outside the workspace folders");
+			Assert.IsEmpty(host.Opened);
+		}
+	}
+
+	[TestMethod]
+	[DataRow("https://example.com/a.lua")]
+	[DataRow("git:/repo/a.lua")]
+	[DataRow("untitled-x:name")]
+	public async Task AUriOfASchemeTheOptionsDoNotList_IsRefusedBeforeTheHostSeesIt(string path)
+	{
+		using var host = new EditorCommandTestHost();
+
+		CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path })}");
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
+
+		StringAssert.Contains(result.Message, "is not served");
+		StringAssert.Contains(result.Message, "file, untitled");
+
+		Assert.IsEmpty(host.Opened);
+	}
+
+	[TestMethod]
+	public async Task AUriOfAListedScheme_GoesToTheHost()
+	{
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { DocumentSchemes = ["Git"] });
+
+		host.AddEditor(TestDocumentUris.Of("git:/repo/a.lua"), 5);
+
+		EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = "git:/repo/a.lua" })}"));
+
+		Assert.AreEqual("git", host.Opened.Single().Scheme);
+
+		CommandRunResult untitled = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = TestDocumentUris.NonFile.ToString() })}");
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, untitled.Outcome, "a host that lists only git serves no untitled document");
+	}
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow(" ")]
+	[DataRow("c", DisplayName = "A one-letter scheme is the drive of a Windows path")]
+	[DataRow("1scheme")]
+	[DataRow("a:b")]
+	public void DocumentSchemes_AnEntryThatIsNoScheme_Throws(string entry)
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => new EditorCommandOptions { DocumentSchemes = ["git", entry] });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorCommandOptions { DocumentSchemes = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorCommandOptions { DocumentSchemes = [null!] });
+	}
+
+	[TestMethod]
+	public void DocumentSchemes_AreLowercasedAndDeduplicated_AndDefaultToUntitled()
+	{
+		Assert.AreSequenceEqual(["untitled"], [.. EditorCommandOptions.Default.DocumentSchemes]);
+		Assert.AreSequenceEqual(["git", "jar"], [.. new EditorCommandOptions { DocumentSchemes = ["GIT", "git", "Jar"] }.DocumentSchemes]);
+		Assert.IsEmpty(new EditorCommandOptions { DocumentSchemes = [] }.DocumentSchemes);
+	}
+
+	[TestMethod]
 	public async Task RunCommand_RunsTheIdThroughTheHostAndRefusesAnUnknownOne()
 	{
 		using var host = new EditorCommandTestHost(withRunCommand: true);

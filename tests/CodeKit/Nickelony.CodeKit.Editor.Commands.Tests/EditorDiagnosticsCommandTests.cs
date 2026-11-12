@@ -259,4 +259,22 @@ public sealed class EditorDiagnosticsCommandTests
 		Assert.AreEqual(1, answer.GetProperty("totalFiles").GetInt32());
 		Assert.AreEqual(s_closedPath, answer.GetProperty("files")[0].GetProperty("path").GetString());
 	}
+
+	[TestMethod]
+	public async Task GetWorkspaceDiagnostics_LeavesOutADocumentOfASchemeTheOptionsDoNotList()
+	{
+		DocumentDiagnostics[] all =
+		[
+			new(DocumentUri: s_closed, IsOpen: false, Version: null, Diagnostics: [Problem(0, 0, 1)]),
+			new(DocumentUri: TestDocumentUris.Of("git:/repo/a.lua"), IsOpen: false, Version: null, Diagnostics: [Problem(0, 0, 1)]),
+			new(DocumentUri: TestDocumentUris.NonFile, IsOpen: true, Version: null, Diagnostics: [Problem(0, 0, 1)]),
+		];
+
+		using var host = new EditorCommandTestHost(readWorkspaceDiagnostics: _ => Task.FromResult<IReadOnlyList<DocumentDiagnostics>>(all));
+
+		JsonElement answer = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getWorkspaceDiagnostics"));
+
+		Assert.AreEqual(2, answer.GetProperty("totalFiles").GetInt32());
+		Assert.IsFalse(answer.GetProperty("files").EnumerateArray().Any(file => file.GetProperty("path").GetString()!.StartsWith("git:", StringComparison.Ordinal)));
+	}
 }

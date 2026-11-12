@@ -64,8 +64,9 @@ public sealed class DocumentUri
 	/// A <c>file</c> URI is read through <see cref="FileUriConversion.TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>, so the same text
 	/// is rejected here: a remote authority under <see cref="FileUriAuthorityPolicy.LocalOnly"/>, a stream name, or a device on Windows.
 	/// Any other URI needs a scheme of letters, digits, plus signs, hyphens and dots that opens with a letter, followed by a colon and a non-empty
-	/// remainder without a space, a backslash or a control character. A single-letter scheme followed by a slash or a backslash is the drive
-	/// of a Windows path and no URI. The authority has no effect on a scheme other than <c>file</c>. Leading whitespace makes the text no URI.
+	/// remainder without a space, a backslash or a control character. A single-letter scheme is the drive of a Windows path, whether a separator
+	/// follows it or not (<c>C:\a.cs</c>, <c>C:/a.cs</c>, <c>C:a.cs</c>), and no URI. The authority has no effect on a scheme other than <c>file</c>.
+	/// Leading whitespace makes the text no URI.
 	/// </remarks>
 	public static bool TryParse(string? text, FileUriAuthorityPolicy authority, [NotNullWhen(true)] out DocumentUri? documentUri)
 	{
@@ -76,15 +77,13 @@ public sealed class DocumentUri
 
 		int colon = text.IndexOf(':', StringComparison.Ordinal);
 
-		if (colon <= 0 || colon == text.Length - 1 || !IsSchemeText(text.AsSpan(0, colon)))
+		// A single letter is the drive of a Windows path such as C:\a.cs, C:/a.cs or the drive-relative C:..\a.cs, which no scheme of a document
+		// uses. Read as a scheme, a drive-relative path would be an opaque URI that no check against a folder can test.
+		if (colon <= 1 || colon == text.Length - 1 || !IsSchemeText(text.AsSpan(0, colon)))
 			return false;
 
 		if (text.AsSpan(0, colon).Equals(FileScheme, StringComparison.OrdinalIgnoreCase))
 			return TryParseFile(text, authority, out documentUri);
-
-		// A single letter followed by a separator is a drive of a Windows path such as C:\a.cs or C:/a.cs, which no scheme of a document uses.
-		if (colon == 1 && text[2] is '\\' or '/')
-			return false;
 
 		if (!IsOpaqueText(text.AsSpan(colon + 1)))
 			return false;
