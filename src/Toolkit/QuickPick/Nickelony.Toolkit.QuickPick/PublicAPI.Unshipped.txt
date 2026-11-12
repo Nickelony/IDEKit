@@ -141,8 +141,13 @@ Nickelony.Toolkit.QuickPick.QuickPickRow.<Clone>$() -> Nickelony.Toolkit.QuickPi
 Nickelony.Toolkit.QuickPick.QuickPickRow.Equals(Nickelony.Toolkit.QuickPick.QuickPickRow? other) -> bool
 Nickelony.Toolkit.QuickPick.QuickPickRow.IsSelectable.get -> bool
 Nickelony.Toolkit.QuickPick.QuickPickRow.Item.get -> Nickelony.Toolkit.QuickPick.QuickPickItem?
+Nickelony.Toolkit.QuickPick.QuickPickRow.Kind.get -> Nickelony.Toolkit.QuickPick.QuickPickRowKind
 Nickelony.Toolkit.QuickPick.QuickPickRow.Message.get -> string?
 Nickelony.Toolkit.QuickPick.QuickPickRow.SeparatorLabel.get -> string?
+Nickelony.Toolkit.QuickPick.QuickPickRowKind
+Nickelony.Toolkit.QuickPick.QuickPickRowKind.Item = 0 -> Nickelony.Toolkit.QuickPick.QuickPickRowKind
+Nickelony.Toolkit.QuickPick.QuickPickRowKind.Message = 2 -> Nickelony.Toolkit.QuickPick.QuickPickRowKind
+Nickelony.Toolkit.QuickPick.QuickPickRowKind.Separator = 1 -> Nickelony.Toolkit.QuickPick.QuickPickRowKind
 override Nickelony.Toolkit.QuickPick.LineColumnQuery.GetHashCode() -> int
 override Nickelony.Toolkit.QuickPick.OpenTabDescriptor.Equals(object? obj) -> bool
 override Nickelony.Toolkit.QuickPick.OpenTabDescriptor.GetHashCode() -> int

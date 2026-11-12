@@ -122,6 +122,15 @@ public sealed class QuickPickContractTests
 	}
 
 	[TestMethod]
+	public void Row_Kind_NamesWhatTheRowShows()
+	{
+		Assert.AreEqual(QuickPickRowKind.Item, QuickPickRow.ForItem(new QuickPickItem("a", "a")).Kind);
+		Assert.AreEqual(QuickPickRowKind.Item, QuickPickRow.ForItem(new QuickPickItem("a", "a") { IsEnabled = false }).Kind);
+		Assert.AreEqual(QuickPickRowKind.Separator, QuickPickRow.ForSeparator("Group").Kind);
+		Assert.AreEqual(QuickPickRowKind.Message, QuickPickRow.ForMessage("No matching results").Kind);
+	}
+
+	[TestMethod]
 	public void Row_AccessibleName_JoinsTheNonEmptyPartsOfAnItemAndReadsTheTextOfOtherRows()
 	{
 		var item = new QuickPickItem("a", "Label") { Description = "folder", TrailingText = "Ctrl+A" };

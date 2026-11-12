@@ -17,6 +17,16 @@ public sealed class EnumValueStabilityTests
 		);
 	}
 
+	[TestMethod]
+	public void QuickPickRowKindValues_AreStable()
+	{
+		AssertPinnedValues(
+			(QuickPickRowKind.Item, 0),
+			(QuickPickRowKind.Separator, 1),
+			(QuickPickRowKind.Message, 2)
+		);
+	}
+
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or a duplicated numeric value all fail
 	/// the test.

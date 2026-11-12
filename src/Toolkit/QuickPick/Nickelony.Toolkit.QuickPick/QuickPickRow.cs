@@ -21,6 +21,12 @@ public sealed record QuickPickRow
 	/// </summary>
 	public string? Message { get; }
 
+	/// <summary>What the row shows: an item, a separator or a message.</summary>
+	public QuickPickRowKind Kind =>
+		Item is not null ? QuickPickRowKind.Item
+		: Message is not null ? QuickPickRowKind.Message
+		: QuickPickRowKind.Separator;
+
 	/// <summary>The text a screen reader announces for the row.</summary>
 	/// <remarks>
 	/// An item reads its label, its description and its trailing text, separated by commas, and skips a part that is empty. A message or a separator
