@@ -424,8 +424,13 @@ binding surface and a sample.
 - [x] **7.5 (AGENT-7, AGENT-8, AGENT-10, AGENT-11)** Lua over the catalog; answers and multi-command
   descriptions; bridge events; `JsonTypeInfo` overloads. Status: `65083bd79` (AGENT-8, AGENT-10, AGENT-11),
   `b091f4c91` (AGENT-7, the `Commands.Mcp.Lua` package).
-- [ ] **7.7 (AGENT-2, AGENT-3)** The rest of the review and the editor commands: review an outside write to an
+- [x] **7.7 (AGENT-2, AGENT-3)** The rest of the review and the editor commands: review an outside write to an
   open saved document, an inline review presenter in the editor, and the remaining commands of AGENT-3.
+  Status: `2788db942` (an outside write to an open saved document reviewed against the text before,
+  `ChangeReviewSession.StartAppliedAsync`), `e08ec2c94` (`InlineReviewPresenter` in both bindings),
+  `81f2ed36e` (`editor.getDiagnostics`, `editor.getWorkspaceDiagnostics`, `editor.getDocumentSymbols`,
+  `editor.searchWorkspaceSymbols`, `editor.proposeChange`, and an MCP client test over the real bridge pipe),
+  `06f0d7475` (both samples serve them).
 - [ ] **7.6** Phase gate and Opus review.
 
 ### Phase 8 - Measure everything that waits on a measurement (D5)
