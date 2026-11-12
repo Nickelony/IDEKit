@@ -97,7 +97,7 @@ public sealed class WorkspaceStateStoreFileTests
 		WorkspaceStateStore plain = Create(temp);
 		await plain.WriteAsync("tabs.txt", "old"u8.ToArray(), Token);
 
-		var failing = new AtomicFilePrimitives { ReplaceFile = static (_, _) => throw new IOException("the replace failed") };
+		var failing = new AtomicFilePrimitives { ReplaceFile = static (_, _, _) => throw new IOException("the replace failed") };
 
 		var store = new WorkspaceStateStore(
 			normalizedRootFolderPath: plain.RootFolderPath,

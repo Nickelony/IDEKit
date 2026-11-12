@@ -226,7 +226,7 @@ public sealed class JsonDocumentStoreTests
 		byte[] before = await File.ReadAllBytesAsync(path, Token);
 
 		var crashing = new AtomicFileWriter(
-			new AtomicFilePrimitives { ReplaceFile = (_, _) => throw new UnauthorizedAccessException("The process ended before the publish.") }
+			new AtomicFilePrimitives { ReplaceFile = (_, _, _) => throw new UnauthorizedAccessException("The process ended before the publish.") }
 		);
 
 		JsonDocumentStore<FakeSettings> crashed = CreateStore(path, writer: crashing);

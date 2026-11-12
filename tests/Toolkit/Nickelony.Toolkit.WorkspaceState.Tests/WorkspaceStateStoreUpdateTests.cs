@@ -86,10 +86,10 @@ public sealed class WorkspaceStateStoreUpdateTests
 
 		var counting = new AtomicFilePrimitives
 		{
-			ReplaceFile = (staged, destination) =>
+			ReplaceFile = (staged, destination, backup) =>
 			{
 				publishes++;
-				AtomicFilePrimitives.Default.ReplaceFile(staged, destination);
+				AtomicFilePrimitives.Default.ReplaceFile(staged, destination, backup);
 			},
 
 			MoveFile = (staged, destination) =>
@@ -364,7 +364,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 		// The other process deletes the file to forget the state, after this update read it and before the replace.
 		var racing = new AtomicFilePrimitives
 		{
-			ReplaceFile = (staged, destination) =>
+			ReplaceFile = (staged, destination, backup) =>
 			{
 				if (!deleted)
 				{
@@ -374,7 +374,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 					throw new FileNotFoundException("The file was deleted.", destination);
 				}
 
-				AtomicFilePrimitives.Default.ReplaceFile(staged, destination);
+				AtomicFilePrimitives.Default.ReplaceFile(staged, destination, backup);
 			},
 		};
 

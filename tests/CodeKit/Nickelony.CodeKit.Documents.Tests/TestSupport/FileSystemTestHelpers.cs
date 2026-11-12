@@ -17,7 +17,7 @@ internal static class FileSystemTestHelpers
 
 	/// <summary>The local operations, with the given operations substituted.</summary>
 	internal static FileSystemPrimitives Primitives(
-		Action<string, string>? replace = null,
+		Action<string, string, string>? replace = null,
 		Action<string, string>? moveFile = null,
 		Action<string, string>? moveDirectory = null,
 		Action<string>? deleteFile = null

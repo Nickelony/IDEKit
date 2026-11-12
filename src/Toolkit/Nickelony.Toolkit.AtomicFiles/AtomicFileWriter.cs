@@ -6,14 +6,16 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// Replaces a local file through a staged temporary file, so a reader never sees a partial file and a failed write keeps the original.
 /// </summary>
 /// <remarks>
-/// The bytes are staged beside the destination and flushed to the physical device before the destination is touched, so after a crash or a power
-/// loss the destination holds either the old content or the complete new content. The staged file is removed on every path, except when it holds
-/// the only copy of the new content or another process keeps it open past the cleanup's retries. On a Unix-like system the staged file is created
-/// with the permission bits of the file it replaces, so the new content is never readable by more users than the old content was, and the bits
-/// are preserved on a best-effort basis: the process's umask can narrow the created file, and the writer re-applies the bits after the publish
-/// and ignores a failure. The destination's directory must exist, and the writer does not create it. A destination that is a symbolic
-/// link is written through to the file it points at, and the link stays. Nothing coordinates two writers of one destination: the last publish wins,
-/// and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened before the publish.
+/// The bytes are staged beside the destination and flushed to the physical device before the destination is touched, so after a crash
+/// or a power loss the destination holds either the old content or the complete new content. The staged file is removed on every path,
+/// except when it holds the only copy of the new content or another process keeps it open past the cleanup's retries. A Windows replace
+/// sets the old file aside beside the staged file while it runs, and the writer removes it when the write ends, or puts it back when the new content
+/// could not be moved into place. On a Unix-like system the staged file is created with the permission bits of the file it replaces, so the new
+/// content is never readable by more users than the old content was, and the bits are preserved on a best-effort basis: the process's umask
+/// can narrow the created file, and the writer re-applies the bits after the publish and ignores a failure. The destination's directory must exist,
+/// and the writer does not create it. A destination that is a symbolic link is written through to the file it points at, and the link stays.
+/// Nothing coordinates two writers of one destination: the last publish wins, and an <see cref="AtomicWriteOptions.Precondition"/> detects a change
+/// that happened before the publish.
 /// </remarks>
 public sealed class AtomicFileWriter
 {
@@ -92,7 +94,11 @@ public sealed class AtomicFileWriter
 			?? Path.GetPathRoot(publishPath)
 			?? throw new ArgumentException($"The destination path '{destinationPath}' has no directory.", nameof(destinationPath));
 
-		string stagedPath = Path.Combine(directory, $".{Guid.NewGuid():N}.tmp");
+		string name = Guid.NewGuid().ToString("N");
+		string stagedPath = Path.Combine(directory, $".{name}.tmp");
+
+		// Where a replace leaves the old file while it runs, beside the staged file so the replace never crosses a volume.
+		string backupPath = Path.Combine(directory, $".{name}.bak");
 
 		// Set once the publish started, so an error after that point is reported as a publish whose state is unknown and not as a write that
 		// published nothing.
@@ -100,6 +106,9 @@ public sealed class AtomicFileWriter
 
 		// Set when the staged file holds the only copy of the new content, so the cleanup keeps it.
 		bool keepsStagedFile = false;
+
+		// Set when the old file could not be put back and its only copy is the file at the backup path, so the cleanup keeps it.
+		bool keepsBackupFile = false;
 
 		try
 		{
@@ -124,7 +133,7 @@ public sealed class AtomicFileWriter
 			publishStarted = true;
 
 			// The publish reports false when the precondition declined a retry, and then nothing was published.
-			return await PublishAsync(stagedPath, destinationPath: publishPath, options, cancellationToken).ConfigureAwait(false)
+			return await PublishAsync(stagedPath, backupPath, destinationPath: publishPath, options, cancellationToken).ConfigureAwait(false)
 				? new AtomicWriteResult(AtomicWriteOutcome.Written)
 				: new AtomicWriteResult(AtomicWriteOutcome.Rejected);
 		}
@@ -157,7 +166,12 @@ public sealed class AtomicFileWriter
 		}
 		catch (IOException exception) when (LeftTheReplacementUnmoved(exception, publishPath, stagedPath))
 		{
-			(AtomicWriteResult result, keepsStagedFile) = await PublishUnmovedReplacementAsync(stagedPath, publishPath, exception)
+			(AtomicWriteResult result, keepsStagedFile, keepsBackupFile) = await PublishUnmovedReplacementAsync(
+					stagedPath,
+					backupPath,
+					destinationPath: publishPath,
+					replaceException: exception
+				)
 				.ConfigureAwait(false);
 
 			return result;
@@ -173,7 +187,11 @@ public sealed class AtomicFileWriter
 		finally
 		{
 			if (!keepsStagedFile)
-				await DeleteStagedFileAsync(stagedPath).ConfigureAwait(false);
+				await DeleteBestEffortAsync(stagedPath).ConfigureAwait(false);
+
+			// Only a replace sets a file aside; a move onto an absent destination has nothing to remove.
+			if (!keepsBackupFile && options.Mode != AtomicWriteMode.CreateNew)
+				await DeleteBestEffortAsync(backupPath).ConfigureAwait(false);
 		}
 	}
 
@@ -181,7 +199,13 @@ public sealed class AtomicFileWriter
 	// destination uses the matching operation. ReplaceOrCreate picks the operation from one existence probe, and a destination that was
 	// created or deleted since fails the picked operation in the way the other one cures, so the pick is made once more. That failure
 	// witnessed a change at the destination, so the precondition runs again before the second pick, as it does before a retry.
-	private async Task<bool> PublishAsync(string stagedPath, string destinationPath, AtomicWriteOptions options, CancellationToken cancellationToken)
+	private async Task<bool> PublishAsync(
+		string stagedPath,
+		string backupPath,
+		string destinationPath,
+		AtomicWriteOptions options,
+		CancellationToken cancellationToken
+	)
 	{
 		Func<CancellationToken, Task<object?>>? declines = AsDeclination(options.Precondition);
 
@@ -199,7 +223,7 @@ public sealed class AtomicFileWriter
 			UnixFileMode? preservedMode = CaptureUnixFileMode(destinationPath, replacesExisting);
 
 			Action publish = replacesExisting
-				? () => _primitives.ReplaceFile(stagedPath, destinationPath)
+				? () => _primitives.ReplaceFile(stagedPath, destinationPath, backupPath)
 				: () => MoveOntoAbsentDestination(stagedPath, destinationPath);
 
 			try
@@ -296,9 +320,9 @@ public sealed class AtomicFileWriter
 		};
 	}
 
-	// File.Replace without a backup reports ERROR_UNABLE_TO_MOVE_REPLACEMENT after it removed the replaced file, and
-	// ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 after it renamed the replaced file aside; either way the new content survives only in the staged
-	// file, and the destination path is free.
+	// A replace that reports ERROR_UNABLE_TO_MOVE_REPLACEMENT or ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 could not move the staged file onto the
+	// destination name. When the name is then free, the new content survives only in the staged file, and the replaced file waits under the
+	// backup name.
 	private bool LeftTheReplacementUnmoved(IOException exception, string destinationPath, string stagedPath)
 	{
 		return exception.HResult is FileErrorCodes.UnableToMoveReplacement or FileErrorCodes.UnableToMoveReplacement2
@@ -309,67 +333,88 @@ public sealed class AtomicFileWriter
 	// Moves the staged file that a failed File.Replace left behind onto the free destination, so the new content is not deleted with the
 	// staged file. The move does not observe the caller's token, because a cancellation here would leave the destination missing. A move that
 	// finds the destination occupied proves that another writer published a complete file, so the staged file goes with the rest of the
-	// cleanup. Any other failure is retried while the destination stays absent, because a probe cannot tell a free name from one that a
-	// replace of another writer holds absent for a moment, and the staged file is kept and reported only when the name is still free after
-	// the retries.
-	private async Task<(AtomicWriteResult Result, bool KeepsStagedFile)> PublishUnmovedReplacementAsync(
+	// cleanup. A lock, or a name that a delete holds pending, is retried while the destination stays absent, because a probe cannot tell a free
+	// name from one that a replace of another writer holds absent for a moment. A name that is still free after the retries gets the old file back
+	// from the backup path, which ends the write as Failed with the old content in place; when that fails too, the staged file stays and its path
+	// is reported.
+	private async Task<(AtomicWriteResult Result, bool KeepsStagedFile, bool KeepsBackupFile)> PublishUnmovedReplacementAsync(
 		string stagedPath,
+		string backupPath,
 		string destinationPath,
 		IOException replaceException
 	)
 	{
-		Exception moveException;
+		if (await TryMoveIntoFreeDestinationAsync(stagedPath, destinationPath).ConfigureAwait(false) is not { } moveException)
+			return (new AtomicWriteResult(AtomicWriteOutcome.Written), false, false);
 
+		var causes = new List<Exception> { replaceException, moveException };
+
+		if (IsDestinationTaken(moveException, destinationPath))
+			return (new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, new AggregateException(causes)), false, false);
+
+		bool keepsBackupFile = false;
+
+		if (_primitives.FileExists(backupPath))
+		{
+			if (await TryMoveIntoFreeDestinationAsync(backupPath, destinationPath).ConfigureAwait(false) is not { } restoreException)
+				return (new AtomicWriteResult(AtomicWriteOutcome.Failed, new AggregateException(causes)), false, false);
+
+			causes.Add(restoreException);
+
+			if (IsDestinationTaken(restoreException, destinationPath))
+				return (new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, new AggregateException(causes)), false, false);
+
+			keepsBackupFile = true;
+		}
+
+		return (
+			new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, new AggregateException(causes), StagedFilePath: stagedPath),
+			true,
+			keepsBackupFile
+		);
+	}
+
+	// Moves a file onto the destination and returns the failure that the retries did not cure, or null when the move succeeded.
+	private async Task<Exception?> TryMoveIntoFreeDestinationAsync(string sourcePath, string destinationPath)
+	{
 		try
 		{
 			await SharingViolationRetry
 				.RunAsync(
-					() => _primitives.MoveFile(stagedPath, destinationPath),
+					() => _primitives.MoveFile(sourcePath, destinationPath),
 					isTransient: exception => IsFailureOfAFreeDestination(exception, destinationPath),
 					CancellationToken.None
 				)
 				.ConfigureAwait(false);
 
-			return (new AtomicWriteResult(AtomicWriteOutcome.Written), false);
+			return null;
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			moveException = exception;
+			return exception;
 		}
-
-		bool destinationTaken = moveException is IOException io && IsAlreadyExists(io) || _primitives.FileExists(destinationPath);
-
-		return (
-			new AtomicWriteResult(
-				AtomicWriteOutcome.PublishStateUnknown,
-				new AggregateException(replaceException, moveException),
-				StagedFilePath: destinationTaken ? null : stagedPath
-			),
-
-			!destinationTaken
-		);
 	}
 
-	// A failure of the move that another attempt can cure while nothing occupies the destination: a lock, a name that a delete holds pending
-	// and that answers access denied, or a refusal of the moment. A missing staged file or directory, and an occupied destination, cannot be cured.
+	// An already-exists error proves that the destination is occupied by a complete file. Any other failure leaves the question to a probe,
+	// which runs after the retries.
+	private bool IsDestinationTaken(Exception moveException, string destinationPath) =>
+		moveException is IOException io && IsAlreadyExists(io) || _primitives.FileExists(destinationPath);
+
+	// A failure of the move that another attempt can cure while nothing occupies the destination: a lock, or a name that a delete holds pending
+	// and that answers access denied. Any other failure, an occupied destination included, is final.
 	private bool IsFailureOfAFreeDestination(Exception exception, string destinationPath)
 	{
-		if (exception is FileNotFoundException or DirectoryNotFoundException)
-			return false;
-
-		if (exception is IOException io)
-			return !IsAlreadyExists(io) && !_primitives.FileExists(destinationPath);
-
-		return exception is UnauthorizedAccessException && !_primitives.FileExists(destinationPath);
+		bool transient = exception is UnauthorizedAccessException || (exception is IOException io && SharingViolationRetry.IsSharingViolation(io));
+		return transient && !_primitives.FileExists(destinationPath);
 	}
 
-	// Removes the staged file, retrying a sharing or lock violation such as a scanner's brief hold. The cleanup does not observe the caller's
-	// token, and it is best effort: a holder that outlasts the retries leaves the file behind rather than masking the operation's result.
-	private async Task DeleteStagedFileAsync(string stagedPath)
+	// Removes a file the write created, retrying a sharing or lock violation such as a scanner's brief hold. The cleanup does not observe the
+	// caller's token, and it is best effort: a holder that outlasts the retries leaves the file behind rather than masking the operation's result.
+	private async Task DeleteBestEffortAsync(string path)
 	{
 		try
 		{
-			await SharingViolationRetry.RunAsync(() => _primitives.DeleteFile(stagedPath), CancellationToken.None).ConfigureAwait(false);
+			await SharingViolationRetry.RunAsync(() => _primitives.DeleteFile(path), CancellationToken.None).ConfigureAwait(false);
 		}
 		catch (Exception)
 		{

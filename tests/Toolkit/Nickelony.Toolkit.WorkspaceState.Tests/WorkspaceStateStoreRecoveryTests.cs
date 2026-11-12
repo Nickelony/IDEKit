@@ -68,11 +68,11 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	{
 		return new()
 		{
-			ReplaceFile = (staged, destination) =>
+			ReplaceFile = (staged, destination, backup) =>
 			{
 				if (destination != filePath)
 				{
-					AtomicFilePrimitives.Default.ReplaceFile(staged, destination);
+					AtomicFilePrimitives.Default.ReplaceFile(staged, destination, backup);
 					return;
 				}
 
@@ -284,7 +284,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 
 		var primitives = new AtomicFilePrimitives
 		{
-			ReplaceFile = (_, destination) =>
+			ReplaceFile = (_, destination, _) =>
 			{
 				File.Delete(destination);
 				throw new IOException("The replacement could not be moved.", UnableToMoveReplacement);
@@ -324,11 +324,11 @@ public sealed class WorkspaceStateStoreRecoveryTests
 
 		var primitives = new AtomicFilePrimitives
 		{
-			ReplaceFile = (staged, destination) =>
+			ReplaceFile = (staged, destination, backup) =>
 			{
 				if (removed)
 				{
-					AtomicFilePrimitives.Default.ReplaceFile(staged, destination);
+					AtomicFilePrimitives.Default.ReplaceFile(staged, destination, backup);
 					return;
 				}
 
@@ -385,7 +385,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 
 		var primitives = new AtomicFilePrimitives
 		{
-			ReplaceFile = (_, destination) =>
+			ReplaceFile = (_, destination, _) =>
 			{
 				File.Delete(destination);
 				throw new IOException("The replacement could not be moved.", UnableToMoveReplacement);

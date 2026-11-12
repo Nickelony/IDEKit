@@ -34,7 +34,7 @@ public sealed class StampedFileWriterTests
 
 		var writer = new StampedFileWriter(
 			Primitives(
-				replace: (staged, target) =>
+				replace: (staged, target, _) =>
 				{
 					stagedAtPublish = File.ReadAllBytes(staged);
 					destinationAtPublish = File.ReadAllText(target);
@@ -85,7 +85,7 @@ public sealed class StampedFileWriterTests
 		using var temp = new TemporaryDirectory();
 		(string destination, FileStamp expected) = await OriginalAsync(temp, "original", TestContext.CancellationToken);
 
-		var writer = new StampedFileWriter(Primitives(replace: (_, _) => throw new IOException("The disk is full.", GenericIOFailure)));
+		var writer = new StampedFileWriter(Primitives(replace: (_, _, _) => throw new IOException("The disk is full.", GenericIOFailure)));
 
 		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,
@@ -128,7 +128,7 @@ public sealed class StampedFileWriterTests
 
 		var writer = new StampedFileWriter(
 			Primitives(
-				replace: (_, target) =>
+				replace: (_, target, _) =>
 				{
 					File.Delete(target);
 					throw new IOException("The replacement could not be moved.", UnableToMoveReplacement);
@@ -156,7 +156,7 @@ public sealed class StampedFileWriterTests
 
 		var writer = new StampedFileWriter(
 			Primitives(
-				replace: (_, target) =>
+				replace: (_, target, _) =>
 				{
 					File.Delete(target);
 					throw new IOException("The replacement could not be moved.", UnableToMoveReplacement);
@@ -191,7 +191,7 @@ public sealed class StampedFileWriterTests
 		await File.WriteAllTextAsync(destination, "changed by someone else", TestContext.CancellationToken);
 		int publishes = 0;
 
-		var writer = new StampedFileWriter(Primitives(replace: (_, _) => publishes++));
+		var writer = new StampedFileWriter(Primitives(replace: (_, _, _) => publishes++));
 
 		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,

@@ -28,7 +28,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		int calls = 0;
 
 		LocalDocumentFileSystem fileSystem = CreateFileSystem(
-			replace: (sourcePath, targetPath) =>
+			replace: (sourcePath, targetPath, _) =>
 			{
 				if (++calls == 1)
 					throw new IOException("The file is in use.", hResult);
@@ -91,7 +91,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		int calls = 0;
 
 		LocalDocumentFileSystem fileSystem = CreateFileSystem(
-			replace: (_, _) =>
+			replace: (_, _, _) =>
 			{
 				calls++;
 				throw new IOException("The file is in use.", UnableToRemoveReplaced);
@@ -125,7 +125,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		int calls = 0;
 
 		LocalDocumentFileSystem fileSystem = CreateFileSystem(
-			replace: (_, _) =>
+			replace: (_, _, _) =>
 			{
 				calls++;
 				throw new IOException("The replacement failed.", hResult);
@@ -153,7 +153,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		int calls = 0;
 
 		LocalDocumentFileSystem fileSystem = CreateFileSystem(
-			replace: (_, _) =>
+			replace: (_, _, _) =>
 			{
 				calls++;
 				throw new UnauthorizedAccessException("The destination is read-only.");
@@ -182,7 +182,7 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		// Another writer changes the destination while the replace fails, so the retry must not overwrite it.
 		LocalDocumentFileSystem fileSystem = CreateFileSystem(
-			replace: (sourcePath, targetPath) =>
+			replace: (sourcePath, targetPath, _) =>
 			{
 				if (++calls == 1)
 				{
@@ -219,7 +219,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		int calls = 0;
 
 		LocalDocumentFileSystem fileSystem = CreateFileSystem(
-			replace: (sourcePath, targetPath) =>
+			replace: (sourcePath, targetPath, _) =>
 			{
 				if (++calls == 1)
 				{
@@ -533,7 +533,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		// The first retry still finds the expected destination; another writer changes it during the second
 		// failure, so the check before the third attempt must see the change.
 		LocalDocumentFileSystem fileSystem = CreateFileSystem(
-			replace: (sourcePath, targetPath) =>
+			replace: (sourcePath, targetPath, _) =>
 			{
 				calls++;
 
@@ -604,7 +604,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		// Another writer changes the destination and keeps it open exclusively, so the check before the retry
 		// must capture the destination's content and cannot read it.
 		LocalDocumentFileSystem fileSystem = CreateFileSystem(
-			replace: (_, targetPath) =>
+			replace: (_, targetPath, _) =>
 			{
 				calls++;
 				File.WriteAllText(targetPath, "written by another process");
@@ -645,7 +645,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		// Without a backup, File.Replace removes the replaced file (0x80070498) or renames it aside
 		// (0x80070499) and leaves the new content under the temporary name.
 		LocalDocumentFileSystem fileSystem = CreateFileSystem(
-			replace: (_, targetPath) =>
+			replace: (_, targetPath, _) =>
 			{
 				if (hResult == UnableToMoveReplacement)
 					File.Delete(targetPath);
@@ -679,7 +679,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		File.WriteAllText(destinationPath, "original");
 
 		LocalDocumentFileSystem fileSystem = CreateFileSystem(
-			replace: static (_, targetPath) =>
+			replace: static (_, targetPath, _) =>
 			{
 				File.Delete(targetPath);
 				throw new IOException("The replacement could not be moved.", UnableToMoveReplacement);
@@ -715,11 +715,12 @@ public sealed partial class LocalDocumentFileSystemTests
 		int deletes = 0;
 
 		LocalDocumentFileSystem fileSystem = CreateFileSystem(
-			replace: static (_, _) => throw new IOException("The replacement failed.", GenericIOFailure),
+			replace: static (_, _, _) => throw new IOException("The replacement failed.", GenericIOFailure),
 
 			deleteFile: path =>
 			{
-				if (++deletes == 1)
+				// The writer also clears the path where a replace would set the old file aside, which holds nothing here.
+				if (path.EndsWith(".tmp", StringComparison.Ordinal) && ++deletes == 1)
 					throw new IOException("A scanner holds the file.", SharingViolation);
 
 				File.Delete(path);
@@ -991,7 +992,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	private static LocalDocumentFileSystem CreateFileSystem(
-		Action<string, string>? replace = null,
+		Action<string, string, string>? replace = null,
 		Action<string, string>? moveFile = null,
 		Action<string, string>? moveDirectory = null,
 		Action<string>? deleteFile = null,
@@ -1004,7 +1005,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
-					ReplaceFile = replace ?? (static (_, _) => throw new InvalidOperationException("The test does not replace a file.")),
+					ReplaceFile = replace ?? (static (_, _, _) => throw new InvalidOperationException("The test does not replace a file.")),
 					MoveFile = moveFile ?? (static (_, _) => throw new InvalidOperationException("The test does not move a file.")),
 					DeleteFile = deleteFile ?? File.Delete,
 				},

@@ -35,7 +35,7 @@ public sealed class DocumentStoreReloadRaceTests
 		var primitives = new FileSystemPrimitives(
 			Atomic: new AtomicFilePrimitives
 			{
-				ReplaceFile = (source, target) =>
+				ReplaceFile = (source, target, _) =>
 				{
 					File.Delete(target);
 					reached.Advance();

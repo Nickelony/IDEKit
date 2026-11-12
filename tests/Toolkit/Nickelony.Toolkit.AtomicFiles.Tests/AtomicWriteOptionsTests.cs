@@ -22,14 +22,18 @@ public sealed class AtomicWriteOptionsTests
 
 		string staged = temp.GetFilePath("staged.txt");
 		string destination = temp.GetFilePath("destination.txt");
+		string backup = temp.GetFilePath("backup.txt");
 
 		File.WriteAllText(staged, "new");
 		File.WriteAllText(destination, "old");
 
-		AtomicFilePrimitives.Default.ReplaceFile(staged, destination);
+		AtomicFilePrimitives.Default.ReplaceFile(staged, destination, backup);
 
 		Assert.AreEqual("new", File.ReadAllText(destination));
 		Assert.IsFalse(File.Exists(staged));
+
+		// The replaced file stays at the backup path where the platform keeps it until the replace ends, and nowhere else.
+		Assert.AreEqual(OperatingSystem.IsWindows(), File.Exists(backup));
 
 		File.WriteAllText(staged, "again");
 		Assert.ThrowsExactly<IOException>(() => AtomicFilePrimitives.Default.MoveFile(staged, destination));
@@ -73,5 +77,5 @@ public sealed class AtomicWriteOptionsTests
 		Assert.IsFalse(AtomicFilePrimitives.Default.FileExists(temp.Path));
 	}
 
-	private static void ReplaceNothing(string _1, string _2) { }
+	private static void ReplaceNothing(string _1, string _2, string _3) { }
 }

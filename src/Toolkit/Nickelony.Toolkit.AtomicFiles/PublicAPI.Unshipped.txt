@@ -9,7 +9,7 @@ Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.FileExists.get -> System.Func
 Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.FileExists.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.MoveFile.get -> System.Action<string!, string!>!
 Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.MoveFile.init -> void
-Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.ReplaceFile.get -> System.Action<string!, string!>!
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.ReplaceFile.get -> System.Action<string!, string!, string!>!
 Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.ReplaceFile.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.AtomicFileWriter() -> void

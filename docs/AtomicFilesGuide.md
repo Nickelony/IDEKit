@@ -36,7 +36,9 @@ reported success.
   move do not support.
 - **The staged file is removed on every path.** The exceptions are a staged file that holds the only copy of the
   new content, a holder that keeps the file open past the cleanup's retries, and a crash, which skips the
-  cleanup and leaves the `.tmp` file behind. The cleanup does not observe the caller's token.
+  cleanup and leaves the `.tmp` file behind. The cleanup does not observe the caller's token. A replace on Windows
+  sets the old file aside as `.{guid}.bak` while it runs, and that file is removed or put back on every path by the
+  same rules.
 - **`Written` does not promise that the directory entry is on disk.** The flush covers the content of the staged
   file and not the directory, so a power loss right after a write can still bring back what the directory held
   before: the old file, or no file for a create.
@@ -126,24 +128,31 @@ AtomicWriteResult result = await writer.WriteAsync(path, content, options);
 
 ## A replace that leaves the destination free
 
-The publish of an existing file is `File.Replace` without a backup. On Windows it can fail with
-`ERROR_UNABLE_TO_MOVE_REPLACEMENT` after it removed the replaced file, or with
-`ERROR_UNABLE_TO_MOVE_REPLACEMENT_2` after it renamed the replaced file aside. Either way the new content survives
-only in the staged file and the destination path is free. The writer does not remove a renamed-aside file.
+The publish of an existing file is `File.Replace` with `.{guid}.bak` beside the staged file as its backup path.
+On Windows the replace sets the old file aside under that name while it runs, and it can fail with
+`ERROR_UNABLE_TO_MOVE_REPLACEMENT` or `ERROR_UNABLE_TO_MOVE_REPLACEMENT_2` after it did, so the new content survives
+only in the staged file, the old content waits at the backup path, and the destination path is free or held by
+another writer. Without a backup path, Windows names the set-aside file itself, as `name~RF1234abcd.TMP`, and the
+writer could not find it again. A Unix-like system replaces with one rename and sets nothing aside.
 
-The writer then moves the staged file onto the destination, ignoring the caller's token, because a cancellation
-here would leave the destination missing. It runs the move again a bounded number of times while the destination
-stays free, so a sharing violation, or an access denied from a name that a delete holds pending, clears first.
+When the destination path is free, the writer moves the staged file onto it, ignoring the caller's token, because a
+cancellation here would leave the destination missing. It runs the move again a bounded number of times while the
+destination stays free, so a sharing violation, or an access denied from a name that a delete holds pending, clears
+first.
 
-- **The move succeeds**, and the result is `Written`.
+- **The move succeeds**, and the result is `Written`. The backup is removed.
 - **The move finds the destination occupied.** Its error, `ERROR_ALREADY_EXISTS`, proves that another writer
   published a complete file meanwhile, and no probe of the name is needed, because a probe can land while a replace of
   that writer holds the name absent for a moment. The result is `PublishStateUnknown` with no `StagedFilePath`, the
-  destination holds that writer's file, and the staged file is removed.
-- **The move keeps failing and the destination is still free.** The result is `PublishStateUnknown`, its
-  `Exception` is an `AggregateException` of the replace error and the move error, and its `StagedFilePath` names the
-  staged file, which the writer keeps because it is the only copy of the new content. The caller moves that file
-  into place or reads its content, or deletes it when it can write the content again.
+  destination holds that writer's file, and the staged file and the backup are removed.
+- **The move keeps failing and the destination is still free.** The writer moves the old file back from the backup
+  path, so the destination is not left without a file. The result is `Failed`, its `Exception` is an
+  `AggregateException` of the replace error and the move error, the destination holds the old content, and the staged
+  file is removed.
+- **Neither move succeeds.** The result is `PublishStateUnknown`, its `Exception` is an `AggregateException` of the
+  replace error and both move errors, and its `StagedFilePath` names the staged file, which the writer keeps because
+  it is the only copy of the new content. The old file stays beside it as `.{guid}.bak`. The caller moves the staged
+  file into place or reads its content, or deletes both files when it can write the content again.
 
 ## The replacement is a new file
 
@@ -169,6 +178,8 @@ The publish replaces the directory entry, and the writer does not clear attribut
   `SymbolicLinkResolver.Resolve` is that resolution, so a read of the path names the same file. It returns the path
   itself for a non-link and the full path of the missing file for a dangling link, and it throws an `IOException` for
   a loop.
+- **A hard link to the destination** is broken: the publish gives the destination name a new file, so every other
+  name of the old file keeps the old content.
 - **A read-only destination** ends as `Failed` with an `UnauthorizedAccessException` on Windows, because
   `File.Replace` refuses it. On a Unix-like system the rename replaces it, and the restored permission bits keep the
   new file read-only.
@@ -212,8 +223,8 @@ var writer = new AtomicFileWriter(primitives);
 ```
 
 - **A substitute keeps the contract of its default.** `ReplaceFile` and `MoveFile` take the staged file and the
-  destination, in that order. The default replace passes no backup and ignores metadata merge errors,
-  and the default move never overwrites.
+  destination, in that order, and `ReplaceFile` takes the backup path after them. The default replace passes the
+  backup path on Windows and ignores metadata merge errors, and the default move never overwrites.
 - **`FileExists` is what picks the replace or the move.** A substitute answers `false` for a path that names a
   directory, as `File.Exists` does.
 - **A `null` operation throws `ArgumentNullException`.**

@@ -982,7 +982,7 @@ public sealed partial class DocumentStoreTests
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
-					ReplaceFile = static (_, _) => throw new InvalidOperationException("A rename never replaces a file."),
+					ReplaceFile = static (_, _, _) => throw new InvalidOperationException("A rename never replaces a file."),
 
 					MoveFile = (source, destination) =>
 					{

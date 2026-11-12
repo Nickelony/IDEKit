@@ -344,17 +344,18 @@ public sealed class SidecarLineFileTests
 		Parallel.For(0, results.Length, i => results[i] = SidecarLineFile.Save(filePath, [i + 1], SidecarExtension));
 
 		// Concurrent saves cannot corrupt the sidecar: at least one save succeeds, the surviving
-		// sidecar is one complete save, and no staged file is left behind. A save that loses a
+		// sidecar is one complete save, and the folder holds that sidecar and nothing else. A save that loses a
 		// replacement race reports false instead of retrying, so not every result must be true.
-		// The staged files are the ones whose name starts with a dot: the Windows replace of a save that loses such a race
-		// can leave the replaced file under its own backup name, which the writer cannot name.
 		Assert.Contains(result => result, results);
 
 		IReadOnlyList<int> restored = RestoreLines(filePath, SidecarExtension);
 
 		Assert.HasCount(1, restored);
 		Assert.IsTrue(restored[0] is >= 1 and <= 8);
-		Assert.IsEmpty(Directory.GetFiles(directory, ".*.tmp"));
+
+		string[] files = Directory.GetFiles(directory);
+
+		Assert.HasCount(1, files, string.Join(", ", files.Select(Path.GetFileName)));
 	}
 
 	[TestMethod]

@@ -59,6 +59,8 @@ internal sealed class StateFileRecovery(AtomicFilePrimitives primitives)
 		}
 
 		string recoveryPath = PathOf(filePath);
+		string backupPath = stagedPath + ".bak";
+
 		List<Exception> causes = [.. new[] { publishException, moveException }.OfType<Exception>()];
 
 		try
@@ -72,7 +74,7 @@ internal sealed class StateFileRecovery(AtomicFilePrimitives primitives)
 					() =>
 					{
 						if (primitives.FileExists(recoveryPath))
-							primitives.ReplaceFile(stagedPath, recoveryPath);
+							primitives.ReplaceFile(stagedPath, recoveryPath, backupPath);
 						else
 							primitives.MoveFile(stagedPath, recoveryPath);
 					},
@@ -80,6 +82,8 @@ internal sealed class StateFileRecovery(AtomicFilePrimitives primitives)
 					CancellationToken.None
 				)
 				.ConfigureAwait(false);
+
+			await DeleteBestEffortAsync(backupPath).ConfigureAwait(false);
 
 			return new AtomicWriteResult(
 				AtomicWriteOutcome.PublishStateUnknown,
@@ -93,6 +97,8 @@ internal sealed class StateFileRecovery(AtomicFilePrimitives primitives)
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
 			causes.Add(exception);
+
+			await RestoreBackupAsync(backupPath, recoveryPath).ConfigureAwait(false);
 
 			return new AtomicWriteResult(
 				AtomicWriteOutcome.PublishStateUnknown,
@@ -115,6 +121,26 @@ internal sealed class StateFileRecovery(AtomicFilePrimitives primitives)
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
 			// A recovery file that stays is harmless while the state file exists, and the next publish removes it again.
+		}
+	}
+
+	// A replace of the recovery file that failed after it set the old recovery file aside leaves that file at the backup path. It goes back while
+	// the recovery name is free, and it stays at the backup path when it cannot, because it may be the only copy of the older content.
+	private async Task RestoreBackupAsync(string backupPath, string recoveryPath)
+	{
+		try
+		{
+			if (!primitives.FileExists(backupPath))
+				return;
+
+			if (primitives.FileExists(recoveryPath))
+				await DeleteBestEffortAsync(backupPath).ConfigureAwait(false);
+			else
+				await SharingViolationRetry.RunAsync(() => primitives.MoveFile(backupPath, recoveryPath), CancellationToken.None).ConfigureAwait(false);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// The old recovery file stays at the backup path, and the result already tells the caller where the new content is.
 		}
 	}
 

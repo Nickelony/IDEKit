@@ -2,17 +2,23 @@ namespace Nickelony.Toolkit.AtomicFiles;
 
 /// <summary>Supplies the raw file operations that <see cref="AtomicFileWriter"/> probes, publishes and cleans up with.</summary>
 /// <remarks>
-/// A caller substitutes an operation to make a race or a half-completed publish deterministic, and keeps the contract
-/// of its default: <see cref="ReplaceFile"/> and <see cref="MoveFile"/> take the staged file and the destination, in that order. The record compares
-/// each delegate by reference, so two instances are equal only when they hold the same delegates.
+/// A caller substitutes an operation to make a race or a half-completed publish deterministic, and keeps the contract of its default:
+/// <see cref="ReplaceFile"/> and <see cref="MoveFile"/> take the staged file and the destination, in that order, and <see cref="ReplaceFile"/> takes
+/// the backup path after them. The record compares each delegate by reference, so two instances are equal only when they hold the same delegates.
 /// </remarks>
 public sealed record AtomicFilePrimitives
 {
 	private readonly Func<string, bool> _fileExists = static path => File.Exists(path);
 
 	// ignoreMetadataErrors: true publishes the content even when the attributes or access control entries cannot be merged, as on a network share.
-	private readonly Action<string, string> _replaceFile = static (stagedPath, destinationPath) =>
-		File.Replace(sourceFileName: stagedPath, destinationFileName: destinationPath, destinationBackupFileName: null, ignoreMetadataErrors: true);
+	// A Unix-like replace is one rename that leaves no file behind, and its backup would be a hard link that some file systems refuse.
+	private readonly Action<string, string, string> _replaceFile = static (stagedPath, destinationPath, backupPath) =>
+		File.Replace(
+			sourceFileName: stagedPath,
+			destinationFileName: destinationPath,
+			destinationBackupFileName: OperatingSystem.IsWindows() ? backupPath : null,
+			ignoreMetadataErrors: true
+		);
 
 	// overwrite: false keeps a destination that appeared after the check intact on every platform instead of replacing it silently.
 	private readonly Action<string, string> _moveFile = static (stagedPath, destinationPath) =>
@@ -37,7 +43,12 @@ public sealed record AtomicFilePrimitives
 
 	/// <summary>Replaces the existing destination file with the staged file, and fails when the destination does not exist.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public Action<string, string> ReplaceFile
+	/// <remarks>
+	/// The third argument is the path where the replaced file waits while the replace runs, beside the staged file. On Windows, a replace that fails
+	/// after it set the destination aside leaves the old file there, and the writer puts it back or removes it when the write ends.
+	/// The default ignores the path on a Unix-like system, where the replace is one rename.
+	/// </remarks>
+	public Action<string, string, string> ReplaceFile
 	{
 		get => _replaceFile;
 		init => _replaceFile = value ?? throw new ArgumentNullException(nameof(ReplaceFile));
