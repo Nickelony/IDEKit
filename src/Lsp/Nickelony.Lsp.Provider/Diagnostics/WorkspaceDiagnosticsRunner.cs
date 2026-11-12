@@ -11,6 +11,12 @@ namespace Nickelony.Lsp.Provider;
 /// until it has something to report, so only disposal, a newer pull and the loss of the connection end it.
 /// </para>
 /// <para>
+/// A pull is a loop, because a server that holds the request open until something changes sends no refresh, so one answer would leave
+/// the list as old as the workspace was at that moment. The loop sends the next request a fixed delay after each answer, on the provider's clock,
+/// and gives up after a run of failures until a refresh or a new connection starts a pull. It ends when the connection changes,
+/// because the connection that replaces it starts its own. The loop is one observed background task, so it counts as pending until it ends.
+/// </para>
+/// <para>
 /// A server that streams answers each batch in a <c>$/progress</c> notification, and the batches and the response apply in the order they arrive.
 /// The pull sends the result ids that the store yields, so the server can answer an unchanged document without its diagnostics.
 /// What becomes of the report of a document, including one that the provider tracks, is up to the source that receives it.
@@ -18,6 +24,11 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal sealed class WorkspaceDiagnosticsRunner
 {
+	// The pace of vscode-languageclient: it asks again this long after each answer, and stops after this many failures in a row.
+	private static readonly TimeSpan s_repullDelay = TimeSpan.FromSeconds(2);
+
+	private const int MaxConsecutiveFailures = 5;
+
 	private readonly ProviderContext _context;
 	private readonly RequestRunner _requestRunner;
 	private readonly bool _isEnabled;
@@ -70,16 +81,17 @@ internal sealed class WorkspaceDiagnosticsRunner
 			return;
 
 		CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(_context.Disposal.Token);
+		long connectionGeneration = client.ConnectionGeneration;
 
 		lock (_gate)
 		{
 			_running?.Cancel();
 
 			_running = cancellation;
-			_runningGeneration = client.ConnectionGeneration;
+			_runningGeneration = connectionGeneration;
 		}
 
-		_context.ObserveBackgroundTask(PullAsync(client, cancellation), "Workspace diagnostics pull");
+		_context.ObserveBackgroundTask(PullAsync(client, connectionGeneration, cancellation), "Workspace diagnostics pull");
 	}
 
 	/// <summary>Cancels the running pull.</summary>
@@ -98,25 +110,24 @@ internal sealed class WorkspaceDiagnosticsRunner
 		return _isEnabled && !_context.Disposal.IsDisposed && client is { NegotiatedCapabilities.SupportsWorkspaceDiagnostics: true };
 	}
 
-	private async Task PullAsync(ILanguageServerClient client, CancellationTokenSource cancellation)
+	private async Task PullAsync(ILanguageServerClient client, long connectionGeneration, CancellationTokenSource cancellation)
 	{
 		try
 		{
-			string partialResultToken = $"workspace-diagnostics-{Guid.NewGuid():N}";
+			// A handler of a streamed batch can run after the loop ended and disposed its source, so the loop passes the token and not the source.
+			CancellationToken cancellationToken = cancellation.Token;
+			int failures = 0;
 
-			using IDisposable subscription = client.SubscribePartialResults<WorkspaceDiagnosticReportPayload>(partialResultToken, report => ApplyReport(report, cancellation.Token));
+			while (true)
+			{
+				failures = await PullOnceAsync(client, cancellationToken).ConfigureAwait(false) ? 0 : failures + 1;
 
-			var parameters = new WorkspaceDiagnosticParams(_previousResultIds()) { PartialResultToken = partialResultToken };
+				// The new connection starts its own pull when it becomes ready, and a server that keeps failing is asked again by a refresh.
+				if (failures >= MaxConsecutiveFailures || !CanPull(out _) || client.ConnectionGeneration != connectionGeneration)
+					return;
 
-			(bool succeeded, WorkspaceDiagnosticReportPayload? response) = await _requestRunner
-				.SendOnceAsync(
-					ServerRequest.Create(LspMethodNames.WorkspaceDiagnostic, parameters, LanguageServerClientExtensions.RequestWorkspaceDiagnosticsAsync),
-					cancellation.Token
-				)
-				.ConfigureAwait(false);
-
-			if (succeeded && response is not null)
-				ApplyReport(response, cancellation.Token);
+				await Task.Delay(s_repullDelay, _context.TimeProvider, cancellationToken).ConfigureAwait(false);
+			}
 		}
 		catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
 		{
@@ -132,6 +143,29 @@ internal sealed class WorkspaceDiagnosticsRunner
 
 			cancellation.Dispose();
 		}
+	}
+
+	/// <summary>Sends one pull and applies what the server answers.</summary>
+	/// <returns><see langword="true"/> when the server answered; otherwise, <see langword="false"/>.</returns>
+	private async Task<bool> PullOnceAsync(ILanguageServerClient client, CancellationToken cancellationToken)
+	{
+		string partialResultToken = $"workspace-diagnostics-{Guid.NewGuid():N}";
+
+		using IDisposable subscription = client.SubscribePartialResults<WorkspaceDiagnosticReportPayload>(partialResultToken, report => ApplyReport(report, cancellationToken));
+
+		var parameters = new WorkspaceDiagnosticParams(_previousResultIds()) { PartialResultToken = partialResultToken };
+
+		(bool succeeded, WorkspaceDiagnosticReportPayload? response) = await _requestRunner
+			.SendOnceAsync(
+				ServerRequest.Create(LspMethodNames.WorkspaceDiagnostic, parameters, LanguageServerClientExtensions.RequestWorkspaceDiagnosticsAsync),
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+
+		if (succeeded && response is not null)
+			ApplyReport(response, cancellationToken);
+
+		return succeeded;
 	}
 
 	private void ApplyReport(WorkspaceDiagnosticReportPayload report, CancellationToken cancellationToken)

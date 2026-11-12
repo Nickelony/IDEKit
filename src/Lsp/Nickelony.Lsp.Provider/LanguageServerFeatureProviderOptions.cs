@@ -351,7 +351,8 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// <para>
 	/// A server that analyzes
 	/// a whole workspace publishes diagnostics for files the host never opened, or answers <c>workspace/diagnostic</c> with them, which the provider
-	/// sends to a server that advertises it. Each report carries the line and character the server gave,
+	/// sends to a server that advertises it and sends again after each answer, so a server
+	/// that holds the request open until something changes keeps the list current. Each report carries the line and character the server gave,
 	/// because the provider reads no file, and it names the document by the URI the server sent, so a file URI that names another machine
 	/// is dropped unless <see cref="FileUriAuthority"/> allows it. A profile without a <see cref="LanguageServerProfile.DiagnosticMappingPolicy"/>
 	/// reports nothing.

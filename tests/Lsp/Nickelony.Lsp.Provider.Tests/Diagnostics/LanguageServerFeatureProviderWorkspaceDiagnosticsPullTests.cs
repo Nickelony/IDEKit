@@ -195,6 +195,100 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 	}
 
 	[TestMethod]
+	public async Task Pull_AsksAgainAfterEachAnswerOnceTheDelayHasPassed()
+	{
+		var time = new FakeTimeProvider();
+		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
+
+		int requests = 0;
+
+		client.CustomRequestHandlers[Method] = (_, _) =>
+		{
+			int number = Interlocked.Increment(ref requests);
+			return Task.FromResult(Report(Item("other.test", "full", $"r{number}", number == 1 ? "First." : "Second.")));
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client, options: s_reporting, timeProvider: time);
+
+		await StartAsync(provider, client);
+
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 1, TestPolling.DefaultTimeout));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => time.ArmedTimerCount > 0, TestPolling.DefaultTimeout));
+
+		time.Advance(TimeSpan.FromSeconds(1.5));
+		await Task.Delay(200, TestContext.CancellationToken);
+
+		Assert.AreEqual(1, client.GetSentMethodCount(Method));
+
+		time.Advance(TimeSpan.FromSeconds(0.5));
+		Assert.IsTrue(await client.WaitForMethodCountAsync(Method, 2, TestPolling.DefaultTimeout));
+
+		JsonElement previous = Assert.ContainsSingle(client.GetLastRequestParameters(Method).GetProperty("previousResultIds").EnumerateArray().ToArray());
+
+		Assert.AreEqual("r1", previous.GetProperty("value").GetString());
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Values.Single()[0].Message == "Second.", TestPolling.DefaultTimeout));
+	}
+
+	[TestMethod]
+	public async Task Pull_AfterAFailureAsksAgainAndStopsAfterFiveFailuresInARow()
+	{
+		var time = new FakeTimeProvider();
+		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
+
+		client.CustomRequestHandlers[Method] = (_, _) => throw new LanguageServerRequestRejectedException(-32603, "The server failed.", null);
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client, options: s_reporting, timeProvider: time);
+
+		await StartAsync(provider, client);
+
+		Assert.IsTrue(
+			await TestPolling.ForConditionAsync(
+				() =>
+				{
+					time.Advance(TimeSpan.FromSeconds(2));
+					return client.GetSentMethodCount(Method) >= 5;
+				},
+
+				TestPolling.DefaultTimeout
+			)
+		);
+
+		await provider.WaitForBackgroundTasksAsync();
+
+		time.Advance(TimeSpan.FromSeconds(10));
+		await Task.Delay(200, TestContext.CancellationToken);
+
+		Assert.AreEqual(5, client.GetSentMethodCount(Method));
+
+		// A refresh starts a new run of attempts.
+		client.RaiseDiagnosticRefreshRequested();
+		Assert.IsTrue(await client.WaitForMethodCountAsync(Method, 6, TestPolling.DefaultTimeout));
+	}
+
+	[TestMethod]
+	public async Task Pull_AsksNoMoreOnceTheProviderIsDisposed()
+	{
+		var time = new FakeTimeProvider();
+		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
+
+		client.CustomRequestHandlers[Method] = (_, _) => Task.FromResult(Report());
+
+		LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client, options: s_reporting, timeProvider: time);
+
+		await StartAsync(provider, client);
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync(Method, 1, TestPolling.DefaultTimeout));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => time.ArmedTimerCount > 0, TestPolling.DefaultTimeout));
+
+		provider.Dispose();
+
+		time.Advance(TimeSpan.FromSeconds(10));
+		await Task.Delay(200, TestContext.CancellationToken);
+
+		Assert.AreEqual(1, client.GetSentMethodCount(Method));
+	}
+
+	[TestMethod]
 	public async Task Pull_IsCanceledWhenTheProviderIsDisposed()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };

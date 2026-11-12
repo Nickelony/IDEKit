@@ -644,12 +644,15 @@ them by default, and `ReportWorkspaceDiagnostics` makes it report them through `
   pull report of a tracked document drop its entry with its result id and raise an empty set under the URI the entry
   is stored under, so the document is listed once, by `IDiagnosticsSource`. The next pull after the host closes it
   sends no result id for it, so the server answers with a full report.
-- **`WorkspaceDiagnosticsRunner` pulls the other files of a workspace.** For a server that advertises
+- **`WorkspaceDiagnosticsRunner` pulls the other files of a workspace, again and again.** For a server that advertises
   `workspaceDiagnostics`, it sends `workspace/diagnostic` when the provider becomes ready and again on
-  `workspace/diagnostic/refresh`, and a newer pull replaces the running one. The request goes out once and takes no
-  timeout, because a server may hold it open until it has something to report, so only a newer pull, the loss of
-  the connection and disposal end it. A server that streams answers each batch in `$/progress` under the partial-result
-  token, and the batches and the response apply in the order they arrive.
+  `workspace/diagnostic/refresh`, and a newer pull replaces the running one. A request takes no timeout, because a
+  server may hold it open until it has something to report, so only a newer pull, the loss of the connection and
+  disposal end it. The runner sends the next request two seconds after each answer, on the provider's clock, as
+  vscode-languageclient does, because a server that holds the request open sends no refresh. It stops after five
+  failures in a row until a refresh or a new connection starts a pull, and it ends when the connection changes. A
+  server that streams answers each batch in `$/progress` under the partial-result token, and the batches and the
+  response apply in the order they arrive.
 - **A pull report applies to a document that nothing tracks.** `DiagnosticsSource` forgets the document of a report
   that the provider tracks, because its own pull delivers it with offsets, and stores the result id of every other
   report, which the runner sends back as `previousResultIds`. An unchanged report keeps the stored set, and a full
