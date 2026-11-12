@@ -14,6 +14,10 @@ public sealed class TextChangeTests
 	[DataRow("(", false)]
 	[DataRow("a.b", false)]
 	[DataRow("\n", false)]
+	[DataRow("\U00020000", true, DisplayName = "ALetterOfTheSupplementaryPlane")]
+	[DataRow("a\U0001D431_", true, DisplayName = "AMathematicalLetterInsideAWord")]
+	[DataRow("\U0001F600", false, DisplayName = "AnEmojiIsNoWordCharacter")]
+	[DataRow("\uD800", false, DisplayName = "ALoneSurrogateIsNoWordCharacter")]
 	public void FromInsertedText_StatesWhetherTheTextHoldsOnlyWordCharacters(string insertedText, bool expected)
 	{
 		TextChange change = TextChange.FromInsertedText(offset: 4, removedLength: 2, insertedText);

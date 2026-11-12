@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace Nickelony.CodeKit.Text.Editing;
 
 /// <summary>Describes one change that replaced a range of a text.</summary>
@@ -33,9 +35,10 @@ public readonly record struct TextChange(int Offset, int RemovedLength, int Inse
 		if (text.Length == 0)
 			return false;
 
-		foreach (char character in text)
+		// A letter outside the basic plane is a surrogate pair in UTF-16, so the test reads whole code points.
+		foreach (Rune rune in text.EnumerateRunes())
 		{
-			if (!char.IsLetterOrDigit(character) && character != '_')
+			if (!Rune.IsLetterOrDigit(rune) && rune.Value != '_')
 				return false;
 		}
 
