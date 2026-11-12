@@ -412,8 +412,13 @@ binding surface and a sample.
   `577d4ae06` (TREELIST-4, the level of a drop, and a policy answer that comes later), `fc909a1b2`
   (TREELIST-2, type-to-filter), `fef3485c7` (TREELIST-10, tree and tree-item automation peers; the nesting by
   level and the Avalonia focus moved to 6.14).
-- [ ] **6.14 (TREELIST-6, TREELIST-8)** A drag preview that follows the pointer on every system; the
-  document-store participant in the home the architecture guide gives it.
+- [x] **6.14 (TREELIST-6, TREELIST-8)** A drag preview that follows the pointer on every system; the
+  document-store participant in the home the architecture guide gives it. Status: `42123658d` (TREELIST-10,
+  row peers nested by depth; the Avalonia focused-element half stays open because Avalonia 12.1.3 gives a peer
+  no way to be the focused element), `d5e60e1dc` (TREELIST-6, the preview follows the pointer on Windows with
+  a fix for a 150% monitor, and has macOS, X11 and native-Wayland paths that TREELIST-7 drives), `c5711c857`
+  and `306435100` (TREELIST-8, the package `Nickelony.CodeKit.Documents.Views.TreeList`: a rename or move of
+  an open file re-keys its document, and a delete of unsaved text is refused).
 - [ ] **6.9** Phase gate and Opus review.
 
 ### Phase 7 - Agent support
