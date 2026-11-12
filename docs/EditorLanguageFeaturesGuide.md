@@ -791,9 +791,10 @@ since, and `ChangesVersionOf` translates the number a source gives a text into a
     tokens on show stay until a fresh set arrives.
   - The tracker keeps every change until the host discards it with `Discard`.
 - **The lines on show are asked for first.** Once the text and the viewport stay unchanged for `RangeSettleDelay`, and once
-  after the controller is created, `RequestRangeAsync` receives the range of the lines on show. The answer reaches the
-  controller through the source, as the answer for the whole document does, so the whole document replaces what the range
-  colored. A request that the next one supersedes is canceled, and a request that fails is logged and keeps the tokens on show.
+  after the controller is created, `RequestRangeAsync` receives the range of the lines on show. A redraw that shows the same
+  lines of the same text, such as the one a pushed set causes, asks for nothing. The answer reaches the controller through
+  the source, as the answer for the whole document does, so the whole document replaces what the range colored. A request
+  that the next one supersedes is canceled, and a request that fails is logged and keeps the tokens on show.
 - **A token is drawn on every line it spans**, clipped to each line.
 - **Tokens on one line are applied in ascending order** of start offset, then length, then position in the pushed set, so
   where two tokens overlap, the later one is applied over the earlier one.

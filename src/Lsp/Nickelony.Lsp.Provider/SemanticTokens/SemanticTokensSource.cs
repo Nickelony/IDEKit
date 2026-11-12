@@ -363,9 +363,9 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>A task that completes once the tokens were stored or the request was skipped.</returns>
 	/// <remarks>
-	/// A document that the provider does not track, a server that answers no range request, and a token legend that is empty skip the request.
-	/// A range result never replaces the tokens of a full or delta result for the same version, because it covers less. It supersedes only an earlier
-	/// range request of the same document.
+	/// A document that the provider does not track, a server that answers no range request, a token legend that is empty, and text whose full
+	/// or delta result is held already skip the request. A range result never replaces the tokens of a full or delta result for the same version,
+	/// because it covers less. It supersedes only an earlier range request of the same document.
 	/// </remarks>
 	internal async Task RequestRangeAsync(DocumentUri documentUri, int startOffset, int endOffset, CancellationToken cancellationToken)
 	{
@@ -377,7 +377,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		if (!capabilities.SupportsSemanticTokensRange || capabilities.SemanticTokenTypes.Count == 0)
 			return;
 
-		if (_context.Documents.GetDocumentSnapshot(documentUri) is not { } document)
+		if (_context.Documents.GetDocumentSnapshot(documentUri) is not { } document || HoldsFullResult(document))
 			return;
 
 		await RangeRequests
@@ -428,7 +428,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 			return false;
 
 		// The tokens of a range cover less than the tokens of the document, so they never replace a result of the same or a newer version.
-		if (_fullVersions.TryGetValue(document.DocumentUri, out int fullVersion) && fullVersion >= document.Version)
+		if (HoldsFullResult(document))
 			return true;
 
 		IReadOnlyList<SemanticToken> semanticTokens = SemanticTokensDecoder.Decode(
@@ -450,6 +450,9 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 
 		return true;
 	}
+
+	private bool HoldsFullResult(MirroredDocumentSnapshot document) =>
+		_fullVersions.TryGetValue(document.DocumentUri, out int fullVersion) && fullVersion >= document.Version;
 
 	private sealed record TokenStream(long ConnectionGeneration, string ResultId, int[] Data);
 

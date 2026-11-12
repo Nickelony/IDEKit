@@ -351,7 +351,7 @@ public sealed class SemanticTokensDeltaAndRangeTests
 	}
 
 	[TestMethod]
-	public async Task RequestRangeAsync_AfterTheFullResultOfTheSameVersion_ChangesNothing()
+	public async Task RequestRangeAsync_AfterTheFullResultOfTheSameVersion_SendsNothing()
 	{
 		using var scenario = new Scenario();
 		MirroredDocumentSnapshot document = await scenario.OpenAsync("a.lua");
@@ -362,6 +362,22 @@ public sealed class SemanticTokensDeltaAndRangeTests
 		await scenario.Source.RequestRangeAsync(documentUri: document.DocumentUri, startOffset: 0, endOffset: 5, cancellationToken: CancellationToken.None);
 
 		Assert.AreEqual(raised, scenario.RaisedCount);
+		Assert.AreEqual(0, scenario.Count(LspMethodNames.SemanticTokensRange));
+	}
+
+	[TestMethod]
+	public async Task RequestRangeAsync_AfterTheFullResultOfAnEarlierText_SendsTheRange()
+	{
+		using var scenario = new Scenario();
+		MirroredDocumentSnapshot document = await scenario.OpenAsync("a.lua", hostVersion: 5);
+
+		await scenario.RefreshAsync(document);
+
+		scenario.Host.Synchronizer.Update(TestPaths.Script("a.lua"), "local a = 12", hostVersion: 6);
+		Assert.IsTrue(await scenario.Client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout));
+
+		await scenario.Source.RequestRangeAsync(documentUri: document.DocumentUri, startOffset: 0, endOffset: 5, cancellationToken: CancellationToken.None);
+
 		Assert.AreEqual(1, scenario.Count(LspMethodNames.SemanticTokensRange));
 	}
 

@@ -61,6 +61,10 @@ public sealed partial class SemanticTokensController : IDisposable
 	private IDisposable? _subscription;
 	private TextDocument? _document;
 	private CancellationTokenSource? _rangeRequest;
+
+	// The lines asked for since the text last changed, so a redraw that shows the same lines of the same text asks for nothing.
+	private TextRange? _requestedRange;
+
 	private bool _isRetired;
 
 	internal SemanticTokensController(
@@ -120,6 +124,12 @@ public sealed partial class SemanticTokensController : IDisposable
 
 	private void HandleViewChanged(object? sender, EventArgs e) => _rangeDebouncer?.Arm(RequestVisibleRange);
 
+	private void HandleTextChanged(object? sender, EventArgs e)
+	{
+		_requestedRange = null;
+		_rangeDebouncer?.Arm(RequestVisibleRange);
+	}
+
 	private void HandleDelivered(IReadOnlyList<SemanticToken> tokens, long version)
 	{
 		IReadOnlyList<SemanticToken> current = tokens;
@@ -143,11 +153,14 @@ public sealed partial class SemanticTokensController : IDisposable
 		Colorizer.ApplyTokens(current);
 	}
 
-	// A typed run and a scroll both restart the settle delay, so the controller asks once, for the lines on show after the last of them.
+	// A typed run and a scroll both restart the settle delay, so the controller asks once, for the lines on show after the last of them. The
+	// redraw that a pushed set causes raises the same view change, and it shows the lines that were asked for, so it asks for nothing.
 	private void RequestVisibleRange()
 	{
-		if (_isRetired || _options.RequestRangeAsync is not { } requestRange || GetVisibleRange() is not { } range)
+		if (_isRetired || _options.RequestRangeAsync is not { } requestRange || GetVisibleRange() is not { } range || range == _requestedRange)
 			return;
+
+		_requestedRange = range;
 
 		_rangeRequest?.Cancel();
 		_rangeRequest?.Dispose();
@@ -190,12 +203,12 @@ public sealed partial class SemanticTokensController : IDisposable
 	private void Attach(TextDocument? document)
 	{
 		if (_document is not null)
-			_document.TextChanged -= HandleViewChanged;
+			_document.TextChanged -= HandleTextChanged;
 
 		_document = document;
 
 		if (_document is not null)
-			_document.TextChanged += HandleViewChanged;
+			_document.TextChanged += HandleTextChanged;
 	}
 
 	private void Retire()

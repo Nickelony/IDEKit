@@ -61,9 +61,10 @@ public sealed record SemanticTokensControllerOptions
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The controller calls it on the dispatcher thread with the lines on show once the text and the viewport stay
-	/// unchanged for <see cref="RangeSettleDelay"/>, and when the first lines are laid out. The answer reaches the controller through the source,
-	/// as the answer for the whole document does, so the range comes first and the whole document follows when the source refreshes it.
+	/// The controller calls it on the dispatcher thread with the lines on show once the text
+	/// and the viewport stay unchanged for <see cref="RangeSettleDelay"/>, and when the first lines are laid out. A redraw that shows the same lines
+	/// of the same text, such as the one a pushed set causes, asks for nothing. The answer reaches the controller through the source, as the answer
+	/// for the whole document does, so the range comes first and the whole document follows when the source refreshes it.
 	/// </para>
 	/// <para>
 	/// A request that a newer one supersedes is canceled through its token. A failure of the task keeps the tokens on show, because the refresh

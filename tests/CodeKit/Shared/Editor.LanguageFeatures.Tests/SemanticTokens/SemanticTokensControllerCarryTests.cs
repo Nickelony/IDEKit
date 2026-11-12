@@ -412,6 +412,94 @@ public sealed class SemanticTokensControllerCarryTests
 	}
 
 	[TestMethod]
+	public void RangeRequest_AfterAPushThatRedraws_AsksForNothingAgain()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("one\ntwo\nthree");
+
+		using (window)
+		{
+			editor.TextArea.TextView.EnsureVisualLines();
+
+			var source = new RecordingSource();
+			List<TextRange> requested = [];
+
+			using SemanticTokensController controller = Create(
+				editor,
+				source,
+
+				new SemanticTokensControllerOptions
+				{
+					RangeSettleDelay = TimeSpan.FromMilliseconds(50.0),
+
+					RequestRangeAsync = (range, _) =>
+					{
+						requested.Add(range);
+						return Task.CompletedTask;
+					},
+				}
+			);
+
+			DispatcherTestHelpers.PumpUntil(() => requested.Count > 0);
+			DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(300.0));
+
+			int asked = requested.Count;
+
+			// Each push colors a token, which redraws the line and reports a view change, with no edit and no scroll.
+			source.Raise(new SemanticToken(new TextRange(4, 3), SemanticTokenTypes.Variable), version: 0);
+			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 4) == Brushes.Red);
+			DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(300.0));
+
+			source.Raise(new SemanticToken(new TextRange(0, 3), SemanticTokenTypes.Variable), version: 0);
+			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 0) == Brushes.Red);
+			DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(300.0));
+
+			Assert.HasCount(asked, requested);
+		}
+	}
+
+	[TestMethod]
+	public void RangeRequest_AfterAnEditThatKeepsTheLines_AsksAgain()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("one\ntwo\nthree");
+
+		using (window)
+		{
+			editor.TextArea.TextView.EnsureVisualLines();
+
+			var source = new RecordingSource();
+			List<TextRange> requested = [];
+
+			using SemanticTokensController controller = Create(
+				editor,
+				source,
+
+				new SemanticTokensControllerOptions
+				{
+					RangeSettleDelay = TimeSpan.FromMilliseconds(50.0),
+
+					RequestRangeAsync = (range, _) =>
+					{
+						requested.Add(range);
+						return Task.CompletedTask;
+					},
+				}
+			);
+
+			DispatcherTestHelpers.PumpUntil(() => requested.Count > 0);
+			DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(300.0));
+
+			int asked = requested.Count;
+
+			// The edit keeps the length of the text, so the lines on show are the same ones and only the text differs.
+			editor.Document.Replace(0, 1, "O");
+
+			DispatcherTestHelpers.PumpUntil(() => requested.Count > asked);
+
+			Assert.AreEqual(new TextRange(0, 13), requested[^1]);
+		}
+	}
+
+	[TestMethod]
 	public void RangeRequest_ThatFails_KeepsTheTokensOnShowAndIsContained()
 	{
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("one\ntwo\nthree");
