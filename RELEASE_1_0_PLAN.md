@@ -268,6 +268,12 @@ binding surface and a sample.
   registrations, `RequestPrepareRenameAsync`) and `943850653..5f15f1942` (the range request once per text and
   scroll, requests kept through a redraw, the hooks as sealed classes with a guard, the inline completion past
   the caret); filed PROVIDER-71 to PROVIDER-73 and CLIENT-53; gate m27 green (21,529 passed).
+- [ ] **3.19 new** The command of a completion item (Passenger comparison of 2026-11-12). `CompletionItem` and
+  the protocol payload carry the item's `command`, the controller runs it after the commit through the host's
+  command path, and the Roslyn profile runs `roslyn.client.completionComplexEdit` (the edit and the caret it
+  names), so an override's body or the `async` an `await` needs inserts in full. A real Roslyn server confirms
+  the shape before the change, and the test replays its answer. Runs after the phase gate, so the 9.1 health
+  check reviews it.
 
 ### Phase 4 - The editing experience
 
@@ -327,6 +333,16 @@ binding surface and a sample.
   full-document costs measured before and after) and `8debc4c9d..3f43f9395` (the quick pick row, snippet
   transforms, fuzzy ranking and selection, sticky scroll over the caret and after a zoom, stale breadcrumb
   picks); filed EDITOR-163 and INTEL-54; gate m31 green (21,980 passed).
+- [ ] **4.19 new** Indentation conversion that keeps literal lines (Passenger comparison of 2026-11-12):
+  converting a file between tabs and spaces rewrites the leading whitespace inside a multi-line string, which
+  changes its content. `IndentationPlanner` gains an overload that takes the lines to keep (an optional
+  parameter would break callers), the language layer supplies the lines of multi-line strings and other
+  literal blocks where it knows them, and a conversion that would touch a block whose meaning depends on its
+  indentation is refused with a reason. Done when a conversion of a file with a multi-line string leaves the
+  string unchanged in both bindings.
+- [ ] **4.20 new** `LineEditKind` states that its set can grow, so a line command added after 1.0 (start a new
+  line above or below, sort) is additive under the growth routes of the architecture guide. Done when its
+  remarks say so and a host `switch` example in the guide keeps a default branch.
 
 ### Phase 5 - The IDE surfaces around the editor
 
@@ -381,6 +397,17 @@ binding surface and a sample.
   its marks) and `44e38299b..59669c64b` (a dead view dispatcher fails that view only, a partial apply commits
   nothing, the fifteen Low findings); filed CORE-36; gate m33 green but for a concurrent-save test that passes
   alone, which the phase 2 review takes.
+- [ ] **5.12 new** Navigation history (owner decision of 2026-11-12: high priority, because tomb-gate4 needs
+  it and its own version was lost in a refactor). An engine-free history in `Nickelony.CodeKit.Editor` keyed
+  by `DocumentUri` under the identity policy: back and forward, a last-edit-location list, a bounded size,
+  places anchored to the text so an edit above a place moves it, a merge rule by line distance so caret moves
+  near the last place replace it, explicit recording of a jump (definition, references, a search result, a
+  diagnostic) beside caret observation, untitled documents recorded, a rename or move retargeting its places
+  and a deleted document dropping them without losing the rest of the stack, and an event that tells a command
+  surface when back or forward becomes available. The design reads tomb-gate4's removed
+  `EditorNavigationHistoryService` (`2385ab6c0`) for its traps and Passenger's `NavigationHistory.cs` for its
+  anchor and merge rules, and the samples bind it to the back and forward commands and the mouse side buttons.
+  Starts after the document identity fixes of 1.16 are merged.
 
 ### Phase 6 - The application toolkit
 
