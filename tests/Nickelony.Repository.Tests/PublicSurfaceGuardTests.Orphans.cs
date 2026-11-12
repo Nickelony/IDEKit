@@ -639,8 +639,8 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.LanguageFeatures.Controllers: CodeActionExecutionOutcome",
-			"scenario: A host with its own menu or key command reads the outcome of ExecuteActionAsync to tell the user why nothing changed (EditorLanguageFeaturesGuide)."
+			"CodeKit.LanguageFeatures.Controllers: SnippetExpander",
+			"scenario: A host whose snippets use variables passes SnippetExpander.WithVariables(...).Expand as the ExpandSnippet hook of the completion adapter (LanguageFeaturesGuide)."
 		),
 
 		(

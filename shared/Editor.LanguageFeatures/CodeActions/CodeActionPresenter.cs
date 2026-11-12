@@ -275,16 +275,14 @@ public sealed class CodeActionPresenter : IDisposable
 	// where the controller requires it. A call from that thread runs inline.
 	private async Task<CodeActionExecutionOutcome> InvokeActionAsync(CodeAction item)
 	{
-		ArgumentNullException.ThrowIfNull(item);
-
 		if (_isDisposed)
 			return CodeActionExecutionOutcome.Disposed;
 
-		Task<CodeActionExecutionOutcome>? execution = null;
+		Task<CodeActionExecutionOutcome> execution = Task.FromResult(CodeActionExecutionOutcome.Unknown);
 
 		await _dispatcher.InvokeAsync(() => execution = _controller.ExecuteActionAsync(item)).ConfigureAwait(true);
 
-		return await execution!.ConfigureAwait(true);
+		return await execution.ConfigureAwait(true);
 	}
 
 	// The controller raises its change notification on the text area's thread, except for a disposal that another thread runs, which posts the check.
