@@ -39,7 +39,7 @@ public static class DiagnosticsSourceExtensions
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(onChanged);
 
-		var subscription = new DocumentUpdateSubscription<Diagnostic>(
+		var subscription = new DocumentUpdateSubscription<IReadOnlyList<Diagnostic>>(
 			documentUri,
 			documentUriComparer: documentUriComparer ?? new DocumentIdentityPolicy().Comparer,
 			dispatcher,

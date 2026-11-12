@@ -180,6 +180,9 @@ files have highlighting only until Roslyn starts. The status line names what ans
 - `NICKELONY_SAMPLE_ROSLYN_SERVER` names a Roslyn server to start with.
 - `NICKELONY_SAMPLE_SERVER_TRACE` is `messages` or `verbose` to start the servers with that trace level; the
   Output tab then shows their trace messages.
+- `NICKELONY_SAMPLE_TOKEN_DELAY_MS` is a number of milliseconds that the in-process Lua source takes to answer for a text,
+  which plays a slow language server: type in a Lua file and the function names color once the answer arrives, at the
+  right place however much was typed meanwhile.
 
 An archive extracts once into the `Nickelony.Samples.LuaLS` folder of the user's local application data
 directory, outside the workspace the server indexes. Each start restores a file of it that has gone missing, such

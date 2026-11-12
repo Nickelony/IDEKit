@@ -92,6 +92,30 @@ public sealed class SemanticTokenSet
 		return _entries[index].Token;
 	}
 
+	/// <summary>Returns the tokens at the positions they have now.</summary>
+	/// <returns>
+	/// A token for each span, in push order. A token whose span did not move is the token that was pushed, and the others are copies with the range
+	/// of their span.
+	/// </returns>
+	public IReadOnlyList<SemanticToken> ToTokens()
+	{
+		Entry[] ordered = _entries[.._count];
+
+		Array.Sort(ordered, static (left, right) => left.Order.CompareTo(right.Order));
+
+		var tokens = new SemanticToken[ordered.Length];
+
+		for (int index = 0; index < tokens.Length; index++)
+		{
+			Entry entry = ordered[index];
+			TextRange range = TextRange.FromBounds(entry.Start, entry.End);
+
+			tokens[index] = entry.Token.Range == range ? entry.Token : new SemanticToken(range, entry.Token.Type, entry.Token.Modifiers);
+		}
+
+		return tokens;
+	}
+
 	/// <summary>Moves the spans through one change of the text.</summary>
 	/// <param name="change">The change, whose offset addresses the text as the set describes it.</param>
 	/// <remarks>

@@ -42,6 +42,58 @@ public sealed class TextChangeTests
 	}
 
 	[TestMethod]
+	public void TryGetChangesSince_ReturnsTheChangesMadeAfterTheVersionInOrder()
+	{
+		var tracker = new ChangeTracker();
+
+		tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
+
+		long since = tracker.Version;
+
+		tracker.Record(offset: 4, removedLength: 2, insertedLength: 0);
+		tracker.Record(TextChange.FromInsertedText(offset: 1, removedLength: 0, insertedText: "ab"));
+
+		Assert.IsTrue(tracker.TryGetChangesSince(since, out IReadOnlyList<TextChange>? changes));
+		Assert.HasCount(2, changes);
+		Assert.AreEqual(new TextChange(Offset: 4, RemovedLength: 2, InsertedLength: 0), changes[0]);
+		Assert.AreEqual(new TextChange(Offset: 1, RemovedLength: 0, InsertedLength: 2, InsertsWordCharacters: true), changes[1]);
+	}
+
+	[TestMethod]
+	public void TryGetChangesSince_TheCurrentVersion_ReturnsNoChange()
+	{
+		var tracker = new ChangeTracker();
+
+		tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
+
+		Assert.IsTrue(tracker.TryGetChangesSince(tracker.Version, out IReadOnlyList<TextChange>? changes));
+		Assert.IsEmpty(changes);
+	}
+
+	[TestMethod]
+	public void TryGetChangesSince_ADiscardedResetOrFutureVersion_ReturnsFalse()
+	{
+		var tracker = new ChangeTracker();
+		long first = tracker.Version;
+
+		tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
+		tracker.Record(offset: 0, removedLength: 0, insertedLength: 1);
+
+		Assert.IsFalse(tracker.TryGetChangesSince(tracker.Version + 1, out IReadOnlyList<TextChange>? changes));
+		Assert.IsNull(changes);
+
+		tracker.Discard(first + 1);
+
+		Assert.IsFalse(tracker.TryGetChangesSince(first, out _));
+		Assert.IsTrue(tracker.TryGetChangesSince(first + 1, out changes));
+		Assert.HasCount(1, changes);
+
+		tracker.Reset();
+
+		Assert.IsFalse(tracker.TryGetChangesSince(first + 1, out _));
+	}
+
+	[TestMethod]
 	public void Record_ANegativeLength_Throws()
 	{
 		var tracker = new ChangeTracker();

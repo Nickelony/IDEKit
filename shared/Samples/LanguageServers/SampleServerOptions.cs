@@ -23,6 +23,7 @@ internal sealed record SampleServerOptions(
 	internal const string RoslynVariable = "NICKELONY_SAMPLE_ROSLYN_SERVER";
 	internal const string AgentBridgeVariable = "NICKELONY_SAMPLE_AGENT_BRIDGE";
 	internal const string ServerTraceVariable = "NICKELONY_SAMPLE_SERVER_TRACE";
+	internal const string TokenDelayVariable = "NICKELONY_SAMPLE_TOKEN_DELAY_MS";
 
 	// The Lua integration tests read their archive from this variable, so one setting serves both.
 	internal const string LuaArchiveVariable = "NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE";
@@ -49,6 +50,13 @@ internal sealed record SampleServerOptions(
 				: ServerTraceMode.Off
 		);
 	}
+
+	/// <summary>Reads how long the in-process semantic-token source takes to answer, which plays a slow language server.</summary>
+	/// <remarks>
+	/// The delay is the number of milliseconds that the token delay variable names; an unset, blank or invalid value answers at once.
+	/// </remarks>
+	internal static TimeSpan ReadTokenDelay() =>
+		int.TryParse(Read(TokenDelayVariable), out int milliseconds) && milliseconds > 0 ? TimeSpan.FromMilliseconds(milliseconds) : TimeSpan.Zero;
 
 	/// <summary>Finds the Roslyn language server that the C# extension of Visual Studio Code installs, or returns <see langword="null"/>.</summary>
 	/// <remarks>

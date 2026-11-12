@@ -79,6 +79,25 @@ public sealed class ChangeTracker
 		_firstVersion += discarded;
 	}
 
+	/// <summary>Returns the changes recorded since a version, in the order they were made.</summary>
+	/// <param name="sinceVersion">The <see cref="Version"/> that was captured when the text matched what the caller computed.</param>
+	/// <param name="changes">Receives a copy of the changes made since, or <see langword="null"/> when the tracker does not hold them.</param>
+	/// <returns>
+	/// <see langword="true"/> when the tracker holds every change since <paramref name="sinceVersion"/>, which is none when the version
+	/// is the current one; <see langword="false"/> when the text was reset or the changes were discarded since, or the version is ahead
+	/// of the tracker.
+	/// </returns>
+	public bool TryGetChangesSince(long sinceVersion, [NotNullWhen(true)] out IReadOnlyList<TextChange>? changes)
+	{
+		changes = null;
+
+		if (sinceVersion < _firstVersion || sinceVersion > Version)
+			return false;
+
+		changes = _changes.GetRange((int)(sinceVersion - _firstVersion), (int)(Version - sinceVersion));
+		return true;
+	}
+
 	/// <summary>Maps a batch prepared against the text at an earlier version to the text now.</summary>
 	/// <param name="edits">The batch, whose ranges address the text at <paramref name="sinceVersion"/>.</param>
 	/// <param name="sinceVersion">The <see cref="Version"/> that was captured when the text matched the batch.</param>

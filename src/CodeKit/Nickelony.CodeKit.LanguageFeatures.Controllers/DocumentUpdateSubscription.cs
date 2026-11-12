@@ -8,12 +8,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers;
 /// A source raises its event on any thread and for every document, so the subscription filters by document and posts to the dispatcher.
 /// An update posted before disposal and run after it is dropped, so the callback never runs once <see cref="Dispose"/> returned on the UI thread.
 /// </remarks>
-internal sealed class DocumentUpdateSubscription<TItem> : IDisposable
+internal sealed class DocumentUpdateSubscription<TUpdate> : IDisposable
 {
 	private readonly DocumentUri _documentUri;
 	private readonly IEqualityComparer<DocumentUri> _documentUriComparer;
 	private readonly IUiDispatcher _dispatcher;
-	private readonly Action<IReadOnlyList<TItem>> _onChanged;
+	private readonly Action<TUpdate> _onChanged;
 
 	private Action? _unsubscribe;
 	private volatile bool _isDisposed;
@@ -22,7 +22,7 @@ internal sealed class DocumentUpdateSubscription<TItem> : IDisposable
 		DocumentUri documentUri,
 		IEqualityComparer<DocumentUri> documentUriComparer,
 		IUiDispatcher dispatcher,
-		Action<IReadOnlyList<TItem>> onChanged
+		Action<TUpdate> onChanged
 	)
 	{
 		_documentUri = documentUri;
@@ -32,16 +32,16 @@ internal sealed class DocumentUpdateSubscription<TItem> : IDisposable
 	}
 
 	// The handler subscribes before the current items are read, so an update raised between the two is posted after nothing older than it.
-	internal void Start(Action unsubscribe, IReadOnlyList<TItem> current)
+	internal void Start(Action unsubscribe, TUpdate current)
 	{
 		_unsubscribe = unsubscribe;
 		Post(current);
 	}
 
-	internal void HandleUpdated(DocumentUri documentUri, IReadOnlyList<TItem> items)
+	internal void HandleUpdated(DocumentUri documentUri, TUpdate update)
 	{
 		if (_documentUriComparer.Equals(documentUri, _documentUri))
-			Post(items);
+			Post(update);
 	}
 
 	public void Dispose()
@@ -50,7 +50,7 @@ internal sealed class DocumentUpdateSubscription<TItem> : IDisposable
 		Interlocked.Exchange(ref _unsubscribe, null)?.Invoke();
 	}
 
-	private void Post(IReadOnlyList<TItem> items)
+	private void Post(TUpdate update)
 	{
 		if (_isDisposed)
 			return;
@@ -58,7 +58,7 @@ internal sealed class DocumentUpdateSubscription<TItem> : IDisposable
 		_dispatcher.Post(() =>
 		{
 			if (!_isDisposed)
-				_onChanged(items);
+				_onChanged(update);
 		});
 	}
 }

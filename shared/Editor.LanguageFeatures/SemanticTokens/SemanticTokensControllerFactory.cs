@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.Toolkit.LocalPaths;
@@ -31,11 +32,16 @@ public static class SemanticTokensControllerFactory
 	/// <param name="textArea">The text area whose text view the tokens color.</param>
 	/// <param name="documentUri">The document whose tokens the controller shows.</param>
 	/// <param name="source">The source that pushes the semantic tokens of every document it knows.</param>
-	/// <param name="styleResolver">The resolver that maps tokens to visual styles.</param>
+	/// <param name="styleResolver">The resolver that maps tokens to visual styles each time a line is drawn.</param>
+	/// <param name="options">
+	/// The changes of the text that carry a late set through the typing since, the request for the lines on show and their limits,
+	/// or <see langword="null"/> for <see cref="SemanticTokensControllerOptions.Default"/>.
+	/// </param>
 	/// <param name="documentUriComparer">
 	/// Compares the document URIs of the source's updates with <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
 	/// of the default <see cref="DocumentIdentityPolicy"/>.
 	/// </param>
+	/// <param name="logger">An optional logger for the failure of a range request.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the colorizer from the text view.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, <paramref name="source"/> or <paramref name="styleResolver"/>
@@ -52,7 +58,9 @@ public static class SemanticTokensControllerFactory
 		DocumentUri documentUri,
 		ISemanticTokensSource source,
 		ISemanticTokenStyleResolver styleResolver,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null
+		SemanticTokensControllerOptions? options = null,
+		IEqualityComparer<DocumentUri>? documentUriComparer = null,
+		ILogger? logger = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
@@ -63,6 +71,14 @@ public static class SemanticTokensControllerFactory
 		// The wiring subscribes to the text area, so the thread check comes first and a call from another thread touches nothing.
 		UiDispatcher.From(textArea.Dispatcher).VerifyAccess();
 
-		return new SemanticTokensController(textArea, documentUri, source, styleResolver, documentUriComparer);
+		return new SemanticTokensController(
+			textArea,
+			documentUri,
+			source,
+			styleResolver,
+			options: options ?? SemanticTokensControllerOptions.Default,
+			documentUriComparer,
+			logger
+		);
 	}
 }

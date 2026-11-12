@@ -520,21 +520,6 @@ text. A probe tests the newest entry first, and otherwise retires every entry wh
 anchor and scans the rest newest-first. Revisit with an offset index or aged pruning only if a document with
 tens of thousands of tracked pairs ever shows keystroke latency.
 
-### EDITOR-19 - Semantic tokens that carry their version through edits
-**P2 · feature · pre-1.0**
-
-`SemanticTokensSource` (Provider) drops a response when the document changed while its request ran, so while a
-person types against a slow server no new colors land until the typing pauses.
-
-`ISemanticTokensSource` and `SemanticTokensUpdatedEventArgs` carry the document version a set was computed for. What
-remains is the carry: the source stores a late set instead of dropping it and the colorizer maps it through the edits
-made since. A span that an edit crosses is dropped, a span grows only when the typed text is word characters, and
-past a bounded number of edits the colorizer waits for a fresh set. Passenger (`Zaneris/passenger`, MIT) does the
-mapping in `CarriedSpans`; a port keeps its license notice.
-
-Done when a set that arrives after further typing paints at the right offsets and a span that an edit crosses is
-dropped, covered by binding tests in both engines.
-
 ### EDITOR-29 - Optional document cache
 **P4 · perf · measurement-gated**
 

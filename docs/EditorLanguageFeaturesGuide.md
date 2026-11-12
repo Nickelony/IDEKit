@@ -751,6 +751,10 @@ colored at once. Disposing the `SemanticTokensController` clears the tokens, uns
 text area that replaces its document retires the controller the same way, so a host creates a new one for the new
 document. After a theme change, a host redraws the text view.
 
+`SemanticTokensControllerOptions` holds the two behaviors a host opts into. `Changes` takes the `ChangeTracker` of the
+editor's text (`TextEditorChangeTracker.Tracker`) and carries a set that was computed for earlier text through the typing
+since. `RequestRangeAsync` asks the source for the lines on show before the source refreshes the whole document.
+
 - **A push redraws only the lines whose tokens changed.** `ApplyTokens` compares the pushed set with the one on show,
   token by token in paint order, and redraws the lines of each token that only one set has or that the sets give another
   type or other modifiers. A push that changes nothing redraws nothing and returns `false`, and a push that differs in
@@ -768,6 +772,19 @@ document. After a theme change, a host redraws the text view.
   - A change that crosses a boundary of a token, replaces the token or splits it with other text drops the token until
     the next push.
   - A document replaced in the view shows no styling until the next push.
+- **A late set is carried through the typing since.** A source states the version of the text a set describes, which is one
+  more than the `ChangeTracker.Version` of the text when the host handed it to the source, because `0` stands for a source
+  that numbers no document. The controller moves the set through the changes recorded since, with the rules above, so the
+  colors land on the right text while the person types against a slow server.
+  - A set stamped `0`, or sent to a controller without `Changes`, applies as the text is when it arrives. A source that
+    numbers its documents in its own way, such as the language-server provider, belongs to the second case.
+  - A set whose version the tracker does not hold, or that more than `MaxCarriedChanges` changes outdate, is dropped, and the
+    tokens on show stay until a fresh set arrives.
+  - The tracker keeps every change until the host discards it with `Discard`.
+- **The lines on show are asked for first.** Once the text and the viewport stay unchanged for `RangeSettleDelay`, and once
+  after the controller is created, `RequestRangeAsync` receives the range of the lines on show. The answer reaches the
+  controller through the source, as the answer for the whole document does, so the whole document replaces what the range
+  colored. A request that the next one supersedes is canceled, and a request that fails is logged and keeps the tokens on show.
 - **A token is drawn on every line it spans**, clipped to each line.
 - **Tokens on one line are applied in ascending order** of start offset, then length, then position in the pushed set, so
   where two tokens overlap, the later one is applied over the earlier one.

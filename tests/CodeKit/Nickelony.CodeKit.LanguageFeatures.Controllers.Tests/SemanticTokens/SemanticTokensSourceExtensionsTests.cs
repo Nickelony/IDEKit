@@ -16,20 +16,49 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 		var current = new SemanticToken(new TextRange(0, 5), "function");
 		var updated = new SemanticToken(new TextRange(6, 5), "variable");
-		var source = new RecordingSemanticTokensSource(current);
+		var source = new RecordingSemanticTokensSource(current) { CurrentVersion = 4 };
 
-		List<IReadOnlyList<SemanticToken>> delivered = [];
+		List<(IReadOnlyList<SemanticToken> Tokens, int Version)> delivered = [];
 
-		using IDisposable subscription = source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, delivered.Add);
+		using IDisposable subscription = source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, (tokens, version) => delivered.Add((tokens, version)));
 
-		source.Raise(TestDocumentUris.Of("b.lua"), [current]);
-		source.Raise(TestDocumentUris.Of("a.lua"), [updated]);
+		source.Raise(TestDocumentUris.Of("b.lua"), [current], version: 9);
+		source.Raise(TestDocumentUris.Of("a.lua"), [updated], version: 7);
 
 		dispatcher.PumpUntilIdle();
 
 		Assert.HasCount(2, delivered);
-		Assert.AreEqual(current, delivered[0].Single());
-		Assert.AreEqual(updated, delivered[1].Single());
+		Assert.AreEqual(current, delivered[0].Tokens.Single());
+		Assert.AreEqual(4, delivered[0].Version);
+		Assert.AreEqual(updated, delivered[1].Tokens.Single());
+		Assert.AreEqual(7, delivered[1].Version);
+	}
+
+	[TestMethod]
+	public void Subscribe_WhenAStoreLandsBetweenTheReadsOfTheCurrentPair_ReadsThePairAgain()
+	{
+		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
+
+		var stale = new SemanticToken(new TextRange(0, 5), "function");
+		var fresh = new SemanticToken(new TextRange(6, 5), "variable");
+		var source = new RecordingSemanticTokensSource(stale) { CurrentVersion = 1 };
+
+		// The first read of the tokens is the moment a store lands: the version moves on and the tokens with it.
+		source.OnTokensRead = () =>
+		{
+			source.OnTokensRead = null;
+			source.Current = fresh;
+			source.CurrentVersion = 2;
+		};
+
+		List<(IReadOnlyList<SemanticToken> Tokens, int Version)> delivered = [];
+
+		using IDisposable subscription = source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, (tokens, version) => delivered.Add((tokens, version)));
+
+		dispatcher.PumpUntilIdle();
+
+		Assert.AreEqual(fresh, delivered.Single().Tokens.Single());
+		Assert.AreEqual(2, delivered.Single().Version);
 	}
 
 	[TestMethod]
@@ -42,7 +71,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 			ReadFailure = new InvalidOperationException("The source failed."),
 		};
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, static _ => { }));
+		Assert.ThrowsExactly<InvalidOperationException>(() => source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, static (_, _) => { }));
 		Assert.AreEqual(0, source.HandlerCount);
 	}
 
@@ -50,7 +79,13 @@ public sealed class SemanticTokensSourceExtensionsTests
 	{
 		public event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated;
 
+		internal SemanticToken Current { get; set; } = current;
+
+		internal int CurrentVersion { get; set; }
+
 		internal Exception? ReadFailure { get; init; }
+
+		internal Action? OnTokensRead { get; set; }
 
 		internal int HandlerCount => SemanticTokensUpdated?.GetInvocationList().Length ?? 0;
 
@@ -59,12 +94,16 @@ public sealed class SemanticTokensSourceExtensionsTests
 			if (ReadFailure is { } failure)
 				throw failure;
 
-			return documentUri == TestDocumentUris.Of("a.lua") ? [current] : [];
+			IReadOnlyList<SemanticToken> tokens = documentUri == TestDocumentUris.Of("a.lua") ? [Current] : [];
+
+			OnTokensRead?.Invoke();
+
+			return tokens;
 		}
 
-		public int GetSemanticTokensVersion(DocumentUri documentUri) => 0;
+		public int GetSemanticTokensVersion(DocumentUri documentUri) => CurrentVersion;
 
-		internal void Raise(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens) =>
-			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens, version: 1));
+		internal void Raise(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens, int version) =>
+			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens, version));
 	}
 }

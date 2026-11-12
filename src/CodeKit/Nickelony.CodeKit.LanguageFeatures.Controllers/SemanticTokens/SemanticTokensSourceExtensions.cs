@@ -7,11 +7,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
 /// <summary>Subscribes an editor of one document to the semantic tokens a source pushes.</summary>
 public static class SemanticTokensSourceExtensions
 {
+	// A source that stores a new set between the two reads of the current pair is read again, up to this many times in all.
+	private const int MaxCurrentReadAttempts = 3;
+
 	/// <summary>Delivers the current semantic tokens of a document, then each change of them, to a callback on the UI thread.</summary>
 	/// <param name="source">The source that pushes the semantic tokens of every document it knows.</param>
 	/// <param name="documentUri">The document whose tokens reach the callback.</param>
 	/// <param name="dispatcher">The dispatcher of the thread that runs the callback.</param>
-	/// <param name="onChanged">Receives each list of tokens, the first time with the tokens the source holds when the call returns.</param>
+	/// <param name="onChanged">
+	/// Receives each list of tokens with the version of the document they were computed for, the first time with the tokens and the version
+	/// the source holds when the call returns.
+	/// </param>
 	/// <param name="documentUriComparer">
 	/// Compares the document URIs of the source's updates with <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
 	/// of the default <see cref="DocumentIdentityPolicy"/>.
@@ -30,7 +36,7 @@ public static class SemanticTokensSourceExtensions
 		this ISemanticTokensSource source,
 		DocumentUri documentUri,
 		IUiDispatcher dispatcher,
-		Action<IReadOnlyList<SemanticToken>> onChanged,
+		Action<IReadOnlyList<SemanticToken>, int> onChanged,
 		IEqualityComparer<DocumentUri>? documentUriComparer = null
 	)
 	{
@@ -39,20 +45,20 @@ public static class SemanticTokensSourceExtensions
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(onChanged);
 
-		var subscription = new DocumentUpdateSubscription<SemanticToken>(
+		var subscription = new DocumentUpdateSubscription<(IReadOnlyList<SemanticToken> Tokens, int Version)>(
 			documentUri,
 			documentUriComparer: documentUriComparer ?? new DocumentIdentityPolicy().Comparer,
 			dispatcher,
-			onChanged
+			onChanged: update => onChanged(update.Tokens, update.Version)
 		);
 
-		void Handler(object? _, SemanticTokensUpdatedEventArgs e) => subscription.HandleUpdated(e.DocumentUri, e.SemanticTokens);
+		void Handler(object? _, SemanticTokensUpdatedEventArgs e) => subscription.HandleUpdated(e.DocumentUri, (e.SemanticTokens, e.Version));
 
 		source.SemanticTokensUpdated += Handler;
 
 		try
 		{
-			subscription.Start(() => source.SemanticTokensUpdated -= Handler, source.GetSemanticTokens(documentUri));
+			subscription.Start(() => source.SemanticTokensUpdated -= Handler, ReadCurrent(source, documentUri));
 		}
 		catch
 		{
@@ -62,5 +68,19 @@ public static class SemanticTokensSourceExtensions
 		}
 
 		return subscription;
+	}
+
+	// The tokens and their version are two reads, so a store between them pairs the new tokens with the old version. The version is read
+	// before and after the tokens, and a pair whose two version reads differ is read again.
+	private static (IReadOnlyList<SemanticToken> Tokens, int Version) ReadCurrent(ISemanticTokensSource source, DocumentUri documentUri)
+	{
+		for (int attempt = 1; ; attempt++)
+		{
+			int version = source.GetSemanticTokensVersion(documentUri);
+			IReadOnlyList<SemanticToken> tokens = source.GetSemanticTokens(documentUri);
+
+			if (attempt >= MaxCurrentReadAttempts || version == source.GetSemanticTokensVersion(documentUri))
+				return (tokens, version);
+		}
 	}
 }

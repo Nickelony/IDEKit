@@ -93,7 +93,7 @@ internal sealed record SampleLanguageFeatures(
 			SignatureHelp: new FunctionSignatureHelpProvider(),
 			CodeActions: new TrailingWhitespaceCodeActionProvider(),
 			Diagnostics: new LuaDiagnosticsProvider(),
-			SemanticTokens: new FunctionSemanticTokensSource(),
+			SemanticTokens: new FunctionSemanticTokensSource(SampleServerOptions.ReadTokenDelay()),
 			Rename: new IdentifierRenameProvider(openDocuments),
 			Definitions: new DeclarationDefinitionProvider(),
 			References: new IdentifierReferenceProvider(),

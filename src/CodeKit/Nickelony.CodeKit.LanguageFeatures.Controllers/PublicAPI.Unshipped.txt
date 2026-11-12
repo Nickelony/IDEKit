@@ -659,6 +659,7 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeCon
 Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks.SelectionRangeControllerHooks() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks.SetSelection.get -> System.Action<Nickelony.CodeKit.Text.TextRange>!
 Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks.SetSelection.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenMapper
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.Apply(Nickelony.CodeKit.Text.Editing.TextChange change) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.CollectOverlapping(Nickelony.CodeKit.Text.TextRange range, System.Collections.Generic.List<int>! indexes) -> void
@@ -667,6 +668,19 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.F
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.GetRange(int index) -> Nickelony.CodeKit.Text.TextRange
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.GetToken(int index) -> Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.SemanticTokenSet(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>! tokens, int textLength) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.ToTokens() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.Changes.get -> Nickelony.CodeKit.Text.Editing.ChangeTracker?
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.Changes.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.MaxCarriedChanges.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.MaxCarriedChanges.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.RangeSettleDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.RangeSettleDelay.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.RequestRangeAsync.get -> System.Func<Nickelony.CodeKit.Text.TextRange, System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.RequestRangeAsync.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.SemanticTokensControllerOptions() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensSourceExtensions
 Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController
 Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.CancelInFlightRequest() -> void
@@ -877,6 +891,9 @@ override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuick
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.GetHashCode() -> int
@@ -1028,8 +1045,12 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPi
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenMapper.TryCarry(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>! tokens, long version, Nickelony.CodeKit.Text.Editing.ChangeTracker! changes, int textLength, int maxChanges, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>! carried) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.Empty.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet!
-static Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensSourceExtensions.Subscribe(this Nickelony.CodeKit.LanguageFeatures.SemanticTokens.ISemanticTokensSource! source, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>!>! onChanged, System.Collections.Generic.IEqualityComparer<Nickelony.Toolkit.LocalPaths.DocumentUri!>? documentUriComparer = null) -> System.IDisposable!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensSourceExtensions.Subscribe(this Nickelony.CodeKit.LanguageFeatures.SemanticTokens.ISemanticTokensSource! source, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>!, int>! onChanged, System.Collections.Generic.IEqualityComparer<Nickelony.Toolkit.LocalPaths.DocumentUri!>? documentUriComparer = null) -> System.IDisposable!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions!
