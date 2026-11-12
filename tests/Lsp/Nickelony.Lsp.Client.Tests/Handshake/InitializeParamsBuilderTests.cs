@@ -444,6 +444,36 @@ public sealed class InitializeParamsBuilderTests
 	}
 
 	[TestMethod]
+	public void Build_LetsTheParametersFactoryClearTheProcessIdAndAddAMember()
+	{
+		InitializeParams initializeParams = Build(
+			[TestPaths.Root],
+
+			LanguageServerClientOptions.Default with
+			{
+				InitializeParametersFactory = static (_, parameters) =>
+					parameters with
+					{
+						ProcessId = null,
+						ExtensionData = new Dictionary<string, JsonElement> { ["workDoneToken"] = JsonSerializer.SerializeToElement("init-1") },
+					},
+			}
+		);
+
+		JsonElement wire = JsonSerializer.SerializeToElement(initializeParams);
+
+		Assert.AreEqual(JsonValueKind.Null, wire.GetProperty("processId").ValueKind);
+		Assert.AreEqual("init-1", wire.GetProperty("workDoneToken").GetString());
+	}
+
+	[TestMethod]
+	public void Build_SendsTheIdOfTheProcessOfTheClientByDefault()
+	{
+		InitializeParams initializeParams = Build([TestPaths.Root]);
+		Assert.AreEqual(Environment.ProcessId, initializeParams.ProcessId);
+	}
+
+	[TestMethod]
 	public void Build_NormalizesTheCapabilitiesThatTheParametersFactoryReturns()
 	{
 		InitializeParams initializeParams = Build(

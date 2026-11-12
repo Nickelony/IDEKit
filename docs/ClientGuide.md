@@ -134,9 +134,10 @@ serialize to a JSON object is replaced by an empty one with a logged warning.
 
 `Locale` and `ClientInfo` of `LanguageServerClientOptions` fill the `locale` and `clientInfo` members of `initialize`,
 and the wire omits each when it is unset. `InitializeParametersFactory` receives the workspace roots and the built
-parameters, and returns the parameters to send, so a host adds a member that no option names with a `with` expression.
-The client normalizes the capabilities object that the factory returns, whether the factory replaced it or edited it in
-place.
+parameters, and returns the parameters to send. A `with` expression changes a modeled member, such as setting
+`ProcessId` to `null` for a server that runs behind a container or a remote host and cannot see the client's process,
+and the `ExtensionData` dictionary adds a member of the specification that no property names. The client normalizes the
+capabilities object that the factory returns, whether the factory replaced it or edited it in place.
 
 ## Dynamic registration
 

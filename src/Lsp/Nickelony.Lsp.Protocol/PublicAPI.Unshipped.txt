@@ -629,15 +629,17 @@ Nickelony.Lsp.Protocol.InitializeParams
 Nickelony.Lsp.Protocol.InitializeParams.Capabilities.get -> System.Text.Json.Nodes.JsonObject!
 Nickelony.Lsp.Protocol.InitializeParams.Capabilities.init -> void
 Nickelony.Lsp.Protocol.InitializeParams.ClientInfo.init -> void
-Nickelony.Lsp.Protocol.InitializeParams.Deconstruct(out int ProcessId, out System.Text.Json.Nodes.JsonNode? InitializationOptions, out string? RootUri, out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceFolder>? WorkspaceFolders, out System.Text.Json.Nodes.JsonObject! Capabilities) -> void
+Nickelony.Lsp.Protocol.InitializeParams.Deconstruct(out int? ProcessId, out System.Text.Json.Nodes.JsonNode? InitializationOptions, out string? RootUri, out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceFolder>? WorkspaceFolders, out System.Text.Json.Nodes.JsonObject! Capabilities) -> void
+Nickelony.Lsp.Protocol.InitializeParams.ExtensionData.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
+Nickelony.Lsp.Protocol.InitializeParams.ExtensionData.init -> void
 Nickelony.Lsp.Protocol.InitializeParams.Equals(Nickelony.Lsp.Protocol.InitializeParams other) -> bool
 Nickelony.Lsp.Protocol.InitializeParams.InitializationOptions.get -> System.Text.Json.Nodes.JsonNode?
 Nickelony.Lsp.Protocol.InitializeParams.InitializationOptions.init -> void
 Nickelony.Lsp.Protocol.InitializeParams.InitializeParams() -> void
-Nickelony.Lsp.Protocol.InitializeParams.InitializeParams(int ProcessId, System.Text.Json.Nodes.JsonNode? InitializationOptions, string? RootUri, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceFolder>? WorkspaceFolders, System.Text.Json.Nodes.JsonObject! Capabilities) -> void
+Nickelony.Lsp.Protocol.InitializeParams.InitializeParams(int? ProcessId, System.Text.Json.Nodes.JsonNode? InitializationOptions, string? RootUri, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceFolder>? WorkspaceFolders, System.Text.Json.Nodes.JsonObject! Capabilities) -> void
 Nickelony.Lsp.Protocol.InitializeParams.Locale.get -> string?
 Nickelony.Lsp.Protocol.InitializeParams.Locale.init -> void
-Nickelony.Lsp.Protocol.InitializeParams.ProcessId.get -> int
+Nickelony.Lsp.Protocol.InitializeParams.ProcessId.get -> int?
 Nickelony.Lsp.Protocol.InitializeParams.ProcessId.init -> void
 Nickelony.Lsp.Protocol.InitializeParams.RootUri.get -> string?
 Nickelony.Lsp.Protocol.InitializeParams.RootUri.init -> void
