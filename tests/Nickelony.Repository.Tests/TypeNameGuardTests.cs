@@ -70,6 +70,11 @@ public sealed class TypeNameGuardTests
 		),
 
 		(
+			"FileClipboardService",
+			"The host-facing facade of cut, copy and paste of the files of a tree: it fills and reads the clipboard of the system and runs a paste through the file operations."
+		),
+
+		(
 			"TreeListDragCoordinator",
 			"Sequences the controller, the drag and drop policies and the hub through the flow of one drag, and decides which placement, effect and indicator apply."
 		),

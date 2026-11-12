@@ -1,4 +1,6 @@
 using System.Collections.Specialized;
+using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -21,6 +23,7 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 internal static class TreeListSeam
 {
 	private const double PreviewOffset = 16.0;
+	private const string PreferredDropEffectFormat = "Preferred DropEffect";
 
 	internal static void SetToolTip(Element element, string? text) => element.ToolTip = text;
 
@@ -127,6 +130,64 @@ internal static class TreeListSeam
 				key(value);
 			}
 		};
+	}
+
+	// The clipboard of WPF needs the thread of its dispatcher, and a paste of cut files empties it from a pool thread.
+	internal static Task InvokeAsync(Element owner, Func<Task> work) =>
+		owner.Dispatcher.CheckAccess() ? work() : owner.Dispatcher.InvokeAsync(work).Task.Unwrap();
+
+	internal static Task<T> InvokeAsync<T>(Element owner, Func<Task<T>> work) =>
+		owner.Dispatcher.CheckAccess() ? work() : owner.Dispatcher.InvokeAsync(work).Task.Unwrap();
+
+	internal static Task SetClipboardFilesAsync(Element owner, IReadOnlyList<string> paths, bool isCut)
+	{
+		DataObject data = new();
+
+		data.SetFileDropList([.. paths]);
+		data.SetData(PreferredDropEffectFormat, new MemoryStream(ClipboardDropEffects.ToBytes(isCut)));
+
+		try
+		{
+			Clipboard.SetDataObject(data, copy: true);
+		}
+		catch (ExternalException exception)
+		{
+			throw new IOException("The clipboard is in use by another application.", exception);
+		}
+
+		return Task.CompletedTask;
+	}
+
+	internal static Task<FileClipboardSnapshot?> GetClipboardFilesAsync(Element owner)
+	{
+		try
+		{
+			if (!Clipboard.ContainsFileDropList())
+				return Task.FromResult<FileClipboardSnapshot?>(null);
+
+			string[] paths = [.. Clipboard.GetFileDropList().Cast<string>()];
+			bool isCut = Clipboard.GetData(PreferredDropEffectFormat) is MemoryStream effect && ClipboardDropEffects.IsCut(effect.ToArray());
+
+			return Task.FromResult<FileClipboardSnapshot?>(paths.Length == 0 ? null : new FileClipboardSnapshot(paths, isCut));
+		}
+		catch (ExternalException exception)
+		{
+			throw new IOException("The clipboard is in use by another application.", exception);
+		}
+	}
+
+	internal static Task ClearClipboardAsync(Element owner)
+	{
+		try
+		{
+			Clipboard.Clear();
+		}
+		catch (ExternalException exception)
+		{
+			throw new IOException("The clipboard is in use by another application.", exception);
+		}
+
+		return Task.CompletedTask;
 	}
 
 	internal static IDisposable StartTimer(TimeSpan interval, Action tick)
@@ -283,7 +344,7 @@ internal static class TreeListSeam
 		return modifiers;
 	}
 
-	private static TreeListKeyKind? MapKey(Key key, InputModifiers modifiers)
+	internal static TreeListKeyKind? MapKey(Key key, InputModifiers modifiers)
 	{
 		return key switch
 		{
@@ -302,9 +363,16 @@ internal static class TreeListSeam
 			Key.Multiply => TreeListKeyKind.ExpandSubtree,
 			Key.Escape => TreeListKeyKind.Escape,
 			Key.A when modifiers.HasFlag(InputModifiers.Control) => TreeListKeyKind.SelectAll,
+			Key.X when IsClipboardChord(modifiers) => TreeListKeyKind.Cut,
+			Key.C when IsClipboardChord(modifiers) => TreeListKeyKind.Copy,
+			Key.V when IsClipboardChord(modifiers) => TreeListKeyKind.Paste,
 			_ => null,
 		};
 	}
+
+	// Control with the letter alone: Shift or Alt makes the stroke another shortcut of the application.
+	private static bool IsClipboardChord(InputModifiers modifiers) =>
+		modifiers.HasFlag(InputModifiers.Control) && !modifiers.HasFlag(InputModifiers.Shift) && !modifiers.HasFlag(InputModifiers.Alt);
 
 	private static DragDropEffects ToDragDropEffects(TransferEffects effects)
 	{

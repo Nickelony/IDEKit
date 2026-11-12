@@ -1,4 +1,9 @@
 #nullable enable
+Nickelony.Toolkit.TreeList.Wpf.TreeListFileClipboard
+Nickelony.Toolkit.TreeList.Wpf.TreeListFileClipboard.ClearAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.TreeList.Wpf.TreeListFileClipboard.GetAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.FileClipboardSnapshot?>!
+Nickelony.Toolkit.TreeList.Wpf.TreeListFileClipboard.SetAsync(Nickelony.Toolkit.TreeList.FileClipboardSnapshot! snapshot, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.TreeList.Wpf.TreeListFileClipboard.TreeListFileClipboard(System.Windows.FrameworkElement! owner) -> void
 Nickelony.Toolkit.TreeList.Wpf.TreeListTheme
 Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.<Clone>$() -> Nickelony.Toolkit.TreeList.Wpf.TreeListTheme!
 Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.Background.get -> System.Windows.Media.Brush!

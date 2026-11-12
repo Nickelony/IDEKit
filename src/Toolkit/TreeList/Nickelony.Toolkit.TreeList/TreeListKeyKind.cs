@@ -47,4 +47,13 @@ public enum TreeListKeyKind
 
 	/// <summary>Escape: cancels an edit in progress.</summary>
 	Escape = 14,
+
+	/// <summary>Control+X: asks the host to cut the selected rows.</summary>
+	Cut = 15,
+
+	/// <summary>Control+C: asks the host to copy the selected rows.</summary>
+	Copy = 16,
+
+	/// <summary>Control+V: asks the host to paste into the focused row.</summary>
+	Paste = 17,
 }

@@ -1,4 +1,5 @@
 using System.IO;
+using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Files;
 
 namespace Nickelony.Samples;
@@ -49,6 +50,56 @@ internal sealed class SampleEntries
 	/// </summary>
 	internal async Task DeleteEntryAsync(string path) =>
 		Report(await _explorer.Service.DeleteAsync([path], CancellationToken.None), $"Delete of {Path.GetFileName(path)}");
+
+	/// <summary>
+	/// Cuts or copies entries to the clipboard of the system, or pastes what it holds into the folder of an entry and selects what arrived,
+	/// as the clipboard keys and the menu of the explorer ask.
+	/// </summary>
+	/// <param name="kind">What to do.</param>
+	/// <param name="paths">The entries to cut or copy, or the focused entry to paste into, which none means the sample folder.</param>
+	internal async Task RunClipboardAsync(TreeListClipboardKind kind, IReadOnlyList<string> paths)
+	{
+		if (_explorer.Clipboard is not { } clipboard)
+			return;
+
+		try
+		{
+			switch (kind)
+			{
+				case TreeListClipboardKind.Cut:
+					await clipboard.CutAsync(paths, CancellationToken.None);
+					break;
+
+				case TreeListClipboardKind.Copy:
+					await clipboard.CopyAsync(paths, CancellationToken.None);
+					break;
+
+				default:
+					await PasteAsync(clipboard, paths.Count > 0 ? paths[0] : null);
+					break;
+			}
+		}
+		catch (Exception exception) when (exception is IOException or InvalidOperationException)
+		{
+			_statusBar.Report($"{kind}: {exception.Message}");
+		}
+	}
+
+	private async Task PasteAsync(FileClipboardService clipboard, string? target)
+	{
+		FileOperationResult? result = await clipboard.PasteAsync(target, CancellationToken.None);
+
+		if (result is null)
+			return;
+
+		Report(result, "Paste");
+
+		if (result.ResultPaths.Count > 0)
+		{
+			_ = await _explorer.RevealAsync(result.ResultPaths[0]);
+			_explorer.Controller.SelectKeys(result.ResultPaths);
+		}
+	}
 
 	// The participant reports what ran, so this reports what did not.
 	private void Report(FileOperationResult result, string operation)

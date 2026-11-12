@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
@@ -26,6 +27,12 @@ internal static class TreeListSeam
 	private const double DragThreshold = 4.0;
 
 	private static readonly DataFormat<string> s_descriptorFormat = DataFormat.CreateStringApplicationFormat(TreeListDragHub.DescriptorFormatName);
+
+	// Windows file managers tell a cut from a copy with the preferred drop effect, and Linux file managers with their own formats.
+	private static readonly DataFormat<byte[]> s_preferredDropEffect = DataFormat.CreateBytesPlatformFormat("Preferred DropEffect");
+
+	private static readonly DataFormat<string> s_gnomeCopiedFiles = DataFormat.CreateStringPlatformFormat("x-special/gnome-copied-files");
+	private static readonly DataFormat<string> s_kdeCutSelection = DataFormat.CreateStringPlatformFormat("application/x-kde-cutselection");
 
 	internal static void SetToolTip(Element element, string? text) => ToolTip.SetTip(element, text);
 
@@ -165,6 +172,86 @@ internal static class TreeListSeam
 
 			global::Avalonia.Interactivity.RoutingStrategies.Tunnel
 		);
+	}
+
+	// The clipboard of a window belongs to the thread of the window, and a paste of cut files empties it from a pool thread.
+	internal static Task InvokeAsync(Element owner, Func<Task> work) =>
+		Dispatcher.UIThread.CheckAccess() ? work() : Dispatcher.UIThread.InvokeAsync(work);
+
+	internal static Task<T> InvokeAsync<T>(Element owner, Func<Task<T>> work) =>
+		Dispatcher.UIThread.CheckAccess() ? work() : Dispatcher.UIThread.InvokeAsync(work);
+
+	internal static async Task SetClipboardFilesAsync(Element owner, IReadOnlyList<string> paths, bool isCut)
+	{
+		if (TopLevel.GetTopLevel(owner) is not { Clipboard: { } clipboard, StorageProvider: { } storage })
+			throw new InvalidOperationException("The list is not in a window, so it has no clipboard.");
+
+		DataTransfer data = new();
+
+		foreach (string path in paths)
+		{
+			IStorageItem? item = Directory.Exists(path) ? await storage.TryGetFolderFromPathAsync(path).ConfigureAwait(true) : await storage.TryGetFileFromPathAsync(new Uri(path)).ConfigureAwait(true);
+
+			if (item is not null)
+				data.Add(DataTransferItem.CreateFile(item));
+		}
+
+		if (OperatingSystem.IsWindows())
+		{
+			data.Add(DataTransferItem.Create(s_preferredDropEffect, ClipboardDropEffects.ToBytes(isCut)));
+		}
+		else if (OperatingSystem.IsLinux())
+		{
+			data.Add(DataTransferItem.Create(s_gnomeCopiedFiles, CopiedFilesText.Format(paths, isCut)));
+			data.Add(DataTransferItem.Create(s_kdeCutSelection, isCut ? "1" : "0"));
+		}
+
+		await clipboard.SetDataAsync(data).ConfigureAwait(true);
+	}
+
+	internal static async Task<FileClipboardSnapshot?> GetClipboardFilesAsync(Element owner)
+	{
+		if (TopLevel.GetTopLevel(owner)?.Clipboard is not { } clipboard)
+			return null;
+
+		IReadOnlyList<IStorageItem>? items = await clipboard.TryGetFilesAsync().ConfigureAwait(true);
+
+		if (items is null)
+			return null;
+
+		List<string> paths = [];
+
+		foreach (IStorageItem item in items)
+		{
+			if (item.TryGetLocalPath() is { } path)
+				paths.Add(path);
+
+			item.Dispose();
+		}
+
+		if (paths.Count == 0)
+			return null;
+
+		bool isCut = false;
+
+		if (OperatingSystem.IsWindows())
+		{
+			isCut = await clipboard.TryGetValueAsync(s_preferredDropEffect).ConfigureAwait(true) is { } effect && ClipboardDropEffects.IsCut(effect);
+		}
+		else if (OperatingSystem.IsLinux())
+		{
+			isCut =
+				await clipboard.TryGetValueAsync(s_gnomeCopiedFiles).ConfigureAwait(true) is { } gnome && CopiedFilesText.IsCut(gnome)
+				|| await clipboard.TryGetValueAsync(s_kdeCutSelection).ConfigureAwait(true) is "1";
+		}
+
+		return new FileClipboardSnapshot(paths, isCut);
+	}
+
+	internal static async Task ClearClipboardAsync(Element owner)
+	{
+		if (TopLevel.GetTopLevel(owner)?.Clipboard is { } clipboard)
+			await clipboard.ClearAsync().ConfigureAwait(true);
 	}
 
 	internal static IDisposable StartTimer(TimeSpan interval, Action tick)
@@ -335,7 +422,7 @@ internal static class TreeListSeam
 		return modifiers;
 	}
 
-	private static TreeListKeyKind? MapKey(Key key, InputModifiers modifiers)
+	internal static TreeListKeyKind? MapKey(Key key, InputModifiers modifiers)
 	{
 		return key switch
 		{
@@ -354,8 +441,19 @@ internal static class TreeListSeam
 			Key.Multiply => TreeListKeyKind.ExpandSubtree,
 			Key.Escape => TreeListKeyKind.Escape,
 			Key.A when modifiers.HasFlag(InputModifiers.Control) => TreeListKeyKind.SelectAll,
+			Key.X when IsClipboardChord(modifiers) => TreeListKeyKind.Cut,
+			Key.C when IsClipboardChord(modifiers) => TreeListKeyKind.Copy,
+			Key.V when IsClipboardChord(modifiers) => TreeListKeyKind.Paste,
 			_ => null,
 		};
+	}
+
+	// Control, or Command on macOS, with the letter alone: Shift or Alt makes the stroke another shortcut of the application.
+	private static bool IsClipboardChord(InputModifiers modifiers)
+	{
+		return (modifiers.HasFlag(InputModifiers.Control) || modifiers.HasFlag(InputModifiers.Meta))
+			&& !modifiers.HasFlag(InputModifiers.Shift)
+			&& !modifiers.HasFlag(InputModifiers.Alt);
 	}
 
 	private static DragDropEffects ToDragDropEffects(TransferEffects effects)

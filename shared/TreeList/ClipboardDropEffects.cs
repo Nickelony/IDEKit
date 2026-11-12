@@ -1,0 +1,38 @@
+#if AVALONIATREELIST
+namespace Nickelony.Toolkit.TreeList.Avalonia;
+
+#else
+
+namespace Nickelony.Toolkit.TreeList.Wpf;
+
+#endif
+
+/// <summary>
+/// Reads and writes the preferred drop effect that Windows file managers put beside the files on the clipboard, which tells a cut from a copy.
+/// </summary>
+/// <remarks>
+/// The value is a 32-bit set of drop effects. A file manager writes copy and link for a copy and move for a cut, and a paste moves the files
+/// only when the value asks for a move and not for a copy.
+/// </remarks>
+internal static class ClipboardDropEffects
+{
+	private const int CopyEffect = 1;
+	private const int MoveEffect = 2;
+	private const int LinkEffect = 4;
+
+	/// <summary>Gets the value to put on the clipboard.</summary>
+	/// <param name="isCut">Whether the files were cut.</param>
+	internal static byte[] ToBytes(bool isCut) => BitConverter.GetBytes(isCut ? MoveEffect : CopyEffect | LinkEffect);
+
+	/// <summary>Tells whether the value on the clipboard asks for a move.</summary>
+	/// <param name="bytes">The value.</param>
+	/// <returns><see langword="false"/> for a value that is too short, or that allows a copy.</returns>
+	internal static bool IsCut(ReadOnlySpan<byte> bytes)
+	{
+		if (bytes.Length < sizeof(int))
+			return false;
+
+		int effects = BitConverter.ToInt32(bytes);
+		return (effects & MoveEffect) != 0 && (effects & CopyEffect) == 0;
+	}
+}

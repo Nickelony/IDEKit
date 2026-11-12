@@ -101,6 +101,12 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <summary>Raised when the user asks to delete the selected items; the keys leave out an item whose ancestor is in the list.</summary>
 	public event EventHandler<DeleteRequestedEventArgs<TKey>>? DeleteRequested;
 
+	/// <summary>Raised when the user asks to cut or copy the selected items, or to paste into the focused one.</summary>
+	/// <remarks>
+	/// A key that finds no subscriber is not used, so a window passes it on.
+	/// </remarks>
+	public event EventHandler<ClipboardRequestedEventArgs<TKey>>? ClipboardRequested;
+
 	/// <inheritdoc/>
 	public int Version => _version;
 
@@ -466,6 +472,15 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			case TreeListKeyKind.Delete:
 				return HandleDelete(focus);
 
+			case TreeListKeyKind.Cut:
+				return HandleClipboard(TreeListClipboardKind.Cut, focus);
+
+			case TreeListKeyKind.Copy:
+				return HandleClipboard(TreeListClipboardKind.Copy, focus);
+
+			case TreeListKeyKind.Paste:
+				return HandleClipboard(TreeListClipboardKind.Paste, focus);
+
 			case TreeListKeyKind.ExpandSubtree:
 				return HandleExpandSubtree(focus);
 
@@ -786,6 +801,22 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			return false;
 
 		DeleteRequested?.Invoke(this, new DeleteRequestedEventArgs<TKey>(keys));
+		return true;
+	}
+
+	private bool HandleClipboard(TreeListClipboardKind kind, int focus)
+	{
+		if (ClipboardRequested is not { } handler)
+			return false;
+
+		IReadOnlyList<TKey> keys = kind == TreeListClipboardKind.Paste
+			? ItemNodeAt(focus) is { } node ? [node.Key] : []
+			: GetActionKeys(focus, rootsOnly: true);
+
+		if (keys.Count == 0 && kind != TreeListClipboardKind.Paste)
+			return false;
+
+		handler(this, new ClipboardRequestedEventArgs<TKey>(kind, keys));
 		return true;
 	}
 

@@ -1,4 +1,9 @@
 #nullable enable
+Nickelony.Toolkit.TreeList.Avalonia.TreeListFileClipboard
+Nickelony.Toolkit.TreeList.Avalonia.TreeListFileClipboard.ClearAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.TreeList.Avalonia.TreeListFileClipboard.GetAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.FileClipboardSnapshot?>!
+Nickelony.Toolkit.TreeList.Avalonia.TreeListFileClipboard.SetAsync(Nickelony.Toolkit.TreeList.FileClipboardSnapshot! snapshot, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.TreeList.Avalonia.TreeListFileClipboard.TreeListFileClipboard(Avalonia.Controls.Control! owner) -> void
 Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme
 Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.<Clone>$() -> Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme!
 Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.Background.get -> Avalonia.Media.IBrush!

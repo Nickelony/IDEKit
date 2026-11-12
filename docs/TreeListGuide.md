@@ -67,8 +67,9 @@ thousand children costs one splice and no rebuild.
   press may start a drag of all of them, and `CompletePress` then selects the row alone.
 - **The keyboard model is a method.** `HandleKey` takes a `TreeListKeyKind` and answers whether the controller used
   it: arrows, page and edge keys move the focus, Shift extends the selection, Control moves the focus alone, left and
-  right collapse, expand and walk the levels, and Enter, Delete and F2 raise `ItemsActivated` and `DeleteRequested` or begin the
-  rename. `HandleTextInput` jumps to the next row whose label starts with the typed text, and a pause ends the text.
+  right collapse, expand and walk the levels, Enter and Delete raise `ItemsActivated` and `DeleteRequested`, F2 begins
+  the rename, and the cut, copy and paste keys raise `ClipboardRequested`, which a controller with no subscriber leaves
+  unused. `HandleTextInput` jumps to the next row whose label starts with the typed text, and a pause ends the text.
 - **Delete and drag carry the roots of the selection.** `GetSelectedRoots` leaves out an item whose ancestor is
   selected too.
 
@@ -163,6 +164,12 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   nothing. A copy never asks, and neither does a move from another application, because that application deletes its
   originals once the drop reports a move. A host that offers "do not ask again" keeps the choice in its settings and
   answers `true` without showing the question.
+- **Cut, copy and paste go through the clipboard of the system.** `FileClipboardService` puts the paths on the
+  `IFileClipboard` of the window package, marked to move for a cut. A paste moves or copies them into the folder of the
+  focused item through the same `FileOperationService` call as a drop, so the conflict question, the participants and
+  the undo apply, and a paste of cut files empties the clipboard once they moved. Files that a file manager put there
+  paste as a copy, or as a move when it cut them. The cut flag travels in the format of the system, and a system with
+  none, such as macOS, hands a cut back as a copy, so the service remembers its own cut.
 - **A document store joins through a participant.** `IFileOperationParticipant` sees each step before and after it
   runs and can refuse it, so an editor host keeps open documents in step with a rename and keeps unsaved ones from a delete,
   without this package knowing the store.
@@ -193,6 +200,10 @@ shared source, so both answer the same way. The view is a `Border` that a host p
   application builds its own with a `with` expression.
 - **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,
   Escape cancels, and losing the focus commits or cancels. An issue shows below the box in the color of its severity.
+- **The clipboard is a class beside the view.** The view maps Control+X, C and V to the clipboard keys of the
+  controller (Command on macOS in Avalonia), and `TreeListFileClipboard` reads and fills the clipboard of the system for
+  files, with the cut flag in the format that a Windows file manager writes, and on Linux in the formats that GNOME and
+  KDE file managers write.
 - **A drag starts past the system threshold.** The view asks the coordinator for the drag request, starts the drag of the
   system with the descriptor, the file paths and the text, and reports the effect the system returned. WPF runs the drag
   as a modal call, Avalonia awaits it.

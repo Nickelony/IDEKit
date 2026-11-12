@@ -664,17 +664,6 @@ Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the 
 
 ## Nickelony.Toolkit.TreeList, Nickelony.Toolkit.TreeList.Files and the window packages
 
-### TREELIST-1 - Clipboard cut, copy and paste of files
-**P3 · feature**
-
-The explorer moves and copies by drag and drop only. Add the keyboard route: Ctrl+X, Ctrl+C and Ctrl+V on the selected
-entries, with a paste into the focused folder. The clipboard carries the file paths in the format of the system, so a paste
-into another application and a paste from the file manager work, and a cut that was pasted moves the items through the same
-`FileOperationService` call as a drop. Additive: a clipboard adapter beside the view, and a `TreeListKeyKind` member.
-
-Done when a cut and paste inside the tree, a copy to the file manager and a paste from it behave like the matching drops,
-including the conflict question.
-
 ### TREELIST-2 - Filter the rows by typed text
 **P3 · feature**
 
@@ -721,11 +710,12 @@ systems that do not.
 **P2 · platform**
 
 No Linux or macOS run has executed the file explorer. The name rules of `FileNamePolicy` for Linux and macOS, the watcher echo on
-inotify and FSEvents, the drag out of the tree to the file manager and the drop of files into it from the file manager are written
-against the documented behavior of those systems and exercised on a Windows disk only.
+inotify and FSEvents, the drag out of the tree to the file manager and the drop of files into it from the file manager, and the cut
+flag that `TreeListFileClipboard` writes and reads for the GNOME and KDE file managers, are written against the documented behavior of
+those systems and exercised on a Windows disk only.
 
 Done when the Files tests pass on the Linux leg, and a drive of the Avalonia sample on Linux and on macOS shows the drags within
-the tree, between two trees, from the file manager and to it.
+the tree, between two trees, from the file manager and to it, and a cut, copy and paste between the tree and the file manager.
 
 ### TREELIST-8 - A document-store participant package
 **P3 · feature**

@@ -1,4 +1,29 @@
 #nullable enable
+Nickelony.Toolkit.TreeList.ClipboardRequestedEventArgs<TKey>
+Nickelony.Toolkit.TreeList.ClipboardRequestedEventArgs<TKey>.ClipboardRequestedEventArgs(Nickelony.Toolkit.TreeList.TreeListClipboardKind kind, System.Collections.Generic.IReadOnlyList<TKey>! keys) -> void
+Nickelony.Toolkit.TreeList.ClipboardRequestedEventArgs<TKey>.Keys.get -> System.Collections.Generic.IReadOnlyList<TKey>!
+Nickelony.Toolkit.TreeList.ClipboardRequestedEventArgs<TKey>.Kind.get -> Nickelony.Toolkit.TreeList.TreeListClipboardKind
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot.<Clone>$() -> Nickelony.Toolkit.TreeList.FileClipboardSnapshot!
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Paths, out bool IsCut) -> void
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot.Equals(Nickelony.Toolkit.TreeList.FileClipboardSnapshot? other) -> bool
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot.FileClipboardSnapshot(System.Collections.Generic.IReadOnlyList<string!>! Paths, bool IsCut) -> void
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot.IsCut.get -> bool
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot.IsCut.init -> void
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot.Paths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot.Paths.init -> void
+Nickelony.Toolkit.TreeList.IFileClipboard
+Nickelony.Toolkit.TreeList.IFileClipboard.ClearAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.TreeList.IFileClipboard.GetAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.FileClipboardSnapshot?>!
+Nickelony.Toolkit.TreeList.IFileClipboard.SetAsync(Nickelony.Toolkit.TreeList.FileClipboardSnapshot! snapshot, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.TreeList.TreeListClipboardKind
+Nickelony.Toolkit.TreeList.TreeListClipboardKind.Copy = 1 -> Nickelony.Toolkit.TreeList.TreeListClipboardKind
+Nickelony.Toolkit.TreeList.TreeListClipboardKind.Cut = 0 -> Nickelony.Toolkit.TreeList.TreeListClipboardKind
+Nickelony.Toolkit.TreeList.TreeListClipboardKind.Paste = 2 -> Nickelony.Toolkit.TreeList.TreeListClipboardKind
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ClipboardRequested -> System.EventHandler<Nickelony.Toolkit.TreeList.ClipboardRequestedEventArgs<TKey>!>?
+Nickelony.Toolkit.TreeList.TreeListKeyKind.Copy = 16 -> Nickelony.Toolkit.TreeList.TreeListKeyKind
+Nickelony.Toolkit.TreeList.TreeListKeyKind.Cut = 15 -> Nickelony.Toolkit.TreeList.TreeListKeyKind
+Nickelony.Toolkit.TreeList.TreeListKeyKind.Paste = 17 -> Nickelony.Toolkit.TreeList.TreeListKeyKind
 ~override Nickelony.Toolkit.TreeList.NameSelectionRange.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.TreeList.NameSelectionRange.ToString() -> string
 ~override Nickelony.Toolkit.TreeList.TreeListHit.Equals(object obj) -> bool
@@ -551,6 +576,9 @@ override Nickelony.Toolkit.TreeList.DropOffer<TItem, TKey>.ToString() -> string!
 override Nickelony.Toolkit.TreeList.DropPosition.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.DropPosition.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.DropPosition.ToString() -> string!
+override Nickelony.Toolkit.TreeList.FileClipboardSnapshot.Equals(object? obj) -> bool
+override Nickelony.Toolkit.TreeList.FileClipboardSnapshot.GetHashCode() -> int
+override Nickelony.Toolkit.TreeList.FileClipboardSnapshot.ToString() -> string!
 override Nickelony.Toolkit.TreeList.NameSelectionRange.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.TransferResult.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.TransferResult.GetHashCode() -> int
@@ -605,6 +633,8 @@ static Nickelony.Toolkit.TreeList.DropOffer<TItem, TKey>.operator !=(Nickelony.T
 static Nickelony.Toolkit.TreeList.DropOffer<TItem, TKey>.operator ==(Nickelony.Toolkit.TreeList.DropOffer<TItem, TKey>? left, Nickelony.Toolkit.TreeList.DropOffer<TItem, TKey>? right) -> bool
 static Nickelony.Toolkit.TreeList.DropPosition.operator !=(Nickelony.Toolkit.TreeList.DropPosition? left, Nickelony.Toolkit.TreeList.DropPosition? right) -> bool
 static Nickelony.Toolkit.TreeList.DropPosition.operator ==(Nickelony.Toolkit.TreeList.DropPosition? left, Nickelony.Toolkit.TreeList.DropPosition? right) -> bool
+static Nickelony.Toolkit.TreeList.FileClipboardSnapshot.operator !=(Nickelony.Toolkit.TreeList.FileClipboardSnapshot? left, Nickelony.Toolkit.TreeList.FileClipboardSnapshot? right) -> bool
+static Nickelony.Toolkit.TreeList.FileClipboardSnapshot.operator ==(Nickelony.Toolkit.TreeList.FileClipboardSnapshot? left, Nickelony.Toolkit.TreeList.FileClipboardSnapshot? right) -> bool
 static Nickelony.Toolkit.TreeList.NameSelectionRange.operator !=(Nickelony.Toolkit.TreeList.NameSelectionRange left, Nickelony.Toolkit.TreeList.NameSelectionRange right) -> bool
 static Nickelony.Toolkit.TreeList.NameSelectionRange.operator ==(Nickelony.Toolkit.TreeList.NameSelectionRange left, Nickelony.Toolkit.TreeList.NameSelectionRange right) -> bool
 static Nickelony.Toolkit.TreeList.TransferEffectOperations.Choose(Nickelony.Toolkit.TreeList.TransferEffects allowed, Nickelony.Toolkit.TreeList.InputModifiers modifiers, Nickelony.Toolkit.TreeList.TransferEffects preferred, Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions! options) -> Nickelony.Toolkit.TreeList.TransferEffects

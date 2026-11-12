@@ -135,6 +135,7 @@ internal sealed class SampleWindow : Window
 		Content = layout;
 		Workbench.Commands.QuickPick.Attach(layout, Workbench.Tabs.Theme);
 
+		Workbench.Explorer.UseClipboard(new TreeListFileClipboard(_explorer));
 		_explorer.ContextMenu = CreateExplorerMenu();
 		_ = ExpandAsync(Path.Combine(workbench.Files.Root, "lib"));
 		SyncTabs();
@@ -292,6 +293,7 @@ internal sealed class SampleWindow : Window
 		// The list reports a double click or Enter on a row as an activation, and the key Delete as a request, as the keys of any tree list do.
 		Workbench.Explorer.Controller.ItemsActivated += HandleExplorerActivated;
 		Workbench.Explorer.Controller.DeleteRequested += HandleExplorerDeleteRequested;
+		Workbench.Explorer.Controller.ClipboardRequested += HandleExplorerClipboardRequested;
 
 		Workbench.Explorer.ConflictResolver.Decide = DecideConflictsAsync;
 		Workbench.Explorer.MoveQuestion = AskMoveAsync;
@@ -802,6 +804,10 @@ internal sealed class SampleWindow : Window
 		menu.Items.Add(CreateMenuItem("_Rename", () => Workbench.Explorer.Controller.BeginRename()));
 		menu.Items.Add(CreateMenuItem("_Delete", () => _ = OpenSelectedAsync(SampleDialogKind.DeleteEntry)));
 		menu.Items.Add(new Separator());
+		menu.Items.Add(CreateMenuItem("C_ut", () => RunExplorerClipboard(TreeListClipboardKind.Cut)));
+		menu.Items.Add(CreateMenuItem("_Copy", () => RunExplorerClipboard(TreeListClipboardKind.Copy)));
+		menu.Items.Add(CreateMenuItem("_Paste", () => RunExplorerClipboard(TreeListClipboardKind.Paste)));
+		menu.Items.Add(new Separator());
 		menu.Items.Add(CreateMenuItem("_Undo", () => _ = UndoExplorerAsync(redo: false)));
 		menu.Items.Add(CreateMenuItem("Re_do", () => _ = UndoExplorerAsync(redo: true)));
 		menu.Items.Add(new Separator());
@@ -903,6 +909,16 @@ internal sealed class SampleWindow : Window
 
 	private void HandleExplorerDeleteRequested(object? sender, DeleteRequestedEventArgs<string> e) =>
 		_ = OpenAsync(SampleDialogKind.DeleteEntry, e.Keys[0]);
+
+	private void HandleExplorerClipboardRequested(object? sender, ClipboardRequestedEventArgs<string> e) =>
+		_ = Workbench.Entries.RunClipboardAsync(e.Kind, e.Keys);
+
+	// The menu acts on the selection as the keys do: cut and copy take the selected entries, and a paste goes into the selected one.
+	private void RunExplorerClipboard(TreeListClipboardKind kind)
+	{
+		IReadOnlyList<string> paths = kind == TreeListClipboardKind.Paste ? (SelectedEntry() is { } selected ? [selected] : []) : Workbench.Explorer.SelectedRootPaths;
+		_ = Workbench.Entries.RunClipboardAsync(kind, paths);
+	}
 
 	// A move or a copy that meets an item of the same name asks once, before it changes anything, whether to replace the items or keep both.
 	private async Task<FileConflictPolicy> DecideConflictsAsync(IReadOnlyList<FileConflict> conflicts)

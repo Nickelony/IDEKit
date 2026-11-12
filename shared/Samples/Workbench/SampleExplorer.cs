@@ -81,6 +81,9 @@ internal sealed class SampleExplorer : IDisposable
 	/// <remarks>The choice lasts for the session. A host that keeps it in its settings sets this when it starts.</remarks>
 	internal bool AsksBeforeMove { get; set; } = true;
 
+	/// <summary>Cuts, copies and pastes the entries through the clipboard of the system, or <see langword="null"/> until <see cref="UseClipboard"/> gave it one.</summary>
+	internal FileClipboardService? Clipboard { get; private set; }
+
 	internal FileTreeSource Source { get; }
 
 	/// <summary>Creates, renames, moves, copies and deletes the entries of the tree, and undoes them.</summary>
@@ -90,8 +93,15 @@ internal sealed class SampleExplorer : IDisposable
 
 	internal TreeListDragCoordinator<FileTreeItem, string> Coordinator { get; }
 
+	/// <summary>Gives the explorer the clipboard of the system, which only the window can build, because it belongs to its toolkit.</summary>
+	/// <param name="clipboard">The clipboard that cut, copy and paste read and fill.</param>
+	internal void UseClipboard(IFileClipboard clipboard) => Clipboard = new FileClipboardService(Service, Source, clipboard);
+
 	/// <summary>The path of the entry that the user last selected, or <see langword="null"/> when nothing is selected.</summary>
 	internal string? SelectedPath => Controller.SelectedKeys.Count > 0 ? Controller.SelectedKeys[^1] : null;
+
+	/// <summary>The paths of the selected entries in the order of their rows, without an entry whose folder is selected too.</summary>
+	internal IReadOnlyList<string> SelectedRootPaths => [.. Controller.GetSelectedRoots().Select(row => row.Key)];
 
 	/// <summary>The folder a new entry goes into: the selected folder, the folder of the selected file, or the sample folder.</summary>
 	internal string SelectedFolder

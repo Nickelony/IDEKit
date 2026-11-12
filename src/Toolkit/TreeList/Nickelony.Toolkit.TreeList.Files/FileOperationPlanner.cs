@@ -351,6 +351,9 @@ public sealed class FileOperationPlanner
 		return new FileOperationPlan($"Undo {label}", inverse);
 	}
 
+	// The folder that a paste into an item targets: the item itself when it is a folder, otherwise the folder above it.
+	internal string? GetFolderOf(string path) => _fileSystem.DirectoryExists(path) ? path : Path.GetDirectoryName(path);
+
 	private static FileOperationPlan Refuse(string label, string message) =>
 		new(label, []) { Issue = new TreeListEditIssue(TreeListEditSeverity.Error, message) };
 

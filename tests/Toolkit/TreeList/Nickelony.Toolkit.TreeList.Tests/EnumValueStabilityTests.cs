@@ -109,7 +109,16 @@ public sealed class EnumValueStabilityTests
 	[DataRow(TreeListKeyKind.ExpandSubtree, 12)]
 	[DataRow(TreeListKeyKind.SelectAll, 13)]
 	[DataRow(TreeListKeyKind.Escape, 14)]
+	[DataRow(TreeListKeyKind.Cut, 15)]
+	[DataRow(TreeListKeyKind.Copy, 16)]
+	[DataRow(TreeListKeyKind.Paste, 17)]
 	public void TreeListKeyKind_Member_KeepsItsValue(TreeListKeyKind member, int value) => Assert.AreEqual(value, (int)member);
+
+	[TestMethod]
+	[DataRow(TreeListClipboardKind.Cut, 0)]
+	[DataRow(TreeListClipboardKind.Copy, 1)]
+	[DataRow(TreeListClipboardKind.Paste, 2)]
+	public void TreeListClipboardKind_Member_KeepsItsValue(TreeListClipboardKind member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
 	public void TheEnums_HaveNoMemberBeyondThePinnedOnes()
@@ -128,6 +137,7 @@ public sealed class EnumValueStabilityTests
 		Assert.AreEqual(5, Enum.GetValues<DropIndicatorKind>().Length);
 		Assert.AreEqual(5, Enum.GetValues<TransferOutcome>().Length);
 		Assert.AreEqual(6, Enum.GetValues<UndoOutcome>().Length);
-		Assert.AreEqual(15, Enum.GetValues<TreeListKeyKind>().Length);
+		Assert.AreEqual(18, Enum.GetValues<TreeListKeyKind>().Length);
+		Assert.AreEqual(3, Enum.GetValues<TreeListClipboardKind>().Length);
 	}
 }
