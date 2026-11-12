@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Documents.Views.Coordination;
-using Nickelony.Toolkit.AsyncCoordination.Requests;
+using Nickelony.Toolkit.AsyncCoordination.Teardown;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;

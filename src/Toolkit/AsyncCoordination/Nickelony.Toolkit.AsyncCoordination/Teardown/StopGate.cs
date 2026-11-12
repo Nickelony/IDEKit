@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.AsyncCoordination.Requests;
+namespace Nickelony.Toolkit.AsyncCoordination.Teardown;
 
 /// <summary>
 /// Admits operations until its owner stops, tracks the operations in flight, memoizes the owner's stop task, and refuses a stop requested

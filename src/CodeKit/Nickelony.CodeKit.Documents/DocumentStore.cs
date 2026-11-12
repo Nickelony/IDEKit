@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.FileSystem;
-using Nickelony.Toolkit.AsyncCoordination.Requests;
+using Nickelony.Toolkit.AsyncCoordination.Teardown;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents;

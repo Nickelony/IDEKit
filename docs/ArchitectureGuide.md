@@ -313,6 +313,10 @@ to a delegate, and `ActionSubscription` detaches a handler on dispose. None conc
 or dispatcher marshaling (`Threading`), and a package that runs a callback or a background task of a host takes
 them from here instead of keeping its own.
 
+`Nickelony.Toolkit.AsyncCoordination.Teardown` holds `StopGate`, which admits an owner's operations until the owner
+stops. It gates the teardown of an owner and no request, so it stays out of `Requests`, and the document store and
+the view coordinator both take it from here.
+
 `Editor.Media` mirrors the namespace of the same name in the editor bindings on purpose, because it holds the neutral
 counterpart of a binding type (`ArgbColor`), and the namespace tells a reader which side a file uses.
 

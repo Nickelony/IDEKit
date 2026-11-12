@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Documents;
-using Nickelony.Toolkit.AsyncCoordination.Requests;
+using Nickelony.Toolkit.AsyncCoordination.Teardown;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 

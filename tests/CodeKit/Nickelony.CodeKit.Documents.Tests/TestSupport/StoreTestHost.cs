@@ -1,7 +1,7 @@
 using System.Runtime.ExceptionServices;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
-using Nickelony.Toolkit.AsyncCoordination.Requests;
+using Nickelony.Toolkit.AsyncCoordination.Teardown;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 

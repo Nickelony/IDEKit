@@ -372,7 +372,7 @@ reservations, and then completes the admission. A request the gate refuses never
 One lock, the state lock, guards the tracked documents, the reservations, and the active operations, and it
 serializes document mutations and snapshots. The store passes the lock to the internal collaborators that hold
 this state: `DocumentTracker` holds the tracked documents with the reservations, because whether a
-path is free reads both, and `StopGate` of `Nickelony.Toolkit.AsyncCoordination.Requests` holds the active operations and the disposal task.
+path is free reads both, and `StopGate` of `Nickelony.Toolkit.AsyncCoordination.Teardown` holds the active operations and the disposal task.
 They take no lock of their own. A debug build asserts that the caller holds the store's lock in the tracker,
 and `StopGate` throws `InvalidOperationException` when it does not.
 

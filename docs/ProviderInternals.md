@@ -453,7 +453,7 @@ Two kinds of gate admit work until they close, and they differ in what a close d
     once, also when an operation requests it, and releases the synchronization gate when the last operation in
     flight leaves.
 - A **drain** waits for every operation in flight. `StopGate` of
-  `Nickelony.Toolkit.AsyncCoordination.Requests` is the shared drain gate: it tracks the admitted operations,
+  `Nickelony.Toolkit.AsyncCoordination.Teardown` is the shared drain gate: it tracks the admitted operations,
   so a stop refuses to run from inside one of them.
 
 `LatestRequestGate` decides which result may publish and `StopGate` decides whether new work is admitted at
