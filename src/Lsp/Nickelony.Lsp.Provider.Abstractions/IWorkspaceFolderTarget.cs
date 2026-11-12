@@ -12,7 +12,7 @@ public interface IWorkspaceFolderTarget
 	/// <param name="cancellationToken">A token that can cancel waiting for the change to apply.</param>
 	/// <returns>
 	/// <see langword="true"/> when the folder joined the workspace; <see langword="false"/> when the workspace
-	/// already held it, the provider has no language server, or the provider was disposed.
+	/// already held it, the provider has no language server, or the provider was disposed or ended its server after the restart limit.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the change applies.</exception>
 	/// <exception cref="ArgumentException"><paramref name="directoryPath"/> is empty, whitespace-only or relative.</exception>
@@ -28,7 +28,7 @@ public interface IWorkspaceFolderTarget
 	/// <param name="cancellationToken">A token that can cancel waiting for the change to apply.</param>
 	/// <returns>
 	/// <see langword="true"/> when the folder left the workspace; <see langword="false"/> when the workspace held no such folder,
-	/// the provider has no language server, or the provider was disposed.
+	/// the provider has no language server, or the provider was disposed or ended its server after the restart limit.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the change applies.</exception>
 	/// <exception cref="ArgumentException"><paramref name="directoryPath"/> is empty, whitespace-only or relative.</exception>

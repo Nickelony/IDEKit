@@ -614,14 +614,34 @@ public sealed partial class LanguageServerFeatureProvider
 	public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(directoryPath);
-		return IsDisposed || _client is not { } client ? Task.FromResult(false) : client.AddWorkspaceFolderAsync(directoryPath, cancellationToken);
+		return ChangeWorkspaceFolderAsync(static (client, path, token) => client.AddWorkspaceFolderAsync(path, token), directoryPath, cancellationToken);
 	}
 
 	/// <inheritdoc/>
 	public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(directoryPath);
-		return IsDisposed || _client is not { } client ? Task.FromResult(false) : client.RemoveWorkspaceFolderAsync(directoryPath, cancellationToken);
+		return ChangeWorkspaceFolderAsync(static (client, path, token) => client.RemoveWorkspaceFolderAsync(path, token), directoryPath, cancellationToken);
+	}
+
+	private async Task<bool> ChangeWorkspaceFolderAsync(
+		Func<ILanguageServerClient, string, CancellationToken, Task<bool>> change,
+		string directoryPath,
+		CancellationToken cancellationToken
+	)
+	{
+		if (IsClientEnded || _client is not { } client)
+			return false;
+
+		try
+		{
+			return await change(client, directoryPath, cancellationToken).ConfigureAwait(false);
+		}
+		catch (ObjectDisposedException)
+		{
+			// The client ended between the check and the call, and the contract answers a provider without a server with false.
+			return false;
+		}
 	}
 
 	/// <summary>Sends a server-specific request about a document, such as an extension that the language server defines.</summary>

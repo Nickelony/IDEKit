@@ -310,7 +310,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	public Task SetTraceAsync(ServerTraceMode level, CancellationToken cancellationToken = default)
 	{
 		Protocol.TraceValue value = ServerTraceModeConversion.ToProtocol(level);
-		return IsDisposed || _client is not { } client ? Task.CompletedTask : SetTraceCoreAsync(client, value, cancellationToken);
+		return IsClientEnded || _client is not { } client ? Task.CompletedTask : SetTraceCoreAsync(client, value, cancellationToken);
 	}
 
 	private async Task SetTraceCoreAsync(ILanguageServerClient client, Protocol.TraceValue value, CancellationToken cancellationToken)
@@ -361,6 +361,12 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	private ILogger Logger { get; }
 
 	private bool IsDisposed => Composition.Disposal.IsDisposed;
+
+	/// <summary>Whether the client is gone for good, because the provider was disposed or disposed the client after the restart limit.</summary>
+	/// <remarks>
+	/// A member that calls the client directly returns its fallback when this is set, since the client refuses a call after its disposal.
+	/// </remarks>
+	private bool IsClientEnded => IsDisposed || Composition.Lifecycle.HasEndedClient;
 
 	/// <inheritdoc/>
 	/// <remarks>

@@ -57,6 +57,18 @@ public sealed class FakeStatefulLanguageServerClientFidelityTests
 	}
 
 	[TestMethod]
+	public async Task WorkspaceFolderChanges_AfterDispose_ThrowObjectDisposedException()
+	{
+		var client = new FakeStatefulLanguageServerClient();
+
+		client.Dispose();
+
+		// The real client refuses a folder change after disposal, so the provider must not forward one to a client it ended.
+		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(async () => await client.AddWorkspaceFolderAsync(TestPaths.Root, CancellationToken.None).ConfigureAwait(false)).ConfigureAwait(false);
+		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(async () => await client.RemoveWorkspaceFolderAsync(TestPaths.Root, CancellationToken.None).ConfigureAwait(false)).ConfigureAwait(false);
+	}
+
+	[TestMethod]
 	public async Task PushSettingsAsync_RecordsAConfigurationNotificationAndRequiresAReadyConnection()
 	{
 		using var client = new FakeStatefulLanguageServerClient { IsReady = false };

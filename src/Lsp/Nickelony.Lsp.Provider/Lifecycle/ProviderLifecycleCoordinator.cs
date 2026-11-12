@@ -99,6 +99,13 @@ internal sealed class ProviderLifecycleCoordinator
 	/// </remarks>
 	internal bool IsConnectionReady => !_disposal.IsDisposed && _client is { } client && IsStartReady(client);
 
+	/// <summary>Whether the provider disposed its client because the server was restarted more often than the options allow.</summary>
+	/// <remarks>
+	/// The refusal fails the provider for good, so no member may call the client from then on. The budget is exhausted when the refusal is decided,
+	/// shortly before the client is disposed, so a member that reads this flag as set never reaches a client that is still starting its disposal.
+	/// </remarks>
+	internal bool HasEndedClient => _restartBudget.IsExhausted;
+
 	/// <summary>The snapshots a restart replay still owes, or <see langword="null"/> when no replay is pending.</summary>
 	/// <remarks>
 	/// The read takes no lock, so it is a snapshot for tests; the local-commit decision reads the field under the startup lock.

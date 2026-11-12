@@ -330,6 +330,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// <inheritdoc/>
 	public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken)
 	{
+		ObjectDisposedException.ThrowIf(IsDisposed, this);
+
 		if (WorkspaceFolders.Paths.Contains(directoryPath))
 			return Task.FromResult(false);
 
@@ -343,6 +345,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// <inheritdoc/>
 	public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken)
 	{
+		ObjectDisposedException.ThrowIf(IsDisposed, this);
+
 		if (!WorkspaceFolders.Paths.Contains(directoryPath))
 			return Task.FromResult(false);
 

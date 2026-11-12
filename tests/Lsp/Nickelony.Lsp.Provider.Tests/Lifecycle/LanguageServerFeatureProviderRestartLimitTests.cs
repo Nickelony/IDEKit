@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Lsp.Provider.Tests;
@@ -82,6 +83,30 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 
 		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
 		Assert.AreEqual(1, client.DisposeCallCount);
+	}
+
+	[TestMethod]
+	public async Task OnceTheRestartLimitEndedTheClient_TheMembersThatReachTheClientReturnTheirFallback()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = CreateProvider(client, new FakeTimeProvider(), maxRestarts: 1);
+
+		for (int attempt = 0; attempt < 3; attempt++)
+		{
+			await RequestAsync(provider).ConfigureAwait(false);
+			client.RaiseConnectionUnavailable(client.ConnectionGeneration);
+		}
+
+		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
+		Assert.AreEqual(1, client.DisposeCallCount);
+
+		// The disposed client refuses a call, as the real one does, so the members must not forward to it.
+		Assert.IsFalse(await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsFalse(await provider.RemoveWorkspaceFolderAsync(TestPaths.Root, TestContext.CancellationToken).ConfigureAwait(false));
+
+		await provider.SetTraceAsync(ServerTraceMode.Verbose, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsNull(await RequestAsync(provider).ConfigureAwait(false));
 	}
 
 	[TestMethod]
@@ -236,7 +261,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		);
 	}
 
-	private Task RequestAsync(LanguageServerFeatureProvider provider)
+	private Task<HoverInformation?> RequestAsync(LanguageServerFeatureProvider provider)
 	{
 		return provider.GetHoverAsync(
 			filePath: TestPaths.Script("test.test"),

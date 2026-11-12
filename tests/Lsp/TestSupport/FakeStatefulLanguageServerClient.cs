@@ -250,6 +250,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 	public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken)
 	{
+		ThrowIfDisposed();
+
 		if (WorkspaceFolders.Paths.Contains(directoryPath))
 			return Task.FromResult(false);
 
@@ -262,6 +264,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 	public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken)
 	{
+		ThrowIfDisposed();
+
 		if (!WorkspaceFolders.Paths.Contains(directoryPath))
 			return Task.FromResult(false);
 
