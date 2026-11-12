@@ -654,6 +654,19 @@ the mirrored one, which leaves only that window. Thread the producer's version t
 `DiagnosticsController.Current` and the version a pull read, as additive members, and stamp the answer with it; until then the stamp can run
 ahead of the text a set describes by the edits that the provider has not mirrored yet.
 
+### INTEL-54 - Refresh an open code-action menu in place
+**P4 Â· feature**
+
+With `RefreshesOpenMenu`, a newer set of actions closes the open menu and opens a new one at the same anchor. The close of the
+menu returns the keyboard focus to the element that had it before the menu opened, the new menu then takes it, and the new menu
+starts on its first item whichever action the user had highlighted.
+
+Replace the items of the open `ContextMenu` instead, so the focus never leaves the menu and the highlighted action stays when the
+refreshed set still holds an action of the same title. A WPF context menu focuses the first item only as it opens, and an Avalonia
+one does after its popup shows, so the replacement has to give a focused item back explicitly in each engine.
+
+Done when a refresh moves no keyboard focus to the editor, keeps the highlighted action by title, and a test on each engine covers both.
+
 ## Nickelony.Toolkit.QuickPick and Nickelony.Toolkit.QuickPick.Files
 
 ### CORE-30 - Bound the score matrix of a very long label
