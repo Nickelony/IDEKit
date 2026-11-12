@@ -12,7 +12,8 @@ public static class HighlightSplitter
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="highlights"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A range that starts before the end of the previous one or runs past the end of the text is clamped, and a range that is empty after clamping
-	/// adds no run.
+	/// adds no run. A range edge that falls between the two halves of a surrogate pair moves out to the edge of the pair, so no run holds half
+	/// of one.
 	/// </remarks>
 	public static IReadOnlyList<(string Text, bool IsBold)> Split(string text, IReadOnlyList<MatchRange> highlights)
 	{
@@ -25,7 +26,14 @@ public static class HighlightSplitter
 		foreach (MatchRange range in highlights)
 		{
 			int start = Math.Clamp(range.Offset, position, text.Length);
+
+			if (start > position && SplitsSurrogatePair(text, start))
+				start--;
+
 			int end = Math.Clamp(range.EndOffset, start, text.Length);
+
+			if (end > start && SplitsSurrogatePair(text, end))
+				end++;
 
 			if (start > position)
 				runs.Add((text[position..start], false));
@@ -41,4 +49,8 @@ public static class HighlightSplitter
 
 		return runs;
 	}
+
+	// Whether an edge at the index lies between a high and a low surrogate, which together form one character.
+	private static bool SplitsSurrogatePair(string text, int index) =>
+		index > 0 && index < text.Length && char.IsHighSurrogate(text[index - 1]) && char.IsLowSurrogate(text[index]);
 }
