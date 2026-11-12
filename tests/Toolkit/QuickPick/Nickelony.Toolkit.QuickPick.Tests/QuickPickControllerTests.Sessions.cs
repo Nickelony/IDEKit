@@ -358,12 +358,14 @@ public sealed partial class QuickPickControllerTests
 		ScriptedQuickPickProvider provider = ProviderOf(">", "a", "b");
 		provider.RecentGroup = new QuickPickGroup("recent", "recently used");
 		using var host = new QuickPickTestHost(provider);
-		QuickPickController controller = host.CreateController(recentStore: new ThrowingRecentStore());
+		QuickPickController controller = host.CreateController(recentStore: new SaveFailingRecentStore());
 
 		controller.Open(">");
 		controller.SetActiveRow(ActiveRowOf(controller, "b"));
 
 		Assert.IsTrue(host.Accept());
+		host.Dispatcher.PumpUntilIdle();
+
 		Assert.IsNotEmpty(host.Faults);
 
 		controller.Open(">");

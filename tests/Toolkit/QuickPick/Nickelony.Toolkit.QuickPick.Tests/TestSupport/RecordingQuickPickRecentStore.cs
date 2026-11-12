@@ -17,7 +17,7 @@ internal sealed class RecordingQuickPickRecentStore(IReadOnlyDictionary<string, 
 
 	public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken) => Task.FromResult(Document);
 
-	public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken)
+	public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix)
 	{
 		Saves.Add(keysByPrefix);
 		Document = keysByPrefix;

@@ -53,17 +53,17 @@ public sealed class JsonQuickPickRecentStoreTests
 	}
 
 	[TestMethod]
-	public async Task LoadAsync_OfADamagedFile_ReturnsNoItemsAndSaveRefusesToOverwriteIt()
+	public async Task LoadAsync_OfADamagedFile_ThrowsInvalidDataAndSaveRefusesToOverwriteIt()
 	{
 		using var temp = new TemporaryDirectory();
 		string path = temp.GetFilePath("recents.json");
 		await File.WriteAllTextAsync(path, "{ not json", Token);
 		JsonQuickPickRecentStore store = JsonQuickPickRecentStore.Create(path);
 
-		IReadOnlyDictionary<string, IReadOnlyList<string>> loaded = await store.LoadAsync(Token);
-		bool saved = await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["a"] }, Token);
+		await Assert.ThrowsExactlyAsync<InvalidDataException>(() => store.LoadAsync(Token));
 
-		Assert.IsEmpty(loaded);
+		bool saved = await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["a"] });
+
 		Assert.IsFalse(saved);
 		Assert.IsNotNull(store.RejectionReason);
 		Assert.AreEqual("{ not json", await File.ReadAllTextAsync(path, Token));
@@ -80,18 +80,6 @@ public sealed class JsonQuickPickRecentStoreTests
 	}
 
 	[TestMethod]
-	public async Task SaveAsync_WithACanceledToken_ThrowsOperationCanceled()
-	{
-		using var temp = new TemporaryDirectory();
-		using var canceled = new CancellationTokenSource();
-
-		await canceled.CancelAsync();
-		JsonQuickPickRecentStore store = JsonQuickPickRecentStore.Create(temp.GetFilePath("recents.json"));
-
-		await Assert.ThrowsAsync<OperationCanceledException>(() => store.SaveAsync(new Dictionary<string, IReadOnlyList<string>>(), canceled.Token));
-	}
-
-	[TestMethod]
 	public void Constructor_WithoutAStore_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new JsonQuickPickRecentStore(null!));
 
 	/// <summary>Forwards to a store and notes the keys of the mode ">" of the last snapshot whose save returned.</summary>
@@ -104,10 +92,10 @@ public sealed class JsonQuickPickRecentStoreTests
 		public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken) =>
 			inner.LoadAsync(cancellationToken);
 
-		public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken)
+		public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix)
 		{
 			string? keys = keysByPrefix.TryGetValue(">", out IReadOnlyList<string>? value) ? string.Join(',', value) : null;
-			bool saved = await inner.SaveAsync(keysByPrefix, cancellationToken).ConfigureAwait(false);
+			bool saved = await inner.SaveAsync(keysByPrefix).ConfigureAwait(false);
 
 			_lastSavedPrefixKeys = keys;
 

@@ -162,10 +162,14 @@ lists the recent items first under that group, in the order of use. A host that 
 passes an `IQuickPickRecentStore`, whose two asynchronous members load and save a document of keys per mode. The
 controller owns the order and the capacity (`MaxRecentCount`), so a store only reads and writes, as
 `JsonQuickPickRecentStore` of `Nickelony.Toolkit.Settings.QuickPick` does over a [settings file](SettingsGuide.md).
-A store that throws is reported to the fault callback of the controller and costs the recent items, nothing else.
+A store that cannot read its document throws `InvalidDataException`, as the key-binding override store does. The
+controller reports it to its fault callback, lists without recent items and saves nothing, so the document it could
+not read stays as it is; a store that prefers a fresh start returns an empty document instead. A store that throws
+from a save is reported the same way and costs the recent items, nothing else.
 The first query of a mode with recent items waits until the load ends. An accept never waits for a save, and a save
 that is still running when another accept arrives is followed by one save of the newest document, so a slow store
-skips the documents in between. Disposing the controller cancels the load and the save in flight.
+skips the documents in between. Disposing the controller cancels a load in flight and lets a requested save finish,
+so the last accept is kept when its command closes the window.
 
 ## Filtering and ranking
 

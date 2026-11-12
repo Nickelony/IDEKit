@@ -7,7 +7,8 @@ namespace Nickelony.Toolkit.Settings.QuickPick;
 /// <summary>Keeps the recently accepted items of a quick pick in a JSON settings file that a rejected file protects.</summary>
 /// <remarks>
 /// The file holds an object whose members are the mode prefixes and whose values are the item keys, the latest first. A file that cannot be read
-/// as that object loads as no recent items and refuses every save, so the user's edit stays until the user fixes or removes it.
+/// as that object is refused: <see cref="LoadAsync"/> throws <see cref="InvalidDataException"/> and every save returns <see langword="false"/>,
+/// so the user's edit stays until the user fixes or removes it.
 /// </remarks>
 public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 {
@@ -44,6 +45,7 @@ public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 	}
 
 	/// <inheritdoc/>
+	/// <exception cref="InvalidDataException">The file cannot be read as a recent-items document.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken)
 	{
@@ -51,20 +53,20 @@ public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 
 		cancellationToken.ThrowIfCancellationRequested();
 
+		if (load.Outcome is JsonDocumentLoadOutcome.Rejected)
+			throw new InvalidDataException(load.RejectionReason, load.Exception);
+
 		return load.Value.ToDictionary(pair => pair.Key, pair => (IReadOnlyList<string>)pair.Value);
 	}
 
 	/// <inheritdoc/>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
-	public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken)
+	public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix)
 	{
 		ArgumentNullException.ThrowIfNull(keysByPrefix);
 
 		var document = keysByPrefix.ToDictionary(pair => pair.Key, pair => pair.Value.ToList());
 
-		JsonDocumentSaveResult save = await _store.SaveAsync(document, cancellationToken).ConfigureAwait(false);
-
-		cancellationToken.ThrowIfCancellationRequested();
+		JsonDocumentSaveResult save = await _store.SaveAsync(document).ConfigureAwait(false);
 
 		return save.Outcome is JsonDocumentSaveOutcome.Saved;
 	}

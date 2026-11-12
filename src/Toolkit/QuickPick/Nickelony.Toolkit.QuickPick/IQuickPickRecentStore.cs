@@ -11,13 +11,18 @@ namespace Nickelony.Toolkit.QuickPick;
 /// and resumes there, so the store may await freely.
 /// </para>
 /// <para>
-/// The keys are kept by the prefix of the mode that listed the item. A store that fails to read returns an empty document, and one that fails
-/// to write returns <see langword="false"/>, so a damaged file costs the recent items and nothing else. A store that throws is contained and reported
-/// to the controller's fault callback.
+/// The keys are kept by the prefix of the mode that listed the item. A store that cannot read
+/// its document throws <see cref="InvalidDataException"/> from <see cref="LoadAsync"/>, as <c>IKeyBindingOverrideStore</c> does, and one that fails
+/// to write returns <see langword="false"/>. A load that throws is reported to the controller's fault callback, the quick pick
+/// lists without recent items, and the controller saves nothing for the rest of its life, because the whole-document save would replace the document
+/// it could not read; a store that prefers a fresh start returns an empty document instead. A store that throws from a save is contained and reported
+/// the same way.
 /// </para>
 /// <para>
-/// The first query of a mode with recent items waits until the load ends. An accept never waits for a save: a save that is still running
-/// when another accept arrives is followed by one save of the newest document, so a slow store skips the documents in between.
+/// The first query of a mode with recent items waits until the load ends. An accept never waits
+/// for a save: a save that is still running when another accept arrives is followed by one save of the newest document, so a slow store
+/// skips the documents in between. Disposing the controller cancels a load in flight and lets a requested save run to its end, so the key of the last
+/// accept is kept when its command closes the window.
 /// </para>
 /// </remarks>
 public interface IQuickPickRecentStore
@@ -25,11 +30,11 @@ public interface IQuickPickRecentStore
 	/// <summary>Reads the keys kept by an earlier run.</summary>
 	/// <param name="cancellationToken">A token that can cancel the load; the controller cancels it when it is disposed.</param>
 	/// <returns>The keys of each mode by its prefix, the latest first, or an empty document when nothing was kept.</returns>
+	/// <exception cref="InvalidDataException">The persisted document cannot be read at all, such as a file that is not valid JSON.</exception>
 	Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken);
 
 	/// <summary>Keeps the keys of every mode.</summary>
 	/// <param name="keysByPrefix">The keys of each mode by its prefix, the latest first, which replace the kept document.</param>
-	/// <param name="cancellationToken">A token that can cancel the save; the controller cancels it when it is disposed.</param>
 	/// <returns><see langword="true"/> when the keys were kept; otherwise, <see langword="false"/>.</returns>
-	Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken);
+	Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix);
 }

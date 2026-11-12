@@ -432,7 +432,16 @@ public sealed partial class QuickPickControllerTests
 		public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken) =>
 			throw new InvalidOperationException("store failed");
 
-		public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken) =>
+		public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix) =>
+			throw new InvalidOperationException("store failed");
+	}
+
+	private sealed class SaveFailingRecentStore : IQuickPickRecentStore
+	{
+		public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken) =>
+			Task.FromResult<IReadOnlyDictionary<string, IReadOnlyList<string>>>(new Dictionary<string, IReadOnlyList<string>>());
+
+		public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix) =>
 			throw new InvalidOperationException("store failed");
 	}
 }

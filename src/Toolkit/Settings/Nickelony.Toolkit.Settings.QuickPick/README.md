@@ -25,7 +25,7 @@ var controller = new QuickPickController(modes, recents);
 
 ## Remarks
 
-- **A damaged file costs the recent items and nothing else.** The quick pick lists without them, every save is refused, and the file stays as it is.
+- **A damaged file costs the recent items and nothing else.** `LoadAsync` throws `InvalidDataException`, the quick pick reports it and lists without recent items, every save is refused, and the file stays as it is.
 - **The file holds one object.** Its members are the mode prefixes and its values are the item keys, the latest first.
 
 The [settings guide](https://github.com/Nickelony/Toolkit/blob/main/docs/SettingsGuide.md) owns the rejected-file rule.

@@ -138,7 +138,7 @@ public sealed partial class QuickPickControllerTests
 	}
 
 	[TestMethod]
-	public void Dispose_WhileTheStoreSaves_CancelsTheSaveWithoutAFault()
+	public void Dispose_WhileTheStoreSaves_LetsTheSaveFinishWithoutAFault()
 	{
 		ScriptedQuickPickProvider provider = ProviderOf(">", "a");
 		provider.RecentGroup = new QuickPickGroup("recent", "recently used");
@@ -153,13 +153,68 @@ public sealed partial class QuickPickControllerTests
 		Assert.IsTrue(host.Accept());
 
 		controller.Dispose();
+		store.ReleaseSave();
 		host.Dispatcher.PumpUntilIdle();
 
-		Assert.IsTrue(store.SaveToken.IsCancellationRequested);
+		Assert.AreSequenceEqual(["a"], [.. store.Snapshots.Single()[">"]]);
 		Assert.IsEmpty(host.Faults);
 	}
 
-	/// <summary>A store whose load and saves complete only when the test releases them, and that honors the token of the controller.</summary>
+	[TestMethod]
+	public void Dispose_WhileASaveRunsAndAnotherAcceptWaits_SavesTheNewestDocumentAfterwards()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf(">", "a", "b");
+		provider.RecentGroup = new QuickPickGroup("recent", "recently used");
+
+		var store = new GatedRecentStore(new Dictionary<string, IReadOnlyList<string>>());
+		using var host = new QuickPickTestHost(provider);
+
+		QuickPickController controller = host.CreateController(recentStore: store);
+
+		store.HoldSaves();
+
+		foreach (string key in new[] { "a", "b" })
+		{
+			controller.Open(">");
+			controller.SetActiveRow(ActiveRowOf(controller, key));
+			Assert.IsTrue(host.Accept());
+		}
+
+		controller.Dispose();
+		store.ReleaseSave();
+		host.Dispatcher.PumpUntil(() => store.SaveCalls == 2);
+		store.ReleaseSave();
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreSequenceEqual(["b", "a"], [.. store.Snapshots[1][">"]]);
+	}
+
+	[TestMethod]
+	public void Accept_TheStoreCannotReadItsDocument_ReportsTheFaultAndNeverSavesOverIt()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf(">", "a", "b");
+		provider.RecentGroup = new QuickPickGroup("recent", "recently used");
+
+		var store = new GatedRecentStore(new Dictionary<string, IReadOnlyList<string>>()) { LoadFailure = new InvalidDataException("not a recent-items document") };
+		using var host = new QuickPickTestHost(provider);
+
+		QuickPickController controller = host.CreateController(recentStore: store);
+
+		controller.Open(">");
+		controller.SetActiveRow(ActiveRowOf(controller, "b"));
+
+		Assert.IsTrue(host.Accept());
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.IsInstanceOfType<InvalidDataException>(host.Faults.Single());
+		Assert.AreEqual(0, store.SaveCalls, "The save would replace the document that could not be read.");
+
+		controller.Open(">");
+
+		Assert.AreSequenceEqual(["--recently used--", "b", "a"], host.RowTexts, "The keys stay in memory for the session.");
+	}
+
+	/// <summary>A store whose load and saves complete only when the test releases them, and whose load honors the token of the controller.</summary>
 	private sealed class GatedRecentStore(IReadOnlyDictionary<string, IReadOnlyList<string>> document) : IQuickPickRecentStore
 	{
 		private readonly Queue<TaskCompletionSource> _heldSaves = new();
@@ -173,7 +228,7 @@ public sealed partial class QuickPickControllerTests
 
 		public CancellationToken LoadToken { get; private set; }
 
-		public CancellationToken SaveToken { get; private set; }
+		public Exception? LoadFailure { get; init; }
 
 		public void HoldLoad() => _loadGate = new TaskCompletionSource();
 
@@ -187,23 +242,25 @@ public sealed partial class QuickPickControllerTests
 		{
 			LoadToken = cancellationToken;
 
+			if (LoadFailure is { } failure)
+				throw failure;
+
 			if (_loadGate is not null)
 				await _loadGate.Task.WaitAsync(cancellationToken);
 
 			return document;
 		}
 
-		public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken)
+		public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix)
 		{
 			SaveCalls++;
-			SaveToken = cancellationToken;
 
 			if (_holdSaves)
 			{
 				var gate = new TaskCompletionSource();
 				_heldSaves.Enqueue(gate);
 
-				await gate.Task.WaitAsync(cancellationToken);
+				await gate.Task;
 			}
 
 			Snapshots.Add(keysByPrefix);
