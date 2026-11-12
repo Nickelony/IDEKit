@@ -115,8 +115,11 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>Indicates whether the server advertises folding ranges.</summary>
 	public bool SupportsFoldingRanges { get; init; }
 
-	/// <summary>Indicates whether the server advertises full semantic tokens.</summary>
-	public bool SupportsSemanticTokens { get; init; }
+	/// <summary>Indicates whether the server advertises the semantic tokens of a whole document.</summary>
+	public bool SupportsSemanticTokensFull { get; init; }
+
+	/// <summary>Indicates whether the server advertises the semantic tokens of a range of a document.</summary>
+	public bool SupportsSemanticTokensRange { get; init; }
 
 	/// <summary>The characters that the server opens completion on when they are typed.</summary>
 	public IReadOnlyList<string> CompletionTriggerCharacters { get; init; } = [];
@@ -171,7 +174,8 @@ public sealed record LanguageServerFeatureProviderCapabilities
 			&& SupportsRangeFormatting == other.SupportsRangeFormatting
 			&& SupportsOnTypeFormatting == other.SupportsOnTypeFormatting
 			&& SupportsFoldingRanges == other.SupportsFoldingRanges
-			&& SupportsSemanticTokens == other.SupportsSemanticTokens
+			&& SupportsSemanticTokensFull == other.SupportsSemanticTokensFull
+			&& SupportsSemanticTokensRange == other.SupportsSemanticTokensRange
 			&& CompletionTriggerCharacters.SequenceEqual(other.CompletionTriggerCharacters)
 			&& OnTypeFormattingTriggerCharacters.SequenceEqual(other.OnTypeFormattingTriggerCharacters)
 			&& SignatureHelpTriggerCharacters.SequenceEqual(other.SignatureHelpTriggerCharacters)
@@ -211,7 +215,8 @@ public sealed record LanguageServerFeatureProviderCapabilities
 		hash.Add(SupportsRangeFormatting);
 		hash.Add(SupportsOnTypeFormatting);
 		hash.Add(SupportsFoldingRanges);
-		hash.Add(SupportsSemanticTokens);
+		hash.Add(SupportsSemanticTokensFull);
+		hash.Add(SupportsSemanticTokensRange);
 
 		AddItems(ref hash, CompletionTriggerCharacters);
 		AddItems(ref hash, OnTypeFormattingTriggerCharacters);

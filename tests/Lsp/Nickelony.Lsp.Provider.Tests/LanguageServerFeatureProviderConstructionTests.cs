@@ -51,6 +51,7 @@ public sealed class LanguageServerFeatureProviderConstructionTests
 			SupportsFormatting = false,
 			SupportsFoldingRanges = true,
 			SupportsSemanticTokensFull = false,
+			SupportsSemanticTokensRange = true,
 		};
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
@@ -72,7 +73,8 @@ public sealed class LanguageServerFeatureProviderConstructionTests
 		Assert.IsTrue(capabilities.SupportsWorkspaceSymbols);
 		Assert.IsFalse(capabilities.SupportsFormatting);
 		Assert.IsTrue(capabilities.SupportsFoldingRanges);
-		Assert.IsFalse(capabilities.SupportsSemanticTokens);
+		Assert.IsFalse(capabilities.SupportsSemanticTokensFull);
+		Assert.IsTrue(capabilities.SupportsSemanticTokensRange);
 	}
 
 	[TestMethod]

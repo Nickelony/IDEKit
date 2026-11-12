@@ -33,7 +33,8 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		SupportsRangeFormatting = true,
 		SupportsOnTypeFormatting = true,
 		SupportsFoldingRanges = true,
-		SupportsSemanticTokens = true,
+		SupportsSemanticTokensFull = true,
+		SupportsSemanticTokensRange = true,
 	};
 
 	[TestMethod]
@@ -70,7 +71,8 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.IsFalse(none.SupportsOnTypeFormatting);
 		Assert.IsEmpty(none.OnTypeFormattingTriggerCharacters);
 		Assert.IsFalse(none.SupportsFoldingRanges);
-		Assert.IsFalse(none.SupportsSemanticTokens);
+		Assert.IsFalse(none.SupportsSemanticTokensFull);
+		Assert.IsFalse(none.SupportsSemanticTokensRange);
 	}
 
 	[TestMethod]
@@ -127,7 +129,8 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsOnTypeFormatting = false });
 		Assert.AreNotEqual(s_everything, s_everything with { OnTypeFormattingTriggerCharacters = ["}"] });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsFoldingRanges = false });
-		Assert.AreNotEqual(s_everything, s_everything with { SupportsSemanticTokens = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsSemanticTokensFull = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsSemanticTokensRange = false });
 		Assert.AreNotEqual(s_everything, LanguageServerFeatureProviderCapabilities.None);
 	}
 
@@ -190,7 +193,8 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 			SupportsRangeFormatting = true,
 			SupportsOnTypeFormatting = true,
 			SupportsFoldingRanges = true,
-			SupportsSemanticTokens = true,
+			SupportsSemanticTokensFull = true,
+			SupportsSemanticTokensRange = true,
 			CompletionTriggerCharacters = [".", ":"],
 			SignatureHelpTriggerCharacters = ["("],
 			SignatureHelpRetriggerCharacters = [","],
