@@ -115,6 +115,8 @@ over the [comment syntax](#comment-and-string-scanning) of a language.
   comment above it as `EnterAction.AppendText`, ahead of the policy it wraps. A line comment
   that stands alone continues with its own marker, a marker with no text after it ends the comment, and a comment that trails code
   does not continue. A block comment in the `/*` and `*/` style continues with a star on each line, until the line that closes it.
+  A line that starts with a star continues only when `IndentationRequest.Snapshot` shows the comment open at the start of
+  the line, so `* factor;` in a wrapped expression stays code; `PolicyIndentationStrategy` supplies the snapshot.
 
 ## Auto-closing
 

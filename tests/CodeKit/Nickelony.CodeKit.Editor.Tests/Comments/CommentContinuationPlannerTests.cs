@@ -8,7 +8,14 @@ public sealed class CommentContinuationPlannerTests
 	private static readonly CommentSyntax s_lua = new("--", new BlockCommentSyntax("--[[", "]]", allowNesting: true), StringLiteralStyles.DoubleQuoted);
 
 	private static string? Plan(string previousLine, CommentSyntax syntax) =>
-		CommentContinuationPlanner.TryPlan(previousLine, syntax, out string? continuation) ? continuation : null;
+		CommentContinuationPlanner.TryPlan(previousLineText: previousLine, syntax, snapshot: null, previousLineOffset: 0, out string? continuation) ? continuation : null;
+
+	// The last line of the text is the line above the new one, and the lines before it are the document above it.
+	private static string? PlanLastLine(string text, CommentSyntax syntax)
+	{
+		int lineStart = text.LastIndexOf('\n') + 1;
+		return CommentContinuationPlanner.TryPlan(previousLineText: text[lineStart..], syntax, snapshot: new StringTextSnapshot(text), previousLineOffset: lineStart, out string? continuation) ? continuation : null;
+	}
 
 	[TestMethod]
 	[DataRow("// foo", "// ", DisplayName = "ALineCommentContinuesWithItsMarkerAndSpace")]
@@ -29,10 +36,23 @@ public sealed class CommentContinuationPlannerTests
 	[TestMethod]
 	[DataRow("/* start", " * ", DisplayName = "TheLineThatOpensABlockAddsAStar")]
 	[DataRow("    /** doc", " * ", DisplayName = "AnIndentedDocumentationOpenerAddsAStar")]
-	[DataRow(" * text", "* ", DisplayName = "AStarLineAddsAStarUnderIt")]
-	[DataRow(" *", "* ", DisplayName = "AnEmptyStarLineAddsAStar")]
-	public void AStarStyleBlockComment_ContinuesWithStars(string previousLine, string expected) =>
-		Assert.AreEqual(expected, Plan(previousLine, s_cLike));
+	[DataRow("x = 1; /* start\n * text", "* ", DisplayName = "AStarLineAddsAStarUnderIt")]
+	[DataRow("/**\n *", "* ", DisplayName = "AnEmptyStarLineAddsAStar")]
+	[DataRow("/**\n * a\n * b\n * c", "* ", DisplayName = "TheLaterLinesOfALongCommentKeepTheirStar")]
+	[DataRow("/*\n\n * after a blank line", "* ", DisplayName = "ABlankLineDoesNotEndTheComment")]
+	public void AStarStyleBlockComment_ContinuesWithStars(string text, string expected) => Assert.AreEqual(expected, PlanLastLine(text, s_cLike));
+
+	[TestMethod]
+	[DataRow("var x = a\n    * factor;", DisplayName = "AStarThatContinuesAnExpressionIsCode")]
+	[DataRow("var x = a\n    *", DisplayName = "AStarAloneAtTheStartOfACodeLineIsCode")]
+	[DataRow("/* done */\n * b", DisplayName = "AStarLineAfterAClosedCommentIsCode")]
+	[DataRow("/**\n * a\n */\n * b", DisplayName = "AStarLineAfterTheLineThatClosesTheCommentIsCode")]
+	[DataRow("// /* not a block\n * b", DisplayName = "ABlockOpenerInALineCommentOpensNothing")]
+	[DataRow("var s = \"/*\";\n * b", DisplayName = "ABlockOpenerInAStringOpensNothing")]
+	public void AStarLineOutsideABlockComment_ContinuesNothing(string text) => Assert.IsNull(PlanLastLine(text, s_cLike));
+
+	[TestMethod]
+	public void AStarLine_WithoutTheDocument_ContinuesNothing() => Assert.IsNull(Plan(" * text", s_cLike));
 
 	[TestMethod]
 	[DataRow("/* one line */", DisplayName = "ABlockThatClosesOnItsLine")]
@@ -73,6 +93,40 @@ public sealed class CommentContinuationPlannerTests
 		EnterAction action = policy.GetEnterAction(new IndentationRequest(PreviousLineText: "// then", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true));
 
 		Assert.AreEqual(new EnterAction(EnterActionKind.None, "// "), action);
+	}
+
+	[TestMethod]
+	public void ThePolicy_AStarLineThatContinuesAnExpression_LeavesTheLineToTheWrappedPolicy()
+	{
+		var policy = new CommentContinuationPolicy(new StubPolicy(EnterAction.Indent), s_cLike);
+		const string Document = "var x = a\n        * factor;";
+
+		EnterAction action = policy.GetEnterAction(
+			new IndentationRequest(PreviousLineText: "        * factor;", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true)
+			{
+				Snapshot = new StringTextSnapshot(Document),
+				PreviousLineOffset = Document.IndexOf('\n') + 1,
+			}
+		);
+
+		Assert.AreEqual(EnterAction.Indent, action);
+	}
+
+	[TestMethod]
+	public void ThePolicy_AStarLineInsideABlockComment_ContinuesItWithAStar()
+	{
+		var policy = new CommentContinuationPolicy(new StubPolicy(EnterAction.Indent), s_cLike);
+		const string Document = "/**\n * text";
+
+		EnterAction action = policy.GetEnterAction(
+			new IndentationRequest(PreviousLineText: " * text", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true)
+			{
+				Snapshot = new StringTextSnapshot(Document),
+				PreviousLineOffset = Document.IndexOf('\n') + 1,
+			}
+		);
+
+		Assert.AreEqual(new EnterAction(EnterActionKind.None, "* "), action);
 	}
 
 	[TestMethod]

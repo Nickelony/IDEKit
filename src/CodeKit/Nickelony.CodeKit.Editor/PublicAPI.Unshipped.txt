@@ -459,8 +459,12 @@ Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationRequest() -> 
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationRequest(string! PreviousLineText, string! CurrentLineText, string! IndentationUnit, bool UseSmartIndent) -> void
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationUnit.get -> string!
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationUnit.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.PreviousLineOffset.get -> int
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.PreviousLineOffset.init -> void
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.PreviousLineText.get -> string!
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.PreviousLineText.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot?
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Snapshot.init -> void
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.UseSmartIndent.get -> bool
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.UseSmartIndent.init -> void
 Nickelony.CodeKit.Editor.Indentation.LineTextOperations

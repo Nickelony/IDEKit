@@ -2,14 +2,18 @@
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
+using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Indentation;
+using Nickelony.CodeKit.Editor.Scanning;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Indentation;
+using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
@@ -19,6 +23,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 [STATestClass]
 public sealed class PolicyIndentationStrategyEnterActionTests
 {
+	private static readonly CommentSyntax s_cLike = new("//", new BlockCommentSyntax("/*", "*/"), StringLiteralStyles.DoubleQuoted);
+
 	private sealed class FixedEnterActionPolicy(EnterAction action) : IIndentationPolicy
 	{
 		public EnterAction GetEnterAction(in IndentationRequest request) => action;
@@ -58,6 +64,36 @@ public sealed class PolicyIndentationStrategyEnterActionTests
 		strategy.IndentLine(document, document.GetLineByNumber(2));
 
 		Assert.AreEqual("  /**\r\n   * rest", document.Text);
+	}
+
+	[TestMethod]
+	public void IndentLine_CommentContinuation_ContinuesAStarLineInsideABlockComment()
+	{
+		var strategy = new PolicyIndentationStrategy(
+			new TextEditorOptions { ConvertTabsToSpaces = true, IndentationSize = 4 },
+			new CommentContinuationPolicy(new FixedEnterActionPolicy(EnterAction.None), s_cLike)
+		);
+
+		var document = new TextDocument("/**\r\n * text\r\nrest");
+
+		strategy.IndentLine(document, document.GetLineByNumber(3));
+
+		Assert.AreEqual("/**\r\n * text\r\n * rest", document.Text);
+	}
+
+	[TestMethod]
+	public void IndentLine_CommentContinuation_LeavesAStarLineThatContinuesAnExpressionAlone()
+	{
+		var strategy = new PolicyIndentationStrategy(
+			new TextEditorOptions { ConvertTabsToSpaces = true, IndentationSize = 4 },
+			new CommentContinuationPolicy(new FixedEnterActionPolicy(EnterAction.None), s_cLike)
+		);
+
+		var document = new TextDocument("var x = a\r\n    * factor;\r\nrest");
+
+		strategy.IndentLine(document, document.GetLineByNumber(3));
+
+		Assert.AreEqual("var x = a\r\n    * factor;\r\n    rest", document.Text);
 	}
 
 	[TestMethod]

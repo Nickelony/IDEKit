@@ -8,6 +8,8 @@ namespace Nickelony.CodeKit.Editor.Comments;
 /// The policy asks <see cref="CommentContinuationPlanner"/> whether the line above is a comment that continues. When it is, the new line
 /// keeps the indentation of that line and gets the continuation as <see cref="EnterAction.AppendText"/>, because a code rule such as an indent
 /// after a keyword does not apply inside a comment. A request that turns smart indentation off goes to the wrapped policy unchanged.
+/// A line that starts with a star continues a block comment only when <see cref="IndentationRequest.Snapshot"/> shows the comment open at the start
+/// of the line, because the same line is code when it continues an expression.
 /// </remarks>
 public sealed class CommentContinuationPolicy : IIndentationPolicy
 {
@@ -30,8 +32,13 @@ public sealed class CommentContinuationPolicy : IIndentationPolicy
 	{
 		ArgumentNullException.ThrowIfNull(request.PreviousLineText);
 
-		if (request.UseSmartIndent && CommentContinuationPlanner.TryPlan(request.PreviousLineText, _syntax, out string? continuation))
+		if (
+			request.UseSmartIndent
+			&& CommentContinuationPlanner.TryPlan(previousLineText: request.PreviousLineText, syntax: _syntax, snapshot: request.Snapshot, previousLineOffset: request.PreviousLineOffset, out string? continuation)
+		)
+		{
 			return new EnterAction(EnterActionKind.None, continuation);
+		}
 
 		return _inner.GetEnterAction(in request);
 	}

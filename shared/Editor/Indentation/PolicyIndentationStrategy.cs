@@ -30,6 +30,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// <see cref="IndentLine(TextDocument, DocumentLine)"/> treats the line as created by a line break, so it also honors
 /// <see cref="EnterAction.AppendText"/> and moves the text of an <see cref="EnterActionKind.IndentOutdent"/> action to a further line.
 /// <see cref="IndentLines"/> applies the indentation alone. Both leave a line alone when the policy answers <see cref="EnterActionKind.Keep"/>.
+/// Each request carries a snapshot of the document and the offset of the previous line, so a policy can read the text above it.
 /// </para>
 /// <para>
 /// Indentation writes through the document directly, because the editor's indentation strategy has no hook for the optional edit target
@@ -136,7 +137,13 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 
 		bool useSmartIndent = ShouldUseSmartIndent(document, previousLine);
 
-		EnterAction action = _policy.GetEnterAction(new IndentationRequest(previousLineText, CurrentLineText: lineText, indentationUnit, useSmartIndent));
+		var request = new IndentationRequest(previousLineText, CurrentLineText: lineText, indentationUnit, useSmartIndent)
+		{
+			Snapshot = new TextDocumentSnapshot(document),
+			PreviousLineOffset = previousLine.Offset,
+		};
+
+		EnterAction action = _policy.GetEnterAction(in request);
 
 		if (action.Kind == EnterActionKind.Keep)
 			return;
