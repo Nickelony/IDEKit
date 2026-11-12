@@ -56,6 +56,8 @@ and the executor writes the design into the guide that owns the topic.
 | D11 | Virtual and remote document content is held by the host and synchronized straight to the provider; the store gets no per-scheme file system (interim). | Smaller, and a per-scheme file system stays additive. |
 | D12 | No case-sensitivity probe per volume; hosts declare volumes on `DocumentIdentityPolicy` (interim). | A probe is a file-system side effect that races. |
 | D13 | The Lua and Roslyn profiles keep `DocumentSchemes` at `file` until a real-server check passes (interim). | A server that mishandles `untitled:` stays safe until verified. |
+| D14 | The Passenger comparison of 2026-11-12 comes forward under D1: items 3.19 to 3.24, 4.19 to 4.28, 5.12 to 5.19, 6.22 to 6.27 and 7.8, and 6.28 (application updates) by the owner's decision; UTF-32 files, Roslyn project contexts and a local history stay (section 5). | The plan pulls every entry forward unless it is low-value; each of these is something a modern editor or IDE has. |
+| D15 | Docking, Git and a terminal are new families after 1.0, and multiple carets wait for an engine that has them. | Each is a new family as large as DAP (D3) and additive; a host docks our panels in AvalonDock (WPF) or Dock (Avalonia) today; multiple carets need an engine of our own (the 2.0 study). |
 
 ## 4. Phases
 
@@ -274,6 +276,37 @@ binding surface and a sample.
   names), so an override's body or the `async` an `await` needs inserts in full. A real Roslyn server confirms
   the shape before the change, and the test replays its answer. Runs after the phase gate, so the 9.1 health
   check reviews it.
+- [ ] **3.20 new** Messages outside the standard set, and a TCP transport (Passenger comparison of 2026-11-12,
+  decision D14). `LanguageServerClientHooks` gains a handler for a server request or notification by method
+  name, with the raw parameters and the host's answer, so a host can serve the extension messages of Razor,
+  ESLint, TypeScript or Godot servers; an unhandled request gets method-not-found. A TCP transport beside
+  stdio starts a server on a port or attaches to one that listens (Passenger
+  `src/Passenger.Lsp/ServerStart.cs`). Done when a fake server's custom request reaches the hook and its
+  answer reaches the server, and a TCP server passes the transport tests stdio passes.
+- [ ] **3.21 new** Restart a stopped server on request (Passenger comparison of 2026-11-12, decision D14): a
+  provider member resets the restart budget of PROVIDER-63 and starts the server again after
+  `RestartLimitReached`, so a host offers a restart without recreating the provider (Passenger
+  `ServerRestarts.Forget`). Done when a test exhausts the budget, calls it, and the provider serves requests
+  again.
+- [ ] **3.22 new** Roslyn auto-insert and the extension recipe (Passenger comparison of 2026-11-12, decision
+  D14). A typed `textDocument/_vs_onAutoInsert` runs after a typed character the server lists, so `///` above
+  a member writes the documentation skeleton (Passenger `RoslynSession.AutoInsertAsync`); the Roslyn guide
+  shows how a host loads a Roslyn extension assembly through `Launch.ServerArguments` and talks to it with
+  `SendDocumentRequestAsync`. Done when typing `///` in the Roslyn sample writes the skeleton, confirmed
+  against a real server.
+- [ ] **3.23 new** Several servers on one document (Passenger comparison of 2026-11-12, decision D14): a
+  composite provider that routes each feature to the servers that offer it and merges the answers where the
+  protocol allows (completion, diagnostics, code actions, symbols, hover), designed first in the provider
+  guide, and settling before 1.0 whether the one-provider shape of the controllers holds (read Passenger
+  `src/Passenger.Lsp/RazorHtml.cs` and `src/Passenger.App/Web/Eslint.cs`). Done when a document served by two
+  fake servers shows both servers' diagnostics and completions, and a server that leaves a feature unanswered
+  hides nothing of the other's.
+- [ ] **3.24 new** Nested snippet placeholders and mirrors (Passenger comparison of 2026-11-12, decision D14):
+  a snippet session of our own (anchored ranges, nested and touching tab stops, mirrors, multi-line defaults)
+  replaces the plain-text fallback in both bindings (Passenger `src/Passenger.Editor/Snippet.cs`,
+  `CodeEditor.Snippets.cs`). Done when every case the editor language-features guide lists under "The commit
+  is plain text when" expands with its tab stops. Runs after 6.21, because it edits the shared completion
+  source.
 
 ### Phase 4 - The editing experience
 
@@ -343,6 +376,40 @@ binding surface and a sample.
 - [ ] **4.20 new** `LineEditKind` states that its set can grow, so a line command added after 1.0 (start a new
   line above or below, sort) is additive under the growth routes of the architecture guide. Done when its
   remarks say so and a host `switch` example in the guide keeps a default branch.
+- [ ] **4.21 new** One save pass (Passenger comparison of 2026-11-12, decision D14): before a save, one
+  planned edit applies `insert_final_newline`, trims trailing whitespace except on a line that holds a caret,
+  and converts line endings, each from the `.editorconfig` settings or the host's options (Passenger
+  `TextEditing.Saving`). Done when a save of a file with trailing spaces, no final newline and mixed endings
+  gives the configured result and leaves the caret's line alone.
+- [ ] **4.22 new** Editing comforts (Passenger comparison of 2026-11-12, decision D14): paste re-indents a
+  pasted block to the caret's indentation (Passenger `Indentation.Reindent`); toggle case, cut to line end,
+  jump to the matching brace, and start a new line above or below the caret (members of `LineEditKind` after
+  4.20); and Ctrl+Wheel zoom of the editor font with an accumulator for trackpad steps. Each is a command in
+  the samples with a binding test in each engine.
+- [ ] **4.23 new** Folding comforts (Passenger comparison of 2026-11-12, decision D14): collapse to
+  definitions, collapse and expand documentation comments, folds collapsed by default per `FoldingRangeKind`,
+  fold state kept across sessions through the workspace state, and a hover preview of the lines a collapsed
+  fold hides (Passenger `CodeEditor.Folding.cs`).
+- [ ] **4.24 new** Markup editing (Passenger comparison of 2026-11-12, decision D14): end-tag completion on
+  `>` and `</`, typing over a written end tag, and Enter indentation from the tags (HTML void elements and
+  implied ends) as an indentation policy and an auto-closing rule for XML and HTML (Passenger
+  `src/Passenger.Text/MarkupIndent.cs`, `EndTagTyping.cs`).
+- [ ] **4.25 new (CORE-36)** Find that never freezes the editor (Passenger comparison of 2026-11-12, decision
+  D14): a regular expression that runs past a short budget continues off the UI thread under a cap, Replace
+  All refuses a result past a size bound with a reason, and a CRLF line break matches as one unit (Passenger
+  `src/Passenger.Text/TextSearch.cs`).
+- [ ] **4.26 new** User snippets and surround-with (Passenger comparison of 2026-11-12, decision D14): a
+  snippet store a host fills (user and language snippets with prefixes, in the shape of VS Code's snippet
+  files) offered in completion, and a surround-with command that wraps the selection through
+  `$TM_SELECTED_TEXT`. Postfix templates stay out, because they are language-specific.
+- [ ] **4.27 new** Overview and line-end additions (Passenger comparison of 2026-11-12, decision D14): problem
+  counts above the scrollbar that jump to the next problem, host-fed annotations after a line with their own
+  hover, and a TextMate time budget per line that colors a line past it plainly (measured in 8.2 first, in
+  case TextMateSharp bounds a line already).
+- [ ] **4.28 new** Markdown links and images (Passenger comparison of 2026-11-12, decision D14): `#heading`
+  anchors navigate inside the rendered document with GitHub's slug rule, relative links resolve against the
+  document's folder, and images load through a host resolver (the open folder by default) instead of the
+  placeholder.
 
 ### Phase 5 - The IDE surfaces around the editor
 
@@ -408,6 +475,32 @@ binding surface and a sample.
   `EditorNavigationHistoryService` (`2385ab6c0`) for its traps and Passenger's `NavigationHistory.cs` for its
   anchor and merge rules, and the samples bind it to the back and forward commands and the mouse side buttons.
   Starts after the document identity fixes of 1.16 are merged.
+- [ ] **5.13 new** A tab and editor-group model (Passenger comparison of 2026-11-12, decision D14):
+  engine-free, over the view coordinator: pinned tabs kept left and spared by close-others, a tab MRU, split
+  right and down, one document in several groups, and the close rules; the samples move onto it (Passenger
+  `src/Passenger.App/Editors/EditorGroup.cs`).
+- [ ] **5.14 new** Problems and output (Passenger comparison of 2026-11-12, decision D14): a problems model
+  that groups by source, project and file with counts, keeps its rows on their text through edits and filters
+  them (Passenger `ProblemsModel.cs`), and an output-link scanner that turns `file(line,col)`, stack frames,
+  URLs and paths in output text into navigation targets (Passenger `ConsoleLinks.cs`).
+- [ ] **5.15 new** Merge and diff comforts (Passenger comparison of 2026-11-12, decision D14): word-level
+  resolution of simple conflicts (Passenger `ThreeWayMerge.ResolveSimply`), bands joining changes across
+  panes, the side editors of the merge view kept level, find inside a diff, and jump to source. Runs after
+  6.18, which converts these panels.
+- [ ] **5.16 new** Explorer filter and file nesting (Passenger comparison of 2026-11-12, decision D14): a
+  filter that matches the whole folder from a file index, not only loaded rows, and file nesting by name rules
+  (`Counter.razor` over `Counter.razor.cs`) whose dependents follow a rename (Passenger `ExplorerFilter.cs`,
+  `FileNesting.cs`).
+- [ ] **5.17 new** Cross-file undo (Passenger comparison of 2026-11-12, decision D14): one undo takes back a
+  workspace edit across files, renames, moves and created files included, only while every file is as the edit
+  left it, through `CommandRunnerOptions.UndoScopeFactory` (Passenger
+  `src/Passenger.App/Editors/CommandHistory.cs`).
+- [ ] **5.18 new** Autosave and draft recovery (Passenger comparison of 2026-11-12, decision D14): an autosave
+  policy (focus loss, idle, before close) and drafts of unsaved documents written so a crash loses no typing
+  and the next start offers them back (Passenger `MainWindow.Autosave.cs`).
+- [ ] **5.19 new** Binary files (Passenger comparison of 2026-11-12, decision D14): the document store opens a
+  file whose first 8,000 bytes hold a NUL as read-only bytes or refuses it with a failure code a host shows,
+  instead of decoding it as text (Passenger `src/Passenger.Text/FileText.cs`).
 
 ### Phase 6 - The application toolkit
 
@@ -587,6 +680,40 @@ binding surface and a sample.
   feature list of gong-wpf-dragdrop with this one and checks what Avalonia offers today, and the samples gain
   a reorderable list. Runs after 6.15.
 - [ ] **6.9** Phase gate and Opus review.
+- [ ] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids
+  that still resolve, so stored key binding overrides and recents follow a rename; search aliases; titles that
+  depend on context; an opt-in single run per command; context menus built from commands with the menu key;
+  and the macOS native menu in the Avalonia surface (Passenger `AppActions.cs`, `ActionWork.cs`,
+  `MainMenu.cs`).
+- [ ] **6.23 new** Mouse and modifier gestures (Passenger comparison of 2026-11-12, decision D14): mouse
+  buttons with modifiers (side, middle, double click) and double-tapped modifiers bind through the key binding
+  service with its contexts and conflict rules (Passenger `src/Passenger.Editor/Keymap.cs`). Keymap presets
+  stay host data, because command ids belong to the host.
+- [ ] **6.24 new** Settings that evolve (Passenger comparison of 2026-11-12, decision D14): upgrade steps per
+  document version, per-property clamping on read, and a merge of set-valued lists written by two processes
+  (Passenger `src/Passenger.App/State/StateDocument.cs`, `Settings/SettingsStore.cs`).
+- [ ] **6.25 new** The login-shell environment for `Subprocess` (Passenger comparison of 2026-11-12, decision
+  D14): on macOS a host started from Finder reads the login shell's environment once, so a language server or
+  tool on the terminal's `PATH` is found (Passenger `src/Passenger.Core/ShellEnvironment.cs`).
+- [ ] **6.26 new** Window and file helpers (Passenger comparison of 2026-11-12, decision D14): request the
+  user's attention (Dock bounce, taskbar flash, X11 urgency), fit saved window bounds to the screens that
+  exist now, and name the processes that hold a file when a move or delete is refused on Windows (Passenger
+  `Attention.cs`, `WindowFit.cs`, `FileHolders.cs`).
+- [ ] **6.27 new** Shared work and an error list (Passenger comparison of 2026-11-12, decision D14): a keyed
+  single-flight gate in `Nickelony.Toolkit.AsyncCoordination` whose concurrent callers share one result
+  (Passenger `SharedWork.cs`), and an unhandled-error list that counts repeats as one entry (Passenger
+  `IdeErrors.cs`).
+- [ ] **6.28 new** Application updates with Velopack (owner decision of 2026-11-12: Tomb Editor adopts
+  Velopack, and the library builds no updater of its own). Velopack replaces the whole `current` folder and
+  kills the processes still running in it, so the library adds the two generic pieces it lacks: a close
+  request through `Nickelony.Toolkit.SingleInstance` that asks every running executable of an install to save
+  or ask its user and exit before the apply, reporting which ones refused; and a staged folder swap with
+  rollback in `Nickelony.Toolkit.AtomicFiles` for a component folder, such as the engine files of a TombIDE
+  project, whose update today deletes and extracts in place. A guide walks through Tomb Editor's case: its
+  four executables in one package, user data moved out of the install folder, packing in CI, and the close
+  request before `ApplyUpdatesAndRestart`. No package takes a Velopack reference. Done when a sample with two
+  executables closes both through the request and refuses the apply while one keeps unsaved work, and a failed
+  component swap leaves the old folder working.
 
 ### Phase 7 - Agent support
 
@@ -624,6 +751,9 @@ binding surface and a sample.
   documents, linear streamed Markdown) and the ten commits after `7eae4c3bd` that end at `129421934` (the rest
   of change review and the transcript); filed INTEL-53 and EDITOR-162; gate m30 green but for a WPF test-host
   crash that passes alone.
+- [ ] **7.8 new** Agent setup snippets (Passenger comparison of 2026-11-12, decision D14): the commands guide
+  and a helper give the client configuration of the agent bridge for each common agent from the running bridge
+  (Passenger `src/Passenger.App/Mcp/AgentSetup.cs`).
 
 ### Phase 8 - Measure everything that waits on a measurement (D5)
 
@@ -666,6 +796,8 @@ binding surface and a sample.
 | EDITOR-55, EDITOR-56, EDITOR-57 | TextMate and highlighting resolver seams with no host that asks. |
 | CORE-15, CORE-16, STATE-1, PATH-1 | Edge dialects, cross-process bookmarks, state-folder operations and a Unix file-name edge; low value. |
 | TREELIST-11 | Compact folders for any tree; the file tree has them, and no other tree asks. |
+| UTF-17, ROSLYN-3, WS-71 | UTF-32 files, Roslyn project contexts and a local history: a UTF-32 mark fails the read safely, no 1.0 host multi-targets C#, and a local history is a new storage family (D14). |
+| D15 | Docking, Git, a terminal and multiple carets. |
 | D3 | The DAP family, as the headline of 1.1. |
 
 ## 6. Execution estimate
