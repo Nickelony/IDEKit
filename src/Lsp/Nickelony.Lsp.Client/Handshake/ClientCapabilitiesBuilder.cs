@@ -77,38 +77,21 @@ internal static class ClientCapabilitiesBuilder
 	/// <summary>Turns <c>dynamicRegistration</c> on for each capability the client honors.</summary>
 	/// <param name="rootObject">The root capabilities object.</param>
 	/// <remarks>
-	/// A capability the host's payload declares keeps its other members, and one it leaves out stays out, because the host
-	/// decides what the provider consumes. The file watchers are the exception: the client filters the changes itself, so it declares the capability
-	/// together with <c>relativePatternSupport</c>, which its glob matching implements.
+	/// A capability the host's payload declares keeps its other members, and one it leaves out stays out, because the host decides what it services.
+	/// The client forwards no file change, so only a host that declares <c>workspace.didChangeWatchedFiles</c> and sends the changes
+	/// itself has watchers registered.
 	/// </remarks>
 	private static void AdvertiseHonoredDynamicRegistration(JsonObject rootObject)
 	{
 		foreach (HonoredDynamicCapability honored in HonoredDynamicCapability.All)
 		{
-			bool declaresWatchers = honored.Method == LspMethodNames.DidChangeWatchedFiles;
-
-			if (!TryGetJsonObjectProperty(rootObject, honored.ClientGroup, out JsonObject? groupObject))
+			if (
+				TryGetJsonObjectProperty(rootObject, honored.ClientGroup, out JsonObject? groupObject)
+				&& TryGetJsonObjectProperty(groupObject, honored.ClientCapability, out JsonObject? capabilityObject)
+			)
 			{
-				if (!declaresWatchers)
-					continue;
-
-				groupObject = [];
-				rootObject[honored.ClientGroup] = groupObject;
+				capabilityObject[DynamicRegistrationPropertyName] = true;
 			}
-
-			if (!TryGetJsonObjectProperty(groupObject, honored.ClientCapability, out JsonObject? capabilityObject))
-			{
-				if (!declaresWatchers)
-					continue;
-
-				capabilityObject = [];
-				groupObject[honored.ClientCapability] = capabilityObject;
-			}
-
-			capabilityObject[DynamicRegistrationPropertyName] = true;
-
-			if (declaresWatchers)
-				capabilityObject["relativePatternSupport"] = true;
 		}
 	}
 

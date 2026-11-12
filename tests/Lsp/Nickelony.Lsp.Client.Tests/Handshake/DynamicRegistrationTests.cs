@@ -437,15 +437,28 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
-	public void Build_WhenHonoringRegistration_DeclaresTheWatchedFilesCapabilityTheClientFiltersFor()
+	public void Build_WhenHonoringRegistration_LeavesOutTheWatchedFilesTheHostDoesNotDeclare()
 	{
 		JsonObject actual = ClientCapabilitiesBuilder.Build(clientCapabilities: null, hooks: new LanguageServerClientHooks(), logger: NullLogger.Instance, honorDynamicRegistration: true);
+
+		Assert.IsNull(actual["workspace"]?["didChangeWatchedFiles"]);
+		Assert.IsNull(actual["textDocument"]);
+	}
+
+	[TestMethod]
+	public void Build_WhenHonoringRegistration_KeepsTheMembersOfTheWatchedFilesTheHostDeclares()
+	{
+		JsonObject actual = ClientCapabilitiesBuilder.Build(
+			clientCapabilities: JsonNode.Parse("""{ "workspace": { "didChangeWatchedFiles": { "dynamicRegistration": false, "relativePatternSupport": true } } }"""),
+			hooks: new LanguageServerClientHooks(),
+			logger: NullLogger.Instance,
+			honorDynamicRegistration: true
+		);
 
 		JsonNode watched = actual["workspace"]!["didChangeWatchedFiles"]!;
 
 		Assert.IsTrue((bool)watched["dynamicRegistration"]!);
 		Assert.IsTrue((bool)watched["relativePatternSupport"]!);
-		Assert.IsNull(actual["textDocument"]);
 	}
 
 	[TestMethod]

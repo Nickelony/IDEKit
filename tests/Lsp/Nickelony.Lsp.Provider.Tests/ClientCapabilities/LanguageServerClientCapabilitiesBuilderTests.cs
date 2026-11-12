@@ -28,6 +28,15 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_DefaultOptions_DeclareTheWatchedFilesTheProviderServicesWithRelativePatterns()
+	{
+		JsonElement watched = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("workspace").GetProperty("didChangeWatchedFiles");
+
+		Assert.IsFalse(watched.GetProperty("dynamicRegistration").GetBoolean());
+		Assert.IsTrue(watched.GetProperty("relativePatternSupport").GetBoolean());
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_AdvertiseCodeLensesWithRefresh()
 	{
 		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);

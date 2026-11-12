@@ -148,8 +148,9 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
 - **Registrations end with the connection.** A restarted server registers again, and the first snapshot of the new
   connection holds only what its `initialize` response stated.
 - **The client advertises `dynamicRegistration` only for what it merges.** `HonoredDynamicCapability` lists those
-  capabilities, and each one is advertised only where the host's capabilities declare it. Watched files are the
-  exception: the client declares them, with `relativePatternSupport`, because it filters the forwarded changes itself.
+  capabilities, and each one is advertised only where the host's capabilities declare it. The client forwards no file
+  change, so a host that wants watchers registered declares `workspace.didChangeWatchedFiles` and sends the changes
+  itself; the provider's capability builder declares it, with `relativePatternSupport`, because the provider does.
 - **A registration of another method is logged and ignored.** So is one without an identifier or a method.
 - **The document selector of a registration is not applied.** The provider sends a request only for a document of its
   own language.

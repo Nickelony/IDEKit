@@ -74,7 +74,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 		{
 			["workspaceFolders"] = true,
 			["configuration"] = true,
-			["didChangeWatchedFiles"] = new JsonObject { ["dynamicRegistration"] = false },
+			["didChangeWatchedFiles"] = new JsonObject { ["dynamicRegistration"] = false, ["relativePatternSupport"] = true },
 
 			// A host that creates, renames or deletes a file asks the server for its edit first and tells it afterwards.
 			["fileOperations"] = new JsonObject
