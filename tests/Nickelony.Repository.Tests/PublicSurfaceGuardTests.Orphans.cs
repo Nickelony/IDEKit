@@ -427,8 +427,6 @@ public sealed partial class PublicSurfaceGuardTests
 			"adopter: tomb-gate4 TextEditorServiceComposition builds one with the extension of its bookmark sidecars."
 		),
 
-		("Toolkit.Commands: CommandContext", "scenario: A host handler attaches a binary answer through the context it receives (CommandsGuide)."),
-
 		(
 			"Toolkit.Commands: ICommandCatalog",
 			"scenario: A host whose commands change while it runs, such as one that loads scripts, implements it (CommandsGuide)."

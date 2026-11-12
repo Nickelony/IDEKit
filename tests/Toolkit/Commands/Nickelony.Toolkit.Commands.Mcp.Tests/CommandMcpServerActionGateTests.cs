@@ -135,7 +135,62 @@ public sealed class CommandMcpServerActionGateTests
 		await after.WaitAsync(s_timeout);
 	}
 
-	private static async Task<CallToolResult> RunAsync(CommandMcpToolSet tools, string id, CancellationToken cancellationToken)
+	[TestMethod]
+	public async Task CallTool_ACallThatWaitsForTheTurn_SendsAWaitingNoticeAtEachIntervalUntilItRuns()
+	{
+		var commands = new RecordingMcpCommands();
+		var runner = new CommandRunner(new CommandCatalog(commands.All()));
+
+		using var tools = new CommandMcpToolSet(
+			runner,
+			isExposed: _ => true,
+			options: CommandMcpServerOptions.Default,
+			logger: NullLogger.Instance,
+			noticeInterval: TimeSpan.FromMilliseconds(20)
+		);
+
+		Task<CallToolResult> holder = RunAsync(tools, "test.hold", CancellationToken.None);
+
+		await TestPolling.UntilAsync(() => commands.HoldStarts == 1, s_timeout);
+
+		var notices = new RecordingCommandProgress();
+		Task<CallToolResult> waiting = RunAsync(tools, id: "test.hold", cancellationToken: CancellationToken.None, progress: notices);
+
+		await notices.WaitForAsync(3, s_timeout);
+
+		Assert.IsTrue(notices.Messages.All(message => message == "Waiting for another action to finish before 'test.hold' can run."));
+		Assert.IsFalse(waiting.IsCompleted);
+
+		commands.ReleaseHold();
+
+		await holder.WaitAsync(s_timeout);
+		await TestPolling.UntilAsync(() => commands.HoldStarts == 2, s_timeout);
+
+		int after = notices.Count;
+		await Task.Delay(150);
+
+		Assert.AreEqual(after, notices.Count, "no notice follows the start of the action");
+
+		commands.ReleaseHold();
+		await waiting.WaitAsync(s_timeout);
+	}
+
+	[TestMethod]
+	public async Task CallTool_ACallThatDoesNotWaitForTheTurn_SendsNoNotice()
+	{
+		var commands = new RecordingMcpCommands();
+		var runner = new CommandRunner(new CommandCatalog(commands.All()));
+
+		using var tools = new CommandMcpToolSet(runner, isExposed: _ => true, options: CommandMcpServerOptions.Default, logger: NullLogger.Instance, noticeInterval: TimeSpan.FromMilliseconds(20));
+
+		var notices = new RecordingCommandProgress();
+
+		await RunAsync(tools, id: "test.nothing", cancellationToken: CancellationToken.None, progress: notices);
+
+		Assert.AreEqual(0, notices.Count);
+	}
+
+	private static async Task<CallToolResult> RunAsync(CommandMcpToolSet tools, string id, CancellationToken cancellationToken, IProgress<CommandProgress>? progress = null)
 	{
 		using var document = JsonDocument.Parse($$"""{"id":"{{id}}"}""");
 
@@ -152,6 +207,6 @@ public sealed class CommandMcpServerActionGateTests
 			cancellationToken: CancellationToken.None
 		);
 
-		return await tools.CallToolAsync(request, approvals, clientName: string.Empty, progress: null, cancellationToken);
+		return await tools.CallToolAsync(request, approvals, clientName: string.Empty, progress, cancellationToken);
 	}
 }

@@ -23,7 +23,8 @@ internal sealed class CommandMcpToolSet(
 	CommandRunner runner,
 	Func<CommandDescriptor, bool> isExposed,
 	CommandMcpServerOptions options,
-	ILogger logger
+	ILogger logger,
+	TimeSpan? noticeInterval = null
 ) : IDisposable
 {
 	/// <summary>The number of commands one <c>list_commands</c> call returns, so the answer stays small whatever the size of the catalog.</summary>
@@ -82,6 +83,7 @@ internal sealed class CommandMcpToolSet(
 		""";
 
 	private readonly SemaphoreSlim _actionGate = new(1, 1);
+	private readonly TimeSpan _noticeInterval = noticeInterval ?? CommandMcpApprovalGate.DefaultNoticeInterval;
 
 	/// <summary>Runs an action on the thread of the handlers of the runner, where the approval callback is called.</summary>
 	internal Task InvokeOnHandlerThreadAsync(Action callback) => runner.InvokeOnHandlerThreadAsync(callback);
@@ -522,7 +524,7 @@ internal sealed class CommandMcpToolSet(
 
 		try
 		{
-			await _actionGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+			await WaitForTurnAsync(descriptor.Id, progress, cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{
@@ -544,6 +546,30 @@ internal sealed class CommandMcpToolSet(
 		finally
 		{
 			_actionGate.Release();
+		}
+	}
+
+	// An action can hold the turn for minutes, such as one that waits for the person to review a change, and a client that sent a progress token gives
+	// up on silence, so the call that waits says so at each interval.
+	private async Task WaitForTurnAsync(string commandId, IProgress<CommandProgress>? progress, CancellationToken cancellationToken)
+	{
+		if (_actionGate.Wait(0, CancellationToken.None))
+			return;
+
+		using var stopNotices = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+		Task notices = progress is not null
+			? CommandMcpProgressSender.RepeatAsync(progress, message: $"Waiting for another action to finish before '{commandId}' can run.", interval: _noticeInterval, cancellationToken: stopNotices.Token)
+			: Task.CompletedTask;
+
+		try
+		{
+			await _actionGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			await stopNotices.CancelAsync().ConfigureAwait(false);
+			await notices.ConfigureAwait(false);
 		}
 	}
 

@@ -703,6 +703,8 @@ before the answer, so it knows that the command works and a client that gives up
   one. The protocol wants each value to rise, so a report that does not rise goes out as the next value above the last.
 - **The wait for the person.** While a call waits for `ApproveAsync`, a notice that names the command and the bound of
   `ApprovalTimeout` goes out at once and again every 10 seconds. A command that is already allowed sends none.
+- **The wait for the turn.** While an `Action` waits for the action before it, a notice goes out at once and again every
+  10 seconds. A command that runs at once sends none.
 - **The order.** Every notification leaves before the answer of the call.
 
 A client that sends no progress token gets no notification.
@@ -719,9 +721,9 @@ connect, so a host disposes it and starts another. The audit trail of the runs s
 ### One action at a time
 
 The bridge runs one command that changes state at a time across all sessions, so one run stays one undo step. A second
-`Action` waits for the first, and a call canceled while it waits answers `Canceled`. A `Query` never waits, so an agent
-reads while an action works. The runner holds no queue, so a key press or a menu click during an agent's action still
-overlaps it.
+`Action` waits for the first, reporting that it waits at each interval to a client that sent a progress token, and a
+call canceled while it waits answers `Canceled`. A `Query` never waits, so an agent reads while an action works. The
+runner holds no queue, so a key press or a menu click during an agent's action still overlaps it.
 
 ### Stop the bridge
 
@@ -839,7 +841,11 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
   error. A text that occurs no time or more than once ends the call as `Unavailable` before any review opens, and the
   text of a document with CRLF terminators is edited as LF text and goes back to CRLF.
 - **The call returns when the person has decided.** The answer counts the hunks accepted, rejected and left
-  undecided for each document, and a host that cannot show a review leaves the command out.
+  undecided for each document, and a host that cannot show a review leaves the command out. The command reports
+  that it waits when the review opens and every 10 seconds after, so a client that gave up on silence keeps waiting.
+- **A review holds the turn of the actions.** The bridge runs one action at a time, so every other action from every
+  agent waits until the review closes, which can take minutes. Such a call reports that it waits for another action,
+  at the same interval, to a client that sent a progress token.
 
 ### Add a tool
 

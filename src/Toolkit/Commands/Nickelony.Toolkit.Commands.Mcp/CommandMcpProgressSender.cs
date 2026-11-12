@@ -28,6 +28,28 @@ internal sealed class CommandMcpProgressSender(McpServer server, ProgressToken t
 	private bool _hasSent;
 	private bool _hasFraction;
 
+	/// <summary>Reports a message at once and again at each interval until the token is canceled, so a client that waits keeps waiting.</summary>
+	/// <param name="progress">Receives the message.</param>
+	/// <param name="message">The status line to repeat.</param>
+	/// <param name="interval">The time between two reports.</param>
+	/// <param name="cancellationToken">A token that ends the repetition, which is how it normally ends.</param>
+	/// <returns>A task that completes once the repetition has ended.</returns>
+	internal static async Task RepeatAsync(IProgress<CommandProgress> progress, string message, TimeSpan interval, CancellationToken cancellationToken)
+	{
+		try
+		{
+			while (!cancellationToken.IsCancellationRequested)
+			{
+				progress.Report(new CommandProgress(null, message));
+				await Task.Delay(interval, cancellationToken).ConfigureAwait(false);
+			}
+		}
+		catch (OperationCanceledException)
+		{
+			// The answer arrived, or the call was canceled, which is how the notices end.
+		}
+	}
+
 	/// <summary>Queues a notification for a report.</summary>
 	public void Report(CommandProgress value)
 	{

@@ -4,7 +4,11 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Commands;
 
 /// <summary>Creates the command that proposes edits to documents and waits while the host lets the person review them.</summary>
-internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, EditorCommandHooks hooks)
+/// <remarks>
+/// A review can last minutes, and a client that sent a progress token gives up on silence, so the command reports that it waits when the review opens
+/// and again at each notice interval until the review closes.
+/// </remarks>
+internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, EditorCommandHooks hooks, TimeSpan noticeInterval)
 {
 	private const string ProposeChange = "editor.proposeChange";
 
@@ -16,7 +20,7 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 				.Create<ProposeChangeArguments, ProposedChangeReading>(
 					ProposeChange,
 					CommandKind.Action,
-					(arguments, _, cancellationToken) => ProposeAsync(review, readText, arguments, cancellationToken)
+					(arguments, context, cancellationToken) => ProposeAsync(review, readText, arguments, context, cancellationToken)
 				)
 				.WithTitle("Propose change")
 				.WithCategory("Editor")
@@ -24,7 +28,8 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 					"Proposes edits to one or more documents and waits while the person reviews them: each edit finds its old text, which must occur exactly "
 						+ "once, and the person accepts or rejects each changed hunk in a diff. Nothing changes until the person accepts a hunk, and an accepted hunk is "
 						+ "one undo step that leaves the document unsaved. The answer says how many hunks were accepted and rejected for each document. Prefer it to an "
-						+ "edit that applies at once when the person should see the change before it happens."
+						+ "edit that applies at once when the person should see the change before it happens. The call returns only when the review closes, which can "
+						+ "take minutes, and the application runs one action at a time, so every other action waits for it."
 				);
 		}
 	}
@@ -33,6 +38,7 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 		Func<ChangeReviewRequest, CancellationToken, Task<IReadOnlyList<DocumentReviewDecision>>> review,
 		Func<DocumentUri, CancellationToken, Task<string?>> readText,
 		ProposeChangeArguments arguments,
+		CommandContext context,
 		CancellationToken cancellationToken
 	)
 	{
@@ -57,9 +63,43 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 
 		string title = string.IsNullOrWhiteSpace(arguments.Description) ? "Review the proposed change" : arguments.Description.Trim();
 
-		IReadOnlyList<DocumentReviewDecision> decisions = await review(new ChangeReviewRequest(title, documents), cancellationToken).ConfigureAwait(true);
+		using var stopNotices = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+		Task notices = ReportWaitAsync(context, documents.Count, stopNotices.Token);
+
+		IReadOnlyList<DocumentReviewDecision> decisions;
+
+		try
+		{
+			decisions = await review(new ChangeReviewRequest(title, documents), cancellationToken).ConfigureAwait(true);
+		}
+		finally
+		{
+			await stopNotices.CancelAsync().ConfigureAwait(true);
+			await notices.ConfigureAwait(true);
+		}
 
 		return Describe(decisions);
+	}
+
+	private async Task ReportWaitAsync(CommandContext context, int documentCount, CancellationToken cancellationToken)
+	{
+		string message = documentCount == 1
+			? "Waiting for the person to review the proposed change to 1 document."
+			: $"Waiting for the person to review the proposed change to {documentCount} documents.";
+
+		try
+		{
+			while (!cancellationToken.IsCancellationRequested)
+			{
+				context.Report(null, message);
+				await Task.Delay(noticeInterval, cancellationToken).ConfigureAwait(true);
+			}
+		}
+		catch (OperationCanceledException)
+		{
+			// The review closed, or the call was canceled, which is how the notices end.
+		}
 	}
 
 	private static ProposedChangeReading Describe(IReadOnlyList<DocumentReviewDecision> decisions)

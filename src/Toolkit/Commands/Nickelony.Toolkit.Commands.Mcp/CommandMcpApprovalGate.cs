@@ -173,7 +173,7 @@ internal sealed class CommandMcpApprovalGate
 		using var stopNotices = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
 		Task notices = progress is not null && !ask.Answer.Task.IsCompleted
-			? NoticeAsync(progress, command.Id, stopNotices.Token)
+			? CommandMcpProgressSender.RepeatAsync(progress, message: WaitingNotice(command.Id), interval: _noticeInterval, cancellationToken: stopNotices.Token)
 			: Task.CompletedTask;
 
 		try
@@ -190,24 +190,8 @@ internal sealed class CommandMcpApprovalGate
 	}
 
 	// A client that sent a progress token waits for a sign of life, and the person may take the whole bound to answer.
-	private async Task NoticeAsync(IProgress<CommandProgress> progress, string commandId, CancellationToken cancellationToken)
-	{
-		string message =
-			$"Waiting for the person at the application to approve the command '{commandId}', for up to {CommandMcpToolSet.Duration(_timeout)}.";
-
-		try
-		{
-			while (!cancellationToken.IsCancellationRequested)
-			{
-				progress.Report(new CommandProgress(null, message));
-				await Task.Delay(_noticeInterval, cancellationToken).ConfigureAwait(false);
-			}
-		}
-		catch (OperationCanceledException)
-		{
-			// The answer arrived, or the call was canceled, which is how the notices end.
-		}
-	}
+	private string WaitingNotice(string commandId) =>
+		$"Waiting for the person at the application to approve the command '{commandId}', for up to {CommandMcpToolSet.Duration(_timeout)}.";
 
 	private async Task RunAskAsync(QuestionState ask, CommandMcpApprovalRequest request)
 	{

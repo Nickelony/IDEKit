@@ -26,7 +26,8 @@ internal sealed class EditorCommandTestHost : IDisposable
 		Func<DocumentUri, CancellationToken, Task<string?>>? readText = null,
 		Func<DocumentUri, IDocumentSymbolProvider?>? symbolProviderFor = null,
 		Func<IReadOnlyList<IWorkspaceSymbolProvider>>? workspaceSymbolProviders = null,
-		Func<ChangeReviewRequest, CancellationToken, Task<IReadOnlyList<DocumentReviewDecision>>>? reviewChange = null
+		Func<ChangeReviewRequest, CancellationToken, Task<IReadOnlyList<DocumentReviewDecision>>>? reviewChange = null,
+		TimeSpan? reviewNoticeInterval = null
 	)
 	{
 		_context = new EditorContextService(_dispatcher, diagnostics);
@@ -56,7 +57,7 @@ internal sealed class EditorCommandTestHost : IDisposable
 			ReviewChangeAsync = reviewChange,
 		};
 
-		Descriptors = EditorCommandFactory.CreateCommands(_context, hooks, options);
+		Descriptors = EditorCommandFactory.CreateCommands(_context, hooks, options, reviewNoticeInterval ?? EditorCommandFactory.DefaultReviewNoticeInterval);
 		Runner = new CommandRunner(new CommandCatalog(Descriptors), new CommandRunnerOptions { Dispatcher = _dispatcher });
 	}
 
@@ -85,6 +86,13 @@ internal sealed class EditorCommandTestHost : IDisposable
 	{
 		Assert.IsTrue(CommandRunRequest.TryParse(requestText, out CommandRunRequest? request, out string? error), error);
 		return Runner.RunAsync(request);
+	}
+
+	/// <summary>Runs a command with the text form of its request and hands its reports to a listener.</summary>
+	internal Task<CommandRunResult> RunWithProgressAsync(string requestText, IProgress<CommandProgress> progress)
+	{
+		Assert.IsTrue(CommandRunRequest.TryParse(requestText, out CommandRunRequest? request, out string? error), error);
+		return Runner.RunWithProgressAsync(request, progress, CancellationToken.None);
 	}
 
 	/// <summary>Runs a command with the arguments serialized as JSON.</summary>

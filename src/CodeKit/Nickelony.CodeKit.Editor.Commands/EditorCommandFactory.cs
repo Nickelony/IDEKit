@@ -41,14 +41,21 @@ public sealed class EditorCommandFactory
 	private readonly EditorCommandHooks _hooks;
 	private readonly EditorCommandOptions _options;
 	private readonly EditorPathResolver _paths;
+	private readonly TimeSpan _reviewNoticeInterval;
 
-	private EditorCommandFactory(EditorContextService context, EditorCommandHooks hooks, EditorCommandOptions options)
+	private EditorCommandFactory(EditorContextService context, EditorCommandHooks hooks, EditorCommandOptions options, TimeSpan reviewNoticeInterval)
 	{
 		_context = context;
 		_hooks = hooks;
 		_options = options;
 		_paths = new EditorPathResolver(context, options);
+		_reviewNoticeInterval = reviewNoticeInterval;
 	}
+
+	/// <summary>
+	/// How often <c>editor.proposeChange</c> repeats that it waits for the person, so a client that gives up on silence keeps waiting.
+	/// </summary>
+	internal static TimeSpan DefaultReviewNoticeInterval { get; } = TimeSpan.FromSeconds(10);
 
 	/// <summary>Creates the editor commands.</summary>
 	/// <param name="context">The service that captures the context the query command reads.</param>
@@ -65,7 +72,18 @@ public sealed class EditorCommandFactory
 		ArgumentNullException.ThrowIfNull(context);
 		ArgumentNullException.ThrowIfNull(hooks);
 
-		return new EditorCommandFactory(context, hooks, options ?? EditorCommandOptions.Default).Create();
+		return new EditorCommandFactory(context, hooks, options: options ?? EditorCommandOptions.Default, reviewNoticeInterval: DefaultReviewNoticeInterval).Create();
+	}
+
+	/// <summary>Creates the editor commands with a notice interval of the review other than the default, which a test shortens.</summary>
+	internal static IReadOnlyList<CommandDescriptor> CreateCommands(
+		EditorContextService context,
+		EditorCommandHooks hooks,
+		EditorCommandOptions? options,
+		TimeSpan reviewNoticeInterval
+	)
+	{
+		return new EditorCommandFactory(context, hooks, options: options ?? EditorCommandOptions.Default, reviewNoticeInterval).Create();
 	}
 
 	private List<CommandDescriptor> Create()
@@ -164,7 +182,7 @@ public sealed class EditorCommandFactory
 
 		commands.AddRange(new DiagnosticsCommandFactory(_paths, _hooks).Create());
 		commands.AddRange(new SymbolCommandFactory(_paths, _hooks, _options).Create());
-		commands.AddRange(new ProposeChangeCommandFactory(_paths, _hooks).Create());
+		commands.AddRange(new ProposeChangeCommandFactory(_paths, _hooks, _reviewNoticeInterval).Create());
 
 		return commands;
 	}

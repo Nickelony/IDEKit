@@ -93,6 +93,75 @@ public sealed class EditorProposeChangeCommandTests
 	}
 
 	[TestMethod]
+	public async Task ProposeChange_WhileTheReviewIsOpen_ReportsThatItWaitsAtEachIntervalAndStopsWhenTheReviewCloses()
+	{
+		var review = new TaskCompletionSource<IReadOnlyList<DocumentReviewDecision>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var progress = new RecordingCommandProgress();
+
+		using var host = new EditorCommandTestHost(
+			readText: (_, _) => Task.FromResult<string?>("alpha"),
+			reviewChange: (_, _) => review.Task,
+			reviewNoticeInterval: TimeSpan.FromMilliseconds(20)
+		);
+
+		Task<CommandRunResult> running = host.RunWithProgressAsync($"editor.proposeChange {System.Text.Json.JsonSerializer.Serialize(new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } })}", progress);
+
+		await TestPolling.UntilAsync(() => progress.Count >= 3, TimeSpan.FromSeconds(10));
+
+		Assert.IsFalse(running.IsCompleted);
+		Assert.IsTrue(progress.Messages.All(message => message == "Waiting for the person to review the proposed change to 1 document."));
+
+		review.SetResult([new DocumentReviewDecision(DocumentUri: s_first, Accepted: 1, Rejected: 0, Pending: 0)]);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, (await running.WaitAsync(TimeSpan.FromSeconds(10))).Outcome);
+
+		int after = progress.Count;
+		await Task.Delay(150);
+
+		Assert.AreEqual(after, progress.Count, "no notice follows the end of the review");
+	}
+
+	[TestMethod]
+	public async Task ProposeChange_ForTwoDocuments_NamesTheCountInTheNotice()
+	{
+		var review = new TaskCompletionSource<IReadOnlyList<DocumentReviewDecision>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var progress = new RecordingCommandProgress();
+
+		using var host = new EditorCommandTestHost(
+			readText: (_, _) => Task.FromResult<string?>("alpha"),
+			reviewChange: (_, _) => review.Task,
+			reviewNoticeInterval: TimeSpan.FromMilliseconds(20)
+		);
+
+		string edits = System.Text.Json.JsonSerializer.Serialize(new { edits = new[] { Edit(s_firstPath, "alpha", "beta"), Edit(s_secondPath, "alpha", "beta") } });
+		Task<CommandRunResult> running = host.RunWithProgressAsync($"editor.proposeChange {edits}", progress);
+
+		await TestPolling.UntilAsync(() => progress.Count >= 1, TimeSpan.FromSeconds(10));
+
+		Assert.AreEqual("Waiting for the person to review the proposed change to 2 documents.", progress.Messages[0]);
+
+		review.SetResult([]);
+		await running.WaitAsync(TimeSpan.FromSeconds(10));
+	}
+
+	[TestMethod]
+	public async Task ProposeChange_ThatChangesNothing_OpensNoReviewAndReportsNothing()
+	{
+		var progress = new RecordingCommandProgress();
+
+		using var host = new EditorCommandTestHost(
+			readText: (_, _) => Task.FromResult<string?>("alpha"),
+			reviewChange: (_, _) => throw new InvalidOperationException("No review opens for a change that changes nothing."),
+			reviewNoticeInterval: TimeSpan.FromMilliseconds(20)
+		);
+
+		CommandRunResult result = await host.RunWithProgressAsync($"editor.proposeChange {System.Text.Json.JsonSerializer.Serialize(new { edits = new[] { Edit(s_firstPath, "alpha", "alpha") } })}", progress);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
+		Assert.AreEqual(0, progress.Count);
+	}
+
+	[TestMethod]
 	public async Task ProposeChange_WithoutADescription_UsesAGenericTitle()
 	{
 		using var host = new ReviewingHost(new Dictionary<string, string> { [s_firstPath] = "alpha" });
