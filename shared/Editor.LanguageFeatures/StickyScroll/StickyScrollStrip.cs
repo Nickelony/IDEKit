@@ -26,9 +26,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 /// <remarks>
 /// <para>
 /// A row is as high as a text line and shows the text of its header line in the font of the editor, so the rows
-/// cover the first lines of the view exactly, also when a line is not a whole number of pixels high. The strip is opaque, because the text it covers
-/// must not show through: <c>Background</c> is the editor background by default, and a host that changes the editor background assigns it as well.
-/// An editor with no background gives the rows the system window color on WPF and white on Avalonia, which has no system window brush.
+/// cover the first lines of the view exactly, also when a line is not a whole number of pixels high. The strip is opaque, because the text
+/// it covers must not show through: <c>Background</c> is the editor background by default. A value that a host assigns to <c>Background</c>
+/// or <c>Foreground</c> stays, and the strip rebuilds its rows when any of the values it draws with changes, such as the row height
+/// after a zoom or a color after a theme change. An editor with no background gives the rows the system window color on WPF and white on Avalonia,
+/// which has no system window brush.
 /// </para>
 /// <para>
 /// The strip must be created and used on the thread that owns the text view. Its rows do not take keyboard focus.
@@ -45,6 +47,16 @@ public sealed class StickyScrollStrip : Border
 	private readonly StackPanel _rows = new();
 
 	private IReadOnlyList<StickyScrollHeader> _headers = [];
+
+	private double _rowHeight = 18.0;
+	private int _tabSize = 4;
+
+	private Brush? _editorBackground;
+	private Brush? _foreground;
+	private Brush? _editorForeground;
+
+	private FontFamily? _editorFontFamily;
+	private double _editorFontSize = 12.0;
 
 	/// <summary>Creates a strip that shows nothing.</summary>
 	public StickyScrollStrip()
@@ -65,24 +77,61 @@ public sealed class StickyScrollStrip : Border
 	public event EventHandler<HeaderClickedEventArgs>? HeaderClicked;
 
 	/// <summary>The height of a row; assign the line height of the text view.</summary>
-	public double RowHeight { get; set; } = 18.0;
+	/// <remarks>
+	/// A change rebuilds the rows on show.
+	/// </remarks>
+	public double RowHeight
+	{
+		get => _rowHeight;
+		set => Assign(ref _rowHeight, value);
+	}
 
 	/// <summary>The number of spaces a tab in a header line shows as.</summary>
-	public int TabSize { get; set; } = 4;
+	/// <remarks>
+	/// A change rebuilds the rows on show.
+	/// </remarks>
+	public int TabSize
+	{
+		get => _tabSize;
+		set => Assign(ref _tabSize, value);
+	}
 
 	/// <summary>The background that the rows take when <c>Background</c> is not set; the factory assigns the editor's.</summary>
-	internal Brush? EditorBackground { get; set; }
+	internal Brush? EditorBackground
+	{
+		get => _editorBackground;
+		set => Assign(ref _editorBackground, value);
+	}
 
 	/// <summary>
 	/// The text color of the rows, or <see langword="null"/> for the color of the editor, which reads like the lines the rows cover.
 	/// </summary>
-	public Brush? Foreground { get; set; }
+	/// <remarks>
+	/// A change rebuilds the rows on show.
+	/// </remarks>
+	public Brush? Foreground
+	{
+		get => _foreground;
+		set => Assign(ref _foreground, value);
+	}
 
-	internal Brush? EditorForeground { get; set; }
+	internal Brush? EditorForeground
+	{
+		get => _editorForeground;
+		set => Assign(ref _editorForeground, value);
+	}
 
-	internal FontFamily? EditorFontFamily { get; set; }
+	internal FontFamily? EditorFontFamily
+	{
+		get => _editorFontFamily;
+		set => Assign(ref _editorFontFamily, value);
+	}
 
-	internal double EditorFontSize { get; set; } = 12.0;
+	internal double EditorFontSize
+	{
+		get => _editorFontSize;
+		set => Assign(ref _editorFontSize, value);
+	}
 
 	/// <summary>The headers on show, from the outermost to the innermost.</summary>
 	public IReadOnlyList<StickyScrollHeader> Headers => _headers;
@@ -95,12 +144,49 @@ public sealed class StickyScrollStrip : Border
 		ArgumentNullException.ThrowIfNull(headers);
 
 		_headers = headers;
+
+		BuildRows();
+	}
+
+#if AVALONIAEDIT
+	/// <inheritdoc/>
+	protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+	{
+		base.OnPropertyChanged(change);
+
+		if (change.Property == BackgroundProperty)
+			BuildRows();
+	}
+#else
+	/// <inheritdoc/>
+	protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+	{
+		base.OnPropertyChanged(e);
+
+		if (e.Property == BackgroundProperty)
+			BuildRows();
+	}
+#endif // AVALONIAEDIT
+
+	// A row copies the values it draws with, so a change of one of them rebuilds the rows that are on show.
+	private void Assign<T>(ref T field, T value)
+	{
+		if (EqualityComparer<T>.Default.Equals(field, value))
+			return;
+
+		field = value;
+
+		BuildRows();
+	}
+
+	private void BuildRows()
+	{
 		_rows.Children.Clear();
 
-		foreach (StickyScrollHeader header in headers)
+		foreach (StickyScrollHeader header in _headers)
 			_rows.Children.Add(CreateRow(header));
 
-		SetShown(headers.Count > 0);
+		SetShown(_headers.Count > 0);
 	}
 
 	private void SetShown(bool isShown)

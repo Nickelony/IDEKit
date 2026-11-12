@@ -1317,7 +1317,11 @@ using StickyScrollController sticky = StickyScrollControllerFactory.Create(
   that handles `StickyScrollStrip.HeaderClicked` itself reads `HeaderClickedEventArgs.Header`.
 - A row is as high as a text line and shows the text of its header line in the editor's font, with tabs as spaces. The strip
   takes the editor's background and text color unless Background and Foreground are set, because the text it covers must
-  not show through.
+  not show through. It reads the line height, the font and the brushes again when they change, so a zoom or a theme change
+  restyles the rows without a host call.
+- A caret that moves onto a line under the rows, as Arrow-Up does inside a long function, scrolls the view up until the
+  caret line is the first line below the rows. A caret above the view stays where it is, because the user scrolled away
+  from it.
 - The lines of an answer address the text it was asked about, so between an edit and the answer to it the headers are those
   of the older text. A provider whose `Range` covers only the declaration line pins nothing.
 
