@@ -6,8 +6,9 @@ namespace Nickelony.Lsp.Client;
 /// The client keeps the last messages of each direction of a session, and when a request has waited for <see cref="RequestWaitBound"/>
 /// it logs them at warning level in one entry with the requests that wait for an answer. The client logs the same entry when it ends
 /// a session while a request still waits, whatever the request has waited: when the session is marked unresponsive and when its teardown starts.
-/// A request is reported once. After the first entry, a session reports a request that waited past the bound only when the server sent
-/// a message since, so a server that stopped answering produces one entry and not one per request.
+/// A request is reported once. After the first entry, a session reports a request that waited past the bound only when the server
+/// sent a message since, so a server that stopped answering produces one entry and not one per request. A <c>workspace/diagnostic</c> request
+/// is never reported, because a server may hold it open until it has a report.
 /// </para>
 /// <para>
 /// The kept messages are text from the server and the host, such as the content of a document that a notification carries, so a host

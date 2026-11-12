@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Globalization;
 using System.Text;
+using Nickelony.Lsp.Protocol;
 using StreamJsonRpc;
 using StreamJsonRpc.Protocol;
 
@@ -19,6 +20,10 @@ namespace Nickelony.Lsp.Client;
 /// <para>
 /// The tracker keeps at most <see cref="MaxTrackedRequests"/> waiting requests of each side and drops the oldest beyond that, because a request
 /// that never gets an answer would otherwise stay for the session.
+/// </para>
+/// <para>
+/// A <c>workspace/diagnostic</c> request is never tracked, because a server may hold it open until it has a report, so its wait says
+/// nothing about the server.
 /// </para>
 /// <para>
 /// The tracker takes its own lock for each call and never calls into the logger while it holds it.
@@ -137,6 +142,10 @@ internal sealed class WireTrafficTracker : IDisposable
 
 			if (method is not null)
 			{
+				// The server may hold this request open until it has something to report, so waiting is its normal state and not a hang.
+				if (sent && method == LspMethodNames.WorkspaceDiagnostic)
+					return;
+
 				AddPending(sent ? _awaitingServer : _awaitingClient, id, new PendingRequest(method, timestamp));
 
 				if (sent)

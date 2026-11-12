@@ -439,6 +439,8 @@ on the wire. `LanguageServerClientOptions.HangReport` (a `HangReportOptions`) tu
   request, and a server that answers other requests does not hide one that stalls later.
 - The client bounds the waiting requests it keeps for each side and drops the oldest beyond the bound, so a request
   that never gets an answer does not grow the session without limit.
+- A `workspace/diagnostic` request is never kept as waiting, because a server may hold it open until it has a report,
+  so a long pull is not a hang.
 - The kept messages include the content of the documents that notifications carry, up to the cut, so a host that must
   keep such text out of its log sets `RecentMessagesPerDirection` to zero.
 

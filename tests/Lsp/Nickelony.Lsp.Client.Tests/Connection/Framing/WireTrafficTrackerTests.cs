@@ -92,6 +92,39 @@ public sealed class WireTrafficTrackerTests
 	}
 
 	[TestMethod]
+	public async Task AWorkspaceDiagnosticRequestThatTheServerHoldsOpen_IsNeverReportedAsHung()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		using WireTrafficTracker tracker = CreateTracker(logger);
+
+		Sent(tracker, Request("workspace/diagnostic", 9), new SystemTextJsonFormatter());
+
+		await Task.Delay(s_shortBound * 4, TestContext.CancellationToken);
+		tracker.ReportWaitingRequests("the session was marked unresponsive");
+
+		Assert.IsEmpty(ReportsOf(logger));
+	}
+
+	[TestMethod]
+	public async Task AWorkspaceDiagnosticRequest_DoesNotAppearInTheReportOfAnotherRequest()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		using WireTrafficTracker tracker = CreateTracker(logger);
+
+		var formatter = new SystemTextJsonFormatter();
+
+		Sent(tracker, Request("workspace/diagnostic", 9), formatter);
+		Sent(tracker, Request("textDocument/hover", 10), formatter);
+
+		await WaitForReportsAsync(logger, 1);
+
+		string report = ReportsOf(logger).Single();
+
+		Assert.Contains("the request 'textDocument/hover' (id 10)", report);
+		Assert.DoesNotContain("  - workspace/diagnostic, id 9,", report);
+	}
+
+	[TestMethod]
 	public async Task AStalledServer_ProducesOneReportAndNotOnePerRequest()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
