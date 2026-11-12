@@ -226,8 +226,11 @@ binding surface and a sample.
 - [x] **3.13 (INTEL-31)** Inline completions. Status: `948502130`.
 - [ ] **3.14 (PROVIDER-19, PROVIDER-38, PROVIDER-58)** Diagnostics for never-opened documents; a
   document-scoped custom-request route; the declarative configuration-file rule.
-- [ ] **3.15 (PROVIDER-37, ROSLYN-1, CORE-10)** One Roslyn provider for C# and Visual Basic; the client-side
-  code-action commands; the LSP and Roslyn conversion helpers.
+- [x] **3.15 (PROVIDER-37, ROSLYN-1, CORE-10)** One Roslyn provider for C# and Visual Basic; the client-side
+  code-action commands; the LSP and Roslyn conversion helpers. Status: `6f42c9ad7` (PROVIDER-37, one Roslyn
+  provider for C# and Visual Basic), `fb0799a8c` (ROSLYN-1, nested and fix-all code actions as submenus),
+  `8e2fce0de` (CORE-10, the conversion helpers and the new package `Nickelony.CodeKit.Text.Roslyn`), merge
+  fixes `db4cb0341`, `0b2d16663` and `71899ac76`.
 - [ ] **3.16 (LUA-1)** Workspace-edit resource operations.
 - [ ] **3.17 (CLIENT-12)** The host-flavored knobs as options.
 - [ ] **3.19** The provider half of the semantic-token carry of 4.1: stamp each semantic-token set with the
