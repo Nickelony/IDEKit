@@ -50,7 +50,7 @@ public sealed class FindControllerTests
 	[TestMethod]
 	public void GetReplaceAllEdits_LineAnchorsOverLfAndCrlfText_BracketTheMatchesOfEachLine()
 	{
-		foreach ((string text, string pattern, string bracketed) in LineAnchorCases.All)
+		foreach ((string text, string pattern, string bracketed) in TestLineAnchors.All)
 		{
 			FindController controller = Create(text, find: pattern, matchCase: true, regex: true);
 

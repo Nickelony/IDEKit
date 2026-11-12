@@ -32,7 +32,7 @@ public sealed class FindReplaceOperationsTests
 	[TestMethod]
 	public void ReplaceAll_LineAnchorsOverLfAndCrlfText_BracketTheMatchesOfEachLine()
 	{
-		foreach ((string text, string pattern, string bracketed) in LineAnchorCases.All)
+		foreach ((string text, string pattern, string bracketed) in TestLineAnchors.All)
 		{
 			var query = new SearchQuery(
 				FindReplaceOperations.BuildPattern(pattern, useRegex: true, matchWholeWord: false),

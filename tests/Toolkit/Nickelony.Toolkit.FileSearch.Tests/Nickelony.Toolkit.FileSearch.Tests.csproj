@@ -16,7 +16,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile Include="..\..\TestSupport\LineAnchorCases.cs" Link="TestSupport\LineAnchorCases.cs" />
+		<Compile Include="..\..\TestSupport\TestLineAnchors.cs" Link="TestSupport\TestLineAnchors.cs" />
 		<Compile Include="..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
 	</ItemGroup>
 

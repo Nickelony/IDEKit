@@ -53,7 +53,7 @@ public sealed partial class FileSearchOperationsTests
 	[TestMethod]
 	public void PlanReplacement_LineAnchorsOverLfAndCrlfText_BracketTheSameMatchesAsTheFindBar()
 	{
-		foreach ((string text, string pattern, string bracketed) in LineAnchorCases.All)
+		foreach ((string text, string pattern, string bracketed) in TestLineAnchors.All)
 		{
 			var query = new FileSearchQuery(pattern) { UseRegex = true, MatchCase = true };
 			Assert.AreEqual(bracketed, Apply(text, FileSearchOperations.PlanReplacement(text, query, "[$0]")), $"pattern {pattern}");

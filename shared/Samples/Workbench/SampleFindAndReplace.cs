@@ -306,7 +306,9 @@ internal sealed class SampleFindAndReplace
 				found.Add(file);
 
 				_panels.AddSearchFile(file);
-				_statusBar.Report($"Searching '{search.FindText}': {handle.Progress.Matches} match(es) in {handle.Progress.MatchedFiles} file(s), {handle.Progress.FilesSearched} searched");
+				FileSearchProgress totals = handle.Progress;
+
+				_statusBar.Report($"Searching '{search.FindText}': {totals.Matches} match(es) in {totals.MatchedFiles} file(s), {totals.FilesSearched} searched");
 			}
 
 			result = await handle.Completion;

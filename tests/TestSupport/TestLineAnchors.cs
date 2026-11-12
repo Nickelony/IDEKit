@@ -5,7 +5,7 @@ namespace Nickelony.Testing;
 /// of an editor and the search of a folder build their regular expressions apart, and both pass this table, so one query cannot find different text
 /// in the two.
 /// </summary>
-internal static class LineAnchorCases
+internal static class TestLineAnchors
 {
 	/// <summary>Each case is a text, a regular expression and the text with every match wrapped in <c>[</c> and <c>]</c>.</summary>
 	internal static IReadOnlyList<(string Text, string Pattern, string Bracketed)> All { get; } =

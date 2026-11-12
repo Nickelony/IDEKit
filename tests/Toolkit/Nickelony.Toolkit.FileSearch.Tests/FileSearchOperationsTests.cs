@@ -471,7 +471,9 @@ public sealed partial class FileSearchOperationsTests
 		FileSearchHandle search = FileSearchOperations.StartSearch(host.Root, new FileSearchQuery("needle"));
 		SearchTestHost.SearchRun run = await SearchTestHost.CollectAsync(search);
 
-		Assert.AreEqual(run.Summary.Progress, search.Progress);
+		FileSearchProgress totals = search.Progress;
+
+		Assert.AreEqual(run.Summary.Progress, totals);
 		Assert.AreEqual(2, run.Summary.Progress.FilesSearched);
 	}
 
