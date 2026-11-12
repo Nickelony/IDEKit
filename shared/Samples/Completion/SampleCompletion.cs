@@ -62,6 +62,8 @@ internal sealed class SampleCompletion : IDisposable
 			presentation: new CompletionPresentationOptions
 			{
 				WindowTheme = WindowThemeOf(theme),
+				// The kernel keeps the items that hold the typed letters as a subsequence, which the engine's own match would hide.
+				FiltersList = false,
 #if !AVALONIAEDIT
 				TooltipTheme = TooltipThemeOf(theme),
 #endif
@@ -77,6 +79,7 @@ internal sealed class SampleCompletion : IDisposable
 			provider,
 			Presenter,
 			hooks: new CompletionControllerHooks { ScopeAt = _scopes is null ? null : _scopes.ScopeAt },
+			kernel: new CompletionSessionKernel(filter: CompletionFilter.FilterByFuzzyWord),
 			logger: logger
 		);
 	}

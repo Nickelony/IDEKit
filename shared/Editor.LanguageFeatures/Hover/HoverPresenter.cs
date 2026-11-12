@@ -70,7 +70,12 @@ public sealed class HoverPresenter : IDisposable
 		Func<HoverInformation?, Diagnostic?, PopupContent?> buildContent,
 		HoverPresentationOptions? presentation = null
 	)
-		: this(textArea, buildContent, presentation, readsPointerOverPopup: null) { }
+		: this(
+			textArea: textArea ?? throw new ArgumentNullException(nameof(textArea)),
+			buildContent: buildContent ?? throw new ArgumentNullException(nameof(buildContent)),
+			presentation,
+			readsPointerOverPopup: null
+		) { }
 
 	/// <param name="textArea">The text area whose hovers the popup shows.</param>
 	/// <param name="buildContent">Builds the content for a hover, a diagnostic or both.</param>
@@ -85,9 +90,6 @@ public sealed class HoverPresenter : IDisposable
 		Func<bool>? readsPointerOverPopup
 	)
 	{
-		ArgumentNullException.ThrowIfNull(textArea);
-		ArgumentNullException.ThrowIfNull(buildContent);
-
 		presentation ??= HoverPresentationOptions.Default;
 
 		_buildContent = buildContent;

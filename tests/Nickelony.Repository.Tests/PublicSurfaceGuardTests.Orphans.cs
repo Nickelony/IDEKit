@@ -654,11 +654,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.LanguageFeatures.Controllers: CompletionFilter",
-			"adopter: tomb-gate4 TRXCompletionManagerTests call CompletionFilter.FilterByWord."
-		),
-
-		(
 			"CodeKit.LanguageFeatures.Controllers: CompletionPresentationState",
 			"scenario: A host reads it from the controller to learn whether a list or a tooltip is showing (EditorBindingGuide)."
 		),
