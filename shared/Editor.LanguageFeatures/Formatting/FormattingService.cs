@@ -114,8 +114,8 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
 	/// <remarks>
-	/// The staleness and cancellation rules are those of <see cref="FormatDocumentAsync"/> without a change tracker, so any change to the
-	/// document while the provider worked is stale. The provider may answer edits outside the range, and they are applied as answered.
+	/// The staleness and cancellation rules are those of <see cref="FormatDocumentAsync"/> without a change tracker, so any change to the document
+	/// while the provider worked is stale. The provider may answer edits outside the range, and they are applied as answered.
 	/// </remarks>
 	public async Task<FormattingOutcome> FormatRangeAsync(
 		TextEditor editor,
