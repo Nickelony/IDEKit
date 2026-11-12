@@ -248,8 +248,8 @@ binding surface and a sample.
   change tracker; the version members widen to `long`) and `2171cd677` (both samples carry the sets of LuaLS
   and Roslyn; driven against LuaLS).
 - [x] **3.18** Phase gate and Opus review. Status: three Opus reviews at `ade084648` (the Provider; the
-  Client, Protocol, Roslyn, Lua and `Text.Roslyn`; the language-feature controllers and bindings: 2 High, 10
-  Medium in all), every finding fixed, filed or disproved with a test: `81c9db30b..8a12ca8d4` (the workspace
+  Client, Protocol, Roslyn, Lua and `Text.Roslyn`; the language-feature controllers and bindings: 2 High, 11
+  Medium in all), every finding fixed, filed or disproved: `81c9db30b..8a12ca8d4` (the workspace
   diagnostics pull loop and result ids, a restarted server, file-operation notifications),
   `afcf6a762..fa8bf9df2` (the hang report, the JSON depth of deep answers, tolerant list readers, merged
   registrations, `RequestPrepareRenameAsync`) and `943850653..5f15f1942` (the range request once per text and
