@@ -7,29 +7,6 @@ internal static class NegotiatedServerCapabilitiesConversion
 {
 	private static readonly IReadOnlyList<string> s_emptyCapabilityList = Array.AsReadOnly<string>([]);
 
-	/// <summary>Converts one initialize response into the negotiated server capabilities.</summary>
-	/// <param name="initializeResponse">The initialize response received from the server.</param>
-	/// <param name="requireTextDocumentSynchronization">
-	/// Whether the conversion fails when the server does not advertise full or incremental text synchronization.
-	/// </param>
-	/// <returns>The negotiated capabilities.</returns>
-	/// <exception cref="NotSupportedException">
-	/// The initialize response has no server capabilities payload; the server selected a position encoding other than UTF-16; or the server
-	/// did not advertise the text synchronization the client is configured to require.
-	/// </exception>
-	/// <remarks>
-	/// A plain provider flag is <see langword="false"/> when the server
-	/// did not advertise it; the object-derived flags (<c>completionItem/resolve</c>, <c>codeAction/resolve</c>, <c>textDocument/semanticTokens/full</c>)
-	/// are <see langword="false"/> when their object form is absent.
-	/// </remarks>
-	internal static NegotiatedServerCapabilities FromInitializeResponse(
-		InitializeResponse? initializeResponse,
-		bool requireTextDocumentSynchronization
-	)
-	{
-		return Negotiate(RequireCapabilities(initializeResponse), requireTextDocumentSynchronization);
-	}
-
 	/// <summary>Reads the server capabilities out of one initialize response.</summary>
 	/// <param name="initializeResponse">The initialize response received from the server.</param>
 	/// <returns>The capabilities the server stated.</returns>
@@ -49,6 +26,11 @@ internal static class NegotiatedServerCapabilitiesConversion
 	/// <exception cref="NotSupportedException">
 	/// The server selected a position encoding other than UTF-16, or did not advertise the text synchronization the client is configured to require.
 	/// </exception>
+	/// <remarks>
+	/// A plain provider flag is <see langword="false"/> when the server
+	/// did not advertise it; the object-derived flags (<c>completionItem/resolve</c>, <c>codeAction/resolve</c>, <c>textDocument/semanticTokens/full</c>)
+	/// are <see langword="false"/> when their object form is absent.
+	/// </remarks>
 	internal static NegotiatedServerCapabilities Negotiate(ServerCapabilities capabilities, bool requireTextDocumentSynchronization)
 	{
 		if (
