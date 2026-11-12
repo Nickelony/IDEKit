@@ -70,5 +70,82 @@ public sealed class AutoClosingScopeProbeTests
 		Assert.AreEqual(".........", Classify("\"a\" // b", new CommentSyntax(null, null, StringLiteralStyles.None)));
 
 	[TestMethod]
+	public void SeveralLines_AreClassifiedFromTheTextAboveThem()
+	{
+		// The block comment spans lines, so the points of the later lines depend on the opener above them.
+		Assert.AreEqual("..cccccccc..", Classify("a/* b\nc */d"));
+		Assert.AreEqual("..ccccccccc...", Classify("a/* b\n c\n*/ d"));
+	}
+
+	[TestMethod]
+	public void QuestionsOnSeveralLines_GiveTheAnswersOfAnyOrder()
+	{
+		const string Text = "x = 1\n/* a\n b */ \"s\"\n// c\nz";
+
+		string ascending = Classify(Text);
+
+		var probe = new AutoClosingScopeProbe(new StringTextSnapshot(Text), s_syntax);
+		var descending = new char[Text.Length + 1];
+
+		for (int offset = Text.Length; offset >= 0; offset--)
+		{
+			descending[offset] = probe.GetScopeAt(offset) switch
+			{
+				AutoClosingScopeKinds.StringLiteral => 's',
+				AutoClosingScopeKinds.Comment => 'c',
+				_ => '.',
+			};
+		}
+
+		Assert.AreEqual(ascending, new string(descending));
+		Assert.AreEqual(".......ccccccccc..ss..cccc..", ascending);
+	}
+
+	[TestMethod]
+	public void AQuestion_ReadsNoFurtherThanTheEndOfItsLine()
+	{
+		string text = "a = 1\nb = \"s\" // c\n" + string.Concat(Enumerable.Repeat("later line\n", 1_000));
+
+		var snapshot = new ReadLimitSnapshot(new StringTextSnapshot(text));
+		var probe = new AutoClosingScopeProbe(snapshot, s_syntax);
+
+		int caret = text.IndexOf("s\"", StringComparison.Ordinal);
+
+		Assert.AreEqual(AutoClosingScopeKinds.StringLiteral, probe.GetScopeAt(caret));
+		Assert.AreEqual(AutoClosingScopeKinds.StringLiteral, probe.GetScopeAt(caret + 1));
+
+		int endOfLine = text.IndexOf('\n', caret);
+
+		Assert.IsLessThanOrEqualTo(endOfLine + 1, snapshot.FurthestOffsetRead);
+	}
+
+	private sealed class ReadLimitSnapshot(StringTextSnapshot inner) : ITextSnapshot
+	{
+		public int FurthestOffsetRead { get; private set; }
+
+		public int TextLength => inner.TextLength;
+
+		public int LineCount => inner.LineCount;
+
+		public IReadOnlyList<ITextLine> Lines => inner.Lines;
+
+		public char GetCharAt(int offset)
+		{
+			FurthestOffsetRead = Math.Max(FurthestOffsetRead, offset);
+			return inner.GetCharAt(offset);
+		}
+
+		public string GetText(int offset, int length)
+		{
+			FurthestOffsetRead = Math.Max(FurthestOffsetRead, offset + length - 1);
+			return inner.GetText(offset, length);
+		}
+
+		public ITextLine GetLineByOffset(int offset) => inner.GetLineByOffset(offset);
+
+		public ITextLine GetLineByNumber(int lineNumber) => inner.GetLineByNumber(lineNumber);
+	}
+
+	[TestMethod]
 	public void ANullSnapshot_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new AutoClosingScopeProbe(null!, s_syntax));
 }

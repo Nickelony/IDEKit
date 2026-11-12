@@ -136,7 +136,7 @@ internal sealed class SampleEditingFeatures
 
 	private AutoClosingScopeKinds GetScopeAt(ITextSnapshot snapshot, int offset)
 	{
-		// A probe scans its snapshot once, and the questions of one keystroke all read the same snapshot.
+		// A probe scans the caret's line once, and the questions of one keystroke all read the same snapshot.
 		if (_scopeProbe is null || !ReferenceEquals(_scopeSnapshot, snapshot))
 		{
 			_scopeSnapshot = snapshot;

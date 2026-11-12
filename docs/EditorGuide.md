@@ -141,8 +141,9 @@ policy: no policy interface replaces them until a second host needs rules the fl
 - **A scope also steers the lookahead.** With a classification, the scan for an unmatched closing text counts only the
   text that has the scope of the caret, so a closer inside a string or a comment does not suppress an insert in
   code. A character after the caret that starts or ends a string or a comment counts as a boundary, as whitespace does.
-- **`AutoClosingScopeProbe` classifies from a comment syntax.** It scans the whole snapshot on its first question, so a host
-  creates one for each snapshot, and a host with a tokenizer answers from its tokens instead. An insertion point is inside a string
+- **`AutoClosingScopeProbe` classifies from a comment syntax.** On a question it scans the snapshot from its start through the end of
+  the line that holds the point, so the cost grows with the caret's position and not with the size of the document; a host creates one
+  for each snapshot, and a host with a tokenizer answers from its tokens instead. An insertion point is inside a string
   after its opening quote and before the closing one, and inside a comment after the delimiter, up to the end of the line for a
   line comment and before the closer for a block comment.
 

@@ -7,8 +7,10 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 /// <remarks>
 /// <para>
 /// A host with a tokenizer of its own answers the same question from its tokens and passes it as <see cref="AutoClosingOptions.GetScopeAt"/>.
-/// This probe serves a host that has only a <see cref="CommentSyntax"/>: it scans the whole snapshot once, on the first question, so a host
-/// with large documents creates one probe for each snapshot and keeps it across the questions that the snapshot raises.
+/// This probe serves a host that has only a <see cref="CommentSyntax"/>: on a question, it scans the text from its start through the end of the line
+/// that holds the point and classifies the points of that line, because a typed pair character asks only about the caret's own line. A later question
+/// on the same line costs nothing, and one on another line scans again, so a host with large documents creates one probe for each snapshot and asks
+/// about one line.
 /// </para>
 /// <para>
 /// An insertion point is a position between two characters. It is inside a string literal when the character before it belongs
@@ -21,7 +23,8 @@ public sealed class AutoClosingScopeProbe
 	private readonly ITextSnapshot _snapshot;
 	private readonly CommentSyntax _syntax;
 
-	private AutoClosingScopeKinds[]? _scopes;
+	private AutoClosingScopeKinds[] _scopes = [];
+	private int _firstPoint;
 
 	/// <param name="snapshot">The text to classify.</param>
 	/// <param name="syntax">The comment syntax of the language; a <see langword="default"/> syntax finds neither strings nor comments.</param>
@@ -42,23 +45,42 @@ public sealed class AutoClosingScopeProbe
 	/// </returns>
 	public AutoClosingScopeKinds GetScopeAt(int offset)
 	{
-		AutoClosingScopeKinds[] scopes = _scopes ??= Scan();
-		return scopes[Math.Clamp(offset, 0, scopes.Length - 1)];
+		offset = Math.Clamp(offset, 0, _snapshot.TextLength);
+
+		if (offset < _firstPoint || offset >= _firstPoint + _scopes.Length)
+			Scan(offset);
+
+		return _scopes[offset - _firstPoint];
 	}
 
-	private AutoClosingScopeKinds[] Scan()
+	/// <summary>Classifies the points of the line that holds the offset, and one point on each side of it.</summary>
+	private void Scan(int offset)
 	{
-		string text = _snapshot.GetText(0, _snapshot.TextLength);
-		var scopes = new AutoClosingScopeKinds[text.Length + 1];
+		int lineStart = offset;
 
-		MarkStrings(text, scopes);
-		MarkComments(text, scopes);
+		while (lineStart > 0 && !LineTerminators.IsTerminator(_snapshot.GetCharAt(lineStart - 1)))
+			lineStart--;
 
-		return scopes;
+		int lineEnd = offset;
+
+		while (lineEnd < _snapshot.TextLength && !LineTerminators.IsTerminator(_snapshot.GetCharAt(lineEnd)))
+			lineEnd++;
+
+		int firstPoint = Math.Max(0, lineStart - 1);
+		int lastPoint = Math.Min(_snapshot.TextLength, lineEnd + 1);
+
+		string text = _snapshot.GetText(0, lastPoint);
+		var scopes = new AutoClosingScopeKinds[lastPoint - firstPoint + 1];
+
+		MarkStrings(text, scopes, firstPoint);
+		MarkComments(text, scopes, firstPoint);
+
+		_scopes = scopes;
+		_firstPoint = firstPoint;
 	}
 
 	/// <summary>Marks the insertion points that follow a character of a string literal.</summary>
-	private void MarkStrings(string text, AutoClosingScopeKinds[] scopes)
+	private void MarkStrings(string text, AutoClosingScopeKinds[] scopes, int firstPoint)
 	{
 		var scanner = new CommentScanner(text, _syntax);
 		int previousIndex = -1;
@@ -68,8 +90,8 @@ public sealed class AutoClosingScopeProbe
 			// A move that consumes a run of characters reports the last one, and a run is never code.
 			if (!scanner.IsInCode)
 			{
-				for (int index = previousIndex + 1; index <= scanner.CurrentIndex; index++)
-					scopes[index + 1] = AutoClosingScopeKinds.StringLiteral;
+				for (int point = Math.Max(previousIndex + 2, firstPoint); point <= scanner.CurrentIndex + 1; point++)
+					scopes[point - firstPoint] = AutoClosingScopeKinds.StringLiteral;
 			}
 
 			previousIndex = scanner.CurrentIndex;
@@ -77,15 +99,15 @@ public sealed class AutoClosingScopeProbe
 	}
 
 	/// <summary>Marks the insertion points inside a comment, which replaces the string mark the scan leaves on comment characters.</summary>
-	private void MarkComments(string text, AutoClosingScopeKinds[] scopes)
+	private void MarkComments(string text, AutoClosingScopeKinds[] scopes, int firstPoint)
 	{
 		foreach (CommentSpan comment in CommentOperations.EnumerateComments(text, _syntax))
 		{
 			int end = comment.Range.EndOffset;
 			bool endsInside = comment.IsLineComment || !IsClosed(text, comment);
 
-			for (int point = comment.DelimiterStart + 1; point <= end; point++)
-				scopes[point] = point < end || endsInside ? AutoClosingScopeKinds.Comment : AutoClosingScopeKinds.None;
+			for (int point = Math.Max(comment.DelimiterStart + 1, firstPoint); point <= end; point++)
+				scopes[point - firstPoint] = point < end || endsInside ? AutoClosingScopeKinds.Comment : AutoClosingScopeKinds.None;
 		}
 	}
 
