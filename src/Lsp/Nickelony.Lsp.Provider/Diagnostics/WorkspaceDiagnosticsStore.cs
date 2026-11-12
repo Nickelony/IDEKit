@@ -11,7 +11,8 @@ namespace Nickelony.Lsp.Provider;
 /// A document is keyed by the URI the server sent, compared under the provider's document identity. A reader lists only the documents
 /// that have diagnostics, but an entry also keeps the result id of an empty report, so the next pull can send it back. Dropping an entry
 /// drops its result id with it, so a pull never asks the server to compare a document against a report that the store no longer holds.
-/// One lock guards the table, and each call holds it only for the table operation.
+/// An entry belongs to the connection that reported it, because a restarted server never minted the ids of the one before and does not report a file
+/// it no longer analyzes. One lock guards the table, and each call holds it only for the table operation.
 /// </remarks>
 internal sealed class WorkspaceDiagnosticsStore(IEqualityComparer<DocumentUri> comparer)
 {
@@ -23,23 +24,30 @@ internal sealed class WorkspaceDiagnosticsStore(IEqualityComparer<DocumentUri> c
 	/// <summary>Stores the diagnostics a report carried for a document.</summary>
 	/// <param name="documentUri">The document, named as the server named it.</param>
 	/// <param name="diagnostics">The mapped diagnostics, which may be empty.</param>
-	/// <param name="resultId">The result id of the report, or <see langword="null"/> to keep the one stored before.</param>
+	/// <param name="connectionGeneration">The connection that reported them.</param>
+	/// <param name="resultId">The result id of the report, or <see langword="null"/> to keep the one the same connection stored before.</param>
 	/// <returns>
 	/// <see langword="true"/> when the document's listed set differs from the one stored before; otherwise, <see langword="false"/>.
 	/// </returns>
-	internal bool Replace(DocumentUri documentUri, ReadOnlyCollection<WorkspaceDiagnostic> diagnostics, PreviousResultIdPayload? resultId = null)
+	internal bool Replace(
+		DocumentUri documentUri,
+		ReadOnlyCollection<WorkspaceDiagnostic> diagnostics,
+		long connectionGeneration,
+		PreviousResultIdPayload? resultId = null
+	)
 	{
 		lock (_gate)
 		{
 			_entries.TryGetValue(documentUri, out Entry? stored);
 
-			PreviousResultIdPayload? kept = resultId ?? stored?.ResultId;
+			// A result id means something to the session that minted it and to no other.
+			PreviousResultIdPayload? kept = resultId ?? (stored?.ConnectionGeneration == connectionGeneration ? stored.ResultId : null);
 			bool changed = !(stored?.Diagnostics ?? s_noDiagnostics).SequenceEqual(diagnostics);
 
 			if (diagnostics.Count == 0 && kept is null)
 				_entries.Remove(documentUri);
 			else
-				_entries[documentUri] = new Entry(documentUri, diagnostics, kept);
+				_entries[documentUri] = new Entry(Uri: documentUri, diagnostics, ResultId: kept, connectionGeneration);
 
 			return changed;
 		}
@@ -48,12 +56,29 @@ internal sealed class WorkspaceDiagnosticsStore(IEqualityComparer<DocumentUri> c
 	/// <summary>Stores the result id of a report that left the stored diagnostics of a document as they are.</summary>
 	/// <param name="documentUri">The document, named as the server named it.</param>
 	/// <param name="resultId">The result id of the report.</param>
-	internal void KeepDiagnostics(DocumentUri documentUri, PreviousResultIdPayload resultId)
+	/// <param name="connectionGeneration">The connection that reported it.</param>
+	internal void KeepDiagnostics(DocumentUri documentUri, PreviousResultIdPayload resultId, long connectionGeneration)
 	{
 		lock (_gate)
 		{
 			ReadOnlyCollection<WorkspaceDiagnostic> diagnostics = _entries.TryGetValue(documentUri, out Entry? stored) ? stored.Diagnostics : s_noDiagnostics;
-			_entries[documentUri] = new Entry(documentUri, diagnostics, resultId);
+			_entries[documentUri] = new Entry(Uri: documentUri, diagnostics, resultId, connectionGeneration);
+		}
+	}
+
+	/// <summary>Forgets what connections before the current one reported.</summary>
+	/// <param name="connectionGeneration">The current connection.</param>
+	/// <returns>The URIs of the dropped documents that listed diagnostics, each as stored, so a host can announce the empty set.</returns>
+	internal IReadOnlyList<DocumentUri> RemoveEndedSessions(long connectionGeneration)
+	{
+		lock (_gate)
+		{
+			List<Entry> ended = [.. _entries.Values.Where(entry => entry.ConnectionGeneration < connectionGeneration)];
+
+			foreach (Entry entry in ended)
+				_entries.Remove(entry.Uri);
+
+			return [.. ended.Where(static entry => entry.Diagnostics.Count > 0).Select(static entry => entry.Uri)];
 		}
 	}
 
@@ -74,12 +99,21 @@ internal sealed class WorkspaceDiagnosticsStore(IEqualityComparer<DocumentUri> c
 		}
 	}
 
-	/// <summary>Copies the result ids of the stored reports.</summary>
+	/// <summary>Copies the result ids that the current connection minted.</summary>
+	/// <param name="connectionGeneration">The current connection.</param>
 	/// <returns>The ids as the next pull sends them, each under the URI text the server sent.</returns>
-	internal IReadOnlyList<PreviousResultIdPayload> ResultIds()
+	internal IReadOnlyList<PreviousResultIdPayload> ResultIds(long connectionGeneration)
 	{
 		lock (_gate)
-			return [.. _entries.Values.Select(static entry => entry.ResultId).OfType<PreviousResultIdPayload>()];
+		{
+			return
+			[
+				.. _entries
+					.Values.Where(entry => entry.ConnectionGeneration == connectionGeneration)
+					.Select(static entry => entry.ResultId)
+					.OfType<PreviousResultIdPayload>(),
+			];
+		}
 	}
 
 	/// <summary>Copies the listed sets.</summary>
@@ -100,5 +134,10 @@ internal sealed class WorkspaceDiagnosticsStore(IEqualityComparer<DocumentUri> c
 		}
 	}
 
-	private sealed record Entry(DocumentUri Uri, ReadOnlyCollection<WorkspaceDiagnostic> Diagnostics, PreviousResultIdPayload? ResultId);
+	private sealed record Entry(
+		DocumentUri Uri,
+		ReadOnlyCollection<WorkspaceDiagnostic> Diagnostics,
+		PreviousResultIdPayload? ResultId,
+		long ConnectionGeneration
+	);
 }

@@ -358,7 +358,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// reports nothing.
 	/// </para>
 	/// <para>
-	/// The provider keeps the last report of each document until the server replaces it, and drops a document's report when the host
+	/// The provider keeps the last report of each document until the server replaces it or restarts, and drops a document's report when the host
 	/// opens that document, so a list never shows a file twice.
 	/// </para>
 	/// </remarks>

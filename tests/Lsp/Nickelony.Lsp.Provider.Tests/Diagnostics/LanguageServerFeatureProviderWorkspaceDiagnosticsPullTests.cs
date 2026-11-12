@@ -289,6 +289,45 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 	}
 
 	[TestMethod]
+	public async Task Pull_AfterARestartForgetsWhatTheEndedConnectionReportedAndSendsItsResultIdsToNoOne()
+	{
+		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
+
+		int requests = 0;
+
+		// The restarted server no longer reports the file.
+		client.CustomRequestHandlers[Method] = (_, _) =>
+			Task.FromResult(Interlocked.Increment(ref requests) == 1 ? Report(Item("other.test", "full", "r1", "From the ended connection.")) : Report());
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
+
+		var updates = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
+		provider.WorkspaceDiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs);
+
+		await StartAsync(provider, client);
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 1, TestPolling.DefaultTimeout));
+
+		long endedGeneration = client.ConnectionGeneration;
+		client.RaiseConnectionUnavailable(endedGeneration);
+
+		// The next request starts the new connection and replays the tracked document.
+		await provider.GetHoverAsync(
+			filePath: TestPaths.Script("opened.test"),
+			documentText: "local value = 1",
+			position: new TextPosition(0, 0),
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.IsGreaterThan(endedGeneration, client.ConnectionGeneration);
+		Assert.IsTrue(await client.WaitForMethodCountAsync(Method, 2, TestPolling.DefaultTimeout));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 0, TestPolling.DefaultTimeout));
+
+		Assert.IsEmpty(client.GetLastRequestParameters(Method).GetProperty("previousResultIds").EnumerateArray().ToArray());
+		Assert.IsEmpty(updates[^1].Diagnostics);
+		Assert.EndsWith("other.test", updates[^1].DocumentUri.ToString());
+	}
+
+	[TestMethod]
 	public async Task Pull_IsCanceledWhenTheProviderIsDisposed()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };

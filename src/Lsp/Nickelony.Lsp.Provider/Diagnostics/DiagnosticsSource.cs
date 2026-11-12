@@ -54,7 +54,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 			context,
 			requestRunner,
 			isEnabled: context.Options.ReportWorkspaceDiagnostics && diagnosticMappingPolicy is not null,
-			previousResultIds: _workspaceDiagnostics.ResultIds,
+			previousResultIds: () => _workspaceDiagnostics.ResultIds(ConnectionGeneration),
 			applyItem: ApplyWorkspaceReport
 		);
 
@@ -122,10 +122,25 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		_workspaceRunner.Restart();
 	}
 
-	/// <summary>Starts the pull of the workspace diagnostics when the server supports it and none runs on the current connection.</summary>
+	/// <summary>
+	/// Drops the workspace diagnostics of the connections that ended, and starts the pull of the workspace diagnostics when the server supports
+	/// it and none runs on the current connection.
+	/// </summary>
 	/// <param name="sender">The provider that raised the event.</param>
 	/// <param name="e">The event arguments.</param>
-	internal void HandleCapabilitiesChanged(object? sender, EventArgs e) => _workspaceRunner.StartIfNeeded();
+	/// <remarks>
+	/// A restarted server reports afresh and says nothing of a file it no longer analyzes, so what the connection before it reported is announced
+	/// as the empty set. The store compares each entry with the connection that stored it, so what the new connection already reported stays.
+	/// </remarks>
+	internal void HandleCapabilitiesChanged(object? sender, EventArgs e)
+	{
+		foreach (DocumentUri ended in _workspaceDiagnostics.RemoveEndedSessions(ConnectionGeneration))
+			_events.RaiseWorkspaceDiagnosticsUpdated(ended, []);
+
+		_workspaceRunner.StartIfNeeded();
+	}
+
+	private long ConnectionGeneration => _context.Client?.ConnectionGeneration ?? 0;
 
 	/// <summary>Raises <see cref="DiagnosticsUpdated"/> with the diagnostics cached for a document that is renamed to a new URI.</summary>
 	/// <param name="documentUri">The URI the document is renamed to.</param>
@@ -232,7 +247,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		if (item.IsFull)
 			ApplyUntracked(documentUri, item.Items, resultId);
 		else if (item.IsUnchanged && resultId is { } unchangedId)
-			_workspaceDiagnostics.KeepDiagnostics(documentUri, unchangedId);
+			_workspaceDiagnostics.KeepDiagnostics(documentUri, unchangedId, ConnectionGeneration);
 	}
 
 	/// <summary>Maps the diagnostics of a document that nothing tracks, stores them and announces a change.</summary>
@@ -246,7 +261,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 
 		ReadOnlyCollection<WorkspaceDiagnostic> diagnostics = WorkspaceDiagnosticsParser.Parse(payloads, policy);
 
-		if (_workspaceDiagnostics.Replace(documentUri, diagnostics, resultId))
+		if (_workspaceDiagnostics.Replace(documentUri, diagnostics, ConnectionGeneration, resultId))
 			_events.RaiseWorkspaceDiagnosticsUpdated(documentUri, diagnostics);
 	}
 
