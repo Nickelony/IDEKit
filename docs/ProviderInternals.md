@@ -646,8 +646,8 @@ them by default, and `ReportWorkspaceDiagnostics` makes it report them through `
   sends no result id for it, so the server answers with a full report.
 - **A restart ends what the connection before it reported.** The store stamps each entry with the connection that stored
   it. When the provider becomes ready on a new connection, `DiagnosticsSource` drops the older entries and raises an
-  empty set for each that listed diagnostics, because a restarted server never minted the old result ids and says
-  nothing of a file it no longer analyzes. What the new connection reported before that stays.
+  empty set for each that listed diagnostics, because a restarted server never minted the old result ids and reports
+  only the files it analyzes now. What the new connection reported before that stays.
 - **`WorkspaceDiagnosticsRunner` pulls the other files of a workspace, again and again.** For a server that advertises
   `workspaceDiagnostics`, it sends `workspace/diagnostic` when the provider becomes ready and again on
   `workspace/diagnostic/refresh`, and a newer pull replaces the running one. A request takes no timeout, because a

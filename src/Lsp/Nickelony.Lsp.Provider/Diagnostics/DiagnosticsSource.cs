@@ -130,7 +130,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	/// <param name="sender">The provider that raised the event.</param>
 	/// <param name="e">The event arguments.</param>
 	/// <remarks>
-	/// A restarted server reports afresh and says nothing of a file it no longer analyzes, so what the connection before it reported is announced
+	/// A restarted server reports afresh and says nothing of a file it does not analyze now, so what the connection before it reported is announced
 	/// as the empty set. The store compares each entry with the connection that stored it, so what the new connection already reported stays.
 	/// </remarks>
 	internal void HandleCapabilitiesChanged(object? sender, EventArgs e)

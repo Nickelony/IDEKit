@@ -295,7 +295,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 
 		int requests = 0;
 
-		// The restarted server no longer reports the file.
+		// The restarted server reports nothing for the file.
 		client.CustomRequestHandlers[Method] = (_, _) =>
 			Task.FromResult(Interlocked.Increment(ref requests) == 1 ? Report(Item("other.test", "full", "r1", "From the ended connection.")) : Report());
 

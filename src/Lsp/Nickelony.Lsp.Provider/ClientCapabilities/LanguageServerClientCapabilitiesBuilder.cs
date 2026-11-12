@@ -63,8 +63,8 @@ public static class LanguageServerClientCapabilitiesBuilder
 	/// <remarks>
 	/// The payload omits <c>workspace.workspaceEdit</c> unless <paramref name="applyResourceOperations"/> is set, so a server
 	/// keeps the simple changes form and sends no file operation. With it, the payload declares <c>documentChanges</c>, create, rename and delete,
-	/// and the <c>abort</c> failure handling. The provider passes <see cref="LanguageServerFeatureProviderOptions.ApplyResourceOperations"/>,
-	/// because the host decides whether it applies such an edit and a language cannot.
+	/// and the <c>abort</c> failure handling. The provider passes the <c>ApplyResourceOperations</c> option of the host, because the host decides
+	/// whether it applies such an edit and a language cannot.
 	/// </remarks>
 	public static JsonObject Build(LanguageServerClientCapabilitiesOptions options, bool applyResourceOperations = false)
 	{

@@ -10,9 +10,9 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// A document is keyed by the URI the server sent, compared under the provider's document identity. A reader lists only the documents
 /// that have diagnostics, but an entry also keeps the result id of an empty report, so the next pull can send it back. Dropping an entry
-/// drops its result id with it, so a pull never asks the server to compare a document against a report that the store no longer holds.
+/// drops its result id with it, so a pull never asks the server to compare a document against a report that the store does not hold.
 /// An entry belongs to the connection that reported it, because a restarted server never minted the ids of the one before and does not report a file
-/// it no longer analyzes. One lock guards the table, and each call holds it only for the table operation.
+/// it does not analyze now. One lock guards the table, and each call holds it only for the table operation.
 /// </remarks>
 internal sealed class WorkspaceDiagnosticsStore(IEqualityComparer<DocumentUri> comparer)
 {
