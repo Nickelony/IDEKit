@@ -201,6 +201,30 @@ public sealed class EditorConfigReaderTests
 		Assert.AreEqual(expected, EditorConfigGlob.Parse(glob).IsMatch(relativePath));
 
 	[TestMethod]
+	[DataRow("[z-a].cs")]
+	[DataRow("[!].cs")]
+	[DataRow(@"[\p].cs")]
+	public void Read_AMalformedGlob_SkipsThatSectionAndKeepsTheRest(string glob)
+	{
+		using var directory = new TemporaryDirectory("editorconfig-");
+
+		Write(directory, ".editorconfig", $"root = true\n[{glob}]\nindent_style = tab\n[*]\nindent_size = 4\n");
+
+		EditorConfigSettings settings = EditorConfigReader.Read(Write(directory, "a.cs", "x"));
+
+		Assert.IsNull(settings.IndentStyle);
+		Assert.AreEqual(4, settings.IndentSize);
+	}
+
+	[TestMethod]
+	[DataRow("[z-a].cs", "z.cs")]
+	[DataRow("[z-a].cs", "m.cs")]
+	[DataRow("[!].cs", "a.cs")]
+	[DataRow("[!].cs", "!.cs")]
+	public void Glob_AMalformedSet_MatchesNoPath(string glob, string relativePath) =>
+		Assert.IsFalse(EditorConfigGlob.Parse(glob).IsMatch(relativePath));
+
+	[TestMethod]
 	public void Read_APathWithNoDirectory_UsesTheCurrentDirectory()
 	{
 		// The file need not exist, and the walk up ends at the root of the file system without a failure.

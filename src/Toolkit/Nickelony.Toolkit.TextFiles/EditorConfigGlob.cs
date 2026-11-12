@@ -13,7 +13,8 @@ namespace Nickelony.Toolkit.TextFiles;
 /// of the <c>.editorconfig</c> file, and any other glob matches the name of a file at any depth below that directory.
 /// </para>
 /// <para>
-/// The match is case-sensitive, because the specification does not define a case-insensitive one.
+/// The match is case-sensitive, because the specification does not define a case-insensitive one. A glob with a set
+/// the specification leaves undefined, such as <c>[z-a]</c> or <c>[!]</c>, matches no path.
 /// </para>
 /// </remarks>
 internal sealed class EditorConfigGlob
@@ -22,10 +23,12 @@ internal sealed class EditorConfigGlob
 
 	private static readonly Regex s_range = new(@"^([+-]?\d+)\.\.([+-]?\d+)$", RegexOptions.CultureInvariant);
 
-	private readonly Regex _regex;
+	private static readonly EditorConfigGlob s_matchesNothing = new(regex: null, ranges: []);
+
+	private readonly Regex? _regex;
 	private readonly (long Min, long Max)[] _ranges;
 
-	private EditorConfigGlob(Regex regex, (long Min, long Max)[] ranges)
+	private EditorConfigGlob(Regex? regex, (long Min, long Max)[] ranges)
 	{
 		_regex = regex;
 		_ranges = ranges;
@@ -33,7 +36,9 @@ internal sealed class EditorConfigGlob
 
 	/// <summary>Translates a glob into a matcher.</summary>
 	/// <param name="glob">The text between the brackets of a section header.</param>
-	/// <returns>The matcher.</returns>
+	/// <returns>
+	/// The matcher, which matches no path when the glob is malformed, such as <c>[z-a]</c> with its reversed range or <c>[!]</c> with its empty set.
+	/// </returns>
 	internal static EditorConfigGlob Parse(string glob)
 	{
 		var ranges = new List<(long Min, long Max)>();
@@ -44,9 +49,18 @@ internal sealed class EditorConfigGlob
 		Translate(hasSeparator ? glob.TrimStart('/') : glob, body, ranges);
 
 		string pattern = "^" + (hasSeparator ? string.Empty : "(?:.*/)?") + body + "$";
-		var regex = new Regex(pattern, RegexOptions.CultureInvariant | RegexOptions.Singleline, s_matchTimeout);
 
-		return new EditorConfigGlob(regex, [.. ranges]);
+		try
+		{
+			var regex = new Regex(pattern, RegexOptions.CultureInvariant | RegexOptions.Singleline, s_matchTimeout);
+			return new EditorConfigGlob(regex, [.. ranges]);
+		}
+		catch (ArgumentException)
+		{
+			// The regex engine rejects a set that the specification leaves undefined, and a user's typo in one section must not stop the file from
+			// being read, so the section applies to no file.
+			return s_matchesNothing;
+		}
 	}
 
 	/// <summary>Determines whether a path matches the glob.</summary>
@@ -54,6 +68,9 @@ internal sealed class EditorConfigGlob
 	/// <returns><see langword="true"/> when the glob matches the whole path.</returns>
 	internal bool IsMatch(string relativePath)
 	{
+		if (_regex is null)
+			return false;
+
 		Match match;
 
 		try

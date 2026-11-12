@@ -48,8 +48,8 @@ The reader walks up from the directory of the file to the first file with `root 
 farthest to the nearest and the sections of each file from top to bottom, and honors `unset`. A section glob follows the
 specification: `*`, `**`, `?`, `[set]`, `[!set]`, `{a,b}`, `{1..9}` and the backslash escape. A glob without a `/`
 matches a name at any depth, a glob with one is relative to the file that holds it, and the match is case-sensitive.
-The reader caches nothing, skips a file it cannot read, and leaves a setting unset when its value is not one the
-specification defines.
+The reader caches nothing, skips a file it cannot read, applies a section with a malformed set such as `[z-a]` to no
+file, and leaves a setting unset when its value is not one the specification defines.
 
 ## Remarks
 

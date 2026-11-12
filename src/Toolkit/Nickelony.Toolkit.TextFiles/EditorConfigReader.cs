@@ -14,8 +14,8 @@ namespace Nickelony.Toolkit.TextFiles;
 /// </para>
 /// <para>
 /// The reader opens a file when it is called and caches nothing, so a host that reads many files of one tree keeps the result
-/// per directory itself. A file that cannot be read is skipped as if it were absent, and a value that the specification does not define leaves
-/// its setting unset.
+/// per directory itself. A file that cannot be read is skipped as if it were absent, a section whose glob holds a set that the specification leaves
+/// undefined (<c>[z-a]</c>) applies to no file, and a value that the specification does not define leaves its setting unset.
 /// </para>
 /// </remarks>
 public static class EditorConfigReader
