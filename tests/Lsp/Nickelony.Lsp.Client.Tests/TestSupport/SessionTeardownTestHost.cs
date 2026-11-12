@@ -18,12 +18,14 @@ internal sealed class SessionTeardownTestHost
 	/// <param name="disposeWaitTimeout">How long the teardown waits for the background loops; 0.5 seconds when omitted.</param>
 	/// <param name="serverOutput">The bounds on server output the collaborators read; the defaults when omitted.</param>
 	/// <param name="responsivenessProbe">The probe that an unresponsive teardown sends first; none when omitted.</param>
+	/// <param name="timeProvider">The clock of the teardown timers; the system clock when omitted.</param>
 	internal SessionTeardownTestHost(
 		ILogger logger,
 		TimeSpan? shutdownRequestTimeout = null,
 		TimeSpan? disposeWaitTimeout = null,
 		LanguageServerOutputOptions? serverOutput = null,
-		ResponsivenessProbe? responsivenessProbe = null
+		ResponsivenessProbe? responsivenessProbe = null,
+		TimeProvider? timeProvider = null
 	)
 	{
 		Lifetime = new ClientLifetime(
@@ -43,7 +45,8 @@ internal sealed class SessionTeardownTestHost
 			Lifetime,
 			Hooks: new LanguageServerClientHooks(),
 			ServerOutput: serverOutput ?? LanguageServerOutputOptions.Default,
-			ApplyWorkspaceEditGate: new SemaphoreSlim(1, 1)
+			ApplyWorkspaceEditGate: new SemaphoreSlim(1, 1),
+			TimeProvider: timeProvider ?? TimeProvider.System
 		);
 
 		var backgroundTaskObserver = new BackgroundTaskObserver(Lifetime, markConnectionUnhealthy: static () => { }, logger);

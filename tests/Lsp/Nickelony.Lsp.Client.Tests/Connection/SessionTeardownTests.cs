@@ -632,19 +632,111 @@ public sealed class SessionTeardownTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		var fixture = new SessionTeardownTestHost(logger, disposeWaitTimeout: TimeSpan.FromMilliseconds(100));
+		var time = new FakeTimeProvider();
+		var fixture = new SessionTeardownTestHost(logger, disposeWaitTimeout: TimeSpan.FromMilliseconds(100), timeProvider: time);
 		var neverCompletes = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		await fixture
-			.Teardown.WaitForBackgroundLoopsAsync(neverCompletes.Task, Task.CompletedTask)
-			.WaitAsync(TestPolling.DefaultTimeout)
-			.ConfigureAwait(false);
+		Task wait = fixture.Teardown.WaitForBackgroundLoopsAsync(neverCompletes.Task, Task.CompletedTask);
+
+		Assert.IsFalse(wait.IsCompleted, "The wait runs on the clock of the client, which has not passed the dispose timeout.");
+
+		time.Advance(TimeSpan.FromMilliseconds(100));
+
+		await wait.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 
 		Assert.Contains(
 			log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("did not complete within 100 ms"),
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
 		);
+	}
+
+	[TestMethod]
+	public async Task DisposeSessionAsync_WhenTheServerDoesNotAnswerTheProbe_SkipsTheGracefulSequenceOnceTheProbeTimeoutPassed()
+	{
+		using var logger = new RecordingLogger(LogLevel.Debug);
+
+		using var serverOutputStream = new GatedReadStream();
+		using var serverInputStream = new RecordingStream();
+
+		var time = new FakeTimeProvider();
+
+		var fixture = new SessionTeardownTestHost(
+			logger,
+			shutdownRequestTimeout: TimeSpan.FromSeconds(30),
+			responsivenessProbe: new ResponsivenessProbe { Method = "example/ping", Timeout = TimeSpan.FromSeconds(10) },
+			timeProvider: time
+		);
+
+		ConnectionSession session = SessionTeardownTestHost.CreateSession(generation: 21, process: null, serverOutputStream, serverInputStream);
+
+		session.MarkServerUnresponsive();
+
+		Task dispose = fixture.Teardown.DisposeSessionAsync(session);
+
+		await TestPolling
+			.UntilAsync(
+				() => serverInputStream.GetWrittenText().Contains("example/ping", StringComparison.Ordinal),
+				TestPolling.DefaultTimeout,
+				"The teardown should send the probe."
+			)
+			.ConfigureAwait(false);
+
+		time.Advance(TimeSpan.FromSeconds(9));
+
+		Assert.IsFalse(dispose.IsCompleted, "The probe waits for its whole timeout on the clock of the client.");
+
+		time.Advance(TimeSpan.FromSeconds(1));
+
+		await dispose.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
+
+		Assert.Contains(log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("did not answer the responsiveness probe"), logger.Logs);
+		Assert.DoesNotContain("\"method\":\"shutdown\"", serverInputStream.GetWrittenText());
+	}
+
+	[TestMethod]
+	public async Task DisposeSessionAsync_WhenTheServerDoesNotAnswerTheShutdown_ContinuesOnceTheShutdownTimeoutPassed()
+	{
+		using var logger = new RecordingLogger(LogLevel.Debug);
+
+		using var serverOutputStream = new GatedReadStream();
+		using var serverInputStream = new RecordingStream();
+
+		var time = new FakeTimeProvider();
+		var fixture = new SessionTeardownTestHost(logger, shutdownRequestTimeout: TimeSpan.FromSeconds(30), timeProvider: time);
+
+		ConnectionSession session = SessionTeardownTestHost.CreateSession(generation: 22, process: null, serverOutputStream, serverInputStream);
+
+		Task dispose = fixture.Teardown.DisposeSessionAsync(session);
+
+		await TestPolling
+			.UntilAsync(
+				() => serverInputStream.GetWrittenText().Contains("\"method\":\"shutdown\"", StringComparison.Ordinal),
+				TestPolling.DefaultTimeout,
+				"The teardown should send the shutdown request."
+			)
+			.ConfigureAwait(false);
+
+		time.Advance(TimeSpan.FromSeconds(29));
+
+		Assert.IsFalse(dispose.IsCompleted, "The shutdown waits for its whole timeout on the clock of the client.");
+
+		await TestPolling
+			.UntilAsync(
+				() =>
+				{
+					time.Advance(TimeSpan.FromSeconds(30));
+					return dispose.IsCompleted;
+				},
+
+				TestPolling.DefaultTimeout
+			)
+			.ConfigureAwait(false);
+
+		await dispose.ConfigureAwait(false);
+
+		Assert.Contains(log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("did not acknowledge shutdown within 30000 ms"), logger.Logs);
+		Assert.Contains("\"method\":\"exit\"", serverInputStream.GetWrittenText());
 	}
 
 	[TestMethod]

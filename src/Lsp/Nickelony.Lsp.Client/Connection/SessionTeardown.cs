@@ -19,6 +19,7 @@ internal sealed class SessionTeardown
 	private readonly BackgroundTaskObserver _backgroundTaskObserver;
 	private readonly ILogger _logger;
 	private readonly WorkspaceRoots _roots;
+	private readonly TimeProvider _timeProvider;
 
 	private readonly TimeSpan _shutdownRequestTimeout;
 	private readonly TimeSpan _disposeWaitTimeout;
@@ -53,6 +54,7 @@ internal sealed class SessionTeardown
 		_backgroundTaskObserver = backgroundTaskObserver;
 		_logger = context.Logger;
 		_roots = context.Roots;
+		_timeProvider = context.TimeProvider;
 		_shutdownRequestTimeout = shutdownRequestTimeout;
 		_disposeWaitTimeout = context.Lifetime.DisposeWaitTimeout;
 	}
@@ -122,7 +124,7 @@ internal sealed class SessionTeardown
 
 					await SendShutdownAsync(session).ConfigureAwait(false);
 
-					exitDispatchTimestamp = Stopwatch.GetTimestamp();
+					exitDispatchTimestamp = _timeProvider.GetTimestamp();
 					await SendExitNotificationAsync(session).ConfigureAwait(false);
 
 					// Re-read the process after the awaits above: the local keeps the null-state analysis sound
@@ -239,7 +241,7 @@ internal sealed class SessionTeardown
 		if (exitDispatchTimestamp is not long startTimestamp)
 			return _shutdownRequestTimeout;
 
-		TimeSpan remaining = _shutdownRequestTimeout - Stopwatch.GetElapsedTime(startTimestamp);
+		TimeSpan remaining = _shutdownRequestTimeout - _timeProvider.GetElapsedTime(startTimestamp);
 		return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
 	}
 
@@ -256,7 +258,7 @@ internal sealed class SessionTeardown
 	{
 		try
 		{
-			await outboundDrained.WaitAsync(timeout).ConfigureAwait(false);
+			await outboundDrained.WaitAsync(timeout, _timeProvider).ConfigureAwait(false);
 		}
 		catch (TimeoutException)
 		{
@@ -293,7 +295,7 @@ internal sealed class SessionTeardown
 		if (_responsivenessProbe is not { } probe || session.JsonRpc is null)
 			return false;
 
-		using var probeTimeout = new CancellationTokenSource(probe.Timeout);
+		using var probeTimeout = new CancellationTokenSource(probe.Timeout, _timeProvider);
 
 		try
 		{
@@ -349,7 +351,7 @@ internal sealed class SessionTeardown
 	/// <param name="session">The session being shut down.</param>
 	private async Task SendShutdownAsync(ConnectionSession session)
 	{
-		using var shutdownTimeout = new CancellationTokenSource(_shutdownRequestTimeout);
+		using var shutdownTimeout = new CancellationTokenSource(_shutdownRequestTimeout, _timeProvider);
 
 		Task<object?>? shutdownTask = null;
 
@@ -363,7 +365,7 @@ internal sealed class SessionTeardown
 				cancellationToken: shutdownTimeout.Token
 			);
 
-			await shutdownTask.WaitAsync(_shutdownRequestTimeout).ConfigureAwait(false);
+			await shutdownTask.WaitAsync(_shutdownRequestTimeout, _timeProvider).ConfigureAwait(false);
 		}
 		catch (TimeoutException)
 		{
@@ -422,7 +424,7 @@ internal sealed class SessionTeardown
 
 		try
 		{
-			await exitNotificationTask.WaitAsync(_shutdownRequestTimeout).ConfigureAwait(false);
+			await exitNotificationTask.WaitAsync(_shutdownRequestTimeout, _timeProvider).ConfigureAwait(false);
 		}
 		catch (TimeoutException)
 		{
@@ -463,7 +465,7 @@ internal sealed class SessionTeardown
 
 		try
 		{
-			await waitForExitTask.WaitAsync(s_serverExitGracePeriod).ConfigureAwait(false);
+			await waitForExitTask.WaitAsync(s_serverExitGracePeriod, _timeProvider).ConfigureAwait(false);
 			return true;
 		}
 		catch (TimeoutException)
@@ -484,7 +486,7 @@ internal sealed class SessionTeardown
 
 		try
 		{
-			await combined.WaitAsync(_disposeWaitTimeout).ConfigureAwait(false);
+			await combined.WaitAsync(_disposeWaitTimeout, _timeProvider).ConfigureAwait(false);
 		}
 		catch (TimeoutException)
 		{

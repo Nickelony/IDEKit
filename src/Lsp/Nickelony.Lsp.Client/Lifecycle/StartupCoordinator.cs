@@ -25,6 +25,7 @@ internal sealed class StartupCoordinator
 	private readonly ClientLifetime _lifetime;
 	private readonly WorkspaceRoots _roots;
 	private readonly LanguageServerClientOptions _options;
+	private readonly TimeProvider _timeProvider;
 	private readonly ILanguageServerTransport _transport;
 	private readonly SemaphoreSlim _startLock;
 	private readonly LanguageServerClientTestHooks _testHooks;
@@ -65,6 +66,7 @@ internal sealed class StartupCoordinator
 		_lifetime = context.Lifetime;
 		_roots = context.Roots;
 		_options = options;
+		_timeProvider = context.TimeProvider;
 		_transport = transport;
 		_startLock = startLock;
 		_testHooks = testHooks;
@@ -192,9 +194,11 @@ internal sealed class StartupCoordinator
 
 			_serverMessageRouter.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
-			var initializeTimeoutSource = CancellationTokenSource.CreateLinkedTokenSource(effectiveCancellationToken);
+			// The deadline source runs on the client's clock, and the linked source ends with it or with the caller's token.
+			using var initializeDeadline = new CancellationTokenSource(_options.InitializeRequestTimeout, _timeProvider);
+
+			var initializeTimeoutSource = CancellationTokenSource.CreateLinkedTokenSource(effectiveCancellationToken, initializeDeadline.Token);
 			initializeTimeout = initializeTimeoutSource;
-			initializeTimeoutSource.CancelAfter(_options.InitializeRequestTimeout);
 
 			if (_testHooks.BeforeInitializeRequest is not null)
 				await _testHooks.BeforeInitializeRequest(initializeTimeoutSource.Token).ConfigureAwait(false);

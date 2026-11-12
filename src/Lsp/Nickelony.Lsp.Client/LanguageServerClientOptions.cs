@@ -340,6 +340,15 @@ public sealed record LanguageServerClientOptions
 		init => _hangReport = value ?? throw new ArgumentNullException(nameof(HangReport));
 	}
 
+	/// <summary>The clock of the client's lifecycle timers, or <see langword="null"/> for <see cref="System.TimeProvider.System"/>.</summary>
+	/// <remarks>
+	/// It times the <c>initialize</c> request, the responsiveness probe, the shutdown request, the exit dispatch,
+	/// the wait after the exit notification, the wait for the background loops of a session, and the age of the requests in the hang report.
+	/// A test supplies a fake clock so a timeout elapses without waiting. The disposal budget of the whole client and the wait for its startup gate
+	/// run on the system clock.
+	/// </remarks>
+	public TimeProvider? TimeProvider { get; init; }
+
 	internal static TimeSpan ValidateTimeout(TimeSpan value, string propertyName)
 	{
 		if (value == Timeout.InfiniteTimeSpan)

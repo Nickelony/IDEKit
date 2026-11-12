@@ -19,6 +19,7 @@ namespace Nickelony.Lsp.Client;
 /// <param name="ApplyWorkspaceEditGate">
 /// Admits one <c>workspace/applyEdit</c> request at a time, in arrival order, across every connection of the client.
 /// </param>
+/// <param name="TimeProvider">The clock of the lifecycle timers: the probe, the shutdown and exit waits, and the hang report.</param>
 /// <param name="HonorDynamicRegistration">Whether the RPC target merges the registrations of the capabilities the client honors.</param>
 /// <remarks>
 /// The hosting client builds one instance in its constructor and passes it to the connection collaborators; a collaborator adds
@@ -36,5 +37,6 @@ internal sealed record ConnectionCollaboratorContext(
 	LanguageServerClientHooks Hooks,
 	LanguageServerOutputOptions ServerOutput,
 	SemaphoreSlim ApplyWorkspaceEditGate,
+	TimeProvider TimeProvider,
 	bool HonorDynamicRegistration = false
 );

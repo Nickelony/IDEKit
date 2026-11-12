@@ -732,7 +732,9 @@ public sealed partial class LanguageServerClientTests
 	public async Task EnsureStartedAsync_WhenInitializationTimesOut_UsesConfiguredTimeoutAndLeavesClientNotReady()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
+
 		var initializeStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var time = new FakeTimeProvider();
 
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
@@ -742,6 +744,7 @@ public sealed partial class LanguageServerClientTests
 			options: LanguageServerClientOptions.Default with
 			{
 				InitializeRequestTimeout = TimeSpan.FromMilliseconds(50),
+				TimeProvider = time,
 			},
 
 			logger: logger.CreateLogger<LanguageServerClient>(),
@@ -759,6 +762,24 @@ public sealed partial class LanguageServerClientTests
 		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		await initializeStarted.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
+
+		// The timeout runs on the clock of the options, so the request waits until that clock passes it.
+		Assert.IsFalse(startTask.IsCompleted);
+
+		time.Advance(TimeSpan.FromMilliseconds(50));
+
+		// The teardown of the failed session waits on the same clock for a process that never answers its shutdown.
+		await TestPolling
+			.UntilAsync(
+				() =>
+				{
+					time.Advance(TimeSpan.FromSeconds(30));
+					return startTask.IsCompleted;
+				},
+
+				TestPolling.DefaultTimeout
+			)
+			.ConfigureAwait(false);
 
 		LanguageServerStartupResult result = await startTask.ConfigureAwait(false);
 

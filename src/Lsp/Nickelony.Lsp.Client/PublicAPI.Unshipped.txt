@@ -119,6 +119,8 @@ Nickelony.Lsp.Client.LanguageServerClientOptions.SettingsFactory.get -> System.F
 Nickelony.Lsp.Client.LanguageServerClientOptions.SettingsFactory.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.ShutdownRequestTimeout.get -> System.TimeSpan
 Nickelony.Lsp.Client.LanguageServerClientOptions.ShutdownRequestTimeout.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.TimeProvider.get -> System.TimeProvider?
+Nickelony.Lsp.Client.LanguageServerClientOptions.TimeProvider.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.Trace.get -> Nickelony.Lsp.Protocol.TraceValue
 Nickelony.Lsp.Client.LanguageServerClientOptions.Trace.init -> void
 Nickelony.Lsp.Client.LanguageServerConnectRequest

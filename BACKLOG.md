@@ -145,6 +145,17 @@ handlers and their tests, so its trigger is a point where no other change edits 
 Done when `ILanguageServerClient` declares `ServerRefreshRequested` alone for the refresh requests, the provider handles every
 feature from it, the public API baseline lists no dedicated refresh event, and the client and provider suites pass.
 
+### CLIENT-54 - Run the disposal budget of the client on its clock
+**P3 · tests**
+
+`LanguageServerClientOptions.TimeProvider` carries the clock of the probe, the shutdown and exit waits, the initialize
+timeout and the hang report, but the disposal budget of the whole client still runs on a `Stopwatch` and the
+`Task.WaitAsync` of `BackgroundTaskObserver`, and the wait for the startup gate is a `SemaphoreSlim` wait with a timeout.
+A test of `ClientTeardown` that exhausts the budget therefore waits in real time.
+
+Done when `ClientLifetime`, `ClientTeardown` and `BackgroundTaskObserver` measure the budget on the clock of the options,
+the wait for the startup gate is bounded on that clock too, and the budget tests of the client advance a fake clock.
+
 ## Nickelony.Lsp.Provider
 
 ### PROVIDER-14 - Nested-root ownership index

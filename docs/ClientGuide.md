@@ -67,7 +67,9 @@ at once, so a hung server does not hold every caller queued behind the restart f
 `LanguageServerClientOptions.ResponsivenessProbe`, a request that its server answers at once: the restart sends the
 probe first, and a server that answers it within the probe's timeout still gets the graceful sequence. The
 provider marks a connection unresponsive after consecutive request timeouts, and a profile supplies the probe through
-`LanguageServerProfileHooks.ResponsivenessProbe`.
+`LanguageServerProfileHooks.ResponsivenessProbe`. The probe, the `initialize`, `shutdown` and `exit` waits and the
+age of the requests in the hang report run on `LanguageServerClientOptions.TimeProvider`, so a test with a fake clock
+lets a timeout elapse without waiting; the disposal budget of the whole client runs on the system clock.
 
 These terms name the parts of that picture:
 

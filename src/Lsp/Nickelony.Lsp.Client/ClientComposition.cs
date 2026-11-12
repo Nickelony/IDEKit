@@ -62,6 +62,7 @@ internal sealed class ClientComposition
 			hooks,
 			ServerOutput: options.ServerOutput,
 			ApplyWorkspaceEditGate: new SemaphoreSlim(1, 1),
+			TimeProvider: options.TimeProvider ?? TimeProvider.System,
 			HonorDynamicRegistration: options.HonorDynamicRegistration
 		);
 

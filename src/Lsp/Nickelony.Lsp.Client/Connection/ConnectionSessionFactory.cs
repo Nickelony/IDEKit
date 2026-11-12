@@ -155,7 +155,7 @@ internal sealed class ConnectionSessionFactory
 				_context.CanAcceptServerMessagesForGeneration(connectionGeneration) && _serverMessageRouter.PartialResults.TryDeliver(token, value),
 
 			WireTraffic = _hangReport.RecentMessagesPerDirection > 0
-				? new WireTrafficTracker(options: _hangReport, maxLoggedTextCharacters: _context.ServerOutput.MaxLoggedTextCharacters, connectionGeneration, timeProvider: TimeProvider.System, logger: _logger)
+				? new WireTrafficTracker(options: _hangReport, maxLoggedTextCharacters: _context.ServerOutput.MaxLoggedTextCharacters, connectionGeneration, timeProvider: _context.TimeProvider, logger: _logger)
 				: null,
 		};
 
