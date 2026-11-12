@@ -90,6 +90,8 @@ public sealed class CompletionCommitCharacterObserverTests
 
 			Assert.AreEqual(0, getRequestCount());
 			Assert.AreEqual("prn", editor.Text);
+
+			window.Close();
 		}
 	}
 
@@ -108,6 +110,8 @@ public sealed class CompletionCommitCharacterObserverTests
 
 			Assert.AreEqual(0, getRequestCount());
 			Assert.AreEqual("pr(", editor.Text);
+
+			window.Close();
 		}
 	}
 

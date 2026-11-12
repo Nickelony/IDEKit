@@ -55,6 +55,8 @@ public sealed class CompletionTooltipPresenterTests
 			DispatcherTestHelpers.PumpUntil(() => !presenter.IsUpdatePending);
 
 			Assert.AreSequenceEqual(shownAtOnce, tooltipStates, "An update whose window is no longer tracked must not report tooltip state.");
+
+			completionWindow.Close();
 		}
 	}
 
@@ -109,6 +111,8 @@ public sealed class CompletionTooltipPresenterTests
 			completionWindow.CompletionList.ListBox.SelectedItem = completionWindow.CompletionList.CompletionData[0];
 
 			Assert.HasCount(1, markdownInputs);
+
+			completionWindow.Close();
 		}
 	}
 
@@ -162,6 +166,8 @@ public sealed class CompletionTooltipPresenterTests
 				DispatcherTestHelpers.PumpUntilIdle();
 
 				Assert.HasCount(1, tooltipStates, "A late resolve for a replaced window must not write tooltip state.");
+
+				completionWindow.Close();
 			}
 		}
 	}
@@ -220,6 +226,8 @@ public sealed class CompletionTooltipPresenterTests
 
 			// An item with one resolves, and the tooltip ends on the resolved text.
 			Assert.AreEqual(("Resolved text.", true), tooltipStates[^1]);
+
+			completionWindow.Close();
 		}
 	}
 

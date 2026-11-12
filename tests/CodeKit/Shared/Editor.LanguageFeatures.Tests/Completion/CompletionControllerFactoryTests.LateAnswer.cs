@@ -46,6 +46,8 @@ public sealed partial class CompletionControllerFactoryTests
 		Assert.AreEqual(MemberAccess.Length + 2, window.EndOffset);
 		Assert.AreEqual(1, window.CompletionList.ListBox.Items.Count);
 		Assert.AreEqual("rep", ((ICompletionData)window.CompletionList.ListBox.SelectedItem!).Text);
+
+		window.Close();
 	}
 
 	[TestMethod]
@@ -60,6 +62,8 @@ public sealed partial class CompletionControllerFactoryTests
 		Assert.AreEqual(MemberAccess.Length, window.StartOffset);
 		Assert.AreEqual(MemberAccess.Length, window.EndOffset);
 		Assert.AreEqual(3, window.CompletionList.ListBox.Items.Count);
+
+		window.Close();
 	}
 
 	[TestMethod]
