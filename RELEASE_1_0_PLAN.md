@@ -497,15 +497,18 @@ binding surface and a sample.
   editor (`ITextEditTarget`, `IEditorNavigationTarget`, `IEditorContextDocument`, `IChangeNotificationSource`,
   `ITextEditVersionSource`; a seam that also serves a target with no editor stays, and its doc says why), and
   each binding gets one adapter that wraps the engine editor, creates the edit target, snapshot and dispatcher
-  adapters, and exposes the engine control. The controller factories and extension methods whose bodies need
-  only the contract take it and move into the engine-free packages, so they compile once; a neutral pointer or
-  key event is added only where a converted controller reads one. Control constructors and the engine-shaped
-  extension points (renderers, element generators, colorizers, margins, completion data, highlighting) stay
-  engine-typed, and their docs say they are bound to the engine. Runs after 6.16 is merged and before 6.17
-  starts, because 6.17 to 6.19 rewrite many of the same types. Done when no converted entry point names an
-  engine type, the merged seams and the converted members are in the baselines, the moved bodies are compiled
-  once, the shared binding tests reach the converted members through the contract, the guides that show an
-  engine-typed call of a converted member are rewritten, and the tomb-gate4 breaks are listed.
+  adapters, and exposes the engine control. The contract can gain members after 1.0 without a break (an
+  abstract class or default interface members, never an interface a host implements bare), so the conversions
+  this item leaves can follow in a minor release as added overloads. The controller factories and extension
+  methods whose bodies need only the contract take it and move into the engine-free packages, so they compile
+  once; a neutral pointer or key event is added only where a converted controller reads one. Control
+  constructors and the engine-shaped extension points (renderers, element generators, colorizers, margins,
+  completion data, highlighting) stay engine-typed, and their docs say they are bound to the engine. Runs
+  after 6.16 is merged and before 6.17 starts, because 6.17 to 6.19 rewrite many of the same types. Done when
+  no converted entry point names an engine type, the merged seams and the converted members are in the
+  baselines, the moved bodies are compiled once, the shared binding tests reach the converted members through
+  the contract, the guides that show an engine-typed call of a converted member are rewritten, and the
+  tomb-gate4 breaks are listed.
 - [ ] **6.17 new** Lookless editor surfaces, the second lane, which starts once 6.16 and 6.21 are merged:
   `FeaturePopupChrome` (the frame of hover and signature help), the completion popup frame and the completion
   styles, the completion tooltip, the code-action menu, the find bar, the breadcrumb bar and the sticky-scroll
