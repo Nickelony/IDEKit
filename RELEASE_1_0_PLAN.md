@@ -56,7 +56,7 @@ and the executor writes the design into the guide that owns the topic.
 | D11 | Virtual and remote document content is held by the host and synchronized straight to the provider; the store gets no per-scheme file system (interim). | Smaller, and a per-scheme file system stays additive. |
 | D12 | No case-sensitivity probe per volume; hosts declare volumes on `DocumentIdentityPolicy` (interim). | A probe is a file-system side effect that races. |
 | D13 | The Lua and Roslyn profiles keep `DocumentSchemes` at `file` until a real-server check passes (interim). | A server that mishandles `untitled:` stays safe until verified. |
-| D14 | The Passenger comparison of 2026-11-12 comes forward under D1: items 3.19 to 3.24, 4.19 to 4.28, 5.12 to 5.19, 6.22 to 6.27 and 7.8, and 6.28 (application updates) by the owner's decision; UTF-32 files, Roslyn project contexts and a local history stay (section 5). | The plan pulls every entry forward unless it is low-value; each of these is something a modern editor or IDE has. |
+| D14 | The Passenger comparison of 2026-11-12 comes forward under D1: items 3.19 to 3.24, 4.19 to 4.28, 5.12 to 5.19, 6.22 to 6.27 and 7.8, and 6.28 (updates through Velopack) by the owner's decision; UTF-32 files, Roslyn project contexts and a local history stay (section 5). | The plan pulls every entry forward unless it is low-value; each of these is something a modern editor or IDE has. |
 | D15 | Docking, Git and a terminal are new families after 1.0, and multiple carets wait for an engine that has them. | Each is a new family as large as DAP (D3) and additive; a host docks our panels in AvalonDock (WPF) or Dock (Avalonia) today; multiple carets need an engine of our own (the 2.0 study). |
 
 ## 4. Phases
