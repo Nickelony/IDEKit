@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -17,7 +19,7 @@ public sealed class SnippetExpanderVariableTests
 		};
 	}
 
-	private static SnippetExpansion Expand(string snippet) => SnippetExpander.Default.Expand(snippet, Resolve);
+	private static SnippetExpansion Expand(string snippet) => SnippetExpander.WithVariables(Resolve).Expand(snippet);
 
 	[TestMethod]
 	public void Expand_ASimpleVariable_IsReplacedByItsValue()
@@ -136,7 +138,7 @@ public sealed class SnippetExpanderVariableTests
 	{
 		string? Pathological(string name) => new string('a', 40) + "!";
 
-		SnippetExpansion result = SnippetExpander.Default.Expand("${V/(a+)+$/$1/}", Pathological);
+		SnippetExpansion result = SnippetExpander.WithVariables(Pathological).Expand("${V/(a+)+$/$1/}");
 
 		Assert.AreEqual("${V/(a+)+$/$1/}", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -174,16 +176,31 @@ public sealed class SnippetExpanderVariableTests
 	[TestMethod]
 	public void Expand_NullArguments_Throw()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => SnippetExpander.Default.Expand(null!, Resolve));
-		Assert.ThrowsExactly<ArgumentNullException>(() => SnippetExpander.Default.Expand("x", null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => SnippetExpander.WithVariables(Resolve).Expand(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => SnippetExpander.WithVariables(null!));
 	}
+
+	[TestMethod]
+	public void WithVariables_TheExpanderCanReplaceTheDefaultOnTheCommitPath()
+	{
+		var item = new CompletionItem("header") { InsertText = "-- ${TM_FILENAME}: ${1:note}", InsertTextFormat = CompletionInsertTextFormat.Snippet };
+
+		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item, SnippetExpander.WithVariables(Resolve));
+
+		Assert.AreEqual("-- level_one.lua: note", insertion.Text);
+		Assert.AreSequenceEqual([1], [.. insertion.Placeholders!.Select(placeholder => placeholder.Index)]);
+	}
+
+	[TestMethod]
+	public void Default_ResolvesNoVariable() =>
+		Assert.AreEqual("${TM_FILENAME}", SnippetExpander.Default.Expand("${TM_FILENAME}").Text);
 
 	[TestMethod]
 	public void Expand_ATransformThatBacktracksCatastrophically_IsNotApplied()
 	{
 		string? Pathological(string name) => new string('a', 40) + "!";
 
-		SnippetExpansion result = SnippetExpander.Default.Expand("${V/(a+)+$/x/}", Pathological);
+		SnippetExpansion result = SnippetExpander.WithVariables(Pathological).Expand("${V/(a+)+$/x/}");
 
 		Assert.AreEqual("${V/(a+)+$/x/}", result.Text);
 	}

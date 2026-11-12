@@ -126,16 +126,17 @@ per-feature notes that do not belong on a signature.
   a `|` not followed by `}`.
 - A `${` without a matching close brace follows the same literal rule, and a default-text body at the
   maximum nesting depth is kept literal while its text is still scanned.
-- `Expand(snippet, variables)` also resolves `$NAME`, `${NAME}`, `${NAME:default}` and `${NAME/regex/format/options}`
-  through a host function that returns the value of a name, or `null` for a name it does not know. A value that is
-  `null` or empty takes the default, which may hold placeholders. An unknown name without a default keeps its literal
-  text. A transform reads the match groups as `$1`, `${1:/upcase}`, `${1:+text}`, `${1:-text}` and
-  `${1:?text:other}`; the options are `g`, `i`, `m` and `s`. A transform ends at the `}` after its third unescaped
-  slash, so a brace in the regular expression, as in `\d{2}`, belongs to the expression. A transform that does not
-  apply keeps its source text as written and creates no tabstop from its format: one on a tabstop (`${1/a/b/}`), one
-  on an unknown name, one whose regular expression does not compile, and one that runs past its time bound. A host
-  that wants variables on the commit path implements `ISnippetExpander` over the overload and passes it where the
-  snippet is resolved.
+- `SnippetExpander.WithVariables(variables)` creates an expander that also resolves `$NAME`, `${NAME}`,
+  `${NAME:default}` and `${NAME/regex/format/options}` through a host function that returns the value of a name, or
+  `null` for a name it does not know. A value that is `null` or empty takes the default, which may hold placeholders.
+  An unknown name without a default keeps its literal text. A transform reads the match groups as `$1`,
+  `${1:/upcase}`, `${1:+text}`, `${1:-text}` and `${1:?text:other}`; the options are `g`, `i`, `m` and `s`. A
+  transform ends at the `}` after its third unescaped slash, so a brace in the regular expression, as in `\d{2}`,
+  belongs to the expression. A transform that does not apply keeps its source text as written and creates no tabstop
+  from its format: one on a tabstop (`${1/a/b/}`), one on an unknown name, one whose regular expression does not
+  compile, and one that runs past its time bound. The expander is an `ISnippetExpander`, so a host passes it where the
+  commit path resolves a snippet, such as the `SnippetExpander` hook of `CompletionItemAdapterHooks`;
+  `SnippetExpander.Default` resolves no variable.
 - The expansion is a data model only: it holds no navigation, rendering, or undo behavior.
 
 ## Completion resolve lifecycle and merge rules

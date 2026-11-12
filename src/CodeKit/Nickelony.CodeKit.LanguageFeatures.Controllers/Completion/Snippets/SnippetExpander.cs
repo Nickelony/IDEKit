@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Nickelony.CodeKit.Text;
 
@@ -15,10 +14,36 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <summary>The maximum nesting depth of default-text placeholders the expander resolves; a deeper one stays literal.</summary>
 	private const int MaxNestingDepth = 32;
 
-	private SnippetExpander() { }
+	private readonly Func<string, string?>? _variables;
+
+	private SnippetExpander(Func<string, string?>? variables) => _variables = variables;
 
 	/// <summary>The expander of the LSP snippet dialect, which the commit path uses unless a host supplies another.</summary>
-	public static SnippetExpander Default { get; } = new();
+	/// <remarks>
+	/// It resolves no variable, so <see cref="WithVariables"/> creates the expander of a host that does.
+	/// </remarks>
+	public static SnippetExpander Default { get; } = new(variables: null);
+
+	/// <summary>Creates an expander that resolves the variables of a snippet through <paramref name="variables"/>.</summary>
+	/// <param name="variables">Returns the value of a variable by name, or <see langword="null"/> for a variable the host does not know.</param>
+	/// <returns>
+	/// An expander that expands as <see cref="Default"/> does and also resolves variables, so a host passes it where the commit path takes
+	/// an <see cref="ISnippetExpander"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="variables"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A variable is <c>$NAME</c>, <c>${NAME}</c>, <c>${NAME:default}</c> or <c>${NAME/regex/format/options}</c>.
+	/// A name is ASCII letters, digits and underscores that do not start with a digit. A value that is <see langword="null"/>
+	/// or empty takes the default text, which may hold placeholders. A variable the host does not know and that has no default keeps
+	/// its literal text. The transform rewrites the value; the format reads the match groups as <c>$1</c>, <c>${1:/upcase}</c>, <c>${1:+text}</c>,
+	/// <c>${1:-text}</c> and <c>${1:?text:other}</c>. A transform that does not apply, such as one on a tabstop, on an unknown variable,
+	/// or with a regular expression that does not compile, keeps its source text as written, and its format creates no tabstop.
+	/// </remarks>
+	public static SnippetExpander WithVariables(Func<string, string?> variables)
+	{
+		ArgumentNullException.ThrowIfNull(variables);
+		return new(variables);
+	}
 
 	/// <summary>Expands <paramref name="snippet"/> into its visible text and placeholder model.</summary>
 	/// <param name="snippet">The snippet text to expand.</param>
@@ -29,31 +54,7 @@ public sealed class SnippetExpander : ISnippetExpander
 	public SnippetExpansion Expand(string snippet)
 	{
 		ArgumentNullException.ThrowIfNull(snippet);
-		return ExpandCore(snippet, variables: null);
-	}
-
-	/// <summary>Expands <paramref name="snippet"/> and resolves its variables through <paramref name="variables"/>.</summary>
-	/// <param name="snippet">The snippet text to expand.</param>
-	/// <param name="variables">Returns the value of a variable by name, or <see langword="null"/> for a variable the host does not know.</param>
-	/// <returns>
-	/// The expanded text together with the placeholders; a snippet without a variable expands as with <see cref="Expand(string)"/>.
-	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="snippet"/> or <paramref name="variables"/> is <see langword="null"/>.</exception>
-	/// <remarks>
-	/// A variable is <c>$NAME</c>, <c>${NAME}</c>, <c>${NAME:default}</c> or <c>${NAME/regex/format/options}</c>.
-	/// A name is ASCII letters, digits and underscores that do not start with a digit. A value that is <see langword="null"/>
-	/// or empty takes the default text, which may hold placeholders. A variable the host does not know and that has no default keeps
-	/// its literal text. The transform rewrites the value; the format reads the match groups as <c>$1</c>, <c>${1:/upcase}</c>, <c>${1:+text}</c>,
-	/// <c>${1:-text}</c> and <c>${1:?text:other}</c>. A transform that does not apply, such as one on a tabstop, on an unknown variable,
-	/// or with a regular expression that does not compile, keeps its source text as written, and its format creates no tabstop.
-	/// </remarks>
-	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "The overload sits beside the instance form that implements the interface.")]
-	public SnippetExpansion Expand(string snippet, Func<string, string?> variables)
-	{
-		ArgumentNullException.ThrowIfNull(snippet);
-		ArgumentNullException.ThrowIfNull(variables);
-
-		return ExpandCore(snippet, variables);
+		return ExpandCore(snippet, _variables);
 	}
 
 	private static SnippetExpansion ExpandCore(string snippet, Func<string, string?>? variables)
