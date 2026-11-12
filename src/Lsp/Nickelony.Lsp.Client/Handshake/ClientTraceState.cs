@@ -3,6 +3,10 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>Holds the trace level that the next <c>initialize</c> request carries, which the host can change while the client runs.</summary>
+/// <remarks>
+/// The handshake and the host both send the level, and the server keeps the one it received last. <see cref="SendCurrentAsync"/> serializes the sends
+/// and reads the level inside the gate, so a level never overtakes a newer one.
+/// </remarks>
 internal sealed class ClientTraceState
 {
 	private int _value;
@@ -15,5 +19,29 @@ internal sealed class ClientTraceState
 	{
 		get => (TraceValue)Volatile.Read(ref _value);
 		set => Volatile.Write(ref _value, (int)value);
+	}
+
+	// Orders the sends. It is not disposed, because a semaphore allocates a kernel handle only when its wait handle is requested.
+	private SemaphoreSlim SendGate { get; } = new(1, 1);
+
+	/// <summary>Sends the current level, after any send that is running, and skips it when the server already holds that level.</summary>
+	/// <param name="send">Sends the level to the server.</param>
+	/// <param name="heldLevel">The level the server holds, or <see langword="null"/> when the caller knows of none.</param>
+	/// <param name="cancellationToken">A token that can cancel the wait for the gate and is not passed on to <paramref name="send"/>.</param>
+	internal async Task SendCurrentAsync(Func<TraceValue, Task> send, TraceValue? heldLevel, CancellationToken cancellationToken)
+	{
+		await SendGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+		try
+		{
+			TraceValue current = Value;
+
+			if (current != heldLevel)
+				await send(current).ConfigureAwait(false);
+		}
+		finally
+		{
+			SendGate.Release();
+		}
 	}
 }

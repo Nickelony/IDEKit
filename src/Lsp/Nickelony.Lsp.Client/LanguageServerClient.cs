@@ -136,8 +136,17 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 		Composition.Lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
 		Composition.TraceLevel.Value = value;
 
+		// The level is sent through the gate of the trace state, so the handshake of a session that starts meanwhile cannot send an older level after it.
 		if (IsReady)
-			await Composition.Sender.SendNotificationAsync(LspMethodNames.SetTrace, new SetTraceParams(value), cancellationToken).ConfigureAwait(false);
+		{
+			await Composition
+				.TraceLevel.SendCurrentAsync(
+					send: level => Composition.Sender.SendNotificationAsync(LspMethodNames.SetTrace, new SetTraceParams(level), cancellationToken),
+					heldLevel: null,
+					cancellationToken
+				)
+				.ConfigureAwait(false);
+		}
 	}
 
 	/// <inheritdoc/>

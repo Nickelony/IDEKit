@@ -112,20 +112,23 @@ internal sealed class HandshakeRunner
 
 		// A level that the host set after the request took its trace member was kept and sent nowhere, because the session was not ready. The
 		// session is ready now, so a later change sends itself, and the check comes after the readiness so that no change falls between the two.
-		TraceValue currentTraceLevel = _traceLevel.Value;
+		// The send goes through the gate of the trace state and reads the level inside it, so a level that the host sets and sends meanwhile is
+		// not followed by the older level this check read.
+		await _traceLevel
+			.SendCurrentAsync(
+				send: level =>
+					_protocolSender.SendNotificationCoreAsync(
+						session,
+						method: LspMethodNames.SetTrace,
+						parameters: new SetTraceParams(level),
+						disposedAccess: DisposedAccessPolicy.Enforce,
+						cancellationToken
+					),
 
-		if (currentTraceLevel != initializedTraceLevel)
-		{
-			await _protocolSender
-				.SendNotificationCoreAsync(
-					session,
-					method: LspMethodNames.SetTrace,
-					parameters: new SetTraceParams(currentTraceLevel),
-					disposedAccess: DisposedAccessPolicy.Enforce,
-					cancellationToken
-				)
-				.ConfigureAwait(false);
-		}
+				heldLevel: initializedTraceLevel,
+				cancellationToken
+			)
+			.ConfigureAwait(false);
 
 		if (!_state.CanAcceptRequestResultForSession(session))
 		{
