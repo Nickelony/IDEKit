@@ -220,9 +220,9 @@ binding surface and a sample.
 - [x] **3.10 (INTEL-50)** Code lens. Status: `44692ca91`.
 - [x] **3.11 (INTEL-51)** Call and type hierarchy. Status: `b0029010c` (the sample demonstrates call
   hierarchy; type hierarchy is covered by tests).
-- [x] **3.12 (INTEL-52, D7)** Document colors, linked editing ranges and inline values. `c87d2e04e` (document
-  colors: swatches and color presentations), `41a9177ae` (linked editing ranges), `c03b25dcd` (inline values
-  of a stopped debugger), merge fixes `d8bb8b7d0` and `3de568dce` (distinct log event ids).
+- [x] **3.12 (INTEL-52, D7)** Document colors, linked editing ranges and inline values. Status: `c87d2e04e`
+  (document colors: swatches and color presentations), `41a9177ae` (linked editing ranges), `c03b25dcd`
+  (inline values of a stopped debugger), merge fixes `d8bb8b7d0` and `3de568dce` (distinct log event ids).
 - [x] **3.13 (INTEL-31)** Inline completions. Status: `948502130`.
 - [ ] **3.14 (PROVIDER-19, PROVIDER-38, PROVIDER-58)** Diagnostics for never-opened documents; a
   document-scoped custom-request route; the declarative configuration-file rule.
