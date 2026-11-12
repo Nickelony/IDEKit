@@ -45,14 +45,25 @@ public static class RoslynTextConversion
 	/// <returns>The position in the numbering of <paramref name="lineMap"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="lineMap"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="position"/> lies outside <paramref name="source"/>, as Roslyn reports it.
+	/// The line of <paramref name="position"/> is past the last line of <paramref name="source"/>, or its character is past the end of its line.
 	/// </exception>
+	/// <remarks>
+	/// Roslyn carries a character past the end of its line over to a following line, so the conversion
+	/// checks the character itself. A character inside the line break of its line, such as between the CR and the LF of a CRLF pair,
+	/// is a position Roslyn reports, and converts.
+	/// </remarks>
 	public static TextPosition ToTextPosition(LinePosition position, SourceText source, TextLineMap lineMap)
 	{
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(lineMap);
 
-		return lineMap.GetPosition(source.Lines.GetPosition(position));
+		TextLine line = source.Lines[position.Line];
+		int offset = line.Start + position.Character;
+
+		if (offset > Math.Max(line.End, line.EndIncludingLineBreak - 1))
+			throw new ArgumentOutOfRangeException(nameof(position), position, "The character is past the end of its line.");
+
+		return lineMap.GetPosition(offset);
 	}
 
 	/// <summary>Converts a position of the host's line map into a Roslyn line position.</summary>
@@ -76,7 +87,7 @@ public static class RoslynTextConversion
 	/// <returns>The range in the numbering of <paramref name="lineMap"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="lineMap"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// An end of <paramref name="span"/> lies outside <paramref name="source"/>, as Roslyn reports it.
+	/// An end of <paramref name="span"/> lies outside <paramref name="source"/>, as <see cref="ToTextPosition"/> defines it.
 	/// </exception>
 	public static TextPositionRange ToTextPositionRange(LinePositionSpan span, SourceText source, TextLineMap lineMap) =>
 		new(ToTextPosition(span.Start, source, lineMap), ToTextPosition(span.End, source, lineMap));

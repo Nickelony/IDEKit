@@ -38,8 +38,9 @@ TextPosition position = RoslynTextConversion.ToTextPosition(new LinePosition(1, 
 - **A line position needs the text.** Roslyn also ends a line at U+0085, U+2028 and U+2029, not only at a line feed, a carriage return and
   their pair, so its line numbers differ from the editor's wherever one of them occurs. The conversion goes through the offset of the
   `SourceText` that the position was counted in.
-- **A position outside the text throws** the `ArgumentOutOfRangeException` that Roslyn reports. A position of the editor's line map is
-  clamped to the text, as `TextLineMap` does.
+- **A Roslyn position outside the text throws** an `ArgumentOutOfRangeException`, for a line past the last line and for a character past
+  the end of its line, which Roslyn itself would move to a later line. A position of the editor's line map is clamped to the text, as
+  `TextLineMap` does.
 - **A character is one UTF-16 code unit** on both sides, so no encoding conversion applies.
 
 The [Text guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TextGuide.md) owns the text model.

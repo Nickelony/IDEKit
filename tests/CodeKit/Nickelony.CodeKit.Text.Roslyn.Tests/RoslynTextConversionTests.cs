@@ -80,6 +80,39 @@ public sealed class RoslynTextConversionTests
 	}
 
 	[TestMethod]
+	[DataRow(0, 5)]
+	[DataRow(1, 50)]
+	[DataRow(0, 4)]
+	public void ACharacterPastTheEndOfItsLine_Throws(int line, int character)
+	{
+		const string text = "one\ntwo";
+
+		SourceText source = SourceText.From(text);
+		TextLineMap hostLines = TextLineMap.Build(text);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => RoslynTextConversion.ToTextPosition(new LinePosition(line, character), source, hostLines));
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			RoslynTextConversion.ToTextPositionRange(new LinePositionSpan(new LinePosition(0, 0), new LinePosition(line, character)), source, hostLines)
+		);
+	}
+
+	[TestMethod]
+	[DataRow("one\ntwo", 0, 3, 0, 3)]
+	[DataRow("one\ntwo", 1, 3, 1, 3)]
+	[DataRow("one\r\ntwo", 0, 4, 0, 3)]
+	[DataRow("one\ntwo\n", 2, 0, 2, 0)]
+	public void TheEndOfALine_ConvertsAndAPositionInsideItsBreakConverts(string text, int line, int character, int expectedLine, int expectedCharacter)
+	{
+		SourceText source = SourceText.From(text);
+		TextLineMap hostLines = TextLineMap.Build(text);
+
+		TextPosition position = RoslynTextConversion.ToTextPosition(new LinePosition(line, character), source, hostLines);
+
+		Assert.AreEqual(new TextPosition(expectedLine, expectedCharacter), position);
+	}
+
+	[TestMethod]
 	public void ANullSourceOrLineMap_Throws()
 	{
 		SourceText source = SourceText.From("one");

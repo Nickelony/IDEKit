@@ -121,7 +121,8 @@ package, so the text types keep their members.
   a malformed payload into a real edit. The members that read offsets take the `TextLineMap` of the document and clamp to it.
 - **A Roslyn span and change convert to `TextRange` and `TextIncrementalEdit` without the text.** A line position converts through the
   `SourceText` it was counted in, because Roslyn ends a line at U+0085, U+2028 and U+2029 too, so its line numbers differ from a
-  `TextLineMap` built in the standard mode wherever one of them occurs.
+  `TextLineMap` built in the standard mode wherever one of them occurs. A line position past the last line, or with a
+  character past the end of its line, throws `ArgumentOutOfRangeException`; the direction toward Roslyn clamps to the text.
 - **A character is one UTF-16 code unit in each of these models,** so no conversion changes a column.
 
 ## Diagnostic anchoring
