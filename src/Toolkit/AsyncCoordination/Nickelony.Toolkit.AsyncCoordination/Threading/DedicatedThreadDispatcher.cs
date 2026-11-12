@@ -17,7 +17,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// <see cref="Dispose"/> stops the thread after it ran the work that was queued before the call.
 /// From then on <see cref="Post"/> and <see cref="Schedule"/> drop the callback without a fault, <see cref="InvokeAsync"/> returns a canceled task
 /// and <see cref="Invoke"/> throws <see cref="OperationCanceledException"/>, as <see cref="IUiDispatcher"/> allows. A scheduled callback whose delay
-/// ends after the disposal is dropped the same way.
+/// ends after the disposal is dropped the same way, and so is the continuation of an <see langword="await"/> that completes after the disposal,
+/// so the rest of that method never runs.
 /// </para>
 /// </remarks>
 public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
@@ -49,11 +50,11 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 
 		_thread = new Thread(() =>
 		{
-			SynchronizationContext.SetSynchronizationContext(new QueueSynchronizationContext(this));
+			SynchronizationContext.SetSynchronizationContext(new QueueSynchronizationContext(this, dropsAfterDisposal: true));
 
 			try
 			{
-				created = new SynchronizationContextDispatcher(timeProvider);
+				created = new SynchronizationContextDispatcher(new QueueSynchronizationContext(this, dropsAfterDisposal: false), timeProvider);
 			}
 			catch (Exception exception)
 			{
@@ -124,14 +125,40 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 
 	private void Pump()
 	{
-		foreach (Action work in _queue.GetConsumingEnumerable())
-			work();
+		try
+		{
+			foreach (Action work in _queue.GetConsumingEnumerable())
+				work();
+		}
+		finally
+		{
+			_queue.Dispose();
+		}
 	}
 
-	// A post after CompleteAdding throws, which the dispatcher reads as a thread that is shutting down.
-	private sealed class QueueSynchronizationContext(DedicatedThreadDispatcher owner) : SynchronizationContext
+	// Adding after CompleteAdding throws InvalidOperationException, and adding after the queue is disposed throws ObjectDisposedException, which
+	// derives from it. The dispatcher reads either as a thread that is shutting down, so it posts through a context that lets the exception out.
+	// An await captures the context the thread runs under, and the runtime rethrows a fault of a continuation's post on the thread pool, which ends
+	// the process, so that context drops the continuation instead.
+	private sealed class QueueSynchronizationContext(DedicatedThreadDispatcher owner, bool dropsAfterDisposal) : SynchronizationContext
 	{
-		public override void Post(SendOrPostCallback d, object? state) => owner._queue.Add(() => d(state));
+		public override void Post(SendOrPostCallback d, object? state)
+		{
+			if (!dropsAfterDisposal)
+			{
+				owner._queue.Add(() => d(state));
+				return;
+			}
+
+			try
+			{
+				owner._queue.Add(() => d(state));
+			}
+			catch (InvalidOperationException)
+			{
+				// The thread is stopping, so the continuation has no thread to resume on.
+			}
+		}
 
 		public override void Send(SendOrPostCallback d, object? state)
 		{
@@ -144,25 +171,21 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 			using var done = new ManualResetEventSlim();
 			Exception? failure = null;
 
-			Post(
-				_ =>
+			owner._queue.Add(() =>
+			{
+				try
 				{
-					try
-					{
-						d(state);
-					}
-					catch (Exception exception)
-					{
-						failure = exception;
-					}
-					finally
-					{
-						done.Set();
-					}
-				},
-
-				state: null
-			);
+					d(state);
+				}
+				catch (Exception exception)
+				{
+					failure = exception;
+				}
+				finally
+				{
+					done.Set();
+				}
+			});
 
 			done.Wait();
 

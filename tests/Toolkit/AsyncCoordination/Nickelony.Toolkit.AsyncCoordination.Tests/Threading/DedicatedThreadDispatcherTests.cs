@@ -208,6 +208,50 @@ public sealed class DedicatedThreadDispatcherTests
 	}
 
 	[TestMethod]
+	public async Task Dispose_AnAwaitThatCompletesAfterIt_DropsTheContinuationWithoutAFault()
+	{
+		var dispatcher = new DedicatedThreadDispatcher();
+		var gate = new TaskCompletionSource();
+		var captured = new TaskCompletionSource<SynchronizationContext?>();
+		var continued = new TaskCompletionSource();
+
+		dispatcher.Post(async () =>
+		{
+			captured.SetResult(SynchronizationContext.Current);
+			await gate.Task;
+			continued.SetResult();
+		});
+
+		SynchronizationContext? context = await captured.Task.WaitAsync(s_timeout);
+
+		Assert.IsNotNull(context);
+
+		dispatcher.Dispose();
+
+		// The post of an await continuation that runs after the disposal must not throw: the runtime rethrows it on the thread pool, which ends the process.
+		context.Post(_ => continued.TrySetResult(), state: null);
+
+		gate.SetResult();
+
+		await Task.Delay(200);
+
+		Assert.IsFalse(continued.Task.IsCompleted);
+	}
+
+	[TestMethod]
+	public void Dispose_ASendToTheCapturedContext_ThrowsInsteadOfWaiting()
+	{
+		var dispatcher = new DedicatedThreadDispatcher();
+		SynchronizationContext? context = dispatcher.Invoke(() => SynchronizationContext.Current);
+
+		Assert.IsNotNull(context);
+
+		dispatcher.Dispose();
+
+		Assert.Throws<InvalidOperationException>(() => context.Send(_ => { }, state: null));
+	}
+
+	[TestMethod]
 	public void Constructor_EmptyThreadName_Throws() =>
 		Assert.ThrowsExactly<ArgumentException>(() => new DedicatedThreadDispatcher(threadName: string.Empty));
 
