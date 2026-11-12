@@ -696,9 +696,10 @@ The tracker records each change of the document in an engine-free `ChangeTracker
 - **A document the editor swaps resets the tracker**, so every earlier version is refused.
 
 A mapped edit replaces the same text, but its surroundings changed, so an answer that depends on them, such as a
-rename, keeps the refusal. The service therefore maps only where a host opts in, and it checks that each moved edit
-still replaces the text it replaced in the request, so a tracker that missed a change cannot corrupt the document. A
-long-lived tracker grows with every change until `ChangeTracker.Discard` forgets the versions no request can still ask for.
+rename, keeps the refusal. The service therefore maps only where a host opts in, and it refuses a moved edit whose
+replaced text differs from the text it replaced in the request. The check compares text only, and formatting edits mostly
+replace whitespace that recurs everywhere, so a tracker that missed a change can still move an edit onto other whitespace.
+A long-lived tracker grows with every change until `ChangeTracker.Discard` forgets the versions no request can still ask for.
 
 ## Refreshing an open window
 
