@@ -26,10 +26,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors;
 /// </remarks>
 public sealed partial class DocumentColorController : IDisposable
 {
-	[LoggerMessage(EventId = 1140, EventName = "DocumentColorRequestFailed", Level = LogLevel.Warning, Message = "The document color request failed.")]
+	[LoggerMessage(EventId = 1152, EventName = "DocumentColorRequestFailed", Level = LogLevel.Warning, Message = "The document color request failed.")]
 	private static partial void LogRequestFailed(ILogger logger, Exception? exception);
 
-	[LoggerMessage(EventId = 1141, EventName = "DocumentColorHostCallbackFailed", Level = LogLevel.Warning, Message = "A document color host callback failed.")]
+	[LoggerMessage(EventId = 1153, EventName = "DocumentColorHostCallbackFailed", Level = LogLevel.Warning, Message = "A document color host callback failed.")]
 	private static partial void LogHostCallbackFailed(ILogger logger, Exception? exception);
 
 	private readonly DocumentUri _documentUri;

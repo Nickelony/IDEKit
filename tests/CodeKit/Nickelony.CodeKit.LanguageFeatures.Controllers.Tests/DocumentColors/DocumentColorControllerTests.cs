@@ -145,7 +145,7 @@ public sealed class DocumentColorControllerTests
 		host.Provider.Failure = new InvalidOperationException("The server failed.");
 		controller.HandleTextChanged();
 		host.Dispatcher.Advance(s_settleDelay);
-		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1140));
+		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1152));
 
 		Assert.HasCount(1, host.Shown);
 	}
@@ -158,7 +158,7 @@ public sealed class DocumentColorControllerTests
 
 		using DocumentColorController controller = host.Create();
 
-		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1141));
+		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1153));
 	}
 
 	[TestMethod]
@@ -393,7 +393,7 @@ public sealed class DocumentColorControllerTests
 			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
 
 			Assert.IsFalse(controller.TryApplyPresentation(presentations[0]));
-			Assert.IsTrue(host.Logger.Entries.Any(entry => entry.EventId.Id == 1141));
+			Assert.IsTrue(host.Logger.Entries.Any(entry => entry.EventId.Id == 1153));
 		}
 	}
 

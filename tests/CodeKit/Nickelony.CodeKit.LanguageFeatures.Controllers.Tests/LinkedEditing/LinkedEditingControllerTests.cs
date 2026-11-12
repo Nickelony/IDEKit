@@ -317,7 +317,7 @@ public sealed class LinkedEditingControllerTests
 
 		using LinkedEditingController controller = host.Create();
 
-		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1150));
+		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1154));
 
 		Assert.IsEmpty(controller.LinkedRanges);
 	}
@@ -334,7 +334,7 @@ public sealed class LinkedEditingControllerTests
 			host.Type(controller, offset: 4, removed: 0, inserted: "x");
 
 			Assert.IsEmpty(controller.LinkedRanges);
-			Assert.IsTrue(host.Logger.Entries.Any(entry => entry.EventId.Id == 1151));
+			Assert.IsTrue(host.Logger.Entries.Any(entry => entry.EventId.Id == 1155));
 		}
 	}
 

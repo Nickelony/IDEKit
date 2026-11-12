@@ -30,10 +30,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing;
 /// </remarks>
 public sealed partial class LinkedEditingController : IDisposable
 {
-	[LoggerMessage(EventId = 1150, EventName = "LinkedEditingRequestFailed", Level = LogLevel.Warning, Message = "The linked editing request failed.")]
+	[LoggerMessage(EventId = 1154, EventName = "LinkedEditingRequestFailed", Level = LogLevel.Warning, Message = "The linked editing request failed.")]
 	private static partial void LogRequestFailed(ILogger logger, Exception? exception);
 
-	[LoggerMessage(EventId = 1151, EventName = "LinkedEditingHostCallbackFailed", Level = LogLevel.Warning, Message = "A linked editing host callback failed.")]
+	[LoggerMessage(EventId = 1155, EventName = "LinkedEditingHostCallbackFailed", Level = LogLevel.Warning, Message = "A linked editing host callback failed.")]
 	private static partial void LogHostCallbackFailed(ILogger logger, Exception? exception);
 
 	private static readonly TimeSpan s_patternTimeout = TimeSpan.FromMilliseconds(100.0);
