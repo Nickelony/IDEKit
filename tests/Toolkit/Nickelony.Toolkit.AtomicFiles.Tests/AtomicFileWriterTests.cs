@@ -718,6 +718,68 @@ public sealed class AtomicFileWriterTests
 	}
 
 	[TestMethod]
+	public async Task WriteAsync_WhenTheMoveFindsTheDestinationOccupied_RemovesTheStagedFileEvenWhenTheProbeSeesTheNameFree()
+	{
+		using var temp = new TemporaryDirectory();
+		string destination = await CreateFileAsync(temp, "another writer's complete content");
+
+		int destinationProbes = 0;
+
+		// The first probe picks the replace. The later probes land while another writer's replace holds the name absent for a moment, as the
+		// concurrent saves of one sidecar produce, so only the error of the move says that the destination is occupied.
+		var writer = new AtomicFileWriter(
+			new AtomicFilePrimitives
+			{
+				FileExists = path => path == destination ? ++destinationProbes == 1 : File.Exists(path),
+				ReplaceFile = (_, _) => throw new IOException("The replacement could not be moved.", UnableToMoveReplacement),
+			}
+		);
+
+		AtomicWriteResult result = await writer.WriteAsync(destination, "replacement"u8.ToArray(), cancellationToken: Token);
+
+		Assert.AreEqual(AtomicWriteOutcome.PublishStateUnknown, result.Outcome);
+		Assert.IsNull(result.StagedFilePath);
+		Assert.AreEqual("another writer's complete content", await File.ReadAllTextAsync(destination, Token));
+		Assert.IsEmpty(StagedFiles(temp));
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_WhenTheMoveIsRefusedWhileTheDestinationStaysFree_RetriesAndMovesTheContentIntoPlace()
+	{
+		using var temp = new TemporaryDirectory();
+		string destination = await CreateFileAsync(temp, "original");
+
+		int moves = 0;
+
+		// A name that a delete holds pending answers access denied until the last handle closes, and a probe reports it absent.
+		var writer = new AtomicFileWriter(
+			new AtomicFilePrimitives
+			{
+				ReplaceFile = (_, target) =>
+				{
+					File.Delete(target);
+					throw new IOException("The replacement could not be moved.", UnableToMoveReplacement);
+				},
+
+				MoveFile = (staged, target) =>
+				{
+					if (++moves < 3)
+						throw new UnauthorizedAccessException("The name is pending deletion.");
+
+					AtomicFilePrimitives.Default.MoveFile(staged, target);
+				},
+			}
+		);
+
+		AtomicWriteResult result = await writer.WriteAsync(destination, "replacement"u8.ToArray(), cancellationToken: Token);
+
+		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
+		Assert.AreEqual(3, moves);
+		Assert.AreEqual("replacement", await File.ReadAllTextAsync(destination, Token));
+		Assert.IsEmpty(StagedFiles(temp));
+	}
+
+	[TestMethod]
 	public async Task WriteAsync_InCreateNewMode_FailsWhenAFileExistsAndLeavesItIntact()
 	{
 		using var temp = new TemporaryDirectory();

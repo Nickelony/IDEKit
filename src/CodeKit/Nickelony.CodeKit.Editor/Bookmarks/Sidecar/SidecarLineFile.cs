@@ -63,11 +63,23 @@ internal static class SidecarLineFile
 	/// Replaces the sidecar through an atomic write, so a failed write leaves the previous contents whole; any outcome other than a completed write
 	/// is a failed save.
 	/// </summary>
+	/// <remarks>
+	/// A staged file that the writer kept holds the only copy of lines that stay in memory and that the next save writes again, so it is deleted
+	/// and does not stay in the folder of the document.
+	/// </remarks>
 	private static bool TryReplaceSidecar(string sidecarPath, IReadOnlyList<int> orderedLines, ISidecarFileSystem fileSystem)
 	{
 		try
 		{
-			return fileSystem.WriteAllText(sidecarPath, SidecarLineSerializer.Serialize(orderedLines)).Outcome is AtomicWriteOutcome.Written;
+			AtomicWriteResult result = fileSystem.WriteAllText(sidecarPath, SidecarLineSerializer.Serialize(orderedLines));
+
+			if (result.Outcome is AtomicWriteOutcome.Written)
+				return true;
+
+			if (result.StagedFilePath is { } stagedPath)
+				fileSystem.Delete(stagedPath);
+
+			return false;
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{

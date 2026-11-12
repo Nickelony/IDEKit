@@ -131,16 +131,19 @@ The publish of an existing file is `File.Replace` without a backup. On Windows i
 `ERROR_UNABLE_TO_MOVE_REPLACEMENT_2` after it renamed the replaced file aside. Either way the new content survives
 only in the staged file and the destination path is free. The writer does not remove a renamed-aside file.
 
-The writer then moves the staged file onto the destination, retrying a sharing violation and ignoring the
-caller's token, because a cancellation here would leave the destination missing.
+The writer then moves the staged file onto the destination, ignoring the caller's token, because a cancellation
+here would leave the destination missing. It runs the move again a bounded number of times while the destination
+stays free, so a sharing violation, or an access denied from a name that a delete holds pending, clears first.
 
 - **The move succeeds**, and the result is `Written`.
-- **The move fails and the destination is still free.** The result is `PublishStateUnknown`, its `Exception` is an
-  `AggregateException` of the replace error and the move error, and its `StagedFilePath` names the staged file,
-  which the writer keeps because it is the only copy of the new content. The caller moves that file into place or
-  reads its content.
-- **The move fails because another writer took the destination meanwhile.** The result is `PublishStateUnknown`
-  with no `StagedFilePath`, the destination holds that writer's complete file, and the staged file is removed.
+- **The move finds the destination occupied.** Its error, `ERROR_ALREADY_EXISTS`, proves that another writer
+  published a complete file meanwhile, and no probe of the name is needed, because a probe can land while a replace of
+  that writer holds the name absent for a moment. The result is `PublishStateUnknown` with no `StagedFilePath`, the
+  destination holds that writer's file, and the staged file is removed.
+- **The move keeps failing and the destination is still free.** The result is `PublishStateUnknown`, its
+  `Exception` is an `AggregateException` of the replace error and the move error, and its `StagedFilePath` names the
+  staged file, which the writer keeps because it is the only copy of the new content. The caller moves that file
+  into place or reads its content, or deletes it when it can write the content again.
 
 ## The replacement is a new file
 

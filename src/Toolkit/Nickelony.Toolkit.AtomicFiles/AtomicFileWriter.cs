@@ -307,37 +307,60 @@ public sealed class AtomicFileWriter
 	}
 
 	// Moves the staged file that a failed File.Replace left behind onto the free destination, so the new content is not deleted with the
-	// staged file. The move does not observe the caller's token, because a cancellation here would leave the destination missing. When the
-	// move fails and the destination is still free, the staged file is kept and its path is reported in the result. A destination that another
-	// writer occupied meanwhile holds a complete file, so the staged file goes with the rest of the cleanup.
+	// staged file. The move does not observe the caller's token, because a cancellation here would leave the destination missing. A move that
+	// finds the destination occupied proves that another writer published a complete file, so the staged file goes with the rest of the
+	// cleanup. Any other failure is retried while the destination stays absent, because a probe cannot tell a free name from one that a
+	// replace of another writer holds absent for a moment, and the staged file is kept and reported only when the name is still free after
+	// the retries.
 	private async Task<(AtomicWriteResult Result, bool KeepsStagedFile)> PublishUnmovedReplacementAsync(
 		string stagedPath,
 		string destinationPath,
 		IOException replaceException
 	)
 	{
+		Exception moveException;
+
 		try
 		{
 			await SharingViolationRetry
-				.RunAsync(() => _primitives.MoveFile(stagedPath, destinationPath), CancellationToken.None)
+				.RunAsync(
+					() => _primitives.MoveFile(stagedPath, destinationPath),
+					isTransient: exception => IsFailureOfAFreeDestination(exception, destinationPath),
+					CancellationToken.None
+				)
 				.ConfigureAwait(false);
 
 			return (new AtomicWriteResult(AtomicWriteOutcome.Written), false);
 		}
-		catch (Exception moveException) when (moveException is IOException or UnauthorizedAccessException)
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			bool destinationStillFree = !_primitives.FileExists(destinationPath);
-
-			return (
-				new AtomicWriteResult(
-					AtomicWriteOutcome.PublishStateUnknown,
-					new AggregateException(replaceException, moveException),
-					StagedFilePath: destinationStillFree ? stagedPath : null
-				),
-
-				destinationStillFree
-			);
+			moveException = exception;
 		}
+
+		bool destinationTaken = moveException is IOException io && IsAlreadyExists(io) || _primitives.FileExists(destinationPath);
+
+		return (
+			new AtomicWriteResult(
+				AtomicWriteOutcome.PublishStateUnknown,
+				new AggregateException(replaceException, moveException),
+				StagedFilePath: destinationTaken ? null : stagedPath
+			),
+
+			!destinationTaken
+		);
+	}
+
+	// A failure of the move that another attempt can cure while nothing occupies the destination: a lock, a name that a delete holds pending
+	// and that answers access denied, or a refusal of the moment. A missing staged file or directory, and an occupied destination, cannot be cured.
+	private bool IsFailureOfAFreeDestination(Exception exception, string destinationPath)
+	{
+		if (exception is FileNotFoundException or DirectoryNotFoundException)
+			return false;
+
+		if (exception is IOException io)
+			return !IsAlreadyExists(io) && !_primitives.FileExists(destinationPath);
+
+		return exception is UnauthorizedAccessException && !_primitives.FileExists(destinationPath);
 	}
 
 	// Removes the staged file, retrying a sharing or lock violation such as a scanner's brief hold. The cleanup does not observe the caller's

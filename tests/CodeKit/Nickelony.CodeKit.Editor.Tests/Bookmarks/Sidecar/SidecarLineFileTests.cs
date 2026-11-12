@@ -384,6 +384,26 @@ public sealed class SidecarLineFileTests
 	}
 
 	[TestMethod]
+	public void Save_WhenTheWriterKeepsAStagedFile_DeletesItAndReturnsFalse()
+	{
+		string filePath = CreateTempPath(out string directory);
+		string stagedPath = Path.Combine(directory, ".kept.tmp");
+
+		File.WriteAllText(stagedPath, "2\n");
+
+		var fileSystem = new ThrowingSidecarFileSystem
+		{
+			WriteOutcome = AtomicWriteOutcome.PublishStateUnknown,
+			WriteStagedFilePath = stagedPath,
+		};
+
+		bool saved = SidecarLineFile.SaveWithFileSystem(filePath, lineNumbers: [2], SidecarExtension, fileSystem);
+
+		Assert.IsFalse(saved);
+		Assert.IsFalse(File.Exists(stagedPath), "The staged file would stay hidden in the folder of the document.");
+	}
+
+	[TestMethod]
 	public void Save_OverAnExistingSidecar_ReplacesItWithoutLeavingATemporaryFile()
 	{
 		string filePath = CreateTempPath(out string directory);

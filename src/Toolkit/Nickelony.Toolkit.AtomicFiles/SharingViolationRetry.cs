@@ -59,6 +59,25 @@ public static class SharingViolationRetry
 	{
 		ArgumentNullException.ThrowIfNull(operation);
 
+		return await RunAsync(operation, precondition, isTransient: static exception => exception is IOException io && IsSharingViolation(io), cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>Runs the operation again after each delay while the predicate calls its failure transient.</summary>
+	/// <param name="operation">The file operation.</param>
+	/// <param name="isTransient">Tells whether a failure of the operation warrants another attempt.</param>
+	/// <param name="cancellationToken">A token that can cancel the wait before a further attempt.</param>
+	internal static Task RunAsync(Action operation, Func<Exception, bool> isTransient, CancellationToken cancellationToken) =>
+		RunAsync<object>(operation, precondition: null, isTransient, cancellationToken);
+
+	private static async Task<TRejection?> RunAsync<TRejection>(
+		Action operation,
+		Func<CancellationToken, Task<TRejection?>>? precondition,
+		Func<Exception, bool> isTransient,
+		CancellationToken cancellationToken
+	)
+		where TRejection : class
+	{
 		for (int attempt = 0; ; attempt++)
 		{
 			try
@@ -66,9 +85,9 @@ public static class SharingViolationRetry
 				operation();
 				return null;
 			}
-			catch (IOException exception) when (attempt < s_delays.Length && IsSharingViolation(exception))
+			catch (Exception exception) when (attempt < s_delays.Length && isTransient(exception))
 			{
-				// The failure left both paths under their own names, so the delay below precedes another attempt.
+				// The failure is transient, so the delay below precedes another attempt.
 			}
 
 			await Task.Delay(s_delays[attempt], cancellationToken).ConfigureAwait(false);

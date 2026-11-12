@@ -19,6 +19,9 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 	/// <summary>The message of the <see cref="IOException"/> that the reported write outcome carries.</summary>
 	internal string WriteFailureMessage { get; set; } = "The write failed.";
 
+	/// <summary>The staged file that the reported write outcome names, as a writer that kept it would; <see langword="null"/> names none.</summary>
+	internal string? WriteStagedFilePath { get; set; }
+
 	/// <summary>
 	/// The message of the <see cref="IOException"/> that <see cref="ReadAllLines"/> throws instead of reading the file;
 	/// <see langword="null"/> reads normally.
@@ -37,7 +40,7 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 		Operations.Add(nameof(WriteAllText));
 
 		return WriteOutcome is { } outcome
-			? new AtomicWriteResult(outcome, new IOException(WriteFailureMessage))
+			? new AtomicWriteResult(outcome, new IOException(WriteFailureMessage), WriteStagedFilePath)
 			: _inner.WriteAllText(path, contents);
 	}
 
