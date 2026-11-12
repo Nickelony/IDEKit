@@ -8,7 +8,8 @@ namespace Nickelony.Toolkit.TreeList.Avalonia;
 /// Exposes a row of the list as a tree item with its name, selection and expand state, and the actions to select, expand and collapse it.
 /// </summary>
 /// <remarks>
-/// Avalonia has no automation property for the level of a tree item, so the peer states the level in the item status.
+/// Neither toolkit has a UI Automation property for the level of a tree item, so the rows nest the way the tree does: the peer of a row is a child
+/// of the peer of the nearest row above it with a smaller depth, and a screen reader derives the level from that nesting.
 /// </remarks>
 internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner) : ControlAutomationPeer(owner), ISelectionItemProvider, IExpandCollapseProvider
 {
@@ -91,8 +92,6 @@ internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner) : Cont
 
 	protected override string? GetAutomationIdCore() => Item?.Key?.ToString() ?? string.Empty;
 
-	protected override string? GetItemStatusCore() => Item is { } row ? $"Level {row.Depth + 1}" : null;
-
 	protected override bool IsKeyboardFocusableCore() => false;
 
 	protected override bool HasKeyboardFocusCore() => false;
@@ -102,8 +101,15 @@ internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner) : Cont
 
 	protected override bool IsContentElementCore() => Element.Row is not null;
 
-	// The pieces of a row are drawn text, which the name of the item already says.
-	protected override IReadOnlyList<AutomationPeer> GetOrCreateChildrenCore() => [];
+	// The pieces of a row are drawn text, which the name of the item already says. The rows that nest under this one are its children.
+	protected override IReadOnlyList<AutomationPeer> GetOrCreateChildrenCore() => [.. Element.Placement.Rows.Select(CreatePeerForElement)];
+
+	// The parent is read from the nesting each time, because Avalonia connects a peer to the parent that last listed it.
+	protected override AutomationPeer? GetParentCore() =>
+		Element.Placement.Parent is { } parent ? CreatePeerForElement(parent) : CreatePeerForElement(Element.View);
+
+	/// <summary>Tells assistive technology that the rows under this row changed.</summary>
+	internal void RefreshChildren() => InvalidateChildren();
 
 	private static ExpandCollapseState GetExpandCollapseState(TreeListRow? row)
 	{

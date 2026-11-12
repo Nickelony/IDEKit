@@ -758,17 +758,16 @@ keep no reference to `CodeKit`.
 
 Done when the sample's participant is replaced by the package and its tests pass unchanged.
 
-### TREELIST-10 - Let a screen reader announce the level and the focus of a row itself
-**P4 · feature**
+### TREELIST-10 - Let a screen reader announce the focused row of the Avalonia list
+**P4 · platform**
 
-The peers of the rows state the level of a row in its item status (`Level 2`), because neither WPF nor Avalonia has a UI Automation
-property for the level of a tree item, and a screen reader derives that level from the nesting of the peers. Nest the peer of each row
-on screen under the peer of the nearest row above it with a smaller depth, and keep a row whose parent has scrolled out under the list.
-The Avalonia list also keeps the focus on itself, so a screen reader hears of a row through its selection only; offer the focused row as
-the focused element, if Avalonia gives a peer a way to do it.
+The Avalonia list keeps the input focus on itself, so UI Automation names the list as the focused element and a screen reader hears of a
+row through its selection only. Avalonia 12 names as the focused element the peer of the control that holds the input focus
+(`WindowBaseAutomationPeer.GetFocus`), forwards no change of `HasKeyboardFocus` to UI Automation, and gives a peer no member that raises
+a focus change, so no peer can offer the focused row. Moving the input focus onto the element of the focused row would, at the cost of a
+focus model in which those elements are reused as the list scrolls. Decide that model, or wait for a focus hook in Avalonia.
 
-Done when Narrator announces the level of the selected row in both toolkits, and moving the focus with the arrow keys in the Avalonia
-sample announces the row.
+Done when moving the focus with the arrow keys in the Avalonia sample raises a UI Automation focus change that names the row.
 
 ### TREELIST-11 - Compact folders for any tree
 **P4 · design**

@@ -5,8 +5,12 @@ using System.Windows.Automation.Provider;
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
 /// <summary>
-/// Exposes a row of the list as a tree item with its name, level, selection and expand state, and the actions to select, expand and collapse it.
+/// Exposes a row of the list as a tree item with its name, selection and expand state, and the actions to select, expand and collapse it.
 /// </summary>
+/// <remarks>
+/// Neither toolkit has a UI Automation property for the level of a tree item, so the rows nest the way the tree does: the peer of a row is a child
+/// of the peer of the nearest row above it with a smaller depth, and a screen reader derives the level from that nesting.
+/// </remarks>
 internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner) : FrameworkElementAutomationPeer(owner), ISelectionItemProvider, IExpandCollapseProvider
 {
 	private TreeListRowElement Element => owner;
@@ -96,8 +100,6 @@ internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner) : Fram
 
 	protected override string GetAutomationIdCore() => Item?.Key?.ToString() ?? string.Empty;
 
-	protected override string GetItemStatusCore() => Item is { } row ? $"Level {row.Depth + 1}" : string.Empty;
-
 	protected override bool IsKeyboardFocusableCore() => Item is not null;
 
 	protected override bool HasKeyboardFocusCore() => Item is { IsFocused: true } && Element.View.IsKeyboardFocusWithin;
@@ -107,8 +109,23 @@ internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner) : Fram
 
 	protected override bool IsContentElementCore() => Element.Row is not null;
 
-	// The pieces of a row are drawn text, which the name of the item already says.
-	protected override List<AutomationPeer>? GetChildrenCore() => null;
+	// The pieces of a row are drawn text, which the name of the item already says. The rows that nest under this one are its children, so
+	// a client derives the level of a row from the number of tree items above it.
+	protected override List<AutomationPeer>? GetChildrenCore()
+	{
+		if (Element.Placement.Rows.Count == 0)
+			return null;
+
+		List<AutomationPeer> children = [];
+
+		foreach (TreeListRowElement nested in Element.Placement.Rows)
+		{
+			if (CreatePeerForElement(nested) is { } peer)
+				children.Add(peer);
+		}
+
+		return children;
+	}
 
 	private static ExpandCollapseState GetExpandCollapseState(TreeListRow? row)
 	{

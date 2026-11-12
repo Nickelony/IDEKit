@@ -35,7 +35,7 @@ var view = new TreeListView(controller, coordinator)
 - **Rows are drawn by the view, with text.** An icon is a string that `IconGlyphs` returns for the icon key of a row, such as an emoji or a glyph of an icon font; a host that wants images draws its own rows.
 - **A drag out and a drop in go through the coordinator.** Trees that share one `TreeListDragHub` exchange items across windows and item types, and a tree with its own hub stays apart. The view hands the operating system exactly one effect.
 - **Cut, copy and paste go through `TreeListFileClipboard`.** The view turns Control+X, C and V into clipboard keys of the controller, and the clipboard reads and fills the files of the system clipboard, with the cut flag of a Windows file manager.
-- **The list is a tree to assistive technology.** Its rows on screen are tree items with a name, a selection and an expand state, and the item status says the level, because WPF has no automation property for it.
+- **The list is a tree to assistive technology.** Its rows on screen are tree items with a name, a selection and an expand state, and the peer of a row nests under the peer of the nearest row above it with a smaller depth, because WPF has no automation property for the level and a screen reader derives it from the nesting.
 - **The preview follows the pointer on Windows.** Elsewhere the drop indicator and its text carry the feedback.
 - **Create and use the view on the UI thread.** Disposing it detaches it from the controller and the coordinator and does not dispose them.
 

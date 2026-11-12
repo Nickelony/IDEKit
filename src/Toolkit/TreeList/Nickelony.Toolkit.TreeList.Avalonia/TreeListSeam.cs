@@ -53,11 +53,20 @@ internal static class TreeListSeam
 
 	internal static void SetAccessibleName(Element element, string name) => AutomationProperties.SetName(element, name);
 
-	// A client of the automation tree keeps the children of the list it read, which the rows that appear or vanish make stale.
+	// A client of the automation tree keeps the children of the list and of the rows it read, which the rows that appear, vanish or change
+	// their place in the nesting make stale.
 	internal static void InvalidateAutomationChildren(Element element)
 	{
-		if (ControlAutomationPeer.FromElement(element) is TreeListViewAutomationPeer peer)
-			peer.RefreshChildren();
+		switch (ControlAutomationPeer.FromElement(element))
+		{
+			case TreeListViewAutomationPeer list:
+				list.RefreshChildren();
+				break;
+
+			case TreeListRowAutomationPeer row:
+				row.RefreshChildren();
+				break;
+		}
 	}
 
 	internal static void FocusElement(Element element) => _ = element.Focus();

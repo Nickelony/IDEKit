@@ -219,9 +219,12 @@ shared source, so both answer the same way. The view is a `Border` that a host p
 - **Assistive technology reads the list as a tree.** The rows on screen are tree items with their name, selection and
   expand state, and with the actions to select, expand and collapse them; the list offers the selection pattern, and
   a row that is no item or that the list does not show is no part of what a client reads. Neither toolkit has a UI
-  Automation property for the level of a tree item, so the item status of a row says `Level 2`. The WPF list tells
-  assistive technology that the focused row has the focus while the list has it, and Avalonia, which keeps the focus
-  on the list, announces the change of selection of a row.
+  Automation property for the level of a tree item, so the peers nest as the rows do: the peer of a row is a child of
+  the peer of the nearest row on screen above it with a smaller depth, and a screen reader derives the level from
+  that nesting. A row whose parent has scrolled out of view stays directly under the list. The WPF list tells
+  assistive technology that the focused row has the focus while the list has it. Avalonia names the control that holds
+  the input focus as the focused element and lets no peer take that place, so its list keeps the focus and announces
+  the change of selection of a row.
 - **The filter box sits in the top right corner.** Control+F (Command+F on macOS in Avalonia) opens it, typing
   filters the rows, Enter hands the focus back to the list, and Escape closes it. The arrow and page keys still move
   through the rows it keeps.

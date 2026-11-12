@@ -18,12 +18,29 @@ public sealed class TreeListAutomationTests
 		];
 	}
 
-	// The peer of the list hears of new rows on the dispatcher, so the children it kept are refreshed once the dispatcher ran.
+	// The peer of the list hears of new rows on the dispatcher, so the children it kept are refreshed once the dispatcher ran. The rows come
+	// in the order of the list, a row before the rows that nest under it.
 	private static TreeListRowAutomationPeer[] RowPeers(ViewTestHost host)
 	{
 		DispatcherTestHelpers.PumpUntilIdle();
-		return [.. UIElementAutomationPeer.CreatePeerForElement(host.View).GetChildren().OfType<TreeListRowAutomationPeer>()];
+
+		List<TreeListRowAutomationPeer> rows = [];
+
+		void Collect(AutomationPeer parent)
+		{
+			foreach (TreeListRowAutomationPeer row in (parent.GetChildren() ?? []).OfType<TreeListRowAutomationPeer>())
+			{
+				rows.Add(row);
+				Collect(row);
+			}
+		}
+
+		Collect(UIElementAutomationPeer.CreatePeerForElement(host.View));
+		return [.. rows];
 	}
+
+	private static string[] ChildNames(AutomationPeer peer) =>
+		[.. (peer.GetChildren() ?? []).OfType<TreeListRowAutomationPeer>().Select(child => child.GetName())];
 
 	[TestMethod]
 	public void TheList_IsATreeThatNamesItself_AndOffersTheSelectionPattern()
@@ -39,7 +56,7 @@ public sealed class TreeListAutomationTests
 	}
 
 	[TestMethod]
-	public void EachRowOnScreen_IsATreeItemWithItsNameLevelAndExpandState()
+	public void EachRowOnScreen_IsATreeItemWithItsNameAndExpandState_AndStatesNoLevel()
 	{
 		using ViewTestHost host = new(Tree());
 
@@ -49,7 +66,7 @@ public sealed class TreeListAutomationTests
 		TreeListRowAutomationPeer[] rows = RowPeers(host);
 
 		CollectionAssert.AreEqual(new[] { "src", "a.cs", "b.cs", "docs", "license" }, rows.Select(row => row.GetName()).ToArray());
-		CollectionAssert.AreEqual(new[] { "Level 1", "Level 2", "Level 2", "Level 1", "Level 1" }, rows.Select(row => row.GetItemStatus()).ToArray());
+		Assert.IsTrue(rows.All(row => row.GetItemStatus().Length == 0), "The level is the nesting of the peers, not a text.");
 
 		Assert.IsTrue(rows.All(row => row.GetAutomationControlType() == AutomationControlType.TreeItem));
 
@@ -57,6 +74,73 @@ public sealed class TreeListAutomationTests
 			new[] { ExpandCollapseState.Expanded, ExpandCollapseState.LeafNode, ExpandCollapseState.LeafNode, ExpandCollapseState.Collapsed, ExpandCollapseState.LeafNode },
 			rows.Select(row => ((IExpandCollapseProvider)row).ExpandCollapseState).ToArray()
 		);
+	}
+
+	[TestMethod]
+	public void ARow_NestsUnderTheNearestRowAboveItWithASmallerDepth()
+	{
+		using ViewTestHost host = new(Tree(), height: 220.0);
+
+		host.Controller.ToggleRow(0);
+		host.Controller.ToggleRow(3);
+
+		host.View.Refresh();
+
+		AutomationPeer list = UIElementAutomationPeer.CreatePeerForElement(host.View);
+		TreeListRowAutomationPeer[] rows = RowPeers(host);
+
+		CollectionAssert.AreEqual(new[] { "src", "docs", "license" }, ChildNames(list));
+		CollectionAssert.AreEqual(new[] { "a.cs", "b.cs" }, ChildNames(rows[0]));
+		CollectionAssert.AreEqual(new[] { "readme" }, ChildNames(rows[3]));
+
+		Assert.IsEmpty(rows[1].GetChildren() ?? []);
+
+		Assert.AreSame(rows[0], rows[1].GetParent());
+		Assert.AreSame(rows[0], rows[2].GetParent());
+		Assert.AreSame(rows[3], rows[4].GetParent());
+		Assert.AreSame(list, rows[0].GetParent());
+	}
+
+	[TestMethod]
+	public void ARowWhoseParentScrolledOutOfView_StaysUnderTheList()
+	{
+		FakeViewNode[] folders = [new("src", [.. Enumerable.Range(0, 12).Select(index => new FakeViewNode($"file{index}"))])];
+
+		using ViewTestHost host = new(folders);
+
+		host.Controller.ToggleRow(0);
+		host.View.HandleWheel(2);
+		host.View.Refresh();
+
+		AutomationPeer list = UIElementAutomationPeer.CreatePeerForElement(host.View);
+
+		Assert.AreEqual(6, host.View.FirstVisibleRow);
+		Assert.AreEqual("file5", ChildNames(list)[0]);
+		Assert.IsFalse(ChildNames(list).Contains("src"));
+		Assert.IsTrue(RowPeers(host).All(row => ReferenceEquals(row.GetParent(), list)));
+	}
+
+	[TestMethod]
+	public void ScrollingTheParentIntoView_NestsTheRowsUnderItAgain()
+	{
+		FakeViewNode[] folders = [new("src", [.. Enumerable.Range(0, 12).Select(index => new FakeViewNode($"file{index}"))])];
+
+		using ViewTestHost host = new(folders);
+
+		host.Controller.ToggleRow(0);
+		host.View.HandleWheel(2);
+		host.View.Refresh();
+
+		AutomationPeer list = UIElementAutomationPeer.CreatePeerForElement(host.View);
+
+		Assert.IsFalse(ChildNames(list).Contains("src"));
+
+		host.View.HandleWheel(-2);
+		host.View.Refresh();
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		CollectionAssert.AreEqual(new[] { "src" }, ChildNames(list));
+		Assert.IsTrue(ChildNames(RowPeers(host)[0]).Contains("file0"));
 	}
 
 	[TestMethod]

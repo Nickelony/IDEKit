@@ -76,6 +76,8 @@ public sealed class TreeListView : Border, IDisposable
 	private int _lastFocusIndex = -1;
 	private int _lastBoundRowCount = -1;
 
+	private List<TreeListRowElement> _topLevelRows = [];
+
 	private int _pressedRow = -1;
 
 	private double _pressX;
@@ -243,16 +245,18 @@ public sealed class TreeListView : Border, IDisposable
 	internal ITreeListController Controller => _controller;
 
 	/// <summary>
-	/// What assistive technology reads inside the list: the rows on screen in their order, then the scroll bar and the boxes that are open.
+	/// What assistive technology reads directly inside the list: the rows on screen that nest under no other row on screen, then the scroll bar
+	/// and the boxes that are open.
 	/// </summary>
 	/// <remarks>
-	/// The visual tree also holds the spare row elements and the closed boxes, which assistive technology has no use for.
+	/// The other rows nest under those, as <see cref="TreeListRowPlacement.Rows"/> says. The visual tree also holds the spare row elements
+	/// and the closed boxes, which assistive technology has no use for.
 	/// </remarks>
 	internal IEnumerable<Element> AutomationChildren
 	{
 		get
 		{
-			foreach (TreeListRowElement row in RealizedRows)
+			foreach (TreeListRowElement row in _topLevelRows)
 				yield return row;
 
 			if (_maxOffset > 0.0)
@@ -344,7 +348,9 @@ public sealed class TreeListView : Border, IDisposable
 			_visuals[index].Clear();
 		}
 
-		if (rows.Count != _lastBoundRowCount)
+		bool isTopLevelChanged = UpdateNesting(rows);
+
+		if (rows.Count != _lastBoundRowCount || isTopLevelChanged)
 		{
 			_lastBoundRowCount = rows.Count;
 			TreeListSeam.InvalidateAutomationChildren(this);
@@ -367,6 +373,40 @@ public sealed class TreeListView : Border, IDisposable
 		}
 
 		return _visuals[slot];
+	}
+
+	// The peers of the rows on screen form a tree like the rows: a row nests under the nearest row above it with a smaller depth, so a screen reader
+	// derives the level of a row from its place in the tree. A row whose parent is not on screen stands directly under the list.
+	private bool UpdateNesting(IReadOnlyList<TreeListRow> rows)
+	{
+		List<TreeListRowElement> elements = [.. _visuals.Take(rows.Count).Select(visual => visual.Element)];
+		int[] parents = TreeListNestingCalculator.GetParents([.. rows.Select(row => row.Depth)]);
+		List<TreeListRowElement>?[] nested = new List<TreeListRowElement>?[elements.Count];
+		List<TreeListRowElement> topLevel = [];
+
+		for (int index = 0; index < elements.Count; index++)
+		{
+			if (parents[index] < 0)
+				topLevel.Add(elements[index]);
+			else
+				(nested[parents[index]] ??= []).Add(elements[index]);
+		}
+
+		for (int index = 0; index < elements.Count; index++)
+		{
+			TreeListRowElement? parent = parents[index] < 0 ? null : elements[parents[index]];
+
+			if (elements[index].Placement.Set(parent, nested[index] ?? []))
+				TreeListSeam.InvalidateAutomationChildren(elements[index]);
+		}
+
+		foreach (TreeListRowVisual visual in _visuals.Skip(rows.Count))
+			_ = visual.Element.Placement.Set(parent: null, rows: []);
+
+		bool isChanged = !topLevel.SequenceEqual(_topLevelRows);
+
+		_topLevelRows = topLevel;
+		return isChanged;
 	}
 
 	private void UpdateDropOverlay(TreeListViewLayout layout, double height)

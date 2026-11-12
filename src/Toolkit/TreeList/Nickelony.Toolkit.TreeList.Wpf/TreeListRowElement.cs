@@ -19,6 +19,9 @@ internal sealed class TreeListRowElement : Border
 	/// <summary>The row the element shows, or <see langword="null"/> while the element is unused.</summary>
 	internal TreeListRow? Row { get; private set; }
 
+	/// <summary>The rows that nest under this row and the row this row nests under, which assistive technology reads as the level.</summary>
+	internal TreeListRowPlacement Placement { get; } = new();
+
 	/// <summary>Binds the element to a row and tells assistive technology what changed.</summary>
 	/// <param name="row">The row, or <see langword="null"/> when the element goes unused.</param>
 	/// <param name="listHasFocus">
