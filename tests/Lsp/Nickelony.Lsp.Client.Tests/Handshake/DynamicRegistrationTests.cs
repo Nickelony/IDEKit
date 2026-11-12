@@ -243,6 +243,65 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_OneMethodRegisteredForSeveralLanguages_UnitesTheTriggerCharactersAndOrsTheFlags()
+	{
+		ConnectionState state = ReadyState();
+
+		state.TryRegisterCapabilities(
+			1,
+
+			[
+				Registration("1", "textDocument/completion", """{ "documentSelector": [{ "language": "a" }], "triggerCharacters": [".", ":"], "resolveProvider": true }"""),
+				Registration("2", "textDocument/completion", """{ "documentSelector": [{ "language": "b" }], "triggerCharacters": [":", "("], "resolveProvider": false }"""),
+			]
+		);
+
+		Assert.AreSequenceEqual([".", ":", "("], [.. state.Capabilities.CompletionTriggerCharacters]);
+		Assert.IsTrue(state.Capabilities.SupportsCompletionResolve);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+
+		Assert.AreSequenceEqual([":", "("], [.. state.Capabilities.CompletionTriggerCharacters]);
+		Assert.IsFalse(state.Capabilities.SupportsCompletionResolve);
+	}
+
+	[TestMethod]
+	public void TryRegisterCapabilities_OneMethodRegisteredTwice_WithAndWithoutOptions_KeepsTheOptionsOfEither()
+	{
+		ConnectionState state = ReadyState();
+
+		state.TryRegisterCapabilities(
+			1,
+
+			[
+				Registration("1", "textDocument/signatureHelp"),
+				Registration("2", "textDocument/signatureHelp", """{ "triggerCharacters": ["("], "retriggerCharacters": [","] }"""),
+			]
+		);
+
+		Assert.IsTrue(state.Capabilities.SupportsSignatureHelp);
+		Assert.AreSequenceEqual(["("], [.. state.Capabilities.SignatureHelpTriggerCharacters]);
+		Assert.AreSequenceEqual([","], [.. state.Capabilities.SignatureHelpRetriggerCharacters]);
+	}
+
+	[TestMethod]
+	public void TryRegisterCapabilities_TheSemanticTokenProviderRegisteredTwice_KeepsTheLaterLegend()
+	{
+		ConnectionState state = ReadyState();
+
+		state.TryRegisterCapabilities(
+			1,
+
+			[
+				Registration("1", "textDocument/semanticTokens", """{ "legend": { "tokenTypes": ["a", "b"], "tokenModifiers": [] }, "full": true }"""),
+				Registration("2", "textDocument/semanticTokens", """{ "legend": { "tokenTypes": ["c"], "tokenModifiers": [] }, "full": true }"""),
+			]
+		);
+
+		Assert.AreSequenceEqual(["c"], [.. state.Capabilities.SemanticTokenTypes]);
+	}
+
+	[TestMethod]
 	public void TryUnregisterCapabilities_RemovesTheRegisteredCapabilityButKeepsTheStaticOne()
 	{
 		ConnectionState state = ReadyState();

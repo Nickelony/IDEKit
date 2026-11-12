@@ -154,6 +154,9 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
 - **A registration of another method is logged and ignored.** So is one without an identifier or a method.
 - **The document selector of a registration is not applied.** The provider sends a request only for a document of its
   own language.
+- **The registrations of one method combine.** A server that registers a method once for each language gets the union
+  of the trigger characters and the OR of the flags, and the later registration decides the rest. The legend of the
+  semantic tokens is the exception, because token data indexes into one legend, so the later legend stands.
 - **A registration of a pull-diagnostic source or of the semantic-token provider raises the matching refresh event**,
   so the host asks for the new source at once.
 - **`NegotiatedCapabilitiesChanged` follows every change.** A registration or an unregistration that changed the

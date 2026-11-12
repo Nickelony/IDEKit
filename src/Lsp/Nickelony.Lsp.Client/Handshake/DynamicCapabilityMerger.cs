@@ -6,9 +6,10 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Derives the negotiated server capabilities from the capabilities of the initialize response and the dynamic registrations.</summary>
 /// <remarks>
-/// A registration of a method in <see cref="HonoredDynamicCapability.All"/> overlays the capability it names, in registration order,
-/// so the provider reads one flag whether the server stated it statically or registered it. The document selector of a registration is not applied,
-/// because the provider sends a request only for a document of its own language. A registration of any other method changes nothing.
+/// A registration of a method in <see cref="HonoredDynamicCapability.All"/> overlays the capability it names, so the provider reads
+/// one flag whether the server stated it statically or registered it. The registrations of one method combine, because a server may register a method
+/// once for each language: their lists unite and their flags OR, and the later registration decides the rest. The document selector of a registration
+/// is not applied, because the provider sends a request only for a document of its own language. A registration of any other method changes nothing.
 /// </remarks>
 internal sealed class DynamicCapabilityMerger
 {
@@ -33,12 +34,15 @@ internal sealed class DynamicCapabilityMerger
 		var watchers = new List<FileSystemWatcherPayload>();
 		var diagnosticIdentifiers = new List<string?>();
 
+		// The registrations of one method, in the order of the first one, so the overlay of that method reads all of them.
+		var overlays = new Dictionary<string, List<DynamicCapabilityDescriptor>>(StringComparer.Ordinal);
+
 		if (server.DiagnosticProvider is { IsSupported: true } staticDiagnostics)
 			diagnosticIdentifiers.Add(staticDiagnostics.Identifier);
 
 		foreach (DynamicCapabilityDescriptor registration in registrations)
 		{
-			if (FindHonored(registration.Method) is not { } honored)
+			if (FindHonored(registration.Method) is null)
 				continue;
 
 			switch (registration.Method)
@@ -52,10 +56,16 @@ internal sealed class DynamicCapabilityMerger
 					break;
 
 				default:
-					effective = Overlay(effective, honored, registration);
+					if (!overlays.TryGetValue(registration.Method, out List<DynamicCapabilityDescriptor>? sameMethod))
+						overlays[registration.Method] = sameMethod = [];
+
+					sameMethod.Add(registration);
 					break;
 			}
 		}
+
+		foreach ((string method, List<DynamicCapabilityDescriptor> sameMethod) in overlays)
+			effective = Overlay(effective, FindHonored(method)!, Combine(sameMethod));
 
 		return NegotiatedServerCapabilitiesConversion.Read(effective) with
 		{
@@ -76,6 +86,76 @@ internal sealed class DynamicCapabilityMerger
 		}
 
 		return null;
+	}
+
+	// A server that registers one method for several languages sends one registration for each, and every one of them stands until it is
+	// unregistered, so the capability holds what all of them state: the lists unite, the flags OR, and the later registration decides the
+	// rest. The legend of the semantic tokens does not unite, because the token data of a response indexes into one legend.
+	private static DynamicCapabilityDescriptor Combine(List<DynamicCapabilityDescriptor> sameMethod)
+	{
+		DynamicCapabilityDescriptor last = sameMethod[^1];
+
+		if (sameMethod.Count == 1 || last.Method == LspMethodNames.SemanticTokens)
+			return last;
+
+		try
+		{
+			JsonNode? combined = null;
+
+			foreach (DynamicCapabilityDescriptor registration in sameMethod)
+			{
+				JsonNode? options = registration.Options is { } element ? JsonNode.Parse(element.GetRawText()) : new JsonObject();
+				combined = combined is null ? options : MergeOptions(combined, options);
+			}
+
+			using JsonDocument document = JsonDocument.Parse(combined?.ToJsonString() ?? "{}");
+			return last with { Options = document.RootElement.Clone() };
+		}
+		catch (JsonException)
+		{
+			// A malformed registration stays the later one's to report when its options are read.
+			return last;
+		}
+	}
+
+	private static JsonNode? MergeOptions(JsonNode current, JsonNode? added)
+	{
+		switch (current, added)
+		{
+			case (JsonObject currentObject, JsonObject addedObject):
+				foreach ((string name, JsonNode? value) in addedObject)
+				{
+					if (currentObject.TryGetPropertyValue(name, out JsonNode? existing) && existing is not null && value is not null)
+					{
+						// An object or an array merges in place, and a node that already has its parent stays where it is.
+						JsonNode? merged = MergeOptions(existing, value);
+
+						if (!ReferenceEquals(merged, existing))
+							currentObject[name] = merged;
+					}
+					else
+					{
+						currentObject[name] = value?.DeepClone();
+					}
+				}
+
+				return currentObject;
+
+			case (JsonArray currentArray, JsonArray addedArray):
+				foreach (JsonNode? item in addedArray)
+				{
+					if (!currentArray.Any(existing => JsonNode.DeepEquals(existing, item)))
+						currentArray.Add(item?.DeepClone());
+				}
+
+				return currentArray;
+
+			case (JsonValue currentValue, JsonValue addedValue) when currentValue.TryGetValue(out bool currentFlag) && addedValue.TryGetValue(out bool addedFlag):
+				return JsonValue.Create(currentFlag || addedFlag);
+
+			default:
+				return added?.DeepClone();
+		}
 	}
 
 	private void AddWatchers(List<FileSystemWatcherPayload> watchers, DynamicCapabilityDescriptor registration)
