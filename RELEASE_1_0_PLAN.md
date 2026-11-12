@@ -306,7 +306,14 @@ binding surface and a sample.
   would store under the old name).
 - [x] **4.17 (CORE-35, CORE-24)** The `.editorconfig` reader; a dedicated-thread dispatcher. Status: `792a84339` (CORE-35, in
   `Nickelony.Toolkit.TextFiles`, so an application with no editor takes it) and `bc4a3df05` (CORE-24).
-- [ ] **4.18** Phase gate and Opus review.
+- [x] **4.18** Phase gate and Opus review. Status: two Opus reviews at `7eae4c3bd` (the editing core: a
+  process crash when the dedicated-thread dispatcher was disposed under an await, and a malformed
+  `.editorconfig` glob that threw; completion and the editing features: a streamed answer that moved the
+  active row of the quick pick), every finding fixed, filed or disproved: `6c518bf56..e73e7b6fc` (the
+  dispatcher, the glob, paste under the chosen line terminator, the comment star, three per-keystroke
+  full-document costs measured before and after) and `8debc4c9d..3f43f9395` (the quick pick row, snippet
+  transforms, fuzzy ranking and selection, sticky scroll over the caret and after a zoom, stale breadcrumb
+  picks); filed EDITOR-163 and INTEL-54; gate m31 green (21,980 passed).
 
 ### Phase 5 - The IDE surfaces around the editor
 
