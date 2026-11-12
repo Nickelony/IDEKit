@@ -29,7 +29,9 @@ public sealed class LanguageServerProfileHooks
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A throwing delegate is contained and counts as <see langword="false"/>. The default reports no path.
+	/// A throwing delegate is contained and counts as <see langword="false"/>. The default reports no path. A configuration file that a file
+	/// name identifies belongs in <see cref="LanguageServerProfile.ConfigurationFileNames"/>, which takes its case rule from the provider;
+	/// this hook is for a rule that only code can decide.
 	/// </remarks>
 	public Func<string, bool> IsConfigurationPath
 	{

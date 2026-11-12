@@ -216,7 +216,7 @@ internal sealed class ProviderComposition
 
 		var sender = new WorkspaceChangeSender(
 			owner: workspaceOwner,
-			isConfigurationPath: profile.Hooks.IsConfigurationPath,
+			isConfigurationPath: ConfigurationPathRule.Create(profile.ConfigurationFileNames, profile.Hooks.IsConfigurationPath, options.DocumentIdentity.FileDefault),
 			providerDisplayName,
 			logger,
 			workspaceFolders: () => client?.WorkspaceFolders ?? new WorkspaceFoldersSnapshot(Version: 0, [], []),

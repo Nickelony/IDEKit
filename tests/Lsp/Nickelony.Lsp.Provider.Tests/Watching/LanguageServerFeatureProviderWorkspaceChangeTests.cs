@@ -338,5 +338,101 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 		}
 	}
 
+	[TestMethod]
+	[DataRow(true, ".testconfig", true)]
+	[DataRow(true, ".TESTCONFIG", true)]
+	[DataRow(false, ".testconfig", true)]
+	[DataRow(false, ".TESTCONFIG", false)]
+	[DataRow(true, ".testconfig.bak", false)]
+	public async Task DispatchWorkspaceChangesAsync_PushesTheSettingsForAFileTheProfileNamesUnderTheCaseRuleOfTheProvider(
+		bool ignoreCase,
+		string changedFileName,
+		bool pushesSettings
+	)
+	{
+		string workspaceRoot = Path.Combine(Path.GetTempPath(), "NamedConfigurationFile_" + Guid.NewGuid().ToString("N"));
+
+		try
+		{
+			Directory.CreateDirectory(workspaceRoot);
+
+			using var client = new FakeStatefulLanguageServerClient();
+			var watchers = new RecordingFileWatcherFactory { PassiveWatchersReportAMissingRoot = true };
+
+			LanguageServerProfile profile = TestProviders.CreateProfile() with
+			{
+				WatchSpecifications = TestProviders.WatchSpecificationsWithConfiguration,
+				ConfigurationFileNames = [".testconfig"],
+				Hooks = LanguageServerProfileHooks.Default,
+			};
+
+			LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default with
+			{
+				DocumentIdentity = new DocumentIdentityPolicy { FileDefault = new LocalPathComparisonPolicy(ignoreCase) },
+			};
+
+			using LanguageServerFeatureProvider provider = TestProviders.Create(
+				workspaceRootDirectoryPaths: [workspaceRoot],
+				client,
+				options,
+				workspaceFileWatcherFactory: watchers.Factory,
+				profile: profile
+			);
+
+			await provider.StartWorkspaceWatcherAsync(client, watchers, workspaceRoot);
+
+			var batch = new FileChangeBatch([new FileChange(Path.Combine(workspaceRoot, changedFileName), FileChangeKind.Changed)]);
+
+			await watchers.LatestFor(workspaceRoot).DispatchAsync(batch, CancellationToken.None);
+
+			string[] expected = pushesSettings ? ["workspace/didChangeConfiguration", "workspace/didChangeWatchedFiles"] : ["workspace/didChangeWatchedFiles"];
+
+			Assert.AreSequenceEqual(expected, client.GetSentMethodNames());
+		}
+		finally
+		{
+			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+		}
+	}
+
+	[TestMethod]
+	public async Task DispatchWorkspaceChangesAsync_PushesNoSettingsForAFileWhenTheProfileNamesNoneAndItsHookDeclinesIt()
+	{
+		string workspaceRoot = Path.Combine(Path.GetTempPath(), "UnnamedConfigurationFile_" + Guid.NewGuid().ToString("N"));
+
+		try
+		{
+			Directory.CreateDirectory(workspaceRoot);
+
+			using var client = new FakeStatefulLanguageServerClient();
+			var watchers = new RecordingFileWatcherFactory { PassiveWatchersReportAMissingRoot = true };
+
+			LanguageServerProfile profile = TestProviders.CreateProfile() with
+			{
+				WatchSpecifications = TestProviders.WatchSpecificationsWithConfiguration,
+				Hooks = LanguageServerProfileHooks.Default,
+			};
+
+			using LanguageServerFeatureProvider provider = TestProviders.Create(
+				workspaceRootDirectoryPaths: [workspaceRoot],
+				client,
+				workspaceFileWatcherFactory: watchers.Factory,
+				profile: profile
+			);
+
+			await provider.StartWorkspaceWatcherAsync(client, watchers, workspaceRoot);
+
+			var batch = new FileChangeBatch([new FileChange(Path.Combine(workspaceRoot, ".testconfig"), FileChangeKind.Changed)]);
+
+			await watchers.LatestFor(workspaceRoot).DispatchAsync(batch, CancellationToken.None);
+
+			Assert.AreSequenceEqual(["workspace/didChangeWatchedFiles"], client.GetSentMethodNames());
+		}
+		finally
+		{
+			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+		}
+	}
+
 	public required TestContext TestContext { get; set; }
 }

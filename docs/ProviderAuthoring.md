@@ -145,15 +145,15 @@ public static class MyLanguageServerProfileFactory
             // Optional: a mapping policy turns diagnostics on.
             DiagnosticMappingPolicy = DiagnosticMappingPolicy.Default with { UnknownMessage = "Unknown My language diagnostic." },
 
+            // A change to this file makes the provider push the settings.
+            ConfigurationFileNames = [".mylangrc"],
+
             ClientCapabilities = LanguageServerClientCapabilitiesOptions.Default with { CodeActionKinds = ["quickfix"] },
 
             Launch = StdioLanguageServerTransportOptions.Default with { ServerArguments = ["--stdio"] },
 
             Hooks = new LanguageServerProfileHooks
             {
-                IsConfigurationPath = static path =>
-                    string.Equals(Path.GetFileName(path), ".mylangrc", StringComparison.OrdinalIgnoreCase),
-
                 SettingsFactory = static () => new JsonObject { ["MyLang"] = new JsonObject { ["Strict"] = true } },
                 InitializationOptionsFactory = static () => null,
             },
@@ -377,12 +377,17 @@ The profile supplies:
     directory separators, and the platform's file-name casing behavior.
   - An empty list disables watching, so a language package whose server watches files itself can opt out
     without faking a pattern.
-- `Hooks.IsConfigurationPath` is the configuration-file predicate that triggers a settings push before the
-  watched-files notification is forwarded: the provider calls `ILanguageServerClient.PushSettingsAsync`, and the
-  client sends the document its `SettingsFactory` returns, the same one that answers `workspace/configuration`.
-- A language whose settings do not come from a workspace file returns `false` unconditionally (Roslyn, for C# and
-  Visual Basic: its options drive the settings, while a watched build-file change is still forwarded so the
-  server reloads the affected projects).
+- `ConfigurationFileNames` names the files that configure the server. A change to one triggers a settings push
+  before the watched-files notification is forwarded: the provider calls `ILanguageServerClient.PushSettingsAsync`,
+  and the client sends the document its `SettingsFactory` returns, the same one that answers
+  `workspace/configuration`. A file name matches anywhere in the workspace, under the file case rule of the
+  provider's `DocumentIdentity`, which is the rule the watchers apply. A name does not watch a file, so the
+  watch specifications must select it as well.
+- `Hooks.IsConfigurationPath` is the predicate for a configuration rule that a file name cannot state, and it
+  triggers the same push. It runs only for a path that no name selects.
+- A language whose settings do not come from a workspace file names no file and keeps the default hook (Roslyn,
+  for C# and Visual Basic: its options drive the settings, while a watched build-file change is still forwarded
+  so the server reloads the affected projects).
 
 The framework creates each root's watcher itself, with one `FileSystemWatcher` per `IncludeSubdirectories` value; the
 [file watching guide](FileWatchingGuide.md#the-watcher) describes the machinery. A watcher that fails to start

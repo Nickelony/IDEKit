@@ -46,6 +46,36 @@ public sealed class LanguageServerProfileTests
 	}
 
 	[TestMethod]
+	public void ConfigurationFileNames_DefaultToNoneAndAreCopiedOnAssignment()
+	{
+		Assert.IsEmpty(CreateProfile().ConfigurationFileNames);
+
+		var names = new List<string> { ".rc" };
+
+		LanguageServerProfile profile = CreateProfile() with { ConfigurationFileNames = names };
+
+		names.Add("other.json");
+
+		Assert.AreSequenceEqual([".rc"], profile.ConfigurationFileNames);
+	}
+
+	[TestMethod]
+	public void ConfigurationFileNames_RejectNullAndAnEntryThatIsNull()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => CreateProfile() with { ConfigurationFileNames = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => CreateProfile() with { ConfigurationFileNames = [".rc", null!] });
+	}
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow("  ")]
+	[DataRow(".")]
+	[DataRow("..")]
+	[DataRow("dir/.rc")]
+	public void ConfigurationFileNames_RejectAnEntryThatIsNoFileName(string entry) =>
+		Assert.ThrowsExactly<ArgumentException>(() => CreateProfile() with { ConfigurationFileNames = [".rc", entry] });
+
+	[TestMethod]
 	public void ServerLineTerminators_DefaultToTheStandardSetAndRejectAnUndefinedMode()
 	{
 		Assert.AreEqual(LineTerminatorMode.Standard, CreateProfile().ServerLineTerminators);

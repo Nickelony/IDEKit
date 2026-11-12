@@ -682,6 +682,9 @@ provider adds the part that talks to the server:
 - `WorkspaceChangeSender` sends a forwarded batch to the server as a `workspace/didChangeWatchedFiles`
   notification, preceded by a settings push through the client when the batch touched a configuration path.
   `ProtocolFileChangeConversion` maps each `FileChangeKind` to the protocol's `FileChangeType`.
+- `ConfigurationPathRule` is the sender's configuration-path test. It accepts a path whose file name equals a
+  name of the profile's `ConfigurationFileNames` under the file case rule of the provider's document identity, and
+  asks the profile's hook only for a path that no name accepts. A profile with no names hands the hook through.
 - `WorkspaceWatchingFactory` creates the default watcher and snapshot tracker of a root with the file case rule
   of the provider's document identity, unless a replacement factory was given.
 - `RegisteredFileWatcherFilter` narrows what the sender forwards once the server has registered watchers. It matches

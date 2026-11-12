@@ -28,7 +28,10 @@ public sealed record LanguageServerProfile
 	private readonly string _serverDisplayName = string.Empty;
 
 	private readonly IReadOnlyList<FileWatchSpecification> _watchSpecifications = [];
+
+	private readonly IReadOnlyList<string> _configurationFileNames = [];
 	private readonly IReadOnlyList<string> _documentSchemes = Array.AsReadOnly(["file"]);
+
 	private readonly LineTerminatorMode _serverLineTerminators = LineTerminatorMode.Standard;
 	private readonly StdioLanguageServerTransportOptions _launch = StdioLanguageServerTransportOptions.Default;
 	private readonly LanguageServerProfileHooks _hooks = LanguageServerProfileHooks.Default;
@@ -137,6 +140,42 @@ public sealed record LanguageServerProfile
 		{
 			ArgumentNullException.ThrowIfNull(value);
 			_watchSpecifications = Array.AsReadOnly([.. value]);
+		}
+	}
+
+	/// <summary>
+	/// The file names that configure the language server, such as <c>.luarc.json</c>; none by default. A change to one of them makes the provider ask
+	/// the client to push the settings before it forwards the change.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The value, or one of its entries, is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">An entry is blank, is <c>.</c> or <c>..</c>, or holds a directory separator.</exception>
+	/// <remarks>
+	/// <para>
+	/// A name matches a changed file anywhere in the workspace, and the file name is compared under the case
+	/// rule of <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/> (its <see cref="DocumentIdentityPolicy.FileDefault"/>),
+	/// the rule the workspace watchers apply. The names add to <see cref="LanguageServerProfileHooks.IsConfigurationPath"/>, which stays the home
+	/// of a rule that only code can decide.
+	/// </para>
+	/// <para>
+	/// Naming a file here does not watch it: <see cref="WatchSpecifications"/> must select it as well.
+	/// </para>
+	/// </remarks>
+	public IReadOnlyList<string> ConfigurationFileNames
+	{
+		get => _configurationFileNames;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+
+			foreach (string? name in value)
+			{
+				ArgumentNullException.ThrowIfNull(name, nameof(value));
+
+				if (string.IsNullOrWhiteSpace(name) || name is "." or ".." || name.Contains(Path.DirectorySeparatorChar) || name.Contains(Path.AltDirectorySeparatorChar))
+					throw new ArgumentException($"'{name}' is no file name.", nameof(value));
+			}
+
+			_configurationFileNames = Array.AsReadOnly([.. value]);
 		}
 	}
 

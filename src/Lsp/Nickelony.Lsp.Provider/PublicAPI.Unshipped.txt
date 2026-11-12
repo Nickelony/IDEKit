@@ -126,6 +126,8 @@ Nickelony.Lsp.Provider.LanguageServerProfile
 Nickelony.Lsp.Provider.LanguageServerProfile.<Clone>$() -> Nickelony.Lsp.Provider.LanguageServerProfile!
 Nickelony.Lsp.Provider.LanguageServerProfile.ClientCapabilities.get -> Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions!
 Nickelony.Lsp.Provider.LanguageServerProfile.ClientCapabilities.init -> void
+Nickelony.Lsp.Provider.LanguageServerProfile.ConfigurationFileNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Provider.LanguageServerProfile.ConfigurationFileNames.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.DiagnosticMappingPolicy.get -> Nickelony.Lsp.Provider.DiagnosticMappingPolicy?
 Nickelony.Lsp.Provider.LanguageServerProfile.DiagnosticMappingPolicy.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.DocumentSchemes.get -> System.Collections.Generic.IReadOnlyList<string!>!

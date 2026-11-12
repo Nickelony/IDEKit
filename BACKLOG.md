@@ -200,19 +200,6 @@ one needs a server-specific request, designed with the per-feature providers rat
 
 Done when a language package sends such a request through the route, covered by a test.
 
-### PROVIDER-58 - A declarative configuration-file rule on the profile
-**P3 · feature**
-
-`LanguageServerProfileHooks.IsConfigurationPath` is a delegate with no declarative form, so each language package writes
-the file-name test as code, and the Lua package compares names under `LocalPathComparisonPolicy.ForCurrentPlatform` instead of the
-`PathComparison` of the provider's options. Add an optional init-only property of `LanguageServerProfile` that names the
-configuration files and takes the comparison from the provider, and keep the hook for a rule that code must decide.
-The Lua profile keeps its hook until a host with a non-default `PathComparison` needs the rule, because the options
-remarks document that the conventions of a language package follow the platform.
-
-Done when a profile with the declarative rule makes the client push its settings on a change of a named file under the
-comparison of the provider's options, and a profile without it behaves as before.
-
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **P4 · verification**
 

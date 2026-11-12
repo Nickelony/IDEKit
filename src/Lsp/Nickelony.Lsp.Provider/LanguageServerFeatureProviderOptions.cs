@@ -240,10 +240,11 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// their lanes and their request keys, the pending closes and the held refreshes, and a case-only rename is a rename exactly where the volume
 	/// of the file is case-sensitive. A host with a case-sensitive volume declares it in <see cref="DocumentIdentityPolicy.Volumes"/>,
 	/// or sets <see cref="DocumentIdentityPolicy.FileDefault"/> to <see cref="LocalPathComparisonPolicy.CaseSensitive"/>, and two paths that differ
-	/// only by case stay two documents there. The workspace watchers, change buffers and snapshots compare paths under <c>FileDefault</c> alone.
-	/// The language-package conventions that compare file extensions follow the platform instead. The provider hands this instance to the client
-	/// it creates from a server executable path, which compares its workspace roots and coalesces its diagnostics under it. A client that the host
-	/// built itself takes its own <c>LanguageServerClientOptions.DocumentIdentity</c>, which the host sets to the same instance.
+	/// only by case stay two documents there. The workspace watchers, change buffers and snapshots compare paths under <c>FileDefault</c> alone,
+	/// and so does the file name of <see cref="LanguageServerProfile.ConfigurationFileNames"/>. The language-package conventions that compare
+	/// file extensions in code follow the platform instead. The provider hands this instance to the client it creates from a server executable path,
+	/// which compares its workspace roots and coalesces its diagnostics under it. A client that the host built itself takes
+	/// its own <c>LanguageServerClientOptions.DocumentIdentity</c>, which the host sets to the same instance.
 	/// </remarks>
 	public DocumentIdentityPolicy DocumentIdentity
 	{
