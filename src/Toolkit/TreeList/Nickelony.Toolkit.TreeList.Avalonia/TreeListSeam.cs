@@ -26,7 +26,7 @@ namespace Nickelony.Toolkit.TreeList.Avalonia;
 /// </remarks>
 internal static class TreeListSeam
 {
-	private const double PreviewOffset = 16.0;
+	private const double PreviewOffset = TreeListPreviewOverlay.Offset;
 	private const double DragThreshold = 4.0;
 
 	private static readonly DataFormat<string> s_descriptorFormat = DataFormat.CreateStringApplicationFormat(TreeListDragHub.DescriptorFormatName);
@@ -380,6 +380,12 @@ internal static class TreeListSeam
 			Child = new TextBlock { Text = text, Foreground = foreground },
 		};
 
+		// Native Wayland lets an application place no window and tell no pointer outside its own surfaces, so the preview is a layer in the window.
+		string? platform = TopLevel.GetTopLevel(owner)?.PlatformImpl?.GetType().Namespace;
+
+		if (TreeListPreviewOverlay.IsNeededFor(platform) && TreeListPreviewOverlay.Open(owner, frame) is { } overlay)
+			return overlay;
+
 		Window window = new()
 		{
 			WindowDecorations = WindowDecorations.None,
@@ -399,9 +405,25 @@ internal static class TreeListSeam
 		return window;
 	}
 
+	// The window of the preview can leave the window of the list, so the position of the pointer on the screen places it where the system
+	// tells that position. The overlay stays inside the window of the list, so it follows only what that window saw.
+	internal static bool TryReadPointer(object handle, out double screenX, out double screenY)
+	{
+		screenX = 0.0;
+		screenY = 0.0;
+
+		return handle is Window && TreeListCursorInterop.TryGetPosition(out screenX, out screenY);
+	}
+
 	// The window opens at its first position, because a window shown before it has one flashes at the corner of the screen.
 	internal static void MovePreview(object handle, double screenX, double screenY)
 	{
+		if (handle is TreeListPreviewOverlay overlay)
+		{
+			overlay.Move(screenX, screenY);
+			return;
+		}
+
 		Window window = (Window)handle;
 
 		window.Position = new PixelPoint((int)(screenX + PreviewOffset), (int)(screenY + PreviewOffset));
@@ -410,7 +432,13 @@ internal static class TreeListSeam
 			window.Show();
 	}
 
-	internal static void ClosePreview(object handle) => ((Window)handle).Close();
+	internal static void ClosePreview(object handle)
+	{
+		if (handle is TreeListPreviewOverlay overlay)
+			overlay.Close();
+		else
+			((Window)handle).Close();
+	}
 
 	private static void HandleDragOver(DragEventArgs e, Element surface, TreeListInputHooks hooks)
 	{

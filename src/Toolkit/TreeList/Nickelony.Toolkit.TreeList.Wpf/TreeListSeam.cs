@@ -7,6 +7,7 @@ using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Element = System.Windows.FrameworkElement;
@@ -288,28 +289,53 @@ internal static class TreeListSeam
 			Child = new TextBlock { Text = text, Foreground = foreground },
 		};
 
-		Popup popup = new()
+		Window window = new()
 		{
+			WindowStyle = WindowStyle.None,
 			AllowsTransparency = true,
-			Placement = PlacementMode.AbsolutePoint,
+			Background = Brushes.Transparent,
+			ShowInTaskbar = false,
+			ShowActivated = false,
+			Topmost = true,
+			ResizeMode = ResizeMode.NoResize,
+			SizeToContent = SizeToContent.WidthAndHeight,
 			IsHitTestVisible = false,
-			StaysOpen = true,
-			Child = frame,
-			IsOpen = true,
+			Focusable = false,
+			Content = frame,
+			WindowStartupLocation = WindowStartupLocation.Manual,
 		};
 
-		return new PreviewHandle(popup, VisualTreeHelper.GetDpi(owner));
+		PreviewWindowInterop.MakeClickThrough(new WindowInteropHelper(window).EnsureHandle());
+		return window;
 	}
 
+	// The window of the preview can leave the window of the list, so the cursor position of the system places it.
+	internal static bool TryReadPointer(object handle, out double screenX, out double screenY) =>
+		TreeListCursorInterop.TryGetPosition(out screenX, out screenY);
+
+	// The window opens at its first position, invisible until it stands there, because a window shown before it has one flashes at the corner of
+	// the screen.
 	internal static void MovePreview(object handle, double screenX, double screenY)
 	{
-		PreviewHandle preview = (PreviewHandle)handle;
+		Window window = (Window)handle;
+		IntPtr native = new WindowInteropHelper(window).Handle;
 
-		preview.Popup.HorizontalOffset = (screenX / preview.Dpi.DpiScaleX) + PreviewOffset;
-		preview.Popup.VerticalOffset = (screenY / preview.Dpi.DpiScaleY) + PreviewOffset;
+		int x = (int)(screenX + PreviewOffset);
+		int y = (int)(screenY + PreviewOffset);
+
+		PreviewWindowInterop.MoveTo(native, x, y);
+
+		if (window.IsVisible)
+			return;
+
+		window.Opacity = 0.0;
+		window.Show();
+
+		PreviewWindowInterop.MoveTo(native, x, y);
+		window.Opacity = 1.0;
 	}
 
-	internal static void ClosePreview(object handle) => ((PreviewHandle)handle).Popup.IsOpen = false;
+	internal static void ClosePreview(object handle) => ((Window)handle).Close();
 
 	private static void HandleDragOver(DragEventArgs e, Element surface, TreeListInputHooks hooks)
 	{
@@ -431,8 +457,6 @@ internal static class TreeListSeam
 
 		return result;
 	}
-
-	private sealed record PreviewHandle(Popup Popup, DpiScale Dpi);
 
 	private sealed class TimerHandle(DispatcherTimer timer) : IDisposable
 	{

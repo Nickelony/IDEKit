@@ -725,27 +725,18 @@ Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the 
 
 ## Nickelony.Toolkit.TreeList, Nickelony.Toolkit.TreeList.Files and the window packages
 
-### TREELIST-6 - A drag preview that follows the pointer on every system
-**P4 · platform**
-
-The preview window follows the pointer everywhere on Windows, because the view polls the cursor position there; on other systems it
-follows only the drag-over positions that the window of the list sees, and outside that window the drop indicator and its text carry
-the feedback. Find the supported way to read the pointer outside the window during a system drag on macOS and on X11 and Wayland, or
-confirm that none exists and say so in the guide.
-
-Done when the preview follows the pointer outside the window on a system that offers a way to read it, and the guide names the
-systems that do not.
-
 ### TREELIST-7 - Confirm the file explorer on Linux and macOS
 **P2 · platform**
 
 No Linux or macOS run has executed the file explorer. The name rules of `FileNamePolicy` for Linux and macOS, the watcher echo on
 inotify and FSEvents, the drag out of the tree to the file manager and the drop of files into it from the file manager, and the cut
 flag that `TreeListFileClipboard` writes and reads for the GNOME and KDE file managers, are written against the documented behavior of
-those systems and exercised on a Windows disk only.
+those systems and exercised on a Windows disk only. The same holds for the reads of the pointer that the drag preview uses, `CGEventGetLocation`
+on macOS and `XQueryPointer` under X11, and for the preview that native Wayland draws inside the window of the list.
 
 Done when the Files tests pass on the Linux leg, and a drive of the Avalonia sample on Linux and on macOS shows the drags within
-the tree, between two trees, from the file manager and to it, and a cut, copy and paste between the tree and the file manager.
+the tree, between two trees, from the file manager and to it, and a cut, copy and paste between the tree and the file manager, and
+shows the drag preview following the pointer outside the window on macOS and under X11 and inside the window on native Wayland.
 
 ### TREELIST-8 - A document-store participant package
 **P3 · feature**
