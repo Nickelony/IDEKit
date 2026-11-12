@@ -201,22 +201,27 @@ Toolkit:
 Each feature runs from Protocol through Client, Provider, Provider.Abstractions and a controller, with a
 binding surface and a sample.
 
-- [ ] **3.1 (CLIENT-1)** Show document, telemetry and dynamic registration, with server-registered file
+- [x] **3.1 (CLIENT-1)** Show document, telemetry and dynamic registration, with server-registered file
   watchers and per-source pull diagnostics. Status: show document and telemetry landed (`b8fba104d`); dynamic
-  registration and server-registered watchers are open.
-- [ ] **3.2 (CLIENT-2, CLIENT-3)** Workspace folder mutation; per-resource configuration. Status: CLIENT-3
-  landed (`18515b4ad`); CLIENT-2 is open.
-- [ ] **3.3 (CLIENT-47, CLIENT-18)** File operations; `willSave` and `willSaveWaitUntil`.
-- [ ] **3.4 (CLIENT-25)** Semantic-token deltas and ranges, with the visible range first.
-- [ ] **3.5 (INTEL-43)** Go to type definition, declaration and implementation.
-- [ ] **3.6 (INTEL-44)** Range and on-type formatting.
-- [ ] **3.7 (INTEL-45)** Document highlights.
-- [ ] **3.8 (INTEL-47, INTEL-48)** Expand and shrink selection; document links.
-- [ ] **3.9 (INTEL-49)** Inlay hints.
-- [ ] **3.10 (INTEL-50)** Code lens.
-- [ ] **3.11 (INTEL-51)** Call and type hierarchy.
+  registration and server-registered watchers are open. Completed by `a37c4bd94` (dynamic registration,
+  registered watchers, pull sources) and `324098517` (watching beyond the profile).
+- [x] **3.2 (CLIENT-2, CLIENT-3)** Workspace folder mutation; per-resource configuration. Status: CLIENT-3
+  landed (`18515b4ad`); CLIENT-2 is open. CLIENT-2 landed (`e44501007`).
+- [x] **3.3 (CLIENT-47, CLIENT-18)** File operations; `willSave` and `willSaveWaitUntil`. Status: `495ca01d6`
+  (CLIENT-18) and `a90b06c47` (CLIENT-47).
+- [x] **3.4 (CLIENT-25)** Semantic-token deltas and ranges, with the visible range first. Status: `6d4629061`
+  (the colorizer carry is 4.1).
+- [x] **3.5 (INTEL-43)** Go to type definition, declaration and implementation. Status: `c788322fe`.
+- [x] **3.6 (INTEL-44)** Range and on-type formatting. Status: `76913ad00`.
+- [x] **3.7 (INTEL-45)** Document highlights. Status: `b96bc6a0f`.
+- [x] **3.8 (INTEL-47, INTEL-48)** Expand and shrink selection; document links. Status: `8fa05c7d4` (INTEL-47)
+  and `158516601` (INTEL-48; LuaLS offers neither, so the sample has its own providers).
+- [x] **3.9 (INTEL-49)** Inlay hints. Status: `9496b467f`.
+- [x] **3.10 (INTEL-50)** Code lens. Status: `44692ca91`.
+- [x] **3.11 (INTEL-51)** Call and type hierarchy. Status: `b0029010c` (the sample demonstrates call
+  hierarchy; type hierarchy is covered by tests).
 - [ ] **3.12 (INTEL-52, D7)** Document colors, linked editing ranges and inline values.
-- [ ] **3.13 (INTEL-31)** Inline completions.
+- [x] **3.13 (INTEL-31)** Inline completions. Status: `948502130`.
 - [ ] **3.14 (PROVIDER-19, PROVIDER-38, PROVIDER-58)** Diagnostics for never-opened documents; a
   document-scoped custom-request route; the declarative configuration-file rule.
 - [ ] **3.15 (PROVIDER-37, ROSLYN-1, CORE-10)** One Roslyn provider for C# and Visual Basic; the client-side
@@ -253,9 +258,10 @@ binding surface and a sample.
   `c33334971` (one commit for the six ids: they share the guide section, the baselines and the guard lists; the
   snapshot request takes its context through an init-only property, because two overloads with optional parameters
   break the baseline rule RS0026).
-- [ ] **4.12 (INTEL-30, INTEL-32, INTEL-33, INTEL-35)** Project diagnostics completion; symbol modes; symbol
-  tags; symbols while a server loads. Status: INTEL-30 landed as `d24ad7d14`; INTEL-32, INTEL-33 and INTEL-35 are open
-  (each spans the client, the provider, the quick pick and a live drive of both heads).
+- [x] **4.12 (INTEL-30, INTEL-32, INTEL-33, INTEL-35)** Project diagnostics completion; symbol modes; symbol
+  tags; symbols while a server loads. Status: INTEL-30 landed as `d24ad7d14`; INTEL-32, INTEL-33 and INTEL-35
+  are open (each spans the client, the provider, the quick pick and a live drive of both heads). Completed by
+  `054a515d5` (INTEL-33), `79a4fb069` (INTEL-35), `0768cd700` and `0f5e65ec8` (INTEL-32).
 - [x] **4.13 (EDITOR-24, EDITOR-139)** The code-action menu refreshed in place; a hover popup the pointer can
   enter. Status: `76157356b` (EDITOR-24) and `a737cf2d5` (EDITOR-139; a drive of both sample heads showed the popup
   closing when the pointer left the hovered range, so the popup holds a short grace for a crossing pointer).
