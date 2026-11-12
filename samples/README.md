@@ -163,8 +163,10 @@ the commands of the window that `SampleAgentBridge.IsExposedToAgents` allows, wh
 command**, because that command starts the program named in the settings, and an agent can edit the settings.
 
 The window asks you before an agent runs a command for the first time in a session, and shows the name the agent's client gave
-itself as the client's own claim. Refusing, or leaving the question unanswered for the bridge's wait, answers the agent
-`Refused`, and its next call for that command asks again.
+itself as the client's own claim. Refusing answers the agent `Refused`, and the bridge asks no more about that command for a short
+while. Leaving the question unanswered for the bridge's wait answers `Refused` too, and the next call for that command asks again.
+The approval of **Run editor command** covers only a fixed list of editing commands, such as format and comment, which you can
+undo, and the window refuses an id like **File > Revert** or **Close tab** inside that command.
 
 Each command an agent can reach has a description that says what it does and when to prefer it, and `edit.replaceText`
 calls itself the safe way to edit. A command that finds, changes or moves answers with data, such as the matches of
