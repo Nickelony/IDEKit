@@ -71,12 +71,14 @@ internal sealed class CodeActionProvider(
 							logger: context.Logger,
 							authority: context.Options.FileUriAuthority,
 							maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters,
+
 							targets: new EditTargetPolicy(
-								context.Documents.IsTracked,
-								context.PositionMapper,
-								context.Documents.GetHostVersion,
-								context.Options.ApplyResourceOperations
+								IsTracked: context.Documents.IsTracked,
+								Positions: context.PositionMapper,
+								HostVersionOf: context.Documents.GetHostVersion,
+								AllowsResourceOperations: context.Options.ApplyResourceOperations
 							),
+
 							clientCodeActions: clientCodeActionsFactory
 						),
 
@@ -178,11 +180,12 @@ internal sealed class CodeActionProvider(
 			logger: context.Logger,
 			authority: context.Options.FileUriAuthority,
 			maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters,
+
 			targets: new EditTargetPolicy(
-				context.Documents.IsTracked,
-				context.PositionMapper,
-				context.Documents.GetHostVersion,
-				context.Options.ApplyResourceOperations
+				IsTracked: context.Documents.IsTracked,
+				Positions: context.PositionMapper,
+				HostVersionOf: context.Documents.GetHostVersion,
+				AllowsResourceOperations: context.Options.ApplyResourceOperations
 			)
 		);
 
