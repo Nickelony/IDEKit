@@ -3,6 +3,7 @@ using System.Text.Json;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using Nickelony.Toolkit.UserPipes;
+using static Nickelony.Toolkit.Commands.Mcp.Lua.Tests.LuaScriptToolTestHost;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Lua.Tests;
 
@@ -25,51 +26,6 @@ public sealed class LuaScriptToolTests
 			(arguments, _, _) => Task.FromResult(new RoomAnswer(arguments.Room, arguments.Label, [arguments.Room + 1, arguments.Room + 2]))
 		);
 	}
-
-	private static async Task<(CallToolResult Result, List<RanEventArgs> Ran)> RunAsync(
-		string script,
-		IReadOnlyList<CommandDescriptor> commands,
-		LuaScriptToolOptions? options = null,
-		Func<CommandDescriptor, bool>? isExposed = null
-	)
-	{
-		string name = $"t{Guid.NewGuid():N}"[..20];
-
-		var runner = new CommandRunner(new CommandCatalog(commands));
-		var ran = new List<RanEventArgs>();
-
-		runner.Ran += (_, e) =>
-		{
-			lock (ran)
-				ran.Add(e);
-		};
-
-		await using CommandMcpServer server = CommandMcpServer.Start(
-			name,
-			runner,
-			isExposed: isExposed ?? (_ => true),
-			options: new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create(options)] }
-		);
-
-		NamedPipeClientStream pipe = UserPipe.CreateClient(UserPipe.PipeName("nmcp", name));
-
-		await using (pipe)
-		{
-			await pipe.ConnectAsync(5000);
-
-			await using McpClient client = await McpClient.CreateAsync(new StreamClientTransport(pipe, pipe));
-
-			CallToolResult result = await client.CallToolAsync(
-				LuaScriptToolFactory.ToolName,
-				new Dictionary<string, object?> { ["script"] = script }
-			);
-
-			lock (ran)
-				return (result, [.. ran]);
-		}
-	}
-
-	private static string TextOf(CallToolResult result) => string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));
 
 	[TestMethod]
 	public async Task RunScript_TwoCommands_ReturnTheAnswerOfTheSecondAndEachRaisesRan()
@@ -170,11 +126,11 @@ public sealed class LuaScriptToolTests
 	public async Task RunScript_TheInterpreter_OffersNoFileProcessOrPrint()
 	{
 		(CallToolResult result, _) = await RunAsync(
-			"""return { type(print), type(dofile), type(loadfile), type(require), type(io), type(os), type(debug), type(string.rep), type(math.floor), type(table.insert) }""",
+			"""return { type(print), type(dofile), type(loadfile), type(require), type(collectgarbage), type(io), type(os), type(debug), type(string.rep), type(math.floor), type(table.insert) }""",
 			[Query("a", 1)]
 		);
 
-		Assert.AreEqual("""["nil","nil","nil","nil","nil","nil","nil","function","function","function"]""", TextOf(result));
+		Assert.AreEqual("""["nil","nil","nil","nil","nil","nil","nil","nil","function","function","function"]""", TextOf(result));
 	}
 
 	[TestMethod]
@@ -256,14 +212,18 @@ public sealed class LuaScriptToolTests
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new LuaScriptToolOptions { Timeout = TimeSpan.Zero });
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new LuaScriptToolOptions { MaxCommandCount = 0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new LuaScriptToolOptions { MaxMemoryBytes = 0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new LuaScriptToolOptions { MaxJsonBytes = -1 });
 		Assert.AreEqual(30.0, LuaScriptToolOptions.Default.Timeout.TotalSeconds);
 		Assert.AreEqual(1000, LuaScriptToolOptions.Default.MaxCommandCount);
+		Assert.AreEqual(256L * 1024 * 1024, LuaScriptToolOptions.Default.MaxMemoryBytes);
+		Assert.AreEqual(1024 * 1024, LuaScriptToolOptions.Default.MaxJsonBytes);
 	}
 
 	[TestMethod]
 	public void Json_Conversions_RoundTripTheShapesOfAnAnswer()
 	{
-		Assert.AreEqual("""{"a":[1,2.5,"x",true]}""", LuaJson.ToText(LuaJson.FromText("""{"a":[1,2.5,"x",true]}""")));
+		Assert.AreEqual("""{"a":[1,2.5,"x",true]}""", LuaJson.ToText(LuaJson.FromText("""{"a":[1,2.5,"x",true]}"""), 1024, CancellationToken.None));
 		Assert.AreEqual(global::Lua.LuaValueType.Nil, LuaJson.FromText("Completed.").Type);
 	}
 }

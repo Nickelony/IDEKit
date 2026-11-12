@@ -16,3 +16,7 @@ Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.Timeout.get -> System.Ti
 Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.MaxCommandCount.get -> int
 Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.MaxCommandCount.init -> void
 static Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolFactory.Create(Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions? options = null) -> Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor!
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.MaxMemoryBytes.get -> long
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.MaxMemoryBytes.init -> void
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.MaxJsonBytes.get -> int
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.MaxJsonBytes.init -> void

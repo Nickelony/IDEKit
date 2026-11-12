@@ -13,10 +13,15 @@ namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 /// that does not catch it ends at the first failure. The script returns its result with <c>return</c>, which the tool sends as JSON.
 /// </para>
 /// <para>
-/// The interpreter opens the basic, string, table, math and bit libraries only, and removes <c>print</c>, <c>dofile</c> and <c>loadfile</c>.
-/// A script reaches no file, no process and no clock except through a command. The tool changes no command: each call of a script
-/// is a run that raises <see cref="CommandRunner.Ran"/>, and the approval of the person and the turn of the actions apply to each run
-/// as they do to a <c>run_command</c> call.
+/// The interpreter opens the basic, string, table, math and bit libraries only, and removes <c>print</c>, <c>dofile</c>, <c>loadfile</c>,
+/// <c>require</c> and <c>collectgarbage</c>. A script reaches no file, no process and no clock except through a command. The tool changes no command:
+/// each call of a script is a run that raises <see cref="CommandRunner.Ran"/>, and the approval of the person and the turn of the actions apply
+/// to each run as they do to a <c>run_command</c> call.
+/// </para>
+/// <para>
+/// <see cref="LuaScriptToolOptions"/> bounds a script: the time, the commands it calls, the growth of the heap and the JSON it sends. The time ends
+/// it inside the interpreter and inside the pattern functions, and the library functions that build a string refuse a result above the memory bound,
+/// so no single library call runs for long or allocates without a bound. A command that ignores its token is the one call the tool cannot cut short.
 /// </para>
 /// </remarks>
 public static class LuaScriptToolFactory
@@ -57,26 +62,30 @@ public static class LuaScriptToolFactory
 		if (!request.Arguments.TryGetProperty("script", out JsonElement script) || script.ValueKind != JsonValueKind.String)
 			return Error("InvalidArguments", "'script' is required and must be a string.");
 
-		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		using var run = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
-		timeout.CancelAfter(options.Timeout);
+		run.CancelAfter(options.Timeout);
 
 		LuaState state = LuaState.Create();
+		LuaMemoryWatcher? watcher = null;
 
 		try
 		{
-			Open(state, request, options, cancellationToken: timeout.Token);
+			watcher = Open(state, request, options, run);
 
-			LuaValue[] results = await state.DoStringAsync(script.GetString() ?? string.Empty, "script", timeout.Token).ConfigureAwait(false);
+			LuaValue[] results = await state.DoStringAsync(script.GetString() ?? string.Empty, "script", run.Token).ConfigureAwait(false);
 
-			return new CommandMcpToolResult(Format(results));
+			return new CommandMcpToolResult(Format(results, options.MaxJsonBytes, run.Token));
 		}
-		catch (Exception exception) when (timeout.IsCancellationRequested)
+		catch (Exception exception) when (run.IsCancellationRequested)
 		{
 			_ = exception;
 
-			return cancellationToken.IsCancellationRequested
-				? Error("Canceled", "The call was canceled while the script ran.")
+			if (cancellationToken.IsCancellationRequested)
+				return Error("Canceled", "The call was canceled while the script ran.");
+
+			return watcher is { IsTripped: true }
+				? Error("Failed", $"The script grew the memory of the application by more than {options.MaxMemoryBytes / 1048576.0:0.##} MiB, so the tool canceled it.")
 				: Error("Failed", $"The script ran longer than {options.Timeout.TotalSeconds:0.##} seconds, so the tool canceled it.");
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)
@@ -85,16 +94,22 @@ public static class LuaScriptToolFactory
 		}
 	}
 
-	// A script gets the pure libraries and the bindings of the commands, and nothing that reaches the machine.
-	private static void Open(LuaState state, CommandMcpToolRequest request, LuaScriptToolOptions options, CancellationToken cancellationToken)
+	// A script gets the pure libraries and the bindings of the commands, and nothing that reaches the machine. The library functions that build a
+	// string of any size are replaced, and the watcher ends a script that outgrows the memory bound.
+	private static LuaMemoryWatcher Open(LuaState state, CommandMcpToolRequest request, LuaScriptToolOptions options, CancellationTokenSource run)
 	{
+		CancellationToken cancellationToken = run.Token;
+
 		state.OpenBasicLibrary();
 		state.OpenStringLibrary();
 		state.OpenTableLibrary();
 		state.OpenMathLibrary();
 		state.OpenBitwiseLibrary();
 
-		foreach (string unsafeName in new[] { "print", "dofile", "loadfile", "require" })
+		LuaLimitsInstaller.Install(state, options.MaxMemoryBytes);
+		LuaPatternInstaller.Install(state, LuaLimitsInstaller.MaxStringCharacters(options.MaxMemoryBytes));
+
+		foreach (string unsafeName in new[] { "print", "dofile", "loadfile", "require", "collectgarbage" })
 			state.Environment[new LuaValue(unsafeName)] = LuaValue.Nil;
 
 		var commands = new LuaTable();
@@ -119,7 +134,7 @@ public static class LuaScriptToolFactory
 						{
 							try
 							{
-								arguments = LuaJson.ToElement(context.GetArgument(0));
+								arguments = LuaJson.ToElement(context.GetArgument(0), options.MaxJsonBytes, token);
 							}
 							catch (InvalidOperationException exception)
 							{
@@ -141,25 +156,27 @@ public static class LuaScriptToolFactory
 		}
 
 		state.Environment[new LuaValue("commands")] = new LuaValue(commands);
+
+		return LuaMemoryWatcher.Attach(state, options.MaxMemoryBytes, run);
 	}
 
 	private static LuaRuntimeException Raise(LuaState state, string message) => new(state, new LuaValue(message), 0);
 
 	// No value is "Completed.", as a command without data answers, one value is its JSON, and several are a JSON array.
-	private static string Format(LuaValue[] results)
+	private static string Format(LuaValue[] results, int maxJsonBytes, CancellationToken cancellationToken)
 	{
 		if (results.Length == 0)
 			return "Completed.";
 
 		if (results.Length == 1)
-			return LuaJson.ToText(results[0]);
+			return LuaJson.ToText(results[0], maxJsonBytes, cancellationToken);
 
 		var table = new LuaTable();
 
 		for (int index = 0; index < results.Length; index++)
 			table[new LuaValue((double)(index + 1))] = results[index];
 
-		return LuaJson.ToText(new LuaValue(table));
+		return LuaJson.ToText(new LuaValue(table), maxJsonBytes, cancellationToken);
 	}
 
 	private static CommandMcpToolResult Error(string label, string message) => new($"{label}: {message}", IsError: true);

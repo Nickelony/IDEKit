@@ -859,9 +859,23 @@ with only the keys 1 to n is a JSON array, any other table is an object, and an 
 - **Each call is a run.** It raises `CommandRunner.Ran`, asks the approval of the person, and waits for its turn among
   the actions, so a script cannot do what `run_command` could not.
 - **The interpreter is sandboxed.** It opens the basic, string, table, math and bit libraries and removes `print`,
-  `dofile`, `loadfile` and `require`.
-- **A script is bounded.** `LuaScriptToolOptions.Timeout` and `MaxCommandCount` cap its time and its commands, and the
-  tool cancels the commands in flight when the time ends.
+  `dofile`, `loadfile`, `require` and `collectgarbage`.
+- **A script is bounded.** `LuaScriptToolOptions` caps what a script costs, and the tool answers with the bound that
+  the script passed:
+  - **Time.** `Timeout` ends the script inside the interpreter, which checks it between instructions, and inside the
+    pattern functions. The tool replaces `string.find`, `match`, `gmatch` and `gsub` with ones that follow Lua 5.2 and
+    check the time while they backtrack, because the functions of the interpreter do not. The tool cancels the commands
+    in flight too. A command ends when its handler honors its token, and it is the one call that the tool cannot cut
+    short.
+  - **Commands.** `MaxCommandCount` raises a Lua error that the script can catch, so a loop that calls a command
+    cannot run for good.
+  - **Memory.** `MaxMemoryBytes` bounds how far the managed heap grows while the script runs. The interpreter counts no
+    allocation, so the tool samples the heap every few instructions, and a script that passes the bound ends with
+    `Failed`. `string.rep`, `table.concat` and `string.gsub` refuse a result above a fraction of the bound with a Lua
+    error, before they allocate it.
+  - **JSON.** `MaxJsonBytes` bounds the text of the arguments of a command and of the result. The conversion counts the
+    bytes as it writes, so a table that holds another table twice ends the script with an error and never builds the
+    text.
 
 ### Connecting an agent
 

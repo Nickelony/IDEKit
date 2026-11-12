@@ -1,10 +1,16 @@
 namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 
-/// <summary>Carries the bounds of the <c>run_script</c> tool: how long a script runs and how many commands it calls.</summary>
+/// <summary>Carries the bounds of the <c>run_script</c> tool: how long a script runs, how many commands it calls and how much it may build.</summary>
 public sealed record LuaScriptToolOptions
 {
+	private const long DefaultMaxMemoryBytes = 256L * 1024 * 1024;
+
+	private const int DefaultMaxJsonBytes = 1024 * 1024;
+
 	private TimeSpan _timeout = TimeSpan.FromSeconds(30.0);
 	private int _maxCommandCount = 1000;
+	private long _maxMemoryBytes = DefaultMaxMemoryBytes;
+	private int _maxJsonBytes = DefaultMaxJsonBytes;
 
 	/// <summary>The options with every bound at its default.</summary>
 	public static LuaScriptToolOptions Default { get; } = new();
@@ -12,7 +18,9 @@ public sealed record LuaScriptToolOptions
 	/// <summary>How long one script may run before the tool cancels it; defaults to 30 seconds.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
 	/// <remarks>
-	/// The tool cancels the commands the script started, and a script that only computes ends at its next call into the interpreter.
+	/// The tool cancels the commands the script started. The interpreter checks the time between instructions and the pattern functions
+	/// check it while they match, so a script that only computes ends within a few milliseconds of the bound. A command ends when its handler honors
+	/// its token.
 	/// </remarks>
 	public TimeSpan Timeout
 	{
@@ -36,6 +44,48 @@ public sealed record LuaScriptToolOptions
 		{
 			ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
 			_maxCommandCount = value;
+		}
+	}
+
+	/// <summary>How far the managed heap of the process may grow while one script runs before the tool cancels it; defaults to 256 MiB.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
+	/// <remarks>
+	/// <para>
+	/// The interpreter reports no allocation, so the tool samples the heap every few instructions and reads the growth
+	/// as the script's own. It collects once to tell garbage from growth before it cancels, and a host whose other threads grow the heap by the bound
+	/// in the same time can see a script canceled for it.
+	/// </para>
+	/// <para>
+	/// <c>string.rep</c> and <c>table.concat</c> refuse a string above a sixteenth of the bound in bytes, and the script ends as soon
+	/// as one instruction, such as a concatenation, allocates a quarter of it. A script cannot call <c>collectgarbage</c>.
+	/// </para>
+	/// </remarks>
+	public long MaxMemoryBytes
+	{
+		get => _maxMemoryBytes;
+		init
+		{
+			ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+			_maxMemoryBytes = value;
+		}
+	}
+
+	/// <summary>
+	/// The most bytes of JSON text that one value may write when the tool sends the arguments of a command or the result of the script;
+	/// defaults to 1 MiB.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
+	/// <remarks>
+	/// The conversion counts the bytes as it writes, so a table that holds another table twice, which has far more paths than nodes, ends the script
+	/// with an error and never builds the text. The error is a Lua error for the arguments of a command and ends the script for its result.
+	/// </remarks>
+	public int MaxJsonBytes
+	{
+		get => _maxJsonBytes;
+		init
+		{
+			ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+			_maxJsonBytes = value;
 		}
 	}
 }
