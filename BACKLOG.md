@@ -880,16 +880,6 @@ when a second consumer appears; the move is not breaking because the types are i
 
 Done when a Toolkit leaf holds one of them and two packages use it.
 
-### V2-9 - Rename the public roles that the vocabulary stretches
-**P4 · design**
-
-`FileWatchSupervisorSpecification` carries factories and a display name, which is nearer a request than a
-specification; `StopGate` sits in the `Requests` namespace although it gates owner teardown;
-`PrimaryModifierProfile.Default` is the Control profile while `KeyDisplayProfile.Default` is neutral. Each
-rename is a breaking change for no defect.
-
-Done when the names say what the types do and the retirement route has run.
-
 ### V2-10 - Fold the call order of the provider into the document lanes
 **P4 · refactor**
 
