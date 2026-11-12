@@ -83,6 +83,20 @@ click outside it. The window and such a popup also ignore the buttons of the rea
 clicks as WPF events and a real click comes from a user at the desktop. The helper takes its window procedure off a
 window when WPF disposes the window's source, because WPF cannot unhook while another procedure runs ahead of its own.
 
+Each `[STATestClass]` test runs on a fresh STA thread that ends with the test. A WPF test project aliases
+`STATestClassAttribute` to `WpfTestClassAttribute` (in `tests/TestSupport/Wpf`), so a class keeps writing
+`[STATestClass]` and the attribute shuts the dispatcher of the thread down after the test, its cleanup and its
+disposal have finished. WPF keeps hidden windows for every thread that uses a dispatcher, and a thread that ends with one
+of them alive can bring the whole test host down: a message that another thread sends to the window as the thread exits
+runs the managed window procedure of WPF on a thread the runtime has already detached, which fails with a
+`NullReferenceException` whose message lookup recurses, and the host reports `Encountered infinite recursion while
+looking up resource 'Arg_NullReferenceException'` and loses the rest of the assembly. It shows rarely, because the
+message must arrive in the instant the thread exits.
+
+A test that leaves a window of its own alive, such as a host window that no `using` closed or an open popup, fails after
+its body passes, with the window named. Close each window in the test. `TestLayoutGuardTests` checks that every WPF
+test project carries the alias and links the three files of the attribute.
+
 The policy for the category:
 
 - The release gate runs the hosted tests from a session with an interactive window station (a desktop
@@ -173,7 +187,8 @@ The policy for the category:
 - A test class that shows WPF content (through `WpfTestHost`, or a hosted margin/editor helper) is
   annotated `[STATestClass]` so it runs on an STA thread; a class that only exercises non-visual logic
   uses `[TestClass]`. For example, `BookmarkTrackerTests` uses `[TestClass]`, while the margin
-  suites use `[STATestClass]`.
+  suites use `[STATestClass]`. In a WPF project the attribute shuts the dispatcher of the thread down when the test ends,
+  as the [interactive window station](#interactive-window-station-hosted-wpf) section describes.
 - One type's large suite is one partial class over `{Type}Tests.{Aspect}.cs`, and the class attribute is declared
   once, on the primary file (for example `MarkdownRendererTests.cs`). A suite that drives one facade through one
   feature is `{Facade}{Feature}Tests` in that feature's test folder, and a suite across several types ends in

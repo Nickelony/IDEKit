@@ -21,6 +21,9 @@
 	<ItemGroup>
 		<Compile Include="..\..\..\TestSupport\Wpf\WpfToolkitTestHost.cs" Link="TestSupport\WpfToolkitTestHost.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\HostWindow.cs" Link="TestSupport\HostWindow.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestClassAttribute.cs" Link="TestSupport\WpfTestClassAttribute.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestMethodAttribute.cs" Link="TestSupport\WpfTestMethodAttribute.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\TestDispatcherShutdown.cs" Link="TestSupport\TestDispatcherShutdown.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\TestWindowActivation.cs" Link="TestSupport\TestWindowActivation.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\DispatcherTestHelpers.cs" Link="TestSupport\DispatcherTestHelpers.cs" />
 		<Compile Include="..\..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
@@ -31,6 +34,7 @@
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+		<Using Include="Nickelony.Testing.WpfTestClassAttribute" Alias="STATestClassAttribute" />
 		<Using Include="Nickelony.Testing" />
 		<Using Include="Nickelony.Toolkit.TreeList" />
 	</ItemGroup>

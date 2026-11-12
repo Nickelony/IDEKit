@@ -23,6 +23,9 @@
 		<Compile Include="..\..\TestSupport\WpfTestHost.cs" Link="TestSupport\WpfTestHost.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\WpfToolkitTestHost.cs" Link="TestSupport\WpfToolkitTestHost.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\HostWindow.cs" Link="TestSupport\HostWindow.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestClassAttribute.cs" Link="TestSupport\WpfTestClassAttribute.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestMethodAttribute.cs" Link="TestSupport\WpfTestMethodAttribute.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\TestDispatcherShutdown.cs" Link="TestSupport\TestDispatcherShutdown.cs" />
 		<Compile Include="..\..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
 		<!-- Shared binding tests: one body compiled into the AvalonEdit and AvaloniaEdit suites, with a
 		     per-binding namespace, engine using, and test-class attribute selected by the AVALONIAEDIT define. -->
@@ -35,6 +38,7 @@
 		<Using Include="Nickelony.CodeKit.TextMate" />
 		<Using Include="Nickelony.CodeKit.Testing" />
 		<Using Include="Nickelony.CodeKit.Testing.WpfTestHost" Alias="TestHost" />
+		<Using Include="Nickelony.Testing.WpfTestClassAttribute" Alias="STATestClassAttribute" />
 		<Using Include="Nickelony.Testing" />
 	</ItemGroup>
 </Project>

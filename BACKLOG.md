@@ -75,14 +75,14 @@ Done when the feed holds one fresh package set built from the settled tree, and 
 ### REPO-41 - Confirm that the WPF test-host races are gone
 **P3 · test**
 
-Four failures appeared now and then in a parallel run of the solution tests and passed when the assembly ran alone: a
-`KeyNotFoundException` in `TestWindowActivation.DropForeignDismissal` and a `NullReferenceException` in
-`HwndSubclass.SubclassWndProc`, both of which crash the host of `Nickelony.Toolkit.QuickPick.Wpf.Tests`; the backspace
-test of `KeyBindingDispatcherExtensionsRepeatTests`, which read `"hello"` where it expects `"hell"`; and
+Three failures appeared now and then in a parallel run of the solution tests and passed when the assembly ran alone: a
+`KeyNotFoundException` in `TestWindowActivation.DropForeignDismissal`, which crashes the host of
+`Nickelony.Toolkit.QuickPick.Wpf.Tests`; the backspace test of `KeyBindingDispatcherExtensionsRepeatTests`, which read
+`"hello"` where it expects `"hell"`; and
 `QuickPickPresenterTests.Open_WithAThousandRows_RealizesFarFewerContainersThanRows` of the Avalonia suite. None of them
 reproduced in a stress run of the WPF and Avalonia suites.
 
-Done when 20 parallel runs of the solution tests show none of the four, and then this entry is deleted.
+Done when 20 parallel runs of the solution tests show none of the three, and then this entry is deleted.
 
 ## Nickelony.Lsp.Client
 

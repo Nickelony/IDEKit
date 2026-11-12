@@ -20,12 +20,16 @@
 
 	<ItemGroup>
 		<Compile Include="..\TestSupport\FakeLocalizationFileSource.cs" Link="TestSupport\FakeLocalizationFileSource.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestClassAttribute.cs" Link="TestSupport\WpfTestClassAttribute.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestMethodAttribute.cs" Link="TestSupport\WpfTestMethodAttribute.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\TestDispatcherShutdown.cs" Link="TestSupport\TestDispatcherShutdown.cs" />
 		<!-- Shared extension tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIALOCALIZATION define. -->
 		<Compile Include="..\Shared\Extension.Tests\**\*.cs" LinkBase="." />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+		<Using Include="Nickelony.Testing.WpfTestClassAttribute" Alias="STATestClassAttribute" />
 		<Using Include="Nickelony.Toolkit.Localization.Testing" />
 	</ItemGroup>
 </Project>

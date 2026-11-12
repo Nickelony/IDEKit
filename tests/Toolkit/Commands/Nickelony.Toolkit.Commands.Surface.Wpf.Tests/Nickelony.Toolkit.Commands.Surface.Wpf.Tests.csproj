@@ -21,6 +21,9 @@
 	<ItemGroup>
 		<Compile Include="..\..\..\TestSupport\Wpf\WpfToolkitTestHost.cs" Link="TestSupport\WpfToolkitTestHost.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\HostWindow.cs" Link="TestSupport\HostWindow.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestClassAttribute.cs" Link="TestSupport\WpfTestClassAttribute.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestMethodAttribute.cs" Link="TestSupport\WpfTestMethodAttribute.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\TestDispatcherShutdown.cs" Link="TestSupport\TestDispatcherShutdown.cs" />
 		<Compile Include="..\TestSupport\TestSurfaceCatalogs.cs" Link="TestSupport\TestSurfaceCatalogs.cs" />
 		<Compile Include="..\TestSupport\FakeNotifyingCatalog.cs" Link="TestSupport\FakeNotifyingCatalog.cs" />
 		<!-- Shared emitter tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIACOMMANDS define. -->
@@ -29,6 +32,7 @@
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+		<Using Include="Nickelony.Testing.WpfTestClassAttribute" Alias="STATestClassAttribute" />
 		<Using Include="Nickelony.Toolkit.Commands.Testing" />
 	</ItemGroup>
 </Project>

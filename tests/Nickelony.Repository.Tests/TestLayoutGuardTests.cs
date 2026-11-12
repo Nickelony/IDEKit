@@ -145,6 +145,54 @@ public sealed class TestLayoutGuardTests
 	}
 
 	[TestMethod]
+	public void EveryWpfTestProjectRunsItsStaTestClassesThroughTheWpfTestClassAttribute()
+	{
+		string[] attributeFiles = ["WpfTestClassAttribute.cs", "WpfTestMethodAttribute.cs", "TestDispatcherShutdown.cs"];
+		List<string> violations = [];
+		int wpfProjects = 0;
+
+		foreach (ProjectFile project in RepositoryModel.Projects.Where(project => project.IsTestProject))
+		{
+			var document = XDocument.Load(RepositoryPaths.Below(project.RelativePath.Split('/')));
+
+			if (!document.Descendants("UseWPF").Any(element => string.Equals(element.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase)))
+				continue;
+
+			wpfProjects++;
+
+			bool aliased = document
+				.Descendants("Using")
+				.Any(item =>
+					(string?)item.Attribute("Include") == "Nickelony.Testing.WpfTestClassAttribute"
+					&& (string?)item.Attribute("Alias") == "STATestClassAttribute"
+				);
+
+			if (!aliased)
+			{
+				violations.Add(
+					$"{project.RelativePath}: does not alias STATestClassAttribute to Nickelony.Testing.WpfTestClassAttribute, so the thread of each STA test ends with the dispatcher windows of WPF alive and a message from another thread can end the test host."
+				);
+			}
+
+			foreach (string file in attributeFiles)
+			{
+				bool linked = document
+					.Descendants("Compile")
+					.Select(item => (string?)item.Attribute("Include"))
+					.OfType<string>()
+					.Any(include => include.Replace('/', '\\').EndsWith(@"TestSupport\Wpf\" + file, StringComparison.Ordinal));
+
+				if (!linked)
+					violations.Add($"{project.RelativePath}: does not link tests/TestSupport/Wpf/{file}, which the alias to WpfTestClassAttribute needs.");
+			}
+		}
+
+		Assert.IsGreaterThan(0, wpfProjects, "No test project uses WPF, so the guard checks nothing.");
+
+		Assert.IsEmpty(violations, "WPF test projects:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+	}
+
+	[TestMethod]
 	public void EverySharedTestTreeIsIncludedByWildcardInItsProjects()
 	{
 		List<string> violations = [];
