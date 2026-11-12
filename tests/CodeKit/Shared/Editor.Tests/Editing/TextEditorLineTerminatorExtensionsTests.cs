@@ -7,7 +7,9 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
+using Nickelony.CodeKit.Editor.Avalonia.LineEditing;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
+using Nickelony.CodeKit.Editor.LineEditing;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
@@ -17,7 +19,9 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
+using Nickelony.CodeKit.Editor.Wpf.LineEditing;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
+using Nickelony.CodeKit.Editor.LineEditing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
@@ -587,6 +591,31 @@ public sealed class TextEditorLineTerminatorExtensionsTests
 		editor.TextArea.PerformTextInput("\n");
 
 		Assert.AreEqual("a\r\nb\r\n", editor.Text);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_DuplicatingTheLineOfATextWithoutATerminator_UsesTheChosenTerminator()
+	{
+		TextEditor editor = CreateEditor("one line");
+		LineTerminatorStyle style = OtherThanThePlatform;
+
+		using IDisposable choice = editor.UseLineTerminator(style);
+
+		editor.CaretOffset = 3;
+
+		Assert.IsTrue(editor.ApplyLineEdit(LineEditKind.DuplicateDown));
+		Assert.AreEqual("one line" + TerminatorOf(style) + "one line", editor.Text);
+	}
+
+	[TestMethod]
+	public void ApplyLineEdit_DuplicatingTheLineOfATextWithoutAChoice_UsesThePlatformTerminator()
+	{
+		TextEditor editor = CreateEditor("one line");
+
+		editor.CaretOffset = 3;
+
+		Assert.IsTrue(editor.ApplyLineEdit(LineEditKind.DuplicateDown));
+		Assert.AreEqual("one line" + Environment.NewLine + "one line", editor.Text);
 	}
 
 	[TestMethod]

@@ -12,8 +12,10 @@ namespace Nickelony.CodeKit.Editor.LineEditing;
 /// at the start of a line excludes that line, and a collapsed selection acts on the caret's line.
 /// </para>
 /// <para>
-/// A copy takes the terminator of the block's last line, otherwise the nearest earlier terminator, otherwise <see cref="Environment.NewLine"/>.
-/// A move or a join never changes the number of terminators, so a text without a final terminator stays without one.
+/// A copy takes the terminator of the block's last line,
+/// otherwise the nearest earlier terminator, otherwise <see cref="LineEditRequest.FallbackTerminator"/>, otherwise <see cref="Environment.NewLine"/>.
+/// A move or a join never changes the number of terminators, so a text without a final terminator stays without one, and a move keeps the terminator
+/// of every line it moves, so a move down followed by a move up restores the text.
 /// </para>
 /// </remarks>
 public static class LineEditPlanner
@@ -42,7 +44,7 @@ public static class LineEditPlanner
 		if (!Enum.IsDefined(request.Kind))
 			throw new ArgumentOutOfRangeException(nameof(request), request.Kind, "The line command is not a member of LineEditKind.");
 
-		var context = new PlanContext(snapshot, request.Selection, request.FoldedRanges);
+		var context = new PlanContext(snapshot, selection: request.Selection, foldedRanges: request.FoldedRanges, fallbackTerminator: request.FallbackTerminator);
 
 		LineEditPlan? planned = request.Kind switch
 		{
@@ -63,12 +65,13 @@ public static class LineEditPlanner
 	{
 		private readonly ITextSnapshot _snapshot;
 		private readonly EditorSelection _selection;
+		private readonly LineTerminatorStyle? _fallbackTerminator;
 		private readonly List<(int First, int Last)> _folds;
 
 		private readonly int _firstLine;
 		private readonly int _lastLine;
 
-		internal PlanContext(ITextSnapshot snapshot, EditorSelection selection, IReadOnlyList<TextRange>? foldedRanges)
+		internal PlanContext(ITextSnapshot snapshot, EditorSelection selection, IReadOnlyList<TextRange>? foldedRanges, LineTerminatorStyle? fallbackTerminator)
 		{
 			_snapshot = snapshot;
 
@@ -82,6 +85,7 @@ public static class LineEditPlanner
 
 			_selection = new EditorSelection(caret, TextRange.FromBounds(start, end));
 			_folds = MapFolds(snapshot, foldedRanges);
+			_fallbackTerminator = fallbackTerminator;
 
 			int firstLine = snapshot.GetLineByOffset(start).LineNumber;
 			ITextLine endLine = snapshot.GetLineByOffset(end);
@@ -157,18 +161,42 @@ public static class LineEditPlanner
 			int blockEnd = LineEnd(_lastLine);
 			int stepEnd = LineEnd(stepLast);
 
-			// The stepped-over lines leave with the terminator that separates them from the block and return before the block with it.
+			// The stepped-over lines leave and return before the block, and every line keeps its own terminator, as a move up keeps it: the
+			// lines come back with the terminator that followed them, and the block takes the one that followed it. The last stepped line has
+			// no terminator when it ends the text, so it comes back with the block's terminator, which keeps the text without a final one.
 			string stepped = _snapshot.GetText(blockEnd, stepEnd - blockEnd);
-			int terminatorLength = LineTerminators.GetTerminatorLength(_snapshot, blockEnd);
-			string returned = stepped[terminatorLength..] + stepped[..terminatorLength];
 
-			// An empty block leaves nothing between the insertion and the removal, so one replacement carries both.
-			IReadOnlyList<TextIncrementalEdit> edits =
+			int blockTerminatorLength = LineTerminators.GetTerminatorLength(_snapshot, blockEnd);
+			int steppedTerminatorLength = LineTerminators.GetTerminatorLength(_snapshot, stepEnd);
+
+			string blockTerminator = stepped[..blockTerminatorLength];
+			string steppedLines = stepped[blockTerminatorLength..];
+			string steppedTerminator = _snapshot.GetText(stepEnd, steppedTerminatorLength);
+
+			if (steppedTerminatorLength == 0 || string.Equals(blockTerminator, steppedTerminator, StringComparison.Ordinal))
+			{
+				string returned = steppedLines + blockTerminator;
+
+				// An empty block leaves nothing between the insertion and the removal, so one replacement carries both.
+				IReadOnlyList<TextIncrementalEdit> edits =
+					blockStart == blockEnd
+						? [new TextIncrementalEdit(TextRange.FromBounds(blockStart, stepEnd), returned)]
+						: [Insert(blockStart, returned), new TextIncrementalEdit(TextRange.FromBounds(blockEnd, stepEnd), string.Empty)];
+
+				return new LineEditPlan(edits, Shift(_selection, stepEnd - blockEnd));
+			}
+
+			// The terminators differ, so the one after the stepped lines moves with them and the block's terminator moves behind the block.
+			IReadOnlyList<TextIncrementalEdit> mixedEdits =
 				blockStart == blockEnd
-					? [new TextIncrementalEdit(TextRange.FromBounds(blockStart, stepEnd), returned)]
-					: [Insert(blockStart, returned), new TextIncrementalEdit(TextRange.FromBounds(blockEnd, stepEnd), string.Empty)];
+					? [new TextIncrementalEdit(TextRange.FromBounds(blockStart, stepEnd + steppedTerminatorLength), steppedLines + steppedTerminator + blockTerminator)]
+					:
+					[
+						Insert(blockStart, steppedLines + steppedTerminator),
+						new TextIncrementalEdit(TextRange.FromBounds(blockEnd, stepEnd + steppedTerminatorLength), blockTerminator),
+					];
 
-			return new LineEditPlan(edits, Shift(_selection, stepEnd - blockEnd));
+			return new LineEditPlan(mixedEdits, Shift(_selection, steppedLines.Length + steppedTerminatorLength));
 		}
 
 		internal LineEditPlan? Join()
@@ -335,7 +363,7 @@ public static class LineEditPlanner
 		/// <summary>The text of the block without the terminator of its last line.</summary>
 		private string BlockText() => _snapshot.GetText(LineStart(_firstLine), LineEnd(_lastLine) - LineStart(_firstLine));
 
-		/// <summary>The terminator after a line, or the nearest earlier one, or the platform's.</summary>
+		/// <summary>The terminator after a line, or the nearest earlier one, or the one the request names, or the platform's.</summary>
 		private string TerminatorAtOrBefore(int number)
 		{
 			for (int line = number; line >= 1; line--)
@@ -347,7 +375,13 @@ public static class LineEditPlanner
 					return _snapshot.GetText(end, length);
 			}
 
-			return Environment.NewLine;
+			return _fallbackTerminator switch
+			{
+				LineTerminatorStyle.Lf => "\n",
+				LineTerminatorStyle.CrLf => "\r\n",
+				LineTerminatorStyle.Cr => "\r",
+				_ => Environment.NewLine,
+			};
 		}
 	}
 }

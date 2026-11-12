@@ -10,12 +10,17 @@ public sealed class LineEditPlannerTests
 	/// <param name="marked">The text with its caret or selection marked.</param>
 	/// <param name="kind">The command to plan.</param>
 	/// <param name="folds">The collapsed fold ranges, in offsets of the unmarked text.</param>
-	private static string Run(string marked, LineEditKind kind, params TextRange[] folds)
+	private static string Run(string marked, LineEditKind kind, params TextRange[] folds) => Run(marked, kind, fallbackTerminator: null, folds);
+
+	private static string Run(string marked, LineEditKind kind, LineTerminatorStyle fallbackTerminator) =>
+		Run(marked, kind, (LineTerminatorStyle?)fallbackTerminator);
+
+	private static string Run(string marked, LineEditKind kind, LineTerminatorStyle? fallbackTerminator, params TextRange[] folds)
 	{
 		(string text, EditorSelection selection) = Parse(marked);
 
 		var snapshot = new StringTextSnapshot(text);
-		var request = new LineEditRequest(snapshot, selection, kind) { FoldedRanges = folds };
+		var request = new LineEditRequest(snapshot, selection, kind) { FoldedRanges = folds, FallbackTerminator = fallbackTerminator };
 
 		if (!LineEditPlanner.TryPlan(request, out LineEditPlan plan))
 			return Unchanged;
@@ -74,6 +79,23 @@ public sealed class LineEditPlannerTests
 		Assert.AreEqual("a\nb\n[b\n]c", Run("a\n[b\n]c", LineEditKind.DuplicateDown));
 
 	[TestMethod]
+	[DataRow(LineTerminatorStyle.Lf, "\n")]
+	[DataRow(LineTerminatorStyle.CrLf, "\r\n")]
+	[DataRow(LineTerminatorStyle.Cr, "\r")]
+	public void DuplicateDown_OfATextWithoutATerminator_TakesTheFallbackTerminatorOfTheRequest(LineTerminatorStyle fallback, string expected) =>
+		Assert.AreEqual($"a{expected}a|", Run("a|", LineEditKind.DuplicateDown, fallback));
+
+	[TestMethod]
+	[DataRow(LineTerminatorStyle.Mixed)]
+	[DataRow(LineTerminatorStyle.None)]
+	public void DuplicateDown_OfATextWithoutATerminator_TakesThePlatformTerminatorForAFallbackThatNamesNoSingleOne(LineTerminatorStyle fallback) =>
+		Assert.AreEqual($"a{Environment.NewLine}a|", Run("a|", LineEditKind.DuplicateDown, fallback));
+
+	[TestMethod]
+	public void DuplicateDown_OfATextWithATerminator_IgnoresTheFallbackTerminator() =>
+		Assert.AreEqual("a\r\na|\r\nb", Run("a|\r\nb", LineEditKind.DuplicateDown, LineTerminatorStyle.Lf));
+
+	[TestMethod]
 	public void DuplicateDown_InAnEmptyText_UsesThePlatformTerminator() =>
 		Assert.AreEqual(Environment.NewLine + "|", Run("|", LineEditKind.DuplicateDown));
 
@@ -105,6 +127,54 @@ public sealed class LineEditPlannerTests
 	[TestMethod]
 	public void MoveDown_IntoTheLastLineWithoutATerminator_KeepsTheTextWithoutOne() =>
 		Assert.AreEqual("b\r\na|", Run("a|\r\nb", LineEditKind.MoveDown));
+
+	[TestMethod]
+	public void MoveDown_OverALineWithAnotherTerminator_KeepsTheTerminatorOfEachLine() =>
+		Assert.AreEqual("b\na|\r\n", Run("a|\r\nb\n", LineEditKind.MoveDown));
+
+	[TestMethod]
+	public void MoveUp_OverALineWithAnotherTerminator_KeepsTheTerminatorOfEachLine() =>
+		Assert.AreEqual("b|\na\r\n", Run("a\r\nb|\n", LineEditKind.MoveUp));
+
+	[TestMethod]
+	public void MoveDown_OfASelectedBlockOverALineWithAnotherTerminator_KeepsTheTerminatorOfEachLine() =>
+		Assert.AreEqual("c\r\n[a\r\nb]\nd", Run("[a\r\nb]\nc\r\nd", LineEditKind.MoveDown));
+
+	[TestMethod]
+	public void MoveDown_OfAnEmptyLineOverALineWithAnotherTerminator_KeepsTheTerminatorOfEachLine() =>
+		Assert.AreEqual("a\r\nc\r\n|\nd", Run("a\r\n|\nc\r\nd", LineEditKind.MoveDown));
+
+	[TestMethod]
+	public void MoveDownThenUp_WithMixedTerminators_RestoresTheText()
+	{
+		const string Original = "a\r\nb\nc\rd\r\ne";
+
+		string text = Original;
+
+		for (int line = 0; line < 4; line++)
+		{
+			var snapshot = new StringTextSnapshot(text);
+			int caret = snapshot.GetLineByNumber(1 + line).Offset;
+
+			PlanAndApply(ref text, new EditorSelection(caret, new TextRange(caret, 0)), LineEditKind.MoveDown);
+
+			var moved = new StringTextSnapshot(text);
+			int movedCaret = moved.GetLineByNumber(2 + line).Offset;
+
+			PlanAndApply(ref text, new EditorSelection(movedCaret, new TextRange(movedCaret, 0)), LineEditKind.MoveUp);
+
+			Assert.AreEqual(Original, text, $"Moving line {1 + line} down and up.");
+		}
+	}
+
+	private static void PlanAndApply(ref string text, EditorSelection selection, LineEditKind kind)
+	{
+		var snapshot = new StringTextSnapshot(text);
+
+		Assert.IsTrue(LineEditPlanner.TryPlan(new LineEditRequest(snapshot, selection, kind), out LineEditPlan plan));
+
+		text = TextEditKernel.Prepare(snapshot, plan.Edits).Edits.ApplyTo(text);
+	}
 
 	[TestMethod]
 	public void MoveDown_OfAnEmptyLine_SwapsItWithTheLineBelow() => Assert.AreEqual("a\nc\n|", Run("a\n|\nc", LineEditKind.MoveDown));

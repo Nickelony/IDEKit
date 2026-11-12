@@ -67,7 +67,11 @@ public static class TextEditorLineEditingExtensions
 
 			snapshot =>
 			{
-				var request = new LineEditRequest(snapshot, before, kind) { FoldedRanges = folds };
+				var request = new LineEditRequest(snapshot, before, kind)
+				{
+					FoldedRanges = folds,
+					FallbackTerminator = LineTerminatorSubscription.GetChosenStyle(textEditor),
+				};
 
 				if (!LineEditPlanner.TryPlan(request, out LineEditPlan plan))
 					return [];

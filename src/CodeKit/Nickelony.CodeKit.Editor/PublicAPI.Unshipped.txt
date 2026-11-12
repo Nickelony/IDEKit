@@ -489,6 +489,8 @@ Nickelony.CodeKit.Editor.LineEditing.LineEditPlanner
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out Nickelony.CodeKit.Text.Editing.EditorSelection Selection, out Nickelony.CodeKit.Editor.LineEditing.LineEditKind Kind) -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Equals(Nickelony.CodeKit.Editor.LineEditing.LineEditRequest other) -> bool
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FallbackTerminator.get -> Nickelony.CodeKit.Text.LineTerminatorStyle?
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FallbackTerminator.init -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FoldedRanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>?
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FoldedRanges.init -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Kind.get -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
