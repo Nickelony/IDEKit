@@ -1,6 +1,8 @@
 using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -447,6 +449,117 @@ public sealed class TextEditorLineTerminatorExtensionsTests
 
 		Assert.AreEqual($"ax{terminator}y{terminator}zb", editor.Text);
 		Assert.AreEqual(editor.Text.Length - 1, editor.CaretOffset);
+	}
+
+	// Runs the engine's paste command with the text on the clipboard, and returns once the command and the conversion that follows it ran.
+	private static void Paste(TextEditor editor, string text)
+	{
+#if AVALONIAEDIT
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		TopLevel.GetTopLevel(editor)!.Clipboard!.SetTextAsync(text).GetAwaiter().GetResult();
+		ApplicationCommands.Paste.Execute(null, editor.TextArea);
+		DispatcherTestHelpers.PumpUntilIdle();
+#else
+		// The command raises DataObject.Pasting, normalizes the pasted line breaks to the terminator of the caret's line, and replaces the selection.
+		TextArea textArea = editor.TextArea;
+
+		textArea.RaiseEvent(new DataObjectPastingEventArgs(new DataObject(DataFormats.UnicodeText, text), false, DataFormats.UnicodeText));
+
+		string newLine = TextUtilities.GetNewLineFromDocument(editor.Document, textArea.Caret.Line);
+
+		textArea.Selection.ReplaceSelectionWithText(TextUtilities.NormalizeNewLines(text, newLine));
+		DispatcherTestHelpers.PumpUntilIdle();
+#endif // AVALONIAEDIT
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_APasteWithLineBreaks_TakesTheChosenTerminatorForEachOne()
+	{
+		TextEditor editor = CreateEditor("ab");
+		LineTerminatorStyle style = OtherThanThePlatform;
+		string terminator = TerminatorOf(style);
+
+		using IDisposable choice = editor.UseLineTerminator(style);
+
+		editor.CaretOffset = 1;
+		Paste(editor, "x\ny\nz");
+
+		Assert.AreEqual($"ax{terminator}y{terminator}zb", editor.Text);
+		Assert.AreEqual(editor.Text.Length - 1, editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_APasteAndItsReplacementAreOneUndoStep()
+	{
+		TextEditor editor = CreateEditor("ab");
+
+		using IDisposable choice = editor.UseLineTerminator(OtherThanThePlatform);
+
+		editor.CaretOffset = 1;
+		Paste(editor, "x\ny");
+		editor.Document.UndoStack.Undo();
+
+		Assert.AreEqual("ab", editor.Text);
+		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
+
+		editor.Document.UndoStack.Redo();
+
+		Assert.AreEqual("ax" + TerminatorOf(OtherThanThePlatform) + "yb", editor.Text);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_APasteOverASelection_ReplacesTheSelectionWithTheChosenTerminators()
+	{
+		TextEditor editor = CreateEditor("abc");
+		LineTerminatorStyle style = OtherThanThePlatform;
+
+		using IDisposable choice = editor.UseLineTerminator(style);
+
+		editor.Select(1, 1);
+		Paste(editor, "x\ny");
+
+		Assert.AreEqual("ax" + TerminatorOf(style) + "yc", editor.Text);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_APasteWithoutLineBreaks_ChangesNothing()
+	{
+		TextEditor editor = CreateEditor("ab");
+
+		using IDisposable choice = editor.UseLineTerminator(OtherThanThePlatform);
+
+		editor.CaretOffset = 1;
+		Paste(editor, "xyz");
+
+		Assert.AreEqual("axyzb", editor.Text);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_APasteIntoTextThatHasATerminator_KeepsTheTerminatorOfTheCaretLine()
+	{
+		TextEditor editor = CreateEditor("a\r\nb");
+
+		using IDisposable choice = editor.UseLineTerminator(LineTerminatorStyle.Lf);
+
+		editor.CaretOffset = editor.Text.Length;
+		Paste(editor, "x\ny");
+
+		Assert.AreEqual("a\r\nbx\r\ny", editor.Text);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_DisposingTheChoice_LeavesThePlatformTerminatorForAPaste()
+	{
+		TextEditor editor = CreateEditor("ab");
+		IDisposable choice = editor.UseLineTerminator(OtherThanThePlatform);
+
+		choice.Dispose();
+
+		editor.CaretOffset = 1;
+		Paste(editor, "x\ny");
+
+		Assert.AreEqual("ax" + Environment.NewLine + "yb", editor.Text);
 	}
 
 	[TestMethod]

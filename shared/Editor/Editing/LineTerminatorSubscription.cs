@@ -6,6 +6,8 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 #else
+using System.Windows;
+using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
@@ -25,13 +27,19 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 /// <remarks>
 /// <para>
 /// The engine inserts the platform's terminator for the first line break of such a text, whether the user presses Enter or pastes a line break.
-/// The subscription watches the text input of one text area, remembers where a text with no terminator is about to change, and once the input ends
-/// replaces every terminator that the input inserted with the chosen one. It does so inside the undo step of the input, so one undo removes the input
-/// together with the replacement.
+/// The subscription watches the text input and the paste of one text area, remembers where a text with no terminator is about to change,
+/// and once the input ends replaces every terminator that the input inserted with the chosen one. It does so inside the undo step of the input,
+/// so one undo removes the input together with the replacement.
 /// </para>
 /// <para>
 /// A text that already has a terminator is left alone, because the engine then inserts the terminator of the caret's line. One subscription lives
 /// for each editor, and a new one replaces the old.
+/// </para>
+/// <para>
+/// The engines raise no text-input event for a paste. AvalonEdit raises <c>DataObject.Pasting</c> before the paste, so the subscription
+/// records the state then and converts when the dispatcher runs next, which is right after the paste command. AvaloniaEdit raises <c>TextPasted</c>
+/// after the paste, so the subscription judges the document the paste left: a paste whose text holds every line break of the document counts
+/// as a paste into a text with none, even when it replaced a selection that held the old terminators.
 /// </para>
 /// </remarks>
 internal sealed class LineTerminatorSubscription : IDisposable
@@ -55,6 +63,12 @@ internal sealed class LineTerminatorSubscription : IDisposable
 
 		editor.TextArea.TextEntering += HandleTextEntering;
 		editor.TextArea.TextEntered += HandleTextEntered;
+
+#if AVALONIAEDIT
+		editor.TextArea.TextPasted += HandleTextPasted;
+#else
+		DataObject.AddPastingHandler(editor.TextArea, HandlePasting);
+#endif
 	}
 
 	/// <summary>Starts the subscription for an editor, and ends the one it had.</summary>
@@ -91,11 +105,54 @@ internal sealed class LineTerminatorSubscription : IDisposable
 		_editor.TextArea.TextEntering -= HandleTextEntering;
 		_editor.TextArea.TextEntered -= HandleTextEntered;
 
+#if AVALONIAEDIT
+		_editor.TextArea.TextPasted -= HandleTextPasted;
+#else
+		DataObject.RemovePastingHandler(_editor.TextArea, HandlePasting);
+#endif
+
 		if (s_subscriptions.TryGetValue(_editor, out LineTerminatorSubscription? current) && ReferenceEquals(current, this))
 			s_subscriptions.Remove(_editor);
 	}
 
-	private void HandleTextEntering(object? sender, EventArgs e)
+	private void HandleTextEntering(object? sender, EventArgs e) => BeginWatching();
+
+#if AVALONIAEDIT
+
+	private void HandleTextPasted(object? sender, TextEventArgs e)
+	{
+		if (_editor.Document is not { } document || e.Text.Length == 0)
+			return;
+
+		// The caret ends behind the pasted text. A document with no other terminator has one line more than the pasted text has line breaks.
+		int start = _editor.TextArea.Caret.Offset - e.Text.Length;
+
+		if (
+			start < 0
+			|| start + e.Text.Length > document.TextLength
+			|| document.LineCount != new StringTextSnapshot(e.Text).LineCount
+			|| !string.Equals(document.GetText(start, e.Text.Length), e.Text, StringComparison.Ordinal)
+		)
+		{
+			return;
+		}
+
+		ConvertInsertedText(document, start, e.Text.Length);
+	}
+
+#else
+
+	private void HandlePasting(object sender, DataObjectPastingEventArgs e)
+	{
+		BeginWatching();
+
+		// The engine pastes right after this event, so the next turn of the dispatcher runs after the paste, and the input has then ended.
+		_ = _editor.Dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(() => HandleTextEntered(sender: null, EventArgs.Empty)));
+	}
+
+#endif // AVALONIAEDIT
+
+	private void BeginWatching()
 	{
 		TextArea textArea = _editor.TextArea;
 
@@ -124,8 +181,13 @@ internal sealed class LineTerminatorSubscription : IDisposable
 		if (insertedLength <= 0 || _inputStart + insertedLength > document.TextLength)
 			return;
 
+		ConvertInsertedText(document, _inputStart, insertedLength);
+	}
+
+	private void ConvertInsertedText(TextDocument document, int start, int length)
+	{
 		IReadOnlyList<TextIncrementalEdit> edits = LineTerminatorPlanner.PlanConversion(
-			new StringTextSnapshot(document.GetText(_inputStart, insertedLength)),
+			new StringTextSnapshot(document.GetText(start, length)),
 			_style
 		);
 
@@ -143,7 +205,7 @@ internal sealed class LineTerminatorSubscription : IDisposable
 			for (int index = edits.Count - 1; index >= 0; index--)
 			{
 				TextIncrementalEdit edit = edits[index];
-				int offset = _inputStart + edit.Range.Offset;
+				int offset = start + edit.Range.Offset;
 
 				document.Replace(offset, edit.Range.Length, edit.NewText);
 
