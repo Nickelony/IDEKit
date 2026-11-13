@@ -346,7 +346,7 @@ that colors only what a reader sees calls `RequestSemanticTokensForRangeAsync` o
 offsets of the visible part: the range tokens arrive through the same `SemanticTokensUpdated` event, stamped with the version
 they were computed for, and the refresh of the whole document that follows replaces them. A range result never replaces the
 tokens of a full or delta result for the same or a newer version, and a range request for a text whose full or delta result is
-held sends nothing. The stamp is one more than the host's version, as the
+held sends nothing. The version is the host's version, as the
 [editor language features guide](EditorLanguageFeaturesGuide.md#semantic-tokens) describes.
 
 The provider chooses the change payload from the negotiated `TextDocumentSyncKind` (incremental when

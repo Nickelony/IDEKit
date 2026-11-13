@@ -87,9 +87,9 @@ public sealed class SemanticTokensSourceTests
 		Assert.AreEqual("keyword", token.Type);
 		Assert.AreEqual(token, Assert.ContainsSingle(fixture.Documents.GetSemanticTokens(filePath)));
 
-		// The version is the host's version of the text plus one, because 0 stands for a text without a number.
-		Assert.AreEqual(8L, raised[0].Version);
-		Assert.AreEqual(8L, source.GetSemanticTokensVersion(TestDocumentUris.Of(filePath)));
+		// The version is the host's version of the text.
+		Assert.AreEqual(7L, raised[0].Version);
+		Assert.AreEqual(7L, source.GetSemanticTokens(TestDocumentUris.Of(filePath)).Version);
 	}
 
 	[TestMethod]
@@ -120,8 +120,8 @@ public sealed class SemanticTokensSourceTests
 
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => raised.Count == 1, s_waitTimeout));
 
-		Assert.AreEqual(0L, raised[0].Version);
-		Assert.AreEqual(0L, source.GetSemanticTokensVersion(TestDocumentUris.Of(filePath)));
+		Assert.IsNull(raised[0].Version);
+		Assert.IsNull(source.GetSemanticTokens(TestDocumentUris.Of(filePath)).Version);
 	}
 
 	[TestMethod]
@@ -152,8 +152,8 @@ public sealed class SemanticTokensSourceTests
 
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => raised.Count == 1, s_waitTimeout));
 
-		// A stamp names the text with a number of zero or more, so a negative host version names none.
-		Assert.AreEqual(0L, raised[0].Version);
+		// A version names the text with a number of zero or more, so a negative host version names none.
+		Assert.IsNull(raised[0].Version);
 	}
 
 	[TestMethod]
@@ -189,8 +189,8 @@ public sealed class SemanticTokensSourceTests
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => raised.Count == 1, s_waitTimeout));
 
 		// The set describes the text numbered 10, so the editor can carry it through the change that is numbered 11.
-		Assert.AreEqual(11L, raised[0].Version);
-		Assert.AreEqual(11L, source.GetSemanticTokensVersion(TestDocumentUris.Of(filePath)));
+		Assert.AreEqual(10L, raised[0].Version);
+		Assert.AreEqual(10L, source.GetSemanticTokens(TestDocumentUris.Of(filePath)).Version);
 		Assert.AreEqual(new TextRange(0, 5), Assert.ContainsSingle(fixture.Documents.GetSemanticTokens(filePath)).Range);
 	}
 
@@ -291,18 +291,16 @@ public sealed class SemanticTokensSourceTests
 	}
 
 	[TestMethod]
-	public void GetSemanticTokens_ForADocumentThatIsNoFileOrAClosedProvider_ReturnsAnEmptyList()
+	public void GetSemanticTokens_ForADocumentThatIsNoFileOrAClosedProvider_ReturnsTheEmptySet()
 	{
 		using var fixture = new SynchronizerTestHost();
 		SemanticTokensSource source = CreateSource(fixture);
 
-		Assert.IsEmpty(source.GetSemanticTokens(TestDocumentUris.NonFile));
-		Assert.AreEqual(0, source.GetSemanticTokensVersion(TestDocumentUris.NonFile));
+		Assert.AreSame(SemanticTokensSnapshot.Empty, source.GetSemanticTokens(TestDocumentUris.NonFile));
 
 		fixture.Disposal.Signal();
 
-		Assert.IsEmpty(source.GetSemanticTokens(TestDocumentUris.Of(TestPaths.Script("a.lua"))));
-		Assert.AreEqual(0, source.GetSemanticTokensVersion(TestDocumentUris.Of(TestPaths.Script("a.lua"))));
+		Assert.AreSame(SemanticTokensSnapshot.Empty, source.GetSemanticTokens(TestDocumentUris.Of(TestPaths.Script("a.lua"))));
 	}
 
 	[TestMethod]
@@ -322,6 +320,6 @@ public sealed class SemanticTokensSourceTests
 
 		Assert.AreEqual(TestDocumentUris.Of(newPath).ToString(), eventArguments.DocumentUri.ToString());
 		Assert.IsEmpty(eventArguments.SemanticTokens);
-		Assert.AreEqual(0, eventArguments.Version);
+		Assert.IsNull(eventArguments.Version);
 	}
 }

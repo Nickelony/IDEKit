@@ -505,8 +505,7 @@ Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.Equals(
 Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.Offset.get -> int
 Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.SelectionRangeRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int offset) -> void
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.ISemanticTokensSource
-Nickelony.CodeKit.LanguageFeatures.SemanticTokens.ISemanticTokensSource.GetSemanticTokens(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>!
-Nickelony.CodeKit.LanguageFeatures.SemanticTokens.ISemanticTokensSource.GetSemanticTokensVersion(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> long
+Nickelony.CodeKit.LanguageFeatures.SemanticTokens.ISemanticTokensSource.GetSemanticTokens(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensSnapshot!
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.ISemanticTokensSource.SemanticTokensUpdated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensUpdatedEventArgs!>?
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken.Equals(Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken? other) -> bool
@@ -517,11 +516,15 @@ Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken.SemanticToken(Ni
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken.Type.get -> string!
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokenModifiers
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokenTypes
+Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensSnapshot
+Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensSnapshot.SemanticTokensSnapshot(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>! tokens, long? version) -> void
+Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensSnapshot.Tokens.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>!
+Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensSnapshot.Version.get -> long?
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensUpdatedEventArgs
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensUpdatedEventArgs.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensUpdatedEventArgs.SemanticTokens.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>!
-Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensUpdatedEventArgs.SemanticTokensUpdatedEventArgs(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>! semanticTokens, long version) -> void
-Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensUpdatedEventArgs.Version.get -> long
+Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensUpdatedEventArgs.SemanticTokensUpdatedEventArgs(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>! semanticTokens, long? version) -> void
+Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensUpdatedEventArgs.Version.get -> long?
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpProvider
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpProvider.GetSignatureHelpAsync(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation?>!
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters
@@ -928,6 +931,7 @@ static Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.
 static Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest? left, Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken.operator !=(Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken? left, Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken.operator ==(Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken? left, Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensSnapshot.Empty.get -> Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensSnapshot!
 static Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection.At(int index) -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection
 static Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection.None.get -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection
 static Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection.NotSpecified.get -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection

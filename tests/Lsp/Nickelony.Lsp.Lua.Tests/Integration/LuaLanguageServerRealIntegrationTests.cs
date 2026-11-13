@@ -62,7 +62,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		var updatedLineMap = TextLineMap.Build(UpdatedContent);
 
 		await WaitForConditionAsync(
-			() => script.Provider.GetSemanticTokens(TestDocumentUris.Of(script.FilePath)).Any(token => token.Range.Offset >= updatedLineMap.GetLineStartOffset(2)),
+			() => script.Provider.GetSemanticTokens(TestDocumentUris.Of(script.FilePath)).Tokens.Any(token => token.Range.Offset >= updatedLineMap.GetLineStartOffset(2)),
 			s_integrationTimeout,
 			"Expected semantic tokens to reflect the updated live document content."
 		);
@@ -276,7 +276,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		await WaitForConditionAsync(() => provider.IsAvailable, s_integrationTimeout, "Expected the live Lua language server to start.");
 
 		await WaitForConditionAsync(
-			() => provider.GetSemanticTokens(TestDocumentUris.Of(usingPath)).Count > 0,
+			() => provider.GetSemanticTokens(TestDocumentUris.Of(usingPath)).Tokens.Count > 0,
 			s_integrationTimeout,
 			"Expected LuaLS to analyze the document that uses the global."
 		);

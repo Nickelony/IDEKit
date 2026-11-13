@@ -172,11 +172,9 @@ public sealed class SemanticTokensControllerFactoryTests
 
 		internal int HandlerCount => SemanticTokensUpdated?.GetInvocationList().Length ?? 0;
 
-		public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri) => Current;
-
-		public long GetSemanticTokensVersion(DocumentUri documentUri) => 0;
+		public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri) => new(Current, version: null);
 
 		internal void Raise(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens) =>
-			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens, version: 1));
+			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens, version: null));
 	}
 }

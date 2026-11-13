@@ -192,20 +192,20 @@ public sealed class LanguageServerFeatureProviderDisposalTests
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Current warning."));
 
 		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
-		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
 
 		// A document that is no file is rejected before any lookup.
 		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.NonFile));
-		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.NonFile));
+		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.NonFile).Tokens);
 
 		provider.Dispose();
 
 		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
-		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
+		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
 
 		// A null document argument is an error on both reads.
 		Assert.ThrowsExactly<ArgumentNullException>(() => provider.GetDiagnostics(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => provider.GetSemanticTokens(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => provider.GetSemanticTokens(null!).Tokens);
 	}
 
 	public required TestContext TestContext { get; set; }

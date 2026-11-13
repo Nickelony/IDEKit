@@ -52,6 +52,20 @@ public sealed class SemanticTokensUpdatedEventArgsTests
 	public void Version_IsTheVersionTheTokensWereComputedFor()
 	{
 		var eventArgs = new SemanticTokensUpdatedEventArgs(s_documentUri, [], version: 7);
-		Assert.AreEqual(7, eventArgs.Version);
+		Assert.AreEqual(7L, eventArgs.Version);
+	}
+
+	[TestMethod]
+	public void Version_OfATextWithoutANumber_IsNull()
+	{
+		var eventArgs = new SemanticTokensUpdatedEventArgs(s_documentUri, [], version: null);
+		Assert.IsNull(eventArgs.Version);
+	}
+
+	[TestMethod]
+	public void Version_Zero_IsTheNumberZeroAndNotTheAbsenceOfOne()
+	{
+		var eventArgs = new SemanticTokensUpdatedEventArgs(s_documentUri, [], version: 0);
+		Assert.AreEqual(0L, eventArgs.Version);
 	}
 }

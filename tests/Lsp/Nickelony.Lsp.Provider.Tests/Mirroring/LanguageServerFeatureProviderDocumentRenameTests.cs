@@ -48,7 +48,7 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		);
 
 		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)));
-		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)).Tokens);
 
 		provider.RenameDocument(TestDocumentUris.Of(oldFilePath), TestDocumentUris.Of(newFilePath), content);
 
@@ -72,9 +72,9 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		Assert.AreEqual("variable", renamedTokens[0].Type);
 
 		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)));
-		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)));
+		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)).Tokens);
 		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(newFilePath)));
-		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(newFilePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(newFilePath)).Tokens);
 
 		Assert.AreSequenceEqual(
 			["textDocument/didOpen", "textDocument/semanticTokens/full", "textDocument/didClose", "textDocument/didOpen"],
@@ -124,7 +124,7 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		);
 
 		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)));
-		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)).Tokens);
 
 		provider.RenameDocument(TestDocumentUris.Of(oldFilePath), TestDocumentUris.Of(newFilePath), "local value = 2");
 
@@ -151,9 +151,9 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		Assert.AreSame(refreshedTokensUpdated.Task, refreshedCompletedTask);
 
 		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)));
-		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)));
+		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)).Tokens);
 		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(newFilePath)));
-		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(newFilePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(newFilePath)).Tokens);
 	}
 
 	[TestMethod]

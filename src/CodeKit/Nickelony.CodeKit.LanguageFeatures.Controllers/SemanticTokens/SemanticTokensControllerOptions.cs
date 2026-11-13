@@ -19,9 +19,9 @@ public sealed record SemanticTokensControllerOptions
 	/// through the typing since; defaults to <see langword="null"/>, which applies every set as the text is now.
 	/// </summary>
 	/// <remarks>
-	/// A source stamps a set with one more than the number that names the text the set describes, because <c>0</c> stands
-	/// for a text without a number. The number is the <see cref="ChangeTracker.Version"/> of this tracker when that text was current,
-	/// unless <see cref="ChangesVersionOf"/> maps it. A set stamped <c>0</c> applies as the text is now. A set that the tracker cannot carry,
+	/// A source states the number that names the text the set describes,
+	/// or none for a text without a number. The number is the <see cref="ChangeTracker.Version"/> of this tracker when that text was current,
+	/// unless <see cref="ChangesVersionOf"/> maps it. A set without a number applies as the text is now. A set that the tracker cannot carry,
 	/// because it does not hold the changes since its version or more than <see cref="MaxCarriedChanges"/> were made, is dropped, and the tokens
 	/// on show stay until a fresh set arrives.
 	/// </remarks>

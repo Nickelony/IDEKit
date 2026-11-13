@@ -36,7 +36,7 @@ public sealed class LanguageServerFeatureProviderRefreshDeliveryTests
 	private static void AssertEveryDocumentHoldsTheTokenAt(LanguageServerFeatureProvider provider, int offset)
 	{
 		foreach (string filePath in s_filePaths)
-			Assert.AreEqual(offset, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Single().Range.Offset, filePath);
+			Assert.AreEqual(offset, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens.Single().Range.Offset, filePath);
 	}
 
 	[TestMethod]
@@ -99,7 +99,7 @@ public sealed class LanguageServerFeatureProviderRefreshDeliveryTests
 				Assert.AreEqual(s_filePaths.Length * (1 + delivery.DeliveryCount), client.GetSentMethodCount(FullMethod));
 
 				foreach (string filePath in s_filePaths)
-					Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
+					Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
 			}
 		}
 	}

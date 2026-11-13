@@ -70,24 +70,15 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A session without full semantic-token support never raises <see cref="SemanticTokensUpdated"/> and reads an empty list. On a document URI
-	/// whose scheme the profile does not serve the read degrades to an empty list, and the provider logs the URI.
+	/// A session without full semantic-token support never raises <see cref="SemanticTokensUpdated"/> and reads an empty set. On a document
+	/// URI whose scheme the profile does not serve the read degrades to an empty set, and the provider logs the URI. The version of the set
+	/// is the <c>documentVersion</c> that <see cref="OpenDocument"/> or <see cref="UpdateDocument"/> stated for the text the server computed
+	/// the tokens for, also when the host stated newer text since, and <see langword="null"/> for a text the host stated no version for or a stated
+	/// version below zero.
 	/// </remarks>
-	public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri)
+	public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 		return Composition.SemanticTokensSource.GetSemanticTokens(documentUri);
-	}
-
-	/// <inheritdoc/>
-	/// <remarks>
-	/// The version is one more than the <c>documentVersion</c> that <see cref="OpenDocument"/> or <see cref="UpdateDocument"/> stated for the text
-	/// the server computed the tokens for, also when the host stated newer text since. A document the session holds no tokens for, a text the host
-	/// stated no version for, a stated version below zero, and a URI whose scheme the profile does not serve read <c>0</c>.
-	/// </remarks>
-	public long GetSemanticTokensVersion(DocumentUri documentUri)
-	{
-		ArgumentNullException.ThrowIfNull(documentUri);
-		return Composition.SemanticTokensSource.GetSemanticTokensVersion(documentUri);
 	}
 }

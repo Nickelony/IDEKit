@@ -777,20 +777,20 @@ since, and `ChangesVersionOf` translates the number a source gives a text into a
   - A change that crosses a boundary of a token, replaces the token or splits it with other text drops the token until
     the next push.
   - A document replaced in the view shows no styling until the next push.
-- **A late set is carried through the typing since.** A source stamps a set with one more than the number that names the
-  text the set describes, because `0` stands for a text without a number. The controller moves the set through the
+- **A late set is carried through the typing since.** A source states the number that names the text the set describes,
+  or none for a text without a number. The controller moves the set through the
   changes recorded since that text, with the rules above, so the colors land on the right text while the person types
   against a slow server.
   - The number is the `ChangeTracker.Version` of the text, unless `ChangesVersionOf` maps it. A source of the host's own,
-    such as the sample's in-process tokenizer, is handed `Version + 1` with the text it tokenizes.
-  - A language-server provider stamps one more than the `documentVersion` that the host gave `OpenDocument`,
+    such as the sample's in-process tokenizer, is handed that version with the text it tokenizes.
+  - A language-server provider states the `documentVersion` that the host gave `OpenDocument`,
     `UpdateDocument` or `RenameDocument` with the text the server computed the set for, also when the host has published
     newer text since. A document store numbers the texts it publishes, and an edit that the server answers states that
     number for the applier to compare, so the number cannot be the tracker version. The host records the tracker version
     beside each number it hands the provider, while the editor still shows that text, and gives `ChangesVersionOf` the
     lookup. A number the lookup does not know drops the set.
-  - A set stamped `0`, or sent to a controller without `Changes`, applies as the text is when it arrives. A text the host
-    stated no version for, and a version below zero, state `0`.
+  - A set without a version, or sent to a controller without `Changes`, applies as the text is when it arrives. A text the
+    host stated no version for, and a version below zero, state none.
   - A set whose version the tracker does not hold, or that more than `MaxCarriedChanges` changes outdate, is dropped, and the
     tokens on show stay until a fresh set arrives.
   - The tracker keeps every change until the host discards it with `Discard`.

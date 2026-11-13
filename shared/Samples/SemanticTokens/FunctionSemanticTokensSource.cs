@@ -21,30 +21,24 @@ internal sealed partial class FunctionSemanticTokensSource : ISemanticTokensSour
 	private readonly object _gate = new();
 	private readonly TimeSpan _delay;
 	private readonly Dictionary<DocumentUri, Published> _published = new(SampleDocuments.UriComparer);
-	private readonly Dictionary<DocumentUri, (string Text, int Version)> _texts = new(SampleDocuments.UriComparer);
+	private readonly Dictionary<DocumentUri, (string Text, long Version)> _texts = new(SampleDocuments.UriComparer);
 
 	/// <param name="delay">How long the source takes to answer for a text, or zero to answer at once.</param>
 	internal FunctionSemanticTokensSource(TimeSpan delay = default) => _delay = delay;
 
 	public event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated;
 
-	public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri)
+	public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri)
 	{
 		lock (_gate)
-			return _published.TryGetValue(documentUri, out Published? published) ? published.Tokens : [];
-	}
-
-	public long GetSemanticTokensVersion(DocumentUri documentUri)
-	{
-		lock (_gate)
-			return _published.TryGetValue(documentUri, out Published? published) ? published.Version : 0;
+			return _published.TryGetValue(documentUri, out Published? published) ? new SemanticTokensSnapshot(published.Tokens, published.Version) : SemanticTokensSnapshot.Empty;
 	}
 
 	/// <summary>Takes the text of a version and publishes the tokens of the whole text once the source has answered.</summary>
 	/// <param name="documentUri">The document.</param>
 	/// <param name="text">The text, which later requests for a range read.</param>
 	/// <param name="version">The version of the text, which the publication carries.</param>
-	internal void Update(DocumentUri documentUri, string text, int version)
+	internal void Update(DocumentUri documentUri, string text, long version)
 	{
 		lock (_gate)
 			_texts[documentUri] = (text, version);
@@ -64,7 +58,7 @@ internal sealed partial class FunctionSemanticTokensSource : ISemanticTokensSour
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	internal async Task RequestRangeAsync(DocumentUri documentUri, TextRange range, CancellationToken cancellationToken)
 	{
-		(string Text, int Version) latest;
+		(string Text, long Version) latest;
 
 		lock (_gate)
 		{
@@ -80,7 +74,7 @@ internal sealed partial class FunctionSemanticTokensSource : ISemanticTokensSour
 	}
 
 	// A range answer never replaces a whole-document answer of the same or a later version, as the language-server provider has it.
-	private void Publish(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens, int version, bool isWholeDocument)
+	private void Publish(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens, long version, bool isWholeDocument)
 	{
 		lock (_gate)
 		{
@@ -111,5 +105,5 @@ internal sealed partial class FunctionSemanticTokensSource : ISemanticTokensSour
 	[GeneratedRegex(@"\b(?!(?:if|while|for|function|return|and|or|not)\b)[A-Za-z_][A-Za-z0-9_.]*(?=\s*\()", RegexOptions.CultureInvariant)]
 	private static partial Regex CallPattern();
 
-	private sealed record Published(IReadOnlyList<SemanticToken> Tokens, int Version, bool IsWholeDocument);
+	private sealed record Published(IReadOnlyList<SemanticToken> Tokens, long Version, bool IsWholeDocument);
 }

@@ -93,7 +93,7 @@ internal static class MirroredDocumentTrackerTestExtensions
 	}
 
 	internal static IReadOnlyList<SemanticToken> GetSemanticTokens(this MirroredDocumentTracker tracker, string filePath) =>
-		tracker.GetSemanticTokens(DocumentUri.FromLocalPath(filePath));
+		tracker.GetSemanticTokens(DocumentUri.FromLocalPath(filePath)).Tokens;
 
 	internal static bool TryStoreSemanticTokens(
 		this MirroredDocumentTracker tracker,

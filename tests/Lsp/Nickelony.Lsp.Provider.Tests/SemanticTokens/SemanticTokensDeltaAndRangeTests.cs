@@ -298,8 +298,8 @@ public sealed class SemanticTokensDeltaAndRangeTests
 		Assert.AreEqual(new PositionPayload(0, 6), request.Range.Start);
 		Assert.AreEqual(new PositionPayload(0, 7), request.Range.End);
 		Assert.AreEqual(1, scenario.RaisedCount);
-		Assert.AreEqual("keyword", Assert.ContainsSingle(scenario.Host.Documents.GetSemanticTokens(document.DocumentUri)).Type);
-		Assert.AreEqual(6L, scenario.Raised[0].Version);
+		Assert.AreEqual("keyword", Assert.ContainsSingle(scenario.Host.Documents.GetSemanticTokens(document.DocumentUri).Tokens).Type);
+		Assert.AreEqual(5L, scenario.Raised[0].Version);
 	}
 
 	[TestMethod]
@@ -332,8 +332,8 @@ public sealed class SemanticTokensDeltaAndRangeTests
 		await request;
 
 		Assert.AreEqual(1, scenario.RaisedCount);
-		Assert.AreEqual(11L, scenario.Raised[0].Version);
-		Assert.AreEqual("keyword", Assert.ContainsSingle(scenario.Host.Documents.GetSemanticTokens(document.DocumentUri)).Type);
+		Assert.AreEqual(10L, scenario.Raised[0].Version);
+		Assert.AreEqual("keyword", Assert.ContainsSingle(scenario.Host.Documents.GetSemanticTokens(document.DocumentUri).Tokens).Type);
 	}
 
 	[TestMethod]
@@ -391,7 +391,7 @@ public sealed class SemanticTokensDeltaAndRangeTests
 		await scenario.RefreshAsync(document);
 
 		Assert.AreEqual(2, scenario.RaisedCount);
-		Assert.AreEqual(1, scenario.Host.Documents.GetSemanticTokens(document.DocumentUri).Count);
+		Assert.AreEqual(1, scenario.Host.Documents.GetSemanticTokens(document.DocumentUri).Tokens.Count);
 	}
 
 	[TestMethod]
@@ -444,6 +444,6 @@ public sealed class SemanticTokensDeltaAndRangeTests
 		fullGate.SetResult(new SemanticTokensResponse([0, 0, 5, 0, 0, 0, 6, 1, 1, 0]) { ResultId = "r1" });
 
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => scenario.RaisedCount == 2, s_waitTimeout));
-		Assert.AreEqual(2, scenario.Host.Documents.GetSemanticTokens(document.DocumentUri).Count);
+		Assert.AreEqual(2, scenario.Host.Documents.GetSemanticTokens(document.DocumentUri).Tokens.Count);
 	}
 }

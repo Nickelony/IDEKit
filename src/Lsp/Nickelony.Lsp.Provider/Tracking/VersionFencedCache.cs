@@ -30,6 +30,16 @@ internal sealed class VersionFencedCache<TItem> : IPayloadCache
 	/// <summary>The synchronized document version associated with the cached items.</summary>
 	internal int Version => Volatile.Read(ref _entry).Version;
 
+	/// <summary>The cached items and the synchronized version they were stored for, read from one state.</summary>
+	internal (IReadOnlyList<TItem> Items, int Version) Current
+	{
+		get
+		{
+			Entry entry = Volatile.Read(ref _entry);
+			return (entry.Items, entry.Version);
+		}
+	}
+
 	/// <summary>The content snapshot the cached items' offsets refer to, or <see langword="null"/> when the producer supplied none.</summary>
 	internal string? SourceContent => Volatile.Read(ref _entry).SourceContent;
 

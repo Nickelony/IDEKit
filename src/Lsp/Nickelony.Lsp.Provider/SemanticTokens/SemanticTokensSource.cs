@@ -78,27 +78,15 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	internal PerDocumentRequestCoordinator RangeRequests { get; }
 
 	/// <inheritdoc/>
-	public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri)
+	public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri)
 	{
 		if (_context.Disposal.IsDisposed)
-			return [];
+			return SemanticTokensSnapshot.Empty;
 
 		if (!_context.AcceptsDocument(documentUri, "Semantic-token read"))
-			return [];
+			return SemanticTokensSnapshot.Empty;
 
 		return _context.Documents.GetSemanticTokens(documentUri);
-	}
-
-	/// <inheritdoc/>
-	public long GetSemanticTokensVersion(DocumentUri documentUri)
-	{
-		if (_context.Disposal.IsDisposed)
-			return 0;
-
-		if (!_context.AcceptsDocument(documentUri, "Semantic-token version read"))
-			return 0;
-
-		return _context.Documents.GetSemanticTokensVersion(documentUri);
 	}
 
 	/// <inheritdoc/>
@@ -123,11 +111,8 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	/// <param name="documentUri">The URI the document is renamed to.</param>
 	public void RaiseUpdatedForRename(DocumentUri documentUri)
 	{
-		_events.RaiseSemanticTokensUpdated(
-			_context.Documents.GetHostDocumentUri(documentUri),
-			_context.Documents.GetSemanticTokens(documentUri),
-			_context.Documents.GetSemanticTokensVersion(documentUri)
-		);
+		SemanticTokensSnapshot cached = _context.Documents.GetSemanticTokens(documentUri);
+		_events.RaiseSemanticTokensUpdated(_context.Documents.GetHostDocumentUri(documentUri), cached.Tokens, cached.Version);
 	}
 
 	/// <summary>Cancels the in-flight refresh for one document.</summary>
@@ -246,7 +231,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		_events.RaiseSemanticTokensUpdated(
 			document.HostDocumentUri,
 			semanticTokens,
-			_context.Documents.GetStamp(document.DocumentUri, document.Version)
+			_context.Documents.GetVersionNumber(document.DocumentUri, document.Version)
 		);
 
 		return true;
@@ -444,7 +429,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 			_events.RaiseSemanticTokensUpdated(
 				document.HostDocumentUri,
 				semanticTokens,
-				_context.Documents.GetStamp(document.DocumentUri, document.Version)
+				_context.Documents.GetVersionNumber(document.DocumentUri, document.Version)
 			);
 		}
 

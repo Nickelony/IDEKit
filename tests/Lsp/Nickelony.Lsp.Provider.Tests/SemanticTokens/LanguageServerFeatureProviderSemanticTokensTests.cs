@@ -80,7 +80,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		Task initialCompletedTask = await Task.WhenAny(initialUpdate.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
 
 		Assert.AreSame(initialUpdate.Task, initialCompletedTask);
-		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
 
 		// Two refreshes are in flight while both full-token requests are parked on their response
 		// gates: the second refresh supersedes (cancels) the first before either response arrives.
@@ -109,8 +109,8 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		Assert.AreEqual(9, freshTokens[0].Range.Offset);
 		Assert.AreEqual(3, freshTokens[0].Range.Length);
 
-		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
-		Assert.AreEqual(9, provider.GetSemanticTokens(TestDocumentUris.Of(filePath))[0].Range.Offset);
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
+		Assert.AreEqual(9, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens[0].Range.Offset);
 
 		// The superseded refresh has finished once the provider holds no pending background task, and it raised nothing.
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
@@ -194,13 +194,13 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		lock (semanticTokenUpdates)
 			Assert.HasCount(1, semanticTokenUpdates);
 
-		Assert.AreEqual(6, provider.GetSemanticTokens(TestDocumentUris.Of(filePath))[0].Range.Offset);
+		Assert.AreEqual(6, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens[0].Range.Offset);
 
 		// The document kept its version, so the refresh asks again and adopts the answer that arrives.
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 3, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
 		Assert.IsTrue(
-			await TestPolling.ForConditionAsync(() => provider.GetSemanticTokens(TestDocumentUris.Of(filePath))[0].Range.Offset == 9, TestPolling.DefaultTimeout)
+			await TestPolling.ForConditionAsync(() => provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens[0].Range.Offset == 9, TestPolling.DefaultTimeout)
 		);
 
 		lock (semanticTokenUpdates)
@@ -282,8 +282,8 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		lock (semanticTokenUpdates)
 			Assert.HasCount(1, semanticTokenUpdates);
 
-		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
-		Assert.AreEqual(6, provider.GetSemanticTokens(TestDocumentUris.Of(filePath))[0].Range.Offset);
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
+		Assert.AreEqual(6, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens[0].Range.Offset);
 	}
 
 	[TestMethod]
@@ -325,8 +325,8 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
-		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
-		Assert.AreEqual(9, provider.GetSemanticTokens(TestDocumentUris.Of(filePath))[0].Range.Offset);
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
+		Assert.AreEqual(9, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens[0].Range.Offset);
 	}
 
 	[TestMethod]
@@ -364,7 +364,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, semanticTokenUpdates);
-		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
+		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
 	}
 
 	[TestMethod]
@@ -398,7 +398,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		Task initialCompletedTask = await Task.WhenAny(initialTokensUpdated.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
 
 		Assert.AreSame(initialTokensUpdated.Task, initialCompletedTask);
-		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
 
 		client.ThrowInvalidOperationOnNextRequestMethod = "textDocument/semanticTokens/full";
 		client.RaiseSemanticTokensRefreshRequested();
@@ -413,7 +413,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		lock (tokenUpdates)
 			Assert.HasCount(1, tokenUpdates);
 
-		IReadOnlyList<SemanticToken> cachedTokens = provider.GetSemanticTokens(TestDocumentUris.Of(filePath));
+		IReadOnlyList<SemanticToken> cachedTokens = provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens;
 
 		Assert.HasCount(1, cachedTokens);
 		Assert.AreEqual("variable", cachedTokens[0].Type);
@@ -519,7 +519,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		// request can consume a fan-out gate queued below.
 		await TestPolling
 			.WaitForAsync(
-				action: () => Task.FromResult(filePaths.All(filePath => provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Count > 0)),
+				action: () => Task.FromResult(filePaths.All(filePath => provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens.Count > 0)),
 				isSatisfied: static allCached => allCached,
 				timeout: TestPolling.DefaultTimeout,
 				failureMessage: "Expected every opened document to cache its semantic tokens.",
@@ -613,15 +613,15 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 			)
 		);
 
-		// The set describes the text numbered 20, so the version is 21, although the host has published the text numbered 30 meanwhile.
+		// The set describes the text numbered 20, so the version is 20, although the host has published the text numbered 30 meanwhile.
 		SemanticTokensUpdatedEventArgs update;
 
 		lock (updates)
 			update = updates[0];
 
-		Assert.AreEqual(21L, update.Version);
-		Assert.AreEqual(21L, provider.GetSemanticTokensVersion(documentUri));
-		Assert.AreEqual(6, provider.GetSemanticTokens(documentUri)[0].Range.Offset);
+		Assert.AreEqual(20L, update.Version);
+		Assert.AreEqual(20L, provider.GetSemanticTokens(documentUri).Version);
+		Assert.AreEqual(6, provider.GetSemanticTokens(documentUri).Tokens[0].Range.Offset);
 	}
 
 	[TestMethod]
@@ -730,7 +730,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 			.ConfigureAwait(false);
 
 		Assert.AreSame(firstTokens.Task, firstCompletedTask);
-		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
 
 		// The failed incremental update invalidates the tracked server synchronization: the reopened
 		// document keeps its last decoded tokens, and the next refresh requests a full payload again.
@@ -761,7 +761,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 			describeLastResult: static didOpenCount => $"didOpenCount={didOpenCount}"
 		);
 
-		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
 
 		// The reopen fetches the tokens of the document with a full request of its own, so only a request after it can come from the refresh.
 		Assert.IsTrue(

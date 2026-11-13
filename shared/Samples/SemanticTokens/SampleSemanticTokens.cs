@@ -109,7 +109,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 		if (_tokenizer is not null)
 		{
 			editor.TextChanged += HandleTextChanged;
-			_tokenizer.Update(documentUri, editor.Text, StampOfText());
+			_tokenizer.Update(documentUri, editor.Text, VersionOfText());
 		}
 	}
 
@@ -131,12 +131,12 @@ internal sealed class SampleSemanticTokens : IDisposable
 		_changes?.Dispose();
 	}
 
-	// The version of the text is one past the changes recorded so far, because 0 stands for a source that numbers no document.
-	private int StampOfText() => (int)((_changes?.Tracker.Version ?? 0) + 1);
+	// The version of the text is the number of the changes recorded so far, which is the number that the controller carries a set by.
+	private long VersionOfText() => _changes?.Tracker.Version ?? 0;
 
 	private void HandleTextChanged(object? sender, EventArgs e)
 	{
-		_tokenizer?.Update(_documentUri, _editor.Text, StampOfText());
+		_tokenizer?.Update(_documentUri, _editor.Text, VersionOfText());
 
 		// A set that describes a text older than the retained changes is superseded, so the tracker forgets the changes before them.
 		_changes?.Tracker.Discard(_changes.Tracker.Version - RetainedChangeCount);

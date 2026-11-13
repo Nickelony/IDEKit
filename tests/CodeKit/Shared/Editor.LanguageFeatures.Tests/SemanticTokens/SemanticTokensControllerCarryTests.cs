@@ -53,7 +53,7 @@ public sealed class SemanticTokensControllerCarryTests
 			Brush? unstyledForeground = GetForegroundAt(editor, 0);
 
 			// The server computed the set for "local value = 1", and the person typed in front of the word before the set arrived.
-			int version = StampOf(changes);
+			long version = VersionOf(changes);
 
 			editor.Document.Insert(0, "x ");
 			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version);
@@ -77,7 +77,7 @@ public sealed class SemanticTokensControllerCarryTests
 			var source = new RecordingSource();
 			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.Tracker });
 
-			int version = StampOf(changes);
+			long version = VersionOf(changes);
 
 			editor.Document.Insert(8, "ri");
 			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version);
@@ -101,7 +101,7 @@ public sealed class SemanticTokensControllerCarryTests
 			var source = new RecordingSource();
 			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.Tracker });
 
-			int version = StampOf(changes);
+			long version = VersionOf(changes);
 
 			// Removing "ue =" crosses the end of "value" and leaves "other" where it was, four characters earlier.
 			editor.Document.Remove(9, 4);
@@ -137,11 +137,11 @@ public sealed class SemanticTokensControllerCarryTests
 			);
 
 			// The set for the current text is shown first, and follows the typing that comes after it.
-			source.Raise(new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable), StampOf(changes));
+			source.Raise(new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable), VersionOf(changes));
 
 			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 0) == Brushes.Red);
 
-			int lateVersion = StampOf(changes);
+			long lateVersion = VersionOf(changes);
 
 			editor.Document.Insert(5, "1");
 			editor.Document.Insert(5, "2");
@@ -169,13 +169,13 @@ public sealed class SemanticTokensControllerCarryTests
 
 			editor.Document.Insert(0, "x ");
 
-			// The set stamped with the current version describes the text as it is.
-			source.Raise(new SemanticToken(new TextRange(8, 5), SemanticTokenTypes.Variable), StampOf(changes));
+			// The set of the current version describes the text as it is.
+			source.Raise(new SemanticToken(new TextRange(8, 5), SemanticTokenTypes.Variable), VersionOf(changes));
 
 			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 8) == Brushes.Red);
 
-			// A source that numbers no document states 0, and its set also describes the text as it is.
-			source.Raise(new SemanticToken(new TextRange(0, 1), SemanticTokenTypes.Variable), version: 0);
+			// A source that numbers no document states none, and its set also describes the text as it is.
+			source.Raise(new SemanticToken(new TextRange(0, 1), SemanticTokenTypes.Variable), version: null);
 
 			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 0) == Brushes.Red);
 
@@ -194,14 +194,14 @@ public sealed class SemanticTokensControllerCarryTests
 			using SemanticTokensController controller = Create(editor, source, options: null);
 
 			editor.Document.Insert(0, "x ");
-			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version: 1);
+			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version: 0);
 
 			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 6) == Brushes.Red);
 		}
 	}
 
 	[TestMethod]
-	public void LateSet_StampedBeyondTheChanges_IsDropped()
+	public void LateSet_OfAVersionBeyondTheChanges_IsDropped()
 	{
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
 
@@ -211,7 +211,7 @@ public sealed class SemanticTokensControllerCarryTests
 			var source = new RecordingSource();
 			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.Tracker });
 
-			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), StampOf(changes) + 5);
+			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), VersionOf(changes) + 5);
 			DispatcherTestHelpers.PumpUntilIdle();
 
 			Assert.AreNotEqual(Brushes.Red, GetForegroundAt(editor, 6));
@@ -250,8 +250,7 @@ public sealed class SemanticTokensControllerCarryTests
 
 			editor.Document.Insert(0, "x ");
 
-			// The source stamps one more than the number of the text.
-			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version: 41);
+			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version: 40);
 
 			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 8) == Brushes.Red);
 
@@ -277,11 +276,11 @@ public sealed class SemanticTokensControllerCarryTests
 				new SemanticTokensControllerOptions { Changes = changes.Tracker, ChangesVersionOf = static number => number == 40 ? 0L : null }
 			);
 
-			source.Raise(new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable), version: 41);
+			source.Raise(new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable), version: 40);
 
 			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 0) == Brushes.Red);
 
-			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version: 42);
+			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version: 41);
 			DispatcherTestHelpers.PumpUntilIdle();
 
 			Assert.AreEqual(Brushes.Red, GetForegroundAt(editor, 0));
@@ -290,7 +289,7 @@ public sealed class SemanticTokensControllerCarryTests
 	}
 
 	[TestMethod]
-	public void Set_StampedZero_AppliesWithoutAskingTheVersionMap()
+	public void Set_WithoutAVersion_AppliesWithoutAskingTheVersionMap()
 	{
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
 
@@ -316,7 +315,7 @@ public sealed class SemanticTokensControllerCarryTests
 				}
 			);
 
-			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version: 0);
+			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version: null);
 
 			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 6) == Brushes.Red);
 
@@ -357,7 +356,7 @@ public sealed class SemanticTokensControllerCarryTests
 			// The range comes first, and the set of the whole document that the source refreshes afterwards replaces what the range colored.
 			Assert.AreEqual(new TextRange(0, 13), requested[0]);
 
-			source.Raise(new SemanticToken(new TextRange(4, 3), SemanticTokenTypes.Variable), version: 0);
+			source.Raise(new SemanticToken(new TextRange(4, 3), SemanticTokenTypes.Variable), version: null);
 
 			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 4) == Brushes.Red);
 		}
@@ -445,11 +444,11 @@ public sealed class SemanticTokensControllerCarryTests
 			int asked = requested.Count;
 
 			// Each push colors a token, which redraws the line and reports a view change, with no edit and no scroll.
-			source.Raise(new SemanticToken(new TextRange(4, 3), SemanticTokenTypes.Variable), version: 0);
+			source.Raise(new SemanticToken(new TextRange(4, 3), SemanticTokenTypes.Variable), version: null);
 			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 4) == Brushes.Red);
 			DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(300.0));
 
-			source.Raise(new SemanticToken(new TextRange(0, 3), SemanticTokenTypes.Variable), version: 0);
+			source.Raise(new SemanticToken(new TextRange(0, 3), SemanticTokenTypes.Variable), version: null);
 			DispatcherTestHelpers.PumpUntil(() => GetForegroundAt(editor, 0) == Brushes.Red);
 			DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(300.0));
 
@@ -527,7 +526,7 @@ public sealed class SemanticTokensControllerCarryTests
 				}
 			);
 
-			source.Raise(new SemanticToken(new TextRange(4, 3), SemanticTokenTypes.Variable), version: 0);
+			source.Raise(new SemanticToken(new TextRange(4, 3), SemanticTokenTypes.Variable), version: null);
 
 			DispatcherTestHelpers.PumpUntil(() => calls > 0 && GetForegroundAt(editor, 4) == Brushes.Red);
 			DispatcherTestHelpers.PumpUntilIdle();
@@ -536,7 +535,7 @@ public sealed class SemanticTokensControllerCarryTests
 		}
 	}
 
-	private static int StampOf(TextEditorChangeTracker changes) => (int)(changes.Tracker.Version + 1);
+	private static long VersionOf(TextEditorChangeTracker changes) => changes.Tracker.Version;
 
 	private static SemanticTokensController Create(TextEditor editor, ISemanticTokensSource source, SemanticTokensControllerOptions? options)
 	{
@@ -577,13 +576,11 @@ public sealed class SemanticTokensControllerCarryTests
 	{
 		public event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated;
 
-		public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri) => [];
+		public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri) => SemanticTokensSnapshot.Empty;
 
-		public long GetSemanticTokensVersion(DocumentUri documentUri) => 0;
+		internal void Raise(SemanticToken token, long? version) => Raise(version, token);
 
-		internal void Raise(SemanticToken token, int version) => Raise(version, token);
-
-		internal void Raise(int version, params SemanticToken[] tokens) =>
+		internal void Raise(long? version, params SemanticToken[] tokens) =>
 			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(s_documentUri, tokens, version));
 	}
 }

@@ -274,13 +274,14 @@ refresh of the whole document. The source remembers the highest document version
 adopted, and a range result for that version or an older one is dropped, because it covers less. Closing a document and
 the invalidation of its server copy clear the stream and the version, and a new connection generation makes a stored stream unusable.
 
-## Semantic-token stamps and late sets
+## Semantic-token versions and late sets
 
-A set states the text it describes as one more than the host's version of that text, because `0` stands for a text without
-a number. The host's version is the `documentVersion` it gave `OpenDocument`, `UpdateDocument` or `RenameDocument` with the
-text, and `TrackedDocumentState` remembers it for each recent tracked version. A text the host gave no version for, a version
-below zero and a version the record forgot state `0`. The cache keeps the tracked version of the set, and every read and every
-event maps that version to the stamp again.
+A set states the text it describes by the host's version of that text. The host's version is the `documentVersion` it gave
+`OpenDocument`, `UpdateDocument` or `RenameDocument` with the text, and `TrackedDocumentState` remembers it for each recent
+tracked version. A text the host gave no version for, a version below zero and a version the record forgot state no version.
+The cache keeps the tracked version of the set, and every read and every event maps that version to the host's again. A read
+takes the tokens and the tracked version from one state of the cache, so a store between two reads cannot pair new tokens with
+an old version.
 
 The store runs under the tracker lock and accepts the set of the tracked version. It also accepts the set of an earlier
 version, which arrives when the host published newer text during the request, but only when the host gave a version for that

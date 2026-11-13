@@ -69,8 +69,8 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 2");
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(3));
 
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Count == 1, s_waitTimeout));
-		Assert.AreEqual(0, rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Single().Range.Offset);
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Tokens.Count == 1, s_waitTimeout));
+		Assert.AreEqual(0, rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Tokens.Single().Range.Offset);
 
 		rig.Time.Advance(s_delay);
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 2, diagnostics: 2));
@@ -78,7 +78,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		// The second answer places its token at the offset of the last text. The version fence stores it only when the request carried the
 		// snapshot of the last change, so the held refresh did not keep the snapshot of an earlier change of the burst.
 		Assert.IsTrue(
-			await TestPolling.ForConditionAsync(() => rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Single().Range.Offset == 6, s_waitTimeout)
+			await TestPolling.ForConditionAsync(() => rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Tokens.Single().Range.Offset == 6, s_waitTimeout)
 		);
 	}
 

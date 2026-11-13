@@ -180,8 +180,8 @@ public sealed partial class MirroredDocumentTrackerTests
 		Assert.IsTrue(stored);
 		Assert.HasCount(1, tracker.GetSemanticTokens(filePath));
 
-		// The stamp is the host's version of the earlier text plus one, not the version of the text now.
-		Assert.AreEqual(11L, tracker.GetSemanticTokensVersion(DocumentUri.FromLocalPath(filePath)));
+		// The version is the host's version of the earlier text, not the version of the text now.
+		Assert.AreEqual(10L, tracker.GetSemanticTokens(DocumentUri.FromLocalPath(filePath)).Version);
 	}
 
 	[TestMethod]
@@ -209,7 +209,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsFalse(stored);
 		Assert.AreEqual("function", Assert.ContainsSingle(tracker.GetSemanticTokens(filePath)).Type);
-		Assert.AreEqual(12L, tracker.GetSemanticTokensVersion(DocumentUri.FromLocalPath(filePath)));
+		Assert.AreEqual(11L, tracker.GetSemanticTokens(DocumentUri.FromLocalPath(filePath)).Version);
 	}
 
 	[TestMethod]
@@ -252,7 +252,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsFalse(stored);
 		Assert.IsEmpty(tracker.GetSemanticTokens(filePath));
-		Assert.AreEqual(0L, tracker.GetSemanticTokensVersion(DocumentUri.FromLocalPath(filePath)));
+		Assert.IsNull(tracker.GetSemanticTokens(DocumentUri.FromLocalPath(filePath)).Version);
 	}
 
 	[TestMethod]

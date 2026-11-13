@@ -1,0 +1,39 @@
+namespace Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
+
+/// <summary>The semantic tokens a source holds for a document, with the version of the text they were computed for.</summary>
+/// <remarks>
+/// A source reads both from one state, so the tokens and the version always belong together. A consumer that carries a set through the typing
+/// since its text compares <see cref="Version"/> with the versions of its own text.
+/// </remarks>
+public sealed class SemanticTokensSnapshot
+{
+	/// <param name="tokens">The semantic tokens of the document.</param>
+	/// <param name="version">
+	/// The version of the text the tokens were computed for, which is the number the host gave that text, or <see langword="null"/> when the text
+	/// has no number.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="tokens"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is negative.</exception>
+	public SemanticTokensSnapshot(IReadOnlyList<SemanticToken> tokens, long? version)
+	{
+		ArgumentNullException.ThrowIfNull(tokens);
+
+		if (version is < 0)
+			throw new ArgumentOutOfRangeException(nameof(version), version, "The version must not be negative.");
+
+		Tokens = tokens;
+		Version = version;
+	}
+
+	/// <summary>The set of a document that has no tokens.</summary>
+	public static SemanticTokensSnapshot Empty { get; } = new([], version: null);
+
+	/// <summary>The semantic tokens of the document, which are empty when the source holds none.</summary>
+	public IReadOnlyList<SemanticToken> Tokens { get; }
+
+	/// <summary>
+	/// The number the host gave the text that the tokens were computed for, or <see langword="null"/> when that text has no number or the source
+	/// holds no tokens.
+	/// </summary>
+	public long? Version { get; }
+}

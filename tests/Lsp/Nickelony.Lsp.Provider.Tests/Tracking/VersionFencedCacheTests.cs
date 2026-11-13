@@ -15,6 +15,29 @@ public sealed class VersionFencedCacheTests
 	}
 
 	[TestMethod]
+	public void Current_ReturnsTheItemsAndTheVersionOfTheSameStore()
+	{
+		var cache = new VersionFencedCache<string>();
+
+		Assert.IsTrue(cache.TryStore(4, ["a"]));
+		Assert.IsTrue(cache.TryStore(6, ["b", "c"]));
+
+		(IReadOnlyList<string> items, int version) = cache.Current;
+
+		Assert.AreSequenceEqual(["b", "c"], [.. items]);
+		Assert.AreEqual(6, version);
+	}
+
+	[TestMethod]
+	public void Current_OfAnEmptyCache_IsNoItemsAtVersionZero()
+	{
+		(IReadOnlyList<string> items, int version) = new VersionFencedCache<string>().Current;
+
+		Assert.IsEmpty(items);
+		Assert.AreEqual(0, version);
+	}
+
+	[TestMethod]
 	public void TryStore_UnknownVersion_IntoAnEmptyCache_KeepsTheStampAtZero()
 	{
 		var cache = new VersionFencedCache<string>();

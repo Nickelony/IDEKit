@@ -18,7 +18,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 		var updated = new SemanticToken(new TextRange(6, 5), "variable");
 		var source = new RecordingSemanticTokensSource(current) { CurrentVersion = 4 };
 
-		List<(IReadOnlyList<SemanticToken> Tokens, long Version)> delivered = [];
+		List<(IReadOnlyList<SemanticToken> Tokens, long? Version)> delivered = [];
 
 		using IDisposable subscription = source.Subscribe(documentUri: TestDocumentUris.Of("a.lua"), identity: new DocumentIdentityPolicy(), dispatcher, onChanged: (tokens, version) => delivered.Add((tokens, version)));
 
@@ -29,13 +29,13 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 		Assert.HasCount(2, delivered);
 		Assert.AreEqual(current, delivered[0].Tokens.Single());
-		Assert.AreEqual(4, delivered[0].Version);
+		Assert.AreEqual(4L, delivered[0].Version);
 		Assert.AreEqual(updated, delivered[1].Tokens.Single());
-		Assert.AreEqual(7, delivered[1].Version);
+		Assert.AreEqual(7L, delivered[1].Version);
 	}
 
 	[TestMethod]
-	public void Subscribe_WhenAStoreLandsBetweenTheReadsOfTheCurrentPair_ReadsThePairAgain()
+	public void Subscribe_DeliversTheTokensAndTheVersionOfOneRead_WhateverTheSourceStoresAfterIt()
 	{
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
 
@@ -43,7 +43,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 		var fresh = new SemanticToken(new TextRange(6, 5), "variable");
 		var source = new RecordingSemanticTokensSource(stale) { CurrentVersion = 1 };
 
-		// The first read of the tokens is the moment a store lands: the version moves on and the tokens with it.
+		// A store lands as soon as the read returns: the pair that was read stays a pair, with no second read to disagree with it.
 		source.OnTokensRead = () =>
 		{
 			source.OnTokensRead = null;
@@ -51,14 +51,41 @@ public sealed class SemanticTokensSourceExtensionsTests
 			source.CurrentVersion = 2;
 		};
 
-		List<(IReadOnlyList<SemanticToken> Tokens, long Version)> delivered = [];
+		List<(IReadOnlyList<SemanticToken> Tokens, long? Version)> delivered = [];
 
-		using IDisposable subscription = source.Subscribe(documentUri: TestDocumentUris.Of("a.lua"), identity: new DocumentIdentityPolicy(), dispatcher, onChanged: (tokens, version) => delivered.Add((tokens, version)));
+		using IDisposable subscription = source.Subscribe(
+			documentUri: TestDocumentUris.Of("a.lua"),
+			identity: new DocumentIdentityPolicy(),
+			dispatcher,
+			onChanged: (tokens, version) => delivered.Add((tokens, version))
+		);
 
 		dispatcher.PumpUntilIdle();
 
-		Assert.AreEqual(fresh, delivered.Single().Tokens.Single());
-		Assert.AreEqual(2, delivered.Single().Version);
+		Assert.AreEqual(stale, delivered.Single().Tokens.Single());
+		Assert.AreEqual(1L, delivered.Single().Version);
+		Assert.AreEqual(1, source.ReadCount);
+	}
+
+	[TestMethod]
+	public void Subscribe_DeliversNullForATextWithoutANumber()
+	{
+		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
+
+		var source = new RecordingSemanticTokensSource(new SemanticToken(new TextRange(0, 5), "function")) { CurrentVersion = null };
+		List<long?> versions = [];
+
+		using IDisposable subscription = source.Subscribe(
+			documentUri: TestDocumentUris.Of("a.lua"),
+			identity: new DocumentIdentityPolicy(),
+			dispatcher,
+			onChanged: (_, version) => versions.Add(version)
+		);
+
+		source.Raise(TestDocumentUris.Of("a.lua"), [], version: null);
+		dispatcher.PumpUntilIdle();
+
+		Assert.AreSequenceEqual<long?>([null, null], versions);
 	}
 
 	[TestMethod]
@@ -81,7 +108,9 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 		internal SemanticToken Current { get; set; } = current;
 
-		internal int CurrentVersion { get; set; }
+		internal long? CurrentVersion { get; set; }
+
+		internal int ReadCount { get; private set; }
 
 		internal Exception? ReadFailure { get; init; }
 
@@ -89,21 +118,21 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 		internal int HandlerCount => SemanticTokensUpdated?.GetInvocationList().Length ?? 0;
 
-		public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri)
+		public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri)
 		{
 			if (ReadFailure is { } failure)
 				throw failure;
 
-			IReadOnlyList<SemanticToken> tokens = documentUri == TestDocumentUris.Of("a.lua") ? [Current] : [];
+			ReadCount++;
+
+			var set = documentUri == TestDocumentUris.Of("a.lua") ? new SemanticTokensSnapshot([Current], CurrentVersion) : SemanticTokensSnapshot.Empty;
 
 			OnTokensRead?.Invoke();
 
-			return tokens;
+			return set;
 		}
 
-		public long GetSemanticTokensVersion(DocumentUri documentUri) => CurrentVersion;
-
-		internal void Raise(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens, long version) =>
+		internal void Raise(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens, long? version) =>
 			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens, version));
 	}
 }
