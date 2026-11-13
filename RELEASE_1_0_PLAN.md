@@ -56,7 +56,7 @@ and the executor writes the design into the guide that owns the topic.
 | D11 | Virtual and remote document content is held by the host and synchronized straight to the provider; the store gets no per-scheme file system (interim). | Smaller, and a per-scheme file system stays additive. |
 | D12 | No case-sensitivity probe per volume; hosts declare volumes on `DocumentIdentityPolicy` (interim). | A probe is a file-system side effect that races. |
 | D13 | The Lua and Roslyn profiles keep `DocumentSchemes` at `file` until a real-server check passes (interim). | A server that mishandles `untitled:` stays safe until verified. |
-| D14 | The Passenger comparison of 2026-11-12 comes forward under D1: items 3.19 to 3.24, 4.19 to 4.28, 5.12 to 5.19, 6.22 to 6.27 and 7.8, and 6.28 (updates through Velopack) by the owner's decision; UTF-32 files, Roslyn project contexts and a local history stay (section 5). | The plan pulls every entry forward unless it is low-value; each of these is something a modern editor or IDE has. |
+| D14 | The Passenger comparison of 2026-11-12 comes forward under D1: items 3.20 to 3.25, 4.19 to 4.28, 5.12 to 5.19, 6.22 to 6.27 and 7.8, and 6.28 (updates through Velopack) by the owner's decision; UTF-32 files, Roslyn project contexts and a local history stay (section 5). | The plan pulls every entry forward unless it is low-value; each of these is something a modern editor or IDE has. |
 | D15 | Docking, Git and a terminal are new families after 1.0, and multiple carets wait for an engine that has them. | Each is a new family as large as DAP (D3) and additive; a host docks our panels in AvalonDock (WPF) or Dock (Avalonia) today; multiple carets need an engine of our own (the 2.0 study). |
 
 ## 4. Phases
@@ -274,7 +274,7 @@ binding surface and a sample.
   registrations, `RequestPrepareRenameAsync`) and `943850653..5f15f1942` (the range request once per text and
   scroll, requests kept through a redraw, the hooks as sealed classes with a guard, the inline completion past
   the caret); filed PROVIDER-71 to PROVIDER-73 and CLIENT-53; gate m27 green (21,529 passed).
-- [x] **3.19 new** The command of a completion item (Passenger comparison of 2026-11-12). `CompletionItem` and
+- [x] **3.20 new** The command of a completion item (Passenger comparison of 2026-11-12). `CompletionItem` and
   the protocol payload carry the item's `command`, the controller runs it after the commit through the host's
   command path, and the Roslyn profile runs `roslyn.client.completionComplexEdit` (the edit and the caret it
   names), so an override's body or the `async` an `await` needs inserts in full. A real Roslyn server confirms
@@ -282,32 +282,32 @@ binding surface and a sample.
   check reviews it. Status: `c61055450` (confirmed against the Roslyn server of the C# extension 2.160.4: the
   resolved item carries `roslyn.client.completionComplexEdit`, the profile edit replaces the listed one, and a
   commit by Enter or Tab waits for the resolve).
-- [ ] **3.20 new** Messages outside the standard set, and a TCP transport (Passenger comparison of 2026-11-12,
+- [ ] **3.21 new** Messages outside the standard set, and a TCP transport (Passenger comparison of 2026-11-12,
   decision D14). `LanguageServerClientHooks` gains a handler for a server request or notification by method
   name, with the raw parameters and the host's answer, so a host can serve the extension messages of Razor,
   ESLint, TypeScript or Godot servers; an unhandled request gets method-not-found. A TCP transport beside
   stdio starts a server on a port or attaches to one that listens (Passenger
   `src/Passenger.Lsp/ServerStart.cs`). Done when a fake server's custom request reaches the hook and its
   answer reaches the server, and a TCP server passes the transport tests stdio passes.
-- [ ] **3.21 new** Restart a stopped server on request (Passenger comparison of 2026-11-12, decision D14): a
+- [ ] **3.22 new** Restart a stopped server on request (Passenger comparison of 2026-11-12, decision D14): a
   provider member resets the restart budget of PROVIDER-63 and starts the server again after
   `RestartLimitReached`, so a host offers a restart without recreating the provider (Passenger
   `ServerRestarts.Forget`). Done when a test exhausts the budget, calls it, and the provider serves requests
   again.
-- [ ] **3.22 new** Roslyn auto-insert and the extension recipe (Passenger comparison of 2026-11-12, decision
+- [ ] **3.23 new** Roslyn auto-insert and the extension recipe (Passenger comparison of 2026-11-12, decision
   D14). A typed `textDocument/_vs_onAutoInsert` runs after a typed character the server lists, so `///` above
   a member writes the documentation skeleton (Passenger `RoslynSession.AutoInsertAsync`); the Roslyn guide
   shows how a host loads a Roslyn extension assembly through `Launch.ServerArguments` and talks to it with
   `SendDocumentRequestAsync`. Done when typing `///` in the Roslyn sample writes the skeleton, confirmed
   against a real server.
-- [ ] **3.23 new** Several servers on one document (Passenger comparison of 2026-11-12, decision D14): a
+- [ ] **3.24 new** Several servers on one document (Passenger comparison of 2026-11-12, decision D14): a
   composite provider that routes each feature to the servers that offer it and merges the answers where the
   protocol allows (completion, diagnostics, code actions, symbols, hover), designed first in the provider
   guide, and settling before 1.0 whether the one-provider shape of the controllers holds (read Passenger
   `src/Passenger.Lsp/RazorHtml.cs` and `src/Passenger.App/Web/Eslint.cs`). Done when a document served by two
   fake servers shows both servers' diagnostics and completions, and a server that leaves a feature unanswered
   hides nothing of the other's.
-- [ ] **3.24 new** Nested snippet placeholders and mirrors (Passenger comparison of 2026-11-12, decision D14):
+- [ ] **3.25 new** Nested snippet placeholders and mirrors (Passenger comparison of 2026-11-12, decision D14):
   a snippet session of our own (anchored ranges, nested and touching tab stops, mirrors, multi-line defaults)
   replaces the plain-text fallback in both bindings (Passenger `src/Passenger.Editor/Snippet.cs`,
   `CodeEditor.Snippets.cs`). Done when every case the editor language-features guide lists under "The commit
