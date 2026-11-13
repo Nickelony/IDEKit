@@ -35,6 +35,91 @@ validation, rebinding, and key dispatch, and it references no UI toolkit. Its on
 - A command is named by a string id. The id compares ordinally and is the value a persisted override stores, so
   it stays stable across releases.
 
+## Mouse and modifier gestures
+
+A binding can name a press of a mouse button or the double tap of a modifier. Both are strokes of the key model, so they bind
+through the same catalog, service, contexts and conflict rules as a key, persist in the same override document, and show in the
+same display text. A gesture is a `KeyCode` member, and `KeyStroke.IsGesture` tells it from a key:
+
+| Gesture | `KeyCode` | Written | Windows text |
+| --- | --- | --- | --- |
+| The left, middle, right, back and forward buttons | `MouseLeft`, `MouseMiddle`, `MouseRight`, `MouseBack`, `MouseForward` | `Control+MouseLeft` | `Ctrl+Click`, `Middle Click` |
+| The second press of a quick left double click | `MouseLeftDouble` | `MouseLeftDouble` | `Double Click` |
+| A modifier tapped twice | `ShiftDoubleTap`, `ControlDoubleTap`, `AltDoubleTap`, `MetaDoubleTap` | `ShiftDoubleTap` | `Double Shift` |
+
+```csharp
+var catalog = new KeyBindingCatalog(
+[
+    new KeyBindingDescriptor(
+        "navigate.goToDefinition",
+        KeyBindingRemappingPolicy.Remappable,
+        new KeyStroke(KeyCode.F12, KeyModifiers.None),
+        new KeyStroke(KeyCode.MouseMiddle, KeyModifiers.None)),
+
+    new KeyBindingDescriptor(
+        "view.commandPalette",
+        KeyBindingRemappingPolicy.Remappable,
+        new KeyStroke(KeyCode.ShiftDoubleTap, KeyModifiers.None)),
+]);
+```
+
+- **A mouse button takes modifiers.** `new KeyStroke(KeyCode.MouseLeft, KeyModifiers.Control | KeyModifiers.Alt)` is a click with
+  Control and Alt held. The double tap of a modifier is the modifier alone, so `KeyStroke` throws an `ArgumentException` when it
+  gets modifiers with one, and the typed-text parser and the override document refuse such a stroke.
+- **A gesture is a chord of one stroke.** `KeyChord` refuses a gesture beside another stroke, `KeyChord.TryParse` returns
+  `false` for the text, and an override document that holds such a sequence logs the `InvalidGesture` warning and skips that
+  binding. A gesture therefore never starts a sequence, and the dispatcher ends a chord in progress when a gesture arrives.
+- **The rules of keys apply unchanged.** The same gesture in two co-active contexts is a conflict, in two contexts that exclude
+  each other it is legal, a user can rebind a command to a gesture through `ApplyAsync`, and `Validate` reports what it would do.
+- **Keymap presets stay host data.** The package names no command, so a host that offers a keymap (a set of keys and clicks for
+  its own command ids) ships it as defaults of its descriptors or as an override document.
+
+Each adapter turns its events into strokes, and the host dispatches them like any key press:
+
+```csharp
+// WPF: the preview events of the window that routes the keys.
+var doubleTaps = new ModifierDoubleTapDetector();
+
+PreviewKeyDown += (_, e) =>
+{
+    doubleTaps.HandleKeyDown(e);
+    e.Handled |= dispatcher.HandleKeyDown(e, context: null) != KeyStrokeDispatchOutcome.NotHandled;
+};
+
+PreviewKeyUp += (_, e) =>
+{
+    if (doubleTaps.HandleKeyUp(e) is { } doubleTap)
+        dispatcher.Dispatch(doubleTap, context: null);
+};
+
+PreviewMouseDown += (_, e) =>
+{
+    doubleTaps.HandleOtherInput();
+    e.Handled |= dispatcher.HandleMouseDown(e, context: null) != KeyStrokeDispatchOutcome.NotHandled;
+};
+```
+
+- **A press converts as the adapter says.** `ToKeyStroke` of `MouseButtonEventArgs` (WPF) and of `PointerPressedEventArgs`
+  (Avalonia) names the button that went down, the modifiers held and, for the left button, the click count: `MouseLeft` for the
+  first click, `MouseLeftDouble` for the second of a quick double click and none for a third. The other buttons report
+  their own code whatever the count, and a touch or a pen is no mouse press. `HandleMouseDown` and `HandlePointerPressed` dispatch the
+  converted stroke. A host that dispatches in the tunneling phase marks the event handled for `Dispatched` when the control
+  under the pointer must not act on the press. A command that acts at the pointer needs the control to place the caret first,
+  and the runner starts a command at once on the thread of its dispatcher, so such a host dispatches as the press bubbles, as
+  the sample does.
+- **A double tap is two clean taps.** `ModifierDoubleTapDetector` raises the stroke at the second release when both releases
+  come within `Window` (half a second by default) and nothing came between the taps: no other key, no mouse press and no second
+  modifier. A modifier used with another key, as in `Shift+A` or `Shift+Click`, is no tap, so typing capitals cannot raise
+  `ShiftDoubleTap`. Feed it every key event of the window, handled or not, and every mouse press through `HandleOtherInput`.
+  Every key event also tells it which modifiers are held, so a release that a popup swallowed, as the popup of Ctrl+G does, leaves
+  no modifier stuck. It is not thread-safe, because the host feeds it from its input thread.
+- **The display text names the gesture as the platform does.** The Windows and Linux presets write `Click`, `Middle Click`,
+  `Double Click` and `Double Shift`, the macOS preset writes `⇧⇧` and `⌘Click`, and the neutral profile writes the member names.
+  `KeyDisplayProfile.CreateParser` reads every text back. `KeyGestureDisplayTextFormatter` of the WPF package, which renders
+  strokes through WPF key gestures, writes a gesture with the Windows text.
+- **A gesture has no key.** `KeyCodeConversion.ToWpfKey` throws for it, and `KeyCodeConversion.ToKeyCode` never returns it.
+  `KeyCodeConversion.ToModifier` converts either side of a modifier key to the modifier, for a host that feeds the detector itself.
+
 ## Typed input
 
 `KeyChord.TryParse` and `KeyStroke.TryParse` read text a user typed, so a shortcut editor can turn input into a
@@ -894,4 +979,5 @@ ids](ArchitectureGuide.md#log-event-ids) registry, and each message declares its
 `KeyBindingService`.
 
 A persisted binding of more than `KeyChord.MaxStrokeCount` strokes is skipped whole and logs the `ChordTooLong`
-warning, so a corrupt or hostile document cannot build an unbounded chord.
+warning, so a corrupt or hostile document cannot build an unbounded chord. A binding that holds a gesture beside another stroke,
+or a modifier double tap with modifiers, is skipped whole and logs the `InvalidGesture` warning.

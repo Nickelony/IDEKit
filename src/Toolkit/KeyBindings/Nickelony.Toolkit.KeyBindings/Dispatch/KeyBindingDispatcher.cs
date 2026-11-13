@@ -60,6 +60,7 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 	/// reports <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and drops the buffer too, unless the chord is also a strict prefix of a longer
 	/// bound chord that a command that can run completes, in which case the continuation wins and the stroke is buffered. A buffered chord is dropped
 	/// when <paramref name="context"/> differs from the one it was started in, and when it holds <see cref="KeyChord.MaxStrokeCount"/> strokes.
+	/// A gesture (<see cref="KeyStroke.IsGesture"/>) is a chord of one stroke, so it ends a chord in progress and resolves alone.
 	/// </remarks>
 	public KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke, string? context)
 	{
@@ -67,8 +68,9 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 			return KeyStrokeDispatchOutcome.NotHandled;
 
 		// A chord belongs to the context it was started in. A context change abandons the buffered
-		// strokes instead of letting them complete under a context they were never started in.
-		if (HasPendingChord && !string.Equals(PendingContext, context, StringComparison.Ordinal))
+		// strokes instead of letting them complete under a context they were never started in. A gesture is a chord
+		// of one stroke, so it never continues a sequence and ends the one in progress.
+		if (HasPendingChord && (keyStroke.IsGesture || !string.Equals(PendingContext, context, StringComparison.Ordinal)))
 			CancelPendingChord();
 
 		// A chord of the largest stroke count cannot grow, whatever the resolver reports for it, so it is no prefix of a longer chord and the

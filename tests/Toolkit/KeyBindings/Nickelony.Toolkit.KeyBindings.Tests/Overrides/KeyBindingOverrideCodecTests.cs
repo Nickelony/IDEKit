@@ -23,7 +23,9 @@ public sealed class KeyBindingOverrideCodecTests
 	{
 		foreach (KeyCode keyCode in Enum.GetValues<KeyCode>())
 		{
-			var chord = new KeyChord(new KeyStroke(keyCode, KeyModifiers.Control));
+			// The double tap of a modifier takes no modifiers.
+			KeyModifiers modifiers = KeyStroke.TryCreate(keyCode, KeyModifiers.Control, out _) ? KeyModifiers.Control : KeyModifiers.None;
+			var chord = new KeyChord(new KeyStroke(keyCode, modifiers));
 
 			KeyBindingOverrideChord binding = KeyBindingOverrideCodec.CreateBinding(chord);
 			KeyChord? parsed = s_codec.ParseBinding(binding, "Save", logDiagnostics: false);

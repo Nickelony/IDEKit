@@ -24,6 +24,7 @@ public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 {
 	private static readonly KeyConverter s_keyConverter = new();
 	private static readonly ModifierKeysConverter s_modifierKeysConverter = new();
+	private static readonly DesktopKeyDisplayTextFormatter s_gestureFormatter = new(KeyDisplayProfile.Windows);
 
 	// The rendered text of a gesture, keyed by key, modifiers, and culture. Formatting allocates a
 	// KeyGesture and, for a stroke WPF rejects, costs an exception, so the memo keeps one render per
@@ -42,6 +43,10 @@ public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 	/// <inheritdoc/>
 	protected override string GetStrokeText(KeyStroke keyStroke)
 	{
+		// A gesture has no WPF key, so the Windows text of the neutral formatter names it.
+		if (keyStroke.IsGesture)
+			return s_gestureFormatter.GetDisplayText(keyStroke);
+
 		Key key = KeyCodeConversion.ToWpfKey(keyStroke.Key);
 		ModifierKeys modifiers = KeyCodeConversion.ToWpfModifierKeys(keyStroke.Modifiers);
 		CultureInfo culture = _culture ?? CultureInfo.CurrentCulture;

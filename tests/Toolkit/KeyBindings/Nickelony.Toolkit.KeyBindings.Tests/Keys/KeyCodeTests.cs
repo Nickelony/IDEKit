@@ -33,7 +33,7 @@ public sealed class KeyCodeTests
 	public void ExcludedValues_AreNotDefined()
 	{
 		Assert.IsFalse(Enum.IsDefined((KeyCode)0), "The default value must stay undefined.");
-		Assert.IsFalse(Enum.IsDefined((KeyCode)143), "A value past the dense member range must stay undefined.");
+		Assert.IsFalse(Enum.IsDefined((KeyCode)153), "A value past the dense member range must stay undefined.");
 		Assert.IsFalse(Enum.IsDefined((KeyCode)255), "A value outside the dense member range must stay undefined.");
 		Assert.IsFalse(Enum.IsDefined((KeyCode)1000), "A value outside the dense member range must stay undefined.");
 	}

@@ -149,6 +149,7 @@ Nickelony.Toolkit.KeyBindings.KeyCode.A = 42 -> Nickelony.Toolkit.KeyBindings.Ke
 Nickelony.Toolkit.KeyBindings.KeyCode.AbntC1 = 135 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.AbntC2 = 136 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.Add = 81 -> Nickelony.Toolkit.KeyBindings.KeyCode
+Nickelony.Toolkit.KeyBindings.KeyCode.AltDoubleTap = 151 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.Apostrophe = 140 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.Apps = 68 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.B = 43 -> Nickelony.Toolkit.KeyBindings.KeyCode
@@ -165,6 +166,7 @@ Nickelony.Toolkit.KeyBindings.KeyCode.C = 44 -> Nickelony.Toolkit.KeyBindings.Ke
 Nickelony.Toolkit.KeyBindings.KeyCode.Cancel = 1 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.Clear = 4 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.Comma = 130 -> Nickelony.Toolkit.KeyBindings.KeyCode
+Nickelony.Toolkit.KeyBindings.KeyCode.ControlDoubleTap = 150 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.D = 45 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.D0 = 32 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.D1 = 33 -> Nickelony.Toolkit.KeyBindings.KeyCode
@@ -240,7 +242,14 @@ Nickelony.Toolkit.KeyBindings.KeyCode.MediaNextTrack = 120 -> Nickelony.Toolkit.
 Nickelony.Toolkit.KeyBindings.KeyCode.MediaPlayPause = 123 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.MediaPreviousTrack = 121 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.MediaStop = 122 -> Nickelony.Toolkit.KeyBindings.KeyCode
+Nickelony.Toolkit.KeyBindings.KeyCode.MetaDoubleTap = 152 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.Minus = 131 -> Nickelony.Toolkit.KeyBindings.KeyCode
+Nickelony.Toolkit.KeyBindings.KeyCode.MouseBack = 146 -> Nickelony.Toolkit.KeyBindings.KeyCode
+Nickelony.Toolkit.KeyBindings.KeyCode.MouseForward = 147 -> Nickelony.Toolkit.KeyBindings.KeyCode
+Nickelony.Toolkit.KeyBindings.KeyCode.MouseLeft = 143 -> Nickelony.Toolkit.KeyBindings.KeyCode
+Nickelony.Toolkit.KeyBindings.KeyCode.MouseLeftDouble = 148 -> Nickelony.Toolkit.KeyBindings.KeyCode
+Nickelony.Toolkit.KeyBindings.KeyCode.MouseMiddle = 144 -> Nickelony.Toolkit.KeyBindings.KeyCode
+Nickelony.Toolkit.KeyBindings.KeyCode.MouseRight = 145 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.Multiply = 80 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.N = 55 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.NumPad0 = 70 -> Nickelony.Toolkit.KeyBindings.KeyCode
@@ -271,6 +280,7 @@ Nickelony.Toolkit.KeyBindings.KeyCode.Select = 25 -> Nickelony.Toolkit.KeyBindin
 Nickelony.Toolkit.KeyBindings.KeyCode.SelectMedia = 125 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.Semicolon = 128 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.Separator = 82 -> Nickelony.Toolkit.KeyBindings.KeyCode
+Nickelony.Toolkit.KeyBindings.KeyCode.ShiftDoubleTap = 149 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.Slash = 133 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.Sleep = 69 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.Space = 16 -> Nickelony.Toolkit.KeyBindings.KeyCode
@@ -328,6 +338,7 @@ Nickelony.Toolkit.KeyBindings.KeyModifiers.Shift = 4 -> Nickelony.Toolkit.KeyBin
 Nickelony.Toolkit.KeyBindings.KeyModifiersExtensions
 Nickelony.Toolkit.KeyBindings.KeyStroke
 Nickelony.Toolkit.KeyBindings.KeyStroke.Equals(Nickelony.Toolkit.KeyBindings.KeyStroke other) -> bool
+Nickelony.Toolkit.KeyBindings.KeyStroke.IsGesture.get -> bool
 Nickelony.Toolkit.KeyBindings.KeyStroke.IsInitialized.get -> bool
 Nickelony.Toolkit.KeyBindings.KeyStroke.Key.get -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyStroke.KeyStroke() -> void
@@ -344,6 +355,13 @@ Nickelony.Toolkit.KeyBindings.KeyTextParser.WithKeyAlias(string! alias, Nickelon
 Nickelony.Toolkit.KeyBindings.KeyTextParser.WithModifierAlias(string! alias, Nickelony.Toolkit.KeyBindings.KeyModifiers modifier) -> Nickelony.Toolkit.KeyBindings.KeyTextParser!
 Nickelony.Toolkit.KeyBindings.KeyTextParser.WithoutKeyAlias(string! alias) -> Nickelony.Toolkit.KeyBindings.KeyTextParser!
 Nickelony.Toolkit.KeyBindings.KeyTextParser.WithoutModifierAlias(string! alias) -> Nickelony.Toolkit.KeyBindings.KeyTextParser!
+Nickelony.Toolkit.KeyBindings.ModifierDoubleTapDetector
+Nickelony.Toolkit.KeyBindings.ModifierDoubleTapDetector.HandleHeldModifiers(Nickelony.Toolkit.KeyBindings.KeyModifiers held) -> void
+Nickelony.Toolkit.KeyBindings.ModifierDoubleTapDetector.HandleModifierDown(Nickelony.Toolkit.KeyBindings.KeyModifiers modifier) -> void
+Nickelony.Toolkit.KeyBindings.ModifierDoubleTapDetector.HandleModifierUp(Nickelony.Toolkit.KeyBindings.KeyModifiers modifier) -> Nickelony.Toolkit.KeyBindings.KeyStroke?
+Nickelony.Toolkit.KeyBindings.ModifierDoubleTapDetector.HandleOtherInput() -> void
+Nickelony.Toolkit.KeyBindings.ModifierDoubleTapDetector.ModifierDoubleTapDetector(System.TimeSpan? window = null, System.TimeProvider? timeProvider = null) -> void
+Nickelony.Toolkit.KeyBindings.ModifierDoubleTapDetector.Window.get -> System.TimeSpan
 Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideChord
 Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideChord.Clone() -> Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideChord!
 Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideChord.KeyBindingOverrideChord() -> void
@@ -416,6 +434,7 @@ static Nickelony.Toolkit.KeyBindings.KeyStroke.TryParse(string? text, out Nickel
 static Nickelony.Toolkit.KeyBindings.KeyStroke.operator !=(Nickelony.Toolkit.KeyBindings.KeyStroke left, Nickelony.Toolkit.KeyBindings.KeyStroke right) -> bool
 static Nickelony.Toolkit.KeyBindings.KeyStroke.operator ==(Nickelony.Toolkit.KeyBindings.KeyStroke left, Nickelony.Toolkit.KeyBindings.KeyStroke right) -> bool
 static Nickelony.Toolkit.KeyBindings.KeyTextParser.Canonical.get -> Nickelony.Toolkit.KeyBindings.KeyTextParser!
+static Nickelony.Toolkit.KeyBindings.ModifierDoubleTapDetector.DefaultWindow.get -> System.TimeSpan
 static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.ForCurrentPlatform.get -> Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile!
 static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.Linux.get -> Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile!
 static Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.MacOS.get -> Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile!

@@ -36,7 +36,9 @@ public sealed class KeyTextParserTests
 		{
 			foreach (KeyModifiers modifiers in s_modifierSets)
 			{
-				var stroke = new KeyStroke(key, modifiers);
+				if (!KeyStroke.TryCreate(key, modifiers, out KeyStroke stroke))
+					continue;
+
 				string text = formatter.GetDisplayText(stroke);
 
 				Assert.IsTrue(parser.TryParseStroke(text, out KeyStroke readBack), $"{name}: '{text}' does not parse.");
@@ -55,7 +57,10 @@ public sealed class KeyTextParserTests
 		// The keys whose labels hold a space, a separator or a glyph are the ones a chord could mis-split.
 		KeyCode[] tricky = [KeyCode.NumPad0, KeyCode.Add, KeyCode.PageUp, KeyCode.Delete, KeyCode.Backspace, KeyCode.Left, KeyCode.Comma, KeyCode.Escape];
 
-		foreach (KeyCode first in Enum.GetValues<KeyCode>())
+		// A gesture is a chord of one stroke, so only the keys are paired.
+		KeyCode[] keys = [.. Enum.GetValues<KeyCode>().Where(key => !new KeyStroke(key, KeyModifiers.None).IsGesture)];
+
+		foreach (KeyCode first in keys)
 		{
 			foreach (KeyCode second in tricky)
 				AssertChordReadsBack(name, formatter, parser, first: new KeyStroke(first, KeyModifiers.Control), second: new KeyStroke(second, KeyModifiers.None));
@@ -63,7 +68,7 @@ public sealed class KeyTextParserTests
 
 		foreach (KeyCode first in tricky)
 		{
-			foreach (KeyCode second in Enum.GetValues<KeyCode>())
+			foreach (KeyCode second in keys)
 				AssertChordReadsBack(name, formatter, parser, first: new KeyStroke(first, KeyModifiers.Shift | KeyModifiers.Meta), second: new KeyStroke(second, KeyModifiers.Alt));
 		}
 	}

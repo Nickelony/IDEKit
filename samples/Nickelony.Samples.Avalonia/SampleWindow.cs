@@ -338,6 +338,12 @@ internal sealed class SampleWindow : Window
 		// The key bindings see every stroke of the window first, so a shortcut works in the explorer and the lists too.
 		Workbench.Commands.KeyBindings.RepeatGate = new KeyRepeatGate(this);
 		AddHandler(KeyDownEvent, (_, e) => e.Handled |= Workbench.Commands.KeyBindings.HandleKeyDown(e), RoutingStrategies.Tunnel);
+
+		// The release of a key completes the double tap of a modifier, and a press of a mouse button is a gesture. The press is dispatched as it
+		// bubbles, after the editor put the caret under the pointer, because the command of the gesture acts at the caret.
+		AddHandler(KeyUpEvent, (_, e) => Workbench.Commands.KeyBindings.HandleKeyUp(e), RoutingStrategies.Tunnel);
+		AddHandler(PointerPressedEvent, (_, e) => Workbench.Commands.KeyBindings.HandlePointerPressed(e), RoutingStrategies.Bubble);
+
 		_chordCancellation = Workbench.Commands.KeyBindings.CancelPendingChordsOnFocusLoss(this);
 	}
 
@@ -595,17 +601,21 @@ internal sealed class SampleWindow : Window
 			pane.Editor.ContextMenu = CreateEditorMenu();
 
 			// A right press puts the caret under the pointer before the menu opens, unless it lands inside the selection, so Cut and Copy keep
-			// their text.
+			// their text. A middle press puts it there too, because the command of that gesture acts at the caret.
 			pane.Editor.AddHandler(
 				PointerPressedEvent,
 
 				(_, e) =>
 				{
 					TextArea textArea = pane.Editor.TextArea;
+					PointerPointProperties properties = e.GetCurrentPoint(pane.Editor).Properties;
 
 					if (
-						e.GetCurrentPoint(pane.Editor).Properties.IsRightButtonPressed
-						&& !(textArea.TryGetTextOffsetFromPoint(e.GetPosition(textArea), out int offset) && textArea.Selection.Contains(offset))
+						properties.IsMiddleButtonPressed
+						|| (
+							properties.IsRightButtonPressed
+							&& !(textArea.TryGetTextOffsetFromPoint(e.GetPosition(textArea), out int offset) && textArea.Selection.Contains(offset))
+						)
 					)
 					{
 						_ = pane.Editor.TryMoveCaretToMousePosition(e);

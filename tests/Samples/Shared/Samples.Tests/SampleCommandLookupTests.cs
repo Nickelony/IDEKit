@@ -13,7 +13,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 /// Verifies how the sample uses the details of a command: a former id, a search alias, a title that follows the caret, a single run and
 /// the context menu of an editor.
 /// </summary>
-[TestClass]
+[STATestClass]
 public sealed class SampleCommandLookupTests
 {
 	[TestMethod]
@@ -109,6 +109,37 @@ public sealed class SampleCommandLookupTests
 				Assert.AreSequenceEqual([SampleCommandIds.Cut, SampleCommandIds.Copy, SampleCommandIds.Paste], ids.Take(3));
 				Assert.Contains(SampleCommandIds.GoToDefinition, ids);
 				Assert.IsFalse(menu.Entries[0] is SurfaceSeparator || menu.Entries[^1] is SurfaceSeparator);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task TheGestures_DoubleShiftOpensThePalette_AndTheMiddleButtonIsABindingOfGoToDefinition()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				var ran = new List<string>();
+
+				workbench.Commands.Runner.Ran += (_, e) => ran.Add(e.Request.CommandId);
+
+				Assert.AreEqual(
+					KeyStrokeDispatchOutcome.Dispatched,
+					workbench.Commands.KeyBindings.Dispatch(new KeyStroke(KeyCode.ShiftDoubleTap, KeyModifiers.None))
+				);
+
+				Assert.AreSequenceEqual([SampleCommandIds.CommandPalette], ran);
+
+				KeyBindingDescriptor definition = workbench.Commands.KeyBindings.Descriptors.Single(entry => entry.CommandId == SampleCommandIds.GoToDefinition);
+
+				Assert.Contains(new KeyStroke(KeyCode.MouseMiddle, KeyModifiers.None), definition.DefaultBindings.Select(chord => chord.Strokes[0]).ToArray());
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.CommandPalette), "The palette shows its shortcut.");
 
 				return Task.CompletedTask;
 			}

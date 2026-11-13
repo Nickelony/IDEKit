@@ -2,13 +2,15 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Identifies a keyboard key that can be the primary key of a <see cref="KeyStroke"/>.</summary>
+/// <summary>Identifies the primary input of a <see cref="KeyStroke"/>: a keyboard key, a mouse button or the double tap of a modifier.</summary>
 /// <remarks>
 /// Values are dense from <c>1</c>, package-owned, and a persisted contract; an adapter maps through an explicit table, not an integer cast.
-/// Member names are the canonical serialized names - the unshifted US character or physical position, not the active layout's label.
-/// <c>0</c> (the <see langword="default"/>) is not a member. The set keeps every desktop key a host can bind as a shortcut, including the browser,
-/// media and application-launch keys, and leaves out only keys that can never be a shortcut, such as the modifier and lock keys. A toolkit adapter
-/// converts a toolkit key outside the set to <see langword="null"/>.
+/// The last members, from <see cref="MouseLeft"/> on, are gestures: a press of a mouse button and the double tap of a modifier key. A gesture binds
+/// through the same service, contexts and conflict rules as a key, and it is a chord of one stroke. Member names are the canonical serialized names -
+/// the unshifted US character or physical position, not the active layout's label. <c>0</c> (the <see langword="default"/>) is not a member.
+/// The set keeps every desktop key a host can bind as a shortcut, including the browser, media and application-launch keys, and leaves out only keys
+/// that can never be a shortcut, such as the modifier and lock keys. A toolkit adapter converts a toolkit key outside the set
+/// to <see langword="null"/>.
 /// </remarks>
 public enum KeyCode
 {
@@ -335,4 +337,34 @@ public enum KeyCode
 
 	/// <summary>The additional backslash key on 102-key (ISO) layouts.</summary>
 	IntlBackslash = 142,
+
+	/// <summary>A press of the left mouse button, which a stroke with modifiers makes a modified click such as <c>Control+MouseLeft</c>.</summary>
+	MouseLeft = 143,
+
+	/// <summary>A press of the middle mouse button, usually the wheel.</summary>
+	MouseMiddle = 144,
+
+	/// <summary>A press of the right mouse button.</summary>
+	MouseRight = 145,
+
+	/// <summary>A press of the back button at the side of a mouse.</summary>
+	MouseBack = 146,
+
+	/// <summary>A press of the forward button at the side of a mouse.</summary>
+	MouseForward = 147,
+
+	/// <summary>The second press of the left mouse button in a quick double click.</summary>
+	MouseLeftDouble = 148,
+
+	/// <summary>The Shift key tapped twice in quick succession with no other input between the taps.</summary>
+	ShiftDoubleTap = 149,
+
+	/// <summary>The Control key tapped twice in quick succession with no other input between the taps.</summary>
+	ControlDoubleTap = 150,
+
+	/// <summary>The Alt key (Option on macOS) tapped twice in quick succession with no other input between the taps.</summary>
+	AltDoubleTap = 151,
+
+	/// <summary>The operating-system key tapped twice in quick succession with no other input between the taps.</summary>
+	MetaDoubleTap = 152,
 }

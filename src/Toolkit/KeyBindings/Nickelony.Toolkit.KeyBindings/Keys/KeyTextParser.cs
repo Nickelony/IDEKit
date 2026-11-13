@@ -242,6 +242,10 @@ public sealed class KeyTextParser
 
 		foreach ((int end, KeyStroke stroke) in MatchStrokes(text, position, KeyModifiers.None))
 		{
+			// A gesture is a chord of one stroke, so it neither follows a stroke nor is followed by one.
+			if (strokes.Count > 0 && (stroke.IsGesture || strokes[0].IsGesture))
+				continue;
+
 			strokes.Add(stroke);
 
 			if (end == text.Length || MatchRest(text, end, strokes))
@@ -289,8 +293,8 @@ public sealed class KeyTextParser
 
 		foreach (LabelEntry<KeyCode> label in _keyLabels)
 		{
-			if (StartsWith(text, position, label.Text))
-				yield return (position + label.Text.Length, new KeyStroke(label.Value, modifiers));
+			if (StartsWith(text, position, label.Text) && KeyStroke.TryCreate(label.Value, modifiers, out KeyStroke stroke))
+				yield return (position + label.Text.Length, stroke);
 		}
 	}
 

@@ -23,7 +23,9 @@ public sealed class KeyDisplayTextFormatterTests
 		{
 			foreach (KeyCode key in Enum.GetValues<KeyCode>())
 			{
-				var stroke = new KeyStroke(key, (KeyModifiers)modifierBits);
+				// A double tap of a modifier takes no modifiers, so the combinations that name one are no strokes.
+				if (!KeyStroke.TryCreate(key, (KeyModifiers)modifierBits, out KeyStroke stroke))
+					continue;
 
 				Assert.AreEqual(
 					KeyDisplayTextFormatter.Default.GetDisplayText(stroke),

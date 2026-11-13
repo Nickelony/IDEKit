@@ -84,6 +84,36 @@ public static class KeyBindingDispatcherExtensions
 		return outcome;
 	}
 
+	/// <summary>Tries to dispatch an Avalonia pointer press to the command bound to the gesture it makes.</summary>
+	/// <param name="dispatcher">The dispatcher or chain that resolves the bound command and starts it.</param>
+	/// <param name="e">The Avalonia pointer-pressed event to inspect.</param>
+	/// <param name="context">
+	/// The active context token, or <see langword="null"/> for the always-active context. A host with no contexts passes <see langword="null"/>.
+	/// </param>
+	/// <returns>
+	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a gesture was recognized, the command can run, and the command was handed
+	/// to the run callback. Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/>, for events that are already handled, presses of a touch
+	/// or a pen, and gestures no command that can run is bound to.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> or <paramref name="e"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A gesture is a chord of one stroke, so a press ends a chord in progress. A caller that dispatches
+	/// in the tunneling phase marks the event handled for <see cref="KeyStrokeDispatchOutcome.Dispatched"/>, which keeps the control
+	/// under the pointer from acting on the same press, and one that needs the control to act first dispatches as the press bubbles. The caller feeds
+	/// <see cref="ModifierDoubleTapDetector.HandleOtherInput"/> for every press, so a click between two taps of a modifier breaks the double tap.
+	/// The conversion notes of <see cref="PointerPressedEventArgsExtensions.ToKeyStroke"/> apply.
+	/// </remarks>
+	public static KeyStrokeDispatchOutcome HandlePointerPressed(this IKeyBindingDispatcher dispatcher, PointerPressedEventArgs e, string? context)
+	{
+		ArgumentNullException.ThrowIfNull(dispatcher);
+		ArgumentNullException.ThrowIfNull(e);
+
+		if (e.Handled)
+			return KeyStrokeDispatchOutcome.NotHandled;
+
+		return e.ToKeyStroke() is { } keyStroke ? dispatcher.Dispatch(keyStroke, context) : KeyStrokeDispatchOutcome.NotHandled;
+	}
+
 	/// <summary>Cancels the pending chord of the dispatcher when the focus leaves <paramref name="scope"/> or its window is deactivated.</summary>
 	/// <param name="dispatcher">The dispatcher or chain whose pending chord is discarded.</param>
 	/// <param name="scope">The element whose focus loss and window deactivation end a chord, such as the window that routes every key press.</param>

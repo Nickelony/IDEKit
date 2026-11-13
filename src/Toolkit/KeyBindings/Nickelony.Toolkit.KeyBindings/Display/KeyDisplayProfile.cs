@@ -40,6 +40,29 @@ public sealed record KeyDisplayProfile
 		[KeyCode.Backslash] = "\\",
 		[KeyCode.Apostrophe] = "'",
 		[KeyCode.Escape] = "Esc",
+		[KeyCode.MouseLeft] = "Click",
+		[KeyCode.MouseMiddle] = "Middle Click",
+		[KeyCode.MouseRight] = "Right Click",
+		[KeyCode.MouseBack] = "Back Button",
+		[KeyCode.MouseForward] = "Forward Button",
+		[KeyCode.MouseLeftDouble] = "Double Click",
+	}.ToFrozenDictionary();
+
+	/// <summary>
+	/// The text of the Windows preset: the desktop overrides plus the double taps, which name the modifier as the preset labels it.
+	/// </summary>
+	private static readonly FrozenDictionary<KeyCode, string> s_windowsKeyText = new Dictionary<KeyCode, string>(s_desktopKeyText)
+	{
+		[KeyCode.ShiftDoubleTap] = "Double Shift",
+		[KeyCode.ControlDoubleTap] = "Double Ctrl",
+		[KeyCode.AltDoubleTap] = "Double Alt",
+		[KeyCode.MetaDoubleTap] = "Double Win",
+	}.ToFrozenDictionary();
+
+	/// <summary>The text of the Linux preset: the Windows text with the operating-system key named as the preset labels it.</summary>
+	private static readonly FrozenDictionary<KeyCode, string> s_linuxKeyText = new Dictionary<KeyCode, string>(s_windowsKeyText)
+	{
+		[KeyCode.MetaDoubleTap] = "Double Super",
 	}.ToFrozenDictionary();
 
 	/// <summary>The text overrides of the macOS preset: the desktop overrides plus the macOS keyboard words and the arrow glyphs.</summary>
@@ -54,6 +77,10 @@ public sealed record KeyDisplayProfile
 		[KeyCode.Up] = "↑",
 		[KeyCode.Right] = "→",
 		[KeyCode.Down] = "↓",
+		[KeyCode.ShiftDoubleTap] = "⇧⇧",
+		[KeyCode.ControlDoubleTap] = "⌃⌃",
+		[KeyCode.AltDoubleTap] = "⌥⌥",
+		[KeyCode.MetaDoubleTap] = "⌘⌘",
 	}.ToFrozenDictionary();
 
 	private string _controlLabel = "Control";
@@ -87,7 +114,7 @@ public sealed record KeyDisplayProfile
 			ControlLabel = "Ctrl",
 			MetaLabel = "Win",
 			NumPadPrefix = "Num ",
-			KeyTextOverrides = s_desktopKeyText,
+			KeyTextOverrides = s_windowsKeyText,
 		};
 
 	/// <summary>The Linux preset: the labels are <c>Ctrl</c>, <c>Shift</c>, <c>Alt</c>, <c>Super</c>.</summary>
@@ -97,7 +124,7 @@ public sealed record KeyDisplayProfile
 			ControlLabel = "Ctrl",
 			MetaLabel = "Super",
 			NumPadPrefix = "Num ",
-			KeyTextOverrides = s_desktopKeyText,
+			KeyTextOverrides = s_linuxKeyText,
 		};
 
 	/// <summary>

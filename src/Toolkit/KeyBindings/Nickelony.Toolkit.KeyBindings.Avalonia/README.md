@@ -38,6 +38,8 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyRepeatGate repeatGate,
 
 ## Remarks
 
+- `dispatcher.HandlePointerPressed(e, context)` dispatches a pointer press as a gesture, and `ModifierDoubleTapDetector.HandleKeyDown` and `HandleKeyUp` turn two taps of a modifier into the stroke to dispatch.
+
 - **Only the Avalonia major that the requirements name is supported.** The
   [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) give the range.
 - **Handled events are skipped.** An event another handler already marked handled is never dispatched.

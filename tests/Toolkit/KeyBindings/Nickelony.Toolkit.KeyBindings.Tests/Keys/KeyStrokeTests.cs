@@ -171,7 +171,9 @@ public sealed class KeyStrokeTests
 	{
 		foreach (KeyCode key in Enum.GetValues<KeyCode>())
 		{
-			var stroke = new KeyStroke(key, KeyModifiers.Control | KeyModifiers.Alt);
+			// The double tap of a modifier takes no modifiers.
+			KeyModifiers modifiers = KeyStroke.TryCreate(key, KeyModifiers.Control | KeyModifiers.Alt, out _) ? KeyModifiers.Control | KeyModifiers.Alt : KeyModifiers.None;
+			var stroke = new KeyStroke(key, modifiers);
 
 			Assert.IsTrue(KeyStroke.TryParse(stroke.ToString(), out KeyStroke readBack), stroke.ToString());
 			Assert.AreEqual(stroke, readBack);

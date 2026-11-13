@@ -695,11 +695,17 @@ binding surface and a sample.
   tentative leave, the layout seam `IDropTargetLayout`, one-shot preview keys, list hooks for a host's model,
   a keyboard reorder).
 - [ ] **6.9** Phase gate and Opus review.
-- [ ] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids
+- [x] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids
   that still resolve, so stored key binding overrides and recents follow a rename; search aliases; titles that
   depend on context; an opt-in single run per command; context menus built from commands with the menu key;
   and the macOS native menu in the Avalonia surface (Passenger `AppActions.cs`, `ActionWork.cs`,
-  `MainMenu.cs`).
+  `MainMenu.cs`). Status: `12cb74845` (the alias map lives on the descriptors, `CommandDescriptor.FormerIds` and
+  `KeyBindingDescriptor.FormerCommandIds`, and each consumer resolves it where stored data is read: the catalog,
+  the load of the overrides and the ranker of the palette; both samples driven live with real input, the menu key
+  and a right click, the bookmark title and the alias in the palette). A macOS run of the Avalonia sample must
+  show the platform menu bar and no in-window menu, with the menus File to Run, plain titles without access keys,
+  a key gesture beside each single-stroke binding, a dimmed item with its reason as the tooltip for an
+  unavailable command, and a bookmark item that reads Add or Remove for the caret line each time a menu opens.
 - [ ] **6.23 new** Mouse and modifier gestures (Passenger comparison of 2026-11-12, decision D14): mouse
   buttons with modifiers (side, middle, double click) and double-tapped modifiers bind through the key binding
   service with its contexts and conflict rules (Passenger `src/Passenger.Editor/Keymap.cs`). Keymap presets

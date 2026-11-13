@@ -20,15 +20,32 @@ public static partial class KeyCodeConversion
 	/// <returns>The matching key code, or <see langword="null"/> when the key cannot be the primary key of a binding.</returns>
 	public static KeyCode? ToKeyCode(Key key) => s_keyToCode.TryGetValue(key, out KeyCode code) ? code : null;
 
+	/// <summary>Converts a WPF modifier key, either side of it, to the modifier it stands for.</summary>
+	/// <param name="key">The WPF key to convert.</param>
+	/// <returns>The modifier, or <see langword="null"/> when the key is no modifier key.</returns>
+	public static KeyModifiers? ToModifier(Key key)
+	{
+		return key switch
+		{
+			Key.LeftShift or Key.RightShift => KeyModifiers.Shift,
+			Key.LeftCtrl or Key.RightCtrl => KeyModifiers.Control,
+			Key.LeftAlt or Key.RightAlt => KeyModifiers.Alt,
+			Key.LWin or Key.RWin => KeyModifiers.Meta,
+			_ => null,
+		};
+	}
+
 	/// <summary>Converts a <see cref="KeyCode"/> to the matching WPF key.</summary>
 	/// <param name="keyCode">The key code to convert.</param>
 	/// <returns>The matching WPF key.</returns>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="keyCode"/> is not a defined <see cref="KeyCode"/> member.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="keyCode"/> is not a defined <see cref="KeyCode"/> member, or it is a gesture, which has no WPF key.
+	/// </exception>
 	public static Key ToWpfKey(KeyCode keyCode)
 	{
 		return s_codeToKey.TryGetValue(keyCode, out Key key)
 			? key
-			: throw new ArgumentOutOfRangeException(nameof(keyCode), keyCode, "The key code must be a defined KeyCode member.");
+			: throw new ArgumentOutOfRangeException(nameof(keyCode), keyCode, "The key code must be a defined KeyCode member that is a key and no gesture.");
 	}
 
 	/// <summary>Converts <see cref="KeyModifiers"/> flags to the matching WPF <see cref="ModifierKeys"/> flags.</summary>

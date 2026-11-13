@@ -64,7 +64,8 @@ public sealed partial class KeyCodeConversionTests
 	[TestMethod]
 	public void ToWpfKey_EveryDefinedKeyCode_MapsToDefinedWpfKeyAndRoundTrips()
 	{
-		foreach (KeyCode keyCode in Enum.GetValues<KeyCode>())
+		// A gesture is no key, so it has no WPF key.
+		foreach (KeyCode keyCode in Enum.GetValues<KeyCode>().Where(keyCode => !new KeyStroke(keyCode, KeyModifiers.None).IsGesture))
 		{
 			Key key = KeyCodeConversion.ToWpfKey(keyCode);
 
@@ -77,7 +78,8 @@ public sealed partial class KeyCodeConversionTests
 	public void ToWpfKey_UndefinedKeyCode_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => KeyCodeConversion.ToWpfKey(default));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => KeyCodeConversion.ToWpfKey((KeyCode)143));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => KeyCodeConversion.ToWpfKey((KeyCode)153));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => KeyCodeConversion.ToWpfKey(KeyCode.MouseLeft), "A gesture has no WPF key.");
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => KeyCodeConversion.ToWpfKey((KeyCode)200));
 	}
 

@@ -108,7 +108,8 @@ public sealed partial class KeyCodeConversionTests
 	{
 		HashSet<KeyCode> reached = [.. Enum.GetValues<Key>().Select(KeyCodeConversion.ToKeyCode).OfType<KeyCode>()];
 
-		foreach (KeyCode keyCode in Enum.GetValues<KeyCode>())
+		// A gesture is no key, so no Avalonia key converts to it.
+		foreach (KeyCode keyCode in Enum.GetValues<KeyCode>().Where(keyCode => !new KeyStroke(keyCode, KeyModifiers.None).IsGesture))
 			Assert.Contains(keyCode, reached, $"KeyCode.{keyCode} has no Avalonia key that converts to it.");
 	}
 }

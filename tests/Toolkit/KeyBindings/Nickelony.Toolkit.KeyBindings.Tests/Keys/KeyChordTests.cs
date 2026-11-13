@@ -318,7 +318,8 @@ public sealed class KeyChordTests
 		{
 			for (int mask = 0; mask < 16; mask++)
 			{
-				var stroke = new KeyStroke(keyCode, (KeyModifiers)mask);
+				if (!KeyStroke.TryCreate(keyCode, (KeyModifiers)mask, out KeyStroke stroke))
+					continue;
 
 				string displayText = KeyDisplayTextFormatter.Default.GetDisplayText(stroke);
 

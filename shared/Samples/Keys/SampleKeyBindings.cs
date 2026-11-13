@@ -30,6 +30,7 @@ internal sealed class SampleKeyBindings
 	private readonly DesktopKeyDisplayTextFormatter _formatter;
 	private readonly KeyTextParser _parser;
 	private readonly KeyBindingDispatcherChain _chain;
+	private readonly ModifierDoubleTapDetector _doubleTaps = new();
 
 	/// <param name="overridesStore">
 	/// The store that supplies the saved overrides and persists each change; a rejected file leaves the catalog defaults in force.
@@ -120,6 +121,9 @@ internal sealed class SampleKeyBindings
 	/// <summary>Dispatches a key press of the window and reports whether a command took it.</summary>
 	internal bool HandleKeyDown(KeyEventArgs e)
 	{
+		// Every key reaches the detector, so a key between the two taps of a modifier breaks the double tap.
+		_doubleTaps.HandleKeyDown(e);
+
 		// Escape abandons a chord in progress; the package never times one out.
 		if (e.Key == Key.Escape && _chain.HasPendingChord)
 		{
@@ -133,6 +137,28 @@ internal sealed class SampleKeyBindings
 		return _chain.HandleKeyDown(e, context: null) != KeyStrokeDispatchOutcome.NotHandled;
 #endif
 	}
+
+	/// <summary>Dispatches the double tap of a modifier, such as Shift twice, when the release of a key completes one.</summary>
+	/// <param name="e">The key-up event of the window.</param>
+	internal bool HandleKeyUp(KeyEventArgs e) => _doubleTaps.HandleKeyUp(e) is { } stroke && Dispatch(stroke) != KeyStrokeDispatchOutcome.NotHandled;
+
+#if AVALONIAEDIT
+	/// <summary>Dispatches a press of a mouse button as a gesture, such as the middle button or a click with Control held.</summary>
+	/// <param name="e">The pointer-pressed event of the window.</param>
+	internal bool HandlePointerPressed(PointerPressedEventArgs e)
+	{
+		_doubleTaps.HandleOtherInput();
+		return _chain.HandlePointerPressed(e, context: null) != KeyStrokeDispatchOutcome.NotHandled;
+	}
+#else
+	/// <summary>Dispatches a press of a mouse button as a gesture, such as the middle button or a click with Control held.</summary>
+	/// <param name="e">The mouse button-down event of the window.</param>
+	internal bool HandleMouseDown(MouseButtonEventArgs e)
+	{
+		_doubleTaps.HandleOtherInput();
+		return _chain.HandleMouseDown(e, context: null) != KeyStrokeDispatchOutcome.NotHandled;
+	}
+#endif // AVALONIAEDIT
 
 	/// <summary>Abandons a chord in progress.</summary>
 	internal void CancelPendingChords() => _chain.CancelPendingChord();
@@ -253,7 +279,12 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.GoToSymbol, primary.Stroke(KeyCode.O, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.GoToWorkspaceSymbol, primary.Stroke(KeyCode.T)),
 
-			new KeyBindingDescriptor(SampleCommandIds.GoToDefinition, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F12, KeyModifiers.None))
+			new KeyBindingDescriptor(
+				SampleCommandIds.GoToDefinition,
+				KeyBindingRemappingPolicy.Remappable,
+				new KeyStroke(KeyCode.F12, KeyModifiers.None),
+				new KeyStroke(KeyCode.MouseMiddle, KeyModifiers.None)
+			)
 			{
 				FormerCommandIds = [SampleCommandIds.FormerGoToDefinition],
 			},
@@ -269,7 +300,14 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.Split, primary.Stroke(KeyCode.Backslash)),
 			Descriptor(SampleCommandIds.Preview, new KeyChord(primary.Stroke(KeyCode.K), new KeyStroke(KeyCode.V, KeyModifiers.None))),
 			Descriptor(SampleCommandIds.ToggleTheme, new KeyChord(primary.Stroke(KeyCode.K), primary.Stroke(KeyCode.T))),
-			Descriptor(SampleCommandIds.CommandPalette, primary.Stroke(KeyCode.P, KeyModifiers.Shift), new KeyStroke(KeyCode.F1, KeyModifiers.None)),
+
+			Descriptor(
+				SampleCommandIds.CommandPalette,
+				primary.Stroke(KeyCode.P, KeyModifiers.Shift),
+				new KeyStroke(KeyCode.F1, KeyModifiers.None),
+				new KeyStroke(KeyCode.ShiftDoubleTap, KeyModifiers.None)
+			),
+
 			Descriptor(SampleCommandIds.KeyBindings),
 			Descriptor(SampleCommandIds.StartLuaServer),
 			Descriptor(SampleCommandIds.UseInProcessLua),

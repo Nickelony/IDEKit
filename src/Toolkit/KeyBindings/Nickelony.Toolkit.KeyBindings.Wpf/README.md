@@ -49,6 +49,8 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
 
 ## Remarks
 
+- `dispatcher.HandleMouseDown(e, context)` dispatches a mouse press as a gesture, and `ModifierDoubleTapDetector.HandleKeyDown` and `HandleKeyUp` turn two taps of a modifier into the stroke to dispatch.
+
 - **Key conversion.** `ToKeyStroke` normalizes `Key.System`, reads modifiers from the event's keyboard
   device, and returns no stroke for IME or dead-character events.
 - **Handled events.** An event another handler already marked handled is never dispatched.

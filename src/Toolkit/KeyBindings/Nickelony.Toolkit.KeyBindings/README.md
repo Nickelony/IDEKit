@@ -81,6 +81,9 @@ sealed class MemoryOverridesStore : IKeyBindingOverrideStore
   `KeyBindingDispatcherHooks`, `runner.CanRun` and a call of `runner.Start`; the guide shows the
   [one-line connection](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#connecting-to-the-commands)
   and the startup check for a mistyped command id.
+- A mouse button press (`Control+MouseLeft`, `MouseMiddle`, `MouseLeftDouble`) and the double tap of a modifier
+  (`ShiftDoubleTap`, fed by `ModifierDoubleTapDetector`) are strokes: they bind through the same service, contexts and conflict
+  rules as a key, as a chord of one stroke.
 - A renamed command keeps the keys a user chose: `KeyBindingDescriptor.FormerCommandIds` makes the service read
   an override saved under the old id as the override of the current one.
 - The [key bindings guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md)

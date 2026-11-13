@@ -51,6 +51,26 @@ public sealed class BindingParityGuardTests
 		"parity differences",
 
 		(
+			"KeyBindings: Wpf only: KeyBindingDispatcherExtensions.HandleMouseDown",
+			"WPF names the event MouseDown and Avalonia names it PointerPressed, so each adapter handles the press by its toolkit's name: HandlePointerPressed in the Avalonia package."
+		),
+
+		(
+			"KeyBindings: Wpf only: MouseButtonEventArgsExtensions",
+			"The event that carries a mouse press is MouseButtonEventArgs in WPF and PointerPressedEventArgs in Avalonia, so the two conversion holders carry the toolkit's name."
+		),
+
+		(
+			"KeyBindings: Avalonia only: KeyBindingDispatcherExtensions.HandlePointerPressed",
+			"Avalonia names the event PointerPressed and WPF names it MouseDown: HandleMouseDown in the WPF package."
+		),
+
+		(
+			"KeyBindings: Avalonia only: PointerPressedEventArgsExtensions",
+			"The event that carries a pointer press is PointerPressedEventArgs in Avalonia and MouseButtonEventArgs in WPF, so the two conversion holders carry the toolkit's name."
+		),
+
+		(
 			"KeyBindings: Avalonia only: KeyRepeatGate",
 			"Avalonia reports no auto-repeat flag, so the adapter tracks held keys; WPF reads KeyEventArgs.IsRepeat."
 		),

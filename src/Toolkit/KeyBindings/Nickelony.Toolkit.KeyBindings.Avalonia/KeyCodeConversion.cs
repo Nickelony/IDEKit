@@ -21,4 +21,19 @@ public static partial class KeyCodeConversion
 	/// <param name="key">The Avalonia key to convert.</param>
 	/// <returns>The matching key code, or <see langword="null"/> when the key cannot be the primary key of a binding.</returns>
 	public static KeyCode? ToKeyCode(Key key) => s_keyToCode.TryGetValue(key, out KeyCode code) ? code : null;
+
+	/// <summary>Converts an Avalonia modifier key, either side of it, to the modifier it stands for.</summary>
+	/// <param name="key">The Avalonia key to convert.</param>
+	/// <returns>The modifier, or <see langword="null"/> when the key is no modifier key.</returns>
+	public static KeyModifiers? ToModifier(Key key)
+	{
+		return key switch
+		{
+			Key.LeftShift or Key.RightShift => KeyModifiers.Shift,
+			Key.LeftCtrl or Key.RightCtrl => KeyModifiers.Control,
+			Key.LeftAlt or Key.RightAlt => KeyModifiers.Alt,
+			Key.LWin or Key.RWin => KeyModifiers.Meta,
+			_ => null,
+		};
+	}
 }

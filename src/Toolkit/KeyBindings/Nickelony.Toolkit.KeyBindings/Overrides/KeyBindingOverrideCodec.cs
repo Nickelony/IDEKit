@@ -45,6 +45,14 @@ internal sealed partial class KeyBindingOverrideCodec
 	)]
 	private static partial void LogChordTooLong(ILogger logger, string commandId, int strokeCount, int maxStrokeCount);
 
+	[LoggerMessage(
+		EventId = 4007,
+		EventName = "InvalidGesture",
+		Level = LogLevel.Warning,
+		Message = "Key binding override for '{CommandId}' has a gesture that no binding can hold: {Reason}. Skipping."
+	)]
+	private static partial void LogInvalidGesture(ILogger logger, string commandId, string reason);
+
 	private readonly ILogger _logger;
 
 	/// <param name="logger">The logger for override diagnostics.</param>
@@ -123,6 +131,15 @@ internal sealed partial class KeyBindingOverrideCodec
 			strokes.Add(parsed.Value);
 		}
 
+		// A gesture is a chord of one stroke, so a stored sequence that holds one is no chord a binding can declare.
+		if (strokes.Count > 1 && strokes.Exists(stroke => stroke.IsGesture))
+		{
+			if (logDiagnostics)
+				LogInvalidGesture(_logger, commandId, "a mouse button press or a modifier double tap beside another stroke");
+
+			return null;
+		}
+
 		return new KeyChord([.. strokes]);
 	}
 
@@ -163,6 +180,14 @@ internal sealed partial class KeyBindingOverrideCodec
 			return null;
 		}
 
-		return new KeyStroke(key, (KeyModifiers)stroke.Modifiers);
+		if (!KeyStroke.TryCreate(key, (KeyModifiers)stroke.Modifiers, out KeyStroke created))
+		{
+			if (logDiagnostics)
+				LogInvalidGesture(_logger, commandId, $"{key} takes no modifiers");
+
+			return null;
+		}
+
+		return created;
 	}
 }

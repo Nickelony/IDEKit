@@ -4,10 +4,10 @@ namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Represents an ordered sequence of one or more <see cref="KeyStroke"/> values, typed in succession.</summary>
 /// <remarks>
-/// A chord is the unit a binding is declared in: <c>Control+K, S</c> is two strokes, each carrying its own modifiers.
-/// A single stroke is the one-stroke chord <see cref="KeyStroke"/> converts to implicitly; a chord holds at least one initialized stroke.
-/// A stroke may repeat, so <c>Control+K, Control+K</c> and <c>A, A, A</c> are chords. The <see langword="default"/> value has no strokes and reports
-/// <see cref="IsInitialized"/> as <see langword="false"/>.
+/// A chord is the unit a binding is declared in: <c>Control+K, S</c> is two strokes, each carrying its own modifiers. A single stroke
+/// is the one-stroke chord <see cref="KeyStroke"/> converts to implicitly; a chord holds at least one initialized stroke. A stroke may repeat,
+/// so <c>Control+K, Control+K</c> and <c>A, A, A</c> are chords, but a gesture (<see cref="KeyStroke.IsGesture"/>) is a chord of one stroke
+/// and never joins a sequence. The <see langword="default"/> value has no strokes and reports <see cref="IsInitialized"/> as <see langword="false"/>.
 /// </remarks>
 public readonly struct KeyChord : IEquatable<KeyChord>
 {
@@ -20,7 +20,8 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 	/// <param name="strokes">The strokes in press order; must contain at least one initialized stroke.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="strokes"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="strokes"/> is empty, contains an uninitialized stroke, or holds more than <see cref="MaxStrokeCount"/> strokes.
+	/// <paramref name="strokes"/> is empty, contains an uninitialized stroke, holds more than <see cref="MaxStrokeCount"/> strokes,
+	/// or holds a gesture beside another stroke.
 	/// </exception>
 	public KeyChord(params KeyStroke[] strokes)
 	{
@@ -138,6 +139,9 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 		{
 			if (!stroke.IsInitialized)
 				throw new ArgumentException("A key chord must not contain an uninitialized stroke.", nameof(strokes));
+
+			if (stroke.IsGesture && strokes.Length > 1)
+				throw new ArgumentException("A mouse button press or the double tap of a modifier is a chord of one stroke.", nameof(strokes));
 		}
 	}
 }
