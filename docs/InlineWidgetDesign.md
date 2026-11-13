@@ -324,7 +324,7 @@ the host buildable without a second rewrite. A rule that rests on a measured fac
 
 1. **Do not add a second element that reserves height to a line that a generator already reserves on.** Two
    reserving elements on one line take the taller height, not the sum (section 2). The work adds no reserving
-   generator and do not let the lens and the review block grow a row on one line.
+   generator and lets neither the lens nor the review block grow a row on one line.
 2. **Do not widen the public surface of `CodeLensGenerator`** with a member that describes reservation or
    place (a height, a placement, an order, a row size), or with a look property beyond the ones it has. Its
    surface is a promise that the host cannot keep once the lens is a slot.
