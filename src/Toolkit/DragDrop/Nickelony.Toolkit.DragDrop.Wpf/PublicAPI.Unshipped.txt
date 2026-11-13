@@ -1,4 +1,5 @@
 #nullable enable
+Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior
 Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys
 Nickelony.Toolkit.DragDrop.Wpf.DragPreview
 Nickelony.Toolkit.DragDrop.Wpf.DragPreview.CornerRadius.get -> System.Windows.CornerRadius
@@ -12,7 +13,7 @@ Nickelony.Toolkit.DragDrop.Wpf.DragPreviewModel.Label.get -> string!
 Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter
 Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter.Close() -> void
 Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter.DragPreviewPresenter() -> void
-Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter.Show(System.Windows.FrameworkElement! owner, Nickelony.Toolkit.DragDrop.Wpf.DragPreviewModel! model) -> void
+Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter.Show(System.Windows.FrameworkElement! owner, Nickelony.Toolkit.DragDrop.Wpf.DragPreviewModel! model, System.Windows.DataTemplate? contentTemplate = null) -> void
 Nickelony.Toolkit.DragDrop.Wpf.DropHighlight
 Nickelony.Toolkit.DragDrop.Wpf.DropHighlight.CornerRadius.get -> System.Windows.CornerRadius
 Nickelony.Toolkit.DragDrop.Wpf.DropHighlight.CornerRadius.set -> void
@@ -54,6 +55,30 @@ override Nickelony.Toolkit.DragDrop.Wpf.DropHighlight.OnApplyTemplate() -> void
 override Nickelony.Toolkit.DragDrop.Wpf.DropHint.OnApplyTemplate() -> void
 override Nickelony.Toolkit.DragDrop.Wpf.DropInput.GetHashCode() -> int
 override Nickelony.Toolkit.DragDrop.Wpf.DropLine.OnApplyTemplate() -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.GetAutoScroll(System.Windows.DependencyObject! element) -> bool
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.GetDropPolicy(System.Windows.DependencyObject! element) -> Nickelony.Toolkit.DragDrop.IDropPolicy?
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.GetHub(System.Windows.DependencyObject! element) -> Nickelony.Toolkit.DragDrop.DragHub?
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.GetIsDragSource(System.Windows.DependencyObject! element) -> bool
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.GetIsDropTarget(System.Windows.DependencyObject! element) -> bool
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.GetOptions(System.Windows.DependencyObject! element) -> Nickelony.Toolkit.DragDrop.DragOptions?
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.GetOrientation(System.Windows.DependencyObject! element) -> System.Windows.Controls.Orientation?
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.GetPreviewTemplate(System.Windows.DependencyObject! element) -> System.Windows.DataTemplate?
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.GetReordersWithKeys(System.Windows.DependencyObject! element) -> bool
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.GetReportFault(System.Windows.DependencyObject! element) -> System.Action<System.Exception!>?
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.GetShowsPreview(System.Windows.DependencyObject! element) -> bool
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.GetSourcePolicy(System.Windows.DependencyObject! element) -> Nickelony.Toolkit.DragDrop.IDragSourcePolicy?
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SetAutoScroll(System.Windows.DependencyObject! element, bool value) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SetDropPolicy(System.Windows.DependencyObject! element, Nickelony.Toolkit.DragDrop.IDropPolicy? value) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SetHub(System.Windows.DependencyObject! element, Nickelony.Toolkit.DragDrop.DragHub? value) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SetIsDragSource(System.Windows.DependencyObject! element, bool value) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SetIsDropTarget(System.Windows.DependencyObject! element, bool value) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SetOptions(System.Windows.DependencyObject! element, Nickelony.Toolkit.DragDrop.DragOptions? value) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SetOrientation(System.Windows.DependencyObject! element, System.Windows.Controls.Orientation? value) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SetPreviewTemplate(System.Windows.DependencyObject! element, System.Windows.DataTemplate? value) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SetReordersWithKeys(System.Windows.DependencyObject! element, bool value) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SetReportFault(System.Windows.DependencyObject! element, System.Action<System.Exception!>? value) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SetShowsPreview(System.Windows.DependencyObject! element, bool value) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SetSourcePolicy(System.Windows.DependencyObject! element, Nickelony.Toolkit.DragDrop.IDragSourcePolicy? value) -> void
 static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DarkThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DragPreviewBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DragPreviewBorderBrush.get -> System.Windows.ComponentResourceKey!
@@ -75,8 +100,20 @@ static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DropLineThickness.get
 static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.LightThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.DragDrop.Wpf.DropInput.operator !=(Nickelony.Toolkit.DragDrop.Wpf.DropInput left, Nickelony.Toolkit.DragDrop.Wpf.DropInput right) -> bool
 static Nickelony.Toolkit.DragDrop.Wpf.DropInput.operator ==(Nickelony.Toolkit.DragDrop.Wpf.DropInput left, Nickelony.Toolkit.DragDrop.Wpf.DropInput right) -> bool
-static Nickelony.Toolkit.DragDrop.Wpf.SystemDrag.AttachTarget(System.Windows.FrameworkElement! target, System.Func<Nickelony.Toolkit.DragDrop.Wpf.DropInput, Nickelony.Toolkit.DragDrop.TransferEffects>! over, System.Action! leave, System.Func<Nickelony.Toolkit.DragDrop.Wpf.DropInput, Nickelony.Toolkit.DragDrop.TransferEffects>! drop) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.SystemDrag.AttachTarget(System.Windows.FrameworkElement! target, System.Func<Nickelony.Toolkit.DragDrop.Wpf.DropInput, Nickelony.Toolkit.DragDrop.TransferEffects>! over, System.Action! leave, System.Func<Nickelony.Toolkit.DragDrop.Wpf.DropInput, Nickelony.Toolkit.DragDrop.TransferEffects>! drop) -> System.IDisposable!
 static Nickelony.Toolkit.DragDrop.Wpf.SystemDrag.StartAsync(System.Windows.FrameworkElement! source, object? pressSource, Nickelony.Toolkit.DragDrop.Adapters.SystemDragRequest! request) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragDrop.TransferEffects>!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.AutoScrollProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.DropPolicyProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.HubProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.IsDragSourceProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.IsDropTargetProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.OptionsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.OrientationProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.PreviewTemplateProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.ReordersWithKeysProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.ReportFaultProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.ShowsPreviewProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragDropBehavior.SourcePolicyProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.DragDrop.Wpf.DragPreview.CornerRadiusProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.DragDrop.Wpf.DropHighlight.CornerRadiusProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.DragDrop.Wpf.DropHint.CornerRadiusProperty -> System.Windows.DependencyProperty!

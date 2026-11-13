@@ -75,6 +75,7 @@ public sealed class DragHubTests
 
 		Assert.AreSame(session, payload.Session);
 		Assert.IsFalse(payload.IsExternal);
+		Assert.IsFalse(payload.IsFromOtherHub);
 
 		CollectionAssert.AreEqual(new[] { "C:\\x" }, payload.Files.ToArray());
 		Assert.AreEqual("text", payload.Text);
@@ -90,6 +91,7 @@ public sealed class DragHubTests
 
 		Assert.IsTrue(payload.IsExternal);
 		Assert.IsFalse(payload.IsFromOtherProcess, "The session ended in this process.");
+		Assert.IsTrue(payload.IsFromOtherHub, "A session of this process that the hub does not hold belongs to another hub.");
 		Assert.AreEqual("wad", payload.ForeignSourceKind);
 	}
 
@@ -107,6 +109,7 @@ public sealed class DragHubTests
 		Assert.IsTrue(payload.IsExternal);
 		Assert.IsTrue(payload.IsFromOtherProcess);
 		Assert.IsNull(payload.Session);
+		Assert.IsFalse(payload.IsFromOtherHub);
 	}
 
 	[TestMethod]
@@ -116,6 +119,7 @@ public sealed class DragHubTests
 
 		Assert.IsTrue(payload.IsExternal);
 		Assert.IsNull(payload.ForeignSourceKind);
+		Assert.IsFalse(payload.IsFromOtherHub);
 	}
 
 	[TestMethod]

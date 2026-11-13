@@ -43,7 +43,7 @@ public sealed class SystemDragTests
 
 		int left = 0;
 
-		SystemDrag.AttachTarget(
+		_ = SystemDrag.AttachTarget(
 			target,
 
 			over: input =>
@@ -95,7 +95,7 @@ public sealed class SystemDragTests
 		Border target = new() { Background = Brushes.Transparent };
 		int left = 0;
 
-		SystemDrag.AttachTarget(target, over: _ => TransferEffects.Move, leave: () => left++, drop: _ => TransferEffects.Move);
+		_ = SystemDrag.AttachTarget(target, over: _ => TransferEffects.Move, leave: () => left++, drop: _ => TransferEffects.Move);
 
 		using HostWindow window = new() { Width = 200.0, Height = 100.0, Content = target };
 
@@ -112,7 +112,7 @@ public sealed class SystemDragTests
 	{
 		Border target = new() { Background = Brushes.Transparent };
 
-		SystemDrag.AttachTarget(target, over: _ => TransferEffects.Link, leave: () => { }, drop: _ => TransferEffects.None);
+		_ = SystemDrag.AttachTarget(target, over: _ => TransferEffects.Link, leave: () => { }, drop: _ => TransferEffects.None);
 
 		using HostWindow window = new() { Width = 200.0, Height = 100.0, Content = target };
 

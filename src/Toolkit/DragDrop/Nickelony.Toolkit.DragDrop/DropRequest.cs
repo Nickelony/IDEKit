@@ -32,6 +32,62 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 	/// <summary>Whether the items come from the control that they are dropped on.</summary>
 	public bool IsSameTarget { get; init; }
 
+	/// <summary>
+	/// Builds the request of a move by an offset, as if the user dropped the items beside the neighbor that the offset names, so a key can reorder
+	/// a list through the policy of the target as a drag does.
+	/// </summary>
+	/// <param name="list">The list that holds the items.</param>
+	/// <param name="items">The items to move.</param>
+	/// <param name="offset">How many places to move them: negative toward the start, positive toward the end.</param>
+	/// <param name="sourceKind">The kind of the items, for the session of the request.</param>
+	/// <returns>
+	/// The request, or <see langword="null"/> when an item is not in the list or the offset is zero. Its position names the neighbor by its index,
+	/// boxed as the key, because two items of a list can be equal.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="list"/>, <paramref name="items"/> or <paramref name="sourceKind"/> is <see langword="null"/>.
+	/// </exception>
+	public static DropRequest? CreateMove(IList list, IReadOnlyList<object> items, int offset, string sourceKind = "items")
+	{
+		ArgumentNullException.ThrowIfNull(list);
+		ArgumentNullException.ThrowIfNull(items);
+		ArgumentNullException.ThrowIfNull(sourceKind);
+
+		int[] indexes = ListDropKernel.GetIndexes(list, items);
+
+		if (indexes.Length == 0 || indexes.Length != items.Count || offset == 0)
+			return null;
+
+		int neighbor = Math.Clamp(offset < 0 ? indexes[0] + offset : indexes[^1] + offset, 0, list.Count - 1);
+		bool before = offset < 0;
+
+		DragSession session = new(
+			sourceId: Guid.NewGuid(),
+			sourceKind,
+			itemType: items[0].GetType(),
+			items: [.. items],
+			keys: [.. items],
+			allowedEffects: TransferEffects.Move,
+			label: string.Empty,
+			filePaths: [],
+			origin: list,
+			completed: null
+		);
+
+		return new DropRequest(
+			Payload: new DragPayload(session, foreign: null, files: [], text: null),
+			Position: new DropPosition(neighbor, before ? DropPlacementKind.Before : DropPlacementKind.After, Level: 0),
+			Modifiers: InputModifiers.None,
+			AllowedEffects: TransferEffects.Move
+		)
+		{
+			TargetItem = list[neighbor],
+			TargetList = list,
+			InsertIndex = before ? neighbor : neighbor + 1,
+			IsSameTarget = true,
+		};
+	}
+
 	/// <summary>Gets the target item when it is of a type.</summary>
 	/// <typeparam name="TItem">The type of the item the caller expects.</typeparam>
 	/// <param name="item">The target item when the call returns <see langword="true"/>.</param>

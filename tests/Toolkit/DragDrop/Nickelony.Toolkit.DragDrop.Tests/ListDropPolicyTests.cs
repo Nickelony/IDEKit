@@ -314,6 +314,46 @@ public sealed class ListDropPolicyTests
 	}
 
 	[TestMethod]
+	public void CreateMove_NamesTheNeighborByItsIndex_AsIfTheItemsWereDroppedBesideIt()
+	{
+		List<string> list = ["a", "b", "c", "d"];
+
+		DropRequest down = DropRequest.CreateMove(list, ["b"], offset: 1)!;
+
+		Assert.AreEqual(DropPlacementKind.After, down.Position.Placement);
+		Assert.AreEqual(2, down.Position.TargetKey);
+		Assert.AreEqual("c", down.TargetItem);
+		Assert.AreEqual(3, down.InsertIndex);
+		Assert.AreSame(list, down.TargetList);
+		Assert.AreSame(list, down.Payload.Session!.Origin);
+		Assert.IsTrue(down.IsSameTarget);
+
+		DropRequest up = DropRequest.CreateMove(list, ["c", "d"], offset: -1)!;
+
+		Assert.AreEqual(DropPlacementKind.Before, up.Position.Placement);
+		Assert.AreEqual(1, up.Position.TargetKey);
+		Assert.AreEqual(1, up.InsertIndex);
+	}
+
+	[TestMethod]
+	public void CreateMove_OfAnItemTheListLacksOrByNoPlaces_ReturnsNull()
+	{
+		List<string> list = ["a", "b"];
+
+		Assert.IsNull(DropRequest.CreateMove(list, ["zzz"], offset: 1));
+		Assert.IsNull(DropRequest.CreateMove(list, ["a"], offset: 0));
+		Assert.IsNull(DropRequest.CreateMove(list, [], offset: 1));
+	}
+
+	[TestMethod]
+	public void CreateMove_RejectsMissingArguments()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = DropRequest.CreateMove(list: null!, ["a"], offset: 1));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = DropRequest.CreateMove(new List<string> { "a" }, items: null!, offset: 1));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = DropRequest.CreateMove(list: new List<string> { "a" }, items: ["a"], offset: 1, sourceKind: null!));
+	}
+
+	[TestMethod]
 	public async Task MoveAsync_ThroughAPolicyThatRefuses_ChangesNothing()
 	{
 		List<string> list = ["a", "b", "c"];

@@ -83,56 +83,13 @@ internal static class ListDropKernel
 	/// <returns>What the move did; a canceled result when the items cannot move that way or the policy refuses.</returns>
 	internal static Task<TransferResult> MoveAsync(IDropPolicy policy, IList list, IReadOnlyList<object> items, int offset, CancellationToken cancellationToken)
 	{
-		DropRequest? request = CreateMoveRequest(list, items, offset, sourceKind: "items");
+		DropRequest? request = DropRequest.CreateMove(list, items, offset);
 
 		if (request is null)
 			return Task.FromResult(TransferResult.Canceled());
 
 		DropDecision decision = policy.Decide(request);
 		return decision.IsAccepted ? policy.DropAsync(request, decision, cancellationToken) : Task.FromResult(TransferResult.Canceled());
-	}
-
-	/// <summary>Builds the request of a move by an offset, as if the user dropped the items beside the neighbor that the offset names.</summary>
-	/// <param name="list">The list that holds the items.</param>
-	/// <param name="items">The items to move.</param>
-	/// <param name="offset">How many places to move them: negative toward the start, positive toward the end.</param>
-	/// <param name="sourceKind">The kind of the items, for the session of the request.</param>
-	/// <returns>The request, or <see langword="null"/> when the items are not all in the list or the offset is zero.</returns>
-	internal static DropRequest? CreateMoveRequest(IList list, IReadOnlyList<object> items, int offset, string sourceKind)
-	{
-		int[] indexes = GetIndexes(list, items);
-
-		if (indexes.Length == 0 || indexes.Length != items.Count || offset == 0)
-			return null;
-
-		int neighbor = Math.Clamp(offset < 0 ? indexes[0] + offset : indexes[^1] + offset, 0, list.Count - 1);
-		bool before = offset < 0;
-
-		DragSession session = new(
-			sourceId: Guid.NewGuid(),
-			sourceKind,
-			itemType: items[0].GetType(),
-			items: [.. items],
-			keys: [.. items],
-			allowedEffects: TransferEffects.Move,
-			label: string.Empty,
-			filePaths: [],
-			origin: list,
-			completed: null
-		);
-
-		return new DropRequest(
-			Payload: new DragPayload(session, foreign: null, files: [], text: null),
-			Position: new DropPosition(list[neighbor], before ? DropPlacementKind.Before : DropPlacementKind.After, Level: 0),
-			Modifiers: InputModifiers.None,
-			AllowedEffects: TransferEffects.Move
-		)
-		{
-			TargetItem = list[neighbor],
-			TargetList = list,
-			InsertIndex = before ? neighbor : neighbor + 1,
-			IsSameTarget = true,
-		};
 	}
 
 	private static TransferResult Reorder(ListDropOptions options, IList list, IReadOnlyList<object> items, int insertIndex)
@@ -162,7 +119,7 @@ internal static class ListDropKernel
 	}
 
 	// The indexes of the items in a list in ascending order, one for each distinct item that the list holds.
-	private static int[] GetIndexes(IList list, IReadOnlyList<object> items) =>
+	internal static int[] GetIndexes(IList list, IReadOnlyList<object> items) =>
 		[.. items.Select(list.IndexOf).Where(index => index >= 0).Distinct().Order()];
 
 	private static int GetInsertIndex(DropRequest request, IList target) =>

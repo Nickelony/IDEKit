@@ -144,6 +144,7 @@ Nickelony.Toolkit.DragDrop.DragPayload
 Nickelony.Toolkit.DragDrop.DragPayload.Files.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.DragDrop.DragPayload.ForeignSourceKind.get -> string?
 Nickelony.Toolkit.DragDrop.DragPayload.IsExternal.get -> bool
+Nickelony.Toolkit.DragDrop.DragPayload.IsFromOtherHub.get -> bool
 Nickelony.Toolkit.DragDrop.DragPayload.IsFromOtherProcess.get -> bool
 Nickelony.Toolkit.DragDrop.DragPayload.Session.get -> Nickelony.Toolkit.DragDrop.DragSession?
 Nickelony.Toolkit.DragDrop.DragPayload.Text.get -> string?
@@ -376,6 +377,7 @@ static Nickelony.Toolkit.DragDrop.DropIndexOperations.GetInsertionIndex(int inse
 static Nickelony.Toolkit.DragDrop.DropIndexOperations.IsNoOp(int insertIndex, System.Collections.Generic.IEnumerable<int>! sourceIndexes) -> bool
 static Nickelony.Toolkit.DragDrop.DropPosition.operator !=(Nickelony.Toolkit.DragDrop.DropPosition left, Nickelony.Toolkit.DragDrop.DropPosition right) -> bool
 static Nickelony.Toolkit.DragDrop.DropPosition.operator ==(Nickelony.Toolkit.DragDrop.DropPosition left, Nickelony.Toolkit.DragDrop.DropPosition right) -> bool
+static Nickelony.Toolkit.DragDrop.DropRequest.CreateMove(System.Collections.IList! list, System.Collections.Generic.IReadOnlyList<object!>! items, int offset, string! sourceKind = "items") -> Nickelony.Toolkit.DragDrop.DropRequest?
 static Nickelony.Toolkit.DragDrop.DropRequest.operator !=(Nickelony.Toolkit.DragDrop.DropRequest? left, Nickelony.Toolkit.DragDrop.DropRequest? right) -> bool
 static Nickelony.Toolkit.DragDrop.DropRequest.operator ==(Nickelony.Toolkit.DragDrop.DropRequest? left, Nickelony.Toolkit.DragDrop.DropRequest? right) -> bool
 static Nickelony.Toolkit.DragDrop.DropResult.operator !=(Nickelony.Toolkit.DragDrop.DropResult? left, Nickelony.Toolkit.DragDrop.DropResult? right) -> bool

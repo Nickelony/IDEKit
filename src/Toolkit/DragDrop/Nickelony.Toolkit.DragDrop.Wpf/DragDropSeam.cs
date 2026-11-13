@@ -41,26 +41,45 @@ internal static class DragDropSeam
 		return Task.FromResult(ToTransferEffects(result));
 	}
 
-	internal static void AttachDropTarget(Element target, Func<DropInput, TransferEffects> over, Action leave, Func<DropInput, TransferEffects> drop)
+	internal static IDisposable AttachDropTarget(Element target, Func<DropInput, TransferEffects> over, Action leave, Func<DropInput, TransferEffects> drop)
 	{
-		target.AllowDrop = true;
+		bool allowedBefore = target.AllowDrop;
 
-		target.DragEnter += (_, e) => HandleDragOver(e, target, over);
-		target.DragOver += (_, e) => HandleDragOver(e, target, over);
-		target.DragLeave += (_, _) => leave();
+		void HandleEnterOrOver(object sender, DragEventArgs e) => HandleDragOver(e, target, over);
+		void HandleLeave(object sender, DragEventArgs e) => leave();
 
-		target.Drop += (_, e) =>
+		void HandleDrop(object sender, DragEventArgs e)
 		{
 			e.Effects = ToDragDropEffects(drop(ReadDrop(e, target)));
 			e.Handled = true;
-		};
+		}
+
+		target.AllowDrop = true;
+
+		target.DragEnter += HandleEnterOrOver;
+		target.DragOver += HandleEnterOrOver;
+		target.DragLeave += HandleLeave;
+		target.Drop += HandleDrop;
+
+		return new Subscription(() =>
+		{
+			target.DragEnter -= HandleEnterOrOver;
+			target.DragOver -= HandleEnterOrOver;
+			target.DragLeave -= HandleLeave;
+			target.Drop -= HandleDrop;
+
+			target.AllowDrop = allowedBefore;
+		});
 	}
 
 	// The window sits outside the tree of the source, so an override on an ancestor of the source would not reach it. The preview takes the value of
 	// each of its keys from the source once, and the template still refers to the keys.
-	internal static object CreatePreview(Element owner, DragPreviewModel model)
+	internal static object CreatePreview(Element owner, DragPreviewModel model, DataTemplate? contentTemplate)
 	{
 		DragPreview preview = new() { Content = model };
+
+		if (contentTemplate is not null)
+			preview.ContentTemplate = contentTemplate;
 
 		foreach (ComponentResourceKey key in DragDropResourceKeys.PreviewKeys)
 		{
@@ -119,7 +138,7 @@ internal static class DragDropSeam
 	internal static void ClosePreview(object handle) => ((Window)handle).Close();
 
 	// WPF runs on Windows only, where the cursor interop reads the position during a drag, so no event has to be followed.
-	internal static IDisposable TrackPointer(Element owner, Action<double, double> moved) => new Subscription();
+	internal static IDisposable TrackPointer(Element owner, Action<double, double> moved) => new Subscription(() => { });
 
 	internal static IDisposable StartTimer(TimeSpan interval, Action tick)
 	{
@@ -201,8 +220,8 @@ internal static class DragDropSeam
 		public void Dispose() => timer.Stop();
 	}
 
-	private sealed class Subscription : IDisposable
+	private sealed class Subscription(Action detach) : IDisposable
 	{
-		public void Dispose() { }
+		public void Dispose() => detach();
 	}
 }

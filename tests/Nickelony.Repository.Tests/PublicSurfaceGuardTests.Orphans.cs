@@ -1148,13 +1148,13 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: WorkspaceEditChangeAnnotationPayload", "wire: A host reads the wire record through a Client event or a request result."),
 
 		(
-			"Toolkit.DragDrop: ListDropPolicy",
-			"scenario: A host reorders the items of a list box or a plain list by drag and by key, and exchanges items with a list of the same type (DragDropDesign)."
+			"Toolkit.DragDrop.Wpf: DragDropBehavior",
+			"scenario: A WPF host makes a list box a drag source and a drop target with two attached properties (DragDropDesign)."
 		),
 
 		(
-			"Toolkit.DragDrop: ListDragSourcePolicy",
-			"scenario: A host lets the user drag the items of a list box or a tree view out, with a copy where its items clone (DragDropDesign)."
+			"Toolkit.DragDrop.Avalonia: DragDropBehavior",
+			"scenario: An Avalonia host makes a list box a drag source and a drop target with two attached properties (DragDropDesign)."
 		),
 
 		(

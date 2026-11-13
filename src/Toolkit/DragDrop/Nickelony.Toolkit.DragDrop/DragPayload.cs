@@ -23,6 +23,13 @@ public sealed class DragPayload
 	/// <summary>Whether the drag names a source of another process; an ended session of this process is not.</summary>
 	public bool IsFromOtherProcess => _foreign is { } foreign && foreign.ProcessId != Environment.ProcessId;
 
+	/// <summary>Whether the drag names a session of this process that this hub does not hold, so its source belongs to another hub.</summary>
+	/// <remarks>
+	/// A target sees a drag of this process only while that drag runs, so a descriptor of this process that no session of the hub answers to names
+	/// a source under another hub, and the target would refuse every drop with no visible cause.
+	/// </remarks>
+	public bool IsFromOtherHub => _foreign is { } foreign && foreign.ProcessId == Environment.ProcessId;
+
 	/// <summary>The paths of the files the drag carries.</summary>
 	public IReadOnlyList<string> Files { get; }
 

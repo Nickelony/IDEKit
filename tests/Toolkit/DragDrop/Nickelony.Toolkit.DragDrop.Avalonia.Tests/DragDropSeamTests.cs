@@ -10,7 +10,7 @@ public sealed class DragDropSeamTests
 	[TestMethod]
 	public void MovePreview_OpensThePreviewAtTheFirstPositionAndFollowsFromThere()
 	{
-		object handle = DragDropSeam.CreatePreview(owner: new Border(), model: new DragPreviewModel([], "2 items"));
+		object handle = DragDropSeam.CreatePreview(owner: new Border(), model: new DragPreviewModel([], "2 items"), contentTemplate: null);
 		Window preview = (Window)handle;
 
 		Assert.IsFalse(preview.IsVisible, "A preview with no position yet stays hidden instead of flashing at the corner of the screen.");
@@ -42,7 +42,7 @@ public sealed class DragDropSeamTests
 			}
 		);
 
-		preview.Show(owner: new Border(), model: new DragPreviewModel([], "2 items"));
+		preview.Show(owner: new Border(), model: new DragPreviewModel([], "2 items"), contentTemplate: null);
 
 		Window window = (Window)preview.Handle!;
 

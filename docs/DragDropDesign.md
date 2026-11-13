@@ -210,7 +210,9 @@ facts, and the control that owns the geometry implements it:
   the controller, builds the core coordinators and hands them itself as the layout, so no controller type crosses
   into the core.
 - **The items handler implements it over containers.** A flat list reports a subtree count of one and no
-  descendants, and a `TreeView` walks the containers.
+  descendants, and no item inside the dragged ones, because the move of two items that are not adjacent is a real
+  one and the policy judges a drop beside a dragged item. The key of an item is its index in the control, boxed,
+  because two items of a list can be equal.
 - **`DropItemDescriptor`, `DropZoneCalculator` and `AutoScrollOperations` are public in the adapter namespace.**
   Internal helpers of the tree list package would be out of reach of the engine packages, and the architecture
   guide forbids internal access across packages.
@@ -298,6 +300,7 @@ thread and may continue elsewhere; `ListDropPolicy` changes its collections on t
 | `PreviewTemplate` | `DataTemplate?` (`IDataTemplate?` in Avalonia) | The content template of the preview, which receives a `DragPreviewModel`. |
 | `ShowsPreview` | `bool`, default `true` | Whether the source shows a preview at all. |
 | `ReordersWithKeys` | `bool`, default `true` | Alt+Up and Alt+Down move the selected items by one place (section 6.7). |
+| `ReportFault` | `Action<Exception>?` | Receives each failure the behavior contained: a policy that threw and a source under another hub. It runs on the UI thread and must not throw. |
 
 The properties bind, so a view model supplies the policies, as gong's handlers do. The sample element below is the
 whole setup of a reorderable list:
@@ -312,7 +315,8 @@ local:App.DragHub}"` on the root element. A tree list takes its hub in its const
 inherits the property or creates its own. A source under one hub and a target under another therefore see no
 session, and the target would refuse everything with no visible cause. A descriptor from this process that the
 target's hub does not hold names a session that is alive (a drag is in progress), so the target shows the reason
-"The source belongs to another drag hub" in its `DropHint` and reports the mismatch as a contained fault.
+"The source belongs to another drag hub" in its `DropHint` and reports the mismatch once for each drag to `ReportFault`.
+`DragPayload.IsFromOtherHub` tells the two cases apart.
 
 ### 6.1 Sources that are not items controls
 
@@ -358,12 +362,12 @@ control reports an index for (`ItemsControl.ContainerFromElement` and the contai
   source, so a drop beside a shown item lands correctly. A view that sorts (`SortDescriptions`) or groups
   (`IsGrouping`) has a visual order that the source does not keep, so the handler rejects a reorder there with a
   reason, and a host with such a view drops into its source with a policy of its own.
-- **A tree.** A `TreeView` item reports its depth, whether it can hold items (`HasItems` or a bound
-  `ItemsSource`) and whether it is expanded. A drop `Inside` targets the `ItemsSource` of that item, and the policy
-  rejects an item with none. A drop on an item's own descendant is refused by the coordinator through the layout of
-  section 4.4.
-- **Hover expansion.** A decision with `ExpandsTarget` expands the hovered node after the delay of the options,
-  from the frame timer that also scrolls.
+- **The key of a position is an index.** The key of a position over a list is the zero-based index of the item in
+  the control, boxed, and `DropRequest.TargetItem` and `InsertIndex` carry the item and the place in the list.
+- **A tree is the tree list's.** The handler covers `ListBox`, `ListView` and a flat `ItemsControl`. A `TreeView`
+  nests its containers, so a drop beside an item names the list of its parent and a drop inside names the list of the
+  item, with the expansion that each needs, which the tree list owns with its controller. A host that drags in a
+  `TreeView` sets a source and a drop policy of its own on it, or takes the tree list.
 
 ### 6.4 The insertion line, the highlight and the scroll
 
@@ -403,7 +407,7 @@ A reorder that only a pointer can do fails a keyboard user. The move has two rou
   neighbor that the offset names, with the placement `Before` or `After`, and runs the policy's own `Decide` and
   `DropAsync`. A host with its own key map binds its keys to the call.
 - **The handler binds Alt+Up and Alt+Down by default.** While `ReordersWithKeys` is on, the keys move the selected
-  items of a list by one place, and of a tree view among their siblings. The handler builds the same request for
+  items of a list by one place. The handler builds the same request, which `DropRequest.CreateMove` gives, for
   whatever policy the target has, so a host policy that refuses a drop across groups refuses the key as well, and
   one that writes through an undo stack records the key like a drag. A host that needs the keys turns the property
   off.
@@ -616,7 +620,8 @@ path, and has no Avalonia, async or cross-process story.
 | Grouped lists (`TargetGroup`) and sorted views | Refused for a reorder, with a reason. | They read `CollectionView` internals; a host with such a view drops into the source collection with a policy. |
 | Keyboard reorder | Added. | A reorder that only a pointer can do fails a keyboard user (section 6.7). |
 | `NewItemPlaceholder` shift | Dropped. | It serves an editable `DataGrid` only. |
-| TreeView, ListBox, ListView, any `ItemsControl` | Taken. | Section 6.3. |
+| ListBox, ListView, a flat `ItemsControl` | Taken. | Section 6.3. |
+| TreeView | Not in the built-in handler. | The tree list is the nesting surface, and a `TreeView` takes a policy of the host. |
 | DataGrid | Not in the built-in handler. | Cell, header and placeholder rules differ; a grid is a plain element with a policy. |
 | Auto-scroll by `DropScrollingMode` and `DropTargetScrollViewer` | Changed to `AutoScroll` and the step of `AutoScrollOperations` on a frame timer. | A step that grows with the depth into the edge band scrolls with a still pointer too, and the scroll viewer is found from the tree. |
 | Auto-expand on hover | Added. | Gong has none; the tree list has it. |
@@ -732,7 +737,7 @@ How the members of `DropInfo` map:
 - **Reading the preview keys through the live theming source.** Rejected: that source keeps a drawn surface
   current, and a drag is too short for a variant to change. A one-shot read at the drag start needs no subscription
   and no reference to the leaf.
-- **Touch and right-button drags, the grid, and a reorder inside a sorted or grouped view.** Not in the first
+- **Touch and right-button drags, the grid, a `TreeView`, and a reorder inside a sorted or grouped view.** Not in the first
   version, with the reasons of the comparison table.
 
 ## 14. Order of the work

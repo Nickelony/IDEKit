@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doc>
+	<members>
+		<member name="DragDropBehavior.IsDragSource">
+			<summary>Gets whether the element starts a drag from a press of the primary button once the pointer moved past the drag threshold.</summary>
+			<param name="element">The element.</param>
+			<returns><see langword="true"/> when the element is a drag source; otherwise, <see langword="false"/>.</returns>
+			<remarks>
+			  <para>
+			    A press on a scroll bar, a text box, a slider, a combo box, a button or a menu starts nothing, and a source inside another source
+			    leaves the press to the nearer one. An items control drags its selected items in the order the control shows them, and an element
+			    that is no items control drags what its source policy supplies.
+			  </para>
+			</remarks>
+		</member>
+		<member name="DragDropBehavior.IsDropTarget">
+			<summary>Gets whether the element takes drops.</summary>
+			<param name="element">The element.</param>
+			<returns><see langword="true"/> when the element is a drop target; otherwise, <see langword="false"/>.</returns>
+			<remarks>
+			  <para>
+			    An items control shows the insertion line, the highlight and the hint in the adorner layer above it, and takes a drop with no
+			    indicator when it has no such layer.
+			  </para>
+			</remarks>
+		</member>
+		<member name="DragDropBehavior.Hub">
+			<summary>Gets the hub that holds the drags of the element and of the elements below it.</summary>
+			<param name="element">The element.</param>
+			<returns>The hub, or <see langword="null"/> when none is set above the element.</returns>
+			<remarks>
+			  <para>
+			    An element with no hub above it uses one hub of its own, so a list reorders its own items with no setup. Set one hub on the window so
+			    that its controls exchange items: a source under one hub and a target under another see no session, and the target shows the reason
+			    "The source belongs to another drag hub" and reports the mismatch through <c>ReportFault</c>.
+			  </para>
+			</remarks>
+		</member>
+		<member name="DragDropBehavior.SourcePolicy">
+			<summary>Gets what the element lets the user drag out.</summary>
+			<param name="element">The element.</param>
+			<returns>The policy, or <see langword="null"/> for the default.</returns>
+			<remarks>
+			  <para>An items control with no policy uses a <see cref="ListDragSourcePolicy"/> over its items.</para>
+			</remarks>
+		</member>
+		<member name="DragDropBehavior.DropPolicy">
+			<summary>Gets what the element accepts.</summary>
+			<param name="element">The element.</param>
+			<returns>The policy, or <see langword="null"/> for the default.</returns>
+			<remarks>
+			  <para>
+			    An items control with no policy uses a <see cref="ListDropPolicy"/> over its items when they are an <c>IList</c>. The position of a drop
+			    over a list names the item beside the drop as <c>DropRequest.TargetItem</c> and the index to insert at as <c>DropRequest.InsertIndex</c>,
+			    and its key is the zero-based index of the item in the control, boxed.
+			  </para>
+			</remarks>
+		</member>
+		<member name="DragDropBehavior.Options">
+			<summary>Gets the keys that turn a move into a copy or a link and the pause before a hovered container expands.</summary>
+			<param name="element">The element.</param>
+			<returns>The options, or <see langword="null"/> for <see cref="DragOptions.Default"/>.</returns>
+		</member>
+		<member name="DragDropBehavior.AutoScroll">
+			<summary>Gets whether an items control scrolls along its axis while the pointer is near its edge during a drag over it.</summary>
+			<param name="element">The element.</param>
+			<returns><see langword="true"/> when the control scrolls; otherwise, <see langword="false"/>.</returns>
+		</member>
+		<member name="DragDropBehavior.Orientation">
+			<summary>Gets the axis of the items, which overrides the one the handler reads from the panel of the control.</summary>
+			<param name="element">The element.</param>
+			<returns>The orientation, or <see langword="null"/> to read it from the panel.</returns>
+			<remarks>
+			  <para>
+			    A horizontal list splits an item at half its width and honors the flow direction of the control. A wrapping panel is laid out in two
+			    directions, so a drop lands beside the item under the pointer along the orientation of the panel.
+			  </para>
+			</remarks>
+		</member>
+		<member name="DragDropBehavior.PreviewTemplate">
+			<summary>Gets the content template of the drag preview, which receives a <c>DragPreviewModel</c>.</summary>
+			<param name="element">The element.</param>
+			<returns>The template, or <see langword="null"/> for the default preview that shows the label of the drag.</returns>
+		</member>
+		<member name="DragDropBehavior.ShowsPreview">
+			<summary>Gets whether the source shows a preview that follows the pointer.</summary>
+			<param name="element">The element.</param>
+			<returns><see langword="true"/> when the source shows a preview; otherwise, <see langword="false"/>.</returns>
+		</member>
+		<member name="DragDropBehavior.ReordersWithKeys">
+			<summary>Gets whether Alt+Up and Alt+Down move the selected items of a list by one place.</summary>
+			<param name="element">The element.</param>
+			<returns><see langword="true"/> when the keys move the items; otherwise, <see langword="false"/>.</returns>
+			<remarks>
+			  <para>
+			    The keys build the same request as a drop beside the neighbor and hand it to the drop policy of the control, so a policy that refuses a
+			    drop refuses the key too, and a policy that writes through an undo stack records the key like a drag. A host with a key map of its own
+			    turns the property off and calls <see cref="ListDropPolicy.MoveAsync"/>.
+			  </para>
+			</remarks>
+		</member>
+		<member name="DragDropBehavior.ReportFault">
+			<summary>Gets what receives each failure the behavior contained.</summary>
+			<param name="element">The element.</param>
+			<returns>The callback, or <see langword="null"/> to drop the failures.</returns>
+			<remarks>
+			  <para>
+			    A failure is a policy that threw and a source under another hub. The callback runs on the UI thread and must not throw.
+			  </para>
+			</remarks>
+		</member>
+	</members>
+</doc>

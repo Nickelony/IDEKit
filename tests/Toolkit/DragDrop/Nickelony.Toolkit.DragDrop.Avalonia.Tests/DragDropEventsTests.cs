@@ -1,0 +1,134 @@
+using System.Collections.ObjectModel;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Input.Raw;
+using Avalonia.VisualTree;
+using AvaloniaDragDrop = Avalonia.Input.DragDrop;
+
+namespace Nickelony.Toolkit.DragDrop.Avalonia.Tests;
+
+/// <summary>
+/// Drives the attached behavior with the events that the headless platform raises through the real drag device, with no seam between the events
+/// and the handler, and runs one whole drag from a press to the drop.
+/// </summary>
+[TestClass]
+public sealed class DragDropEventsTests
+{
+	private static readonly DataFormat<string> s_descriptorFormat = DataFormat.CreateStringApplicationFormat(DragHub.DescriptorFormatName);
+
+	private static ListBox CreateList(out ObservableCollection<string> items, DragHub? hub = null)
+	{
+		items = ["a", "b", "c", "d"];
+
+		ListBox list = new() { ItemsSource = items, Height = 160.0, SelectionMode = SelectionMode.Multiple };
+
+		DragDropBehavior.SetHub(list, hub);
+		DragDropBehavior.SetIsDragSource(list, true);
+		DragDropBehavior.SetIsDropTarget(list, true);
+
+		return list;
+	}
+
+	private static DataTransfer CreateData(SystemDragRequest request)
+	{
+		DataTransfer data = new();
+
+		data.Add(DataTransferItem.Create(s_descriptorFormat, request.DescriptorText));
+
+		return data;
+	}
+
+	private static Point Center(ListBox list, int index, double along)
+	{
+		ItemBounds bounds = ItemsControlSeam.GetBounds(list, index)!.Value;
+
+		// The events of the drag device name a position in the window, and the list sits in the middle of it.
+		return AvaloniaToolkitTestHost.TranslatePointTo(list, new Point(bounds.Left + (bounds.Width / 2.0), bounds.Top + (bounds.Height * along)), TopLevel.GetTopLevel(list)!);
+	}
+
+	[TestMethod]
+	public void TheEventsOfTheDragDevice_ReorderTheList_AndAHandOverBetweenTwoItemsEndsNoHover()
+	{
+		DragHub hub = new();
+		ListBox list = CreateList(out ObservableCollection<string> items, hub);
+
+		using HostWindow window = AvaloniaToolkitTestHost.ShowInHostWindow(list);
+
+		SystemDragRequest request = new DragSourceCoordinator(hub, new ListDragSourcePolicy()).Begin(source: list, items: ["a"], itemType: typeof(string), firstItemLabel: "a", keys: null, origin: items)!;
+
+		List<DragDropEffects> effects = [];
+
+		window.AddHandler(AvaloniaDragDrop.DragOverEvent, (object? _, DragEventArgs e) => effects.Add(e.DragEffects), handledEventsToo: true);
+		window.AddHandler(AvaloniaDragDrop.DropEvent, (object? _, DragEventArgs e) => effects.Add(e.DragEffects), handledEventsToo: true);
+
+		DragDropEffects allowed = DragDropEffects.Move | DragDropEffects.Copy;
+		DragDropAttacher attacher = DragDropBehavior.GetAttacher(list)!;
+
+		window.DragDrop(point: Center(list, index: 2, along: 0.75), type: RawDragEventType.DragEnter, data: CreateData(request), effects: allowed, modifiers: RawInputModifiers.None);
+
+		Assert.IsTrue(attacher.State.IsOver);
+		Assert.AreEqual(DropIndicatorKind.Line, attacher.State.Indicator);
+
+		// A hand over arrives as the leave of one item and the enter of the next.
+		window.DragDrop(point: Center(list, index: 2, along: 0.75), type: RawDragEventType.DragLeave, data: CreateData(request), effects: allowed, modifiers: RawInputModifiers.None);
+		window.DragDrop(point: Center(list, index: 3, along: 0.25), type: RawDragEventType.DragEnter, data: CreateData(request), effects: allowed, modifiers: RawInputModifiers.None);
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsTrue(attacher.State.IsOver);
+		Assert.IsNotNull(attacher.Adorner);
+
+		window.DragDrop(point: Center(list, index: 3, along: 0.25), type: RawDragEventType.DragLeave, data: CreateData(request), effects: allowed, modifiers: RawInputModifiers.None);
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsFalse(attacher.State.IsOver, "A leave that no enter follows ends the hover.");
+		Assert.IsNull(attacher.Adorner);
+
+		window.DragDrop(point: Center(list, index: 2, along: 0.75), type: RawDragEventType.DragOver, data: CreateData(request), effects: allowed, modifiers: RawInputModifiers.None);
+		window.DragDrop(point: Center(list, index: 2, along: 0.75), type: RawDragEventType.Drop, data: CreateData(request), effects: allowed, modifiers: RawInputModifiers.None);
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual(DragDropEffects.Move, effects[^1]);
+		Assert.AreEqual("b,c,a,d", string.Join(",", items));
+	}
+
+	[TestMethod]
+	public void AWholeDragFromAPress_ToTheRelease_ReordersTheList()
+	{
+		DragHub hub = new();
+		ListBox list = CreateList(out ObservableCollection<string> items, hub);
+		List<Exception> faults = [];
+
+		DragDropBehavior.SetReportFault(list, faults.Add);
+
+		using HostWindow window = AvaloniaToolkitTestHost.ShowInHostWindow(list);
+
+		Point from = Center(list, index: 0, along: 0.5);
+		Point to = Center(list, index: 2, along: 0.75);
+
+		window.MouseDown(from, MouseButton.Left);
+		window.MouseMove(new Point(from.X + 12.0, from.Y + 12.0), RawInputModifiers.LeftMouseButton);
+
+		Assert.IsNotNull(hub.Active, "The press and the move past the threshold start the drag. " + string.Join(" ; ", faults));
+
+		window.MouseMove(new Point(to.X, to.Y - 4.0), RawInputModifiers.LeftMouseButton);
+		window.MouseMove(to, RawInputModifiers.LeftMouseButton);
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		DragDropAttacher attacher = DragDropBehavior.GetAttacher(list)!;
+
+		Assert.IsTrue(attacher.State.IsOver, "The drag started from the press and reached the list.");
+		Assert.AreEqual(2, attacher.State.IndicatorIndex);
+
+		window.MouseUp(to, MouseButton.Left);
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual("b,c,a,d", string.Join(",", items));
+	}
+}

@@ -1,6 +1,7 @@
 #if AVALONIADRAGDROP
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Media;
 using Avalonia.Styling;
 using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
@@ -146,6 +147,30 @@ public sealed class DragPreviewPresenterTests
 
 		Assert.AreEqual(Colors.Magenta, DragDropLookTestHelpers.ColorOf(control.Background), "A separate window does not inherit from the ancestor, so the presenter copies the value.");
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragDropLookTestHelpers.ColorOf(control.Foreground), "A key that only the theme defines is found through the source too.");
+
+		preview.Close();
+	}
+
+	[TestMethod]
+	public void AShownPreview_DrawsItsModelWithTheTemplateOfTheHost()
+	{
+#if AVALONIADRAGDROP
+		FuncDataTemplate<DragPreviewModel> template = new((model, _) => new TextBlock { Text = model!.Label });
+#else
+		DataTemplate template = new() { DataType = typeof(DragPreviewModel) };
+#endif // AVALONIADRAGDROP
+
+		DragPreviewPresenter preview = new((object handle, out double x, out double y) =>
+		{
+			x = 0.0;
+			y = 0.0;
+
+			return true;
+		});
+
+		preview.Show(owner: new Border(), model: s_model, contentTemplate: template);
+
+		Assert.AreSame(template, preview.Preview!.ContentTemplate);
 
 		preview.Close();
 	}

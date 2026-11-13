@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
@@ -53,32 +54,46 @@ internal static class DragDropSeam
 		return ToTransferEffects(result);
 	}
 
-	internal static void AttachDropTarget(Element target, Func<DropInput, TransferEffects> over, Action leave, Func<DropInput, TransferEffects> drop)
+	internal static IDisposable AttachDropTarget(Element target, Func<DropInput, TransferEffects> over, Action leave, Func<DropInput, TransferEffects> drop)
 	{
+		bool allowedBefore = EngineDragDrop.GetAllowDrop(target);
+
+		void HandleEnterOrOver(object? sender, DragEventArgs e) => HandleDragOver(e, target, over);
+		void HandleLeave(object? sender, DragEventArgs e) => leave();
+
+		void HandleDrop(object? sender, DragEventArgs e)
+		{
+			e.DragEffects = ToDragDropEffects(drop(ReadDrop(e, target)));
+			e.Handled = true;
+		}
+
 		EngineDragDrop.SetAllowDrop(target, true);
 
-		EngineDragDrop.AddDragEnterHandler(target, (_, e) => HandleDragOver(e, target, over));
-		EngineDragDrop.AddDragOverHandler(target, (_, e) => HandleDragOver(e, target, over));
-		EngineDragDrop.AddDragLeaveHandler(target, (_, _) => leave());
+		EngineDragDrop.AddDragEnterHandler(target, HandleEnterOrOver);
+		EngineDragDrop.AddDragOverHandler(target, HandleEnterOrOver);
+		EngineDragDrop.AddDragLeaveHandler(target, HandleLeave);
+		EngineDragDrop.AddDropHandler(target, HandleDrop);
 
-		EngineDragDrop.AddDropHandler(
-			target,
-
-			(_, e) =>
-			{
-				e.DragEffects = ToDragDropEffects(drop(ReadDrop(e, target)));
-				e.Handled = true;
-			}
-		);
+		return new Subscription(() =>
+		{
+			EngineDragDrop.RemoveDragEnterHandler(target, HandleEnterOrOver);
+			EngineDragDrop.RemoveDragOverHandler(target, HandleEnterOrOver);
+			EngineDragDrop.RemoveDragLeaveHandler(target, HandleLeave);
+			EngineDragDrop.RemoveDropHandler(target, HandleDrop);
+			EngineDragDrop.SetAllowDrop(target, allowedBefore);
+		});
 	}
 
 	// A separate window sits outside the tree of the source, so an override on an ancestor of the source would not reach it, and neither would a theme
 	// variant that a scope above the source sets. The preview takes the value of each of its keys from the source once, in the variant of the source, and
 	// the template still refers to the keys.
-	internal static object CreatePreview(Element owner, DragPreviewModel model)
+	internal static object CreatePreview(Element owner, DragPreviewModel model, IDataTemplate? contentTemplate)
 	{
 		ThemeVariant variant = owner.ActualThemeVariant;
 		DragPreview preview = new() { Content = model };
+
+		if (contentTemplate is not null)
+			preview.ContentTemplate = contentTemplate;
 
 		foreach (string key in DragDropResourceKeys.PreviewKeys)
 		{

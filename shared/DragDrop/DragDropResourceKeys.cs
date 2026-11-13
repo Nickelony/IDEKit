@@ -96,6 +96,23 @@ public static class DragDropResourceKeys
 		DragPreviewOpacity,
 	];
 
+	/// <summary>
+	/// The keys of the drop indicator, which a control without them in its own window resources reads from the element it belongs to.
+	/// </summary>
+	internal static IReadOnlyList<ResourceKey> IndicatorKeys { get; } =
+	[
+		DropLineBackground,
+		DropLineThickness,
+		DropHighlightBackground,
+		DropHighlightBorderBrush,
+		DropHighlightBorderThickness,
+		DropHighlightCornerRadius,
+		DropHintBackground,
+		DropHintForeground,
+		DropHintPadding,
+		DropHintCornerRadius,
+	];
+
 	// A key starts with the name of its owner, so the owner of a key can be read from the key itself.
 	private static ResourceKey Create(Type owner, string id)
 	{

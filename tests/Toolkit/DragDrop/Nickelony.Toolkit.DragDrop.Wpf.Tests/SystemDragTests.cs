@@ -10,7 +10,7 @@ public sealed class SystemDragTests
 	{
 		Border target = new();
 
-		SystemDrag.AttachTarget(target, over: _ => TransferEffects.Move, leave: () => { }, drop: _ => TransferEffects.Move);
+		_ = SystemDrag.AttachTarget(target, over: _ => TransferEffects.Move, leave: () => { }, drop: _ => TransferEffects.Move);
 
 		Assert.IsTrue(target.AllowDrop);
 	}

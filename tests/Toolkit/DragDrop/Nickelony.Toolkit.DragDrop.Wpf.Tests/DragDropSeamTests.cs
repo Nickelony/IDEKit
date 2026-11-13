@@ -12,7 +12,7 @@ public sealed class DragDropSeamTests
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void MovePreview_OpensAWindowThatTakesNoFocusAndNoPointerEvent_AtTheFirstPositionAndFollowsFromThere()
 	{
-		object handle = DragDropSeam.CreatePreview(owner: new Border(), model: new DragPreviewModel([], "2 items"));
+		object handle = DragDropSeam.CreatePreview(owner: new Border(), model: new DragPreviewModel([], "2 items"), contentTemplate: null);
 		Window preview = (Window)handle;
 
 		try

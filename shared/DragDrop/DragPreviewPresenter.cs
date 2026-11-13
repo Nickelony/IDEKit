@@ -1,7 +1,9 @@
 #if AVALONIADRAGDROP
 using Element = Avalonia.Controls.Control;
+using PreviewTemplate = Avalonia.Controls.Templates.IDataTemplate;
 #else
 using Element = System.Windows.FrameworkElement;
+using PreviewTemplate = System.Windows.DataTemplate;
 #endif // AVALONIADRAGDROP
 
 #if AVALONIADRAGDROP
@@ -61,19 +63,22 @@ public sealed class DragPreviewPresenter
 	/// <summary>Opens the preview and starts to follow the pointer; a preview that is open closes first.</summary>
 	/// <param name="owner">The element that starts the drag, which names the window the preview belongs to and whose resources give the look.</param>
 	/// <param name="model">What the preview shows.</param>
+	/// <param name="contentTemplate">
+	/// The template that draws the model, or <see langword="null"/> for the one of the theme, which draws its label.
+	/// </param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The preview resolves each key of <see cref="DragDropResourceKeys"/> that names a <see cref="DragPreview"/> once, on <paramref name="owner"/>,
 	/// so a value that a host set on an ancestor of the owner or in its theme reaches the window, which does not inherit from that ancestor.
 	/// </remarks>
-	public void Show(Element owner, DragPreviewModel model)
+	public void Show(Element owner, DragPreviewModel model, PreviewTemplate? contentTemplate = null)
 	{
 		ArgumentNullException.ThrowIfNull(owner);
 		ArgumentNullException.ThrowIfNull(model);
 
 		Close();
 
-		_handle = DragDropSeam.CreatePreview(owner, model);
+		_handle = DragDropSeam.CreatePreview(owner, model, contentTemplate);
 		_tracking = DragDropSeam.TrackPointer(owner, HandleSeen);
 		_timer = DragDropSeam.StartTimer(TimeSpan.FromMilliseconds(16.0), Move);
 

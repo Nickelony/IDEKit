@@ -49,14 +49,15 @@ public static class SystemDrag
 	/// <param name="over">Receives each drag over the element, and returns the single effect to hand back to the system.</param>
 	/// <param name="leave">Called when a drag leaves the element.</param>
 	/// <param name="drop">Receives the drop, and returns the single effect to hand back to the system.</param>
+	/// <returns>A subscription that takes the handlers off the element and gives its drop setting back.</returns>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-	public static void AttachTarget(Element target, Func<DropInput, TransferEffects> over, Action leave, Func<DropInput, TransferEffects> drop)
+	public static IDisposable AttachTarget(Element target, Func<DropInput, TransferEffects> over, Action leave, Func<DropInput, TransferEffects> drop)
 	{
 		ArgumentNullException.ThrowIfNull(target);
 		ArgumentNullException.ThrowIfNull(over);
 		ArgumentNullException.ThrowIfNull(leave);
 		ArgumentNullException.ThrowIfNull(drop);
 
-		DragDropSeam.AttachDropTarget(target, over, leave, drop);
+		return DragDropSeam.AttachDropTarget(target, over, leave, drop);
 	}
 }
