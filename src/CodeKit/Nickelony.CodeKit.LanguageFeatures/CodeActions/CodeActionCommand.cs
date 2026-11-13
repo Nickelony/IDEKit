@@ -1,6 +1,8 @@
 namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 
-/// <summary>Names a command that the provider which offered a code action runs once the action's edit is applied.</summary>
+/// <summary>
+/// Names a command that the provider which offered a code action, a code lens or a completion item runs once the edits are applied.
+/// </summary>
 /// <remarks>
 /// The library never inspects <see cref="Arguments"/>; they belong to the provider that offered the action and come back to it unchanged.
 /// The constructor copies the arguments into a read-only snapshot, and record equality compares the title, the name and the arguments element-wise

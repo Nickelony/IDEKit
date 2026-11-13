@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Completion;
@@ -30,6 +31,8 @@ internal static class CompletionItemMerge
 		string? insertText = item.TextEdit is null && item._insertText is null ? resolvedItem._insertText : item._insertText;
 		string? filterText = item._filterText ?? resolvedItem._filterText;
 
+		CodeActionCommand? command = item._command ?? resolvedItem._command;
+
 		bool sameDisplay =
 			string.Equals(detail, item.Detail, StringComparison.Ordinal)
 			&& Equals(labelDetails, item._labelDetails)
@@ -45,7 +48,8 @@ internal static class CompletionItemMerge
 			&& ReferenceEquals(commitCharacters, item._commitCharacters)
 			&& ReferenceEquals(additionalTextEdits, item._additionalTextEdits)
 			&& string.Equals(insertText, item._insertText, StringComparison.Ordinal)
-			&& string.Equals(filterText, item._filterText, StringComparison.Ordinal);
+			&& string.Equals(filterText, item._filterText, StringComparison.Ordinal)
+			&& Equals(command, item._command);
 
 		if (sameDisplay && sameCommit)
 			return item;
@@ -65,6 +69,7 @@ internal static class CompletionItemMerge
 			_tags = tags,
 			_commitCharacters = commitCharacters,
 			_additionalTextEdits = additionalTextEdits,
+			_command = command,
 			_resolveAsync = null,
 		};
 

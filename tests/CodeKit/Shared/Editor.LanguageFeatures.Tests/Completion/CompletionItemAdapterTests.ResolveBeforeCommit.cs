@@ -1,0 +1,275 @@
+#if AVALONIAEDIT
+using Avalonia.Input;
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.Text;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
+
+#else
+using System.Windows.Input;
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+using Nickelony.CodeKit.Text;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>
+/// Verifies the commit of an item that a server completes in the resolved item: its edit with a caret, the commit that waits for the resolve,
+/// and the command that runs after the edits.
+/// </summary>
+public sealed partial class CompletionItemAdapterTests
+{
+	public required TestContext TestContext { get; set; }
+
+	private const string Method = "public void M()\r\n    {\r\n    }";
+
+	[TestMethod]
+	public void Complete_EditWithACaretOffset_CommitsTheWholeChangeAndPlacesTheCaretInsideIt()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("x\r\n    ov");
+		editor.TextArea.Caret.Offset = 9;
+
+		var data = new CompletionItemAdapter(
+			new CompletionItem("ov") { InsertTextMode = CompletionInsertTextMode.AsIs, TextEdit = WholeLine(afterTheKeyword: 9) }
+		);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 7, Length = 2 }, EventArgs.Empty);
+
+		// The text keeps its own indentation, and the caret stands after the opening brace, 22 characters into it.
+		Assert.AreEqual("x\r\n" + Method, editor.Text);
+		Assert.AreEqual(3 + 22, editor.TextArea.Caret.Offset);
+	}
+
+	[TestMethod]
+	public void Complete_EditAnsweredBeforeTheWordGrew_ReplacesTheTypedTextToo()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("x\r\n    ov");
+		editor.TextArea.Caret.Offset = 9;
+
+		// The server answered when the word was "o", so the edit ends one character before the caret.
+		var data = new CompletionItemAdapter(
+			new CompletionItem("ov") { InsertTextMode = CompletionInsertTextMode.AsIs, TextEdit = WholeLine(afterTheKeyword: 8) }
+		);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 7, Length = 2 }, EventArgs.Empty);
+
+		Assert.AreEqual("x\r\n" + Method, editor.Text);
+		Assert.AreEqual(3 + 22, editor.TextArea.Caret.Offset);
+	}
+
+	[TestMethod]
+	public void Complete_ResolveBeforeCommitItemWhoseResolveHasEnded_CommitsTheResolvedItem()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+
+		var data = new CompletionItemAdapter(ListedWithResolve(Task.FromResult(Resolved("print()"))));
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+
+		Assert.AreEqual("print()", editor.Text);
+	}
+
+	[TestMethod]
+	public void Complete_ResolveBeforeCommitItemWithAPendingResolve_ReturnsAtOnceAndCommitsWhenTheResolveEnds()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		var data = new CompletionItemAdapter(ListedWithResolve(gate.Task));
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+
+		Assert.AreEqual("pr", editor.Text);
+
+		gate.SetResult(Resolved("print()"));
+		DispatcherTestHelpers.PumpUntil(() => editor.Text != "pr");
+
+		Assert.AreEqual("print()", editor.Text);
+	}
+
+	[TestMethod]
+	public void Complete_ResolveBeforeCommitItemWhoseCaretLeftTheWord_CommitsNothing()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr + tail");
+		editor.TextArea.Caret.Offset = 2;
+
+		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var data = new CompletionItemAdapter(ListedWithResolve(gate.Task));
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+
+		editor.TextArea.Caret.Offset = 9;
+		gate.SetResult(Resolved("print()"));
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual("pr + tail", editor.Text);
+	}
+
+	[TestMethod]
+	public void Complete_ResolveBeforeCommitItemWhoseResolveFails_CommitsTheListedItem()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+
+		var data = new CompletionItemAdapter(ListedWithResolve(Task.FromException<CompletionItem>(new InvalidOperationException("The server fell over."))));
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual("print", editor.Text);
+	}
+
+	[TestMethod]
+	public void Complete_ResolveBeforeCommitItemByATypedCharacter_CommitsTheListedItemWithoutWaiting()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		var data = new CompletionItemAdapter(ListedWithResolve(gate.Task));
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, TypedCharacter(editor, "("));
+
+		Assert.AreEqual("print", editor.Text);
+	}
+
+	[TestMethod]
+	public void Complete_ItemWithoutTheFlag_CommitsAsListedWithoutAskingTheResolve()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+		int asked = 0;
+
+		var data = new CompletionItemAdapter(
+			new CompletionItem("print")
+			{
+				ResolveCallback = _ =>
+				{
+					asked++;
+					return Task.FromResult(Resolved("print()"));
+				},
+			}
+		);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+
+		Assert.AreEqual("print", editor.Text);
+		Assert.AreEqual(0, asked);
+	}
+
+	[TestMethod]
+	public async Task ResolveAsync_CalledTwiceOrByTheCommit_AsksTheServerOnce()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+		int asked = 0;
+
+		var data = new CompletionItemAdapter(
+			ListedWithResolve(
+				() =>
+				{
+					asked++;
+					return Task.FromResult(Resolved("print()"));
+				}
+			)
+		);
+
+		CompletionItem first = await data.ResolveAsync(TestContext.CancellationToken);
+		CompletionItem second = await data.ResolveAsync(TestContext.CancellationToken);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+
+		Assert.AreSame(first, second);
+		Assert.AreEqual(1, asked);
+		Assert.AreEqual("print()", editor.Text);
+	}
+
+	[TestMethod]
+	public void Complete_CommittedItemWithACommand_HandsTheCommandToTheHookAfterTheEdit()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+
+		var command = new CodeActionCommand("Hint", "server.hint", ["x"]);
+		var received = new List<(CodeActionCommand Command, string Text)>();
+
+		var data = new CompletionItemAdapter(
+			new CompletionItem("print") { Command = command },
+
+			new CompletionItemAdapterHooks
+			{
+				RunCommandAsync = received_ =>
+				{
+					received.Add((received_, editor.Text));
+					return Task.CompletedTask;
+				},
+			}
+		);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+
+		Assert.AreEqual((command, "print"), Assert.ContainsSingle(received));
+	}
+
+	[TestMethod]
+	public void Complete_CommandWhoseHookFaults_DoesNotFailTheCommit()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+
+		var data = new CompletionItemAdapter(
+			new CompletionItem("print") { Command = new CodeActionCommand("Hint", "server.hint") },
+			new CompletionItemAdapterHooks { RunCommandAsync = _ => Task.FromException(new InvalidOperationException("The command failed.")) }
+		);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+
+		Assert.AreEqual("print", editor.Text);
+	}
+
+	[TestMethod]
+	public void Complete_CommandWithoutAHook_RunsNothing()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+
+		new CompletionItemAdapter(new CompletionItem("print") { Command = new CodeActionCommand("Hint", "server.hint") }).Complete(
+			editor.TextArea,
+			new TextSegment { StartOffset = 0, Length = 2 },
+			EventArgs.Empty
+		);
+
+		Assert.AreEqual("print", editor.Text);
+	}
+
+	// The edit of the whole line "    ov" from offset 3, answered when its keyword ended at the given offset.
+	private static CompletionTextEdit WholeLine(int afterTheKeyword) =>
+		new(TextRange.FromBounds(3, afterTheKeyword), newText: Method) { CaretOffset = 22 };
+
+	// The item as listed: the word "pr" stays "print" until the resolve supplies the whole change.
+	private static CompletionItem ListedWithResolve(Task<CompletionItem> resolution) => ListedWithResolve(() => resolution);
+
+	private static CompletionItem ListedWithResolve(Func<Task<CompletionItem>> resolve)
+	{
+		return new CompletionItem("print")
+		{
+			InsertText = "print",
+			ResolveBeforeCommit = true,
+			ResolveCallback = _ => resolve(),
+		};
+	}
+
+	private static CompletionItem Resolved(string text) =>
+		new("print") { InsertText = text, TextEdit = new CompletionTextEdit(new TextRange(0, 2), newText: text) };
+
+	private static EventArgs TypedCharacter(TextEditor editor, string text)
+	{
+#if AVALONIAEDIT
+		return new TextInputEventArgs { Text = text };
+#else
+		return new TextCompositionEventArgs(Keyboard.PrimaryDevice, new TextComposition(InputManager.Current, editor.TextArea, text));
+#endif // AVALONIAEDIT
+	}
+}

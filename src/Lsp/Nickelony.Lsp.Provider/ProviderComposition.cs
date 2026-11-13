@@ -168,7 +168,7 @@ internal sealed class ProviderComposition
 
 		RequestPipeline = new DocumentRequestPipeline(Context, RequestRunner, Lifecycle, Synchronizer, releaseRunner);
 
-		Completion = new CompletionProvider(RequestPipeline, new CompletionItemResolver(Context, RequestRunner));
+		Completion = new CompletionProvider(RequestPipeline, new CompletionItemResolver(Context, RequestRunner, profile.Hooks.ClientCompletionEditFactory));
 		Hover = new HoverProvider(RequestPipeline);
 		Definition = new DefinitionProvider(RequestPipeline, Context);
 		RelatedDefinitions = new RelatedDefinitionProvider(RequestPipeline, Context);

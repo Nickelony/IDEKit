@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using EditorDiagnosticSeverity = Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity;
@@ -25,6 +26,8 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 	private const string TypeAndSyntaxErrorSource = "class Probe\r\n{\r\n    int Value = \"text\";\r\n    int Broken = 1\r\n}\r\n";
 
 	private static readonly TimeSpan s_diagnosticsTimeout = TimeSpan.FromSeconds(30);
+
+	public required TestContext TestContext { get; set; }
 
 	// A loaded project reports its compiler errors well inside this window, so a diagnostic that stays absent for it is absent because no project loaded.
 	private static readonly TimeSpan s_noProjectWindow = TimeSpan.FromSeconds(10);
@@ -91,6 +94,72 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		);
 
 		Assert.IsTrue(diagnostics.Any(diagnostic => diagnostic.Code == TypeErrorCode));
+	}
+
+	[TestMethod]
+	public async Task Provider_WithRealRoslynLanguageServer_CompletesAnOverrideWithItsWholeBodyAndTheCaretInsideIt()
+	{
+		using var session = new RealRoslynLanguageServerTestSession();
+		using var logger = new RecordingLogger();
+
+		string source = RoslynCompletionTestHelpers.OverrideSource;
+		string filePath = session.WriteSource(source);
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
+			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			serverExecutablePath: session.ExecutablePath,
+			logger: logger
+		);
+
+		provider.OpenDocument(TestDocumentUris.Of(filePath), source);
+
+		CompletionItem resolved = await ResolveCompletionAsync(provider, filePath, source, caret: RoslynCompletionTestHelpers.OverrideCaret, label: "Describe()", logger);
+
+		// The server answers the override with an edit that starts at the keyword and carries the body, so the item commits in full.
+		Assert.IsNull(resolved.Command);
+
+		CompletionTextEdit edit = resolved.TextEdit ?? throw new InvalidOperationException("The resolved item has no edit.");
+		string completed = string.Concat(source.AsSpan(0, edit.InsertRange.Offset), edit.NewText, source.AsSpan(edit.InsertRange.EndOffset));
+
+		StringAssert.Contains(completed, "public override ");
+		StringAssert.Contains(completed, "return base.Describe();");
+
+		Assert.IsLessThan(RoslynCompletionTestHelpers.OverrideCaret, edit.InsertRange.Offset);
+
+		// The caret lands after the statement of the body.
+		int caret = edit.InsertRange.Offset + (edit.CaretOffset ?? throw new InvalidOperationException("The edit names no caret."));
+
+		Assert.AreEqual("return base.Describe();", completed.Substring(caret - "return base.Describe();".Length, "return base.Describe();".Length));
+	}
+
+	[TestMethod]
+	public async Task Provider_WithRealRoslynLanguageServer_CompletesAnAwaitWithTheAsyncModifierOfItsMethod()
+	{
+		using var session = new RealRoslynLanguageServerTestSession();
+		using var logger = new RecordingLogger();
+
+		string source = RoslynCompletionTestHelpers.AwaitSource;
+		string filePath = session.WriteSource(source);
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
+			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			serverExecutablePath: session.ExecutablePath,
+			logger: logger
+		);
+
+		provider.OpenDocument(TestDocumentUris.Of(filePath), source);
+
+		CompletionItem resolved = await ResolveCompletionAsync(provider, filePath, source, caret: RoslynCompletionTestHelpers.AwaitCaret, label: "await", logger);
+
+		Assert.IsNull(resolved.Command);
+
+		CompletionTextEdit edit = resolved.TextEdit ?? throw new InvalidOperationException("The resolved item has no edit.");
+		string completed = string.Concat(source.AsSpan(0, edit.InsertRange.Offset), edit.NewText, source.AsSpan(edit.InsertRange.EndOffset));
+
+		StringAssert.Contains(completed, "async Task M()");
+		StringAssert.Contains(completed, "var x = await");
 	}
 
 	[TestMethod]
@@ -266,6 +335,30 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		Diagnostic syntaxError = diagnostics.First(diagnostic => diagnostic.Code == SyntaxErrorCode);
 
 		Assert.AreEqual(source.IndexOf("1\r\n}", StringComparison.Ordinal) + 1, syntaxError.Range.Offset);
+	}
+
+	private async Task<CompletionItem> ResolveCompletionAsync(
+		LanguageServerFeatureProvider provider,
+		string filePath,
+		string source,
+		int caret,
+		string label,
+		RecordingLogger logger
+	)
+	{
+		// The server lists the completions of a document once its project loaded, so the request repeats until the item is there.
+		CompletionItem? listed = await TestPolling.WaitForAsync(
+			action: async () => (await provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(filePath), source, caret), TestContext.CancellationToken)).FirstOrDefault(item => item.Label == label),
+			isSatisfied: item => item is not null,
+			timeout: s_diagnosticsTimeout,
+			failureMessage: $"Expected the project to load and the server to list the completion '{label}'.",
+			describeLastResult: _ => string.Join(Environment.NewLine, logger.Logs)
+		);
+
+		Assert.IsNotNull(listed);
+		Assert.IsTrue(listed.CanResolve);
+
+		return await listed.ResolveAsync(TestContext.CancellationToken);
 	}
 
 	private static string Describe(IReadOnlyList<Diagnostic> diagnostics, RecordingLogger logger)

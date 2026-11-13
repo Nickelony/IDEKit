@@ -199,6 +199,29 @@ A "Configure severity" action in a folder with no `.editorconfig` answers an edi
 keeps that step only for a host that sets [`ApplyResourceOperations`](ProviderGuide.md#options); for any other host it
 reports the action as not resolved and changes nothing.
 
+## Completions
+
+The Roslyn language server lists a completion whose change is more than the word typed, such as an override with its
+body or an `await` in a method that is not `async`, with an edit that changes nothing beyond the word. It sends the
+whole change with the resolved item, as the command `roslyn.client.completionComplexEdit`, which is not in the server's
+`executeCommandProvider`: the arguments of the command are the document, the edit, whether its text is a snippet, and
+the offset of the caret in the document the edit produces, or `-1` for none.
+
+The profile turns that command into the edit of the item, so the host commits it like any other item:
+
+- **The edit replaces the listed one.** Its range can start before the word, as for the `override` keyword and for the
+  method that needs `async`, and the commit extends it over the word typed since the request.
+- **The caret lands where the server puts it,** inside the body of the override. The edit names no caret when the
+  server sends `-1`, and the caret stays after the text.
+- **The text keeps the indentation the server wrote,** because the item's insert mode is `AsIs`.
+- **The item resolves before it commits.** The default adapter of the [editor bindings](EditorLanguageFeaturesGuide.md#completion)
+  waits for the resolve, so a host with its own completion data resolves the item first and commits the resolved one.
+  A commit that no resolve preceded inserts the listed item, which changes nothing beyond the word.
+
+Another command of a completion item runs through `workspace/executeCommand` when the server lists it, and is dropped
+otherwise. The [language features guide](LanguageFeaturesGuide.md#completion-resolve-lifecycle-and-merge-rules) owns the
+merge rules.
+
 ## Workspace symbols
 
 The Roslyn language server answers `workspace/symbol` with ranges, so it advertises no `workspaceSymbol/resolve` and

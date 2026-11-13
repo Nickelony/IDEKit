@@ -12,10 +12,12 @@ public static class CompletionInsertionResolver
 	/// <returns>The text to insert, the caret offset inside it, and the tabstops of a snippet.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The edit payload supersedes the plain insertion text, as the LSP text-edit semantics require,
-	/// so an item that carries one inserts its replacement text. A snippet is expanded and the caret lands after the text of its final tabstop
-	/// when it has one. An item that inserts plain text has no <see cref="CompletionInsertion.Placeholders"/>, and the expander is not consulted.
-	/// A snippet whose expander returns <see langword="default"/>, which the contract forbids, inserts its text as plain text.
+	/// The edit payload supersedes the plain insertion text,
+	/// as the LSP text-edit semantics require, so an item that carries one inserts its replacement text. A snippet is expanded and the caret lands
+	/// after the text of its final tabstop when it has one. An item that inserts plain text has no <see cref="CompletionInsertion.Placeholders"/>,
+	/// and the expander is not consulted; its caret offset is the <see cref="CompletionTextEdit.CaretOffset"/> of the item's edit,
+	/// or <see langword="null"/> when the edit names none. A snippet whose expander returns <see langword="default"/>, which the contract forbids,
+	/// inserts its text as plain text.
 	/// </remarks>
 	public static CompletionInsertion Resolve(CompletionItem item, ISnippetExpander? snippetExpander = null)
 	{
@@ -24,7 +26,7 @@ public static class CompletionInsertionResolver
 		string text = item.TextEdit?.NewText ?? item.InsertText;
 
 		if (item.InsertTextFormat != CompletionInsertTextFormat.Snippet)
-			return new CompletionInsertion(text, CaretOffset: null);
+			return new CompletionInsertion(text, item.TextEdit?.CaretOffset);
 
 		SnippetExpansion expansion = (snippetExpander ?? SnippetExpander.Default).Expand(text);
 

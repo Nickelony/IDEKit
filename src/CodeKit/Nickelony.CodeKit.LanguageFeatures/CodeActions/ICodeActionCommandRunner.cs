@@ -1,10 +1,11 @@
 namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 
-/// <summary>Runs the command of a code action after the action's edit is applied.</summary>
+/// <summary>Runs the command of a code action, a code lens or a completion item after the edits are applied.</summary>
 /// <remarks>
 /// A provider implements this contract beside <see cref="ICodeActionProvider"/> when its actions can carry a <see cref="CodeActionCommand"/>,
 /// and it offers an action only when it can run the action's command. The command may change documents on its own account, for example by asking
-/// the host to apply an edit, so the caller runs it after it applied <see cref="CodeAction.Edit"/> and not before.
+/// the host to apply an edit, so the caller runs it after it applied <see cref="CodeAction.Edit"/> and not before. A completion item carries
+/// its command in <see cref="Completion.CompletionItem.Command"/>, and the caller runs it after the commit.
 /// </remarks>
 public interface ICodeActionCommandRunner
 {

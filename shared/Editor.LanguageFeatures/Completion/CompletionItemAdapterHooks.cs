@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
@@ -54,4 +55,14 @@ public sealed class CompletionItemAdapterHooks
 	/// that it returns. A function that implements <see cref="ISnippetExpander"/> passes its <see cref="ISnippetExpander.Expand"/> method.
 	/// </remarks>
 	public Func<string, SnippetExpansion>? ExpandSnippet { get; init; }
+
+	/// <summary>
+	/// The hook that runs the command of a committed item, such as through the <see cref="ICodeActionCommandRunner"/> of its provider.
+	/// </summary>
+	/// <remarks>
+	/// The adapter calls the hook once the commit has applied the item's edits, and never awaits the task it returns, so the commit does not wait
+	/// for the command. The host owns the failure of the command: the adapter only keeps a fault from surfacing as an unobserved exception.
+	/// Without the hook, the command is not run.
+	/// </remarks>
+	public Func<CodeActionCommand, Task>? RunCommandAsync { get; init; }
 }

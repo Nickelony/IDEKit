@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.Text;
 
@@ -64,6 +65,43 @@ public sealed partial class CompletionItemTests
 		// An explicitly assigned format wins, including a reset to plain text.
 		Assert.AreEqual(CompletionInsertTextFormat.PlainText, merged.InsertTextFormat);
 	}
+
+	[TestMethod]
+	public void WithResolvedContent_ResolvedCommand_FillsInWhenCurrentItemHasNone()
+	{
+		var command = new CodeActionCommand("Complete", "server.complete", ["argument"]);
+
+		CompletionItem merged = new CompletionItem("label").WithResolvedContent(new CompletionItem("label") { Command = command });
+
+		Assert.AreEqual(command, merged.Command);
+	}
+
+	[TestMethod]
+	public void WithResolvedContent_BothSidesCarryACommand_KeepsTheCurrentOne()
+	{
+		var current = new CodeActionCommand("Current", "server.current");
+		var resolved = new CodeActionCommand("Resolved", "server.resolved");
+
+		CompletionItem merged = new CompletionItem("label") { Command = current }.WithResolvedContent(new CompletionItem("label") { Command = resolved });
+
+		Assert.AreEqual(current, merged.Command);
+	}
+
+	[TestMethod]
+	public void WithResolvedContent_OnlyTheCommandIsNew_ReturnsAMergedItemThatKeepsTheFlagOfTheCurrentItem()
+	{
+		var command = new CodeActionCommand("Complete", "server.complete");
+
+		CompletionItem merged = new CompletionItem("label") { ResolveBeforeCommit = true }.WithResolvedContent(
+			new CompletionItem("label") { Command = command }
+		);
+
+		Assert.IsTrue(merged.ResolveBeforeCommit);
+		Assert.AreEqual(command, merged.Command);
+	}
+
+	[TestMethod]
+	public void ResolveBeforeCommit_Default_IsFalse() => Assert.IsFalse(new CompletionItem("label").ResolveBeforeCommit);
 
 	[TestMethod]
 	public void WithResolvedContent_InsertTextMode_TheResolvedModeWinsWhenItNamesOne()

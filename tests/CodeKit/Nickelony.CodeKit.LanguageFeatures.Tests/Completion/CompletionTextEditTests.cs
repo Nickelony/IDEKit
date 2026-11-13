@@ -7,6 +7,20 @@ namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 public sealed class CompletionTextEditTests
 {
 	[TestMethod]
+	public void CaretOffset_Default_IsNull() => Assert.IsNull(new CompletionTextEdit(new TextRange(2, 4)).CaretOffset);
+
+	[TestMethod]
+	public void CaretOffset_Set_IsPartOfTheEquality()
+	{
+		var first = new CompletionTextEdit(new TextRange(2, 4), newText: "text") { CaretOffset = 2 };
+		var same = new CompletionTextEdit(new TextRange(2, 4), newText: "text") { CaretOffset = 2 };
+		var other = new CompletionTextEdit(new TextRange(2, 4), newText: "text") { CaretOffset = 3 };
+
+		Assert.AreEqual(first, same);
+		Assert.AreNotEqual(first, other);
+	}
+
+	[TestMethod]
 	public void ReplacementRange_FallsBackToInsertRange()
 	{
 		var edit = new CompletionTextEdit(new TextRange(2, 4));

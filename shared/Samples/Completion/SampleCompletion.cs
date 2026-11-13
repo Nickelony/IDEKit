@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor.Scanning;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.Toolkit.LocalPaths;
@@ -49,11 +50,15 @@ internal sealed class SampleCompletion : IDisposable
 #endif
 		_scopes = codeSyntax is { } syntax ? new CompletionScopeTracker(editor.Document, syntax) : null;
 
+		// A language server provider runs the command that its server attached to a committed item, after the commit applied the edits.
+		CompletionItemAdapterHooks? itemHooks =
+			provider is ICodeActionCommandRunner runner ? new CompletionItemAdapterHooks { RunCommandAsync = command => runner.TryRunAsync(command) } : null;
+
 #if AVALONIAEDIT
-		CompletionPresenterHooks? hooks = null;
+		CompletionPresenterHooks hooks = new() { ItemAdapter = itemHooks };
 #else
 		// The documentation of a library function and of a server's item is Markdown, so the tooltip renders it as the hover does.
-		CompletionPresenterHooks hooks = new() { BuildMarkdownContent = markdown => SampleMarkdown.Render(markdown, _theme) };
+		CompletionPresenterHooks hooks = new() { BuildMarkdownContent = markdown => SampleMarkdown.Render(markdown, _theme), ItemAdapter = itemHooks };
 #endif
 
 		Presenter = new CompletionPresenter(

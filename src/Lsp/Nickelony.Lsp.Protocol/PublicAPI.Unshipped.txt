@@ -2330,3 +2330,5 @@ static Nickelony.Lsp.Protocol.WorkspaceDocumentDiagnosticReportPayload.operator 
 static Nickelony.Lsp.Protocol.JsonElementReader.GetBoolean(System.Text.Json.JsonElement element, string! propertyName) -> bool?
 ~override Nickelony.Lsp.Protocol.PreviousResultIdPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.PreviousResultIdPayload.ToString() -> string
+Nickelony.Lsp.Protocol.CompletionItemPayload.Command.get -> Nickelony.Lsp.Protocol.CommandPayload?
+Nickelony.Lsp.Protocol.CompletionItemPayload.Command.init -> void

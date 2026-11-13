@@ -17,7 +17,8 @@ internal static class CompletionResponseParser
 	internal static IReadOnlyList<CompletionItem> Parse(
 		IEnumerable<Protocol.CompletionItemPayload> itemPayloads,
 		TextLineMap lineMap,
-		CompletionResolveFactory? resolveFactory = null
+		CompletionResolveFactory? resolveFactory = null,
+		CompletionCommandReader? commands = null
 	)
 	{
 		// Materialize the payloads so the protocol ordering key (sortText, falling back to the label)
@@ -29,7 +30,12 @@ internal static class CompletionResponseParser
 
 		for (int itemIndex = 0; itemIndex < payloads.Length; itemIndex++)
 		{
-			CompletionItem? item = ParseItem(payloads[itemIndex], priorityRanks[itemIndex], lineMap);
+			CompletionItem? item = ParseItem(
+				itemPayload: payloads[itemIndex],
+				priorityRank: priorityRanks[itemIndex],
+				lineMap,
+				command: commands?.Read(payloads[itemIndex], lineMap) ?? default
+			);
 
 			if (item is null)
 				continue;
@@ -50,12 +56,17 @@ internal static class CompletionResponseParser
 	/// <param name="priorityRank">The zero-based protocol ordering rank used for the priority hint.</param>
 	/// <param name="lineMap">The line map of the document content for resolving text-edit offsets.</param>
 	/// <param name="resolveAsync">An optional lazy-resolve callback.</param>
+	/// <param name="command">
+	/// What the item's command comes to, or the default value to drop the command. A client edit that the profile built from the command takes
+	/// the place of the item's own edit, and a command that the server executes becomes the item's command.
+	/// </param>
 	/// <returns>The parsed completion item, or <see langword="null"/> when the payload has no usable label.</returns>
 	internal static CompletionItem? ParseItem(
 		Protocol.CompletionItemPayload itemPayload,
 		int priorityRank,
 		TextLineMap lineMap,
-		Func<CancellationToken, Task<CompletionItem>>? resolveAsync = null
+		Func<CancellationToken, Task<CompletionItem>>? resolveAsync = null,
+		CompletionCommandResult command = default
 	)
 	{
 		string? label = itemPayload.Label;
@@ -63,7 +74,7 @@ internal static class CompletionResponseParser
 		if (string.IsNullOrWhiteSpace(label))
 			return null;
 
-		CompletionTextEdit? textEdit = ExtractTextEdit(itemPayload, lineMap);
+		CompletionTextEdit? textEdit = command.Edit?.Edit ?? ExtractTextEdit(itemPayload, lineMap);
 
 		// The edit supersedes the plain insertion text, so an unset value keeps the label fallback
 		// while the edit carries the commit text. Insertion and filter text stay null when the payload
@@ -73,10 +84,12 @@ internal static class CompletionResponseParser
 		// consuming host expands the snippet at commit time.
 		string? insertText = itemPayload.InsertText;
 
-		CompletionInsertTextFormat insertTextFormat = CompletionInsertTextFormatConversion.FromProtocol(itemPayload.InsertTextFormat);
+		CompletionInsertTextFormat insertTextFormat = command.Edit?.Format ?? CompletionInsertTextFormatConversion.FromProtocol(itemPayload.InsertTextFormat);
 
-		// An absent mode stays unset, so the merge of a resolved item tells a mode the server named from one it left out.
-		CompletionInsertTextMode? insertTextMode = CompletionInsertTextModeConversion.FromProtocol(itemPayload.InsertTextMode);
+		// An absent mode stays unset, so the merge of a resolved item tells a mode the server named from one it left out. The text of a client edit
+		// carries the indentation the server wrote, so it keeps its whitespace.
+		CompletionInsertTextMode? insertTextMode =
+			command.Edit is not null ? CompletionInsertTextMode.AsIs : CompletionInsertTextModeConversion.FromProtocol(itemPayload.InsertTextMode);
 
 		string? detail = BuildDetail(itemPayload);
 		MarkupContent? description = BuildDescription(itemPayload);
@@ -103,6 +116,9 @@ internal static class CompletionResponseParser
 			Tags = CompletionItemTagConversion.FromProtocol(itemPayload),
 			CommitCharacters = BuildCommitCharacters(itemPayload.CommitCharacters),
 			AdditionalTextEdits = BuildAdditionalEdits(itemPayload.AdditionalTextEdits, lineMap),
+			Command = command.Command,
+			// A server sends the additional edits and the command of an item with the resolved item, which the resolve callback returns merged.
+			ResolveBeforeCommit = true,
 		};
 	}
 
@@ -147,7 +163,7 @@ internal static class CompletionResponseParser
 		}
 	}
 
-	private static bool TryParseRange(Protocol.RangePayload rangePayload, TextLineMap lineMap, out TextRange range)
+	internal static bool TryParseRange(Protocol.RangePayload rangePayload, TextLineMap lineMap, out TextRange range)
 	{
 		range = default;
 

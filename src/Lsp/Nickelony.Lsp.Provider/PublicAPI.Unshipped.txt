@@ -383,3 +383,36 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.InitialDocumentVersi
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.InitialDocumentVersion.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.WorkspaceFolderName.get -> System.Func<string!, string!>?
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.WorkspaceFolderName.init -> void
+Nickelony.Lsp.Provider.ClientCompletionCommand
+Nickelony.Lsp.Provider.ClientCompletionCommand.<Clone>$() -> Nickelony.Lsp.Provider.ClientCompletionCommand!
+Nickelony.Lsp.Provider.ClientCompletionCommand.Arguments.get -> System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>!
+Nickelony.Lsp.Provider.ClientCompletionCommand.Arguments.init -> void
+Nickelony.Lsp.Provider.ClientCompletionCommand.ClientCompletionCommand(string! Name, System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>! Arguments) -> void
+Nickelony.Lsp.Provider.ClientCompletionCommand.Deconstruct(out string! Name, out System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>! Arguments) -> void
+Nickelony.Lsp.Provider.ClientCompletionCommand.Equals(Nickelony.Lsp.Provider.ClientCompletionCommand? other) -> bool
+Nickelony.Lsp.Provider.ClientCompletionCommand.Name.get -> string!
+Nickelony.Lsp.Provider.ClientCompletionCommand.Name.init -> void
+Nickelony.Lsp.Provider.ClientCompletionEdit
+Nickelony.Lsp.Provider.ClientCompletionEdit.<Clone>$() -> Nickelony.Lsp.Provider.ClientCompletionEdit!
+Nickelony.Lsp.Provider.ClientCompletionEdit.ClientCompletionEdit() -> void
+Nickelony.Lsp.Provider.ClientCompletionEdit.Equals(Nickelony.Lsp.Provider.ClientCompletionEdit? other) -> bool
+Nickelony.Lsp.Provider.ClientCompletionEdit.IsSnippet.get -> bool
+Nickelony.Lsp.Provider.ClientCompletionEdit.IsSnippet.init -> void
+Nickelony.Lsp.Provider.ClientCompletionEdit.NewText.get -> string!
+Nickelony.Lsp.Provider.ClientCompletionEdit.NewText.init -> void
+Nickelony.Lsp.Provider.ClientCompletionEdit.Range.get -> Nickelony.CodeKit.Text.TextPositionRange
+Nickelony.Lsp.Provider.ClientCompletionEdit.Range.init -> void
+Nickelony.Lsp.Provider.ClientCompletionEdit.ResultingCaretOffset.get -> int?
+Nickelony.Lsp.Provider.ClientCompletionEdit.ResultingCaretOffset.init -> void
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.ClientCompletionEditFactory.get -> System.Func<Nickelony.Lsp.Provider.ClientCompletionCommand!, Nickelony.Lsp.Provider.ClientCompletionEdit?>?
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.ClientCompletionEditFactory.init -> void
+override Nickelony.Lsp.Provider.ClientCompletionCommand.Equals(object? obj) -> bool
+override Nickelony.Lsp.Provider.ClientCompletionCommand.GetHashCode() -> int
+override Nickelony.Lsp.Provider.ClientCompletionCommand.ToString() -> string!
+override Nickelony.Lsp.Provider.ClientCompletionEdit.Equals(object? obj) -> bool
+override Nickelony.Lsp.Provider.ClientCompletionEdit.GetHashCode() -> int
+override Nickelony.Lsp.Provider.ClientCompletionEdit.ToString() -> string!
+static Nickelony.Lsp.Provider.ClientCompletionCommand.operator !=(Nickelony.Lsp.Provider.ClientCompletionCommand? left, Nickelony.Lsp.Provider.ClientCompletionCommand? right) -> bool
+static Nickelony.Lsp.Provider.ClientCompletionCommand.operator ==(Nickelony.Lsp.Provider.ClientCompletionCommand? left, Nickelony.Lsp.Provider.ClientCompletionCommand? right) -> bool
+static Nickelony.Lsp.Provider.ClientCompletionEdit.operator !=(Nickelony.Lsp.Provider.ClientCompletionEdit? left, Nickelony.Lsp.Provider.ClientCompletionEdit? right) -> bool
+static Nickelony.Lsp.Provider.ClientCompletionEdit.operator ==(Nickelony.Lsp.Provider.ClientCompletionEdit? left, Nickelony.Lsp.Provider.ClientCompletionEdit? right) -> bool

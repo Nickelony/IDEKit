@@ -1,4 +1,5 @@
 using System.Reflection;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
 using Nickelony.CodeKit.Text;
@@ -21,6 +22,8 @@ internal static class CompletionItemTestHelpers
 			FilterText = "filtered",
 			SortText = "0001",
 			IsPreselected = true,
+			ResolveBeforeCommit = true,
+			Command = new CodeActionCommand("Apply", "server.apply", ["argument"]),
 			TextEdit = new CompletionTextEdit(new TextRange(2, 4), new TextRange(2, 10), "replacement"),
 			InsertTextFormat = CompletionInsertTextFormat.Snippet,
 			Tags = [CompletionItemTag.Deprecated],

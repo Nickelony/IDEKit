@@ -103,6 +103,14 @@ public sealed record CompletionItemPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public IReadOnlyList<TextEditPayload>? AdditionalTextEdits { get; init; }
 
+	/// <summary>The command the client runs after it inserts the item, or <see langword="null"/> when the server sent none.</summary>
+	/// <remarks>
+	/// A server may attach the command to the resolved item only, so a client reads it after <c>completionItem/resolve</c>.
+	/// </remarks>
+	[JsonPropertyName("command")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public CommandPayload? Command { get; init; }
+
 	/// <summary>Protocol fields this type does not model explicitly.</summary>
 	/// <remarks>
 	/// They round-trip so completion-item resolve can preserve opaque server state such as <c>data</c>.

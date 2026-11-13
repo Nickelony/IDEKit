@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.AvalonEdit.CodeCompletion;
@@ -60,9 +59,6 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	private readonly LatestRequestGate _updates = new();
 
 	private WindowSubscription? _subscription;
-
-	// The resolved item of each adapter whose resolve succeeded.
-	private readonly ConditionalWeakTable<CompletionItemAdapter, CompletionItem> _resolvedItems = [];
 
 	// The element the builder returned last and the Markdown it was built from: the selection change builds it and the debounced pass reuses it.
 	private (string Markdown, UIElement Element)? _builtMarkdown;
@@ -255,19 +251,14 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 			);
 	}
 
-	// A resolved item is kept with its adapter, so each item of a list asks the server once however often it is selected. A failed resolve keeps the
-	// description the item already shows: it is logged like the tooltip's other failures and not kept, so the next selection asks again, and a
-	// cancellation is silent because a newer selection superseded it.
+	// A resolved item is kept with its adapter, which the commit shares, so each item of a list asks the server once however often it is selected. A
+	// failed resolve keeps the description the item already shows: it is logged like the tooltip's other failures and not kept, so the next selection
+	// asks again, and a cancellation is silent because a newer selection superseded it.
 	private async Task<object?> ResolveDocumentationAsync(CompletionItemAdapter adapter, CancellationToken cancellationToken)
 	{
 		try
 		{
-			if (!_resolvedItems.TryGetValue(adapter, out CompletionItem? resolved))
-			{
-				resolved = await adapter.Item.ResolveAsync(cancellationToken).ConfigureAwait(true);
-				_resolvedItems.AddOrUpdate(adapter, resolved);
-			}
-
+			CompletionItem resolved = await adapter.ResolveAsync(cancellationToken).ConfigureAwait(true);
 			return DocumentationOf(resolved) ?? DescriptionOf(adapter);
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)

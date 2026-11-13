@@ -528,11 +528,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.LanguageFeatures.Wpf: CompletionItemAdapterHooks",
-			"scenario: A host that draws item icons, checks staleness or adjusts the insertion passes it (EditorLanguageFeaturesGuide)."
-		),
-
-		(
 			"CodeKit.LanguageFeatures.Wpf: CompletionPopup",
 			"adopter: tomb-gate4 TextCompletionWindowStyle styles the popup that the ConfigureWindow hook hands over, and its tests close it."
 		),
@@ -569,11 +564,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CompletionItemAdapter",
 			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionItemFactory (EditorLanguageFeaturesGuide)."
-		),
-
-		(
-			"CodeKit.LanguageFeatures.Avalonia: CompletionItemAdapterHooks",
-			"scenario: A host that draws item icons, checks staleness or adjusts the insertion passes it (EditorLanguageFeaturesGuide)."
 		),
 
 		(

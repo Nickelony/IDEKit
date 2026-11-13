@@ -37,6 +37,32 @@ public sealed class CompletionInsertionResolverTests
 	}
 
 	[TestMethod]
+	public void Resolve_PlainItemWhoseEditNamesACaret_PlacesTheCaretThere()
+	{
+		var item = new CompletionItem("print")
+		{
+			TextEdit = new CompletionTextEdit(new TextRange(0, 2), newText: "print()") { CaretOffset = 6 },
+		};
+
+		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item);
+
+		Assert.AreEqual("print()", insertion.Text);
+		Assert.AreEqual(6, insertion.CaretOffset);
+	}
+
+	[TestMethod]
+	public void Resolve_SnippetWhoseEditNamesACaret_LeavesTheCaretToTheSnippet()
+	{
+		var item = new CompletionItem("call")
+		{
+			InsertTextFormat = CompletionInsertTextFormat.Snippet,
+			TextEdit = new CompletionTextEdit(new TextRange(0, 2), newText: "call($0)") { CaretOffset = 1 },
+		};
+
+		Assert.AreEqual(5, CompletionInsertionResolver.Resolve(item).CaretOffset);
+	}
+
+	[TestMethod]
 	public void Resolve_SnippetWithAFinalTabstop_ExpandsAndPlacesTheCaretThere()
 	{
 		var item = new CompletionItem("call") { InsertText = "call($0)", InsertTextFormat = CompletionInsertTextFormat.Snippet };

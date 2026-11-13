@@ -161,10 +161,10 @@ them unset; a never-assigned value counts as unset. `Tags` is the union of both:
 | `TextEdit`, `SortText` | adopted only when the current item lacks them |
 | `InsertTextFormat`, `InsertTextMode` | resolved when the resolved item explicitly set one |
 | `Tags` | union of both |
-| `CommitCharacters`, `AdditionalTextEdits` | adopted only when the current item has none |
+| `CommitCharacters`, `AdditionalTextEdits`, `Command` | adopted only when the current item has none |
 | `InsertText` | adopted when the current item has no non-null value and no edit payload (a null assignment is the absent state; assign the label itself to pin the fallback) |
 | `FilterText` | adopted when the current item never set it |
-| `Label`, `Priority`, `IsPreselected`, request stamps | always from the current item |
+| `Label`, `Priority`, `IsPreselected`, `ResolveBeforeCommit`, request stamps | always from the current item |
 
 Both `InsertText` and `FilterText` read as the label when unset. A blank `FilterText` counts as unset, and a
 whitespace-only `InsertText` counts as set.
@@ -181,7 +181,10 @@ A host runs the completion calls in this order:
    returns the item unchanged when no callback is attached. The callback of the language-server provider also
    returns it unchanged, without a request, once the server restarted since it listed the item.
 3. `CompletionItem.WithResolvedContent` merges the resolved item into the current one, by the table above.
-   Skip this step when the callback already returned a merged item, as the language-server providers do.
+   Skip this step when the callback already returned a merged item, as the language-server providers do. Such a
+   provider sets `ResolveBeforeCommit` on its items, and a commit then uses the returned item as it is: a server
+   that sends the additional edits or the command of an item with the resolved item only needs the resolve to precede
+   the commit, and a profile may replace the edit of the listed item with the edit that the command stands for.
 4. The commit path uses `TextEdit?.NewText` when it is non-null, and `InsertText` otherwise (the label when
    `InsertText` is unset). It uses the edit's range while that range still fits the current document, and
    `CompletionCommitPlanner` extends a range that ends before the caret up to the caret, never past the live

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
 using Nickelony.CodeKit.Text.Validation;
 
@@ -37,6 +38,7 @@ public sealed class CompletionItem
 	internal IReadOnlyList<CompletionItemTag> _tags = [];
 	internal IReadOnlyList<string> _commitCharacters = [];
 	internal IReadOnlyList<CompletionTextEdit> _additionalTextEdits = [];
+	internal CodeActionCommand? _command;
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="CompletionItem"/> class that uses the supplied label and the default value
@@ -56,6 +58,7 @@ public sealed class CompletionItem
 	{
 		Label = source.Label;
 		IsPreselected = source.IsPreselected;
+		ResolveBeforeCommit = source.ResolveBeforeCommit;
 
 		_insertText = source._insertText;
 		_documentation = source._documentation;
@@ -74,6 +77,7 @@ public sealed class CompletionItem
 		_tags = source._tags;
 		_commitCharacters = source._commitCharacters;
 		_additionalTextEdits = source._additionalTextEdits;
+		_command = source._command;
 	}
 
 	/// <summary>The display label shown in the completion list.</summary>
@@ -254,6 +258,31 @@ public sealed class CompletionItem
 	{
 		get => _additionalTextEdits;
 		init => _additionalTextEdits = CollectionSnapshots.Capture(value, "additional text edits", nameof(AdditionalTextEdits));
+	}
+
+	/// <summary>
+	/// Whether a host resolves the item before it commits it, because its server sends part of the commit data with the resolved item only.
+	/// </summary>
+	/// <remarks>
+	/// A provider sets it when the item's resolve callback returns the complete item, merged as <see cref="WithResolvedContent"/> merges, so a commit
+	/// uses the returned item as it is. The default adapter of the editor bindings then commits the resolved item: it waits for the resolve
+	/// unless the tooltip resolved the item already, and a failed resolve commits the item as listed. An item without a resolve callback commits
+	/// as listed.
+	/// </remarks>
+	public bool ResolveBeforeCommit { get; init; }
+
+	/// <summary>
+	/// The command that the provider which offered the item runs after the item is committed, or <see langword="null"/> when it has none.
+	/// </summary>
+	/// <remarks>
+	/// A provider that sets a command also implements <see cref="ICodeActionCommandRunner"/> and offers the command
+	/// only when it can run it, so a host passes the command to that runner after the commit has applied the edits. A server can attach the command
+	/// to the resolved item only, so <see cref="WithResolvedContent"/> adopts a resolved command when this item has none.
+	/// </remarks>
+	public CodeActionCommand? Command
+	{
+		get => _command;
+		init => _command = value;
 	}
 
 	/// <summary>The originating document version associated with the item for staleness checks.</summary>

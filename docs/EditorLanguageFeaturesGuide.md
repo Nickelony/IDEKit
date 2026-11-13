@@ -147,6 +147,26 @@ The commit text is the item's text edit when it carries one, which supersedes th
 insertion text, or the label when no insertion text is set. The edit's own range replaces the text while it still fits
 the current document, and the completion window's segment is the fallback for a missing or stale range.
 
+The edit can name the caret: `CompletionTextEdit.CaretOffset` is an offset in the text of the edit, which stays on the
+character it names when the commit rewrites the line terminators of a multi-line text, and a snippet places the caret by
+its own tabstops. The language-server provider sets it for an edit that a server sends as a client command, such as the
+Roslyn [completions that insert more than a word](RoslynGuide.md#completions).
+
+An item with `ResolveBeforeCommit` commits as its resolved item, because its server sends part of the commit data with
+the resolved item only, such as the additional edits of an auto-import or a command:
+
+- The commit uses the item that the tooltip resolved when it did, and otherwise it waits for the resolve. It returns
+  at once and lands when the resolve ends, in the same undo unit as any commit.
+- The commit lands only while the caret still stands in the word that was open, in the document that was open.
+- A failed resolve commits the item as listed, and a late commit that fails leaves the document unchanged.
+- A commit by a typed commit character never waits, because the character reaches the document right after the
+  commit, so it commits the item as listed unless the tooltip resolved it.
+- A host with its own completion data resolves the item with `ResolveAsync` and commits the item it returns.
+
+The command of the committed item reaches the `RunCommandAsync` hook of `CompletionItemAdapterHooks` once the commit
+has applied the edits. A host passes the `ICodeActionCommandRunner` of its provider, which runs a command that the
+server executes. The adapter never awaits the task, and the host owns the failure of the command.
+
 The label is the displayed content, the item's documentation text feeds the tooltip, and its priority feeds the
 editor's ranking. A snippet commit text is expanded with `SnippetExpander.Default` before it is inserted, and the caret lands
 after the final tabstop's text when the snippet carries one.
@@ -170,7 +190,7 @@ label) is the filter key while the label stays the displayed content.
 
 A host that draws item icons, declines a stale commit or rewrites the insertion keeps the default adapter and
 its commit path, additional text edits included, by passing `CompletionItemAdapterHooks` through
-`CompletionPresenterHooks.ItemAdapter`. In this example, `icons`, `documentVersion` and `Rewrite` are host code:
+`CompletionPresenterHooks.ItemAdapter`. In this example, `icons`, `documentVersion`, `Rewrite` and `provider` are host code:
 
 ```csharp
 var hooks = new CompletionPresenterHooks
@@ -179,7 +199,8 @@ var hooks = new CompletionPresenterHooks
     {
         ImageFor = item => icons.For(item.Kind),
         CanCommit = item => item.RequestDocumentVersion == documentVersion,
-        AdjustInsertion = (snapshot, offset, insertion) => Rewrite(snapshot, offset, insertion)
+        AdjustInsertion = (snapshot, offset, insertion) => Rewrite(snapshot, offset, insertion),
+        RunCommandAsync = command => provider.TryRunAsync(command)
     }
 };
 ```
@@ -542,8 +563,8 @@ reaches the tooltip with no host code:
 
 - The resolve runs once the debounce settles, so it covers the selected item only, and it calls the item's own
   resolve callback. An item without a callback, and an item of a host's own completion data, resolve nothing.
-- Each item resolves at most once per list: reselecting it shows the kept result and sends no second request. A
-  failed or canceled resolve is not kept, so the next selection asks again.
+- Each item resolves at most once per list, and its commit shares the result: reselecting it shows the kept result and
+  sends no second request. A failed or canceled resolve is not kept, so the next selection asks again.
 - The resolved item's Documentation replaces what the tooltip shows, by its kind. A resolved item without
   documentation leaves the shown description in place.
 - A failed resolve leaves the shown description in place and is logged as the tooltip's other failures are; a resolve

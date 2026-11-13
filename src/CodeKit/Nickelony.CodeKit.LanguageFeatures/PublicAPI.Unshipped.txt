@@ -1353,3 +1353,9 @@ virtual Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation.Equals(Nick
 virtual Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceChange.EqualityContract.get -> System.Type!
 virtual Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceChange.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceChange? other) -> bool
 virtual Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceChange.PrintMembers(System.Text.StringBuilder! builder) -> bool
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Command.get -> Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand?
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Command.init -> void
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.CaretOffset.get -> int?
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.CaretOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.ResolveBeforeCommit.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.ResolveBeforeCommit.init -> void

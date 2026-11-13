@@ -50,8 +50,8 @@ framework and owns these parts:
   `DocumentSchemes` at `file` unless its server handles a document that is no file.
 - The hooks cover the configuration-file rule, the settings document, the initialization options and,
   optionally, the notifications sent on each session start (`SessionStartNotificationsFactory`), the
-  responsiveness probe (`ResponsivenessProbe`) and the actions a server leaves to the client to interpret
-  (`ClientCodeActionsFactory`).
+  responsiveness probe (`ResponsivenessProbe`), the actions a server leaves to the client to interpret
+  (`ClientCodeActionsFactory`) and the completion edits it leaves to the client (`ClientCompletionEditFactory`).
   Each hook has a default, so the profile sets only the ones its language has, and
   `LanguageServerProfileHooks.Default` fits a language that has none of them.
 - The profile sets the startup-failure messages only when its wording differs from the defaults, which the
@@ -235,6 +235,9 @@ apply only to a client that the provider creates.
     does not execute, as a `ClientCodeCommand`, and returns the `ClientCodeAction` entries to offer in its place: a
     submenu through `Children`, or an action that resolves through a request of its own (`ResolveMethod` and
     `ResolveParameters`). Without it, the provider omits such an action.
+  - `Hooks.ClientCompletionEditFactory`, when set, receives the command of a completion item whose command the server
+    does not execute, as a `ClientCompletionCommand`, and returns the `ClientCompletionEdit` that the item commits in
+    place of its own edit. Without it, the provider drops such a command.
 - A host that needs the `InitializeRequestTimeout`/`ShutdownRequestTimeout`/`DisposeWaitTimeout` budgets builds the
   client itself.
 - The `logger` goes to the client, so its connection and server-message diagnostics reach the host's logger.

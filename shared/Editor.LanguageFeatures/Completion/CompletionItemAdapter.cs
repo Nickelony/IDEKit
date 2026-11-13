@@ -1,7 +1,9 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 #if AVALONIAEDIT
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -10,11 +12,13 @@ using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Avalonia.Input;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using ImageSource = Avalonia.Media.IImage;
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -64,6 +68,10 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	private readonly CompletionItemAdapterHooks? _hooks;
 
 	private object? _content;
+
+	// The one resolve of the item that the tooltip and the commit share, and the item it produced once it succeeded.
+	private Task<CompletionItem>? _resolution;
+	private CompletionItem? _resolved;
 
 	/// <param name="item">The completion item to present.</param>
 	/// <param name="hooks">The host hooks of the icon, the commit gate and the insertion, or <see langword="null"/> when the host needs none.</param>
@@ -179,9 +187,20 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// The text area has no document, or <see cref="CompletionItemAdapterHooks.AdjustInsertion"/> returned an insertion without text.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// A <see cref="CompletionItemAdapterHooks.CanCommit"/> answer of <see langword="false"/> leaves the document unchanged.
 	/// The <see cref="CompletionItemAdapterHooks.AdjustInsertion"/> hook runs after the insertion is resolved and indented, and before the commit
 	/// is planned.
+	/// </para>
+	/// <para>
+	/// An item with <see cref="CompletionItem.ResolveBeforeCommit"/> commits as its resolved item, which the tooltip
+	/// may have resolved already. A commit that has to wait for the resolve returns at once and lands when the resolve ends, unless the caret left
+	/// the word meanwhile, and a failed resolve commits the item as listed. A commit by a typed character never waits, because the character reaches
+	/// the document right after the commit.
+	/// </para>
+	/// <para>
+	/// The <see cref="CompletionItemAdapterHooks.RunCommandAsync"/> hook receives the command of the committed item once its edits are applied.
+	/// </para>
 	/// </remarks>
 	public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)
 	{
@@ -191,20 +210,123 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		if (_hooks?.CanCommit?.Invoke(Item) == false)
 			return;
 
+		bool isTyped = insertionRequestEventArgs is TextInputEventArgs;
+
+		if (_resolved is null && !isTyped && Item is { ResolveBeforeCommit: true, CanResolve: true })
+		{
+			Task<CompletionItem> resolution = StartResolutionAsync();
+
+			if (!resolution.IsCompletedSuccessfully)
+			{
+				_ = TaskFaultObserver.ObserveAsync(CommitAfterResolveAsync(textArea, completionSegment, resolution), static _ => { });
+				return;
+			}
+		}
+
+		Commit(textArea, completionSegment, item: _resolved ?? Item, isTyped);
+	}
+
+	/// <summary>Resolves the item, once for the tooltip and the commit together.</summary>
+	/// <param name="cancellationToken">A token that ends the wait of this caller; the resolve itself runs to its end.</param>
+	/// <returns>The item that the resolve callback of <see cref="Item"/> supplied.</returns>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
+	/// <remarks>
+	/// A failed resolve is not kept, so the next call asks again.
+	/// </remarks>
+	internal async Task<CompletionItem> ResolveAsync(CancellationToken cancellationToken)
+	{
+		if (_resolved is { } resolved)
+			return resolved;
+
+		return await StartResolutionAsync().WaitAsync(cancellationToken).ConfigureAwait(true);
+	}
+
+	private Task<CompletionItem> StartResolutionAsync()
+	{
+		if (_resolution is { IsFaulted: false, IsCanceled: false } running)
+			return running;
+
+		_resolution = ResolveItemAsync();
+
+		return _resolution;
+	}
+
+	private async Task<CompletionItem> ResolveItemAsync()
+	{
+		CompletionItem resolved = await Item.ResolveAsync(CancellationToken.None).ConfigureAwait(true);
+
+		_resolved = resolved;
+
+		return resolved;
+	}
+
+	private async Task CommitAfterResolveAsync(TextArea textArea, ISegment completionSegment, Task<CompletionItem> resolution)
+	{
+		TextDocument? document = textArea.Document;
+		CompletionItem item = Item;
+
+		try
+		{
+			item = await resolution.ConfigureAwait(true);
+		}
+		catch
+		{
+			// The item commits as listed, without what resolving would have added; the resolve reports its own failure.
+		}
+
+		// The commit runs on the thread of the text area whatever thread ended the resolve, and it lands on the word that was open, in the document
+		// it was open in, and only while the caret still stands in that word. A late commit that fails leaves the document unchanged.
+		await UiDispatcher
+			.From(textArea.Dispatcher)
+			.InvokeAsync(() =>
+			{
+				int caret = textArea.Caret.Offset;
+
+				if (
+					ReferenceEquals(textArea.Document, document)
+					&& caret >= completionSegment.Offset
+					&& caret <= completionSegment.EndOffset
+					&& _hooks?.CanCommit?.Invoke(Item) != false
+				)
+				{
+					Commit(textArea, completionSegment, item, isTyped: false);
+				}
+			})
+			.ConfigureAwait(true);
+	}
+
+	private void Commit(TextArea textArea, ISegment completionSegment, CompletionItem item, bool isTyped)
+	{
 		CompletionCommitEditApplier.Apply(
 			new CompletionCommitRequest(
 				textArea,
 				completionSegment,
-				Insertion: CompletionInsertionResolver.Resolve(Item, _hooks?.ExpandSnippet is { } expand ? new HookSnippetExpander(expand) : null),
-				AdditionalTextEdits: Item.AdditionalTextEdits,
-				PrimaryEdit: Item.TextEdit,
-				InsertTextMode: Item.InsertTextMode ?? CompletionInsertTextMode.AdjustIndentation,
+				Insertion: CompletionInsertionResolver.Resolve(item, _hooks?.ExpandSnippet is { } expand ? new HookSnippetExpander(expand) : null),
+				AdditionalTextEdits: item.AdditionalTextEdits,
+				PrimaryEdit: item.TextEdit,
+				InsertTextMode: item.InsertTextMode ?? CompletionInsertTextMode.AdjustIndentation,
 				AdjustInsertion: _hooks?.AdjustInsertion,
 				// A typed commit character reaches the document after the commit, so a snippet commit by text input leaves the caret at the final
 				// tabstop, as a plain insertion does, where selecting the first tabstop would let the character overwrite it.
-				AllowTabstopNavigation: insertionRequestEventArgs is not TextInputEventArgs
+				AllowTabstopNavigation: !isTyped
 			)
 		);
+
+		if (item.Command is { } command && _hooks?.RunCommandAsync is { } runCommandAsync)
+			RunCommand(runCommandAsync, command);
+	}
+
+	// The host's command owns its failures: the observer only keeps a fault of the returned task from surfacing as an unobserved exception.
+	private static void RunCommand(Func<CodeActionCommand, Task> runCommandAsync, CodeActionCommand command)
+	{
+		try
+		{
+			_ = TaskFaultObserver.ObserveAsync(runCommandAsync(command), static _ => { });
+		}
+		catch
+		{
+			// The hook failed before it returned a task, so nothing is left to run.
+		}
 	}
 
 	private static bool ContainsDeprecatedTag(IReadOnlyList<CompletionItemTag> tags)

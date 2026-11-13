@@ -40,6 +40,15 @@ public readonly record struct CompletionTextEdit
 	/// </summary>
 	public string? NewText { get; init; }
 
+	/// <summary>
+	/// The offset inside <see cref="NewText"/> where the caret lands after the commit, or <see langword="null"/> to leave it after the text.
+	/// </summary>
+	/// <remarks>
+	/// A snippet places the caret itself, so the commit ignores the offset when the item's format is a snippet. An offset beyond the text lands
+	/// the caret at its end, and a multi-line text keeps the offset on the character it named when the commit rewrites the line terminators.
+	/// </remarks>
+	public int? CaretOffset { get; init; }
+
 	/// <summary>The effective replacement range, falling back to <see cref="InsertRange"/>.</summary>
 	public TextRange ReplacementRange => ReplaceRange ?? InsertRange;
 

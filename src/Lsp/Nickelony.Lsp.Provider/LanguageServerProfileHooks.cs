@@ -102,6 +102,22 @@ public sealed class LanguageServerProfileHooks
 	public Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?>? ClientCodeActionsFactory { get; init; }
 
 	/// <summary>
+	/// Builds the edit that the provider commits in place of a completion item's own edit, from the item's command that the server does not execute,
+	/// because the client is to interpret it; <see langword="null"/> commits such an item by its own edit and runs no command for it.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// It runs on a connection thread for each such command of an item, in the list answer and in the resolved item.
+	/// It returns <see langword="null"/> for a command it does not know, and a throw is logged and counts as <see langword="null"/>.
+	/// </para>
+	/// <para>
+	/// A server can attach the command to the resolved item only, so an item takes the edit when the host resolves it. The commit of a host
+	/// that resolves no item inserts the edit of the listed item.
+	/// </para>
+	/// </remarks>
+	public Func<ClientCompletionCommand, ClientCompletionEdit?>? ClientCompletionEditFactory { get; init; }
+
+	/// <summary>
 	/// The request that tells a slow server from a hung one when the provider marks a connection unresponsive;
 	/// <see langword="null"/> ends such a session at once.
 	/// </summary>

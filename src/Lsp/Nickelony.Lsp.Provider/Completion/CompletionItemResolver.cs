@@ -7,12 +7,24 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Completes a listed completion item through the language server's <c>completionItem/resolve</c> request.</summary>
 /// <param name="context">The client, the tracked documents and the logger the resolve request needs.</param>
 /// <param name="requestRunner">The runner that sends the resolve request.</param>
+/// <param name="clientEditFactory">
+/// Turns the command of an item that only the client can run into an edit, or is <see langword="null"/> for none.
+/// </param>
 /// <remarks>
 /// The data of an item means something only to the server that listed it, on the connection that listed it, so an item resolves on that connection
-/// and no other. A failure other than the cancellation of the caller returns the unresolved item.
+/// and no other. A failure other than the cancellation of the caller returns the unresolved item. A server can send the command of an item
+/// with the resolved item only, and a client edit that the profile builds from it takes the place of the edit the item was listed with.
 /// </remarks>
-internal sealed class CompletionItemResolver(ProviderContext context, RequestRunner requestRunner)
+internal sealed class CompletionItemResolver(
+	ProviderContext context,
+	RequestRunner requestRunner,
+	Func<ClientCompletionCommand, ClientCompletionEdit?>? clientEditFactory = null
+)
 {
+	/// <summary>Creates the reader of the commands that the items of an answer carry.</summary>
+	/// <returns>A reader that asks the negotiated capabilities of the client when it reads, so it follows a restart.</returns>
+	internal CompletionCommandReader CreateCommandReader() => new(context, clientEditFactory);
+
 	/// <summary>Creates the factory that gives each item of one completion answer its resolve callback.</summary>
 	/// <param name="documentUri">The document the completion request was made for.</param>
 	/// <param name="content">The text the request captured, which the offsets of a resolved edit address.</param>
@@ -80,11 +92,16 @@ internal sealed class CompletionItemResolver(ProviderContext context, RequestRun
 						{
 							TextEdit = null,
 							AdditionalTextEdits = null,
+							Command = null,
 						};
 
-					return CompletionResponseParser.ParseItem(payloadToParse, priorityRank, lineMap) is { } parsedItem
-						? unresolvedItem.WithResolvedContent(parsedItem)
-						: null;
+					CompletionCommandResult command = CreateCommandReader().Read(payloadToParse, lineMap);
+
+					if (CompletionResponseParser.ParseItem(itemPayload: payloadToParse, priorityRank, lineMap, command: command) is not { } parsedItem)
+						return null;
+
+					// The client edit stands for the whole change, so it replaces the edit the item was listed with, which covers only the word.
+					return (command.Edit is null ? unresolvedItem : unresolvedItem.WithoutTextEdit()).WithResolvedContent(parsedItem);
 				},
 
 				logFailure: exception =>
