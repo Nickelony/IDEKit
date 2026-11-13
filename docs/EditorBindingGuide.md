@@ -117,7 +117,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Line comments** (`Editor.Comments`): `LineCommentPlanner`, `BlockCommentPlanner` and `CommentContinuationPlanner`.
 - **Brackets** (`Editor.Brackets`): `BracketOperations`.
 - **Line commands** (`Editor.LineEditing`): `LineEditPlanner`.
-- **Navigation identity** (`Editor.Navigation`): `NavigationLocation`.
+- **Navigation identity and history** (`Editor.Navigation`): `NavigationLocation` and `NavigationHistory`.
 - **Line-status contracts** (`Editor.LineStatus`): `ILineStatusSource`.
 - **Change notifications** (`Editor.Notifications`): `IChangeNotificationSource`.
 - **Formatting** (`Editor.Formatting`): `IDocumentFormatter`.
@@ -212,6 +212,7 @@ binding is free to arrange them differently.
 | Bracket pair colors | `BracketPairColorizer` (base) | `BracketOperations` (`Editor.Brackets`), `CommentSyntax` (`Editor.Scanning`) |
 | Provider-backed formatting | `FormattingService` (language features) | `IFormattingProvider` (`LanguageFeatures.Formatting`), `TextEditKernel` (`CodeKit.Text.Editing`) |
 | Navigation helpers | `TextAreaExtensions` (base) | `NavigationLocation` (`Editor.Navigation`) |
+| Navigation history reporting | `NavigationHistoryObserver` (base) | `NavigationHistory` (`Editor.Navigation`) |
 | Definition-navigation glue | `TextAreaNavigationExtensions` (language features) | `DefinitionResolver` (`Controllers.Navigation`), `HoverDefinitionResolver` (`Controllers.Hover`) |
 | Line-status margins and markers | `LineStatusMarginBase` (base) | `Editor.LineStatus`/`Editor.Bookmarks` contracts |
 | Bookmark persistence | `BookmarkTracker.SaveTo` and `RestoreFrom` (base) | `Editor.Bookmarks` store contracts |
