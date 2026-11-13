@@ -2,6 +2,32 @@
 Nickelony.CodeKit.Documents.Views.ApplyRequestedEventArgs
 Nickelony.CodeKit.Documents.Views.ApplyRequestedEventArgs.ApplyRequestedEventArgs(Nickelony.CodeKit.Documents.DocumentReplaceRequest! request) -> void
 Nickelony.CodeKit.Documents.Views.ApplyRequestedEventArgs.Request.get -> Nickelony.CodeKit.Documents.DocumentReplaceRequest!
+Nickelony.CodeKit.Documents.Views.Autosave.AutosavedEventArgs
+Nickelony.CodeKit.Documents.Views.Autosave.AutosavedEventArgs.AutosavedEventArgs(Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult! result) -> void
+Nickelony.CodeKit.Documents.Views.Autosave.AutosavedEventArgs.Result.get -> Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult!
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions!
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.DocumentAutosaveOptions() -> void
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.Equals(Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions? other) -> bool
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.IdleDelay.get -> System.TimeSpan?
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.IdleDelay.init -> void
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.SavesOnFocusLoss.get -> bool
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.SavesOnFocusLoss.init -> void
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult!
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Saved, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>! NotSaved) -> void
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.DocumentAutosaveResult(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Saved, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>! NotSaved) -> void
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.Equals(Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult? other) -> bool
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.NotSaved.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>!
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.NotSaved.init -> void
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.Saved.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.Saved.init -> void
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaver
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaver.Autosaved -> System.EventHandler<Nickelony.CodeKit.Documents.Views.Autosave.AutosavedEventArgs!>?
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaver.Dispose() -> void
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaver.DocumentAutosaver(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions? options = null) -> void
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaver.HandleFocusLost() -> void
+Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaver.SaveAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult!>!
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind.Closed = 3 -> Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind.ContentChanged = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind
@@ -289,6 +315,44 @@ Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.Failure.get -> Nicke
 Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.Failure.init -> void
 Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome
 Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.Outcome.init -> void
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome.AlreadySaved = 4 -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome.Canceled = 7 -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome.DocumentHasChanges = 3 -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome.FileChanged = 2 -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome.OpenFailed = 5 -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome.ReplaceFailed = 6 -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome.Restored = 1 -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult!
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.Deconstruct(out Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome Outcome, out Nickelony.CodeKit.Documents.DocumentSnapshot? Snapshot, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.DocumentDraftRestoreResult(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome Outcome, Nickelony.CodeKit.Documents.DocumentSnapshot? Snapshot, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.Equals(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult? other) -> bool
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.Failure.init -> void
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreOutcome
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.Outcome.init -> void
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.Snapshot.init -> void
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestorer
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestorer.DocumentDraftRestorer(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.Documents.DocumentOpenOptions? openOptions = null) -> void
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestorer.RestoreAsync(Nickelony.CodeKit.Documents.Drafts.DocumentDraft! draft, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult!>!
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizer
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizer.Dispose() -> void
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizer.DocumentDraftSynchronizer(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.Documents.Drafts.DocumentDraftStore! drafts, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? options = null) -> void
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizer.DraftFailed -> System.EventHandler<Nickelony.CodeKit.Documents.Views.Drafts.DraftFailedEventArgs!>?
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizer.FlushAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions!
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.DocumentDraftSynchronizerOptions() -> void
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.Equals(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? other) -> bool
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.WriteDelay.get -> System.TimeSpan
+Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.WriteDelay.init -> void
+Nickelony.CodeKit.Documents.Views.Drafts.DraftFailedEventArgs
+Nickelony.CodeKit.Documents.Views.Drafts.DraftFailedEventArgs.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Documents.Views.Drafts.DraftFailedEventArgs.DraftFailedEventArgs(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure! failure) -> void
+Nickelony.CodeKit.Documents.Views.Drafts.DraftFailedEventArgs.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure!
 Nickelony.CodeKit.Documents.Views.IDocumentDeleteLeaseView
 Nickelony.CodeKit.Documents.Views.IDocumentDeleteLeaseView.EnterDeleteLeaseAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!>
 Nickelony.CodeKit.Documents.Views.IDocumentDeleteLeaseView.ReleaseDeleteLeaseAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!>
@@ -318,6 +382,12 @@ const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ViewId
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ViewPublishFailed = "ViewPublishFailed" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ViewRefreshFailed = "ViewRefreshFailed" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ViewStateProbeFailed = "ViewStateProbeFailed" -> string!
+override Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.ToString() -> string!
 override Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult.ToString() -> string!
@@ -358,6 +428,17 @@ override Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult.ToString() -> 
 override Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.ToString() -> string!
+static Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.Default.get -> Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions!
+static Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.operator !=(Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions? left, Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.operator ==(Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions? left, Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.operator !=(Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult? left, Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult.operator ==(Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult? left, Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveResult? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorDirectoryResult<TStoreResult>.Blocked(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! sourceSnapshots, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult! viewSynchronization) -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorDirectoryResult<TStoreResult!>!
 static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorDirectoryResult<TStoreResult>.FromStore(TStoreResult! storeResult, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult! viewSynchronization) -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorDirectoryResult<TStoreResult!>!
 static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorDocumentResult<TStoreResult>.Blocked(Nickelony.CodeKit.Documents.DocumentSnapshot? snapshot, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult! viewSynchronization) -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorDocumentResult<TStoreResult!>!
@@ -395,6 +476,11 @@ static Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult.operator !=(Nick
 static Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult.operator ==(Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult? left, Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult? right) -> bool
 static Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.operator !=(Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult? left, Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult? right) -> bool
 static Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.operator ==(Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult? left, Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.operator !=(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult? left, Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.operator ==(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult? left, Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.Default.get -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions!
+static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.operator !=(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? left, Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.operator ==(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? left, Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? right) -> bool
 virtual Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorResult<TStoreResult>.StoreResult.get -> TStoreResult?
 virtual Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.Dispose(bool disposing) -> void
 abstract Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.IsReadOnly.get -> bool

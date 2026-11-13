@@ -27,6 +27,7 @@ public sealed class VocabularyGuardTests
 				"Content",
 				"Details",
 				"Diagnostic",
+				"Draft",
 				"Edit",
 				"Folder",
 				"Highlight",

@@ -11,7 +11,18 @@ namespace Nickelony.Samples;
 /// <param name="HoverDelay">How long the pointer rests over a name before its hover shows.</param>
 /// <param name="TrimTrailingWhitespace">Whether saving removes the trailing whitespace of every line.</param>
 /// <param name="RunCommand">The command line the Run button starts.</param>
-internal sealed record SampleSettings(string Theme, double FontSize, int TabSize, TimeSpan HoverDelay, bool TrimTrailingWhitespace, string RunCommand)
+/// <param name="AutosaveOnFocusLoss">Whether the files with unsaved changes are saved when the window loses the focus.</param>
+/// <param name="AutosaveSeconds">How many seconds without a change save the files with unsaved changes, or 0 for no idle save.</param>
+internal sealed record SampleSettings(
+	string Theme,
+	double FontSize,
+	int TabSize,
+	TimeSpan HoverDelay,
+	bool TrimTrailingWhitespace,
+	string RunCommand,
+	bool AutosaveOnFocusLoss,
+	int AutosaveSeconds
+)
 {
 	internal static SampleSettings Default { get; } =
 		new(
@@ -20,7 +31,9 @@ internal sealed record SampleSettings(string Theme, double FontSize, int TabSize
 			TabSize: 4,
 			HoverDelay: TimeSpan.FromMilliseconds(400),
 			TrimTrailingWhitespace: true,
-			RunCommand: "dotnet --info"
+			RunCommand: "dotnet --info",
+			AutosaveOnFocusLoss: false,
+			AutosaveSeconds: 0
 		);
 
 	/// <summary>
@@ -62,7 +75,18 @@ internal sealed record SampleSettings(string Theme, double FontSize, int TabSize
 					? trim.GetBoolean()
 					: Default.TrimTrailingWhitespace,
 
-				RunCommand: ReadString(root, "runCommand") ?? Default.RunCommand
+				RunCommand: ReadString(root, "runCommand") ?? Default.RunCommand,
+
+				AutosaveOnFocusLoss: root.TryGetProperty("autosaveOnFocusLoss", out JsonElement onFocusLoss)
+				&& onFocusLoss.ValueKind is JsonValueKind.True or JsonValueKind.False
+					? onFocusLoss.GetBoolean()
+					: Default.AutosaveOnFocusLoss,
+
+				AutosaveSeconds: root.TryGetProperty("autosaveSeconds", out JsonElement seconds)
+				&& seconds.TryGetInt32(out int idle)
+				&& idle is >= 0 and <= 3600
+					? idle
+					: Default.AutosaveSeconds
 			);
 		}
 		catch (JsonException)

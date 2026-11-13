@@ -866,6 +866,23 @@ the store uses so the comparison cannot drift), preserving first-occurrence orde
 
 A producer that applies changes without format knowledge leaves both format values null.
 
+## Drafts
+
+`DocumentDraftStore` keeps the unsaved text of documents in a folder the host names, one file per document, so a crash
+loses no typing. The host places the folder in the data of the user, apart for each workspace, because the store lists
+every draft in the folder. The store creates the folder when it writes the first draft.
+
+- **A write is atomic.** The draft is staged beside its name and published by a replace, through
+  `Nickelony.Toolkit.AtomicFiles`, so a crash leaves the previous draft or the complete new one.
+- **A draft names the file it was typed over.** `DocumentDraft.BaseStamp` is the stamp of the file at the time, so a
+  restore can tell that the file changed since. An untitled document keeps its untitled URI and the missing stamp.
+- **A file that does not parse stays.** `ReadAllAsync` lists the drafts oldest first and the paths it could not read,
+  and deletes none of them.
+
+`DocumentDraftSynchronizer`, `DocumentDraftRestorer` and `DocumentAutosaver` of
+`Nickelony.CodeKit.Documents.Views` keep the drafts current, offer them back and save the files, and the
+[document views guide](DocumentViewsGuide.md#autosave-and-drafts) describes them.
+
 ## Optional architecture
 
 No editor binding package references the document store, so an editor-only host does not take this package.

@@ -469,6 +469,53 @@ Nickelony.CodeKit.Documents.DocumentStoreOptions.DocumentStoreOptions() -> void
 Nickelony.CodeKit.Documents.DocumentStoreOptions.Equals(Nickelony.CodeKit.Documents.DocumentStoreOptions? other) -> bool
 Nickelony.CodeKit.Documents.DocumentStoreOptions.OpenDefaults.get -> Nickelony.CodeKit.Documents.DocumentOpenOptions!
 Nickelony.CodeKit.Documents.DocumentStoreOptions.OpenDefaults.init -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.<Clone>$() -> Nickelony.CodeKit.Documents.Drafts.DocumentDraft!
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.BaseStamp.get -> Nickelony.CodeKit.Documents.FileSystem.FileStamp
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.BaseStamp.init -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.Content.get -> string!
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.Content.init -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out string! DisplayName, out string! Content, out Nickelony.CodeKit.Documents.FileSystem.TextFileFormat FileFormat, out Nickelony.CodeKit.Documents.FileSystem.FileStamp BaseStamp, out System.DateTimeOffset SavedAt) -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.DisplayName.get -> string!
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.DisplayName.init -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.DocumentDraft(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, string! DisplayName, string! Content, Nickelony.CodeKit.Documents.FileSystem.TextFileFormat FileFormat, Nickelony.CodeKit.Documents.FileSystem.FileStamp BaseStamp, System.DateTimeOffset SavedAt) -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.DocumentUri.init -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.Equals(Nickelony.CodeKit.Documents.Drafts.DocumentDraft? other) -> bool
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.FileFormat.get -> Nickelony.CodeKit.Documents.FileSystem.TextFileFormat
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.FileFormat.init -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.IsUntitled.get -> bool
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.SavedAt.get -> System.DateTimeOffset
+Nickelony.CodeKit.Documents.Drafts.DocumentDraft.SavedAt.init -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome.Canceled = 3 -> Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome.Deleted = 2 -> Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome.Failed = 4 -> Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome.Written = 1 -> Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.<Clone>$() -> Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult!
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Drafts.DocumentDraft!>! Drafts, out System.Collections.Generic.IReadOnlyList<string!>! UnreadableFilePaths) -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.DocumentDraftReadResult(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Drafts.DocumentDraft!>! Drafts, System.Collections.Generic.IReadOnlyList<string!>! UnreadableFilePaths) -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.Drafts.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Drafts.DocumentDraft!>!
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.Drafts.init -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.Equals(Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult? other) -> bool
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.UnreadableFilePaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.UnreadableFilePaths.init -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.<Clone>$() -> Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult!
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.Deconstruct(out Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome Outcome, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.DocumentDraftResult(Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome Outcome, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.Equals(Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult? other) -> bool
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.Failure.init -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.Outcome.get -> Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.Outcome.init -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftStore
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftStore.DeleteAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult!>!
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftStore.DocumentDraftStore(string! folderPath) -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftStore.ReadAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult!>!
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftStore.WriteAsync(Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult!>!
 Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure
 Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.<Clone>$() -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure!
 Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.Code.get -> string!
@@ -822,6 +869,15 @@ override Nickelony.CodeKit.Documents.DocumentSnapshot.ToString() -> string!
 override Nickelony.CodeKit.Documents.DocumentStoreOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.DocumentStoreOptions.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.DocumentStoreOptions.ToString() -> string!
+override Nickelony.CodeKit.Documents.Drafts.DocumentDraft.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Drafts.DocumentDraft.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Drafts.DocumentDraft.ToString() -> string!
+override Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.ToString() -> string!
+override Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.ToString() -> string!
 override Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.ToString() -> string!
@@ -907,6 +963,12 @@ static Nickelony.CodeKit.Documents.DocumentSnapshot.operator ==(Nickelony.CodeKi
 static Nickelony.CodeKit.Documents.DocumentStoreOptions.Default.get -> Nickelony.CodeKit.Documents.DocumentStoreOptions!
 static Nickelony.CodeKit.Documents.DocumentStoreOptions.operator !=(Nickelony.CodeKit.Documents.DocumentStoreOptions? left, Nickelony.CodeKit.Documents.DocumentStoreOptions? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentStoreOptions.operator ==(Nickelony.CodeKit.Documents.DocumentStoreOptions? left, Nickelony.CodeKit.Documents.DocumentStoreOptions? right) -> bool
+static Nickelony.CodeKit.Documents.Drafts.DocumentDraft.operator !=(Nickelony.CodeKit.Documents.Drafts.DocumentDraft? left, Nickelony.CodeKit.Documents.Drafts.DocumentDraft? right) -> bool
+static Nickelony.CodeKit.Documents.Drafts.DocumentDraft.operator ==(Nickelony.CodeKit.Documents.Drafts.DocumentDraft? left, Nickelony.CodeKit.Documents.Drafts.DocumentDraft? right) -> bool
+static Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.operator !=(Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult? left, Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult? right) -> bool
+static Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.operator ==(Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult? left, Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult? right) -> bool
+static Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.operator !=(Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult? left, Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult? right) -> bool
+static Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult.operator ==(Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult? left, Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult? right) -> bool
 static Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.operator !=(Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? left, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? right) -> bool
 static Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.operator ==(Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? left, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? right) -> bool
 static Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult.operator !=(Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult? left, Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult? right) -> bool

@@ -133,6 +133,8 @@ internal sealed class SampleWindow : Window
 
 		Subscribe();
 
+		Deactivated += (_, _) => Workbench.Autosave.HandleFocusLost();
+
 		// The workbench may hold a notice from its start, which no event carried to this window.
 		if (Workbench.StatusBar.Message.Length > 0)
 			ShowStatus(Workbench.StatusBar.Message);
@@ -212,6 +214,8 @@ internal sealed class SampleWindow : Window
 
 		try
 		{
+			await Workbench.Autosave.SaveBeforeCloseAsync();
+
 			closes = await Workbench.Persister.ConfirmCloseAsync();
 
 			if (closes)

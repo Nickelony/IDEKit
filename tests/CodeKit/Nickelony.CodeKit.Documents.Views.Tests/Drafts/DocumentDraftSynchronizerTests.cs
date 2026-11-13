@@ -1,0 +1,221 @@
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Drafts;
+using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.Drafts;
+
+namespace Nickelony.CodeKit.Documents.Views.Tests;
+
+[TestClass]
+public sealed class DocumentDraftSynchronizerTests
+{
+	public required TestContext TestContext { get; set; }
+
+	[TestMethod]
+	public async Task AChange_ArmsOneTimerPerQuietPeriod_AndWritesTheDraftWhenItFires()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+		var clock = new FakeUiDispatcher();
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
+
+		await TypeAsync(host, opened, "first");
+		await TypeAsync(host, Current(host), "second");
+
+		Assert.AreEqual(1, clock.PendingCount);
+		Assert.AreEqual(TimeSpan.FromSeconds(1), clock.RequestedDelays[^1]);
+		Assert.IsEmpty((await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		DocumentDraft draft = (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single();
+
+		Assert.AreEqual("second", draft.Content);
+		Assert.AreEqual(opened.DocumentUri, draft.DocumentUri);
+		Assert.AreEqual(opened.OnDiskStamp, draft.BaseStamp);
+		Assert.AreEqual(0, clock.PendingCount);
+	}
+
+	[TestMethod]
+	public async Task ATimerThatFires_WritesTheDraftWithoutAFlush()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+		var clock = new FakeUiDispatcher();
+
+		using var synchronizer = new DocumentDraftSynchronizer(coordinator: host.Coordinator, drafts, dispatcher: clock, options: new DocumentDraftSynchronizerOptions { WriteDelay = TimeSpan.FromMilliseconds(50) });
+
+		await TypeAsync(host, await host.OpenViewAsync(), "typed");
+
+		clock.RunPending();
+
+		await TestPolling.UntilAsync(() => Directory.EnumerateFiles(temp.Path, "*.draft.json").Any(), TestPolling.DefaultTimeout);
+
+		Assert.AreEqual("typed", (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single().Content);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(50), clock.RequestedDelays[^1]);
+	}
+
+	[TestMethod]
+	public async Task ASave_DeletesTheDraft()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
+
+		DocumentSnapshot typed = await TypeAsync(host, await host.OpenViewAsync(), "typed");
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+
+		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await host.Coordinator.CommitAsync(
+			new DocumentCommitRequest(typed.Identity, typed.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.StoreResult?.Outcome);
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		Assert.IsEmpty((await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+	}
+
+	[TestMethod]
+	public async Task ADocumentThatOpensClean_LeavesTheDraftOfAnEarlierRunForTheHost()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+
+		// The earlier run typed into the file and ended without a save.
+		DocumentSnapshot earlier = (await host.Coordinator.OpenAsync(host.DocumentPath, cancellationToken: TestContext.CancellationToken)).Snapshot!;
+		DocumentSnapshot typed = await TypeAsync(host, earlier, "typed in the earlier run");
+
+		await drafts.WriteAsync(typed, TestContext.CancellationToken);
+		await host.Coordinator.DiscardAsync(new DocumentDiscardRequest(typed.Identity), TestContext.CancellationToken);
+
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
+
+		await host.OpenViewAsync();
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("typed in the earlier run", (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single().Content);
+	}
+
+	[TestMethod]
+	public async Task Flush_WritesTheTextThatAViewHoldsBack()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
+
+		var view = new FakePublishingView("editor");
+
+		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, options: null, view, cancellationToken: TestContext.CancellationToken);
+
+		// The view has not published, so the store still holds the text of the file and no change was announced.
+		view.Type("typed, not yet published");
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("typed, not yet published", (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single().Content);
+	}
+
+	[TestMethod]
+	public async Task AnUntitledDocument_KeepsADraftUnderItsUntitledUri()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
+
+		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync(
+			initialText: "scratch",
+			options: null,
+			view: host.View,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		await TypeAsync(host, created.Snapshot!, "scratch notes");
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		DocumentDraft draft = (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single();
+
+		Assert.IsTrue(draft.IsUntitled);
+		Assert.AreEqual("scratch notes", draft.Content);
+	}
+
+	[TestMethod]
+	public async Task Dispose_StopsRecording_AndDeletesNothing()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+		var clock = new FakeUiDispatcher();
+		var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
+
+		DocumentSnapshot typed = await TypeAsync(host, await host.OpenViewAsync(), "kept");
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+		await TypeAsync(host, typed, "not recorded");
+
+		synchronizer.Dispose();
+
+		Assert.AreEqual(0, clock.PendingCount);
+		Assert.AreEqual("kept", (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single().Content);
+	}
+
+	[TestMethod]
+	public async Task AFailedWrite_RaisesFailedWithTheWriteFailureCode()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		string blocker = temp.GetFilePath("drafts");
+		File.WriteAllText(blocker, "a file, not a folder");
+
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, new DocumentDraftStore(blocker), new FakeUiDispatcher());
+
+		var failures = new List<DraftFailedEventArgs>();
+		synchronizer.DraftFailed += (_, e) => failures.Add(e);
+
+		await TypeAsync(host, await host.OpenViewAsync(), "typed");
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		DraftFailedEventArgs failure = failures.Single();
+
+		Assert.AreEqual(DocumentOperationFailureCodes.WriteFailed, failure.Failure.Code);
+		Assert.AreEqual(TestDocumentUris.Of(host.DocumentPath), failure.DocumentUri);
+	}
+
+	private static DocumentSnapshot Current(CoordinatorTestHost host)
+	{
+		return host.Store.TryGetSnapshot(TestDocumentUris.Of(host.DocumentPath), out DocumentSnapshot? snapshot)
+			? snapshot
+			: throw new AssertFailedException("The document is not tracked.");
+	}
+
+	private async Task<DocumentSnapshot> TypeAsync(CoordinatorTestHost host, DocumentSnapshot snapshot, string text)
+	{
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await host.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat),
+			TestContext.CancellationToken
+		);
+
+		return replaced.StoreResult?.Snapshot ?? throw new AssertFailedException("The replacement did not reach the store.");
+	}
+}

@@ -19,7 +19,7 @@ only a document store (a headless server, a tool, a service) adopts `Nickelony.C
 
 This guide covers implementing a view, the result shape, the dispatcher, the blocking policy, delete leases,
 identity changes, views that complete later, views on their own dispatcher, reuse and closure, reading documents,
-applying a language-server edit and mirroring documents to a language server. The packages `Nickelony.CodeKit.Documents.Views.Wpf` and
+applying a language-server edit, mirroring documents to a language server, and autosave and drafts. The packages `Nickelony.CodeKit.Documents.Views.Wpf` and
 `Nickelony.CodeKit.Documents.Views.Avalonia` ship `EditorDocumentView`, the editor view over a `TextEditor` of their
 engine, and it derives from the base that [an editor view](#an-editor-view) describes.
 
@@ -947,6 +947,83 @@ coordinator.AttachedDocumentChanged += (_, e) => index.Upsert(e.Snapshot);
 foreach (DocumentSnapshot snapshot in coordinator.AttachedDocuments)
     index.Upsert(snapshot);
 ```
+
+## Autosave and drafts
+
+Two collaborators in the `Nickelony.CodeKit.Documents.Views.Autosave` and
+`Nickelony.CodeKit.Documents.Views.Drafts` namespaces protect typing a host has not saved. They are independent:
+autosave writes the files, and a draft keeps the text apart from the file, so a host that never autosaves still loses
+nothing to a crash.
+
+`DocumentAutosaver` saves every document with a file and unsaved changes, as a user's save does: the views publish
+first, then the document commits against the stamp it was read at.
+
+```csharp
+using var autosaver = new DocumentAutosaver(
+    coordinator,
+    dispatcher,
+    new DocumentAutosaveOptions { SavesOnFocusLoss = true, IdleDelay = TimeSpan.FromSeconds(5) });
+
+autosaver.Autosaved += (_, e) => statusBar.Show($"Saved {e.Result.Saved.Count} files");
+
+window.Deactivated += (_, _) => autosaver.HandleFocusLost();
+
+// Before a close:
+DocumentAutosaveResult result = await autosaver.SaveAllAsync();
+bool mayClose = result.NotSaved.Count == 0;
+```
+
+- **The file wins a conflict.** A document whose file changed since it was read is not written. It is listed in
+  `NotSaved` with the untitled documents, the documents a view held back, and the documents whose write failed, and the
+  autosaver never resolves a conflict or asks.
+- **Saves run one at a time.** `SaveAllAsync` waits for a save in progress, so its result describes the documents as
+  they stand when it returns.
+- **`Autosaved` is raised on the dispatcher** after a save the autosaver started, and only when that save wrote or
+  left a document.
+
+`DocumentDraftSynchronizer` writes the text of each document with unsaved changes to a `DocumentDraftStore` once the
+document has been quiet for `DocumentDraftSynchronizerOptions.WriteDelay`, and deletes the draft when the document is
+saved, closed clean or released. `FlushAsync` writes the pending drafts now, for a host that wants them as new as the
+text when the window loses the focus. `Dispose` stops the synchronizer and deletes nothing, so the drafts of a normal exit
+stay for the next start.
+
+A draft that could not be written or deleted raises `DraftFailed` on a thread of the pool, with the failure code of the
+store, so the host marshals it to its UI thread before it shows anything. A document that opens clean leaves the
+draft it already has for the host to restore or delete.
+
+At the next start, the host lists the drafts and offers them back:
+
+```csharp
+var drafts = new DocumentDraftStore(Path.Combine(userDataFolder, "drafts"));
+var restorer = new DocumentDraftRestorer(coordinator);
+
+DocumentDraftReadResult found = await drafts.ReadAllAsync();
+
+foreach (DocumentDraft draft in found.Drafts)
+{
+    if (draft.IsUntitled)
+    {
+        // An untitled document has no file to restore over: create one that holds draft.Content.
+        continue;
+    }
+
+    DocumentDraftRestoreResult restored = await restorer.RestoreAsync(draft);
+    // Restored: the document holds the draft as an unsaved change.
+    // FileChanged: the file differs from the one the draft was typed over, so nothing changed.
+}
+```
+
+- **A restore writes nothing.** The document comes back with unsaved changes and the user saves them or not.
+- **A restore never hides a change on disk.** It compares the file stamp the draft recorded with the file as it is, and
+  reports `FileChanged` when they differ, because saving the restored text would overwrite the other change without a
+  word. The draft stays on disk, so the host can show it next to the file.
+- **A restore never discards typing.** A document with unsaved changes reports `DocumentHasChanges`, and a document
+  that already holds the text of the draft reports `AlreadySaved`, which is what a crash between a save and the delete
+  of the draft leaves.
+- **The restorer deletes no draft.** The synchronizer deletes it when the document is saved, and a host that gives a draft
+  up deletes it through `DocumentDraftStore.DeleteAsync`.
+
+The [document store guide](DocumentStoreGuide.md#drafts) describes the draft files.
 
 ## Internals
 

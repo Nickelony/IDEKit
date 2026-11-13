@@ -90,7 +90,9 @@ internal sealed class SampleFiles
 		  "tabSize": 4,
 		  "hoverDelay": 400,
 		  "trimTrailingWhitespace": true,
-		  "runCommand": "dotnet --info"
+		  "runCommand": "dotnet --info",
+		  "autosaveOnFocusLoss": false,
+		  "autosaveSeconds": 0
 		}
 		""";
 
@@ -228,6 +230,19 @@ internal sealed class SampleFiles
 		QuickPickRecentsPath = Path.Combine(Root, QuickPickRecentsFileName);
 		State = WorkspaceStateStore.CreateInWorkspace(Root, StateFolderName, SampleDocuments.PathComparison);
 
+		// The drafts are unsaved typing of the user, so they live in the application data of the user and apart for each folder, not in the folder.
+		DraftsFolderPath = Path.Combine(
+			WorkspaceStateStore
+				.CreateInUserData(
+					Root,
+					userDataFolderPath: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Nickelony.Samples"),
+					SampleDocuments.PathComparison
+				)
+				.StateFolderPath,
+
+			"drafts"
+		);
+
 		Directory.CreateDirectory(Root);
 
 		if (!writeStarterFiles)
@@ -271,6 +286,9 @@ internal sealed class SampleFiles
 	/// the search and the file watching leave out.
 	/// </summary>
 	internal WorkspaceStateStore State { get; }
+
+	/// <summary>The folder of the drafts of this folder's unsaved documents, in the application data of the user.</summary>
+	internal string DraftsFolderPath { get; }
 
 	/// <summary>Whether a path lies in the state folder, whose files change with every save of the sample's own state.</summary>
 	internal bool IsInStateFolder(string path)

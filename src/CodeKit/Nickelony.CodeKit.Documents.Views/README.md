@@ -119,6 +119,10 @@ shows a complete editor view and its publish delay.
 - **A file or directory delete closes and detaches the views it captured.**
   A view that implements `IDocumentDeleteLeaseView` gets a barrier around a delete or directory move,
   and closing a view must be idempotent.
+- **Autosave and drafts are two collaborators.** `DocumentAutosaver` saves the files on a loss of focus, after an idle
+  period and before a close, and never overwrites a file that changed on disk. `DocumentDraftSynchronizer` keeps the unsaved
+  text in a folder the host names, so a crash loses no typing, and `DocumentDraftRestorer` offers it back as unsaved
+  changes unless the file changed since.
 - **A language server gets one copy of a document however many views show it.** `DocumentSynchronizer`
   opens a document on its target when the first view attaches and closes it when the last view detaches, so the
   host never calls the provider's document members itself.

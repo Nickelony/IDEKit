@@ -95,6 +95,8 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		Entries = new SampleEntries(root: files.Root, Explorer, Tabs, StatusBar);
 		FindAndReplace = new SampleFindAndReplace(files, documents, Tabs, Panels, StatusBar, edits, Queries);
 		TabsPersister = new SampleTabsPersister(files, Tabs, StatusBar);
+		Drafts = new SampleDrafts(draftsFolderPath: files.DraftsFolderPath, documents, Tabs, StatusBar, dispatcher);
+		Autosave = new SampleAutosave(documents, settings, StatusBar, dispatcher);
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
 		Reviews = new SampleReviews(Tabs, documents, StatusBar);
 		Chat = new SampleChat(Tabs, Reviews, StatusBar);
@@ -163,6 +165,12 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 	/// <summary>Remembers the open tabs in the state of the folder and opens them again at the next start.</summary>
 	internal SampleTabsPersister TabsPersister { get; }
+
+	/// <summary>Keeps the unsaved text of the open documents, and offers it back at the next start.</summary>
+	internal SampleDrafts Drafts { get; }
+
+	/// <summary>Saves the files with unsaved changes as the settings say.</summary>
+	internal SampleAutosave Autosave { get; }
 
 	/// <summary>Saves, reverts and closes the documents of the tabs.</summary>
 	internal SampleDocumentPersister Persister { get; }
@@ -272,6 +280,8 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 					await workbench.Tabs.OpenAsync(files.SettingsPath, activate: workbench.Tabs.ActivePane is null);
 			}
 
+			await workbench.Drafts.RestoreAsync();
+
 			workbench.TabsPersister.Start();
 
 			// The project check has no analysis until the folder is reported once.
@@ -299,6 +309,10 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		// The tabs are remembered before anything closes, and the write is awaited last.
 		Task tabsRemembered = TabsPersister.StopAsync();
+
+		// A close happens after the user decided what became of the unsaved text, so its drafts are not offered back at the next start.
+		Autosave.Dispose();
+		await Drafts.ClearAsync();
 
 		// The callbacks of the views and the documents stop first, so none of them reaches a tab while the workbench shuts down.
 		Tabs.Stop();
