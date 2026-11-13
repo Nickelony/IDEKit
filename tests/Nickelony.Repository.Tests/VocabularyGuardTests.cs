@@ -84,7 +84,6 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns("A caret and a selection in a document that a navigation history keeps, named as editors name the places a person went to, which no table word names.", "Place"),
-
 			.. Nouns("The decision that keeps the end of a scrolled list in view while it grows, which no table word names.", "Follower"),
 			.. Nouns("What a command that reads the editor answers, named for the act of reading the state that a caller with no screen cannot see, which no table word names.", "Reading"),
 			.. Nouns("The row of segments that shows the symbol path of a caret, named as an editor's breadcrumb bar is, which no table word names.", "Bar"),
