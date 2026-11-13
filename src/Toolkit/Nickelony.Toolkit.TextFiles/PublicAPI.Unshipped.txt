@@ -57,5 +57,6 @@ static Nickelony.Toolkit.TextFiles.TextEncoding.operator !=(Nickelony.Toolkit.Te
 static Nickelony.Toolkit.TextFiles.TextEncoding.operator ==(Nickelony.Toolkit.TextFiles.TextEncoding left, Nickelony.Toolkit.TextFiles.TextEncoding right) -> bool
 static Nickelony.Toolkit.TextFiles.TextFileCodec.Decode(System.ReadOnlySpan<byte> bytes, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>! noBomEncodings, out Nickelony.Toolkit.TextFiles.TextEncoding encoding, out bool hasBom) -> string!
 static Nickelony.Toolkit.TextFiles.TextFileCodec.Encode(string! content, Nickelony.Toolkit.TextFiles.TextEncoding encoding, bool hasBom) -> byte[]!
+static Nickelony.Toolkit.TextFiles.TextFileCodec.LooksBinary(System.ReadOnlySpan<byte> bytes, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>! noBomEncodings) -> bool
 static Nickelony.Toolkit.TextFiles.TextFileCodec.ValidateBom(Nickelony.Toolkit.TextFiles.TextEncoding encoding, bool hasBom, string? hasBomExpression = null) -> void
 static Nickelony.Toolkit.TextFiles.TextFileCodec.ValidateCandidates(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>! candidates, string? candidatesExpression = null) -> void

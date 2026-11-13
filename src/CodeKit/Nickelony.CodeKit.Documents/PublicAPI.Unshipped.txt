@@ -724,6 +724,7 @@ Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.Outcome.
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.PreparedOperationCount.get -> int
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.PreparedOperationCount.init -> void
 const Nickelony.CodeKit.Documents.Failures.DocumentOperationFailureCodes.AccessDenied = "AccessDenied" -> string!
+const Nickelony.CodeKit.Documents.Failures.DocumentOperationFailureCodes.BinaryFile = "BinaryFile" -> string!
 const Nickelony.CodeKit.Documents.Failures.DocumentOperationFailureCodes.Canceled = "Canceled" -> string!
 const Nickelony.CodeKit.Documents.Failures.DocumentOperationFailureCodes.CreateDirectoryFailed = "CreateDirectoryFailed" -> string!
 const Nickelony.CodeKit.Documents.Failures.DocumentOperationFailureCodes.DeleteFailed = "DeleteFailed" -> string!

@@ -243,6 +243,42 @@ public sealed class StampedFileWorkerTests
 	}
 
 	[TestMethod]
+	public void DecodeContent_ForBytesThatHoldAZeroByte_ReportsTheBinaryFileFailureBeforeAnyCandidateDecodes()
+	{
+		// Valid UTF-8: only the zero byte makes the file binary.
+		var file = FileReadResult.FromBytes(StampOf("a"), new byte[] { 0x61, 0x00, 0x62 });
+
+		DocumentOperationFailure? failure = StampedFileWorker.DecodeContent(
+			file,
+			currentFormat: TestSnapshots.FileFormat,
+			noBomEncodings: [TextEncoding.Utf8],
+			out string content,
+			out TextFileFormat fileFormat
+		);
+
+		Assert.AreEqual(DocumentOperationFailureCodes.BinaryFile, failure?.Code);
+		Assert.AreEqual(string.Empty, content);
+		Assert.AreEqual(default, fileFormat);
+	}
+
+	[TestMethod]
+	public void DecodeContent_ForADecodedRead_NeverProbesForBinary()
+	{
+		var file = FileReadResult.FromContent("a\0b", TestSnapshots.FileFormat, StampOf("a"));
+
+		DocumentOperationFailure? failure = StampedFileWorker.DecodeContent(
+			file,
+			currentFormat: TestSnapshots.FileFormat,
+			noBomEncodings: [TextEncoding.Utf8],
+			out string content,
+			fileFormat: out _
+		);
+
+		Assert.IsNull(failure);
+		Assert.AreEqual("a\0b", content);
+	}
+
+	[TestMethod]
 	public void DecodeContent_ForBytesWithoutABom_DecodesWithTheNoBomEncodingOfTheDocument()
 	{
 		// "ab" as UTF-16 little endian without a byte-order mark; UTF-8 would read the same bytes as four characters with NULs.

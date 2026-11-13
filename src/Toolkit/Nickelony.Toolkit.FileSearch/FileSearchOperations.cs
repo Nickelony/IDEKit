@@ -10,13 +10,12 @@ namespace Nickelony.Toolkit.FileSearch;
 /// <remarks>
 /// The walk comes from <see cref="FileTreeWalker"/>, so it skips every link and leaves out what the exclude
 /// globs and the <c>.gitignore</c> files name. A file on disk is skipped when it is larger than <see cref="FileSearchQuery.MaxFileBytes"/>,
-/// when its first 8,000 bytes hold a zero byte and no UTF-16 byte-order mark starts it, when it cannot be read, or when no candidate
+/// when <see cref="TextFileCodec.LooksBinary"/> takes it for a binary file, when it cannot be read, or when no candidate
 /// encoding decodes it; the progress counts it as skipped. A file in which a match attempt exceeds the time limit of the pattern is counted as timed
 /// out instead.
 /// </remarks>
 public static class FileSearchOperations
 {
-	private const int BinaryProbeLength = 8000;
 	private const int PreviewLength = 200;
 	private const int PreviewContext = 40;
 
@@ -155,21 +154,14 @@ public static class FileSearchOperations
 
 			byte[] bytes = File.ReadAllBytes(path);
 
-			return IsBinary(bytes) ? null : TextFileCodec.Decode(bytes, noBomEncodings: options.NoBomEncodings, encoding: out _, hasBom: out _);
+			return TextFileCodec.LooksBinary(bytes, options.NoBomEncodings)
+				? null
+				: TextFileCodec.Decode(bytes, noBomEncodings: options.NoBomEncodings, encoding: out _, hasBom: out _);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or DecoderFallbackException or EncodingUnavailableException)
 		{
 			return null;
 		}
-	}
-
-	// A UTF-16 file holds zero bytes by design, so its byte-order mark clears it.
-	private static bool IsBinary(byte[] bytes)
-	{
-		if (bytes.AsSpan().StartsWith((ReadOnlySpan<byte>)[0xFF, 0xFE]) || bytes.AsSpan().StartsWith((ReadOnlySpan<byte>)[0xFE, 0xFF]))
-			return false;
-
-		return bytes.AsSpan(0, Math.Min(BinaryProbeLength, bytes.Length)).Contains((byte)0);
 	}
 
 	// A false result means a match attempt timed out, so the file counts as timed out and its partial matches are dropped.

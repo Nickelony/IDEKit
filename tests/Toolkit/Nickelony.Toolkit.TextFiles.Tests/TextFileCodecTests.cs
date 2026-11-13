@@ -14,6 +14,47 @@ public sealed class TextFileCodecTests
 	private static readonly byte[] s_windows1250Bytes = [0xF8, 0xEC, 0x9A];
 
 	[TestMethod]
+	public void TextFileCodec_LooksBinary_ZeroByteWithinTheFirst8000Bytes_IsBinary()
+	{
+		byte[] atTheEnd = new byte[8000];
+		Array.Fill(atTheEnd, (byte)'a');
+		atTheEnd[7999] = 0;
+
+		byte[] pastTheProbe = new byte[8001];
+		Array.Fill(pastTheProbe, (byte)'a');
+		pastTheProbe[8000] = 0;
+
+		Assert.IsTrue(TextFileCodec.LooksBinary([0x4D, 0x5A, 0x00, 0x03], [TextEncoding.Utf8]));
+		Assert.IsTrue(TextFileCodec.LooksBinary(atTheEnd, [TextEncoding.Utf8]));
+		Assert.IsFalse(TextFileCodec.LooksBinary(pastTheProbe, [TextEncoding.Utf8]));
+		Assert.IsFalse(TextFileCodec.LooksBinary([0x61, 0x62, 0x63], [TextEncoding.Utf8]));
+		Assert.IsFalse(TextFileCodec.LooksBinary([], [TextEncoding.Utf8]));
+	}
+
+	[TestMethod]
+	public void TextFileCodec_LooksBinary_Utf16TextHoldsZeroBytesByDesign()
+	{
+		Assert.IsFalse(TextFileCodec.LooksBinary([0xFF, 0xFE, 0x41, 0x00], [TextEncoding.Utf8]));
+		Assert.IsFalse(TextFileCodec.LooksBinary([0xFE, 0xFF, 0x00, 0x41], [TextEncoding.Utf8]));
+		Assert.IsFalse(TextFileCodec.LooksBinary([0x41, 0x00, 0x42, 0x00], [TextEncoding.Utf8, TextEncoding.Utf16LittleEndian]));
+		Assert.IsFalse(TextFileCodec.LooksBinary([0x00, 0x41, 0x00, 0x42], [TextEncoding.Utf16BigEndian]));
+	}
+
+	[TestMethod]
+	public void TextFileCodec_LooksBinary_Utf32MarkLeavesTheRejectionToDecode()
+	{
+		byte[] utf32LittleEndian = [0xFF, 0xFE, 0x00, 0x00, 0x41, 0x00, 0x00, 0x00];
+		byte[] utf32BigEndian = [0x00, 0x00, 0xFE, 0xFF, 0x00, 0x00, 0x00, 0x41];
+
+		Assert.IsFalse(TextFileCodec.LooksBinary(utf32LittleEndian, [TextEncoding.Utf8]));
+		Assert.IsFalse(TextFileCodec.LooksBinary(utf32BigEndian, [TextEncoding.Utf8]));
+	}
+
+	[TestMethod]
+	public void TextFileCodec_LooksBinary_RejectsNullCandidates() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.LooksBinary([0x00], null!));
+
+	[TestMethod]
 	public void TextFileCodec_Encode_RejectsAByteOrderMarkForAnEncodingWithoutOne()
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.Encode("content", TextEncoding.Windows1252, true));

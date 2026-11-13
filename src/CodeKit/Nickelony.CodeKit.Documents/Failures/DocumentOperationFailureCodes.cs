@@ -34,6 +34,13 @@ public static class DocumentOperationFailureCodes
 	/// </remarks>
 	public const string InvalidEncoding = "InvalidEncoding";
 
+	/// <summary>The file is binary, so no text encoding decodes it.</summary>
+	/// <remarks>
+	/// An open, a reload and a conflict resolution report it when <see cref="TextFileCodec.LooksBinary"/> takes the bytes for a binary file,
+	/// and nothing is tracked or changed. The store has no document for bytes, so a host that shows a binary file opens it with its own viewer.
+	/// </remarks>
+	public const string BinaryFile = "BinaryFile";
+
 	public const string MoveFailed = "MoveFailed";
 
 	/// <summary>

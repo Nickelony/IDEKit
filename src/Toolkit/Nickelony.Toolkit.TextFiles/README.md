@@ -57,6 +57,10 @@ file, and leaves a setting unset when its value is not one the specification def
   decode.
 - **Bytes without a mark decode with the first candidate that accepts them strictly**, so list UTF-8 before a code
   page, and expect a single-byte code page to end the search because it accepts nearly every sequence.
+- **`LooksBinary` tells a binary file from text.** A zero byte within the first 8,000 bytes marks a file as binary,
+  unless a UTF-16 or UTF-32 mark starts it or a candidate encoding is UTF-16, because UTF-16 text holds zero bytes
+  by design. `Decode` does not apply it, since a zero byte is valid UTF-8, so a caller that must not show a binary file
+  as text asks first.
 - **Both directions are strict.** An invalid sequence throws `DecoderFallbackException`, and a character the encoding
   cannot represent throws `EncoderFallbackException`, so a write never turns a character into `?`.
 - **A Windows single-byte code page refuses its undefined bytes.** The runtime would decode such a byte to a control or

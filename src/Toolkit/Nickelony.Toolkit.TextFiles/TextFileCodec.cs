@@ -12,6 +12,10 @@ namespace Nickelony.Toolkit.TextFiles;
 /// </remarks>
 public static class TextFileCodec
 {
+	private const int BinaryProbeLength = 8000;
+
+	private static readonly byte[] s_utf16LittleEndianBom = [0xFF, 0xFE];
+	private static readonly byte[] s_utf16BigEndianBom = [0xFE, 0xFF];
 	private static readonly byte[] s_utf32LittleEndianBom = [0xFF, 0xFE, 0x00, 0x00];
 	private static readonly byte[] s_utf32BigEndianBom = [0x00, 0x00, 0xFE, 0xFF];
 
@@ -87,6 +91,38 @@ public static class TextFileCodec
 
 		string names = string.Join(", ", noBomEncodings.Select(candidate => candidate.DisplayName));
 		throw new DecoderFallbackException($"The bytes are not valid in any candidate encoding ({names}).", lastFailure);
+	}
+
+	/// <summary>Reports whether bytes belong to a binary file, which no text encoding decodes, instead of a text file.</summary>
+	/// <param name="bytes">The bytes of the file.</param>
+	/// <param name="noBomEncodings">The candidate encodings that the host decodes a file without a byte-order mark with.</param>
+	/// <returns><see langword="true"/> when one of the first 8,000 bytes is zero and nothing marks the file as UTF-16 or UTF-32.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="noBomEncodings"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// UTF-16 text holds zero bytes by design, so a file that starts with a UTF-16 mark, or with the mark of a UTF-32 file that <see cref="Decode"/>
+	/// rejects with a message of its own, is never binary, and neither is any file when a candidate is UTF-16. A file whose first 8,000 bytes hold
+	/// no zero byte can still be binary, because the probe reads no further.
+	/// </remarks>
+	public static bool LooksBinary(ReadOnlySpan<byte> bytes, IReadOnlyList<TextEncoding> noBomEncodings)
+	{
+		ArgumentNullException.ThrowIfNull(noBomEncodings);
+
+		ReadOnlySpan<byte> probe = bytes[..Math.Min(bytes.Length, BinaryProbeLength)];
+
+		if (!probe.Contains((byte)0))
+			return false;
+
+		// The UTF-32 little-endian mark starts with the UTF-16 little-endian one.
+		if (bytes.StartsWith(s_utf16LittleEndianBom) || bytes.StartsWith(s_utf16BigEndianBom) || bytes.StartsWith(s_utf32BigEndianBom))
+			return false;
+
+		foreach (TextEncoding candidate in noBomEncodings)
+		{
+			if (candidate == TextEncoding.Utf16LittleEndian || candidate == TextEncoding.Utf16BigEndian)
+				return false;
+		}
+
+		return true;
 	}
 
 	/// <summary>Encodes text using the specified encoding and byte-order-mark setting.</summary>

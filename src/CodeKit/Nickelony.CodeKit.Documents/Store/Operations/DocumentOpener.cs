@@ -253,7 +253,21 @@ internal sealed class DocumentOpener
 					return result;
 				}
 
-				string content = file.ResolveContent(options.NewFileFormat, options.NoBomEncodings, out TextFileFormat fileFormat);
+				DocumentOperationFailure? decodeFailure = StampedFileWorker.DecodeContent(
+					file,
+					currentFormat: options.NewFileFormat,
+					noBomEncodings: options.NoBomEncodings,
+					out string content,
+					out TextFileFormat fileFormat
+				);
+
+				if (decodeFailure is not null)
+				{
+					result = new DocumentOpenResult(DocumentOpenOutcome.LoadFailed, null, decodeFailure);
+					CompleteOpenReservation(documentUri, reservation, result);
+
+					return result;
+				}
 
 				lock (_syncRoot)
 				{

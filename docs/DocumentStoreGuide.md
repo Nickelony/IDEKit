@@ -144,7 +144,10 @@ A change of a document's identity is a rename in this package and in the languag
 `RenameDocument` receives it.
 
 The package has no read-only document model, and documents are always text: a file whose bytes
-do not decode in any candidate encoding fails to open or reload with the `InvalidEncoding` failure code.
+do not decode in any candidate encoding fails to open or reload with the `InvalidEncoding` failure code, and a binary
+file fails with the `BinaryFile` failure code. A file is binary when one of its first 8,000 bytes is zero, unless a
+UTF-16 or UTF-32 byte-order mark starts it or a candidate encoding is UTF-16, because UTF-16 text holds zero bytes by
+design (`TextFileCodec.LooksBinary`). A host that shows such a file opens it with a viewer of its own.
 `Discard` keeps the document tracked, so the host stops tracking it with [`Release`](#release).
 
 Opening an already tracked path returns `AlreadyOpen` without reading again. When a delete of that document
@@ -254,7 +257,7 @@ failed open has none.
 | `OpenAsync`: `InvalidPath` | The path is null, blank, relative, or cannot be normalized. |
 | `OpenAsync`: `NotFound` | The path is missing, and `CreateIfMissing` is `false`. |
 | `OpenAsync`: `IsDirectory` | The path is a directory, which cannot be tracked as a document. |
-| `OpenAsync`: `LoadFailed` | The load failed; `Failure` says why, for example `InvalidEncoding`. |
+| `OpenAsync`: `LoadFailed` | The load failed; `Failure` says why, for example `InvalidEncoding` or `BinaryFile`. |
 | `OpenAsync`: `Canceled` | The token was canceled, or the store was disposed while the open was in flight. |
 | `Replace`: `Changed` | The content or format differs, and `Version` advances by one. |
 | `Replace`: `NoChange` | The content and format already match, and `Version` stays the same. |
@@ -398,7 +401,9 @@ after the write returned.
 
 An open and the reload reads classify a failed read by one rule, `DocumentOperationFailureCodes.ClassifyReadFailure`:
 `AccessDenied` for a permission problem, `InvalidEncoding` for content that does not decode, and the
-operation's own code otherwise, which is `LoadFailed` for an open and `ReadFailed` for a reload.
+operation's own code otherwise, which is `LoadFailed` for an open and `ReadFailed` for a reload. The decode of
+the bytes is one step too, `StampedFileWorker.DecodeContent`, which refuses a binary file with `BinaryFile` before any
+candidate sees the bytes.
 
 `StoreLifetime` owns the cancellation that every operation observes. `DisposeAsync` cancels it after it
 releases the state lock, because a callback registered on a linked token can run inline on the canceling thread,

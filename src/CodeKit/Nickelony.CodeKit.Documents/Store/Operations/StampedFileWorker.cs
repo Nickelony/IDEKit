@@ -72,9 +72,10 @@ internal sealed class StampedFileWorker
 	}
 
 	// Decodes a read into the content and format to adopt. A decode failure is an encoding problem, not
-	// a read problem: the code mirrors the open path so hosts branch on InvalidEncoding for the same
-	// root cause, and an encoding that the process cannot resolve reports EncodingUnavailable as the
-	// open path does. Returns null when the decode succeeded; otherwise, the failure to report.
+	// a read problem: every operation that decodes agrees on InvalidEncoding for the same root cause,
+	// and an encoding that the process cannot resolve reports EncodingUnavailable. Bytes that look
+	// binary are refused before any candidate sees them, because most encodings would decode a zero
+	// byte as text. Returns null when the decode succeeded; otherwise, the failure to report.
 	internal static DocumentOperationFailure? DecodeContent(
 		FileReadResult file,
 		TextFileFormat currentFormat,
@@ -83,6 +84,14 @@ internal sealed class StampedFileWorker
 		out TextFileFormat fileFormat
 	)
 	{
+		if (file.RawBytes is { } bytes && TextFileCodec.LooksBinary(bytes.Span, noBomEncodings))
+		{
+			content = string.Empty;
+			fileFormat = default;
+
+			return new DocumentOperationFailure(DocumentOperationFailureCodes.BinaryFile, "The file is binary, so it has no text to show.");
+		}
+
 		try
 		{
 			content = file.ResolveContent(currentFormat, noBomEncodings, out fileFormat);
