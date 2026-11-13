@@ -92,6 +92,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		);
 
 		Assets = new SampleAssetBins(DragHub, StatusBar.Report, reportFault: exception => StatusBar.Report($"Failed: {exception.Message}"));
+		DragLists = new SampleDragListSet();
 		Entries = new SampleEntries(root: files.Root, Explorer, Tabs, StatusBar);
 		FindAndReplace = new SampleFindAndReplace(files, documents, Tabs, Panels, StatusBar, edits, Queries);
 		TabsPersister = new SampleTabsPersister(files, Tabs, StatusBar);
@@ -161,6 +162,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 	/// <summary>The two lists that exchange items of different types by drag and drop.</summary>
 	internal SampleAssetBins Assets { get; }
+
+	/// <summary>The plain lists that reorder and exchange items through the drag and drop behavior.</summary>
+	internal SampleDragListSet DragLists { get; }
 
 	/// <summary>Creates, renames and deletes the files and folders of <see cref="Explorer"/> for the commands and the dialogs.</summary>
 	internal SampleEntries Entries { get; }

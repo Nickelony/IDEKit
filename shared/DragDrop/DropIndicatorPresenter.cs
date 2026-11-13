@@ -31,7 +31,6 @@ internal sealed class DropIndicatorPresenter(Element element, ItemsLayout layout
 {
 	private const double HintOffsetX = 16.0;
 	private const double HintOffsetY = 18.0;
-	private const double HintMinimumRoom = 120.0;
 
 	private DropAdorner? _adorner;
 
@@ -144,8 +143,6 @@ internal sealed class DropIndicatorPresenter(Element element, ItemsLayout layout
 			return;
 		}
 
-		(double width, _) = ItemsControlSeam.GetSize(element);
-
-		adorner.PlaceHint(text, effect, left: Math.Max(0.0, Math.Min(pointerX + HintOffsetX, width - HintMinimumRoom)), top: pointerY + HintOffsetY);
+		adorner.PlaceHint(text, effect, left: pointerX + HintOffsetX, top: pointerY + HintOffsetY);
 	}
 }

@@ -1,6 +1,8 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -12,6 +14,7 @@ using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.Markdown.Wpf;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands.Surface.Wpf;
+using Nickelony.Toolkit.DragDrop;
 using Nickelony.Toolkit.DragDrop.Wpf;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Wpf;
@@ -52,6 +55,7 @@ internal sealed class SampleWindow : Window
 
 	private readonly Grid _groups = new();
 	private readonly TabControl _lists = new();
+	private readonly List<ListBox> _dragLists = [];
 	private readonly ChatTranscriptView _chat = new();
 
 	private readonly TreeListView _explorer;
@@ -117,6 +121,7 @@ internal sealed class SampleWindow : Window
 		_lists.Items.Add(new TabItem { Header = "Output", Content = _output });
 		_lists.Items.Add(new TabItem { Header = "Chat", Content = _chat });
 		_lists.Items.Add(new TabItem { Header = "Asset bins", Content = CreateAssetBins() });
+		_lists.Items.Add(new TabItem { Header = "Build steps", Content = CreateBuildSteps() });
 
 		_chat.Transcript = Workbench.Chat.Transcript;
 		_chat.CodeBlockHooks = Workbench.Chat.Hooks;
@@ -421,7 +426,7 @@ internal sealed class SampleWindow : Window
 		rowStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(left: 8, top: 2, right: 8, bottom: 2)));
 		rowStyle.Setters.Add(new Setter(MinHeightProperty, 0.0));
 
-		foreach (ListBox list in new[] { _outline, _problems, _references, _hierarchy, _searchResults })
+		foreach (ListBox list in new[] { _outline, _problems, _references, _hierarchy, _searchResults }.Concat(_dragLists))
 			list.ItemContainerStyle = rowStyle;
 	}
 
@@ -859,33 +864,99 @@ internal sealed class SampleWindow : Window
 
 	private static string? ExplorerGlyph(string? iconKey) => iconKey is null ? null : (iconKey == "folder" ? "\U0001F4C1" : "\U0001F4C4");
 
-	// The reference models and the slots side by side: a drag from the left list copies models into the right one.
+	// The reference models and the slots side by side: a drag from the left list copies models into the right one. The shelf and the spare list are
+	// plain list boxes under the same hub, so models move and copy between them and the trees with the two attached properties and no code of the list.
 	private Grid CreateAssetBins()
 	{
 		var grid = new Grid();
 
-		grid.ColumnDefinitions.Add(new ColumnDefinition());
-		grid.ColumnDefinitions.Add(new ColumnDefinition());
 		grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 		grid.RowDefinitions.Add(new RowDefinition());
 
-		var modelsCaption = new TextBlock { Text = "Reference models (copy only)", Margin = new Thickness(4) };
-		var slotsCaption = new TextBlock { Text = "Slots (drop models here)", Margin = new Thickness(4) };
+		(string Caption, UIElement Content)[] columns =
+		[
+			("Reference models (copy only)", _models),
+			("Slots (drop models here)", _slots),
+			("Shelf (reorder, drop models or files)", CreateModelList("ShelfList", Workbench.DragLists.Shelf, Workbench.DragLists.ShelfDrop)),
+			("Spare (Ctrl copies)", CreateModelList("SpareList", Workbench.DragLists.Spare, Workbench.DragLists.SpareDrop)),
+		];
 
-		Grid.SetColumn(slotsCaption, 1);
+		for (int column = 0; column < columns.Length; column++)
+		{
+			var caption = new TextBlock { Text = columns[column].Caption, Margin = new Thickness(4) };
 
-		Grid.SetRow(_models, 1);
-		Grid.SetRow(_slots, 1);
+			grid.ColumnDefinitions.Add(new ColumnDefinition());
 
-		Grid.SetColumn(_slots, 1);
+			Grid.SetColumn(caption, column);
+			Grid.SetColumn(columns[column].Content, column);
 
-		grid.Children.Add(modelsCaption);
-		grid.Children.Add(slotsCaption);
-		grid.Children.Add(_models);
-		grid.Children.Add(_slots);
+			Grid.SetRow(columns[column].Content, 1);
+
+			grid.Children.Add(caption);
+			grid.Children.Add(columns[column].Content);
+		}
 
 		return grid;
 	}
+
+	// The build steps reorder inside their phase: the policy of the list refuses a drop beside a step of another phase and says why, and Alt+Up and Alt+Down
+	// move the selected steps through the same policy.
+	private Grid CreateBuildSteps()
+	{
+		var grid = new Grid();
+
+		grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+		grid.RowDefinitions.Add(new RowDefinition());
+
+		var steps = new ListBox
+		{
+			ItemsSource = Workbench.DragLists.Steps,
+			SelectionMode = SelectionMode.Extended,
+		};
+
+		AutomationProperties.SetAutomationId(steps, "StepsList");
+
+		_dragLists.Add(steps);
+
+		DragDropBehavior.SetIsDragSource(steps, true);
+		DragDropBehavior.SetIsDropTarget(steps, true);
+		DragDropBehavior.SetDropPolicy(steps, Workbench.DragLists.StepDrop);
+		DragDropBehavior.SetReportFault(steps, ReportDragFault);
+
+		var caption = new TextBlock { Text = "Build steps stay in their phase; Alt+Up and Alt+Down move the selected steps", Margin = new Thickness(4) };
+
+		Grid.SetRow(steps, 1);
+
+		grid.Children.Add(caption);
+		grid.Children.Add(steps);
+
+		return grid;
+	}
+
+	private ListBox CreateModelList(string id, ObservableCollection<SampleModel> models, IDropPolicy dropPolicy)
+	{
+		var list = new ListBox
+		{
+			ItemsSource = models,
+			SelectionMode = SelectionMode.Extended,
+		};
+
+		AutomationProperties.SetAutomationId(list, id);
+
+		_dragLists.Add(list);
+
+		// One hub for the window, so a model dragged out of a list or a tree is found by every other list and tree of the window.
+		DragDropBehavior.SetHub(list, Workbench.DragHub);
+		DragDropBehavior.SetIsDragSource(list, true);
+		DragDropBehavior.SetIsDropTarget(list, true);
+		DragDropBehavior.SetSourcePolicy(list, Workbench.DragLists.ModelSource);
+		DragDropBehavior.SetDropPolicy(list, dropPolicy);
+		DragDropBehavior.SetReportFault(list, ReportDragFault);
+
+		return list;
+	}
+
+	private void ReportDragFault(Exception exception) => Workbench.StatusBar.Report($"Failed: {exception.Message}");
 
 	private async Task ExpandAsync(string path)
 	{

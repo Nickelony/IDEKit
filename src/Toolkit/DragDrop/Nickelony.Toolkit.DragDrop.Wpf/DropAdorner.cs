@@ -82,7 +82,11 @@ internal sealed class DropAdorner : Adorner
 		Hint.DropEffect = effect;
 
 		Hint.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-		Place(Hint, new Rect(new Point(left, top), Hint.DesiredSize));
+
+		// The hint stays inside the control, because the adorner clips to it.
+		Size room = AdornedElement.RenderSize;
+
+		Place(Hint, new Rect(x: Math.Max(0.0, Math.Min(left, room.Width - Hint.DesiredSize.Width)), y: Math.Max(0.0, Math.Min(top, room.Height - Hint.DesiredSize.Height)), width: Hint.DesiredSize.Width, height: Hint.DesiredSize.Height));
 	}
 
 	/// <summary>Hides the line.</summary>

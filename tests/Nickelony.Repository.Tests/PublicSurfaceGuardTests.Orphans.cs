@@ -1145,21 +1145,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: DiagnosticTag", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: OptionalVersionedTextDocumentIdentifier", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: WorkspaceEditChangeAnnotationPayload", "wire: A host reads the wire record through a Client event or a request result."),
-
-		(
-			"Toolkit.DragDrop.Wpf: DragDropBehavior",
-			"scenario: A WPF host makes a list box a drag source and a drop target with two attached properties (DragDropDesign)."
-		),
-
-		(
-			"Toolkit.DragDrop.Avalonia: DragDropBehavior",
-			"scenario: An Avalonia host makes a list box a drag source and a drop target with two attached properties (DragDropDesign)."
-		),
-
-		(
-			"Toolkit.DragDrop: ListDropOptions",
-			"scenario: A host with a model or an undo stack sets the hooks that insert, remove and move the items of a list (DragDropDesign)."
-		)
+		("Lsp.Protocol: WorkspaceEditChangeAnnotationPayload", "wire: A host reads the wire record through a Client event or a request result.")
 	);
 }

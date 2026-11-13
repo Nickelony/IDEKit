@@ -196,7 +196,11 @@ internal sealed class SampleAssetBins : IDisposable
 /// <summary>An item of the read-only reference list.</summary>
 /// <param name="Id">The key of the model in its list.</param>
 /// <param name="Name">The name the list shows.</param>
-internal sealed record SampleModel(int Id, string Name);
+internal sealed record SampleModel(int Id, string Name)
+{
+	/// <summary>The name of the model, which a list shows and a drag preview carries.</summary>
+	public override string ToString() => Name;
+}
 
 /// <summary>An item of the list being edited.</summary>
 /// <param name="Id">The key of the slot in its list, which a copied model keeps unless the list holds it already.</param>

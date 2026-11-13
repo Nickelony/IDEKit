@@ -20,10 +20,12 @@ namespace Nickelony.Toolkit.DragDrop.Avalonia;
 internal sealed class DropAdorner : Canvas
 {
 	private readonly AdornerLayer _layer;
+	private readonly Control _adorned;
 
 	internal DropAdorner(Control adorned, AdornerLayer layer)
 	{
 		_layer = layer;
+		_adorned = adorned;
 
 		IsHitTestVisible = false;
 		ClipToBounds = true;
@@ -75,7 +77,19 @@ internal sealed class DropAdorner : Canvas
 		Hint.Text = text;
 		Hint.DropEffect = effect;
 
-		Place(child: Hint, left, top, width: double.NaN, height: double.NaN);
+		// The hint stays inside the control, because the adorner layer clips to it.
+		Hint.Measure(Size.Infinity);
+
+		Size room = _adorned.Bounds.Size;
+		Size wanted = Hint.DesiredSize;
+
+		Place(
+			child: Hint,
+			left: Math.Max(0.0, Math.Min(left, room.Width - wanted.Width)),
+			top: Math.Max(0.0, Math.Min(top, room.Height - wanted.Height)),
+			width: double.NaN,
+			height: double.NaN
+		);
 	}
 
 	/// <summary>Hides the line.</summary>
