@@ -698,7 +698,11 @@ binding surface and a sample.
   gong-wpf-dragdrop with this one and checks what Avalonia offers today, and the samples gain a reorderable
   list. Runs after 6.15. Status: the design is `a865ab943` and `c812f9e1a` (an Opus review applied: a
   tentative leave, the layout seam `IDropTargetLayout`, one-shot preview keys, list hooks for a host's model,
-  a keyboard reorder).
+  a keyboard reorder). Steps 1 and 2 are merged as `40639f4ba` to `88b6b3d17`: the core
+  `Nickelony.Toolkit.DragDrop` (with `.Adapters`) and the `.Wpf` and `.Avalonia` packages, the tree list on
+  the core with its old drag types deleted or moved, the built-in list policies, a Control press on a selected
+  row that waits for the release, and the Avalonia drag loop measured on Windows (it pumps the dispatcher, and
+  its leave position is current). Steps 3 to 5 are open.
 - [ ] **6.9** Phase gate and Opus review. The review reads every template part name, visual state and resource
   key of the lookless controls as frozen public API, since a rename after 1.0 breaks every host template.
 - [ ] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids
