@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -173,13 +174,35 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 			panel.Children.Add(block);
 		}
 
-		var row = new Canvas { Width = 0.0, Height = lineHeight * 2.0 };
+		// The gap that the engine adds to a line that holds an inline object is taken out, half of it above the row.
+		double halfGap = LineGapOf(_textView) / 2.0;
 
+		var row = new Canvas { Width = 0.0, Height = (lineHeight * 2.0) - (halfGap * 2.0), UseLayoutRounding = false };
+
+		Canvas.SetTop(panel, -halfGap);
 		row.Children.Add(panel);
-		TextBlock.SetBaselineOffset(row, lineHeight + _textView.DefaultBaseline);
+		TextBlock.SetBaselineOffset(row, lineHeight + _textView.DefaultBaseline - halfGap);
 
 		return row;
 	}
+
+#if AVALONIAEDIT
+	// Avalonia adds the line gap of the font to a line that holds an inline object, half above and half below, and puts the baseline of its text
+	// half a gap under the ascent, so a row that ignores the gap sits half a gap too low and its line is a gap too tall.
+	private static double LineGapOf(TextView textView)
+	{
+		var glyphs = new Typeface(
+			fontFamily: TextElement.GetFontFamily(textView),
+			style: TextElement.GetFontStyle(textView),
+			weight: TextElement.GetFontWeight(textView),
+			stretch: TextElement.GetFontStretch(textView)
+		).GlyphTypeface;
+
+		return glyphs.Metrics.LineGap * TextElement.GetFontSize(textView) / glyphs.Metrics.DesignEmHeight;
+	}
+#else
+	private static double LineGapOf(TextView textView) => 0.0;
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 	private void Activate(CodeLens lens, PointerPressedEventArgs e)

@@ -8,6 +8,7 @@ using Nickelony.Toolkit.LocalPaths;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
 
@@ -38,9 +39,9 @@ public sealed class CodeLensGeneratorTests
 
 	private static CodeLens Lens(int offset, string? title = "2 references") => new(new TextRange(offset, 0), title);
 
-	private static (TextEditor Editor, CodeLensGenerator Generator, HostWindow Window) CreateHosted()
+	private static (TextEditor Editor, CodeLensGenerator Generator, HostWindow Window) CreateHosted(Action<TextEditor>? configureEditor = null)
 	{
-		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source);
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source, configureEditor);
 		var generator = new CodeLensGenerator(editor.TextArea.TextView);
 
 		editor.TextArea.TextView.ElementGenerators.Add(generator);
@@ -69,6 +70,47 @@ public sealed class CodeLensGeneratorTests
 			Assert.AreEqual(plain, VisualLineOf(editor, 1).Height, "A line without a lens keeps its height.");
 			Assert.IsGreaterThan(plain * 1.8, VisualLineOf(editor, 2).Height, "The line of the lens grows by a row.");
 			Assert.AreEqual(plain, VisualLineOf(editor, 3).Height);
+		}
+	}
+
+	[TestMethod]
+	public void ALensLine_IsExactlyOneRowTallerThanAPlainLine_AndItsTextStartsOneRowDown() =>
+		AssertTheRowAddsExactlyOneLineHeight(configureEditor: null);
+
+#if AVALONIAEDIT
+	[TestMethod]
+	public void ALensLine_OfAFontWithALineGap_IsExactlyOneRowTallerThanAPlainLine()
+	{
+		// Avalonia adds the line gap of the font to a line that holds an inline object, so only a font that has one shows whether the row accounts for it.
+		var font = new FontFamily("Consolas");
+		var glyphs = new Typeface(font).GlyphTypeface;
+
+		if (glyphs.Metrics.LineGap <= 0)
+			Assert.Inconclusive("The system has no Consolas, which is the font with a line gap this test uses.");
+
+		AssertTheRowAddsExactlyOneLineHeight(created =>
+		{
+			created.FontFamily = font;
+			created.FontSize = 14.0;
+		});
+	}
+#endif // AVALONIAEDIT
+
+	private static void AssertTheRowAddsExactlyOneLineHeight(Action<TextEditor>? configureEditor)
+	{
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted(configureEditor);
+
+		using (window)
+		{
+			double plain = VisualLineOf(editor, 1).Height;
+
+			generator.SetLenses([Lens(Source.IndexOf("local function b", StringComparison.Ordinal))]);
+
+			VisualLine line = VisualLineOf(editor, 2);
+			double textTop = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.TextTop) - line.VisualTop;
+
+			Assert.AreEqual(expected: plain * 2.0, actual: line.Height, delta: 0.5, message: "The row adds one line height, whatever gap the engine puts around a line.");
+			Assert.AreEqual(expected: plain, actual: textTop, delta: 0.5, message: "The text starts where the row ends.");
 		}
 	}
 

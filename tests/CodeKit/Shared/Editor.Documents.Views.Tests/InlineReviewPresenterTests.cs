@@ -284,6 +284,10 @@ public sealed class InlineReviewPresenterTests
 		VisualLine second = textView.VisualLines.First(line => line.FirstDocumentLine.LineNumber == 2);
 
 		Assert.IsGreaterThan(second.Height * 1.5, first.Height, "The first line carries a block of one row above its text.");
+
+		// The row adds one line height whatever gap the engine puts around a line, and the text starts where the row ends.
+		Assert.AreEqual(second.Height * 2.0, first.Height, delta: 0.5);
+		Assert.AreEqual(second.Height, first.GetTextLineVisualYPosition(first.TextLines[0], VisualYPosition.TextTop) - first.VisualTop, delta: 0.5);
 	}
 
 	[TestMethod]

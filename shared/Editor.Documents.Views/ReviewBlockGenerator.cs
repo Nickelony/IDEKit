@@ -2,6 +2,7 @@ using System.Text;
 using Nickelony.CodeKit.Editor.Diff;
 #if AVALONIAEDIT
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -117,12 +118,14 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 	public override VisualLineElement? ConstructElement(int offset)
 	{
 		DocumentLine line = CurrentContext.VisualLine.FirstDocumentLine;
-		return _blocks.TryGetValue(line.LineNumber - 1, out ReviewBlock? block) ? new BlockElement(CreateBlock(block)) : null;
+
+		double halfGap = LineGapOf(_editor.TextArea.TextView) / 2.0;
+		return _blocks.TryGetValue(line.LineNumber - 1, out ReviewBlock? block) ? new BlockElement(CreateBlock(block, halfGap)) : null;
 	}
 
 	// The block is as tall as its rows plus the line it belongs to, and it sits on the baseline of that line's text, so the rows fill the part above
-	// the text, or below it for a block that follows the last line.
-	private Canvas CreateBlock(ReviewBlock block)
+	// the text, or below it for a block that follows the last line. The gap that the engine adds to the line is taken out, half of it above the row.
+	private Canvas CreateBlock(ReviewBlock block, double halfGap)
 	{
 		TextView textView = _editor.TextArea.TextView;
 
@@ -135,15 +138,33 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		foreach (string text in block.Lines)
 			rows.Children.Add(CreateRow(text, tint, lineHeight));
 
-		var canvas = new Canvas { Width = 0.0, Height = lineHeight * (rowCount + 1) };
+		var canvas = new Canvas { Width = 0.0, Height = (lineHeight * (rowCount + 1)) - (halfGap * 2.0), UseLayoutRounding = false };
 
-		Canvas.SetTop(rows, block.Below ? lineHeight : 0.0);
+		Canvas.SetTop(rows, (block.Below ? lineHeight : 0.0) - halfGap);
 		canvas.Children.Add(rows);
 
-		TextBlock.SetBaselineOffset(canvas, block.Below ? textView.DefaultBaseline : (lineHeight * rowCount) + textView.DefaultBaseline);
+		TextBlock.SetBaselineOffset(canvas, (block.Below ? textView.DefaultBaseline : (lineHeight * rowCount) + textView.DefaultBaseline) - halfGap);
 
 		return canvas;
 	}
+
+#if AVALONIAEDIT
+	// Avalonia adds the line gap of the font to a line that holds an inline object, half above and half below, and puts the baseline of its text
+	// half a gap under the ascent, so a row that ignores the gap sits half a gap too low and its line is a gap too tall.
+	private static double LineGapOf(TextView textView)
+	{
+		var glyphs = new Typeface(
+			fontFamily: TextElement.GetFontFamily(textView),
+			style: TextElement.GetFontStyle(textView),
+			weight: TextElement.GetFontWeight(textView),
+			stretch: TextElement.GetFontStretch(textView)
+		).GlyphTypeface;
+
+		return glyphs.Metrics.LineGap * TextElement.GetFontSize(textView) / glyphs.Metrics.DesignEmHeight;
+	}
+#else
+	private static double LineGapOf(TextView textView) => 0.0;
+#endif // AVALONIAEDIT
 
 	private Border CreateRow(string text, Brush tint, double lineHeight)
 	{
