@@ -28,7 +28,7 @@ public sealed class LogicalDocumentTests
 				SyncRoot,
 				documentKey: new DocumentKey(Guid.NewGuid()),
 				documentUri: TestDocumentUris.Of(s_documentPath),
-				displayPath: s_documentPath,
+				displayName: s_documentPath,
 				content: "content",
 				fileFormat: TestSnapshots.FileFormat,
 				onDiskStamp: s_stampA,
@@ -224,7 +224,7 @@ public sealed class LogicalDocumentTests
 		LogicalDocument document = host.Document;
 
 		Assert.AreEqual(s_movedPath, document.DocumentUri.LocalPath);
-		Assert.AreEqual("moved path", document.DisplayPath);
+		Assert.AreEqual("moved path", document.DisplayName);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 		Assert.AreEqual(2, document.Version);
 		Assert.AreEqual(0, document.PersistedVersion);
@@ -244,7 +244,7 @@ public sealed class LogicalDocumentTests
 			syncRoot,
 			documentKey: new DocumentKey(Guid.NewGuid()),
 			documentUri: untitled,
-			displayPath: "Untitled-1",
+			displayName: "Untitled-1",
 			content: "typed",
 			fileFormat: TestSnapshots.FileFormat,
 			onDiskStamp: FileStamp.Missing,
@@ -262,7 +262,7 @@ public sealed class LogicalDocumentTests
 
 		Assert.IsTrue(document.DocumentUri.IsFile);
 		Assert.AreEqual(s_movedPath, document.DocumentUri.LocalPath);
-		Assert.AreEqual(s_movedPath, document.DisplayPath);
+		Assert.AreEqual(s_movedPath, document.DisplayName);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 		Assert.AreEqual(key, document.DocumentKey);
 		Assert.AreEqual("typed", document.Content);

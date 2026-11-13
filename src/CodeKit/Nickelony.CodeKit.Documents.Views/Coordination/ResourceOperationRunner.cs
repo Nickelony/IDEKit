@@ -120,7 +120,7 @@ internal sealed class ResourceOperationRunner
 		return committed.StoreResult is { Outcome: DocumentCommitOutcome.Committed } && committed.StoreResult.Snapshot is { ExistsOnDisk: true }
 			? new ResourceOperationResult(create, ResourceOperationOutcome.Applied)
 			: committed.StoreResult is { } rejected
-				? Failed(create, rejected.Failure ?? new DocumentOperationFailure(rejected.Outcome.ToString(), $"'{current.DisplayPath}' was not written."))
+				? Failed(create, rejected.Failure ?? new DocumentOperationFailure(rejected.Outcome.ToString(), $"'{current.DisplayName}' was not written."))
 				: Refused(create, committed, "written");
 	}
 

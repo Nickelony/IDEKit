@@ -116,7 +116,7 @@ nested volume with another rule contains the documents of that volume, each read
 - **A case-only rename on a case-sensitive volume is a rename.** The document keeps its `DocumentKey` and takes a
   new identity, so the old spelling is free to open again.
 - **A case-only rename on a case-insensitive volume keeps the identity.** Either spelling finds the document, and
-  the document takes the new spelling as its display path.
+  the document takes the new spelling as its display name.
 - **A directory rename that gathers two documents into one identity is refused.** A case-sensitive volume can hold
   two documents that differ only by case, and the case-insensitive volume that receives them would name them as one.
   The store then reports `DocumentDirectoryRenameOutcome.DestinationInUse` and moves nothing.
@@ -152,7 +152,7 @@ is in flight, the call waits and then re-evaluates: a failed delete reports `Alr
 delete makes the call a fresh open.
 
 The path is normalized for the document URI, including trailing directory separators, while the supplied path is
-retained as `DisplayPath`.
+retained as `DisplayName`.
 
 ### Untitled documents
 
@@ -166,7 +166,7 @@ var saved = await store.SaveAsAsync(new(created.Identity, created.OnDiskStamp, p
 
 The document starts clean, with its text as the persisted baseline and the new-file format of the open options.
 It takes the lowest name among `untitled:Untitled-1`, `untitled:Untitled-2` and so on that no tracked document
-holds, so a document that was saved to a file or released frees its number. Its `DisplayPath` is that name, and
+holds, so a document that was saved to a file or released frees its number. Its `DisplayName` is that name, and
 its stamp is `FileStamp.Missing`.
 
 - **A save-as gives the document its file.** The write is atomic, the document URI changes from the untitled

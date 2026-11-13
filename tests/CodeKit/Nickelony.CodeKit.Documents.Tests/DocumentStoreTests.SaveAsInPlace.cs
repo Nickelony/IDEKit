@@ -58,7 +58,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(initial.OnDiskStamp);
 
 		// A case variant resolves to the same tracked instance, so it is a save in place rather than
-		// a destination collision; the caller's spelling becomes the display path.
+		// a destination collision; the caller's spelling becomes the display name.
 		DocumentSaveAsResult result = await store.SaveAsAsync(
 			new DocumentSaveAsRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp, TestPath("SCRIPT.lua")),
 			TestContext.CancellationToken
@@ -66,7 +66,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, result.Outcome);
 		Assert.IsFalse(result.Snapshot!.IsDirty);
-		Assert.AreEqual(TestPath("SCRIPT.lua"), result.Snapshot.DisplayPath);
+		Assert.AreEqual(TestPath("SCRIPT.lua"), result.Snapshot.DisplayName);
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("script.lua")), out _));
 	}
 

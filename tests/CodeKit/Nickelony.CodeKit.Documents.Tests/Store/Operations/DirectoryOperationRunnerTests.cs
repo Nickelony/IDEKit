@@ -147,7 +147,7 @@ public sealed class DirectoryOperationRunnerTests
 	}
 
 	[TestMethod]
-	public async Task RenameAsync_HandsTheNormalizedDirectoryIdsToTheFileSystemAndKeepsTheCallersSpellingForTheDisplayPath()
+	public async Task RenameAsync_HandsTheNormalizedDirectoryIdsToTheFileSystemAndKeepsTheCallersSpellingForTheDisplayName()
 	{
 		var fixture = new TestHost();
 
@@ -175,7 +175,7 @@ public sealed class DirectoryOperationRunnerTests
 
 		Assert.AreEqual(PathOf("src"), movedSource);
 		Assert.AreEqual(PathOf("dest"), movedDestination);
-		Assert.AreEqual(Path.Combine(spelledDestination, "a.txt"), document.DisplayPath);
+		Assert.AreEqual(Path.Combine(spelledDestination, "a.txt"), document.DisplayName);
 	}
 
 	[TestMethod]

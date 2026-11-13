@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 public sealed partial class DocumentStoreTests
 {
 	[TestMethod]
-	public async Task OpenEquivalentPaths_UsesOneDocumentAndFirstDisplayPath()
+	public async Task OpenEquivalentPaths_UsesOneDocumentAndFirstDisplayName()
 	{
 		var fileSystem = new FakeFileSystem("source", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -28,7 +28,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(first.Snapshot.DocumentKey, second.Snapshot.DocumentKey);
 		Assert.AreEqual(first.Snapshot.DocumentUri, second.Snapshot.DocumentUri);
 		Assert.AreEqual(Path.GetFullPath(firstPath), first.Snapshot.DocumentUri.LocalPath);
-		Assert.AreEqual(firstPath, first.Snapshot.DisplayPath);
+		Assert.AreEqual(firstPath, first.Snapshot.DisplayName);
 		Assert.AreEqual(first.Snapshot.DocumentUri.LocalPath, fileSystem.LastReadPath);
 		Assert.AreEqual(1, fileSystem.ReadCount);
 	}

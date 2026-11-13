@@ -41,7 +41,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual("untitled:Untitled-1", snapshot.DocumentUri.ToString());
 		Assert.AreEqual("untitled", snapshot.DocumentUri.Scheme);
 		Assert.IsNull(snapshot.DocumentUri.LocalPath);
-		Assert.AreEqual("Untitled-1", snapshot.DisplayPath);
+		Assert.AreEqual("Untitled-1", snapshot.DisplayName);
 		Assert.AreEqual("print('hi')", snapshot.Content);
 		Assert.AreEqual(s_defaultFormat, snapshot.FileFormat);
 		Assert.AreEqual(FileStamp.Missing, snapshot.OnDiskStamp);
@@ -302,7 +302,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(created.DocumentKey, snapshot.DocumentKey);
 		Assert.AreEqual("file", snapshot.DocumentUri.Scheme);
 		Assert.AreEqual(path, snapshot.DocumentUri.LocalPath);
-		Assert.AreEqual(path, snapshot.DisplayPath);
+		Assert.AreEqual(path, snapshot.DisplayName);
 		Assert.AreEqual("typed text", snapshot.Content);
 		Assert.IsFalse(snapshot.IsDirty);
 		Assert.IsTrue(snapshot.ExistsOnDisk);

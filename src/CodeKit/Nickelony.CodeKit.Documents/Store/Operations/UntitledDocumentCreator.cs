@@ -31,7 +31,7 @@ internal sealed class UntitledDocumentCreator
 	/// <summary>Tracks a new untitled document.</summary>
 	/// <param name="initialText">The text the document starts with, which is also its persisted baseline.</param>
 	/// <param name="options">The format the document starts with, and the candidates that a later reload of its file decodes with.</param>
-	/// <returns>The open result of the new document: a snapshot whose display path is the untitled name, and the missing stamp.</returns>
+	/// <returns>The open result of the new document: a snapshot whose display name is the untitled name, and the missing stamp.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal DocumentOpenResult Create(string initialText, DocumentOpenOptions options)
 	{
@@ -54,7 +54,7 @@ internal sealed class UntitledDocumentCreator
 				syncRoot: _syncRoot,
 				documentKey: new DocumentKey(Guid.NewGuid()),
 				documentUri,
-				displayPath: name,
+				displayName: name,
 				content: initialText,
 				fileFormat: options.NewFileFormat,
 				onDiskStamp: FileStamp.Missing,

@@ -30,7 +30,7 @@ public sealed class UntitledDocumentCreatorTests
 		DocumentSnapshot snapshot = result.Snapshot!;
 
 		Assert.AreEqual("untitled:Untitled-1", snapshot.DocumentUri.ToString());
-		Assert.AreEqual("Untitled-1", snapshot.DisplayPath);
+		Assert.AreEqual("Untitled-1", snapshot.DisplayName);
 		Assert.AreEqual("text", snapshot.Content);
 		Assert.AreEqual(s_crlfFormat, snapshot.FileFormat);
 		Assert.AreEqual(FileStamp.Missing, snapshot.OnDiskStamp);

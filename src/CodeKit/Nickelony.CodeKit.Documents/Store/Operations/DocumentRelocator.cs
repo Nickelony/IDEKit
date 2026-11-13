@@ -74,7 +74,7 @@ internal sealed class DocumentRelocator
 				PreGateCheck = document =>
 				{
 					// The destination normalizes to the document's current path: an exactly repeated spelling is
-					// a no-op, while a differently-cased spelling keeps the display-path update path below.
+					// a no-op, while a differently-cased spelling keeps the display-name update path below.
 					if (string.Equals(document.DocumentUri.LocalPath, destinationUri.GetFilePath(), StringComparison.Ordinal))
 						return OperationPreGateOutcome.NoChange;
 

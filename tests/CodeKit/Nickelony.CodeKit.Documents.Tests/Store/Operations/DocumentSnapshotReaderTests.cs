@@ -123,7 +123,7 @@ public sealed class DocumentSnapshotReaderTests
 
 		Assert.IsTrue(found);
 		Assert.AreEqual(untitled.DocumentKey, snapshot?.DocumentKey);
-		Assert.AreEqual("Untitled-1", snapshot?.DisplayPath);
+		Assert.AreEqual("Untitled-1", snapshot?.DisplayName);
 	}
 
 	[TestMethod]

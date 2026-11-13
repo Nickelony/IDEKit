@@ -12,7 +12,7 @@ internal static class DocumentResultFactory
 		return new DocumentSnapshot(
 			DocumentKey: document.DocumentKey,
 			DocumentUri: document.DocumentUri,
-			DisplayPath: document.DisplayPath,
+			DisplayName: document.DisplayName,
 			Version: document.Version,
 			PersistedVersion: document.PersistedVersion,
 			IsDirty: document.IsDirty,

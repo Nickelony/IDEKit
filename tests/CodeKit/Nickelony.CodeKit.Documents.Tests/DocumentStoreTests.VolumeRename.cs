@@ -67,7 +67,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentRenameOutcome.Renamed, result.Outcome);
 		Assert.AreEqual(initial.DocumentKey, result.Snapshot!.DocumentKey);
-		Assert.AreEqual(newPath, result.Snapshot.DisplayPath);
+		Assert.AreEqual(newPath, result.Snapshot.DisplayName);
 
 		// The volume reads the two spellings as one document, so either finds it and a second open joins it.
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(oldPath), out DocumentSnapshot? byOldSpelling));

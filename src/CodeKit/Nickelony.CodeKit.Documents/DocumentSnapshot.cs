@@ -10,8 +10,9 @@ namespace Nickelony.CodeKit.Documents;
 /// The URI that identifies the document: the <c>file</c> URI built from its normalized path, or the <c>untitled</c> URI of a document
 /// that has no file.
 /// </param>
-/// <param name="DisplayPath">
-/// The caller-supplied path, retained for display; the untitled name, such as <c>Untitled-1</c>, for a document without a file.
+/// <param name="DisplayName">
+/// The name to show for the document: the caller-supplied spelling of its path for a document with a file, otherwise the untitled name,
+/// such as <c>Untitled-1</c>. It is not a path to open; <see cref="DocumentUri.LocalPath"/> holds that.
 /// </param>
 /// <param name="Version">The logical document version.</param>
 /// <param name="PersistedVersion">The logical version whose content and format the persisted baseline represents.</param>
@@ -27,7 +28,7 @@ namespace Nickelony.CodeKit.Documents;
 public sealed record DocumentSnapshot(
 	DocumentKey DocumentKey,
 	DocumentUri DocumentUri,
-	string DisplayPath,
+	string DisplayName,
 	long Version,
 	long PersistedVersion,
 	bool IsDirty,

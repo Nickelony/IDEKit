@@ -66,7 +66,7 @@ internal sealed class RecordingSoakLog
 		string known = _contents.GetOrAdd((snapshot.DocumentKey, snapshot.Version), content);
 
 		if (!string.Equals(known, content, StringComparison.Ordinal))
-			Violate($"Version {snapshot.Version} of {snapshot.DisplayPath} has two contents: '{known}' and '{content}'.");
+			Violate($"Version {snapshot.Version} of {snapshot.DisplayName} has two contents: '{known}' and '{content}'.");
 	}
 
 	/// <summary>
@@ -83,10 +83,10 @@ internal sealed class RecordingSoakLog
 			return;
 
 		if (result.Snapshot.Version != requested.Version + 1)
-			Violate($"A replacement from version {requested.Version} of {result.Snapshot.DisplayPath} produced version {result.Snapshot.Version}.");
+			Violate($"A replacement from version {requested.Version} of {result.Snapshot.DisplayName} produced version {result.Snapshot.Version}.");
 
 		if (_acceptedReplacements.AddOrUpdate((requested.DocumentKey, requested.Version), 1, static (_, count) => count + 1) > 1)
-			Violate($"Two replacements of {result.Snapshot.DisplayPath} both succeeded from version {requested.Version}, so one edit is lost.");
+			Violate($"Two replacements of {result.Snapshot.DisplayName} both succeeded from version {requested.Version}, so one edit is lost.");
 	}
 
 	/// <summary>
@@ -109,7 +109,7 @@ internal sealed class RecordingSoakLog
 		foreach (IGrouping<DocumentKey, DocumentSnapshot> group in tracked.GroupBy(snapshot => snapshot.DocumentKey))
 		{
 			if (group.Count() > 1)
-				Violate($"One document instance is tracked under {group.Count()} paths, such as {group.First().DisplayPath}.");
+				Violate($"One document instance is tracked under {group.Count()} paths, such as {group.First().DisplayName}.");
 		}
 
 		foreach (DocumentSnapshot snapshot in tracked)
@@ -118,7 +118,7 @@ internal sealed class RecordingSoakLog
 
 			if (!documents.TryGetSnapshot(snapshot.DocumentUri, out DocumentSnapshot? byPath) || byPath.DocumentKey != snapshot.DocumentKey)
 			{
-				Violate($"{snapshot.DisplayPath} is listed under its directory but not reachable by its path.");
+				Violate($"{snapshot.DisplayName} is listed under its directory but not reachable by its path.");
 				continue;
 			}
 
@@ -127,12 +127,12 @@ internal sealed class RecordingSoakLog
 			if (snapshot.ExistsOnDisk != fileExists)
 			{
 				Violate(
-					$"{snapshot.DisplayPath} is tracked as {(snapshot.ExistsOnDisk ? "persisted" : "unpersisted")} but its file {(fileExists ? "exists" : "is missing")}."
+					$"{snapshot.DisplayName} is tracked as {(snapshot.ExistsOnDisk ? "persisted" : "unpersisted")} but its file {(fileExists ? "exists" : "is missing")}."
 				);
 			}
 			else if (fileExists && !snapshot.IsDirty && File.ReadAllText(snapshot.DocumentUri.LocalPath!) != snapshot.Content)
 			{
-				Violate($"{snapshot.DisplayPath} is clean but differs from its file.");
+				Violate($"{snapshot.DisplayName} is clean but differs from its file.");
 			}
 		}
 	}

@@ -25,7 +25,7 @@ internal sealed class LogicalDocument
 		object syncRoot,
 		DocumentKey documentKey,
 		DocumentUri documentUri,
-		string displayPath,
+		string displayName,
 		string content,
 		TextFileFormat fileFormat,
 		FileStamp onDiskStamp,
@@ -36,7 +36,7 @@ internal sealed class LogicalDocument
 
 		DocumentKey = documentKey;
 		DocumentUri = documentUri;
-		DisplayPath = displayPath;
+		DisplayName = displayName;
 		Content = content;
 		PersistedContent = content;
 		FileFormat = fileFormat;
@@ -50,7 +50,7 @@ internal sealed class LogicalDocument
 	// A file URI for a document that lives on disk, and an untitled URI for one that has no file yet.
 	internal DocumentUri DocumentUri { get; private set; }
 
-	internal string DisplayPath { get; private set; }
+	internal string DisplayName { get; private set; }
 
 	internal string Content { get; private set; }
 
@@ -157,15 +157,15 @@ internal sealed class LogicalDocument
 		UpdateDirty();
 	}
 
-	/// <summary>Moves the document to another URI, display path and file stamp, and moves the version on.</summary>
+	/// <summary>Moves the document to another URI, display name and file stamp, and moves the version on.</summary>
 	/// <param name="documentUri">The new <c>file</c> URI of the document.</param>
-	/// <param name="displayPath">The new display path.</param>
+	/// <param name="displayName">The new display name.</param>
 	/// <param name="onDiskStamp">The stamp of the file at the new path, or the missing stamp when the file did not move.</param>
 	/// <exception cref="InvalidOperationException">The URI is no <c>file</c> URI, or the caller does not hold the store lock.</exception>
 	/// <remarks>
 	/// Requires the store lock, which the caller also holds while it moves the document between the tracker's keys.
 	/// </remarks>
-	internal void Retarget(DocumentUri documentUri, string displayPath, FileStamp onDiskStamp)
+	internal void Retarget(DocumentUri documentUri, string displayName, FileStamp onDiskStamp)
 	{
 		RequireStoreLock();
 
@@ -173,7 +173,7 @@ internal sealed class LogicalDocument
 		_ = documentUri.GetFilePath();
 
 		DocumentUri = documentUri;
-		DisplayPath = displayPath;
+		DisplayName = displayName;
 		OnDiskStamp = onDiskStamp;
 		Version++;
 	}

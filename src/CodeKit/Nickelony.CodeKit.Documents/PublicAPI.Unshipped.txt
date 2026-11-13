@@ -418,12 +418,12 @@ Nickelony.CodeKit.Documents.DocumentSaveAsResult.Snapshot.init -> void
 Nickelony.CodeKit.Documents.DocumentSnapshot
 Nickelony.CodeKit.Documents.DocumentSnapshot.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentSnapshot!
 Nickelony.CodeKit.Documents.DocumentSnapshot.Content.get -> string!
-Nickelony.CodeKit.Documents.DocumentSnapshot.Deconstruct(out Nickelony.CodeKit.Documents.DocumentKey DocumentKey, out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out string! DisplayPath, out long Version, out long PersistedVersion, out bool IsDirty, out Nickelony.CodeKit.Text.ITextSnapshot! Text, out Nickelony.CodeKit.Documents.FileSystem.TextFileFormat FileFormat, out Nickelony.CodeKit.Documents.FileSystem.FileStamp OnDiskStamp) -> void
-Nickelony.CodeKit.Documents.DocumentSnapshot.DisplayPath.get -> string!
-Nickelony.CodeKit.Documents.DocumentSnapshot.DisplayPath.init -> void
+Nickelony.CodeKit.Documents.DocumentSnapshot.Deconstruct(out Nickelony.CodeKit.Documents.DocumentKey DocumentKey, out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out string! DisplayName, out long Version, out long PersistedVersion, out bool IsDirty, out Nickelony.CodeKit.Text.ITextSnapshot! Text, out Nickelony.CodeKit.Documents.FileSystem.TextFileFormat FileFormat, out Nickelony.CodeKit.Documents.FileSystem.FileStamp OnDiskStamp) -> void
+Nickelony.CodeKit.Documents.DocumentSnapshot.DisplayName.get -> string!
+Nickelony.CodeKit.Documents.DocumentSnapshot.DisplayName.init -> void
 Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentKey.get -> Nickelony.CodeKit.Documents.DocumentKey
 Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentKey.init -> void
-Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentSnapshot(Nickelony.CodeKit.Documents.DocumentKey DocumentKey, Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, string! DisplayPath, long Version, long PersistedVersion, bool IsDirty, Nickelony.CodeKit.Text.ITextSnapshot! Text, Nickelony.CodeKit.Documents.FileSystem.TextFileFormat FileFormat, Nickelony.CodeKit.Documents.FileSystem.FileStamp OnDiskStamp) -> void
+Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentSnapshot(Nickelony.CodeKit.Documents.DocumentKey DocumentKey, Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, string! DisplayName, long Version, long PersistedVersion, bool IsDirty, Nickelony.CodeKit.Text.ITextSnapshot! Text, Nickelony.CodeKit.Documents.FileSystem.TextFileFormat FileFormat, Nickelony.CodeKit.Documents.FileSystem.FileStamp OnDiskStamp) -> void
 Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentUri.init -> void
 Nickelony.CodeKit.Documents.DocumentSnapshot.Equals(Nickelony.CodeKit.Documents.DocumentSnapshot? other) -> bool

@@ -90,7 +90,7 @@ public sealed class DocumentFileOperationParticipant : IFileOperationParticipant
 			_ = await _coordinator.PublishPendingEditsAsync(tracked.DocumentUri, cancellationToken).ConfigureAwait(false);
 
 			if (_coordinator.Documents.TryGetSnapshot(tracked.DocumentUri, out DocumentSnapshot? current) && current.IsDirty)
-				unsaved.Add(Path.GetFileName(current.DocumentUri.LocalPath ?? current.DisplayPath));
+				unsaved.Add(Path.GetFileName(current.DocumentUri.LocalPath ?? current.DisplayName));
 		}
 
 		return unsaved.Count switch

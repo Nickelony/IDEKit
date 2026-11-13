@@ -267,7 +267,7 @@ internal sealed class DocumentOpener
 							syncRoot: _syncRoot,
 							documentKey: new DocumentKey(Guid.NewGuid()),
 							documentUri,
-							displayPath: filePath,
+							displayName: filePath,
 							content,
 							fileFormat,
 							onDiskStamp: file.OnDiskStamp,

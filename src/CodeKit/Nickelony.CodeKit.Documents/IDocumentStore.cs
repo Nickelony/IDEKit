@@ -23,7 +23,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// The path becomes
-	/// the <c>file</c> <see cref="DocumentUri"/> of the document while the supplied path is retained as <see cref="DocumentSnapshot.DisplayPath"/>,
+	/// the <c>file</c> <see cref="DocumentUri"/> of the document while the supplied path is retained as <see cref="DocumentSnapshot.DisplayName"/>,
 	/// and only a fully qualified path is accepted: a relative path would bind document identity to the process current directory.
 	/// The open waits for any in-flight operation that covers the path - a delete, a directory rename or recursive delete,
 	/// a destination reservation, or an earlier open - and then re-evaluates it. A missing path uses <see cref="DocumentOpenOptions.NewFileFormat"/>,
@@ -44,7 +44,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <remarks>
 	/// The document is named <c>untitled:Untitled-1</c>, <c>untitled:Untitled-2</c> and so on, and takes the lowest
 	/// number that no tracked document holds, so a document that was saved to a file or released frees its number. The snapshot carries
-	/// that name as its <see cref="DocumentSnapshot.DisplayPath"/> and the missing stamp, and an operation that needs a file reports
+	/// that name as its <see cref="DocumentSnapshot.DisplayName"/> and the missing stamp, and an operation that needs a file reports
 	/// its <c>NotOnDisk</c> outcome. A <see cref="SaveAsAsync"/> to a path gives the document its file and keeps its <see cref="DocumentKey"/>.
 	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#untitled-documents">document store guide</see>
 	/// describes the operations of an untitled document.

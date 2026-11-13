@@ -554,7 +554,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Rename_CaseOnly_PreservesDocumentKeyAndUpdatesDisplayPath()
+	public async Task Rename_CaseOnly_PreservesDocumentKeyAndUpdatesDisplayName()
 	{
 		using var temp = new TemporaryDirectory();
 
@@ -573,7 +573,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentRenameOutcome.Renamed, result.Outcome);
 		Assert.AreEqual(initial.DocumentKey, result.Snapshot!.DocumentKey);
-		Assert.AreEqual(destinationPath, result.Snapshot.DisplayPath);
+		Assert.AreEqual(destinationPath, result.Snapshot.DisplayName);
 
 		string[] files = Directory.GetFiles(directory);
 

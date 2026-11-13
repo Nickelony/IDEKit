@@ -48,7 +48,7 @@ public sealed class DocumentTrackerTests
 			syncRoot: syncRoot ?? new object(),
 			documentKey: new DocumentKey(Guid.NewGuid()),
 			documentUri: TestDocumentUris.Of(documentId),
-			displayPath: documentId,
+			displayName: documentId,
 			content: string.Empty,
 			fileFormat: TestSnapshots.FileFormat,
 			onDiskStamp: FileStamp.Missing,
