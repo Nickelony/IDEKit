@@ -23,6 +23,7 @@ internal sealed class SampleDragListSet
 {
 	private readonly ListDropOptions _modelOptions = ListDropOptions.Default with { CloneItem = static model => model, Move = MoveIn<SampleModel> };
 	private readonly ListDropOptions _stepOptions = ListDropOptions.Default with { Move = MoveIn<SampleStep> };
+	private readonly ListDropOptions _outlineOptions = ListDropOptions.Default with { Move = MoveIn<object> };
 
 	internal SampleDragListSet()
 	{
@@ -38,7 +39,21 @@ internal sealed class SampleDragListSet
 			new("Pack", "Package"),
 		];
 
+		Inbox = [new(50, "Fox"), new(51, "Owl")];
+
+		SampleGroup heroes = new("Heroes");
+		SampleGroup animals = new("Animals");
+
+		heroes.Children.Add(new SampleModel(40, "Panther"));
+		heroes.Children.Add(new SampleModel(41, "Hawk"));
+		animals.Children.Add(new SampleModel(42, "Lynx"));
+
+		Outline = [heroes, animals, new SampleGroup("Empty group"), new SampleModel(43, "Loose model")];
+
 		ModelSource = new ListDragSourcePolicy(SampleAssetBins.ModelsKind, _modelOptions);
+		OutlineSource = new ListDragSourcePolicy("outline", _outlineOptions);
+		OutlineDrop = new ListDropPolicy<object>(_outlineOptions);
+		InboxDrop = new ListDropPolicy<SampleModel>(_modelOptions);
 		ShelfDrop = new ShelfDropPolicy(new ListDropPolicy<SampleModel>(_modelOptions), Shelf);
 		SpareDrop = new ListDropPolicy(_modelOptions);
 		StepDrop = new StepDropPolicy(new ListDropPolicy(_stepOptions));
@@ -52,6 +67,23 @@ internal sealed class SampleDragListSet
 
 	/// <summary>The build steps, in the order they run.</summary>
 	internal ObservableCollection<SampleStep> Steps { get; }
+
+	/// <summary>The models that wait outside the groups of the tree, which the tree takes models from and gives models to.</summary>
+	internal ObservableCollection<SampleModel> Inbox { get; }
+
+	/// <summary>The top level of the tree of groups, which holds groups and models.</summary>
+	internal ObservableCollection<object> Outline { get; }
+
+	/// <summary>The source policy of the tree of groups, which moves a node and copies none.</summary>
+	internal IDragSourcePolicy OutlineSource { get; }
+
+	/// <summary>
+	/// The drop policy of every list of the tree: a node lands before, after or inside another, and a model of the inbox lands there too.
+	/// </summary>
+	internal IDropPolicy OutlineDrop { get; }
+
+	/// <summary>The drop policy of the inbox: models of the tree and of the lists.</summary>
+	internal IDropPolicy InboxDrop { get; }
 
 	/// <summary>The source policy of the shelf and the spare list, whose items are models that the slots accept.</summary>
 	internal IDragSourcePolicy ModelSource { get; }
@@ -127,4 +159,18 @@ internal sealed record SampleStep(string Phase, string Name)
 {
 	/// <summary>The phase and the name of the step, which a list shows and a drag preview carries.</summary>
 	public override string ToString() => $"{Phase}: {Name}";
+}
+
+/// <summary>A group of the tree, which holds models and other groups.</summary>
+/// <param name="name">The name of the group.</param>
+internal sealed class SampleGroup(string name)
+{
+	/// <summary>The name of the group.</summary>
+	internal string Name { get; } = name;
+
+	/// <summary>The models and groups the group holds.</summary>
+	internal ObservableCollection<object> Children { get; } = [];
+
+	/// <summary>The name of the group, which a drag preview carries.</summary>
+	public override string ToString() => Name;
 }

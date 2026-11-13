@@ -217,14 +217,16 @@ a drag starts, so a switch reaches the next drag.
 
 ## Drag and drop lists
 
-The **Asset bins** tab shows two tree lists and two plain list boxes under one drag hub, and the **Build steps** tab shows a
-list that a policy of the host guards. The list boxes take the two attached properties of `DragDropBehavior` and no list code:
+The **Asset bins** tab shows two tree lists and two plain list boxes under one drag hub, the **Build steps** tab shows a
+list that a policy of the host guards, and the **Nested lists** tab shows a `TreeView` of groups beside a list. The list boxes take the two attached properties of `DragDropBehavior` and no list code:
 
 - **The shelf reorders by drag,** takes models of the reference list and the spare list, and takes files that the file
   manager drops, each as a model, through a small policy over `DragPayload.Files`.
 - **The spare list trades models with the shelf** by move, and by copy while the Control key is held. A model of either
   list copies into the slots by drop, and a model of the reference list copies onto the shelf, so a drag between a tree list
   and a list box works in both directions.
+- **The tree view of groups takes a node before, after or inside another,** expands a collapsed group under a resting pointer,
+  refuses a drop into the subtree of the dragged group, and trades models with the inbox list beside it.
 - **The build steps stay in their phase.** The policy of the list refuses a drop beside a step of another phase and shows
   why beside the pointer, and Alt+Up and Alt+Down move the selected steps through the same policy.
 

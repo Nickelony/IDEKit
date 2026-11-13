@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -129,6 +130,7 @@ internal sealed class SampleWindow : Window
 		_lists.Items.Add(new TabItem { Header = "Chat", Content = _chat });
 		_lists.Items.Add(new TabItem { Header = "Asset bins", Content = CreateAssetBins() });
 		_lists.Items.Add(new TabItem { Header = "Build steps", Content = CreateBuildSteps() });
+		_lists.Items.Add(new TabItem { Header = "Nested lists", Content = CreateNestedLists() });
 
 		_chat.Transcript = Workbench.Chat.Transcript;
 		_chat.CodeBlockHooks = Workbench.Chat.Hooks;
@@ -834,6 +836,43 @@ internal sealed class SampleWindow : Window
 
 		grid.Children.Add(caption);
 		grid.Children.Add(steps);
+
+		return grid;
+	}
+
+	// A tree of groups and an inbox of models under the one hub of the window: a node lands before, after or inside another, a model moves between the tree
+	// and the inbox, and a group that the pointer rests on expands.
+	private Grid CreateNestedLists()
+	{
+		var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), RowDefinitions = new RowDefinitions("Auto,*") };
+
+		var tree = new TreeView { ItemsSource = Workbench.DragLists.Outline };
+
+		tree.DataTemplates.Add(new FuncTreeDataTemplate<SampleGroup>((group, _) => new TextBlock { Text = group.Name }, group => group.Children));
+
+		AutomationProperties.SetAutomationId(tree, "GroupTree");
+
+		DragDropBehavior.SetHub(tree, Workbench.DragHub);
+		DragDropBehavior.SetIsDragSource(tree, true);
+		DragDropBehavior.SetIsDropTarget(tree, true);
+		DragDropBehavior.SetSourcePolicy(tree, Workbench.DragLists.OutlineSource);
+		DragDropBehavior.SetDropPolicy(tree, Workbench.DragLists.OutlineDrop);
+		DragDropBehavior.SetReportFault(tree, ReportDragFault);
+
+		var inbox = CreateModelList("InboxList", Workbench.DragLists.Inbox, Workbench.DragLists.InboxDrop);
+		var treeCaption = new TextBlock { Text = "Groups (drop before, after or inside a node)", Margin = new Thickness(4) };
+		var inboxCaption = new TextBlock { Text = "Inbox (models move to and from the tree)", Margin = new Thickness(4) };
+
+		Grid.SetColumn(inboxCaption, 1);
+		Grid.SetColumn(inbox, 1);
+
+		Grid.SetRow(tree, 1);
+		Grid.SetRow(inbox, 1);
+
+		grid.Children.Add(treeCaption);
+		grid.Children.Add(inboxCaption);
+		grid.Children.Add(tree);
+		grid.Children.Add(inbox);
 
 		return grid;
 	}

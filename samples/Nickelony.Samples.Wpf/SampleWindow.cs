@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
@@ -122,6 +123,7 @@ internal sealed class SampleWindow : Window
 		_lists.Items.Add(new TabItem { Header = "Chat", Content = _chat });
 		_lists.Items.Add(new TabItem { Header = "Asset bins", Content = CreateAssetBins() });
 		_lists.Items.Add(new TabItem { Header = "Build steps", Content = CreateBuildSteps() });
+		_lists.Items.Add(new TabItem { Header = "Nested lists", Content = CreateNestedLists() });
 
 		_chat.Transcript = Workbench.Chat.Transcript;
 		_chat.CodeBlockHooks = Workbench.Chat.Hooks;
@@ -929,6 +931,59 @@ internal sealed class SampleWindow : Window
 
 		grid.Children.Add(caption);
 		grid.Children.Add(steps);
+
+		return grid;
+	}
+
+	// A tree of groups and an inbox of models under the one hub of the window: a node lands before, after or inside another, a model moves between the tree
+	// and the inbox, and a group that the pointer rests on expands.
+	private Grid CreateNestedLists()
+	{
+		var grid = new Grid();
+
+		grid.ColumnDefinitions.Add(new ColumnDefinition());
+		grid.ColumnDefinitions.Add(new ColumnDefinition());
+		grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+		grid.RowDefinitions.Add(new RowDefinition());
+
+		var groups = new HierarchicalDataTemplate(typeof(SampleGroup)) { ItemsSource = new Binding(nameof(SampleGroup.Children)) };
+		var text = new FrameworkElementFactory(typeof(TextBlock));
+
+		text.SetBinding(TextBlock.TextProperty, new Binding(nameof(SampleGroup.Name)));
+		groups.VisualTree = text;
+
+		var tree = new TreeView { ItemsSource = Workbench.DragLists.Outline };
+		var rowStyle = new Style(typeof(TreeViewItem));
+
+		rowStyle.Setters.Add(new Setter(MinHeightProperty, 0.0));
+		rowStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(left: 4, top: 2, right: 4, bottom: 2)));
+
+		tree.Resources.Add(new DataTemplateKey(typeof(SampleGroup)), groups);
+		tree.ItemContainerStyle = rowStyle;
+
+		AutomationProperties.SetAutomationId(tree, "GroupTree");
+
+		DragDropBehavior.SetHub(tree, Workbench.DragHub);
+		DragDropBehavior.SetIsDragSource(tree, true);
+		DragDropBehavior.SetIsDropTarget(tree, true);
+		DragDropBehavior.SetSourcePolicy(tree, Workbench.DragLists.OutlineSource);
+		DragDropBehavior.SetDropPolicy(tree, Workbench.DragLists.OutlineDrop);
+		DragDropBehavior.SetReportFault(tree, ReportDragFault);
+
+		var inbox = CreateModelList("InboxList", Workbench.DragLists.Inbox, Workbench.DragLists.InboxDrop);
+		var treeCaption = new TextBlock { Text = "Groups (drop before, after or inside a node)", Margin = new Thickness(4) };
+		var inboxCaption = new TextBlock { Text = "Inbox (models move to and from the tree)", Margin = new Thickness(4) };
+
+		Grid.SetColumn(inboxCaption, 1);
+		Grid.SetColumn(inbox, 1);
+
+		Grid.SetRow(tree, 1);
+		Grid.SetRow(inbox, 1);
+
+		grid.Children.Add(treeCaption);
+		grid.Children.Add(inboxCaption);
+		grid.Children.Add(tree);
+		grid.Children.Add(inbox);
 
 		return grid;
 	}
