@@ -1255,8 +1255,29 @@ internal sealed partial class SampleCommands : IDisposable
 				run: _agentBridge.StopAsync,
 				runsAnywhere: true
 			),
+
+			Command(
+				id: SampleCommandIds.ShowAgentSetup,
+				caption: "Show the agent s_etup",
+				menu: "_Run",
+				run: ShowAgentSetup,
+				runsAnywhere: true,
+				description: "Writes the command line and the configuration entry that each common agent needs to reach the running agent bridge to the Output tab."
+			),
 		];
 #pragma warning restore IDE0200
+	}
+
+	private void ShowAgentSetup()
+	{
+		if (_agentBridge.DescribeSetup() is not { } setup)
+		{
+			_statusBar.Report("Start the agent bridge first, so the setup names the bridge that runs");
+			return;
+		}
+
+		_outputLog.Append(setup, reveal: true);
+		_statusBar.Report("The agent setup is in the Output tab");
 	}
 
 	private void RequestDialog(SampleDialogKind dialog, string? path = null) =>

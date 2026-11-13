@@ -93,6 +93,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Commands.Mcp: CommandMcpShellKind",
+			"scenario: A host whose users paste the setup text into a shell other than the one of the platform, such as PowerShell on Linux, names that shell for the quoting of the command lines (CommandsGuide)."
+		),
+
+		(
 			"Toolkit.TreeList: TreeListChangeKind",
 			"scenario: A host with its own source tells the controller to reload one item, the roots, or to give an item a new key after it changed (TreeListGuide)."
 		),

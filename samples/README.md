@@ -160,9 +160,13 @@ executable as a server. The agent starts a second copy with `--mcp-relay`, which
 { "mcpServers": { "sample": { "command": "C:\\path\\to\\Nickelony.Samples.Wpf.exe", "args": ["--mcp-relay"] } } }
 ```
 
+**Run > Show the agent setup** writes the command line or the configuration entry of each common agent for the running
+bridge to the Output tab, so the entry above is not typed by hand.
+
 One window serves the bridge at a time, and a second one says so in the status line. The agent reads and edits through
-the commands of the window that `SampleAgentBridge.IsExposedToAgents` allows, which are all of them except **Run > Run
-command**, because that command starts the program named in the settings, and an agent can edit the settings.
+the commands of the window that `SampleAgentBridge.IsExposedToAgents` allows, which are all of them except the commands
+of the bridge and **Run > Run command**, because that command starts the program named in the settings, and an agent can
+edit the settings.
 
 The window asks you before an agent runs a command for the first time in a session, and shows the name the agent's client gave
 itself as the client's own claim. Refusing answers the agent `Refused`, and the bridge asks no more about that command for a short

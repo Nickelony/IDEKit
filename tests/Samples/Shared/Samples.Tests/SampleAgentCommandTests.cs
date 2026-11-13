@@ -430,7 +430,7 @@ public sealed class SampleAgentCommandTests
 			{
 				string[] ids = [.. workbench.Commands.Catalog.Descriptors.Where(SampleAgentBridge.IsExposedToAgents).Select(command => command.Id)];
 
-				foreach (string id in new[] { SampleCommandIds.Run, SampleCommandIds.StartAgentBridge, SampleCommandIds.StopAgentBridge })
+				foreach (string id in new[] { SampleCommandIds.Run, SampleCommandIds.StartAgentBridge, SampleCommandIds.StopAgentBridge, SampleCommandIds.ShowAgentSetup })
 				{
 					Assert.DoesNotContain(id, ids);
 					Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(id, out _), id);
@@ -518,6 +518,61 @@ public sealed class SampleAgentCommandTests
 
 				Assert.HasCount(1, messages);
 				Assert.DoesNotContain("is running", messages[0]);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task ShowAgentSetup_WithoutARunningBridge_AsksToStartItAndWritesNothing()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				var messages = new List<string>();
+				var outputs = new List<OutputChangedEventArgs>();
+
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.OutputLog.OutputChanged += (_, e) => outputs.Add(e);
+
+				CommandRunResult result = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.ShowAgentSetup));
+
+				Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
+				Assert.IsNull(workbench.AgentBridge.DescribeSetup());
+				Assert.IsFalse(outputs.Any(output => output.Reveal));
+				Assert.IsTrue(messages.Any(message => message.Contains("Start the agent bridge", StringComparison.Ordinal)));
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task ShowAgentSetup_WithARunningBridge_WritesTheLineOfEachAgentWithTheNameOfTheBridge()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		string name = Guid.NewGuid().ToString("N")[..16];
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				workbench.AgentBridge.Start(workbench.Commands.Runner, name);
+
+				var outputs = new List<OutputChangedEventArgs>();
+				workbench.OutputLog.OutputChanged += (_, e) => outputs.Add(e);
+
+				CommandRunResult result = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.ShowAgentSetup));
+
+				Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
+				string setup = outputs.Single(output => output.Reveal).Output;
+
+				Assert.Contains($"claude mcp add {name} --", setup);
+				Assert.Contains($"codex mcp add {name} --", setup);
+				Assert.Contains($"[mcp_servers.{name}]", setup);
+				Assert.Contains(SampleAgentBridge.RelayArgument, setup);
 			}
 		);
 	}

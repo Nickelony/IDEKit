@@ -57,6 +57,7 @@ public sealed class VocabularyGuardTests
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
 			.. Nouns("The faded text and the proposal of an inline completion, named as editors name them, which no table word names.", "Ghost", "Suggestion"),
 			.. Nouns("Whether a source of symbols has loaded what its symbols come from, which no table word names.", "Readiness"),
+			.. Nouns("The ready-to-paste text of an agent's setup, named as the setup pages of the agents name it, which no table word names.", "Snippet"),
 
 			.. Nouns(
 				"The parts of a three-way merge view, named as a merge editor names them: the side of a merge, the lines a conflict occupies and what is done to a conflict.",

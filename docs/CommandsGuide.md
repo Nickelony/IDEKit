@@ -1081,6 +1081,38 @@ The configuration of the agent names the executable and the flag:
 The pipe name derives from the application name, which holds at most 24 letters, digits, `.`, `-` or `_`, and from
 the current user, so the configuration is static: it holds no port and no token, and it does not change between runs.
 
+Agents read their configuration from different places, so a host does not hand-write each entry.
+`CommandMcpAgentSnippetFactory.Create` writes the setup text of every common agent from the running bridge, with the
+name the bridge serves, so a settings page or a log shows text that the agent accepts as it is:
+
+```csharp
+foreach (CommandMcpAgentSnippet snippet in CommandMcpAgentSnippetFactory.Create(bridge))
+    Console.WriteLine($"{snippet.Agent} - {snippet.Target}\n{snippet.Text}\n");
+```
+
+A snippet holds the agent, where its text goes (a terminal, or a file such as `.mcp.json`), a `Language` of `shell`,
+`json` or `toml` for highlighting, and the text. The entry that Claude Code reads from `.mcp.json` is the JSON above,
+and the entry that Codex reads from `~/.codex/config.toml` is:
+
+```toml
+[mcp_servers.my-app]
+command = "C:\\Program Files\\MyApp\\MyApp.exe"
+args = ["--mcp-relay"]
+```
+
+`CommandMcpAgentSnippetOptions` changes what the text names:
+
+- **`Executable`** is the running executable, or the application host beside the program when it runs through
+  `dotnet`. An installed application names its installed path when it runs from elsewhere.
+- **`RelayArguments`** is `--mcp-relay` and must match the flag that the entry point checks. The list may be empty for
+  a host that relays without a flag.
+- **`Shell`** is a `CommandMcpShellKind`, `Posix`, `PowerShell` or `CommandPrompt`, that picks the quoting of the
+  command lines. It defaults to PowerShell on Windows and a POSIX shell elsewhere, and a word is quoted only when the
+  shell would split it.
+
+An agent may change its configuration format, so a client that rejects an entry sends the person to the documentation
+of the agent. The set of agents grows with the package, so a host shows what `Create` returns and never a fixed set.
+
 The relay waits five seconds for the application, then exits with code 1 and one sentence on standard error that
 says the application is not running, its bridge is off, or every connection is in use. Each agent gets a session of
 its own, up to eight at once, and an agent that disconnects cancels the commands it left running. A second running

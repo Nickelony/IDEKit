@@ -92,4 +92,5 @@ internal static class SampleCommandIds
 	internal const string StreamAnswer = "chat.streamAnswer";
 	internal const string StartAgentBridge = "agent.startBridge";
 	internal const string StopAgentBridge = "agent.stopBridge";
+	internal const string ShowAgentSetup = "agent.showSetup";
 }

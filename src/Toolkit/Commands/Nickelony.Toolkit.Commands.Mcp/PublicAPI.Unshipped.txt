@@ -1,4 +1,28 @@
 #nullable enable
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.Agent.get -> string!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.Agent.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.CommandMcpAgentSnippet(string! Agent, string! Target, string! Language, string! Text) -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.Deconstruct(out string! Agent, out string! Target, out string! Language, out string! Text) -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.Equals(Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet? other) -> bool
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.Language.get -> string!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.Language.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.Target.get -> string!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.Target.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.Text.get -> string!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.Text.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetFactory
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.CommandMcpAgentSnippetOptions() -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.Equals(Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions? other) -> bool
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.Executable.get -> string?
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.Executable.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.RelayArguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.RelayArguments.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.Shell.get -> Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind?
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.Shell.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision.AllowForSession = 2 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision.AllowOnce = 1 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision
@@ -16,6 +40,7 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Equals(Nickelony.Toolki
 Nickelony.Toolkit.Commands.Mcp.CommandMcpRelay
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServer
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.Name.get -> string!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApprovalTimeout.get -> System.TimeSpan
@@ -34,12 +59,28 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxTextBytes.get -> int?
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxTextBytes.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ShutdownGrace.get -> System.TimeSpan
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ShutdownGrace.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind
+Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind.CommandPrompt = 3 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind
+Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind.Posix = 1 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind
+Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind.PowerShell = 2 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind
+override Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.GetHashCode() -> int
+override Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.ToString() -> string!
+override Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.ToString() -> string!
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.GetHashCode() -> int
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.ToString() -> string!
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.GetHashCode() -> int
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ToString() -> string!
+static Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.operator !=(Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet? left, Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet? right) -> bool
+static Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet.operator ==(Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet? left, Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet? right) -> bool
+static Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetFactory.Create(Nickelony.Toolkit.Commands.Mcp.CommandMcpServer! server, Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions? options = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippet!>!
+static Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.Default.get -> Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions!
+static Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.operator !=(Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions? left, Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions? right) -> bool
+static Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.operator ==(Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions? left, Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions? right) -> bool
 static Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.operator !=(Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest? left, Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest? right) -> bool
 static Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.operator ==(Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest? left, Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest? right) -> bool
 static Nickelony.Toolkit.Commands.Mcp.CommandMcpRelay.RunAsync(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!

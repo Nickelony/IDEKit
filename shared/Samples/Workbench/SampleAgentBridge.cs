@@ -27,6 +27,7 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 		SampleCommandIds.Run,
 		SampleCommandIds.StartAgentBridge,
 		SampleCommandIds.StopAgentBridge,
+		SampleCommandIds.ShowAgentSetup,
 	];
 
 	// What the tools cannot say about this application: how its text is counted, and which way to edit.
@@ -96,6 +97,21 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 	{
 		bool isAllowed = await ApproveAsync(request.Command.Title ?? request.Command.Id, request.ClientName, cancellationToken);
 		return isAllowed ? CommandMcpApprovalDecision.AllowForSession : CommandMcpApprovalDecision.Refuse;
+	}
+
+	/// <summary>Writes the setup text of every common agent for the running bridge: a command line or a configuration entry each.</summary>
+	/// <returns>The text, or <see langword="null"/> when the bridge does not run, because the text names the bridge that serves.</returns>
+	internal string? DescribeSetup()
+	{
+		if (_server is not { } bridge)
+			return null;
+
+		var options = new CommandMcpAgentSnippetOptions { RelayArguments = [RelayArgument] };
+
+		return string.Join(
+			"\n\n",
+			CommandMcpAgentSnippetFactory.Create(bridge, options).Select((CommandMcpAgentSnippet snippet) => $"{snippet.Agent} - {snippet.Target}\n{snippet.Text}")
+		);
 	}
 
 	/// <summary>Stops the agent bridge when it runs.</summary>

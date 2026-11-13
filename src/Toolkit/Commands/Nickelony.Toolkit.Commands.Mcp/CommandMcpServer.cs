@@ -64,6 +64,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		_instructions = string.IsNullOrWhiteSpace(options.Instructions) ? policy : $"{policy}\n\n{options.Instructions}";
 	}
 
+	/// <summary>The name the bridge was started with, which an agent sees as the server name and the relay of the application connects by.</summary>
+	public string Name => _name;
+
 	/// <summary>
 	/// Starts serving the commands of a runner that a rule exposes and returns at once, while a background loop accepts the agents.
 	/// </summary>

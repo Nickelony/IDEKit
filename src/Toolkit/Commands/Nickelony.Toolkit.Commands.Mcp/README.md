@@ -54,6 +54,14 @@ The configuration of the agent names the executable and the flag, and it holds n
 { "mcpServers": { "my-app": { "command": "C:\\path\\to\\MyApp.exe", "args": ["--mcp-relay"] } } }
 ```
 
+Agents read different files, so a settings page asks the running bridge for the text of each agent, as a command line or
+the entry of a configuration file:
+
+```csharp
+foreach (CommandMcpAgentSnippet snippet in CommandMcpAgentSnippetFactory.Create(bridge))
+    Console.WriteLine($"{snippet.Agent} - {snippet.Target}\n{snippet.Text}\n");
+```
+
 ## Remarks
 
 - **The bridge is opt-in.** A host that never calls `CommandMcpServer.Start` exposes nothing, and a host that offers the bridge makes it a setting that is off until the user turns it on.
