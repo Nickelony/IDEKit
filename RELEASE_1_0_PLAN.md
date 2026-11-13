@@ -471,7 +471,7 @@ binding surface and a sample.
   its marks) and `44e38299b..59669c64b` (a dead view dispatcher fails that view only, a partial apply commits
   nothing, the fifteen Low findings); filed CORE-36; gate m33 green but for a concurrent-save test that passes
   alone, which the phase 2 review takes.
-- [ ] **5.12 new** Navigation history (owner decision of 2026-11-12: high priority, because tomb-gate4 needs
+- [x] **5.12 new** Navigation history (owner decision of 2026-11-12: high priority, because tomb-gate4 needs
   it and its own version was lost in a refactor). An engine-free history in `Nickelony.CodeKit.Editor` keyed
   by `DocumentUri` under the identity policy: back and forward, a last-edit-location list, a bounded size,
   places anchored to the text so an edit above a place moves it, a merge rule by line distance so caret moves
@@ -481,7 +481,12 @@ binding surface and a sample.
   surface when back or forward becomes available. The design reads tomb-gate4's removed
   `EditorNavigationHistoryService` (`2385ab6c0`) for its traps and Passenger's `NavigationHistory.cs` for its
   anchor and merge rules, and the samples bind it to the back and forward commands and the mouse side buttons.
-  Starts after the document identity fixes of 1.16 are merged.
+  Starts after the document identity fixes of 1.16 are merged. Status: `44e9f8a6b` to `3b6437755` (an
+  engine-free `NavigationHistory` with `NavigationStep`, whose history changes only when a step completes;
+  `NavigationHistoryObserver` in each binding; places follow the text, 50 per list, one place within 10 lines,
+  rename and delete retarget or drop, untitled documents included; the samples bind Alt+Left, Alt+Right, the
+  last edit location and the mouse side buttons, driven live in both engines; EDITOR-206 wires the navigation
+  extensions once 6.21 lands).
 - [ ] **5.13 new** A tab and editor-group model (Passenger comparison of 2026-11-12, decision D14):
   engine-free, over the view coordinator: pinned tabs kept left and spared by close-others, a tab MRU, split
   right and down, one document in several groups, and the close rules; the samples move onto it (Passenger
@@ -694,7 +699,8 @@ binding surface and a sample.
   list. Runs after 6.15. Status: the design is `a865ab943` and `c812f9e1a` (an Opus review applied: a
   tentative leave, the layout seam `IDropTargetLayout`, one-shot preview keys, list hooks for a host's model,
   a keyboard reorder).
-- [ ] **6.9** Phase gate and Opus review.
+- [ ] **6.9** Phase gate and Opus review. The review reads every template part name, visual state and resource
+  key of the lookless controls as frozen public API, since a rename after 1.0 breaks every host template.
 - [ ] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids
   that still resolve, so stored key binding overrides and recents follow a rename; search aliases; titles that
   depend on context; an opt-in single run per command; context menus built from commands with the menu key;
