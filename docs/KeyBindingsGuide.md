@@ -523,9 +523,9 @@ private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs e)
 - `ApplyAsync`, `ResetAsync`, and `ResetAllAsync` raise `BindingsChanged` after they publish the new bindings, so
   `GetDisplayText` returns the new text inside a handler. A `ResetAsync` of a command with no override and a
   `ResetAllAsync` with no cataloged override to clear change nothing and raise nothing.
-- A mutation continues on the thread that completes the store's task, and raises `BindingsChanged` there. A store
-  that awaits on the caller's context completes on it; a store that completes on the thread pool, such as
-  `JsonKeyBindingOverrideStore`, raises the event on the thread pool. A host whose handler touches the UI passes its
+- Without a dispatcher, a mutation raises `BindingsChanged` on the thread it continues on: the thread that completes
+  the store's task, or the thread pool when the mutation waited behind another one, whatever the store does. A store
+  that completes on the thread pool, such as `JsonKeyBindingOverrideStore`, raises the event on the thread pool too. A host whose handler touches the UI passes its
   `IUiDispatcher` as `KeyBindingServiceOptions.Dispatcher`, and the service posts the event to that thread after it
   committed the mutation, so the operation does not wait for the handler.
 - `BindingsChangedEventArgs.CommandId` names the command the call targeted.
