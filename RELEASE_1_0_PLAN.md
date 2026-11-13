@@ -60,6 +60,7 @@ and the executor writes the design into the guide that owns the topic.
 | D15 | Docking, Git and a terminal are new families after 1.0, and multiple carets wait for an engine that has them. | Each is a new family as large as DAP (D3) and additive; a host docks our panels in AvalonDock (WPF) or Dock (Avalonia) today; multiple carets need an engine of our own (the 2.0 study). |
 | D16 | Plugins come after 1.0; 1.0 only makes them additive (6.29). | The registry study found one change that breaks later, the untyped catalog event; every other registry is sealed or has a sibling-interface seam. Key bindings keep context tokens, availability and the dispatcher chain instead of `when` expressions, because a plugin registers code and needs no condition written as data. |
 | D17 | The scout's API-shaping rows land before 1.0 (3.26, 3.27, the popup names of 6.17 and the design of 6.30), and four rows for the hosts too (4.29, 4.30, 5.20, 6.31); the rest waits in the backlog. | A change to `Diagnostic` and to the edit model breaks hosts after 1.0, the popups and generators are rewritten now, and the four host rows serve script editors with no server and compilers whose output is the only diagnostics. |
+| D18 | Adapters over AvalonDock and Dock land in 1.0 (6.32, 6.33); a docking family of our own stays after 1.0 (D15). | TombIDE adopts AvalonDock with floating windows, so a host needs them, and a floating group added to the editor layout after 1.0 would change what a host walking the layout sees. |
 
 ## 4. Phases
 
@@ -851,6 +852,20 @@ binding surface and a sample.
   per engine over `Nickelony.Toolkit.Settings.KeyBindings` with the command list and its search, a shortcut
   recorder, conflicts reported through validation, and reset; the key binding windows of the samples move onto
   it. Done when both samples use it and the lane gate of 6.16 holds for it.
+- [ ] **6.32 new** Docking adapter design (owner decision of 2026-11-13, D18: TombIDE adopts AvalonDock with
+  floating windows): a design note that maps the editor layout of 5.13 onto AvalonDock (WPF) and Dock
+  (Avalonia): groups, splits and tabs to their document panes and documents, floating windows, tool windows
+  for the host's panels, layout persistence beside the workspace state, which side owns the layout and how
+  each library's own changes (a drag to a pane edge, a float, a close) reach the model, and the gaps of each
+  library (pinned documents, Ctrl+Tab, preview tabs). It settles the change the model needs before 1.0, such
+  as a floating group or a move of a whole group, so the adapters stay additive. Done when the note is
+  reviewed by Opus and its model change is listed for 6.33.
+- [ ] **6.33 new** Docking adapters (owner decision of 2026-11-13, D18: TombIDE adopts AvalonDock with
+  floating windows): the model change of 6.32 in `Nickelony.CodeKit.Documents.Views`, and an adapter package
+  per engine over AvalonDock and Dock that keeps the editor layout and the library's layout in step both ways,
+  with floating windows. Done when both samples dock their editor groups and panels in the library of their
+  engine, a document floated into its own window and docked back keeps its tab state, the close rules and the
+  preview tab hold in a floating window, and a saved layout restores.
 
 ### Phase 7 - Agent support
 
