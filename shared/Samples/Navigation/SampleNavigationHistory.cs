@@ -1,0 +1,130 @@
+using System.IO;
+using Nickelony.CodeKit.Editor.Navigation;
+using Nickelony.Toolkit.LocalPaths;
+#if AVALONIAEDIT
+using Nickelony.CodeKit.Editor.Avalonia.Navigation;
+using Nickelony.CodeKit.Editor.Avalonia.Text;
+#else
+using Nickelony.CodeKit.Editor.Wpf.Navigation;
+using Nickelony.CodeKit.Editor.Wpf.Text;
+#endif
+
+namespace Nickelony.Samples;
+
+/// <summary>
+/// Keeps the back, forward and last-edit places of the open documents: it reports each editor to one history and begins the steps that the
+/// navigation commands carry out.
+/// </summary>
+/// <remarks>
+/// Every member runs on the UI thread. The first view of a document reports its text changes, so a split view of the same document does not move a
+/// place twice.
+/// </remarks>
+internal sealed class SampleNavigationHistory
+{
+	private readonly NavigationHistory _history = new(new NavigationHistoryOptions { IdentityPolicy = SampleDocuments.Identity });
+	private readonly Dictionary<SamplePane, NavigationHistoryObserver> _observers = [];
+
+	/// <summary>Raised after the availability of back, forward, the last edit or the next edit changed, so the commands update their state.</summary>
+	internal event EventHandler? AvailabilityChanged
+	{
+		add => _history.AvailabilityChanged += value;
+		remove => _history.AvailabilityChanged -= value;
+	}
+
+	internal bool CanGoBack => _history.CanGoBack;
+
+	internal bool CanGoForward => _history.CanGoForward;
+
+	internal bool CanGoToLastEdit => _history.CanGoToLastEdit;
+
+	internal bool CanGoToNextEdit => _history.CanGoToNextEdit;
+
+	/// <summary>Starts reporting the editor of a pane.</summary>
+	internal void Attach(SamplePane pane)
+	{
+		_observers[pane] = new NavigationHistoryObserver(pane.Editor, SampleDocuments.UriOf(pane.FilePath), _history);
+		ChooseReporter(pane.FilePath);
+	}
+
+	/// <summary>Stops reporting the editor of a pane, and lets another view of its document report the text changes.</summary>
+	internal void Detach(SamplePane pane)
+	{
+		if (_observers.Remove(pane, out NavigationHistoryObserver? observer))
+			observer.Dispose();
+
+		ChooseReporter(pane.FilePath);
+	}
+
+	/// <summary>Reports the caret of a pane that became the active one, such as one a click on its tab chose, as a place the person went to.</summary>
+	internal void HandleActivated(SamplePane? pane)
+	{
+		if (pane is not null)
+			Find(pane)?.HandleActivated();
+	}
+
+	/// <summary>Moves the places of a document that took another URI, after a rename or a save as.</summary>
+	internal void FollowRename(SamplePane pane, string oldDocumentId)
+	{
+		DocumentUri newDocumentUri = SampleDocuments.UriOf(pane.FilePath);
+
+		_history.HandleDocumentRenamed(SampleDocuments.UriOf(oldDocumentId), newDocumentUri);
+
+		if (_observers.TryGetValue(pane, out NavigationHistoryObserver? observer))
+			observer.DocumentUri = newDocumentUri;
+	}
+
+	/// <summary>Moves the places of a file or of the files of a folder that the explorer moved.</summary>
+	internal void FollowMove(string sourcePath, string destinationPath)
+	{
+		if (Directory.Exists(destinationPath))
+			_history.HandleDirectoryRenamed(sourcePath, destinationPath);
+		else
+			_history.HandleDocumentRenamed(SampleDocuments.UriOf(sourcePath), SampleDocuments.UriOf(destinationPath));
+	}
+
+	/// <summary>Drops the places of a document that is gone, such as an untitled document that closed or a file that could not be opened.</summary>
+	internal void Forget(DocumentUri documentUri) => _history.HandleDocumentDeleted(documentUri);
+
+	/// <summary>Drops the places of a deleted file, or of every file of a deleted folder.</summary>
+	internal void ForgetDeleted(string path, bool isFolder)
+	{
+		if (isFolder)
+			_history.HandleDirectoryDeleted(path);
+		else
+			_history.HandleDocumentDeleted(SampleDocuments.UriOf(path));
+	}
+
+	/// <summary>Begins a jump from the caret of a pane, for a navigation that opens a place the person did not click on.</summary>
+	/// <returns>The step to complete once the target is shown, or <see langword="null"/> when nothing is recorded.</returns>
+	internal NavigationStep? BeginJump(SamplePane? origin) =>
+		origin is not null && Find(origin) is { } observer ? _history.BeginJump(observer.CreateLocation()) : null;
+
+	internal NavigationStep? BeginBack(SamplePane pane) => Find(pane) is { } observer ? _history.BeginBack(observer.CreateLocation()) : null;
+
+	internal NavigationStep? BeginForward(SamplePane pane) => Find(pane) is { } observer ? _history.BeginForward(observer.CreateLocation()) : null;
+
+	internal NavigationStep? BeginLastEdit(SamplePane pane) =>
+		Find(pane) is { } observer ? _history.BeginLastEdit(observer.CreateLocation(), new TextDocumentSnapshot(pane.Editor.Document)) : null;
+
+	internal NavigationStep? BeginNextEdit(SamplePane pane) =>
+		Find(pane) is { } observer ? _history.BeginNextEdit(observer.CreateLocation(), new TextDocumentSnapshot(pane.Editor.Document)) : null;
+
+	private NavigationHistoryObserver? Find(SamplePane pane) => _observers.GetValueOrDefault(pane);
+
+	// The lowest view of a document reports its text changes, because a change that every view reported would move the places once for each.
+	private void ChooseReporter(string documentId)
+	{
+		bool chosen = false;
+
+		IEnumerable<NavigationHistoryObserver> views = _observers
+			.Where(entry => SampleDocuments.PathComparer.Equals(entry.Key.FilePath, documentId))
+			.OrderBy(entry => entry.Key.Instance)
+			.Select(entry => entry.Value);
+
+		foreach (NavigationHistoryObserver observer in views)
+		{
+			observer.ReportsTextChanges = !chosen;
+			chosen = true;
+		}
+	}
+}

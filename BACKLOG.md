@@ -685,6 +685,19 @@ Done when an edit in the middle of a megabyte document costs time in proportion 
 shift, covered by a test that compares the incremental tokens with `BracketOperations.Scan` after random edits, and
 `MaxTextLength` can rise without a per-keystroke cost that grows with the document.
 
+### EDITOR-206 - Record the jumps of the definition navigation in the navigation history
+**P2 · feature**
+
+`TextAreaNavigationExtensions` moves the caret to a definition, a type definition, a declaration or an implementation, or hands the
+location in another document to the host's callback, and neither path tells a `NavigationHistory`. A host records the jump itself,
+as `SampleNavigation` does: it calls `NavigationHistory.BeginJump` with the place the caret leaves before it navigates and completes
+the step once the caret moved or the callback reported that it showed the document. The shape is an optional history and origin on
+each entry point, so a host that passes the history once gets every jump, and a request that finds no location leaves the history
+as it was.
+
+Done when each go-to entry point and the pointer navigation of both bindings completes a jump step through an optional history,
+and a test on both engines pins the recorded jump and the unchanged history for a request with no location.
+
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### INTEL-7 - Collection snapshot allocation policy

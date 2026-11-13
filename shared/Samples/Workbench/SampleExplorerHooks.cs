@@ -67,8 +67,12 @@ internal sealed class SampleExplorerHooks
 
 	private async Task FollowMoveAsync(FileOperationStep step)
 	{
-		if (step is { Overwrite: false, SourcePath: { } source })
-			await ReportMoveAsync(source, step.Path, MoveBookmarks(source, step.Path)).ConfigureAwait(false);
+		if (step is not { Overwrite: false, SourcePath: { } source })
+			return;
+
+		// The places of the history follow the file or the folder, whether or not a tab shows it.
+		await _dispatcher.InvokeAsync(() => _tabs.History.FollowMove(source, step.Path)).ConfigureAwait(false);
+		await ReportMoveAsync(source, step.Path, MoveBookmarks(source, step.Path)).ConfigureAwait(false);
 	}
 
 	private async Task OpenAsync(string path)
@@ -82,6 +86,9 @@ internal sealed class SampleExplorerHooks
 
 	private async Task CompleteDeleteAsync(string path)
 	{
+		// The listing of a file holds the file alone, and the listing of a folder holds the files below it.
+		bool isFolder = _removing.TryGetValue(path, out string[]? listed) && !(listed.Length == 1 && SampleDocuments.PathComparer.Equals(listed[0], path));
+
 		// The coordinator closed and detached the view of every document the delete removed, so a tab whose view is not tracked has nothing to show.
 		await _dispatcher
 			.InvokeAsync(() =>
@@ -91,6 +98,9 @@ internal sealed class SampleExplorerHooks
 
 				foreach (MarkdownPreviewView preview in _tabs.Previews.Where(preview => !_documents.IsViewAttached(preview)).ToList())
 					_tabs.ClosePreview(preview);
+
+				// A deleted file keeps no place in the history, and the places of the other files stay.
+				_tabs.History.ForgetDeleted(path, isFolder);
 			})
 			.ConfigureAwait(false);
 

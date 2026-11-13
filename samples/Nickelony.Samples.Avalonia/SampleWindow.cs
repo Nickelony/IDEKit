@@ -345,6 +345,26 @@ internal sealed class SampleWindow : Window
 		AddHandler(PointerPressedEvent, (_, e) => Workbench.Commands.KeyBindings.HandlePointerPressed(e), RoutingStrategies.Bubble);
 
 		_chordCancellation = Workbench.Commands.KeyBindings.CancelPendingChordsOnFocusLoss(this);
+
+		// The side buttons of the mouse run Back and Forward anywhere in the window, as the buttons of a browser do.
+		AddHandler(PointerPressedEvent, (_, e) => e.Handled |= RunNavigationButton(e), RoutingStrategies.Tunnel);
+	}
+
+	private bool RunNavigationButton(PointerPressedEventArgs e)
+	{
+		string? commandId = e.GetCurrentPoint(this).Properties.PointerUpdateKind switch
+		{
+			PointerUpdateKind.XButton1Pressed => SampleCommandIds.GoBack,
+			PointerUpdateKind.XButton2Pressed => SampleCommandIds.GoForward,
+			_ => null,
+		};
+
+		if (commandId is null)
+			return false;
+
+		Workbench.Commands.RunCommand(commandId);
+
+		return true;
 	}
 
 	private void Show(Control list, Action update)

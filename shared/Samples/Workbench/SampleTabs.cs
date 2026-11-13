@@ -118,6 +118,9 @@ internal sealed class SampleTabs
 	/// </summary>
 	internal bool IsStopped { get; private set; }
 
+	/// <summary>The back, forward and last-edit places of the open documents.</summary>
+	internal SampleNavigationHistory History { get; } = new();
+
 	/// <summary>The pane that the last navigation reached, which the command that follows a definition reads to tell where the caret is.</summary>
 	internal SamplePane? NavigatedPane { get; set; }
 
@@ -134,6 +137,10 @@ internal sealed class SampleTabs
 
 			_activePane = value;
 			_panels.Follow(value);
+
+			// A tab the person chose is a place they went to, whether or not its editor took the keyboard focus.
+			History.HandleActivated(value);
+
 			ActivePaneChanged?.Invoke(this, EventArgs.Empty);
 		}
 	}
@@ -237,6 +244,9 @@ internal sealed class SampleTabs
 			return false;
 		}
 
+		// The jump joins the history once the target is shown, so a file that cannot be opened leaves the history as it was.
+		using NavigationStep? jump = History.BeginJump(ActivePane);
+
 		SamplePane pane = await OpenAsync(location.DocumentId);
 
 		// The pane may have become visible only now, so its layout runs before the location scrolls it.
@@ -250,6 +260,42 @@ internal sealed class SampleTabs
 		pane.Editor.TextArea.ApplyLocation(
 			new NavigationLocation(DocumentUri: SampleDocuments.UriOf(pane.FilePath), CaretOffset: start, selection, PreferredDocumentLine: null)
 		);
+
+		NavigatedPane = pane;
+		jump?.Complete();
+
+		return true;
+	}
+
+	/// <summary>Shows a place of the navigation history: the tab of its document, opened when it is closed, with the caret and the selection of the place.</summary>
+	/// <returns><see langword="false"/> when the document is gone, or cannot be read, so the place cannot be shown.</returns>
+	internal async Task<bool> ShowPlaceAsync(NavigationLocation place)
+	{
+		if (place.DocumentUri is not { } documentUri || SampleDocuments.DocumentIdOf(documentUri) is not { } documentId)
+			return false;
+
+		// A closed untitled document has nothing to open, and a file that is gone opens as a new empty document, which is no place.
+		if (Panes.Find(documentId) is null && (SampleDocuments.IsUntitled(documentId) || !File.Exists(documentId)))
+		{
+			_statusBar.Report($"{SampleDocuments.DisplayNameOf(documentId)} is gone");
+			return false;
+		}
+
+		SamplePane pane;
+
+		try
+		{
+			pane = await OpenAsync(documentId);
+		}
+		catch (IOException exception)
+		{
+			_statusBar.Report($"{SampleDocuments.DisplayNameOf(documentId)} cannot be read: {exception.Message}");
+			return false;
+		}
+
+		// The pane may have become visible only now, so its layout runs before the place scrolls it.
+		pane.Editor.UpdateLayout();
+		pane.Editor.TextArea.ApplyLocation(place);
 
 		NavigatedPane = pane;
 
@@ -476,6 +522,11 @@ internal sealed class SampleTabs
 
 		DisposePane(pane);
 		Panes.RemoveAt(index);
+
+		// An untitled document that no pane shows is gone with its tab, and nothing can open its places again.
+		if (pane.IsUntitled && !Panes.Showing(pane.FilePath).Any())
+			History.Forget(SampleDocuments.UriOf(pane.FilePath));
+
 		TabsChanged?.Invoke(this, EventArgs.Empty);
 
 		if (pane == _activePane)
@@ -574,6 +625,8 @@ internal sealed class SampleTabs
 		var view = new EditorDocumentView($"{path} #{++_viewCount}", editor, s_publishDelay);
 		var pane = new SamplePane(editor, session, view, instance);
 
+		History.Attach(pane);
+
 		// The change markers compare the editor with the text the store saved, so no save, reload or rename sets a baseline by hand.
 		session.LineStatus.Follow(view);
 
@@ -642,13 +695,20 @@ internal sealed class SampleTabs
 			return;
 		}
 
+		string oldDocumentId = pane.FilePath;
+
 		pane.Session.FollowRename(newPath, _servers.FeaturesFor(newPath));
+
+		History.FollowRename(pane, oldDocumentId);
+
 		_projectDiagnostics.HandleProjectChanged();
 		TabsChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	private void DisposePane(SamplePane pane)
 	{
+		History.Detach(pane);
+
 		_documents.Detach(pane.View);
 
 		pane.View.Dispose();

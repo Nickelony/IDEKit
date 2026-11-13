@@ -321,6 +321,26 @@ internal sealed class SampleWindow : Window
 		MouseDown += (_, e) => Workbench.Commands.KeyBindings.HandleMouseDown(e);
 
 		_chordCancellation = Workbench.Commands.KeyBindings.CancelPendingChordsOnFocusLoss(this);
+
+		// The side buttons of the mouse run Back and Forward anywhere in the window, as the buttons of a browser do.
+		PreviewMouseDown += (_, e) => e.Handled |= RunNavigationButton(e.ChangedButton);
+	}
+
+	private bool RunNavigationButton(MouseButton button)
+	{
+		string? commandId = button switch
+		{
+			MouseButton.XButton1 => SampleCommandIds.GoBack,
+			MouseButton.XButton2 => SampleCommandIds.GoForward,
+			_ => null,
+		};
+
+		if (commandId is null)
+			return false;
+
+		Workbench.Commands.RunCommand(commandId);
+
+		return true;
 	}
 
 	private void Show(UIElement list, Action update)

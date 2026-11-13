@@ -138,6 +138,15 @@ internal sealed partial class SampleCommands : IDisposable
 		KeyBindings.BindingsChanged += (_, _) => Surface.Refresh();
 		_tabs.ThemeChanged += (_, _) => Runner.NotifyStateChanged(SampleCommandIds.ToggleTheme);
 
+		// The menus and the palette enable Back, Forward and the edit steps from the history, so they ask again whenever it changes.
+		_tabs.History.AvailabilityChanged += (_, _) =>
+		{
+			Runner.NotifyStateChanged(SampleCommandIds.GoBack);
+			Runner.NotifyStateChanged(SampleCommandIds.GoForward);
+			Runner.NotifyStateChanged(SampleCommandIds.GoToLastEdit);
+			Runner.NotifyStateChanged(SampleCommandIds.GoToNextEdit);
+		};
+
 		// No window listens yet, so the notice waits in the status bar.
 		if (KeyBindings.RejectionNotice is { } rejection)
 			statusBar.Report(rejection);
@@ -932,6 +941,46 @@ internal sealed partial class SampleCommands : IDisposable
 				run: arguments => _find.ReplaceInFilesAsync(arguments),
 				description: "Replaces every match of a search in every file of the open folder with the replacement text, one change for each file through the document store, and answers how many matches and files it changed. An open document changes in its editor as one undo step and stays unsaved, and a file no tab shows is saved. Pass search or replacementText, or omit both to use the find bar, which asks first. Use include to limit the files, such as [\"*.lua\"].",
 				runsAnywhere: true
+			),
+
+			Command(
+				id: SampleCommandIds.GoBack,
+				caption: "Go _back",
+				menu: "_Navigate",
+				run: _navigation.GoBackAsync,
+				runsAnywhere: true,
+				description: "Moves the caret to the place before the one it is at, in the same document or in another, which opens in its tab when it is closed. The history keeps the places the caret left by a go to definition, a reference, a search result, a problem or a move of ten lines or more, and it follows the text as it is edited. No earlier place is unavailable.",
+				availability: () => _tabs.FindNoDocumentReason() ?? (_tabs.History.CanGoBack ? null : "There is no place to go back to.")
+			),
+
+			Command(
+				id: SampleCommandIds.GoForward,
+				caption: "Go for_ward",
+				menu: "_Navigate",
+				run: _navigation.GoForwardAsync,
+				runsAnywhere: true,
+				description: "Moves the caret to the place that Go back came from. A new navigation empties the list. No later place is unavailable.",
+				availability: () => _tabs.FindNoDocumentReason() ?? (_tabs.History.CanGoForward ? null : "There is no place to go forward to.")
+			),
+
+			Command(
+				id: SampleCommandIds.GoToLastEdit,
+				caption: "Go to last _edit",
+				menu: "_Navigate",
+				run: _navigation.GoToLastEditAsync,
+				runsAnywhere: true,
+				description: "Moves the caret to the place that was edited last and away from the caret, and to older edit places when it is run again. An edit within ten lines of the last edit place replaces it. No earlier edit place is unavailable.",
+				availability: () => _tabs.FindNoDocumentReason() ?? (_tabs.History.CanGoToLastEdit ? null : "There is no earlier edit place.")
+			),
+
+			Command(
+				id: SampleCommandIds.GoToNextEdit,
+				caption: "Go to ne_xt edit",
+				menu: "_Navigate",
+				run: _navigation.GoToNextEditAsync,
+				runsAnywhere: true,
+				description: "Moves the caret to the edit place after the one that Go to last edit reached. No later edit place is unavailable.",
+				availability: () => _tabs.FindNoDocumentReason() ?? (_tabs.History.CanGoToNextEdit ? null : "There is no later edit place.")
 			),
 
 			Command(
