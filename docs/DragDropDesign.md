@@ -69,7 +69,7 @@ of packages in `src/Toolkit/DragDrop/`, by the pattern of the quick pick and the
 | --- | --- | --- |
 | `Nickelony.Toolkit.DragDrop` | The engine-free core: the types of the drag and of the drop, the hub, the coordinators and the policies. It references no UI framework and no other package. | Nothing |
 | `Nickelony.Toolkit.DragDrop.Wpf` | The attached behavior, the built-in handler for items controls, the lookless controls and their themes, the preview and the calls of the system drag. | The core |
-| `Nickelony.Toolkit.DragDrop.Avalonia` | The same, from the same shared source. | The core |
+| `Nickelony.Toolkit.DragDrop.Avalonia` | The same, from the same shared source. | The core and `Nickelony.Toolkit.Theming.Avalonia` |
 
 - **The engine packages compile one shared source.** `shared/DragDrop/` holds each file under an
   `#if AVALONIADRAGDROP` header, which `Directory.Build.targets` derives from the `<AdapterEngine>` of the
@@ -444,12 +444,18 @@ The look is the one the lookless note decides: templated controls whose keys bel
 | --- | --- | --- |
 | `DropLine` | The insertion line between two items. | |
 | `DropHighlight` | The highlight of the item, subtree or control that a drop goes inside. | |
-| `DropHint` | The text beside the pointer: the hint of the policy or the reason a drop is refused. | `Effect`: `None`, `Move`, `Copy`, `Link` |
+| `DropHint` | The text beside the pointer: the hint of the policy or the reason a drop is refused. | `DropEffect`: `None`, `Move`, `Copy`, `Link` |
 | `DragPreview` | The preview that follows the pointer. Its content is a `DragPreviewModel`. | |
 
 - **They are composite controls with a default theme per engine.** WPF derives from `Control` and Avalonia from
-  `TemplatedControl`, with the part names, states and the parity guard of the lookless note.
-- **`DropHint.Effect` replaces gong's template for each effect.** A host that wants a copy hint of its own sets a
+  `TemplatedControl`, with the part names, states and the parity guard of the lookless note. `DragPreview` is a
+  `ContentControl` in WPF. In Avalonia it is a `TemplatedControl` with a `Content` and a `ContentTemplate` of its own,
+  because an Avalonia `ContentControl` has a template with no theme at all, so the check for a missing include would
+  find one and the preview would draw the type name of its model.
+- **No control has a part.** Each default template is a border, with the text block of the hint and the content
+  presenter of the preview, and nothing in them is a behavior a host could lose, so no `PART_` name exists.
+- **`DropHint.DropEffect` replaces gong's template for each effect.** The property is not named `Effect`, because
+  `UIElement.Effect` is the bitmap effect of WPF. A host that wants a copy hint of its own sets a
   trigger or a pseudo-class on one control.
 - **`DragPreviewModel` holds the items.** It carries the dragged items, their count, the label of the source
   policy and the effect, and the default template shows the label with the count. A host's `PreviewTemplate`
@@ -479,10 +485,19 @@ WPF and `string` in Avalonia, and exposes the addresses of the theme files, as t
 | `DropLineBackground`, `DropLineThickness` | `TreeListTheme.DropLine` |
 | `DropHighlightBackground`, `DropHighlightBorderBrush`, `DropHighlightBorderThickness`, `DropHighlightCornerRadius` | `TreeListTheme.DropHighlightBackground`, `TreeListTheme.DropHighlightBorder` |
 | `DropHintBackground`, `DropHintForeground`, `DropHintPadding`, `DropHintCornerRadius` | `TreeListTheme.PreviewBackground` and `PreviewForeground` for the text beside the pointer |
-| `DragPreviewBackground`, `DragPreviewForeground`, `DragPreviewBorderBrush`, `DragPreviewPadding`, `DragPreviewCornerRadius`, `DragPreviewOpacity` | `TreeListTheme.PreviewBackground` and `PreviewForeground` for the preview |
+| `DragPreviewBackground`, `DragPreviewForeground`, `DragPreviewBorderBrush`, `DragPreviewBorderThickness`, `DragPreviewPadding`, `DragPreviewCornerRadius`, `DragPreviewOpacity` | `TreeListTheme.PreviewBackground` and `PreviewForeground` for the preview |
 
 Each key is defined in Light, Dark and HighContrast, and the parity guard compares the key sets. The Light and
 Dark values are the ones of `TreeListTheme.Light` and `Dark`, so a tree list looks as it did.
+
+- **A key that is the same in every variant is defined once in the file of its control.** They are the thickness of
+  the line, the border thickness, the radius and the padding of the highlight, the hint and the preview, and the
+  opacity of the preview.
+- **High contrast keeps the line and the highlight visible and the preview apart.** The line and the outline of the
+  highlight take the hot-track color, the fill of the highlight is a translucent hot-track color so the rows under it
+  stay readable, the hint takes the selection colors, and the preview takes the window colors with a frame, which is
+  the one key that needs a thickness of its own (`DragPreviewBorderThickness`), because the Light and Dark preview has
+  no frame. WPF reads them from `SystemColors` in `Classic.xaml`, and Avalonia fixes them in its `HighContrast` entry.
 
 ### 8.4 The preview
 
@@ -609,7 +624,7 @@ path, and has no Avalonia, async or cross-process story.
 | `DropTargetAdornerBrush`, `DropTargetHighlightBrush`, `DropTargetAdornerPen`, `ShowAlwaysDropTargetAdorner` | Changed to the keys of section 8.3. | A brush is a key; "always show" is dropped with its debugging use. |
 | Drop hint (`UseDropTargetHint`, `DropHintDataTemplate`, hint states) | Changed to `DropHint`. | The reason of a refusal and the hint of a policy are its text. |
 | Drag adorner (`DragAdornerTemplate`, the multi-item template and selectors, the items panel, `DragPreviewMaxItemsCount`, `DragPreviewItemsSorter`, opacity, translation, anchor, `UseVisualSourceItemSize`) | Changed to `DragPreview`, `DragPreviewModel`, `PreviewTemplate` and the preview keys. | A template that gets the items and their count draws as many as it likes; the opacity is a key; the offset is a style value. |
-| Effect adorners (the templates for the effects none, copy, move, link, all and scroll) | Changed to the `Effect` state of `DropHint`. | One control with a state for each effect replaces a template for each effect. |
+| Effect adorners (the templates for the effects none, copy, move, link, all and scroll) | Changed to the `DropEffect` state of `DropHint`. | One control with a state for each effect replaces a template for each effect. |
 | Popup preview that a 1-tick timer moves by `GetCursorPos` | Changed to the click-through window with a 16 ms timer, and a layer on native Wayland. | The window leaves the application; gong's preview stays after a drop outside it. |
 | `DragDropContext` string | Changed to `DragHub` and `SourceKind`. | A hub is an instance a host owns; no static decides who may talk. |
 | `DragDropCopyKeyState` | Taken as `DragOptions.CopyModifier`. | The default follows the platform. |

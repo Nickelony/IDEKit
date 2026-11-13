@@ -208,8 +208,11 @@ The explorer and the two asset lists are lookless `TreeListView` controls, and *
 boxes and frame between Light and Dark through the keys of the package. The Avalonia head selects the `HighContrast`
 variant by the rule above. The WPF head merges the Dark dictionary of the package for the dark theme, and
 `NICKELONY_SAMPLE_HIGH_CONTRAST` merges the Classic dictionary, which reads the system colors in force, so the keys show
-without switching Windows into high contrast. The drop indicator and the drag preview still take their brushes from
-`TreeListTheme`, which the sample sets with the theme.
+without switching Windows into high contrast. The drop line, the drop highlight, the text beside the pointer and the drag
+preview are the lookless controls of the drag and drop package, and they follow the same rules: the Avalonia head includes
+the theme of `Nickelony.Toolkit.DragDrop.Avalonia` once and selects the variant with the list, and the WPF head merges the
+Dark or the Classic dictionary of `Nickelony.Toolkit.DragDrop.Wpf`. The preview window reads its keys from the explorer when
+a drag starts, so a switch reaches the next drag.
 
 ## Language servers
 

@@ -1,12 +1,10 @@
 using System.Collections.Specialized;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Element = System.Windows.FrameworkElement;
 using EngineDragDrop = System.Windows.DragDrop;
-using WpfBrush = System.Windows.Media.Brush;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf;
 
@@ -58,15 +56,17 @@ internal static class DragDropSeam
 		};
 	}
 
-	internal static object CreatePreview(Element owner, string text, WpfBrush background, WpfBrush foreground)
+	// The window sits outside the tree of the source, so an override on an ancestor of the source would not reach it. The preview takes the value of
+	// each of its keys from the source once, and the template still refers to the keys.
+	internal static object CreatePreview(Element owner, DragPreviewModel model)
 	{
-		Border frame = new()
+		DragPreview preview = new() { Content = model };
+
+		foreach (ComponentResourceKey key in DragDropResourceKeys.PreviewKeys)
 		{
-			Background = background,
-			CornerRadius = new CornerRadius(3.0),
-			Padding = new Thickness(left: 8.0, top: 3.0, right: 8.0, bottom: 3.0),
-			Child = new TextBlock { Text = text, Foreground = foreground },
-		};
+			if (owner.TryFindResource(key) is { } value)
+				preview.Resources[key] = value;
+		}
 
 		Window window = new()
 		{
@@ -80,13 +80,15 @@ internal static class DragDropSeam
 			SizeToContent = SizeToContent.WidthAndHeight,
 			IsHitTestVisible = false,
 			Focusable = false,
-			Content = frame,
+			Content = preview,
 			WindowStartupLocation = WindowStartupLocation.Manual,
 		};
 
 		PreviewWindowInterop.MakeClickThrough(new WindowInteropHelper(window).EnsureHandle());
 		return window;
 	}
+
+	internal static DragPreview? FindPreview(object handle) => (handle as Window)?.Content as DragPreview;
 
 	// The window of the preview can leave the window of the source, so the cursor position of the system places it.
 	internal static bool TryReadPointer(object handle, out double screenX, out double screenY) =>

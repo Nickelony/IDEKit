@@ -1,0 +1,168 @@
+#if AVALONIATREELIST
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.VisualTree;
+using Element = Avalonia.Controls.Control;
+using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
+
+namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
+
+#else
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Element = System.Windows.FrameworkElement;
+using TestHost = Nickelony.Testing.WpfToolkitTestHost;
+
+namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
+
+#endif // AVALONIATREELIST
+
+/// <summary>
+/// Verifies that the view draws its drop indicator with the lookless controls of the drag and drop package: it places them where the coordinator says,
+/// their templates stay while the pointer moves, and a key that the host sets on the view reaches them.
+/// </summary>
+[STATestClass]
+#if !AVALONIATREELIST
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif
+public sealed class TreeListDropOverlayTests
+{
+	private static FakeViewNode[] Flat(int count) => [.. Enumerable.Range(0, count).Select(index => new FakeViewNode($"item{index}"))];
+
+	private static FakeViewNode[] Tree() =>
+		[new FakeViewNode("src", new FakeViewNode("a.cs"), new FakeViewNode("b.cs")), new FakeViewNode("docs", new FakeViewNode("readme")), new FakeViewNode("license")];
+
+	private static DropInput Over(double y, double x = 100.0) =>
+		new(DescriptorText: null, Files: ["C:\\x.txt"], Text: null, x, y, Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+
+	[TestMethod]
+	public void ADragOverTheLowerHalfOfARow_ShowsTheLineOfTheLowerEdgeOfTheRow_AndNoHighlight()
+	{
+		using ViewTestHost host = new(Flat(10), height: 10 * ViewTestHost.RowHeight, zonePolicy: DropZonePolicy.Reorderable);
+
+		_ = host.View.HandleDragOver(Over(y: (2 * ViewTestHost.RowHeight) + 18.0));
+
+		DropLine line = Find<DropLine>(host);
+
+		Assert.IsTrue(IsShown(line));
+		Assert.IsFalse(IsShown(Find<DropHighlight>(host)));
+		Assert.AreEqual((3 * ViewTestHost.RowHeight) - (line.Thickness / 2.0), Canvas.GetTop(line), "The line is centered on the edge between two rows.");
+		Assert.AreEqual(TreeListRowElement.ExpanderWidth, Canvas.GetLeft(line));
+		Assert.IsGreaterThan(0.0, line.Width);
+	}
+
+	[TestMethod]
+	public void ADragOverAContainer_ShowsTheHighlightOfItsRow_AndNoLine()
+	{
+		using ViewTestHost host = new(Tree());
+
+		_ = host.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
+
+		DropHighlight highlight = Find<DropHighlight>(host);
+
+		Assert.IsTrue(IsShown(highlight));
+		Assert.IsFalse(IsShown(Find<DropLine>(host)));
+		Assert.AreEqual(0.0, Canvas.GetTop(highlight));
+		Assert.AreEqual(ViewTestHost.RowHeight, highlight.Height);
+	}
+
+	[TestMethod]
+	public void TheHintBesideThePointer_ShowsTheTextOfTheDecisionAndItsEffect()
+	{
+		using ViewTestHost host = new(Tree());
+
+		_ = host.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
+
+		DropHint hint = Find<DropHint>(host);
+
+		Assert.IsTrue(IsShown(hint));
+		Assert.AreEqual("Move here", hint.Text);
+		Assert.AreEqual(TransferEffects.Move, hint.DropEffect);
+	}
+
+	[TestMethod]
+	public void WhenTheDragLeaves_EveryControlOfTheIndicatorIsHidden()
+	{
+		using ViewTestHost host = new(Tree());
+
+		_ = host.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
+		host.View.HandleDragLeave();
+
+		Assert.IsFalse(IsShown(Find<DropLine>(host)));
+		Assert.IsFalse(IsShown(Find<DropHighlight>(host)));
+		Assert.IsFalse(IsShown(Find<DropHint>(host)));
+	}
+
+	[TestMethod]
+	public void TheControlsOfTheIndicator_KeepTheirTemplatesWhileThePointerMovesBetweenRows()
+	{
+		using ViewTestHost host = new(Flat(10), height: 10 * ViewTestHost.RowHeight, zonePolicy: DropZonePolicy.Reorderable);
+
+		_ = host.View.HandleDragOver(Over(y: 18.0));
+		host.UpdateLayout();
+
+		object lineRoot = TemplateRootOf(Find<DropLine>(host));
+		object hintRoot = TemplateRootOf(Find<DropHint>(host));
+
+		for (int frame = 0; frame < 40; frame++)
+		{
+			_ = host.View.HandleDragOver(Over(y: ((frame % 8) * ViewTestHost.RowHeight / 2.0) + 3.0));
+			host.UpdateLayout();
+		}
+
+		Assert.AreSame(lineRoot, TemplateRootOf(Find<DropLine>(host)), "A pointer move places the line again and never applies its template again.");
+		Assert.AreSame(hintRoot, TemplateRootOf(Find<DropHint>(host)));
+	}
+
+	[TestMethod]
+	public void AKeyThatTheHostSetsOnTheView_ReachesTheLineWithoutATemplateOfTheHost()
+	{
+		using ViewTestHost host = new(Flat(10), height: 10 * ViewTestHost.RowHeight, zonePolicy: DropZonePolicy.Reorderable);
+
+		host.View.Resources[DragDropResourceKeys.DropLineBackground] = new SolidColorBrush(Colors.Magenta);
+
+		_ = host.View.HandleDragOver(Over(y: (2 * ViewTestHost.RowHeight) + 18.0));
+		host.UpdateLayout();
+
+		Assert.AreEqual(Colors.Magenta, ColorOf(Find<DropLine>(host).Background));
+	}
+
+	private static T Find<T>(ViewTestHost host)
+		where T : Element
+	{
+		return TestHost.FindVisualDescendants<T>(host.View).Single();
+	}
+
+	private static bool IsShown(Element element)
+	{
+#if AVALONIATREELIST
+		return element.IsVisible;
+#else
+		return element.Visibility == Visibility.Visible;
+#endif // AVALONIATREELIST
+	}
+
+	// The root of the template is created with the template, so the same object before and after a run of moves shows that none was applied in between.
+	private static object TemplateRootOf(Element control)
+	{
+#if AVALONIATREELIST
+		return control.GetVisualChildren().First();
+#else
+		// A WPF control that no window shows gets its template when something asks for it, and the call changes nothing for a control that has one.
+		_ = control.ApplyTemplate();
+
+		return VisualTreeHelper.GetChild(control, 0);
+#endif // AVALONIATREELIST
+	}
+
+	private static Color ColorOf(object? brush)
+	{
+#if AVALONIATREELIST
+		return ((ISolidColorBrush)brush!).Color;
+#else
+		return ((SolidColorBrush)brush!).Color;
+#endif // AVALONIATREELIST
+	}
+}

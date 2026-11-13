@@ -21,7 +21,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaTestApp.cs" Link="TestSupport\AvaloniaTestApp.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaTestClassAttribute.cs" Link="TestSupport\AvaloniaTestClassAttribute.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaTestMethodAttribute.cs" Link="TestSupport\AvaloniaTestMethodAttribute.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaToolkitTestHost.cs" Link="TestSupport\AvaloniaToolkitTestHost.cs" />
@@ -38,5 +37,7 @@
 		<Using Include="Nickelony.Testing" />
 		<Using Include="Nickelony.Toolkit.DragDrop" />
 		<Using Include="Nickelony.Toolkit.DragDrop.Adapters" />
+		<!-- The family test application carries the theme of the package, so the plain one of the shared support folder is not linked. -->
+		<Using Include="Nickelony.Toolkit.DragDrop.Avalonia.Tests" />
 	</ItemGroup>
 </Project>

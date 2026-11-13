@@ -11,20 +11,6 @@ Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsCurrent.get -> bool
 Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsMuted.get -> bool
 Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsReadOnly.get -> bool
 Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsSelected.get -> bool
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.<Clone>$() -> Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme!
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.DropHighlightBackground.get -> Avalonia.Media.IBrush!
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.DropHighlightBackground.init -> void
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.DropHighlightBorder.get -> Avalonia.Media.IBrush!
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.DropHighlightBorder.init -> void
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.DropLine.get -> Avalonia.Media.IBrush!
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.DropLine.init -> void
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.Equals(Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme? other) -> bool
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.PreviewBackground.get -> Avalonia.Media.IBrush!
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.PreviewBackground.init -> void
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.PreviewForeground.get -> Avalonia.Media.IBrush!
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.PreviewForeground.init -> void
-Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.TreeListTheme() -> void
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.Dispose() -> void
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.FirstVisibleRow.get -> int
@@ -39,12 +25,7 @@ Nickelony.Toolkit.TreeList.Avalonia.TreeListView.RowHeight.get -> double
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.RowHeight.set -> void
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.ScrollIntoView(int rowIndex) -> void
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.TreeListView(Nickelony.Toolkit.TreeList.ITreeListController! controller, Nickelony.Toolkit.TreeList.ITreeListDragCoordinator? dragCoordinator = null, System.Action<System.Exception!>? reportFault = null) -> void
-Nickelony.Toolkit.TreeList.Avalonia.TreeListView.ViewTheme.get -> Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme!
-Nickelony.Toolkit.TreeList.Avalonia.TreeListView.ViewTheme.set -> void
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.VisibleRowCount.get -> int
-override Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.Equals(object? obj) -> bool
-override Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.GetHashCode() -> int
-override Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.ToString() -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.ThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementBackground.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementBackgroundSelected.get -> string!
@@ -65,10 +46,6 @@ static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEdit
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditForeground.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditMessageForegroundError.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditMessageForegroundWarning.get -> string!
-static Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.Dark.get -> Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme!
-static Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.Light.get -> Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme!
-static Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.operator !=(Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme? left, Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme? right) -> bool
-static Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme.operator ==(Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme? left, Nickelony.Toolkit.TreeList.Avalonia.TreeListTheme? right) -> bool
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsActiveProperty -> Avalonia.StyledProperty<bool>!
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsCurrentProperty -> Avalonia.StyledProperty<bool>!
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsMutedProperty -> Avalonia.StyledProperty<bool>!

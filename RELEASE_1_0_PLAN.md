@@ -713,7 +713,11 @@ binding surface and a sample.
   `Nickelony.Toolkit.DragDrop` (with `.Adapters`) and the `.Wpf` and `.Avalonia` packages, the tree list on
   the core with its old drag types deleted or moved, the built-in list policies, a Control press on a selected
   row that waits for the release, and the Avalonia drag loop measured on Windows (it pumps the dispatcher, and
-  its leave position is current). Steps 3 to 5 are open.
+  its leave position is current). Step 3 is done in the lane `lane-dragdrop`, awaiting its merge: the lookless
+  `DropLine`, `DropHighlight`, `DropHint` and `DragPreview` with `DragDropResourceKeys` and Light, Dark and
+  HighContrast themes in each engine, the preview reading its keys once on the source at drag start, the tree list
+  on the same controls with `TreeListTheme` and `ViewTheme` deleted, and both samples driven live with real input in
+  Light, Dark and the high-contrast variant. Steps 4 and 5 are open.
 - [ ] **6.9** Phase gate and Opus review. The review reads every template part name, visual state and resource
   key of the lookless controls as frozen public API, since a rename after 1.0 breaks every host template.
 - [ ] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids

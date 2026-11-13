@@ -1,0 +1,47 @@
+<!--
+	The default style and template of DragPreview: a frame around its content, and a content template that draws the label of a DragPreviewModel.
+	The padding, the radius and the opacity are the same in every variant and so live here and not in the variant files.
+-->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.Toolkit.DragDrop.Wpf"
+	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+>
+	<Thickness x:Key="{x:Static local:DragDropResourceKeys.DragPreviewPadding}">8,3,8,3</Thickness>
+	<CornerRadius x:Key="{x:Static local:DragDropResourceKeys.DragPreviewCornerRadius}">3</CornerRadius>
+	<sys:Double x:Key="{x:Static local:DragDropResourceKeys.DragPreviewOpacity}">1</sys:Double>
+
+	<Style TargetType="{x:Type local:DragPreview}">
+		<Setter Property="Background" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewBackground}}" />
+		<Setter Property="Foreground" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewForeground}}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewBorderBrush}}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewBorderThickness}}" />
+		<Setter Property="Padding" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewPadding}}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewCornerRadius}}" />
+		<Setter Property="Opacity" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewOpacity}}" />
+		<Setter Property="ContentTemplate">
+			<Setter.Value>
+				<DataTemplate>
+					<TextBlock Text="{Binding Label}" />
+				</DataTemplate>
+			</Setter.Value>
+		</Setter>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type local:DragPreview}">
+					<Border
+						Padding="{TemplateBinding Padding}"
+						Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						CornerRadius="{TemplateBinding CornerRadius}"
+						SnapsToDevicePixels="True"
+					>
+						<ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+					</Border>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+</ResourceDictionary>

@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Media;
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia.Tests;
 
@@ -11,7 +10,7 @@ public sealed class DragDropSeamTests
 	[TestMethod]
 	public void MovePreview_OpensThePreviewAtTheFirstPositionAndFollowsFromThere()
 	{
-		object handle = DragDropSeam.CreatePreview(owner: new Border(), text: "2 items", background: Brushes.Black, foreground: Brushes.White);
+		object handle = DragDropSeam.CreatePreview(owner: new Border(), model: new DragPreviewModel([], "2 items"));
 		Window preview = (Window)handle;
 
 		Assert.IsFalse(preview.IsVisible, "A preview with no position yet stays hidden instead of flashing at the corner of the screen.");
@@ -43,7 +42,7 @@ public sealed class DragDropSeamTests
 			}
 		);
 
-		preview.Show(owner: new Border(), text: "2 items", background: Brushes.Black, foreground: Brushes.White);
+		preview.Show(owner: new Border(), model: new DragPreviewModel([], "2 items"));
 
 		Window window = (Window)preview.Handle!;
 
@@ -68,7 +67,7 @@ public sealed class DragDropSeamTests
 
 		window.Show();
 
-		DragPreviewOverlay overlay = DragPreviewOverlay.Open((Border)window.Content, new Border())!;
+		DragPreviewOverlay overlay = DragPreviewOverlay.Open((Border)window.Content, new DragPreview())!;
 
 		Assert.IsFalse(DragDropSeam.TryReadPointer(overlay, out double x, out double y));
 		Assert.AreEqual(0.0, x);
@@ -84,7 +83,7 @@ public sealed class DragDropSeamTests
 
 		window.Show();
 
-		Border frame = new();
+		DragPreview frame = new();
 		DragPreviewOverlay overlay = DragPreviewOverlay.Open((Border)window.Content, frame)!;
 		OverlayLayer layer = OverlayLayer.GetOverlayLayer(window)!;
 
@@ -107,7 +106,7 @@ public sealed class DragDropSeamTests
 	}
 
 	[TestMethod]
-	public void TheOverlay_OfAnElementOutsideAnyWindow_IsNotOpened() => Assert.IsNull(DragPreviewOverlay.Open(new Border(), new Border()));
+	public void TheOverlay_OfAnElementOutsideAnyWindow_IsNotOpened() => Assert.IsNull(DragPreviewOverlay.Open(new Border(), new DragPreview()));
 
 	[TestMethod]
 	[DataRow("Avalonia.Wayland", true)]

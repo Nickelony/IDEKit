@@ -3,10 +3,10 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Element = Avalonia.Controls.Control;
 using EngineDragDrop = Avalonia.Input.DragDrop;
-using AvaloniaBrush = Avalonia.Media.IBrush;
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
@@ -72,24 +72,29 @@ internal static class DragDropSeam
 		);
 	}
 
-	internal static object CreatePreview(Element owner, string text, AvaloniaBrush background, AvaloniaBrush foreground)
+	// A separate window sits outside the tree of the source, so an override on an ancestor of the source would not reach it, and neither would a theme
+	// variant that a scope above the source sets. The preview takes the value of each of its keys from the source once, in the variant of the source, and
+	// the template still refers to the keys.
+	internal static object CreatePreview(Element owner, DragPreviewModel model)
 	{
-		Border frame = new()
+		ThemeVariant variant = owner.ActualThemeVariant;
+		DragPreview preview = new() { Content = model };
+
+		foreach (string key in DragDropResourceKeys.PreviewKeys)
 		{
-			Background = background,
-			CornerRadius = new CornerRadius(3.0),
-			Padding = new Thickness(left: 8.0, top: 3.0, right: 8.0, bottom: 3.0),
-			Child = new TextBlock { Text = text, Foreground = foreground },
-		};
+			if (owner.TryFindResource(key, variant, out object? value) && value is not null)
+				preview.Resources[key] = value;
+		}
 
 		// Native Wayland lets an application place no window and tell no pointer outside its own surfaces, so the preview is a layer in the window.
 		string? platform = TopLevel.GetTopLevel(owner)?.PlatformImpl?.GetType().Namespace;
 
-		if (DragPreviewOverlay.IsNeededFor(platform) && DragPreviewOverlay.Open(owner, frame) is { } overlay)
+		if (DragPreviewOverlay.IsNeededFor(platform) && DragPreviewOverlay.Open(owner, preview) is { } overlay)
 			return overlay;
 
 		Window window = new()
 		{
+			RequestedThemeVariant = variant,
 			WindowDecorations = WindowDecorations.None,
 			ShowInTaskbar = false,
 			ShowActivated = false,
@@ -100,11 +105,21 @@ internal static class DragDropSeam
 			TransparencyLevelHint = [WindowTransparencyLevel.Transparent],
 			IsHitTestVisible = false,
 			Focusable = false,
-			Content = frame,
+			Content = preview,
 			WindowStartupLocation = WindowStartupLocation.Manual,
 		};
 
 		return window;
+	}
+
+	internal static DragPreview? FindPreview(object handle)
+	{
+		return handle switch
+		{
+			DragPreviewOverlay overlay => overlay.Preview,
+			Window window => window.Content as DragPreview,
+			_ => null,
+		};
 	}
 
 	// The window of the preview can leave the window of the source, so the position of the pointer on the screen places it where the system

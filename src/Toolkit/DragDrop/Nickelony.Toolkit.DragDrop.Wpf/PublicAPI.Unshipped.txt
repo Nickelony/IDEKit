@@ -1,8 +1,30 @@
 #nullable enable
+Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys
+Nickelony.Toolkit.DragDrop.Wpf.DragPreview
+Nickelony.Toolkit.DragDrop.Wpf.DragPreview.CornerRadius.get -> System.Windows.CornerRadius
+Nickelony.Toolkit.DragDrop.Wpf.DragPreview.CornerRadius.set -> void
+Nickelony.Toolkit.DragDrop.Wpf.DragPreview.DragPreview() -> void
+Nickelony.Toolkit.DragDrop.Wpf.DragPreviewModel
+Nickelony.Toolkit.DragDrop.Wpf.DragPreviewModel.Count.get -> int
+Nickelony.Toolkit.DragDrop.Wpf.DragPreviewModel.DragPreviewModel(System.Collections.Generic.IReadOnlyList<object!>! items, string! label) -> void
+Nickelony.Toolkit.DragDrop.Wpf.DragPreviewModel.Items.get -> System.Collections.Generic.IReadOnlyList<object!>!
+Nickelony.Toolkit.DragDrop.Wpf.DragPreviewModel.Label.get -> string!
 Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter
 Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter.Close() -> void
 Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter.DragPreviewPresenter() -> void
-Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter.Show(System.Windows.FrameworkElement! owner, string! text, System.Windows.Media.Brush! background, System.Windows.Media.Brush! foreground) -> void
+Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter.Show(System.Windows.FrameworkElement! owner, Nickelony.Toolkit.DragDrop.Wpf.DragPreviewModel! model) -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropHighlight
+Nickelony.Toolkit.DragDrop.Wpf.DropHighlight.CornerRadius.get -> System.Windows.CornerRadius
+Nickelony.Toolkit.DragDrop.Wpf.DropHighlight.CornerRadius.set -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropHighlight.DropHighlight() -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropHint
+Nickelony.Toolkit.DragDrop.Wpf.DropHint.CornerRadius.get -> System.Windows.CornerRadius
+Nickelony.Toolkit.DragDrop.Wpf.DropHint.CornerRadius.set -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropHint.DropEffect.get -> Nickelony.Toolkit.DragDrop.TransferEffects
+Nickelony.Toolkit.DragDrop.Wpf.DropHint.DropEffect.set -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropHint.DropHint() -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropHint.Text.get -> string!
+Nickelony.Toolkit.DragDrop.Wpf.DropHint.Text.set -> void
 Nickelony.Toolkit.DragDrop.Wpf.DropInput
 Nickelony.Toolkit.DragDrop.Wpf.DropInput.AllowedEffects.get -> Nickelony.Toolkit.DragDrop.TransferEffects
 Nickelony.Toolkit.DragDrop.Wpf.DropInput.AllowedEffects.init -> void
@@ -22,11 +44,44 @@ Nickelony.Toolkit.DragDrop.Wpf.DropInput.X.get -> double
 Nickelony.Toolkit.DragDrop.Wpf.DropInput.X.init -> void
 Nickelony.Toolkit.DragDrop.Wpf.DropInput.Y.get -> double
 Nickelony.Toolkit.DragDrop.Wpf.DropInput.Y.init -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropLine
+Nickelony.Toolkit.DragDrop.Wpf.DropLine.DropLine() -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropLine.Thickness.get -> double
+Nickelony.Toolkit.DragDrop.Wpf.DropLine.Thickness.set -> void
 Nickelony.Toolkit.DragDrop.Wpf.SystemDrag
+override Nickelony.Toolkit.DragDrop.Wpf.DragPreview.OnApplyTemplate() -> void
+override Nickelony.Toolkit.DragDrop.Wpf.DropHighlight.OnApplyTemplate() -> void
+override Nickelony.Toolkit.DragDrop.Wpf.DropHint.OnApplyTemplate() -> void
 override Nickelony.Toolkit.DragDrop.Wpf.DropInput.GetHashCode() -> int
+override Nickelony.Toolkit.DragDrop.Wpf.DropLine.OnApplyTemplate() -> void
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DarkThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DragPreviewBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DragPreviewBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DragPreviewBorderThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DragPreviewCornerRadius.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DragPreviewForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DragPreviewOpacity.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DragPreviewPadding.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DropHighlightBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DropHighlightBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DropHighlightBorderThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DropHighlightCornerRadius.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DropHintBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DropHintCornerRadius.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DropHintForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DropHintPadding.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DropLineBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.DropLineThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.DragDrop.Wpf.DragDropResourceKeys.LightThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.DragDrop.Wpf.DropInput.operator !=(Nickelony.Toolkit.DragDrop.Wpf.DropInput left, Nickelony.Toolkit.DragDrop.Wpf.DropInput right) -> bool
 static Nickelony.Toolkit.DragDrop.Wpf.DropInput.operator ==(Nickelony.Toolkit.DragDrop.Wpf.DropInput left, Nickelony.Toolkit.DragDrop.Wpf.DropInput right) -> bool
 static Nickelony.Toolkit.DragDrop.Wpf.SystemDrag.AttachTarget(System.Windows.FrameworkElement! target, System.Func<Nickelony.Toolkit.DragDrop.Wpf.DropInput, Nickelony.Toolkit.DragDrop.TransferEffects>! over, System.Action! leave, System.Func<Nickelony.Toolkit.DragDrop.Wpf.DropInput, Nickelony.Toolkit.DragDrop.TransferEffects>! drop) -> void
 static Nickelony.Toolkit.DragDrop.Wpf.SystemDrag.StartAsync(System.Windows.FrameworkElement! source, object? pressSource, Nickelony.Toolkit.DragDrop.Adapters.SystemDragRequest! request) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragDrop.TransferEffects>!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DragPreview.CornerRadiusProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DropHighlight.CornerRadiusProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DropHint.CornerRadiusProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DropHint.DropEffectProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DropHint.TextProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragDrop.Wpf.DropLine.ThicknessProperty -> System.Windows.DependencyProperty!
 ~override Nickelony.Toolkit.DragDrop.Wpf.DropInput.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.DragDrop.Wpf.DropInput.ToString() -> string

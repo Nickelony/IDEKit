@@ -95,7 +95,7 @@ The table lists the controls and what makes each look. Each new control name is 
 | `TreeListView` | A `Border` over a canvas, a scroll bar and the overlays. | Composite |
 | `TreeListRowElement` | One realized slot of the list. | Composite: public, so a host can retemplate a row |
 | Rename box, filter box, frame of the tree list | Elements that the list adds to its canvas. | Composite: parts of `TreeListView` |
-| Drop line, drop highlight and drag preview | The insertion line, the highlight of the target and the preview of the dragged items. | Composite elements of the drag-and-drop packages, which the tree list uses too (section 9) |
+| Drop line, drop highlight, drop hint and drag preview | The insertion line, the highlight of the target, the text beside the pointer and the preview of the dragged items. | Composite elements of the drag-and-drop packages, which the tree list uses too (section 9) |
 | `MessageBoxContent` | The icon, the message and the buttons of a message box. | Composite |
 | `MessageBoxOverlay` | The dimming layer, the caption and the frame around the content of a box that shows in the owner window. | Composite (section 10.2) |
 | `MessageBoxWindow` | A `Window`. | Behavior only: it shows the content in an OS window, and owns the owner, the sound and the outcome |
@@ -442,8 +442,9 @@ member names an engine type.
 - **Consumers in both families need it.** The editor bindings read the source for their drawn surfaces. The
   Toolkit controls need the check for a missing Avalonia template and the one `HighContrast` variant. A `Toolkit`
   package references no `CodeKit` package, so a home in `Nickelony.CodeKit.Editor.{Engine}` would serve the
-  editor only. The drag-and-drop packages do not take the leaf: they read a key once, on the source element, when a
-  drag starts (section 9).
+  editor only. The Avalonia drag-and-drop package takes the leaf for that check and the variant, and neither
+  drag-and-drop package takes `ThemeResourceSource`: they read a key once, on the source element, when a drag starts
+  (section 9).
 - **A rule that two families need lives in a Toolkit leaf.** The
   [architecture guide](ArchitectureGuide.md#one-home-for-a-rule) gives the reason. A public type is also not
   linked into two assemblies, because each would declare its own type of that name.

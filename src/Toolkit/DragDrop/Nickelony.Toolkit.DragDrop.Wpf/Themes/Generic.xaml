@@ -1,0 +1,13 @@
+<!--
+	The generic dictionary of the assembly (ThemeInfo points WPF at it). It merges the Light values as the default and the style of each control
+	by pack address, because a relative source in a merged dictionary does not resolve here.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<ResourceDictionary.MergedDictionaries>
+		<ResourceDictionary Source="/Nickelony.Toolkit.DragDrop.Wpf;component/Themes/Light.xaml" />
+		<ResourceDictionary Source="/Nickelony.Toolkit.DragDrop.Wpf;component/Themes/DragPreview.xaml" />
+		<ResourceDictionary Source="/Nickelony.Toolkit.DragDrop.Wpf;component/Themes/DropHighlight.xaml" />
+		<ResourceDictionary Source="/Nickelony.Toolkit.DragDrop.Wpf;component/Themes/DropHint.xaml" />
+		<ResourceDictionary Source="/Nickelony.Toolkit.DragDrop.Wpf;component/Themes/DropLine.xaml" />
+	</ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

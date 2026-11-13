@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<!-- Avalonia is cross-platform, so this package targets net8.0 (not net8.0-windows). -->
 		<TargetFramework>net8.0</TargetFramework>
-		<Description>Avalonia calls for the UI-framework-neutral Nickelony.Toolkit.DragDrop core: the drag of the system, the reading of a drop and the preview that follows the pointer, as a window where the platform lets an application place one and as a layer in the window on native Wayland.</Description>
+		<Description>Avalonia calls for the UI-framework-neutral Nickelony.Toolkit.DragDrop core: the drag of the system, the reading of a drop, the lookless controls of the drop indicator and the preview that follows the pointer, as a window where the platform lets an application place one and as a layer in the window on native Wayland.</Description>
 		<PackageTags>avalonia;drag-and-drop;dnd;nickelony</PackageTags>
 		<AdapterEngine>Avalonia</AdapterEngine>
 	</PropertyGroup>
@@ -13,6 +13,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.Toolkit.DragDrop\Nickelony.Toolkit.DragDrop.csproj" />
+		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

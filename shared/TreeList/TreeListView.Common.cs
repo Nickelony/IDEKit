@@ -74,7 +74,6 @@ public sealed partial class TreeListView : IDisposable
 	private TreeListFilterOverlay? _filter;
 	private TreeListDropOverlay? _drop;
 
-	private TreeListTheme _theme = TreeListTheme.Light;
 	private Func<string?, string?>? _iconGlyphs;
 
 	private double _offset;
@@ -154,20 +153,6 @@ public sealed partial class TreeListView : IDisposable
 
 		if (_coordinator is not null)
 			_coordinator.StateChanged += HandleDragStateChanged;
-	}
-
-	/// <summary>The brushes of the drop indicator, the text beside it and the drag preview.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public TreeListTheme ViewTheme
-	{
-		get => _theme;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-
-			_theme = value;
-			Refresh();
-		}
 	}
 
 	/// <summary>
@@ -449,7 +434,7 @@ public sealed partial class TreeListView : IDisposable
 	private void UpdateDropOverlay(TreeListViewLayout layout, double height)
 	{
 		DropState state = _coordinator?.State ?? DropState.Idle;
-		_drop?.Update(state, layout, offset: _offset, height, pointerX: _pointerX, pointerY: _pointerY, theme: _theme);
+		_drop?.Update(state, layout, offset: _offset, height, pointerX: _pointerX, pointerY: _pointerY);
 	}
 
 	private void EnsureVisible(int rowIndex)
@@ -612,7 +597,7 @@ public sealed partial class TreeListView : IDisposable
 
 		try
 		{
-			ShowPreview(request.Label);
+			ShowPreview(request);
 			effect = await _startDrag(canvas, pressSource, request).ConfigureAwait(true);
 		}
 		catch (Exception exception)
@@ -629,11 +614,11 @@ public sealed partial class TreeListView : IDisposable
 	}
 
 	// A preview that cannot be shown costs the drag its picture and nothing else.
-	private void ShowPreview(string label)
+	private void ShowPreview(SystemDragRequest request)
 	{
 		try
 		{
-			_preview.Show(owner: this, text: label, background: _theme.PreviewBackground, foreground: _theme.PreviewForeground);
+			_preview.Show(owner: this, new DragPreviewModel(request.Session.Items, request.Label));
 		}
 		catch (Exception exception)
 		{

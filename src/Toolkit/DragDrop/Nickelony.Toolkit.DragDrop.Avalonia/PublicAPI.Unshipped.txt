@@ -1,8 +1,28 @@
 #nullable enable
+Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreview
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreview.Content.get -> object?
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreview.Content.set -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreview.ContentTemplate.get -> Avalonia.Controls.Templates.IDataTemplate?
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreview.ContentTemplate.set -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreview.DragPreview() -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewModel
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewModel.Count.get -> int
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewModel.DragPreviewModel(System.Collections.Generic.IReadOnlyList<object!>! items, string! label) -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewModel.Items.get -> System.Collections.Generic.IReadOnlyList<object!>!
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewModel.Label.get -> string!
 Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewPresenter
 Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewPresenter.Close() -> void
 Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewPresenter.DragPreviewPresenter() -> void
-Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewPresenter.Show(Avalonia.Controls.Control! owner, string! text, Avalonia.Media.IBrush! background, Avalonia.Media.IBrush! foreground) -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewPresenter.Show(Avalonia.Controls.Control! owner, Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewModel! model) -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropHighlight
+Nickelony.Toolkit.DragDrop.Avalonia.DropHighlight.DropHighlight() -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropHint
+Nickelony.Toolkit.DragDrop.Avalonia.DropHint.DropEffect.get -> Nickelony.Toolkit.DragDrop.TransferEffects
+Nickelony.Toolkit.DragDrop.Avalonia.DropHint.DropEffect.set -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropHint.DropHint() -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropHint.Text.get -> string!
+Nickelony.Toolkit.DragDrop.Avalonia.DropHint.Text.set -> void
 Nickelony.Toolkit.DragDrop.Avalonia.DropInput
 Nickelony.Toolkit.DragDrop.Avalonia.DropInput.AllowedEffects.get -> Nickelony.Toolkit.DragDrop.TransferEffects
 Nickelony.Toolkit.DragDrop.Avalonia.DropInput.AllowedEffects.init -> void
@@ -22,11 +42,38 @@ Nickelony.Toolkit.DragDrop.Avalonia.DropInput.X.get -> double
 Nickelony.Toolkit.DragDrop.Avalonia.DropInput.X.init -> void
 Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Y.get -> double
 Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Y.init -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropLine
+Nickelony.Toolkit.DragDrop.Avalonia.DropLine.DropLine() -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropLine.Thickness.get -> double
+Nickelony.Toolkit.DragDrop.Avalonia.DropLine.Thickness.set -> void
 Nickelony.Toolkit.DragDrop.Avalonia.SystemDrag
 override Nickelony.Toolkit.DragDrop.Avalonia.DropInput.GetHashCode() -> int
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DragPreviewBackground.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DragPreviewBorderBrush.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DragPreviewBorderThickness.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DragPreviewCornerRadius.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DragPreviewForeground.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DragPreviewOpacity.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DragPreviewPadding.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DropHighlightBackground.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DropHighlightBorderBrush.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DropHighlightBorderThickness.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DropHighlightCornerRadius.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DropHintBackground.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DropHintCornerRadius.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DropHintForeground.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DropHintPadding.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DropLineBackground.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.DropLineThickness.get -> string!
+static Nickelony.Toolkit.DragDrop.Avalonia.DragDropResourceKeys.ThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.DragDrop.Avalonia.DropInput.operator !=(Nickelony.Toolkit.DragDrop.Avalonia.DropInput left, Nickelony.Toolkit.DragDrop.Avalonia.DropInput right) -> bool
 static Nickelony.Toolkit.DragDrop.Avalonia.DropInput.operator ==(Nickelony.Toolkit.DragDrop.Avalonia.DropInput left, Nickelony.Toolkit.DragDrop.Avalonia.DropInput right) -> bool
 static Nickelony.Toolkit.DragDrop.Avalonia.SystemDrag.AttachTarget(Avalonia.Controls.Control! target, System.Func<Nickelony.Toolkit.DragDrop.Avalonia.DropInput, Nickelony.Toolkit.DragDrop.TransferEffects>! over, System.Action! leave, System.Func<Nickelony.Toolkit.DragDrop.Avalonia.DropInput, Nickelony.Toolkit.DragDrop.TransferEffects>! drop) -> void
 static Nickelony.Toolkit.DragDrop.Avalonia.SystemDrag.StartAsync(Avalonia.Controls.Control! source, object? pressSource, Nickelony.Toolkit.DragDrop.Adapters.SystemDragRequest! request) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragDrop.TransferEffects>!
+static readonly Nickelony.Toolkit.DragDrop.Avalonia.DragPreview.ContentProperty -> Avalonia.StyledProperty<object?>!
+static readonly Nickelony.Toolkit.DragDrop.Avalonia.DragPreview.ContentTemplateProperty -> Avalonia.StyledProperty<Avalonia.Controls.Templates.IDataTemplate?>!
+static readonly Nickelony.Toolkit.DragDrop.Avalonia.DropHint.DropEffectProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.DragDrop.TransferEffects>!
+static readonly Nickelony.Toolkit.DragDrop.Avalonia.DropHint.TextProperty -> Avalonia.StyledProperty<string!>!
+static readonly Nickelony.Toolkit.DragDrop.Avalonia.DropLine.ThicknessProperty -> Avalonia.StyledProperty<double>!
 ~override Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.DragDrop.Avalonia.DropInput.ToString() -> string

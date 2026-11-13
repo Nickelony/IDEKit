@@ -1,15 +1,8 @@
 #if AVALONIATREELIST
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
-using Avalonia.Media;
-using Brush = Avalonia.Media.IBrush;
 using Element = Avalonia.Controls.Control;
 #else
-using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
-using Brush = System.Windows.Media.Brush;
 using Element = System.Windows.FrameworkElement;
 #endif // AVALONIATREELIST
 
@@ -23,19 +16,19 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 
 #endif
 /// <summary>Draws where a drop would land: a line between rows, a highlight of the rows it goes inside, and the text of the decision.</summary>
+/// <remarks>
+/// The three elements are the lookless controls of the drag and drop package, so a theme or a style of a host changes their look and the overlay
+/// only places them.
+/// </remarks>
 internal sealed class TreeListDropOverlay
 {
-	private readonly Border _line = new() { Height = 2.0, IsHitTestVisible = false };
-	private readonly Border _highlight = new() { BorderThickness = new Thickness(1.0), IsHitTestVisible = false };
-	private readonly Border _hintFrame = new() { Padding = new Thickness(left: 6.0, top: 2.0, right: 6.0, bottom: 2.0), IsHitTestVisible = false };
-
-	private readonly TextBlock _hint = new();
+	private readonly DropLine _line = new();
+	private readonly DropHighlight _highlight = new();
+	private readonly DropHint _hint = new();
 
 	internal TreeListDropOverlay(Canvas canvas)
 	{
-		_hintFrame.Child = _hint;
-
-		foreach (Element element in new Element[] { _highlight, _line, _hintFrame })
+		foreach (Element element in new Element[] { _highlight, _line, _hint })
 		{
 			TreeListSeam.SetVisible(element, false);
 			TreeListSeam.SetZIndex(element, 10);
@@ -43,16 +36,16 @@ internal sealed class TreeListDropOverlay
 		}
 	}
 
-	internal void Update(DropState state, TreeListViewLayout layout, double offset, double height, double pointerX, double pointerY, TreeListTheme theme)
+	internal void Update(DropState state, TreeListViewLayout layout, double offset, double height, double pointerX, double pointerY)
 	{
 		bool over = state.IsOver && state.IsAccepted;
 
-		ShowLine(visible: over && state.Indicator == DropIndicatorKind.Line, state, layout, offset, theme);
-		ShowHighlight(over, state, layout, offset, height, theme);
-		ShowHint(state, pointerX, pointerY, width: layout.Width, theme);
+		ShowLine(visible: over && state.Indicator == DropIndicatorKind.Line, state, layout, offset);
+		ShowHighlight(over, state, layout, offset, height);
+		ShowHint(state, pointerX, pointerY, width: layout.Width);
 	}
 
-	private void ShowLine(bool visible, DropState state, TreeListViewLayout layout, double offset, TreeListTheme theme)
+	private void ShowLine(bool visible, DropState state, TreeListViewLayout layout, double offset)
 	{
 		TreeListSeam.SetVisible(_line, visible);
 
@@ -61,14 +54,13 @@ internal sealed class TreeListDropOverlay
 
 		double left = (state.IndicatorLevel * layout.IndentWidth) + TreeListRowElement.ExpanderWidth;
 
-		_line.Background = theme.DropLine;
 		_line.Width = Math.Max(0.0, layout.Width - left);
 
 		Canvas.SetLeft(_line, left);
-		Canvas.SetTop(_line, ((state.IndicatorIndex + (state.IsIndicatorBelow ? 1 : 0)) * layout.RowHeight) - offset - 1.0);
+		Canvas.SetTop(_line, ((state.IndicatorIndex + (state.IsIndicatorBelow ? 1 : 0)) * layout.RowHeight) - offset - (_line.Thickness / 2.0));
 	}
 
-	private void ShowHighlight(bool over, DropState state, TreeListViewLayout layout, double offset, double height, TreeListTheme theme)
+	private void ShowHighlight(bool over, DropState state, TreeListViewLayout layout, double offset, double height)
 	{
 		bool visible = over && state.Indicator is DropIndicatorKind.Item or DropIndicatorKind.Subtree or DropIndicatorKind.Target;
 
@@ -80,8 +72,6 @@ internal sealed class TreeListDropOverlay
 		bool isRoot = state.Indicator == DropIndicatorKind.Target;
 		int rows = state.Indicator == DropIndicatorKind.Subtree ? Math.Max(state.IndicatorCount, 1) : 1;
 
-		_highlight.Background = theme.DropHighlightBackground;
-		_highlight.BorderBrush = theme.DropHighlightBorder;
 		_highlight.Width = layout.Width;
 		_highlight.Height = isRoot ? height : rows * layout.RowHeight;
 
@@ -89,20 +79,19 @@ internal sealed class TreeListDropOverlay
 		Canvas.SetTop(_highlight, isRoot ? 0.0 : (state.IndicatorIndex * layout.RowHeight) - offset);
 	}
 
-	private void ShowHint(DropState state, double pointerX, double pointerY, double width, TreeListTheme theme)
+	private void ShowHint(DropState state, double pointerX, double pointerY, double width)
 	{
 		bool visible = state.IsOver && !string.IsNullOrEmpty(state.Hint);
 
-		TreeListSeam.SetVisible(_hintFrame, visible);
+		TreeListSeam.SetVisible(_hint, visible);
 
 		if (!visible)
 			return;
 
-		_hint.Text = state.Hint;
-		_hint.Foreground = theme.PreviewForeground;
-		_hintFrame.Background = theme.PreviewBackground;
+		_hint.Text = state.Hint ?? string.Empty;
+		_hint.DropEffect = state.Effect;
 
-		Canvas.SetLeft(_hintFrame, Math.Max(0.0, Math.Min(pointerX + 16.0, width - 120.0)));
-		Canvas.SetTop(_hintFrame, pointerY + 18.0);
+		Canvas.SetLeft(_hint, Math.Max(0.0, Math.Min(pointerX + 16.0, width - 120.0)));
+		Canvas.SetTop(_hint, pointerY + 18.0);
 	}
 }

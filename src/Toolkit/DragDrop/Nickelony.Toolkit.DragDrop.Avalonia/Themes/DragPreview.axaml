@@ -1,0 +1,60 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of DragPreview, the keys that are the same in every variant, and the control theme of the
+	control: a frame around its content, and a content template that draws the label of a DragPreviewModel.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Nickelony.Toolkit.DragDrop.Avalonia" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="DragPreviewBackground" Color="#F02D2D30" />
+			<SolidColorBrush x:Key="DragPreviewForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="DragPreviewBorderBrush" Color="Transparent" />
+			<Thickness x:Key="DragPreviewBorderThickness">0</Thickness>
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="DragPreviewBackground" Color="#F03C3C3C" />
+			<SolidColorBrush x:Key="DragPreviewForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="DragPreviewBorderBrush" Color="Transparent" />
+			<Thickness x:Key="DragPreviewBorderThickness">0</Thickness>
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="DragPreviewBackground" Color="#000000" />
+			<SolidColorBrush x:Key="DragPreviewForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="DragPreviewBorderBrush" Color="#FFFFFF" />
+			<Thickness x:Key="DragPreviewBorderThickness">1</Thickness>
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<Thickness x:Key="DragPreviewPadding">8,3,8,3</Thickness>
+	<CornerRadius x:Key="DragPreviewCornerRadius">3</CornerRadius>
+	<x:Double x:Key="DragPreviewOpacity">1</x:Double>
+
+	<ControlTheme x:Key="{x:Type local:DragPreview}" TargetType="local:DragPreview">
+		<Setter Property="Background" Value="{DynamicResource DragPreviewBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource DragPreviewForeground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource DragPreviewBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource DragPreviewBorderThickness}" />
+		<Setter Property="Padding" Value="{DynamicResource DragPreviewPadding}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource DragPreviewCornerRadius}" />
+		<Setter Property="Opacity" Value="{DynamicResource DragPreviewOpacity}" />
+		<Setter Property="ContentTemplate">
+			<DataTemplate x:DataType="local:DragPreviewModel">
+				<TextBlock Text="{Binding Label}" />
+			</DataTemplate>
+		</Setter>
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border
+					Padding="{TemplateBinding Padding}"
+					Background="{TemplateBinding Background}"
+					BorderBrush="{TemplateBinding BorderBrush}"
+					BorderThickness="{TemplateBinding BorderThickness}"
+					CornerRadius="{TemplateBinding CornerRadius}"
+				>
+					<ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

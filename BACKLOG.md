@@ -1006,12 +1006,14 @@ Done when a symbol tree folds a chain of namespaces with no code of its own, and
 The WPF list gets its high-contrast look from `Themes/Classic.xaml`, which reads `SystemColors`, and the Avalonia list from a fixed
 `HighContrast` palette. Neither was seen under a real high-contrast theme. A selected row of a list without the keyboard focus reads
 `ControlColor`, which can equal the window color in a black high-contrast theme and leave the row without a fill, and the outlines of an
-error and a warning of the rename box read `WindowText` and `GrayText`. The drop indicator and the drag preview still take their brushes
-from `TreeListTheme`, which has no high-contrast variant.
+error and a warning of the rename box read `WindowText` and `GrayText`. The drop indicator and the drag preview read the keys of
+`DragDropResourceKeys`: the WPF `Classic.xaml` gives the line and the outline the `HotTrack` color, the fill a translucent `HotTrack`, the
+hint `Highlight` and `HighlightText`, and the preview `Window` and `WindowText` with a frame, and the Avalonia `HighContrast` entries are
+fixed colors that follow the same mapping.
 
 Done when a drive of the WPF sample under a high-contrast Windows theme, and of the Avalonia sample under the same theme, shows the
-rows, the selection with and without the focus, the focused row, the rename box with an error and a warning, and the filter box with no
-match, each readable, and the mapping is changed where one is not.
+rows, the selection with and without the focus, the focused row, the rename box with an error and a warning, the filter box with no
+match, and a drag with its line, highlight, hint and preview, each readable, and the mapping is changed where one is not.
 
 ## Nickelony.Toolkit.MessageBox and Nickelony.Toolkit.Theming.Avalonia
 

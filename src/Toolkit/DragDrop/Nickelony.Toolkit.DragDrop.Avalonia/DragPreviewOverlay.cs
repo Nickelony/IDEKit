@@ -22,17 +22,17 @@ internal sealed class DragPreviewOverlay
 
 	private readonly TopLevel _topLevel;
 	private readonly OverlayLayer _layer;
-	private readonly Border _frame;
+	private readonly DragPreview _preview;
 
-	private DragPreviewOverlay(TopLevel topLevel, OverlayLayer layer, Border frame)
+	private DragPreviewOverlay(TopLevel topLevel, OverlayLayer layer, DragPreview preview)
 	{
 		_topLevel = topLevel;
 		_layer = layer;
-		_frame = frame;
+		_preview = preview;
 	}
 
-	/// <summary>The frame that draws the preview, which a test reads the place of.</summary>
-	internal Border Frame => _frame;
+	/// <summary>The control that draws the preview, which a test reads the place of.</summary>
+	internal DragPreview Preview => _preview;
 
 	/// <summary>
 	/// Tells whether a window system takes the overlay in place of a window, from the namespace of its implementation of a top-level.
@@ -46,18 +46,18 @@ internal sealed class DragPreviewOverlay
 
 	/// <summary>Adds the preview to the overlay layer of the window that holds an element.</summary>
 	/// <param name="owner">The element that starts the drag.</param>
-	/// <param name="frame">The frame that draws the preview.</param>
+	/// <param name="preview">The control that draws the preview.</param>
 	/// <returns>The overlay, or <see langword="null"/> when the element is in no window or its window has no overlay layer.</returns>
-	internal static DragPreviewOverlay? Open(Element owner, Border frame)
+	internal static DragPreviewOverlay? Open(Element owner, DragPreview preview)
 	{
 		if (TopLevel.GetTopLevel(owner) is not { } top || OverlayLayer.GetOverlayLayer(top) is not { } layer)
 			return null;
 
-		frame.IsHitTestVisible = false;
-		frame.IsVisible = false;
+		preview.IsHitTestVisible = false;
+		preview.IsVisible = false;
 
-		layer.Children.Add(frame);
-		return new DragPreviewOverlay(top, layer, frame);
+		layer.Children.Add(preview);
+		return new DragPreviewOverlay(top, layer, preview);
 	}
 
 	/// <summary>Places the preview beside a position on the screen, and shows it from the first call on.</summary>
@@ -67,12 +67,12 @@ internal sealed class DragPreviewOverlay
 	{
 		Point client = _topLevel.PointToClient(new PixelPoint((int)screenX, (int)screenY));
 
-		Canvas.SetLeft(_frame, client.X + Offset);
-		Canvas.SetTop(_frame, client.Y + Offset);
+		Canvas.SetLeft(_preview, client.X + Offset);
+		Canvas.SetTop(_preview, client.Y + Offset);
 
-		_frame.IsVisible = true;
+		_preview.IsVisible = true;
 	}
 
 	/// <summary>Takes the preview out of the layer.</summary>
-	internal void Close() => _ = _layer.Children.Remove(_frame);
+	internal void Close() => _ = _layer.Children.Remove(_preview);
 }

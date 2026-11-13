@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
+using Nickelony.Toolkit.DragDrop.Avalonia;
 using Nickelony.Toolkit.MessageBox.Avalonia;
 using Nickelony.Toolkit.QuickPick.Avalonia;
 using Nickelony.Toolkit.TreeList.Avalonia;
@@ -32,9 +33,12 @@ internal sealed class SampleApplication : Application
 		Uri quickPickThemeUri = QuickPickResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(quickPickThemeUri) { Source = quickPickThemeUri });
 
-		// The tree list is a lookless control too.
+		// The tree list is a lookless control too, and it draws its drop indicator and its drag preview with the controls of the drag and drop package.
 		Uri treeListThemeUri = TreeListResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(treeListThemeUri) { Source = treeListThemeUri });
+
+		Uri dragDropThemeUri = DragDropResourceKeys.ThemeUri;
+		Styles.Add(new StyleInclude(dragDropThemeUri) { Source = dragDropThemeUri });
 
 		// The Fluent defaults size tabs and list rows for touch, and an editor window wants them compact.
 		Styles.Add(

@@ -14,10 +14,11 @@ The view draws the rows of a `Nickelony.Toolkit.TreeList` controller and reports
 dotnet add package Nickelony.Toolkit.TreeList.Wpf --prerelease
 ```
 
-The Light theme needs no include. For Dark, merge the dictionary into the resources of the application:
+The Light theme needs no include. For Dark, merge the dictionary of the list and the one of the drop indicator and the preview into the resources of the application:
 
 ```csharp
 Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = TreeListResourceKeys.DarkThemeUri });
+Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = DragDropResourceKeys.DarkThemeUri });
 ```
 
 A view over a controller, with a hub that the trees which exchange items share:
@@ -32,14 +33,13 @@ var coordinator = new TreeListDragCoordinator<Item, string>(controller, hub, sou
 
 var view = new TreeListView(controller, coordinator)
 {
-    ViewTheme = TreeListTheme.Dark,
     IconGlyphs = key => key == "folder" ? "\u25A0" : "\u25A1",
 };
 ```
 
 ## Remarks
 
-- **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless controls, `TreeListResourceKeys` declares their keys, and a style or a template of either type restyles the list. `ViewTheme` still colors the drop indicator and the drag preview.
+- **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless controls, `TreeListResourceKeys` declares their keys, and a style or a template of either type restyles the list. The drop line, the drop highlight, the text beside the pointer and the drag preview are the controls of `Nickelony.Toolkit.DragDrop.Wpf`, whose keys are `DragDropResourceKeys`, so one look serves a tree list and any other control that takes a drop.
 - **High contrast needs no code.** WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. A merged `Dark.xaml` outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
 - **Rows are drawn by the view, with text.** An icon is a string that `IconGlyphs` returns for the icon key of a row, such as an emoji or a glyph of an icon font; a host that wants images draws its own rows.
 - **A drag out and a drop in go through the coordinator.** Trees that share one `DragHub` exchange items across windows and item types, and a tree with its own hub stays apart. The view hands the operating system exactly one effect.

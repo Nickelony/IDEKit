@@ -31,13 +31,6 @@ public sealed class TreeListViewTests
 	public void Constructor_NullController_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new TreeListView(null!));
 
 	[TestMethod]
-	public void ViewTheme_Null_Throws()
-	{
-		using ViewTestHost host = new(Flat(3));
-		Assert.ThrowsExactly<ArgumentNullException>(() => host.View.ViewTheme = null!);
-	}
-
-	[TestMethod]
 	public void ALongList_RealizesOnlyTheRowsOfTheViewport()
 	{
 		using ViewTestHost host = new(Flat(100_000));
@@ -527,16 +520,6 @@ public sealed class TreeListViewTests
 		Assert.IsTrue(host.Policy.Dropped[0].Payload.IsExternal);
 
 		CollectionAssert.AreEqual(new[] { "C:\\a.txt", "C:\\b.txt" }, host.Policy.Dropped[0].Payload.Files.ToArray());
-	}
-
-	[TestMethod]
-	public void ANewTheme_RepaintsTheView()
-	{
-		using ViewTestHost host = new(Flat(3));
-
-		host.View.ViewTheme = TreeListTheme.Dark;
-
-		Assert.AreSame(TreeListTheme.Dark, host.View.ViewTheme);
 	}
 
 	[TestMethod]

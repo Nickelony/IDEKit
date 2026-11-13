@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
-using System.Windows.Media;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 
@@ -13,7 +12,7 @@ public sealed class DragDropSeamTests
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void MovePreview_OpensAWindowThatTakesNoFocusAndNoPointerEvent_AtTheFirstPositionAndFollowsFromThere()
 	{
-		object handle = DragDropSeam.CreatePreview(owner: new Border(), text: "2 items", background: Brushes.Black, foreground: Brushes.White);
+		object handle = DragDropSeam.CreatePreview(owner: new Border(), model: new DragPreviewModel([], "2 items"));
 		Window preview = (Window)handle;
 
 		try

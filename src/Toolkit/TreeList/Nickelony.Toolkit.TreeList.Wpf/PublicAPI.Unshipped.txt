@@ -11,20 +11,6 @@ Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsCurrent.get -> bool
 Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsMuted.get -> bool
 Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsReadOnly.get -> bool
 Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsSelected.get -> bool
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.<Clone>$() -> Nickelony.Toolkit.TreeList.Wpf.TreeListTheme!
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.DropHighlightBackground.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.DropHighlightBackground.init -> void
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.DropHighlightBorder.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.DropHighlightBorder.init -> void
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.DropLine.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.DropLine.init -> void
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.Equals(Nickelony.Toolkit.TreeList.Wpf.TreeListTheme? other) -> bool
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.PreviewBackground.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.PreviewBackground.init -> void
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.PreviewForeground.get -> System.Windows.Media.Brush!
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.PreviewForeground.init -> void
-Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.TreeListTheme() -> void
 Nickelony.Toolkit.TreeList.Wpf.TreeListView
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.Dispose() -> void
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.FirstVisibleRow.get -> int
@@ -39,13 +25,8 @@ Nickelony.Toolkit.TreeList.Wpf.TreeListView.RowHeight.get -> double
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.RowHeight.set -> void
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.ScrollIntoView(int rowIndex) -> void
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.TreeListView(Nickelony.Toolkit.TreeList.ITreeListController! controller, Nickelony.Toolkit.TreeList.ITreeListDragCoordinator? dragCoordinator = null, System.Action<System.Exception!>? reportFault = null) -> void
-Nickelony.Toolkit.TreeList.Wpf.TreeListView.ViewTheme.get -> Nickelony.Toolkit.TreeList.Wpf.TreeListTheme!
-Nickelony.Toolkit.TreeList.Wpf.TreeListView.ViewTheme.set -> void
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.VisibleRowCount.get -> int
 override Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.OnApplyTemplate() -> void
-override Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.Equals(object? obj) -> bool
-override Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.GetHashCode() -> int
-override Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.ToString() -> string!
 override Nickelony.Toolkit.TreeList.Wpf.TreeListView.OnApplyTemplate() -> void
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.DarkThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.LightThemeUri.get -> System.Uri!
@@ -68,10 +49,6 @@ static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditBorde
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditMessageForegroundError.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditMessageForegroundWarning.get -> System.Windows.ComponentResourceKey!
-static Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.Dark.get -> Nickelony.Toolkit.TreeList.Wpf.TreeListTheme!
-static Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.Light.get -> Nickelony.Toolkit.TreeList.Wpf.TreeListTheme!
-static Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.operator !=(Nickelony.Toolkit.TreeList.Wpf.TreeListTheme? left, Nickelony.Toolkit.TreeList.Wpf.TreeListTheme? right) -> bool
-static Nickelony.Toolkit.TreeList.Wpf.TreeListTheme.operator ==(Nickelony.Toolkit.TreeList.Wpf.TreeListTheme? left, Nickelony.Toolkit.TreeList.Wpf.TreeListTheme? right) -> bool
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsActiveProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsCurrentProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsMutedProperty -> System.Windows.DependencyProperty!

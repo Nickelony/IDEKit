@@ -1,8 +1,6 @@
 #if AVALONIADRAGDROP
-using Brush = Avalonia.Media.IBrush;
 using Element = Avalonia.Controls.Control;
 #else
-using Brush = System.Windows.Media.Brush;
 using Element = System.Windows.FrameworkElement;
 #endif // AVALONIADRAGDROP
 
@@ -57,22 +55,25 @@ public sealed class DragPreviewPresenter
 	/// <summary>The preview that the seam created, or <see langword="null"/> while none is shown.</summary>
 	internal object? Handle => _handle;
 
+	/// <summary>The control that draws the open preview, which a test reads, or <see langword="null"/> while none is shown.</summary>
+	internal DragPreview? Preview => _handle is null ? null : DragDropSeam.FindPreview(_handle);
+
 	/// <summary>Opens the preview and starts to follow the pointer; a preview that is open closes first.</summary>
-	/// <param name="owner">The element that starts the drag, which names the window the preview belongs to.</param>
-	/// <param name="text">The text of the preview.</param>
-	/// <param name="background">The background of the preview.</param>
-	/// <param name="foreground">The color of the text.</param>
+	/// <param name="owner">The element that starts the drag, which names the window the preview belongs to and whose resources give the look.</param>
+	/// <param name="model">What the preview shows.</param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-	public void Show(Element owner, string text, Brush background, Brush foreground)
+	/// <remarks>
+	/// The preview resolves each key of <see cref="DragDropResourceKeys"/> that names a <see cref="DragPreview"/> once, on <paramref name="owner"/>,
+	/// so a value that a host set on an ancestor of the owner or in its theme reaches the window, which does not inherit from that ancestor.
+	/// </remarks>
+	public void Show(Element owner, DragPreviewModel model)
 	{
 		ArgumentNullException.ThrowIfNull(owner);
-		ArgumentNullException.ThrowIfNull(text);
-		ArgumentNullException.ThrowIfNull(background);
-		ArgumentNullException.ThrowIfNull(foreground);
+		ArgumentNullException.ThrowIfNull(model);
 
 		Close();
 
-		_handle = DragDropSeam.CreatePreview(owner, text, background, foreground);
+		_handle = DragDropSeam.CreatePreview(owner, model);
 		_tracking = DragDropSeam.TrackPointer(owner, HandleSeen);
 		_timer = DragDropSeam.StartTimer(TimeSpan.FromMilliseconds(16.0), Move);
 

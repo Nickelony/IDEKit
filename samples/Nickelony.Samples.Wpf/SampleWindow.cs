@@ -12,6 +12,7 @@ using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.Markdown.Wpf;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands.Surface.Wpf;
+using Nickelony.Toolkit.DragDrop.Wpf;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Wpf;
 using Nickelony.Toolkit.QuickPick.Wpf;
@@ -36,6 +37,8 @@ internal sealed class SampleWindow : Window
 	private ResourceDictionary? _quickPickDark;
 	private ResourceDictionary? _treeListDark;
 	private ResourceDictionary? _treeListClassic;
+	private ResourceDictionary? _dragDropDark;
+	private ResourceDictionary? _dragDropClassic;
 
 	private readonly TabControl _tabs = new();
 	private readonly TabControl _tabsBeside = new() { Visibility = Visibility.Collapsed };
@@ -410,11 +413,7 @@ internal sealed class SampleWindow : Window
 		ApplyQuickPickVariant(application);
 		ApplyMessageBoxVariant(application);
 		ApplyTreeListVariant(application);
-
-		TreeListTheme listTheme = Workbench.Tabs.Theme.IsDark ? TreeListTheme.Dark : TreeListTheme.Light;
-
-		foreach (TreeListView list in new[] { _explorer, _models, _slots })
-			list.ViewTheme = listTheme;
+		ApplyDragDropVariant(application);
 
 		// The Fluent rows are sized for touch, so the lists take a compact style based on the row style of the theme in force.
 		var rowStyle = new Style(typeof(ListBoxItem), application.TryFindResource(typeof(ListBoxItem)) as Style);
@@ -460,6 +459,27 @@ internal sealed class SampleWindow : Window
 		ResourceDictionary classic = _treeListClassic ??= new ResourceDictionary
 		{
 			Source = new Uri("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Classic.xaml"),
+		};
+
+		application.Resources.MergedDictionaries.Remove(dark);
+		application.Resources.MergedDictionaries.Remove(classic);
+
+		if (Environment.GetEnvironmentVariable("NICKELONY_SAMPLE_HIGH_CONTRAST") is not null)
+			application.Resources.MergedDictionaries.Add(classic);
+		else if (Workbench.Tabs.Theme.IsDark && !SystemParameters.HighContrast)
+			application.Resources.MergedDictionaries.Add(dark);
+	}
+
+	// The drop indicator and the drag preview show Light until the Dark dictionary of the drag and drop package is merged into the application, and
+	// they follow the system colors under high contrast and under NICKELONY_SAMPLE_HIGH_CONTRAST, the way the tree list does. The preview window
+	// reads its keys from the explorer when a drag starts, so a theme switch reaches the next drag.
+	private void ApplyDragDropVariant(Application application)
+	{
+		ResourceDictionary dark = _dragDropDark ??= new ResourceDictionary { Source = DragDropResourceKeys.DarkThemeUri };
+
+		ResourceDictionary classic = _dragDropClassic ??= new ResourceDictionary
+		{
+			Source = new Uri("pack://application:,,,/Nickelony.Toolkit.DragDrop.Wpf;component/Themes/Classic.xaml"),
 		};
 
 		application.Resources.MergedDictionaries.Remove(dark);
@@ -834,7 +854,6 @@ internal sealed class SampleWindow : Window
 		return new(controller, coordinator, exception => Workbench.StatusBar.Report($"Failed: {exception.Message}"))
 		{
 			IconGlyphs = glyphs,
-			ViewTheme = Workbench.Tabs.Theme.IsDark ? TreeListTheme.Dark : TreeListTheme.Light,
 		};
 	}
 

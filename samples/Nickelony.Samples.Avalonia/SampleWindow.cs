@@ -437,11 +437,6 @@ internal sealed class SampleWindow : Window
 					? ThemeVariantResolver.HighContrast
 					: ThemeVariantResolver.Resolve(requested, application.PlatformSettings);
 		}
-
-		TreeListTheme listTheme = Workbench.Tabs.Theme.IsDark ? TreeListTheme.Dark : TreeListTheme.Light;
-
-		foreach (TreeListView list in new[] { _explorer, _models, _slots })
-			list.ViewTheme = listTheme;
 	}
 
 	private void ShowServers() => _servers.Text = $"{Workbench.Servers.LuaFeaturesDescription}    {Workbench.Servers.RoslynDescription}";
@@ -775,7 +770,6 @@ internal sealed class SampleWindow : Window
 		return new(controller, coordinator, exception => Workbench.StatusBar.Report($"Failed: {exception.Message}"))
 		{
 			IconGlyphs = glyphs,
-			ViewTheme = Workbench.Tabs.Theme.IsDark ? TreeListTheme.Dark : TreeListTheme.Light,
 		};
 	}
 

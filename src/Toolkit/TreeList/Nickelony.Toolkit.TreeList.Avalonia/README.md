@@ -14,11 +14,11 @@ The view draws the rows of a `Nickelony.Toolkit.TreeList` controller and reports
 dotnet add package Nickelony.Toolkit.TreeList.Avalonia --prerelease
 ```
 
-The view is a lookless control, so the application adds the theme of the package to its styles once:
+The view is a lookless control, and it draws its drop indicator with the controls of `Nickelony.Toolkit.DragDrop.Avalonia`, so the application adds the theme of each package to its styles once:
 
 ```csharp
-Uri theme = TreeListResourceKeys.ThemeUri;
-Styles.Add(new StyleInclude(theme) { Source = theme });
+foreach (Uri theme in new[] { TreeListResourceKeys.ThemeUri, DragDropResourceKeys.ThemeUri })
+    Styles.Add(new StyleInclude(theme) { Source = theme });
 ```
 
 A view over a controller, with a hub that the trees which exchange items share:
@@ -33,14 +33,13 @@ var coordinator = new TreeListDragCoordinator<Item, string>(controller, hub, sou
 
 var view = new TreeListView(controller, coordinator)
 {
-    ViewTheme = TreeListTheme.Dark,
     IconGlyphs = key => key == "folder" ? "\u25A0" : "\u25A1",
 };
 ```
 
 ## Remarks
 
-- **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless controls with a Light, Dark and `HighContrast` entry for each key of `TreeListResourceKeys`, and a style or a theme of either type restyles the list. A list whose theme is not included logs one warning that names the address to include. `ViewTheme` still colors the drop indicator and the drag preview.
+- **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless controls with a Light, Dark and `HighContrast` entry for each key of `TreeListResourceKeys`, and a style or a theme of either type restyles the list. A list whose theme is not included logs one warning that names the address to include. The drop line, the drop highlight, the text beside the pointer and the drag preview are the controls of `Nickelony.Toolkit.DragDrop.Avalonia`, whose keys are `DragDropResourceKeys` and whose theme is included the same way, so one look serves a tree list and any other control that takes a drop.
 - **High contrast is a variant that the host selects.** Fluent has none, so the host assigns `ThemeVariantResolver.Resolve(requested, PlatformSettings)` of `Nickelony.Toolkit.Theming.Avalonia` to `RequestedThemeVariant`.
 - **Rows are drawn by the view, with text.** An icon is a string that `IconGlyphs` returns for the icon key of a row, such as an emoji or a glyph of an icon font; a host that wants images draws its own rows.
 - **A drag out and a drop in go through the coordinator.** Trees that share one `DragHub` exchange items across windows and item types, and a tree with its own hub stays apart. The view hands the operating system exactly one effect.

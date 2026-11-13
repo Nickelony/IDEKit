@@ -11,6 +11,7 @@ high contrast, and how it overrides a few keys. [The design note](LooklessContro
 | `Nickelony.Toolkit.MessageBox.Wpf`, `Nickelony.Toolkit.MessageBox.Avalonia` | `MessageBoxContent`, `MessageBoxOverlay` | `MessageBoxResourceKeys` |
 | `Nickelony.Toolkit.QuickPick.Wpf`, `Nickelony.Toolkit.QuickPick.Avalonia` | `QuickPickBox` | `QuickPickResourceKeys` |
 | `Nickelony.Toolkit.TreeList.Wpf`, `Nickelony.Toolkit.TreeList.Avalonia` | `TreeListView`, `TreeListRowElement` | `TreeListResourceKeys` |
+| `Nickelony.Toolkit.DragDrop.Wpf`, `Nickelony.Toolkit.DragDrop.Avalonia` | `DropLine`, `DropHighlight`, `DropHint`, `DragPreview` | `DragDropResourceKeys` |
 
 Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys` class. Its
 properties are the keys, named exactly as the key string and typed `ComponentResourceKey` in WPF and `string` in Avalonia,
@@ -68,6 +69,13 @@ the base call.
 A host retemplates only when it needs another structure: WPF sets `Template` and Avalonia sets `Theme` to a
 `ControlTheme` that declares its own template. A template that lacks a part leaves the behavior of that part off and
 never throws.
+
+The drag preview is the one control that shows in a window of its own, which does not inherit the resources of the
+element that started the drag. `DragPreviewPresenter.Show` therefore resolves each key of `DragPreview` once, on that
+element, and sets the values in the resources of the preview, so an override on an ancestor of the source reaches the
+preview, and a variant switch reaches the next drag. Avalonia also gives the preview window the theme variant of the
+source. A key that a host reads in its own template of the preview, and that is no key of the package, resolves through
+the application resources and the theme dictionaries.
 
 ## What stays out
 
