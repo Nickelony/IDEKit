@@ -359,6 +359,32 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_PublishDiagnostics_AdvertisesTheTagsTheRelatedLocationsAndTheCodeLink()
+	{
+		JsonElement capability = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("textDocument").GetProperty("publishDiagnostics");
+
+		AssertDiagnosticDetail(capability);
+		Assert.IsTrue(capability.GetProperty("versionSupport").GetBoolean());
+	}
+
+	[TestMethod]
+	public void Create_PullDiagnostics_AdvertisesTheTagsTheRelatedLocationsAndTheCodeLink()
+	{
+		JsonElement capability = Build(new LanguageServerClientCapabilitiesOptions { SupportsPullDiagnostics = true })
+			.GetProperty("textDocument")
+			.GetProperty("diagnostic");
+
+		AssertDiagnosticDetail(capability);
+	}
+
+	private static void AssertDiagnosticDetail(JsonElement capability)
+	{
+		Assert.IsTrue(capability.GetProperty("relatedInformation").GetBoolean());
+		Assert.IsTrue(capability.GetProperty("codeDescriptionSupport").GetBoolean());
+		Assert.AreSequenceEqual([1, 2], capability.GetProperty("tagSupport").GetProperty("valueSet").EnumerateArray().Select(tag => tag.GetInt32()).ToArray());
+	}
+
+	[TestMethod]
 	public void Create_ExtraSemanticTokenModifiers_FollowTheSharedModifiers()
 	{
 		string?[] shared = Strings(

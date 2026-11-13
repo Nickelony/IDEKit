@@ -7,6 +7,7 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.CodeKit.Text.Diagnostics;
 using EditorDiagnosticSeverity = Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
@@ -65,6 +66,45 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		Assert.AreEqual(EditorDiagnosticSeverity.Error, typeError.Severity);
 		Assert.AreEqual("\"text\"", typeError.Range.GetText(TypeErrorSource));
 		Assert.IsFalse(string.IsNullOrWhiteSpace(typeError.Message));
+	}
+
+	[TestMethod]
+	public async Task Provider_WithRealRoslynLanguageServer_TagsAnUnusedUsingAsUnnecessaryAndAnObsoleteCallAsDeprecatedAndLinksTheCode()
+	{
+		using var session = new RealRoslynLanguageServerTestSession();
+		using var logger = new RecordingLogger();
+
+		const string source =
+			"using System;\r\nusing System.Linq;\r\n\r\nclass Probe\r\n{\r\n    [Obsolete(\"use New\")]\r\n    static void Old() { }\r\n\r\n    static void Run() { Old(); }\r\n}\r\n";
+
+		string filePath = session.WriteSource(source);
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
+			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			serverExecutablePath: session.ExecutablePath,
+			logger: logger
+		);
+
+		provider.OpenDocument(TestDocumentUris.Of(filePath), source);
+
+		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath))),
+			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Tags.HasFlag(DiagnosticTags.Unnecessary)) && reported.Any(diagnostic => diagnostic.Tags.HasFlag(DiagnosticTags.Deprecated)),
+			timeout: s_diagnosticsTimeout,
+			failureMessage: "Expected the project to load and the server to tag the unused using as unnecessary and the obsolete call as deprecated.",
+			describeLastResult: reported => Describe(reported, logger)
+		);
+
+		Diagnostic unused = diagnostics.First(diagnostic => diagnostic.Tags.HasFlag(DiagnosticTags.Unnecessary));
+		Diagnostic obsolete = diagnostics.First(diagnostic => diagnostic.Tags.HasFlag(DiagnosticTags.Deprecated));
+
+		StringAssert.Contains(unused.Range.GetText(source), "System.Linq");
+		Assert.AreEqual("Old()", obsolete.Range.GetText(source));
+
+		// The compiler diagnostics carry a documentation link for their code.
+		Assert.IsNotNull(obsolete.CodeLink, Describe(diagnostics, logger));
+		Assert.IsTrue(obsolete.CodeLink.IsAbsoluteUri);
 	}
 
 	[TestMethod]
@@ -503,7 +543,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 	private static string Describe(IReadOnlyList<Diagnostic> diagnostics, RecordingLogger logger)
 	{
 		return "Last diagnostic codes: "
-			+ string.Join(", ", diagnostics.Select(diagnostic => diagnostic.Code))
+			+ string.Join(", ", diagnostics.Select(diagnostic => diagnostic.Tags == DiagnosticTags.None ? diagnostic.Code : $"{diagnostic.Code} [{diagnostic.Tags}]"))
 			+ Environment.NewLine
 			+ "Provider log:"
 			+ Environment.NewLine

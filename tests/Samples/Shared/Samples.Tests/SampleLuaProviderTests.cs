@@ -45,6 +45,38 @@ public sealed class SampleLuaProviderTests
 	}
 
 	[TestMethod]
+	public async Task Diagnostics_ReportASecondDeclarationAsAWarning_ThatPointsBackToTheFirstOne()
+	{
+		const string script = "function greet(name) end\nlocal x = 1\nfunction greet(other) end";
+
+		IReadOnlyList<Diagnostic> diagnostics = await new LuaDiagnosticsProvider().GetDiagnosticsAsync(
+			new DiagnosticsRequest(TestDocumentUris.Of("test.lua"), script)
+		);
+
+		Diagnostic repeated = diagnostics.Single(diagnostic => diagnostic.Code == "repeated-declaration");
+
+		Assert.AreEqual(DiagnosticSeverity.Warning, repeated.Severity);
+		Assert.AreEqual("Function 'greet' is declared again", repeated.Message);
+		Assert.AreEqual(script.LastIndexOf("greet", StringComparison.Ordinal), repeated.Range.Offset);
+
+		DiagnosticRelatedInformation first = Assert.ContainsSingle(repeated.RelatedInformation);
+
+		Assert.AreEqual(TestDocumentUris.Of("test.lua"), first.DocumentUri);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 9), new TextPosition(0, 14)), first.Range);
+		Assert.AreEqual("First declared here", first.Message);
+	}
+
+	[TestMethod]
+	public async Task Diagnostics_DoNotReportAFunctionThatIsDeclaredOnce()
+	{
+		IReadOnlyList<Diagnostic> diagnostics = await new LuaDiagnosticsProvider().GetDiagnosticsAsync(
+			new DiagnosticsRequest(TestDocumentUris.Of("test.lua"), "function greet(name) end\nfunction shout(name) end")
+		);
+
+		Assert.IsFalse(diagnostics.Any(diagnostic => diagnostic.Code == "repeated-declaration"));
+	}
+
+	[TestMethod]
 	public async Task Diagnostics_DoNotReportRequire_OrAFieldOfADeclaredTable()
 	{
 		IReadOnlyList<Diagnostic> diagnostics = await new LuaDiagnosticsProvider().GetDiagnosticsAsync(

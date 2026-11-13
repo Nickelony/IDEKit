@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
@@ -25,9 +26,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics;
 
 #endif
 
-/// <summary>Creates a <see cref="DiagnosticsController"/> that underlines the diagnostics of a text area.</summary>
+/// <summary>Creates a <see cref="DiagnosticsController"/> that underlines the diagnostics of a text area and draws their tags.</summary>
 /// <remarks>
 /// The controller reads the text of the text area and runs on the text area's dispatcher, so it must be created on the text area's thread.
+/// A diagnostic tagged as unnecessary fades its text and one tagged as deprecated strikes it through, as <see cref="DiagnosticTagColorizer"/> says.
 /// </remarks>
 public static class DiagnosticsControllerFactory
 {
@@ -81,6 +83,8 @@ public static class DiagnosticsControllerFactory
 		var renderer = new DiagnosticsRenderer(textArea.TextView);
 		configureRenderer?.Invoke(renderer);
 
+		var tagColorizer = new DiagnosticTagColorizer(textArea.TextView);
+
 		DiagnosticsController? controller = null;
 		TextDocument? document = null;
 
@@ -110,18 +114,30 @@ public static class DiagnosticsControllerFactory
 			Attach(null);
 			renderer.ClearSegments();
 			textArea.TextView.BackgroundRenderers.Remove(renderer);
+			tagColorizer.ClearSegments();
+			textArea.TextView.LineTransformers.Remove(tagColorizer);
 		}
 
 		var hooks = new DiagnosticsControllerHooks
 		{
 			GetText = () => textArea.Document?.Text ?? string.Empty,
-			ShowDiagnostics = diagnostics => renderer.ApplySegments(DiagnosticSegmentConversion.Project(diagnostics)),
+
+			ShowDiagnostics = diagnostics =>
+			{
+				IReadOnlyList<DiagnosticSegment> segments = DiagnosticSegmentConversion.Project(diagnostics);
+
+				renderer.ApplySegments(segments);
+				tagColorizer.ApplySegments(segments);
+			},
+
 			FindShownIndexAt = offset => renderer.TryFindSegmentAt(offset, out int index) ? index : null,
 			GetShownRange = index => renderer.TryGetSegmentRange(index, out TextRange range) ? range : null,
 			Detach = Detach,
 		};
 
 		textArea.TextView.BackgroundRenderers.Add(renderer);
+		textArea.TextView.LineTransformers.Add(tagColorizer);
+
 		textArea.DocumentChanged += HandleDocumentChanged;
 		Attach(textArea.Document);
 

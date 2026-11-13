@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text.Validation;
@@ -6,15 +7,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 /// <summary>Represents a single diagnostic produced for a document snapshot.</summary>
 /// <remarks>
-/// Instances use
-/// structural value equality over <see cref="Severity"/>, <see cref="Message"/>, <see cref="Source"/>, <see cref="Code"/>, and <see cref="Range"/>,
-/// so hosts can diff diagnostic lists with the default comparer and deduplicate across producers;
+/// Instances use structural value equality over every member, with <see cref="RelatedInformation"/> compared
+/// element by element in order, so hosts can diff diagnostic lists with the default comparer and deduplicate across producers;
 /// use <see cref="object.ReferenceEquals(object?, object?)"/> for identity-sensitive checks.
 /// </remarks>
 public sealed class Diagnostic : IEquatable<Diagnostic>
 {
 	private string? _source;
 	private string? _code;
+
+	private Uri? _codeLink;
+	private ReadOnlyCollection<DiagnosticRelatedInformation> _relatedInformation = CollectionSnapshots.Empty<DiagnosticRelatedInformation>();
 
 	/// <param name="severity">
 	/// The diagnostic severity. Unknown values are accepted and passed through; a renderer maps them to its default presentation.
@@ -58,6 +61,38 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 		init => _code = OptionalTextNormalizer.Normalize(value);
 	}
 
+	/// <summary>The absolute link to the documentation of <see cref="Code"/>, or <see langword="null"/> when the producer gave none.</summary>
+	/// <exception cref="ArgumentException">The assigned link is not an absolute URI.</exception>
+	public Uri? CodeLink
+	{
+		get => _codeLink;
+		init
+		{
+			if (value is { IsAbsoluteUri: false })
+				throw new ArgumentException("The code link must be an absolute URI.", nameof(value));
+
+			_codeLink = value;
+		}
+	}
+
+	/// <summary>The tags that change how an editor draws the text of the diagnostic; <see cref="DiagnosticTags.None"/> when it has none.</summary>
+	/// <remarks>
+	/// An editor fades the text of an <see cref="DiagnosticTags.Unnecessary"/> diagnostic and strikes through the text
+	/// of a <see cref="DiagnosticTags.Deprecated"/> one, whatever the severity.
+	/// </remarks>
+	public DiagnosticTags Tags { get; init; }
+
+	/// <summary>The places that explain the diagnostic, in the order the producer gave them; empty when it gave none.</summary>
+	/// <exception cref="ArgumentException">The assigned list contains a <see langword="null"/> element.</exception>
+	/// <remarks>
+	/// The diagnostic keeps an owned copy of the assigned list, and a <see langword="null"/> assignment leaves the list empty.
+	/// </remarks>
+	public IReadOnlyList<DiagnosticRelatedInformation> RelatedInformation
+	{
+		get => _relatedInformation;
+		init => _relatedInformation = CollectionSnapshots.Capture(value, "related information", nameof(value));
+	}
+
 	/// <summary>The diagnostic span as a <see cref="TextRange"/>.</summary>
 	/// <remarks>
 	/// A host finds the diagnostics near a range with <see cref="TextRange.Intersects(TextRange)"/>: <c>diagnostic.Range.Intersects(range)</c>.
@@ -73,15 +108,31 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 	/// </remarks>
 	public bool ContainsOffset(int offset) => Range.IsEmpty ? offset == Range.Offset : offset >= Range.Offset && offset < Range.EndOffset;
 
+	/// <summary>Returns a copy of the diagnostic that covers another range and keeps every other member.</summary>
+	/// <param name="range">The range of the copy.</param>
+	/// <returns>The copy.</returns>
+	public Diagnostic WithRange(TextRange range)
+	{
+		return new Diagnostic(Severity, Message, range)
+		{
+			Source = Source,
+			Code = Code,
+			CodeLink = CodeLink,
+			Tags = Tags,
+			RelatedInformation = RelatedInformation,
+		};
+	}
+
 	/// <inheritdoc/>
 	public bool Equals(Diagnostic? other)
 	{
-		if (other is null || Severity != other.Severity || Range != other.Range)
+		if (other is null || Severity != other.Severity || Range != other.Range || Tags != other.Tags || CodeLink != other.CodeLink)
 			return false;
 
 		return string.Equals(Message, other.Message, StringComparison.Ordinal)
 			&& string.Equals(Source, other.Source, StringComparison.Ordinal)
-			&& string.Equals(Code, other.Code, StringComparison.Ordinal);
+			&& string.Equals(Code, other.Code, StringComparison.Ordinal)
+			&& RelatedInformation.SequenceEqual(other.RelatedInformation);
 	}
 
 	/// <inheritdoc/>
@@ -114,6 +165,11 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 		hash.Add(Source, StringComparer.Ordinal);
 		hash.Add(Code, StringComparer.Ordinal);
 		hash.Add(Range);
+		hash.Add(Tags);
+		hash.Add(CodeLink);
+
+		foreach (DiagnosticRelatedInformation related in RelatedInformation)
+			hash.Add(related);
 
 		return hash.ToHashCode();
 	}

@@ -25,6 +25,7 @@ internal sealed class SampleLanguageSession : IDisposable
 	private readonly SampleLanguageFeatures _features;
 	private readonly DocumentUri _documentUri;
 	private readonly ILogger? _logger;
+	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _navigateToDocumentAsync;
 
 	private DiagnosticsRenderer? _diagnosticsRenderer;
 	private SampleTheme _theme;
@@ -63,6 +64,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		_documentUri = SampleDocuments.UriOf(documentId);
 		_theme = theme;
 		_logger = logger;
+		_navigateToDocumentAsync = navigateToDocumentAsync;
 
 		Diagnostics = SampleDiagnostics.Create(
 			editor,
@@ -98,6 +100,7 @@ internal sealed class SampleLanguageSession : IDisposable
 				findDiagnostic: offset => Diagnostics?.FindAt(offset),
 				theme,
 				restDelay: hoverDelay,
+				navigateToDocumentAsync,
 				logger
 			);
 		}
@@ -268,6 +271,7 @@ internal sealed class SampleLanguageSession : IDisposable
 			findDiagnostic: offset => Diagnostics?.FindAt(offset),
 			theme: _theme,
 			restDelay: hoverDelay,
+			navigateToDocumentAsync: _navigateToDocumentAsync,
 			logger: _logger
 		);
 	}

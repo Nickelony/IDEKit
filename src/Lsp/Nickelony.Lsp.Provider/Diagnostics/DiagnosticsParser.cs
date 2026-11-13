@@ -36,7 +36,8 @@ internal static class DiagnosticsParser
 		int documentVersion,
 		DiagnosticMappingPolicy policy,
 		LineTerminatorMode lineTerminators,
-		[NotNullWhen(true)] out ParsedDiagnostics? publishedDiagnostics
+		[NotNullWhen(true)] out ParsedDiagnostics? publishedDiagnostics,
+		RelatedInformationContext? relatedInformation = null
 	)
 	{
 		publishedDiagnostics = null;
@@ -47,7 +48,7 @@ internal static class DiagnosticsParser
 			return false;
 
 		IReadOnlyList<DiagnosticEntry> diagnostics = parameters.Diagnostics is { Count: > 0 }
-			? BuildEntries(content, payloads: parameters.Diagnostics, policy, lineTerminators)
+			? BuildEntries(documentUri, content, payloads: parameters.Diagnostics, policy, lineTerminators, relatedInformation: relatedInformation ?? RelatedInformationContext.Default)
 			: [];
 
 		publishedDiagnostics = new ParsedDiagnostics(documentUri, diagnostics, diagnosticsVersion);
@@ -55,13 +56,16 @@ internal static class DiagnosticsParser
 	}
 
 	private static List<DiagnosticEntry> BuildEntries(
+		DocumentUri documentUri,
 		string content,
 		IReadOnlyList<Protocol.DiagnosticPayload> payloads,
 		DiagnosticMappingPolicy policy,
-		LineTerminatorMode lineTerminators
+		LineTerminatorMode lineTerminators,
+		RelatedInformationContext relatedInformation
 	)
 	{
 		var lineMap = TextLineMap.Build(content, lineTerminators);
+		ServerLineMapCache positions = relatedInformation.Positions.Begin(documentUri, content, relatedInformation.Comparer);
 
 		// Each entry carries its server order so the sort below can preserve it among equal (offset, severity)
 		// pairs. List<T>.Sort is unstable, so without the order key, diagnostics that share an offset and a
@@ -72,11 +76,11 @@ internal static class DiagnosticsParser
 		{
 			DiagnosticSeverity severity = DiagnosticSeverityConversion.FromProtocol(diagnosticPayload.Severity);
 
-			if (!TryCreateDiagnostic(lineMap, diagnosticPayload, severity, policy, out Diagnostic? diagnostic))
+			if (!TryCreateDiagnostic(lineMap, diagnosticPayload, severity, policy, documentUri, relatedInformation, positions, out Diagnostic? diagnostic))
 				continue;
 
 			// The whole raw payload is cached so a code-action context can echo the fields the shared
-			// diagnostic does not model (data, tags, codeDescription, relatedInformation).
+			// diagnostic does not model (data) and the related locations as the server sent them.
 			orderedDiagnostics.Add((new DiagnosticEntry(diagnostic, diagnosticPayload), orderedDiagnostics.Count));
 		}
 
@@ -131,6 +135,9 @@ internal static class DiagnosticsParser
 		Protocol.DiagnosticPayload diagnosticPayload,
 		DiagnosticSeverity severity,
 		DiagnosticMappingPolicy policy,
+		DocumentUri documentUri,
+		RelatedInformationContext relatedInformation,
+		ServerLineMapCache positions,
 		[NotNullWhen(true)] out Diagnostic? diagnostic
 	)
 	{
@@ -169,7 +176,7 @@ internal static class DiagnosticsParser
 				return false;
 		}
 
-		diagnostic = CreateDiagnostic(severity, diagnosticPayload, range: resolvedRange, policy);
+		diagnostic = CreateDiagnostic(severity, diagnosticPayload, range: resolvedRange, policy, documentUri, relatedInformation, positions);
 		return true;
 	}
 
@@ -177,13 +184,19 @@ internal static class DiagnosticsParser
 		DiagnosticSeverity severity,
 		Protocol.DiagnosticPayload diagnosticPayload,
 		TextRange range,
-		DiagnosticMappingPolicy policy
+		DiagnosticMappingPolicy policy,
+		DocumentUri documentUri,
+		RelatedInformationContext relatedInformation,
+		ServerLineMapCache positions
 	)
 	{
 		return new(severity, message: GetMessage(diagnosticPayload, policy), range)
 		{
 			Source = GetSource(diagnosticPayload),
 			Code = GetCode(diagnosticPayload),
+			CodeLink = GetCodeLink(diagnosticPayload),
+			Tags = GetTags(diagnosticPayload, policy),
+			RelatedInformation = DiagnosticRelatedInformationParser.Parse(payloads: diagnosticPayload.RelatedInformation, documentUri, context: relatedInformation, positions),
 		};
 	}
 
@@ -201,6 +214,22 @@ internal static class DiagnosticsParser
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
 	/// <returns>The trimmed source, or <see langword="null"/>.</returns>
 	internal static string? GetSource(Protocol.DiagnosticPayload diagnosticPayload) => OptionalTextNormalizer.Normalize(diagnosticPayload.Source);
+
+	/// <summary>Returns the tags of the diagnostic: the ones the server sent, and the deprecated tag for a code the policy lists.</summary>
+	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
+	/// <param name="policy">The language-specific mapping rules, which list the codes of deprecated symbols.</param>
+	/// <returns>The tag flags; <see cref="DiagnosticTags.None"/> for a diagnostic that carries no tag.</returns>
+	internal static DiagnosticTags GetTags(Protocol.DiagnosticPayload diagnosticPayload, DiagnosticMappingPolicy policy)
+	{
+		DiagnosticTags tags = DiagnosticTagConversion.FromProtocol(diagnosticPayload.Tags);
+		return GetCode(diagnosticPayload) is { } code && policy.DeprecatedCodes.Contains(code) ? tags | DiagnosticTags.Deprecated : tags;
+	}
+
+	/// <summary>Returns the link to the documentation of the diagnostic code, or <see langword="null"/> when the server supplied none.</summary>
+	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
+	/// <returns>The absolute link, or <see langword="null"/> when the server sent no link or one that is not an absolute URI.</returns>
+	internal static Uri? GetCodeLink(Protocol.DiagnosticPayload diagnosticPayload) =>
+		Uri.TryCreate(diagnosticPayload.CodeDescription?.Href, UriKind.Absolute, out Uri? link) ? link : null;
 
 	/// <summary>Returns the diagnostic code attribution, or <see langword="null"/> when the server supplied none.</summary>
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>

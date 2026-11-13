@@ -22,6 +22,10 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
+	public void DiagnosticTagsValues_AreStable() =>
+		AssertPinnedValues((DiagnosticTags.None, 0), (DiagnosticTags.Unnecessary, 1), (DiagnosticTags.Deprecated, 2));
+
+	[TestMethod]
 	public void LineTerminatorStyleValues_AreStable()
 	{
 		AssertPinnedValues(

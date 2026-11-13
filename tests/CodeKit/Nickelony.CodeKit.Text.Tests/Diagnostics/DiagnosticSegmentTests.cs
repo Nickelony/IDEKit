@@ -23,11 +23,24 @@ public sealed class DiagnosticSegmentTests
 		var same = new DiagnosticSegment(TextRange.FromBounds(2, 5), DiagnosticSeverity.Warning);
 		var differentRange = new DiagnosticSegment(TextRange.FromBounds(2, 6), DiagnosticSeverity.Warning);
 		var differentSeverity = new DiagnosticSegment(TextRange.FromBounds(2, 5), DiagnosticSeverity.Error);
+		var differentTags = new DiagnosticSegment(TextRange.FromBounds(2, 5), DiagnosticSeverity.Warning, DiagnosticTags.Unnecessary);
 
 		Assert.AreEqual(first, same);
 		Assert.AreEqual(first.GetHashCode(), same.GetHashCode());
 		Assert.AreNotEqual(first, differentRange);
 		Assert.AreNotEqual(first, differentSeverity);
+		Assert.AreNotEqual(first, differentTags);
+	}
+
+	[TestMethod]
+	public void Tags_DefaultToNoneAndAreKeptAsGiven()
+	{
+		Assert.AreEqual(DiagnosticTags.None, new DiagnosticSegment(TextRange.FromBounds(0, 1), DiagnosticSeverity.Hint).Tags);
+
+		Assert.AreEqual(
+			DiagnosticTags.Unnecessary | DiagnosticTags.Deprecated,
+			new DiagnosticSegment(TextRange.FromBounds(0, 1), DiagnosticSeverity.Hint, DiagnosticTags.Unnecessary | DiagnosticTags.Deprecated).Tags
+		);
 	}
 
 	[TestMethod]

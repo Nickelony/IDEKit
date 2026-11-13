@@ -523,6 +523,9 @@ server did not send.
   text, so a line clamped to the last line would insert it at the wrong place.
 - A malformed additional edit is skipped on its own.
 - A diagnostic without a range is skipped.
+- The related locations of a diagnostic map through the line numbering of the other document: a location in the
+  diagnostic's own document counts over the text of the payload, and one in another tracked document over that
+  document's text. A location whose URI or range cannot be read is dropped without dropping the diagnostic.
 - Diagnostic coordinates past the snapshot are clamped, and an inverted range collapses to a zero-length range
   at its start, which falls back to the word or content anchor there. The shared rule differs here on purpose:
   a stale or malformed diagnostic must still be shown.

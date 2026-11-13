@@ -28,6 +28,16 @@ public sealed class RootNamespaceGuardTests
 		"root-namespace types",
 
 		(
+			"Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys",
+			"The key holder of the package, which a host reads to override a look value of any editor feature."
+		),
+
+		(
+			"Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys",
+			"The key holder of the package, which a host reads to override a look value of any editor feature."
+		),
+
+		(
 			"Nickelony.CodeKit.Text.*",
 			"The root namespace is the text model of the package: the snapshots, positions, ranges, line rules and scanners that every namespace below it builds on."
 		),

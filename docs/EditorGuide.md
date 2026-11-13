@@ -493,6 +493,9 @@ foreach (ProblemGroup source in tracker.Groups)
     Console.WriteLine($"{source.Label}: {source.Counts.Errors} errors in {source.Children.Count} files");
 ```
 
+- **A problem carries the detail of its diagnostic.** `ProblemEntry.Tags`, `CodeLink` and `RelatedInformation` hold what
+  `Diagnostic` holds, with each related place as a `ProblemRelatedInformation`, so a panel can strike a deprecated
+  problem, link its code and list the places that explain it. The tracker neither groups nor filters by them.
 - **A set replaces one document.** `SetDocumentProblems` replaces the problems of a document and an empty list removes
   it, while `RemoveDocument` and `Clear` drop problems too. A problem is filed under the document the call names,
   whatever its own `DocumentUri` says.

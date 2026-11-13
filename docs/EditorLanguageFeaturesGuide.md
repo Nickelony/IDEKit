@@ -877,6 +877,19 @@ Diagnostic? diagnostic = diagnostics.FindAt(offset);
 - `FindAt` serves the diagnostic of a `HoverDecision`, so the hover anchors at the moved text, and a problems list
   reads each row's range through `TryGetShownRange` when `Changed` is raised or the text changes.
 - A controller needs a provider, a source, or both.
+- A diagnostic tagged `Unnecessary` fades its text and one tagged `Deprecated` strikes it through, drawn by the
+  `DiagnosticTagColorizer` that the factory adds to the text view. The fade scales the opacity of the foreground the text
+  already has by the `EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity` resource, which defaults to `0.5`, and
+  the strike takes the `EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush` resource, or the color of the
+  text when no resource defines it. A host overrides a key in the resources of the editor or of an ancestor.
+- The colorizer moves itself behind the other line transformers of the view each time it gets a set, because a
+  transformer that runs later sets the foreground again, and text that two diagnostics tag alike fades once.
+- Build the hover of a diagnostic with `DiagnosticHoverOperations.BuildMarkdown`: the severity and the message, the
+  source and the code as a link when `Diagnostic.CodeLink` is set, and one link for each related place. The renderer
+  lists the scheme `DiagnosticHoverOperations.RelatedInformationScheme` as openable and hands each click to its
+  `OpenHyperlink` callback, which reads the link with `TryGetRelatedInformation` and calls
+  `CodeEditor.NavigateToRelatedInformation`. The editor selects a place in its own document, and the host opens a place
+  in another document through the callback.
 
 ## Folding
 

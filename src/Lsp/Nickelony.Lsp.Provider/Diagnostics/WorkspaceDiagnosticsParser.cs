@@ -24,13 +24,25 @@ internal static class WorkspaceDiagnosticsParser
 	/// <summary>Maps the payloads of one publication.</summary>
 	/// <param name="payloads">The diagnostics the server published, or <see langword="null"/> for none.</param>
 	/// <param name="policy">The language-specific mapping rules, whose fallback message replaces a blank one.</param>
+	/// <param name="documentUri">
+	/// The document the diagnostics belong to, or <see langword="null"/> to keep each related location's URI as the server named it.
+	/// </param>
+	/// <param name="relatedInformation">How a related location is read and counted, or <see langword="null"/> for the defaults.</param>
 	/// <returns>The mapped diagnostics, an owned immutable snapshot.</returns>
-	internal static ReadOnlyCollection<WorkspaceDiagnostic> Parse(IReadOnlyList<Protocol.DiagnosticPayload>? payloads, DiagnosticMappingPolicy policy)
+	internal static ReadOnlyCollection<WorkspaceDiagnostic> Parse(
+		IReadOnlyList<Protocol.DiagnosticPayload>? payloads,
+		DiagnosticMappingPolicy policy,
+		DocumentUri? documentUri = null,
+		RelatedInformationContext? relatedInformation = null
+	)
 	{
 		if (payloads is not { Count: > 0 })
 			return s_none;
 
 		var ordered = new List<(WorkspaceDiagnostic Diagnostic, int ServerOrder)>(payloads.Count);
+
+		RelatedInformationContext related = relatedInformation ?? RelatedInformationContext.Default;
+		ServerLineMapCache positions = related.Positions.Begin();
 
 		foreach (Protocol.DiagnosticPayload payload in payloads)
 		{
@@ -48,6 +60,9 @@ internal static class WorkspaceDiagnosticsParser
 			{
 				Source = DiagnosticsParser.GetSource(payload),
 				Code = DiagnosticsParser.GetCode(payload),
+				CodeLink = DiagnosticsParser.GetCodeLink(payload),
+				Tags = DiagnosticsParser.GetTags(payload, policy),
+				RelatedInformation = DiagnosticRelatedInformationParser.Parse(payloads: payload.RelatedInformation, documentUri, context: related, positions),
 			};
 
 			ordered.Add((diagnostic, ordered.Count));

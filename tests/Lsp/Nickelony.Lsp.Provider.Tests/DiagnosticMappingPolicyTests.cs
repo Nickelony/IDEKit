@@ -57,6 +57,32 @@ public sealed class DiagnosticMappingPolicyTests
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new DiagnosticMappingPolicy { UnknownMessage = message });
 
 	[TestMethod]
+	public void DeprecatedCodes_DefaultToNone_AndCompareOrdinally()
+	{
+		Assert.IsEmpty(DiagnosticMappingPolicy.Default.DeprecatedCodes);
+
+		DiagnosticMappingPolicy policy = DiagnosticMappingPolicy.Default with { DeprecatedCodes = new HashSet<string> { "CS0618" } };
+
+		Assert.Contains("CS0618", policy.DeprecatedCodes);
+		Assert.DoesNotContain("cs0618", policy.DeprecatedCodes);
+	}
+
+	[TestMethod]
+	public void DeprecatedCodes_AreCopiedWhenAssigned()
+	{
+		HashSet<string> codes = ["CS0618"];
+		DiagnosticMappingPolicy policy = new() { DeprecatedCodes = codes };
+
+		codes.Add("CS0612");
+
+		Assert.DoesNotContain("CS0612", policy.DeprecatedCodes);
+	}
+
+	[TestMethod]
+	public void DeprecatedCodes_Null_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DiagnosticMappingPolicy { DeprecatedCodes = null! });
+
+	[TestMethod]
 	public void WordCharacters_Null_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DiagnosticMappingPolicy { WordCharacters = null! });
 }

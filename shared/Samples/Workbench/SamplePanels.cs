@@ -486,6 +486,9 @@ internal sealed class SamplePanels
 					{
 						Source = diagnostic.Source,
 						Code = diagnostic.Code,
+						CodeLink = diagnostic.CodeLink,
+						Tags = diagnostic.Tags,
+						RelatedInformation = ProblemRelatedInformationOf(diagnostic.RelatedInformation),
 					}
 				);
 			}
@@ -536,6 +539,9 @@ internal sealed class SamplePanels
 					{
 						Source = diagnostic.Source,
 						Code = diagnostic.Code,
+						CodeLink = diagnostic.CodeLink,
+						Tags = diagnostic.Tags,
+						RelatedInformation = ProblemRelatedInformationOf(diagnostic.RelatedInformation),
 					}),
 				]
 			);
@@ -571,6 +577,9 @@ internal sealed class SamplePanels
 
 		RebuildProblems();
 	}
+
+	private static ProblemRelatedInformation[] ProblemRelatedInformationOf(IReadOnlyList<DiagnosticRelatedInformation> related) =>
+		[.. related.Select(static place => new ProblemRelatedInformation(place.DocumentUri, place.Range, place.Message))];
 
 	// The rows follow the groups of the tracker, source by source and file by file, so the list shows what the filter lets through in one order.
 	private void RebuildProblems()

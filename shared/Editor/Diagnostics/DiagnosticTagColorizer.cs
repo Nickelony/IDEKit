@@ -1,0 +1,244 @@
+using System.Runtime.CompilerServices;
+using Nickelony.CodeKit.Text.Diagnostics;
+#if AVALONIAEDIT
+using Avalonia.Media;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
+using Brush = Avalonia.Media.IBrush;
+#else
+using System.Windows;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Rendering;
+using Brush = System.Windows.Media.Brush;
+#endif // AVALONIAEDIT
+
+#if AVALONIAEDIT
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+
+#else
+
+namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
+
+#endif
+
+/// <summary>Fades the text that a diagnostic tags as unnecessary and strikes through the text that it tags as deprecated.</summary>
+/// <remarks>
+/// <para>
+/// <see cref="ApplySegments"/> anchors each tagged segment to the document the view shows, so the effect follows the edits made
+/// after it until the next <see cref="ApplySegments"/> replaces the set. A document replaced in the view draws nothing until then. Text that several
+/// segments tag the same way fades once.
+/// </para>
+/// <para>
+/// The fade scales the opacity
+/// of the foreground that the text already has, by the <see cref="EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity"/> resource,
+/// and a brush that is not a solid color keeps its look where the engine cannot scale it. The strike takes
+/// the <see cref="EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush"/> resource, and replaces any other decoration
+/// of the text. The colorizer reads the resources through the text view when it draws a tagged line, so an override or a variant switch reaches
+/// the next pass. <see cref="ApplySegments"/> moves the colorizer behind the other line transformers of the view, because one that runs later sets
+/// the foreground again.
+/// </para>
+/// <para>
+/// The host adds the colorizer to the line transformers of the text
+/// view and removes it before the view is torn down, and the colorizer is single-threaded: call its members from the thread that owns the view.
+/// <c>DiagnosticsControllerFactory</c> adds the colorizer to the view it underlines and sets the segments.
+/// </para>
+/// </remarks>
+public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
+{
+	private const double DefaultUnnecessaryOpacity = 0.5;
+
+	private readonly TextView _textView;
+
+	// The boundaries of the tagged runs of one line, reused across lines because a pass runs on one thread.
+	private readonly List<int> _boundaries = [];
+
+	// The faded form of each brush the text carried, for the opacity it was built for; a pass that finds the opacity changed starts a new table.
+	private double _fadedOpacity = double.NaN;
+	private ConditionalWeakTable<Brush, Brush> _fadedBrushes = new();
+
+	// The document the segments are anchored to; a null document anchors nothing.
+	private TextDocument? _document;
+	private TextSegmentCollection<TagSegment>? _segments;
+
+	/// <param name="textView">The text view that is redrawn when the segments change, and whose resources the colorizer reads.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="textView"/> is <see langword="null"/>.</exception>
+	public DiagnosticTagColorizer(TextView textView)
+	{
+		ArgumentNullException.ThrowIfNull(textView);
+		_textView = textView;
+	}
+
+	/// <summary>Replaces the tagged text with the tagged segments of a set and redraws the view.</summary>
+	/// <param name="segments">
+	/// The segments of the diagnostics; the colorizer keeps the ones that carry a tag, and an empty list changes no text.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="segments"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
+	/// <remarks>
+	/// Each range is clamped to the document, and a range that is empty after the clamp changes no text.
+	/// </remarks>
+	public void ApplySegments(IReadOnlyList<DiagnosticSegment> segments)
+	{
+		ArgumentNullException.ThrowIfNull(segments);
+
+		_textView.Dispatcher.VerifyAccess();
+
+		TextDocument? document = _textView.Document;
+		TextSegmentCollection<TagSegment>? anchored = null;
+
+		if (document is not null)
+		{
+			foreach (DiagnosticSegment segment in segments)
+			{
+				if (segment.Tags == DiagnosticTags.None)
+					continue;
+
+				int startOffset = Math.Min(segment.Range.Offset, document.TextLength);
+				int endOffset = Math.Min(segment.Range.EndOffset, document.TextLength);
+
+				anchored ??= new TextSegmentCollection<TagSegment>(document);
+				anchored.Add(new TagSegment(segment.Tags) { StartOffset = startOffset, EndOffset = endOffset });
+			}
+		}
+
+		bool changed = _segments is not null || anchored is not null;
+
+		_document = document;
+		_segments = anchored;
+
+		if (!changed)
+			return;
+
+		MoveToEnd();
+		_textView.Redraw();
+	}
+
+	/// <summary>Removes every tagged text and redraws the view.</summary>
+	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
+	public void ClearSegments()
+	{
+		_textView.Dispatcher.VerifyAccess();
+
+		if (_segments is null)
+			return;
+
+		_segments = null;
+		_document = null;
+
+		_textView.Redraw();
+	}
+
+	/// <inheritdoc/>
+	protected override void ColorizeLine(DocumentLine line)
+	{
+		// The common case of a document without tagged text must not pay a lookup per rendered line.
+		if (_segments is null || _segments.Count == 0 || !ReferenceEquals(CurrentContext.Document, _document))
+			return;
+
+		_boundaries.Clear();
+
+		foreach (TagSegment segment in _segments.FindOverlappingSegments(line.Offset, line.Length))
+		{
+			// A segment that spans lines is drawn on each of them, clipped to the line.
+			int startOffset = Math.Max(segment.StartOffset, line.Offset);
+			int endOffset = Math.Min(segment.EndOffset, line.EndOffset);
+
+			if (endOffset <= startOffset)
+				continue;
+
+			_boundaries.Add(startOffset);
+			_boundaries.Add(endOffset);
+		}
+
+		if (_boundaries.Count == 0)
+			return;
+
+		_boundaries.Sort();
+
+		// The boundaries cut the line into runs that no segment starts or ends inside, and each run takes the tags of every segment that covers it,
+		// so two diagnostics on one range fade the text once instead of twice.
+		double opacity = ResolveUnnecessaryOpacity();
+		TextDecorationCollection? strike = null;
+
+		for (int index = 0; index < _boundaries.Count - 1; index++)
+		{
+			int runStart = _boundaries[index];
+			int runEnd = _boundaries[index + 1];
+
+			if (runEnd <= runStart)
+				continue;
+
+			DiagnosticTags tags = TagsCovering(_segments, runStart, runEnd);
+
+			if (tags == DiagnosticTags.None)
+				continue;
+
+			if (tags.HasFlag(DiagnosticTags.Deprecated))
+				strike ??= DiagnosticTagSeam.CreateStrike(DiagnosticTagSeam.FindResource(_textView, EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush) as Brush);
+
+			ChangeLinePart(runStart, runEnd, element => ApplyTags(element, tags, opacity, strike));
+		}
+	}
+
+	private static DiagnosticTags TagsCovering(TextSegmentCollection<TagSegment> segments, int runStart, int runEnd)
+	{
+		DiagnosticTags tags = DiagnosticTags.None;
+
+		foreach (TagSegment segment in segments.FindOverlappingSegments(runStart, runEnd - runStart))
+		{
+			if (segment.StartOffset <= runStart && segment.EndOffset >= runEnd)
+				tags |= segment.Tags;
+		}
+
+		return tags;
+	}
+
+	// A transformer that another view feature added later sets the foreground again, so a colorizer in the list moves behind it and fades last.
+	private void MoveToEnd()
+	{
+		IList<IVisualLineTransformer> transformers = _textView.LineTransformers;
+		int index = transformers.IndexOf(this);
+
+		if (index < 0 || index == transformers.Count - 1)
+			return;
+
+		transformers.RemoveAt(index);
+		transformers.Add(this);
+	}
+
+	private void ApplyTags(VisualLineElement element, DiagnosticTags tags, double opacity, TextDecorationCollection? strike)
+	{
+		VisualLineElementTextRunProperties properties = element.TextRunProperties;
+
+		if (tags.HasFlag(DiagnosticTags.Unnecessary) && properties.ForegroundBrush is { } foreground)
+			properties.SetForegroundBrush(Fade(foreground, opacity));
+
+		if (tags.HasFlag(DiagnosticTags.Deprecated) && strike is not null)
+			properties.SetTextDecorations(strike);
+	}
+
+	private Brush Fade(Brush brush, double opacity)
+	{
+		// The table holds the faded form of one opacity, so a changed opacity starts again.
+		if (_fadedOpacity != opacity)
+		{
+			_fadedOpacity = opacity;
+			_fadedBrushes = new ConditionalWeakTable<Brush, Brush>();
+		}
+
+		return _fadedBrushes.GetValue(brush, original => DiagnosticTagSeam.Fade(original, opacity));
+	}
+
+	private double ResolveUnnecessaryOpacity()
+	{
+		object? value = DiagnosticTagSeam.FindResource(_textView, EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity);
+		return value is double opacity && opacity is >= 0.0 and <= 1.0 ? opacity : DefaultUnnecessaryOpacity;
+	}
+
+	/// <summary>The anchored span of one tagged diagnostic, whose offsets the collection moves with the edits of its document.</summary>
+	private sealed class TagSegment(DiagnosticTags tags) : TextSegment
+	{
+		internal DiagnosticTags Tags { get; } = tags;
+	}
+}

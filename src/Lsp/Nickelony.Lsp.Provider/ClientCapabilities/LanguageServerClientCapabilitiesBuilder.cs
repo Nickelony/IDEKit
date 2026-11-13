@@ -236,7 +236,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 			},
 
 			// Versioned diagnostics are the precondition for the cached-diagnostics version fences.
-			["publishDiagnostics"] = new JsonObject { ["versionSupport"] = true },
+			["publishDiagnostics"] = DiagnosticDetailCapabilities(new JsonObject { ["versionSupport"] = true }),
 		};
 
 		if (applyResourceOperations)
@@ -257,7 +257,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 			// push model; workspace/diagnostic/refresh lets it re-query after a project change, and related
 			// reports are consumed by the provider.
 			workspace["diagnostics"] = new JsonObject { ["refreshSupport"] = true };
-			textDocument["diagnostic"] = new JsonObject { ["dynamicRegistration"] = false, ["relatedDocumentSupport"] = true };
+			textDocument["diagnostic"] = DiagnosticDetailCapabilities(new JsonObject { ["dynamicRegistration"] = false, ["relatedDocumentSupport"] = true });
 		}
 
 		// Label-offset support is the precondition for the offset-pair parameter labels.
@@ -295,6 +295,17 @@ public static class LanguageServerClientCapabilitiesBuilder
 		};
 
 		return new JsonObject { ["workspace"] = workspace, ["textDocument"] = textDocument };
+	}
+
+	// The diagnostic parser maps the tags, the related locations and the code link, and the editor bindings fade an unnecessary range and strike a
+	// deprecated one, so a server sends each of them for the push and the pull model alike.
+	private static JsonObject DiagnosticDetailCapabilities(JsonObject capability)
+	{
+		capability["relatedInformation"] = true;
+		capability["tagSupport"] = new JsonObject { ["valueSet"] = new JsonArray((int)DiagnosticTag.Unnecessary, (int)DiagnosticTag.Deprecated) };
+		capability["codeDescriptionSupport"] = true;
+
+		return capability;
 	}
 
 	private static JsonArray SupportedSymbolKinds()

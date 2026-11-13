@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Identifiers;
 
@@ -11,13 +12,14 @@ namespace Nickelony.Lsp.Provider;
 /// by overriding individual values of <see cref="Default"/> with a <c>with</c> expression or an object initializer.
 /// </para>
 /// <para>
-/// Record equality compares <see cref="WordCharacters"/> by reference.
+/// Record equality compares <see cref="WordCharacters"/> and <see cref="DeprecatedCodes"/> by reference.
 /// </para>
 /// </remarks>
 public sealed record DiagnosticMappingPolicy
 {
 	private string _unknownMessage = "Unknown diagnostic.";
 	private IdentifierCharacterPolicy _wordCharacters = IdentifierCharacterPolicy.Default;
+	private IReadOnlySet<string> _deprecatedCodes = FrozenSet<string>.Empty;
 
 	/// <summary>The language-neutral policy: a fixed fallback message and the identifier word rule (letters, digits, and <c>_</c>).</summary>
 	public static DiagnosticMappingPolicy Default { get; } = new();
@@ -50,6 +52,24 @@ public sealed record DiagnosticMappingPolicy
 		{
 			ArgumentNullException.ThrowIfNull(value);
 			_wordCharacters = value;
+		}
+	}
+
+	/// <summary>
+	/// The codes of the diagnostics that a server reports for a deprecated symbol without the deprecated tag, which defaults to none.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A diagnostic with one of these codes gets <see cref="Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags.Deprecated"/> in addition to the tags
+	/// the server sent, so an editor strikes the text through. The codes compare ordinally, and the set is copied when it is assigned.
+	/// </remarks>
+	public IReadOnlySet<string> DeprecatedCodes
+	{
+		get => _deprecatedCodes;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_deprecatedCodes = value.ToFrozenSet(StringComparer.Ordinal);
 		}
 	}
 }

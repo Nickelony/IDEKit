@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using DiagnosticTags = Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
 
@@ -54,7 +56,48 @@ public sealed class RoslynLanguageServerProfileFactoryDiagnosticMappingTests
 		Assert.AreEqual(3, diagnostic.Range.EndOffset);
 	}
 
-	private static async Task<IReadOnlyList<Diagnostic>> MapAsync(string content, RangePayload range, string message)
+	[TestMethod]
+	[DataRow("CS0612")]
+	[DataRow("CS0618")]
+	[DataRow("CS0619")]
+	public async Task ACompilerCodeForAnObsoleteMember_IsTaggedAsDeprecated(string code)
+	{
+		IReadOnlyList<Diagnostic> diagnostics = await MapAsync(
+				content: "Module M",
+				range: new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 6)),
+				message: "obsolete",
+				code: JsonSerializer.SerializeToElement(code)
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(DiagnosticTags.Deprecated, Assert.ContainsSingle(diagnostics).Tags);
+	}
+
+	[TestMethod]
+	public async Task ATaggedDiagnosticOfAnotherCode_KeepsItsTagsAndGainsNone()
+	{
+		IReadOnlyList<Diagnostic> diagnostics = await MapAsync(
+				content: "Module M",
+				range: new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 6)),
+				message: "unused",
+				code: JsonSerializer.SerializeToElement("CS8019"),
+				tags: [DiagnosticTag.Unnecessary]
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(DiagnosticTags.Unnecessary, Assert.ContainsSingle(diagnostics).Tags);
+	}
+
+	private static Task<IReadOnlyList<Diagnostic>> MapAsync(string content, RangePayload range, string message) =>
+		MapAsync(content, range, message, code: null, tags: null);
+
+	private static async Task<IReadOnlyList<Diagnostic>> MapAsync(
+		string content,
+		RangePayload range,
+		string message,
+		JsonElement? code = null,
+		IReadOnlyList<DiagnosticTag>? tags = null
+	)
 	{
 		string filePath = Path.Combine(s_workspaceRoot, "Scripts", "Module.vb");
 
@@ -67,7 +110,7 @@ public sealed class RoslynLanguageServerProfileFactoryDiagnosticMappingTests
 					? new DocumentDiagnosticReportPayload(
 						DocumentDiagnosticReportPayload.FullKind,
 						"r1",
-						[new DiagnosticPayload(range, Severity: DiagnosticSeverity.Warning, message, Source: null, Code: null)]
+						[new DiagnosticPayload(range, Severity: DiagnosticSeverity.Warning, message, Source: null, code, tags)]
 					)
 					: null
 			);

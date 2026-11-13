@@ -7,9 +7,9 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Associates one parsed shared diagnostic with the raw protocol payload the server sent.</summary>
 /// <remarks>
-/// A payload reconstructed from the cache (for example a code-action request context) can echo the protocol fields the shared diagnostic
-/// does not model - <c>data</c>, <c>tags</c>, <c>codeDescription</c> and <c>relatedInformation</c>. A consumer that echoes the payload back remaps
-/// only the range; every other field is preserved verbatim.
+/// A payload reconstructed from the cache (for example a code-action request context) echoes the server's fields exactly, including the ones
+/// the shared diagnostic does not model, such as <c>data</c>, and the related locations in the server's own numbering. A consumer that echoes
+/// the payload back remaps only the range; every other field is preserved verbatim.
 /// </remarks>
 internal readonly record struct DiagnosticEntry(Diagnostic Diagnostic, DiagnosticPayload Payload)
 {

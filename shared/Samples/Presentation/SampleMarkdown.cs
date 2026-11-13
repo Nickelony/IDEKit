@@ -19,11 +19,15 @@ namespace Nickelony.Samples;
 internal static class SampleMarkdown
 {
 	/// <summary>Renders Markdown, such as the content of a hover, into a control the popup shows.</summary>
-	internal static PopupContent Render(string markdown, SampleTheme theme)
+	/// <param name="markdown">The Markdown to render.</param>
+	/// <param name="theme">The look of the content.</param>
+	/// <param name="options">How links are opened, or <see langword="null"/> to leave the links of the content inert.</param>
+	internal static PopupContent Render(string markdown, SampleTheme theme, MarkdownRenderOptions? options = null)
 	{
 		return MarkdownRenderer.CreateContent(
-			markdown,
-			theme.MarkdownTheme,
+			content: markdown,
+			theme: theme.MarkdownTheme,
+			options: options,
 			customHighlightingInstaller: (editor, language) => Highlight(editor, language, theme)
 		);
 	}

@@ -68,6 +68,28 @@ public sealed class DiagnosticsControllerFactoryTests
 	}
 
 	[TestMethod]
+	public void Create_AddsTheTagColorizerLast_AndDisposeRemovesIt()
+	{
+		TextEditor editor = TestHost.CreateEditor("call error here");
+
+		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
+			textArea: editor.TextArea,
+			DocumentUri,
+			identity: new DocumentIdentityPolicy(),
+			provider: new ErrorWordProvider(),
+			source: null,
+			options: s_fastOptions
+		);
+
+		Assert.ContainsSingle(editor.TextArea.TextView.LineTransformers.OfType<DiagnosticTagColorizer>());
+		Assert.IsInstanceOfType<DiagnosticTagColorizer>(editor.TextArea.TextView.LineTransformers[^1]);
+
+		controller.Dispose();
+
+		Assert.IsEmpty(editor.TextArea.TextView.LineTransformers.OfType<DiagnosticTagColorizer>());
+	}
+
+	[TestMethod]
 	public void Pull_Underlines_AndFindAtFollowsAnEditBeforeTheNextAnswer()
 	{
 		TextEditor editor = TestHost.CreateEditor("call error here");

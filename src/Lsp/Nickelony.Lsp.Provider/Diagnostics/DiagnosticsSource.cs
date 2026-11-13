@@ -26,6 +26,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 {
 	private readonly ProviderContext _context;
 	private readonly ProviderEvents _events;
+	private readonly RelatedInformationContext _relatedInformation;
 	private readonly DiagnosticMappingPolicy? _diagnosticMappingPolicy;
 	private readonly WorkspaceDiagnosticsStore _workspaceDiagnostics;
 	private readonly WorkspaceDiagnosticsRunner _workspaceRunner;
@@ -47,6 +48,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	{
 		_context = context;
 		_events = events;
+		_relatedInformation = new RelatedInformationContext(context.Options.FileUriAuthority, context.PositionMapper, context.Options.DocumentIdentity.Comparer);
 		_diagnosticMappingPolicy = diagnosticMappingPolicy;
 		_workspaceDiagnostics = new WorkspaceDiagnosticsStore(context.Options.DocumentIdentity.Comparer);
 
@@ -261,7 +263,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		if (_diagnosticMappingPolicy is not { } policy)
 			return;
 
-		ReadOnlyCollection<WorkspaceDiagnostic> diagnostics = WorkspaceDiagnosticsParser.Parse(payloads, policy);
+		ReadOnlyCollection<WorkspaceDiagnostic> diagnostics = WorkspaceDiagnosticsParser.Parse(payloads, policy, documentUri, relatedInformation: _relatedInformation);
 
 		if (_workspaceDiagnostics.Replace(documentUri, diagnostics, ConnectionGeneration, resultId))
 			_events.RaiseWorkspaceDiagnosticsUpdated(documentUri, diagnostics);
@@ -315,7 +317,8 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 				documentVersion: document.Version,
 				policy,
 				lineTerminators: _context.LineTerminators,
-				out ParsedDiagnostics? publishedDiagnostics
+				out ParsedDiagnostics? publishedDiagnostics,
+				relatedInformation: _relatedInformation
 			)
 		)
 		{

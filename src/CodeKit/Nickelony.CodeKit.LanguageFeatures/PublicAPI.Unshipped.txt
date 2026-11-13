@@ -137,15 +137,29 @@ Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters.Trigg
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Code.get -> string?
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Code.init -> void
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.CodeLink.get -> System.Uri?
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.CodeLink.init -> void
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.ContainsOffset(int offset) -> bool
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Diagnostic(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity severity, string! message, Nickelony.CodeKit.Text.TextRange range) -> void
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Equals(Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Message.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.RelatedInformation.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation!>!
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.RelatedInformation.init -> void
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Severity.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Source.get -> string?
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Source.init -> void
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Tags.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Tags.init -> void
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.WithRange(Nickelony.CodeKit.Text.TextRange range) -> Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRangeConversion
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation!
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation.DiagnosticRelatedInformation(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.TextPositionRange range, string! message) -> void
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation.Equals(Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation.Message.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation.Range.get -> Nickelony.CodeKit.Text.TextPositionRange
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticSegmentConversion
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest!
@@ -162,6 +176,12 @@ Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsProvider.GetDiagnosti
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource.DiagnosticsUpdated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsUpdatedEventArgs!>?
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource.GetDiagnostics(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.CodeLink.get -> System.Uri?
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.CodeLink.init -> void
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.RelatedInformation.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation!>!
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.RelatedInformation.init -> void
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.Tags.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags
+Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.Tags.init -> void
 Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight
 Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightKind Kind) -> void
 Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.DocumentHighlight() -> void
@@ -659,6 +679,9 @@ override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.ToStrin
 override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.ToString() -> string!
@@ -828,6 +851,8 @@ static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.operator
 static Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.operator !=(Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic? left, Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.operator ==(Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic? left, Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRangeConversion.FromLineAndCharacter(Nickelony.CodeKit.Text.TextLineMap! lineMap, int lineIndex, int character, int? length = null) -> Nickelony.CodeKit.Text.TextRange
+static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation.operator !=(Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation? left, Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation.operator ==(Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation? left, Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRelatedInformation? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticSegmentConversion.Project(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>! diagnostics) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment>!
 static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest? left, Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest? left, Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest? right) -> bool

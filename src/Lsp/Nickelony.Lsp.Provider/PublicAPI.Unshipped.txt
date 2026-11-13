@@ -51,6 +51,8 @@ Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProviderOptions.Serves.get 
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProviderOptions.Serves.init -> void
 Nickelony.Lsp.Provider.DiagnosticMappingPolicy
 Nickelony.Lsp.Provider.DiagnosticMappingPolicy.<Clone>$() -> Nickelony.Lsp.Provider.DiagnosticMappingPolicy!
+Nickelony.Lsp.Provider.DiagnosticMappingPolicy.DeprecatedCodes.get -> System.Collections.Generic.IReadOnlySet<string!>!
+Nickelony.Lsp.Provider.DiagnosticMappingPolicy.DeprecatedCodes.init -> void
 Nickelony.Lsp.Provider.DiagnosticMappingPolicy.DiagnosticMappingPolicy() -> void
 Nickelony.Lsp.Provider.DiagnosticMappingPolicy.Equals(Nickelony.Lsp.Provider.DiagnosticMappingPolicy? other) -> bool
 Nickelony.Lsp.Provider.DiagnosticMappingPolicy.UnknownMessage.get -> string!

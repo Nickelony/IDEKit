@@ -311,6 +311,18 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - `Diagnostic.ContainsOffset` treats an empty range as containing exactly its offset, so a zero-length
   diagnostic stays reachable through exact-offset selection. A host that looks for the diagnostics near a
   range calls `TextRange.Intersects` on `Diagnostic.Range`, where touching ranges intersect.
+- `Diagnostic.Tags` marks text that an editor draws differently: `Unnecessary` for unused text, which an editor
+  fades, and `Deprecated` for obsolete text, which an editor strikes through. A diagnostic can carry both, whatever its
+  severity, and `DiagnosticSegmentConversion.Project` carries the tags to the renderer.
+- `Diagnostic.RelatedInformation` lists the places that explain a diagnostic, such as the first declaration of a
+  duplicate name. Each `DiagnosticRelatedInformation` holds a document and a line and character range instead of
+  offsets, because the place can lie in a document that the provider has not opened. The list is empty when the
+  producer gave none.
+- `Diagnostic.CodeLink` is the absolute link to the documentation of `Code`, or `null`; assigning a relative `Uri`
+  throws.
+- `Diagnostic` and `WorkspaceDiagnostic` compare every member by value, and the related information element by
+  element in order, so a host diffs two sets with the default comparer. `Diagnostic.WithRange` copies a diagnostic that
+  an edit moved and keeps every other member.
 - `DiagnosticSegmentConversion.Project` throws for a `null` list or a `null` entry, so a host finds a bad
   list where it projects it.
 - `DiagnosticRangeConversion.FromLineAndCharacter` turns the zero-based line, the zero-based character and the

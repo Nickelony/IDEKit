@@ -232,6 +232,12 @@ These rules hold for every language package, whichever server answers.
 - **A diagnostic without a severity reads as an error and an unknown severity as a warning**, because the
   protocol defines no default. A diagnostic message is trimmed, and a blank one becomes the profile's
   `DiagnosticMappingPolicy.UnknownMessage`.
+- **A diagnostic carries the tags, the related locations and the documentation link the server sent.** The client
+  advertises `tagSupport` for both tags, `relatedInformation` and `codeDescriptionSupport` for push and pull
+  diagnostics alike. A related location that names the diagnostic's own document takes that document's URI, one that
+  cannot be read is dropped alone, and a `codeDescription.href` that is no absolute URI leaves no link. A profile
+  lists in `DiagnosticMappingPolicy.DeprecatedCodes` the codes of a server that reports a deprecated symbol without the
+  deprecated tag, and the provider adds the tag for them.
 - **A rename with a blank new name returns `null` without a request.**
 - **Formatting returns the server's edits as one `WorkspaceEdit`, or `null` when the server returns none.**
 - **A code-action request sends the diagnostics it names in `CodeActionRequest.Diagnostics`, whatever the

@@ -1,4 +1,26 @@
 #nullable enable
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.CodeLink.get -> System.Uri?
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.CodeLink.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.RelatedInformation.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation!>!
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.RelatedInformation.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Tags.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Tags.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation
+Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.<Clone>$() -> Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation!
+Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out Nickelony.CodeKit.Text.TextPositionRange Range, out string! Message) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.DocumentUri.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.Equals(Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation? other) -> bool
+Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.Message.get -> string!
+Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.Message.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.ProblemRelatedInformation(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, Nickelony.CodeKit.Text.TextPositionRange Range, string! Message) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.Range.get -> Nickelony.CodeKit.Text.TextPositionRange
+Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.Range.init -> void
+override Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.ToString() -> string!
+static Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.operator !=(Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation? left, Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation? right) -> bool
+static Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.operator ==(Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation? left, Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation? right) -> bool
 ~override Nickelony.CodeKit.Editor.Diff.DiffLineSpan.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Diff.DiffLineSpan.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Diff.DiffWordSpan.Equals(object obj) -> bool

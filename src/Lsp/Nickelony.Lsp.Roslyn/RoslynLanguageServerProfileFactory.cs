@@ -22,6 +22,10 @@ public static class RoslynLanguageServerProfileFactory
 		WordCharacters = IdentifierCharacterPolicy.Create(static character =>
 			IdentifierCharacterPolicy.Default.IsPartCharacter(character) || character == '.'
 		),
+
+		// The server tags an unused using as unnecessary but sends no deprecated tag for a call of an obsolete member, so the codes of the compiler
+		// diagnostics for obsolete members stand for it.
+		DeprecatedCodes = new HashSet<string>(StringComparer.Ordinal) { "CS0612", "CS0618", "CS0619" },
 	};
 
 	// The Roslyn language server reads its options from the configuration push and the workspace/configuration requests, which the profile derives

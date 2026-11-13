@@ -174,7 +174,7 @@ public sealed partial class DiagnosticsController : IDisposable
 		if (!TryGetShownRange(found, out TextRange range) || range == shown.Range)
 			return shown;
 
-		return new Diagnostic(shown.Severity, shown.Message, range) { Source = shown.Source, Code = shown.Code };
+		return shown.WithRange(range);
 	}
 
 	/// <summary>Returns where an entry of <see cref="Current"/> is shown in the document as it is now.</summary>

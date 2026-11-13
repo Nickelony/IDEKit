@@ -1,20 +1,26 @@
 #nullable enable
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticAnchorResolver
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity) -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity, out Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags Tags) -> void
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.DiagnosticSegment() -> void
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.DiagnosticSegment(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity) -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.DiagnosticSegment(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity, Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags Tags = Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags.None) -> void
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Equals(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment other) -> bool
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Range.get -> Nickelony.CodeKit.Text.TextRange
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Range.init -> void
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Severity.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Severity.init -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Tags.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Tags.init -> void
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Error = 1 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Hint = 4 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Information = 3 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.None = 0 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Warning = 2 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags.Deprecated = 2 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags.None = 0 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags.Unnecessary = 1 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags
 Nickelony.CodeKit.Text.Editing.ChangeTracker
 Nickelony.CodeKit.Text.Editing.ChangeTracker.ChangeTracker() -> void
 Nickelony.CodeKit.Text.Editing.ChangeTracker.Discard(long version) -> void

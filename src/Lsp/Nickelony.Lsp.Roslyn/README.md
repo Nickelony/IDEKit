@@ -65,7 +65,8 @@ The provider launches the `roslyn-language-server` executable at `serverExecutab
   offers "Suppress or configure issues" and the fix-all actions as submenus, which the menus of the editor bindings show
   ([code actions](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#nested-and-fix-all-actions)).
 - **Diagnostics are pull-oriented,** and a host still observes the one `DiagnosticsUpdated` event
-  ([diagnostics](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#diagnostics)).
+  ([diagnostics](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#diagnostics)). A call of an obsolete
+  member carries the deprecated tag, which the server leaves out, through `DiagnosticMappingPolicy.DeprecatedCodes`.
 - **A loose source file with no project** gets reduced cross-file features; add it to a project
   ([limitations](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#limitations)).
 

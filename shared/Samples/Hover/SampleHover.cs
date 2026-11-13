@@ -1,17 +1,23 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor.Media;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.Markdown;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using PopupContent = Avalonia.Controls.Control;
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using Nickelony.CodeKit.Editor.Wpf.Media;
@@ -23,10 +29,14 @@ namespace Nickelony.Samples;
 /// <summary>Shows the hover of the word under the pointer of one editor, and the diagnostic there, as Markdown in a popup.</summary>
 /// <remarks>
 /// The controller asks for a hover once the pointer rests over the text, and the presenter places, hides and closes the popup, so this type
-/// only builds the content.
+/// only builds the content. The code of a diagnostic opens its documentation in the browser, and a related place of a diagnostic selects its text
+/// in this editor or opens its document.
 /// </remarks>
 internal sealed class SampleHover : IDisposable
 {
+	private readonly TextEditor _editor;
+	private readonly DocumentUri _documentUri;
+	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _navigateToDocumentAsync;
 	private readonly Func<int, Diagnostic?> _findDiagnostic;
 	private readonly HoverPresenter _presenter;
 	private readonly HoverController _controller;
@@ -41,6 +51,9 @@ internal sealed class SampleHover : IDisposable
 	/// <param name="findDiagnostic">Returns the diagnostic at an offset, which the popup shows where the provider answers nothing.</param>
 	/// <param name="theme">The look of the popup and of the Markdown it renders.</param>
 	/// <param name="restDelay">How long the pointer rests over a name before the hover shows.</param>
+	/// <param name="navigateToDocumentAsync">
+	/// Shows a related place of a diagnostic that lies in another document, or <see langword="null"/> to report such a place as not shown.
+	/// </param>
 	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
 	internal SampleHover(
 		TextEditor editor,
@@ -49,9 +62,13 @@ internal sealed class SampleHover : IDisposable
 		Func<int, Diagnostic?> findDiagnostic,
 		SampleTheme theme,
 		TimeSpan restDelay,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? navigateToDocumentAsync = null,
 		ILogger? logger = null
 	)
 	{
+		_editor = editor;
+		_documentUri = documentUri;
+		_navigateToDocumentAsync = navigateToDocumentAsync;
 		_findDiagnostic = findDiagnostic;
 		_theme = theme;
 		_presenter = new HoverPresenter(editor.TextArea, BuildContent, new HoverPresentationOptions { Theme = PopupTheme(theme), KeepOpenOverPopup = true });
@@ -99,8 +116,49 @@ internal sealed class SampleHover : IDisposable
 			parts.Add(information.Content.Value);
 
 		if (diagnostic is not null)
-			parts.Add($"**{diagnostic.Severity}**: {diagnostic.Message}");
+			parts.Add(DiagnosticHoverOperations.BuildMarkdown(diagnostic));
 
-		return SampleMarkdown.Render(string.Join("\n\n", parts), _theme);
+		return SampleMarkdown.Render(string.Join("\n\n", parts), _theme, diagnostic is null ? null : LinkOptions(diagnostic));
+	}
+
+	// The related places of a diagnostic are links of their own scheme, which the renderer lists as openable so that a click reaches the callback.
+	private MarkdownRenderOptions LinkOptions(Diagnostic diagnostic)
+	{
+		return new MarkdownRenderOptions
+		{
+			SupportedHyperlinkSchemes = new HashSet<string>(MarkdownRenderOptions.Default.SupportedHyperlinkSchemes) { DiagnosticHoverOperations.RelatedInformationScheme },
+			OpenHyperlink = link => OpenRelatedInformation(diagnostic, link),
+			OpenExternalUri = OpenInBrowser,
+		};
+	}
+
+	private bool OpenRelatedInformation(Diagnostic diagnostic, Uri link)
+	{
+		if (!DiagnosticHoverOperations.TryGetRelatedInformation(diagnostic, link, out DiagnosticRelatedInformation? related))
+			return false;
+
+		_presenter.Hide();
+
+		return _editor
+			.GetCodeEditor()
+			.NavigateToRelatedInformation(
+				_documentUri,
+				related,
+
+				navigateToOtherDocument: other =>
+				{
+					if (_navigateToDocumentAsync is null)
+						return false;
+
+					_ = _navigateToDocumentAsync(new DefinitionLocation(other.Range, other.DocumentUri), CancellationToken.None);
+					return true;
+				}
+			);
+	}
+
+	private static bool OpenInBrowser(Uri link)
+	{
+		_ = Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true });
+		return true;
 	}
 }

@@ -167,6 +167,11 @@ The framework's pull-diagnostics loop consumes those reports and feeds the same 
 `DiagnosticsUpdated` event the push path uses, so a host observes one model either way. The rules every server
 shares, such as the severity fallback, are in the [provider guide](ProviderGuide.md#feature-behavior).
 
+The server tags the diagnostic of an unused `using` as unnecessary and gives each compiler diagnostic a link to its
+documentation, but it sends no deprecated tag for a call of an obsolete member. The profile lists `CS0612`, `CS0618` and
+`CS0619` in `DiagnosticMappingPolicy.DeprecatedCodes`, so an editor strikes such a call through. The server reports no
+related locations for the compiler errors a probe tried, such as a duplicate declaration or an ambiguous call.
+
 ## Code actions
 
 The Roslyn language server offers every code action with `data` and without an `edit`, and it computes the edit
