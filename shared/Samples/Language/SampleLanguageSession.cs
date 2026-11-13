@@ -167,8 +167,8 @@ internal sealed class SampleLanguageSession : IDisposable
 		if (features.DocumentSymbols is { } documentSymbols)
 		{
 			Symbols = DocumentSymbolControllerFactory.Create(editor: editor.GetCodeEditor(), documentUri: _documentUri, provider: documentSymbols, logger: logger);
-			Breadcrumbs = new SampleBreadcrumbs(editor, bar: breadcrumbBar, Symbols, theme, logger);
-			StickyScroll = new SampleStickyScroll(editor, Symbols, theme, logger);
+			Breadcrumbs = new SampleBreadcrumbs(editor, bar: breadcrumbBar, Symbols, logger);
+			StickyScroll = new SampleStickyScroll(editor, Symbols, logger);
 		}
 		else
 		{
@@ -298,8 +298,6 @@ internal sealed class SampleLanguageSession : IDisposable
 		SignatureHelp.ApplyTheme(theme);
 		SemanticTokens?.ApplyTheme(theme);
 		Folding?.ApplyTheme(theme);
-		Breadcrumbs?.ApplyTheme(theme);
-		StickyScroll?.ApplyTheme(theme);
 	}
 
 	public void Dispose()

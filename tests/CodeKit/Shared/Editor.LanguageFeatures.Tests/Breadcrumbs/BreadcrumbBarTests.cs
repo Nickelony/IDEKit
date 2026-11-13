@@ -1,0 +1,175 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.Text;
+#if AVALONIAEDIT
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
+using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
+
+#else
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>Covers the breadcrumb bar as a lookless control: its template, its keys, its host part, its segments and a switch of the theme variant.</summary>
+[STATestClass]
+#if !AVALONIAEDIT
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif
+public sealed class BreadcrumbBarTests
+{
+	private static Color ColorOf(Brush? brush) =>
+#if AVALONIAEDIT
+		((ISolidColorBrush)brush!).Color;
+#else
+		((SolidColorBrush)brush!).Color;
+#endif
+
+	private static void SwitchToDark(HostWindow window)
+	{
+#if AVALONIAEDIT
+		window.RequestedThemeVariant = ThemeVariant.Dark;
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+#else
+		window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = LanguageFeaturesResourceKeys.DarkThemeUri });
+		TestHost.PumpDispatcher(window.Dispatcher, DispatcherPriority.Background);
+#endif
+	}
+
+	private static ContentPresenter FindPart(Control control, string name) =>
+#if AVALONIAEDIT
+		control.GetVisualDescendants().OfType<ContentPresenter>().Single(part => part.Name == name);
+#else
+		(ContentPresenter)control.Template.FindName(name, control);
+#endif
+
+	private static BreadcrumbBar CreateBarWithTwoSegments()
+	{
+		DocumentSymbol inner = new("inner", DocumentSymbolKind.Function, TextRange.FromBounds(15, 22));
+		DocumentSymbol function = new("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 30));
+
+		var bar = new BreadcrumbBar();
+
+		bar.ShowPath([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(inner, [inner])]);
+
+		return bar;
+	}
+
+	[TestMethod]
+	public void Realize_GivesTheBarTheLightValuesOfItsKeys()
+	{
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+
+		using (TestHost.Realize(bar))
+		{
+			Assert.AreEqual(1, bar.TemplateApplyCount);
+			Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(bar.Background));
+			Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(bar.Foreground));
+		}
+	}
+
+	[TestMethod]
+	public void Realize_WithAKeyOverriddenOnTheBar_TakesTheOverrideWithoutATemplate()
+	{
+		Brush background = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+
+		bar.Resources[LanguageFeaturesResourceKeys.BreadcrumbBarBackground] = background;
+
+		using (TestHost.Realize(bar))
+			Assert.AreSame(background, bar.Background);
+	}
+
+	[TestMethod]
+	public void Realize_ShowsThePanelOfTheSegmentsInTheHostPart()
+	{
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+
+		using (TestHost.Realize(bar))
+			Assert.AreSame(bar.Segments, FindPart(bar, BreadcrumbBar.SegmentsHostPartName).Content);
+	}
+
+	[TestMethod]
+	public void ShowPath_AgainAndAgain_NeverAppliesTheTemplateAgain()
+	{
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+
+		using (TestHost.Realize(bar))
+		{
+			DocumentSymbol symbol = new("g", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
+
+			bar.ShowPath([new DocumentSymbolPathSegment(symbol, [symbol])]);
+			bar.ShowPath([]);
+
+			Assert.AreEqual(1, bar.TemplateApplyCount);
+		}
+	}
+
+	[TestMethod]
+	public void Show_GivesTheSegmentsTheForegroundOfTheBar()
+	{
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+		Brush foreground = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
+
+		bar.Foreground = foreground;
+
+		using (TestHost.ShowInHostWindow(bar))
+		{
+			Button[] segments = [.. bar.Segments.Children.OfType<Button>()];
+
+			Assert.HasCount(2, segments);
+			Assert.IsTrue(segments.All(segment => ReferenceEquals(foreground, segment.Foreground)));
+			Assert.AreSame(foreground, bar.Segments.Children.OfType<TextBlock>().Single().Foreground);
+		}
+	}
+
+	[TestMethod]
+	public void Show_ThenASwitchToDark_RecolorsTheBarAndItsSegmentsWithoutBuildingThemAgain()
+	{
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+
+		using (HostWindow hostWindow = TestHost.ShowInHostWindow(bar))
+		{
+			Control firstSegment = bar.Segments.Children.OfType<Button>().First();
+
+			SwitchToDark(hostWindow);
+
+			Assert.AreSame(firstSegment, bar.Segments.Children.OfType<Button>().First());
+			Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(bar.Background));
+			Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(bar.Foreground));
+			Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(((Button)firstSegment).Foreground));
+		}
+	}
+
+	[TestMethod]
+	public void CreateMenu_ListsTheSiblingsAndTakesTheKeyedStyle()
+	{
+		DocumentSymbol first = new("first", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
+		DocumentSymbol second = new("second", DocumentSymbolKind.Function, TextRange.FromBounds(6, 12));
+
+		var bar = new BreadcrumbBar();
+
+		ContextMenu menu = bar.CreateMenu(new DocumentSymbolPathSegment(second, [first, second]));
+
+		Assert.AreEqual(2, menu.Items.Count);
+#if AVALONIAEDIT
+		Assert.IsTrue(menu.Classes.Contains(LanguageFeaturesResourceKeys.BreadcrumbBarMenuStyleClass));
+#else
+		Assert.IsNotNull(menu.Style);
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(menu.Background));
+#endif
+	}
+}

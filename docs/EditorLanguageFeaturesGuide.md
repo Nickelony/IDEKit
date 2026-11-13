@@ -1332,9 +1332,11 @@ using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(ed
   keeps the symbols on show and logs, and a provider that answers `null` keeps them without a log entry.
 - A provider whose `Range` covers only the declaration line shows a path only while the caret is on that line. A language
   server answers the whole symbol, and the sample's Markdown provider answers the whole section.
-- A segment copies the bar's foreground, font and font size, and a separator the `Separator` text, and the bar builds
-  them again when one of those changes. The segments take no keyboard focus, but the list of a segment is a context
-  menu, which does while it is open.
+- The bar is a lookless control. A segment takes the foreground, the font and the font size of the bar, so a host sets them
+  on the bar, and a separator shows the `Separator` text, which builds the segments again when it changes. The colors come
+  from the keys of `LanguageFeaturesResourceKeys` that start with `BreadcrumbBar`, so a switch of the theme variant restyles
+  the bar with no call. The segments take no keyboard focus, but the list of a segment is a context menu, which does while it is
+  open.
 - The controller serves one document, like the others: when the text area replaces its document the symbols clear, and
   a host creates the controllers again.
 - `DocumentSymbolControllerOptions.SettleDelay` sets how long the text stays unchanged before the controller asks.
@@ -1367,10 +1369,11 @@ using StickyScrollController sticky = StickyScrollControllerFactory.Create(
   start on one line pin that line once.
 - A click on a row scrolls the view so that the header sits right below the headers of the scopes around it. A host
   that handles `StickyScrollStrip.HeaderClicked` itself reads `HeaderClickedEventArgs.Header`.
-- A row is as high as a text line and shows the text of its header line in the editor's font, with tabs as spaces. The strip
-  takes the editor's background and text color unless Background and Foreground are set, because the text it covers must
-  not show through. It reads the line height, the font and the brushes again when they change, so a zoom or a theme change
-  restyles the rows without a host call.
+- A row is as high as a text line and shows the text of its header line in the editor's font, with tabs as spaces. The strip is
+  a lookless control whose opaque background and text color are the keys that start with `StickyScrollStrip`, because the text it
+  covers must not show through, so a switch of the theme variant recolors it with no call. A host whose editor draws with colors
+  of its own assigns the same colors to the Background and Foreground of the strip. The strip reads the line height and the
+  font again when they change, so a zoom restyles the rows without a host call.
 - A caret that moves onto a line under the rows, as Arrow-Up does inside a long function, scrolls the view up until the
   caret line is the first line below the rows. A caret above the view stays where it is, because the user scrolled away
   from it.

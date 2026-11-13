@@ -1,11 +1,15 @@
 #if AVALONIAEDIT
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
 using ResourceKey = string;
 #else
 using System.Windows;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 using ResourceKey = System.Windows.ComponentResourceKey;
 #endif // AVALONIAEDIT
 
@@ -68,6 +72,42 @@ public static class LanguageFeaturesResourceKeys
 	/// <summary>The border brush of the code-action menu.</summary>
 	public static ResourceKey CodeActionPresenterMenuBorderBrush { get; } = Create(typeof(CodeActionPresenter), nameof(CodeActionPresenterMenuBorderBrush));
 
+	/// <summary>The background of the breadcrumb bar.</summary>
+	public static ResourceKey BreadcrumbBarBackground { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarBackground));
+
+	/// <summary>The color of the segments and the separators of the breadcrumb bar.</summary>
+	public static ResourceKey BreadcrumbBarForeground { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarForeground));
+
+	/// <summary>The background of a segment of the breadcrumb bar while the pointer is over it.</summary>
+	public static ResourceKey BreadcrumbBarSegmentBackgroundHover { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarSegmentBackgroundHover));
+
+	/// <summary>The background of a segment of the breadcrumb bar while it is pressed.</summary>
+	public static ResourceKey BreadcrumbBarSegmentBackgroundPressed { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarSegmentBackgroundPressed));
+
+	/// <summary>The background of the list of the sibling symbols of a segment.</summary>
+	public static ResourceKey BreadcrumbBarMenuBackground { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarMenuBackground));
+
+	/// <summary>The color of the text in the list of the sibling symbols of a segment.</summary>
+	public static ResourceKey BreadcrumbBarMenuForeground { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarMenuForeground));
+
+	/// <summary>The border brush of the list of the sibling symbols of a segment.</summary>
+	public static ResourceKey BreadcrumbBarMenuBorderBrush { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarMenuBorderBrush));
+
+	/// <summary>The space between the edge of the breadcrumb bar and its segments.</summary>
+	public static ResourceKey BreadcrumbBarPadding { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarPadding));
+
+	/// <summary>The space between the edge of a segment of the breadcrumb bar and its text.</summary>
+	public static ResourceKey BreadcrumbBarSegmentPadding { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarSegmentPadding));
+
+	/// <summary>The opacity of the separator between two segments of the breadcrumb bar, between 0 and 1.</summary>
+	public static ResourceKey BreadcrumbBarSeparatorOpacity { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarSeparatorOpacity));
+
+	/// <summary>The background behind the rows of the sticky-scroll strip, which is opaque so the text under it does not show through.</summary>
+	public static ResourceKey StickyScrollStripBackground { get; } = Create(typeof(StickyScrollStrip), nameof(StickyScrollStripBackground));
+
+	/// <summary>The color of the text of the rows of the sticky-scroll strip.</summary>
+	public static ResourceKey StickyScrollStripForeground { get; } = Create(typeof(StickyScrollStrip), nameof(StickyScrollStripForeground));
+
 #if AVALONIAEDIT
 	/// <summary>
 	/// The style class that the presenter adds to the completion list of a window, which the theme selects to give the list the keys of the window.
@@ -78,6 +118,12 @@ public static class LanguageFeaturesResourceKeys
 	/// The style class that the presenter adds to a code-action menu, which the theme selects to give the menu the keys of the menu.
 	/// </summary>
 	public static string CodeActionPresenterMenuStyleClass { get; } = "nickelony-code-action-menu";
+
+	/// <summary>The style class that the breadcrumb bar adds to each segment, which the theme selects to flatten the button.</summary>
+	public static string BreadcrumbBarSegmentStyleClass { get; } = "nickelony-breadcrumb-segment";
+
+	/// <summary>The style class that the breadcrumb bar adds to the list of the sibling symbols of a segment.</summary>
+	public static string BreadcrumbBarMenuStyleClass { get; } = "nickelony-breadcrumb-menu";
 
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.LanguageFeatures.Avalonia/Themes/Generic.axaml");
@@ -105,6 +151,12 @@ public static class LanguageFeaturesResourceKeys
 
 	/// <summary>The style of the code-action menu, which the presenter applies to the menu with <c>SetResourceReference</c>.</summary>
 	public static ResourceKey CodeActionPresenterMenuStyle { get; } = Create(typeof(CodeActionPresenter), nameof(CodeActionPresenterMenuStyle));
+
+	/// <summary>The style of a segment of the breadcrumb bar, which the bar applies to the segment with <c>SetResourceReference</c>.</summary>
+	public static ResourceKey BreadcrumbBarSegmentStyle { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarSegmentStyle));
+
+	/// <summary>The style of the list of the sibling symbols of a segment, which the bar applies like the style of a segment.</summary>
+	public static ResourceKey BreadcrumbBarMenuStyle { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarMenuStyle));
 
 	/// <summary>The style of the completion tooltip, which the presenter applies like the style of the window.</summary>
 	public static ResourceKey CompletionPresenterTooltipStyle { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipStyle));

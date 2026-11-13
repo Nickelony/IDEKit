@@ -1,17 +1,14 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 #if AVALONIAEDIT
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
-using Avalonia.Media;
 using FontWeights = Avalonia.Media.FontWeight;
-using PropertyChangedArgs = Avalonia.AvaloniaPropertyChangedEventArgs;
-using Thickness = Avalonia.Thickness;
 #else
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Media;
 using FontWeights = System.Windows.FontWeights;
 #endif // AVALONIAEDIT
 
@@ -25,12 +22,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
 #endif
 
-/// <summary>A bar of the segments of a symbol path, each of which opens the list of its sibling symbols.</summary>
+/// <summary>A bar of the segments of a symbol path, each of which opens the list of its sibling symbols, a lookless control.</summary>
 /// <remarks>
 /// <para>
-/// The bar draws what <see cref="ShowPath"/> hands it and raises <see cref="SymbolPicked"/> for a symbol the user picks
-/// from a list; a <c>BreadcrumbsController</c> connects it to the caret of an editor. The segments copy the bar's foreground, font and font size
-/// and the <see cref="Separator"/>, and the bar builds them again when one of those changes.
+/// The bar draws what <see cref="ShowPath"/> hands it and raises <see cref="SymbolPicked"/> for a symbol the user picks from a list;
+/// a <c>BreadcrumbsController</c> connects it to the caret of an editor. The segments take the foreground, the font and the font size of the bar,
+/// and the bar builds them again when the <see cref="Separator"/> changes.
+/// </para>
+/// <para>
+/// The look is a key of <see cref="LanguageFeaturesResourceKeys"/> or a standard property of the control. The default template
+/// names the part <c>PART_SegmentsHost</c>, a content presenter that shows the panel of the segments, and a template that lacks it shows no segments.
+/// The bar creates its segments itself, so a test or a host reads and configures them without a template.
 /// </para>
 /// <para>
 /// The bar must be created and used on the thread that owns it. Its segments do not take keyboard focus, but the list of a segment is a context menu,
@@ -38,19 +40,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// as the factory of the controller does.
 /// </para>
 /// </remarks>
-public sealed class BreadcrumbBar : UserControl
+public sealed partial class BreadcrumbBar
 {
+	internal const string SegmentsHostPartName = "PART_SegmentsHost";
+
 	private readonly StackPanel _segments = new() { Orientation = Orientation.Horizontal };
 
+	private ContentPresenter? _segmentsHost;
 	private IReadOnlyList<DocumentSymbolPathSegment> _path = [];
 	private string _separator = "›";
-
-	/// <summary>Creates an empty bar.</summary>
-	public BreadcrumbBar()
-	{
-		Content = _segments;
-		Padding = new Thickness(left: 8.0, top: 2.0, right: 8.0, bottom: 2.0);
-	}
 
 	/// <summary>Raised on the bar's thread after the user picked a symbol from the list of a segment.</summary>
 	public event EventHandler<SymbolPickedEventArgs>? SymbolPicked;
@@ -79,6 +77,12 @@ public sealed class BreadcrumbBar : UserControl
 	/// <summary>The segments on show, from the outermost to the innermost.</summary>
 	public IReadOnlyList<DocumentSymbolPathSegment> Path => _path;
 
+	/// <summary>The number of times the template was applied, which stays at one while the control shows its content again and again.</summary>
+	internal int TemplateApplyCount { get; private set; }
+
+	/// <summary>The panel that holds the segments and the separators, which the template shows in its host part.</summary>
+	internal Panel Segments => _segments;
+
 	/// <summary>Replaces the segments on show.</summary>
 	/// <param name="path">The segments from the outermost to the innermost; an empty list shows an empty bar.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
@@ -91,25 +95,20 @@ public sealed class BreadcrumbBar : UserControl
 		BuildSegments();
 	}
 
-#if AVALONIAEDIT
-	/// <inheritdoc/>
-	protected override void OnPropertyChanged(PropertyChangedArgs change)
-	{
-		base.OnPropertyChanged(change);
+	private void CountTemplate() => TemplateApplyCount++;
 
-		if (change.Property == ForegroundProperty || change.Property == FontFamilyProperty || change.Property == FontSizeProperty)
-			BuildSegments();
-	}
-#else
-	/// <inheritdoc/>
-	protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+	// The part shows the panel of the segments, and a template that lacks the part shows none. The panel has one parent, so the host of an earlier
+	// template lets it go before the new host takes it.
+	private void AttachParts(ContentPresenter? segmentsHost)
 	{
-		base.OnPropertyChanged(e);
+		if (_segmentsHost is not null)
+			_segmentsHost.Content = null;
 
-		if (e.Property == ForegroundProperty || e.Property == FontFamilyProperty || e.Property == FontSizeProperty)
-			BuildSegments();
+		_segmentsHost = segmentsHost;
+
+		if (segmentsHost is not null)
+			segmentsHost.Content = _segments;
 	}
-#endif // AVALONIAEDIT
 
 	private void BuildSegments()
 	{
@@ -126,12 +125,9 @@ public sealed class BreadcrumbBar : UserControl
 
 	private Button CreateSegment(DocumentSymbolPathSegment segment)
 	{
-		Button button = FlatButton.Create(segment.Symbol.Name, Brushes.Transparent);
+		var button = new Button { Content = segment.Symbol.Name, Focusable = false };
 
-		button.Foreground = Foreground;
-		button.FontFamily = FontFamily;
-		button.FontSize = FontSize;
-		button.Padding = new Thickness(left: 4.0, top: 1.0, right: 4.0, bottom: 1.0);
+		ApplySegmentStyle(button);
 
 		button.Click += (_, _) => OpenList(button, segment);
 
@@ -140,20 +136,35 @@ public sealed class BreadcrumbBar : UserControl
 
 	private TextBlock CreateSeparator()
 	{
-		return new()
-		{
-			Text = _separator,
-			Foreground = Foreground,
-			FontFamily = FontFamily,
-			FontSize = FontSize,
-			Opacity = 0.6,
-			VerticalAlignment = VerticalAlignment.Center,
-		};
+		var separator = new TextBlock { Text = _separator, VerticalAlignment = VerticalAlignment.Center };
+
+		ApplySeparatorLook(separator);
+
+		return separator;
 	}
 
 	private void OpenList(Button anchor, DocumentSymbolPathSegment segment)
 	{
+		ContextMenu menu = CreateMenu(segment);
+
+#if AVALONIAEDIT
+		menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
+		menu.Open(anchor);
+#else
+		menu.PlacementTarget = anchor;
+		menu.Placement = PlacementMode.Bottom;
+		menu.IsOpen = true;
+#endif
+	}
+
+	/// <summary>Creates the list of the siblings of a segment, with an item for each sibling that raises <see cref="SymbolPicked"/>.</summary>
+	/// <param name="segment">The segment whose siblings the list shows.</param>
+	/// <returns>The list, which is not open yet.</returns>
+	internal ContextMenu CreateMenu(DocumentSymbolPathSegment segment)
+	{
 		var menu = new ContextMenu { MaxHeight = 400.0 };
+
+		ApplyMenuStyle(menu);
 
 		foreach (DocumentSymbol sibling in segment.Siblings)
 		{
@@ -167,13 +178,6 @@ public sealed class BreadcrumbBar : UserControl
 			menu.Items.Add(item);
 		}
 
-#if AVALONIAEDIT
-		menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
-		menu.Open(anchor);
-#else
-		menu.PlacementTarget = anchor;
-		menu.Placement = PlacementMode.Bottom;
-		menu.IsOpen = true;
-#endif
+		return menu;
 	}
 }

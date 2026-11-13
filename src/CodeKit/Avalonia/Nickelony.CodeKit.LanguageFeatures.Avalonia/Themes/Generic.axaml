@@ -9,6 +9,8 @@
 				<ResourceInclude Source="/Themes/FeaturePopupChrome.axaml" />
 				<ResourceInclude Source="/Themes/CompletionPresenter.axaml" />
 				<ResourceInclude Source="/Themes/CodeActionPresenter.axaml" />
+				<ResourceInclude Source="/Themes/BreadcrumbBar.axaml" />
+				<ResourceInclude Source="/Themes/StickyScrollStrip.axaml" />
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Styles.Resources>
@@ -18,6 +20,39 @@
 		<Setter Property="Foreground" Value="{DynamicResource CompletionPresenterWindowForeground}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource CompletionPresenterWindowBorderBrush}" />
 		<Setter Property="BorderThickness" Value="{DynamicResource CompletionPresenterWindowBorderThickness}" />
+	</Style>
+
+	<Style Selector="Button.nickelony-breadcrumb-segment">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Padding" Value="{DynamicResource BreadcrumbBarSegmentPadding}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<ContentPresenter
+					Name="PART_ContentPresenter"
+					Background="{TemplateBinding Background}"
+					Content="{TemplateBinding Content}"
+					ContentTemplate="{TemplateBinding ContentTemplate}"
+					HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+					Padding="{TemplateBinding Padding}"
+					VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+				/>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource BreadcrumbBarSegmentBackgroundHover}" />
+		</Style>
+
+		<Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource BreadcrumbBarSegmentBackgroundPressed}" />
+		</Style>
+	</Style>
+
+	<Style Selector="ContextMenu.nickelony-breadcrumb-menu">
+		<Setter Property="Background" Value="{DynamicResource BreadcrumbBarMenuBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource BreadcrumbBarMenuForeground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BreadcrumbBarMenuBorderBrush}" />
 	</Style>
 
 	<Style Selector="ContextMenu.nickelony-code-action-menu">

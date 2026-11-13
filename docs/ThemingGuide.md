@@ -13,7 +13,7 @@ high contrast, and how it overrides a few keys. [The design note](LooklessContro
 | `Nickelony.Toolkit.TreeList.Wpf`, `Nickelony.Toolkit.TreeList.Avalonia` | `TreeListView`, `TreeListRowElement` | `TreeListResourceKeys` |
 | `Nickelony.Toolkit.DragDrop.Wpf`, `Nickelony.Toolkit.DragDrop.Avalonia` | `DropLine`, `DropHighlight`, `DropHint`, `DragPreview` | `DragDropResourceKeys` |
 | `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `FindBar`, the find matches and the editor surface | `EditorResourceKeys` |
-| `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, the completion window, the WPF completion tooltip and the code-action menu | `LanguageFeaturesResourceKeys` |
+| `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, `BreadcrumbBar`, `StickyScrollStrip`, the completion window, the WPF completion tooltip, the code-action menu and the list of the breadcrumb siblings | `LanguageFeaturesResourceKeys` |
 | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | The colors of rendered Markdown, which no control owns | `MarkdownResourceKeys` |
 
 Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys` class. Its
@@ -99,6 +99,14 @@ colors, border and padding. The side and the offset of the tooltip are the optio
 with the keys that start with `CodeActionPresenterMenu`, the keyed style `CodeActionPresenterMenuStyle` in WPF and the style
 class `CodeActionPresenterMenuStyleClass` in Avalonia. The items of the menu keep the styling of the platform, so the highlight
 of an item follows the platform menu highlight.
+
+`BreadcrumbBar` and `StickyScrollStrip` are lookless controls that create their segments and rows themselves and show them in a
+host part of their template, so a test or a host reads the segments without a template. A segment of the bar and the list of
+its siblings are platform controls that the bar creates, so the bar styles them like the code-action menu: WPF applies the keyed
+styles `BreadcrumbBarSegmentStyle` and `BreadcrumbBarMenuStyle`, and Avalonia adds the style classes
+`BreadcrumbBarSegmentStyleClass` and `BreadcrumbBarMenuStyleClass`. A segment follows the foreground of the bar. The Avalonia
+strip is a layer of the text view, which gives it no logical parent, so the factory of the controller sets the text view as its
+parent and the strip gets its template and follows a switch of the variant.
 
 Rendered Markdown is no control either. An emitter writes a resource reference to a key of `MarkdownResourceKeys` on each
 element it creates while the `MarkdownRenderTheme` sets no color, so the content follows the variant of the hover, the

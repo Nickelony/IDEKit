@@ -96,6 +96,16 @@ public sealed partial class LooklessParityGuardTests
 		),
 
 		(
+			"Nickelony.CodeKit.LanguageFeatures: BreadcrumbBarSegmentStyle",
+			"The WPF style of a segment of the breadcrumb bar, which the bar applies by key because a style of this assembly never reaches a platform type; Avalonia selects the style class that the bar adds to the segment."
+		),
+
+		(
+			"Nickelony.CodeKit.LanguageFeatures: BreadcrumbBarMenuStyle",
+			"The WPF style of the list of the sibling symbols of a segment, applied by key like the style of a segment; Avalonia selects the style class that the bar adds to the list."
+		),
+
+		(
 			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterWindowStyle",
 			"The WPF style of the frame of the completion window, which the popup applies by key because a style of this assembly never reaches an engine type; Avalonia selects the style class that the completion presenter adds to the completion list."
 		)

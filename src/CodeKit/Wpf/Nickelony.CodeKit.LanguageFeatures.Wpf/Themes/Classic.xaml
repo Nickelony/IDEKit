@@ -24,4 +24,17 @@
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionPresenterMenuBackground}" Color="{x:Static SystemColors.MenuColor}" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionPresenterMenuForeground}" Color="{x:Static SystemColors.MenuTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionPresenterMenuBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+
+	<!-- BreadcrumbBar -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarBackground}" Color="{x:Static SystemColors.WindowColor}" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentBackgroundHover}" Color="{x:Static SystemColors.ControlLightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentBackgroundPressed}" Color="{x:Static SystemColors.ControlDarkColor}" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarMenuBackground}" Color="{x:Static SystemColors.MenuColor}" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarMenuForeground}" Color="{x:Static SystemColors.MenuTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarMenuBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+
+	<!-- StickyScrollStrip -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.StickyScrollStripBackground}" Color="{x:Static SystemColors.WindowColor}" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.StickyScrollStripForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
 </ResourceDictionary>

@@ -126,7 +126,7 @@ public sealed class BreadcrumbsControllerFactoryTests
 	}
 
 	[TestMethod]
-	public void Bar_AChangeOfTheSeparatorTheFontOrTheForeground_BuildsTheSegmentsOnShowAgain()
+	public void Bar_AChangeOfTheSeparator_BuildsTheSegmentsOnShowAgain()
 	{
 		DocumentSymbol inner = new("inner", DocumentSymbolKind.Function, TextRange.FromBounds(15, 22));
 		DocumentSymbol function = Function(inner);
@@ -136,26 +136,17 @@ public sealed class BreadcrumbsControllerFactoryTests
 		bar.ShowPath([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(inner, [inner])]);
 
 		bar.Separator = "/";
+
 		Assert.AreEqual("/", SeparatorsOf(bar).Single().Text);
-
-		bar.FontSize = 31.0;
-		Assert.AreEqual(31.0, SeparatorsOf(bar).Single().FontSize);
-
-		Brush foreground = Brushes.Crimson;
-
-		bar.Foreground = foreground;
-
-		Assert.AreSame(foreground, SeparatorsOf(bar).Single().Foreground);
 		Assert.AreEqual(2, SegmentsOf(bar).Count);
-		Assert.IsTrue(SegmentsOf(bar).All(segment => ReferenceEquals(foreground, segment.Foreground)));
 	}
 
 	[TestMethod]
 	public void Bar_NullSeparator_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new BreadcrumbBar().Separator = null!);
 
-	private static IReadOnlyList<TextBlock> SeparatorsOf(BreadcrumbBar bar) => [.. ((Panel)bar.Content!).Children.OfType<TextBlock>()];
+	private static IReadOnlyList<TextBlock> SeparatorsOf(BreadcrumbBar bar) => [.. bar.Segments.Children.OfType<TextBlock>()];
 
-	private static IReadOnlyList<Button> SegmentsOf(BreadcrumbBar bar) => [.. ((Panel)bar.Content!).Children.OfType<Button>()];
+	private static IReadOnlyList<Button> SegmentsOf(BreadcrumbBar bar) => [.. bar.Segments.Children.OfType<Button>()];
 
 	[TestMethod]
 	public void Dispose_DisconnectsTheCaretFromTheBar()

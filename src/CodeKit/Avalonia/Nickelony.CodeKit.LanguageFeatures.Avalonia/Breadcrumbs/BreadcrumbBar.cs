@@ -1,0 +1,41 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Nickelony.Toolkit.Theming.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
+
+public sealed partial class BreadcrumbBar : TemplatedControl
+{
+	static BreadcrumbBar() => FocusableProperty.OverrideDefaultValue<BreadcrumbBar>(false);
+
+	/// <inheritdoc/>
+	protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+	{
+		base.OnApplyTemplate(e);
+
+		CountTemplate();
+		AttachParts(e.NameScope.Find<ContentPresenter>(SegmentsHostPartName));
+	}
+
+	/// <inheritdoc/>
+	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnAttachedToVisualTree(e);
+		MissingTemplateReporter.ReportIfMissing(this, LanguageFeaturesResourceKeys.ThemeUri);
+	}
+
+	// A style that selects the type would restyle every button and menu of the host, so the segments and the list of their siblings take a style
+	// class that the theme selects. The theme of a button sets its foreground, so the segment follows the foreground of the bar by a binding.
+	private void ApplySegmentStyle(Button button)
+	{
+		button.Classes.Add(LanguageFeaturesResourceKeys.BreadcrumbBarSegmentStyleClass);
+		button.Bind(ForegroundProperty, this.GetObservable(ForegroundProperty));
+	}
+
+	private static void ApplyMenuStyle(ContextMenu menu) => menu.Classes.Add(LanguageFeaturesResourceKeys.BreadcrumbBarMenuStyleClass);
+
+	private static void ApplySeparatorLook(TextBlock separator) =>
+		separator.Bind(Visual.OpacityProperty, separator.GetResourceObservable(LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorOpacity));
+}

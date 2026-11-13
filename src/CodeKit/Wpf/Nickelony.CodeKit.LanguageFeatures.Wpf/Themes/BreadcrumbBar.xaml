@@ -1,0 +1,63 @@
+<!--
+	The default style and template of BreadcrumbBar, the keyed styles of its segments and of the list of their siblings, and the keys that are the same in
+	every variant. The bar shows its panel of segments in a host part. A style of this assembly never reaches a platform type by itself, so the bar sets the
+	style of a segment and of the list by key when it creates them.
+-->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:keys="clr-namespace:Nickelony.CodeKit.LanguageFeatures.Wpf"
+	xmlns:local="clr-namespace:Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs"
+	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+>
+	<Thickness x:Key="{x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarPadding}">8,2,8,2</Thickness>
+	<Thickness x:Key="{x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentPadding}">4,1,4,1</Thickness>
+	<sys:Double x:Key="{x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorOpacity}">0.6</sys:Double>
+
+	<Style TargetType="{x:Type local:BreadcrumbBar}">
+		<Setter Property="Background" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarBackground}}" />
+		<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarForeground}}" />
+		<Setter Property="Padding" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarPadding}}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type local:BreadcrumbBar}">
+					<Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+						<ContentPresenter x:Name="PART_SegmentsHost" />
+					</Border>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="{x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentStyle}" TargetType="{x:Type Button}">
+		<Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type local:BreadcrumbBar}}}" />
+		<Setter Property="FontFamily" Value="{Binding FontFamily, RelativeSource={RelativeSource AncestorType={x:Type local:BreadcrumbBar}}}" />
+		<Setter Property="FontSize" Value="{Binding FontSize, RelativeSource={RelativeSource AncestorType={x:Type local:BreadcrumbBar}}}" />
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Padding" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentPadding}}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type Button}">
+					<Border x:Name="Root" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+						<ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentBackgroundHover}}" />
+						</Trigger>
+						<Trigger Property="IsPressed" Value="True">
+							<Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentBackgroundPressed}}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="{x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarMenuStyle}" TargetType="{x:Type ContextMenu}">
+		<Setter Property="Background" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarMenuBackground}}" />
+		<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarMenuForeground}}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarMenuBorderBrush}}" />
+	</Style>
+</ResourceDictionary>

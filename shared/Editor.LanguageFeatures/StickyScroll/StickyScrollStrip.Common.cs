@@ -1,15 +1,13 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 #if AVALONIAEDIT
-using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using Brush = System.Windows.Media.Brush;
 #endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
@@ -22,56 +20,39 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 
 #endif
 
-/// <summary>The rows of the pinned header lines, which a text view shows over its first lines.</summary>
+/// <summary>The rows of the pinned header lines, which a text view shows over its first lines, a lookless control.</summary>
 /// <remarks>
 /// <para>
 /// A row is as high as a text line and shows the text of its header line in the font of the editor, so the rows
 /// cover the first lines of the view exactly, also when a line is not a whole number of pixels high. The strip is opaque, because the text
-/// it covers must not show through: <c>Background</c> is the editor background by default. A value that a host assigns to <c>Background</c>
-/// or <c>Foreground</c> stays, and the strip rebuilds its rows when any of the values it draws with changes, such as the row height
-/// after a zoom or a color after a theme change. An editor with no background gives the rows the system window color on WPF and white on Avalonia,
-/// which has no system window brush.
+/// it covers must not show through: its <c>Background</c> and <c>Foreground</c> are the keys of <see cref="LanguageFeaturesResourceKeys"/>
+/// that start with <c>StickyScrollStrip</c>, so a switch of the theme variant restyles the rows on show with no rebuild, and a value that a host
+/// assigns to either property stays. A host whose editor draws with colors of its own sets the same colors on the strip.
+/// </para>
+/// <para>
+/// The default template names the part <c>PART_RowsHost</c>, a content presenter that shows the panel of the rows over the background, and a template
+/// that lacks it shows no rows. The strip creates its rows itself, so a test or a host reads them without a template. The rows are plain elements
+/// and need no template of their own, because they are built again when the view scrolls.
 /// </para>
 /// <para>
 /// The strip must be created and used on the thread that owns the text view. Its rows do not take keyboard focus.
 /// </para>
 /// </remarks>
-public sealed class StickyScrollStrip : Border
+public sealed partial class StickyScrollStrip
 {
-#if AVALONIAEDIT
-	private static readonly Brush s_defaultBackground = Brushes.White;
-#else
-	private static readonly Brush s_defaultBackground = SystemColors.WindowBrush;
-#endif
+	internal const string RowsHostPartName = "PART_RowsHost";
 
 	private readonly StackPanel _rows = new();
+
+	private ContentPresenter? _rowsHost;
 
 	private IReadOnlyList<StickyScrollHeader> _headers = [];
 
 	private double _rowHeight = 18.0;
 	private int _tabSize = 4;
 
-	private Brush? _editorBackground;
-	private Brush? _foreground;
-	private Brush? _editorForeground;
-
 	private FontFamily? _editorFontFamily;
 	private double _editorFontSize = 12.0;
-
-	/// <summary>Creates a strip that shows nothing.</summary>
-	public StickyScrollStrip()
-	{
-		Child = _rows;
-		VerticalAlignment = VerticalAlignment.Top;
-
-#if AVALONIAEDIT
-		// A text line is rarely a whole number of pixels high, and a layout pass that rounds each row up to the next pixel would make the strip cover
-		// more than the lines its rows stand for, so the line below the last row, which a click on a header scrolls into place, would be cut.
-		UseLayoutRounding = false;
-#endif // AVALONIAEDIT
-
-		SetShown(false);
-	}
 
 	/// <summary>Raised on the strip's thread after the user clicked a row.</summary>
 	public event EventHandler<HeaderClickedEventArgs>? HeaderClicked;
@@ -96,30 +77,14 @@ public sealed class StickyScrollStrip : Border
 		set => Assign(ref _tabSize, value);
 	}
 
-	/// <summary>The background that the rows take when <c>Background</c> is not set; the factory assigns the editor's.</summary>
-	internal Brush? EditorBackground
-	{
-		get => _editorBackground;
-		set => Assign(ref _editorBackground, value);
-	}
+	/// <summary>The headers on show, from the outermost to the innermost.</summary>
+	public IReadOnlyList<StickyScrollHeader> Headers => _headers;
 
-	/// <summary>
-	/// The text color of the rows, or <see langword="null"/> for the color of the editor, which reads like the lines the rows cover.
-	/// </summary>
-	/// <remarks>
-	/// A change rebuilds the rows on show.
-	/// </remarks>
-	public Brush? Foreground
-	{
-		get => _foreground;
-		set => Assign(ref _foreground, value);
-	}
+	/// <summary>The number of times the template was applied, which stays at one while the control shows its content again and again.</summary>
+	internal int TemplateApplyCount { get; private set; }
 
-	internal Brush? EditorForeground
-	{
-		get => _editorForeground;
-		set => Assign(ref _editorForeground, value);
-	}
+	/// <summary>The panel that holds the rows, which the template shows in its host part.</summary>
+	internal Panel Rows => _rows;
 
 	internal FontFamily? EditorFontFamily
 	{
@@ -133,9 +98,6 @@ public sealed class StickyScrollStrip : Border
 		set => Assign(ref _editorFontSize, value);
 	}
 
-	/// <summary>The headers on show, from the outermost to the innermost.</summary>
-	public IReadOnlyList<StickyScrollHeader> Headers => _headers;
-
 	/// <summary>Replaces the rows on show.</summary>
 	/// <param name="headers">The headers from the outermost to the innermost; an empty list hides the strip.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="headers"/> is <see langword="null"/>.</exception>
@@ -148,25 +110,20 @@ public sealed class StickyScrollStrip : Border
 		BuildRows();
 	}
 
-#if AVALONIAEDIT
-	/// <inheritdoc/>
-	protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-	{
-		base.OnPropertyChanged(change);
+	private void CountTemplate() => TemplateApplyCount++;
 
-		if (change.Property == BackgroundProperty)
-			BuildRows();
-	}
-#else
-	/// <inheritdoc/>
-	protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+	// The part shows the panel of the rows, and a template that lacks the part shows none. The panel has one parent, so the host of an earlier
+	// template lets it go before the new host takes it.
+	private void AttachParts(ContentPresenter? rowsHost)
 	{
-		base.OnPropertyChanged(e);
+		if (_rowsHost is not null)
+			_rowsHost.Content = null;
 
-		if (e.Property == BackgroundProperty)
-			BuildRows();
+		_rowsHost = rowsHost;
+
+		if (rowsHost is not null)
+			rowsHost.Content = _rows;
 	}
-#endif // AVALONIAEDIT
 
 	// A row copies the values it draws with, so a change of one of them rebuilds the rows that are on show.
 	private void Assign<T>(ref T field, T value)
@@ -198,18 +155,17 @@ public sealed class StickyScrollStrip : Border
 #endif
 	}
 
-	// A row is a border around a text block, which needs no control template: a templated control inside the text view has no logical parent,
-	// so the toolkit would not style it.
+	// A row is a border around a text block, which needs no control template: the strip draws the opaque background behind its rows, and the text takes
+	// the foreground of the strip. The border is transparent rather than empty, so a click lands on the row.
 	private Border CreateRow(StickyScrollHeader header)
 	{
 		var row = new Border
 		{
-			Background = Background ?? EditorBackground ?? s_defaultBackground,
+			Background = Brushes.Transparent,
 			Height = RowHeight,
 
 			Child = new TextBlock
 			{
-				Foreground = Foreground ?? EditorForeground,
 				FontSize = EditorFontSize,
 				Text = header.Text.Replace("\t", new string(' ', Math.Max(1, TabSize)), StringComparison.Ordinal),
 				TextTrimming = TextTrimming.CharacterEllipsis,

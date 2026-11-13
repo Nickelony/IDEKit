@@ -8,7 +8,10 @@ using Nickelony.Toolkit.LocalPaths;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Rendering;
@@ -18,9 +21,11 @@ using Brush = Avalonia.Media.IBrush;
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf;
 using ICSharpCode.AvalonEdit.Rendering;
@@ -31,7 +36,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIAEDIT
 
 /// <summary>
-/// Verifies that the factory keeps the caret line out of the pinned rows and follows the font and the brushes of the editor. The editor is shown
+/// Verifies that the factory keeps the caret line out of the pinned rows and follows the font of the editor, and that the colors of the strip follow the theme variant. The editor is shown
 /// in a window, because the text view takes a scroll offset and a line height only after a layout pass.
 /// </summary>
 [STATestClass]
@@ -58,7 +63,14 @@ public sealed class StickyScrollHostedTests
 
 	private static void MoveCaretToLine(TextEditor editor, int lineIndex) => editor.TextArea.Caret.Line = lineIndex + 1;
 
-	private static IReadOnlyList<Border> RowsOf(StickyScrollStrip strip) => [.. ((Panel)strip.Child!).Children.OfType<Border>()];
+	private static Color ColorOf(Brush? brush) =>
+#if AVALONIAEDIT
+		((ISolidColorBrush)brush!).Color;
+#else
+		((SolidColorBrush)brush!).Color;
+#endif
+
+	private static IReadOnlyList<Border> RowsOf(StickyScrollStrip strip) => [.. strip.Rows.Children.OfType<Border>()];
 
 	private sealed class Scenario : IDisposable
 	{
@@ -85,6 +97,8 @@ public sealed class StickyScrollHostedTests
 		}
 
 		internal TextEditor Editor { get; }
+
+		internal HostWindow HostWindow => _hostWindow;
 
 		internal StickyScrollStrip Strip { get; }
 
@@ -202,38 +216,71 @@ public sealed class StickyScrollHostedTests
 	}
 
 	[TestMethod]
-	public void AThemeChange_RecolorsTheRows()
+	public void ASwitchToDark_RecolorsTheStripAndItsRowsWithoutBuildingTheRowsAgain()
 	{
 		using var scenario = new Scenario();
 
 		scenario.ScrollToLine(20);
-
-		Brush background = Brushes.Navy;
-		Brush foreground = Brushes.Gold;
-
-		scenario.Editor.Background = background;
-		scenario.Editor.Foreground = foreground;
-
-		DispatcherTestHelpers.PumpUntilIdle();
+		scenario.Strip.UpdateLayout();
 
 		Border row = RowsOf(scenario.Strip).Single();
 
-		Assert.AreSame(background, row.Background);
-		Assert.AreSame(foreground, ((TextBlock)row.Child!).Foreground);
+		Assert.AreEqual(1, scenario.Strip.TemplateApplyCount);
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(scenario.Strip.Background));
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(((TextBlock)row.Child!).Foreground));
+
+#if AVALONIAEDIT
+		scenario.HostWindow.RequestedThemeVariant = ThemeVariant.Dark;
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+#else
+		scenario.HostWindow.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = LanguageFeaturesResourceKeys.DarkThemeUri });
+		TestHost.PumpDispatcher(scenario.HostWindow.Dispatcher, DispatcherPriority.Background);
+#endif
+
+		Assert.AreSame(row, RowsOf(scenario.Strip).Single());
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(scenario.Strip.Background));
+		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(scenario.Strip.Foreground));
+		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(((TextBlock)row.Child!).Foreground));
+	}
+
+#if AVALONIAEDIT
+	[TestMethod]
+	public void Create_GivesTheStripItsTemplateThroughTheLogicalParentOfTheTextView()
+	{
+		using var scenario = new Scenario();
+
+		scenario.ScrollToLine(20);
+		scenario.Strip.UpdateLayout();
+
+		Assert.IsNotNull(scenario.Strip.Template, "A layer of a text view outside the logical tree would draw no look.");
+		Assert.AreSame(scenario.TextView, scenario.Strip.GetLogicalParent());
 	}
 
 	[TestMethod]
-	public void Dispose_StopsRestylingTheRows()
+	public void Dispose_ReleasesTheLogicalParentOfTheStrip()
+	{
+		using var scenario = new Scenario();
+
+		scenario.Controller!.Dispose();
+
+		Assert.IsNull(scenario.Strip.GetLogicalParent());
+	}
+#endif // AVALONIAEDIT
+
+	[TestMethod]
+	public void Dispose_StopsFollowingTheFontOfTheEditor()
 	{
 		using var scenario = new Scenario();
 
 		scenario.ScrollToLine(20);
 		scenario.Controller!.Dispose();
 
-		scenario.Editor.Background = Brushes.Navy;
+		double size = ((TextBlock)RowsOf(scenario.Strip).Single().Child!).FontSize;
+
+		scenario.Editor.FontSize *= 2.0;
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.AreNotSame(Brushes.Navy, RowsOf(scenario.Strip).Single().Background);
+		Assert.AreEqual(size, ((TextBlock)RowsOf(scenario.Strip).Single().Child!).FontSize);
 	}
 
 	[TestMethod]

@@ -122,23 +122,9 @@ public sealed class StickyScrollControllerFactoryTests
 
 		strip.TabSize = 2;
 		Assert.AreEqual("  inner", ((TextBlock)RowsOf(strip)[1].Child!).Text);
-
-		Brush foreground = Brushes.Crimson;
-		Brush background = Brushes.Navy;
-
-		strip.EditorForeground = foreground;
-		strip.EditorBackground = background;
-
-		Assert.IsTrue(RowsOf(strip).All(row => ReferenceEquals(background, row.Background) && ReferenceEquals(foreground, ((TextBlock)row.Child!).Foreground)));
-
-		// A value that the host assigned wins over the editor's.
-		strip.Foreground = Brushes.Gold;
-		strip.Background = Brushes.Teal;
-
-		Assert.IsTrue(RowsOf(strip).All(row => ReferenceEquals(Brushes.Teal, row.Background) && ReferenceEquals(Brushes.Gold, ((TextBlock)row.Child!).Foreground)));
 	}
 
-	private static IReadOnlyList<Border> RowsOf(StickyScrollStrip strip) => [.. ((Panel)strip.Child!).Children.OfType<Border>()];
+	private static IReadOnlyList<Border> RowsOf(StickyScrollStrip strip) => [.. strip.Rows.Children.OfType<Border>()];
 
 	[TestMethod]
 	public void HeaderClickedEventArgs_CarryTheHeader_AndRejectNull()

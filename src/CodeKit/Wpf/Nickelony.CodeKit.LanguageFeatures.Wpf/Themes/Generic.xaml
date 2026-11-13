@@ -8,5 +8,7 @@
 		<ResourceDictionary Source="/Nickelony.CodeKit.LanguageFeatures.Wpf;component/Themes/FeaturePopupChrome.xaml" />
 		<ResourceDictionary Source="/Nickelony.CodeKit.LanguageFeatures.Wpf;component/Themes/CompletionPresenter.xaml" />
 		<ResourceDictionary Source="/Nickelony.CodeKit.LanguageFeatures.Wpf;component/Themes/CodeActionPresenter.xaml" />
+		<ResourceDictionary Source="/Nickelony.CodeKit.LanguageFeatures.Wpf;component/Themes/BreadcrumbBar.xaml" />
+		<ResourceDictionary Source="/Nickelony.CodeKit.LanguageFeatures.Wpf;component/Themes/StickyScrollStrip.xaml" />
 	</ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

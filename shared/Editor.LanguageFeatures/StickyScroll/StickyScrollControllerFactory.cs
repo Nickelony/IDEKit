@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIAEDIT
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -54,8 +55,9 @@ public static class StickyScrollControllerFactory
 	/// <remarks>
 	/// <para>
 	/// A click on a header scrolls the view so that the header sits right below the headers of the scopes around it. The factory gives the strip
-	/// the line height of the text view and, unless the strip has a background of its own, the background of the editor that owns the text area,
-	/// and it gives the strip the new values when the line height, the font or the brushes of the editor change.
+	/// the line height of the text view and the font of the editor that owns the text area, and it gives the strip the new values when the line
+	/// height or the font of the editor change. The colors of the strip are the keys of its theme, so a host whose editor draws with colors
+	/// of its own sets the same colors on the strip.
 	/// </para>
 	/// <para>
 	/// A caret that moves onto a line under the headers scrolls the view up until the caret line is the first line below them, so the text the user
@@ -86,14 +88,12 @@ public static class StickyScrollControllerFactory
 		// Each step scrolls up past the rows the offset showed, and the rows at the new offset can be more, so the steps are bounded by the most rows.
 		int maxRevealSteps = (options ?? StickyScrollControllerOptions.Default).MaxLines + 1;
 
-		// The strip draws with copies of the line height of the text view and of the font and brushes of the editor, so each is read again when it
-		// can have changed: after a scroll or a new set of visual lines, which a zoom causes, and when the editor changes its font or brushes.
+		// The strip draws with copies of the line height of the text view and of the font of the editor, so each is read again when it can have
+		// changed: after a scroll or a new set of visual lines, which a zoom causes, and when the editor changes its font.
 		void SyncStyle()
 		{
 			editor ??= textArea.GetService(typeof(TextEditor)) as TextEditor;
 
-			strip.EditorBackground = editor?.Background;
-			strip.EditorForeground = editor?.Foreground;
 			strip.EditorFontFamily = editor?.FontFamily;
 			strip.EditorFontSize = editor?.FontSize ?? 12.0;
 			strip.RowHeight = textView.DefaultLineHeight;
@@ -188,23 +188,14 @@ public static class StickyScrollControllerFactory
 #if AVALONIAEDIT
 		void HandleEditorPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
 		{
-			if (
-				e.Property == TemplatedControl.BackgroundProperty
-				|| e.Property == TemplatedControl.ForegroundProperty
-				|| e.Property == TemplatedControl.FontFamilyProperty
-				|| e.Property == TemplatedControl.FontSizeProperty
-			)
-			{
+			if (e.Property == TemplatedControl.FontFamilyProperty || e.Property == TemplatedControl.FontSizeProperty)
 				HandleEditorStyleChanged();
-			}
 		}
 #else
 		void HandleEditorPropertyChanged(object? sender, EventArgs e) => HandleEditorStyleChanged();
 
 		DependencyPropertyDescriptor[] editorStyleProperties =
 		[
-			DependencyPropertyDescriptor.FromProperty(Control.BackgroundProperty, typeof(TextEditor)),
-			DependencyPropertyDescriptor.FromProperty(Control.ForegroundProperty, typeof(TextEditor)),
 			DependencyPropertyDescriptor.FromProperty(Control.FontFamilyProperty, typeof(TextEditor)),
 			DependencyPropertyDescriptor.FromProperty(Control.FontSizeProperty, typeof(TextEditor)),
 		];
@@ -230,9 +221,17 @@ public static class StickyScrollControllerFactory
 			}
 
 			textView.Layers.Remove(strip);
+#if AVALONIAEDIT
+			((ISetLogicalParent)strip).SetParent(null);
+#endif
 		}
 
 		textView.InsertLayer(strip, KnownLayer.Caret, LayerInsertionPosition.Above);
+
+#if AVALONIAEDIT
+		// A layer of the text view has no logical parent, so it would get no template and take no theme variant until the text view is its parent.
+		((ISetLogicalParent)strip).SetParent(textView);
+#endif
 
 		textView.ScrollOffsetChanged += HandleScrolled;
 

@@ -165,8 +165,6 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.HeaderClickedEventArgs.
 Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.HeaderClickedEventArgs.HeaderClickedEventArgs(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader! header) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.StickyScrollControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.StickyScrollStrip
-Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.StickyScrollStrip.Foreground.get -> Avalonia.Media.IBrush?
-Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.StickyScrollStrip.Foreground.set -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.StickyScrollStrip.HeaderClicked -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.HeaderClickedEventArgs!>?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.StickyScrollStrip.Headers.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader!>!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.StickyScrollStrip.RowHeight.get -> double
@@ -299,3 +297,17 @@ static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CodeActionPresenterMenuBorderBrush.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CodeActionPresenterMenuForeground.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CodeActionPresenterMenuStyleClass.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarBackground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarForeground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarMenuBackground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarMenuBorderBrush.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarMenuForeground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarMenuStyleClass.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarPadding.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarSegmentBackgroundHover.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarSegmentBackgroundPressed.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarSegmentPadding.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarSegmentStyleClass.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorOpacity.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.StickyScrollStripBackground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.StickyScrollStripForeground.get -> string!

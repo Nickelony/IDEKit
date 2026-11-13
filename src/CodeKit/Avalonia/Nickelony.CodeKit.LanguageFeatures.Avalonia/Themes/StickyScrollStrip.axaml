@@ -1,0 +1,39 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of StickyScrollStrip, and the control theme of the strip: an opaque background behind a host part
+	that shows its panel of rows. The text of a row takes the foreground of the strip.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="StickyScrollStripBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="StickyScrollStripForeground" Color="#1E1E1E" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="StickyScrollStripBackground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="StickyScrollStripForeground" Color="#D4D4D4" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="StickyScrollStripBackground" Color="#000000" />
+			<SolidColorBrush x:Key="StickyScrollStripForeground" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<ControlTheme x:Key="{x:Type local:StickyScrollStrip}" TargetType="local:StickyScrollStrip">
+		<Setter Property="Background" Value="{DynamicResource StickyScrollStripBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource StickyScrollStripForeground}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}">
+					<ContentPresenter Name="PART_RowsHost" Foreground="{TemplateBinding Foreground}" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

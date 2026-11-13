@@ -1,0 +1,60 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of BreadcrumbBar, the keys that are the same in every variant, and the control theme of the bar: a
+	background around a host part that shows its panel of segments. The styles of a segment and of the list of their siblings select the style classes that
+	the bar adds, so they are in Generic.axaml.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="BreadcrumbBarBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="BreadcrumbBarForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="BreadcrumbBarSegmentBackgroundHover" Color="#28808080" />
+			<SolidColorBrush x:Key="BreadcrumbBarSegmentBackgroundPressed" Color="#40808080" />
+			<SolidColorBrush x:Key="BreadcrumbBarMenuBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="BreadcrumbBarMenuForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="BreadcrumbBarMenuBorderBrush" Color="#A0A0A0" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="BreadcrumbBarBackground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="BreadcrumbBarForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="BreadcrumbBarSegmentBackgroundHover" Color="#28808080" />
+			<SolidColorBrush x:Key="BreadcrumbBarSegmentBackgroundPressed" Color="#40808080" />
+			<SolidColorBrush x:Key="BreadcrumbBarMenuBackground" Color="#252526" />
+			<SolidColorBrush x:Key="BreadcrumbBarMenuForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="BreadcrumbBarMenuBorderBrush" Color="#555555" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="BreadcrumbBarBackground" Color="#000000" />
+			<SolidColorBrush x:Key="BreadcrumbBarForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="BreadcrumbBarSegmentBackgroundHover" Color="#66FFFFFF" />
+			<SolidColorBrush x:Key="BreadcrumbBarSegmentBackgroundPressed" Color="#99FFFFFF" />
+			<SolidColorBrush x:Key="BreadcrumbBarMenuBackground" Color="#000000" />
+			<SolidColorBrush x:Key="BreadcrumbBarMenuForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="BreadcrumbBarMenuBorderBrush" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<Thickness x:Key="BreadcrumbBarPadding">8,2,8,2</Thickness>
+	<Thickness x:Key="BreadcrumbBarSegmentPadding">4,1,4,1</Thickness>
+	<x:Double x:Key="BreadcrumbBarSeparatorOpacity">0.6</x:Double>
+
+	<ControlTheme x:Key="{x:Type local:BreadcrumbBar}" TargetType="local:BreadcrumbBar">
+		<Setter Property="Background" Value="{DynamicResource BreadcrumbBarBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource BreadcrumbBarForeground}" />
+		<Setter Property="Padding" Value="{DynamicResource BreadcrumbBarPadding}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+					<ContentPresenter Name="PART_SegmentsHost" FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>
