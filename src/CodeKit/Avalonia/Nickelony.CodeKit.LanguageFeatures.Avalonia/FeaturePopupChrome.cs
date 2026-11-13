@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Nickelony.Toolkit.Theming.Avalonia;
@@ -31,5 +32,18 @@ public sealed partial class FeaturePopupChrome : TemplatedControl
 	{
 		base.OnAttachedToVisualTree(e);
 		MissingTemplateReporter.ReportIfMissing(this, LanguageFeaturesResourceKeys.ThemeUri);
+	}
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new FeaturePopupChromeAutomationPeer(this);
+
+	// A popup is announced like a tooltip, whose name is the text it shows, unless the host names it.
+	private sealed class FeaturePopupChromeAutomationPeer(FeaturePopupChrome owner) : ControlAutomationPeer(owner)
+	{
+		protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ToolTip;
+
+		protected override string GetClassNameCore() => nameof(FeaturePopupChrome);
+
+		protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationText.Of(owner.Content);
 	}
 }

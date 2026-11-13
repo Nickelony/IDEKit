@@ -44,6 +44,9 @@ public sealed partial class BreadcrumbBar
 {
 	internal const string SegmentsHostPartName = "PART_SegmentsHost";
 
+	/// <summary>The name that assistive technology reads for a bar that the host did not name.</summary>
+	internal const string AutomationName = "Breadcrumbs";
+
 	private readonly StackPanel _segments = new() { Orientation = Orientation.Horizontal };
 
 	private ContentPresenter? _segmentsHost;

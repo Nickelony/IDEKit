@@ -1,4 +1,6 @@
 using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -90,27 +92,31 @@ public partial class FindBar : TemplatedControl
 	// The tooltips name the keys that the bar handles, so they belong to the behavior and not to the template.
 	private void DescribeParts(PartSet parts)
 	{
-		(Control? Part, string ToolTip)[] described =
+		(Control? Part, string Name, string ToolTip)[] described =
 		[
-			(_findBox, "Find"),
-			(_replaceBox, "Replace"),
-			(_matchCase, "Match case (Alt+C)"),
-			(_matchWholeWord, "Match whole word (Alt+W)"),
-			(_useRegex, "Use regular expression (Alt+R)"),
-			(_preserveCase, "Preserve case (Alt+P)"),
-			(_selectionScope, "Find in selection (Alt+L)"),
-			(_replaceToggle, "Show replace"),
-			(parts.Previous, "Previous match (Shift+Enter)"),
-			(parts.Next, "Next match (Enter)"),
-			(parts.Close, "Close (Esc)"),
-			(parts.Replace, "Replace (Enter)"),
-			(parts.ReplaceAll, "Replace all (Ctrl+Alt+Enter)"),
+			(_findBox, "Find", "Find"),
+			(_replaceBox, "Replace with", "Replace"),
+			(_matchCase, "Match case", "Match case (Alt+C)"),
+			(_matchWholeWord, "Match whole word", "Match whole word (Alt+W)"),
+			(_useRegex, "Use regular expression", "Use regular expression (Alt+R)"),
+			(_preserveCase, "Preserve case", "Preserve case (Alt+P)"),
+			(_selectionScope, "Find in selection", "Find in selection (Alt+L)"),
+			(_replaceToggle, "Show replace", "Show replace"),
+			(parts.Previous, "Previous match", "Previous match (Shift+Enter)"),
+			(parts.Next, "Next match", "Next match (Enter)"),
+			(parts.Close, "Close", "Close (Esc)"),
+			(parts.Replace, "Replace", "Replace (Enter)"),
+			(parts.ReplaceAll, "Replace all", "Replace all (Ctrl+Alt+Enter)"),
 		];
 
-		foreach ((Control? part, string toolTip) in described)
+		// A part shows a glyph or a short word, so the name that assistive technology reads is the label of the part, and the tooltip adds the key.
+		foreach ((Control? part, string name, string toolTip) in described)
 		{
-			if (part is not null)
-				ToolTip.SetTip(part, toolTip);
+			if (part is null)
+				continue;
+
+			AutomationProperties.SetName(part, name);
+			ToolTip.SetTip(part, toolTip);
 		}
 	}
 
@@ -167,5 +173,17 @@ public partial class FindBar : TemplatedControl
 			alt: e.KeyModifiers.HasFlag(KeyModifiers.Alt),
 			source
 		);
+	}
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new FindBarAutomationPeer(this);
+
+	private sealed class FindBarAutomationPeer(FindBar owner) : ControlAutomationPeer(owner)
+	{
+		protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+
+		protected override string GetClassNameCore() => nameof(FindBar);
+
+		protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationName;
 	}
 }

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -38,4 +39,16 @@ public sealed partial class BreadcrumbBar : TemplatedControl
 
 	private static void ApplySeparatorLook(TextBlock separator) =>
 		separator.Bind(Visual.OpacityProperty, separator.GetResourceObservable(LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorOpacity));
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new BreadcrumbBarAutomationPeer(this);
+
+	private sealed class BreadcrumbBarAutomationPeer(BreadcrumbBar owner) : ControlAutomationPeer(owner)
+	{
+		protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+
+		protected override string GetClassNameCore() => nameof(BreadcrumbBar);
+
+		protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationName;
+	}
 }

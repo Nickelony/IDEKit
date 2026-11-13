@@ -521,3 +521,4 @@ static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.ApplyStyle(Avaloni
 static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HasProblemProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar!, bool>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsReplaceVisibleProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar!, bool>!
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface
+override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnCreateAutomationPeer() -> Avalonia.Automation.Peers.AutomationPeer!

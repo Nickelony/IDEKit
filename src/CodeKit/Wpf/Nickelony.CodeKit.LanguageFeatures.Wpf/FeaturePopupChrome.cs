@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
@@ -28,5 +29,18 @@ public sealed partial class FeaturePopupChrome : ContentControl
 	{
 		base.OnApplyTemplate();
 		CountTemplate();
+	}
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new FeaturePopupChromeAutomationPeer(this);
+
+	// A popup is announced like a tooltip, whose name is the text it shows, unless the host names it.
+	private sealed class FeaturePopupChromeAutomationPeer(FeaturePopupChrome owner) : FrameworkElementAutomationPeer(owner)
+	{
+		protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ToolTip;
+
+		protected override string GetClassNameCore() => nameof(FeaturePopupChrome);
+
+		protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationText.Of(owner.Content);
 	}
 }

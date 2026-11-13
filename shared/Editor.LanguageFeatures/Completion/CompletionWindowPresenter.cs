@@ -42,6 +42,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// </remarks>
 public sealed class CompletionWindowPresenter
 {
+	/// <summary>The name that assistive technology reads for the list of the completion window.</summary>
+	internal const string ListAutomationName = "Completions";
+
 	private readonly TextArea _textArea;
 	private readonly Action<CompletionPopup> _showWindow;
 

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -38,5 +39,17 @@ public sealed partial class StickyScrollStrip : TemplatedControl
 	{
 		base.OnAttachedToVisualTree(e);
 		MissingTemplateReporter.ReportIfMissing(this, LanguageFeaturesResourceKeys.ThemeUri);
+	}
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new StickyScrollStripAutomationPeer(this);
+
+	private sealed class StickyScrollStripAutomationPeer(StickyScrollStrip owner) : ControlAutomationPeer(owner)
+	{
+		protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+
+		protected override string GetClassNameCore() => nameof(StickyScrollStrip);
+
+		protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationName;
 	}
 }

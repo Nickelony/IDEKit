@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
@@ -29,4 +30,16 @@ public sealed partial class BreadcrumbBar : Control
 
 	private static void ApplySeparatorLook(TextBlock separator) =>
 		separator.SetResourceReference(OpacityProperty, LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorOpacity);
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new BreadcrumbBarAutomationPeer(this);
+
+	private sealed class BreadcrumbBarAutomationPeer(BreadcrumbBar owner) : FrameworkElementAutomationPeer(owner)
+	{
+		protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+
+		protected override string GetClassNameCore() => nameof(BreadcrumbBar);
+
+		protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationName;
+	}
 }

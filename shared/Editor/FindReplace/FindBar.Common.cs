@@ -75,6 +75,9 @@ public partial class FindBar
 	internal const string ReplacePartName = "PART_Replace";
 	internal const string ReplaceAllPartName = "PART_ReplaceAll";
 
+	/// <summary>The name that assistive technology reads for a bar that the host did not name.</summary>
+	internal const string AutomationName = "Find and replace";
+
 	private readonly TextEditor _editor;
 	private readonly FindController _controller = new();
 	private readonly FindMatchRenderer _renderer;

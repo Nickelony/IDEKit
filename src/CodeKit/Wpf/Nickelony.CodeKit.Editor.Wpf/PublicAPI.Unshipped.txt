@@ -526,3 +526,4 @@ static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.CornerRadiusPro
 static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.HasProblemProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.IsReplaceVisibleProperty -> System.Windows.DependencyProperty!
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface
+override Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!

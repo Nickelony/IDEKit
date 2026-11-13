@@ -1519,6 +1519,23 @@ Every entry point shares these rules:
   callback, because its coordinates address the other document.
 - A token canceled before the target is applied applies nothing and cancels the call.
 
+## Accessibility
+
+Each popup and bar reports a role and a name through the automation API of its engine, which is a peer in WPF and a peer or
+automation properties in Avalonia, so a screen reader announces it and a drive tool finds it. A name that the host sets with
+`AutomationProperties.Name` wins over the default one.
+
+| Control | Role | Name |
+| --- | --- | --- |
+| `FeaturePopupChrome`, the frame of the hover and the signature help | Tooltip | The text of the content, which the peer reads from its text blocks, boxes, editors and documents |
+| The list of the completion window | List, with a list item for each completion item | `Completions`, and each item by its label; the selected item is exposed through the selection pattern |
+| The code-action menu | Menu, with a menu item for each action | `Code actions`, and each item by its title |
+| `BreadcrumbBar` | Group, with a button for each segment | `Breadcrumbs`, and each segment by its symbol name |
+| `StickyScrollStrip` | Group | `Sticky scroll`, and each row reads as the text of its header |
+
+The library announces nothing by itself: a live announcer or an audio cue for a change, such as a diagnostic or an opened
+popup, is a host's to build over these peers.
+
 ## Thread affinity
 
 The controllers are created and used on the thread that owns the state they touch: for the

@@ -44,6 +44,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// </remarks>
 internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 {
+	/// <summary>The name that assistive technology reads for the menu.</summary>
+	internal const string MenuAutomationName = "Code actions";
+
 	private readonly TextArea _textArea;
 	private readonly double _maxHeight;
 	private readonly Action<ContextMenu>? _configureMenu;
@@ -88,6 +91,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 
 		var menu = new ContextMenu { MaxHeight = _maxHeight };
 
+		AutomationProperties.SetName(menu, MenuAutomationName);
 		CodeActionMenuSeam.ApplyStyle(menu);
 		CodeActionMenuSeam.ApplyPlacement(menu, _textArea, anchor);
 

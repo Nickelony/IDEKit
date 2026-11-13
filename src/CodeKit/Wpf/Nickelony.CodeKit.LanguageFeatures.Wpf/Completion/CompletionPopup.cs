@@ -1,7 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Markup;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
@@ -67,6 +69,7 @@ public sealed class CompletionPopup
 
 		// The list builds its list box once the frame holds it.
 		CompletionList.ListBox.Focusable = false;
+		AutomationProperties.SetName(CompletionList.ListBox, CompletionWindowPresenter.ListAutomationName);
 
 		// The template of the list lays an item out in a horizontal stack, which gives the content its natural width. The row spans the list
 		// instead, so the description of an item sits at the right edge, and the item container lets the row take the width.
@@ -293,6 +296,9 @@ public sealed class CompletionPopup
 		var style = new Style(typeof(ListBoxItem), listBox.ItemContainerStyle);
 
 		style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
+
+		// An item is announced by its label, which is the text of the data of the item, not by the type of the data.
+		style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(ICompletionData.Text))));
 
 		return style;
 	}

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
@@ -93,6 +94,15 @@ internal static class CompletionSeam
 
 		completionList.Classes.Add(LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass);
 		completionList.MaxHeight = maxHeight;
+
+		// An item is announced by its label, which is the text of the data of the item, not by the type of the data.
+		AutomationProperties.SetName(completionList.ListBox, CompletionWindowPresenter.ListAutomationName);
+
+		completionList.ListBox.ContainerPrepared += static (sender, e) =>
+		{
+			if (sender is ListBox listBox && e.Index >= 0 && e.Index < listBox.ItemCount && listBox.Items[e.Index] is ICompletionData item)
+				AutomationProperties.SetName(e.Container, item.Text);
+		};
 
 		// The template of the list lays an item out in a horizontal stack, which gives the content its natural width. The row spans the list
 		// instead, so the description of an item sits at the right edge.

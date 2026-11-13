@@ -190,7 +190,8 @@ below the selection, and a `FindBar` over one shared body. The host places the b
 Ctrl+F, Ctrl+H, F3 and Shift+F3 itself unless `HandlesEditorKeys` is off for a host that routes strokes through a
 key binding service. The bar is a lookless control and the renderer reads its fills through the text view, so
 the keys of `EditorResourceKeys` color both and follow a switch of the theme variant, as the
-[theming guide](ThemingGuide.md) says.
+[theming guide](ThemingGuide.md) says. The bar is a group named `Find and replace`, and each field and button has a name
+for what it does, such as `Find`, `Replace with` and `Match case`, because the control shows a glyph or a short word.
 
 ## Overview ruler and minimap
 

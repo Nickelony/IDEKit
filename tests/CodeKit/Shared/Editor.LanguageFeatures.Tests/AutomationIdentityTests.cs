@@ -1,0 +1,206 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.Text;
+#if AVALONIAEDIT
+using Avalonia.Automation;
+using Avalonia.Controls;
+using AvaloniaEdit.CodeCompletion;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
+using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.AutomationTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
+
+#else
+using System.Windows.Automation;
+using System.Windows.Controls;
+using ICSharpCode.AvalonEdit.CodeCompletion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
+using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.AutomationTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHelpers;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>
+/// Covers what each editor popup and bar reports to assistive technology through the automation API of the engine: a name and a role that a screen
+/// reader announces, and the text or the items below them.
+/// </summary>
+[STATestClass]
+#if !AVALONIAEDIT
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif
+public sealed class AutomationIdentityTests
+{
+	[TestMethod]
+	public void FeaturePopupChrome_IsATooltipNamedByTheTextItShows()
+	{
+		var chrome = new FeaturePopupChrome { Content = new TextBlock { Text = "A hover about the symbol." } };
+
+		using (TestHost.ShowInHostWindow(chrome))
+		{
+			Assert.AreEqual("ToolTip", RoleOf(chrome));
+			Assert.AreEqual("A hover about the symbol.", NameOf(chrome));
+
+			CollectionAssert.Contains(NamesBelow(PeerOf(chrome)), "A hover about the symbol.");
+		}
+	}
+
+	[TestMethod]
+	public void FeaturePopupChrome_NamedByTheHost_ReportsThatName()
+	{
+		var chrome = new FeaturePopupChrome { Content = new TextBlock { Text = "A hover about the symbol." } };
+
+		AutomationProperties.SetName(chrome, "Documentation");
+
+		using (TestHost.ShowInHostWindow(chrome))
+			Assert.AreEqual("Documentation", NameOf(chrome));
+	}
+
+	[TestMethod]
+	public void HoverPopup_ReportsTheTextOfTheHover()
+	{
+		using var host = new PopupTestHost("first line");
+
+		using var presenter = new HoverPresenter(host.Editor.TextArea, static (_, _) => new TextBlock { Text = "Hover text of the symbol." });
+
+		presenter.Show(new HoverInformation("hover"), null, 0);
+
+		Assert.AreEqual("ToolTip", RoleOf(presenter.Popup.Chrome));
+		Assert.AreEqual("Hover text of the symbol.", NameOf(presenter.Popup.Chrome));
+	}
+
+	[TestMethod]
+	public void CompletionList_IsAListNamedCompletionsWhoseItemsAreNamedByLabel_AndExposesTheSelectedItem()
+	{
+		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CreateHostedController();
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("alpha"), CreateItem("beta")], TextRange.FromBounds(0, 0)));
+
+					CompletionPopup window = hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
+					AwaitPopulatedList(window);
+					SettleDeferredSelection();
+
+					var list = window.CompletionList.ListBox;
+
+					RealizeItems(window);
+
+					list.SelectedIndex = 1;
+
+					Assert.AreEqual("List", RoleOf(list));
+					Assert.AreEqual("Completions", NameOf(list));
+					Assert.AreEqual("alpha|beta", string.Join("|", NamesWithRole(PeerOf(list), "ListItem")));
+					Assert.AreEqual("beta", string.Join("|", SelectedChildNames(PeerOf(list))));
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void CodeActionMenu_IsAMenuNamedCodeActionsWhoseItemsAreNamedByTitle()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([
+					CodeActionPresenterTestHost.CreateItem("Fix it"),
+					CodeActionPresenterTestHost.CreateItem("Extract expression", kind: "refactor.extract"),
+				]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		ContextMenu menu = host.Menus[^1];
+
+		Assert.AreEqual("Menu", RoleOf(menu));
+		Assert.AreEqual("Code actions", NameOf(menu));
+		Assert.AreEqual("Fix it|Extract expression", string.Join("|", NamesWithRole(PeerOf(menu), "MenuItem")));
+
+		presenter.CloseMenu();
+	}
+
+	[TestMethod]
+	public void BreadcrumbBar_IsAGroupNamedBreadcrumbsWhoseSegmentsAreButtonsNamedBySymbol()
+	{
+		DocumentSymbol inner = new("inner", DocumentSymbolKind.Function, TextRange.FromBounds(15, 22));
+		DocumentSymbol function = new("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 30));
+
+		var bar = new BreadcrumbBar();
+
+		bar.ShowPath([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(inner, [inner])]);
+
+		using (TestHost.ShowInHostWindow(bar))
+		{
+			Assert.AreEqual("Group", RoleOf(bar));
+			Assert.AreEqual("Breadcrumbs", NameOf(bar));
+
+			Button[] segments = [.. bar.Segments.Children.OfType<Button>()];
+
+			Assert.AreEqual("f|inner", string.Join("|", segments.Select(NameOf)));
+			Assert.IsTrue(segments.All(segment => RoleOf(segment) == "Button"));
+
+			CollectionAssert.IsSubsetOf(new[] { "f", "inner" }, NamesBelow(PeerOf(bar)));
+		}
+	}
+
+	[TestMethod]
+	public void StickyScrollStrip_IsAGroupNamedStickyScrollWhoseRowsReadAsTheirHeaders()
+	{
+		var strip = new StickyScrollStrip { RowHeight = 18.0 };
+		var symbol = new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
+
+		strip.ShowHeaders([new(symbol, 0, "function f()"), new(symbol, 1, "inner")]);
+
+		using (TestHost.ShowInHostWindow(strip))
+		{
+			Assert.AreEqual("Group", RoleOf(strip));
+			Assert.AreEqual("Sticky scroll", NameOf(strip));
+
+			CollectionAssert.IsSubsetOf(new[] { "function f()", "inner" }, NamesBelow(PeerOf(strip)));
+		}
+	}
+
+	// The list realizes the containers of its items when it is laid out, which the headless popup does only when asked.
+	private static void RealizeItems(CompletionPopup window)
+	{
+		var list = window.CompletionList.ListBox;
+
+#if AVALONIAEDIT
+		window.CompletionList.UpdateLayout();
+		DispatcherTestHelpers.PumpUntil(() => list.ContainerFromIndex(1) is not null);
+#else
+		window.Frame.UpdateLayout();
+		DispatcherTestHelpers.PumpUntil(() => list.ItemContainerGenerator.ContainerFromIndex(1) is not null);
+#endif
+	}
+}

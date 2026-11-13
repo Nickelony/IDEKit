@@ -42,6 +42,9 @@ public sealed partial class StickyScrollStrip
 {
 	internal const string RowsHostPartName = "PART_RowsHost";
 
+	/// <summary>The name that assistive technology reads for a strip that the host did not name.</summary>
+	internal const string AutomationName = "Sticky scroll";
+
 	private readonly StackPanel _rows = new();
 
 	private ContentPresenter? _rowsHost;
