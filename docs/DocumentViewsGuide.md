@@ -19,7 +19,7 @@ only a document store (a headless server, a tool, a service) adopts `Nickelony.C
 
 This guide covers implementing a view, the result shape, the dispatcher, the blocking policy, delete leases,
 identity changes, views that complete later, views on their own dispatcher, reuse and closure, reading documents,
-applying a language-server edit, mirroring documents to a language server, and autosave and drafts. The packages `Nickelony.CodeKit.Documents.Views.Wpf` and
+applying a language-server edit and undoing it across files, mirroring documents to a language server, and autosave and drafts. The packages `Nickelony.CodeKit.Documents.Views.Wpf` and
 `Nickelony.CodeKit.Documents.Views.Avalonia` ship `EditorDocumentView`, the editor view over a `TextEditor` of their
 engine, and it derives from the base that [an editor view](#an-editor-view) describes.
 
@@ -742,6 +742,46 @@ folders above its target. A text edit after a rename names the new URI, as the s
 `Applied`, `Ignored` or `Failed` outcome and the failure of a failed one; the failed step is the last. For an edit with file
 operations, `Plan` and `Replacement` cover the runs of text edits that were planned and applied, so a plan with an issue can come
 with the replacement of the steps before it. An edit of file operations alone reports a completed replacement of no document.
+
+### Undoing an edit across files
+
+`WorkspaceEditHistory` of the `Nickelony.CodeKit.Documents.Views.Undo` namespace applies the edits through a
+`WorkspaceEditApplier` and takes the newest one back across every file it changed, renames and created files included.
+
+```csharp
+var history = new WorkspaceEditHistory(coordinator, new WorkspaceEditApplierOptions { OpenOptions = openOptions });
+
+WorkspaceEditApplyResult applied = await history.ApplyAsync(renameEdit);
+
+WorkspaceEditUndoResult undone = await history.UndoAsync();
+// undone.Outcome: Undone, or Refused with undone.Reason naming the first file that moved on.
+```
+
+A host that runs its commands through `CommandRunner` makes one command one step by passing `BeginStep` to the undo scope
+factory of the runner; the [commands guide](CommandsGuide.md#one-run-is-one-undo-step) describes the factory:
+
+```csharp
+new CommandRunnerOptions { UndoScopeFactory = descriptor => history.BeginStep(descriptor.Title ?? descriptor.Id) }
+```
+
+- **A step is the edits of one scope.** The edits applied while a scope is open belong to it, and an edit applied with no
+  scope is a step of its own. When scopes overlap, an edit belongs to the one opened last. A scope in which no edit changed
+  anything adds no step. The command that undoes a step opens none, or it would record itself.
+- **An undo takes back the newest step only, and only while every file is as the step left it.** The check publishes the
+  pending edits of the views, then compares each text the step changed with the document as it is now, and checks that a
+  renamed file is still at its new name and a created file still exists. A file typed in, saved with other text, renamed
+  or deleted since refuses the undo, and nothing changes. The refusal names the first such file in `Reason`.
+- **A refused step stays.** It is available again once the files are as the edit left them, and `Clear` forgets every step.
+- **The undo runs newest change first.** It restores text, moves renamed files and folders back, and deletes created
+  files, and a document that the apply wrote to its file is written again. A change that cannot be taken back after others
+  were ends the undo as `PartiallyUndone` with the `UndoFailed` failure code.
+- **A deleted or overwritten file refuses the undo.** The history keeps no copy of a file's content, so a step that deleted a
+  file, or created or renamed over an existing one, reports that in `Reason` and takes nothing back.
+- **There is no redo.** A host applies the edit again. The typing of a user stays in the undo stack of the editor, and an
+  editor undo in a file that a step changed makes the step refuse.
+- **`OpenedDocuments` names the files the undo opened to read,** which the host releases as it releases the ones an apply
+  opened.
+- **`Changed` tells a command surface when `CanUndo` may have changed.** It is raised on the thread that changed the history.
 
 ## Reviewing a change
 

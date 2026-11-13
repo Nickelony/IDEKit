@@ -38,6 +38,7 @@ internal static class SampleCommandIds
 	internal const string ConvertIndentationToTabs = "edit.convertIndentationToTabs";
 	internal const string ReindentSpaces = "edit.reindentSpaces";
 	internal const string Rename = "edit.rename";
+	internal const string UndoWorkspaceEdit = "edit.undoWorkspaceEdit";
 	internal const string RenameTo = "edit.renameTo";
 	internal const string ToggleBookmark = "edit.toggleBookmark";
 	internal const string OpenFind = "find.open";

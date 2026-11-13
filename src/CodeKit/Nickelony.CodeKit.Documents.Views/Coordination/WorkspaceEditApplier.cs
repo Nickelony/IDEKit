@@ -22,6 +22,7 @@ public sealed class WorkspaceEditApplier
 	private readonly bool _checksDocumentVersions;
 	private readonly DocumentReplacementApplierOptions _replacementOptions;
 	private readonly bool _commitsUnattachedDocuments;
+	private readonly IWorkspaceEditObserver? _observer;
 
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow the replacements.</param>
 	/// <param name="options">
@@ -30,6 +31,10 @@ public sealed class WorkspaceEditApplier
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
 	public WorkspaceEditApplier(IDocumentViewCoordinator coordinator, WorkspaceEditApplierOptions? options = null)
+		: this(coordinator, options, observer: null) { }
+
+	// The observer is the seam through which the edit history sees each step in the order it ran, which the combined result does not keep.
+	internal WorkspaceEditApplier(IDocumentViewCoordinator coordinator, WorkspaceEditApplierOptions? options, IWorkspaceEditObserver? observer)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
 
@@ -40,6 +45,7 @@ public sealed class WorkspaceEditApplier
 		_checksDocumentVersions = options.ChecksDocumentVersions;
 		_replacementOptions = options.Replacement;
 		_commitsUnattachedDocuments = options.CommitsUnattachedDocuments;
+		_observer = observer;
 	}
 
 	/// <summary>Applies the edit when every document it names can be changed as asked.</summary>
@@ -61,7 +67,7 @@ public sealed class WorkspaceEditApplier
 	public Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(edit);
-		return edit.HasResourceOperations ? ApplyOrderedAsync(edit, cancellationToken) : ApplyTextAsync(edit, cancellationToken);
+		return edit.HasResourceOperations ? ApplyOrderedAsync(edit, cancellationToken) : ApplyObservedTextAsync(edit, cancellationToken);
 	}
 
 	// Carries out the steps in the order the edit lists them: a run of text edits is planned and replaced as a whole, each file operation
@@ -84,6 +90,7 @@ public sealed class WorkspaceEditApplier
 				ResourceOperationResult done = await runner.RunAsync(operation, cancellationToken).ConfigureAwait(false);
 
 				operations.Add(done);
+				_observer?.ResourceOperationRan(done);
 				index++;
 
 				if (done.Outcome == ResourceOperationOutcome.Failed)
@@ -97,7 +104,7 @@ public sealed class WorkspaceEditApplier
 			for (; index < changes.Count && changes[index] is TextDocumentEdit documentEdit; index++)
 				run.Add(documentEdit);
 
-			WorkspaceEditApplyResult applied = await ApplyTextAsync(new WorkspaceEdit(run), cancellationToken).ConfigureAwait(false);
+			WorkspaceEditApplyResult applied = await ApplyObservedTextAsync(new WorkspaceEdit(run), cancellationToken).ConfigureAwait(false);
 
 			texts.Add(applied);
 
@@ -176,6 +183,15 @@ public sealed class WorkspaceEditApplier
 			changes,
 			options
 		);
+	}
+
+	private async Task<WorkspaceEditApplyResult> ApplyObservedTextAsync(WorkspaceEdit edit, CancellationToken cancellationToken)
+	{
+		WorkspaceEditApplyResult result = await ApplyTextAsync(edit, cancellationToken).ConfigureAwait(false);
+
+		_observer?.TextEditsApplied(result);
+
+		return result;
 	}
 
 	private async Task<WorkspaceEditApplyResult> ApplyTextAsync(WorkspaceEdit edit, CancellationToken cancellationToken)

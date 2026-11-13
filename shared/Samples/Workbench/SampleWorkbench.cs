@@ -120,7 +120,8 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			Queries,
 			Reviews,
 			EditorContext,
-			Chat
+			Chat,
+			documents
 		);
 
 		Tabs.CommandRunner = Commands.RunCommand;

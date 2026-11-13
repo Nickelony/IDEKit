@@ -329,6 +329,10 @@ step, so the user can undo them. A host that wants a command to be atomic rolls 
 throws from `Dispose` turns the run into `Failed`, because the step cannot be trusted, and when the run had already
 failed, the exception is an `AggregateException` of both faults.
 
+A host that applies language-server edits to several files passes the `BeginStep` of a
+[`WorkspaceEditHistory`](DocumentViewsGuide.md#undoing-an-edit-across-files) here, so one command is one undo of all its
+files, renames included. The command that undoes a step opens no scope itself.
+
 Without the factory, each edit of a command pushes an undo step of its own, and one command takes several undos to
 revert. The runner holds no queue, so overlapping runs open overlapping steps, and a queue in the runner would
 deadlock an interactive handler that waits for a dialog which runs an action. A host whose undo history cannot overlap

@@ -950,6 +950,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views: WorkspaceEditApplier",
+			"scenario: A host that keeps no undo history applies a language-server edit through the applier directly (DocumentViewsGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: AttachedDocumentChangeKind",
 			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, switches on it (DocumentViewsGuide)."
 		),
@@ -1022,7 +1027,6 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreGuide)."
 		),
 
-		("CodeKit.Documents: DocumentReplacementChange", "adopter: tomb-gate4 TextWorkspaceEditApplier builds a list of them."),
 		("CodeKit.Documents: FileReadResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from ReadAsync."),
 		("CodeKit.Documents: FileReplacementOutcome", "adopter: tomb-gate4 WorkspaceDocumentManagerTests build replacement results with it."),
 		("CodeKit.Documents: FileReplacementResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from WriteFileAsync."),

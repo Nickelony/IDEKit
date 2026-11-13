@@ -1,5 +1,6 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.Documents.Views.Undo;
 using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
@@ -49,6 +50,7 @@ internal sealed partial class SampleCommands : IDisposable
 	private readonly SampleEntries _entries;
 	private readonly SampleAgentBridge _agentBridge;
 	private readonly SampleChat _chat;
+	private readonly SampleDocuments _documents;
 
 	/// <param name="files">The files of the sample, which the key bindings and the palette store beside.</param>
 	/// <param name="logger">Receives the contained failures of the commands, the key bindings and the palette.</param>
@@ -67,6 +69,7 @@ internal sealed partial class SampleCommands : IDisposable
 	/// <param name="reviews">Offers the command that proposes a change for the person to review.</param>
 	/// <param name="chat">Streams the scripted answer of the chat panel.</param>
 	/// <param name="editorContext">Offers the commands that read the editor context and move around the open documents.</param>
+	/// <param name="documents">Holds the history of the workspace edits, which one run of a command is one step of.</param>
 	internal SampleCommands(
 		SampleFiles files,
 		ILogger logger,
@@ -84,7 +87,8 @@ internal sealed partial class SampleCommands : IDisposable
 		SampleQueries queries,
 		SampleReviews reviews,
 		SampleEditorContext editorContext,
-		SampleChat chat
+		SampleChat chat,
+		SampleDocuments documents
 	)
 	{
 		_files = files;
@@ -101,6 +105,7 @@ internal sealed partial class SampleCommands : IDisposable
 		_entries = entries;
 		_agentBridge = agentBridge;
 		_chat = chat;
+		_documents = documents;
 
 		CommandDescriptor openFile = CreateOpenFileCommand();
 		MenuCommands = [.. CreateMenuCommands(openFile).Select(PlaceInMenu)];
@@ -117,7 +122,8 @@ internal sealed partial class SampleCommands : IDisposable
 			.. editorContext.CreateCommands(),
 		]);
 
-		Runner = new CommandRunner(Catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
+		Runner = new CommandRunner(Catalog, new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = BeginEditStep });
+		documents.EditHistory.Changed += (_, _) => dispatcher.Post(() => Runner.NotifyStateChanged(SampleCommandIds.UndoWorkspaceEdit));
 		editorContext.Runner = Runner;
 		Runner.Ran += (_, e) => HandleCommandRan(e);
 
@@ -424,6 +430,29 @@ internal sealed partial class SampleCommands : IDisposable
 
 	// The command that the rename window runs once it has collected the new name. The command that opens the window is Interactive, and this
 	// one is an Action that a script or a replay can run, because a command never opens a window itself.
+	// One run of a command is one step of the workspace edits it applies. The command that undoes a step opens none, or it would record itself.
+	private IDisposable? BeginEditStep(CommandDescriptor descriptor) =>
+		descriptor.Id == SampleCommandIds.UndoWorkspaceEdit ? null : _documents.EditHistory.BeginStep(descriptor.Title ?? descriptor.Id);
+
+	private async Task UndoWorkspaceEditAsync()
+	{
+		WorkspaceEditUndoResult undone = await _documents.UndoWorkspaceEditAsync();
+
+		string message = undone.Outcome switch
+		{
+			WorkspaceEditUndoOutcome.Undone => $"Undid {undone.Title}",
+			WorkspaceEditUndoOutcome.Refused => $"Cannot undo {undone.Title}: {undone.Reason}",
+			WorkspaceEditUndoOutcome.PartiallyUndone => $"Undid {undone.Title} only in part: {undone.Failure?.Message}",
+			_ => "No workspace edit to undo",
+		};
+
+		_statusBar.Report(message);
+
+		// A command returns its failure, so an undo that changed nothing or stopped short is Unavailable and never Completed.
+		if (undone.Outcome != WorkspaceEditUndoOutcome.Undone)
+			throw new CommandUnavailableException(message);
+	}
+
 	private CommandDescriptor CreateRenameToCommand()
 	{
 		return CommandDescriptor
@@ -855,6 +884,18 @@ internal sealed partial class SampleCommands : IDisposable
 				run: () => RequestDialog(SampleDialogKind.Rename),
 				kind: CommandKind.Interactive,
 				beginsGroup: true
+			),
+
+			Command(
+				id: SampleCommandIds.UndoWorkspaceEdit,
+				caption: "Undo _workspace edit",
+				menu: "_Edit",
+				run: UndoWorkspaceEditAsync,
+
+				description: "Takes back the newest edit that changed files across the workspace, such as a rename of a symbol, with its renames and created files. "
+					+ "It refuses, and says which file, when a file has changed since that edit.",
+
+				availability: () => _documents.EditHistory.CanUndo ? null : "No workspace edit to undo"
 			),
 
 			// The menu says what the command does to the caret line: it reads the bookmarks each time a menu opens or the palette lists.

@@ -97,6 +97,11 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
+			"src/CodeKit/Nickelony.CodeKit.Documents.Views/Coordination/WorkspaceEditApplier.cs: WorkspaceEditApplier..ctor",
+			"The public constructor chains to this one, so the guard stands before the first statement that any caller reaches."
+		),
+
+		(
 			"src/Lsp/Nickelony.Lsp.Client/LanguageServerClient.cs: LanguageServerClient..ctor",
 			"A public constructor chains to this one, so the arguments are checked here."
 		),

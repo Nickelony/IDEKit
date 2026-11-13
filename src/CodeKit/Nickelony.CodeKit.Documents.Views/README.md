@@ -119,6 +119,9 @@ shows a complete editor view and its publish delay.
 - **A file or directory delete closes and detaches the views it captured.**
   A view that implements `IDocumentDeleteLeaseView` gets a barrier around a delete or directory move,
   and closing a view must be idempotent.
+- **One undo takes back a language-server edit across files.** `WorkspaceEditHistory` applies the edits, groups the edits of
+  one command into a step through the undo scope factory of the command runner, and refuses the undo, with the name of
+  the file, when a file changed after the edit; renames and created files are taken back too.
 - **Autosave and drafts are two collaborators.** `DocumentAutosaver` saves the files on a loss of focus, after an idle
   period and before a close, and never overwrites a file that changed on disk. `DocumentDraftSynchronizer` keeps the unsaved
   text in a folder the host names, so a crash loses no typing, and `DocumentDraftRestorer` offers it back as unsaved

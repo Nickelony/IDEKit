@@ -65,4 +65,7 @@ public static class DocumentViewOperationFailureCodes
 
 	/// <summary>The target of a file operation of a language-server edit is no local file or folder, so there is nothing on disk to change.</summary>
 	public const string ResourceNotLocal = "ResourceNotLocal";
+
+	/// <summary>An undo of a workspace edit could not take back one of its changes, and the message names the file.</summary>
+	public const string UndoFailed = "UndoFailed";
 }
