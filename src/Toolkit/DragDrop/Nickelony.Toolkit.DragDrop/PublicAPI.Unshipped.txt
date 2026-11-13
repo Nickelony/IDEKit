@@ -262,6 +262,38 @@ Nickelony.Toolkit.DragDrop.InputModifiers.Control = 1 -> Nickelony.Toolkit.DragD
 Nickelony.Toolkit.DragDrop.InputModifiers.Meta = 8 -> Nickelony.Toolkit.DragDrop.InputModifiers
 Nickelony.Toolkit.DragDrop.InputModifiers.None = 0 -> Nickelony.Toolkit.DragDrop.InputModifiers
 Nickelony.Toolkit.DragDrop.InputModifiers.Shift = 2 -> Nickelony.Toolkit.DragDrop.InputModifiers
+Nickelony.Toolkit.DragDrop.ListDragSourcePolicy
+Nickelony.Toolkit.DragDrop.ListDragSourcePolicy.GetAllowedEffects(System.Collections.Generic.IReadOnlyList<object!>! items) -> Nickelony.Toolkit.DragDrop.TransferEffects
+Nickelony.Toolkit.DragDrop.ListDragSourcePolicy.GetDragLabel(System.Collections.Generic.IReadOnlyList<object!>! items) -> string?
+Nickelony.Toolkit.DragDrop.ListDragSourcePolicy.GetFilePaths(System.Collections.Generic.IReadOnlyList<object!>! items) -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.DragDrop.ListDragSourcePolicy.GetItems(Nickelony.Toolkit.DragDrop.DragSourceRequest! request) -> System.Collections.Generic.IReadOnlyList<object!>!
+Nickelony.Toolkit.DragDrop.ListDragSourcePolicy.HandleDragCompleted(Nickelony.Toolkit.DragDrop.DragSession! session, Nickelony.Toolkit.DragDrop.TransferResult! result) -> void
+Nickelony.Toolkit.DragDrop.ListDragSourcePolicy.ListDragSourcePolicy(string! sourceKind = "items", Nickelony.Toolkit.DragDrop.ListDropOptions? options = null) -> void
+Nickelony.Toolkit.DragDrop.ListDragSourcePolicy.SourceKind.get -> string!
+Nickelony.Toolkit.DragDrop.ListDropOptions
+Nickelony.Toolkit.DragDrop.ListDropOptions.<Clone>$() -> Nickelony.Toolkit.DragDrop.ListDropOptions!
+Nickelony.Toolkit.DragDrop.ListDropOptions.CloneItem.get -> System.Func<object!, object!>?
+Nickelony.Toolkit.DragDrop.ListDropOptions.CloneItem.init -> void
+Nickelony.Toolkit.DragDrop.ListDropOptions.Drag.get -> Nickelony.Toolkit.DragDrop.DragOptions!
+Nickelony.Toolkit.DragDrop.ListDropOptions.Drag.init -> void
+Nickelony.Toolkit.DragDrop.ListDropOptions.Equals(Nickelony.Toolkit.DragDrop.ListDropOptions? other) -> bool
+Nickelony.Toolkit.DragDrop.ListDropOptions.Insert.get -> System.Action<System.Collections.IList!, int, object!>!
+Nickelony.Toolkit.DragDrop.ListDropOptions.Insert.init -> void
+Nickelony.Toolkit.DragDrop.ListDropOptions.ListDropOptions() -> void
+Nickelony.Toolkit.DragDrop.ListDropOptions.Move.get -> System.Action<System.Collections.IList!, int, int>?
+Nickelony.Toolkit.DragDrop.ListDropOptions.Move.init -> void
+Nickelony.Toolkit.DragDrop.ListDropOptions.Remove.get -> System.Action<System.Collections.IList!, int>!
+Nickelony.Toolkit.DragDrop.ListDropOptions.Remove.init -> void
+Nickelony.Toolkit.DragDrop.ListDropPolicy
+Nickelony.Toolkit.DragDrop.ListDropPolicy.Decide(Nickelony.Toolkit.DragDrop.DropRequest! request) -> Nickelony.Toolkit.DragDrop.DropDecision!
+Nickelony.Toolkit.DragDrop.ListDropPolicy.DropAsync(Nickelony.Toolkit.DragDrop.DropRequest! request, Nickelony.Toolkit.DragDrop.DropDecision! decision, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragDrop.TransferResult!>!
+Nickelony.Toolkit.DragDrop.ListDropPolicy.ListDropPolicy(Nickelony.Toolkit.DragDrop.ListDropOptions? options = null) -> void
+Nickelony.Toolkit.DragDrop.ListDropPolicy.MoveAsync(System.Collections.IList! list, System.Collections.Generic.IReadOnlyList<object!>! items, int offset, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragDrop.TransferResult!>!
+Nickelony.Toolkit.DragDrop.ListDropPolicy<T>
+Nickelony.Toolkit.DragDrop.ListDropPolicy<T>.Decide(Nickelony.Toolkit.DragDrop.DropRequest! request) -> Nickelony.Toolkit.DragDrop.DropDecision!
+Nickelony.Toolkit.DragDrop.ListDropPolicy<T>.DropAsync(Nickelony.Toolkit.DragDrop.DropRequest! request, Nickelony.Toolkit.DragDrop.DropDecision! decision, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragDrop.TransferResult!>!
+Nickelony.Toolkit.DragDrop.ListDropPolicy<T>.ListDropPolicy(Nickelony.Toolkit.DragDrop.ListDropOptions? options = null) -> void
+Nickelony.Toolkit.DragDrop.ListDropPolicy<T>.MoveAsync(System.Collections.IList! list, System.Collections.Generic.IReadOnlyList<T>! items, int offset, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragDrop.TransferResult!>!
 Nickelony.Toolkit.DragDrop.TransferEffectOperations
 Nickelony.Toolkit.DragDrop.TransferEffects
 Nickelony.Toolkit.DragDrop.TransferEffects.Copy = 2 -> Nickelony.Toolkit.DragDrop.TransferEffects
@@ -309,6 +341,9 @@ override Nickelony.Toolkit.DragDrop.DropRequest.ToString() -> string!
 override Nickelony.Toolkit.DragDrop.DropResult.Equals(object? obj) -> bool
 override Nickelony.Toolkit.DragDrop.DropResult.GetHashCode() -> int
 override Nickelony.Toolkit.DragDrop.DropResult.ToString() -> string!
+override Nickelony.Toolkit.DragDrop.ListDropOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.DragDrop.ListDropOptions.GetHashCode() -> int
+override Nickelony.Toolkit.DragDrop.ListDropOptions.ToString() -> string!
 override Nickelony.Toolkit.DragDrop.TransferResult.Equals(object? obj) -> bool
 override Nickelony.Toolkit.DragDrop.TransferResult.GetHashCode() -> int
 override Nickelony.Toolkit.DragDrop.TransferResult.ToString() -> string!
@@ -345,6 +380,9 @@ static Nickelony.Toolkit.DragDrop.DropRequest.operator !=(Nickelony.Toolkit.Drag
 static Nickelony.Toolkit.DragDrop.DropRequest.operator ==(Nickelony.Toolkit.DragDrop.DropRequest? left, Nickelony.Toolkit.DragDrop.DropRequest? right) -> bool
 static Nickelony.Toolkit.DragDrop.DropResult.operator !=(Nickelony.Toolkit.DragDrop.DropResult? left, Nickelony.Toolkit.DragDrop.DropResult? right) -> bool
 static Nickelony.Toolkit.DragDrop.DropResult.operator ==(Nickelony.Toolkit.DragDrop.DropResult? left, Nickelony.Toolkit.DragDrop.DropResult? right) -> bool
+static Nickelony.Toolkit.DragDrop.ListDropOptions.Default.get -> Nickelony.Toolkit.DragDrop.ListDropOptions!
+static Nickelony.Toolkit.DragDrop.ListDropOptions.operator !=(Nickelony.Toolkit.DragDrop.ListDropOptions? left, Nickelony.Toolkit.DragDrop.ListDropOptions? right) -> bool
+static Nickelony.Toolkit.DragDrop.ListDropOptions.operator ==(Nickelony.Toolkit.DragDrop.ListDropOptions? left, Nickelony.Toolkit.DragDrop.ListDropOptions? right) -> bool
 static Nickelony.Toolkit.DragDrop.TransferEffectOperations.Choose(Nickelony.Toolkit.DragDrop.TransferEffects allowed, Nickelony.Toolkit.DragDrop.InputModifiers modifiers, Nickelony.Toolkit.DragDrop.TransferEffects preferred, Nickelony.Toolkit.DragDrop.DragOptions! options) -> Nickelony.Toolkit.DragDrop.TransferEffects
 static Nickelony.Toolkit.DragDrop.TransferResult.Canceled() -> Nickelony.Toolkit.DragDrop.TransferResult!
 static Nickelony.Toolkit.DragDrop.TransferResult.Completed(Nickelony.Toolkit.DragDrop.TransferEffects effect, System.Collections.Generic.IReadOnlyList<object!>! newKeys) -> Nickelony.Toolkit.DragDrop.TransferResult!

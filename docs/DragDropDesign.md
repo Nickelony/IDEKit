@@ -415,7 +415,7 @@ without a window.
   `DropIndexOperations` gives, in their visual order.
 - **Move between lists.** It inserts the items into the target list and removes them from the origin. The effect
   is `Move` unless the copy key is held.
-- **Copy between lists.** It inserts a clone for each item. `ListDropOptions.Clone` supplies the clone, and a
+- **Copy between lists.** It inserts a clone for each item. `ListDropOptions.CloneItem` supplies the clone, and a
   list whose items are not cloneable offers no copy.
 - **Moves by key.** `MoveAsync` is the reorder of section 6.7.
 - **Which items.** `ListDropPolicy` reorders inside one list and exchanges items only with a list of the same
@@ -423,7 +423,8 @@ without a window.
   as a `List<Trigger>` and an `ObservableCollection<Trigger>`, takes `ListDropPolicy<T>`, which accepts every item
   that is a `T`. Neither policy uses reflection, so trim analysis has nothing to report.
 - **The hooks that change a list.** `ListDropOptions` carries `Insert`, `Remove` and `Move`, each defaulting to the
-  `IList` call. A host that wraps an `ObservableCollection<T>` sets `Move` to its `Move`, which raises one change,
+  `IList` call, and `Move` to a removal and an insertion. A policy calls `Move` for the reorder of one item only, because
+  the indexes of several moves shift each other. A host that wraps an `ObservableCollection<T>` sets `Move` to its `Move`, which raises one change,
   and a host with a model or an undo stack sets each hook to call its commands. A host that needs more writes an
   `IDropPolicy` over `DropRequest.InsertIndex` and `TargetItem`.
 - **No external payload by default.** A list accepts nothing from outside this hub until a host supplies a policy

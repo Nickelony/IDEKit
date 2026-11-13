@@ -178,6 +178,11 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
+			"Nickelony.Toolkit.DragDrop.List*",
+			"The host-facing surface: the built-in policies of an items control and their options, which a host sets on a list box or a tree view."
+		),
+
+		(
 			"Nickelony.Toolkit.DragDrop.IDragSourcePolicy",
 			"The source policy a host implements once; the coordinators of the Adapters namespace reach a control through it."
 		),

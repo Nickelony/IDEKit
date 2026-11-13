@@ -14,11 +14,20 @@ The package references no other package and no UI framework, so a tree list, a l
 dotnet add package Nickelony.Toolkit.DragDrop --prerelease
 ```
 
-A target names its rules in an `IDropPolicy`. This one accepts text files from the file manager and copies them:
+`ListDropPolicy` reorders the items of a plain list and exchanges items with a list of the same type. A key binding moves items through the same decision as a drop:
 
 ```csharp
 using Nickelony.Toolkit.DragDrop;
 
+List<string> triggers = ["fire", "open", "close"];
+
+TransferResult result = await new ListDropPolicy().MoveAsync(triggers, ["fire"], offset: 1);
+// triggers is now ["open", "fire", "close"]
+```
+
+A host with its own rules implements `IDropPolicy`. This one copies the text files that the file manager drops:
+
+```csharp
 sealed class TextFilePolicy(List<string> opened) : IDropPolicy
 {
     public DropDecision Decide(DropRequest request) =>
@@ -40,6 +49,8 @@ Controls that exchange items share one `DragHub`, an instance a host owns, so tw
 
 - **A policy takes objects.** The attached property of a control cannot be generic, so one policy class serves a list box and a tree list. `DragPayload.TryGetItems<T>` and `DropRequest.TryGetTargetItem<T>` read the typed items.
 - **A drop has one effect.** `TransferEffects` is a set for what the source and the system allow and one flag for a decision, because the operating system applies its own modifier rules to a set.
+- **Lists of different types need `ListDropPolicy<T>`.** `ListDropPolicy` exchanges items only with a list of the same runtime type, and neither policy uses reflection.
+- **A host with a model or an undo stack sets the hooks of `ListDropOptions`,** so a drop calls its commands instead of the calls of the list, and an `ObservableCollection<T>` can reorder one item with its `Move`.
 - **A slow policy answers later.** `DropDecision.Defer` takes the work that produces the answer. The coordinator asks it once for a place, refuses the drop and shows the hint while it runs, and cancels it when the pointer moves on.
 - **The work of a drop starts after the drop callback of the system returned,** so a policy that raises a dialog does not do it inside the callback.
 - **The coordinators and the facts an adapter reads sit in `Nickelony.Toolkit.DragDrop.Adapters`.** A host imports them only to adapt an engine or a control.

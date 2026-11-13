@@ -1,0 +1,363 @@
+using System.Collections;
+using System.Collections.ObjectModel;
+
+namespace Nickelony.Toolkit.DragDrop.Tests;
+
+[TestClass]
+public sealed class ListDropPolicyTests
+{
+	private const TransferEffects Both = TransferEffects.Move | TransferEffects.Copy;
+
+	private static DragPayload Dragging(IList? origin, ListDropOptions? options = null, params object[] items)
+	{
+		DragHub hub = new();
+		DragSourceCoordinator source = new(hub, new ListDragSourcePolicy("things", options));
+		SystemDragRequest request = source.Begin(source: "list", items, itemType: typeof(string), firstItemLabel: "first", keys: null, origin)!;
+
+		return hub.ReadPayload(request.DescriptorText, [], null);
+	}
+
+	private static DropRequest Drop(
+		DragPayload payload,
+		IList? target,
+		int insertIndex,
+		InputModifiers modifiers = InputModifiers.None,
+		TransferEffects allowed = Both
+	)
+	{
+		return new(payload, Position: new DropPosition(TargetKey: null, DropPlacementKind.Before, Level: 0), modifiers, AllowedEffects: allowed) { TargetList = target, InsertIndex = insertIndex };
+	}
+
+	private static async Task<TransferResult> RunAsync(IDropPolicy policy, DropRequest request)
+	{
+		DropDecision decision = policy.Decide(request);
+
+		Assert.IsTrue(decision.IsAccepted, "The policy refused the drop.");
+		return await policy.DropAsync(request, decision, CancellationToken.None);
+	}
+
+	[TestMethod]
+	public async Task AReorderInsideOneList_MovesOneItemToTheInsertionPoint()
+	{
+		List<string> list = ["a", "b", "c", "d"];
+		ListDropPolicy policy = new();
+
+		TransferResult result = await RunAsync(policy, Drop(Dragging(list, items: "a"), list, insertIndex: 3));
+
+		CollectionAssert.AreEqual(new[] { "b", "c", "a", "d" }, list);
+		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
+		CollectionAssert.AreEqual(new object[] { "a" }, result.NewKeys.ToArray());
+	}
+
+	[TestMethod]
+	public async Task AReorderInsideOneList_MovesSeveralItemsTogetherInTheirOrder()
+	{
+		List<string> list = ["a", "b", "c", "d", "e"];
+		ListDropPolicy policy = new();
+
+		TransferResult result = await RunAsync(policy, Drop(Dragging(list, items: ["a", "c"]), list, insertIndex: 4));
+
+		CollectionAssert.AreEqual(new[] { "b", "d", "a", "c", "e" }, list);
+		CollectionAssert.AreEqual(new object[] { "a", "c" }, result.NewKeys.ToArray());
+	}
+
+	[TestMethod]
+	public async Task AReorderToAnEarlierPlace_InsertsBeforeTheItemsThatStayBehind()
+	{
+		List<string> list = ["a", "b", "c", "d"];
+
+		_ = await RunAsync(new ListDropPolicy(), Drop(Dragging(list, items: "d"), list, insertIndex: 1));
+
+		CollectionAssert.AreEqual(new[] { "a", "d", "b", "c" }, list);
+	}
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(1)]
+	public void ADropThatLeavesTheListAsItIs_IsRefused(int insertIndex)
+	{
+		List<string> list = ["a", "b", "c"];
+
+		DropDecision decision = new ListDropPolicy().Decide(Drop(Dragging(list, items: "a"), list, insertIndex));
+
+		Assert.IsFalse(decision.IsAccepted);
+	}
+
+	[TestMethod]
+	public void AReorderInsideOneList_OffersAMoveOnly()
+	{
+		List<string> list = ["a", "b", "c"];
+		ListDropOptions options = ListDropOptions.Default with { CloneItem = item => item };
+
+		DropDecision decision = new ListDropPolicy(options).Decide(Drop(payload: Dragging(list, options, items: "a"), target: list, insertIndex: 3, modifiers: InputModifiers.Control));
+
+		Assert.AreEqual(TransferEffects.Move, decision.Effect);
+	}
+
+	[TestMethod]
+	public async Task AMoveBetweenListsOfTheSameType_InsertsTheItemsAndRemovesThemFromTheOrigin()
+	{
+		List<string> origin = ["a", "b", "c"];
+		List<string> target = ["x", "y"];
+
+		TransferResult result = await RunAsync(new ListDropPolicy(), Drop(Dragging(origin, items: ["a", "c"]), target, insertIndex: 1));
+
+		CollectionAssert.AreEqual(new[] { "x", "a", "c", "y" }, target);
+		CollectionAssert.AreEqual(new[] { "b" }, origin);
+
+		Assert.AreEqual(TransferEffects.Move, result.Effect);
+	}
+
+	[TestMethod]
+	public async Task ACopyBetweenLists_InsertsAClonePerItemAndLeavesTheOrigin()
+	{
+		List<string> origin = ["a", "b"];
+		List<string> target = ["x"];
+
+		ListDropOptions options = ListDropOptions.Default with { CloneItem = item => item + "'" };
+
+		DropRequest request = Drop(payload: Dragging(origin, options, items: ["a", "b"]), target, insertIndex: 1, modifiers: InputModifiers.Control);
+		TransferResult result = await RunAsync(new ListDropPolicy(options), request);
+
+		CollectionAssert.AreEqual(new[] { "x", "a'", "b'" }, target);
+		CollectionAssert.AreEqual(new[] { "a", "b" }, origin);
+
+		Assert.AreEqual(TransferEffects.Copy, result.Effect);
+		CollectionAssert.AreEqual(new object[] { "a'", "b'" }, result.NewKeys.ToArray());
+	}
+
+	[TestMethod]
+	public void ACopyOfItemsThatDoNotClone_IsNotOffered()
+	{
+		List<string> origin = ["a"];
+		List<string> target = [];
+
+		DropDecision decision = new ListDropPolicy().Decide(Drop(payload: Dragging(origin, items: "a"), target, insertIndex: 0, modifiers: InputModifiers.Control));
+
+		Assert.AreEqual(TransferEffects.Move, decision.Effect);
+	}
+
+	[TestMethod]
+	public void ADropOnAListOfAnotherRuntimeType_IsRefused()
+	{
+		List<string> origin = ["a"];
+		ObservableCollection<string> target = [];
+
+		Assert.IsFalse(new ListDropPolicy().Decide(Drop(Dragging(origin, items: "a"), target, insertIndex: 0)).IsAccepted);
+	}
+
+	[TestMethod]
+	public void ADropOfASourceWithoutAListOrFromOutsideTheHub_IsRefused()
+	{
+		List<string> target = [];
+		ListDropPolicy policy = new();
+
+		Assert.IsFalse(policy.Decide(Drop(Dragging(origin: null, items: "a"), target, insertIndex: 0)).IsAccepted);
+		Assert.IsFalse(policy.Decide(Drop(new DragHub().ReadPayload(null, ["C:\\a.txt"], null), target, insertIndex: 0)).IsAccepted);
+	}
+
+	[TestMethod]
+	public void ADropOnATargetWithoutAList_IsRefused()
+	{
+		List<string> origin = ["a"];
+		Assert.IsFalse(new ListDropPolicy().Decide(Drop(Dragging(origin, items: "a"), target: null, insertIndex: 0)).IsAccepted);
+	}
+
+	[TestMethod]
+	public async Task ATypedPolicy_ExchangesItemsBetweenListsOfDifferentTypes()
+	{
+		List<string> origin = ["a", "b"];
+		ObservableCollection<string> target = ["x"];
+
+		TransferResult result = await RunAsync(new ListDropPolicy<string>(), Drop(Dragging(origin, items: "b"), target, insertIndex: 0));
+
+		CollectionAssert.AreEqual(new[] { "b", "x" }, target);
+		CollectionAssert.AreEqual(new[] { "a" }, origin);
+
+		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
+	}
+
+	[TestMethod]
+	public void ATypedPolicy_RefusesItemsOfAnotherType()
+	{
+		List<object> origin = [1];
+		List<string> target = [];
+
+		Assert.IsFalse(new ListDropPolicy<string>().Decide(Drop(Dragging(origin, items: 1), target, insertIndex: 0)).IsAccepted);
+	}
+
+	[TestMethod]
+	public async Task ATypedPolicy_InsertsTheItemsOfASourceThatNamesNoList_WithoutRemovingAnything()
+	{
+		List<string> target = ["x"];
+
+		TransferResult result = await RunAsync(new ListDropPolicy<string>(), Drop(Dragging(origin: null, items: "a"), target, insertIndex: 1));
+
+		CollectionAssert.AreEqual(new[] { "x", "a" }, target);
+		Assert.AreEqual(TransferEffects.Move, result.Effect);
+	}
+
+	[TestMethod]
+	public async Task TheHooks_ChangeTheListsInsteadOfTheCallsOfTheList()
+	{
+		List<string> calls = [];
+		List<string> list = ["a", "b", "c"];
+
+		ListDropOptions options = ListDropOptions.Default with
+		{
+			Insert = (target, index, item) =>
+			{
+				calls.Add($"insert {item} at {index}");
+				target.Insert(index, item);
+			},
+
+			Remove = (target, index) =>
+			{
+				calls.Add($"remove at {index}");
+				target.RemoveAt(index);
+			},
+		};
+
+		_ = await RunAsync(new ListDropPolicy(options), Drop(Dragging(list, options, items: ["a", "b"]), list, insertIndex: 3));
+
+		CollectionAssert.AreEqual(new[] { "remove at 1", "remove at 0", "insert a at 1", "insert b at 2" }, calls);
+		CollectionAssert.AreEqual(new[] { "c", "a", "b" }, list);
+	}
+
+	[TestMethod]
+	public async Task TheMoveHook_ReordersOneItemInOneCall()
+	{
+		ObservableCollection<string> list = ["a", "b", "c"];
+		int changes = 0;
+		List<(int From, int To)> moves = [];
+
+		list.CollectionChanged += (_, _) => changes++;
+
+		ListDropOptions options = ListDropOptions.Default with
+		{
+			Move = (target, from, to) =>
+			{
+				moves.Add((from, to));
+				((ObservableCollection<string>)target).Move(from, to);
+			},
+		};
+
+		_ = await RunAsync(new ListDropPolicy(options), Drop(Dragging(list, options, items: "a"), list, insertIndex: 3));
+
+		CollectionAssert.AreEqual(new[] { "b", "c", "a" }, list);
+		CollectionAssert.AreEqual(new[] { (0, 2) }, moves);
+
+		Assert.AreEqual(1, changes);
+	}
+
+	[TestMethod]
+	public void TheHooks_RejectNull()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ListDropOptions.Default with { Insert = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ListDropOptions.Default with { Remove = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ListDropOptions.Default with { Drag = null! });
+	}
+
+	[TestMethod]
+	public async Task MoveAsync_MovesItemsByAnOffset()
+	{
+		List<string> list = ["a", "b", "c", "d"];
+		ListDropPolicy policy = new();
+
+		TransferResult down = await policy.MoveAsync(list, ["b"], offset: 1);
+
+		CollectionAssert.AreEqual(new[] { "a", "c", "b", "d" }, list);
+		Assert.AreEqual(TransferOutcome.Completed, down.Outcome);
+
+		TransferResult up = await policy.MoveAsync(list, ["c", "b"], offset: -1);
+
+		CollectionAssert.AreEqual(new[] { "c", "b", "a", "d" }, list);
+		Assert.AreEqual(TransferOutcome.Completed, up.Outcome);
+	}
+
+	[TestMethod]
+	public async Task MoveAsync_AtBothEndsOfTheList_ChangesNothing()
+	{
+		List<string> list = ["a", "b", "c"];
+		ListDropPolicy policy = new();
+
+		TransferResult up = await policy.MoveAsync(list, ["a"], offset: -1);
+		TransferResult down = await policy.MoveAsync(list, ["c"], offset: 1);
+
+		Assert.AreEqual(TransferOutcome.Canceled, up.Outcome);
+		Assert.AreEqual(TransferOutcome.Canceled, down.Outcome);
+
+		CollectionAssert.AreEqual(new[] { "a", "b", "c" }, list);
+	}
+
+	[TestMethod]
+	public async Task MoveAsync_OfAnItemTheListLacksOrByNoPlaces_ChangesNothing()
+	{
+		List<string> list = ["a", "b"];
+		ListDropPolicy policy = new();
+
+		Assert.AreEqual(TransferOutcome.Canceled, (await policy.MoveAsync(list, ["zzz"], offset: 1)).Outcome);
+		Assert.AreEqual(TransferOutcome.Canceled, (await policy.MoveAsync(list, ["a"], offset: 0)).Outcome);
+
+		CollectionAssert.AreEqual(new[] { "a", "b" }, list);
+	}
+
+	[TestMethod]
+	public async Task MoveAsync_OfATypedPolicy_RunsThroughTheSameDecision()
+	{
+		ObservableCollection<string> list = ["a", "b", "c"];
+
+		TransferResult result = await new ListDropPolicy<string>().MoveAsync(list, ["a"], offset: 2);
+
+		CollectionAssert.AreEqual(new[] { "b", "c", "a" }, list);
+		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
+	}
+
+	[TestMethod]
+	public async Task MoveAsync_ThroughAPolicyThatRefuses_ChangesNothing()
+	{
+		List<string> list = ["a", "b", "c"];
+
+		TransferResult result = await ListDropKernel.MoveAsync(policy: new RefusingPolicy(), list, items: ["a"], offset: 1, cancellationToken: CancellationToken.None);
+
+		Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
+		CollectionAssert.AreEqual(new[] { "a", "b", "c" }, list);
+	}
+
+	[TestMethod]
+	public async Task DropAsync_WithACanceledToken_ThrowsBeforeChangingTheList()
+	{
+		List<string> list = ["a", "b", "c"];
+		ListDropPolicy policy = new();
+		DropRequest request = Drop(Dragging(list, items: "a"), list, insertIndex: 3);
+
+		DropDecision decision = policy.Decide(request);
+
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => policy.DropAsync(request, decision, new CancellationToken(canceled: true)));
+		CollectionAssert.AreEqual(new[] { "a", "b", "c" }, list);
+	}
+
+	[TestMethod]
+	public void TheSourcePolicy_DragsWhatTheControlFoundAndOffersACopyOnlyWhereItemsClone()
+	{
+		ListDragSourcePolicy moveOnly = new("rows");
+		ListDragSourcePolicy withClone = new(options: ListDropOptions.Default with { CloneItem = item => item });
+
+		DragSourceRequest request = new("list", ["a", "b"]);
+
+		Assert.AreEqual("rows", moveOnly.SourceKind);
+		Assert.AreSame(request.Items, moveOnly.GetItems(request));
+		Assert.AreEqual(TransferEffects.Move, moveOnly.GetAllowedEffects(request.Items));
+		Assert.AreEqual(Both, withClone.GetAllowedEffects(request.Items));
+		Assert.IsNull(moveOnly.GetDragLabel(request.Items));
+		Assert.IsEmpty(moveOnly.GetFilePaths(request.Items));
+	}
+
+	private sealed class RefusingPolicy : IDropPolicy
+	{
+		public DropDecision Decide(DropRequest request) => DropDecision.Reject();
+
+		public Task<TransferResult> DropAsync(DropRequest request, DropDecision decision, CancellationToken cancellationToken) =>
+			throw new InvalidOperationException("A refused drop is never carried out.");
+	}
+}

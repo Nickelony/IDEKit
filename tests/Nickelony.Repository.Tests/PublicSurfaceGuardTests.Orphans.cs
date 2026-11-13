@@ -1009,6 +1009,21 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: DiagnosticTag", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: OptionalVersionedTextDocumentIdentifier", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: WorkspaceEditChangeAnnotationPayload", "wire: A host reads the wire record through a Client event or a request result.")
+		("Lsp.Protocol: WorkspaceEditChangeAnnotationPayload", "wire: A host reads the wire record through a Client event or a request result."),
+
+		(
+			"Toolkit.DragDrop: ListDropPolicy",
+			"scenario: A host reorders the items of a list box or a plain list by drag and by key, and exchanges items with a list of the same type (DragDropDesign)."
+		),
+
+		(
+			"Toolkit.DragDrop: ListDragSourcePolicy",
+			"scenario: A host lets the user drag the items of a list box or a tree view out, with a copy where its items clone (DragDropDesign)."
+		),
+
+		(
+			"Toolkit.DragDrop: ListDropOptions",
+			"scenario: A host with a model or an undo stack sets the hooks that insert, remove and move the items of a list (DragDropDesign)."
+		)
 	);
 }
