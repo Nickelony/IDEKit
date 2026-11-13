@@ -73,6 +73,34 @@ public sealed class TreeListViewPerformanceTests
 		Console.WriteLine($"selection frame: {perFrame:F3} ms for {ViewportRows} rows");
 	}
 
+	[TestMethod]
+	public void AFrameThatMovesTheDropIndicator_OfAViewportOfRows_StaysWithinItsBudget()
+	{
+		using ViewTestHost host = new(Flat(100_000), height: ViewportRows * ViewTestHost.RowHeight, zonePolicy: DropZonePolicy.Reorderable);
+
+		// The pointer moves between the upper and the lower half of two rows, so the line and the text beside it change place in every frame.
+		double perFrame = MillisecondsPerFrame(
+			() =>
+			{
+				for (int frame = 0; frame < FramesPerSample; frame++)
+				{
+					double y = ((frame % 4) * ViewTestHost.RowHeight / 2.0) + 3.0;
+
+					_ = host.View.HandleDragOver(
+						new DropInput(DescriptorText: null, Files: ["C:\\x.txt"], Text: null, X: 100.0, y, Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy)
+					);
+
+					host.UpdateLayout();
+				}
+			}
+		);
+
+		host.View.HandleDragLeave();
+
+		Assert.IsLessThan(FrameBudgetMilliseconds, perFrame, $"A drag frame took {perFrame:F3} ms.");
+		Console.WriteLine($"drop indicator frame: {perFrame:F3} ms for {ViewportRows} rows");
+	}
+
 	private static double MillisecondsPerFrame(Action frames)
 	{
 		// The first samples realize the rows and warm the code up, so only the fastest of the later ones counts.
