@@ -553,6 +553,92 @@ the folder, one line per event in a change log, and labels for the events of a t
 Done when a saved file and an outside-changed file each leave a version that a host can list and read back, two processes on one folder keep
 one history without a lost or a repeated line, and a pruned history keeps the days of activity that its options name.
 
+### EDITOR-214 - Text transforms and camel-hump word movement
+**P3 · feature**
+
+`LineEditPlanner` plans the line commands (`DuplicateUp`, `DuplicateDown`, `MoveUp`, `MoveDown`, `Join`, `Delete`), and the remarks of
+`LineEditKind` already expect more, such as sorting lines. No editor feature transforms the selected text: sort the lines ascending or
+descending, reverse them, remove duplicate lines, trim trailing whitespace, convert to upper case, lower case, title case, camelCase,
+snake_case or kebab-case, and swap two characters or two words, which Sublime Text, Rider, Visual Studio Code and Notepad++ offer. Each
+transform is an engine-free planner in `Nickelony.CodeKit.Editor` that returns `TextEdit` values over a selection, so both bindings and the
+agent commands share it. The case conversions split an identifier at hump and separator boundaries with the one rule that the word movement
+uses. Movement by hump (`fooBarBaz` stops after `foo` and after `Bar`) is separate from the Ctrl+Left and Ctrl+Right of the engine, because
+`IdentifierOperations` knows the characters of an identifier but not its hump boundaries. A caret handler per engine moves, extends the
+selection and deletes by hump when the host enables it.
+
+Done when each transform has a planner with tests over empty, single-line, multi-line and CRLF selections, a command per transform runs in
+both bindings as one undo step, and the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in both bindings.
+
+### EDITOR-215 - Highlight invisible and confusable characters
+**P3 · feature**
+
+Nothing in the repository looks for characters that make source read differently from how it compiles: bidirectional control characters
+(U+202A to U+202E and U+2066 to U+2069, the characters of the "Trojan Source" attack), zero-width and other invisible characters (U+200B,
+U+200C, U+200D, U+2060, and U+FEFF inside a line), a no-break space where a space was meant, and letters of another script that look like Latin
+ones. Visual Studio Code, GitHub and Rider draw them as a visible box and name them in a hover. A scanner in `Nickelony.CodeKit.Editor` returns
+the ranges of a text with their kind, as `CommentOperations.EnumerateComments` returns comment spans, and a renderer per engine draws a box or
+a replacement glyph over each range, with a hover that names the code point. Options enable each kind on its own and can leave out comments or
+strings. Confusable detection needs a table from letters to the Latin letters they imitate, which the package carries as data from the Unicode
+confusables list.
+
+Done when a file with one character of each kind shows a marker and a hover in both bindings, the scanner has tests for each kind and for text
+with none, and a host option turns a kind off.
+
+### EDITOR-216 - List the TODO, FIXME and HACK comments of a workspace
+**P4 · feature**
+
+Visual Studio's Task List, the TODO tool window of Rider and the Todo Tree extension of Visual Studio Code list the comments that carry a marker
+word. The pieces exist and nothing joins them: `CommentOperations.EnumerateComments` finds the comment spans of a text for a `CommentSyntax`,
+`FileSearchOperations` walks the files of a folder and reads the unsaved text of open documents in place of the disk, and `ProblemTracker`
+groups entries by source, project and file with counts and keeps them on their text through edits. A scanner takes a marker table (word,
+severity, and whether a colon or an author is required) and a `CommentSyntax` per file extension, and reports a marker only inside a comment, so
+a `TODO` in a string is no marker. A source feeds the entries to `ProblemTracker` under a `Source` of their own, so the problems list shows or
+hides them as a group. An open document is scanned again when it changes, and a closed file when the file watcher reports it.
+
+Done when the sample lists the markers of its workspace beside its problems, a `TODO` inside a string does not appear, an edit moves or removes
+its entry, and hiding the source removes the group.
+
+### EDITOR-217 - Jump to the previous and next change inside an editor
+**P4 · feature**
+
+`DiffPanel.GoToNextChange` and `GoToPreviousChange` move the caret between hunks, and `MergePanel.GoToNextConflict` between conflicts, but in a
+plain editor nothing moves between changes. `UnsavedChangesTracker` marks the lines inserted or modified against a saved text for the
+`ChangeMarkerMargin` and the overview ruler, and `BookmarkTracker` answers `GetNextBookmarkLine`; no member finds the next marked line of an
+`ILineStatusSource`. An engine-free helper over `GetMarkedLineNumbers()` (sorted ascending) returns the first line of the next or previous run
+of marked lines, with an option to wrap, and a caret command per engine uses it, so it works for the unsaved changes and for any other line
+status source.
+
+Done when the sample moves the caret to the next and the previous changed line of an edited document in both bindings, wraps when the option
+is on, and does nothing in a document with no change.
+
+### EDITOR-218 - A named output channel model
+**P4 · feature**
+
+`OutputLinkScanner` turns the lines of output into links, and the Output tab of the sample keeps the end of its text and is fed by
+`SampleOutputLogger`, which is an `ILogger`. No library type models several named channels, as the Output panel of Visual Studio Code does for
+a language server, a task and the host itself. An `OutputChannel` has a name, a bounded buffer (by lines and by characters), a level on each
+line, a thread-safe append, and a `Changed` event with the appended range; an `OutputChannels` registry creates or finds a channel by name and
+lists them. An `ILogger` provider writes into a channel, and a language server's standard error and trace lines go to a channel named after the
+server. A lookless output panel per engine has a channel selector, a level filter, a follow-the-end toggle that pauses when the person scrolls
+up, a clear command, and links through the scanner.
+
+Done when the sample shows a channel for the host and one for each language server session, a level filter hides the lines below it, the
+follow toggle pauses on a scroll up and resumes at the end, and a channel never holds more than its bound.
+
+### WS-72 - Compare a document with its saved text, the clipboard or a file, and compare two folders
+**P4 · feature**
+
+`DiffPanel` shows two texts and takes the original as text the host sets, and `UnsavedChangesTracker` follows an `ISavedTextSource` for the
+gutter marks. The sample's `file.compareWithSaved` command opens a dialog of its own, so the choice of what a document is compared with is host
+code, and no library type names a comparison source. A source has a label and an asynchronous read of its text, with cases for the saved text
+of a document, the clipboard text, a file the host chooses and a revision text the host supplies. A command that takes a source opens the diff
+panel in a tab or a window with both sides labeled. A folder comparison model pairs the files of two roots by relative path through
+`FileTreeWalker`, with its ignore filters, classifies each pair as identical, different, left only or right only (size and time first, then the
+content through `LineDiffer`), reports progress and cancels, and a `TreeList` shows the result and opens the diff of a pair.
+
+Done when the sample compares a document with its saved text, the clipboard and another file through one command in both bindings, each side
+carries its label, and two folders with a changed, an added and a removed file list those pairs and open the diff of the changed one.
+
 ## Nickelony.CodeKit editor bindings (Wpf and Avalonia)
 
 ### EDITOR-1 - Code-action document text copy
@@ -743,6 +829,105 @@ Done when each factory listed takes a `CodeEditor` and lives in an engine-free p
 the pointer-to-offset mapping exist once in the adapter of each binding, and the shared binding tests reach the factories through
 `GetCodeEditor()`.
 
+### EDITOR-208 - Build the inline widget host
+**P3 · feature**
+
+No control can sit between the lines of an editor and take input. `ReviewBlockGenerator` (the rows of a pending change) and `CodeLensGenerator`
+each reserve space with a `VisualLineElementGenerator` whose `InlineObjectElement` holds a canvas taller than its line and sets a baseline
+offset, so the rows draw above or below the text of the line they belong to. Each fixes its height when it builds the element, neither is built
+to hold a control that takes the keyboard or changes its height, and the reservation is written twice. Visual Studio Code calls the general
+form a view zone, and peek and an inline prompt for a model are built on it.
+
+The host has an engine-free zone model and a host per engine. The model, in `Nickelony.CodeKit.Editor`, holds the zones: an anchor on a document
+line that follows edits (as `CodeLensGenerator` anchors its lenses with a `TextSegmentCollection`), above or below the line, a fixed height or a
+request to size to the content, and a `Changed` event. The host of each engine places the control of a zone in the text view, reserves its
+height in the visual line, keeps it in place through scrolling, wrapping and edits above it, and hands the keyboard between the control and the
+caret: a key moves into the zone and Escape returns to the line. The height reservation and the scroll are measured on each engine before the
+model is fixed, because the view takes the height of a visual line from its content when it lays the line out, so a zone that grows has to make
+the view lay its line out again. Peek (EDITOR-210) and the inline prompt of EDITOR-221 are the first consumers, and the work decides whether
+`ReviewBlockGenerator` and `CodeLensGenerator` move onto the host or stay.
+
+Done when the sample opens a zone that holds a text box below a line in both bindings, the zone keeps its line through edits above it, scrolls
+with it and grows when its content grows, a key moves the keyboard into the zone and Escape returns it to the line, the zone adds no line to
+the document, and the guide states whether the two generators moved onto the host.
+
+### EDITOR-209 - Preview a workspace edit before it applies
+**P3 · feature**
+
+A rename, a code action or a file move returns a `WorkspaceEdit`, and `WorkspaceEditApplier` applies it whole or not at all, with no view that
+shows a person what it would change first. `ChangeReviewPanel` is the nearest view, but it reviews whole-document proposals (a `ChangeProposal`
+carries the complete new text of a document) as hunks in a flat list, so it shows neither a created, renamed or deleted file nor the edits as
+the server grouped them. A preview view shows the edit as a tree of files (a `TreeList`) with the edits of each file beneath it, groups the
+edits under the label of their change annotation, puts a check box on each file and each edit, and shows the selected file in a `DiffPanel`
+with the checked edits applied. Apply builds a `WorkspaceEdit` from what stayed checked and applies it through `WorkspaceEditApplier`, so its
+undo and its failure reporting are those of any other workspace edit.
+
+The view reads change annotations (a label, a description and `needsConfirmation`). The protocol layer parses them into
+`WorkspaceEditChangeAnnotationPayload`, and the edit model has to keep them on each edit, with a host hook that decides whether an edit that
+needs confirmation applies. The preview is the surface that hook shows: an edit that needs confirmation opens it, and an edit that does not
+applies at once. The control is lookless per engine, over the tree list and the diff panel that exist.
+
+Done when a rename of the sample that changes several files opens the preview in both bindings, unchecking an edit or a file leaves its text
+unchanged after Apply while the rest applies, a created or renamed file shows as a row, and Cancel changes nothing.
+
+### EDITOR-212 - Import a Visual Studio Code color theme
+**P3 · feature**
+
+A host builds each theme by hand: `TextMateTokenTheme` takes its rules in code (scope, foreground, font style), and the sample derives its editor
+colors, popup colors and Markdown colors from one palette record (`SampleTheme`). No code reads a theme file, so a host cannot offer the themes
+people already have. A Visual Studio Code theme is one JSON file with comments (JSONC), an optional `include` of a base theme, and the maps
+`colors` (workbench and editor keys such as `editor.background`, `editorLineNumber.foreground` and `editor.selectionBackground`), `tokenColors`
+(TextMate scope selectors with `foreground` and `fontStyle`) and `semanticTokenColors` (token types and modifiers). A loader in a new neutral
+package, `Nickelony.CodeKit.Themes`, reads the file, resolves the include, and returns a `TextMateTokenTheme` for the token colors, a style
+set for the semantic tokens that a host gives its `ISemanticTokenStyleResolver`, and the editor colors mapped onto the theme resource keys of
+the editor surfaces, so `ThemeCatalog<TTheme>` lists imported themes beside built-in ones. A key with no counterpart is ignored and logged once
+for the file, and a malformed file fails with the position of the error. The mapping of `colors` needs the keys that the restyle of the editor
+surfaces defines, so the work follows that restyle.
+
+Done when a dark and a light theme file load in the sample and restyle the text, the selection, the line numbers, the semantic tokens and the
+popups in both bindings, and a theme with an `include` resolves the base theme first.
+
+### EDITOR-219 - A color picker popup for document colors
+**P4 · feature**
+
+`DocumentColorGenerator` draws a swatch beside each color that a provider lists, and a click raises `ColorActivated` with the `DocumentColor`.
+`IColorPresentationProvider` turns a color back into text, and the sample answers the click with a quick pick of the presentations
+(`ColorPresentationQuickPickProvider`), so no ready surface lets a person choose a color. A lookless popup per engine anchors to the swatch and
+holds a saturation and value square, hue and alpha sliders, a hex field, and the list of presentations that the provider returns for the
+chosen color. Each change replaces the text of the color range in one undo group, and Escape restores the text the popup opened on. The
+color-space conversions are engine-free, beside `RgbaColor`.
+
+Done when a click on a swatch in the sample opens the popup in both bindings, a drag changes the text of the color live, one undo reverts the
+whole session, and Escape restores the original text.
+
+### EDITOR-220 - A grouped-locations results control with next and previous result
+**P3 · feature**
+
+References, search results, workspace symbols and problems each have a model (`ReferenceLocation`, `FileSearchResult`, `ProblemTracker` with its
+groups), and the sample draws each in a panel of its own (`SamplePanels`, `SampleReferenceSearch`). No library control shows grouped locations,
+and the only next and previous navigation is `DiffPanel.GoToNextChange` and the sample's `GoToNextProblem`. A neutral model holds the groups and
+entries (document URI, range, preview text with the match span, a group key and a count) that any of those sources produces, and a result
+cursor with `MoveNext` and `MovePrevious` that wraps, names the current entry and raises `Changed`, so the control and the commands that step
+through results share one position. A lookless control per engine over `TreeList` shows the file groups with counts, the preview with the match
+highlighted, and opens a location on Enter or a click.
+
+Done when the sample shows its references and its search results in the control in both bindings, next and previous result move through the
+entries across files and wrap, and the current entry stays when the list refreshes with the same location.
+
+### EDITOR-221 - A prompt composer and an inline chat prompt
+**P3 · feature**
+
+`ChatTranscript` and `ChatTranscriptView` show a conversation, with streamed Markdown, tool calls and code blocks, and a `ChangeProposal` with
+`InlineReviewPresenter` shows a proposed change inside the editor with accept and reject, but nothing takes the prompt. A composer model
+holds the text, the attachments (a file, the selection, the diagnostics of a document, a symbol), `@` mentions that providers resolve (files,
+workspace symbols, open documents), slash commands from a list the host registers, the history of earlier prompts, and `Submitted` and
+`Canceled` events. The package calls no model, and the host answers a submit by appending to the transcript. A lookless composer control per
+engine puts a text editor under the transcript and opens the completion popup for `@` and `/`. The inline form anchors the same composer in an
+inline widget (EDITOR-208) over the selection, and the host's answer arrives as a `ChangeProposal` that the inline review accepts or rejects.
+
+Done when the sample submits a prompt with an attachment and a slash command from the composer under the transcript, an inline prompt over a
+selection shows a returned change in the inline review, and neither path calls a model from the library.
+
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### EDITOR-207 - Offer the choices of a snippet placeholder
@@ -815,6 +1000,84 @@ one does after its popup shows, so the replacement has to give a focused item ba
 
 Done when a refresh moves no keyboard focus to the editor, keeps the highlighted action by title, and a test on each engine covers both.
 
+### EDITOR-210 - Peek a definition, references or implementations in place
+**P3 · feature**
+
+Go to definition, declaration and implementation leave the place of the caret: `CodeEditorDefinitionExtensions` moves the caret, or hands a location
+in another document to the host's callback, and a host shows the references that `IReferenceProvider` returns in a panel of its own. No view
+shows a target without leaving. A peek opens an inline widget (EDITOR-208) below the line with the locations of the request as a list and
+the text of the selected location beside it, in an editor that is a view of that document through the view coordinator, as the second editor of a split group is, so an
+edit made inside the peek is an edit of the document and the language features of the document follow it. Enter or a double click promotes the
+location to a tab, and Escape closes the peek and returns the caret to the line. An engine-free peek session in
+`Nickelony.CodeKit.LanguageFeatures.Controllers` holds the request, the locations and the selected one, and the controller factories of both
+bindings open it for a definition, a reference or an implementation.
+
+Done when a peek of a definition and a peek of the references of the sample open in both bindings, an edit in the peek changes the document and
+its other views, Enter promotes the location to a tab, and Escape closes the peek with the caret where it was.
+
+### EDITOR-211 - Announce editor events to a screen reader and cue them by sound
+**P3 · feature**
+
+The rows of the tree list, the message box overlay and the Markdown links have automation peers, but nothing announces what the editor features
+do. A completion list that opens, the item the selection moves to, a diagnostic under the caret, a code action that becomes available and a
+search match ("3 of 12") change the screen and say nothing, because no seam carries a spoken message. Visual Studio Code and Visual Studio
+announce these and play audio cues, such as a tone for an error on the caret line and a chime for a finished task. `MessageBoxPresenter` plays a
+system sound on WPF; the editor features play none. The names and roles of the popups themselves are a separate change of the popups, and this
+entry is the announcer and the cues.
+
+A small engine-free seam, `IAnnouncer.Announce(message, priority)`, lives in a Toolkit leaf that an application with no editor uses for its own
+status messages. A second seam, `IAudioCue`, plays named cues (error on the line, warning, folded region, task finished) that the host enables or
+disables. Each engine implements the announcer: WPF raises a UI Automation notification through the window's peer
+(`AutomationPeer.RaiseNotificationEvent`), and Avalonia uses a live region, which is checked against a real screen reader on Windows before it
+ships. The controllers take an optional announcer and report their events through it, so a host with none sees no change.
+
+Done when, with Narrator on Windows, the opening of the completion list, its selection, a diagnostic at the caret, the availability of a code
+action and a find match are spoken in both samples, each cue plays only while enabled, and a host with no announcer sees no change.
+
+### EDITOR-213 - Offer the quick fixes of a diagnostic in its hover
+**P3 · feature**
+
+The hover over a diagnostic shows its message: `HoverPresenter` takes the hover and the diagnostic under the pointer and a host callback that
+builds the content. The code actions of that diagnostic are offered by the code action margin and menu, so a person who reads the message
+reaches its fix only by moving the caret there. Visual Studio Code, Visual Studio and Rider put a "Quick Fix..." link in the hover. A
+`CodeActionRequest` already carries the diagnostics as context and a kind filter, so the hover can ask the code action provider for the
+`quickfix` actions of the diagnostic's range, show the title of the preferred action and a link that opens the code action menu at the
+diagnostic, and apply an action through the path the menu uses. The request runs after the hover is shown and fills in the link when it
+answers, so the hover never waits for the server.
+
+Done when hovering an unused `using` in the sample shows the message and a quick fix link, the link opens the code action menu for that
+diagnostic and applying an action changes the text, and a diagnostic with no fix shows no link.
+
+### EDITOR-222 - Next-edit suggestions beyond the caret
+**P4 · feature**
+
+Inline completion shows ghost text at the caret: an `InlineCompletionItem` holds one text and one replacement range, and the controller
+steps through the items with `ShowNext` and `ShowPrevious` and accepts a word at a time with `AcceptNextWord`. It has no way to suggest an edit
+away from the caret, such as the second place a rename or a changed signature needs. Visual Studio Code and Visual Studio offer that as a
+next-edit suggestion: an arrow in the margin and a diff preview of the edit, Tab jumps to it and Tab again accepts it. A provider seam returns
+a list of `TextEdit` values with the line to jump to, a presenter shows the edit as struck text and ghost text at its place (with the
+inline widget of EDITOR-208 for a large edit), and the controller owns the jump, the accept and the dismiss, so a host with a model backs the
+provider and a host without one sees no change.
+
+Done when a provider of the sample suggests an edit two lines below the caret in both bindings, Tab jumps to it, a second Tab applies it in one
+undo step, and typing elsewhere dismisses the suggestion.
+
+### EDITOR-223 - Spell checking of comments and strings
+**P3 · feature**
+
+The repository has no spell checking. The seams for it exist: `IDiagnosticsProvider` returns diagnostics for a document snapshot,
+`ICodeActionProvider` offers fixes for a range, and `CommentOperations.EnumerateComments` returns the comment spans of a text for a
+`CommentSyntax`. A new package, `Nickelony.CodeKit.SpellChecking`, holds an `ISpellChecker` seam (`IsCorrect(word, culture)` and
+`Suggest(word, culture, limit)`), a word splitter that cuts at hump and separator boundaries and skips URLs, numbers, hexadecimal literals and
+words under a minimum length, a diagnostics provider that checks comments and string literals (identifiers only by option) at information
+severity under the source `spell`, and a code action provider that offers the suggestions, "Add to dictionary" and "Ignore". The package ships
+no dictionary: the host passes a checker over a Hunspell dictionary or the Windows spell checking service, and a user dictionary goes through a
+store the host supplies. The scan of string literals needs a public string-literal scan beside the comment scan, because `StringLiteralScanner`
+is internal.
+
+Done when a misspelled word in a comment of the sample shows an information squiggle in both bindings, its code action replaces the word with
+a suggestion in one undo step, "Add to dictionary" silences it for the next check, and a host with no checker sees no change.
+
 ## Nickelony.Toolkit.QuickPick and Nickelony.Toolkit.QuickPick.Files
 
 ### CORE-30 - Bound the score matrix of a very long label
@@ -827,6 +1090,42 @@ bound or a label length cap in the ranker would limit the cost, and no benchmark
 of long labels.
 
 Done when a benchmark over long labels decides whether a bound or a cap lands, with the parity suites unchanged.
+
+## Nickelony.Toolkit.Commands and Nickelony.Toolkit.Commands.Mcp
+
+### AGENT-17 - Serve MCP resources and prompts from the agent bridge
+**P3 · feature**
+
+`CommandMcpSession` advertises the tools capability only (its `ServerCapabilities` holds `Tools` with `ListChanged` off) and registers a
+list-tools and a call-tool handler. The tools `list_commands`, `describe_command`, `run_command` and `query_command` reach everything the
+application can do, including what the sample's query commands answer (`editor.getContext`, `editor.getDiagnostics`,
+`editor.getDocumentSymbols`, `editor.openDocument`), but a client that attaches context to a conversation by itself can offer none of it, because
+none of it is a resource. MCP resources let a client list and read the open documents (a URI each), the diagnostics of a document and its
+outline, and subscribe to a change; MCP prompts are named templates with arguments, such as "explain the selection", that a client shows as
+slash commands. `CommandMcpServerOptions` takes an optional resource source and an optional prompt source, and the bridge advertises each
+capability only while its source is set. `Nickelony.CodeKit.Editor.Commands` can supply the editor resources, because the Toolkit part must not
+reference CodeKit. A resource read reaches only what the host exposes, as `query_command` reaches only the commands a rule of the host exposes.
+A change in the list of resources or prompts raises the list-changed notice of that capability. The tools capability needs none, because a
+command is a row of `list_commands` and not a tool, so a catalog that changes changes no tool list.
+
+Done when an MCP client lists and reads the open documents and the diagnostics of the sample as resources, receives an updated notice when a
+subscribed document changes, lists the prompts and gets one with its arguments, and a bridge with neither source still advertises the tools
+capability alone.
+
+### COMMANDS-1 - Record and replay a sequence of commands as a macro
+**P3 · feature**
+
+The commands guide names the macro recorder as a consumer of `CommandRunner.Ran`, which is raised once for each run with the
+`CommandRunRequest`, a text form that prints and parses back, and the `CommandRunResult`. No type records. A recorder subscribes to `Ran`,
+keeps the requests of the runs that completed, and leaves out the commands that a macro must not hold: its own start and stop, the commands of
+kind `Interactive`, and the ones a host marks. A macro is a named list of recorded requests. A player runs them in order through `RunAsync`,
+stops at the first run that does not complete unless told to go on, repeats a count of times or until a run fails, and reports where it
+stopped. A macro saves and loads as one line of the text form for each request, so a host keeps it in its settings. Typed characters raise no
+run, so a recording holds typing only once the editor offers a command that inserts text or the recorder reads the text-entered events of the
+engine; that choice belongs to the work.
+
+Done when the sample records a few commands, replays them once and ten times, a macro round-trips through its text form, and a failed run stops
+the replay and names the command.
 
 ## Nickelony.Toolkit.KeyBindings
 
@@ -966,6 +1265,21 @@ UTF-16 little-endian mark followed by U+0000, which the codec rejects today, so 
 Done when a UTF-32 file with a mark in either byte order decodes and writes back byte for byte, a file without a mark never decodes as
 UTF-32, and the codec documents which reading a UTF-16 mark followed by U+0000 gets.
 
+### UTF-18 - Detect the encoding of a file without a byte-order mark from its bytes
+**P4 · feature**
+
+`TextFileCodec.Decode` takes the encoding from a byte-order mark, and for a file without one it tries an ordered list of candidates, so the
+first candidate that decodes wins. A single-byte code page decodes nearly every byte string, so a Windows-1251 file read with Windows-1252 listed first
+decodes without an error and shows the wrong letters: the order of the list decides, not the bytes. The package carries no detector. A detector
+scores the candidates from the bytes: a valid UTF-8 sequence of several bytes is strong evidence for UTF-8, the double-byte structure of a CJK
+code page is checked for validity, and a single-byte code page is scored from letter and pair frequencies of its languages, in the manner of
+Mozilla's universalchardet or ICU. It returns the candidates ranked with a confidence, the codec takes its candidate order from it, and the
+options name the code pages the host allows and the confidence below which the host's fallback applies. The strict decode stays the default
+when no detector is given.
+
+Done when sample files without a mark in Windows-1251, Windows-1252, Shift-JIS and GBK each decode as their own encoding from a candidate list
+that holds all four, an ambiguous short text reports a low confidence, and a call with no detector behaves as it does now.
+
 ## Nickelony.Toolkit.TreeList, Nickelony.Toolkit.TreeList.Files and the window packages
 
 ### TREELIST-7 - Confirm the file explorer on Linux and macOS
@@ -1060,6 +1374,68 @@ new method on the resolver or a sibling type.
 
 Done when a headless test raises the event and sees the application take the `HighContrast` variant and leave it, and this entry
 is deleted.
+
+## New Toolkit packages without an editor
+
+### NOTIFY-1 - A notification center
+**P3 · feature**
+
+The library has a modal `MessageBox`, the one-line status of the sample, and hooks that hand a language server's messages to the host
+(`LanguageServerClientHooks.ShowMessage`, `ShowMessageRequest` with its actions, and `Progress`), and no surface that keeps a message after it
+shows. A leaf package, `Nickelony.Toolkit.Notifications`, holds a center of notifications: each has a severity, a message, an optional detail,
+actions, a source, an optional `OperationHandle` of `Nickelony.Toolkit.Operations` for progress, a de-duplication key and a timeout. The center
+raises, updates and dismisses them, keeps a bounded history, has a do-not-disturb state, and remembers "do not show again" by key through a
+store the host supplies. Its `Changed` event is marshaled to the UI thread as the operation tracker's is. A lookless control per engine shows a
+stack of toasts in the overlay layer of the owner window, as `MessageBoxOverlay` does, and a list of the history. A bridge from the client
+hooks to the center raises one notification per server message and one with progress per work-done progress token.
+
+Done when a server message, a message with actions, and a progress notification show in the toast stack of both samples, a repeated message
+with one key shows once, a dismissed notification stays in the history, and "do not show again" survives a restart.
+
+### CLIPBOARD-1 - A clipboard history ring with a paste-from-history command
+**P4 · feature**
+
+Visual Studio, Rider, Sublime Text and Notepad++ keep the recent copies and list them on a key. The clipboard code of the repository handles
+files only (`IFileClipboard`, `FileClipboardService`), and the editors use the copy, cut and paste of the engine. A leaf package,
+`Nickelony.Toolkit.ClipboardHistory`, holds a bounded ring of the text the application copied (by count and by total characters), drops an entry
+equal to the newest, labels each entry with its source such as a document name, and skips text that the clipboard marks as excluded from history
+(on Windows the `ExcludeClipboardContentFromMonitorProcessing` format, which password managers set). It records the copies the application makes
+through its own copy and cut commands and listens to no system-wide clipboard. A "Paste from history" command lists the ring in the quick pick
+(`Nickelony.Toolkit.QuickPick`) and pastes the chosen entry through the paste path of the editor as one undo step.
+
+Done when copying three selections in the sample lists them newest first on the command, choosing the second pastes it, an equal repeat adds
+no entry, and the ring never holds more than its bounds.
+
+### STATUS-1 - A status item model and a lookless status bar
+**P4 · feature**
+
+The status bar exists only in the samples: `SampleStatusBar` reports a one-line message and signals that the items may have changed, and each
+sample head builds its own bar. A leaf package holds the model, which names no editor: a `StatusItem` has an id, text, tooltip, alignment (left
+or right), a priority that orders it, a visibility, a severity that tints it, and an optional command id that a click runs through
+`CommandRunner`. A `StatusBarModel` adds, updates and removes items and raises `Changed` marshaled to the UI thread. Sources over the editor,
+in a CodeKit package, feed items from the caret and selection of the active editor, its indentation and language, the encoding and line
+terminator of its document, and the counts of `ProblemTracker.TotalCounts`. A lookless status bar control per engine renders the model.
+
+Done when both samples draw their bar from the model, a click on the line and column item runs its command, the problem counts change with the
+diagnostics, and an item that a host adds or removes appears or goes without a restart.
+
+## Test explorer family
+
+### TESTS-1 - A test explorer model
+**P4 · feature**
+
+Visual Studio Code, Visual Studio, Rider and Fleet show tests as a tree with run and debug actions, result marks in the gutter, and a failure
+message that carries a diff and a stack. No package models it. It is a family of its own beside the debug adapter family, because a debug
+profile of a test needs that family. The model holds test items (an id, a label, a document URI and range, tags and children that resolve
+on demand), run profiles (run, debug, coverage), and a run with a state for each item (queued, running, passed, failed, errored, skipped), a
+duration and messages (text, expected and actual text for a diff, a location, and a stack of frames). A source seam, which a host implements
+for its test framework, discovers the items and runs a selection, and a host that runs `dotnet test` or a runner of its own does it through
+`Nickelony.Toolkit.Subprocess`. The views are built from parts that exist: a `TreeList` of the items with state icons, `ILineStatusSource`
+margins for the gutter marks of a test method, `DiffPanel` for expected against actual, `OutputLinkScanner` for the frames of a stack, and
+`ProblemTracker` for failures that show as problems.
+
+Done when a sample source lists a tree of tests, a run of one item or a selection updates the tree and the gutter marks live, a failed item
+shows its message with a diff and its stack frames navigate, and the debug profile is offered only when a debug adapter is present.
 
 ## Ideas for 2.0
 
