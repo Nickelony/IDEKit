@@ -884,6 +884,7 @@ binding surface and a sample.
 | TREELIST-11 | Compact folders for any tree; the file tree has them, and no other tree asks. |
 | UTF-17, ROSLYN-3, WS-71 | UTF-32 files, Roslyn project contexts and a local history: a UTF-32 mark fails the read safely, no 1.0 host multi-targets C#, and a local history is a new storage family (D14). |
 | ROSLYN-35 | Razor files: no 1.0 host edits Razor, and it adds to the Roslyn package without a break once a server serves one document beside another. |
+| EDITOR-207 | Snippet choices: the first choice is inserted and the stop works; a list is a comfort after the completion popup's restyle. |
 | D15 | Docking, Git, a terminal and multiple carets. |
 | D3 | The DAP family, as the headline of 1.1. |
 

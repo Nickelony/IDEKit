@@ -745,6 +745,17 @@ the pointer-to-offset mapping exist once in the adapter of each binding, and the
 
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
+### EDITOR-207 - Offer the choices of a snippet placeholder
+**P3 · feature**
+
+A choice placeholder (`${1|one,two,three|}`) inserts its first choice, and the snippet session offers no list of the
+others, because `SnippetPlaceholder.Choices` reaches no popup. Visual Studio Code opens a completion list of the
+choices when Tab lands on the stop, and the pick replaces the stop's text and its mirrors. The completion popup of
+the bindings could list them, so the work follows the lookless restyle of that popup.
+
+Done when Tab onto a choice stop in the sample lists its choices in both bindings, a pick replaces the stop and its
+mirrors in one undo step, and Escape keeps the first choice.
+
 ### INTEL-7 - Collection snapshot allocation policy
 **P3 · perf · measurement-gated**
 
