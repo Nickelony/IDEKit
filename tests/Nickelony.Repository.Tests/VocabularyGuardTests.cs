@@ -84,6 +84,12 @@ public sealed class VocabularyGuardTests
 				"Transcript"
 			),
 
+			.. Nouns(
+				"The parts of an editor area, named as editors name them: a tab of a strip and the split of two groups.",
+				"Split",
+				"Tab"
+			),
+
 			.. Nouns("A caret and a selection in a document that a navigation history keeps, named as editors name the places a person went to, which no table word names.", "Place"),
 			.. Nouns("The decision that keeps the end of a scrolled list in view while it grows, which no table word names.", "Follower"),
 			.. Nouns("What a command that reads the editor answers, named for the act of reading the state that a caller with no screen cannot see, which no table word names.", "Reading"),

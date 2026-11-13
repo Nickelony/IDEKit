@@ -1,0 +1,694 @@
+using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.Toolkit.LocalPaths;
+
+namespace Nickelony.CodeKit.Documents.Views.Tests;
+
+[TestClass]
+public sealed class EditorLayoutTests
+{
+	[TestMethod]
+	public void ANewLayout_HoldsOneEmptyActiveGroup()
+	{
+		var layout = new EditorLayout();
+
+		Assert.AreSame(layout.Root, layout.ActiveGroup);
+		Assert.AreSame(layout.ActiveGroup, Assert.ContainsSingle(layout.Groups));
+		Assert.IsNull(layout.ActiveTab);
+		Assert.IsEmpty(layout.ActiveGroup.Tabs);
+		Assert.IsNull(layout.ActiveGroup.Parent);
+	}
+
+	[TestMethod]
+	public void Open_AddsAnUnpinnedTabAtTheEndAndShowsIt()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab first = layout.Open(Uri("a"), tag: "a");
+		EditorTab second = layout.Open(Uri("b"), tag: "b");
+
+		Assert.AreEqual("a b", Names(layout.ActiveGroup));
+		Assert.AreSame(second, layout.ActiveTab);
+		Assert.AreSame(layout.ActiveGroup, first.Group);
+		Assert.IsTrue(first.IsOpen);
+		Assert.IsFalse(first.IsPinned);
+		Assert.AreEqual(Uri("a"), first.DocumentUri);
+	}
+
+	[TestMethod]
+	public void Open_ADocumentTheGroupShows_KeepsItsTabAndItsTag()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab first = layout.Open(Uri("a"), tag: "a");
+		layout.Open(Uri("b"), tag: "b");
+
+		EditorTab again = layout.Open(Uri("a"), tag: "other");
+
+		Assert.AreSame(first, again);
+		Assert.AreEqual("a", again.Tag);
+		Assert.AreEqual("a b", Names(layout.ActiveGroup));
+		Assert.AreSame(first, layout.ActiveTab);
+	}
+
+	[TestMethod]
+	public void Open_WithoutActivation_LeavesTheShownTabAlone_ExceptInAnEmptyGroup()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab first = layout.Open(Uri("a"), tag: "a", activate: false);
+		layout.Open(Uri("b"), tag: "b", activate: false);
+
+		Assert.AreSame(first, layout.ActiveTab);
+		Assert.AreEqual("a b", Names(layout.ActiveGroup));
+		Assert.AreSequenceEqual(new[] { "a", "b" }, layout.ActiveGroup.RecentTabs.Select(Name));
+	}
+
+	[TestMethod]
+	public void Open_AtAnIndex_StaysAfterThePinnedTabs()
+	{
+		var layout = new EditorLayout();
+
+		layout.Pin(layout.Open(Uri("p"), tag: "p"));
+
+		layout.Open(Uri("a"), tag: "a");
+		layout.Open(Uri("b"), tag: "b");
+		layout.Open(Uri("c"), tag: "c", index: 0);
+
+		Assert.AreEqual("p c a b", Names(layout.ActiveGroup));
+	}
+
+	[TestMethod]
+	public void Open_InAnotherGroup_GivesTheDocumentASecondTab()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab first = layout.Open(Uri("a"), tag: "first");
+		EditorTab beside = layout.Split(first, EditorSplitKind.Right, tag: "beside");
+		EditorTab again = layout.Open(Uri("a"), tag: "again", group: first.Group);
+
+		Assert.AreSame(first, again);
+		Assert.AreSame(first, layout.ActiveTab);
+		Assert.HasCount(2, layout.FindTabs(Uri("a")));
+		Assert.AreNotSame(first.Group, beside.Group);
+	}
+
+	[TestMethod]
+	public void Pin_MovesTheTabToTheEndOfThePinnedTabs()
+	{
+		var layout = new EditorLayout();
+		int changes = 0;
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab b = layout.Open(Uri("b"), tag: "b");
+		EditorTab c = layout.Open(Uri("c"), tag: "c");
+
+		layout.Changed += (_, _) => changes++;
+
+		layout.Pin(c);
+		layout.Pin(b);
+
+		Assert.AreEqual("c b a", Names(layout.ActiveGroup));
+		Assert.IsTrue(c.IsPinned);
+		Assert.IsTrue(b.IsPinned);
+		Assert.IsFalse(a.IsPinned);
+		Assert.AreEqual(2, layout.ActiveGroup.PinnedCount);
+		Assert.AreEqual(2, changes);
+
+		layout.Pin(b);
+
+		Assert.AreEqual(2, changes, "A tab that is pinned already changes nothing.");
+	}
+
+	[TestMethod]
+	public void Unpin_MovesTheTabToTheFirstPlaceAfterThePinnedTabs()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab b = layout.Open(Uri("b"), tag: "b");
+		EditorTab c = layout.Open(Uri("c"), tag: "c");
+
+		layout.Pin(a);
+		layout.Pin(b);
+
+		layout.Unpin(a);
+
+		Assert.AreEqual("b a c", Names(layout.ActiveGroup));
+		Assert.IsFalse(a.IsPinned);
+		Assert.IsFalse(c.IsPinned);
+		Assert.AreEqual(1, layout.ActiveGroup.PinnedCount);
+	}
+
+	[TestMethod]
+	public void Move_WithinAGroup_KeepsAPinnedTabAmongThePinnedOnes()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab p = layout.Open(Uri("p"), tag: "p");
+		EditorTab q = layout.Open(Uri("q"), tag: "q");
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab b = layout.Open(Uri("b"), tag: "b");
+
+		layout.Pin(p);
+		layout.Pin(q);
+
+		layout.Move(p, layout.ActiveGroup, index: 3);
+		Assert.AreEqual("q p a b", Names(layout.ActiveGroup), "A pinned tab stops at the end of the pinned tabs.");
+
+		layout.Move(b, layout.ActiveGroup, index: 0);
+		Assert.AreEqual("q p b a", Names(layout.ActiveGroup), "An unpinned tab stops after the pinned tabs.");
+
+		layout.Move(a, layout.ActiveGroup);
+		Assert.AreEqual("q p b a", Names(layout.ActiveGroup));
+	}
+
+	[TestMethod]
+	public void Move_WithinAGroup_LeavesTheShownTabAlone()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab b = layout.Open(Uri("b"), tag: "b");
+
+		layout.Move(a, layout.ActiveGroup);
+
+		Assert.AreEqual("b a", Names(layout.ActiveGroup));
+		Assert.AreSame(b, layout.ActiveTab);
+	}
+
+	[TestMethod]
+	public void Move_ToAnotherGroup_KeepsTheTabAndItsPinAndShowsIt()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab b = layout.Open(Uri("b"), tag: "b");
+		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+
+		layout.Pin(b);
+		layout.Move(b, beside.Group!);
+
+		Assert.AreSame(beside.Group, b.Group);
+		Assert.IsTrue(b.IsPinned);
+		Assert.AreEqual("b a2", Names(beside.Group!));
+		Assert.AreEqual("a", Names(a.Group!));
+		Assert.AreSame(b, layout.ActiveTab);
+		Assert.AreSame(beside.Group, layout.ActiveGroup);
+	}
+
+	[TestMethod]
+	public void Move_TheLastTabOfAGroup_ClosesTheGroup()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab b = layout.Open(Uri("b"), tag: "b", group: beside.Group);
+
+		layout.Remove(beside);
+		layout.Move(b, a.Group!);
+
+		Assert.AreSame(a.Group, layout.Root);
+		Assert.AreSame(a.Group, Assert.ContainsSingle(layout.Groups));
+		Assert.AreEqual("a b", Names(a.Group!));
+		Assert.AreSame(a.Group, layout.ActiveGroup);
+		Assert.AreSame(b, layout.ActiveTab);
+	}
+
+	[TestMethod]
+	public void Move_IntoAGroupThatShowsTheDocument_ClosesTheTabAndShowsTheOneThere()
+	{
+		var layout = new EditorLayout();
+		List<TabClosedEventArgs> closed = [];
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		layout.Open(Uri("b"), tag: "b");
+
+		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+
+		layout.TabClosed += (_, e) => closed.Add(e);
+		layout.Move(a, beside.Group!);
+
+		Assert.IsFalse(a.IsOpen);
+		Assert.AreEqual("b", Names(layout.Groups[0]));
+		Assert.AreSame(beside, layout.ActiveTab);
+		Assert.AreSame(a, Assert.ContainsSingle(closed).Tab);
+		Assert.IsFalse(closed[0].IsLastTabOfDocument);
+	}
+
+	[TestMethod]
+	public void Split_Right_ShowsTheSameDocumentInANewGroupToTheRight()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "first");
+		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "second");
+
+		var split = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+
+		Assert.AreEqual(EditorSplitKind.Right, split.Kind);
+		Assert.AreSame(a.Group, split.First);
+		Assert.AreSame(beside.Group, split.Second);
+		Assert.AreSame(split, a.Group!.Parent);
+		Assert.AreSame(split, beside.Group!.Parent);
+		Assert.IsNull(split.Parent);
+		Assert.AreEqual(Uri("a"), beside.DocumentUri);
+		Assert.AreEqual("second", beside.Tag);
+		Assert.AreNotSame(a, beside);
+		Assert.AreSame(beside, layout.ActiveTab);
+		Assert.AreSame(beside.Group, layout.ActiveGroup);
+		Assert.AreSequenceEqual(new[] { a.Group, beside.Group }, layout.Groups);
+	}
+
+	[TestMethod]
+	public void Split_Down_ArrangesTheGroupsAsRows()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"));
+		layout.Split(a, EditorSplitKind.Down);
+
+		Assert.AreEqual(EditorSplitKind.Down, Assert.IsInstanceOfType<EditorSplit>(layout.Root).Kind);
+	}
+
+	[TestMethod]
+	public void Split_AGroupThatIsHalfOfASplit_NestsANewSplitInItsPlace()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab right = layout.Split(a, EditorSplitKind.Right, tag: "right");
+		EditorTab below = layout.Split(right, EditorSplitKind.Down, tag: "below");
+
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+		var nested = Assert.IsInstanceOfType<EditorSplit>(root.Second);
+
+		Assert.AreSame(a.Group, root.First);
+		Assert.AreEqual(EditorSplitKind.Down, nested.Kind);
+		Assert.AreSame(right.Group, nested.First);
+		Assert.AreSame(below.Group, nested.Second);
+		Assert.AreSame(root, nested.Parent);
+		Assert.AreSequenceEqual(new[] { a.Group, right.Group, below.Group }, layout.Groups);
+	}
+
+	[TestMethod]
+	public void EveryNodeOfTheArrangement_KnowsItsParent_AfterSplitsAndCloses()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"));
+		EditorTab right = layout.Split(a, EditorSplitKind.Right);
+		EditorTab below = layout.Split(right, EditorSplitKind.Down);
+
+		layout.Split(a, EditorSplitKind.Down);
+		AssertParents(layout.Root, parent: null);
+
+		layout.Remove(below);
+		AssertParents(layout.Root, parent: null);
+
+		static void AssertParents(EditorLayoutNode node, EditorSplit? parent)
+		{
+			Assert.AreSame(parent, node.Parent);
+
+			if (node is EditorSplit split)
+			{
+				AssertParents(split.First, split);
+				AssertParents(split.Second, split);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void Split_OfAPinnedTab_GivesTheNewTabNoPin()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"));
+
+		layout.Pin(a);
+
+		Assert.IsFalse(layout.Split(a, EditorSplitKind.Right).IsPinned);
+		Assert.IsTrue(a.IsPinned);
+	}
+
+	[TestMethod]
+	public void Remove_TheShownTab_ShowsTheTabUsedMostRecentlyBeforeIt()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab b = layout.Open(Uri("b"), tag: "b");
+		EditorTab c = layout.Open(Uri("c"), tag: "c");
+
+		layout.Activate(a);
+		layout.Activate(c);
+
+		layout.Remove(c);
+
+		Assert.AreSame(a, layout.ActiveTab);
+		Assert.AreSame(a, layout.ActiveGroup.ActiveTab);
+		Assert.AreEqual("a b", Names(layout.ActiveGroup));
+		Assert.IsFalse(c.IsOpen);
+		Assert.IsNull(c.Group);
+		Assert.IsTrue(b.IsOpen);
+	}
+
+	[TestMethod]
+	public void Remove_ATabThatIsNotShown_KeepsTheShownTab()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab b = layout.Open(Uri("b"), tag: "b");
+
+		layout.Remove(a);
+
+		Assert.AreSame(b, layout.ActiveTab);
+		Assert.AreEqual("b", Names(layout.ActiveGroup));
+	}
+
+	[TestMethod]
+	public void Remove_TheLastTabOfTheOnlyGroup_LeavesAnEmptyGroup()
+	{
+		var layout = new EditorLayout();
+
+		EditorGroup group = layout.ActiveGroup;
+
+		layout.Remove(layout.Open(Uri("a")));
+
+		Assert.AreSame(group, layout.ActiveGroup);
+		Assert.IsNull(layout.ActiveTab);
+		Assert.IsEmpty(group.Tabs);
+		Assert.IsEmpty(group.RecentTabs);
+	}
+
+	[TestMethod]
+	public void Remove_TheLastTabOfASplitGroup_ClosesTheGroupAndTheSiblingTakesItsRoom()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab right = layout.Split(a, EditorSplitKind.Right, tag: "right");
+		EditorTab below = layout.Split(right, EditorSplitKind.Down, tag: "below");
+
+		layout.Remove(below);
+
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+
+		Assert.AreSame(a.Group, root.First);
+		Assert.AreSame(right.Group, root.Second);
+		Assert.AreSame(root, right.Group!.Parent);
+		Assert.AreSame(right.Group, layout.ActiveGroup, "The group used most recently takes the focus.");
+
+		layout.Remove(right);
+
+		Assert.AreSame(a.Group, layout.Root);
+		Assert.IsNull(a.Group!.Parent);
+		Assert.AreSame(a.Group, layout.ActiveGroup);
+		Assert.AreSame(a, layout.ActiveTab);
+	}
+
+	[TestMethod]
+	public void Remove_ATabThatIsClosedAlready_IsIgnored()
+	{
+		var layout = new EditorLayout();
+		int closed = 0;
+
+		EditorTab a = layout.Open(Uri("a"));
+
+		layout.Remove(a);
+		layout.TabClosed += (_, _) => closed++;
+		layout.Remove(a);
+
+		Assert.AreEqual(0, closed);
+	}
+
+	[TestMethod]
+	public void Remove_ReportsWhetherAnotherGroupStillShowsTheDocument()
+	{
+		var layout = new EditorLayout();
+		List<bool> isLast = [];
+
+		EditorTab a = layout.Open(Uri("a"));
+		EditorTab beside = layout.Split(a, EditorSplitKind.Right);
+
+		layout.TabClosed += (_, e) => isLast.Add(e.IsLastTabOfDocument);
+
+		layout.Remove(a);
+		layout.Remove(beside);
+
+		Assert.AreSequenceEqual(new[] { false, true }, isLast);
+	}
+
+	[TestMethod]
+	public void AnOperation_RaisesTabClosedBeforeChangedOnce_AndNothingWhenItChangedNothing()
+	{
+		var layout = new EditorLayout();
+		List<string> events = [];
+
+		EditorTab a = layout.Open(Uri("a"));
+
+		layout.Open(Uri("b"));
+		layout.Activate(a);
+
+		layout.TabClosed += (_, e) => events.Add("closed " + e.Tab.DocumentUri);
+		layout.Changed += (_, _) => events.Add("changed");
+
+		layout.Activate(a);
+		Assert.IsEmpty(events, "A tab that is shown already changes nothing.");
+
+		layout.Remove(a);
+
+		Assert.AreEqual(2, events.Count);
+		Assert.AreEqual("closed " + Uri("a"), events[0]);
+		Assert.AreEqual("changed", events[1]);
+	}
+
+	[TestMethod]
+	public void AHandlerThatChangesTheLayout_SeesAWholeLayoutAndMayCallItAgain()
+	{
+		var layout = new EditorLayout();
+		List<string> seen = [];
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab b = layout.Open(Uri("b"), tag: "b");
+		EditorTab c = layout.Open(Uri("c"), tag: "c");
+
+		layout.TabClosed += (_, e) =>
+		{
+			seen.Add(Names(layout.ActiveGroup));
+
+			if (e.Tab == a)
+				layout.Remove(b);
+		};
+
+		layout.Remove(a);
+
+		Assert.AreSequenceEqual(new[] { "b c", "c" }, seen);
+		Assert.AreEqual("c", Names(layout.ActiveGroup));
+		Assert.AreSame(c, layout.ActiveTab);
+	}
+
+	[TestMethod]
+	public void ActivateRecent_StepsAlongTheOrderOfUse()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab b = layout.Open(Uri("b"), tag: "b");
+		EditorTab c = layout.Open(Uri("c"), tag: "c");
+
+		Assert.AreSequenceEqual(new[] { "c", "b", "a" }, layout.ActiveGroup.RecentTabs.Select(Name));
+
+		Assert.AreSame(b, layout.ActivateRecent(1));
+		Assert.AreSame(b, layout.ActiveTab);
+		Assert.AreSame(c, layout.ActivateRecent(1), "The next step goes back to the tab that was shown before.");
+		Assert.AreSame(a, layout.ActivateRecent(-1), "A negative step counts from the tab used least recently.");
+		Assert.AreSequenceEqual(new[] { "a", "c", "b" }, layout.ActiveGroup.RecentTabs.Select(Name));
+	}
+
+	[TestMethod]
+	public void ActivateRecent_WithFewerThanTwoTabs_ReturnsNull()
+	{
+		var layout = new EditorLayout();
+
+		Assert.IsNull(layout.ActivateRecent(1));
+
+		layout.Open(Uri("a"));
+
+		Assert.IsNull(layout.ActivateRecent(1));
+	}
+
+	[TestMethod]
+	public void GetRecentTab_WrapsAroundBothEnds()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"));
+		EditorTab b = layout.Open(Uri("b"));
+		EditorTab c = layout.Open(Uri("c"));
+
+		EditorGroup group = layout.ActiveGroup;
+
+		Assert.AreSame(c, group.GetRecentTab(0));
+		Assert.AreSame(a, group.GetRecentTab(2));
+		Assert.AreSame(c, group.GetRecentTab(3));
+		Assert.AreSame(b, group.GetRecentTab(4));
+		Assert.AreSame(a, group.GetRecentTab(-1));
+		Assert.AreSame(b, group.GetRecentTab(-2));
+	}
+
+	[TestMethod]
+	public void Activate_ATabOfAnotherGroup_MakesThatGroupActive()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"));
+		EditorTab beside = layout.Split(a, EditorSplitKind.Right);
+
+		Assert.AreSame(beside.Group, layout.ActiveGroup);
+
+		layout.Activate(a);
+
+		Assert.AreSame(a.Group, layout.ActiveGroup);
+		Assert.AreSame(a, layout.ActiveTab);
+	}
+
+	[TestMethod]
+	public void FindTab_LooksInTheActiveGroupFirst()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab first = layout.Open(Uri("a"), tag: "first");
+		EditorTab beside = layout.Split(first, EditorSplitKind.Right, tag: "beside");
+
+		Assert.AreSame(beside, layout.FindTab(Uri("a")));
+
+		layout.Activate(first);
+
+		Assert.AreSame(first, layout.FindTab(Uri("a")));
+		Assert.AreSame(beside, layout.FindTab(Uri("a"), beside.Group));
+		Assert.IsNull(layout.FindTab(Uri("b")));
+		Assert.AreSequenceEqual(new[] { first, beside }, layout.FindTabs(Uri("a")));
+	}
+
+	[TestMethod]
+	public void RenameDocument_RetargetsTheTabsOfEveryGroupInPlace()
+	{
+		var layout = new EditorLayout();
+		int changes = 0;
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab b = layout.Open(Uri("b"), tag: "b");
+		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+
+		layout.Changed += (_, _) => changes++;
+		layout.RenameDocument(Uri("a"), Uri("renamed"));
+
+		Assert.AreEqual(Uri("renamed"), a.DocumentUri);
+		Assert.AreEqual(Uri("renamed"), beside.DocumentUri);
+		Assert.AreEqual(Uri("b"), b.DocumentUri);
+		Assert.AreEqual("a b", Names(a.Group!));
+		Assert.AreEqual(1, changes);
+
+		layout.RenameDocument(Uri("missing"), Uri("other"));
+
+		Assert.AreEqual(1, changes);
+	}
+
+	[TestMethod]
+	public void TheIdentityPolicy_DecidesWhichSpellingsNameOneDocument()
+	{
+		var caseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+		var layout = new EditorLayout(caseInsensitive);
+
+		string folder = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "layout-identity"));
+
+		EditorTab lower = layout.Open(DocumentUri.FromLocalPath(Path.Combine(folder, "file.txt")));
+		EditorTab upper = layout.Open(DocumentUri.FromLocalPath(Path.Combine(folder, "FILE.TXT")));
+
+		Assert.AreSame(lower, upper);
+		Assert.IsNotNull(layout.FindTab(DocumentUri.FromLocalPath(Path.Combine(folder, "File.Txt"))));
+	}
+
+	[TestMethod]
+	public void ATabOfAnotherLayoutOrAClosedTab_IsRejected()
+	{
+		var layout = new EditorLayout();
+		var other = new EditorLayout();
+
+		EditorTab mine = layout.Open(Uri("a"));
+		EditorTab foreign = other.Open(Uri("a"));
+
+		layout.Remove(layout.Open(Uri("b")));
+
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Activate(foreign));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Pin(foreign));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Remove(foreign));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Split(foreign, EditorSplitKind.Right));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Move(mine, other.ActiveGroup));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Open(Uri("a"), group: other.ActiveGroup));
+
+		EditorTab closed = layout.Open(Uri("c"));
+
+		layout.Remove(closed);
+
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Activate(closed));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Unpin(closed));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Move(closed, layout.ActiveGroup));
+	}
+
+	[TestMethod]
+	public void AGroupThatLeftTheLayout_IsRejected()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"));
+		EditorTab beside = layout.Split(a, EditorSplitKind.Right);
+
+		EditorGroup gone = beside.Group!;
+
+		layout.Remove(beside);
+
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Open(Uri("b"), group: gone));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.FindTab(Uri("a"), gone));
+	}
+
+	[TestMethod]
+	public void ASplitKindThatIsNoMember_IsRejected()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"));
+
+		Assert.ThrowsExactly<System.ComponentModel.InvalidEnumArgumentException>(() => layout.Split(a, (EditorSplitKind)0));
+		Assert.HasCount(1, layout.Groups);
+	}
+
+	[TestMethod]
+	public void NullArguments_Throw()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Open(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.FindTab(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.FindTabs(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Activate(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Pin(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Unpin(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Remove(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Split(null!, EditorSplitKind.Right));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Move(null!, layout.ActiveGroup));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Move(a, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.RenameDocument(null!, Uri("a")));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.RenameDocument(Uri("a"), null!));
+	}
+
+	private static DocumentUri Uri(string name) => TestDocumentUris.Of(name);
+
+	private static string Name(EditorTab tab) => (string)tab.Tag!;
+
+	private static string Names(EditorGroup group) => string.Join(' ', group.Tabs.Select(Name));
+}

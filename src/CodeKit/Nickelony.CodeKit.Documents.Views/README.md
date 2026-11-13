@@ -126,14 +126,18 @@ shows a complete editor view and its publish delay.
   period and before a close, and never overwrites a file that changed on disk. `DocumentDraftSynchronizer` keeps the unsaved
   text in a folder the host names, so a crash loses no typing, and `DocumentDraftRestorer` offers it back as unsaved
   changes unless the file changed since.
+- **Tabs and editor groups are state, not controls.** `EditorLayout` holds the groups, their tabs, the pinned tabs, the order
+  each group showed its tabs in and how the groups split, and `EditorTabCloser` applies the close rules and asks the
+  host before the last tab of an unsaved document goes. The host draws the strips and keeps the view of each tab in
+  `EditorTab.Tag`.
 - **A language server gets one copy of a document however many views show it.** `DocumentSynchronizer`
   opens a document on its target when the first view attaches and closes it when the last view detaches, so the
   host never calls the provider's document members itself.
 
 The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md)
 owns implementing a view, the dispatcher, the result shape, the blocking policy, delete leases,
-identity changes, reuse and closure, reading documents, applying a language-server edit and mirroring documents
-to a language server. The [document store
+identity changes, reuse and closure, reading documents, applying a language-server edit, mirroring documents
+to a language server, and the tabs and editor groups. The [document store
 guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md) owns the document
 store itself.
 

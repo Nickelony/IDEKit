@@ -1,6 +1,7 @@
 using System.Globalization;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Review;
+using Nickelony.CodeKit.Documents.Views.Tabs;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
@@ -45,6 +46,23 @@ public sealed class EnumValueStabilityTests
 			(ChangeReviewOutcome.DocumentClosed, 8)
 		);
 	}
+
+	[TestMethod]
+	public void EditorSplitKindValues_AreStable() => AssertPinnedValues((EditorSplitKind.Right, 1), (EditorSplitKind.Down, 2));
+
+	[TestMethod]
+	public void EditorTabCloseOutcomeValues_AreStable()
+	{
+		AssertPinnedValues(
+			(EditorTabCloseOutcome.Unknown, 0),
+			(EditorTabCloseOutcome.Closed, 1),
+			(EditorTabCloseOutcome.Declined, 2),
+			(EditorTabCloseOutcome.Canceled, 3)
+		);
+	}
+
+	[TestMethod]
+	public void EditorTabCloseDecisionValues_AreStable() => AssertPinnedValues((EditorTabCloseDecision.Keep, 0), (EditorTabCloseDecision.Close, 1));
 
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or a duplicated numeric value all fail

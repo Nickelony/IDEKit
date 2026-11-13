@@ -19,7 +19,8 @@ only a document store (a headless server, a tool, a service) adopts `Nickelony.C
 
 This guide covers implementing a view, the result shape, the dispatcher, the blocking policy, delete leases,
 identity changes, views that complete later, views on their own dispatcher, reuse and closure, reading documents,
-applying a language-server edit and undoing it across files, mirroring documents to a language server, and autosave and drafts. The packages `Nickelony.CodeKit.Documents.Views.Wpf` and
+applying a language-server edit and undoing it across files, mirroring documents to a language server, autosave and
+drafts, and the tabs and editor groups that show the views. The packages `Nickelony.CodeKit.Documents.Views.Wpf` and
 `Nickelony.CodeKit.Documents.Views.Avalonia` ship `EditorDocumentView`, the editor view over a `TextEditor` of their
 engine, and it derives from the base that [an editor view](#an-editor-view) describes.
 
@@ -1064,6 +1065,76 @@ foreach (DocumentDraft draft in found.Drafts)
   up deletes it through `DocumentDraftStore.DeleteAsync`.
 
 The [document store guide](DocumentStoreGuide.md#drafts) describes the draft files.
+
+## Tabs and editor groups
+
+`EditorLayout` in the `Nickelony.CodeKit.Documents.Views.Tabs` namespace holds which documents an editor area shows
+and where: the **groups**, which are strips of tabs, the tabs of each group and how the groups are arranged. It makes
+no view and touches no control, so a host draws its tab strips from the layout and keeps the view of a tab in
+`EditorTab.Tag`:
+
+```csharp
+var layout = new EditorLayout(store.Options.DocumentIdentity);
+
+layout.Changed += (_, _) => RedrawTabStrips(layout);
+layout.TabClosed += (_, e) => ((MyDocumentView)e.Tab.Tag!).Dispose();
+
+// The host makes and attaches the view first, so a failed open changes nothing.
+var view = new MyDocumentView("main", editor, dispatcher);
+await coordinator.OpenWithViewAsync(path, DocumentOpenOptions.Default, view);
+
+EditorTab tab = layout.Open(DocumentUri.FromLocalPath(path), tag: view);
+layout.Pin(tab);
+
+// A split shows the same document in a second group, with a view of its own.
+var beside = new MyDocumentView("main (2)", otherEditor, dispatcher);
+await coordinator.AttachViewAsync(tab.DocumentUri, beside);
+layout.Split(tab, EditorSplitKind.Right, tag: beside);
+```
+
+- **A group holds one tab of a document, and a document may have a tab in every group.** `Open` returns the tab a
+  group already has and ignores the new tag, so a host calls `FindTab` first and makes a view only for a document
+  the group does not show.
+- **The pinned tabs stand first.** `Pin` and `Unpin` move a tab to the border between the pinned and the other tabs,
+  `Open` and `Move` keep a tab on its side of that border, and the rules that close several tabs spare the pinned ones.
+- **Each group keeps its tabs in the order they were shown.** `EditorGroup.RecentTabs` lists the most recent first. A
+  close gives the group to the tab shown most recently before the closed one, and `ActivateRecent` steps along the
+  list: 1 shows the tab shown before the active one, which is what Ctrl+Tab does, and -1 shows the one shown least
+  recently.
+- **Splits nest.** `Split` replaces a group with an `EditorSplit` of columns (`EditorSplitKind.Right`) or rows
+  (`Down`), `Root` is the group or the split that holds every group, and `Groups` lists them left to right and top to
+  bottom. A group that loses its last tab leaves the layout and its sibling takes its room, and the active group
+  becomes the one shown most recently. The only group stays, even when it is empty.
+- **One notification per operation.** `TabClosed` names each tab that left, and `IsLastTabOfDocument` tells the host
+  that no group shows the document any more, so it can release the document. `Changed` follows once. A tab that
+  moves to another group closes nothing, and a tab that moves into a group that already shows its document closes.
+- **A rename follows.** `RenameDocument` gives the tabs of a document in every group its new URI, which the
+  [identity changes](#identity-changes) of the coordinator report.
+
+`EditorTabCloser` applies the close rules over the layout and the coordinator, and asks the host before the last
+tab of an unsaved document goes:
+
+```csharp
+using var closer = new EditorTabCloser(layout, coordinator, ConfirmCloseAsync, dispatcher);
+
+await closer.CloseOthersAsync(tab);        // the unpinned tabs of its group, but this one
+await closer.CloseToTheRightAsync(tab);    // the unpinned tabs after it
+await closer.CloseSavedAsync();            // the unpinned tabs whose documents have no unsaved changes
+EditorTabCloseResult result = await closer.CloseAllAsync(group);
+
+// Saves or drops the changes of tab.DocumentUri, which only the host knows how to do, then answers.
+async Task<EditorTabCloseDecision> ConfirmCloseAsync(EditorTab tab, CancellationToken cancellationToken) =>
+    await SaveOrAskAsync(tab, cancellationToken) ? EditorTabCloseDecision.Close : EditorTabCloseDecision.Keep;
+```
+
+- **Only the last tab of an unsaved document asks.** A document is unsaved when its snapshot is dirty or a view
+  holds pending edits. A tab whose document another tab still shows closes without a question.
+- **`Keep` stops the close at that tab.** The tabs closed before it stay closed, the ones after it stay open, and the
+  result is `Declined` with the `DeclinedTab`. The default answer is `Keep`, so an answer nothing set loses no text.
+- **`CloseAsync` closes any tab, pinned or not.** The other rules spare the pinned tabs, and `CloseAllAsync` closes
+  them only with `includePinned`.
+- **Operations run one after another.** The host is asked on the dispatcher thread, never twice at once, and a token
+  that is canceled or a closer that is disposed ends the operation as `Canceled` with the tabs closed so far.
 
 ## Internals
 
