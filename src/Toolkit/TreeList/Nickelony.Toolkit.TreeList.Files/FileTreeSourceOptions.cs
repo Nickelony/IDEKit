@@ -7,6 +7,7 @@ namespace Nickelony.Toolkit.TreeList.Files;
 public sealed record FileTreeSourceOptions
 {
 	private readonly TimeSpan _echoWindow = TimeSpan.FromSeconds(1.5);
+	private readonly int _maxFilterMatches = 500;
 
 	/// <summary>The default options: compact folders, no root item, no filter, no nesting, and a 1.5-second echo window.</summary>
 	public static FileTreeSourceOptions Default { get; } = new();
@@ -30,6 +31,21 @@ public sealed record FileTreeSourceOptions
 	/// become the child rows of the file they nest under.
 	/// </summary>
 	public FileNestingPolicy? Nesting { get; init; }
+
+	/// <summary>
+	/// The most matches that a search for a filter text returns, because the controller loads the folders above each of them; the matches whose name
+	/// starts with the text come first.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
+	public int MaxFilterMatches
+	{
+		get => _maxFilterMatches;
+		init
+		{
+			ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(value, 0);
+			_maxFilterMatches = value;
+		}
+	}
 
 	/// <summary>How paths compare; the default is the assumption for the current platform.</summary>
 	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;

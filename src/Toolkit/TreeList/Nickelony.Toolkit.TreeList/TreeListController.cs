@@ -41,6 +41,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	private (bool HadFocus, TKey? Focus) _focusBeforeFilter;
 	private ValueTuple<TKey>? _focusOfFilter;
 	private FilteredRowList<TItem, TKey>? _filter;
+	private CancellationTokenSource? _filterSearch;
 
 	private bool _isFilterStale;
 	private bool _isBuildingFilter;
@@ -667,6 +668,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_filter = text.Length == 0 ? null : _filter ?? new FilteredRowList<TItem, TKey>();
 		_isFilterStale = true;
 
+		CancelFilterSearch();
+
 		// A focus on a hidden row leaves the keyboard with nothing to move, so the first match takes it; the selection stays as the user left it.
 		if (Filter is { Count: > 0 } filtered && FocusIndex < 0)
 		{
@@ -677,6 +680,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		}
 
 		Publish();
+
+		if (text.Length > 0)
+			StartFilterSearch(text);
 	}
 
 	/// <inheritdoc/>
@@ -702,7 +708,62 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_filter = null;
 		_isFilterStale = false;
 
+		CancelFilterSearch();
 		RevealFocus();
+	}
+
+	// A source with an index finds the matches in folders that were never loaded; their ancestors load without expanding, so the rows of the matches
+	// appear as the loads finish and the expand state stays as the user left it.
+	private void StartFilterSearch(string text)
+	{
+		if (_source is not ITreeListFilterSource<TKey> finder || _isDisposed)
+			return;
+
+		CancellationTokenSource search = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+
+		_filterSearch = search;
+		_ = SearchFilterAsync(finder, text, search.Token);
+	}
+
+	private void CancelFilterSearch()
+	{
+		if (_filterSearch is not { } search)
+			return;
+
+		_filterSearch = null;
+
+		search.Cancel();
+		search.Dispose();
+	}
+
+	private async Task SearchFilterAsync(ITreeListFilterSource<TKey> finder, string text, CancellationToken cancellationToken)
+	{
+		try
+		{
+			IReadOnlyList<TreeListFilterMatch<TKey>> matches = await finder.FindMatchesAsync(text, cancellationToken).ConfigureAwait(true);
+			await Task.WhenAll(matches.Select(match => LoadAncestorsAsync(match.AncestorKeys, cancellationToken))).ConfigureAwait(true);
+		}
+		catch (OperationCanceledException)
+		{
+			// The text changed, the filter closed or the controller was disposed, so nothing waits for these matches.
+		}
+		catch (Exception exception)
+		{
+			ReportFault(exception);
+		}
+	}
+
+	// Loads the levels top down, so each is in the tree before the next is looked up; a key that names no node, such as a folder inside a compact row, is skipped.
+	private async Task LoadAncestorsAsync(IReadOnlyList<TKey> ancestors, CancellationToken cancellationToken)
+	{
+		foreach (TKey ancestor in ancestors)
+		{
+			if (cancellationToken.IsCancellationRequested)
+				return;
+
+			if (_nodes.FindNode(ancestor) is { } node)
+				await _nodes.LoadChildrenAsync(node).ConfigureAwait(true);
+		}
 	}
 
 	// A focus that the user moved to a row inside a folder that is collapsed in the tree stays in view, so the filter does not take the place away.
@@ -730,6 +791,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_source.ItemsChanged -= HandleSourceChanged;
 
 		_edit?.Cancel();
+
+		CancelFilterSearch();
 		_lifetime.Cancel();
 
 		_lifetime.Dispose();

@@ -80,6 +80,28 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 			ApplyChildren(node, items);
 	}
 
+	/// <summary>
+	/// Reads the children of a node that are not loaded yet, without expanding the node, so a filter can look into them; the task ends
+	/// when the children are in the tree.
+	/// </summary>
+	internal Task LoadChildrenAsync(RowNode<TItem, TKey> node)
+	{
+		if (node.IsDetached || !node.IsExpandable || node.Kind != TreeListRowKind.Item || node.AreChildrenLoaded)
+			return Task.CompletedTask;
+
+		if (node.IsLoading)
+			return node.LoadTask;
+
+		if (_source.TryGetChildren(node.Item, out IReadOnlyList<TItem> items))
+		{
+			ApplyChildren(node, items);
+			return Task.CompletedTask;
+		}
+
+		StartLoad(node, showLoading: false);
+		return node.LoadTask;
+	}
+
 	internal void Collapse(RowNode<TItem, TKey> node)
 	{
 		if (node.IsDetached || node.Kind != TreeListRowKind.Item)

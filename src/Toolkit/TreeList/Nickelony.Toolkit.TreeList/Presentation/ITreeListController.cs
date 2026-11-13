@@ -109,6 +109,10 @@ public interface ITreeListController
 
 	/// <summary>Sets the text of the filter box, which filters the rows and opens the box when it is closed.</summary>
 	/// <param name="text">The text; empty keeps every row.</param>
+	/// <remarks>
+	/// A source that implements <see cref="ITreeListFilterSource{TKey}"/> adds the matches in folders that were never loaded, whose rows appear
+	/// once the folders above them load.
+	/// </remarks>
 	void SetFilterText(string text);
 
 	/// <summary>Closes the filter box and shows every row again, with the expand state and the selection from before the filter.</summary>

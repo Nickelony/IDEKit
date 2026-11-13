@@ -15,6 +15,10 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// that holds it, because a new sibling splits a compact row.
 /// </para>
 /// <para>
+/// The filter of a controller over this source finds a name in any folder below the root, not only in the folders that the user opened:
+/// the first search reads the whole root folder into an index, which the reloads of folders keep current. See <see cref="FindMatchesAsync"/>.
+/// </para>
+/// <para>
 /// With <see cref="FileTreeSourceOptions.Nesting"/> set, a file that the rules nest under another file of its folder is the child row of that file
 /// and not a row of the folder. The listing of the folder carries the nested files, so the child rows need no read of their own.
 /// </para>
@@ -22,7 +26,7 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// The event may be raised on any thread; give the controller a dispatcher so it applies the change on the UI thread.
 /// </para>
 /// </remarks>
-public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITreeListAncestorSource<string>, IDisposable
+public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITreeListAncestorSource<string>, ITreeListFilterSource<string>, IDisposable
 {
 	private static readonly TimeSpan s_watcherRestartDelay = TimeSpan.FromSeconds(1);
 	private static readonly Dictionary<string, string> s_noParents = [];
@@ -32,12 +36,14 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	private readonly FileChangeEchoLedger _echo;
 	private readonly TimeProvider _timeProvider;
 	private readonly FileWatcherFactory _createWatcher;
+	private readonly CancellationTokenSource _lifetime = new();
 	private readonly object _syncRoot = new();
 
 	private IFileWatcher? _watcher;
 	private IFileWatcher? _starting;
 
 	private IReadOnlyList<FileTreeItem>? _rootListing;
+	private FileTreeIndex? _index;
 
 	private bool _isDisposed;
 
@@ -180,6 +186,83 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 		return ancestors;
 	}
 
+	/// <summary>Finds the files and folders whose name holds a text anywhere below the root folder, from an index of the whole folder.</summary>
+	/// <param name="text">The text, compared ignoring case.</param>
+	/// <param name="cancellationToken">A token that can cancel the search.</param>
+	/// <returns>
+	/// The matches with the folders above them, those whose name starts with the text first and then the others, each in the order
+	/// of the tree, at most <see cref="FileTreeSourceOptions.MaxFilterMatches"/> of them. An entry that the path filter or the ignore rules leave
+	/// out is not found.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The source was disposed.</exception>
+	/// <remarks>
+	/// The first call reads every folder below the root on a pool thread, which takes as long as a walk of the folder; later calls search
+	/// the index in memory. The reloads of folders keep the index current, and <see cref="Refresh"/> of the whole tree drops it. A search that finds
+	/// nothing returns an empty list.
+	/// </remarks>
+	public async ValueTask<IReadOnlyList<TreeListFilterMatch<string>>> FindMatchesAsync(string text, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(text);
+
+		FileTreeIndex index = GetIndex();
+
+		try
+		{
+			await index.Ready.WaitAsync(cancellationToken).ConfigureAwait(false);
+		}
+		catch (Exception) when (index.Ready.IsFaulted)
+		{
+			// A read that failed leaves nothing to search, so the next call reads again.
+			DropIndex(index);
+			throw;
+		}
+
+		return await Task.Run(() => FindMatches(index, text, cancellationToken), cancellationToken).ConfigureAwait(false);
+	}
+
+	private List<TreeListFilterMatch<string>> FindMatches(FileTreeIndex index, string text, CancellationToken cancellationToken)
+	{
+		List<TreeListFilterMatch<string>> matches = [];
+
+		foreach (FileTreeIndexMatch match in index.Find(text, _options.MaxFilterMatches, cancellationToken))
+		{
+			List<string> ancestors = GetFolderAncestorKeys(match.Path);
+
+			if (match.NestingParentPath is { } parent)
+				ancestors.Add(parent);
+
+			matches.Add(new TreeListFilterMatch<string>(match.Path, ancestors));
+		}
+
+		return matches;
+	}
+
+	private FileTreeIndex GetIndex()
+	{
+		lock (_syncRoot)
+		{
+			ObjectDisposedException.ThrowIf(_isDisposed, this);
+			return _index ??= new FileTreeIndex(RootFolderPath, readFolder: ReadVisibleForIndex, comparison: _options.PathComparison, nesting: _options.Nesting, cancellationToken: _lifetime.Token);
+		}
+	}
+
+	private void DropIndex(FileTreeIndex? index = null)
+	{
+		FileTreeIndex? dropped;
+
+		lock (_syncRoot)
+		{
+			if (index is not null && !ReferenceEquals(_index, index))
+				return;
+
+			dropped = _index;
+			_index = null;
+		}
+
+		dropped?.Dispose();
+	}
+
 	private List<string> GetFolderAncestorKeys(string path)
 	{
 		List<string> ancestors = [];
@@ -272,9 +355,14 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	public void Refresh(string? folderPath = null)
 	{
 		if (folderPath is null)
+		{
+			DropIndex();
 			ReloadRootListing();
+		}
 		else
+		{
 			InvalidateFolders([folderPath]);
+		}
 	}
 
 	/// <summary>
@@ -336,6 +424,11 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 		}
 
 		watcher?.Dispose();
+
+		_lifetime.Cancel();
+		DropIndex();
+
+		_lifetime.Dispose();
 	}
 
 	// The watcher calls this under its own lock, so the recovery runs on another thread. A watcher that fails while it starts is not recovered:
@@ -433,6 +526,8 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 			_ = targets.Add(path);
 
+			Volatile.Read(ref _index)?.Refresh(path);
+
 			if (_options.CompactFolders && FindListingAboveChain(path) is { } listing)
 				_ = targets.Add(listing);
 		}
@@ -504,6 +599,23 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 			return ReadVisible(folderPath);
 		}
 		catch (DirectoryNotFoundException)
+		{
+			return [];
+		}
+	}
+
+	// The index tells a folder that is gone, which it forgets, from one that is empty or cannot be read.
+	private List<FileTreeEntry>? ReadVisibleForIndex(string folderPath)
+	{
+		try
+		{
+			return ReadVisible(folderPath);
+		}
+		catch (DirectoryNotFoundException)
+		{
+			return null;
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
 			return [];
 		}

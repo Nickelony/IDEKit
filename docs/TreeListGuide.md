@@ -79,8 +79,10 @@ thousand children costs one splice and no rebuild.
   moved to the first match goes back to the row it left, and a focus that the user moved to a row inside a collapsed
   folder opens the folders above it. Selected rows that the filter hides are not counted and not carried by a delete
   or a drag. The filter looks into the children that the
-  source holds in memory and the folders that were opened, so a source that lists on demand matches the folders the
-  user has opened. A new item clears the filter, and `TreeListKeyKind.Filter` opens the box.
+  source holds in memory and the folders that were opened. A source that lists on demand and implements
+  `ITreeListFilterSource` reaches the rest: the controller asks it for the matches each time the text changes and loads
+  the folders above each one without expanding them, so the rows appear as the loads finish. A new item clears the
+  filter, and `TreeListKeyKind.Filter` opens the box.
 
 ## Editing
 
@@ -172,6 +174,13 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   capture, such as `package-lock.json`, stays. A move, a copy and a delete act on the rows selected, so a host that wants
   the nested files along selects them too. `GetAncestorKeys` ends with the file that a nested file goes under, which takes a
   read of its folder.
+- **The filter reaches the whole folder.** `FileTreeSource` implements `ITreeListFilterSource`, so a filter text finds a
+  name in a folder that no row opened. The first search reads every folder below the root into an index, on a pool
+  thread, and the reloads of folders, the tree's own and the watcher's, keep the index current; `Refresh` of the whole
+  tree drops it, and a tree that never filters never reads it. A search returns the matches whose name starts with the
+  text first and at most `FileTreeSourceOptions.MaxFilterMatches` of them, because the controller loads the folders above
+  each match. The path filter and the ignore rules apply to the index as they do to the rows, and a match that is a nested
+  file comes with its parent file.
 - **The watcher is optional and its echo is ignored.** `StartWatching` reloads the folders that changed outside the
   tree. The tree's own operations reload their folders at once through `Follow` and are remembered for a moment, one
   creation or deletion each, so the watcher's first report of the same change reloads nothing and a later change of the

@@ -74,6 +74,8 @@ Nickelony.Toolkit.TreeList.ITreeListEditPolicy<TItem, TKey>
 Nickelony.Toolkit.TreeList.ITreeListEditPolicy<TItem, TKey>.CanRename(TItem item) -> bool
 Nickelony.Toolkit.TreeList.ITreeListEditPolicy<TItem, TKey>.CommitAsync(Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.TreeListEditResult!>!
 Nickelony.Toolkit.TreeList.ITreeListEditPolicy<TItem, TKey>.Validate(Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>! request) -> Nickelony.Toolkit.TreeList.TreeListEditIssue?
+Nickelony.Toolkit.TreeList.ITreeListFilterSource<TKey>
+Nickelony.Toolkit.TreeList.ITreeListFilterSource<TKey>.FindMatchesAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>!>!>
 Nickelony.Toolkit.TreeList.ITreeListSource<TItem, TKey>
 Nickelony.Toolkit.TreeList.ITreeListSource<TItem, TKey>.GetChildrenAsync(TItem item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<TItem>!>
 Nickelony.Toolkit.TreeList.ITreeListSource<TItem, TKey>.GetKey(TItem item) -> TKey
@@ -260,6 +262,15 @@ Nickelony.Toolkit.TreeList.TreeListEditState.Selection.init -> void
 Nickelony.Toolkit.TreeList.TreeListEditState.Text.get -> string!
 Nickelony.Toolkit.TreeList.TreeListEditState.Text.init -> void
 Nickelony.Toolkit.TreeList.TreeListEditState.TreeListEditState(Nickelony.Toolkit.TreeList.TreeListEditKind Kind, int RowIndex, bool IsContainer, string! Text, Nickelony.Toolkit.TreeList.NameSelectionRange Selection) -> void
+Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>
+Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.<Clone>$() -> Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>!
+Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.AncestorKeys.get -> System.Collections.Generic.IReadOnlyList<TKey>!
+Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.AncestorKeys.init -> void
+Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.Deconstruct(out TKey Key, out System.Collections.Generic.IReadOnlyList<TKey>! AncestorKeys) -> void
+Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.Equals(Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>? other) -> bool
+Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.Key.get -> TKey
+Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.Key.init -> void
+Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.TreeListFilterMatch(TKey Key, System.Collections.Generic.IReadOnlyList<TKey>! AncestorKeys) -> void
 Nickelony.Toolkit.TreeList.TreeListItemDescriptor
 Nickelony.Toolkit.TreeList.TreeListItemDescriptor.<Clone>$() -> Nickelony.Toolkit.TreeList.TreeListItemDescriptor!
 Nickelony.Toolkit.TreeList.TreeListItemDescriptor.Deconstruct(out string! Label) -> void
@@ -409,6 +420,9 @@ override Nickelony.Toolkit.TreeList.TreeListEditResult.ToString() -> string!
 override Nickelony.Toolkit.TreeList.TreeListEditState.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.TreeListEditState.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.TreeListEditState.ToString() -> string!
+override Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.Equals(object? obj) -> bool
+override Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.GetHashCode() -> int
+override Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.ToString() -> string!
 override Nickelony.Toolkit.TreeList.TreeListItemDescriptor.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.TreeListItemDescriptor.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.TreeListItemDescriptor.ToString() -> string!
@@ -443,6 +457,8 @@ static Nickelony.Toolkit.TreeList.TreeListEditResult.operator !=(Nickelony.Toolk
 static Nickelony.Toolkit.TreeList.TreeListEditResult.operator ==(Nickelony.Toolkit.TreeList.TreeListEditResult? left, Nickelony.Toolkit.TreeList.TreeListEditResult? right) -> bool
 static Nickelony.Toolkit.TreeList.TreeListEditState.operator !=(Nickelony.Toolkit.TreeList.TreeListEditState? left, Nickelony.Toolkit.TreeList.TreeListEditState? right) -> bool
 static Nickelony.Toolkit.TreeList.TreeListEditState.operator ==(Nickelony.Toolkit.TreeList.TreeListEditState? left, Nickelony.Toolkit.TreeList.TreeListEditState? right) -> bool
+static Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.operator !=(Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>? left, Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>? right) -> bool
+static Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>.operator ==(Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>? left, Nickelony.Toolkit.TreeList.TreeListFilterMatch<TKey>? right) -> bool
 static Nickelony.Toolkit.TreeList.TreeListItemDescriptor.operator !=(Nickelony.Toolkit.TreeList.TreeListItemDescriptor? left, Nickelony.Toolkit.TreeList.TreeListItemDescriptor? right) -> bool
 static Nickelony.Toolkit.TreeList.TreeListItemDescriptor.operator ==(Nickelony.Toolkit.TreeList.TreeListItemDescriptor? left, Nickelony.Toolkit.TreeList.TreeListItemDescriptor? right) -> bool
 static Nickelony.Toolkit.TreeList.TreeListRow.operator !=(Nickelony.Toolkit.TreeList.TreeListRow? left, Nickelony.Toolkit.TreeList.TreeListRow? right) -> bool

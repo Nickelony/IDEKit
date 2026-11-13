@@ -1,0 +1,242 @@
+namespace Nickelony.Toolkit.TreeList.Files;
+
+/// <summary>
+/// The names of every file and folder below a root folder, read once and kept current by the reloads of folders, so a filter text finds a name
+/// in a folder that no row has opened.
+/// </summary>
+/// <remarks>
+/// The index reads the folders on a pool thread when it is created, and a search waits on <see cref="Ready"/>. A reload that arrives while it reads
+/// is applied once the first read ends. A folder that is not in the index yet is added by the reload of the folder above it.
+/// </remarks>
+internal sealed class FileTreeIndex : IDisposable
+{
+	private readonly string _rootFolderPath;
+	private readonly Func<string, List<FileTreeEntry>?> _readFolder;
+	private readonly StringComparer _comparer;
+	private readonly LocalPathComparisonPolicy _comparison;
+	private readonly FileNestingPolicy? _nesting;
+	private readonly CancellationTokenSource _cancellation;
+	private readonly CancellationToken _token;
+	private readonly object _gate = new();
+	private readonly Dictionary<string, IndexedFolder> _folders;
+	private readonly List<string> _changedWhileReading = [];
+
+	private bool _isReady;
+
+	/// <summary>Creates the index and starts reading the root folder.</summary>
+	/// <param name="rootFolderPath">The root folder.</param>
+	/// <param name="readFolder">
+	/// Reads the visible entries of a folder in the order of the tree, or gives <see langword="null"/> for a folder that does not exist.
+	/// </param>
+	/// <param name="comparison">How paths compare.</param>
+	/// <param name="nesting">The nesting rules whose parent a match reports, or <see langword="null"/> for none.</param>
+	/// <param name="cancellationToken">A token that stops the first read when the owner is done.</param>
+	internal FileTreeIndex(
+		string rootFolderPath,
+		Func<string, List<FileTreeEntry>?> readFolder,
+		LocalPathComparisonPolicy comparison,
+		FileNestingPolicy? nesting,
+		CancellationToken cancellationToken
+	)
+	{
+		_rootFolderPath = rootFolderPath;
+		_readFolder = readFolder;
+		_comparison = comparison;
+		_comparer = comparison.Comparer;
+		_nesting = nesting;
+		_folders = new Dictionary<string, IndexedFolder>(_comparer);
+		_cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+		_token = _cancellation.Token;
+
+		Ready = Task.Run(() => Read(_token), _token);
+	}
+
+	/// <summary>The task that ends when the first read of the folders is done.</summary>
+	internal Task Ready { get; }
+
+	/// <summary>Reads a folder again after it changed, and the folders that appeared in it.</summary>
+	/// <param name="folderPath">The folder.</param>
+	internal void Refresh(string folderPath)
+	{
+		lock (_gate)
+		{
+			if (!_isReady)
+			{
+				_changedWhileReading.Add(folderPath);
+				return;
+			}
+
+			// A folder that is new to the index is read with the folder above it.
+			if (!_folders.ContainsKey(folderPath) && !_comparer.Equals(folderPath, _rootFolderPath))
+				return;
+		}
+
+		List<FileTreeEntry>? entries = _readFolder(folderPath);
+		List<string> appeared = [];
+
+		lock (_gate)
+		{
+			if (entries is null)
+			{
+				Remove(folderPath);
+				return;
+			}
+
+			_ = _folders.TryGetValue(folderPath, out IndexedFolder? previous);
+
+			_folders[folderPath] = new IndexedFolder(entries, _nesting);
+
+			HashSet<string> now = new(entries.Where(entry => entry.IsDirectory).Select(entry => entry.Path), _comparer);
+
+			foreach (string gone in previous?.Entries.Where(entry => entry.IsDirectory && !now.Contains(entry.Path)).Select(entry => entry.Path) ?? [])
+				Remove(gone);
+
+			appeared.AddRange(now.Where(path => !_folders.ContainsKey(path)));
+		}
+
+		try
+		{
+			foreach (string path in appeared)
+				Add(path, _token);
+		}
+		catch (OperationCanceledException)
+		{
+			// The index was disposed, so nobody reads what it holds.
+		}
+	}
+
+	/// <summary>Finds the names that hold a text, ignoring case.</summary>
+	/// <param name="text">The text.</param>
+	/// <param name="limit">The most matches to return.</param>
+	/// <param name="cancellationToken">A token that can cancel the search.</param>
+	/// <returns>
+	/// The matches whose name starts with the text first, then the others, each in the order of the tree, and at most <paramref name="limit"/>
+	/// of them.
+	/// </returns>
+	internal IReadOnlyList<FileTreeIndexMatch> Find(string text, int limit, CancellationToken cancellationToken)
+	{
+		List<FileTreeIndexMatch> starting = [];
+		List<FileTreeIndexMatch> holding = [];
+
+		lock (_gate)
+		{
+			Stack<(string Path, IndexedFolder Folder, int Next)> pending = new();
+
+			if (_folders.TryGetValue(_rootFolderPath, out IndexedFolder? root))
+				pending.Push((_rootFolderPath, root, 0));
+
+			while (pending.TryPop(out (string Path, IndexedFolder Folder, int Next) current))
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+
+				if (current.Next >= current.Folder.Entries.Count)
+					continue;
+
+				pending.Push((current.Path, current.Folder, current.Next + 1));
+
+				FileTreeEntry entry = current.Folder.Entries[current.Next];
+				int at = entry.Name.IndexOf(text, StringComparison.OrdinalIgnoreCase);
+
+				if (at >= 0)
+				{
+					List<FileTreeIndexMatch> kind = at == 0 ? starting : holding;
+
+					if (kind.Count < limit)
+						kind.Add(new FileTreeIndexMatch(entry.Path, entry.IsDirectory ? null : GetNestingParentPath(current.Path, current.Folder, entry.Name)));
+				}
+
+				if (entry.IsDirectory && _folders.TryGetValue(entry.Path, out IndexedFolder? inner))
+					pending.Push((entry.Path, inner, 0));
+			}
+		}
+
+		if (starting.Count < limit)
+			starting.AddRange(holding.Take(limit - starting.Count));
+
+		return starting;
+	}
+
+	/// <summary>Stops the first read.</summary>
+	public void Dispose()
+	{
+		_cancellation.Cancel();
+		_cancellation.Dispose();
+	}
+
+	private void Read(CancellationToken cancellationToken)
+	{
+		Add(_rootFolderPath, cancellationToken);
+
+		string[] changed;
+
+		lock (_gate)
+		{
+			_isReady = true;
+			changed = [.. _changedWhileReading];
+
+			_changedWhileReading.Clear();
+		}
+
+		foreach (string folderPath in changed)
+			Refresh(folderPath);
+	}
+
+	// Reads a folder and every folder below it. The folders of the walk are kept in a stack, so a deep tree takes no deep recursion.
+	private void Add(string folderPath, CancellationToken cancellationToken)
+	{
+		Stack<string> pending = new();
+
+		pending.Push(folderPath);
+
+		while (pending.TryPop(out string? current))
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+
+			if (_readFolder(current) is not { } entries)
+				continue;
+
+			lock (_gate)
+				_folders[current] = new IndexedFolder(entries, _nesting);
+
+			foreach (FileTreeEntry entry in entries)
+			{
+				if (entry.IsDirectory)
+					pending.Push(entry.Path);
+			}
+		}
+	}
+
+	// Forgets a folder and every folder below it.
+	private void Remove(string folderPath)
+	{
+		foreach (string path in _folders.Keys.Where(path => LocalPath.IsDirectoryOrDescendant(path, folderPath, _comparison)).ToList())
+			_ = _folders.Remove(path);
+	}
+
+	private static string? GetNestingParentPath(string folderPath, IndexedFolder folder, string fileName)
+	{
+		if (folder.GetNestingParent(fileName) is not { } parent)
+			return null;
+
+		return LocalPath.Normalize(Path.Combine(folderPath, parent));
+	}
+
+	private sealed class IndexedFolder(List<FileTreeEntry> entries, FileNestingPolicy? nesting)
+	{
+		private IReadOnlyDictionary<string, string>? _parents;
+
+		internal List<FileTreeEntry> Entries { get; } = entries;
+
+		// The nesting of a folder is worked out for the first match in it; two threads that ask at once reach the same answer.
+		internal string? GetNestingParent(string fileName)
+		{
+			if (nesting is null)
+				return null;
+
+			_parents ??= nesting.GetParents([.. Entries.Where(entry => !entry.IsDirectory).Select(entry => entry.Name)]);
+
+			return _parents.GetValueOrDefault(fileName);
+		}
+	}
+}

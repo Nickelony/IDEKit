@@ -6,14 +6,16 @@ namespace Nickelony.Toolkit.TreeList.Tests;
 [TestClass]
 public sealed class TreeListControllerSurvivorTests
 {
-	private static TreeListTestHost CreateHost() =>
-		new(
+	private static TreeListTestHost CreateHost()
+	{
+		return new(
 			[
 				TreeListTestHost.Folder("a", TreeListTestHost.File("x"), TreeListTestHost.File("y")),
 				TreeListTestHost.Folder("b", TreeListTestHost.Folder("c", TreeListTestHost.File("deep"))),
 				TreeListTestHost.File("z"),
 			]
 		);
+	}
 
 	[TestMethod]
 	public async Task AReloadOfTheParent_GivesAnExpandedSurvivorItsNewChildren()
