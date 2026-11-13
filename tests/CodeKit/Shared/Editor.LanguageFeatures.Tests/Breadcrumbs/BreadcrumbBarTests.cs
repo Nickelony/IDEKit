@@ -314,6 +314,20 @@ public sealed class BreadcrumbBarTests
 #endif
 	}
 
+#if !AVALONIAEDIT
+	// The platform menu draws a gutter for icons in a fixed color, which would stay light on a dark menu, so the keyed style replaces its template.
+	[TestMethod]
+	public void CreateMenu_DrawsNoGutterOfThePlatformMenu()
+	{
+		DocumentSymbol first = new("first", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
+
+		ContextMenu menu = new BreadcrumbBar().CreateMenu(new DocumentSymbolPathSegment(first, [first]));
+
+		Assert.IsTrue(MenuTemplateTestHelpers.ShowsOnlyItems(menu), "The platform template wraps the items in a grid that draws the gutter.");
+	}
+
+#endif // !AVALONIAEDIT
+
 	private sealed class FixedSymbolProvider(DocumentSymbol symbol) : IDocumentSymbolProvider
 	{
 		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default) =>

@@ -96,6 +96,27 @@ public sealed class CodeActionMenuThemeTests
 		presenter.CloseMenu();
 	}
 
+#if !AVALONIAEDIT
+	// The platform menu draws a gutter for icons in a fixed color, which would stay light on a dark menu, so the keyed style replaces its template.
+	[TestMethod]
+	public void TryOpenMenu_DrawsNoGutterOfThePlatformMenu()
+	{
+		using var host = CreateHost();
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		Open(controller, presenter);
+
+		ContextMenu menu = host.Menus[^1];
+
+		Assert.IsTrue(MenuTemplateTestHelpers.ShowsOnlyItems(menu), "The platform template wraps the items in a grid that draws the gutter.");
+
+		presenter.CloseMenu();
+	}
+
+#endif // !AVALONIAEDIT
+
 	private static CodeActionPresenterTestHost CreateHost()
 	{
 		return new()

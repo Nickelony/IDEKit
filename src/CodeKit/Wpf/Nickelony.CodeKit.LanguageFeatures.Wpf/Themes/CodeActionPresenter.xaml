@@ -1,6 +1,7 @@
 <!--
 	The keyed style of the code-action menu. A style of this assembly never reaches a platform type by itself, so the presenter sets the style
-	by key when it creates the menu. The items keep their own styling, so the highlight of an item follows the menu highlight of the platform.
+	by key when it creates the menu. The template drops the icon gutter that the platform menu draws in a fixed color, which would stay light
+	on a dark menu. The items keep their own styling, so the highlight of an item follows the menu highlight of the platform.
 -->
 <ResourceDictionary
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -11,5 +12,16 @@
 		<Setter Property="Background" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CodeActionPresenterMenuBackground}}" />
 		<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CodeActionPresenterMenuForeground}}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CodeActionPresenterMenuBorderBrush}}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type ContextMenu}">
+					<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+						<ScrollViewer CanContentScroll="True">
+							<ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+						</ScrollViewer>
+					</Border>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
 	</Style>
 </ResourceDictionary>
