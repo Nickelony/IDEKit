@@ -27,7 +27,7 @@ internal static class SampleMarkdown
 		return MarkdownRenderer.CreateContent(
 			content: markdown,
 			theme: theme.MarkdownTheme,
-			options: options,
+			options,
 			customHighlightingInstaller: (editor, language) => Highlight(editor, language, theme)
 		);
 	}
