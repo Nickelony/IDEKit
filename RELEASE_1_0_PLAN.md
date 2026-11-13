@@ -787,7 +787,7 @@ binding surface and a sample.
   `Nickelony.Toolkit.AtomicFiles`, `docs/ApplicationUpdatesGuide.md`). The two executables of the done-when
   are two instances of one small fake executable under `tests/Toolkit`, started as processes by the tests, and
   not a sample, because the request has no UI to show and the samples stay UI hosts.
-- [ ] **6.29 new** Plugin readiness (owner decision of 2026-11-13, from the registry study): the change event
+- [x] **6.29 new** Plugin readiness (owner decision of 2026-11-13, from the registry study): the change event
   of `INotifyingCommandCatalog` carries the ids that joined, left or were replaced and the contributor of the
   change, because typing it after 1.0 breaks every implementer; a `MutableCommandCatalog` whose `Register`
   returns a handle that removes its commands, keeps `Descriptors` a snapshot and raises the event after the
@@ -797,7 +797,10 @@ binding surface and a sample.
   global. A contributor tag on `CommandDescriptor`, tiers added to a `KeyBindingDispatcherChain` at run time
   and the plugin host stay additive for a 1.x (KEYS-35, V2-11). Done when a test reads the ids of the event in
   a surface rebuild, a registration and its disposal add and remove commands of a surface in a test, and the
-  guide states the rules.
+  guide states the rules. Status: `ba8f9713b` and `b48d88a3e` (`INotifyingCommandCatalog.CommandsChanged` with
+  `CommandsChangedEventArgs`; `MutableCommandCatalog.Register` returns a handle, and its validation is shared
+  with `CommandCatalog`; the commands guide states the id rules; no sample builds commands at run time, so
+  tests are its consumer).
 
 ### Phase 7 - Agent support
 
