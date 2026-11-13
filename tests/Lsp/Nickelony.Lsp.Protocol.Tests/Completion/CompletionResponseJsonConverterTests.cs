@@ -107,6 +107,51 @@ public sealed class CompletionResponseJsonConverterTests
 	}
 
 	[TestMethod]
+	public void Deserialize_DefaultEditRangeWithAnEmptyTextEditText_KeepsTheEmptyTextInsteadOfTheLabel()
+	{
+		// The list item of an override as the Roslyn server sends it: the text of the edit is empty because the command of the resolved item
+		// carries the whole change.
+		CompletionResponse? response = JsonSerializer.Deserialize<CompletionResponse>(
+			"""
+			{ "isIncomplete": true,
+			  "itemDefaults": { "commitCharacters": [], "insertTextMode": 1,
+			    "editRange": { "start": { "line": 8, "character": 13 }, "end": { "line": 8, "character": 13 } },
+			    "data": { "ResultId": 0, "TextDocument": { "uri": "file:///C:/work/Derived.cs" } } },
+			  "items": [ { "label": "Describe()", "kind": 2, "sortText": "0000Describe", "filterText": "Describe", "insertTextFormat": 1, "textEditText": "" } ] }
+			"""
+		);
+
+		Assert.IsNotNull(response);
+		Assert.IsNotNull(response.Items);
+
+		CompletionItemPayload item = Assert.ContainsSingle(response.Items);
+		var edit = Assert.IsInstanceOfType<CompletionRangeTextEditPayload>(item.TextEdit);
+
+		Assert.AreEqual(string.Empty, edit.NewText);
+		Assert.AreEqual(8, edit.Range.Start.Line);
+		Assert.AreEqual(13, edit.Range.End.Character);
+	}
+
+	[TestMethod]
+	public void Deserialize_DefaultEditRangeWithANullTextEditText_UsesTheLabel()
+	{
+		CompletionResponse? response = JsonSerializer.Deserialize<CompletionResponse>(
+			"""
+			{ "isIncomplete": false,
+			  "itemDefaults": { "editRange": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 2 } } },
+			  "items": [ { "label": "print", "textEditText": null } ]
+			}
+			"""
+		);
+
+		Assert.IsNotNull(response?.Items);
+
+		CompletionItemPayload item = Assert.ContainsSingle(response.Items);
+
+		Assert.AreEqual("print", item.TextEdit!.NewText);
+	}
+
+	[TestMethod]
 	public void Deserialize_WhenRootIsNotAnArrayOrObject_LogsWarningAndReturnsEmptyResponse()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);

@@ -44,8 +44,9 @@ internal sealed class CompletionItemDefaultsApplier
 	/// <remarks>
 	/// A default is applied only when the item carries no non-<see langword="null"/> member of that name; an absent member and a JSON
 	/// <see langword="null"/> member alike take the default. The member presence is read from the raw element with the same case-insensitive
-	/// lookup the protocol serializer options apply, so a casing variant cannot silently change the result. The <c>editRange</c> default fills
-	/// <c>textEdit</c> and applies only when the item carries a non-empty <c>textEditText</c> or <c>label</c> to use as the new text.
+	/// lookup the protocol serializer options apply, so a casing variant cannot silently change the result. The <c>editRange</c> default
+	/// fills <c>textEdit</c> with the item's <c>textEditText</c>, or its <c>label</c> when the item carries no <c>textEditText</c>.
+	/// An empty <c>textEditText</c> is the new text, as LSP 3.17 defines it, so the edit then removes the replaced range.
 	/// </remarks>
 	internal CompletionItemPayload Apply(CompletionItemPayload item, JsonElement itemElement)
 	{
@@ -84,7 +85,7 @@ internal sealed class CompletionItemDefaultsApplier
 		{
 			string? newText = GetDefaultTextEditNewText(itemElement);
 
-			if (!string.IsNullOrEmpty(newText) && _textEdit.Value is { } template)
+			if (newText is not null && _textEdit.Value is { } template)
 			{
 				textEdit = template with { NewText = newText };
 				applied = true;
@@ -129,15 +130,9 @@ internal sealed class CompletionItemDefaultsApplier
 
 	private static string? GetDefaultTextEditNewText(JsonElement itemElement)
 	{
-		// LSP 3.17 defines the default text-edit text as "textEditText ?? label": when a client synthesizes an
-		// edit from itemDefaults.editRange, insertText must not be used even though the item carries it.
-		return GetNonEmptyString(itemElement, "textEditText") ?? GetNonEmptyString(itemElement, "label");
-	}
-
-	private static string? GetNonEmptyString(JsonElement element, string propertyName)
-	{
-		string? value = JsonElementReader.GetString(element, propertyName);
-		return string.IsNullOrEmpty(value) ? null : value;
+		// LSP 3.17 defines the default text-edit text as "textEditText ?? label": when a client synthesizes an edit from
+		// itemDefaults.editRange, insertText must not be used even though the item carries it, and an empty textEditText is a value.
+		return JsonElementReader.GetString(itemElement, "textEditText") ?? JsonElementReader.GetString(itemElement, "label");
 	}
 
 	/// <summary>Reads the <c>editRange</c> default into a text edit that has no new text yet.</summary>
