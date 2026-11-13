@@ -454,6 +454,12 @@ binding surface and a sample.
   regular expressions, and occurrence highlighting of the word at the caret, over the existing provider
   interfaces; the sample's own in-process providers move onto them where they match. Done when a document with
   no server shows each of them in both samples.
+- [ ] **4.31 (EDITOR-213)** Quick fixes in the diagnostic hover (owner decision of 2026-11-13): the hover of a
+  diagnostic offers a "Quick Fix..." row that asks for the code actions of that diagnostic's range with the
+  diagnostic in the request, not the caret's, and opens the code-action menu at the hover; the row comes
+  through a hook of the hover presenter, because the host builds the popup content. Runs after 6.17 and 3.26,
+  which rewrite the hover. Done when hovering a fixable diagnostic away from the caret in both samples lists
+  its fixes and applying one changes the text, and a diagnostic without fixes shows no row.
 
 ### Phase 5 - The IDE surfaces around the editor
 
@@ -952,7 +958,7 @@ binding surface and a sample.
 | KEYS-35, V2-11 | Plugin support: additive after 1.0 once 6.29 has typed the catalog event (D16). |
 | EDITOR-208, EDITOR-210, EDITOR-221 | The inline widget host is designed in 6.30 and built after 1.0 (D17); peek and the inline prompt of the composer are its first consumers, and each adds to the editor without a break. |
 | EDITOR-209 | The preview of a workspace edit reads the change annotations that 3.27 gives the edit model; the view is a new control and breaks nothing (D17). |
-| EDITOR-211, EDITOR-213 | The popup names are part of 6.17; the announcer, the audio cues and the quick fix link of the hover add to those popups without a break (D17). |
+| EDITOR-211 | The popup names are part of 6.17; the announcer and the audio cues add to those popups without a break (D17). |
 | EDITOR-212 | The theme import maps onto the keys that 6.17 to 6.19 settle, so it follows them (D17). |
 | EDITOR-214, EDITOR-215, EDITOR-216, EDITOR-217, EDITOR-218, WS-72, UTF-18 | Editor and text comforts that each add a planner, a scanner, a model or a detector and break nothing; value medium to low (feature scout of 2026-11-13). |
 | EDITOR-219, EDITOR-220, EDITOR-222, EDITOR-223 | A color picker, a grouped-locations control, next-edit suggestions and spell checking, each on a seam that exists or a package of its own; additive. |
