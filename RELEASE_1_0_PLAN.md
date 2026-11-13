@@ -58,6 +58,7 @@ and the executor writes the design into the guide that owns the topic.
 | D13 | The Lua and Roslyn profiles keep `DocumentSchemes` at `file` until a real-server check passes (interim). | A server that mishandles `untitled:` stays safe until verified. |
 | D14 | The Passenger comparison of 2026-11-12 comes forward under D1: items 3.20 to 3.25, 4.19 to 4.28, 5.12 to 5.19, 6.22 to 6.27 and 7.8, and 6.28 (updates through Velopack) by the owner's decision; UTF-32 files, Roslyn project contexts and a local history stay (section 5). | The plan pulls every entry forward unless it is low-value; each of these is something a modern editor or IDE has. |
 | D15 | Docking, Git and a terminal are new families after 1.0, and multiple carets wait for an engine that has them. | Each is a new family as large as DAP (D3) and additive; a host docks our panels in AvalonDock (WPF) or Dock (Avalonia) today; multiple carets need an engine of our own (the 2.0 study). |
+| D16 | Plugins come after 1.0; 1.0 only makes them additive (6.29). | The registry study found one change that breaks later, the untyped catalog event; every other registry is sealed or has a sibling-interface seam. Key bindings keep context tokens, availability and the dispatcher chain instead of `when` expressions, because a plugin registers code and needs no condition written as data. |
 
 ## 4. Phases
 
@@ -786,6 +787,17 @@ binding surface and a sample.
   `Nickelony.Toolkit.AtomicFiles`, `docs/ApplicationUpdatesGuide.md`). The two executables of the done-when
   are two instances of one small fake executable under `tests/Toolkit`, started as processes by the tests, and
   not a sample, because the request has no UI to show and the samples stay UI hosts.
+- [ ] **6.29 new** Plugin readiness (owner decision of 2026-11-13, from the registry study): the change event
+  of `INotifyingCommandCatalog` carries the ids that joined, left or were replaced and the contributor of the
+  change, because typing it after 1.0 breaks every implementer; a `MutableCommandCatalog` whose `Register`
+  returns a handle that removes its commands, keeps `Descriptors` a snapshot and raises the event after the
+  new list is visible, so a host whose commands change at run time (scripts, plugins) writes no catalog of its
+  own; and the id rules in the commands guide: a contributor prefixes its command ids with its own id, a
+  localization file name is a contributor id without dots, and quick-pick prefixes and context tokens are
+  global. A contributor tag on `CommandDescriptor`, tiers added to a `KeyBindingDispatcherChain` at run time
+  and the plugin host stay additive for a 1.x (KEYS-35, V2-11). Done when a test reads the ids of the event in
+  a surface rebuild, a registration and its disposal add and remove commands of a surface in a test, and the
+  guide states the rules.
 
 ### Phase 7 - Agent support
 
@@ -890,6 +902,7 @@ binding surface and a sample.
 | UTF-17, ROSLYN-3, WS-71 | UTF-32 files, Roslyn project contexts and a local history: a UTF-32 mark fails the read safely, no 1.0 host multi-targets C#, and a local history is a new storage family (D14). |
 | ROSLYN-35 | Razor files: no 1.0 host edits Razor, and it adds to the Roslyn package without a break once a server serves one document beside another. |
 | EDITOR-207 | Snippet choices: the first choice is inserted and the stop works; a list is a comfort after the completion popup's restyle. |
+| KEYS-35, V2-11 | Plugin support: additive after 1.0 once 6.29 has typed the catalog event (D16). |
 | D15 | Docking, Git, a terminal and multiple carets. |
 | D3 | The DAP family, as the headline of 1.1. |
 

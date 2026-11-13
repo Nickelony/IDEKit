@@ -830,6 +830,18 @@ Done when a benchmark over long labels decides whether a bound or a cap lands, w
 
 ## Nickelony.Toolkit.KeyBindings
 
+### KEYS-35 - Add a tier to the dispatcher chain at run time
+**P3 · feature**
+
+`KeyBindingDispatcherChain` takes its dispatchers once, in its constructor, so a plugin that wants a chord while
+its own state holds, and the host's command on the same chord otherwise, cannot join the chain after it is built.
+A tier whose command cannot run lets the stroke fall through, so a tier of the plugin's own catalog gives it the
+chord without a conflict. The chain is a sealed class, so `Add` returning a handle that removes the tier is
+additive. The order of a plugin tier against the host's tiers needs one stated rule, such as host tiers first.
+
+Done when a tier added at run time takes a chord whose host tier cannot run, its removal restores the host's
+command, and the guide states the order rule.
+
 ### KEYS-13 - Prefix-lookup trie for very large catalogs
 **P4 · perf · measurement-gated**
 
@@ -1123,3 +1135,17 @@ for the connection without that deadlock, and whether such an entry holds back a
 
 Done when the lanes alone order the calls of a path, `CallOrderTracker` is deleted, and the ordering tests of
 the synchronizer pass unchanged.
+
+### V2-11 - A plugin host package
+**P4 · design**
+
+A host that offers plugins needs a manifest (id, version, the range of this library it supports, activation events
+and the contributions), discovery from folders, an `AssemblyLoadContext` per plugin that shares the Toolkit, CodeKit
+and Lsp assemblies from the default context, activation on first use, and a context whose registry calls each
+return a handle, so deactivating a plugin removes all it added. WPF and Avalonia types keep a collectible load
+context alive, so a plugin is removed by a restart, or runs out of process over JSON-RPC. The registries take
+contributions additively once the catalog event is typed; a contributor tag on `CommandDescriptor` lets a host
+deny plugin commands to agents.
+
+Done when a sample plugin folder adds a command, a key binding and a localized title to both samples, and
+removing it removes them after a restart.
