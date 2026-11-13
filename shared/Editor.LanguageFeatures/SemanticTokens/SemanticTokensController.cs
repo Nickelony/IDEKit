@@ -71,10 +71,10 @@ public sealed partial class SemanticTokensController : IDisposable
 	internal SemanticTokensController(
 		TextArea textArea,
 		DocumentUri documentUri,
+		DocumentIdentityPolicy identity,
 		ISemanticTokensSource source,
 		ISemanticTokenStyleResolver styleResolver,
 		SemanticTokensControllerOptions options,
-		IEqualityComparer<DocumentUri>? documentUriComparer,
 		ILogger? logger
 	)
 	{
@@ -100,7 +100,7 @@ public sealed partial class SemanticTokensController : IDisposable
 		try
 		{
 			// The first delivery colors the tokens that the source published before this editor opened the document.
-			_subscription = source.Subscribe(documentUri, dispatcher: _dispatcher, onChanged: HandleDelivered, documentUriComparer);
+			_subscription = source.Subscribe(documentUri, identity, dispatcher: _dispatcher, onChanged: HandleDelivered);
 		}
 		catch
 		{

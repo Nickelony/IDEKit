@@ -20,34 +20,36 @@ namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 {
 	private readonly IWorkspaceSymbolProvider[] _providers;
-	private readonly IEqualityComparer<DocumentUri> _documentComparer;
+	private readonly DocumentUriComparer _documentComparer;
 	private readonly Action<Exception>? _reportFault;
 
 	/// <param name="providers">The providers to ask, in the order their symbols list. The merger copies the list.</param>
-	/// <param name="documentComparer">
-	/// Compares the documents of two symbols for the duplicate rule, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the comparer of its own policy.
+	/// <param name="identity">
+	/// The identity policy of the host, which decides whether the documents of two symbols are one document for the duplicate rule.
 	/// </param>
 	/// <param name="reportFault">
 	/// Receives each failure of a provider after <see cref="GetWorkspaceSymbolsAsync"/> has heard from all of them, in the order
 	/// of the providers, on the thread that finished the wait, and must not throw. A <see langword="null"/> value drops the failures.
 	/// <see cref="MergeAsync(WorkspaceSymbolRequest, CancellationToken)"/> never calls it.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="providers"/> or one of its elements is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="providers"/>, one of its elements or <paramref name="identity"/> is <see langword="null"/>.
+	/// </exception>
 	public WorkspaceSymbolMerger(
 		IReadOnlyList<IWorkspaceSymbolProvider> providers,
-		IEqualityComparer<DocumentUri>? documentComparer = null,
+		DocumentIdentityPolicy identity,
 		Action<Exception>? reportFault = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(providers);
+		ArgumentNullException.ThrowIfNull(identity);
 
 		_providers = [.. providers];
 
 		foreach (IWorkspaceSymbolProvider provider in _providers)
 			ArgumentNullException.ThrowIfNull(provider, nameof(providers));
 
-		_documentComparer = documentComparer ?? new DocumentIdentityPolicy().Comparer;
+		_documentComparer = identity.Comparer;
 		_reportFault = reportFault;
 	}
 

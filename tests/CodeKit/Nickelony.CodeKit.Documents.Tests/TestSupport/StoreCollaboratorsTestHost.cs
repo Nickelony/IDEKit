@@ -21,7 +21,7 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 		Untitled = new UntitledDocumentCreator(SyncRoot, Tracker, OperationGate);
 		Persister = new DocumentPersister(SyncRoot, Runner, Io);
 		Reloader = new DocumentReloader(SyncRoot, OperationGate, Runner, FileSystem, Io, Lifetime);
-		Relocator = new DocumentRelocator(SyncRoot, Tracker, OperationGate, Runner, FileSystem, Io);
+		Relocator = new DocumentRelocator(SyncRoot, Tracker, OperationGate, Runner, FileSystem, identity: Options.DocumentIdentity, Io);
 		Deleter = new DocumentDeleter(SyncRoot, Tracker, OperationGate, Runner, FileSystem);
 		Replacer = new LogicalContentReplacer(SyncRoot, Tracker, OperationGate);
 		Releaser = new DocumentReleaser(SyncRoot, Tracker, OperationGate);

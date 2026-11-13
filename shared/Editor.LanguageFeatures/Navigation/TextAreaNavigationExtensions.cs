@@ -95,10 +95,6 @@ public static class TextAreaNavigationExtensions
 	/// An optional callback that navigates to a definition in another file; see <see cref="TextAreaNavigationExtensions"/> for how a cross-file
 	/// location is reported.
 	/// </param>
-	/// <param name="documentUriComparer">
-	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
-	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
 	/// <returns><see langword="true"/> when a definition location was found and navigation succeeded; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException">
@@ -121,7 +117,6 @@ public static class TextAreaNavigationExtensions
 		IDefinitionProvider provider,
 		int offset,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync = null,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -141,7 +136,6 @@ public static class TextAreaNavigationExtensions
 						documentUri,
 						snapshot,
 						offset,
-						documentUriComparer,
 						cancellationToken: token
 					),
 
@@ -159,10 +153,6 @@ public static class TextAreaNavigationExtensions
 	/// <param name="tryNavigateCrossFileDefinitionAsync">
 	/// An optional callback that navigates to a location in another file; see <see cref="TextAreaNavigationExtensions"/> for how a cross-file
 	/// location is reported.
-	/// </param>
-	/// <param name="documentUriComparer">
-	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
 	/// <returns><see langword="true"/> when the provider answered a location and navigation succeeded; otherwise, <see langword="false"/>.</returns>
@@ -183,7 +173,6 @@ public static class TextAreaNavigationExtensions
 		ITypeDefinitionProvider provider,
 		int offset,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync = null,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -198,7 +187,6 @@ public static class TextAreaNavigationExtensions
 				resolverAsync: (request, token) => provider.GetTypeDefinitionAsync(request, token),
 				offset,
 				tryNavigateCrossFileDefinitionAsync,
-				documentUriComparer,
 				cancellationToken
 			)
 			.ConfigureAwait(true);
@@ -212,10 +200,6 @@ public static class TextAreaNavigationExtensions
 	/// <param name="tryNavigateCrossFileDefinitionAsync">
 	/// An optional callback that navigates to a location in another file; see <see cref="TextAreaNavigationExtensions"/> for how a cross-file
 	/// location is reported.
-	/// </param>
-	/// <param name="documentUriComparer">
-	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
 	/// <returns><see langword="true"/> when the provider answered a location and navigation succeeded; otherwise, <see langword="false"/>.</returns>
@@ -236,7 +220,6 @@ public static class TextAreaNavigationExtensions
 		IDeclarationProvider provider,
 		int offset,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync = null,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -251,7 +234,6 @@ public static class TextAreaNavigationExtensions
 				resolverAsync: (request, token) => provider.GetDeclarationAsync(request, token),
 				offset,
 				tryNavigateCrossFileDefinitionAsync,
-				documentUriComparer,
 				cancellationToken
 			)
 			.ConfigureAwait(true);
@@ -265,10 +247,6 @@ public static class TextAreaNavigationExtensions
 	/// <param name="tryNavigateCrossFileDefinitionAsync">
 	/// An optional callback that navigates to a location in another file; see <see cref="TextAreaNavigationExtensions"/> for how a cross-file
 	/// location is reported.
-	/// </param>
-	/// <param name="documentUriComparer">
-	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
 	/// <returns>
@@ -293,7 +271,6 @@ public static class TextAreaNavigationExtensions
 		IImplementationProvider provider,
 		int offset,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync = null,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -321,7 +298,6 @@ public static class TextAreaNavigationExtensions
 				documentUri,
 				snapshot,
 				offset,
-				documentUriComparer,
 				cancellationToken
 			)
 			.ConfigureAwait(true);
@@ -338,7 +314,6 @@ public static class TextAreaNavigationExtensions
 		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> resolverAsync,
 		int offset,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync,
-		IEqualityComparer<DocumentUri>? documentUriComparer,
 		CancellationToken cancellationToken
 	)
 	{
@@ -353,7 +328,6 @@ public static class TextAreaNavigationExtensions
 						documentUri,
 						snapshot,
 						offset,
-						documentUriComparer,
 						cancellationToken: token
 					),
 
@@ -372,10 +346,6 @@ public static class TextAreaNavigationExtensions
 	/// <param name="tryNavigateCrossFileDefinitionAsync">
 	/// An optional callback that navigates to a definition in another file; see <see cref="TextAreaNavigationExtensions"/> for how a cross-file
 	/// location is reported.
-	/// </param>
-	/// <param name="documentUriComparer">
-	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver requests.</param>
 	/// <returns><see langword="true"/> when a definition location was found and navigation succeeded; otherwise, <see langword="false"/>.</returns>
@@ -402,7 +372,6 @@ public static class TextAreaNavigationExtensions
 		Func<HoverRequest, CancellationToken, Task<HoverInformation?>> hoverResolverAsync,
 		int offset,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync = null,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -428,7 +397,6 @@ public static class TextAreaNavigationExtensions
 						documentUri,
 						snapshot,
 						offset,
-						documentUriComparer,
 						cancellationToken: token
 					),
 
@@ -447,10 +415,6 @@ public static class TextAreaNavigationExtensions
 	/// <param name="tryNavigateCrossFileDefinitionAsync">
 	/// An optional callback that navigates to a definition in another file; see <see cref="TextAreaNavigationExtensions"/> for how a cross-file
 	/// location is reported.
-	/// </param>
-	/// <param name="documentUriComparer">
-	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver request.</param>
 	/// <returns><see langword="true"/> when a definition location was found and navigation succeeded; otherwise, <see langword="false"/>.</returns>
@@ -475,7 +439,6 @@ public static class TextAreaNavigationExtensions
 		string? symbolName,
 		DefinitionDiscriminator? discriminator = null,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync = null,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -498,7 +461,6 @@ public static class TextAreaNavigationExtensions
 							snapshot,
 							symbolName,
 							discriminator,
-							documentUriComparer,
 							cancellationToken: token
 						),
 
@@ -519,10 +481,6 @@ public static class TextAreaNavigationExtensions
 	/// <param name="modifiers">
 	/// The modifier keys a click holds to navigate, and no others. Where the parameter accepts <see langword="null"/>, that value selects
 	/// the platform's command modifier: Meta on macOS and Control elsewhere.
-	/// </param>
-	/// <param name="documentUriComparer">
-	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
 	/// </param>
 	/// <param name="logger">The logger that receives a failed navigation, or <see langword="null"/> to log nothing.</param>
 	/// <returns>A subscription that detaches the gesture and cancels a navigation in flight when it is disposed.</returns>
@@ -557,7 +515,6 @@ public static class TextAreaNavigationExtensions
 #else
 		ModifierKeys modifiers = ModifierKeys.Control,
 #endif
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		ILogger? logger = null
 	)
 	{
@@ -578,7 +535,6 @@ public static class TextAreaNavigationExtensions
 			provider,
 			tryNavigateCrossFileDefinitionAsync,
 			modifiers: navigationModifiers,
-			documentUriComparer: documentUriComparer,
 			logger: logger
 		);
 	}

@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>
@@ -46,10 +48,11 @@ public abstract class DocumentFileSystemDecorator : IDocumentFileSystem
 		string sourcePath,
 		string destinationPath,
 		FileStamp expectedSourceStamp,
+		DocumentIdentityPolicy identity,
 		CancellationToken cancellationToken = default
 	)
 	{
-		return Inner.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, cancellationToken);
+		return Inner.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, identity, cancellationToken);
 	}
 
 	/// <inheritdoc/>
@@ -57,9 +60,14 @@ public abstract class DocumentFileSystemDecorator : IDocumentFileSystem
 		Inner.CreateDirectoryAsync(path, cancellationToken);
 
 	/// <inheritdoc/>
-	public virtual Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken = default)
+	public virtual Task<FileMoveResult> MoveDirectoryAsync(
+		string sourcePath,
+		string destinationPath,
+		DocumentIdentityPolicy identity,
+		CancellationToken cancellationToken = default
+	)
 	{
-		return Inner.MoveDirectoryAsync(sourcePath, destinationPath, cancellationToken);
+		return Inner.MoveDirectoryAsync(sourcePath, destinationPath, identity, cancellationToken);
 	}
 
 	/// <inheritdoc/>

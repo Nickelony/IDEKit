@@ -31,21 +31,20 @@ public static class SemanticTokensControllerFactory
 	/// </summary>
 	/// <param name="textArea">The text area whose text view the tokens color.</param>
 	/// <param name="documentUri">The document whose tokens the controller shows.</param>
+	/// <param name="identity">
+	/// The identity policy of the host, which decides whether the document URI of a source's update names <paramref name="documentUri"/>.
+	/// </param>
 	/// <param name="source">The source that pushes the semantic tokens of every document it knows.</param>
 	/// <param name="styleResolver">The resolver that maps tokens to visual styles each time a line is drawn.</param>
 	/// <param name="options">
 	/// The changes of the text that carry a late set through the typing since, the request for the lines on show and their limits,
 	/// or <see langword="null"/> for <see cref="SemanticTokensControllerOptions.Default"/>.
 	/// </param>
-	/// <param name="documentUriComparer">
-	/// Compares the document URIs of the source's updates with <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>.
-	/// </param>
 	/// <param name="logger">An optional logger for the failure of a range request.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the colorizer from the text view.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, <paramref name="source"/> or <paramref name="styleResolver"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, <paramref name="identity"/>,
+	/// <paramref name="source"/> or <paramref name="styleResolver"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
 	/// <remarks>
@@ -56,15 +55,16 @@ public static class SemanticTokensControllerFactory
 	public static SemanticTokensController Create(
 		TextArea textArea,
 		DocumentUri documentUri,
+		DocumentIdentityPolicy identity,
 		ISemanticTokensSource source,
 		ISemanticTokenStyleResolver styleResolver,
 		SemanticTokensControllerOptions? options = null,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		ILogger? logger = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
 		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(identity);
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(styleResolver);
 
@@ -74,10 +74,10 @@ public static class SemanticTokensControllerFactory
 		return new SemanticTokensController(
 			textArea,
 			documentUri,
+			identity,
 			source,
 			styleResolver,
 			options: options ?? SemanticTokensControllerOptions.Default,
-			documentUriComparer,
 			logger
 		);
 	}

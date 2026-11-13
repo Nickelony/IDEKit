@@ -758,12 +758,10 @@ public sealed partial class LocalDocumentFileSystemTests
 					throw new IOException("A scanner holds the intermediate file.", SharingViolation);
 
 				File.Move(source, destination, overwrite: false);
-			},
-
-			pathComparison: LocalPathComparisonPolicy.CaseInsensitive
+			}
 		);
 
-		FileMoveResult result = await MoveAsync(fileSystem, sourcePath, destinationPath, cancellationToken: CancellationToken.None);
+		FileMoveResult result = await MoveAsync(fileSystem, sourcePath, destinationPath, cancellationToken: CancellationToken.None, identity: CaseInsensitiveIdentity);
 
 		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 		Assert.AreEqual(3, calls);
@@ -798,12 +796,10 @@ public sealed partial class LocalDocumentFileSystemTests
 						File.Move(source, destination, overwrite: false);
 						break;
 				}
-			},
-
-			pathComparison: LocalPathComparisonPolicy.CaseInsensitive
+			}
 		);
 
-		FileMoveResult result = await MoveAsync(fileSystem, sourcePath, destinationPath, cancellationToken: CancellationToken.None);
+		FileMoveResult result = await MoveAsync(fileSystem, sourcePath, destinationPath, cancellationToken: CancellationToken.None, identity: CaseInsensitiveIdentity);
 
 		Assert.AreEqual(FileMoveOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual(4, calls);
@@ -821,7 +817,7 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		File.WriteAllText(sourcePath, "content");
 
-		LocalDocumentFileSystem fileSystem = CreateFileSystem(pathComparison: LocalPathComparisonPolicy.CaseInsensitive);
+		LocalDocumentFileSystem fileSystem = CreateFileSystem();
 
 		FileStamp expectedSourceStamp = await fileSystem.CaptureStampAsync(sourcePath, CancellationToken.None);
 		FileMoveResult result;
@@ -829,7 +825,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		// The destination resolves to the source itself, so a failed source capture is a move failure, not an
 		// existing destination.
 		using (new FileStream(path: sourcePath, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.None))
-			result = await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, cancellationToken: CancellationToken.None);
+			result = await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, identity: CaseInsensitiveIdentity, cancellationToken: CancellationToken.None);
 
 		Assert.AreEqual(FileMoveOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.MoveFailed, result.Failure!.Code);
@@ -995,13 +991,10 @@ public sealed partial class LocalDocumentFileSystemTests
 		Action<string, string, string>? replace = null,
 		Action<string, string>? moveFile = null,
 		Action<string, string>? moveDirectory = null,
-		Action<string>? deleteFile = null,
-		LocalPathComparisonPolicy? pathComparison = null
+		Action<string>? deleteFile = null
 	)
 	{
 		return new LocalDocumentFileSystem(
-			pathComparison is { } policy ? new DocumentIdentityPolicy { FileDefault = policy } : null,
-
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
@@ -1030,10 +1023,11 @@ public sealed partial class LocalDocumentFileSystemTests
 		LocalDocumentFileSystem fileSystem,
 		string sourcePath,
 		string destinationPath,
-		CancellationToken cancellationToken
+		CancellationToken cancellationToken,
+		DocumentIdentityPolicy? identity = null
 	)
 	{
 		FileStamp expectedSourceStamp = await fileSystem.CaptureStampAsync(sourcePath, CancellationToken.None);
-		return await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, cancellationToken);
+		return await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, identity: identity ?? DocumentFileSystemTestExtensions.PlatformIdentity, cancellationToken);
 	}
 }

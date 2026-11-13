@@ -1,5 +1,4 @@
 using Nickelony.CodeKit.Text.Validation;
-using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
@@ -24,18 +23,6 @@ public sealed record ProjectDiagnosticsSourceOptions
 		get => _settleDelay;
 		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
 	}
-
-	/// <summary>
-	/// Compares the document URIs of the analysis result with the URIs that <see cref="ProjectDiagnosticsSource.GetDiagnostics"/> receives,
-	/// or <see langword="null"/> to use the comparer of the default <see cref="DocumentIdentityPolicy"/>.
-	/// </summary>
-	/// <remarks>
-	/// A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy, so an editor that spells a path
-	/// in another case still finds its document on a case-insensitive volume. URIs of one result that the comparer treats as equal name one document,
-	/// and the source adds up their diagnostics under the first spelling. An editor's subscription compares URIs with its own comparer,
-	/// which the <c>documentUriComparer</c> parameter of <c>Subscribe</c> and <see cref="DiagnosticsControllerOptions.DocumentUriComparer"/> set.
-	/// </remarks>
-	public IEqualityComparer<DocumentUri>? DocumentUriComparer { get; init; }
 
 	public static ProjectDiagnosticsSourceOptions Default { get; } = new();
 }

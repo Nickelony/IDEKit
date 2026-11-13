@@ -60,7 +60,7 @@ public sealed class DocumentStore : IDocumentStore
 		_untitled = new UntitledDocumentCreator(syncRoot: _stateLock, tracker, operationGate: _operationGate);
 		_persister = new DocumentPersister(syncRoot: _stateLock, runner, io);
 		_reloader = new DocumentReloader(syncRoot: _stateLock, operationGate: _operationGate, runner, fileSystem, io, lifetime);
-		_relocator = new DocumentRelocator(syncRoot: _stateLock, tracker, operationGate: _operationGate, runner, fileSystem, io);
+		_relocator = new DocumentRelocator(syncRoot: _stateLock, tracker, operationGate: _operationGate, runner, fileSystem, identity: Options.DocumentIdentity, io);
 		_deleter = new DocumentDeleter(syncRoot: _stateLock, tracker, operationGate: _operationGate, runner, fileSystem);
 
 		_directories = new DirectoryOperationRunner(

@@ -440,14 +440,16 @@ public sealed class DiagnosticsControllerTests
 		var hooks = new DiagnosticsControllerHooks { GetText = static () => string.Empty, ShowDiagnostics = static _ => { } };
 		var source = new RecordingDiagnosticsSource();
 
-		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsController(documentUri: TestDocumentUris.Of(" "), provider: null, source, hooks, dispatcher));
-		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsController(DocumentUri, provider: null, source: null, hooks, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsController(DocumentUri, provider: null, source, hooks: null!, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsController(DocumentUri, provider: null, source, hooks, dispatcher: null!));
+		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsController(documentUri: TestDocumentUris.Of(" "), identity: new DocumentIdentityPolicy(), provider: null, source, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source: null, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsController(DocumentUri, identity: null!, provider: null, source, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source, hooks: null!, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source, hooks, dispatcher: null!));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new DiagnosticsController(
 				DocumentUri,
+				identity: new DocumentIdentityPolicy(),
 				provider: null,
 				source,
 				hooks: new DiagnosticsControllerHooks { GetText = null!, ShowDiagnostics = static _ => { } },
@@ -458,6 +460,7 @@ public sealed class DiagnosticsControllerTests
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new DiagnosticsController(
 				DocumentUri,
+				identity: new DocumentIdentityPolicy(),
 				provider: null,
 				source,
 				hooks: new DiagnosticsControllerHooks { GetText = static () => "", ShowDiagnostics = null! },
@@ -471,7 +474,7 @@ public sealed class DiagnosticsControllerTests
 		{
 			try
 			{
-				new DiagnosticsController(DocumentUri, provider: null, source, hooks, dispatcher).Dispose();
+				new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source, hooks, dispatcher).Dispose();
 			}
 			catch (Exception exception)
 			{
@@ -489,7 +492,6 @@ public sealed class DiagnosticsControllerTests
 	public void Options_DefaultSettleDelayAndValidation()
 	{
 		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), DiagnosticsControllerOptions.Default.SettleDelay);
-		Assert.IsNull(DiagnosticsControllerOptions.Default.DocumentUriComparer);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			DiagnosticsControllerOptions.Default with
@@ -602,6 +604,7 @@ public sealed class DiagnosticsControllerTests
 
 			return new DiagnosticsController(
 				DocumentUri,
+				identity: new DocumentIdentityPolicy(),
 				provider: withProvider ? Provider : null,
 				source: withSource ? Source : null,
 				hooks,

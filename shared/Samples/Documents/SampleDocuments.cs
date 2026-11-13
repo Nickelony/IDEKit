@@ -55,7 +55,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		ILogger? logger = null
 	)
 	{
-		_trash = new TrashDocumentFileSystem(new LocalDocumentFileSystem(Identity), trashRoot);
+		_trash = new TrashDocumentFileSystem(new LocalDocumentFileSystem(), trashRoot);
 		_store = new DocumentStore(_trash, Options);
 		_coordinator = new DocumentViewCoordinator(_store, dispatcher);
 		_coordinator.AttachedDocumentChanged += (_, _) => DocumentChanged?.Invoke(this, EventArgs.Empty);

@@ -13,11 +13,11 @@ public sealed class FileMoverTests
 {
 	public required TestContext TestContext { get; set; }
 
-	private static FileMover CaseSensitiveMover(FileSystemPrimitives? primitives = null) =>
-		new(new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }.Comparer, primitives ?? Primitives());
+	private static PolicyMover CaseSensitiveMover(FileSystemPrimitives? primitives = null) =>
+		new(new FileMover(primitives ?? Primitives()), new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }.Comparer);
 
-	private static FileMover CaseInsensitiveMover(FileSystemPrimitives? primitives = null) =>
-		new(new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer, primitives ?? Primitives());
+	private static PolicyMover CaseInsensitiveMover(FileSystemPrimitives? primitives = null) =>
+		new(new FileMover(primitives ?? Primitives()), new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer);
 
 	private async Task<(string Path, FileStamp Stamp)> FileAsync(TemporaryDirectory temp, string name, string text)
 	{
@@ -37,7 +37,7 @@ public sealed class FileMoverTests
 		DateTime rewritten = new(year: 2001, month: 2, day: 3, hour: 4, minute: 5, second: 6, kind: DateTimeKind.Utc);
 
 		// A move across volumes copies the file, so the destination gets a write time of its own.
-		FileMover mover = CaseSensitiveMover(
+		PolicyMover mover = CaseSensitiveMover(
 			Primitives(
 				moveFile: (from, to) =>
 				{
@@ -73,7 +73,7 @@ public sealed class FileMoverTests
 		string destination = Path.Combine(temp.Path, "b.txt");
 		List<(string From, string To)> moves = [];
 
-		FileMover mover = CaseInsensitiveMover(
+		PolicyMover mover = CaseInsensitiveMover(
 			Primitives(
 				moveFile: (from, to) =>
 				{
@@ -103,7 +103,7 @@ public sealed class FileMoverTests
 		string destination = Path.Combine(temp.Path, "script.lua");
 		List<(string From, string To)> moves = [];
 
-		FileMover mover = CaseInsensitiveMover(
+		PolicyMover mover = CaseInsensitiveMover(
 			Primitives(
 				moveFile: (from, to) =>
 				{
@@ -162,7 +162,7 @@ public sealed class FileMoverTests
 		string destination = Path.Combine(temp.Path, "script.lua");
 		int calls = 0;
 
-		FileMover mover = CaseInsensitiveMover(
+		PolicyMover mover = CaseInsensitiveMover(
 			Primitives(
 				moveFile: (from, to) =>
 				{
@@ -195,7 +195,7 @@ public sealed class FileMoverTests
 		string destination = Path.Combine(temp.Path, "script.lua");
 		int calls = 0;
 
-		FileMover mover = CaseInsensitiveMover(
+		PolicyMover mover = CaseInsensitiveMover(
 			Primitives(
 				moveFile: (from, to) =>
 				{
@@ -232,7 +232,7 @@ public sealed class FileMoverTests
 		await File.WriteAllTextAsync(source, "changed by someone else", TestContext.CancellationToken);
 		int moves = 0;
 
-		FileMover mover = CaseSensitiveMover(Primitives(moveFile: (_, _) => moves++));
+		PolicyMover mover = CaseSensitiveMover(Primitives(moveFile: (_, _) => moves++));
 
 		FileMoveResult result = await mover.MoveAsync(
 			sourcePath: source,
@@ -256,7 +256,7 @@ public sealed class FileMoverTests
 
 		int moves = 0;
 
-		FileMover mover = CaseSensitiveMover(Primitives(moveFile: (_, _) => moves++));
+		PolicyMover mover = CaseSensitiveMover(Primitives(moveFile: (_, _) => moves++));
 
 		FileMoveResult result = await mover.MoveAsync(
 			sourcePath: source,
@@ -331,7 +331,7 @@ public sealed class FileMoverTests
 
 		List<(string From, string To)> moves = [];
 
-		FileMover mover = CaseInsensitiveMover(
+		PolicyMover mover = CaseInsensitiveMover(
 			Primitives(
 				moveDirectory: (from, to) =>
 				{
@@ -347,5 +347,15 @@ public sealed class FileMoverTests
 		Assert.HasCount(2, moves);
 		Assert.EndsWith(".rename", moves[0].To);
 		Assert.AreEqual("folder", Path.GetFileName(Directory.GetDirectories(temp.Path).Single()));
+	}
+
+	// A mover with the comparer of one policy, so a test names the case rule once and moves as it did when the mover held it.
+	private sealed class PolicyMover(FileMover mover, DocumentUriComparer comparer)
+	{
+		internal Task<FileMoveResult> MoveAsync(string sourcePath, string destinationPath, FileStamp expectedSourceStamp, CancellationToken cancellationToken) =>
+			mover.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, comparer, cancellationToken);
+
+		internal Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken) =>
+			mover.MoveDirectoryAsync(sourcePath, destinationPath, comparer, cancellationToken);
 	}
 }

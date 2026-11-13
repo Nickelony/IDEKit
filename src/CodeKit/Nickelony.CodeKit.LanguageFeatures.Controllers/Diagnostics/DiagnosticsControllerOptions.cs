@@ -1,5 +1,4 @@
 using Nickelony.CodeKit.Text.Validation;
-using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
@@ -22,16 +21,6 @@ public sealed record DiagnosticsControllerOptions
 		get => _settleDelay;
 		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
 	}
-
-	/// <summary>
-	/// Compares the document URIs of a source's updates with the controller's document URI, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>.
-	/// </summary>
-	/// <remarks>
-	/// A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy, so the controller matches an update that spells
-	/// the document in another case on a case-insensitive volume.
-	/// </remarks>
-	public IEqualityComparer<DocumentUri>? DocumentUriComparer { get; init; }
 
 	public static DiagnosticsControllerOptions Default { get; } = new();
 }

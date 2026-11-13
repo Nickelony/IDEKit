@@ -716,10 +716,9 @@ the two reads shows at worst until the next analysis, which the host's file watc
 
 An editor of one document takes the sets of the source through the `Subscribe` extension, or through a
 [diagnostics controller](EditorLanguageFeaturesGuide.md#diagnostics), which also says how the controller shows a
-set. The keys of the result are the URIs that the editors subscribe with. A host sets
-`DocumentUriComparer` to the `Comparer` of its `DocumentIdentityPolicy` on `ProjectDiagnosticsSourceOptions` and on
-`DiagnosticsControllerOptions`, and passes the comparer to the `documentUriComparer` parameter of `Subscribe` for an
-editor it subscribes itself.
+set. The keys of the result are the URIs that the editors subscribe with. A host gives its `DocumentIdentityPolicy`
+to the `ProjectDiagnosticsSource`, to each diagnostics controller and to each `Subscribe` call, with no default, so the
+source and the editors agree on which spellings are one document.
 
 A set reaches a `Subscribe` callback one dispatcher turn after the source raised it, so a keystroke handled in
 between shows the set shifted by that edit until the next analysis replaces it.

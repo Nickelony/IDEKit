@@ -48,12 +48,12 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 
 		_source = new ProjectDiagnosticsSource(
 			hooks: new ProjectDiagnosticsSourceHooks(AnalyzeAsync),
+			identity: SampleDocuments.Identity,
 			dispatcher,
 
 			options: ProjectDiagnosticsSourceOptions.Default with
 			{
 				SettleDelay = s_settleDelay,
-				DocumentUriComparer = SampleDocuments.UriComparer,
 			},
 
 			logger

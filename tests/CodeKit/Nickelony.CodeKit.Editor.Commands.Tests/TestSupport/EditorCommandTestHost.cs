@@ -28,7 +28,8 @@ internal sealed class EditorCommandTestHost : IDisposable
 		Func<IReadOnlyList<IWorkspaceSymbolProvider>>? workspaceSymbolProviders = null,
 		Func<ChangeReviewRequest, CancellationToken, Task<IReadOnlyList<DocumentReviewDecision>>>? reviewChange = null,
 		TimeSpan? reviewNoticeInterval = null,
-		Func<DocumentUri, CancellationToken, Task<long?>>? getDocumentVersion = null
+		Func<DocumentUri, CancellationToken, Task<long?>>? getDocumentVersion = null,
+		DocumentIdentityPolicy? identity = null
 	)
 	{
 		_context = new EditorContextService(_dispatcher, diagnostics);
@@ -59,7 +60,7 @@ internal sealed class EditorCommandTestHost : IDisposable
 			GetDocumentVersionAsync = getDocumentVersion,
 		};
 
-		Descriptors = EditorCommandFactory.CreateCommands(context: _context, hooks, options, reviewNoticeInterval: reviewNoticeInterval ?? EditorCommandFactory.DefaultReviewNoticeInterval);
+		Descriptors = EditorCommandFactory.CreateCommands(context: _context, hooks, identity: identity ?? new DocumentIdentityPolicy(), options, reviewNoticeInterval: reviewNoticeInterval ?? EditorCommandFactory.DefaultReviewNoticeInterval);
 		Runner = new CommandRunner(new CommandCatalog(Descriptors), new CommandRunnerOptions { Dispatcher = _dispatcher });
 	}
 

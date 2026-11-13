@@ -449,13 +449,14 @@ public sealed partial class DocumentStoreTests
 			string sourcePath,
 			string destinationPath,
 			FileStamp expectedSourceStamp,
+			DocumentIdentityPolicy identity,
 			CancellationToken cancellationToken
 		)
 		{
 			throw new NotSupportedException("This double does not script file moves.");
 		}
 
-		public virtual Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken) =>
+		public virtual Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, DocumentIdentityPolicy identity, CancellationToken cancellationToken) =>
 			throw new NotSupportedException("This double does not script directory moves.");
 
 		public virtual Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken) =>
@@ -664,6 +665,7 @@ public sealed partial class DocumentStoreTests
 			string sourcePath,
 			string destinationPath,
 			FileStamp expectedSourceStamp,
+			DocumentIdentityPolicy identity,
 			CancellationToken cancellationToken
 		)
 		{
@@ -680,7 +682,7 @@ public sealed partial class DocumentStoreTests
 			return PendingMove?.WaitAsync(cancellationToken) ?? Task.FromResult(MoveResult);
 		}
 
-		public override Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken)
+		public override Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, DocumentIdentityPolicy identity, CancellationToken cancellationToken)
 		{
 			MoveDirectoryCount++;
 			LastMoveDirectorySource = sourcePath;

@@ -35,14 +35,10 @@ internal static class SampleDiagnostics
 		return DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			documentUri,
+			identity: SampleDocuments.Identity,
 			provider: features.Diagnostics,
 			source: features.DiagnosticsSource,
-			configureRenderer,
-
-			options: DiagnosticsControllerOptions.Default with
-			{
-				DocumentUriComparer = SampleDocuments.UriComparer,
-			}
+			configureRenderer
 		);
 	}
 }

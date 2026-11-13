@@ -55,7 +55,6 @@ internal sealed partial class PointerNavigationSession : IDisposable
 	private readonly TextArea _textArea;
 	private readonly IDefinitionProvider _provider;
 	private readonly DocumentUri _documentUri;
-	private readonly IEqualityComparer<DocumentUri>? _documentUriComparer;
 	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _tryNavigateCrossFileDefinitionAsync;
 	private readonly PointerModifiers _modifiers;
 	private readonly Func<Point, int?> _textOffsetFromPoint;
@@ -84,10 +83,6 @@ internal sealed partial class PointerNavigationSession : IDisposable
 	/// Reads the modifier keys a press holds in place of the input, or <see langword="null"/> to read them from the input.
 	/// A test replaces it, because it cannot hold a key of the real keyboard.
 	/// </param>
-	/// <param name="documentUriComparer">
-	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>.
-	/// </param>
 	/// <param name="logger">The logger that receives a failed navigation, or <see langword="null"/>.</param>
 	internal PointerNavigationSession(
 		TextArea textArea,
@@ -97,14 +92,12 @@ internal sealed partial class PointerNavigationSession : IDisposable
 		PointerModifiers modifiers,
 		Func<Point, int?>? textOffsetFromPoint = null,
 		Func<PointerModifiers>? heldModifiers = null,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		ILogger? logger = null
 	)
 	{
 		_textArea = textArea;
 		_provider = provider;
 		_documentUri = documentUri;
-		_documentUriComparer = documentUriComparer;
 		_tryNavigateCrossFileDefinitionAsync = tryNavigateCrossFileDefinitionAsync;
 		_modifiers = modifiers;
 		_textOffsetFromPoint = textOffsetFromPoint ?? (point => textArea.TryGetTextOffsetFromPoint(point, out int offset) ? offset : null);
@@ -169,7 +162,6 @@ internal sealed partial class PointerNavigationSession : IDisposable
 					provider: _provider,
 					offset,
 					tryNavigateCrossFileDefinitionAsync: _tryNavigateCrossFileDefinitionAsync,
-					documentUriComparer: _documentUriComparer,
 					cancellationToken: navigation.Token
 				)
 				.ConfigureAwait(true);

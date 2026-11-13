@@ -141,9 +141,10 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 				new QuickPickMode(
 					new OpenEditorsQuickPickProvider(
-						() => ListOpenEditors(tabs),
-						editor => ActivateEditor(tabs, editor),
-						new OpenEditorsQuickPickOptions { RootPaths = [root] }
+						listOpenTabs: () => ListOpenEditors(tabs),
+						activate: editor => ActivateEditor(tabs, editor),
+						identity: SampleDocuments.Identity,
+						options: new OpenEditorsQuickPickOptions { RootPaths = [root] }
 					)
 				),
 
@@ -175,6 +176,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 					new WorkspaceSymbolQuickPickProvider(
 						getProviders: () => servers.WorkspaceSymbolProviders,
 						openAsync: (symbol, _) => OpenSymbolAsync(openFileAsync, tabs, symbol),
+						identity: SampleDocuments.Identity,
 						options: new WorkspaceSymbolQuickPickOptions { RootPaths = [root] },
 						reportFault: exception => LogContainedFailure(logger, exception)
 					)

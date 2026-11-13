@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -26,6 +27,12 @@ internal sealed class ScriptedDocumentFileSystem : IDocumentFileSystem
 	public Func<string, CancellationToken, Task<FileReadResult>> OnRead { get; set; } = static (_, _) => Task.FromResult(FileReadResult.Missing);
 
 	public Func<string, CancellationToken, Task<FileStamp>> OnCaptureStamp { get; set; } = static (_, _) => Task.FromResult(FileStamp.Missing);
+
+	/// <summary>The identity policy each file move carried, oldest first.</summary>
+	public List<DocumentIdentityPolicy> MoveIdentities { get; } = [];
+
+	/// <summary>The identity policy each directory move carried, oldest first.</summary>
+	public List<DocumentIdentityPolicy> MoveDirectoryIdentities { get; } = [];
 
 	public Func<string, ReadOnlyMemory<byte>, FileStamp, CancellationToken, Task<FileReplacementResult>> OnWrite { get; set; } =
 		static (_, _, _, _) => Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced));
@@ -72,16 +79,26 @@ internal sealed class ScriptedDocumentFileSystem : IDocumentFileSystem
 		string sourcePath,
 		string destinationPath,
 		FileStamp expectedSourceStamp,
+		DocumentIdentityPolicy identity,
 		CancellationToken cancellationToken = default
 	)
 	{
 		Record("Move", sourcePath);
+		MoveIdentities.Add(identity);
+
 		return OnMove(sourcePath, destinationPath, expectedSourceStamp, cancellationToken);
 	}
 
-	public Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken = default)
+	public Task<FileMoveResult> MoveDirectoryAsync(
+		string sourcePath,
+		string destinationPath,
+		DocumentIdentityPolicy identity,
+		CancellationToken cancellationToken = default
+	)
 	{
 		Record("MoveDirectory", sourcePath);
+		MoveDirectoryIdentities.Add(identity);
+
 		return OnMoveDirectory(sourcePath, destinationPath, cancellationToken);
 	}
 

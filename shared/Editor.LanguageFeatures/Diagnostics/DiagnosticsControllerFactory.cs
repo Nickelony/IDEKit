@@ -34,6 +34,9 @@ public static class DiagnosticsControllerFactory
 	/// <summary>Creates a controller that pulls after the edits of <paramref name="textArea"/> settle and underlines its diagnostics there.</summary>
 	/// <param name="textArea">The text area whose text the controller pulls for and whose text view shows the underlines.</param>
 	/// <param name="documentUri">The document whose diagnostics the controller shows: the URI that each pull carries and each push must name.</param>
+	/// <param name="identity">
+	/// The identity policy of the host, which decides whether the URI of a pushed set names <paramref name="documentUri"/>.
+	/// </param>
 	/// <param name="provider">The provider the controller asks, or <see langword="null"/> to pull nothing.</param>
 	/// <param name="source">The source whose pushes the controller shows, or <see langword="null"/> to take no pushes.</param>
 	/// <param name="configureRenderer">
@@ -43,7 +46,9 @@ public static class DiagnosticsControllerFactory
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for pull and hook failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the renderer from the text view.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> or <paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="identity"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="documentUri"/> is blank, or <paramref name="provider"/> and <paramref name="source"/> are both <see langword="null"/>.
 	/// </exception>
@@ -56,6 +61,7 @@ public static class DiagnosticsControllerFactory
 	public static DiagnosticsController Create(
 		TextArea textArea,
 		DocumentUri documentUri,
+		DocumentIdentityPolicy identity,
 		IDiagnosticsProvider? provider,
 		IDiagnosticsSource? source,
 		Action<DiagnosticsRenderer>? configureRenderer = null,
@@ -65,6 +71,7 @@ public static class DiagnosticsControllerFactory
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
 		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(identity);
 
 		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
 
@@ -120,7 +127,7 @@ public static class DiagnosticsControllerFactory
 
 		try
 		{
-			controller = new DiagnosticsController(documentUri, provider, source, hooks, dispatcher, options, logger);
+			controller = new DiagnosticsController(documentUri, identity, provider, source, hooks, dispatcher, options, logger);
 		}
 		catch
 		{

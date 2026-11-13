@@ -24,8 +24,9 @@ public sealed class EditorCommandFactoryTests
 		using var service = new EditorContextService(new FakeUiDispatcher());
 		var hooks = new EditorCommandHooks { OpenDocumentAsync = (_, _) => Task.FromResult<Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget?>(null) };
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => EditorCommandFactory.CreateCommands(null!, hooks));
-		Assert.ThrowsExactly<ArgumentNullException>(() => EditorCommandFactory.CreateCommands(service, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => EditorCommandFactory.CreateCommands(null!, hooks, new DocumentIdentityPolicy()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => EditorCommandFactory.CreateCommands(service, null!, new DocumentIdentityPolicy()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => EditorCommandFactory.CreateCommands(service, hooks, null!));
 	}
 
 	[TestMethod]
@@ -390,6 +391,30 @@ public sealed class EditorCommandFactoryTests
 		}
 
 		Assert.IsEmpty(host.Opened);
+	}
+
+	[TestMethod]
+	public async Task TheIdentityPolicyOfTheHost_DecidesWhetherAPathSpelledInAnotherCaseLiesInsideAWorkspaceFolder()
+	{
+		string respelled = Path.Combine(TestPaths.Root.ToUpperInvariant(), "inside.lua");
+		string argument = JsonSerializer.Serialize(new { path = respelled });
+
+		var caseSensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
+		var caseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+
+		using var sensitive = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] }, identity: caseSensitive);
+		using var insensitive = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] }, identity: caseInsensitive);
+
+		insensitive.AddEditor(TestDocumentUris.Of(respelled), 5);
+
+		CommandRunResult refused = await sensitive.RunAsync($"editor.openDocument {argument}");
+		CommandRunResult accepted = await insensitive.RunAsync($"editor.openDocument {argument}");
+
+		// The root spelled in capitals is another folder to a case-sensitive host, unless the platform folds case.
+		if (!string.Equals(TestPaths.Root, TestPaths.Root.ToUpperInvariant(), StringComparison.Ordinal))
+			Assert.AreEqual(CommandRunOutcome.InvalidArguments, refused.Outcome);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, accepted.Outcome);
 	}
 
 	[TestMethod]

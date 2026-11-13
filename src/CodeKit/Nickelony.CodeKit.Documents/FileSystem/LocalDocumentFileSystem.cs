@@ -18,20 +18,18 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 	private readonly FileMover _mover;
 	private readonly FileDeleter _deleter;
 
-	/// <param name="documentIdentity">
-	/// The policy that describes the target file system. It decides how a case-only
-	/// move (for example <c>document.txt</c> to <c>Document.txt</c>) is handled: on a case-insensitive volume the move goes through a temporary
-	/// intermediate path because the destination resolves to the source file, while on a case-sensitive volume the destination spelling
-	/// is a distinct path. The default is the case rule of the operating system; supply the <c>DocumentIdentity</c> of the options that the document
-	/// store and the reload coordinator use when the volumes differ from it.
-	/// </param>
-	public LocalDocumentFileSystem(DocumentIdentityPolicy? documentIdentity = null)
-		: this(documentIdentity, FileSystemPrimitives.Default) { }
+	/// <summary>Initializes the file system of the local disk.</summary>
+	/// <remarks>
+	/// The file system holds no identity policy. The store passes its own to each move, so the case rule that decides how a case-only move
+	/// (for example <c>document.txt</c> to <c>Document.txt</c>) runs is the one that decides which spellings are one document.
+	/// </remarks>
+	public LocalDocumentFileSystem()
+		: this(FileSystemPrimitives.Default) { }
 
-	internal LocalDocumentFileSystem(DocumentIdentityPolicy? documentIdentity, FileSystemPrimitives primitives)
+	internal LocalDocumentFileSystem(FileSystemPrimitives primitives)
 	{
 		_writer = new StampedFileWriter(primitives);
-		_mover = new FileMover((documentIdentity ?? new DocumentIdentityPolicy()).Comparer, primitives);
+		_mover = new FileMover(primitives);
 		_deleter = new FileDeleter(primitives);
 	}
 
@@ -74,22 +72,24 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A case-only move on a case-insensitive volume uses a temporary intermediate path, so the file is briefly moved
-	/// to it before it receives the requested spelling. When the rollback move of that path also fails, the file can be left at the intermediate path
-	/// and the failure is reported as <see cref="FileMoveOutcome.MoveStateUnknown"/>, with an exception that aggregates the original move failure
-	/// and the rollback failure.
+	/// A case-only move on a case-insensitive volume, as <paramref name="identity"/> decides, uses a temporary intermediate path, so the file
+	/// is briefly moved to it before it receives the requested spelling. When the rollback move of that path also fails, the file can be left
+	/// at the intermediate path and the failure is reported as <see cref="FileMoveOutcome.MoveStateUnknown"/>, with an exception that aggregates
+	/// the original move failure and the rollback failure.
 	/// </remarks>
 	public async Task<FileMoveResult> MoveAsync(
 		string sourcePath,
 		string destinationPath,
 		FileStamp expectedSourceStamp,
+		DocumentIdentityPolicy identity,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(sourcePath);
 		ArgumentNullException.ThrowIfNull(destinationPath);
+		ArgumentNullException.ThrowIfNull(identity);
 
-		return await _mover.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, cancellationToken).ConfigureAwait(false);
+		return await _mover.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, comparer: identity.Comparer, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
@@ -119,14 +119,20 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 	/// The returned task may complete synchronously: a move whose first attempt succeeds or fails for good can finish
 	/// before the call returns, and a retry after a sharing or lock violation completes it later. <paramref name="cancellationToken"/> is observed
 	/// before the move starts and during the delay before a retry. A case-only move on a case-insensitive volume uses a temporary intermediate path
-	/// like <see cref="MoveAsync(string, string, FileStamp, CancellationToken)"/>.
+	/// like <see cref="MoveAsync(string, string, FileStamp, DocumentIdentityPolicy, CancellationToken)"/>.
 	/// </remarks>
-	public Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken = default)
+	public Task<FileMoveResult> MoveDirectoryAsync(
+		string sourcePath,
+		string destinationPath,
+		DocumentIdentityPolicy identity,
+		CancellationToken cancellationToken = default
+	)
 	{
 		ArgumentNullException.ThrowIfNull(sourcePath);
 		ArgumentNullException.ThrowIfNull(destinationPath);
+		ArgumentNullException.ThrowIfNull(identity);
 
-		return _mover.MoveDirectoryAsync(sourcePath, destinationPath, cancellationToken);
+		return _mover.MoveDirectoryAsync(sourcePath, destinationPath, comparer: identity.Comparer, cancellationToken);
 	}
 
 	/// <inheritdoc/>

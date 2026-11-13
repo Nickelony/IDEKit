@@ -63,6 +63,9 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
+	/// <param name="identity">
+	/// The identity policy of the host, which decides whether the URI of a pushed set names <paramref name="documentUri"/>.
+	/// </param>
 	/// <param name="provider">The provider the controller asks, or <see langword="null"/> to pull nothing.</param>
 	/// <param name="source">The source whose pushes the controller shows, or <see langword="null"/> to take no pushes.</param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
@@ -70,8 +73,8 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for pull and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/>, <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
-	/// is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="identity"/>,
+	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="documentUri"/> is blank, or <paramref name="provider"/> and <paramref name="source"/> are both <see langword="null"/>.
@@ -79,6 +82,7 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
 	public DiagnosticsController(
 		DocumentUri documentUri,
+		DocumentIdentityPolicy identity,
 		IDiagnosticsProvider? provider,
 		IDiagnosticsSource? source,
 		DiagnosticsControllerHooks hooks,
@@ -88,6 +92,7 @@ public sealed partial class DiagnosticsController : IDisposable
 	)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(identity);
 
 		ArgumentNullException.ThrowIfNull(hooks);
 		ArgumentNullException.ThrowIfNull(dispatcher);
@@ -113,7 +118,7 @@ public sealed partial class DiagnosticsController : IDisposable
 		_logger = logger ?? NullLogger.Instance;
 		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
 
-		_subscription = source?.Subscribe(documentUri, dispatcher, onChanged: HandlePushed, documentUriComparer: resolvedOptions.DocumentUriComparer);
+		_subscription = source?.Subscribe(documentUri, identity, dispatcher, onChanged: HandlePushed);
 
 		if (provider is not null)
 			dispatcher.Post(() => _ = PullAsync());

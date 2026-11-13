@@ -12,14 +12,25 @@ public sealed class OpenEditorsQuickPickProviderTests
 {
 	private static readonly string s_folder = Path.Combine(Path.GetTempPath(), "work", "src");
 
+	private static OpenEditorsQuickPickProvider CreateProvider(
+		Func<IReadOnlyList<OpenTabDescriptor>> listOpenTabs,
+		Action<OpenTabDescriptor> activate,
+		OpenEditorsQuickPickOptions? options = null,
+		DocumentIdentityPolicy? identity = null
+	)
+	{
+		return new(listOpenTabs, activate, identity: identity ?? new DocumentIdentityPolicy(), options);
+	}
+
 	private static OpenTabDescriptor Editor(string name, bool isUnsaved = false, string? title = null) =>
 		new(title ?? name, DocumentUri.FromLocalPath(Path.Combine(s_folder, name)), isUnsaved);
 
 	[TestMethod]
 	public void Constructor_NullCallbacks_Throw()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenEditorsQuickPickProvider(null!, _ => { }));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenEditorsQuickPickProvider(() => [], null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenEditorsQuickPickProvider(null!, _ => { }, new DocumentIdentityPolicy()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenEditorsQuickPickProvider(() => [], null!, new DocumentIdentityPolicy()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenEditorsQuickPickProvider(() => [], _ => { }, null!));
 	}
 
 	[TestMethod]
@@ -33,7 +44,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	public void Open_ListsTheTabsInTheOrderOfTheHost()
 	{
 		OpenTabDescriptor[] editors = [Editor("b.cs"), Editor("a.cs"), Editor("c.lua")];
-		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }));
+		using var host = new QuickPickTestHost(CreateProvider(() => editors, _ => { }));
 
 		host.Controller.Open("edt ");
 
@@ -45,7 +56,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	public void Open_ShowsTheFolderOfTheDocumentAsTheDescriptionAndMarksAnUnsavedOne()
 	{
 		OpenTabDescriptor[] editors = [Editor("a.cs"), Editor("b.cs", isUnsaved: true)];
-		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }));
+		using var host = new QuickPickTestHost(CreateProvider(() => editors, _ => { }));
 
 		host.Controller.Open("edt ");
 
@@ -62,13 +73,13 @@ public sealed class OpenEditorsQuickPickProviderTests
 	public void Texts_DefaultToEnglishAndFollowTheOptions()
 	{
 		OpenTabDescriptor[] editors = [Editor("a.cs")];
-		IQuickPickProvider english = new OpenEditorsQuickPickProvider(() => editors, _ => { });
+		IQuickPickProvider english = CreateProvider(() => editors, _ => { });
 
 		Assert.AreEqual("Open editors", english.Name);
 		Assert.AreEqual("Select an open editor to switch to", english.Placeholder);
 		Assert.AreEqual("No matching open editors", english.EmptyText);
 
-		IQuickPickProvider german = new OpenEditorsQuickPickProvider(
+		IQuickPickProvider german = CreateProvider(
 			() => editors,
 			_ => { },
 
@@ -100,7 +111,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 
 		using (
 			var localized = new QuickPickTestHost(
-				new OpenEditorsQuickPickProvider(() => editors, _ => { }, new OpenEditorsQuickPickOptions { UnsavedText = "ungespeichert" })
+				CreateProvider(() => editors, _ => { }, new OpenEditorsQuickPickOptions { UnsavedText = "ungespeichert" })
 			)
 		)
 		{
@@ -109,7 +120,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 		}
 
 		using var hidden = new QuickPickTestHost(
-			new OpenEditorsQuickPickProvider(() => editors, _ => { }, new OpenEditorsQuickPickOptions { UnsavedText = null })
+			CreateProvider(() => editors, _ => { }, new OpenEditorsQuickPickOptions { UnsavedText = null })
 		);
 
 		hidden.Controller.Open("edt ");
@@ -131,7 +142,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 		];
 
 		var options = new OpenEditorsQuickPickOptions { RootPaths = [root] };
-		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }, options));
+		using var host = new QuickPickTestHost(CreateProvider(() => editors, _ => { }, options));
 
 		host.Controller.Open("edt ");
 
@@ -160,8 +171,8 @@ public sealed class OpenEditorsQuickPickProviderTests
 		];
 
 		// The root is spelled in another case, which the default rule reads as the same folder. Below the case-sensitive volume the folder SRC is not the root Src.
-		var options = new OpenEditorsQuickPickOptions { RootPaths = [Path.Combine(root.ToUpperInvariant(), "cs", "Src")], DocumentIdentity = identity };
-		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }, options));
+		var options = new OpenEditorsQuickPickOptions { RootPaths = [Path.Combine(root.ToUpperInvariant(), "cs", "Src")] };
+		using var host = new QuickPickTestHost(CreateProvider(listOpenTabs: () => editors, activate: _ => { }, options, identity));
 
 		host.Controller.Open("edt ");
 
@@ -177,7 +188,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 		OpenTabDescriptor[] editors = [Editor("a.cs"), new("b.cs", DocumentUri.FromLocalPath(Path.Combine(second, "b.cs")), false)];
 
 		var options = new OpenEditorsQuickPickOptions { RootPaths = [first, second] };
-		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }, options));
+		using var host = new QuickPickTestHost(CreateProvider(() => editors, _ => { }, options));
 
 		host.Controller.Open("edt ");
 
@@ -188,7 +199,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	public void Open_ATabWhoseDocumentHasNoFile_ShowsNoDescription()
 	{
 		OpenTabDescriptor[] editors = [new("Untitled-1", TestDocumentUris.NonFile, true)];
-		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }));
+		using var host = new QuickPickTestHost(CreateProvider(() => editors, _ => { }));
 
 		host.Controller.Open("edt ");
 
@@ -199,7 +210,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	public void Open_TwoTabsOfOneDocument_GetDistinctKeys()
 	{
 		OpenTabDescriptor[] editors = [Editor("a.cs"), Editor("a.cs", title: "a.cs (2)")];
-		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }));
+		using var host = new QuickPickTestHost(CreateProvider(() => editors, _ => { }));
 
 		host.Controller.Open("edt ");
 
@@ -217,7 +228,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 			new("Gamma.lua", DocumentUri.FromLocalPath(Path.Combine(path1: Path.GetTempPath(), path2: "work", path3: "lib", path4: "Gamma.lua")), false),
 		];
 
-		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }));
+		using var host = new QuickPickTestHost(CreateProvider(() => editors, _ => { }));
 
 		host.Controller.Open("edt bet");
 
@@ -232,7 +243,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	[TestMethod]
 	public void Open_AQueryThatMatchesNoTab_SaysSo()
 	{
-		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => [Editor("a.cs")], _ => { }));
+		using var host = new QuickPickTestHost(CreateProvider(() => [Editor("a.cs")], _ => { }));
 
 		host.Controller.Open("edt zzz");
 
@@ -246,7 +257,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 		List<OpenTabDescriptor> activated = [];
 		OpenTabDescriptor[] editors = [Editor("a.cs"), new("b.cs", DocumentUri.FromLocalPath(Path.Combine(s_folder, "b.cs")), false) { Tag = tag }];
 
-		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, activated.Add));
+		using var host = new QuickPickTestHost(CreateProvider(() => editors, activated.Add));
 
 		host.Controller.Open("edt ");
 		host.Controller.MoveActive(1);
@@ -265,7 +276,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 		List<int> threads = [];
 
 		using var host = new QuickPickTestHost(
-			new OpenEditorsQuickPickProvider(
+			CreateProvider(
 				() =>
 				{
 					threads.Add(Environment.CurrentManagedThreadId);
@@ -287,7 +298,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	[TestMethod]
 	public void GetItemsAsync_TheHostCallbackThrows_IsAFailedQueryAndTheSessionGoesOn()
 	{
-		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => throw new InvalidOperationException("tabs"), _ => { }));
+		using var host = new QuickPickTestHost(CreateProvider(() => throw new InvalidOperationException("tabs"), _ => { }));
 
 		host.Controller.Open("edt ");
 

@@ -22,7 +22,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 		source.Current[TestDocumentUris.Of("a.lua")] = [s_error];
 		List<IReadOnlyList<Diagnostic>> delivered = [];
 
-		using IDisposable subscription = source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, delivered.Add);
+		using IDisposable subscription = source.Subscribe(documentUri: TestDocumentUris.Of("a.lua"), identity: new DocumentIdentityPolicy(), dispatcher, onChanged: delivered.Add);
 
 		// Nothing runs on the caller's turn: the deliveries wait for the dispatcher.
 		Assert.IsEmpty(delivered);
@@ -39,6 +39,36 @@ public sealed class DiagnosticsSourceExtensionsTests
 	}
 
 	[TestMethod]
+	public void Subscribe_UnderACaseSensitivePolicy_KeepsTheTwoSpellingsOfAPathApart()
+	{
+		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
+		var source = new RecordingDiagnosticsSource();
+
+		List<IReadOnlyList<Diagnostic>> delivered = [];
+
+		using IDisposable subscription = source.Subscribe(
+			documentUri: TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "A.lua")),
+			identity: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+			dispatcher,
+			onChanged: delivered.Add
+		);
+
+		source.Raise(TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "a.lua")), [s_error]);
+		dispatcher.PumpUntilIdle();
+
+		// Only the delivery of the diagnostics the source held when the subscription began arrives.
+		Assert.HasCount(1, delivered);
+		Assert.IsEmpty(delivered[0]);
+	}
+
+	[TestMethod]
+	public void Subscribe_WithoutAPolicy_Throws()
+	{
+		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
+		Assert.ThrowsExactly<ArgumentNullException>(() => new RecordingDiagnosticsSource().Subscribe(documentUri: TestDocumentUris.Of("a.lua"), identity: null!, dispatcher, onChanged: static _ => { }));
+	}
+
+	[TestMethod]
 	public void Subscribe_MatchesTheDocumentThroughTheComparer()
 	{
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
@@ -48,9 +78,9 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		using IDisposable subscription = source.Subscribe(
 			documentUri: TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "A.lua")),
+			identity: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive },
 			dispatcher,
-			onChanged: delivered.Add,
-			documentUriComparer: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer
+			onChanged: delivered.Add
 		);
 
 		source.Raise(TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "a.lua")), [s_error]);
@@ -67,7 +97,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		List<IReadOnlyList<Diagnostic>> delivered = [];
 
-		IDisposable subscription = source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, delivered.Add);
+		IDisposable subscription = source.Subscribe(documentUri: TestDocumentUris.Of("a.lua"), identity: new DocumentIdentityPolicy(), dispatcher, onChanged: delivered.Add);
 		source.Raise(TestDocumentUris.Of("a.lua"), [s_error]);
 		subscription.Dispose();
 		dispatcher.PumpUntilIdle();
@@ -82,7 +112,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
 		var source = new RecordingDiagnosticsSource { ReadFailure = new InvalidOperationException("The source failed.") };
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, static _ => { }));
+		Assert.ThrowsExactly<InvalidOperationException>(() => source.Subscribe(documentUri: TestDocumentUris.Of("a.lua"), identity: new DocumentIdentityPolicy(), dispatcher, onChanged: static _ => { }));
 		Assert.AreEqual(0, source.HandlerCount);
 	}
 

@@ -354,6 +354,7 @@ var controller = new QuickPickController(
             new OpenEditorsQuickPickProvider(
                 ListTabs,
                 tab => Activate(tab),
+                store.Options.DocumentIdentity,
                 new OpenEditorsQuickPickOptions { RootPaths = [rootFolder] })),
         new QuickPickMode(new GoToLineQuickPickProvider(() => activeEditor is null ? null : new TextEditorNavigationTarget(activeEditor))),
     ],
@@ -463,7 +464,7 @@ folder of the document and the unsaved text, and a query matches the title and t
 
 The folder is shown below the root folder that holds the document, with the name of the root folder in front when there
 are several root folders, as the files mode shows it: `OpenEditorsQuickPickOptions.RootPaths` names the roots, and a
-document outside them shows the folder of its own path. `OpenEditorsQuickPickOptions.DocumentIdentity` decides, by the
+document outside them shows the folder of its own path. The `DocumentIdentityPolicy` that the provider takes decides, by the
 case rule of the volume that holds the folder, whether a root holds it. `UnsavedText` and the icon key work as in the
 files mode.
 
@@ -527,6 +528,7 @@ var controller = new QuickPickController(
             new WorkspaceSymbolQuickPickProvider(
                 () => runningServers,
                 (symbol, cancellationToken) => OpenAtAsync(symbol.Location.DocumentUri.LocalPath!, symbol.Location.Range?.Start),
+                store.Options.DocumentIdentity,
                 new WorkspaceSymbolQuickPickOptions { RootPaths = [rootFolder] },
                 LogFailure)),
     ],
@@ -618,9 +620,9 @@ callback of the files mode, whose doc names the threads it runs on.
   through. The language-server provider advertises the deprecated tag, and reads it, or the `deprecated` flag of an older
   server, into `WorkspaceSymbol.IsDeprecated`.
 - **`WorkspaceSymbolQuickPickOptions.RootPaths` names the roots**, and a document outside them shows its own path.
-- **`WorkspaceSymbolQuickPickOptions.DocumentIdentity` decides which results name one document**, and which roots hold
-  a document. A host gives it the `DocumentIdentityPolicy` of its provider and store, so a case-sensitive volume keeps
-  two results that differ only by case apart.
+- **The `DocumentIdentityPolicy` that the provider takes decides which results name one document**, and which roots
+  hold a document. A host gives it the policy of its language-server provider and store, so a case-sensitive volume
+  keeps two results that differ only by case apart.
 - **The accept.** Accepting a row passes the symbol to `openAsync` on the dispatcher thread. A symbol without a range
   goes through the `IWorkspaceSymbolResolver` of the provider that listed it first, when that provider implements the
   contract.

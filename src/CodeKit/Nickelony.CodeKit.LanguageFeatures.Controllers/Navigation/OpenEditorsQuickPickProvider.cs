@@ -20,23 +20,32 @@ public sealed class OpenEditorsQuickPickProvider : IQuickPickProvider
 {
 	private readonly Func<IReadOnlyList<OpenTabDescriptor>> _listOpenTabs;
 	private readonly Action<OpenTabDescriptor> _activate;
+	private readonly DocumentIdentityPolicy _identity;
 	private readonly OpenEditorsQuickPickOptions _options;
 
 	/// <param name="listOpenTabs">Lists the open tabs in the order the quick pick shows them. It runs on the dispatcher thread.</param>
 	/// <param name="activate">Makes the tab of a descriptor the active one. It runs on the dispatcher thread.</param>
+	/// <param name="identity">
+	/// The identity policy of the host, which decides which workspace roots hold a document, by the case rule of the volume that holds each folder.
+	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="listOpenTabs"/> or <paramref name="activate"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="listOpenTabs"/>, <paramref name="activate"/> or <paramref name="identity"/> is <see langword="null"/>.
+	/// </exception>
 	public OpenEditorsQuickPickProvider(
 		Func<IReadOnlyList<OpenTabDescriptor>> listOpenTabs,
 		Action<OpenTabDescriptor> activate,
+		DocumentIdentityPolicy identity,
 		OpenEditorsQuickPickOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(listOpenTabs);
 		ArgumentNullException.ThrowIfNull(activate);
+		ArgumentNullException.ThrowIfNull(identity);
 
 		_listOpenTabs = listOpenTabs;
 		_activate = activate;
+		_identity = identity;
 		_options = options ?? OpenEditorsQuickPickOptions.Default;
 	}
 
@@ -108,7 +117,7 @@ public sealed class OpenEditorsQuickPickProvider : IQuickPickProvider
 			return null;
 
 		return LocalPath.TryNormalize(folder, out string normalized)
-			? LocalPath.DescribeFolder(_options.RootPaths, normalized, _options.DocumentIdentity.Comparer)
+			? LocalPath.DescribeFolder(_options.RootPaths, normalized, _identity.Comparer)
 			: folder;
 	}
 }

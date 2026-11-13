@@ -42,7 +42,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 		DocumentPath = Path.Combine(DirectoryPath, "document.txt");
 
 		File.WriteAllText(DocumentPath, "initial");
-		Store = new DocumentStore(fileSystem ?? new LocalDocumentFileSystem(options?.DocumentIdentity), options);
+		Store = new DocumentStore(fileSystem ?? new LocalDocumentFileSystem(), options);
 
 		Func<Action, Task> dispatch;
 

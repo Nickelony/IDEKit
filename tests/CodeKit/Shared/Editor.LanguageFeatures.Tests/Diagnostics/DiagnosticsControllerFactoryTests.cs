@@ -52,6 +52,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
+			identity: new DocumentIdentityPolicy(),
 			provider: new ErrorWordProvider(),
 			source: null,
 			configureRenderer: renderer => attachedWhenConfigured = editor.TextArea.TextView.BackgroundRenderers.Contains(renderer),
@@ -75,6 +76,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
+			identity: new DocumentIdentityPolicy(),
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -115,6 +117,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
+			identity: new DocumentIdentityPolicy(),
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -140,6 +143,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
+			identity: new DocumentIdentityPolicy(),
 			provider: null,
 			source,
 			options: s_fastOptions
@@ -159,6 +163,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
+			identity: new DocumentIdentityPolicy(),
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -184,6 +189,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
+			identity: new DocumentIdentityPolicy(),
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -220,6 +226,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
+			identity: new DocumentIdentityPolicy(),
 			provider: null,
 			source,
 			options: s_fastOptions
@@ -264,7 +271,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("sample");
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			DiagnosticsControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider: null, source: null)
+			DiagnosticsControllerFactory.Create(textArea: editor.TextArea, DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source: null)
 		);
 
 		Assert.IsEmpty(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());
@@ -279,6 +286,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
+			identity: new DocumentIdentityPolicy(),
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -298,11 +306,11 @@ public sealed class DiagnosticsControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("sample");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DiagnosticsControllerFactory.Create(textArea: null!, DocumentUri, provider: new ErrorWordProvider(), source: null)
+			DiagnosticsControllerFactory.Create(textArea: null!, DocumentUri, identity: new DocumentIdentityPolicy(), provider: new ErrorWordProvider(), source: null)
 		);
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			DiagnosticsControllerFactory.Create(textArea: editor.TextArea, documentUri: TestDocumentUris.Of(" "), provider: new ErrorWordProvider(), source: null)
+			DiagnosticsControllerFactory.Create(textArea: editor.TextArea, documentUri: TestDocumentUris.Of(" "), identity: new DocumentIdentityPolicy(), provider: new ErrorWordProvider(), source: null)
 		);
 
 		Assert.IsEmpty(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());

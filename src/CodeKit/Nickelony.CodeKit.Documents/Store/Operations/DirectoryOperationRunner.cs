@@ -23,6 +23,7 @@ internal sealed class DirectoryOperationRunner
 	private readonly DocumentTracker _tracker;
 	private readonly OperationGate _operationGate;
 	private readonly DocumentStoreTestHooks _testHooks;
+	private readonly DocumentIdentityPolicy _identity;
 	private readonly DocumentUriComparer _comparer;
 	private readonly IDocumentFileSystem _fileSystem;
 	private readonly StampedFileWorker _io;
@@ -53,7 +54,8 @@ internal sealed class DirectoryOperationRunner
 		_tracker = tracker;
 		_operationGate = operationGate;
 		_testHooks = testHooks;
-		_comparer = options.DocumentIdentity.Comparer;
+		_identity = options.DocumentIdentity;
+		_comparer = _identity.Comparer;
 		_fileSystem = fileSystem;
 		_io = io;
 		_lifetime = lifetime;
@@ -593,7 +595,12 @@ internal sealed class DirectoryOperationRunner
 		// normalized directory ids, and a single rename moves to its normalized destination id the
 		// same way. The result and the rebased snapshots still echo the caller-supplied paths.
 		FileMoveResult move = await _fileSystem
-			.MoveDirectoryAsync(sourceDirectoryId, destinationDirectoryId, linkedCancellation.Token)
+			.MoveDirectoryAsync(
+				sourcePath: sourceDirectoryId,
+				destinationPath: destinationDirectoryId,
+				identity: _identity,
+				cancellationToken: linkedCancellation.Token
+			)
 			.ConfigureAwait(false);
 
 		if (move.Outcome != FileMoveOutcome.Moved)

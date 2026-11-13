@@ -141,7 +141,8 @@ public sealed partial class LocalDocumentFileSystemTests
 		// an existing destination, while a case-sensitive volume performs an ordinary rename.
 		bool volumeResolvesCaseVariants = File.Exists(Path.Combine(directory, "SCRIPT.lua"));
 
-		var caseSensitive = new LocalDocumentFileSystem(new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive });
+		var caseSensitive = new LocalDocumentFileSystem();
+		var caseSensitiveIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
 
 		FileStamp sourceStamp = await caseSensitive.CaptureStampAsync(sourcePath, CancellationToken.None);
 
@@ -149,6 +150,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			sourcePath,
 			destinationPath,
 			expectedSourceStamp: sourceStamp,
+			identity: caseSensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -162,7 +164,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			File.WriteAllText(sourcePath, "content");
 		}
 
-		var caseInsensitive = new LocalDocumentFileSystem(new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive });
+		var caseInsensitive = new LocalDocumentFileSystem();
 
 		FileStamp resetStamp = await caseInsensitive.CaptureStampAsync(sourcePath, CancellationToken.None);
 
@@ -170,6 +172,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			sourcePath,
 			destinationPath,
 			expectedSourceStamp: resetStamp,
+			identity: CaseInsensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -193,9 +196,9 @@ public sealed partial class LocalDocumentFileSystemTests
 		File.WriteAllText(Path.Combine(sourcePath, "one.lua"), "content");
 		string destinationPath = Path.Combine(directory, "folder");
 
-		var caseInsensitive = new LocalDocumentFileSystem(new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive });
+		var caseInsensitive = new LocalDocumentFileSystem();
 
-		FileMoveResult moved = await caseInsensitive.MoveDirectoryAsync(sourcePath, destinationPath, CancellationToken.None);
+		FileMoveResult moved = await caseInsensitive.MoveDirectoryAsync(sourcePath, destinationPath, identity: CaseInsensitiveIdentity, cancellationToken: CancellationToken.None);
 
 		Assert.AreEqual(FileMoveOutcome.Moved, moved.Outcome);
 
@@ -207,9 +210,10 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		// A missing source is a move failure, and deleting the renamed directory works recursively.
 		FileMoveResult missing = await caseInsensitive.MoveDirectoryAsync(
-			Path.Combine(directory, "absent"),
-			Path.Combine(directory, "other"),
-			CancellationToken.None
+			sourcePath: Path.Combine(directory, "absent"),
+			destinationPath: Path.Combine(directory, "other"),
+			identity: CaseInsensitiveIdentity,
+			cancellationToken: CancellationToken.None
 		);
 
 		Assert.AreEqual(FileMoveOutcome.MoveFailed, missing.Outcome);
@@ -286,8 +290,6 @@ public sealed partial class LocalDocumentFileSystemTests
 		// The destination is removed between the stamp check and the publish, so File.Replace reports the
 		// vanished destination; the host must be able to re-baseline on the observed conflict.
 		var fileSystem = new LocalDocumentFileSystem(
-			null,
-
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
@@ -336,8 +338,6 @@ public sealed partial class LocalDocumentFileSystemTests
 		// substituted move creates the concurrent file and then reports the same IOException the
 		// real move raises when the destination was created in the meantime.
 		var fileSystem = new LocalDocumentFileSystem(
-			null,
-
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
@@ -628,8 +628,6 @@ public sealed partial class LocalDocumentFileSystemTests
 		File.WriteAllText(destinationPath, "original");
 
 		var unchanged = new LocalDocumentFileSystem(
-			null,
-
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
@@ -670,8 +668,6 @@ public sealed partial class LocalDocumentFileSystemTests
 		File.WriteAllText(destinationPath, "original");
 
 		var completed = new LocalDocumentFileSystem(
-			null,
-
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
@@ -715,8 +711,6 @@ public sealed partial class LocalDocumentFileSystemTests
 		File.WriteAllText(destinationPath, "original");
 
 		var unknown = new LocalDocumentFileSystem(
-			null,
-
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
@@ -765,8 +759,6 @@ public sealed partial class LocalDocumentFileSystemTests
 		var moves = new List<(string Source, string Destination)>();
 
 		var fileSystem = new LocalDocumentFileSystem(
-			CaseInsensitiveIdentity,
-
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
@@ -791,6 +783,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			sourcePath,
 			destinationPath,
 			expectedSourceStamp: sourceStamp,
+			identity: CaseInsensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -821,11 +814,11 @@ public sealed partial class LocalDocumentFileSystemTests
 		};
 
 		var moves = new List<(string Source, string Destination)>();
-		LocalDocumentFileSystem fileSystem = CreateRecordingFileSystem(identity, moves);
+		LocalDocumentFileSystem fileSystem = CreateRecordingFileSystem(moves);
 
 		FileStamp sourceStamp = await fileSystem.CaptureStampAsync(sourcePath, CancellationToken.None);
 
-		FileMoveResult result = await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp: sourceStamp, cancellationToken: CancellationToken.None);
+		FileMoveResult result = await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp: sourceStamp, identity, cancellationToken: CancellationToken.None);
 
 		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 		Assert.HasCount(2, moves);
@@ -855,11 +848,11 @@ public sealed partial class LocalDocumentFileSystemTests
 		};
 
 		var moves = new List<(string Source, string Destination)>();
-		LocalDocumentFileSystem fileSystem = CreateRecordingFileSystem(identity, moves);
+		LocalDocumentFileSystem fileSystem = CreateRecordingFileSystem(moves);
 
 		FileStamp sourceStamp = await fileSystem.CaptureStampAsync(sourcePath, CancellationToken.None);
 
-		FileMoveResult result = await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp: sourceStamp, cancellationToken: CancellationToken.None);
+		FileMoveResult result = await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp: sourceStamp, identity, cancellationToken: CancellationToken.None);
 
 		Assert.AreEqual(hostResolvesCaseVariants ? FileMoveOutcome.DestinationExists : FileMoveOutcome.Moved, result.Outcome);
 
@@ -874,11 +867,9 @@ public sealed partial class LocalDocumentFileSystemTests
 		}
 	}
 
-	private static LocalDocumentFileSystem CreateRecordingFileSystem(DocumentIdentityPolicy identity, List<(string Source, string Destination)> moves)
+	private static LocalDocumentFileSystem CreateRecordingFileSystem(List<(string Source, string Destination)> moves)
 	{
 		return new(
-			identity,
-
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
@@ -907,8 +898,6 @@ public sealed partial class LocalDocumentFileSystemTests
 		var moves = new List<(string Source, string Destination)>();
 
 		var fileSystem = new LocalDocumentFileSystem(
-			CaseInsensitiveIdentity,
-
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
@@ -924,7 +913,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		string destinationPath =
 			directory.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.AltDirectorySeparatorChar + "folder";
 
-		FileMoveResult result = await fileSystem.MoveDirectoryAsync(sourcePath, destinationPath, CancellationToken.None);
+		FileMoveResult result = await fileSystem.MoveDirectoryAsync(sourcePath, destinationPath, identity: CaseInsensitiveIdentity, cancellationToken: CancellationToken.None);
 
 		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 		Assert.HasCount(2, moves);
@@ -956,8 +945,6 @@ public sealed partial class LocalDocumentFileSystemTests
 		string? intermediatePath = null;
 
 		var fileSystem = new LocalDocumentFileSystem(
-			CaseInsensitiveIdentity,
-
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
@@ -989,6 +976,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			sourcePath,
 			destinationPath,
 			expectedSourceStamp: sourceStamp,
+			identity: CaseInsensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -1030,8 +1018,6 @@ public sealed partial class LocalDocumentFileSystemTests
 		string? intermediatePath = null;
 
 		var fileSystem = new LocalDocumentFileSystem(
-			CaseInsensitiveIdentity,
-
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{
@@ -1064,6 +1050,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			sourcePath,
 			destinationPath,
 			expectedSourceStamp: sourceStamp,
+			identity: CaseInsensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -1097,8 +1084,6 @@ public sealed partial class LocalDocumentFileSystemTests
 		// A permission failure is a host-actionable outcome, so it carries the AccessDenied code instead
 		// of the generic write-failure code.
 		var fileSystem = new LocalDocumentFileSystem(
-			null,
-
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
 				{

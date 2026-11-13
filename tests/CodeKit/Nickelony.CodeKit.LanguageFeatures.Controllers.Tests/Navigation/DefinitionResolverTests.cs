@@ -101,39 +101,41 @@ public sealed class DefinitionResolverTests
 	}
 
 	[TestMethod]
-	public async Task ResolveFromSymbolAsync_ALocationSpelledInAnotherCase_IsTheRequestedDocumentOnlyUnderAComparerThatIgnoresCase()
+	public async Task ResolveFromSymbolAsync_ALocationWithTheUriOfTheRequest_IsTheRequestedDocument_WhateverTheInstance()
 	{
-		DocumentUri requested = TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "Script.txt"));
-		DocumentUri respelled = TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "script.txt"));
+		string path = Path.Combine(Path.GetTempPath(), "Script.txt");
+		DocumentUri requested = DocumentUri.FromLocalPath(path);
 
-		DefinitionLocation location = LocationAt(2, 8, respelled);
-
-		var caseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
-		var caseSensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
-
-		DefinitionNavigationTarget? same = await ResolveAsync(requested, location, caseInsensitive.Comparer);
-		DefinitionNavigationTarget? other = await ResolveAsync(requested, location, caseSensitive.Comparer);
+		DefinitionNavigationTarget? same = await ResolveAsync(requested, LocationAt(2, 8, DocumentUri.FromLocalPath(path)));
 
 		Assert.IsNotNull(same);
 		Assert.AreEqual(new TextPosition(1, 7), same.DocumentStart);
+	}
+
+	[TestMethod]
+	public async Task ResolveFromSymbolAsync_ALocationSpelledInAnotherCase_IsAnotherDocumentForTheHostToOpen()
+	{
+		DocumentUri requested = TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "Script.txt"));
+		DefinitionLocation location = LocationAt(2, 8, TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "script.txt")));
+
+		DefinitionNavigationTarget? other = await ResolveAsync(requested, location);
+
 		Assert.IsNotNull(other);
 		Assert.IsNull(other.DocumentStart);
 		Assert.AreSame(location, other.Location);
 	}
 
 	[TestMethod]
-	public async Task ResolveAtOffsetAsync_ALocationSpelledInAnotherCase_FollowsTheComparerToo()
+	public async Task ResolveAtOffsetAsync_ALocationWithTheUriOfTheRequest_IsTheRequestedDocument()
 	{
-		DocumentUri requested = TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "Script.txt"));
-		DefinitionLocation location = LocationAt(2, 8, TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "script.txt")));
-		DocumentUriComparer caseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer;
+		string path = Path.Combine(Path.GetTempPath(), "Script.txt");
+		DefinitionLocation location = LocationAt(2, 8, DocumentUri.FromLocalPath(path));
 
 		DefinitionNavigationTarget? target = await DefinitionResolver.ResolveAtOffsetAsync(
 			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
-			documentUri: requested,
+			documentUri: DocumentUri.FromLocalPath(path),
 			snapshot: CreateSnapshot(),
 			offset: 0,
-			documentUriComparer: caseInsensitive,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -431,14 +433,13 @@ public sealed class DefinitionResolverTests
 		Assert.IsNull(target.DocumentStart);
 	}
 
-	private Task<DefinitionNavigationTarget?> ResolveAsync(DocumentUri requested, DefinitionLocation location, DocumentUriComparer comparer)
+	private Task<DefinitionNavigationTarget?> ResolveAsync(DocumentUri requested, DefinitionLocation location)
 	{
 		return DefinitionResolver.ResolveFromSymbolAsync(
 			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
 			documentUri: requested,
 			snapshot: CreateSnapshot(),
 			symbolName: "bravo",
-			documentUriComparer: comparer,
 			cancellationToken: TestContext.CancellationToken
 		);
 	}

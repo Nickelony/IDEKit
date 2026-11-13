@@ -38,12 +38,14 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		IReadOnlyList<IWorkspaceSymbolProvider> providers,
 		Func<WorkspaceSymbol, CancellationToken, Task>? openAsync = null,
 		WorkspaceSymbolQuickPickOptions? options = null,
-		Action<Exception>? reportFault = null
+		Action<Exception>? reportFault = null,
+		DocumentIdentityPolicy? identity = null
 	)
 	{
 		return new(
 			getProviders: () => providers,
 			openAsync: openAsync ?? ((_, _) => Task.CompletedTask),
+			identity: identity ?? new DocumentIdentityPolicy(),
 			options: options ?? WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root] },
 			reportFault
 		);
@@ -271,7 +273,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_TheDocumentIdentityOfTheOptionsDecidesWhichDocumentsAreTheSame()
+	public async Task GetItemsAsync_TheDocumentIdentityOfTheProviderDecidesWhichDocumentsAreTheSame()
 	{
 		var upper = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("Util.lua"), line: 3));
 		var lower = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("util.lua"), line: 3));
@@ -279,13 +281,13 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root] };
 
 		IReadOnlyList<QuickPickItem> ignoringCase = await ListAsync(
-			ProviderOver([upper, lower], options: options with { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }),
+			ProviderOver([upper, lower], options: options, identity: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }),
 			"u",
 			TestContext.CancellationToken
 		);
 
 		IReadOnlyList<QuickPickItem> matchingCase = await ListAsync(
-			ProviderOver([upper, lower], options: options with { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }),
+			ProviderOver([upper, lower], options: options, identity: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }),
 			"u",
 			TestContext.CancellationToken
 		);
@@ -313,9 +315,9 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("cs", "util.lua"), line: 3)
 		);
 
-		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root], DocumentIdentity = identity };
+		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root] };
 
-		IReadOnlyList<QuickPickItem> items = await ListAsync(ProviderOver([upper, lower], options: options), "u", TestContext.CancellationToken);
+		IReadOnlyList<QuickPickItem> items = await ListAsync(ProviderOver([upper, lower], options: options, identity: identity), "u", TestContext.CancellationToken);
 
 		// The default region reads the two spellings as one document, and the case-sensitive volume keeps them apart.
 		Assert.HasCount(3, items);
@@ -711,7 +713,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		var second = new RecordingWorkspaceSymbolProvider(Symbol("Two", DocumentSymbolKind.Class, InRoot("b.lua")));
 
 		IReadOnlyList<IWorkspaceSymbolProvider> running = [first];
-		var provider = new WorkspaceSymbolQuickPickProvider(() => running, (_, _) => Task.CompletedTask);
+		var provider = new WorkspaceSymbolQuickPickProvider(() => running, (_, _) => Task.CompletedTask, new DocumentIdentityPolicy());
 
 		IReadOnlyList<QuickPickItem> before = await ListAsync(provider, "o", TestContext.CancellationToken);
 		running = [first, second];
@@ -928,8 +930,9 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	{
 		WorkspaceSymbolQuickPickProvider provider = ProviderOver([]);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolQuickPickProvider(null!, (_, _) => Task.CompletedTask));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolQuickPickProvider(() => [], null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolQuickPickProvider(null!, (_, _) => Task.CompletedTask, new DocumentIdentityPolicy()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolQuickPickProvider(() => [], null!, new DocumentIdentityPolicy()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolQuickPickProvider(() => [], (_, _) => Task.CompletedTask, null!));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.GetItemsAsync(null!, TestContext.CancellationToken));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.AcceptAsync(null!, TestContext.CancellationToken));
 	}

@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Avalonia.Media;
 using AvaloniaEdit;
@@ -137,6 +138,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 			DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
 				textArea: editor.TextArea,
 				documentUri: TestDocumentUris.Of("sample.txt"),
+				identity: new DocumentIdentityPolicy(),
 				provider,
 				source: null
 			)

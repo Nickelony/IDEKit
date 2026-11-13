@@ -20,12 +20,13 @@ public sealed class DiagnosticsContextSource : IContextDiagnosticsSource, IDispo
 {
 	private readonly Dictionary<DocumentUri, DiagnosticsController> _controllers;
 
-	/// <param name="documentUriComparer">
-	/// Decides whether two document URIs name one document, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>.
-	/// </param>
-	public DiagnosticsContextSource(IEqualityComparer<DocumentUri>? documentUriComparer = null) =>
-		_controllers = new Dictionary<DocumentUri, DiagnosticsController>(documentUriComparer ?? new DocumentIdentityPolicy().Comparer);
+	/// <param name="identity">The identity policy of the host, which decides whether two document URIs name one document.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="identity"/> is <see langword="null"/>.</exception>
+	public DiagnosticsContextSource(DocumentIdentityPolicy identity)
+	{
+		ArgumentNullException.ThrowIfNull(identity);
+		_controllers = new Dictionary<DocumentUri, DiagnosticsController>(identity.Comparer);
+	}
 
 	/// <inheritdoc/>
 	public event EventHandler? Changed;

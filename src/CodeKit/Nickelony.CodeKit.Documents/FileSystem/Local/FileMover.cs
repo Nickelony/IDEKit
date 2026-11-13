@@ -13,19 +13,15 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// </remarks>
 internal sealed class FileMover
 {
-	private readonly DocumentUriComparer _comparer;
 	private readonly FileSystemPrimitives _primitives;
 
-	internal FileMover(DocumentUriComparer comparer, FileSystemPrimitives primitives)
-	{
-		_comparer = comparer;
-		_primitives = primitives;
-	}
+	internal FileMover(FileSystemPrimitives primitives) => _primitives = primitives;
 
 	internal async Task<FileMoveResult> MoveAsync(
 		string sourcePath,
 		string destinationPath,
 		FileStamp expectedSourceStamp,
+		DocumentUriComparer comparer,
 		CancellationToken cancellationToken
 	)
 	{
@@ -34,7 +30,7 @@ internal sealed class FileMover
 		try
 		{
 			cancellationToken.ThrowIfCancellationRequested();
-			isCaseOnlyMove = IsCaseOnlyMove(sourcePath, destinationPath);
+			isCaseOnlyMove = IsCaseOnlyMove(sourcePath, destinationPath, comparer);
 
 			FileMoveResult? rejected = await CheckFileMovePreconditionsAsync(
 					sourcePath,
@@ -122,14 +118,19 @@ internal sealed class FileMover
 		return null;
 	}
 
-	internal async Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken)
+	internal async Task<FileMoveResult> MoveDirectoryAsync(
+		string sourcePath,
+		string destinationPath,
+		DocumentUriComparer comparer,
+		CancellationToken cancellationToken
+	)
 	{
 		bool isCaseOnlyMove = false;
 
 		try
 		{
 			cancellationToken.ThrowIfCancellationRequested();
-			isCaseOnlyMove = IsCaseOnlyMove(sourcePath, destinationPath);
+			isCaseOnlyMove = IsCaseOnlyMove(sourcePath, destinationPath, comparer);
 
 			if (CheckDirectoryMovePreconditions(sourcePath, destinationPath, isCaseOnlyMove) is { } rejected)
 				return rejected;
@@ -218,13 +219,13 @@ internal sealed class FileMover
 	// case-sensitive volume it is an ordinary move and an existing variant is a real collision.
 	// The comparer decides by the volume that holds the path, and the paths are normalized first so the same
 	// move is detected even when the caller spelled the two paths differently.
-	private bool IsCaseOnlyMove(string sourcePath, string destinationPath)
+	private static bool IsCaseOnlyMove(string sourcePath, string destinationPath, DocumentUriComparer comparer)
 	{
 		if (!LocalPath.TryNormalize(sourcePath, out string normalizedSource) || !LocalPath.TryNormalize(destinationPath, out string normalizedDestination))
 			return false;
 
 		return !string.Equals(normalizedSource, normalizedDestination, StringComparison.Ordinal)
-			&& _comparer.Equals(DocumentUri.FromLocalPath(normalizedSource), DocumentUri.FromLocalPath(normalizedDestination));
+			&& comparer.Equals(DocumentUri.FromLocalPath(normalizedSource), DocumentUri.FromLocalPath(normalizedDestination));
 	}
 
 	// Moves a file or directory, routing a case-only move on a case-insensitive target through a temporary intermediate path

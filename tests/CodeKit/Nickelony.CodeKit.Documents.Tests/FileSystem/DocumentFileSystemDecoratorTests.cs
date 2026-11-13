@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -24,14 +25,17 @@ public sealed class DocumentFileSystemDecoratorTests
 			cancellationToken: CancellationToken.None
 		);
 
+		var identity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
+
 		FileMoveResult moved = await decorator.MoveAsync(
 			sourcePath: "source.lua",
 			destinationPath: "destination.lua",
 			expectedSourceStamp: FileStamp.Missing,
+			identity,
 			cancellationToken: CancellationToken.None
 		);
 
-		FileMoveResult directoryMoved = await decorator.MoveDirectoryAsync("source", "destination", CancellationToken.None);
+		FileMoveResult directoryMoved = await decorator.MoveDirectoryAsync(sourcePath: "source", destinationPath: "destination", identity, cancellationToken: CancellationToken.None);
 
 		FileDeleteResult directoryDeleted = await decorator.DeleteDirectoryAsync("folder", CancellationToken.None);
 		FileDirectoryCreationResult directoryCreated = await decorator.CreateDirectoryAsync("folder", CancellationToken.None);
@@ -50,6 +54,8 @@ public sealed class DocumentFileSystemDecoratorTests
 		Assert.AreEqual(1, inner.WriteCount);
 		Assert.AreEqual(1, inner.MoveCount);
 		Assert.AreEqual(1, inner.MoveDirectoryCount);
+		Assert.AreSame(identity, inner.LastIdentity);
+		Assert.AreSame(identity, inner.LastDirectoryIdentity);
 		Assert.AreEqual(1, inner.DeleteDirectoryCount);
 	}
 
@@ -135,6 +141,10 @@ public sealed class DocumentFileSystemDecoratorTests
 
 		public int MoveCount { get; private set; }
 
+		public DocumentIdentityPolicy? LastIdentity { get; private set; }
+
+		public DocumentIdentityPolicy? LastDirectoryIdentity { get; private set; }
+
 		public int MoveDirectoryCount { get; private set; }
 
 		public int DeleteCount { get; private set; }
@@ -170,16 +180,26 @@ public sealed class DocumentFileSystemDecoratorTests
 			string sourcePath,
 			string destinationPath,
 			FileStamp expectedSourceStamp,
+			DocumentIdentityPolicy identity,
 			CancellationToken cancellationToken
 		)
 		{
 			MoveCount++;
+			LastIdentity = identity;
+
 			return Task.FromResult(new FileMoveResult(FileMoveOutcome.Moved));
 		}
 
-		public Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken)
+		public Task<FileMoveResult> MoveDirectoryAsync(
+			string sourcePath,
+			string destinationPath,
+			DocumentIdentityPolicy identity,
+			CancellationToken cancellationToken
+		)
 		{
 			MoveDirectoryCount++;
+			LastDirectoryIdentity = identity;
+
 			return Task.FromResult(new FileMoveResult(FileMoveOutcome.Moved));
 		}
 

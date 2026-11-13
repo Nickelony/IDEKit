@@ -543,6 +543,7 @@ public sealed class SemanticTokensControllerCarryTests
 		return SemanticTokensControllerFactory.Create(
 			textArea: editor.TextArea,
 			documentUri: s_documentUri,
+			identity: new DocumentIdentityPolicy(),
 			source,
 			styleResolver: new StubSemanticTokenStyleResolver(),
 			options

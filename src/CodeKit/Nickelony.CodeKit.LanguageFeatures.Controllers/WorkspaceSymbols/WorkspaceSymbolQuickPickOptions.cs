@@ -1,6 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.CodeKit.Text.Validation;
-using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 
@@ -13,7 +12,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 public sealed record WorkspaceSymbolQuickPickOptions
 {
 	private IReadOnlyList<string> _rootPaths = [];
-	private DocumentIdentityPolicy _documentIdentity = new();
 
 	private TimeSpan _queryDebounceDelay = TimeSpan.FromMilliseconds(200.0);
 	private TimeSpan _loadingWait = TimeSpan.FromSeconds(30.0);
@@ -45,14 +43,6 @@ public sealed record WorkspaceSymbolQuickPickOptions
 
 			_rootPaths = [.. value];
 		}
-	}
-
-	/// <summary>The policy that decides which roots hold a document, and which results name one document.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public DocumentIdentityPolicy DocumentIdentity
-	{
-		get => _documentIdentity;
-		init => _documentIdentity = value ?? throw new ArgumentNullException(nameof(DocumentIdentity));
 	}
 
 	/// <summary>How long typed text rests before the mode asks the servers; the default is 200 milliseconds, as in VS Code.</summary>

@@ -17,6 +17,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 {
 	private readonly Func<IReadOnlyList<IWorkspaceSymbolProvider>> _getProviders;
 	private readonly Func<WorkspaceSymbol, CancellationToken, Task> _openAsync;
+	private readonly DocumentIdentityPolicy _identity;
 	private readonly WorkspaceSymbolQuickPickOptions _options;
 	private readonly Action<Exception>? _reportFault;
 
@@ -25,24 +26,32 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 	/// Opens the document of a symbol at its range, or at its start when the range stayed unknown. It runs on the dispatcher thread, so it may touch
 	/// the UI.
 	/// </param>
+	/// <param name="identity">
+	/// The identity policy of the host, which decides which workspace roots hold a document, and which results name one document.
+	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="reportFault">
 	/// Receives each failure of a provider that the mode contained, and must not throw. It runs on the dispatcher thread, so it may touch the UI.
 	/// A <see langword="null"/> value drops the failures.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="getProviders"/> or <paramref name="openAsync"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="getProviders"/>, <paramref name="openAsync"/> or <paramref name="identity"/> is <see langword="null"/>.
+	/// </exception>
 	public WorkspaceSymbolQuickPickProvider(
 		Func<IReadOnlyList<IWorkspaceSymbolProvider>> getProviders,
 		Func<WorkspaceSymbol, CancellationToken, Task> openAsync,
+		DocumentIdentityPolicy identity,
 		WorkspaceSymbolQuickPickOptions? options = null,
 		Action<Exception>? reportFault = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(getProviders);
 		ArgumentNullException.ThrowIfNull(openAsync);
+		ArgumentNullException.ThrowIfNull(identity);
 
 		_getProviders = getProviders;
 		_openAsync = openAsync;
+		_identity = identity;
 		_options = options ?? WorkspaceSymbolQuickPickOptions.Default;
 		_reportFault = reportFault;
 	}
@@ -83,7 +92,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 			return [];
 
 		IReadOnlyList<IWorkspaceSymbolProvider> providers = _getProviders();
-		var merger = new WorkspaceSymbolMerger(providers, _options.DocumentIdentity.Comparer);
+		var merger = new WorkspaceSymbolMerger(providers, _identity);
 
 		var matcher = new SymbolQueryMatcher(request.Query);
 
@@ -311,7 +320,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 		if (string.IsNullOrEmpty(folder))
 			return fileName;
 
-		string? described = LocalPath.DescribeFolder(_options.RootPaths, folder, _options.DocumentIdentity.Comparer);
+		string? described = LocalPath.DescribeFolder(_options.RootPaths, folder, _identity.Comparer);
 
 		return string.IsNullOrEmpty(described) ? fileName : $"{described}/{fileName}";
 	}

@@ -12,7 +12,7 @@ internal sealed class DocumentFileTestHost : IAsyncDisposable
 
 	public DocumentFileTestHost(DocumentFileOperationHooks? hooks = null)
 	{
-		Store = new DocumentStore(new LocalDocumentFileSystem(documentIdentity: null));
+		Store = new DocumentStore(new LocalDocumentFileSystem());
 		Coordinator = new DocumentViewCoordinator(Store, new FakeUiDispatcher());
 		FileSystem = new DocumentWritableFileTreeFileSystem(Coordinator);
 		Participant = new DocumentFileOperationParticipant(Coordinator, hooks);

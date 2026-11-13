@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -37,6 +38,24 @@ public sealed class DocumentRelocatorTests
 		Assert.IsFalse(host.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(PathOf("old.txt")), out _)));
 
 		AssertReleased(host, document, PathOf("new.txt"));
+	}
+
+	[TestMethod]
+	public async Task RenameAsync_HandsTheIdentityPolicyOfTheStoreToTheFileSystem()
+	{
+		var identity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+		var host = new StoreCollaboratorsTestHost(identity);
+
+		LogicalDocument document = host.AddDocument(PathOf("old.txt"), s_stampA);
+
+		await host
+			.Relocator.RenameAsync(
+				new DocumentRenameRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("new.txt")),
+				TestContext.CancellationToken
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreSame(identity, Assert.ContainsSingle(host.FileSystem.MoveIdentities));
 	}
 
 	[TestMethod]

@@ -15,16 +15,19 @@ public sealed class DiagnosticsContextSourceTests
 	private static readonly DocumentUri s_uri = TestDocumentUris.Of("context-diagnostics.lua");
 
 	[TestMethod]
+	public void Constructor_WithoutAPolicy_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsContextSource(null!));
+
+	[TestMethod]
 	public void GetDiagnostics_WithoutAController_IsEmpty()
 	{
-		using var source = new DiagnosticsContextSource();
+		using var source = new DiagnosticsContextSource(new DocumentIdentityPolicy());
 		Assert.IsEmpty(source.GetDiagnostics(s_uri, TextLineMap.Build("one")));
 	}
 
 	[TestMethod]
 	public void GetDiagnostics_NullArguments_Throw()
 	{
-		using var source = new DiagnosticsContextSource();
+		using var source = new DiagnosticsContextSource(new DocumentIdentityPolicy());
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => source.GetDiagnostics(null!, TextLineMap.Build("one")));
 		Assert.ThrowsExactly<ArgumentNullException>(() => source.GetDiagnostics(s_uri, null!));
@@ -36,7 +39,7 @@ public sealed class DiagnosticsContextSourceTests
 	public void GetDiagnostics_AttachedController_ReadsItsDiagnosticsInDocumentOrderWithLinesAndCharacters()
 	{
 		using var host = new Host();
-		using var source = new DiagnosticsContextSource();
+		using var source = new DiagnosticsContextSource(new DocumentIdentityPolicy());
 
 		source.Attach(s_uri, host.CreateController());
 
@@ -61,7 +64,7 @@ public sealed class DiagnosticsContextSourceTests
 	public void GetDiagnostics_AnEditThatMovedTheText_ReadsTheShownRangeAndDropsARemovedOne()
 	{
 		using var host = new Host();
-		using var source = new DiagnosticsContextSource();
+		using var source = new DiagnosticsContextSource(new DocumentIdentityPolicy());
 
 		source.Attach(s_uri, host.CreateController());
 		host.Push(new Diagnostic(DiagnosticSeverity.Error, "moved", new TextRange(0, 3)), new Diagnostic(DiagnosticSeverity.Error, "removed", new TextRange(4, 3)));
@@ -82,7 +85,7 @@ public sealed class DiagnosticsContextSourceTests
 	public void GetDiagnostics_ARangeBeyondTheText_IsLeftOut()
 	{
 		using var host = new Host();
-		using var source = new DiagnosticsContextSource();
+		using var source = new DiagnosticsContextSource(new DocumentIdentityPolicy());
 
 		source.Attach(s_uri, host.CreateController());
 		host.Push(new Diagnostic(DiagnosticSeverity.Error, "stale", new TextRange(50, 3)));
@@ -94,7 +97,7 @@ public sealed class DiagnosticsContextSourceTests
 	public void Changed_ForAttachDetachAndAControllerChange_IsRaisedAndStopsAfterDetach()
 	{
 		using var host = new Host();
-		using var source = new DiagnosticsContextSource();
+		using var source = new DiagnosticsContextSource(new DocumentIdentityPolicy());
 
 		int raised = 0;
 
@@ -127,7 +130,7 @@ public sealed class DiagnosticsContextSourceTests
 	{
 		using var first = new Host();
 		using var second = new Host();
-		using var source = new DiagnosticsContextSource();
+		using var source = new DiagnosticsContextSource(new DocumentIdentityPolicy());
 
 		source.Attach(s_uri, first.CreateController());
 		first.Push(new Diagnostic(DiagnosticSeverity.Error, "first", new TextRange(0, 3)));
@@ -145,7 +148,7 @@ public sealed class DiagnosticsContextSourceTests
 	public void Dispose_DetachesEveryController()
 	{
 		using var host = new Host();
-		var source = new DiagnosticsContextSource();
+		var source = new DiagnosticsContextSource(new DocumentIdentityPolicy());
 
 		int raised = 0;
 
@@ -185,6 +188,7 @@ public sealed class DiagnosticsContextSourceTests
 		{
 			return new(
 				documentUri: s_uri,
+				identity: new DocumentIdentityPolicy(),
 				provider: null,
 				source: _source,
 

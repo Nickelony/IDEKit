@@ -22,6 +22,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// a document that had diagnostics and has none now gets an empty set. An analysis that fails keeps the previous diagnostics and is logged.
 /// </para>
 /// <para>
+/// The identity policy of the host decides which URIs of the analysis result name one document: the source adds up their diagnostics
+/// under the first spelling, and <see cref="GetDiagnostics"/> finds a document by any spelling the policy treats as equal.
+/// </para>
+/// <para>
 /// A change that a subscriber reports during a raise takes effect from the next analysis,
 /// and the rest of the current raise still happens. Create the source on the dispatcher thread, and call <see cref="HandleProjectChanged"/>
 /// and <see cref="Dispose"/> from it. <see cref="GetDiagnostics"/> and the event subscription are safe from any thread.
@@ -47,7 +51,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 
 	private readonly Func<CancellationToken, Task<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>>> _analyzeAsync;
 	private readonly IUiDispatcher _dispatcher;
-	private readonly IEqualityComparer<DocumentUri> _documentUriComparer;
+	private readonly DocumentUriComparer _documentUriComparer;
 	private readonly ILogger _logger;
 	private readonly DispatcherDebouncer _debouncer;
 	private readonly RequestLifetime _lifetime = new();
@@ -60,21 +64,25 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 	private bool _isStartPending;
 
 	/// <param name="hooks">The host hook that analyzes the project.</param>
+	/// <param name="identity">The identity policy of the host, which decides whether two document URIs name one document.</param>
 	/// <param name="dispatcher">The dispatcher whose thread runs the settle timer, the members and the event.</param>
 	/// <param name="options">The source options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for failed analyses and failed subscribers.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="dispatcher"/> is <see langword="null"/>, or the hook of <paramref name="hooks"/> is <see langword="null"/>.
+	/// <paramref name="identity"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or the hook of <paramref name="hooks"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
 	public ProjectDiagnosticsSource(
 		ProjectDiagnosticsSourceHooks hooks,
+		DocumentIdentityPolicy identity,
 		IUiDispatcher dispatcher,
 		ProjectDiagnosticsSourceOptions? options = null,
 		ILogger? logger = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(hooks.AnalyzeAsync);
+		ArgumentNullException.ThrowIfNull(identity);
 		ArgumentNullException.ThrowIfNull(dispatcher);
 
 		// The source raises its event and arms its timer on the dispatcher's thread, so creating it elsewhere is a caller error.
@@ -84,7 +92,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 
 		_analyzeAsync = hooks.AnalyzeAsync;
 		_dispatcher = dispatcher;
-		_documentUriComparer = resolvedOptions.DocumentUriComparer ?? new DocumentIdentityPolicy().Comparer;
+		_documentUriComparer = identity.Comparer;
 		_logger = logger ?? NullLogger.Instance;
 		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
 		_current = new Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs>(_documentUriComparer);

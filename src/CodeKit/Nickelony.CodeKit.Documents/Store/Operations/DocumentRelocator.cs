@@ -17,6 +17,7 @@ internal sealed class DocumentRelocator
 	private readonly OperationGate _operationGate;
 	private readonly AdmittedOperationRunner _runner;
 	private readonly IDocumentFileSystem _fileSystem;
+	private readonly DocumentIdentityPolicy _identity;
 	private readonly StampedFileWorker _io;
 
 	/// <param name="syncRoot">The store's lock, which orders the tracked documents.</param>
@@ -24,6 +25,7 @@ internal sealed class DocumentRelocator
 	/// <param name="operationGate">The gate that releases the reservations an operation published.</param>
 	/// <param name="runner">The runner that admits each operation.</param>
 	/// <param name="fileSystem">The file system that moves the files and captures their stamps.</param>
+	/// <param name="identity">The identity policy of the store, which the file system applies to a move.</param>
 	/// <param name="io">The file work that writes a replacement and resolves the stamp a move leaves behind.</param>
 	internal DocumentRelocator(
 		object syncRoot,
@@ -31,6 +33,7 @@ internal sealed class DocumentRelocator
 		OperationGate operationGate,
 		AdmittedOperationRunner runner,
 		IDocumentFileSystem fileSystem,
+		DocumentIdentityPolicy identity,
 		StampedFileWorker io
 	)
 	{
@@ -39,6 +42,7 @@ internal sealed class DocumentRelocator
 		_operationGate = operationGate;
 		_runner = runner;
 		_fileSystem = fileSystem;
+		_identity = identity;
 		_io = io;
 	}
 
@@ -252,6 +256,7 @@ internal sealed class DocumentRelocator
 				sourcePath: document.DocumentUri.GetFilePath(),
 				destinationPath: destinationUri.GetFilePath(),
 				expectedSourceStamp: request.ExpectedOnDiskStamp,
+				identity: _identity,
 				cancellationToken
 			)
 			.ConfigureAwait(false);

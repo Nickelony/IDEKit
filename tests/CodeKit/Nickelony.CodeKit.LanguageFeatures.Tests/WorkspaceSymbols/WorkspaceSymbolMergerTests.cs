@@ -40,7 +40,7 @@ public sealed class WorkspaceSymbolMergerTests
 
 		var csharp = new RecordingWorkspaceSymbolProvider(Symbol("FromCSharp", DocumentSymbolKind.Class, "A.cs"));
 
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([csharp, lua]), "from");
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([csharp, lua], new DocumentIdentityPolicy()), "from");
 
 		Assert.AreSequenceEqual(["FromCSharp", "fromLua", "alsoLua"], Names(merged));
 		Assert.AreSame(csharp, merged.Entries[0].Provider);
@@ -55,7 +55,7 @@ public sealed class WorkspaceSymbolMergerTests
 		var first = new RecordingWorkspaceSymbolProvider();
 		var second = new RecordingWorkspaceSymbolProvider();
 
-		await MergeAsync(new WorkspaceSymbolMerger([first, second]), "util");
+		await MergeAsync(new WorkspaceSymbolMerger([first, second], new DocumentIdentityPolicy()), "util");
 
 		Assert.AreSequenceEqual(["util"], [.. first.Queries]);
 		Assert.AreSequenceEqual(["util"], [.. second.Queries]);
@@ -64,7 +64,7 @@ public sealed class WorkspaceSymbolMergerTests
 	[TestMethod]
 	public async Task MergeAsync_WithNoProviders_ListsNothing()
 	{
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([]));
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([], new DocumentIdentityPolicy()));
 
 		Assert.IsEmpty(merged.Entries);
 		Assert.IsEmpty(merged.Faults);
@@ -76,7 +76,7 @@ public sealed class WorkspaceSymbolMergerTests
 		var first = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", container: "Core"));
 		var second = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", container: "Core"));
 
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([first, second]));
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([first, second], new DocumentIdentityPolicy()));
 
 		Assert.HasCount(1, merged.Entries);
 		Assert.AreSame(first, merged.Entries[0].Provider);
@@ -90,7 +90,7 @@ public sealed class WorkspaceSymbolMergerTests
 			Symbol(name: "helperRun", kind: DocumentSymbolKind.Variable, path: "main.lua", line: 4)
 		);
 
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server]), "helper");
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server], new DocumentIdentityPolicy()), "helper");
 
 		Assert.HasCount(1, merged.Entries);
 	}
@@ -106,7 +106,7 @@ public sealed class WorkspaceSymbolMergerTests
 			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "other.lua", line: 3)
 		);
 
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server]));
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server], new DocumentIdentityPolicy()));
 
 		Assert.HasCount(5, merged.Entries);
 		Assert.HasCount(4, merged.Entries.Where(entry => entry.Symbol.Location.DocumentUri.ToString() == TestDocumentUris.Of("util.lua").ToString()).Select(entry => entry.Identity).Distinct());
@@ -121,7 +121,7 @@ public sealed class WorkspaceSymbolMergerTests
 			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", line: 0)
 		);
 
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server]));
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server], new DocumentIdentityPolicy()));
 
 		Assert.HasCount(2, merged.Entries);
 	}
@@ -130,7 +130,7 @@ public sealed class WorkspaceSymbolMergerTests
 	public async Task MergeAsync_AnIdentityStaysTheSameFromRequestToRequest()
 	{
 		var server = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", line: 3));
-		var merger = new WorkspaceSymbolMerger([server]);
+		var merger = new WorkspaceSymbolMerger([server], new DocumentIdentityPolicy());
 
 		WorkspaceSymbolEntry first = (await MergeAsync(merger, "u")).Entries.Single();
 		WorkspaceSymbolEntry second = (await MergeAsync(merger, "ut")).Entries.Single();
@@ -150,8 +150,8 @@ public sealed class WorkspaceSymbolMergerTests
 		var caseSensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
 		var caseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
 
-		WorkspaceSymbolMergeResult ordinal = await MergeAsync(new WorkspaceSymbolMerger([upper, lower], caseSensitive.Comparer));
-		WorkspaceSymbolMergeResult ignoringCase = await MergeAsync(new WorkspaceSymbolMerger([upper, lower], caseInsensitive.Comparer));
+		WorkspaceSymbolMergeResult ordinal = await MergeAsync(new WorkspaceSymbolMerger([upper, lower], caseSensitive));
+		WorkspaceSymbolMergeResult ignoringCase = await MergeAsync(new WorkspaceSymbolMerger([upper, lower], caseInsensitive));
 
 		Assert.HasCount(2, ordinal.Entries);
 		Assert.HasCount(1, ignoringCase.Entries);
@@ -164,7 +164,7 @@ public sealed class WorkspaceSymbolMergerTests
 		var broken = new RecordingWorkspaceSymbolProvider { Failure = new InvalidOperationException("The server fell over.") };
 		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
 
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([broken, healthy]));
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([broken, healthy], new DocumentIdentityPolicy()));
 
 		Assert.AreSequenceEqual(["Util"], Names(merged));
 		Assert.HasCount(1, merged.Faults);
@@ -177,7 +177,7 @@ public sealed class WorkspaceSymbolMergerTests
 		var timedOut = new RecordingWorkspaceSymbolProvider { Failure = new OperationCanceledException("The request timed out.") };
 		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
 
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([timedOut, healthy]));
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([timedOut, healthy], new DocumentIdentityPolicy()));
 
 		Assert.HasCount(1, merged.Entries);
 		Assert.HasCount(1, merged.Faults);
@@ -204,7 +204,7 @@ public sealed class WorkspaceSymbolMergerTests
 			Delay = TimeSpan.FromMilliseconds(30),
 		};
 
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([slowest, fastest, healthy]));
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([slowest, fastest, healthy], new DocumentIdentityPolicy()));
 
 		Assert.AreSequenceEqual(["first", "second"], [.. merged.Faults.Select(fault => fault.Message)]);
 		Assert.AreSequenceEqual(["Util"], Names(merged));
@@ -215,7 +215,7 @@ public sealed class WorkspaceSymbolMergerTests
 	{
 		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
 
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([new NullAnsweringProvider(), healthy]));
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([new NullAnsweringProvider(), healthy], new DocumentIdentityPolicy()));
 
 		Assert.AreSequenceEqual(["Util"], Names(merged));
 		Assert.IsEmpty(merged.Faults);
@@ -227,7 +227,7 @@ public sealed class WorkspaceSymbolMergerTests
 		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var first = new RecordingWorkspaceSymbolProvider { Gate = gate };
 		var second = new RecordingWorkspaceSymbolProvider { Gate = gate };
-		var merger = new WorkspaceSymbolMerger([first, second]);
+		var merger = new WorkspaceSymbolMerger([first, second], new DocumentIdentityPolicy());
 
 		using var source = new CancellationTokenSource();
 
@@ -249,7 +249,7 @@ public sealed class WorkspaceSymbolMergerTests
 		var first = new RecordingWorkspaceSymbolProvider { Gate = gate };
 		var second = new RecordingWorkspaceSymbolProvider { Gate = gate };
 
-		Task<WorkspaceSymbolMergeResult> merging = MergeAsync(new WorkspaceSymbolMerger([first, second]));
+		Task<WorkspaceSymbolMergeResult> merging = MergeAsync(new WorkspaceSymbolMerger([first, second], new DocumentIdentityPolicy()));
 
 		Assert.HasCount(1, first.Queries);
 		Assert.HasCount(1, second.Queries);
@@ -266,7 +266,7 @@ public sealed class WorkspaceSymbolMergerTests
 		var second = new RecordingWorkspaceSymbolProvider(Symbol("Two", DocumentSymbolKind.Class, "b.lua"));
 
 		List<IWorkspaceSymbolProvider> providers = [first];
-		var merger = new WorkspaceSymbolMerger(providers);
+		var merger = new WorkspaceSymbolMerger(providers, new DocumentIdentityPolicy());
 
 		providers.Add(second);
 
@@ -285,7 +285,7 @@ public sealed class WorkspaceSymbolMergerTests
 		var second = new RecordingWorkspaceSymbolProvider { Gate = gate };
 		var reports = new List<string[]>();
 
-		Task<WorkspaceSymbolMergeResult> merging = new WorkspaceSymbolMerger([first, second]).MergeStreamingAsync(
+		Task<WorkspaceSymbolMergeResult> merging = new WorkspaceSymbolMerger([first, second], new DocumentIdentityPolicy()).MergeStreamingAsync(
 			new WorkspaceSymbolRequest("u"),
 			new SynchronousProgress(entries => reports.Add([.. entries.Select(entry => entry.Symbol.Name)])),
 			TestContext.CancellationToken
@@ -314,7 +314,7 @@ public sealed class WorkspaceSymbolMergerTests
 
 		IReadOnlyList<WorkspaceSymbolEntry>? latest = null;
 
-		Task<WorkspaceSymbolMergeResult> merging = new WorkspaceSymbolMerger([first, second]).MergeStreamingAsync(
+		Task<WorkspaceSymbolMergeResult> merging = new WorkspaceSymbolMerger([first, second], new DocumentIdentityPolicy()).MergeStreamingAsync(
 			new WorkspaceSymbolRequest("u"),
 			new SynchronousProgress(entries => latest = entries),
 			TestContext.CancellationToken
@@ -335,7 +335,7 @@ public sealed class WorkspaceSymbolMergerTests
 		var streaming = new RecordingWorkspaceSymbolProvider(Symbol("Other", DocumentSymbolKind.Class, "other.lua"));
 		var reports = new List<string[]>();
 
-		WorkspaceSymbolMergeResult merged = await new WorkspaceSymbolMerger([plain, streaming]).MergeStreamingAsync(
+		WorkspaceSymbolMergeResult merged = await new WorkspaceSymbolMerger([plain, streaming], new DocumentIdentityPolicy()).MergeStreamingAsync(
 			new WorkspaceSymbolRequest("u"),
 			new SynchronousProgress(entries => reports.Add([.. entries.Select(entry => entry.Symbol.Name)])),
 			TestContext.CancellationToken
@@ -352,7 +352,7 @@ public sealed class WorkspaceSymbolMergerTests
 	{
 		var provider = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
 
-		await MergeAsync(new WorkspaceSymbolMerger([provider]));
+		await MergeAsync(new WorkspaceSymbolMerger([provider], new DocumentIdentityPolicy()));
 
 		Assert.AreEqual(0, provider.StreamingQueryCount);
 	}
@@ -363,7 +363,7 @@ public sealed class WorkspaceSymbolMergerTests
 		var broken = new RecordingWorkspaceSymbolProvider { Failure = new InvalidOperationException("The server fell over.") };
 		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
 
-		WorkspaceSymbolMergeResult merged = await new WorkspaceSymbolMerger([broken, healthy]).MergeStreamingAsync(
+		WorkspaceSymbolMergeResult merged = await new WorkspaceSymbolMerger([broken, healthy], new DocumentIdentityPolicy()).MergeStreamingAsync(
 			new WorkspaceSymbolRequest("u"),
 			new SynchronousProgress(_ => { }),
 			TestContext.CancellationToken
@@ -376,7 +376,7 @@ public sealed class WorkspaceSymbolMergerTests
 	[TestMethod]
 	public async Task MergeStreamingAsync_RejectsNullArguments()
 	{
-		var merger = new WorkspaceSymbolMerger([]);
+		var merger = new WorkspaceSymbolMerger([], new DocumentIdentityPolicy());
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			merger.MergeStreamingAsync(null!, new SynchronousProgress(_ => { }), TestContext.CancellationToken)
@@ -400,7 +400,7 @@ public sealed class WorkspaceSymbolMergerTests
 			Symbol("Extra", DocumentSymbolKind.Class, "extra.lua")
 		);
 
-		IWorkspaceSymbolProvider merger = new WorkspaceSymbolMerger([first, second]);
+		IWorkspaceSymbolProvider merger = new WorkspaceSymbolMerger([first, second], new DocumentIdentityPolicy());
 
 		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(
 			new WorkspaceSymbolRequest("u"),
@@ -423,7 +423,7 @@ public sealed class WorkspaceSymbolMergerTests
 		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
 
 		List<string> faults = [];
-		var merger = new WorkspaceSymbolMerger([slowest, fastest, healthy], reportFault: fault => faults.Add(fault.Message));
+		var merger = new WorkspaceSymbolMerger([slowest, fastest, healthy], new DocumentIdentityPolicy(), reportFault: fault => faults.Add(fault.Message));
 
 		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(
 			new WorkspaceSymbolRequest("u"),
@@ -439,7 +439,7 @@ public sealed class WorkspaceSymbolMergerTests
 	{
 		var broken = new RecordingWorkspaceSymbolProvider { Failure = new InvalidOperationException("The server fell over.") };
 		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
-		var merger = new WorkspaceSymbolMerger([broken, healthy]);
+		var merger = new WorkspaceSymbolMerger([broken, healthy], new DocumentIdentityPolicy());
 
 		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(
 			new WorkspaceSymbolRequest("u"),
@@ -455,7 +455,7 @@ public sealed class WorkspaceSymbolMergerTests
 		var broken = new RecordingWorkspaceSymbolProvider { Failure = new InvalidOperationException("The server fell over.") };
 		List<Exception> faults = [];
 
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([broken], reportFault: faults.Add));
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([broken], new DocumentIdentityPolicy(), reportFault: faults.Add));
 
 		Assert.HasCount(1, merged.Faults);
 		Assert.IsEmpty(faults);
@@ -464,10 +464,11 @@ public sealed class WorkspaceSymbolMergerTests
 	[TestMethod]
 	public async Task Members_RejectNullArguments()
 	{
-		var merger = new WorkspaceSymbolMerger([]);
+		var merger = new WorkspaceSymbolMerger([], new DocumentIdentityPolicy());
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolMerger(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolMerger([null!]));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolMerger(null!, new DocumentIdentityPolicy()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolMerger([], null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolMerger([null!], new DocumentIdentityPolicy()));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => merger.MergeAsync(null!, TestContext.CancellationToken));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => merger.GetWorkspaceSymbolsAsync(null!, TestContext.CancellationToken));
 	}

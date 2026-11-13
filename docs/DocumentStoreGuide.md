@@ -89,8 +89,7 @@ the process current directory would bind document identity to ambient process st
 The platform value is an operating-system assumption, not a probe of the volume. On a case-sensitive macOS
 volume, set `FileDefault` of the policy to `LocalPathComparisonPolicy.CaseSensitive`, or declare the volume in
 `Volumes`; on a case-insensitive Linux volume, set it to `LocalPathComparisonPolicy.CaseInsensitive`. Pass that
-one `DocumentStoreOptions` value to the store, pass its `DocumentIdentity` to the file system and its `FileDefault`
-to the quick-pick file list, and give the reload coordinator the store, so the comparison cannot drift between them:
+one `DocumentStoreOptions` value to the store, and the comparison cannot drift between the components that share it:
 
 ```csharp
 var options = new DocumentStoreOptions
@@ -98,11 +97,17 @@ var options = new DocumentStoreOptions
     DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
 };
 
-await using var store = new DocumentStore(new LocalDocumentFileSystem(options.DocumentIdentity), options);
+await using var store = new DocumentStore(new LocalDocumentFileSystem(), options);
 ```
 
-`LocalDocumentFileSystem` takes the policy and follows the operating system when it gets `null`. A reload
-coordinator, a view coordinator and the other consumers of a store read `store.Options` instead.
+- **The store hands its policy to the file system.** Each move carries the `DocumentIdentity` of the options, so the
+  file system holds no copy of it.
+- **A consumer of the store reads `store.Options`.** A reload coordinator, a view coordinator and the other consumers
+  take the policy from the store they are given.
+- **A component with no store takes the policy as a required argument.** A diagnostics controller, a
+  `Subscribe` extension, a workspace symbol mode and the editor commands each take the `DocumentIdentityPolicy`
+  of the host, with no default, so a host that declares a volume cannot miss one of them.
+- **The quick-pick file list takes the `FileDefault` of the policy**, because it lists files and has no documents.
 
 Every decision about a path reads the volume that holds it: whether two spellings are one document, which tracked
 documents lie under a directory, and whether a move that only changes case is a rename. A directory that holds a
@@ -503,9 +508,10 @@ detects a rewrite that keeps the previous last-write time (a coarse timestamp or
 
 ### Case-only moves
 
-Construct the file system with the `DocumentIdentity` of the `DocumentStoreOptions` that the store uses. A move on a
-case-insensitive volume routes a case-only move through an intermediate path because the destination resolves
-to the source file; a move on a case-sensitive volume treats the spellings as distinct paths.
+The store passes the `DocumentIdentity` of its `DocumentStoreOptions` to each `MoveAsync` and `MoveDirectoryAsync` of the
+file system. A move on a case-insensitive volume routes a case-only move through an intermediate path because the
+destination resolves to the source file; a move on a case-sensitive volume treats the spellings as distinct paths. A
+file system that decorates another passes the policy on to it.
 
 ### Sharing and lock violations
 

@@ -12,23 +12,20 @@ internal sealed class EditorPathResolver
 	private readonly IReadOnlyList<string> _schemes;
 
 	/// <exception cref="ArgumentException">A workspace root is blank, relative or a duplicate.</exception>
-	internal EditorPathResolver(EditorContextService context, EditorCommandOptions options)
+	internal EditorPathResolver(EditorContextService context, DocumentIdentityPolicy identity, EditorCommandOptions options)
 	{
 		_context = context;
 		_schemes = options.DocumentSchemes;
 
-		DocumentComparer = new DocumentIdentityPolicy { FileDefault = Comparison }.Comparer;
+		Identity = identity;
 
-		_roots = options.WorkspaceRoots is { } roots
-			? LocalPath.NormalizeRoots(roots, new DocumentIdentityPolicy { FileDefault = Comparison })
-			: null;
+		_roots = options.WorkspaceRoots is { } roots ? LocalPath.NormalizeRoots(roots, identity) : null;
 	}
 
-	/// <summary>The comparison that decides whether two local paths name one file on this platform.</summary>
-	internal LocalPathComparisonPolicy Comparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
+	/// <summary>The identity policy of the host, which decides whether two document URIs name one document.</summary>
+	internal DocumentIdentityPolicy Identity { get; }
 
-	/// <summary>The comparer that tells whether two document URIs name one document under that comparison.</summary>
-	internal IEqualityComparer<DocumentUri> DocumentComparer { get; }
+	internal DocumentUriComparer DocumentComparer => Identity.Comparer;
 
 	internal static string PathOf(DocumentUri uri) => uri.LocalPath ?? uri.ToString();
 
@@ -74,7 +71,7 @@ internal sealed class EditorPathResolver
 	/// that is no file when its scheme is one the options list.
 	/// </summary>
 	internal bool IsReachable(DocumentUri uri) =>
-		uri.IsFile ? _roots is null || _roots.Any(root => LocalPath.IsDirectoryOrDescendant(uri.LocalPath, root, Comparison)) : IsServedScheme(uri);
+		uri.IsFile ? _roots is null || _roots.Any(root => DocumentComparer.IsDirectoryOrDescendant(uri.LocalPath, root)) : IsServedScheme(uri);
 
 	/// <summary>Captures the editor context without the documents that the commands refuse to reach.</summary>
 	/// <returns>The snapshot of the context service, whose active document and open documents are all reachable.</returns>

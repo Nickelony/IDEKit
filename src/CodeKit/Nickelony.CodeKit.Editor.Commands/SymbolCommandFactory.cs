@@ -93,7 +93,7 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 		if (providers.Count == 0)
 			throw new CommandUnavailableException("No language server answers workspace symbols now. Start the one for the language first.");
 
-		var merger = new WorkspaceSymbolMerger(providers, paths.DocumentComparer);
+		var merger = new WorkspaceSymbolMerger(providers, paths.Identity);
 		var request = new WorkspaceSymbolRequest(arguments.Query);
 
 		WorkspaceSymbolMergeResult merged = await merger.MergeAsync(request, cancellationToken).ConfigureAwait(true);

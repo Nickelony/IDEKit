@@ -57,7 +57,7 @@ internal sealed class SampleEditorContext : IDisposable
 	private readonly SampleServerSet _servers;
 	private readonly SampleReviews _reviews;
 	private readonly string _root;
-	private readonly DiagnosticsContextSource _diagnostics = new(SampleDocuments.UriComparer);
+	private readonly DiagnosticsContextSource _diagnostics = new(SampleDocuments.Identity);
 	private readonly Dictionary<SamplePane, TextEditorContextDocument> _contextDocuments = [];
 	private readonly Dictionary<DocumentUri, (DiagnosticsController Controller, EventHandler Stamp)> _attached = new(SampleDocuments.UriComparer);
 	private readonly Dictionary<DocumentUri, long> _stamps = new(SampleDocuments.UriComparer);
@@ -109,7 +109,7 @@ internal sealed class SampleEditorContext : IDisposable
 			ReviewChangeAsync = _reviews.ReviewChangeAsync,
 		};
 
-		return EditorCommandFactory.CreateCommands(Service, hooks, new EditorCommandOptions { WorkspaceRoots = [_root] });
+		return EditorCommandFactory.CreateCommands(context: Service, hooks, identity: SampleDocuments.Identity, options: new EditorCommandOptions { WorkspaceRoots = [_root] });
 	}
 
 	public void Dispose()

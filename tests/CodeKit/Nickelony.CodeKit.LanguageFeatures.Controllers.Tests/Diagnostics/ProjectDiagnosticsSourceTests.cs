@@ -462,9 +462,9 @@ public sealed class ProjectDiagnosticsSourceTests
 	{
 		using var host = new Host();
 
-		using ProjectDiagnosticsSource source = host.Create(ProjectDiagnosticsSourceOptions.Default with { DocumentUriComparer = CaseInsensitive });
+		using ProjectDiagnosticsSource source = host.Create(identity: CaseInsensitive);
 
-		// The result keys compare by reference, so the two spellings are two entries of the dictionary that name one document.
+		// The result keys differ in spelling, so the two spellings are two entries of the dictionary that name one document.
 		var answer = new Dictionary<DocumentUri, IReadOnlyList<Diagnostic>>
 		{
 			[PathUri("Script.txt")] = [s_firstError],
@@ -590,6 +590,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		using var controller = new DiagnosticsController(
 			documentUri: s_firstId,
+			identity: new DocumentIdentityPolicy(),
 			provider: null,
 			source,
 			hooks: new DiagnosticsControllerHooks { GetText = static () => "text", ShowDiagnostics = shown.Add },
@@ -612,8 +613,8 @@ public sealed class ProjectDiagnosticsSourceTests
 	{
 		using var host = new Host();
 
-		using ProjectDiagnosticsSource caseSensitive = host.Create(ProjectDiagnosticsSourceOptions.Default with { DocumentUriComparer = CaseSensitive });
-		using ProjectDiagnosticsSource ignoringCase = host.Create(ProjectDiagnosticsSourceOptions.Default with { DocumentUriComparer = CaseInsensitive });
+		using ProjectDiagnosticsSource caseSensitive = host.Create(identity: CaseSensitive);
+		using ProjectDiagnosticsSource ignoringCase = host.Create(identity: CaseInsensitive);
 
 		DocumentUri first = PathUri("first.script");
 
@@ -637,10 +638,14 @@ public sealed class ProjectDiagnosticsSourceTests
 	{
 		using var host = new Host();
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new ProjectDiagnosticsSource(default, host.Dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new ProjectDiagnosticsSource(default, new DocumentIdentityPolicy(), host.Dispatcher));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new ProjectDiagnosticsSource(new ProjectDiagnosticsSourceHooks(host.Analyzer.AnalyzeAsync), null!)
+			new ProjectDiagnosticsSource(new ProjectDiagnosticsSourceHooks(host.Analyzer.AnalyzeAsync), new DocumentIdentityPolicy(), null!)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new ProjectDiagnosticsSource(new ProjectDiagnosticsSourceHooks(host.Analyzer.AnalyzeAsync), null!, host.Dispatcher)
 		);
 
 		using ProjectDiagnosticsSource source = host.Create();
@@ -652,7 +657,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		{
 			try
 			{
-				new ProjectDiagnosticsSource(new ProjectDiagnosticsSourceHooks(host.Analyzer.AnalyzeAsync), host.Dispatcher).Dispose();
+				new ProjectDiagnosticsSource(new ProjectDiagnosticsSourceHooks(host.Analyzer.AnalyzeAsync), new DocumentIdentityPolicy(), host.Dispatcher).Dispose();
 			}
 			catch (Exception exception)
 			{
@@ -680,7 +685,6 @@ public sealed class ProjectDiagnosticsSourceTests
 	public void Options_DefaultSettleDelayAndValidation()
 	{
 		Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), ProjectDiagnosticsSourceOptions.Default.SettleDelay);
-		Assert.IsNull(ProjectDiagnosticsSourceOptions.Default.DocumentUriComparer);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			ProjectDiagnosticsSourceOptions.Default with
@@ -690,8 +694,8 @@ public sealed class ProjectDiagnosticsSourceTests
 		);
 	}
 
-	private static readonly DocumentUriComparer CaseSensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }.Comparer;
-	private static readonly DocumentUriComparer CaseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer;
+	private static readonly DocumentIdentityPolicy CaseSensitive = new() { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
+	private static readonly DocumentIdentityPolicy CaseInsensitive = new() { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
 
 	private static DocumentUri PathUri(string fileName) => DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "p", fileName));
 
@@ -869,10 +873,11 @@ public sealed class ProjectDiagnosticsSourceTests
 			}
 		}
 
-		internal ProjectDiagnosticsSource Create(ProjectDiagnosticsSourceOptions? options = null)
+		internal ProjectDiagnosticsSource Create(ProjectDiagnosticsSourceOptions? options = null, DocumentIdentityPolicy? identity = null)
 		{
 			var source = new ProjectDiagnosticsSource(
 				hooks: new ProjectDiagnosticsSourceHooks(Analyzer.AnalyzeAsync),
+				identity: identity ?? new DocumentIdentityPolicy(),
 				Dispatcher,
 
 				options: (options ?? ProjectDiagnosticsSourceOptions.Default) with

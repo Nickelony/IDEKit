@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers;
 internal sealed class DocumentUpdateSubscription<TUpdate> : IDisposable
 {
 	private readonly DocumentUri _documentUri;
-	private readonly IEqualityComparer<DocumentUri> _documentUriComparer;
+	private readonly DocumentUriComparer _documentUriComparer;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly Action<TUpdate> _onChanged;
 
@@ -20,7 +20,7 @@ internal sealed class DocumentUpdateSubscription<TUpdate> : IDisposable
 
 	internal DocumentUpdateSubscription(
 		DocumentUri documentUri,
-		IEqualityComparer<DocumentUri> documentUriComparer,
+		DocumentUriComparer documentUriComparer,
 		IUiDispatcher dispatcher,
 		Action<TUpdate> onChanged
 	)

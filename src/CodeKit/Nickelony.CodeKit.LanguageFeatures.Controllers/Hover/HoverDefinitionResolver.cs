@@ -23,10 +23,6 @@ public static class HoverDefinitionResolver
 	/// <param name="offset">
 	/// The zero-based offset into <paramref name="snapshot"/> to resolve, including the offset at the end of the document.
 	/// </param>
-	/// <param name="documentUriComparer">
-	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
-	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver requests.</param>
 	/// <returns>
 	/// The resolved navigation target, or <see langword="null"/> when the offset is outside the snapshot, the hover resolver resolves no symbol,
@@ -47,7 +43,6 @@ public static class HoverDefinitionResolver
 		DocumentUri documentUri,
 		ITextSnapshot snapshot,
 		int offset,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -83,6 +78,6 @@ public static class HoverDefinitionResolver
 			)
 			.ConfigureAwait(false);
 
-		return DefinitionResolver.CreateTarget(snapshot, location, requestDocumentUri: documentUri, documentUriComparer);
+		return DefinitionResolver.CreateTarget(snapshot, location, requestDocumentUri: documentUri);
 	}
 }

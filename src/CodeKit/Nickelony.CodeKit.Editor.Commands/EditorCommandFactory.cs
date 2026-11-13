@@ -43,12 +43,18 @@ public sealed class EditorCommandFactory
 	private readonly EditorPathResolver _paths;
 	private readonly TimeSpan _reviewNoticeInterval;
 
-	private EditorCommandFactory(EditorContextService context, EditorCommandHooks hooks, EditorCommandOptions options, TimeSpan reviewNoticeInterval)
+	private EditorCommandFactory(
+		EditorContextService context,
+		EditorCommandHooks hooks,
+		DocumentIdentityPolicy identity,
+		EditorCommandOptions options,
+		TimeSpan reviewNoticeInterval
+	)
 	{
 		_context = context;
 		_hooks = hooks;
 		_options = options;
-		_paths = new EditorPathResolver(context, options);
+		_paths = new EditorPathResolver(context, identity, options);
 		_reviewNoticeInterval = reviewNoticeInterval;
 	}
 
@@ -60,30 +66,48 @@ public sealed class EditorCommandFactory
 	/// <summary>Creates the editor commands.</summary>
 	/// <param name="context">The service that captures the context the query command reads.</param>
 	/// <param name="hooks">The host callbacks that reach the documents.</param>
+	/// <param name="identity">
+	/// The identity policy of the host, which decides whether a path lies inside a workspace root and which documents are one document.
+	/// </param>
 	/// <param name="options">The bounds of the commands, or <see langword="null"/> to use <see cref="EditorCommandOptions.Default"/>.</param>
 	/// <returns>The descriptors to add to the catalog of the command runner.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="hooks"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="context"/>, <paramref name="hooks"/> or <paramref name="identity"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// A workspace root is blank, relative or a duplicate, or the hooks name a symbol provider or review a change
 	/// without <see cref="EditorCommandHooks.ReadTextAsync"/>.
 	/// </exception>
-	public static IReadOnlyList<CommandDescriptor> CreateCommands(EditorContextService context, EditorCommandHooks hooks, EditorCommandOptions? options = null)
+	public static IReadOnlyList<CommandDescriptor> CreateCommands(
+		EditorContextService context,
+		EditorCommandHooks hooks,
+		DocumentIdentityPolicy identity,
+		EditorCommandOptions? options = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(context);
 		ArgumentNullException.ThrowIfNull(hooks);
+		ArgumentNullException.ThrowIfNull(identity);
 
-		return new EditorCommandFactory(context, hooks, options: options ?? EditorCommandOptions.Default, reviewNoticeInterval: DefaultReviewNoticeInterval).Create();
+		return new EditorCommandFactory(
+			context,
+			hooks,
+			identity,
+			options: options ?? EditorCommandOptions.Default,
+			reviewNoticeInterval: DefaultReviewNoticeInterval
+		).Create();
 	}
 
 	/// <summary>Creates the editor commands with a notice interval of the review other than the default, which a test shortens.</summary>
 	internal static IReadOnlyList<CommandDescriptor> CreateCommands(
 		EditorContextService context,
 		EditorCommandHooks hooks,
+		DocumentIdentityPolicy identity,
 		EditorCommandOptions? options,
 		TimeSpan reviewNoticeInterval
 	)
 	{
-		return new EditorCommandFactory(context, hooks, options: options ?? EditorCommandOptions.Default, reviewNoticeInterval).Create();
+		return new EditorCommandFactory(context, hooks, identity, options: options ?? EditorCommandOptions.Default, reviewNoticeInterval).Create();
 	}
 
 	private List<CommandDescriptor> Create()

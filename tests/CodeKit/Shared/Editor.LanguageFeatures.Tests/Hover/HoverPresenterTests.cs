@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
@@ -92,6 +93,7 @@ public sealed class HoverPresenterTests
 		using DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
 			textArea: host.Editor.TextArea,
 			documentUri: TestDocumentUris.Of("hover-anchor.txt"),
+			identity: new DocumentIdentityPolicy(),
 			provider,
 			source: null
 		);

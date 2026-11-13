@@ -23,10 +23,6 @@ public static class DefinitionResolver
 	/// The symbol name to resolve; a <see langword="null"/>, empty, or whitespace-only name reports no navigation before the resolver is called.
 	/// </param>
 	/// <param name="discriminator">The optional language-specific discriminator that disambiguates the symbol's definition.</param>
-	/// <param name="documentUriComparer">
-	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
-	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver request.</param>
 	/// <returns>
 	/// The resolved navigation target, or <see langword="null"/> when the name is blank or the resolver resolves no applicable location.
@@ -44,7 +40,6 @@ public static class DefinitionResolver
 		ITextSnapshot snapshot,
 		string? symbolName,
 		DefinitionDiscriminator? discriminator = null,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -63,7 +58,7 @@ public static class DefinitionResolver
 			)
 			.ConfigureAwait(false);
 
-		return CreateTarget(snapshot, location, requestDocumentUri: documentUri, documentUriComparer);
+		return CreateTarget(snapshot, location, requestDocumentUri: documentUri);
 	}
 
 	/// <summary>Resolves the definition of the symbol at an offset through an asynchronous definition resolver.</summary>
@@ -74,10 +69,6 @@ public static class DefinitionResolver
 	/// <param name="snapshot">The document snapshot the offset addresses.</param>
 	/// <param name="offset">
 	/// The zero-based offset into <paramref name="snapshot"/> to resolve, including the offset at the end of the document.
-	/// </param>
-	/// <param name="documentUriComparer">
-	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver request.</param>
 	/// <returns>
@@ -97,7 +88,6 @@ public static class DefinitionResolver
 		DocumentUri documentUri,
 		ITextSnapshot snapshot,
 		int offset,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -113,7 +103,7 @@ public static class DefinitionResolver
 		DefinitionLocation? location = await definitionResolverAsync(CreateOffsetRequest(documentUri, snapshot, offset), cancellationToken)
 			.ConfigureAwait(false);
 
-		return CreateTarget(snapshot, location, requestDocumentUri: documentUri, documentUriComparer);
+		return CreateTarget(snapshot, location, requestDocumentUri: documentUri);
 	}
 
 	/// <summary>Resolves every location of the symbol at an offset through an asynchronous resolver that answers a list.</summary>
@@ -124,10 +114,6 @@ public static class DefinitionResolver
 	/// <param name="snapshot">The document snapshot the offset addresses.</param>
 	/// <param name="offset">
 	/// The zero-based offset into <paramref name="snapshot"/> to resolve, including the offset at the end of the document.
-	/// </param>
-	/// <param name="documentUriComparer">
-	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
-	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver request.</param>
 	/// <returns>
@@ -147,7 +133,6 @@ public static class DefinitionResolver
 		DocumentUri documentUri,
 		ITextSnapshot snapshot,
 		int offset,
-		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -166,7 +151,7 @@ public static class DefinitionResolver
 		return
 		[
 			.. locations
-				.Select(location => CreateTarget(snapshot, location, requestDocumentUri: documentUri, documentUriComparer))
+				.Select(location => CreateTarget(snapshot, location, requestDocumentUri: documentUri))
 				.OfType<DefinitionNavigationTarget>(),
 		];
 	}
@@ -191,13 +176,12 @@ public static class DefinitionResolver
 		);
 	}
 
-	// A location names the requesting document either by no URI or by the request's own URI, which a language server returns for a
-	// definition in the same file; the comparer of the host's identity policy decides whether two spellings are that document.
+	// A location names the requesting document either by no URI or by the request's own URI, so the URIs match by equality; a provider that
+	// spells the document another way names another document, which the host opens.
 	internal static DefinitionNavigationTarget? CreateTarget(
 		ITextSnapshot snapshot,
 		DefinitionLocation? location,
-		DocumentUri requestDocumentUri,
-		IEqualityComparer<DocumentUri>? documentUriComparer
+		DocumentUri requestDocumentUri
 	)
 	{
 		if (location is null)
@@ -205,9 +189,7 @@ public static class DefinitionResolver
 
 		// A location in another document is the host's to open, so its coordinates are not validated
 		// against a document they do not address.
-		IEqualityComparer<DocumentUri> comparer = documentUriComparer ?? new DocumentIdentityPolicy().Comparer;
-
-		if (location.DocumentUri is not null && !comparer.Equals(location.DocumentUri, requestDocumentUri))
+		if (location.DocumentUri is not null && location.DocumentUri != requestDocumentUri)
 			return new DefinitionNavigationTarget(location);
 
 		TextPosition start = location.NavigationStart;

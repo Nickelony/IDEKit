@@ -179,6 +179,19 @@ public sealed class DirectoryOperationRunnerTests
 	}
 
 	[TestMethod]
+	public async Task RenameAsync_HandsTheIdentityPolicyOfTheStoreToTheFileSystem()
+	{
+		var identity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+		var fixture = new TestHost(identity);
+
+		fixture.Add("src", "a.txt");
+
+		await RenameAsync(fixture, "src", "dest").ConfigureAwait(false);
+
+		Assert.AreSame(identity, Assert.ContainsSingle(fixture.FileSystem.MoveDirectoryIdentities));
+	}
+
+	[TestMethod]
 	public async Task RenameAsync_ToTheSameNormalizedDirectory_ReportsNoChangeWithTheCurrentSnapshotsAndTouchesNothing()
 	{
 		var fixture = new TestHost();

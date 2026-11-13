@@ -100,10 +100,10 @@ internal sealed class SampleSemanticTokens : IDisposable
 		_controller = SemanticTokensControllerFactory.Create(
 			textArea: editor.TextArea,
 			documentUri,
+			identity: SampleDocuments.Identity,
 			source,
 			styleResolver: _styles,
-			options,
-			documentUriComparer: SampleDocuments.UriComparer
+			options
 		);
 
 		if (_tokenizer is not null)

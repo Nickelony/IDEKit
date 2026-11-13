@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
@@ -64,13 +65,16 @@ public interface IDocumentFileSystem
 	/// <param name="sourcePath">The file path to move.</param>
 	/// <param name="destinationPath">The destination path.</param>
 	/// <param name="expectedSourceStamp">The source stamp that must still match.</param>
+	/// <param name="identity">
+	/// The identity policy of the store that asks, which decides whether a destination that differs from the source only by case names the same file.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>
 	/// The move outcome, including the source stamp observed when a conflict was detected or the resulting destination stamp after a successful move,
 	/// when available.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="sourcePath"/> or <paramref name="destinationPath"/> is <see langword="null"/>.
+	/// <paramref name="sourcePath"/>, <paramref name="destinationPath"/> or <paramref name="identity"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
 	/// A move that fails after its destination may have been touched reports <see cref="FileMoveOutcome.MoveStateUnknown"/> when its final state
@@ -81,6 +85,7 @@ public interface IDocumentFileSystem
 		string sourcePath,
 		string destinationPath,
 		FileStamp expectedSourceStamp,
+		DocumentIdentityPolicy identity,
 		CancellationToken cancellationToken = default
 	);
 
@@ -102,12 +107,21 @@ public interface IDocumentFileSystem
 	/// <summary>Moves a directory without a source-stamp precondition.</summary>
 	/// <param name="sourcePath">The directory path to move.</param>
 	/// <param name="destinationPath">The destination directory path.</param>
+	/// <param name="identity">
+	/// The identity policy of the store that asks, which decides whether a destination that differs from the source only by case names
+	/// the same directory.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>The move outcome, including the unknown state of a failed case-only move that could not be rolled back.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="sourcePath"/> or <paramref name="destinationPath"/> is <see langword="null"/>.
+	/// <paramref name="sourcePath"/>, <paramref name="destinationPath"/> or <paramref name="identity"/> is <see langword="null"/>.
 	/// </exception>
-	Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken = default);
+	Task<FileMoveResult> MoveDirectoryAsync(
+		string sourcePath,
+		string destinationPath,
+		DocumentIdentityPolicy identity,
+		CancellationToken cancellationToken = default
+	);
 
 	/// <summary>Deletes a file after validating its expected stamp.</summary>
 	/// <param name="path">The file path to delete.</param>
