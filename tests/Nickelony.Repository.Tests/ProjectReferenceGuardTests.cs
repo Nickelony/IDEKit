@@ -100,6 +100,7 @@ public sealed class ProjectReferenceGuardTests
 				"Toolkit.AsyncCoordination",
 				"Toolkit.AsyncCoordination.{Engine}",
 				"Toolkit.LocalPaths",
+				"Toolkit.Theming.{Engine}",
 			]
 		),
 

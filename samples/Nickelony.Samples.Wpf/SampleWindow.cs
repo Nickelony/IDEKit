@@ -15,6 +15,7 @@ using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Wpf;
 using Nickelony.CodeKit.Markdown.Wpf;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands.Surface.Wpf;
@@ -46,6 +47,7 @@ internal sealed class SampleWindow : Window
 	private ResourceDictionary? _treeListClassic;
 	private ResourceDictionary? _dragDropDark;
 	private ResourceDictionary? _dragDropClassic;
+
 	private readonly Dictionary<Uri, ResourceDictionary> _variantDictionaries = [];
 
 	private readonly SampleEditorGroups _groups;
@@ -415,6 +417,8 @@ internal sealed class SampleWindow : Window
 		ApplyDragDropVariant(application);
 
 		ApplyVariant(application, EditorResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Editor.Wpf"));
+		ApplyVariant(application, LanguageFeaturesResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.LanguageFeatures.Wpf"));
+		ApplyVariant(application, MarkdownResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Markdown.Wpf"));
 
 		// The Fluent rows are sized for touch, so the lists take a compact style based on the row style of the theme in force.
 		var rowStyle = new Style(typeof(ListBoxItem), application.TryFindResource(typeof(ListBoxItem)) as Style);

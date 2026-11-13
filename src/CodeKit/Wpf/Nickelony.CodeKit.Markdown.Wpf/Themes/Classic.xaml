@@ -1,0 +1,17 @@
+<!--
+	Every key of the package, each read from SystemColors through x:Static. WPF loads this dictionary under high contrast and reads the system colors
+	again at each change of the system theme. A color cannot come from a DynamicResource here, because the brush could not freeze.
+-->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.CodeKit.Markdown.Wpf"
+>
+	<!-- MarkdownRenderer: code stands out by its border, because the high-contrast surface and code background are the same. -->
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererSurfaceBackground}" Color="{x:Static SystemColors.WindowColor}" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererLinkForeground}" Color="{x:Static SystemColors.HotTrackColor}" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererCodeBackground}" Color="{x:Static SystemColors.WindowColor}" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererMutedForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
+</ResourceDictionary>

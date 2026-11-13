@@ -1,3 +1,4 @@
+using System.Reflection;
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Markup.Xaml.Styling;
@@ -37,5 +38,25 @@ public sealed class AvaloniaTestApp : Application
 		// The theme of the editor package styles the find bar and the editors that ask for the surface style.
 		Uri nickelonyEditorThemeUri = EditorResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(nickelonyEditorThemeUri) { Source = nickelonyEditorThemeUri });
+
+		// The themes of the language-feature and Markdown bindings join when the test project references them.
+		IncludeIfReferenced("avares://Nickelony.CodeKit.LanguageFeatures.Avalonia/Themes/Generic.axaml");
+		IncludeIfReferenced("avares://Nickelony.CodeKit.Markdown.Avalonia/Themes/Generic.axaml");
+	}
+
+	private void IncludeIfReferenced(string themeAddress)
+	{
+		var themeUri = new Uri(themeAddress);
+
+		try
+		{
+			// The asset loader finds the resources of an assembly that the process has loaded, and a reference of the project loads on first use.
+			Assembly.Load(themeUri.Host);
+			Styles.Add(new StyleInclude(themeUri) { Source = themeUri });
+		}
+		catch (FileNotFoundException)
+		{
+			// The assembly of the theme is not a reference of this test project.
+		}
 	}
 }

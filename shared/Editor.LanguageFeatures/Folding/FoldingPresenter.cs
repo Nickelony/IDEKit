@@ -1,13 +1,25 @@
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 #if AVALONIAEDIT
+using Avalonia.Media;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Folding;
+using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Folding;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.Toolkit.Theming.Avalonia;
+using Brush = Avalonia.Media.IBrush;
 #else
+using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Folding;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Folding;
-#endif
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.Theming.Wpf;
+using Brush = System.Windows.Media.Brush;
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -29,11 +41,19 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Folding;
 /// The presenter owns the manager and the margin it installs. The manager is valid for the document it was installed over, so the owner disposes
 /// the presenter before the text area shows another document.
 /// </para>
+/// <para>
+/// The text that stands for a folded block takes its color from <see cref="EditorResourceKeys.EditorSurfaceFoldingPlaceholderBrush"/>.
+/// The engine holds that brush in one static member that no style reaches, so the presenter reads the key through the text view and assigns
+/// the member when the key changes. The member is shared by every editor of the process.
+/// </para>
 /// </remarks>
 internal sealed class FoldingPresenter : IDisposable
 {
+	private static readonly Brush s_fallbackPlaceholderBrush = ArgbColor.FromRgb(0x80, 0x80, 0x80).ToBrush();
+
 	private readonly TextArea _textArea;
 	private readonly FoldingChevronMargin? _margin;
+	private readonly ThemeResourceSource<Brush> _placeholderSource;
 
 	private FoldingManager? _manager;
 
@@ -50,6 +70,11 @@ internal sealed class FoldingPresenter : IDisposable
 
 		_textArea = textArea;
 		_manager = FoldingManager.Install(textArea);
+
+		_placeholderSource = new ThemeResourceSource<Brush>(textArea.TextView, EditorResourceKeys.EditorSurfaceFoldingPlaceholderBrush, s_fallbackPlaceholderBrush);
+		_placeholderSource.Changed += (_, _) => ApplyPlaceholderBrush();
+
+		ApplyPlaceholderBrush();
 
 		try
 		{
@@ -103,6 +128,12 @@ internal sealed class FoldingPresenter : IDisposable
 			_textArea.LeftMargins.Remove(margin);
 
 		FoldingManager.Uninstall(manager);
+	}
+
+	private void ApplyPlaceholderBrush()
+	{
+		FoldingElementGenerator.TextBrush = _placeholderSource.Value;
+		_textArea.TextView.Redraw();
 	}
 
 	/// <summary>Replaces the margin the folding manager installed with the chevron margin, in the same place in the gutter.</summary>

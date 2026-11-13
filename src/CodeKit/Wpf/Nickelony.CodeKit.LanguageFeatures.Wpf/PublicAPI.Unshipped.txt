@@ -204,33 +204,13 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.Equals(Nic
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.HoverPresentationOptions() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.KeepOpenOverPopup.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.KeepOpenOverPopup.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.Theme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.Theme.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.Hide() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.HoverPresenter(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Func<Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation?, Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic?, System.Windows.UIElement?>! buildContent, Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions? presentation = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.IsOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.Show(Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation? information, Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic? diagnostic, int? offset) -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.Theme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.Theme.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation.TextAreaNavigationExtensions
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.Background.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.Background.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.BorderBrush.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.BorderBrush.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.BorderThickness.get -> double
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.BorderThickness.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.CornerRadius.get -> double
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.CornerRadius.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.Equals(Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.FeaturePopupTheme() -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.MaxWidth.get -> double
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.MaxWidth.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.Padding.get -> System.Windows.Thickness
-Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.Padding.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.ISemanticTokenStyleResolver
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.ISemanticTokenStyleResolver.Resolve(Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken! token) -> Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensColorizer
@@ -242,21 +222,12 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensController.C
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensController.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpControllerFactory
-Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions
-Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions!
-Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.SignatureHelpPresentationOptions() -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.Theme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.Theme.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.Dismissed -> System.EventHandler?
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.Hide() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.IsOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.Show(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation! information, int offset) -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.SignatureHelpPresenter(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Func<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation!, System.Windows.UIElement?>! buildContent, Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions? presentation = null) -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.Theme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.Theme.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.HeaderClickedEventArgs
 Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.HeaderClickedEventArgs.Header.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader!
 Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.HeaderClickedEventArgs.HeaderClickedEventArgs(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader! header) -> void
@@ -290,12 +261,6 @@ override Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme
 override Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.ToString() -> string!
-override Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.Equals(object? obj) -> bool
-override Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.GetHashCode() -> int
-override Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.ToString() -> string!
-override Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.Equals(object? obj) -> bool
-override Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.GetHashCode() -> int
-override Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.ToString() -> string!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme? left, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme? left, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme? right) -> bool
@@ -321,15 +286,9 @@ static Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.Def
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation.TextAreaNavigationExtensions.AttachPointerNavigation(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.Navigation.IDefinitionProvider! provider, System.Func<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>? tryNavigateCrossFileDefinitionAsync = null, System.Windows.Input.ModifierKeys modifiers = System.Windows.Input.ModifierKeys.Control, Microsoft.Extensions.Logging.ILogger? logger = null) -> System.IDisposable!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensControllerFactory.Create(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy! identity, Nickelony.CodeKit.LanguageFeatures.SemanticTokens.ISemanticTokensSource! source, Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.ISemanticTokenStyleResolver! styleResolver, Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensController!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpControllerFactory.Create(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks hooks, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpControllerFactory.Create(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpProvider! provider, Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter! presenter, System.Func<int, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext!, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest?>! buildRequest, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollControllerFactory.Create(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController! symbols, Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip! strip, Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollController!
 static readonly Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMargin.OpensOnLeftClickProperty -> System.Windows.DependencyProperty!
 Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints.InlayHintControllerFactory
@@ -402,3 +361,20 @@ static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensControllerFacto
 static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions!
+Nickelony.CodeKit.LanguageFeatures.Wpf.FeaturePopupChrome.CornerRadius.get -> System.Windows.CornerRadius
+Nickelony.CodeKit.LanguageFeatures.Wpf.FeaturePopupChrome.CornerRadius.set -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.SignatureHelpPresenter(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Func<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation!, System.Windows.UIElement?>! buildContent) -> void
+override Nickelony.CodeKit.LanguageFeatures.Wpf.FeaturePopupChrome.OnApplyTemplate() -> void
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.DarkThemeUri.get -> System.Uri!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.FeaturePopupChromeBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.FeaturePopupChromeBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.FeaturePopupChromeBorderThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.FeaturePopupChromeCornerRadius.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.FeaturePopupChromeForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.FeaturePopupChromeMaxWidth.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.FeaturePopupChromePadding.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.LightThemeUri.get -> System.Uri!
+Nickelony.CodeKit.LanguageFeatures.Wpf.FeaturePopupChrome
+Nickelony.CodeKit.LanguageFeatures.Wpf.FeaturePopupChrome.FeaturePopupChrome() -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys
+static readonly Nickelony.CodeKit.LanguageFeatures.Wpf.FeaturePopupChrome.CornerRadiusProperty -> System.Windows.DependencyProperty!

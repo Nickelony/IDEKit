@@ -38,6 +38,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.LanguageFeatures.Wpf: FeaturePopupChrome",
+			"scenario: A host that builds a popup of its own shows its content in the frame of the hover and restyles the frame by key (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Avalonia: FeaturePopupChrome",
+			"scenario: A host that builds a popup of its own shows its content in the frame of the hover and restyles the frame by key (EditorLanguageFeaturesGuide)."
+		),
+
+		(
 			"CodeKit.Editor: FindReplaceOperations",
 			"adopter: tomb-gate4 FindReplaceService runs the find-and-replace primitives over the text of its scripting editors."
 		),

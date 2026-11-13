@@ -6,12 +6,16 @@ namespace Nickelony.CodeKit.Markdown;
 /// <summary>Defines the fonts, sizes, colors, and layout settings for rendering Markdown content.</summary>
 /// <remarks>
 /// <para>
-/// <see cref="Default"/> is a self-contained platform baseline (the toolkit's default UI font, a Consolas/Courier New code font, black on white)
-/// with tooltip-sized limits, not an integration with the host's own color palette or editor theme. Hosts that render dark or themed content
-/// should construct a theme from their palette instead of relying on it.
+/// <see cref="Default"/> is a self-contained baseline (the toolkit's default UI font, a Consolas/Courier New code font, and tooltip-sized limits)
+/// that sets no color. The typography and the metrics are explicit input, and the colors are optional.
 /// </para>
 /// <para>
-/// Instances are immutable. A binding caches the brushes it derives (the code background and the border
+/// A color left unset makes the bindings refer to a key of their Markdown theme (<c>MarkdownResourceKeys</c>), so the rendered content follows
+/// the theme variant of whatever shows it, such as a hover, a transcript or a preview, with no render. A color a host sets is an explicit override
+/// that never follows the variant, which a host that renders into a surface of its own passes.
+/// </para>
+/// <para>
+/// Instances are immutable. A binding caches the brushes it derives from explicit colors (the code background and the border
 /// used by quotes, tables, thematic breaks, code blocks, and inline code) per theme instance, so a <c>with</c> expression produces a new
 /// instance with its own cache. The assigned heading-font-size scales are copied on assignment, and record equality still compares the copied list
 /// instance by reference, not its contents, so two themes with equal scales are not equal.
@@ -88,17 +92,23 @@ public sealed record MarkdownRenderTheme
 		init => _codeFontSize = ValidateFontSize(value, nameof(CodeFontSize));
 	}
 
-	/// <summary>The neutral foreground color used for regular rendered text and code; defaults to black.</summary>
-	public ArgbColor Foreground { get; init; } = ArgbColor.Black;
+	/// <summary>
+	/// The neutral foreground color used for regular rendered text and code; defaults to <see langword="null"/>, which refers to the foreground key
+	/// of the Markdown theme.
+	/// </summary>
+	public ArgbColor? Foreground { get; init; }
 
 	/// <summary>
-	/// The neutral surface color from which code backgrounds and borders are derived; defaults to white, and it is not applied as the viewer
-	/// background because the rendered content is transparent so the hosting surface supplies the visible background.
+	/// The neutral surface color from which code backgrounds and borders are derived; defaults to <see langword="null"/>, which refers to the code
+	/// background and border keys of the Markdown theme. It is not applied as the viewer background because the rendered content is transparent
+	/// so the hosting surface supplies the visible background.
 	/// </summary>
-	public ArgbColor SurfaceBackground { get; init; } = ArgbColor.White;
+	public ArgbColor? SurfaceBackground { get; init; }
 
-	/// <summary>The neutral foreground color used for hyperlinks; defaults to a shareable medium blue.</summary>
-	public ArgbColor LinkForeground { get; init; } = new(A: 0xFF, R: 0x00, G: 0x66, B: 0xCC);
+	/// <summary>
+	/// The neutral foreground color used for hyperlinks; defaults to <see langword="null"/>, which refers to the link key of the Markdown theme.
+	/// </summary>
+	public ArgbColor? LinkForeground { get; init; }
 
 	/// <summary>The flow direction of the rendered content; defaults to <see cref="MarkdownFlowDirection.LeftToRight"/>.</summary>
 	public MarkdownFlowDirection FlowDirection { get; init; } = MarkdownFlowDirection.LeftToRight;

@@ -254,10 +254,10 @@ using var signatures = SignatureHelpControllerFactory.Create(
     buildRequest: (offset, context) => new SignatureHelpRequest(documentUri, editor.Text, offset, context));
 ```
 
-The popups take their look as the `presentation` argument, a `HoverPresentationOptions` or a
-`SignatureHelpPresentationOptions` that holds a `FeaturePopupTheme`, one frame theme for both popups, so a host
-restyles a popup with
-`new HoverPresentationOptions { Theme = FeaturePopupTheme.Default with { MaxWidth = 480 } }`.
+The two popups share one frame, the lookless `FeaturePopupChrome`, whose look is a set of keys in
+`LanguageFeaturesResourceKeys`: a host overrides `FeaturePopupChromeMaxWidth` for a wider popup, and a switch of the
+theme variant restyles an open popup. `HoverPresentationOptions` holds the behavior only (`KeepOpenOverPopup` and
+`AnchorAtPointer`). The [theming guide](ThemingGuide.md) says how a host includes and overrides the theme.
 `CompletionPresenter` and `CodeActionPresenter` take a `presentation` argument with their own bag, and the theme property of a presenter restyles it later. The options that time or steer requests stay in the
 options records of `Nickelony.CodeKit.LanguageFeatures.Controllers`.
 

@@ -74,7 +74,6 @@ internal static partial class MarkdownCodeBlockFactory
 			Text = codeBlock.NormalizedCode,
 			IsReadOnly = true,
 			Background = Brushes.Transparent,
-			Foreground = resources.Foreground,
 			BorderThickness = new Thickness(0.0),
 			Margin = new Thickness(0.0),
 			Padding = new Thickness(0.0),
@@ -87,6 +86,8 @@ internal static partial class MarkdownCodeBlockFactory
 			Focusable = options.CodeBlockFocus != MarkdownCodeBlockFocusMode.None,
 			IsTabStop = options.CodeBlockFocus == MarkdownCodeBlockFocusMode.TabStop,
 		};
+
+		resources.Apply(editor, EditorControl.ForegroundProperty, MarkdownColorKind.Foreground);
 
 		editor.Options.EnableHyperlinks = false;
 		editor.Options.EnableEmailHyperlinks = false;
@@ -178,10 +179,8 @@ internal static partial class MarkdownCodeBlockFactory
 
 		MarkdownScrollChaining.AttachCodeBlock(editor, options);
 
-		return new Border
+		var frame = new Border
 		{
-			Background = resources.CodeBackground,
-			BorderBrush = resources.Border,
 			BorderThickness = MarkdownThicknessConversion.ToEngine(plan.BorderThickness),
 			CornerRadius = new CornerRadius(plan.CornerRadius),
 			Padding = MarkdownThicknessConversion.ToEngine(plan.Padding),
@@ -190,6 +189,10 @@ internal static partial class MarkdownCodeBlockFactory
 			MaxWidth = plan.MaxWidth,
 			Child = editor,
 		};
+
+		resources.Apply(frame, Border.BackgroundProperty, MarkdownColorKind.CodeBackground);
+
+		return resources.Apply(frame, Border.BorderBrushProperty, MarkdownColorKind.Border);
 	}
 
 	/// <summary>Measures the height that clamps a code block to its visible lines and the height that its text needs at the wrap width.</summary>

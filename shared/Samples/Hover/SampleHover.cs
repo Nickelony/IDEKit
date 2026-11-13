@@ -12,14 +12,12 @@ using Nickelony.Toolkit.LocalPaths;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using PopupContent = Avalonia.Controls.Control;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using PopupContent = System.Windows.FrameworkElement;
 #endif // AVALONIAEDIT
@@ -49,7 +47,7 @@ internal sealed class SampleHover : IDisposable
 	/// </param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="findDiagnostic">Returns the diagnostic at an offset, which the popup shows where the provider answers nothing.</param>
-	/// <param name="theme">The look of the popup and of the Markdown it renders.</param>
+	/// <param name="theme">The token theme of the code blocks of the Markdown it renders.</param>
 	/// <param name="restDelay">How long the pointer rests over a name before the hover shows.</param>
 	/// <param name="navigateToDocumentAsync">
 	/// Shows a related place of a diagnostic that lies in another document, or <see langword="null"/> to report such a place as not shown.
@@ -71,7 +69,7 @@ internal sealed class SampleHover : IDisposable
 		_navigateToDocumentAsync = navigateToDocumentAsync;
 		_findDiagnostic = findDiagnostic;
 		_theme = theme;
-		_presenter = new HoverPresenter(editor.TextArea, BuildContent, new HoverPresentationOptions { Theme = PopupTheme(theme), KeepOpenOverPopup = true });
+		_presenter = new HoverPresenter(editor.TextArea, BuildContent, new HoverPresentationOptions { KeepOpenOverPopup = true });
 
 		_controller = HoverControllerFactory.Create(
 			textArea: editor.TextArea,
@@ -90,21 +88,12 @@ internal sealed class SampleHover : IDisposable
 		);
 	}
 
-	internal void ApplyTheme(SampleTheme theme)
-	{
-		_theme = theme;
-		_presenter.Theme = PopupTheme(theme);
-	}
+	internal void ApplyTheme(SampleTheme theme) => _theme = theme;
 
 	public void Dispose()
 	{
 		_controller.Dispose();
 		_presenter.Dispose();
-	}
-
-	private static FeaturePopupTheme PopupTheme(SampleTheme theme)
-	{
-		return FeaturePopupTheme.Default with { Background = theme.Surface.ToBrush(), BorderBrush = theme.Border.ToBrush() };
 	}
 
 	// The hover and the diagnostic under the pointer render as one document, the diagnostic last, as editors commonly show them.

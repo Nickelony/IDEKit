@@ -1,0 +1,9 @@
+<!--
+	The generic dictionary of the assembly (ThemeInfo points WPF at it). It merges the Light values as the default, by pack address, because a
+	relative source in a merged dictionary does not resolve here.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<ResourceDictionary.MergedDictionaries>
+		<ResourceDictionary Source="/Nickelony.CodeKit.Markdown.Wpf;component/Themes/Light.xaml" />
+	</ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

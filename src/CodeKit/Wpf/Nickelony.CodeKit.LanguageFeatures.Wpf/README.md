@@ -53,6 +53,13 @@ using CompletionController completion = CompletionControllerFactory.Create(
 bool opened = await completion.RequestAsync();
 ```
 
+The Light theme needs no include. For Dark, merge the dictionary into the resources of the application, next to the ones of the editor and
+the Markdown packages:
+
+```csharp
+Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = LanguageFeaturesResourceKeys.DarkThemeUri });
+```
+
 ## Remarks
 
 - The controllers are hook-driven and created and used on the editor's UI thread; host hooks are grouped

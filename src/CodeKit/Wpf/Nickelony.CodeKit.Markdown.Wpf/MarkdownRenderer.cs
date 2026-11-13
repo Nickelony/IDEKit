@@ -199,15 +199,19 @@ public static class MarkdownRenderer
 		// unconstrained and wraps at the width it is given. The horizontal scroll bar must stay
 		// disabled: re-enabling it would let the text block claim its full ideal width and stop
 		// honoring the theme's maximum width.
-		var textBlock = new TextBlock
-		{
-			Foreground = resources.Foreground,
-			Text = content,
-			TextWrapping = TextWrapping.Wrap,
-			FlowDirection = MarkdownFlowDirectionConversion.ToEngine(theme.FlowDirection),
-			FontFamily = resources.BodyFontFamily,
-			FontSize = theme.BodyFontSize,
-		};
+		TextBlock textBlock = resources.Apply(
+			new TextBlock
+			{
+				Text = content,
+				TextWrapping = TextWrapping.Wrap,
+				FlowDirection = MarkdownFlowDirectionConversion.ToEngine(theme.FlowDirection),
+				FontFamily = resources.BodyFontFamily,
+				FontSize = theme.BodyFontSize,
+			},
+
+			TextBlock.ForegroundProperty,
+			MarkdownColorKind.Foreground
+		);
 
 		var scrollViewer = new ScrollViewer
 		{

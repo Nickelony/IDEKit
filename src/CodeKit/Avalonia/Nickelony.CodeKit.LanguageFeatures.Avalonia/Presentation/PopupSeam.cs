@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
 internal static class PopupSeam
 {
 	/// <include file="../../../../../shared/docs/PopupSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
-	internal static Popup CreatePopup(TextArea textArea, Border frame)
+	internal static Popup CreatePopup(TextArea textArea, FeaturePopupChrome frame)
 	{
 		var popup = new Popup
 		{

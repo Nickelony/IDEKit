@@ -8,7 +8,6 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
@@ -29,7 +28,6 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 
@@ -324,54 +322,6 @@ public sealed class HoverPresenterTests
 		Assert.IsTrue(host.Presenter.Popup.Popup.StaysOpen);
 		Assert.AreNotEqual(new Thickness(0), ((FrameworkElement)host.Presenter.Popup.Popup.Child).Margin);
 #endif
-	}
-
-	[TestMethod]
-	public void Constructor_WithPresentation_StartsTheThemeAndFramesThePopupWithIt()
-	{
-		FeaturePopupTheme theme = FeaturePopupTheme.Default with { MaxWidth = 222.0 };
-
-		using var host = new PresenterHost(presentation: new HoverPresentationOptions { Theme = theme });
-
-		host.Presenter.Show(new HoverInformation("hover"), null, 0);
-
-		Assert.AreEqual(theme, host.Presenter.Theme);
-		Assert.AreEqual(222.0, ((Border)host.Presenter.Popup.Popup.Child!).MaxWidth);
-	}
-
-	[TestMethod]
-	public void Constructor_WithoutPresentation_StartsTheDefaultTheme()
-	{
-		using var host = new PresenterHost();
-		Assert.AreEqual(HoverPresentationOptions.Default.Theme, host.Presenter.Theme);
-	}
-
-	[TestMethod]
-	public void PresentationOptions_NullTheme_ThrowsAtAssignment() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => HoverPresentationOptions.Default with { Theme = null! });
-
-	[TestMethod]
-	public void Theme_Assigned_RestylesAnOpenPopup()
-	{
-		using var host = new PresenterHost();
-
-		host.Presenter.Show(new HoverInformation("hover"), null, 0);
-		host.Presenter.Theme = FeaturePopupTheme.Default with { MaxWidth = 123.0 };
-
-		Assert.AreEqual(123.0, ((Border)host.Presenter.Popup.Popup.Child!).MaxWidth);
-	}
-
-	[TestMethod]
-	public void Theme_InvalidValues_ThrowAtAssignment()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FeaturePopupTheme { Background = null! });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FeaturePopupTheme { BorderThickness = -1.0 });
-
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			new FeaturePopupTheme { Padding = new Thickness(left: 1, top: -1, right: 1, bottom: 1) }
-		);
-
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FeaturePopupTheme { MaxWidth = 0.0 });
 	}
 
 	[TestMethod]

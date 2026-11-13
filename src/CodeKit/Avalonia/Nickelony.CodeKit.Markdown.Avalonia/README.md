@@ -59,6 +59,9 @@ activation into the host.
 - The parser is a deliberately narrow Markdig pipeline - CommonMark plus pipe tables, strikethrough,
   autolinks, task lists, and footnotes; raw HTML and unenabled extensions render as literal text, so authored
   content is never dropped.
+- A theme that sets no color makes the content refer to the keys of `MarkdownResourceKeys`, so it follows the theme variant of whatever shows it
+  with no render. An Avalonia host adds `MarkdownResourceKeys.ThemeUri` to the styles of its application once, and a color that the theme sets is
+  an explicit override.
 - Avalonia has no document model, so the neutral content model is emitted as native controls (the
   standalone `CreateContentTree` returns a block panel); rendering is passive by default, and
   `AllowContentInteraction` and `AllowCodeBlockSelection` opt in.

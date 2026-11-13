@@ -5,13 +5,11 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit.Editing;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using PopupContent = Avalonia.Controls.Control;
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PopupContent = System.Windows.UIElement;
 #endif // AVALONIAEDIT
@@ -53,8 +51,6 @@ public sealed class HoverPresenter : IDisposable
 	private readonly DispatcherDebouncer? _graceHide;
 	private readonly IDisposable? _pointerSubscription;
 
-	private FeaturePopupTheme _theme;
-
 	// The latest pointer position over the text area, which an anchor at the pointer reads.
 	private Point? _pointer;
 
@@ -63,7 +59,7 @@ public sealed class HoverPresenter : IDisposable
 	/// Builds the content for a hover, a diagnostic or both, such as rendered Markdown; it returns <see langword="null"/>
 	/// to show nothing, which hides the popup. It is never called with both arguments <see langword="null"/>.
 	/// </param>
-	/// <param name="presentation">The popup theme, or <see langword="null"/> for <see cref="HoverPresentationOptions.Default"/>.</param>
+	/// <param name="presentation">The presentation, or <see langword="null"/> for <see cref="HoverPresentationOptions.Default"/>.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> or <paramref name="buildContent"/> is <see langword="null"/>.</exception>
 	public HoverPresenter(
 		TextArea textArea,
@@ -79,7 +75,7 @@ public sealed class HoverPresenter : IDisposable
 
 	/// <param name="textArea">The text area whose hovers the popup shows.</param>
 	/// <param name="buildContent">Builds the content for a hover, a diagnostic or both.</param>
-	/// <param name="presentation">The popup theme, or <see langword="null"/> for the defaults.</param>
+	/// <param name="presentation">The presentation, or <see langword="null"/> for the defaults.</param>
 	/// <param name="readsPointerOverPopup">
 	/// Replaces the engine's answer to whether the pointer is over the popup, or <see langword="null"/> to ask the engine.
 	/// </param>
@@ -96,7 +92,6 @@ public sealed class HoverPresenter : IDisposable
 		_textArea = textArea;
 
 		Popup = new FeaturePopupPresenter(textArea, closesOnTextChange: true, readsPointerOverPopup);
-		_theme = presentation.Theme;
 
 		if (presentation.KeepOpenOverPopup)
 		{
@@ -106,22 +101,6 @@ public sealed class HoverPresenter : IDisposable
 
 		if (presentation.AnchorAtPointer)
 			_pointerSubscription = HoverSeam.SubscribePointer(textArea, moved: position => _pointer = position, left: () => _pointer = null);
-
-		ApplyTheme();
-	}
-
-	/// <summary>
-	/// The frame of the popup; it starts as <see cref="HoverPresentationOptions.Theme"/>, and an assignment restyles an open popup at once.
-	/// </summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public FeaturePopupTheme Theme
-	{
-		get => _theme;
-		set
-		{
-			_theme = value ?? throw new ArgumentNullException(nameof(value));
-			ApplyTheme();
-		}
 	}
 
 	public bool IsOpen => Popup.IsOpen;
@@ -225,16 +204,4 @@ public sealed class HoverPresenter : IDisposable
 #else
 		_textArea.IsMouseOver;
 #endif // AVALONIAEDIT
-
-	private void ApplyTheme()
-	{
-		Popup.ApplyTheme(
-			background: _theme.Background,
-			borderBrush: _theme.BorderBrush,
-			borderThickness: _theme.BorderThickness,
-			cornerRadius: _theme.CornerRadius,
-			padding: _theme.Padding,
-			maxWidth: _theme.MaxWidth
-		);
-	}
 }

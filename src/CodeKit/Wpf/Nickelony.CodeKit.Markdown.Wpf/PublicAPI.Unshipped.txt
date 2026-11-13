@@ -5,6 +5,14 @@ static Nickelony.CodeKit.Markdown.Wpf.MarkdownRenderer.CreateCodeBlockEditor(str
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownRenderer.CreateContent(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> System.Windows.FrameworkElement!
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownRenderer.CreateContentTree(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> System.Windows.Documents.FlowDocument!
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownRenderer.CreatePlainTextContent(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null) -> System.Windows.Controls.ScrollViewer!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.DarkThemeUri.get -> System.Uri!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.LightThemeUri.get -> System.Uri!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererCodeBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererLinkForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererMutedForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererSurfaceBackground.get -> System.Windows.ComponentResourceKey!
 virtual Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller.Invoke(ICSharpCode.AvalonEdit.TextEditor! editor, string? language) -> bool
 Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView
 Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.ChatTranscriptView() -> void
@@ -20,3 +28,4 @@ Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.Transcript.get -> Nickelony.Co
 Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.Transcript.set -> void
 Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.MarkdownTheme.get -> Nickelony.CodeKit.Markdown.MarkdownRenderTheme!
 Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.MarkdownTheme.set -> void
+Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys

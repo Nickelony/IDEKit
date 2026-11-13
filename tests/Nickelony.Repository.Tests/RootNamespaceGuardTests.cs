@@ -168,6 +168,26 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
+			"Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys",
+			"The keys and the theme addresses of the whole package, which a host overrides or includes without importing a slice."
+		),
+
+		(
+			"Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys",
+			"The keys and the theme addresses of the whole package, which a host overrides or includes without importing a slice."
+		),
+
+		(
+			"Nickelony.CodeKit.LanguageFeatures.Wpf.FeaturePopupChrome",
+			"The frame that the hover and the signature help both show, which belongs to no feature slice and whose keys sit in the holder of the package."
+		),
+
+		(
+			"Nickelony.CodeKit.LanguageFeatures.Avalonia.FeaturePopupChrome",
+			"The frame that the hover and the signature help both show, which belongs to no feature slice and whose keys sit in the holder of the package."
+		),
+
+		(
 			"Nickelony.CodeKit.Documents.DocumentStoreOptions",
 			"One value serves every component of the package that compares document identities, and the name carries the package concept."
 		),

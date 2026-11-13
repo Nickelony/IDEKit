@@ -5,6 +5,13 @@ static Nickelony.CodeKit.Markdown.Avalonia.MarkdownRenderer.CreateCodeBlockEdito
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownRenderer.CreateContent(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Avalonia.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> Avalonia.Controls.Control!
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownRenderer.CreateContentTree(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Avalonia.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> Avalonia.Controls.Control!
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownRenderer.CreatePlainTextContent(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null) -> Avalonia.Controls.ScrollViewer!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererBorderBrush.get -> string!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererCodeBackground.get -> string!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererForeground.get -> string!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererLinkForeground.get -> string!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererMutedForeground.get -> string!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererSurfaceBackground.get -> string!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ThemeUri.get -> System.Uri!
 virtual Nickelony.CodeKit.Markdown.Avalonia.CodeBlockHighlightingInstaller.Invoke(AvaloniaEdit.TextEditor! editor, string? language) -> bool
 Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView
 Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.ChatTranscriptView() -> void
@@ -20,3 +27,4 @@ Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.Transcript.get -> Nickelo
 Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.Transcript.set -> void
 Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.MarkdownTheme.get -> Nickelony.CodeKit.Markdown.MarkdownRenderTheme!
 Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.MarkdownTheme.set -> void
+Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys

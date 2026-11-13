@@ -1,0 +1,52 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of FeaturePopupChrome, the keys that are the same in every variant, and the control theme of the
+	control: a frame around one content. The popup window of Avalonia is opaque, so the frame draws no shadow.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.CodeKit.LanguageFeatures.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="FeaturePopupChromeBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FeaturePopupChromeForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="FeaturePopupChromeBorderBrush" Color="#A0A0A0" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="FeaturePopupChromeBackground" Color="#252526" />
+			<SolidColorBrush x:Key="FeaturePopupChromeForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="FeaturePopupChromeBorderBrush" Color="#555555" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="FeaturePopupChromeBackground" Color="#000000" />
+			<SolidColorBrush x:Key="FeaturePopupChromeForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FeaturePopupChromeBorderBrush" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<Thickness x:Key="FeaturePopupChromeBorderThickness">1</Thickness>
+	<CornerRadius x:Key="FeaturePopupChromeCornerRadius">4</CornerRadius>
+	<Thickness x:Key="FeaturePopupChromePadding">8,6,8,6</Thickness>
+	<x:Double x:Key="FeaturePopupChromeMaxWidth">600</x:Double>
+
+	<ControlTheme x:Key="{x:Type local:FeaturePopupChrome}" TargetType="local:FeaturePopupChrome">
+		<Setter Property="Background" Value="{DynamicResource FeaturePopupChromeBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource FeaturePopupChromeForeground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource FeaturePopupChromeBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource FeaturePopupChromeBorderThickness}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource FeaturePopupChromeCornerRadius}" />
+		<Setter Property="Padding" Value="{DynamicResource FeaturePopupChromePadding}" />
+		<Setter Property="MaxWidth" Value="{DynamicResource FeaturePopupChromeMaxWidth}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+					<ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

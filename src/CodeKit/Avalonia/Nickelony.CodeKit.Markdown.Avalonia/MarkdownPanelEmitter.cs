@@ -61,15 +61,19 @@ internal static class MarkdownPanelEmitter
 		StackPanel panel = CreateBasePanel(resources);
 
 		panel.Children.Add(
-			new TextBlock
-			{
-				Text = content,
-				TextWrapping = TextWrapping.Wrap,
-				FontFamily = resources.BodyFontFamily,
-				FontSize = resources.Theme.BodyFontSize,
-				Foreground = resources.Foreground,
-				Margin = new Thickness(left: 0.0, top: 0.0, right: 0.0, bottom: resources.Theme.BlockSpacing),
-			}
+			resources.Apply(
+				new TextBlock
+				{
+					Text = content,
+					TextWrapping = TextWrapping.Wrap,
+					FontFamily = resources.BodyFontFamily,
+					FontSize = resources.Theme.BodyFontSize,
+					Margin = new Thickness(left: 0.0, top: 0.0, right: 0.0, bottom: resources.Theme.BlockSpacing),
+				},
+
+				TextBlock.ForegroundProperty,
+				MarkdownColorKind.Foreground
+			)
 		);
 
 		return panel;
@@ -154,7 +158,9 @@ internal static class MarkdownPanelEmitter
 		textBlock.TextWrapping = TextWrapping.Wrap;
 		textBlock.FontFamily = resources.BodyFontFamily;
 		textBlock.FontSize = resources.Theme.BodyFontSize;
-		textBlock.Foreground = resources.Foreground;
+
+		resources.Apply(textBlock, TextBlock.ForegroundProperty, MarkdownColorKind.Foreground);
+
 		textBlock.Margin = margin;
 		textBlock.Inlines = [.. EmitInlines(inlines, resources, options)];
 
@@ -173,15 +179,19 @@ internal static class MarkdownPanelEmitter
 		foreach (MarkdownBlockPlan child in plan.Blocks)
 			panel.Children.Add(EmitBlock(plan: child, resources, options, customHighlightingInstaller));
 
-		return new Border
-		{
-			Margin = MarkdownThicknessConversion.ToEngine(plan.Margin),
-			Padding = MarkdownThicknessConversion.ToEngine(plan.Padding),
-			BorderBrush = resources.Border,
-			BorderThickness = MarkdownThicknessConversion.ToEngine(plan.BorderThickness),
-			FlowDirection = MarkdownFlowDirectionConversion.ToEngine(resources.Theme.FlowDirection),
-			Child = panel,
-		};
+		return resources.Apply(
+			new Border
+			{
+				Margin = MarkdownThicknessConversion.ToEngine(plan.Margin),
+				Padding = MarkdownThicknessConversion.ToEngine(plan.Padding),
+				BorderThickness = MarkdownThicknessConversion.ToEngine(plan.BorderThickness),
+				FlowDirection = MarkdownFlowDirectionConversion.ToEngine(resources.Theme.FlowDirection),
+				Child = panel,
+			},
+
+			Border.BorderBrushProperty,
+			MarkdownColorKind.Border
+		);
 	}
 
 	private static StackPanel CreateListBlock(
@@ -212,14 +222,18 @@ internal static class MarkdownPanelEmitter
 		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
 
-		var markerBlock = new TextBlock
-		{
-			Text = plan.Marker,
-			FontFamily = resources.BodyFontFamily,
-			FontSize = resources.Theme.BodyFontSize,
-			Foreground = resources.Foreground,
-			Margin = new Thickness(left: 0.0, top: 0.0, right: markerGap, bottom: 0.0),
-		};
+		TextBlock markerBlock = resources.Apply(
+			new TextBlock
+			{
+				Text = plan.Marker,
+				FontFamily = resources.BodyFontFamily,
+				FontSize = resources.Theme.BodyFontSize,
+				Margin = new Thickness(left: 0.0, top: 0.0, right: markerGap, bottom: 0.0),
+			},
+
+			TextBlock.ForegroundProperty,
+			MarkdownColorKind.Foreground
+		);
 
 		var content = new StackPanel { Orientation = Orientation.Vertical };
 
@@ -237,12 +251,11 @@ internal static class MarkdownPanelEmitter
 
 	private static Border CreateThematicBreak(MarkdownThematicBreakPlan plan, MarkdownThemeResources resources)
 	{
-		return new Border
-		{
-			Height = plan.Thickness,
-			Background = resources.Border,
-			Margin = MarkdownThicknessConversion.ToEngine(plan.Margin),
-		};
+		return resources.Apply(
+			new Border { Height = plan.Thickness, Margin = MarkdownThicknessConversion.ToEngine(plan.Margin) },
+			Border.BackgroundProperty,
+			MarkdownColorKind.Border
+		);
 	}
 
 	private static Grid CreateTableBlock(
@@ -298,14 +311,18 @@ internal static class MarkdownPanelEmitter
 			content.Children.Add(control);
 		}
 
-		return new Border
-		{
-			BorderBrush = resources.Border,
-			BorderThickness = MarkdownThicknessConversion.ToEngine(plan.BorderThickness),
-			Padding = MarkdownThicknessConversion.ToEngine(plan.Padding),
-			FlowDirection = MarkdownFlowDirectionConversion.ToEngine(resources.Theme.FlowDirection),
-			Child = content,
-		};
+		return resources.Apply(
+			new Border
+			{
+				BorderThickness = MarkdownThicknessConversion.ToEngine(plan.BorderThickness),
+				Padding = MarkdownThicknessConversion.ToEngine(plan.Padding),
+				FlowDirection = MarkdownFlowDirectionConversion.ToEngine(resources.Theme.FlowDirection),
+				Child = content,
+			},
+
+			Border.BorderBrushProperty,
+			MarkdownColorKind.Border
+		);
 	}
 
 	// Column alignment and header weight are structural: they are applied to every text block a cell
@@ -362,25 +379,18 @@ internal static class MarkdownPanelEmitter
 
 			// A run belongs to the text of its block, so a selectable block selects and copies it. The explicit foreground keeps the code in the body
 			// color inside a link, as the chip does.
-			MarkdownCodeTextPlan codeText => new Run(codeText.Text)
-			{
-				Background = resources.CodeBackground,
-				Foreground = resources.Foreground,
-				FontFamily = resources.CodeFontFamily,
-				FontSize = resources.Theme.CodeFontSize,
-			},
-
+			MarkdownCodeTextPlan codeText => CreateCodeText(codeText, resources),
 			MarkdownLinkPlan link => new InlineUIContainer(CreateLink(link, resources, options)),
 			MarkdownEmphasisPlan emphasis => CreateEmphasis(emphasis, resources, options),
 			MarkdownLineBreakPlan => new LineBreak(),
 			MarkdownTaskCheckboxPlan checkbox => new Run(checkbox.Glyph),
 			MarkdownFootnoteReferencePlan reference => new Run(reference.Text),
 
-			MarkdownImagePlaceholderPlan placeholder => new Run(placeholder.Text)
-			{
-				FontStyle = FontStyle.Italic,
-				Foreground = resources.MutedForeground,
-			},
+			MarkdownImagePlaceholderPlan placeholder => resources.Apply(
+				new Run(placeholder.Text) { FontStyle = FontStyle.Italic },
+				TextElement.ForegroundProperty,
+				MarkdownColorKind.MutedForeground
+			),
 
 			MarkdownSpanPlan span => CreateSpan(span: new Span(), plans: span.Inlines, resources, options),
 			_ => throw new UnreachableException($"The render plan holds an inline of the unknown kind {plan.GetType().Name}."),
@@ -418,27 +428,50 @@ internal static class MarkdownPanelEmitter
 		return element;
 	}
 
+	// A run belongs to the text of its block, so a selectable block selects and copies it. The explicit foreground keeps the code in the body
+	// color inside a link, as the chip does.
+	private static Run CreateCodeText(MarkdownCodeTextPlan plan, MarkdownThemeResources resources)
+	{
+		Run run = resources.Apply(
+			new Run(plan.Text) { FontFamily = resources.CodeFontFamily, FontSize = resources.Theme.CodeFontSize },
+			TextElement.BackgroundProperty,
+			MarkdownColorKind.CodeBackground
+		);
+
+		return resources.Apply(run, TextElement.ForegroundProperty, MarkdownColorKind.Foreground);
+	}
+
 	private static Border CreateInlineCode(MarkdownCodeSpanPlan plan, MarkdownThemeResources resources)
 	{
-		return new Border
-		{
-			Background = resources.CodeBackground,
-			BorderBrush = resources.Border,
-			BorderThickness = MarkdownThicknessConversion.ToEngine(plan.BorderThickness),
-			CornerRadius = new CornerRadius(plan.CornerRadius),
-			Padding = MarkdownThicknessConversion.ToEngine(plan.Padding),
-			FlowDirection = MarkdownFlowDirectionConversion.ToEngine(resources.Theme.FlowDirection),
-			VerticalAlignment = VerticalAlignment.Center,
-
-			Child = new TextBlock
+		TextBlock text = resources.Apply(
+			new TextBlock
 			{
 				Text = plan.Text,
-				Foreground = resources.Foreground,
 				FontFamily = resources.CodeFontFamily,
 				FontSize = resources.Theme.CodeFontSize,
 				TextWrapping = TextWrapping.Wrap,
 				MaxWidth = plan.MaxWidth,
 			},
-		};
+
+			TextBlock.ForegroundProperty,
+			MarkdownColorKind.Foreground
+		);
+
+		Border chip = resources.Apply(
+			new Border
+			{
+				BorderThickness = MarkdownThicknessConversion.ToEngine(plan.BorderThickness),
+				CornerRadius = new CornerRadius(plan.CornerRadius),
+				Padding = MarkdownThicknessConversion.ToEngine(plan.Padding),
+				FlowDirection = MarkdownFlowDirectionConversion.ToEngine(resources.Theme.FlowDirection),
+				VerticalAlignment = VerticalAlignment.Center,
+				Child = text,
+			},
+
+			Border.BackgroundProperty,
+			MarkdownColorKind.CodeBackground
+		);
+
+		return resources.Apply(chip, Border.BorderBrushProperty, MarkdownColorKind.Border);
 	}
 }

@@ -328,7 +328,7 @@ CodeKit packages:
 
 CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):
   CodeKit.Editor.<Engine>               -> CodeKit.Text, CodeKit.Editor, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.Theming.<Engine>, engine (no Documents)
-  CodeKit.LanguageFeatures.<Engine>     -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, CodeKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.LocalPaths, engine, Logging
+  CodeKit.LanguageFeatures.<Engine>     -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, CodeKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.LocalPaths, Toolkit.Theming.<Engine>, engine, Logging
   CodeKit.Markdown.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.Markdown, engine, Logging
   CodeKit.TextMate.<Engine>             -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.TextMate, Toolkit.AsyncCoordination.<Engine>, TextMateSharp, engine, Logging
   CodeKit.Documents.Views.<Engine>      -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.Documents.Views, Toolkit.AsyncCoordination.<Engine>, Toolkit.LocalPaths, Toolkit.TextDiff, engine

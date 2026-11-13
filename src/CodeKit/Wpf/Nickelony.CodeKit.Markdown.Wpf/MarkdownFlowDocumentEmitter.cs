@@ -33,16 +33,17 @@ internal static class MarkdownFlowDocumentEmitter
 	/// </remarks>
 	internal static FlowDocument CreateBaseDocument(MarkdownThemeResources resources)
 	{
-		return new FlowDocument
+		var document = new FlowDocument
 		{
 			FontFamily = resources.BodyFontFamily,
 			FontSize = resources.Theme.BodyFontSize,
-			Foreground = resources.Foreground,
 			Background = Brushes.Transparent,
 			FlowDirection = MarkdownFlowDirectionConversion.ToEngine(resources.Theme.FlowDirection),
 			PagePadding = new Thickness(0.0),
 			TextAlignment = TextAlignment.Left,
 		};
+
+		return resources.Apply(document, TextElement.ForegroundProperty, MarkdownColorKind.Foreground);
 	}
 
 	/// <summary>Creates a flow document that shows <paramref name="content"/> as a single plain-text paragraph, used by the fallback paths.</summary>
@@ -161,13 +162,17 @@ internal static class MarkdownFlowDocumentEmitter
 		CodeBlockHighlightingInstaller? customHighlightingInstaller
 	)
 	{
-		var section = new Section
-		{
-			Margin = MarkdownThicknessConversion.ToEngine(plan.Margin),
-			Padding = MarkdownThicknessConversion.ToEngine(plan.Padding),
-			BorderBrush = resources.Border,
-			BorderThickness = MarkdownThicknessConversion.ToEngine(plan.BorderThickness),
-		};
+		Section section = resources.Apply(
+			new Section
+			{
+				Margin = MarkdownThicknessConversion.ToEngine(plan.Margin),
+				Padding = MarkdownThicknessConversion.ToEngine(plan.Padding),
+				BorderThickness = MarkdownThicknessConversion.ToEngine(plan.BorderThickness),
+			},
+
+			Block.BorderBrushProperty,
+			MarkdownColorKind.Border
+		);
 
 		foreach (MarkdownBlockPlan child in plan.Blocks)
 			section.Blocks.Add(EmitBlock(plan: child, resources, options, customHighlightingInstaller));
@@ -243,12 +248,11 @@ internal static class MarkdownFlowDocumentEmitter
 	private static BlockUIContainer CreateThematicBreak(MarkdownThematicBreakPlan plan, MarkdownThemeResources resources)
 	{
 		return new BlockUIContainer(
-			new Border
-			{
-				Height = plan.Thickness,
-				Background = resources.Border,
-				Margin = MarkdownThicknessConversion.ToEngine(plan.Margin),
-			}
+			resources.Apply(
+				new Border { Height = plan.Thickness, Margin = MarkdownThicknessConversion.ToEngine(plan.Margin) },
+				Border.BackgroundProperty,
+				MarkdownColorKind.Border
+			)
 		);
 	}
 
@@ -271,13 +275,17 @@ internal static class MarkdownFlowDocumentEmitter
 
 			foreach (MarkdownTableCellPlan cellPlan in rowPlan.Cells)
 			{
-				var cell = new TableCell
-				{
-					BorderBrush = resources.Border,
-					BorderThickness = MarkdownThicknessConversion.ToEngine(cellPlan.BorderThickness),
-					Padding = MarkdownThicknessConversion.ToEngine(cellPlan.Padding),
-					FontWeight = cellPlan.IsBold ? FontWeights.Bold : FontWeights.Normal,
-				};
+				TableCell cell = resources.Apply(
+					new TableCell
+					{
+						BorderThickness = MarkdownThicknessConversion.ToEngine(cellPlan.BorderThickness),
+						Padding = MarkdownThicknessConversion.ToEngine(cellPlan.Padding),
+						FontWeight = cellPlan.IsBold ? FontWeights.Bold : FontWeights.Normal,
+					},
+
+					Block.BorderBrushProperty,
+					MarkdownColorKind.Border
+				);
 
 				foreach (MarkdownBlockPlan child in cellPlan.Blocks)
 					cell.Blocks.Add(EmitBlock(plan: child, resources, options, customHighlightingInstaller));
@@ -396,21 +404,25 @@ internal static class MarkdownFlowDocumentEmitter
 
 	// The placeholder is muted and italic so it reads as a placeholder rather than as body text.
 	private static Run CreateImagePlaceholder(MarkdownImagePlaceholderPlan plan, MarkdownThemeResources resources) =>
-		new(plan.Text) { FontStyle = FontStyles.Italic, Foreground = resources.MutedForeground };
+		resources.Apply(new Run(plan.Text) { FontStyle = FontStyles.Italic }, TextElement.ForegroundProperty, MarkdownColorKind.MutedForeground);
 
 	private static Hyperlink CreateHyperlink(MarkdownLinkPlan plan, MarkdownThemeResources resources, MarkdownRenderOptions options)
 	{
 		Uri? openableUri = plan.OpenableUri;
 
-		var hyperlink = new Hyperlink
-		{
-			NavigateUri = openableUri,
-			Foreground = resources.LinkForeground,
-			// A Hyperlink underlines itself by default, so a link without the underline needs an empty collection and not null.
-			TextDecorations = plan.IsUnderlined ? TextDecorations.Underline : [],
-			Cursor = openableUri is not null && plan.UsesHandCursor ? Cursors.Hand : Cursors.Arrow,
-			Focusable = plan.IsFocusable,
-		};
+		Hyperlink hyperlink = resources.Apply(
+			new Hyperlink
+			{
+				NavigateUri = openableUri,
+				// A Hyperlink underlines itself by default, so a link without the underline needs an empty collection and not null.
+				TextDecorations = plan.IsUnderlined ? TextDecorations.Underline : [],
+				Cursor = openableUri is not null && plan.UsesHandCursor ? Cursors.Hand : Cursors.Arrow,
+				Focusable = plan.IsFocusable,
+			},
+
+			TextElement.ForegroundProperty,
+			MarkdownColorKind.LinkForeground
+		);
 
 		if (openableUri is not null)
 		{
@@ -446,38 +458,46 @@ internal static class MarkdownFlowDocumentEmitter
 	// color inside a link, as the chip does.
 	private static Run CreateInlineCodeText(MarkdownCodeTextPlan plan, MarkdownThemeResources resources)
 	{
-		return new(plan.Text)
-		{
-			Background = resources.CodeBackground,
-			Foreground = resources.Foreground,
-			FontFamily = resources.CodeFontFamily,
-			FontSize = resources.Theme.CodeFontSize,
-		};
+		Run run = resources.Apply(
+			new Run(plan.Text) { FontFamily = resources.CodeFontFamily, FontSize = resources.Theme.CodeFontSize },
+			TextElement.BackgroundProperty,
+			MarkdownColorKind.CodeBackground
+		);
+
+		return resources.Apply(run, TextElement.ForegroundProperty, MarkdownColorKind.Foreground);
 	}
 
 	private static InlineUIContainer CreateInlineCode(MarkdownCodeSpanPlan plan, MarkdownThemeResources resources)
 	{
-		return new InlineUIContainer(
+		TextBlock text = resources.Apply(
+			new TextBlock
+			{
+				Text = plan.Text,
+				FontFamily = resources.CodeFontFamily,
+				FontSize = resources.Theme.CodeFontSize,
+				TextWrapping = TextWrapping.Wrap,
+				MaxWidth = plan.MaxWidth,
+			},
+
+			TextBlock.ForegroundProperty,
+			MarkdownColorKind.Foreground
+		);
+
+		Border chip = resources.Apply(
 			new Border
 			{
-				Background = resources.CodeBackground,
-				BorderBrush = resources.Border,
 				BorderThickness = MarkdownThicknessConversion.ToEngine(plan.BorderThickness),
 				CornerRadius = new CornerRadius(plan.CornerRadius),
 				Padding = MarkdownThicknessConversion.ToEngine(plan.Padding),
 				FlowDirection = MarkdownFlowDirectionConversion.ToEngine(resources.Theme.FlowDirection),
+				Child = text,
+			},
 
-				Child = new TextBlock
-				{
-					Text = plan.Text,
-					Foreground = resources.Foreground,
-					FontFamily = resources.CodeFontFamily,
-					FontSize = resources.Theme.CodeFontSize,
-					TextWrapping = TextWrapping.Wrap,
-					MaxWidth = plan.MaxWidth,
-				},
-			}
-		)
+			Border.BackgroundProperty,
+			MarkdownColorKind.CodeBackground
+		);
+
+		return new InlineUIContainer(resources.Apply(chip, Border.BorderBrushProperty, MarkdownColorKind.Border))
 		{
 			BaselineAlignment = BaselineAlignment.Center,
 		};

@@ -103,14 +103,10 @@ internal static class SampleThemes
 				],
 			},
 
+			// The colors of the rendered Markdown are keys of the Markdown theme, which follow the variant of the application.
 			MarkdownTheme: MarkdownRenderTheme.Default with
 			{
-				Foreground = Color(palette.Foreground),
-				SurfaceBackground = surface,
-				LinkForeground = Color(palette.Keyword),
 				MaxWidth = 560,
-				// The default border blend suits a page; in a small popup a lighter border keeps the frame quiet.
-				BorderBlendRatio = 0.12,
 			}
 		);
 	}

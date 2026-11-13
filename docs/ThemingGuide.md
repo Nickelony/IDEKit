@@ -13,6 +13,8 @@ high contrast, and how it overrides a few keys. [The design note](LooklessContro
 | `Nickelony.Toolkit.TreeList.Wpf`, `Nickelony.Toolkit.TreeList.Avalonia` | `TreeListView`, `TreeListRowElement` | `TreeListResourceKeys` |
 | `Nickelony.Toolkit.DragDrop.Wpf`, `Nickelony.Toolkit.DragDrop.Avalonia` | `DropLine`, `DropHighlight`, `DropHint`, `DragPreview` | `DragDropResourceKeys` |
 | `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `FindBar`, the find matches and the editor surface | `EditorResourceKeys` |
+| `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome` | `LanguageFeaturesResourceKeys` |
+| `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | The colors of rendered Markdown, which no control owns | `MarkdownResourceKeys` |
 
 Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys` class. Its
 properties are the keys, named exactly as the key string and typed `ComponentResourceKey` in WPF and `string` in Avalonia,
@@ -86,6 +88,10 @@ start with `EditorSurface`. WPF applies three keyed styles with `SetResourceRefe
 editor it creates (`EditorResourceKeys.EditorSurfaceStyle`, `EditorSurfaceTextAreaStyle` and `EditorSurfaceTextViewStyle`).
 Avalonia adds the style class `EditorResourceKeys.EditorSurfaceStyleClass`, so an editor that never asks keeps the look of the
 engine.
+
+Rendered Markdown is no control either. An emitter writes a resource reference to a key of `MarkdownResourceKeys` on each
+element it creates while the `MarkdownRenderTheme` sets no color, so the content follows the variant of the hover, the
+transcript or the preview that shows it, with no render. A color the theme sets is an explicit override.
 
 A renderer, a colorizer, a generator or a margin is no element and so cannot refer to a resource. It reads its brushes and
 pens through a `ThemeResourceSource<T>` of `Nickelony.Toolkit.Theming.Wpf` or `Nickelony.Toolkit.Theming.Avalonia`, which

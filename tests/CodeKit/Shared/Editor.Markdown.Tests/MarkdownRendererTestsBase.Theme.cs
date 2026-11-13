@@ -2,6 +2,8 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
 using Nickelony.CodeKit.Editor.Media;
 using EditorControl = AvaloniaEdit.TextEditor;
 using SharedControl = Avalonia.Controls.Control;
@@ -11,6 +13,7 @@ namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 #else
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using Nickelony.CodeKit.Editor.Media;
 using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 using SharedControl = System.Windows.FrameworkElement;
@@ -36,7 +39,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_OutOfRangeBlendRatio_IsClamped()
 	{
-		MarkdownRenderTheme highTheme = MarkdownRenderTheme.Default with { CodeBackgroundBlendRatio = 5.0 };
+		MarkdownRenderTheme highTheme = MarkdownRenderTheme.Default with { SurfaceBackground = ArgbColor.White, CodeBackgroundBlendRatio = 5.0 };
 
 		// The white base color is blended fully toward black.
 		Assert.AreEqual(
@@ -44,7 +47,7 @@ public abstract partial class MarkdownRendererTestsBase
 			GetSolidBackground(FindInlineCodeBorder(MarkdownRenderer.CreateContent("Use `x` here.", highTheme)))
 		);
 
-		MarkdownRenderTheme lowTheme = MarkdownRenderTheme.Default with { CodeBackgroundBlendRatio = -1.0 };
+		MarkdownRenderTheme lowTheme = MarkdownRenderTheme.Default with { SurfaceBackground = ArgbColor.White, CodeBackgroundBlendRatio = -1.0 };
 
 		// Clamped to zero: the base color is used unchanged.
 		Assert.AreEqual(
@@ -54,10 +57,53 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
+	public void CreateContent_DefaultTheme_FollowsASwitchToDarkWithoutARender()
+	{
+		SharedControl content = MarkdownRenderer.CreateContent("[docs](https://example.com) and `code`");
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(content);
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x00, 0x66, 0xCC), GetLinkLooks(content).Single().Foreground);
+		Assert.AreEqual(ArgbColor.FromRgb(0xF0, 0xF0, 0xF0), GetSolidBackground(FindInlineCodeBorder(content)));
+
+#if AVALONIAEDIT
+		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+#else
+		hostWindow.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = MarkdownResourceKeys.DarkThemeUri });
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+#endif
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x4D, 0xA3, 0xFF), GetLinkLooks(content).Single().Foreground);
+		Assert.AreEqual(ArgbColor.FromRgb(0x2D, 0x2D, 0x30), GetSolidBackground(FindInlineCodeBorder(content)));
+	}
+
+	[TestMethod]
+	public void CreateContent_ExplicitColors_NeverFollowASwitchToDark()
+	{
+		MarkdownRenderTheme theme = MarkdownRenderTheme.Default with { LinkForeground = ArgbColor.FromRgb(0x12, 0x34, 0x56) };
+		SharedControl content = MarkdownRenderer.CreateContent("[docs](https://example.com)", theme);
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(content);
+
+#if AVALONIAEDIT
+		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+#else
+		hostWindow.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = MarkdownResourceKeys.DarkThemeUri });
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+#endif
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x12, 0x34, 0x56), GetLinkLooks(content).Single().Foreground);
+	}
+
+	[TestMethod]
 	public void CreateContent_DefaultThemeBorders_ContrastWithTheSurface()
 	{
 		// White surface: the border blends toward black (18% of the way) instead of staying white.
-		Assert.AreEqual(ArgbColor.FromRgb(0xD1, 0xD1, 0xD1), GetBlockquoteBorderColor(MarkdownRenderer.CreateContent("> quoted")));
+		MarkdownRenderTheme lightTheme = MarkdownRenderTheme.Default with { SurfaceBackground = ArgbColor.White };
+
+		Assert.AreEqual(ArgbColor.FromRgb(0xD1, 0xD1, 0xD1), GetBlockquoteBorderColor(MarkdownRenderer.CreateContent("> quoted", lightTheme)));
 
 		// Dark surface: the border blends toward white and stays lighter than the surface.
 		MarkdownRenderTheme darkTheme = MarkdownRenderTheme.Default with

@@ -5,13 +5,11 @@ using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using PopupContent = Avalonia.Controls.Control;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using PopupContent = System.Windows.FrameworkElement;
@@ -36,14 +34,14 @@ internal sealed class SampleSignatureHelp : IDisposable
 	/// <param name="editor">The editor whose caret the popup follows.</param>
 	/// <param name="provider">Answers the requests and names the characters that start them, or <see langword="null"/> to show no help.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
-	/// <param name="theme">The look of the popup.</param>
+	/// <param name="theme">The token theme of the code blocks of the Markdown it renders.</param>
 	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
 	internal SampleSignatureHelp(TextEditor editor, ISignatureHelpProvider? provider, DocumentUri documentUri, SampleTheme theme, ILogger? logger = null)
 	{
 		_editor = editor;
 		_fenceLanguage = SampleMarkdown.FenceLanguageOf(documentUri);
 		_theme = theme;
-		_presenter = new SignatureHelpPresenter(editor.TextArea, BuildContent, new SignatureHelpPresentationOptions { Theme = PopupTheme(theme) });
+		_presenter = new SignatureHelpPresenter(editor.TextArea, BuildContent);
 
 		if (provider is null)
 			return;
@@ -64,21 +62,12 @@ internal sealed class SampleSignatureHelp : IDisposable
 	/// <returns><see langword="true"/> when the provider answered a signature; otherwise, <see langword="false"/>.</returns>
 	internal Task<bool> RequestAsync() => _controller?.RequestAsync(_editor.CaretOffset) ?? Task.FromResult(false);
 
-	internal void ApplyTheme(SampleTheme theme)
-	{
-		_theme = theme;
-		_presenter.Theme = PopupTheme(theme);
-	}
+	internal void ApplyTheme(SampleTheme theme) => _theme = theme;
 
 	public void Dispose()
 	{
 		_controller?.Dispose();
 		_presenter.Dispose();
-	}
-
-	private static FeaturePopupTheme PopupTheme(SampleTheme theme)
-	{
-		return FeaturePopupTheme.Default with { Background = theme.Surface.ToBrush(), BorderBrush = theme.Border.ToBrush() };
 	}
 
 	private PopupContent BuildContent(SignatureHelpInformation information)

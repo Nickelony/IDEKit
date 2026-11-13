@@ -2,11 +2,9 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 #if AVALONIAEDIT
 using AvaloniaEdit.Editing;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using PopupContent = Avalonia.Controls.Control;
 #else
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using PopupContent = System.Windows.UIElement;
 #endif
 
@@ -39,8 +37,6 @@ public sealed class SignatureHelpPresenter : IDisposable
 	private readonly TextArea _textArea;
 	private readonly Func<SignatureHelpInformation, PopupContent?> _buildContent;
 
-	private FeaturePopupTheme _theme;
-
 	// The controller that the factory wired to the presenter, which the latest wiring replaces, so a recreated controller does not leave the
 	// disposed one reachable from the presenter.
 	private SignatureHelpController? _controller;
@@ -52,12 +48,10 @@ public sealed class SignatureHelpPresenter : IDisposable
 	/// Builds the content for an answer, such as the active signature rendered as Markdown; it returns <see langword="null"/>
 	/// to show nothing, which hides the popup.
 	/// </param>
-	/// <param name="presentation">The popup theme, or <see langword="null"/> for <see cref="SignatureHelpPresentationOptions.Default"/>.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> or <paramref name="buildContent"/> is <see langword="null"/>.</exception>
 	public SignatureHelpPresenter(
 		TextArea textArea,
-		Func<SignatureHelpInformation, PopupContent?> buildContent,
-		SignatureHelpPresentationOptions? presentation = null
+		Func<SignatureHelpInformation, PopupContent?> buildContent
 	)
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
@@ -68,9 +62,6 @@ public sealed class SignatureHelpPresenter : IDisposable
 
 		Popup = new FeaturePopupPresenter(textArea, closesOnTextChange: false);
 		Popup.Dismissed += HandlePopupDismissed;
-		_theme = (presentation ?? SignatureHelpPresentationOptions.Default).Theme;
-
-		ApplyTheme();
 
 		textArea.Caret.PositionChanged += HandleCaretPositionChanged;
 	}
@@ -84,20 +75,6 @@ public sealed class SignatureHelpPresenter : IDisposable
 	/// A controller that the factory wired to the presenter is dismissed on each of these closes before the event is raised.
 	/// </remarks>
 	public event EventHandler? Dismissed;
-
-	/// <summary>
-	/// The frame of the popup; it starts as <see cref="SignatureHelpPresentationOptions.Theme"/>, and an assignment restyles an open popup at once.
-	/// </summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public FeaturePopupTheme Theme
-	{
-		get => _theme;
-		set
-		{
-			_theme = value ?? throw new ArgumentNullException(nameof(value));
-			ApplyTheme();
-		}
-	}
 
 	public bool IsOpen => Popup.IsOpen;
 
@@ -177,17 +154,5 @@ public sealed class SignatureHelpPresenter : IDisposable
 	{
 		_controller?.Dismiss();
 		Dismissed?.Invoke(this, EventArgs.Empty);
-	}
-
-	private void ApplyTheme()
-	{
-		Popup.ApplyTheme(
-			background: _theme.Background,
-			borderBrush: _theme.BorderBrush,
-			borderThickness: _theme.BorderThickness,
-			cornerRadius: _theme.CornerRadius,
-			padding: _theme.Padding,
-			maxWidth: _theme.MaxWidth
-		);
 	}
 }

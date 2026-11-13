@@ -1,0 +1,14 @@
+<!-- Every key of the package with its Dark value. A section heads each owner. -->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.CodeKit.Markdown.Wpf"
+>
+	<!-- MarkdownRenderer -->
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererForeground}" Color="#D4D4D4" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererSurfaceBackground}" Color="#252526" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererLinkForeground}" Color="#4DA3FF" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererBorderBrush}" Color="#454545" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererCodeBackground}" Color="#2D2D30" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererMutedForeground}" Color="#9D9D9D" />
+</ResourceDictionary>

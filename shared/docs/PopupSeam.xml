@@ -4,7 +4,7 @@
 		<member name="CreatePopup">
 			<summary>Creates the popup that shows <paramref name="frame" /> below an anchor rectangle of <paramref name="textArea" />.</summary>
 			<param name="textArea">The text area the popup is placed against.</param>
-			<param name="frame">The border that holds the content and draws the chrome.</param>
+			<param name="frame">The control that holds the content and draws the chrome.</param>
 			<returns>The popup, closed; <see cref="ReleasePopup" /> undoes what the creation attached to the text area.</returns>
 		</member>
 

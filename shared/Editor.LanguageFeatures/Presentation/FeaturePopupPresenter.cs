@@ -1,4 +1,3 @@
-using Nickelony.CodeKit.Text.Validation;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
@@ -56,7 +55,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 	private readonly TextArea _textArea;
 	private readonly bool _closesOnTextChange;
 	private readonly Func<bool>? _readsPointerOver;
-	private readonly Border _frame = new();
+	private readonly FeaturePopupChrome _chrome = new();
 
 	private IDisposable? _closing;
 	private TextDocument? _document;
@@ -78,17 +77,17 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		_closesOnTextChange = closesOnTextChange;
 		_readsPointerOver = readsPointerOver;
 
-		Popup = PopupSeam.CreatePopup(textArea, _frame);
+		Popup = PopupSeam.CreatePopup(textArea, _chrome);
 
 		// A popup the toolkit closes by itself counts as a close on its own.
 		Popup.Closed += (_, _) => Close(raiseDismissed: true);
 
 #if AVALONIAEDIT
-		_frame.PointerEntered += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
-		_frame.PointerExited += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+		_chrome.PointerEntered += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+		_chrome.PointerExited += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
 #else
-		_frame.MouseEnter += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
-		_frame.MouseLeave += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+		_chrome.MouseEnter += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+		_chrome.MouseLeave += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
 #endif // AVALONIAEDIT
 	}
 
@@ -103,39 +102,16 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 	/// <summary>Whether the pointer is over the frame of the popup.</summary>
 #if AVALONIAEDIT
-	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? _frame.IsPointerOver;
+	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? _chrome.IsPointerOver;
 #else
-	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? _frame.IsMouseOver;
+	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? _chrome.IsMouseOver;
 #endif // AVALONIAEDIT
 
 	/// <summary>The toolkit popup, which a test reads for its placement and its logical parent.</summary>
 	internal Popup Popup { get; }
 
-	/// <summary>Returns the padding when every side is finite and non-negative; otherwise, throws.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">A side of <paramref name="padding"/> is negative or not finite.</exception>
-	internal static Thickness ValidatePadding(Thickness padding, string parameterName)
-	{
-		bool isValid =
-			NumericValidation.IsFiniteNonNegative(padding.Left)
-			&& NumericValidation.IsFiniteNonNegative(padding.Top)
-			&& NumericValidation.IsFiniteNonNegative(padding.Right)
-			&& NumericValidation.IsFiniteNonNegative(padding.Bottom);
-
-		return isValid
-			? padding
-			: throw new ArgumentOutOfRangeException(parameterName, padding, "Every side of the padding must be finite and non-negative.");
-	}
-
-	/// <summary>Applies the chrome of a theme to the frame, including the frame of an open popup.</summary>
-	internal void ApplyTheme(Brush background, Brush borderBrush, double borderThickness, double cornerRadius, Thickness padding, double maxWidth)
-	{
-		_frame.Background = background;
-		_frame.BorderBrush = borderBrush;
-		_frame.BorderThickness = new Thickness(borderThickness);
-		_frame.CornerRadius = new CornerRadius(cornerRadius);
-		_frame.Padding = padding;
-		_frame.MaxWidth = maxWidth;
-	}
+	/// <summary>The frame of the popup, which a test reads for its theme and its content.</summary>
+	internal FeaturePopupChrome Chrome => _chrome;
 
 	/// <summary>Reports whether a show would open or update the popup, so a caller builds content only for a show that can succeed.</summary>
 	/// <returns>
@@ -169,7 +145,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 		TextDocument document = _textArea.Document!;
 
-		_frame.Child = content;
+		_chrome.Content = content;
 		_anchor = anchorOffset is { } offset ? document.CreateAnchor(Math.Clamp(offset, 0, document.TextLength)) : null;
 
 		PopupSeam.SetAnchor(Popup, _anchor is { } anchor ? AnchorBelow(document, anchor.Offset) : AnchorBelow(pointerAnchor ?? default));
@@ -183,7 +159,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 		if (!Popup.IsOpen)
 		{
-			_frame.Child = null;
+			_chrome.Content = null;
 			_anchor = null;
 
 			return false;
@@ -240,7 +216,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		_anchor = null;
 
 		Popup.IsOpen = false;
-		_frame.Child = null;
+		_chrome.Content = null;
 
 		if (raiseDismissed)
 			Dismissed?.Invoke(this, EventArgs.Empty);

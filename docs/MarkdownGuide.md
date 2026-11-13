@@ -179,12 +179,17 @@ values are validated on assignment, font sizes must not exceed the largest value
 ratios are clamped on assignment, and `double.PositiveInfinity` expresses an unbounded size.
 
 `FlowDirection` is a `MarkdownFlowDirection`, which each binding converts to its toolkit's own enum.
-`Foreground`, `SurfaceBackground`, and `LinkForeground` are neutral `Nickelony.CodeKit.Editor.Media.ArgbColor`
-values, and the font families are family-name strings: a null or blank body family selects each binding's own
-default font.
+`Foreground`, `SurfaceBackground`, and `LinkForeground` are optional neutral
+`Nickelony.CodeKit.Editor.Media.ArgbColor` values, and the font families are family-name strings: a null or blank
+body family selects each binding's own default font.
 
-`MarkdownRenderTheme.Default` is a platform baseline, not an integration with a host's color palette or editor
-theme; a themed host builds a theme from its own palette.
+`MarkdownRenderTheme.Default` sets no color. The emitters then refer to the keys of `MarkdownResourceKeys`
+(`MarkdownRendererForeground`, `...LinkForeground`, `...SurfaceBackground`, `...BorderBrush`, `...CodeBackground` and
+`...MutedForeground`), so the rendered content follows the theme variant of whatever shows it, such as a hover or a
+transcript, and needs no render when the variant switches. A color a host sets is an explicit override that never
+follows the variant, and the border and the code background derive from an explicit surface through the blend ratios.
+A host that sets only the foreground keeps the keys of the colors that derive from the surface. The
+[theming guide](ThemingGuide.md) says how a host includes the theme.
 
 A theme is a neutral value that can be constructed on any thread, and the engine brushes and font families
 it resolves to are created lazily on first use, so they are first materialized on the thread that renders

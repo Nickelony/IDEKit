@@ -2,6 +2,8 @@ using System.Runtime.CompilerServices;
 using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Markdown;
 #if AVALONIAEDIT
+using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using MarkdownBrush = Avalonia.Media.ISolidColorBrush;
@@ -10,7 +12,7 @@ using Nickelony.CodeKit.Editor.Wpf.Media;
 using System.Windows;
 using System.Windows.Media;
 using MarkdownBrush = System.Windows.Media.SolidColorBrush;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -29,6 +31,11 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// them into the toolkit's own brush and font types once per theme, so the emitters do not rebuild the same brushes and families for every element.
 /// The derived brushes (code background and border) depend only on the theme's surface color and blend ratios. They are computed once per theme
 /// with the neutral blend helpers, instead of being blended again for each quote, table cell, thematic break, and inline-code container.
+/// </para>
+/// <para>
+/// A color the theme leaves unset is not a brush: <see cref="Apply"/> refers to the key of its kind in <see cref="MarkdownResourceKeys"/>,
+/// so the element follows the theme variant of whatever shows it and needs no render. The brush properties of an unset kind hold the default color
+/// of the kind, which the code that sets no resource reference keeps using.
 /// </para>
 /// <para>
 /// <see cref="Resolve"/> looks the instance of a theme up in a weak table, so a render resolves its theme once, at its entry point,
@@ -55,8 +62,8 @@ internal sealed class MarkdownThemeResources
 
 	private MarkdownThemeResources(MarkdownRenderTheme theme)
 	{
-		ArgbColor surface = theme.SurfaceBackground;
-		ArgbColor foreground = theme.Foreground;
+		ArgbColor surface = theme.SurfaceBackground ?? ArgbColor.White;
+		ArgbColor foreground = theme.Foreground ?? ArgbColor.Black;
 
 		// Blend toward the contrasting pole so derived colors stay visible on light and dark surfaces
 		// alike; blending toward black alone would make the code background invisible on black.
@@ -65,7 +72,7 @@ internal sealed class MarkdownThemeResources
 		Theme = theme;
 		SurfaceBackground = surface.ToBrush();
 		Foreground = foreground.ToBrush();
-		LinkForeground = theme.LinkForeground.ToBrush();
+		LinkForeground = (theme.LinkForeground ?? new ArgbColor(A: 0xFF, R: 0x00, G: 0x66, B: 0xCC)).ToBrush();
 		Border = ArgbColor.Blend(surface, target, theme.BorderBlendRatio).ToBrush();
 		CodeBackground = ArgbColor.Blend(surface, target, theme.CodeBackgroundBlendRatio).ToBrush();
 
@@ -124,4 +131,77 @@ internal sealed class MarkdownThemeResources
 
 		return resources;
 	}
+
+	/// <summary>
+	/// Whether the color of a kind follows a key of the Markdown theme, because the theme sets none of the colors the kind depends on.
+	/// </summary>
+	/// <param name="kind">The kind of the color.</param>
+	/// <returns>
+	/// <see langword="true"/> when <see cref="Apply"/> writes a resource reference for the kind; <see langword="false"/> when it writes the brush
+	/// the theme resolves to.
+	/// </returns>
+	internal bool IsThemed(MarkdownColorKind kind)
+	{
+		return kind switch
+		{
+			MarkdownColorKind.Foreground => Theme.Foreground is null,
+			MarkdownColorKind.SurfaceBackground => Theme.SurfaceBackground is null,
+			MarkdownColorKind.LinkForeground => Theme.LinkForeground is null,
+			MarkdownColorKind.Border or MarkdownColorKind.CodeBackground => Theme.SurfaceBackground is null,
+			MarkdownColorKind.MutedForeground => Theme.Foreground is null || Theme.SurfaceBackground is null,
+			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The kind is not a color of the Markdown theme."),
+		};
+	}
+
+	/// <summary>Returns the brush the theme resolves to for a kind, which an unset color derives from the default color of the kind.</summary>
+	/// <param name="kind">The kind of the color.</param>
+	internal MarkdownBrush BrushOf(MarkdownColorKind kind)
+	{
+		return kind switch
+		{
+			MarkdownColorKind.Foreground => Foreground,
+			MarkdownColorKind.SurfaceBackground => SurfaceBackground,
+			MarkdownColorKind.LinkForeground => LinkForeground,
+			MarkdownColorKind.Border => Border,
+			MarkdownColorKind.CodeBackground => CodeBackground,
+			MarkdownColorKind.MutedForeground => MutedForeground,
+			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The kind is not a color of the Markdown theme."),
+		};
+	}
+
+	/// <summary>
+	/// Sets a brush property of an element to the color of a kind: a resource reference while the kind is themed, and a brush otherwise.
+	/// </summary>
+	/// <typeparam name="TElement">The type of the element.</typeparam>
+	/// <param name="element">The element or run to style, which a render adds to a tree.</param>
+	/// <param name="property">The brush property to set.</param>
+	/// <param name="kind">The kind of the color.</param>
+	/// <returns><paramref name="element"/>, so a call wraps the expression that creates it.</returns>
+#if AVALONIAEDIT
+	internal TElement Apply<TElement>(TElement element, AvaloniaProperty property, MarkdownColorKind kind)
+		where TElement : StyledElement
+	{
+		if (IsThemed(kind))
+			element.Bind(property, element.GetResourceObservable(MarkdownResourceKeys.KeyOf(kind)));
+		else
+			element.SetValue(property, BrushOf(kind));
+
+		return element;
+	}
+#else
+	internal TElement Apply<TElement>(TElement element, DependencyProperty property, MarkdownColorKind kind)
+		where TElement : DependencyObject
+	{
+		if (!IsThemed(kind))
+			element.SetValue(property, BrushOf(kind));
+		else if (element is FrameworkElement frameworkElement)
+			frameworkElement.SetResourceReference(property, MarkdownResourceKeys.KeyOf(kind));
+		else if (element is FrameworkContentElement contentElement)
+			contentElement.SetResourceReference(property, MarkdownResourceKeys.KeyOf(kind));
+		else
+			element.SetValue(property, BrushOf(kind));
+
+		return element;
+	}
+#endif // AVALONIAEDIT
 }

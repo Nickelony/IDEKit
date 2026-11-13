@@ -237,8 +237,10 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_LinkAffordances_StayFixedForOpenableAndDeadLinks()
 	{
+		MarkdownRenderTheme theme = MarkdownRenderTheme.Default with { LinkForeground = ArgbColor.FromRgb(0x00, 0x66, 0xCC) };
+
 		IReadOnlyList<RenderedLinkLook> looks = GetLinkLooks(
-			MarkdownRenderer.CreateContent("[docs](https://example.com) and [x](javascript:alert(1))")
+			MarkdownRenderer.CreateContent("[docs](https://example.com) and [x](javascript:alert(1))", theme)
 		);
 
 		Assert.HasCount(2, looks);

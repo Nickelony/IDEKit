@@ -36,17 +36,21 @@ internal sealed class MarkdownLinkElement : TextBlock
 	{
 		bool canOpen = plan.OpenableUri is not null;
 
-		return new MarkdownLinkElement
-		{
-			OpenableUri = plan.OpenableUri,
-			OpenLink = canOpen ? open : null,
-			Foreground = resources.LinkForeground,
-			TextDecorations = plan.IsUnderlined ? AvaloniaTextDecorations.Underline : null,
-			Cursor = canOpen && plan.UsesHandCursor ? s_handCursor : Cursor.Default,
-			Focusable = plan.IsFocusable,
-			TextWrapping = TextWrapping.Wrap,
-			VerticalAlignment = VerticalAlignment.Center,
-		};
+		return resources.Apply(
+			new MarkdownLinkElement
+			{
+				OpenableUri = plan.OpenableUri,
+				OpenLink = canOpen ? open : null,
+				TextDecorations = plan.IsUnderlined ? AvaloniaTextDecorations.Underline : null,
+				Cursor = canOpen && plan.UsesHandCursor ? s_handCursor : Cursor.Default,
+				Focusable = plan.IsFocusable,
+				TextWrapping = TextWrapping.Wrap,
+				VerticalAlignment = VerticalAlignment.Center,
+			},
+
+			TextBlock.ForegroundProperty,
+			MarkdownColorKind.LinkForeground
+		);
 	}
 
 	/// <inheritdoc/>

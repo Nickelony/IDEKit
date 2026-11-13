@@ -55,6 +55,13 @@ using CompletionController completion = CompletionControllerFactory.Create(
 bool opened = await completion.RequestAsync();
 ```
 
+An Avalonia control gets its look from a theme that the host includes once:
+
+```csharp
+Uri theme = LanguageFeaturesResourceKeys.ThemeUri;
+Application.Current.Styles.Add(new StyleInclude(theme) { Source = theme });
+```
+
 ## Remarks
 
 - The package needs the Avalonia and `Avalonia.AvaloniaEdit` majors that the

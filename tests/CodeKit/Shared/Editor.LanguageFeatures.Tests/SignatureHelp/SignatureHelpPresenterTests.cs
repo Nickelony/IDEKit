@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using AvaloniaEdit;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 
@@ -14,7 +13,6 @@ using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
@@ -139,41 +137,6 @@ public sealed class SignatureHelpPresenterTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithPresentation_StartsTheThemeAndFramesThePopupWithIt()
-	{
-		FeaturePopupTheme theme = FeaturePopupTheme.Default with { MaxWidth = 432.0 };
-
-		using var host = new PresenterHost(presentation: new SignatureHelpPresentationOptions { Theme = theme });
-
-		host.Presenter.Show(s_answer, 6);
-
-		Assert.AreEqual(theme, host.Presenter.Theme);
-		Assert.AreEqual(432.0, ((Border)host.Presenter.Popup.Popup.Child!).MaxWidth);
-	}
-
-	[TestMethod]
-	public void Constructor_WithoutPresentation_StartsTheDefaultTheme()
-	{
-		using var host = new PresenterHost();
-		Assert.AreEqual(SignatureHelpPresentationOptions.Default.Theme, host.Presenter.Theme);
-	}
-
-	[TestMethod]
-	public void PresentationOptions_NullTheme_ThrowsAtAssignment() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => SignatureHelpPresentationOptions.Default with { Theme = null! });
-
-	[TestMethod]
-	public void Theme_Assigned_RestylesAnOpenPopup()
-	{
-		using var host = new PresenterHost();
-
-		host.Presenter.Show(s_answer, 6);
-		host.Presenter.Theme = FeaturePopupTheme.Default with { MaxWidth = 321.0 };
-
-		Assert.AreEqual(321.0, ((Border)host.Presenter.Popup.Popup.Child!).MaxWidth);
-	}
-
-	[TestMethod]
 	public void ViewScrolling_MovesTheOpenPopupWithItsText()
 	{
 		string text = string.Join("\n", Enumerable.Range(0, 80).Select(static line => $"call{line}(line)"));
@@ -217,20 +180,12 @@ public sealed class SignatureHelpPresenterTests
 #endif
 	}
 
-	[TestMethod]
-	public void Theme_InvalidValues_ThrowAtAssignment()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FeaturePopupTheme { BorderBrush = null! });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FeaturePopupTheme { CornerRadius = double.NaN });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FeaturePopupTheme { Padding = new Thickness(-1) });
-	}
-
 	/// <summary>A signature-help presenter over the editor of a popup host, which counts the presenter's dismissals.</summary>
 	private sealed class PresenterHost : IDisposable
 	{
 		private readonly PopupTestHost _host;
 
-		public PresenterHost(bool activate = true, string text = Text, SignatureHelpPresentationOptions? presentation = null)
+		public PresenterHost(bool activate = true, string text = Text)
 		{
 			_host = new PopupTestHost(text, activate);
 
@@ -241,9 +196,7 @@ public sealed class SignatureHelpPresenterTests
 				{
 					BuildCount++;
 					return ShowsContent ? new TextBlock { Text = "content" } : null;
-				},
-
-				presentation
+				}
 			);
 
 			Presenter.Dismissed += (_, _) => DismissedCount++;

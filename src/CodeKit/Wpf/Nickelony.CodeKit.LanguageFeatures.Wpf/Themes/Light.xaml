@@ -1,0 +1,11 @@
+<!-- Every key of the package with its Light value, except the ones that are the same in every variant. A section heads each control. -->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.CodeKit.LanguageFeatures.Wpf"
+>
+	<!-- FeaturePopupChrome -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeBackground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeBorderBrush}" Color="#A0A0A0" />
+</ResourceDictionary>

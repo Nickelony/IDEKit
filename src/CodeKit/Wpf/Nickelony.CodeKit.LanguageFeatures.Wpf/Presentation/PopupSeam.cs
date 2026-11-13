@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media.Effects;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
@@ -11,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 /// <summary>Gives the shared feature popup its WPF calls: the popup chrome, its placement and the events that close it.</summary>
 /// <remarks>
 /// <para>
-/// A WPF popup is a topmost window of its own, so it draws a drop shadow inside a transparent margin, stays open until it is told to close,
+/// A WPF popup is a topmost window of its own, so its frame draws a drop shadow inside a transparent margin, stays open until it is told to close,
 /// and learns of the editor window's deactivation only through the window's event.
 /// </para>
 /// <para>
@@ -22,17 +21,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 internal static class PopupSeam
 {
 	/// <include file="../../../../../shared/docs/PopupSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
-	internal static Popup CreatePopup(TextArea textArea, Border frame)
+	internal static Popup CreatePopup(TextArea textArea, FeaturePopupChrome frame)
 	{
-		// The margin leaves room inside the transparent popup for the shadow the frame casts down and to the right.
+		// The margin leaves room inside the transparent popup for the shadow that the template of the frame casts down and to the right.
 		frame.Margin = new Thickness(left: 0, top: 2, right: 8, bottom: 8);
-
-		frame.Effect = new DropShadowEffect
-		{
-			BlurRadius = 8,
-			ShadowDepth = 2,
-			Opacity = 0.3,
-		};
 
 		return new Popup
 		{

@@ -87,6 +87,43 @@ public sealed class MarkdownThemeResourcesTests
 		Assert.AreNotSame(MarkdownThemeResources.Resolve(theme), MarkdownThemeResources.Resolve(copy));
 	}
 
+	[TestMethod]
+	public void IsThemed_ForADefaultTheme_IsTrueForEveryKind()
+	{
+		var resources = MarkdownThemeResources.Resolve(MarkdownRenderTheme.Default with { BodyFontSize = 15.0 });
+
+		foreach (MarkdownColorKind kind in Enum.GetValues<MarkdownColorKind>())
+			Assert.IsTrue(resources.IsThemed(kind), $"{kind} must follow a key while the theme sets no color.");
+	}
+
+	[TestMethod]
+	public void IsThemed_ForAThemeWithEveryColor_IsFalseForEveryKind()
+	{
+		var resources = MarkdownThemeResources.Resolve(
+			MarkdownRenderTheme.Default with
+			{
+				Foreground = ArgbColor.White,
+				SurfaceBackground = ArgbColor.Black,
+				LinkForeground = ArgbColor.FromRgb(0x4D, 0xA3, 0xFF),
+			}
+		);
+
+		foreach (MarkdownColorKind kind in Enum.GetValues<MarkdownColorKind>())
+			Assert.IsFalse(resources.IsThemed(kind), $"{kind} must keep the explicit colors of the theme.");
+	}
+
+	[TestMethod]
+	public void IsThemed_WhenOnlyTheForegroundIsSet_KeepsTheKeysOfWhatDerivesFromTheSurface()
+	{
+		var resources = MarkdownThemeResources.Resolve(MarkdownRenderTheme.Default with { Foreground = ArgbColor.White });
+
+		Assert.IsFalse(resources.IsThemed(MarkdownColorKind.Foreground));
+		Assert.IsTrue(resources.IsThemed(MarkdownColorKind.CodeBackground));
+		Assert.IsTrue(resources.IsThemed(MarkdownColorKind.Border));
+		Assert.IsTrue(resources.IsThemed(MarkdownColorKind.MutedForeground));
+		Assert.IsTrue(resources.IsThemed(MarkdownColorKind.LinkForeground));
+	}
+
 	private static void AssertDerived(MarkdownBrush brush, Color input, string name)
 	{
 		Color color = GetColor(brush);

@@ -64,7 +64,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_InlineCodeWithContentInteraction_KeepsTheLookOfTheChipText()
 	{
-		MarkdownRenderTheme theme = MarkdownRenderTheme.Default;
+		MarkdownRenderTheme theme = MarkdownRenderTheme.Default with { Foreground = ArgbColor.Black, SurfaceBackground = ArgbColor.White };
 		Border chip = FindInlineCodeBorder(MarkdownRenderer.CreateContent("Use `TextEditor` here.", theme));
 		SharedControl content = MarkdownRenderer.CreateContent("Use `TextEditor` here.", theme, s_interactiveOptions);
 
