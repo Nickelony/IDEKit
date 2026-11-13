@@ -180,7 +180,7 @@ Toolkit:
   `SemanticTokensRefreshRequested` and `DiagnosticRefreshRequested` fold into `ServerRefreshRequested` as two
   more `ServerRefreshKind` members and are deleted, as the entry says. It deletes public events, so it lands
   before 1.0.
-- [ ] **1.18 new** Open enum sets (Opus enum review of 2026-11-13): `DocumentSymbolKind` becomes a sealed
+- [x] **1.18 new** Open enum sets (Opus enum review of 2026-11-13): `DocumentSymbolKind` becomes a sealed
   class in the shape of `CompletionItemKind` (an identifier, the well-known kinds as static members, `Generic`
   and `Section`, `CreateCustom` and `FromIdentifier` keeping an unknown identifier as custom, and a JSON
   converter that writes the identifier, which `CompletionItemKind` and `FoldingRangeKind` gain too), so an
@@ -191,7 +191,8 @@ Toolkit:
   additive; `MessageType.Debug` and `WindowMessageKind.Debug` from LSP 3.18; and an enum pin test in each
   package that has public enums and none. Done when a document symbol, a workspace symbol and a hierarchy item
   with an unknown kind show as `Generic` in tests, a host's custom kind round-trips through the agent-bridge
-  JSON, and tomb-gate4's symbol providers compile unchanged.
+  JSON, and tomb-gate4's symbol providers compile unchanged. Status: `d6dc030d6`, `835b4357d`, `df58c9ebe`,
+  `71f218d9e`.
 
 ### Phase 2 - Robustness and defects
 
@@ -348,21 +349,24 @@ binding surface and a sample.
   source. Status: `00d8348ec` and `9e7b909be` (an engine-free `SnippetSession` that keeps every stop on its
   text, and one shared session per binding over `CodeEditor`; both samples driven live with the nested `class`
   snippet; a choice placeholder inserts its first choice, and its list is EDITOR-207).
-- [ ] **3.26 new** Diagnostic detail (feature scout of 2026-11-13, decision D17): the CodeKit `Diagnostic`
+- [x] **3.26 new** Diagnostic detail (feature scout of 2026-11-13, decision D17): the CodeKit `Diagnostic`
   carries the tags (`Unnecessary`, `Deprecated`), the related information and the code-description link that
   `DiagnosticPayload` already parses; the client advertises `tagSupport`, `relatedInformation` and
   `codeDescriptionSupport`; the bindings fade an unnecessary range and strike a deprecated one through theme
   keys, the hover lists the related locations and links the code, and `ProblemEntry` carries both. It changes
   the public `Diagnostic` shape, so it lands before 1.0. Done when an unused `using` fades and an obsolete
   call is struck through in both samples, confirmed against a real Roslyn server, and a related location in
-  the hover navigates.
-- [ ] **3.27 new** Change annotations (feature scout of 2026-11-13, decision D17): `WorkspaceEdit` of
+  the hover navigates. Status: `78784ea9d` and `9d7ff4e45`; the real-Roslyn test tags an unused using and an
+  obsolete call and links the code.
+- [x] **3.27 new** Change annotations (feature scout of 2026-11-13, decision D17): `WorkspaceEdit` of
   `Nickelony.CodeKit.LanguageFeatures` keeps the change annotations of an LSP edit (label, description,
   `needsConfirmation`) on each edit, and an edit that needs confirmation applies only after a hook of the
   applier in `Nickelony.CodeKit.Documents.Views` accepts it; the client advertises `changeAnnotationSupport`
   only when the host supplies that hook. The preview view is EDITOR-209 after 1.0. Done when a test refuses an
   annotated edit through the hook and nothing changes, an accepted one applies whole, and a host without the
-  hook advertises no support.
+  hook advertises no support. Status: `1ed6b9b94`; the provider cannot see the applier hook, so
+  `LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits` advertises `changeAnnotationSupport`, and the
+  guides tell the host to set it with the hook.
 
 ### Phase 4 - The editing experience
 
@@ -589,13 +593,14 @@ binding surface and a sample.
 - [x] **5.19 new** Binary files (Passenger comparison of 2026-11-12, decision D14): the document store opens a
   file whose first 8,000 bytes hold a NUL as read-only bytes or refuses it with a failure code a host shows,
   instead of decoding it as text (Passenger `src/Passenger.Text/FileText.cs`). Status: `2c8e4f387`.
-- [ ] **5.20 new** Problem matchers and tasks (feature scout of 2026-11-13, decision D17): a matcher that
+- [x] **5.20 new** Problem matchers and tasks (feature scout of 2026-11-13, decision D17): a matcher that
   turns the output of a tool into problems (a pattern for severity, file, line, column, code and message,
   multi-line patterns, and the start and end markers of a background task), and task definitions with
   variables such as `${file}` and `${workspaceFolder}` run through `Subprocess`, with the problems reaching
   `ProblemTracker` through a bridge that keeps the Toolkit part free of CodeKit. Done when the sample runs a
   compiler-like tool whose output becomes grouped problems that navigate, and a background task's problems are
-  replaced on each run.
+  replaced on each run. Status: `d97462621`, `8ce966a08`, `03c488b53` and `9e91997d3`; the live drive used UI
+  Automation on its own sample window, not the agent bridge.
 
 ### Phase 6 - The application toolkit
 
@@ -871,12 +876,13 @@ binding surface and a sample.
   `CommandsChangedEventArgs`; `MutableCommandCatalog.Register` returns a handle, and its validation is shared
   with `CommandCatalog`; the commands guide states the id rules; no sample builds commands at run time, so
   tests are its consumer).
-- [ ] **6.30 new** Inline widget host, design only (feature scout of 2026-11-13, decision D17): a design note
+- [x] **6.30 new** Inline widget host, design only (feature scout of 2026-11-13, decision D17): a design note
   for a host of any control between the lines of an editor (the view zones of Visual Studio Code), the seam
   that peek, inline chat and inline rename build on, written before 6.18 because the seam reshapes
   `ReviewBlockGenerator` and `CodeLensGenerator`; a spike per engine measures the height reservation and the
   scroll. The build is EDITOR-208 after 1.0. Done when the note is reviewed and the brief of 6.18 names the
-  constraints it sets.
+  constraints it sets. Status: note `d262d90f2`, review fixes `d345859a4`, `CodeLensGenerator` internal with
+  `CodeLensDisplayOptions` in `a37442f1d`; 6.18 and 6.19 cite section 6 (`303e16aa4`).
 - [ ] **6.31 new** Key binding editor control (feature scout of 2026-11-13, decision D17): a lookless control
   per engine over `Nickelony.Toolkit.Settings.KeyBindings` with the command list and its search, a shortcut
   recorder, conflicts reported through validation, and reset; the key binding windows of the samples move onto
