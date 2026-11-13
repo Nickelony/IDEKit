@@ -1,0 +1,219 @@
+#nullable enable
+Nickelony.Toolkit.Tasks.BackgroundPatternPair
+Nickelony.Toolkit.Tasks.BackgroundPatternPair.<Clone>$() -> Nickelony.Toolkit.Tasks.BackgroundPatternPair!
+Nickelony.Toolkit.Tasks.BackgroundPatternPair.ActiveOnStart.get -> bool
+Nickelony.Toolkit.Tasks.BackgroundPatternPair.ActiveOnStart.init -> void
+Nickelony.Toolkit.Tasks.BackgroundPatternPair.BackgroundPatternPair() -> void
+Nickelony.Toolkit.Tasks.BackgroundPatternPair.Begin.get -> System.Text.RegularExpressions.Regex!
+Nickelony.Toolkit.Tasks.BackgroundPatternPair.Begin.init -> void
+Nickelony.Toolkit.Tasks.BackgroundPatternPair.End.get -> System.Text.RegularExpressions.Regex!
+Nickelony.Toolkit.Tasks.BackgroundPatternPair.End.init -> void
+Nickelony.Toolkit.Tasks.BackgroundPatternPair.Equals(Nickelony.Toolkit.Tasks.BackgroundPatternPair? other) -> bool
+Nickelony.Toolkit.Tasks.ProblemFileLocationMode
+Nickelony.Toolkit.Tasks.ProblemFileLocationMode.Absolute = 1 -> Nickelony.Toolkit.Tasks.ProblemFileLocationMode
+Nickelony.Toolkit.Tasks.ProblemFileLocationMode.Either = 3 -> Nickelony.Toolkit.Tasks.ProblemFileLocationMode
+Nickelony.Toolkit.Tasks.ProblemFileLocationMode.Relative = 2 -> Nickelony.Toolkit.Tasks.ProblemFileLocationMode
+Nickelony.Toolkit.Tasks.ProblemMatch
+Nickelony.Toolkit.Tasks.ProblemMatch.<Clone>$() -> Nickelony.Toolkit.Tasks.ProblemMatch!
+Nickelony.Toolkit.Tasks.ProblemMatch.Code.get -> string?
+Nickelony.Toolkit.Tasks.ProblemMatch.Code.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatch.ColumnNumber.get -> int?
+Nickelony.Toolkit.Tasks.ProblemMatch.ColumnNumber.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatch.Deconstruct(out Nickelony.Toolkit.Tasks.ProblemSeverity Severity, out string! Message) -> void
+Nickelony.Toolkit.Tasks.ProblemMatch.EndColumnNumber.get -> int?
+Nickelony.Toolkit.Tasks.ProblemMatch.EndColumnNumber.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatch.EndLineNumber.get -> int?
+Nickelony.Toolkit.Tasks.ProblemMatch.EndLineNumber.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatch.Equals(Nickelony.Toolkit.Tasks.ProblemMatch? other) -> bool
+Nickelony.Toolkit.Tasks.ProblemMatch.FilePath.get -> string?
+Nickelony.Toolkit.Tasks.ProblemMatch.FilePath.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatch.LineNumber.get -> int?
+Nickelony.Toolkit.Tasks.ProblemMatch.LineNumber.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatch.Message.get -> string!
+Nickelony.Toolkit.Tasks.ProblemMatch.Message.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatch.ProblemMatch(Nickelony.Toolkit.Tasks.ProblemSeverity Severity, string! Message) -> void
+Nickelony.Toolkit.Tasks.ProblemMatch.Severity.get -> Nickelony.Toolkit.Tasks.ProblemSeverity
+Nickelony.Toolkit.Tasks.ProblemMatch.Severity.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatchSession
+Nickelony.Toolkit.Tasks.ProblemMatchSession.HandleLine(string! line) -> Nickelony.Toolkit.Tasks.ProblemMatch?
+Nickelony.Toolkit.Tasks.ProblemMatcher
+Nickelony.Toolkit.Tasks.ProblemMatcher.<Clone>$() -> Nickelony.Toolkit.Tasks.ProblemMatcher!
+Nickelony.Toolkit.Tasks.ProblemMatcher.Background.get -> Nickelony.Toolkit.Tasks.BackgroundPatternPair?
+Nickelony.Toolkit.Tasks.ProblemMatcher.Background.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatcher.CreateSession(string? defaultRootPath = null) -> Nickelony.Toolkit.Tasks.ProblemMatchSession!
+Nickelony.Toolkit.Tasks.ProblemMatcher.DefaultSeverity.get -> Nickelony.Toolkit.Tasks.ProblemSeverity
+Nickelony.Toolkit.Tasks.ProblemMatcher.DefaultSeverity.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatcher.Equals(Nickelony.Toolkit.Tasks.ProblemMatcher? other) -> bool
+Nickelony.Toolkit.Tasks.ProblemMatcher.FileLocation.get -> Nickelony.Toolkit.Tasks.ProblemFileLocationMode
+Nickelony.Toolkit.Tasks.ProblemMatcher.FileLocation.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatcher.FileRootPath.get -> string?
+Nickelony.Toolkit.Tasks.ProblemMatcher.FileRootPath.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatcher.FindProblems(System.Collections.Generic.IEnumerable<string!>! lines, string? defaultRootPath = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Tasks.ProblemMatch!>!
+Nickelony.Toolkit.Tasks.ProblemMatcher.Patterns.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Tasks.ProblemPattern!>!
+Nickelony.Toolkit.Tasks.ProblemMatcher.Patterns.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatcher.ProblemMatcher() -> void
+Nickelony.Toolkit.Tasks.ProblemPattern
+Nickelony.Toolkit.Tasks.ProblemPattern.<Clone>$() -> Nickelony.Toolkit.Tasks.ProblemPattern!
+Nickelony.Toolkit.Tasks.ProblemPattern.CodeGroup.get -> string?
+Nickelony.Toolkit.Tasks.ProblemPattern.CodeGroup.init -> void
+Nickelony.Toolkit.Tasks.ProblemPattern.ColumnGroup.get -> string?
+Nickelony.Toolkit.Tasks.ProblemPattern.ColumnGroup.init -> void
+Nickelony.Toolkit.Tasks.ProblemPattern.EndColumnGroup.get -> string?
+Nickelony.Toolkit.Tasks.ProblemPattern.EndColumnGroup.init -> void
+Nickelony.Toolkit.Tasks.ProblemPattern.EndLineGroup.get -> string?
+Nickelony.Toolkit.Tasks.ProblemPattern.EndLineGroup.init -> void
+Nickelony.Toolkit.Tasks.ProblemPattern.Equals(Nickelony.Toolkit.Tasks.ProblemPattern? other) -> bool
+Nickelony.Toolkit.Tasks.ProblemPattern.FileGroup.get -> string?
+Nickelony.Toolkit.Tasks.ProblemPattern.FileGroup.init -> void
+Nickelony.Toolkit.Tasks.ProblemPattern.IsLoop.get -> bool
+Nickelony.Toolkit.Tasks.ProblemPattern.IsLoop.init -> void
+Nickelony.Toolkit.Tasks.ProblemPattern.LineGroup.get -> string?
+Nickelony.Toolkit.Tasks.ProblemPattern.LineGroup.init -> void
+Nickelony.Toolkit.Tasks.ProblemPattern.MessageGroup.get -> string?
+Nickelony.Toolkit.Tasks.ProblemPattern.MessageGroup.init -> void
+Nickelony.Toolkit.Tasks.ProblemPattern.ProblemPattern() -> void
+Nickelony.Toolkit.Tasks.ProblemPattern.Regex.get -> System.Text.RegularExpressions.Regex!
+Nickelony.Toolkit.Tasks.ProblemPattern.Regex.init -> void
+Nickelony.Toolkit.Tasks.ProblemPattern.SeverityGroup.get -> string?
+Nickelony.Toolkit.Tasks.ProblemPattern.SeverityGroup.init -> void
+Nickelony.Toolkit.Tasks.ProblemSeverity
+Nickelony.Toolkit.Tasks.ProblemSeverity.Error = 1 -> Nickelony.Toolkit.Tasks.ProblemSeverity
+Nickelony.Toolkit.Tasks.ProblemSeverity.Information = 3 -> Nickelony.Toolkit.Tasks.ProblemSeverity
+Nickelony.Toolkit.Tasks.ProblemSeverity.Warning = 2 -> Nickelony.Toolkit.Tasks.ProblemSeverity
+Nickelony.Toolkit.Tasks.TaskContext
+Nickelony.Toolkit.Tasks.TaskContext.<Clone>$() -> Nickelony.Toolkit.Tasks.TaskContext!
+Nickelony.Toolkit.Tasks.TaskContext.EnvironmentVariables.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Nickelony.Toolkit.Tasks.TaskContext.EnvironmentVariables.init -> void
+Nickelony.Toolkit.Tasks.TaskContext.Equals(Nickelony.Toolkit.Tasks.TaskContext? other) -> bool
+Nickelony.Toolkit.Tasks.TaskContext.FilePath.get -> string?
+Nickelony.Toolkit.Tasks.TaskContext.FilePath.init -> void
+Nickelony.Toolkit.Tasks.TaskContext.TaskContext() -> void
+Nickelony.Toolkit.Tasks.TaskContext.Values.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Nickelony.Toolkit.Tasks.TaskContext.Values.init -> void
+Nickelony.Toolkit.Tasks.TaskContext.WorkspaceFolderPath.get -> string?
+Nickelony.Toolkit.Tasks.TaskContext.WorkspaceFolderPath.init -> void
+Nickelony.Toolkit.Tasks.TaskDefinition
+Nickelony.Toolkit.Tasks.TaskDefinition.<Clone>$() -> Nickelony.Toolkit.Tasks.TaskDefinition!
+Nickelony.Toolkit.Tasks.TaskDefinition.ArgumentList.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Tasks.TaskDefinition.ArgumentList.init -> void
+Nickelony.Toolkit.Tasks.TaskDefinition.Command.get -> string!
+Nickelony.Toolkit.Tasks.TaskDefinition.Command.init -> void
+Nickelony.Toolkit.Tasks.TaskDefinition.EnvironmentVariables.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Nickelony.Toolkit.Tasks.TaskDefinition.EnvironmentVariables.init -> void
+Nickelony.Toolkit.Tasks.TaskDefinition.Equals(Nickelony.Toolkit.Tasks.TaskDefinition? other) -> bool
+Nickelony.Toolkit.Tasks.TaskDefinition.IsBackground.get -> bool
+Nickelony.Toolkit.Tasks.TaskDefinition.IsBackground.init -> void
+Nickelony.Toolkit.Tasks.TaskDefinition.Matchers.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Tasks.ProblemMatcher!>!
+Nickelony.Toolkit.Tasks.TaskDefinition.Matchers.init -> void
+Nickelony.Toolkit.Tasks.TaskDefinition.Name.get -> string!
+Nickelony.Toolkit.Tasks.TaskDefinition.Name.init -> void
+Nickelony.Toolkit.Tasks.TaskDefinition.TaskDefinition() -> void
+Nickelony.Toolkit.Tasks.TaskDefinition.WorkingFolderPath.get -> string?
+Nickelony.Toolkit.Tasks.TaskDefinition.WorkingFolderPath.init -> void
+Nickelony.Toolkit.Tasks.TaskProblemSet
+Nickelony.Toolkit.Tasks.TaskProblemSet.<Clone>$() -> Nickelony.Toolkit.Tasks.TaskProblemSet!
+Nickelony.Toolkit.Tasks.TaskProblemSet.Deconstruct(out string! TaskName, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Tasks.ProblemMatch!>! Problems) -> void
+Nickelony.Toolkit.Tasks.TaskProblemSet.Equals(Nickelony.Toolkit.Tasks.TaskProblemSet? other) -> bool
+Nickelony.Toolkit.Tasks.TaskProblemSet.Problems.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Tasks.ProblemMatch!>!
+Nickelony.Toolkit.Tasks.TaskProblemSet.Problems.init -> void
+Nickelony.Toolkit.Tasks.TaskProblemSet.TaskName.get -> string!
+Nickelony.Toolkit.Tasks.TaskProblemSet.TaskName.init -> void
+Nickelony.Toolkit.Tasks.TaskProblemSet.TaskProblemSet(string! TaskName, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Tasks.ProblemMatch!>! Problems) -> void
+Nickelony.Toolkit.Tasks.TaskRunOutcome
+Nickelony.Toolkit.Tasks.TaskRunOutcome.Canceled = 2 -> Nickelony.Toolkit.Tasks.TaskRunOutcome
+Nickelony.Toolkit.Tasks.TaskRunOutcome.Exited = 1 -> Nickelony.Toolkit.Tasks.TaskRunOutcome
+Nickelony.Toolkit.Tasks.TaskRunOutcome.StartFailed = 3 -> Nickelony.Toolkit.Tasks.TaskRunOutcome
+Nickelony.Toolkit.Tasks.TaskRunOutcome.Unknown = 0 -> Nickelony.Toolkit.Tasks.TaskRunOutcome
+Nickelony.Toolkit.Tasks.TaskRunOutcome.UnresolvedVariables = 4 -> Nickelony.Toolkit.Tasks.TaskRunOutcome
+Nickelony.Toolkit.Tasks.TaskRunRequest
+Nickelony.Toolkit.Tasks.TaskRunRequest.<Clone>$() -> Nickelony.Toolkit.Tasks.TaskRunRequest!
+Nickelony.Toolkit.Tasks.TaskRunRequest.Context.get -> Nickelony.Toolkit.Tasks.TaskContext?
+Nickelony.Toolkit.Tasks.TaskRunRequest.Context.init -> void
+Nickelony.Toolkit.Tasks.TaskRunRequest.Equals(Nickelony.Toolkit.Tasks.TaskRunRequest? other) -> bool
+Nickelony.Toolkit.Tasks.TaskRunRequest.OutputLineReceived.get -> System.Action<string!>?
+Nickelony.Toolkit.Tasks.TaskRunRequest.OutputLineReceived.init -> void
+Nickelony.Toolkit.Tasks.TaskRunRequest.ProblemsPublished.get -> System.Action<Nickelony.Toolkit.Tasks.TaskProblemSet!>?
+Nickelony.Toolkit.Tasks.TaskRunRequest.ProblemsPublished.init -> void
+Nickelony.Toolkit.Tasks.TaskRunRequest.Task.get -> Nickelony.Toolkit.Tasks.TaskDefinition!
+Nickelony.Toolkit.Tasks.TaskRunRequest.Task.init -> void
+Nickelony.Toolkit.Tasks.TaskRunRequest.TaskRunRequest() -> void
+Nickelony.Toolkit.Tasks.TaskRunResult
+Nickelony.Toolkit.Tasks.TaskRunResult.<Clone>$() -> Nickelony.Toolkit.Tasks.TaskRunResult!
+Nickelony.Toolkit.Tasks.TaskRunResult.Equals(Nickelony.Toolkit.Tasks.TaskRunResult? other) -> bool
+Nickelony.Toolkit.Tasks.TaskRunResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.Tasks.TaskRunResult.Exception.init -> void
+Nickelony.Toolkit.Tasks.TaskRunResult.ExitCode.get -> int?
+Nickelony.Toolkit.Tasks.TaskRunResult.ExitCode.init -> void
+Nickelony.Toolkit.Tasks.TaskRunResult.Outcome.get -> Nickelony.Toolkit.Tasks.TaskRunOutcome
+Nickelony.Toolkit.Tasks.TaskRunResult.Outcome.init -> void
+Nickelony.Toolkit.Tasks.TaskRunResult.Problems.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Tasks.ProblemMatch!>!
+Nickelony.Toolkit.Tasks.TaskRunResult.Problems.init -> void
+Nickelony.Toolkit.Tasks.TaskRunResult.Succeeded.get -> bool
+Nickelony.Toolkit.Tasks.TaskRunResult.TaskRunResult() -> void
+Nickelony.Toolkit.Tasks.TaskRunResult.UnresolvedVariables.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Tasks.TaskRunResult.UnresolvedVariables.init -> void
+Nickelony.Toolkit.Tasks.TaskRunner
+Nickelony.Toolkit.Tasks.TaskRunner.RunAsync(Nickelony.Toolkit.Tasks.TaskRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Tasks.TaskRunResult!>!
+Nickelony.Toolkit.Tasks.TaskRunner.TaskRunner(Nickelony.Toolkit.Subprocess.IProcessRunner? processRunner = null, System.Action<System.Exception!>? reportFault = null) -> void
+Nickelony.Toolkit.Tasks.TaskVariableExpander
+Nickelony.Toolkit.Tasks.TaskVariableExpansion
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.<Clone>$() -> Nickelony.Toolkit.Tasks.TaskVariableExpansion!
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.Deconstruct(out string! Text, out System.Collections.Generic.IReadOnlyList<string!>! UnresolvedNames) -> void
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.Equals(Nickelony.Toolkit.Tasks.TaskVariableExpansion? other) -> bool
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.IsComplete.get -> bool
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.TaskVariableExpansion(string! Text, System.Collections.Generic.IReadOnlyList<string!>! UnresolvedNames) -> void
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.Text.get -> string!
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.Text.init -> void
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.UnresolvedNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.UnresolvedNames.init -> void
+override Nickelony.Toolkit.Tasks.BackgroundPatternPair.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Tasks.BackgroundPatternPair.GetHashCode() -> int
+override Nickelony.Toolkit.Tasks.BackgroundPatternPair.ToString() -> string!
+override Nickelony.Toolkit.Tasks.ProblemMatch.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Tasks.ProblemMatch.GetHashCode() -> int
+override Nickelony.Toolkit.Tasks.ProblemMatch.ToString() -> string!
+override Nickelony.Toolkit.Tasks.ProblemMatcher.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Tasks.ProblemMatcher.GetHashCode() -> int
+override Nickelony.Toolkit.Tasks.ProblemMatcher.ToString() -> string!
+override Nickelony.Toolkit.Tasks.ProblemPattern.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Tasks.ProblemPattern.GetHashCode() -> int
+override Nickelony.Toolkit.Tasks.ProblemPattern.ToString() -> string!
+override Nickelony.Toolkit.Tasks.TaskContext.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Tasks.TaskContext.GetHashCode() -> int
+override Nickelony.Toolkit.Tasks.TaskContext.ToString() -> string!
+override Nickelony.Toolkit.Tasks.TaskDefinition.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Tasks.TaskDefinition.GetHashCode() -> int
+override Nickelony.Toolkit.Tasks.TaskDefinition.ToString() -> string!
+override Nickelony.Toolkit.Tasks.TaskProblemSet.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Tasks.TaskProblemSet.GetHashCode() -> int
+override Nickelony.Toolkit.Tasks.TaskProblemSet.ToString() -> string!
+override Nickelony.Toolkit.Tasks.TaskRunRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Tasks.TaskRunRequest.GetHashCode() -> int
+override Nickelony.Toolkit.Tasks.TaskRunRequest.ToString() -> string!
+override Nickelony.Toolkit.Tasks.TaskRunResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Tasks.TaskRunResult.GetHashCode() -> int
+override Nickelony.Toolkit.Tasks.TaskRunResult.ToString() -> string!
+override Nickelony.Toolkit.Tasks.TaskVariableExpansion.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Tasks.TaskVariableExpansion.GetHashCode() -> int
+override Nickelony.Toolkit.Tasks.TaskVariableExpansion.ToString() -> string!
+static Nickelony.Toolkit.Tasks.BackgroundPatternPair.operator !=(Nickelony.Toolkit.Tasks.BackgroundPatternPair? left, Nickelony.Toolkit.Tasks.BackgroundPatternPair? right) -> bool
+static Nickelony.Toolkit.Tasks.BackgroundPatternPair.operator ==(Nickelony.Toolkit.Tasks.BackgroundPatternPair? left, Nickelony.Toolkit.Tasks.BackgroundPatternPair? right) -> bool
+static Nickelony.Toolkit.Tasks.ProblemMatch.operator !=(Nickelony.Toolkit.Tasks.ProblemMatch? left, Nickelony.Toolkit.Tasks.ProblemMatch? right) -> bool
+static Nickelony.Toolkit.Tasks.ProblemMatch.operator ==(Nickelony.Toolkit.Tasks.ProblemMatch? left, Nickelony.Toolkit.Tasks.ProblemMatch? right) -> bool
+static Nickelony.Toolkit.Tasks.ProblemMatcher.operator !=(Nickelony.Toolkit.Tasks.ProblemMatcher? left, Nickelony.Toolkit.Tasks.ProblemMatcher? right) -> bool
+static Nickelony.Toolkit.Tasks.ProblemMatcher.operator ==(Nickelony.Toolkit.Tasks.ProblemMatcher? left, Nickelony.Toolkit.Tasks.ProblemMatcher? right) -> bool
+static Nickelony.Toolkit.Tasks.ProblemPattern.operator !=(Nickelony.Toolkit.Tasks.ProblemPattern? left, Nickelony.Toolkit.Tasks.ProblemPattern? right) -> bool
+static Nickelony.Toolkit.Tasks.ProblemPattern.operator ==(Nickelony.Toolkit.Tasks.ProblemPattern? left, Nickelony.Toolkit.Tasks.ProblemPattern? right) -> bool
+static Nickelony.Toolkit.Tasks.TaskContext.operator !=(Nickelony.Toolkit.Tasks.TaskContext? left, Nickelony.Toolkit.Tasks.TaskContext? right) -> bool
+static Nickelony.Toolkit.Tasks.TaskContext.operator ==(Nickelony.Toolkit.Tasks.TaskContext? left, Nickelony.Toolkit.Tasks.TaskContext? right) -> bool
+static Nickelony.Toolkit.Tasks.TaskDefinition.operator !=(Nickelony.Toolkit.Tasks.TaskDefinition? left, Nickelony.Toolkit.Tasks.TaskDefinition? right) -> bool
+static Nickelony.Toolkit.Tasks.TaskDefinition.operator ==(Nickelony.Toolkit.Tasks.TaskDefinition? left, Nickelony.Toolkit.Tasks.TaskDefinition? right) -> bool
+static Nickelony.Toolkit.Tasks.TaskProblemSet.operator !=(Nickelony.Toolkit.Tasks.TaskProblemSet? left, Nickelony.Toolkit.Tasks.TaskProblemSet? right) -> bool
+static Nickelony.Toolkit.Tasks.TaskProblemSet.operator ==(Nickelony.Toolkit.Tasks.TaskProblemSet? left, Nickelony.Toolkit.Tasks.TaskProblemSet? right) -> bool
+static Nickelony.Toolkit.Tasks.TaskRunRequest.operator !=(Nickelony.Toolkit.Tasks.TaskRunRequest? left, Nickelony.Toolkit.Tasks.TaskRunRequest? right) -> bool
+static Nickelony.Toolkit.Tasks.TaskRunRequest.operator ==(Nickelony.Toolkit.Tasks.TaskRunRequest? left, Nickelony.Toolkit.Tasks.TaskRunRequest? right) -> bool
+static Nickelony.Toolkit.Tasks.TaskRunResult.operator !=(Nickelony.Toolkit.Tasks.TaskRunResult? left, Nickelony.Toolkit.Tasks.TaskRunResult? right) -> bool
+static Nickelony.Toolkit.Tasks.TaskRunResult.operator ==(Nickelony.Toolkit.Tasks.TaskRunResult? left, Nickelony.Toolkit.Tasks.TaskRunResult? right) -> bool
+static Nickelony.Toolkit.Tasks.TaskVariableExpander.Expand(string! text, Nickelony.Toolkit.Tasks.TaskContext! context) -> Nickelony.Toolkit.Tasks.TaskVariableExpansion!
+static Nickelony.Toolkit.Tasks.TaskVariableExpansion.operator !=(Nickelony.Toolkit.Tasks.TaskVariableExpansion? left, Nickelony.Toolkit.Tasks.TaskVariableExpansion? right) -> bool
+static Nickelony.Toolkit.Tasks.TaskVariableExpansion.operator ==(Nickelony.Toolkit.Tasks.TaskVariableExpansion? left, Nickelony.Toolkit.Tasks.TaskVariableExpansion? right) -> bool

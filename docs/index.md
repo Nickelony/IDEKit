@@ -65,6 +65,8 @@ command and a runnable example.
   read the [localization guide](LocalizationGuide.md).
 - To show the progress and the cancel request of the long operations an application runs, read the
   [operations guide](OperationsGuide.md).
+- To run a tool as a task and turn the lines of its output into problems with a file, a place and a severity, read the
+  [tasks guide](TasksGuide.md).
 - To let the first instance of a desktop application own its name and receive the command line of a later one, or to
   ask the running executables of an install to save and exit before an update, read the
   [single-instance guide](SingleInstanceGuide.md). The [application updates guide](ApplicationUpdatesGuide.md) walks

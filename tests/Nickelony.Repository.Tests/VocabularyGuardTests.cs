@@ -84,6 +84,7 @@ public sealed class VocabularyGuardTests
 				"Transcript"
 			),
 
+			.. Nouns("The regular expression of a problem matcher with the groups that hold the fields of a problem, named as VS Code names its problem pattern, which no table word names.", "Pattern"),
 			.. Nouns(
 				"The parts of an editor area, named as editors name them: a tab of a strip and the split of two groups.",
 				"Split",

@@ -54,6 +54,8 @@
       href: LocalizationGuide.md
     - name: Operations and progress
       href: OperationsGuide.md
+    - name: Tasks and problem matchers
+      href: TasksGuide.md
     - name: Windowing
       href: WindowingGuide.md
     - name: Single instance

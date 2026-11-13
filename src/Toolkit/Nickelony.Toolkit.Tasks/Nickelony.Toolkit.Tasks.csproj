@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Tasks and problem matchers for any application: a task definition with variables such as ${file} and ${workspaceFolder} that runs a tool through the process runner, and matchers that turn the output of the tool into problems with a file, a place, a severity and a code, by single-line and multi-line patterns and the begin and end markers of a background task.</Description>
+		<PackageTags>tasks;problem-matcher;compiler;build;output;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+		<ProjectReference Include="..\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+		<ProjectReference Include="..\Nickelony.Toolkit.Subprocess\Nickelony.Toolkit.Subprocess.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Tasks.Tests" />
+	</ItemGroup>
+</Project>
