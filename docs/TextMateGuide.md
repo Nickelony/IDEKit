@@ -59,6 +59,16 @@ session.Dispose();
 Lines render with the base style until the model's background tokenizer completes them, and token-change
 notifications then coalesce into a single queued redraw scoped to the changed lines.
 
+`GetLinesInsideStrings` names the lines that begin inside a string of the grammar, as the one-based numbers that
+`IndentationConversionOptions.LiteralLineNumbers` takes, so a conversion of the indentation leaves the text of a
+multi-line string as it is:
+
+- A line begins inside a string when its first token carries a scope that starts with `string.`, `markup.fenced_code`,
+  `markup.raw` or `meta.fstring`. A grammar scopes its verbatim, raw and heredoc strings, template literals, docstrings
+  and long strings that way, and the set errs towards a line kept.
+- The result is `null` while the tokenizer has not reached every line of the document as it stands, and after disposal.
+- A literal that the grammar scopes otherwise, such as a preformatted element of HTML, needs a set that the host builds.
+
 ## Selectors
 
 Selectors support comma-separated alternatives and space-separated descendant chains (for example

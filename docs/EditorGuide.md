@@ -252,6 +252,17 @@ indentation, as the [editor conventions](#editor-conventions) state.
   is not a whole level, and it leaves a line whose leading whitespace holds a tab as it is.
 - **A plan converts a snapshot without copying it.** `IndentationPlanner` returns one edit per line whose leading
   whitespace changes, by the same rules as `WhitespaceOperations`, so a binding applies a conversion as one batch.
+- **A conversion leaves the text of a literal alone.** The leading whitespace of a line inside a multi-line string, a
+  heredoc or a preformatted element is part of that text. The plans that take an `IndentationConversionOptions` leave
+  the lines of its `LiteralLineNumbers` (one-based) as they are, and `IndentationConversionPlan.KeptLineCount` counts
+  the lines they kept. Only the language layer knows those lines, so a host names them: the TextMate session finds the
+  lines inside the strings of a grammar, and a language the grammar does not cover brings its own set.
+- **A language whose blocks are its indentation can refuse.** With `BlockWords` set, the two tab conversions return a
+  plan without edits and with `BlockAtRiskLineNumber` when a line could move into another block. A reader such as the
+  tokenizer of Python counts a tab as eight columns, so a line whose indentation holds a tab is at risk when the
+  editor's tab is wider than eight columns, or is narrower and a tab sits after a space. A conversion to tabs puts
+  whole tabs in front of the remaining spaces, so a line that opens a block at a part of a level is at risk too. A
+  literal line is no block's, and a resize changes no block.
 - **A caret can keep its column through a conversion.** `IndentationCaretMapper.MapOffset` maps an offset inside a
   replaced indentation by the visual column of the old text, counting a tab up to the next stop, and an offset outside
   every replaced indentation as `PreparedTextEdits.MapOffset` does. A column inside a tab of the new indentation

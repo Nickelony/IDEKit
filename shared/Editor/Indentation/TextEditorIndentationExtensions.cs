@@ -37,7 +37,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// </para>
 /// <para>
 /// A conversion that changes nothing leaves the document and its undo stack untouched but still sets the options. An optional edit target routes
-/// the batch through a host-owned <see cref="ITextEditTarget"/> that holds the same content as the editor.
+/// the batch through a host-owned <see cref="ITextEditTarget"/> that holds the same content as the editor. These conversions rewrite every line,
+/// so a text with a multi-line string converts through <see cref="TextEditorIndentationConversionExtensions"/>, which leaves the text of the literal.
 /// </para>
 /// </remarks>
 public static class TextEditorIndentationExtensions
@@ -189,7 +190,7 @@ public static class TextEditorIndentationExtensions
 		return detection;
 	}
 
-	private static bool ApplyConversion(
+	internal static bool ApplyConversion(
 		TextEditor textEditor,
 		Func<ITextSnapshot, IReadOnlyList<TextIncrementalEdit>> plan,
 		IndentationCaretMode caretMode,

@@ -6,3 +6,4 @@ Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession.Theme.set -> void
 static Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession.Start(ICSharpCode.AvalonEdit.Rendering.TextView! textView, TextMateSharp.Grammars.IGrammar! grammar, Nickelony.CodeKit.TextMate.TextMateTokenTheme! theme, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession!
 Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession.GetLineColors(int lineIndex) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Overview.LineColorRun>?
 Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession.LineColorsChanged -> System.EventHandler<Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs!>?
+Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession.GetLinesInsideStrings() -> System.Collections.Generic.IReadOnlySet<int>?

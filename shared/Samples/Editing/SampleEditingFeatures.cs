@@ -211,25 +211,40 @@ internal sealed class SampleEditingFeatures
 		_detection = other._detection;
 	}
 
-	/// <summary>Converts the leading tabs to spaces as one undo step and makes the editor insert spaces.</summary>
+	/// <summary>
+	/// The lines of the text that begin inside a string, whose indentation is the string's own, or <see langword="null"/> for a document
+	/// with no grammar or one whose grammar has not read the whole text yet. A conversion of the indentation leaves them as they are.
+	/// </summary>
+	internal Func<IReadOnlySet<int>?>? LiteralLines { get; init; }
+
+	/// <summary>
+	/// Converts the leading tabs to spaces as one undo step, leaving the lines inside a string, and makes the editor insert spaces.
+	/// </summary>
 	/// <returns>Whether any line changed.</returns>
 	internal bool ConvertIndentationToSpaces()
 	{
-		bool changed = _editor.ConvertIndentationToSpaces(IndentationCaretMode.VisualColumn, editTarget: null);
+		IndentationConversionPlan plan = _editor.ConvertIndentationToSpaces(ConversionOptions(), IndentationCaretMode.VisualColumn);
 		_isIndentationChosen = true;
 
-		return changed;
+		return plan.Edits.Count > 0;
 	}
 
-	/// <summary>Converts the leading runs of spaces that fill a tab stop to tabs as one undo step and makes the editor insert tabs.</summary>
+	/// <summary>
+	/// Converts the leading runs of spaces that fill a tab stop to tabs as one undo step, leaving the lines inside a string, and makes the editor
+	/// insert tabs.
+	/// </summary>
 	/// <returns>Whether any line changed.</returns>
 	internal bool ConvertIndentationToTabs()
 	{
-		bool changed = _editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+		IndentationConversionPlan plan = _editor.ConvertIndentationToTabs(ConversionOptions(), IndentationCaretMode.VisualColumn);
 		_isIndentationChosen = true;
 
-		return changed;
+		return plan.Edits.Count > 0;
 	}
+
+	// A document whose grammar has not read the text yet converts every line, as a document with no grammar does.
+	private IndentationConversionOptions ConversionOptions() =>
+		LiteralLines?.Invoke() is { } lines ? new IndentationConversionOptions { LiteralLineNumbers = lines } : IndentationConversionOptions.Default;
 
 	/// <summary>Gives the space indentation the text shows the number of columns per level that the editor uses, as one undo step.</summary>
 	/// <returns>Whether any line changed: it does not when the text shows no space indentation, or shows the size the editor uses.</returns>

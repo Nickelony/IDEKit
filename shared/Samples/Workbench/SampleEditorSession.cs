@@ -78,7 +78,7 @@ internal sealed class SampleEditorSession : IDisposable
 		_highlighting = CreateHighlighter(editor, Kind, theme);
 
 		Breadcrumbs = new BreadcrumbBar { FontSize = 12.0 };
-		Editing = new SampleEditingFeatures(editor, Kind);
+		Editing = new SampleEditingFeatures(editor, Kind) { LiteralLines = () => (_highlighting as TextMateHighlighter)?.LinesInsideStrings };
 		Search = new SampleSearch(editor, theme);
 		LineStatus = new SampleLineStatus(editor, bookmarkStore);
 		Overview = new SampleOverview(editor, theme, LineStatus, Search);

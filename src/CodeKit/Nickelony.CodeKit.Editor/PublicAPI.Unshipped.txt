@@ -1182,3 +1182,37 @@ static Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.operator !=(Nickelony
 static Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.operator ==(Nickelony.CodeKit.Editor.Context.EditorViewSnapshot? left, Nickelony.CodeKit.Editor.Context.EditorViewSnapshot? right) -> bool
 static Nickelony.CodeKit.Editor.Context.OpenDocumentContext.operator !=(Nickelony.CodeKit.Editor.Context.OpenDocumentContext? left, Nickelony.CodeKit.Editor.Context.OpenDocumentContext? right) -> bool
 static Nickelony.CodeKit.Editor.Context.OpenDocumentContext.operator ==(Nickelony.CodeKit.Editor.Context.OpenDocumentContext? left, Nickelony.CodeKit.Editor.Context.OpenDocumentContext? right) -> bool
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions!
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.BlockWords.get -> System.Collections.Generic.IReadOnlySet<string!>?
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.BlockWords.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.Equals(Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions? other) -> bool
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.IndentationConversionOptions() -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.LiteralLineNumbers.get -> System.Collections.Generic.IReadOnlySet<int>!
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.LiteralLineNumbers.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.<Clone>$() -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.BlockAtRiskLineNumber.get -> int?
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.BlockAtRiskLineNumber.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>! Edits, out int KeptLineCount, out int? BlockAtRiskLineNumber) -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.Edits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.Edits.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.Equals(Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan? other) -> bool
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.IndentationConversionPlan(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>! Edits, int KeptLineCount, int? BlockAtRiskLineNumber = null) -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.IsRefused.get -> bool
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.KeptLineCount.get -> int
+Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.KeptLineCount.init -> void
+override Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.ToString() -> string!
+override Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.ToString() -> string!
+static Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.Default.get -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions!
+static Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.operator !=(Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions? left, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions.operator ==(Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions? left, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.operator !=(Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan? left, Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan? right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan.operator ==(Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan? left, Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan? right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.IndentationPlanner.PlanResize(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int currentSize, int newSize, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
+static Nickelony.CodeKit.Editor.Indentation.IndentationPlanner.PlanToSpaces(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int tabSize, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
+static Nickelony.CodeKit.Editor.Indentation.IndentationPlanner.PlanToTabs(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int tabSize, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!

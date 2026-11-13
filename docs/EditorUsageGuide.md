@@ -362,6 +362,26 @@ editor.ConvertIndentationToTabs();
 - An optional `ITextEditTarget` routes the batch through a host-owned target that holds the same content as the
   editor.
 
+The text inside a multi-line string must keep its tabs and spaces. Pass the lines to leave alone, which the grammar of
+a TextMate session names, and read the plan to see what the conversion did:
+
+```csharp
+IReadOnlySet<int>? lines = session.GetLinesInsideStrings();
+
+IndentationConversionPlan plan = editor.ConvertIndentationToTabs(
+	new IndentationConversionOptions { LiteralLineNumbers = lines ?? new HashSet<int>() },
+	IndentationCaretMode.Anchored);
+```
+
+- `GetLinesInsideStrings` returns `null` until the tokenizer has read every line, so a host converts later or after the
+  user waits. The numbers are one-based, and the lines are those that begin inside a string.
+- The plan's `KeptLineCount` tells how many lines kept their whitespace, for a status message.
+- A language whose blocks are its indentation sets `BlockWords` to the words that open a block. A conversion that could
+  change a block then changes nothing, not even the options of the editor, and the plan's `BlockAtRiskLineNumber` names
+  the line.
+- The overloads with options take the caret mode and no edit target. A host that routes edits through an
+  `ITextEditTarget` plans with `IndentationPlanner` and applies the edits itself.
+
 `IndentationGuideRenderer` draws a dim vertical line at each indentation level of the visible lines:
 
 ```csharp

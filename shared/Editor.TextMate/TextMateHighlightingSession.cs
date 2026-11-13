@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Editor.Overview;
 using Nickelony.CodeKit.TextMate;
@@ -246,6 +247,55 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 		_lineColors.Add(tokens, result);
 
 		return result;
+	}
+
+	/// <summary>Finds the lines that begin inside a string of the grammar, whose leading whitespace is part of the text of the string.</summary>
+	/// <returns>
+	/// The one-based numbers of those lines, which a conversion of indentation leaves
+	/// alone through <see cref="IndentationConversionOptions.LiteralLineNumbers"/>; or <see langword="null"/> while the tokenizer has not reached
+	/// every line of the document as it stands, because a line it has not read may begin inside a string.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// A line begins inside a string when its first token carries a scope of a string (<c>string.*</c>), of a fenced or raw block of Markdown,
+	/// or of a Python f-string. The grammar of a language states its verbatim, raw and heredoc strings, template literals, docstrings and long
+	/// strings with those scopes, so the lines they span are found whatever the language. The result errs towards a line kept: a plain YAML scalar
+	/// that continues on the next line, or an interpolation inside a string, counts as inside.
+	/// </para>
+	/// <para>
+	/// A language the grammar does not cover, or a literal it does not scope as a string, such as a preformatted element of HTML, needs a set
+	/// of the host. Call it on the thread of the view, after the tokenizer has caught up.
+	/// </para>
+	/// </remarks>
+	public IReadOnlySet<int>? GetLinesInsideStrings()
+	{
+		if (Volatile.Read(ref _isDisposed) != 0)
+			return null;
+
+		int lineCount = LineList.GetNumberOfLines();
+		var lines = new HashSet<int>();
+
+		for (int lineIndex = 0; lineIndex < lineCount; lineIndex++)
+		{
+			List<TMToken>? tokens = Model.GetLineTokens(lineIndex);
+
+			if (tokens is null || Model.IsLineInvalid(lineIndex))
+				return null;
+
+			// The first line begins in no string, and a line inside one starts with a token of the string, the whitespace in front of its text included.
+			if (lineIndex > 0 && tokens.Count > 0 && tokens[0].StartIndex == 0 && tokens[0].Scopes.Any(IsStringScope))
+				lines.Add(lineIndex + 1);
+		}
+
+		return lines;
+	}
+
+	private static bool IsStringScope(string scope)
+	{
+		return scope.StartsWith("string.", StringComparison.Ordinal)
+			|| scope.StartsWith("markup.fenced_code", StringComparison.Ordinal)
+			|| scope.StartsWith("markup.raw", StringComparison.Ordinal)
+			|| scope.StartsWith("meta.fstring", StringComparison.Ordinal);
 	}
 
 	void IModelTokensChangedListener.ModelTokensChanged(ModelTokensChangedEvent e)

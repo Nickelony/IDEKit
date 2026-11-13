@@ -29,6 +29,11 @@ internal sealed class TextMateHighlighter : ISampleHighlighter
 	/// <summary>The colors of every line, which the minimap paints.</summary>
 	internal ILineColorSource ColorSource => _session;
 
+	/// <summary>
+	/// The one-based numbers of the lines that begin inside a string, or <see langword="null"/> until the grammar has read the whole text.
+	/// </summary>
+	internal IReadOnlySet<int>? LinesInsideStrings => _session.GetLinesInsideStrings();
+
 	public void ApplyTheme(SampleTheme theme) => _session.Theme = theme.TokenTheme;
 
 	public void Dispose() => _session.Dispose();
