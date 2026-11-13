@@ -734,7 +734,7 @@ binding surface and a sample.
   Done when the lane gate of 6.16 holds for these surfaces, the parity guard compares each color fallback in
   code with its Light entry, and no drawn surface calls a resource lookup in a render, colorizer or generator
   call.
-- [ ] **6.20 new** Drag and drop for any control (owner decision of 2026-11-13; the first consumer is the
+- [x] **6.20 new** Drag and drop for any control (owner decision of 2026-11-13; the first consumer is the
   reorderable trigger list of Tomb Editor). The engine-free core moves out of the tree list into
   `Nickelony.Toolkit.DragDrop`: a drag source and a drop target any element can be, a small typed drop request
   and decision, the drop policy with a later answer, the hub that moves items between controls, auto-scroll,
