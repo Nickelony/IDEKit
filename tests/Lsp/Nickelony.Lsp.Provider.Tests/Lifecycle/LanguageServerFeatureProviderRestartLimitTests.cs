@@ -224,6 +224,10 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 
 		provider.OpenDocument(document, "local x = 1");
 
+		// The open runs in the background on the lane of its own document, so a request about another document does not wait for it, and
+		// the restart replays only a document that the open already tracked.
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
+
 		await AssertServesARequestAsync(client, provider).ConfigureAwait(false);
 
 		long firstGeneration = client.ConnectionGeneration;
@@ -234,6 +238,35 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		Assert.AreEqual(1, client.StopCallCount);
 		Assert.AreEqual(firstGeneration + 1, client.ConnectionGeneration);
 		Assert.AreEqual(opensBefore + 1, client.GetSentMethodCount("textDocument/didOpen"), "The tracked document is opened on the new session.");
+		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_WhileADocumentOpenWaitsForTheStart_LeavesTheDocumentMirroredOnTheNewSession()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = CreateProvider(client, new FakeTimeProvider(), maxRestarts: 3);
+
+		string path = TestPaths.Script("restart.lua");
+
+		client.BlockNextEnsureStartedAsync();
+		provider.OpenDocument(TestDocumentUris.Of(path), "local x = 1");
+
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => client.StartCallCount == 1, TestPolling.DefaultTimeout));
+
+		Task<bool> restart = provider.RestartServerAsync(TestContext.CancellationToken);
+
+		client.ReleaseEnsureStartedAsync();
+
+		Assert.IsTrue(await restart.ConfigureAwait(false));
+
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
+
+		// A document that the server holds takes a change, and a document that no session was told of would be opened again instead.
+		provider.UpdateDocument(TestDocumentUris.Of(path), "local x = 2");
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
+		Assert.IsNotNull(provider.GetTrackedSnapshot(path));
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
 	}
 
