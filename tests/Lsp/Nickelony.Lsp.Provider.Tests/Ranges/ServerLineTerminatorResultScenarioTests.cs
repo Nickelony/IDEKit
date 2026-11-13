@@ -37,15 +37,18 @@ public sealed class ServerLineTerminatorResultScenarioTests
 	private static readonly TextPositionRange s_targetOnTheServer = new(new TextPosition(2, 9), new TextPosition(2, 15));
 	private static readonly TextPositionRange s_targetOnTheHost = new(new TextPosition(1, 9), new TextPosition(1, 15));
 
-	private static LanguageServerFeatureProvider CreateProvider(FakeStatefulLanguageServerClient client)
+	private static async Task<LanguageServerFeatureProvider> CreateProviderAsync(FakeStatefulLanguageServerClient client)
 	{
 		LanguageServerProfile profile = TestProviders.Profile with { ServerLineTerminators = LineTerminatorMode.Unicode };
 
 		LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, profile: profile);
 
-		// A host holds the documents it shows open, which is how the provider comes to hold their text.
+		// A host holds the documents it shows open, which is how the provider comes to hold their text. An open runs in the background, and a
+		// location in a document whose text the provider does not hold yet keeps the server's numbering, so the provider holds both texts first.
 		provider.OpenDocument(s_requestedUri, s_requestedText);
 		provider.OpenDocument(s_otherUri, s_otherText);
+
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		return provider;
 	}
@@ -96,7 +99,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 			),
 		};
 
-		using LanguageServerFeatureProvider provider = CreateProvider(client);
+		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		IReadOnlyList<FoldingRange>? ranges = await provider
 			.GetFoldingRangesAsync(new FoldingRangeRequest(s_requestedUri, s_requestedText), TestContext.CancellationToken)
@@ -122,7 +125,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 			),
 		};
 
-		using LanguageServerFeatureProvider provider = CreateProvider(client);
+		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		DefinitionLocation? definition = await provider
 			.GetDefinitionAsync(new DefinitionRequest(documentUri: s_requestedUri, documentText: s_requestedText, symbolName: string.Empty, symbolOffset: ValueOffset), TestContext.CancellationToken)
@@ -147,7 +150,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 			),
 		};
 
-		using LanguageServerFeatureProvider provider = CreateProvider(client);
+		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		DefinitionLocation? definition = await provider
 			.GetDefinitionAsync(new DefinitionRequest(documentUri: s_requestedUri, documentText: s_requestedText, symbolName: string.Empty, symbolOffset: ValueOffset), TestContext.CancellationToken)
@@ -174,7 +177,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 			),
 		};
 
-		using LanguageServerFeatureProvider provider = CreateProvider(client);
+		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		DefinitionLocation? definition = await provider
 			.GetDefinitionAsync(new DefinitionRequest(documentUri: s_requestedUri, documentText: s_requestedText, symbolName: string.Empty, symbolOffset: ValueOffset), TestContext.CancellationToken)
@@ -196,7 +199,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 			}
 		);
 
-		using LanguageServerFeatureProvider provider = CreateProvider(client);
+		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		DefinitionLocation? definition = await provider
 			.GetTypeDefinitionAsync(new DefinitionRequest(documentUri: s_requestedUri, documentText: s_requestedText, symbolName: string.Empty, symbolOffset: ValueOffset), TestContext.CancellationToken)
@@ -220,7 +223,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 			),
 		};
 
-		using LanguageServerFeatureProvider provider = CreateProvider(client);
+		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		IReadOnlyList<ReferenceLocation> references = await provider
 			.GetReferencesAsync(new ReferenceRequest(s_requestedUri, s_requestedText, ValueOffset), TestContext.CancellationToken)
@@ -243,7 +246,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 			}
 		);
 
-		using LanguageServerFeatureProvider provider = CreateProvider(client);
+		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		IReadOnlyList<HierarchyItem> items = await provider
 			.PrepareCallHierarchyAsync(new HierarchyRequest(s_requestedUri, s_requestedText, ValueOffset), TestContext.CancellationToken)
@@ -278,7 +281,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 			}
 		);
 
-		using LanguageServerFeatureProvider provider = CreateProvider(client);
+		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		HierarchyItem item = Assert.ContainsSingle(
 			await provider.PrepareCallHierarchyAsync(new HierarchyRequest(s_requestedUri, s_requestedText, ValueOffset), TestContext.CancellationToken).ConfigureAwait(false)
@@ -318,7 +321,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 			}
 		);
 
-		using LanguageServerFeatureProvider provider = CreateProvider(client);
+		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		HierarchyItem item = Assert.ContainsSingle(
 			await provider.PrepareCallHierarchyAsync(new HierarchyRequest(s_requestedUri, s_requestedText, ValueOffset), TestContext.CancellationToken).ConfigureAwait(false)
@@ -352,7 +355,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 			),
 		};
 
-		using LanguageServerFeatureProvider provider = CreateProvider(client);
+		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		IReadOnlyList<WorkspaceSymbol> symbols = await provider
 			.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("tar"), TestContext.CancellationToken)
@@ -368,7 +371,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 
 		client.CustomRequestHandlers["textDocument/prepareRename"] = Answer(new { range = RangeOf(s_valueOnTheServer) });
 
-		using LanguageServerFeatureProvider provider = CreateProvider(client);
+		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		RenamePreparationResult result = await provider
 			.PrepareRenameAsync(new RenamePreparationRequest(s_requestedUri, s_requestedText, ValueOffset), TestContext.CancellationToken)
