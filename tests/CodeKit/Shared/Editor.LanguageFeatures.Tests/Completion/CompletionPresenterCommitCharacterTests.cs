@@ -70,7 +70,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 	}
 
 	[TestMethod]
-	public void TypedCommitCharacter_OnASnippetItem_InsertsThePlainExpansionAndTypesTheCharacterAfterIt()
+	public void TypedCommitCharacter_OnASnippetItem_InsertsTheExpansionAndTypesTheCharacterAtItsFinalTabstop()
 	{
 		(
 			TextEditor Editor,
@@ -100,10 +100,12 @@ public sealed class CompletionPresenterCommitCharacterTests
 
 					TypeThroughInputRoute(hosted.Editor, "(");
 
-					// The commit left the caret after the expansion, as a plain insertion does, so the character did not overwrite a selected tabstop.
+					// The commit left the caret at the final tabstop, so the character did not overwrite a selected tabstop, and it joined the final tabstop,
+					// which keeps the snippet session open for Tab.
 					Assert.AreEqual("rep(s, n)(", hosted.Editor.Text);
 					Assert.AreEqual("rep(s, n)(".Length, hosted.Editor.TextArea.Caret.Offset);
-					Assert.IsTrue(hosted.Editor.TextArea.StackedInputHandlers.IsEmpty);
+					Assert.AreEqual(0, hosted.Editor.SelectionLength);
+					Assert.IsFalse(hosted.Editor.TextArea.StackedInputHandlers.IsEmpty);
 				}
 			}
 		}

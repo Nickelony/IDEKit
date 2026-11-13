@@ -11,23 +11,26 @@ public sealed class SnippetPlaceholderMapperTests
 	public void Map_SameText_ReturnsTheSameList()
 	{
 		IReadOnlyList<SnippetPlaceholder> placeholders = [new SnippetPlaceholder(1, new TextRange(2, 1), null)];
-
 		Assert.AreSame(placeholders, SnippetPlaceholderMapper.Map(placeholders, "f(a)", "f(a)"));
 	}
 
 	[TestMethod]
-	public void Map_TextInsertedBeforeThePlaceholders_MovesThem() =>
+	public void Map_TextInsertedBeforeThePlaceholders_MovesThem()
+	{
 		Assert.AreSequenceEqual(
 			[new TextRange(11, 1), new TextRange(14, 1)],
 			[.. Map("rep(s, n)", "string.rep(s, n)", new TextRange(4, 1), new TextRange(7, 1)).Select(static placeholder => placeholder.Range)]
 		);
+	}
 
 	[TestMethod]
-	public void Map_TextInsertedBetweenThePlaceholders_MovesOnlyTheLaterOne() =>
+	public void Map_TextInsertedBetweenThePlaceholders_MovesOnlyTheLaterOne()
+	{
 		Assert.AreSequenceEqual(
 			[new TextRange(4, 1), new TextRange(9, 1)],
 			[.. Map("rep(s, n)", "rep(s,__ n)", new TextRange(4, 1), new TextRange(7, 1)).Select(static placeholder => placeholder.Range)]
 		);
+	}
 
 	[TestMethod]
 	public void Map_TextInsertedAtTheStartOfAPlaceholder_StaysOutsideIt() =>

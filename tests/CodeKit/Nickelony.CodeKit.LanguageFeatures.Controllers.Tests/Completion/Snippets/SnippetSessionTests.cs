@@ -4,12 +4,15 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
-/// <summary>Verifies how the tabstops of an inserted snippet follow edits, mirror each other and are visited, over a string that stands for the document.</summary>
+/// <summary>
+/// Verifies how the tabstops of an inserted snippet follow edits, mirror each other and are visited, over a string that stands for the document.
+/// </summary>
 [TestClass]
 public sealed class SnippetSessionTests
 {
 	[TestMethod]
-	public void Create_OnlyAFinalTabstop_ReturnsNull() => Assert.IsNull(SnippetSession.Create(SnippetExpander.Default.Expand("f($0)"), startOffset: 0));
+	public void Create_OnlyAFinalTabstop_ReturnsNull() =>
+		Assert.IsNull(SnippetSession.Create(SnippetExpander.Default.Expand("f($0)"), startOffset: 0));
 
 	[TestMethod]
 	public void Create_NoPlaceholders_ReturnsNull() => Assert.IsNull(SnippetSession.Create(SnippetExpander.Default.Expand("print"), startOffset: 0));
@@ -29,7 +32,6 @@ public sealed class SnippetSessionTests
 	public void Create_PlaceholderOutsideTheText_ReturnsNull()
 	{
 		var expansion = new SnippetExpansion("ab", [new SnippetPlaceholder(1, new TextRange(1, 4), null)]);
-
 		Assert.IsNull(SnippetSession.Create(expansion, startOffset: 0));
 	}
 
@@ -52,7 +54,6 @@ public sealed class SnippetSessionTests
 	public void Create_WithoutAFinalTabstop_EndsTheSessionAtTheEndOfTheText()
 	{
 		SnippetSession session = Open("f(${1:a})", "", out _);
-
 		Assert.AreEqual(new TextRange(4, 0), session.FinalRange);
 	}
 
@@ -78,7 +79,6 @@ public sealed class SnippetSessionTests
 	public void Create_TabstopRepeatedBeforeItsDefault_GivesBothTheTextThatHasText()
 	{
 		Open("$1 = ${1:value}", "", out string text);
-
 		Assert.AreEqual("value = value", text);
 	}
 
@@ -141,7 +141,6 @@ public sealed class SnippetSessionTests
 	public void MoveNext_RepeatedTabstop_SelectsTheFirstOccurrence()
 	{
 		SnippetSession session = Open("${1:x} = $1", "", out _);
-
 		Assert.AreEqual(new TextRange(0, 1), session.MoveNext());
 	}
 
@@ -358,7 +357,7 @@ public sealed class SnippetSessionTests
 	[TestMethod]
 	public void Track_TextTypedAfterTheSnippet_LeavesEveryRange()
 	{
-		SnippetSession session = Open("f(${1:a})", "xx", out string text, after: "; ");
+		SnippetSession session = Open(snippet: "f(${1:a})", before: "xx", out string text, after: "; ");
 
 		Replace(session, ref text, offset: text.Length - 1, removed: 0, inserted: "yy");
 
@@ -580,7 +579,6 @@ public sealed class SnippetSessionTests
 		foreach (IGrouping<int, SnippetPlaceholder> group in session.Placeholders.GroupBy(static placeholder => placeholder.Index))
 		{
 			string[] texts = [.. group.Select(placeholder => result.Substring(placeholder.Range.Offset, placeholder.Range.Length)).Distinct()];
-
 			Assert.HasCount(1, texts, $"The repeats of the tabstop {group.Key} hold different text.");
 		}
 	}

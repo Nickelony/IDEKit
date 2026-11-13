@@ -41,14 +41,15 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
-	public void Complete_SnippetWithNestedTabstops_InsertsPlainTextAndStaysOutOfSnippetMode()
+	public void Complete_SnippetWithNestedTabstops_SelectsTheOuterTabstopAndKeepsTheInnerOne()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("f");
 
 		CommitSnippet(editor, "f(${1:foo ${2:bar}})", new TextSegment { StartOffset = 0, Length = 1 });
 
 		Assert.AreEqual("f(foo bar)", editor.Text);
-		Assert.IsFalse(IsInSnippetMode(editor));
+		Assert.AreEqual("foo bar", editor.SelectedText);
+		Assert.IsTrue(IsInSnippetMode(editor));
 	}
 
 	[TestMethod]
@@ -143,7 +144,7 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
-	public void Complete_AdjustInsertionThatChangesTheSnippetText_InsertsThePlainTextAtTheAdjustedCaret()
+	public void Complete_AdjustInsertionThatChangesTheSnippetText_KeepsTheTabstopsAndLeavesTheSelectionToTheSnippet()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("re");
 
@@ -158,11 +159,11 @@ public sealed partial class CompletionItemAdapterTests
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 
-		// The tabstop ranges describe the text before the hook rewrote it, so the rewritten text is inserted as it is.
+		// The tabstops follow the rewrite, and the caret that the hook named applies to a plain insertion only.
 		Assert.AreEqual("rep(s, n);", editor.Text);
-		Assert.AreEqual(4, editor.TextArea.Caret.Offset);
-		Assert.AreEqual(0, editor.SelectionLength);
-		Assert.IsFalse(IsInSnippetMode(editor));
+		Assert.AreEqual("s", editor.SelectedText);
+		Assert.AreEqual(4, editor.SelectionStart);
+		Assert.IsTrue(IsInSnippetMode(editor));
 	}
 
 	[TestMethod]
@@ -275,14 +276,20 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
-	public void Complete_SnippetWithTouchingTabstops_InsertsPlainTextAndStaysOutOfSnippetMode()
+	public void Complete_SnippetWithTouchingTabstops_SelectsTheFirstOneAndLeavesTheSecondOutsideTheTypedText()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("x");
 
 		CommitSnippet(editor, "${1:name}${2:args}", new TextSegment { StartOffset = 0, Length = 1 });
 
 		Assert.AreEqual("nameargs", editor.Text);
-		Assert.IsFalse(IsInSnippetMode(editor));
+		Assert.AreEqual("name", editor.SelectedText);
+		Assert.IsTrue(IsInSnippetMode(editor));
+
+		editor.TextArea.PerformTextInput("n");
+
+		Assert.AreEqual("nargs", editor.Text);
+		Assert.AreEqual(1, editor.TextArea.Caret.Offset);
 	}
 
 	[TestMethod]
@@ -294,7 +301,7 @@ public sealed partial class CompletionItemAdapterTests
 
 		Assert.AreEqual("value = value", editor.Text);
 		Assert.AreEqual("value", editor.SelectedText);
-		Assert.AreEqual("value = ".Length, editor.SelectionStart);
+		Assert.AreEqual(0, editor.SelectionStart);
 
 		editor.TextArea.PerformTextInput("n");
 

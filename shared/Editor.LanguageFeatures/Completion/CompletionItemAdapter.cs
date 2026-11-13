@@ -204,6 +204,9 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// <exception cref="InvalidOperationException">
 	/// The text area has no document, or <see cref="CompletionItemAdapterHooks.AdjustInsertion"/> returned an insertion without text.
 	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// The item is a snippet with a tabstop to visit, and <paramref name="textArea"/> belongs to no editor control.
+	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// A <see cref="CompletionItemAdapterHooks.CanCommit"/> answer of <see langword="false"/> leaves the document unchanged.
@@ -328,9 +331,9 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 				PrimaryEdit: item.TextEdit,
 				InsertTextMode: item.InsertTextMode ?? CompletionInsertTextMode.AdjustIndentation,
 				AdjustInsertion: _hooks?.AdjustInsertion,
-				// A typed commit character reaches the document after the commit, so a snippet commit by text input leaves the caret at the final
-				// tabstop, as a plain insertion does, where selecting the first tabstop would let the character overwrite it.
-				AllowTabstopNavigation: !isTyped
+				// A typed commit character reaches the document after the commit, so a snippet commit by text input leaves the caret at the final tabstop,
+				// where the character lands, and starts its session with no tabstop selected, where selecting the first one would let the character overwrite it.
+				SelectsFirstTabstop: !isTyped
 			)
 		);
 

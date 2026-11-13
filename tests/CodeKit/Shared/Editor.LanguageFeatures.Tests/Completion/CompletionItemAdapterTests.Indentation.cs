@@ -135,15 +135,16 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
-	public void Complete_TabstopWithMultiLineDefaultText_InsertsIndentedPlainText()
+	public void Complete_TabstopWithMultiLineDefaultText_SelectsTheIndentedText()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("x\n  f");
 
 		CommitSnippet(editor, "f(${1:a\nb})", new TextSegment { StartOffset = 4, Length = 1 });
 
-		// The engine's tabstop element would indent the default text a second time, so the snippet declines.
+		// The commit indents the continuation line once, and the tabstop holds the text as planned.
 		Assert.AreEqual("x\n  f(a\n  b)", editor.Text);
-		Assert.IsFalse(IsInSnippetMode(editor));
+		Assert.AreEqual("a\n  b", editor.SelectedText);
+		Assert.IsTrue(IsInSnippetMode(editor));
 	}
 
 	[TestMethod]
@@ -153,14 +154,14 @@ public sealed partial class CompletionItemAdapterTests
 
 		CommitSnippet(editor, "f(${1:a\tb})", new TextSegment { StartOffset = 4, Length = 1 });
 
-		// A tab is the editor's indentation string, so the engine's tabstop element inserts the default text unchanged.
+		// The text goes in as the commit planned it.
 		Assert.AreEqual("x\n  f(a\tb)", editor.Text);
 		Assert.AreEqual("a\tb", editor.SelectedText);
 		Assert.IsTrue(IsInSnippetMode(editor));
 	}
 
 	[TestMethod]
-	public void Complete_TabstopWithATabInItsDefaultTextAndSpaceIndentation_InsertsPlainText()
+	public void Complete_TabstopWithATabInItsDefaultTextAndSpaceIndentation_KeepsTheTabAndTheTabstops()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("x\n  f");
 
@@ -169,9 +170,10 @@ public sealed partial class CompletionItemAdapterTests
 
 		CommitSnippet(editor, "f(${1:a\tb})", new TextSegment { StartOffset = 4, Length = 1 });
 
-		// The engine's tabstop element would turn the tab into spaces after the commit planned the text, so the snippet declines.
+		// The tab is part of the default text, which the session leaves as the commit planned it, so no spaces replace it.
 		Assert.AreEqual("x\n  f(a\tb)", editor.Text);
-		Assert.IsFalse(IsInSnippetMode(editor));
+		Assert.AreEqual("a\tb", editor.SelectedText);
+		Assert.IsTrue(IsInSnippetMode(editor));
 	}
 
 	[TestMethod]

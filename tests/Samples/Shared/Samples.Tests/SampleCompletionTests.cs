@@ -40,4 +40,28 @@ public sealed class SampleCompletionTests
 			Assert.AreEqual("name", editor.SelectedText);
 		});
 	}
+
+	[TestMethod]
+	public async Task TheClassSnippet_MirrorsItsNameAndNestsItsArgumentsWhenItCommits()
+	{
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var editor = new TextEditor { Text = "cla" };
+
+			IReadOnlyList<CompletionItem> items = await new KeywordCompletionProvider().GetCompletionItemsAsync(
+				new CompletionRequest(TestDocumentUris.Of("snippet-test.lua"), editor.Text, caretOffset: 3)
+			);
+
+			CompletionItem snippet = items.Single(item => item.Label == "class" && item.Kind == CompletionItemKind.Snippet);
+
+			new CompletionItemAdapter(snippet).Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 3 }, EventArgs.Empty);
+
+			Assert.AreEqual("Class", editor.SelectedText);
+
+			editor.TextArea.PerformTextInput("Account");
+
+			Assert.AreEqual(5, editor.Text.Split("Account").Length - 1);
+			Assert.IsTrue(editor.Text.Contains("function Account.new(x, y)", StringComparison.Ordinal));
+		});
+	}
 }

@@ -14,7 +14,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// </param>
 /// <remarks>
 /// The model is deliberately flat: nested placeholders are separate entries, and the same index may occur more than once when the snippet
-/// mirrors a tabstop, with whether mirrored occurrences are edited together left to the host. Placeholder ranges may nest, so replacing an outer
-/// range invalidates the ranges it contains. Index <c>0</c> is the final caret stop and sorts last in <see cref="SnippetExpansion.Placeholders"/>.
+/// mirrors a tabstop, with whether mirrored occurrences are edited together left to the host, which <see cref="SnippetSession"/> serves.
+/// Placeholder ranges may nest, so replacing an outer range invalidates the ranges it contains. Index <c>0</c> is the final caret stop and sorts last
+/// in <see cref="SnippetExpansion.Placeholders"/>.
 /// </remarks>
 public readonly record struct SnippetPlaceholder(int Index, TextRange Range, IReadOnlyList<string>? Choices);

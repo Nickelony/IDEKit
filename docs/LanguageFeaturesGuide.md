@@ -81,20 +81,20 @@ per-feature notes that do not belong on a signature.
   contracts, and `LanguageFeatures.Controllers.Completion` holds the controller, the session kernel with its filters,
   the options and the presentation state.
 - In `LanguageFeatures.Controllers.Completion`, `Commit` holds the commit policy and planner, and `Snippets` holds the
-  snippet expander, its model and the snippet planner.
+  snippet expander, its model, the snippet session and the placeholder mapper.
 - Completion items carry the protocol ordering data (`SortText`, `IsPreselected`, `Priority`), and a
   snippet-format item keeps its insertion or edit text verbatim with raw tabstop syntax, which
   `SnippetExpander.Default.Expand` turns into the visible text plus a flat placeholder model. A host with another
   placeholder syntax implements `ISnippetExpander` and passes it to `CompletionInsertionResolver.Resolve`.
 - The library never rewrites snippet text on the wire. The editor bindings' default adapter inserts the
-  expansion through the editor's snippet, which owns tabstop navigation and mirroring, while the commit's one
+  expansion and starts a `SnippetSession`, which owns tabstop navigation and mirroring, while the commit's one
   document update groups the undo ([snippet commits](EditorLanguageFeaturesGuide.md#snippet-commits)).
 - A host with its own completion data reads the insertion of an item from `CompletionInsertionResolver.Resolve`, whose
   `Placeholders` hold one `SnippetPlaceholder` per tabstop occurrence, and indents it to the line with
   `CompletionInsertionPlanner.Plan` ([snippet commits](EditorLanguageFeaturesGuide.md#snippet-commits)).
-- `SnippetPlanner.Plan` turns an expansion into a `SnippetPlan`: text, replaceable, mirror and caret elements in text
-  order, which a host or a binding creates its editor's snippet elements from. It returns `null` when the expansion
-  has no tabstop besides the final one, or when its tabstops nest or touch.
+- `SnippetSession.Create` turns an expansion into a session that follows the tabstops through the edits of a document,
+  mirrors the repeats of a tabstop, and visits the tabstops by index. It returns `null` when the expansion has no
+  tabstop besides the final one. `SnippetPlaceholderMapper.Map` carries the placeholders through a rewrite of the text.
 - **The kernel keeps no per-call state and no completion cache**: every decision invokes the provider
   again, so a host that re-runs the kernel while typing re-queries the provider each time, whether or not
   the underlying protocol marked the list incomplete.

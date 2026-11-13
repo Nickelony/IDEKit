@@ -175,8 +175,10 @@ public sealed partial class CompletionItemAdapterTests
 		const string committed = "-- m\nlocal x\n  while cond do\n    \n  end";
 		Assert.AreEqual(committed, editor.Text);
 
-		// The caret is the adjusted one, shifted by the leading additional edit.
-		Assert.AreEqual("-- m\nlocal x\n  while cond do\n    ".Length, editor.TextArea.Caret.Offset);
+		// The tabstops follow the rewrite and the snippet owns the selection, so the caret that the hook named does not apply.
+		Assert.AreEqual("cond", editor.SelectedText);
+		Assert.AreEqual("-- m\nlocal x\n  while ".Length, editor.SelectionStart);
+		Assert.IsTrue(IsInSnippetMode(editor));
 
 		// The adjusted insertion and the additional edit were one change, so one undo restores the document.
 		editor.Document.UndoStack.Undo();

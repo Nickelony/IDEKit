@@ -173,8 +173,9 @@ has applied the edits. A host passes the `ICodeActionCommandRunner` of its provi
 server executes. The adapter never awaits the task, and the host owns the failure of the command.
 
 The label is the displayed content, the item's documentation text feeds the tooltip, and its priority feeds the
-editor's ranking. A snippet commit text is expanded with `SnippetExpander.Default` before it is inserted, and the caret lands
-after the final tabstop's text when the snippet carries one.
+editor's ranking. A snippet commit text is expanded with `SnippetExpander.Default` before it is inserted. A snippet with a
+numbered tabstop starts a [snippet session](#snippet-commits), and otherwise the caret lands after the final tabstop's text
+when it has one.
 
 The adapter applies no protocol sort text, so a host that styles its items differently or maps more protocol fields
 supplies its own `ICompletionData` through `CompletionPresenterHooks.CompletionItemFactory`.
@@ -216,11 +217,11 @@ var hooks = new CompletionPresenterHooks
   replaces, and the resolved insertion with a snippet already expanded and its continuation lines indented, so a
   host needs no hook for the indentation itself.
 - The result of `AdjustInsertion` is applied with the additional edits in one undo unit, and a snippet stays
-  navigable when the result keeps the text it received or carries `CompletionInsertion.Placeholders` remapped to
-  its own text ([snippet commits](#snippet-commits)).
+  navigable whatever text the result holds: its placeholders follow the rewrite, or the result's own
+  `CompletionInsertion.Placeholders` decide ([snippet commits](#snippet-commits)).
 - `ExpandSnippet` takes a `Func<string, SnippetExpansion>` for a host whose snippet items use another placeholder
-  syntax, such as the `Expand` method of an `ISnippetExpander`; the adapter then inserts the text and walks the
-  placeholders that function returns, and the default is the LSP dialect.
+  syntax, such as the `Expand` method of an `ISnippetExpander`; the adapter then inserts the text and starts its session over
+  the placeholders that function returns, and the default is the LSP dialect.
 - The hooks reach only the default adapter, so a `CompletionItemFactory` that wraps its items in
   `CompletionItemAdapter` passes them to the adapter's constructor.
 
@@ -318,62 +319,69 @@ shows the diagnostic with the hover content, or alone when the provider has none
 
 ## Snippet commits
 
-The default `CompletionItemAdapter` inserts a snippet item through the editor's snippet when its expansion has a
-tabstop besides the final one, so a call such as LuaLS's `string.rep(s, n, sep?)` is filled in by tabbing through its
-parameters. The commit selects the first tabstop in text order, and the editor's snippet input handler owns these
-keys until the snippet ends:
+The default `CompletionItemAdapter` commits a snippet item as a snippet session when its expansion has a tabstop besides the
+final one, so a call such as LuaLS's `string.rep(s, n, sep?)` is filled in by tabbing through its parameters. The commit
+selects the first tabstop, and a stacked input handler owns these keys until the session ends:
 
 | Key | Effect |
 | --- | --- |
-| Tab | Selects the first tabstop that starts after the caret, and wraps to the first tabstop when none does |
-| Shift+Tab | Selects the last tabstop that ends before the caret, and wraps to the last tabstop when none does |
-| Enter | Ends snippet mode with the caret where `$0` stood, or at the end of the inserted text without one |
-| Esc | Ends snippet mode with the caret where it is |
+| Tab | Selects the next tabstop by index, and after the last one ends the session with the caret at the final tabstop |
+| Shift+Tab | Selects the previous tabstop, and stays on the first one |
+| Enter | Ends the session with the caret where `$0` stood, or at the end of the inserted text without one |
+| Esc | Ends the session with the caret where it is |
 
-The snippet also ends when the caret leaves the inserted text, when the text area replaces its document, when its text
-is deleted, and when another snippet is committed inside it. The inner snippet replaces the outer one, so Tab then
-visits only the inner tabstops. Once the snippet has ended, the editor handles Tab and Enter as it does anywhere else.
+The session ends when the caret leaves the inserted text, when the text area replaces its document, when an edit cuts across
+the edge of a tabstop or replaces the whole snippet, when no tabstop is left, and when another snippet is committed in the
+same text area. The inner snippet replaces the outer one, so Tab then visits only the inner tabstops. Once the session has
+ended, the editor handles Tab and Enter as it does anywhere else.
 
-- **Typing replaces the selected tabstop**, and a tabstop repeated under one index mirrors it: each repeat shows the
-  first occurrence that has text, so the inserted text can exceed the expansion's, and typing in the tabstop updates
-  the repeats.
-- **A choice placeholder inserts its first choice**, and the editor offers no list of the others.
+`SnippetSession` of `Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets` holds the tabstops and names no
+editor engine: it keeps every occurrence of a tabstop as a range of the document that follows each edit, and the binding
+feeds it the changes and the caret of the editor. The tabstops are shaded in the text, and the current one is shaded
+stronger.
+
+- **Tabstops are visited by index**, as the LSP orders them, so `${2:b} ${1:a}` visits `a` first. A caret that moves into
+  another tabstop makes it the current one, and Tab continues from there.
+- **Typing replaces the selected tabstop**, and the occurrences of one index mirror each other. The commit gives each
+  repeat the text of the first occurrence that has text, so `$1 = ${1:value}` inserts `value = value`, and an edit inside
+  any occurrence is copied into the others in the undo step of that edit.
+- **Tabstops nest and touch.** `${1:foo ${2:bar}}` selects `foo bar`, and Tab then selects `bar`. Typing in the inner
+  tabstop grows the outer one and updates its repeats, and typing over the outer one drops the inner one from the tab
+  order. A tabstop that starts where another ends, as in `${1:name}${2:args}`, never takes the text typed in its neighbor.
+- **A choice placeholder inserts its first choice**, and the session offers no list of the others.
+- **A tabstop keeps its default text as the commit planned it.** A default with a line break or a tab is selected whole,
+  with the indentation the commit gave it.
 - **The commit is one undo step.** One document update holds the snippet and the item's additional edits, so one undo
-  removes them all and ends snippet mode. An additional edit applies before the snippet is inserted, so an insertion
-  at the snippet's start stays outside the first tabstop.
-- **The commit indents a multi-line text before it inserts it.** `CompletionInsertionPlanner` gives each
-  continuation line the leading spaces and tabs of the line the text lands on, as far as the start of the replaced
-  range, turns a tab in the indentation the text carries into the editor's indentation string, and breaks each line
-  with the document's line terminator, or the platform's when the document has no line break yet. The caret and
-  the tabstops move with the text they described. The snippet and a plain commit then insert the planned text as it
-  stands.
+  removes them all and ends the session. An additional edit applies before the snippet is inserted, so an insertion at
+  the snippet's start stays outside the first tabstop.
+- **The commit indents a multi-line text before it inserts it.** `CompletionInsertionPlanner` gives each continuation
+  line the leading spaces and tabs of the line the text lands on, as far as the start of the replaced range, turns a tab
+  in the indentation the text carries into the editor's indentation string, and breaks each line with the document's line
+  terminator, or the platform's when the document has no line break yet. The caret and the tabstops move with the text
+  they described.
 - **An item's `InsertTextMode` picks the whitespace rule.** An item that names none takes `AdjustIndentation`, the
   default that the client advertises to the server, and it applies the rule above. `AsIs` keeps the whitespace of the
   text, and only its line breaks take the document's line terminator. A list's `itemDefaults.insertTextMode` fills in
   the mode of an item that names none, and the client advertises both modes.
-- **The commit is plain text** when:
-  - The expansion has only a final tabstop or none.
-  - Tabstops nest, because the editor's snippet holds none inside another, or touch (`${1:name}${2:args}`),
-    because Tab cannot step to a tabstop that starts where the previous one ends.
-  - The default text of a tabstop holds a line break, or a tab while the editor's indentation string is not a tab,
-    because the editor's tabstop element rewrites both after the commit planned the text.
-  - A typed commit character commits the item, because the character lands after the commit and would overwrite a
-    selected tabstop, so the caret stays at the final tabstop for it.
-  - `AdjustInsertion` returns changed text without `Placeholders`, because the tabstop ranges describe the text it
-    received: a hook that returns the text unchanged keeps the tabstops, a hook that rewrites the text keeps them by
-    returning `CompletionInsertion.Placeholders` remapped to its text, and the hook's `CaretOffset` applies to a plain
-    insertion only.
-- **A key binding that a host handles above the text area wins in snippet mode too.** The snippet's handler runs on
-  the text area's tunneling stage, so a window's `PreviewKeyDown` on WPF or a tunneling `KeyDown` handler on
-  Avalonia, as the sample window installs, takes Tab, Enter and Esc first.
-  - A host that binds one of them skips it while `TextArea.StackedInputHandlers` is not empty, which holds in
-    snippet mode and while a completion window is open.
-  - A handler that runs later, such as a bubbling `KeyDown`, never sees these keys in snippet mode, because the
-    snippet's handler marks them handled.
-- **A host with its own completion data** inserts snippets itself. `CompletionInsertionResolver.Resolve` returns
-  the text, the caret and the tabstops of the item, and `CompletionInsertionPlanner.Plan` indents them to the line.
-  `SnippetPlanner.Plan` makes the decisions about replaceable tabstops, mirrors and the caret that the bindings
-  carry out, so a host that builds its own snippet elements reads the same plan.
+- **The commit is plain text** when the expansion has only a final tabstop or none, because nothing is left to visit.
+  The text goes in, and the caret lands where `$0` stood.
+- **A typed commit character** reaches the document after the commit, so the caret stays at the final tabstop for it and
+  no tabstop is selected for it to overwrite. The character joins the final tabstop, the session stays open, and Tab then
+  selects the first tabstop.
+- **`AdjustInsertion` may rewrite the text** of a snippet. `SnippetPlaceholderMapper` carries the placeholders through
+  the rewrite, so a change outside a tabstop moves it and a change of its own text keeps its edges around the new text.
+  A hook that returns `CompletionInsertion.Placeholders` for its own text decides the ranges instead. The session owns
+  the caret, so the `CaretOffset` of the hook applies to a plain insertion only.
+- **A key binding that a host handles above the text area wins in snippet mode too.** The session's handler runs on the
+  text area's tunneling stage, so a window's `PreviewKeyDown` on WPF or a tunneling `KeyDown` handler on Avalonia, as the
+  sample window installs, takes Tab, Enter and Esc first.
+  - A host that binds one of them skips it while `TextArea.StackedInputHandlers` is not empty, which holds in snippet
+    mode and while a completion window is open.
+  - A handler that runs later, such as a bubbling `KeyDown`, never sees these keys in snippet mode, because the session's
+    handler marks them handled.
+- **A host with its own completion data** inserts snippets itself. `CompletionInsertionResolver.Resolve` returns the
+  text, the caret and the tabstops of the item, `CompletionInsertionPlanner.Plan` indents them to the line, and
+  `SnippetSession.Create` creates the session that follows the tabstops in the host's own editor.
 
 ## Typing triggers
 

@@ -39,8 +39,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <param name="AdjustInsertion">
 /// The host hook that rewrites the planned insertion for the start offset of the primary range, or <see langword="null"/> to apply it as planned.
 /// </param>
-/// <param name="AllowTabstopNavigation">
-/// Whether the commit makes the placeholders of the final insertion navigable; <see langword="false"/> inserts the text only.
+/// <param name="SelectsFirstTabstop">
+/// Whether a snippet commit selects its first tabstop; <see langword="false"/> leaves the caret at the final tabstop, where the character of a typed
+/// commit character lands next.
 /// </param>
 internal readonly record struct CompletionCommitRequest(
 	TextArea TextArea,
@@ -50,5 +51,5 @@ internal readonly record struct CompletionCommitRequest(
 	CompletionTextEdit? PrimaryEdit,
 	CompletionInsertTextMode InsertTextMode = CompletionInsertTextMode.AdjustIndentation,
 	Func<ITextSnapshot, int, CompletionInsertion, CompletionInsertion>? AdjustInsertion = null,
-	bool AllowTabstopNavigation = false
+	bool SelectsFirstTabstop = true
 );

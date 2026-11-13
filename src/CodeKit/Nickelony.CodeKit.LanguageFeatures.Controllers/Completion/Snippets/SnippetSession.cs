@@ -23,8 +23,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// </remarks>
 public sealed class SnippetSession
 {
-	private readonly List<Occurrence> _occurrences;
-	private readonly Occurrence _final;
+	private readonly List<TabstopRange> _occurrences;
+	private readonly TabstopRange _final;
 
 	private int _spanStart;
 	private int _spanEnd;
@@ -32,7 +32,7 @@ public sealed class SnippetSession
 	// The index of the tabstop that is current, or -1 while none is.
 	private int _active = -1;
 
-	private SnippetSession(List<Occurrence> occurrences, Occurrence final, string text)
+	private SnippetSession(List<TabstopRange> occurrences, TabstopRange final, string text)
 	{
 		_occurrences = occurrences;
 		_final = final;
@@ -66,7 +66,7 @@ public sealed class SnippetSession
 		{
 			var placeholders = new List<SnippetPlaceholder>(_occurrences.Count);
 
-			foreach (Occurrence occurrence in _occurrences)
+			foreach (TabstopRange occurrence in _occurrences)
 			{
 				if (occurrence.IsAlive && occurrence.Index > 0)
 					placeholders.Add(new SnippetPlaceholder(occurrence.Index, occurrence.Range, occurrence.Choices));
@@ -102,8 +102,8 @@ public sealed class SnippetSession
 		if (!expansion.Placeholders.Any(static placeholder => placeholder.Index != 0))
 			return null;
 
-		List<Occurrence> occurrences = [];
-		Occurrence? final = null;
+		List<TabstopRange> occurrences = [];
+		TabstopRange? final = null;
 
 		foreach (SnippetPlaceholder placeholder in expansion.Placeholders)
 		{
@@ -114,7 +114,7 @@ public sealed class SnippetSession
 			if (placeholder.Index == 0 && final is not null)
 				continue;
 
-			var occurrence = new Occurrence(index: placeholder.Index, start: placeholder.Range.Offset, end: placeholder.Range.EndOffset, choices: placeholder.Choices);
+			var occurrence = new TabstopRange(index: placeholder.Index, start: placeholder.Range.Offset, end: placeholder.Range.EndOffset, choices: placeholder.Choices);
 
 			if (placeholder.Index == 0)
 				final = occurrence;
@@ -124,7 +124,7 @@ public sealed class SnippetSession
 
 		if (final is null)
 		{
-			final = new Occurrence(index: 0, start: text.Length, end: text.Length, choices: null);
+			final = new TabstopRange(index: 0, start: text.Length, end: text.Length, choices: null);
 			occurrences.Add(final);
 		}
 
@@ -156,7 +156,7 @@ public sealed class SnippetSession
 
 		int next = int.MaxValue;
 
-		foreach (Occurrence occurrence in _occurrences)
+		foreach (TabstopRange occurrence in _occurrences)
 		{
 			if (occurrence.IsAlive && occurrence.Index > _active && occurrence.Index > 0 && occurrence.Index < next)
 				next = occurrence.Index;
@@ -183,7 +183,7 @@ public sealed class SnippetSession
 		int previous = -1;
 		int first = int.MaxValue;
 
-		foreach (Occurrence occurrence in _occurrences)
+		foreach (TabstopRange occurrence in _occurrences)
 		{
 			if (!occurrence.IsAlive || occurrence.Index <= 0)
 				continue;
@@ -228,9 +228,9 @@ public sealed class SnippetSession
 			return;
 		}
 
-		Occurrence? holder = null;
+		TabstopRange? holder = null;
 
-		foreach (Occurrence occurrence in _occurrences)
+		foreach (TabstopRange occurrence in _occurrences)
 		{
 			if (!occurrence.IsAlive || occurrence.Index <= 0 || occurrence.Start > caretOffset || caretOffset > occurrence.End)
 				continue;
@@ -258,9 +258,9 @@ public sealed class SnippetSession
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="changes"/> or <paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// An edit is owned by the occurrence that holds it, the current tabstop's occurrence first and otherwise the smallest. A change that cuts
-	/// across the edge of an occurrence or of the snippet ends the session, so does a change that leaves the text shorter than the snippet,
-	/// and so does one that drops the last tabstop. The caller applies the returned edits as part of the user's edit, and does not report
+	/// An edit is owned by the occurrence that holds it: the occurrence of the current tabstop first,
+	/// and otherwise the smallest one. The session ends when a change cuts across the edge of an occurrence or of the snippet, leaves the text
+	/// shorter than the snippet, or drops the last tabstop. The caller applies the returned edits as part of the user's edit, and does not report
 	/// them as changes again.
 	/// </remarks>
 	public IReadOnlyList<TextIncrementalEdit> Track(IReadOnlyList<TextChange> changes, ITextSnapshot snapshot)
@@ -271,7 +271,7 @@ public sealed class SnippetSession
 		if (IsEnded)
 			return [];
 
-		var touched = new HashSet<Occurrence>();
+		var touched = new HashSet<TabstopRange>();
 
 		foreach (TextChange change in changes)
 		{
@@ -295,10 +295,10 @@ public sealed class SnippetSession
 	// Gives every repeat of a tabstop the text of the occurrence that names it and moves the occurrences to where the text will stand in the document.
 	private void FillMirrors(int startOffset)
 	{
-		var sources = new List<Occurrence>();
+		var sources = new List<TabstopRange>();
 
 		// The occurrence that holds text names what its repeats hold, and the first one does when none has text.
-		foreach (IGrouping<int, Occurrence> group in _occurrences.Where(static occurrence => occurrence.Index > 0).GroupBy(static occurrence => occurrence.Index))
+		foreach (IGrouping<int, TabstopRange> group in _occurrences.Where(static occurrence => occurrence.Index > 0).GroupBy(static occurrence => occurrence.Index))
 			sources.Add(group.FirstOrDefault(static occurrence => occurrence.Length > 0) ?? group.First());
 
 		string text = Text;
@@ -306,7 +306,7 @@ public sealed class SnippetSession
 		foreach (TextIncrementalEdit edit in Synchronize(range => text.Substring(range.Offset, range.Length), sources))
 			text = text.Remove(edit.Range.Offset, edit.Range.Length).Insert(edit.Range.Offset, edit.NewText);
 
-		foreach (Occurrence occurrence in _occurrences)
+		foreach (TabstopRange occurrence in _occurrences)
 		{
 			occurrence.Start += startOffset;
 			occurrence.End += startOffset;
@@ -318,10 +318,10 @@ public sealed class SnippetSession
 		_spanEnd = startOffset + text.Length;
 	}
 
-	private Occurrence FirstOccurrenceOf(int index) => _occurrences.First(occurrence => occurrence.IsAlive && occurrence.Index == index);
+	private TabstopRange FirstOccurrenceOf(int index) => _occurrences.First(occurrence => occurrence.IsAlive && occurrence.Index == index);
 
 	// The occurrences in text order: a range before another one starts, and a range that holds another comes before it.
-	private static int CompareInTextOrder(Occurrence left, Occurrence right)
+	private static int CompareInTextOrder(TabstopRange left, TabstopRange right)
 	{
 		int byStart = left.Start.CompareTo(right.Start);
 
@@ -341,11 +341,11 @@ public sealed class SnippetSession
 	}
 
 	// Two occurrences either nest or lie apart; one that starts inside another and ends after it cannot be followed through an edit.
-	private static bool AreNestedOrSeparate(List<Occurrence> occurrences)
+	private static bool AreNestedOrSeparate(List<TabstopRange> occurrences)
 	{
-		var open = new Stack<Occurrence>();
+		var open = new Stack<TabstopRange>();
 
-		foreach (Occurrence occurrence in occurrences)
+		foreach (TabstopRange occurrence in occurrences)
 		{
 			while (open.Count > 0 && open.Peek().End <= occurrence.Start)
 				_ = open.Pop();
@@ -361,7 +361,7 @@ public sealed class SnippetSession
 
 	// Moves the occurrences through one change. The owner is the occurrence that the change belongs to: a change of the session's own names it,
 	// and the change of an edit is looked up. A change that the session cannot follow leaves the occurrences as they were and returns false.
-	private bool TryFollow(int offset, int removed, int inserted, Occurrence? owner, bool looksUpOwner, HashSet<Occurrence>? touched)
+	private bool TryFollow(int offset, int removed, int inserted, TabstopRange? owner, bool looksUpOwner, HashSet<TabstopRange>? touched)
 	{
 		int end = offset + removed;
 		int delta = inserted - removed;
@@ -369,7 +369,7 @@ public sealed class SnippetSession
 		if (looksUpOwner)
 			owner = FindOwner(offset, end);
 
-		var relations = new Relation[_occurrences.Count];
+		var relations = new EditRelationKind[_occurrences.Count];
 
 		for (int index = 0; index < relations.Length; index++)
 		{
@@ -378,7 +378,7 @@ public sealed class SnippetSession
 
 			relations[index] = Classify(occurrence: _occurrences[index], owner, offset, end, removed);
 
-			if (relations[index] == Relation.Straddles)
+			if (relations[index] == EditRelationKind.Straddles)
 				return false;
 		}
 
@@ -387,26 +387,26 @@ public sealed class SnippetSession
 
 		for (int index = 0; index < relations.Length; index++)
 		{
-			Occurrence occurrence = _occurrences[index];
+			TabstopRange occurrence = _occurrences[index];
 
 			switch (relations[index])
 			{
-				case Relation.After:
+				case EditRelationKind.After:
 					occurrence.Start += delta;
 					occurrence.End += delta;
 
 					break;
 
-				case Relation.Grows:
+				case EditRelationKind.Grows:
 					occurrence.End += delta;
 					touched?.Add(occurrence);
 					break;
 
-				case Relation.Swallowed when occurrence.Index == 0:
+				case EditRelationKind.Swallowed when occurrence.Index == 0:
 					occurrence.Start = occurrence.End = offset + inserted;
 					break;
 
-				case Relation.Swallowed:
+				case EditRelationKind.Swallowed:
 					occurrence.IsAlive = false;
 					break;
 			}
@@ -436,11 +436,11 @@ public sealed class SnippetSession
 		return offset >= _spanEnd;
 	}
 
-	private Occurrence? FindOwner(int offset, int end)
+	private TabstopRange? FindOwner(int offset, int end)
 	{
-		Occurrence? best = null;
+		TabstopRange? best = null;
 
-		foreach (Occurrence occurrence in _occurrences)
+		foreach (TabstopRange occurrence in _occurrences)
 		{
 			if (!occurrence.IsAlive || occurrence.Start > offset || end > occurrence.End)
 				continue;
@@ -453,7 +453,7 @@ public sealed class SnippetSession
 	}
 
 	// The occurrence of the current tabstop owns an edit before any other, and the smaller of two occurrences owns it before the larger one.
-	private bool IsBetterOwner(Occurrence candidate, Occurrence best)
+	private bool IsBetterOwner(TabstopRange candidate, TabstopRange best)
 	{
 		bool isCandidateActive = candidate.Index == _active;
 		bool isBestActive = best.Index == _active;
@@ -464,46 +464,46 @@ public sealed class SnippetSession
 		return candidate.Length != best.Length ? candidate.Length < best.Length : candidate.Order < best.Order;
 	}
 
-	private static Relation Classify(Occurrence occurrence, Occurrence? owner, int offset, int end, int removed)
+	private static EditRelationKind Classify(TabstopRange occurrence, TabstopRange? owner, int offset, int end, int removed)
 	{
 		if (ReferenceEquals(occurrence, owner) || (owner is not null && Encloses(occurrence, owner)))
-			return Relation.Grows;
+			return EditRelationKind.Grows;
 
 		if (occurrence.End <= offset)
 		{
 			// An empty occurrence where an empty owner stands is told apart by its place in the text: the ones before the owner stay in front of what
 			// is typed, and the ones after it move behind.
 			bool isBehind = removed == 0 && occurrence.Length == 0 && occurrence.End == offset && owner is not null && occurrence.Order > owner.Order;
-			return isBehind ? Relation.After : Relation.Before;
+			return isBehind ? EditRelationKind.After : EditRelationKind.Before;
 		}
 
 		if (occurrence.Start >= end)
-			return Relation.After;
+			return EditRelationKind.After;
 
 		if (offset <= occurrence.Start && occurrence.End <= end)
-			return Relation.Swallowed;
+			return EditRelationKind.Swallowed;
 
-		return occurrence.Start < offset && end < occurrence.End ? Relation.Grows : Relation.Straddles;
+		return occurrence.Start < offset && end < occurrence.End ? EditRelationKind.Grows : EditRelationKind.Straddles;
 	}
 
 	// An empty occurrence lies inside another only strictly between its edges, because one that stands at an edge touches the other and is no part of it.
-	private static bool Encloses(Occurrence outer, Occurrence inner) =>
+	private static bool Encloses(TabstopRange outer, TabstopRange inner) =>
 		inner.Length == 0 ? outer.Start < inner.Start && inner.End < outer.End : outer.Start <= inner.Start && inner.End <= outer.End;
 
 	// Copies the text of each source into the other occurrences of its tabstop that differ, and counts the copies as applied.
-	private List<TextIncrementalEdit> Synchronize(Func<TextRange, string> read, IEnumerable<Occurrence> sources)
+	private List<TextIncrementalEdit> Synchronize(Func<TextRange, string> read, IEnumerable<TabstopRange> sources)
 	{
-		var copies = new List<(Occurrence Target, string Text)>();
+		var copies = new List<(TabstopRange Target, string Text)>();
 		var copied = new HashSet<int>();
 
-		foreach (Occurrence source in sources.Where(static occurrence => occurrence.IsAlive && occurrence.Index > 0).OrderBy(static occurrence => occurrence.Order))
+		foreach (TabstopRange source in sources.Where(static occurrence => occurrence.IsAlive && occurrence.Index > 0).OrderBy(static occurrence => occurrence.Order))
 		{
 			if (!copied.Add(source.Index))
 				continue;
 
 			string text = read(source.Range);
 
-			foreach (Occurrence target in _occurrences)
+			foreach (TabstopRange target in _occurrences)
 			{
 				if (IsCopyTarget(target, source) && !string.Equals(read(target.Range), text, StringComparison.Ordinal))
 					copies.Add((target, text));
@@ -513,10 +513,10 @@ public sealed class SnippetSession
 		// A copy into an occurrence that another copy replaces is dropped, so the outer replacement stands.
 		copies.Sort(static (left, right) => CompareInTextOrder(left.Target, right.Target));
 
-		var kept = new List<(Occurrence Target, string Text)>(copies.Count);
+		var kept = new List<(TabstopRange Target, string Text)>(copies.Count);
 		int lastEnd = -1;
 
-		foreach ((Occurrence target, string text) in copies)
+		foreach ((TabstopRange target, string text) in copies)
 		{
 			if (target.Start < lastEnd)
 				continue;
@@ -531,7 +531,7 @@ public sealed class SnippetSession
 		// The highest edit goes first, so no applied edit moves the range of one that follows it.
 		for (int index = kept.Count - 1; index >= 0; index--)
 		{
-			(Occurrence target, string text) = kept[index];
+			(TabstopRange target, string text) = kept[index];
 
 			edits.Add(new TextIncrementalEdit(target.Range, text));
 
@@ -542,7 +542,7 @@ public sealed class SnippetSession
 	}
 
 	// A repeat of the source's tabstop receives its text, unless the two hold each other, which no copy could make equal.
-	private static bool IsCopyTarget(Occurrence target, Occurrence source)
+	private static bool IsCopyTarget(TabstopRange target, TabstopRange source)
 	{
 		return target.IsAlive
 		&& !ReferenceEquals(target, source)
@@ -551,7 +551,7 @@ public sealed class SnippetSession
 		&& !(target.Start <= source.Start && source.End <= target.End);
 	}
 
-	private enum Relation
+	private enum EditRelationKind
 	{
 		Before,
 		After,
@@ -560,7 +560,7 @@ public sealed class SnippetSession
 		Straddles,
 	}
 
-	private sealed class Occurrence(int index, int start, int end, IReadOnlyList<string>? choices)
+	private sealed class TabstopRange(int index, int start, int end, IReadOnlyList<string>? choices)
 	{
 		internal int Index { get; } = index;
 

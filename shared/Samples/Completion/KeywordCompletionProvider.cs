@@ -9,12 +9,19 @@ internal sealed class KeywordCompletionProvider : ICompletionProvider, ICompleti
 	// A dot completes a member, such as a function of the string library.
 	public IReadOnlyList<string> TriggerCharacters { get; } = ["."];
 
-	// The editor binding inserts a snippet when the item commits: the first placeholder is selected, Tab steps to the next, and Enter ends at $0.
+	// The editor binding inserts a snippet when the item commits: the first placeholder is selected, Tab steps to the next, a name that repeats
+	// mirrors what is typed into it, a placeholder may hold another one, and Enter ends at $0.
 	private static readonly CompletionItem[] s_snippets =
 	[
 		Snippet("function", "function ${1:name}(${2:arguments})\n    $0\nend", "A function declaration"),
 		Snippet("for", "for ${1:index} = ${2:1}, ${3:10} do\n    $0\nend", "A numeric for loop"),
 		Snippet("if", "if ${1:condition} then\n    $0\nend", "An if statement"),
+
+		Snippet(
+			"class",
+			"local ${1:Class} = {}\n${1:Class}.__index = ${1:Class}\n\nfunction ${1:Class}.new(${2:${3:x}, ${4:y}})\n    local self = setmetatable({}, ${1:Class})\n    $0\n    return self\nend",
+			"A class table with a constructor"
+		),
 	];
 
 	public Task<IReadOnlyList<CompletionItem>> GetCompletionItemsAsync(CompletionRequest request, CancellationToken cancellationToken = default)

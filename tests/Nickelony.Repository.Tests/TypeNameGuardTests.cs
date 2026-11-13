@@ -33,6 +33,7 @@ public sealed class TypeNameGuardTests
 	private static readonly AllowList s_retiredTypes = new(
 		"retired role words",
 		("CompletionPopupInputHandler", "The type derives from a framework type and keeps the framework's word."),
+		("SnippetInputHandler", "The type derives from a framework type and keeps the framework's word."),
 		("TolerantHeaderDelimitedMessageHandler", "The type derives from a framework type and keeps the framework's word.")
 	);
 

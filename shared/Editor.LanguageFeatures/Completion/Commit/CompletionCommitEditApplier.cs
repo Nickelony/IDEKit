@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
@@ -6,13 +8,13 @@ using Nickelony.CodeKit.Text.Editing;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using AvaloniaEdit.Snippets;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-using ICSharpCode.AvalonEdit.Snippets;
 using Nickelony.CodeKit.Editor.Wpf.Text;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 #endif
 
 #if AVALONIAEDIT
@@ -34,11 +36,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// inside one document update, so the whole commit is one undo unit and a single undo restores the document.
 /// </para>
 /// <para>
-/// A request that allows tabstop navigation, and whose final insertion carries placeholders with a tabstop
-/// besides the final one, applies the primary replacement through the editor's snippet inside that same update, after the other operations.
-/// The snippet inserts the text of the insertion as it stands. The editor then owns the caret and the selection, so the plan's caret offset
-/// is not applied, and <see cref="CompletionSnippetSession"/> ends snippet mode when the caret leaves the inserted text or the document is replaced.
-/// An adjustment that changed the text without remapping the placeholders leaves their ranges stale, so that commit is plain text.
+/// A final insertion whose placeholders hold a tabstop besides the final one starts
+/// a <see cref="SnippetSession"/> after that update: the primary replacement inserts the text of the session, which holds the text of each tabstop
+/// in every repeat of it, and <see cref="CompletionSnippetSession"/> then owns the selection and the keys until the session ends. The plan's caret
+/// offset is not applied then. An adjustment that changed the text without remapping the placeholders has them carried through the change,
+/// so the tabstops follow it.
 /// </para>
 /// </remarks>
 internal static class CompletionCommitEditApplier
@@ -72,15 +74,10 @@ internal static class CompletionCommitEditApplier
 		planRequest = planRequest with { InsertText = insertion.Text, CaretOffsetInInsertText = insertion.CaretOffset };
 
 		CompletionCommitPlan plan = CompletionCommitPlanner.Plan(planRequest);
-		string indentationString = request.TextArea.Options.IndentationString;
 
-		if (
-			request.AllowTabstopNavigation
-			&& insertion.Placeholders is { } placeholders
-			&& CompletionSnippetBuilder.Build(new SnippetExpansion(insertion.Text, placeholders), indentationString) is { } snippet
-		)
+		if (TryCreateSession(plan, insertion, out TextEditOperation? primary, out SnippetSession? snippet))
 		{
-			ApplyWithSnippet(textArea: request.TextArea, document, plan, snippet);
+			ApplyWithSnippet(request, document, plan, primary, snippet);
 			return;
 		}
 
@@ -124,53 +121,74 @@ internal static class CompletionCommitEditApplier
 		string adjustedText =
 			adjusted.Text ?? throw new InvalidOperationException("The completion insertion adjustment returned an insertion without text.");
 
-		// The placeholders of the planned insertion describe its own text, so they carry over only to an adjustment that left the text unchanged.
+		// The placeholders of the planned insertion describe its own text, so an adjustment that changed the text carries them through the change.
 		IReadOnlyList<SnippetPlaceholder>? placeholders =
-			adjusted.Placeholders ?? (string.Equals(adjustedText, planned.Text, StringComparison.Ordinal) ? planned.Placeholders : null);
+			adjusted.Placeholders
+			?? (planned.Placeholders is { } plannedPlaceholders ? SnippetPlaceholderMapper.Map(plannedPlaceholders, planned.Text, adjustedText) : null);
 
 		return new CompletionInsertion(adjustedText, adjusted.CaretOffset) { Placeholders = placeholders };
 	}
 
-	// The other operations apply first, so no edit lands at the snippet's start or inside it while the editor's anchors stand there: an
-	// insertion at the start would join the first tabstop. The operations run highest offset first, so those after the primary replacement lie
-	// at or below its start and shift it by their net length. The snippet completes inside the update, as the editor's own insertion does,
-	// before the update's end checks that the snippet still holds text.
-	private static void ApplyWithSnippet(TextArea textArea, TextDocument document, CompletionCommitPlan plan, Snippet snippet)
+	// The operations apply from the highest offset to the lowest, so those after the primary replacement in the plan lie at or below its start and
+	// shift it by their net length. A primary replacement that changes nothing is not in the plan, and then no snippet starts.
+	private static bool TryCreateSession(
+		CompletionCommitPlan plan,
+		CompletionInsertion insertion,
+		[NotNullWhen(true)] out TextEditOperation? primary,
+		[NotNullWhen(true)] out SnippetSession? snippet
+	)
 	{
+		primary = null;
+		snippet = null;
+
+		if (insertion.Placeholders is not { } placeholders)
+			return false;
+
+		int shift = 0;
+
+		foreach (TextEditOperation operation in plan.Operations)
+		{
+			if (operation.EditIndex == 0)
+				primary = operation;
+			else if (primary is not null)
+				shift += operation.NewText.Length - operation.Range.Length;
+		}
+
+		if (primary is null)
+			return false;
+
+		snippet = SnippetSession.Create(new SnippetExpansion(insertion.Text, placeholders), primary.Range.Offset + shift);
+
+		return snippet is not null;
+	}
+
+	// The other operations apply first, so no edit lands at the snippet's start or inside it: an insertion at the start would lie outside the
+	// first tabstop, and the session begins only after the update, when its undo step is closed.
+	private static void ApplyWithSnippet(
+		CompletionCommitRequest request,
+		TextDocument document,
+		CompletionCommitPlan plan,
+		TextEditOperation primary,
+		SnippetSession snippet
+	)
+	{
+		// The editor is resolved before the document changes, so a text area that belongs to no editor control fails with the document untouched.
+		CodeEditor editor = TextAreaEditorResolver.Resolve(request.TextArea);
+
+		// A snippet that is committed while another runs replaces it, and the replaced one must not read the edits of this commit as the user's.
+		CompletionSnippetSession.EndOf(request.TextArea);
+
 		using (document.RunUpdate())
 		{
-			TextEditOperation? primary = null;
-			int shift = 0;
-
 			foreach (TextEditOperation operation in plan.Operations)
 			{
-				if (operation.EditIndex == 0)
-				{
-					primary = operation;
-					continue;
-				}
-
-				document.Replace(operation.Range.Offset, operation.Range.Length, operation.NewText);
-
-				if (primary is not null)
-					shift += operation.NewText.Length - operation.Range.Length;
+				if (operation.EditIndex != 0)
+					document.Replace(operation.Range.Offset, operation.Range.Length, operation.NewText);
 			}
 
-			if (primary is null)
-				return;
-
-			int startOffset = primary.Range.Offset + shift;
-
-			if (primary.Range.Length > 0)
-				document.Remove(startOffset, primary.Range.Length);
-
-			var context = new InsertionContext(textArea, startOffset);
-			snippet.Insert(context);
-
-			int endOffset = context.InsertionPosition;
-
-			context.RaiseInsertionCompleted(EventArgs.Empty);
-			CompletionSnippetSession.Start(textArea, context, startOffset, endOffset);
+			document.Replace(snippet.Span.Offset, primary.Range.Length, snippet.Text);
 		}
+
+		CompletionSnippetSession.Start(textArea: request.TextArea, editor, model: snippet, selectsFirstTabstop: request.SelectsFirstTabstop);
 	}
 }
