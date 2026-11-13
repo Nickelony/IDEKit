@@ -213,6 +213,93 @@ internal static class ItemsControlSeam
 		}
 	}
 
+	internal static bool IsTree(Element element) => element is TreeView;
+
+	// The rows of a tree are its shown nodes in drawing order: a node shows its children only while it is expanded. The header of a node is the row, because
+	// the container of a node also holds the containers of its children.
+	internal static void GetTreeRows(Element element, List<TreeRowInfo> rows)
+	{
+		rows.Clear();
+
+		if (element is TreeView tree)
+			AddTreeRows(parent: tree, siblings: GetList(tree), depth: 0, parentRow: -1, element, rows);
+	}
+
+	internal static void ExpandRow(Element element, object container)
+	{
+		if (container is not TreeViewItem item)
+			return;
+
+		item.IsExpanded = true;
+
+		// The children get their containers at the next layout.
+		element.UpdateLayout();
+	}
+
+	internal static bool IsRowSelected(Element element, object container, object? item) =>
+		element is TreeView tree && item is not null && tree.SelectedItems is { } selected && selected.Contains(item);
+
+	internal static void SelectRowOnly(Element element, object container, object? item)
+	{
+		if (element is TreeView tree && item is not null)
+			tree.SelectedItem = item;
+	}
+
+	internal static void ToggleRow(Element element, object container, object? item)
+	{
+		if (element is not TreeView { SelectedItems: { } selected } || item is null)
+			return;
+
+		if (selected.Contains(item))
+			selected.Remove(item);
+		else
+			selected.Add(item);
+	}
+
+	internal static IReadOnlyList<object> GetSelectedTreeItems(Element element) =>
+		element is TreeView { SelectedItems: { } selected } ? [.. selected.Cast<object?>().OfType<object>()] : [];
+
+	internal static void SelectRows(Element element, IReadOnlyList<TreeRowInfo> rows)
+	{
+		if (element is not TreeView { SelectedItems: { } selected })
+			return;
+
+		selected.Clear();
+
+		foreach (TreeRowInfo row in rows)
+		{
+			if (row.Item is { } item)
+				selected.Add(item);
+		}
+	}
+
+	private static void AddTreeRows(ItemsControl parent, IList? siblings, int depth, int parentRow, Element element, List<TreeRowInfo> rows)
+	{
+		for (int position = 0; position < parent.ItemCount; position++)
+		{
+			if (parent.ContainerFromIndex(position) is not TreeViewItem container)
+				continue;
+
+			object? item = parent.Items[position];
+
+			// A node that a template built takes drops inside only when the template gave it a list of children, and a node that is a container
+			// holds its own items.
+			IList? children = container.ItemsSource as IList ?? (container.ItemsSource is null && ReferenceEquals(item, container) ? container.Items : null);
+
+			Control header = container.GetVisualDescendants().OfType<Control>().FirstOrDefault(candidate => candidate.Name == "PART_Header") ?? container;
+
+			if (header.TranslatePoint(new Point(0.0, 0.0), element) is not { } origin)
+				continue;
+
+			int row = rows.Count;
+
+			rows.Add(new TreeRowInfo(item, container, depth, parentRow, ChildList: children, SiblingList: siblings, IsExpanded: container.IsExpanded, Bounds: new ItemBounds(Index: row, Left: origin.X, Top: origin.Y, Width: header.Bounds.Width, Height: header.Bounds.Height)));
+
+			if (container.IsExpanded)
+				AddTreeRows(parent: container, siblings: children, depth: depth + 1, parentRow: row, element, rows);
+		}
+	}
+
 	// The scroll viewer of Avalonia scrolls by pixel.
 	internal static double GetScrollUnit(Element element, bool isHorizontal) => 1.0;
 

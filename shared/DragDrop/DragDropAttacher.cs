@@ -32,7 +32,7 @@ internal sealed class DragDropAttacher : IDisposable
 	private static readonly TimeSpan s_frameInterval = TimeSpan.FromMilliseconds(50.0);
 
 	private readonly Element _element;
-	private readonly ItemsLayout _layout;
+	private readonly IItemsLayout _layout;
 	private readonly DropIndicatorPresenter _indicator;
 	private readonly DragPreviewPresenter _preview = new();
 	private readonly DragHub _ownHub = new();
@@ -69,7 +69,7 @@ internal sealed class DragDropAttacher : IDisposable
 	{
 		_element = element;
 		_startDrag = startDrag;
-		_layout = new ItemsLayout(element);
+		_layout = ItemsControlSeam.IsTree(element) ? new TreeItemsLayout(element) : new ItemsLayout(element);
 		_indicator = new DropIndicatorPresenter(element, _layout);
 	}
 
@@ -147,7 +147,7 @@ internal sealed class DragDropAttacher : IDisposable
 
 			// Both engines change the selection on the press, so a press on a selected row of a selection would lose the other rows. The release applies
 			// it as the control would have, unless a drag started first.
-			isDeferred = !input.Modifiers.HasFlag(InputModifiers.Shift) && ItemsControlSeam.IsSelected(_element, index) && _layout.GetSelectedItems().Count > 1;
+			isDeferred = !input.Modifiers.HasFlag(InputModifiers.Shift) && _layout.IsSelected(index) && _layout.GetSelectedItems().Count > 1;
 		}
 
 		_press = new PendingInput(input, index, isDeferred);
@@ -189,9 +189,9 @@ internal sealed class DragDropAttacher : IDisposable
 			return;
 
 		if (press.Input.Modifiers.HasFlag(InputModifiers.Control))
-			ItemsControlSeam.ToggleSelection(_element, press.Index);
+			_layout.ToggleSelection(press.Index);
 		else
-			ItemsControlSeam.SelectOnly(_element, press.Index);
+			_layout.SelectOnly(press.Index);
 	}
 
 	/// <summary>Takes the key that moves the selected items by one place.</summary>
@@ -202,12 +202,15 @@ internal sealed class DragDropAttacher : IDisposable
 		if (!DragDropBehavior.GetIsDropTarget(_element) || !DragDropBehavior.GetReordersWithKeys(_element) || !_layout.IsItemsControl || _layout.HasOrderedView)
 			return false;
 
-		if (_layout.List is not { } list || _layout.GetSelectedItems() is not { Count: > 0 } selected)
+		// The selected items move among their siblings, so they are the ones that the list of the first of them holds.
+		if (_layout.GetSelectedItems() is not { Count: > 0 } selected || _layout.GetListOf(selected[0]) is not { } list)
 			return false;
+
+		object[] moving = [.. selected.Where(list.Contains)];
 
 		// The key is a drop beside the neighbor, so the policy of the target decides it as it decides a drag, and a host policy that refuses a drop
 		// refuses the key too.
-		if (DropRequest.CreateMove(list, selected, offset) is not { } request)
+		if (DropRequest.CreateMove(list, moving, offset) is not { } request)
 			return true;
 
 		IDropPolicy policy = GetDropPolicy();
@@ -388,13 +391,18 @@ internal sealed class DragDropAttacher : IDisposable
 
 		if (_layout.IsItemsControl)
 		{
-			origin = _layout.List;
 			items = _layout.GetSelectedItems();
 
-			object? pressed = ItemsControlSeam.GetItem(_element, press.Index);
+			object? pressed = _layout.GetItem(press.Index);
 
 			if (pressed is not null && !items.Any(item => Equals(item, pressed)))
 				items = [pressed];
+
+			// The items leave the list that holds the pressed one, so a selection that spans two parents of a tree drags the siblings of the pressed item.
+			origin = pressed is null ? _layout.List : _layout.GetListOf(pressed);
+
+			if (origin is not null && !ReferenceEquals(origin, _layout.List))
+				items = [.. items.Where(origin.Contains)];
 		}
 		else
 		{
@@ -489,11 +497,10 @@ internal sealed class DragDropAttacher : IDisposable
 		if (!_layout.IsItemsControl)
 			return;
 
-		IList? list = _layout.List;
-		object[] items = [.. result.NewKeys.Where(key => list?.Contains(key) == true)];
+		object[] items = [.. result.NewKeys.Where(key => _layout.GetListOf(key) is not null)];
 
 		if (items.Length > 0)
-			ItemsControlSeam.SelectItems(_element, items);
+			_layout.SelectItems(items);
 
 		ItemsControlSeam.Focus(_element);
 	}

@@ -211,7 +211,9 @@ facts, and the control that owns the geometry implements it:
 - **The items handler implements it over containers.** A flat list reports a subtree count of one and no
   descendants, and no item inside the dragged ones, because the move of two items that are not adjacent is a real
   one and the policy judges a drop beside a dragged item. The key of an item is its index in the control, boxed,
-  because two items of a list can be equal.
+  because two items of a list can be equal. A tree view walks the containers of the nodes that are shown, and reports
+  the rows under a node as its subtree, the ancestry of a row for the refusal of a drop into a dragged node, the
+  ancestors that a row ends for the level of a drop, and the expansion of a node. Its key is the index of the row.
 - **`DropItemDescriptor`, `DropZoneCalculator` and `AutoScrollOperations` are public in the adapter namespace.**
   Internal helpers of the tree list package would be out of reach of the engine packages, and the architecture
   guide forbids internal access across packages.
@@ -363,10 +365,24 @@ control reports an index for (`ItemsControl.ContainerFromElement` and the contai
   reason, and a host with such a view drops into its source with a policy of its own.
 - **The key of a position is an index.** The key of a position over a list is the zero-based index of the item in
   the control, boxed, and `DropRequest.TargetItem` and `InsertIndex` carry the item and the place in the list.
-- **A tree is the tree list's.** The handler covers `ListBox`, `ListView` and a flat `ItemsControl`. A `TreeView`
-  nests its containers, so a drop beside an item names the list of its parent and a drop inside names the list of the
-  item, with the expansion that each needs, which the tree list owns with its controller. A host that drags in a
-  `TreeView` sets a source and a drop policy of its own on it, or takes the tree list.
+- **A tree.** The rows of a `TreeView` are the nodes it shows, in drawing order, and a node is the header of its
+  container, because the container also holds its children. The zones are the ones of the tree list, from
+  `DropZoneCalculator`: a leaf splits at half its height, and a node that holds items takes the middle half inside,
+  the upper quarter before and the lower quarter after, or as its first child when it is expanded. A pointer left of the
+  node under it lands beside the nearest ancestor that the node ends, at the level of the pointer.
+- **The list of a drop.** A drop beside a node lands in the list that holds the node, which is the `ItemsSource` that
+  the template of its parent gave the parent's container, or the list of the control for a top-level node. A drop
+  inside lands at the end of the list of the node, and a drop as its first child lands at its start. A node that the
+  template gave no list takes no drop inside, and a tree built of `TreeViewItem` objects uses their own `Items`.
+- **A move leaves the list that held the node.** The session names the list of the pressed node as its origin, and
+  the items of a selection that another parent holds stay out of the drag. A move between two lists of one runtime
+  type removes the node from its old list after it arrived in the new one, and `ListDropPolicy<T>` serves lists of
+  different types.
+- **A node cannot go into its own subtree.** The coordinator refuses a drop on a dragged node and on any node under
+  one, through the ancestry that the layout reports.
+- **Hover expansion.** A decision with `ExpandsTarget` expands the hovered node after the delay of the options, from the
+  frame timer that also scrolls. The list policies set it for every drop inside a node, so a collapsed node that holds
+  children opens under a pointer that rests on it.
 
 ### 6.4 The insertion line, the highlight and the scroll
 
@@ -406,7 +422,7 @@ A reorder that only a pointer can do fails a keyboard user. The move has two rou
   neighbor that the offset names, with the placement `Before` or `After`, and runs the policy's own `Decide` and
   `DropAsync`. A host with its own key map binds its keys to the call.
 - **The handler binds Alt+Up and Alt+Down by default.** While `ReordersWithKeys` is on, the keys move the selected
-  items of a list by one place. The handler builds the same request, which `DropRequest.CreateMove` gives, for
+  items of a list by one place, and of a tree view among their siblings. The handler builds the same request, which `DropRequest.CreateMove` gives, for
   whatever policy the target has, so a host policy that refuses a drop across groups refuses the key as well, and
   one that writes through an undo stack records the key like a drag. A host that needs the keys turns the property
   off.
@@ -609,8 +625,7 @@ path, and has no Avalonia, async or cross-process story.
 | Grouped lists (`TargetGroup`) and sorted views | Refused for a reorder, with a reason. | They read `CollectionView` internals; a host with such a view drops into the source collection with a policy. |
 | Keyboard reorder | Added. | A reorder that only a pointer can do fails a keyboard user (section 6.7). |
 | `NewItemPlaceholder` shift | Dropped. | It serves an editable `DataGrid` only. |
-| ListBox, ListView, a flat `ItemsControl` | Taken. | Section 6.3. |
-| TreeView | Not in the built-in handler. | The tree list is the nesting surface, and a `TreeView` takes a policy of the host. |
+| TreeView, ListBox, ListView, any `ItemsControl` | Taken. | Section 6.3. |
 | DataGrid | Not in the built-in handler. | Cell, header and placeholder rules differ; a grid is a plain element with a policy. |
 | Auto-scroll by `DropScrollingMode` and `DropTargetScrollViewer` | Changed to `AutoScroll` and the step of `AutoScrollOperations` on a frame timer. | A step that grows with the depth into the edge band scrolls with a still pointer too, and the scroll viewer is found from the tree. |
 | Auto-expand on hover | Added. | Gong has none; the tree list has it. |
@@ -726,5 +741,5 @@ How the members of `DropInfo` map:
 - **Reading the preview keys through the live theming source.** Rejected: that source keeps a drawn surface
   current, and a drag is too short for a variant to change. A one-shot read at the drag start needs no subscription
   and no reference to the leaf.
-- **Touch and right-button drags, the grid, a `TreeView`, and a reorder inside a sorted or grouped view.** Not in the first
+- **Touch and right-button drags, the grid, and a reorder inside a sorted or grouped view.** Not in the first
   version, with the reasons of the comparison table.

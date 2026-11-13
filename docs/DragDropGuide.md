@@ -50,7 +50,7 @@ takes `ListDropPolicy<T>`, which accepts every item that is a `T`.
 | `ReordersWithKeys` | Moves the selected items with Alt+Up and Alt+Down. On by default. |
 | `ReportFault` | Receives each failure the behavior contained, such as a policy that threw. |
 
-The handler covers `ListBox`, `ListView` and a flat `ItemsControl`. An element that is no items control is a source
+The handler covers `ListBox`, `ListView`, a flat `ItemsControl` and `TreeView`. An element that is no items control is a source
 whose policy supplies the items, and a target whose request carries the pointer position and no item.
 
 ### What the handler does
@@ -65,6 +65,13 @@ whose policy supplies the items, and a target whose request carries the pointer 
   into an empty list. The request names the item as `TargetItem` and the place as `InsertIndex` in the list that
   receives the items, never the index of a container, so a filtered view drops where the user sees. The key of the
   position is the index of the item in the control, boxed, because two items of a list can be equal.
+- **A `TreeView` takes a drop before, after or inside a node.** The upper part of a node is before, the middle of a node
+  that holds items is inside, and the lower part is after, or the first child of an expanded node. The node lands in the
+  list that holds its siblings, the `ItemsSource` that a hierarchical template gives the container of the parent, or
+  in the children of the node for a drop inside, so a node whose template gave no list takes no drop inside. A pointer
+  left of the node lands beside the nearest ancestor that the node ends, and the line shows the level. A pointer that
+  rests on a collapsed node expands it after the delay of `Options`, and a drop on a dragged node or inside its subtree is
+  refused with the reason. A node moves between a tree view, a list and a tree list under one hub.
 - **A view that sorts or groups refuses a reorder with the reason.** WPF shows such a list in an order that its source
   does not keep. A host with such a view drops into its source with a policy of its own.
 - **A leave is tentative.** The position of a leave is stale, and the leave of one item arrives with the enter of the
@@ -182,9 +189,6 @@ the thread that completed its work. A policy's `DropAsync` starts on the UI thre
 
 ## Limits
 
-- **A `TreeView` is not covered.** Nesting needs the list of the parent for a drop beside an item and the expansion of
-  the item for a drop inside, which the tree list owns with its controller. A `TreeView` takes a source and a drop
-  policy of the host, or the tree list takes its place.
 - **A data grid, touch and right-button drags are not covered.** The right button opens a context menu, and a grid has
   cell and header rules of its own.
 - **A reorder inside a sorted or grouped view is refused** with the reason, and a host with such a view drops into its

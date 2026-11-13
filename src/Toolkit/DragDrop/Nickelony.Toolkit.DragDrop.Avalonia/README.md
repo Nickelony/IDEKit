@@ -58,7 +58,7 @@ preview.Close();
 
 ## Remarks
 
-- **The built-in handler covers `ListBox` and a flat `ItemsControl`.** A press on a selected item of a selection waits for the release, a drop lands beside the item under the pointer in the list that receives the items, a hover ends only when no enter follows a leave, and Alt+Up and Alt+Down move the selected items through the drop policy.
+- **The built-in handler covers `ListBox`, a flat `ItemsControl` and `TreeView`.** A press on a selected item of a selection waits for the release, a drop lands beside the item under the pointer in the list that receives the items, a hover ends only when no enter follows a leave, and Alt+Up and Alt+Down move the selected items through the drop policy. A tree view takes a drop before, after or inside a node, and expands a collapsed node under a resting pointer.
 - **The indicator is a templated control in the adorner layer.** A control with no layer above it takes the drop with no indicator.
 - **`ReportFault` receives the failures the behavior contained,** such as a policy that threw and a source under another hub.
 - **The Avalonia drag starts from the press event and is awaited.** A call with no press event starts no drag and returns `TransferEffects.None`.

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
@@ -130,5 +131,51 @@ public sealed class DragDropEventsTests
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.AreEqual("b,c,a,d", string.Join(",", items));
+	}
+
+	[TestMethod]
+	public void TheEventsOfTheDragDevice_DropANodeInsideAGroupOfATreeView()
+	{
+		DragHub hub = new();
+
+		FakeNode group = new("group", isGroup: true);
+		FakeNode leaf = new("leaf");
+		FakeNode other = new("other", isGroup: true);
+
+		group.Children!.Add(new FakeNode("child"));
+
+		ObservableCollection<FakeNode> roots = [group, leaf, other];
+		TreeView tree = new() { ItemsSource = roots, Height = 200.0 };
+
+		tree.DataTemplates.Add(new FuncTreeDataTemplate<FakeNode>((node, _) => new TextBlock { Text = node.Name }, node => node.Children ?? []));
+
+		DragDropBehavior.SetHub(tree, hub);
+		DragDropBehavior.SetIsDropTarget(tree, true);
+
+		using HostWindow window = AvaloniaToolkitTestHost.ShowInHostWindow(tree);
+
+		SystemDragRequest request = new DragSourceCoordinator(hub, new ListDragSourcePolicy()).Begin(source: tree, items: [leaf], itemType: typeof(FakeNode), firstItemLabel: "leaf", keys: null, origin: roots)!;
+
+		List<TreeRowInfo> rows = [];
+
+		ItemsControlSeam.GetTreeRows(tree, rows);
+
+		ItemBounds target = rows.Single(row => ReferenceEquals(row.Item, other)).Bounds;
+		Point inside = AvaloniaToolkitTestHost.TranslatePointTo(tree, new Point(target.Left + 30.0, target.Top + (target.Height / 2.0)), TopLevel.GetTopLevel(tree)!);
+
+		DragDropEffects allowed = DragDropEffects.Move | DragDropEffects.Copy;
+
+		window.DragDrop(point: inside, type: RawDragEventType.DragEnter, data: CreateData(request), effects: allowed, modifiers: RawInputModifiers.None);
+
+		DragDropAttacher attacher = DragDropBehavior.GetAttacher(tree)!;
+
+		Assert.AreEqual(DropIndicatorKind.Item, attacher.State.Indicator, "The middle of a group is a drop inside it.");
+
+		window.DragDrop(point: inside, type: RawDragEventType.Drop, data: CreateData(request), effects: allowed, modifiers: RawInputModifiers.None);
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual("group,other", string.Join(",", roots));
+		Assert.AreEqual("leaf", string.Join(",", other.Children!));
 	}
 }

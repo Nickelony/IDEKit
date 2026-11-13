@@ -259,6 +259,21 @@ public sealed class ListDropPolicyTests
 	}
 
 	[TestMethod]
+	public void ADropInsideANode_AsksTheTargetToExpand_AndADropBesideItDoesNot()
+	{
+		List<string> list = ["a", "b", "c"];
+		List<string> other = ["x"];
+
+		DragPayload payload = Dragging(list, items: "a");
+
+		DropRequest inside = Drop(payload, other, insertIndex: 1) with { Position = new DropPosition(TargetKey: 0, DropPlacementKind.Inside, Level: 1) };
+		DropRequest beside = Drop(payload, other, insertIndex: 1);
+
+		Assert.IsTrue(new ListDropPolicy<string>().Decide(inside).ExpandsTarget);
+		Assert.IsFalse(new ListDropPolicy<string>().Decide(beside).ExpandsTarget);
+	}
+
+	[TestMethod]
 	public async Task MoveAsync_MovesItemsByAnOffset()
 	{
 		List<string> list = ["a", "b", "c", "d"];

@@ -25,7 +25,7 @@ internal static class ListDropKernel
 			if (indexes.Length != items.Count || DropIndexOperations.IsNoOp(GetInsertIndex(request, target), indexes))
 				return DropDecision.Reject();
 
-			return (request.AllowedEffects & TransferEffects.Move) == TransferEffects.None ? DropDecision.Reject() : DropDecision.Accept(TransferEffects.Move);
+			return (request.AllowedEffects & TransferEffects.Move) == TransferEffects.None ? DropDecision.Reject() : Accept(TransferEffects.Move, request);
 		}
 
 		TransferEffects allowed = request.AllowedEffects & (TransferEffects.Move | TransferEffects.Copy);
@@ -34,8 +34,12 @@ internal static class ListDropKernel
 			allowed &= ~TransferEffects.Copy;
 
 		TransferEffects effect = TransferEffectOperations.Choose(allowed, modifiers: request.Modifiers, preferred: TransferEffects.Move, options: options.Drag);
-		return effect == TransferEffects.None ? DropDecision.Reject() : DropDecision.Accept(effect);
+		return effect == TransferEffects.None ? DropDecision.Reject() : Accept(effect, request);
 	}
+
+	// A drop inside a node asks the tree to expand it when the pointer rests there, so the user can drop deeper.
+	private static DropDecision Accept(TransferEffects effect, DropRequest request) =>
+		DropDecision.Accept(effect) with { ExpandsTarget = request.Position.Placement == DropPlacementKind.Inside };
 
 	/// <summary>Carries out an accepted drop on a list.</summary>
 	/// <param name="options">The hooks of the policy.</param>

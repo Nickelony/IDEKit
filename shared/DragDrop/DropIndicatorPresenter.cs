@@ -27,7 +27,7 @@ namespace Nickelony.Toolkit.DragDrop.Wpf;
 /// The members belong to the UI thread.
 /// </para>
 /// </remarks>
-internal sealed class DropIndicatorPresenter(Element element, ItemsLayout layout)
+internal sealed class DropIndicatorPresenter(Element element, IItemsLayout layout)
 {
 	private const double HintOffsetX = 16.0;
 	private const double HintOffsetY = 18.0;
@@ -101,7 +101,9 @@ internal sealed class DropIndicatorPresenter(Element element, ItemsLayout layout
 		if (!isHorizontal)
 		{
 			double y = state.IsIndicatorBelow ? bounds.Top + bounds.Height : bounds.Top;
-			adorner.PlaceLine(left: bounds.Left, top: y - (thickness / 2.0), length: bounds.Width, isVertical: false);
+			double indent = layout.GetLevelOffset(state.IndicatorIndex, state.IndicatorLevel);
+
+			adorner.PlaceLine(left: bounds.Left + indent, top: y - (thickness / 2.0), length: Math.Max(0.0, bounds.Width - indent), isVertical: false);
 
 			return;
 		}
@@ -129,7 +131,7 @@ internal sealed class DropIndicatorPresenter(Element element, ItemsLayout layout
 			return;
 		}
 
-		if (layout.GetBounds(state.IndicatorIndex) is { } bounds)
+		if (layout.GetHighlightBounds(state.IndicatorIndex, Math.Max(state.IndicatorCount, 1)) is { } bounds)
 			adorner.PlaceHighlight(left: bounds.Left, top: bounds.Top, width: bounds.Width, height: bounds.Height);
 		else
 			adorner.HideHighlight();

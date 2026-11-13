@@ -29,21 +29,21 @@ namespace Nickelony.Toolkit.DragDrop.Wpf;
 /// Only realized containers have bounds, so a virtualized list is safe. The members belong to the UI thread.
 /// </para>
 /// </remarks>
-internal sealed class ItemsLayout(Element element) : IDropTargetLayout
+internal sealed class ItemsLayout(Element element) : IItemsLayout
 {
 	private readonly List<ItemBounds> _realized = [];
 
-	/// <summary>Whether the element is a control that holds items.</summary>
-	internal bool IsItemsControl => ItemsControlSeam.IsItemsControl(element);
+	/// <inheritdoc/>
+	public bool IsItemsControl => ItemsControlSeam.IsItemsControl(element);
 
-	/// <summary>The list that receives dropped items, or <see langword="null"/> when the control has none.</summary>
-	internal IList? List => ItemsControlSeam.GetList(element);
+	/// <inheritdoc/>
+	public IList? List => ItemsControlSeam.GetList(element);
 
-	/// <summary>Whether the items are shown in an order of their own, which a reorder of the list could not keep.</summary>
-	internal bool HasOrderedView => ItemsControlSeam.HasOrderedView(element);
+	/// <inheritdoc/>
+	public bool HasOrderedView => ItemsControlSeam.HasOrderedView(element);
 
-	/// <summary>Whether the items are laid out along the horizontal axis.</summary>
-	internal bool IsHorizontal =>
+	/// <inheritdoc/>
+	public bool IsHorizontal =>
 		(DragDropBehavior.GetOrientation(element) ?? (ItemsControlSeam.IsHorizontal(element) ? LayoutOrientation.Horizontal : LayoutOrientation.Vertical))
 		== LayoutOrientation.Horizontal;
 
@@ -66,11 +66,8 @@ internal sealed class ItemsLayout(Element element) : IDropTargetLayout
 	/// <inheritdoc/>
 	public Task ExpandAsync(object key) => Task.CompletedTask;
 
-	/// <summary>Gets the realized item that the pointer is over.</summary>
-	/// <param name="x">The horizontal position relative to the control.</param>
-	/// <param name="y">The vertical position relative to the control.</param>
-	/// <returns>The bounds of the item, or <see langword="null"/> over no item.</returns>
-	internal ItemBounds? FindItemAt(double x, double y)
+	/// <inheritdoc/>
+	public ItemBounds? FindItemAt(double x, double y)
 	{
 		ItemsControlSeam.GetRealizedBounds(element, _realized);
 
@@ -83,14 +80,16 @@ internal sealed class ItemsLayout(Element element) : IDropTargetLayout
 		return null;
 	}
 
-	/// <summary>Turns a pointer position into the place a drop lands.</summary>
-	/// <param name="x">The horizontal position relative to the control.</param>
-	/// <param name="y">The vertical position relative to the control.</param>
+	/// <inheritdoc/>
 	/// <returns>
 	/// The place: before or after the item under the pointer, after the nearest item along the axis when the pointer is over no item, and the whole
 	/// control for a list with no realized item.
 	/// </returns>
-	internal ItemPlacement Locate(double x, double y)
+	/// <remarks>
+	/// The place is before or after the item under the pointer, after the nearest item along the axis when the pointer is over no item, and the whole
+	/// control for a list with no realized item.
+	/// </remarks>
+	public ItemPlacement Locate(double x, double y)
 	{
 		IList? list = List;
 		bool isHorizontal = IsHorizontal;
@@ -135,12 +134,35 @@ internal sealed class ItemsLayout(Element element) : IDropTargetLayout
 		return new ItemPlacement(position, item, list, insertIndex);
 	}
 
-	/// <summary>Gets the bounds of the item at an index, or <see langword="null"/> while the control has no container for it.</summary>
-	/// <param name="index">The index of the item in the control.</param>
-	internal ItemBounds? GetBounds(int index) => ItemsControlSeam.GetBounds(element, index);
+	/// <inheritdoc/>
+	public ItemBounds? GetBounds(int index) => ItemsControlSeam.GetBounds(element, index);
 
-	/// <summary>Gets the selected items in the order the control shows them.</summary>
-	internal IReadOnlyList<object> GetSelectedItems() => ItemsControlSeam.GetSelectedItems(element);
+	/// <inheritdoc/>
+	public ItemBounds? GetHighlightBounds(int index, int count) => GetBounds(index);
+
+	/// <inheritdoc/>
+	public double GetLevelOffset(int index, int level) => 0.0;
+
+	/// <inheritdoc/>
+	public object? GetItem(int index) => ItemsControlSeam.GetItem(element, index);
+
+	/// <inheritdoc/>
+	public IList? GetListOf(object item) => List is { } list && list.Contains(item) ? list : null;
+
+	/// <inheritdoc/>
+	public IReadOnlyList<object> GetSelectedItems() => ItemsControlSeam.GetSelectedItems(element);
+
+	/// <inheritdoc/>
+	public bool IsSelected(int index) => ItemsControlSeam.IsSelected(element, index);
+
+	/// <inheritdoc/>
+	public void SelectOnly(int index) => ItemsControlSeam.SelectOnly(element, index);
+
+	/// <inheritdoc/>
+	public void ToggleSelection(int index) => ItemsControlSeam.ToggleSelection(element, index);
+
+	/// <inheritdoc/>
+	public void SelectItems(IReadOnlyList<object> items) => ItemsControlSeam.SelectItems(element, items);
 
 	// A drop beside an item lands before or after it in the list, and at the end of the list for an item the list does not hold.
 	private static int GetInsertIndex(IList? list, int listIndex, DropPlacementKind placement)

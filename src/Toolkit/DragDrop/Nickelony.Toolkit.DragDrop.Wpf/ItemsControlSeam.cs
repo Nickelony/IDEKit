@@ -201,6 +201,82 @@ internal static class ItemsControlSeam
 		}
 	}
 
+	internal static bool IsTree(Element element) => element is TreeView;
+
+	// The rows of a tree are its shown nodes in drawing order: a node shows its children only while it is expanded. The header of a node is the row, because
+	// the container of a node also holds the containers of its children.
+	internal static void GetTreeRows(Element element, List<TreeRowInfo> rows)
+	{
+		rows.Clear();
+
+		if (element is TreeView tree)
+			AddTreeRows(parent: tree, tree, siblings: GetList(tree), depth: 0, parentRow: -1, element, rows);
+	}
+
+	internal static void ExpandRow(Element element, object container)
+	{
+		if (container is not TreeViewItem item)
+			return;
+
+		item.IsExpanded = true;
+
+		// The children get their containers at the next layout.
+		element.UpdateLayout();
+	}
+
+	internal static bool IsRowSelected(Element element, object container, object? item) => container is TreeViewItem { IsSelected: true };
+
+	internal static void SelectRowOnly(Element element, object container, object? item)
+	{
+		if (container is TreeViewItem node)
+			node.IsSelected = true;
+	}
+
+	internal static void ToggleRow(Element element, object container, object? item)
+	{
+		if (container is TreeViewItem node)
+			node.IsSelected = !node.IsSelected;
+	}
+
+	// A tree view of WPF selects one node, so the selection holds at most one item.
+	internal static IReadOnlyList<object> GetSelectedTreeItems(Element element) => element is TreeView { SelectedItem: { } item } ? [item] : [];
+
+	internal static void SelectRows(Element element, IReadOnlyList<TreeRowInfo> rows)
+	{
+		if (rows.Count > 0 && rows[0].Container is TreeViewItem node)
+			node.IsSelected = true;
+	}
+
+	private static void AddTreeRows(ItemsControl parent, Element tree, IList? siblings, int depth, int parentRow, Element element, List<TreeRowInfo> rows)
+	{
+		for (int position = 0; position < parent.Items.Count; position++)
+		{
+			if (parent.ItemContainerGenerator.ContainerFromIndex(position) is not TreeViewItem container)
+				continue;
+
+			object? item = parent.Items[position];
+
+			// A node that a template built takes drops inside only when the template gave it a list of children, and a node that is a container
+			// holds its own items.
+			IList? children = container.ItemsSource as IList ?? (container.ItemsSource is null && ReferenceEquals(item, container) ? container.Items : null);
+
+			FrameworkElement header = FindHeader(container);
+			Point origin = header.TranslatePoint(new Point(0.0, 0.0), element);
+			int row = rows.Count;
+
+			rows.Add(new TreeRowInfo(item, container, depth, parentRow, ChildList: children, SiblingList: siblings, IsExpanded: container.IsExpanded, Bounds: new ItemBounds(Index: row, Left: origin.X, Top: origin.Y, Width: header.ActualWidth, Height: header.ActualHeight)));
+
+			if (container.IsExpanded)
+				AddTreeRows(parent: container, tree, siblings: children, depth: depth + 1, parentRow: row, element, rows);
+		}
+	}
+
+	private static FrameworkElement FindHeader(TreeViewItem container)
+	{
+		container.ApplyTemplate();
+		return container.Template?.FindName("PART_Header", container) as FrameworkElement ?? container.Template?.FindName("Bd", container) as FrameworkElement ?? container;
+	}
+
 	// The scroll viewer of a list scrolls by item when its content does, so the unit of an offset is the size of an item then, and a pixel otherwise.
 	internal static double GetScrollUnit(Element element, bool isHorizontal)
 	{
