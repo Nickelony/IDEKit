@@ -128,7 +128,7 @@ internal sealed class ViewSynchronizer
 					}
 
 					if (kind is { } blockingKind)
-						blockingIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), failure) { Kind = blockingKind });
+						blockingIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), blockingKind, failure));
 				},
 
 				unavailable: unavailable => new UnpublishedProbe(Kind: null, Failure: null, unavailable)
@@ -190,7 +190,7 @@ internal sealed class ViewSynchronizer
 						if (attempt.ProbeFailure is not null)
 							_views.RecordFailure(view, attempt.ProbeFailure);
 
-						failedViewIssues?.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), attempt.ProbeFailure) { Kind = stateKind });
+						failedViewIssues?.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), stateKind, attempt.ProbeFailure));
 						return;
 					}
 

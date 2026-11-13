@@ -153,10 +153,7 @@ internal sealed class DestroyOperationRunner
 					{
 						attachedIssues =
 						[
-							.. attached.Select(view => new DocumentViewSynchronizationIssue(ViewIdReader.Read(view))
-							{
-								Kind = DocumentViewSynchronizationIssueKind.Attached,
-							}),
+							.. attached.Select(view => new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), DocumentViewSynchronizationIssueKind.Attached)),
 						];
 
 						return;

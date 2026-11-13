@@ -706,10 +706,10 @@ public sealed class ViewSynchronizerTests
 		var failure = new DocumentOperationFailure("code", "The view failed.");
 
 		DocumentViewSynchronizationResult result = ViewSynchronizer.ComposeSynchronization([
-			new DocumentViewSynchronizationIssue("b"),
-			new DocumentViewSynchronizationIssue("a"),
-			new DocumentViewSynchronizationIssue("B"),
-			new DocumentViewSynchronizationIssue("b", failure),
+			DocumentViewSynchronizationIssue.FailedView("b"),
+			DocumentViewSynchronizationIssue.FailedView("a"),
+			DocumentViewSynchronizationIssue.FailedView("B"),
+			DocumentViewSynchronizationIssue.FailedView("b", failure),
 		]);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.Outcome);
@@ -721,9 +721,9 @@ public sealed class ViewSynchronizerTests
 	public void Blocked_NormalizesTheIssuesLikeTheUnsynchronizedResult()
 	{
 		var result = DocumentViewSynchronizationResult.Blocked([
-			new DocumentViewSynchronizationIssue("b"),
-			new DocumentViewSynchronizationIssue("a"),
-			new DocumentViewSynchronizationIssue("b"),
+			DocumentViewSynchronizationIssue.FailedView("b"),
+			DocumentViewSynchronizationIssue.FailedView("a"),
+			DocumentViewSynchronizationIssue.FailedView("b"),
 		]);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.Outcome);

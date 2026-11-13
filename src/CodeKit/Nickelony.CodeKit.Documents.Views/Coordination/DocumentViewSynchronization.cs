@@ -27,7 +27,7 @@ public enum DocumentViewSynchronizationOutcome
 /// <summary>Names why a view blocked a coordinator operation or remained unsynchronized after it.</summary>
 public enum DocumentViewSynchronizationIssueKind
 {
-	/// <summary>No kind was recorded; the coordinator never reports it.</summary>
+	/// <summary>No kind was recorded; the coordinator never reports it, and an issue rejects it.</summary>
 	Unknown = 0,
 
 	/// <summary>
@@ -54,13 +54,21 @@ public enum DocumentViewSynchronizationIssueKind
 /// The stable identifier of the view, or the marker <c>(unidentified view ...)</c> when a registered view cannot report its id. The marker carries
 /// a per-instance discriminator so two such views stay distinct in a normalized issue list.
 /// </param>
+/// <param name="Kind">
+/// Why the view blocked the operation or remained unsynchronized. A conflict and pending edits take precedence over a recorded failure,
+/// because the host resolves them first.
+/// </param>
 /// <param name="Failure">Explains the failed synchronization, when the view reported one.</param>
+/// <exception cref="ArgumentNullException"><paramref name="ViewId"/> is <see langword="null"/>.</exception>
+/// <exception cref="ArgumentOutOfRangeException">
+/// <paramref name="Kind"/> is <see cref="DocumentViewSynchronizationIssueKind.Unknown"/> or not a defined value.
+/// </exception>
 /// <remarks>
 /// <see cref="Failure"/> is <see langword="null"/> when the view blocked the operation through its state, which <see cref="Kind"/> names and the host
 /// can inspect on the view itself. It is also <see langword="null"/> when no detail exists, such as a failed member call that returned a failure
 /// outcome without one.
 /// </remarks>
-public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentOperationFailure? Failure = null)
+public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentViewSynchronizationIssueKind Kind, DocumentOperationFailure? Failure = null)
 {
 	/// <summary>
 	/// The stable identifier of the view, or the marker for a registered view that cannot report its id. The value is never <see langword="null"/>.
@@ -68,13 +76,14 @@ public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentOpe
 	public string ViewId { get; init; } = ViewId ?? throw new ArgumentNullException(nameof(ViewId));
 
 	/// <summary>
-	/// Why the view blocked the operation or remained unsynchronized. A conflict and pending edits take precedence over a recorded failure,
-	/// because the host resolves them first.
+	/// Why the view blocked the operation or remained unsynchronized. The value is never <see cref="DocumentViewSynchronizationIssueKind.Unknown"/>.
 	/// </summary>
-	public DocumentViewSynchronizationIssueKind Kind { get; init; }
+	public DocumentViewSynchronizationIssueKind Kind { get; init; } = Kind is DocumentViewSynchronizationIssueKind.Unknown || !Enum.IsDefined(Kind)
+		? throw new ArgumentOutOfRangeException(nameof(Kind), Kind, "The kind must be a defined value other than Unknown.")
+		: Kind;
 
 	internal static DocumentViewSynchronizationIssue FailedView(string viewId, DocumentOperationFailure? failure = null) =>
-		new(viewId, failure) { Kind = DocumentViewSynchronizationIssueKind.Failed };
+		new(viewId, DocumentViewSynchronizationIssueKind.Failed, failure);
 }
 
 /// <summary>Contains the view-synchronization outcome of a coordinator operation.</summary>

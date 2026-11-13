@@ -87,8 +87,8 @@ Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorUnblockedR
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewReloadHooksFactory
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue!
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.Deconstruct(out string! ViewId, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.DocumentViewSynchronizationIssue(string! ViewId, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.Deconstruct(out string! ViewId, out Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind Kind, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.DocumentViewSynchronizationIssue(string! ViewId, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind Kind, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.Equals(Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue? other) -> bool
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.Failure.init -> void

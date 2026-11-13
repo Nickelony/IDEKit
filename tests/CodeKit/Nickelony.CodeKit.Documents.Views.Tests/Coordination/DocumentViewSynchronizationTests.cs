@@ -11,11 +11,21 @@ public sealed class DocumentViewSynchronizationTests
 {
 	[TestMethod]
 	public void Issue_NullViewId_ThrowsArgumentNullException() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentViewSynchronizationIssue(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentViewSynchronizationIssue(null!, DocumentViewSynchronizationIssueKind.Failed));
 
 	[TestMethod]
-	public void Issue_WithoutAKind_ReportsUnknown() =>
-		Assert.AreEqual(DocumentViewSynchronizationIssueKind.Unknown, new DocumentViewSynchronizationIssue("a").Kind);
+	[DataRow(DocumentViewSynchronizationIssueKind.Unknown)]
+	[DataRow((DocumentViewSynchronizationIssueKind)99)]
+	public void Issue_UnknownOrUndefinedKind_ThrowsArgumentOutOfRangeException(DocumentViewSynchronizationIssueKind kind) =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new DocumentViewSynchronizationIssue("a", kind));
+
+	[TestMethod]
+	[DataRow(DocumentViewSynchronizationIssueKind.Failed)]
+	[DataRow(DocumentViewSynchronizationIssueKind.PendingEdits)]
+	[DataRow(DocumentViewSynchronizationIssueKind.Conflict)]
+	[DataRow(DocumentViewSynchronizationIssueKind.Attached)]
+	public void Issue_DefinedKind_IsReportedAsGiven(DocumentViewSynchronizationIssueKind kind) =>
+		Assert.AreEqual(kind, new DocumentViewSynchronizationIssue("a", kind).Kind);
 
 	[TestMethod]
 	[DataRow(DocumentViewSynchronizationIssueKind.PendingEdits, DocumentViewSynchronizationIssueKind.Failed, DocumentViewSynchronizationIssueKind.PendingEdits)]
@@ -33,8 +43,8 @@ public sealed class DocumentViewSynchronizationTests
 		var failure = new DocumentOperationFailure("code", "message");
 
 		var result = DocumentViewSynchronizationResult.Blocked([
-			new DocumentViewSynchronizationIssue("a", first == DocumentViewSynchronizationIssueKind.Failed ? failure : null) { Kind = first },
-			new DocumentViewSynchronizationIssue("a", second == DocumentViewSynchronizationIssueKind.Failed ? failure : null) { Kind = second },
+			new DocumentViewSynchronizationIssue("a", first, first == DocumentViewSynchronizationIssueKind.Failed ? failure : null),
+			new DocumentViewSynchronizationIssue("a", second, second == DocumentViewSynchronizationIssueKind.Failed ? failure : null),
 		]);
 
 		Assert.AreEqual(expected, result.Issues.Single().Kind);
@@ -46,8 +56,8 @@ public sealed class DocumentViewSynchronizationTests
 		var failure = new DocumentOperationFailure("code", "message");
 
 		var result = DocumentViewSynchronizationResult.Unsynchronized([
-			new DocumentViewSynchronizationIssue("a") { Kind = DocumentViewSynchronizationIssueKind.Failed },
-			new DocumentViewSynchronizationIssue("a", failure) { Kind = DocumentViewSynchronizationIssueKind.Failed },
+			DocumentViewSynchronizationIssue.FailedView("a"),
+			DocumentViewSynchronizationIssue.FailedView("a", failure),
 		]);
 
 		Assert.AreSame(failure, result.Issues.Single().Failure);
@@ -66,9 +76,9 @@ public sealed class DocumentViewSynchronizationTests
 		var failure = new DocumentOperationFailure("code", "message");
 
 		var result = DocumentViewSynchronizationResult.Unsynchronized([
-			new DocumentViewSynchronizationIssue("b"),
-			new DocumentViewSynchronizationIssue("a"),
-			new DocumentViewSynchronizationIssue("b", failure),
+			DocumentViewSynchronizationIssue.FailedView("b"),
+			DocumentViewSynchronizationIssue.FailedView("a"),
+			DocumentViewSynchronizationIssue.FailedView("b", failure),
 		]);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.Outcome);

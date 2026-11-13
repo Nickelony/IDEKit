@@ -248,8 +248,9 @@ registration or enumeration order. When a view is reported more than once, the e
 is kept (a conflict, then pending edits, then a failure, then the attached state), and among entries of one kind
 the one that carries a `Failure`.
 
-An issue's `Kind`, a `DocumentViewSynchronizationIssueKind`, says why the view blocked the operation or stayed
-unsynchronized, so a host tells a view that holds state from one that failed without probing the view:
+An issue's `Kind`, a `DocumentViewSynchronizationIssueKind` that the constructor takes and rejects as `Unknown`,
+says why the view blocked the operation or stayed unsynchronized, so a host tells a view that holds state from one
+that failed without probing the view:
 
 | `Kind` | The view |
 | --- | --- |

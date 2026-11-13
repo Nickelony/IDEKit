@@ -9,9 +9,9 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 [TestClass]
 public sealed class DocumentViewCoordinatorResultTests
 {
-	private static readonly DocumentViewSynchronizationResult s_unsynchronized = DocumentViewSynchronizationResult.Unsynchronized([new("view")]);
+	private static readonly DocumentViewSynchronizationResult s_unsynchronized = DocumentViewSynchronizationResult.Unsynchronized([DocumentViewSynchronizationIssue.FailedView("view")]);
 
-	private static readonly DocumentViewSynchronizationResult s_blocked = DocumentViewSynchronizationResult.Blocked([new("view")]);
+	private static readonly DocumentViewSynchronizationResult s_blocked = DocumentViewSynchronizationResult.Blocked([DocumentViewSynchronizationIssue.FailedView("view")]);
 
 	private static readonly DocumentSnapshot s_snapshot = TestSnapshots.Create("doc.lua", "content");
 	private static readonly DocumentSnapshot s_blockedSnapshot = TestSnapshots.Create("blocked.lua", "content");
