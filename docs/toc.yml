@@ -100,6 +100,8 @@
       href: DragDropDesign.md
     - name: Inline widgets
       href: InlineWidgetDesign.md
+    - name: Docking
+      href: DockingDesign.md
     - name: Roslyn-backed providers
       href: RoslynProviderDesign.md
 - name: Contributing
