@@ -127,6 +127,10 @@ The same editor feature exists in every editor binding, so keep it single-source
 - A file of an Avalonia binding or adapter never qualifies a name from the root namespace `Avalonia`
   (`Avalonia.Media.TextDecorations`), because the product namespaces named `Avalonia` shadow it. It imports the
   namespace, or aliases one type with a neutral alias.
+- A file under `Nickelony.Toolkit` that names an engine's `DragDrop` class aliases it above its namespace
+  (`using EngineDragDrop = System.Windows.DragDrop;`), because the namespace `Nickelony.Toolkit.DragDrop` is searched
+  before any `using` directive and hides the class (CS0234). In Avalonia the class also holds the drag events and
+  `AllowDrop`, so each engine keeps these calls in one seam file.
 
 `docs/EditorSharingGuide.md` is the guide for this, and `docs/EditorBindingGuide.md` sections 1, 3, and 4 give
 the binding shape.

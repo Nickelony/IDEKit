@@ -440,10 +440,10 @@ drawn object that is not an element (a renderer, a colorizer, a generator).
 member names an engine type.
 
 - **Consumers in both families need it.** The editor bindings read the source for their drawn surfaces. The
-  Toolkit controls need the check for a missing Avalonia template and the one `HighContrast` variant, and the
-  drag-and-drop packages resolve the keys of a source element when a drag starts (section 9). A `Toolkit`
+  Toolkit controls need the check for a missing Avalonia template and the one `HighContrast` variant. A `Toolkit`
   package references no `CodeKit` package, so a home in `Nickelony.CodeKit.Editor.{Engine}` would serve the
-  editor only.
+  editor only. The drag-and-drop packages do not take the leaf: they read a key once, on the source element, when a
+  drag starts (section 9).
 - **A rule that two families need lives in a Toolkit leaf.** The
   [architecture guide](ArchitectureGuide.md#one-home-for-a-rule) gives the reason. A public type is also not
   linked into two assemblies, because each would declare its own type of that name.
@@ -489,8 +489,12 @@ their keys.
   elements, so a drag from a tree list to a list box shows one look behind one key set.
 - **A preview window resolves the keys of its source at drag start.** A separate window gets the application's
   overrides and the theme keys, and loses an override that sits on an ancestor of the source only. The drag
-  start therefore reads the current value of each preview key through the theming leaf (section 7.1) and sets it in
-  the resources of the window, so an ancestor override still applies and the template still refers to keys.
+  start therefore reads the value of each preview key once, with a resource lookup on the source element
+  (`TryFindResource`, which takes the theme variant in Avalonia), and sets it in the `Resources` of the preview
+  control, so an ancestor override still applies and the template still refers to keys. A drag is too short for a
+  variant to change, so the read needs no live subscription from the theming leaf, and the preview needs no
+  `Application`, which a WPF control in a WinForms host does not have. Avalonia copies the theme variant of the
+  source to the preview root, because a variant scope above the source does not reach a separate window.
 
 ## 10. The theme records
 
