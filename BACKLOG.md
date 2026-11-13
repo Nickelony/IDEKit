@@ -307,6 +307,19 @@ the profile that adds members to the identifier would be additive.
 Done when a document of a multi-targeted project lists its contexts, a chosen context reaches the hover, completion and diagnostic requests of
 that document, and the Roslyn guide states how a host switches it, checked by a live test against a server.
 
+### ROSLYN-34 - Put the caret inside the documentation skeleton
+**P3 · feature**
+
+The Roslyn server writes the documentation comment skeleton after `///` as a snippet and marks the inside of `<summary>` with `$0`.
+`RoslynOnTypeFormattingProvider` writes the text without its tab stops, because the `Lsp` packages reach no snippet expander and the
+on-type formatting contract answers plain edits, so the caret stays where the apply step leaves it, not inside the summary as in Visual
+Studio Code. An on-type answer that carries the snippet flag, applied through the commit path of the completion bindings that expands
+snippets and places the caret, would give the editor the tab stops. The contract change is additive: a sibling interface or an optional
+member of the answer.
+
+Done when typing `///` above a method in the Roslyn sample leaves the caret inside the summary, and the language features guide states
+how a provider answers a snippet edit after a typed character.
+
 ### ROSLYN-35 - Razor files through the Roslyn server, with their HTML on an HTML server
 **P3 · feature**
 

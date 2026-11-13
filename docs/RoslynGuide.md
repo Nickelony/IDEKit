@@ -5,7 +5,8 @@ LSP server that powers the C# and Visual Basic experience in editors. One profil
 `RoslynLanguageServerProfileFactory`, configures `LanguageServerFeatureProvider` for either language.
 
 This guide owns the server acquisition, the session options, the launch arguments, the project loading, the
-settings document, the pull-diagnostics model, the watch sets, and the limitations.
+settings document, the pull-diagnostics model, the watch sets, the auto-insert edits, the extension recipe, and the
+limitations.
 
 The rationale for one package that serves both languages is in the [Roslyn design note](RoslynProviderDesign.md); the host-facing
 lifecycle, threading, and disposal contract is in the [consumer integration guide](ConsumerIntegration.md). A running host is
@@ -222,6 +223,82 @@ The profile turns that command into the edit of the item, so the host commits it
 Another command of a completion item runs through `workspace/executeCommand` when the server lists it, and is dropped
 otherwise. The [language features guide](LanguageFeaturesGuide.md#completion-resolve-lifecycle-and-merge-rules) owns the
 merge rules.
+
+## Auto-insert
+
+The Roslyn server lists no on-type formatting. It answers the request `textDocument/_vs_onAutoInsert` instead, which
+a client sends after a character the server lists in `_vs_onAutoInsertProvider`: `'`, `/`, a line break and `"`. The edit
+writes the documentation comment skeleton after the third slash above a member, and writes nothing where the
+server has no edit for the character.
+
+`RoslynOnTypeFormattingProvider` sends the request, so a host that attaches the provider where it attached
+`LanguageServerFeatureProvider` to its on-type formatting gets the edit with no other change:
+
+```csharp
+var onType = new RoslynOnTypeFormattingProvider(provider);
+
+formatting.AttachOnTypeFormatting(editor, onType, documentUri, optionsFactory: () => options);
+```
+
+- **The trigger characters** are `RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters` and those that the wrapped provider names. A
+  live test against the server keeps the list equal to the capability.
+- **A request for any other character** goes to the wrapped provider, which answers `null` because the server lists no
+  on-type formatting.
+- **The server answers a snippet** where the edit places the caret, and the skeleton marks the inside of `<summary>` with `$0`. The
+  provider writes the text without its tab stops, because the `Lsp` packages reach no snippet expander, so the caret stays where the apply step
+  of the host leaves it.
+- **A server that started a moment ago** answers nothing until it has loaded the document, and a typed slash asks once, so the first `///`
+  after a start can write nothing.
+- **A range or a character the server does not know** answers `null`, as a request that the server rejects does.
+
+The sample attaches the provider for its C# and Visual Basic files, and the live test of the sample types the third
+slash into a language session that a real server answers.
+
+## Extensions
+
+The server loads an extension assembly that a host names with `--extension <full path>`, and writes its log to the directory that
+`--extensionLogDirectory <directory>` names. The profile's `Launch` carries the launch arguments, so a host adds both and keeps the rest:
+
+```csharp
+LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp);
+
+profile = profile with
+{
+    Launch = profile.Launch with
+    {
+        ServerArguments = [.. profile.Launch.ServerArguments, "--extension", extensionAssemblyPath, "--extensionLogDirectory", logDirectory],
+    },
+};
+
+using var provider = new LanguageServerFeatureProvider(profile, [workspaceRootDirectoryPath], serverExecutablePath);
+```
+
+An extension adds request handlers to the server, and a host talks to one with `SendDocumentRequestAsync`, which sends the request
+through the pipeline of the built-in requests: it starts a stopped server, synchronizes the document first, waits its turn on the
+document's lane and runs under the request timeout and the restart policy. The recipe is the one that
+`RoslynOnTypeFormattingProvider` follows for `textDocument/_vs_onAutoInsert`, a request that the server itself defines:
+
+```csharp
+var request = new DocumentRequest<int?>(
+    documentUri,
+    documentText,
+    "myextension/countStatements",
+    buildParameters: (document, _) => new { textDocument = new { uri = document.DocumentUri.ToString() } },
+    parseResponse: (result, _) => result.GetProperty("count").GetInt32(),
+    fallbackValue: null
+);
+
+int? count = await provider.SendDocumentRequestAsync(request, cancellationToken);
+```
+
+- **A request about a position** sets `DocumentRequest.Offset`, and `buildParameters` receives the position counted the way the server counts
+  lines, which the Roslyn profile sets to the Unicode line terminators.
+- **A message that the extension sends the client** reaches the host through `LanguageServerFeatureProviderHooks.ServerMessages`, keyed
+  by its method name, as the [client guide](ClientGuide.md#host-hooks) describes.
+- **An extension runs in the server process** with the rights of the server, and loading a project can run code that the folder supplies, so a host
+  names only an assembly it trusts.
+
+[ProviderAuthoring](ProviderAuthoring.md#6-feature-slices) owns the `DocumentRequest` contract.
 
 ## Workspace symbols
 

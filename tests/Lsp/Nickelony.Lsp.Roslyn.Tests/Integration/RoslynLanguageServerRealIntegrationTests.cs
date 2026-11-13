@@ -2,7 +2,10 @@ using System.ComponentModel;
 using System.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using EditorDiagnosticSeverity = Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity;
 
@@ -131,6 +134,63 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		int caret = edit.InsertRange.Offset + (edit.CaretOffset ?? throw new InvalidOperationException("The edit names no caret."));
 
 		Assert.AreEqual("return base.Describe();", completed.Substring(caret - "return base.Describe();".Length, "return base.Describe();".Length));
+	}
+
+	[TestMethod]
+	public async Task Provider_WithRealRoslynLanguageServer_WritesTheDocumentationSkeletonAfterTheThirdSlash()
+	{
+		using var session = new RealRoslynLanguageServerTestSession();
+		using var logger = new RecordingLogger();
+
+		const string source = "class C\r\n{\r\n    ///\r\n    public int Add(int left, string right) => 1;\r\n}\r\n";
+		const int caret = 19;
+
+		string filePath = session.WriteSource(source);
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
+			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			serverExecutablePath: session.ExecutablePath,
+			logger: logger
+		);
+
+		provider.OpenDocument(TestDocumentUris.Of(filePath), source);
+
+		var roslyn = new RoslynOnTypeFormattingProvider(provider);
+
+		WorkspaceEdit? edit = await TestPolling.WaitForAsync(
+			action: () =>
+				roslyn.GetOnTypeFormattingEditsAsync(
+					new OnTypeFormattingRequest(documentUri: TestDocumentUris.Of(filePath), documentText: source, caretOffset: caret, triggerCharacter: "/", options: new FormattingOptions()),
+					TestContext.CancellationToken
+				),
+
+			isSatisfied: answer => answer is not null,
+			timeout: s_diagnosticsTimeout,
+			failureMessage: "Expected the server to write the documentation skeleton after the third slash.",
+			describeLastResult: _ => string.Join(Environment.NewLine, logger.Logs)
+		);
+
+		TextEdit textEdit = Assert.ContainsSingle(Assert.IsInstanceOfType<TextDocumentEdit>(Assert.ContainsSingle(edit!.Changes)).TextEdits);
+		string completed = source.Insert(caret, textEdit.NewText);
+
+		StringAssert.Contains(completed, "/// <summary>");
+		StringAssert.Contains(completed, "/// </summary>");
+		StringAssert.Contains(completed, "<param name=\"left\"></param>");
+		StringAssert.Contains(completed, "<param name=\"right\"></param>");
+		StringAssert.Contains(completed, "/// <returns></returns>");
+
+		Assert.DoesNotContain("$0", completed);
+	}
+
+	[TestMethod]
+	public async Task Server_ListsTheCharactersThatTheAutoInsertProviderTriggersOn()
+	{
+		using var session = new RealRoslynLanguageServerTestSession();
+
+		string[] listed = await ReadAutoInsertTriggerCharactersAsync(session.ExecutablePath, TestContext.CancellationToken);
+
+		CollectionAssert.AreEquivalent(RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters.ToArray(), listed);
 	}
 
 	[TestMethod]
@@ -359,6 +419,85 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		Assert.IsTrue(listed.CanResolve);
 
 		return await listed.ResolveAsync(TestContext.CancellationToken);
+	}
+
+	// The provider models none of the Visual Studio extension capabilities, so the test starts the server itself and reads its answer to initialize.
+	private static async Task<string[]> ReadAutoInsertTriggerCharactersAsync(string executablePath, CancellationToken cancellationToken)
+	{
+		var startInfo = new ProcessStartInfo(executablePath, "--stdio --telemetryLevel off")
+		{
+			RedirectStandardInput = true,
+			RedirectStandardOutput = true,
+			RedirectStandardError = true,
+			UseShellExecute = false,
+			CreateNoWindow = true,
+		};
+
+		using Process process = Process.Start(startInfo) ?? throw new AssertInconclusiveException("The Roslyn language server could not be started.");
+
+		try
+		{
+			string request = """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"rootUri":null,"capabilities":{}}}""";
+			byte[] body = System.Text.Encoding.UTF8.GetBytes(request);
+
+			await process.StandardInput.BaseStream.WriteAsync(System.Text.Encoding.ASCII.GetBytes($"Content-Length: {body.Length}\r\n\r\n"), cancellationToken);
+			await process.StandardInput.BaseStream.WriteAsync(body, cancellationToken);
+			await process.StandardInput.BaseStream.FlushAsync(cancellationToken);
+
+			Stream output = process.StandardOutput.BaseStream;
+
+			while (true)
+			{
+				int length = 0;
+				string? line;
+
+				while (!string.IsNullOrEmpty(line = await ReadHeaderLineAsync(output, cancellationToken)))
+				{
+					if (line.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
+						length = int.Parse(line["Content-Length:".Length..].Trim(), System.Globalization.CultureInfo.InvariantCulture);
+				}
+
+				byte[] message = new byte[length];
+
+				await output.ReadExactlyAsync(message, cancellationToken);
+
+				using JsonDocument document = JsonDocument.Parse(message);
+
+				if (!document.RootElement.TryGetProperty("id", out JsonElement id) || id.ValueKind != JsonValueKind.Number || document.RootElement.TryGetProperty("method", out _))
+					continue;
+
+				JsonElement capabilities = document.RootElement.GetProperty("result").GetProperty("capabilities");
+
+				return
+				[
+					.. capabilities
+						.GetProperty("_vs_onAutoInsertProvider")
+						.GetProperty("_vs_triggerCharacters")
+						.EnumerateArray()
+						.Select(static character => character.GetString() ?? string.Empty),
+				];
+			}
+		}
+		finally
+		{
+			process.Kill(entireProcessTree: true);
+		}
+	}
+
+	private static async Task<string> ReadHeaderLineAsync(Stream stream, CancellationToken cancellationToken)
+	{
+		var builder = new System.Text.StringBuilder();
+		byte[] single = new byte[1];
+
+		while (await stream.ReadAsync(single, cancellationToken) == 1)
+		{
+			if (single[0] == (byte)'\n')
+				return builder.ToString().TrimEnd('\r');
+
+			builder.Append((char)single[0]);
+		}
+
+		throw new EndOfStreamException("The Roslyn language server ended its output before it answered initialize.");
 	}
 
 	private static string Describe(IReadOnlyList<Diagnostic> diagnostics, RecordingLogger logger)

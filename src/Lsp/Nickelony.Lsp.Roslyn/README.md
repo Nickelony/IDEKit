@@ -56,6 +56,11 @@ The provider launches the `roslyn-language-server` executable at `serverExecutab
 - **Completions that insert more than a word commit in full.** The profile turns the command of an override or an
   `await` completion into its edit and caret, and the editor bindings resolve the item before they commit it
   ([completions](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#completions)).
+- **`RoslynOnTypeFormattingProvider` sends the auto-insert request.** The server lists no on-type formatting and writes the
+  documentation comment skeleton after `///` through `textDocument/_vs_onAutoInsert`, which the provider sends for the characters the
+  server lists ([auto-insert](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#auto-insert)). A host that loads a Roslyn
+  extension assembly talks to it with `SendDocumentRequestAsync`
+  ([extensions](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#extensions)).
 - **Nested and fix-all code actions are opt-in.** `RoslynLanguageServerOptions.OfferNestedAndFixAllCodeActions`
   offers "Suppress or configure issues" and the fix-all actions as submenus, which the menus of the editor bindings show
   ([code actions](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#nested-and-fix-all-actions)).

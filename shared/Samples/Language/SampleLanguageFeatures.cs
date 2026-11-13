@@ -134,7 +134,14 @@ internal sealed record SampleLanguageFeatures(
 	/// <summary>The features of a language server provider: one object answers every contract and pushes diagnostics and semantic tokens.</summary>
 	/// <param name="server">The provider that answers.</param>
 	/// <param name="versions">The versions of the texts that the sample mirrors to the provider, or <see langword="null"/> for none.</param>
-	internal static SampleLanguageFeatures FromServer(ILanguageServerFeatureProvider server, SampleServerVersions? versions = null)
+	/// <param name="onTypeFormatting">
+	/// Answers the on-type formatting requests in place of <paramref name="server"/>, or <see langword="null"/> to let the server answer them.
+	/// </param>
+	internal static SampleLanguageFeatures FromServer(
+		ILanguageServerFeatureProvider server,
+		SampleServerVersions? versions = null,
+		IOnTypeFormattingProvider? onTypeFormatting = null
+	)
 	{
 		return new SampleLanguageFeatures(
 			Completion: server,
@@ -145,7 +152,7 @@ internal sealed record SampleLanguageFeatures(
 			SemanticTokens: server,
 			Formatting: server,
 			RangeFormatting: server,
-			OnTypeFormatting: server,
+			OnTypeFormatting: onTypeFormatting ?? server,
 			Rename: server,
 			Definitions: server,
 			TypeDefinitions: server,

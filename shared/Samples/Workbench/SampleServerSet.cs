@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.Lsp.Provider;
 using Nickelony.Lsp.Provider.Abstractions;
@@ -222,11 +223,22 @@ internal sealed class SampleServerSet : IAsyncDisposable
 				? SampleLanguageFeatures.FromServer(lua, _serverVersions)
 				: SampleLanguageFeatures.CreateLua(CaptureOpenLuaDocuments),
 
-			SampleDocumentKind.CSharp when _cSharpServer is { } cSharp => SampleLanguageFeatures.FromServer(cSharp, _serverVersions),
-			SampleDocumentKind.VisualBasic when _visualBasicServer is { } visualBasic => SampleLanguageFeatures.FromServer(visualBasic, _serverVersions),
+			SampleDocumentKind.CSharp when _cSharpServer is { } cSharp => SampleLanguageFeatures.FromServer(cSharp, _serverVersions, RoslynOnTypeFormattingOf(cSharp)),
+
+			SampleDocumentKind.VisualBasic when _visualBasicServer is { } visualBasic => SampleLanguageFeatures.FromServer(
+				visualBasic,
+				_serverVersions,
+				RoslynOnTypeFormattingOf(visualBasic)
+			),
+
 			_ => SampleLanguageFeatures.None,
 		};
 	}
+
+	// The Roslyn server lists no on-type formatting and writes the documentation skeleton after the third slash through its own request,
+	// which the adapter sends for the characters the server lists.
+	private static RoslynOnTypeFormattingProvider? RoslynOnTypeFormattingOf(ILanguageServerFeatureProvider server) =>
+		server is LanguageServerFeatureProvider provider ? new RoslynOnTypeFormattingProvider(provider) : null;
 
 	/// <summary>Applies an edit that a language server asked for, on the UI thread, and says whether the documents took it.</summary>
 	/// <remarks>

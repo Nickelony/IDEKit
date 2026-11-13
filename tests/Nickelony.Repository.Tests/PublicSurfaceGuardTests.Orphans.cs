@@ -1111,8 +1111,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Provider: ProtocolRangeConversion", "scenario: A host that holds a protocol range converts it to and from the text model (TextGuide)."),
 		("Lsp.Provider: ProtocolEditConversion", "scenario: A host that holds a protocol text edit converts it to and from the editor edits (TextGuide)."),
 		("CodeKit.Text.Roslyn: RoslynTextConversion", "scenario: A host that runs Roslyn next to the text model converts its spans, changes and line positions (TextGuide)."),
-		("Lsp.Provider: DocumentRequest", "scenario: A language package sends a request that only its server defines, about one document, through the provider (ProviderAuthoring)."),
-		("Lsp.Provider: RequestedDocument", "scenario: A language package reads the document and the line map in the delegates of a request that only its server defines (ProviderAuthoring)."),
 		("Lsp.Protocol: CodeDescriptionPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: DiagnosticRelatedInformationPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: DiagnosticTag", "wire: A host reads the wire record through a Client event or a request result."),
