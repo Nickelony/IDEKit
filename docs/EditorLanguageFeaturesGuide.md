@@ -97,8 +97,8 @@ commit-character setting and its tooltip delay) and a `CompletionPresenterHooks`
 `CompletionWindowPresenter` for that text area itself, exposed as `presenter.WindowPresenter`. It keeps the window,
 its sizing, its tooltip and the commit-character policy. A host observes window closures through
 `WindowPresenter.WindowClosed` without keeping its own window-tracking state. A host keeps its own completion-item
-and window styling (an `ICompletionData` implementation and a `CompletionWindowTheme`) and can supply item factories
-and display-text selectors.
+and its items (an `ICompletionData` implementation) and can supply item factories and display-text selectors. The look
+of the window is a set of keys that a host restyles through the [theming guide](ThemingGuide.md).
 
 `CompletionControllerFactory.Create` takes the text area, the document URI, the provider, that presenter, a
 `CompletionControllerHooks` bag (the scope at the caret and the host context version), a
@@ -558,7 +558,9 @@ the editor, so the first open measures the font that the open popup draws:
 - The display text of an item is its displayed content, and a host whose template shows more, such as a detail
   beside the label, supplies `GetDisplayInfo` so that those items are among the measured ones.
 
-All numeric options are validated. The window chrome comes from `CompletionWindowTheme`. `ConfigureWindow`
+All numeric options are validated. The window frame takes its colors and border from the keys of
+`LanguageFeaturesResourceKeys` that start with `CompletionPresenterWindow`, so a switch of the theme variant restyles an
+open window and a host overrides a key to change the frame. `ConfigureWindow`
 runs before the presenter sizes the window - on every open and on every in-place refresh - so an item
 template, a font or a border that the hook sets reaches the width, and a host that needs an exact width sets
 `MinWidth` and `MaxWidth` to it. On Avalonia the probe sits in the overlay layer of the editor's visual root
@@ -609,12 +611,11 @@ var hooks = new CompletionPresenterHooks
   documentation while the hook is set, a `MarkupContent` that a host resolver returned, and the item's text
   otherwise.
 
-The tooltip chrome (placement, offset, border, padding, and optional brushes) comes from
-`CompletionPresentationOptions.TooltipTheme`. `CompletionTooltipTheme.Default` is the starting point.
-Its placement, offset, border, and padding apply unconditionally, and only the nullable brushes
-(`Background` and `BorderBrush`) leave the theme's tooltip colors in place.
+The tooltip is placed by `CompletionPresentationOptions.TooltipPlacement` and `TooltipHorizontalOffset`, which apply
+unconditionally to the item list the tooltip is anchored to. Its colors, border and padding are the keys of
+`LanguageFeaturesResourceKeys` that start with `CompletionPresenterTooltip`.
 
-`ConfigureTooltip` runs after the theme is applied, so a host can make a final change to the tooltip. It runs
+`ConfigureTooltip` runs after the placement, so a host can make a final change to the tooltip. It runs
 only when a window opens, not when an open window refreshes in place.
 
 After an open, the best-matching item is selected. A preselected item (LSP's `preselect`) that survived
@@ -768,11 +769,11 @@ one opens for the new range.
 ## The completion tooltip
 
 The WPF `CompletionPopup` creates the tooltip that shows the documentation of the selected item and exposes it as
-`Tooltip`. The presenter is its only writer: it styles the tooltip from `CompletionTooltipTheme`, shows a
+`Tooltip`. The popup styles the tooltip by key, and the presenter is its only writer: it places the tooltip, shows a
 description when the selection changes, and replaces it with the resolved documentation when the debounce settles.
 The tooltip closes with the popup.
 
-The Avalonia binding builds no tooltip pipeline, so it declares no tooltip theme and no tooltip hooks. AvaloniaEdit's
+The Avalonia binding builds no tooltip pipeline, so it declares no tooltip keys, no tooltip options and no tooltip hooks. AvaloniaEdit's
 completion window shows an item's `Description` in its own tooltip, so a Markdown documentation shows there as raw
 text.
 

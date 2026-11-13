@@ -6,26 +6,6 @@ public sealed partial class CompletionPresenter
 {
 	private CompletionTooltipPresenter? _tooltipPresenter;
 
-	/// <summary>The chrome of the completion tooltip; it starts as <see cref="CompletionPresentationOptions.TooltipTheme"/>.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the presenter's dispatcher thread.</exception>
-	/// <remarks>
-	/// A host that switches themes assigns the new one: the next window's tooltip takes it, and a window that is open keeps its chrome.
-	/// </remarks>
-	public CompletionTooltipTheme TooltipTheme
-	{
-		get => _tooltipPresenter?.Theme ?? CompletionTooltipTheme.Default;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-
-			_dispatcher.VerifyAccess();
-
-			if (_tooltipPresenter is not null)
-				_tooltipPresenter.Theme = value;
-		}
-	}
-
 	/// <summary>Indicates whether a debounced tooltip update is waiting for its delay.</summary>
 	internal bool IsTooltipUpdatePending => _tooltipPresenter?.IsUpdatePending ?? false;
 
@@ -52,14 +32,15 @@ public sealed partial class CompletionPresenter
 				SetTooltipState
 			),
 
-			theme: presentation.TooltipTheme,
+			placement: presentation.TooltipPlacement,
+			horizontalOffset: presentation.TooltipHorizontalOffset,
 			hooks,
 			resolveDelay: presentation.TooltipResolveDelay,
 			logger
 		);
 	}
 
-	private partial void ApplyTooltipTheme(CompletionPopup completionWindow) => _tooltipPresenter?.ApplyTheme(completionWindow);
+	private partial void AttachTooltip(CompletionPopup completionWindow) => _tooltipPresenter?.Attach(completionWindow);
 
 	private static partial void CloseTooltip(CompletionPopup completionWindow) => completionWindow.Tooltip.IsOpen = false;
 

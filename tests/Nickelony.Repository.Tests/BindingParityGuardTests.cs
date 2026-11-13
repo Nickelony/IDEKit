@@ -118,23 +118,8 @@ public sealed class BindingParityGuardTests
 		("LanguageFeatures: Wpf only: Completion.CompletionPopup.Tooltip.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
 
 		(
-			"LanguageFeatures: Wpf only: Completion.CompletionTooltipTheme",
-			"AvaloniaEdit's completion window publishes no tooltip member, so the binding builds no tooltip pipeline and no theme for it."
-		),
-
-		(
 			"LanguageFeatures: Wpf only: Completion.CompletionPresenter.CancelTooltipUpdate",
 			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip update to cancel."
-		),
-
-		(
-			"LanguageFeatures: Wpf only: Completion.CompletionPresenter.TooltipTheme.get",
-			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip theme."
-		),
-
-		(
-			"LanguageFeatures: Wpf only: Completion.CompletionPresenter.TooltipTheme.set",
-			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip theme."
 		),
 
 		(
@@ -158,8 +143,13 @@ public sealed class BindingParityGuardTests
 		),
 
 		(
-			"LanguageFeatures: Wpf only: Completion.CompletionPresentationOptions.TooltipTheme",
-			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip to theme."
+			"LanguageFeatures: Wpf only: Completion.CompletionPresentationOptions.TooltipPlacement",
+			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip to place."
+		),
+
+		(
+			"LanguageFeatures: Wpf only: Completion.CompletionPresentationOptions.TooltipHorizontalOffset",
+			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip to place."
 		),
 
 		("Editor: Wpf only: EditorResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
@@ -176,6 +166,14 @@ public sealed class BindingParityGuardTests
 		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
 		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.LightThemeUri.get", "A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."),
 		("LanguageFeatures: Avalonia only: LanguageFeaturesResourceKeys.ThemeUri.get", "An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."),
+		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
+		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderBrush.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
+		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderThickness.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
+		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
+		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipPadding.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
+		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipStyle.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
+		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterWindowStyle.get", "WPF applies a keyed style to the frame of the completion window, and Avalonia selects the style class that the presenter adds."),
+		("LanguageFeatures: Avalonia only: LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass.get", "Avalonia selects a style class that the presenter adds to the completion list, and WPF applies a keyed style."),
 		("LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadius.get", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
 		("LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadius.set", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
 		("LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadiusProperty", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),

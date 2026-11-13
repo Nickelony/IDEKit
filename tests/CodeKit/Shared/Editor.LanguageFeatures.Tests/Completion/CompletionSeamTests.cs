@@ -32,21 +32,23 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed class CompletionSeamTests
 {
 	[TestMethod]
-	public void CreateWindow_AppliesTheThemeAndTheHeightCapToTheElementThatDrawsTheFrame()
+	public void CreateWindow_AppliesTheKeyedLookAndTheHeightCapToTheElementThatDrawsTheFrame()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("sample");
 
 		using (hostWindow)
 		{
-			CompletionWindowTheme theme = CompletionWindowTheme.Default with { BorderThickness = 3.0 };
-
-			CompletionPopup completionWindow = CompletionSeam.CreateWindow(editor.TextArea, theme, maxHeight: 123.0);
+			CompletionPopup completionWindow = CompletionSeam.CreateWindow(editor.TextArea, maxHeight: 123.0);
 
 			var frame = GetFrameElement(completionWindow);
 
 			Assert.AreEqual(123.0, frame.MaxHeight);
-			Assert.AreEqual(new Thickness(3.0), frame.BorderThickness);
-			Assert.AreSame(theme.Background, frame.Background);
+#if AVALONIAEDIT
+			Assert.IsTrue(frame.Classes.Contains(LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass));
+#else
+			Assert.IsNotNull(frame.Style);
+			Assert.AreEqual(new Thickness(1.0), frame.BorderThickness);
+#endif
 		}
 	}
 

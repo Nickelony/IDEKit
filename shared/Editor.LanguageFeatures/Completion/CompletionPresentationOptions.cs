@@ -1,6 +1,9 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text.Validation;
+#if !AVALONIAEDIT
+using System.Windows.Controls.Primitives;
+#endif
 
 #if AVALONIAEDIT
 
@@ -12,35 +15,32 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif
 
-/// <summary>Groups the themes, the window options and the settings that configure a <see cref="CompletionPresenter"/>.</summary>
+/// <summary>Groups the window options and the settings that configure a <see cref="CompletionPresenter"/>.</summary>
 /// <remarks>
 /// <para>
-/// Grouping them gives the presenter's constructor one presentation argument instead of one adjacent argument per theme or option record.
-/// Each theme and the window options reject <see langword="null"/> and validate their own values when they are assigned, and the tooltip
-/// delay rejects a negative value, so a presentation that exists is valid on its own. The presenter still rejects window options whose maximum width
-/// cannot hold the minimum content width plus the chrome, because only the constructor sees those members together.
+/// Grouping them gives the presenter's constructor one presentation argument instead of one adjacent argument per option. The window options
+/// reject <see langword="null"/> and validate their own values when they are assigned, and the tooltip delay and offset reject a negative
+/// or non-finite value, so a presentation that exists is valid on its own. The presenter still rejects window options whose maximum width cannot hold
+/// the minimum content width plus the chrome, because only the constructor sees those members together.
+/// </para>
+/// <para>
+/// The look of the window and of the tooltip is a set of keys,
+/// which <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md">the theming guide</see> describes.
 /// </para>
 /// </remarks>
 public sealed record CompletionPresentationOptions
 {
-	private readonly CompletionWindowTheme _windowTheme = CompletionWindowTheme.Default;
 	private readonly CompletionWindowOptions _windowOptions = CompletionWindowOptions.Default;
+
 	private readonly TimeSpan _commitResolveTimeout = TimeSpan.FromMilliseconds(250.0);
 #if !AVALONIAEDIT
-	private readonly CompletionTooltipTheme _tooltipTheme = CompletionTooltipTheme.Default;
 	private readonly TimeSpan _tooltipResolveDelay = TimeSpan.FromMilliseconds(120.0);
+
+	private readonly double _tooltipHorizontalOffset = 10.0;
 #endif
 
-	/// <summary>The presentation with the default window theme, window options, and tooltip theme.</summary>
+	/// <summary>The presentation with the default window options and tooltip settings.</summary>
 	public static CompletionPresentationOptions Default { get; } = new();
-
-	/// <summary>The theme applied to created completion windows; defaults to <see cref="CompletionWindowTheme.Default"/>.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public CompletionWindowTheme WindowTheme
-	{
-		get => _windowTheme;
-		init => _windowTheme = value ?? throw new ArgumentNullException(nameof(WindowTheme));
-	}
 
 	/// <summary>The completion window's sizing and behavior options; defaults to <see cref="CompletionWindowOptions.Default"/>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
@@ -51,16 +51,19 @@ public sealed record CompletionPresentationOptions
 	}
 
 #if !AVALONIAEDIT
-	/// <summary>The theme applied to the completion tooltip; defaults to <see cref="CompletionTooltipTheme.Default"/>.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <summary>The side of the item list the tooltip is placed on; defaults to <see cref="PlacementMode.Right"/>.</summary>
 	/// <remarks>
-	/// The theme describes the chrome the presenter applies to the tooltip of the completion window;
-	/// <see cref="CompletionPresenterHooks.ConfigureTooltip"/> runs after the theme and can override any value the theme applied.
+	/// The presenter anchors the tooltip to the item list, not to the completion window, and applies the placement unconditionally.
+	/// <see cref="CompletionPresenterHooks.ConfigureTooltip"/> runs after it and can override the value.
 	/// </remarks>
-	public CompletionTooltipTheme TooltipTheme
+	public PlacementMode TooltipPlacement { get; init; } = PlacementMode.Right;
+
+	/// <summary>The horizontal offset between the item list and the tooltip, in device-independent pixels; defaults to 10.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite.</exception>
+	public double TooltipHorizontalOffset
 	{
-		get => _tooltipTheme;
-		init => _tooltipTheme = value ?? throw new ArgumentNullException(nameof(TooltipTheme));
+		get => _tooltipHorizontalOffset;
+		init => _tooltipHorizontalOffset = NumericValidation.Finite(value, nameof(TooltipHorizontalOffset));
 	}
 
 	/// <summary>The delay before the tooltip of the selected item is updated; defaults to 120 milliseconds.</summary>

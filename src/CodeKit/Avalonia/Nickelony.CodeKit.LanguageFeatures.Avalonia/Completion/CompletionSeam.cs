@@ -81,20 +81,17 @@ internal static class CompletionSeam
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreateWindow']/*"/>
 	/// <remarks>
-	/// The window is a popup that draws no chrome of its own; the visible frame and the height cap belong to its completion list,
-	/// so the theme is applied there. The list also takes an item template that spans the row across the list, so the content of an item can sit
+	/// The window is a popup that draws no chrome of its own; the visible frame and the height cap belong to its completion list, so the style class
+	/// of the theme and the cap go there. The list also takes an item template that spans the row across the list, so the content of an item can sit
 	/// at the right edge.
 	/// </remarks>
-	internal static CompletionWindow CreateWindow(TextArea textArea, CompletionWindowTheme theme, double maxHeight)
+	internal static CompletionWindow CreateWindow(TextArea textArea, double maxHeight)
 	{
 		var window = new CompletionWindow(textArea);
 
 		CompletionList completionList = window.CompletionList;
 
-		completionList.Background = theme.Background;
-		completionList.Foreground = theme.Foreground;
-		completionList.BorderBrush = theme.BorderBrush;
-		completionList.BorderThickness = new Thickness(theme.BorderThickness);
+		completionList.Classes.Add(LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass);
 		completionList.MaxHeight = maxHeight;
 
 		// The template of the list lays an item out in a horizontal stack, which gives the content its natural width. The row spans the list

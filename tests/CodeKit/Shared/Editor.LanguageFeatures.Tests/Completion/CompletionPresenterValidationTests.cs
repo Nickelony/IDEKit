@@ -12,6 +12,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
@@ -21,7 +22,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIAEDIT
 
-/// <summary>Verifies the argument validation of the completion presenter, its presentation options and the completion themes.</summary>
+/// <summary>Verifies the argument validation of the completion presenter and its presentation options.</summary>
 [STATestClass]
 #if !AVALONIAEDIT
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -29,14 +30,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed class CompletionPresenterValidationTests
 {
 	[TestMethod]
-	public void PresentationOptions_NullMembers_ThrowAtAssignment()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionPresentationOptions.Default with { WindowTheme = null! });
+	public void PresentationOptions_NullMembers_ThrowAtAssignment() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionPresentationOptions.Default with { WindowOptions = null! });
-#if !AVALONIAEDIT
-		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionPresentationOptions.Default with { TooltipTheme = null! });
-#endif
-	}
 
 	[TestMethod]
 	public void PresentationOptions_Default_PinsTheDocumentedValues()
@@ -48,6 +43,8 @@ public sealed class CompletionPresenterValidationTests
 		Assert.AreEqual(TimeSpan.FromMilliseconds(250.0), options.CommitResolveTimeout);
 #if !AVALONIAEDIT
 		Assert.AreEqual(TimeSpan.FromMilliseconds(120.0), options.TooltipResolveDelay);
+		Assert.AreEqual(PlacementMode.Right, options.TooltipPlacement);
+		Assert.AreEqual(10.0, options.TooltipHorizontalOffset);
 #endif
 	}
 
@@ -72,6 +69,19 @@ public sealed class CompletionPresenterValidationTests
 	}
 
 #if !AVALONIAEDIT
+	[TestMethod]
+	public void PresentationOptions_NonFiniteTooltipHorizontalOffset_ThrowsAtAssignment()
+	{
+		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			CompletionPresentationOptions.Default with
+			{
+				TooltipHorizontalOffset = double.PositiveInfinity,
+			}
+		);
+
+		Assert.AreEqual("TooltipHorizontalOffset", exception.ParamName);
+	}
+
 	[TestMethod]
 	public void PresentationOptions_NegativeTooltipResolveDelay_ThrowsAtAssignment()
 	{
@@ -134,15 +144,7 @@ public sealed class CompletionPresenterValidationTests
 	public void ApplyDirective_OffEditorThread_ThrowsInvalidOperationException() =>
 		AssertOffEditorThreadThrows(completion => completion.ApplyDirective(CompletionSessionDirective.NoMatches));
 
-	[TestMethod]
-	public void WindowTheme_AssignedOffEditorThread_ThrowsInvalidOperationException() =>
-		AssertOffEditorThreadThrows(completion => completion.WindowTheme = CompletionPresentationOptions.Default.WindowTheme);
-
 #if !AVALONIAEDIT
-	[TestMethod]
-	public void TooltipTheme_AssignedOffEditorThread_ThrowsInvalidOperationException() =>
-		AssertOffEditorThreadThrows(completion => completion.TooltipTheme = CompletionPresentationOptions.Default.TooltipTheme);
-
 	[TestMethod]
 	public void CancelTooltipUpdate_OffEditorThread_ThrowsInvalidOperationException() =>
 		AssertOffEditorThreadThrows(completion => completion.CancelTooltipUpdate());
@@ -231,13 +233,13 @@ public sealed class CompletionPresenterValidationTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithoutPresentation_UsesTheDefaultPresentation()
+	public void Constructor_WithoutPresentation_CreatesAPresenterThatTracksNoWindow()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor();
 
 		using var completion = new CompletionPresenter(editor.TextArea);
 
-		Assert.AreEqual(CompletionPresentationOptions.Default.WindowTheme, completion.WindowPresenter.Theme);
+		Assert.IsFalse(completion.WindowPresenter.IsWindowOpen);
 	}
 
 	// The presenter touches the editor's windows and timers, so a member called from another thread fails fast with the dispatcher's

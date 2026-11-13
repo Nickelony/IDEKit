@@ -1,5 +1,5 @@
 #if AVALONIAEDIT
-using Avalonia.Media;
+using Avalonia;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -13,7 +13,7 @@ using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
-using System.Windows.Media;
+using System.Windows;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
@@ -38,51 +38,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif
 public sealed partial class CompletionPresenterWindowTests
 {
-	[TestMethod]
-	public void WindowTheme_AssignedAfterConstruction_ChromesTheNextWindow()
-	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
-			CreateHostedController();
-
-		using (hosted.HostWindow)
-		{
-			using (hosted.Completion)
-			{
-				using (hosted.Controller)
-				{
-					var theme = new CompletionWindowTheme
-					{
-						Background = Brushes.Navy,
-						Foreground = Brushes.Yellow,
-						BorderBrush = Brushes.Red,
-					};
-
-					// A theme switch assigns the theme in place, so the presenter and its session state survive it.
-					hosted.Completion.WindowTheme = theme;
-
-					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
-
-					CompletionPopup window =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
-
-					Assert.AreSame(theme, hosted.Completion.WindowTheme);
-					Assert.AreSame(Brushes.Navy, GetFrameElement(window).Background);
-					Assert.AreSame(Brushes.Red, GetFrameElement(window).BorderBrush);
-				}
-			}
-		}
-	}
-
-	[TestMethod]
-	public void WindowTheme_NullValue_ThrowsArgumentNullException()
-	{
-		TextEditor editor = CreateEditor();
-
-		using CompletionSession session = CreateController(editor);
-
-		Assert.ThrowsExactly<ArgumentNullException>(() => session.Completion.WindowTheme = null!);
-	}
-
 	[TestMethod]
 	public void OpenOrRefresh_SizesWindowToContentWithinConfiguredCap()
 	{
@@ -232,19 +187,17 @@ public sealed partial class CompletionPresenterWindowTests
 	[TestMethod]
 	public void OpenOrRefresh_WindowWidth_MatchesTheListThatShowsALongLabelBehindAThickBorder()
 	{
-		CompletionPresentationOptions presentation = CreatePresentation(CompletionWindowOptions.Default with { MinWidth = 1.0 }) with
+		CompletionPresentationOptions presentation = CreatePresentation(CompletionWindowOptions.Default with { MinWidth = 1.0 });
+
+		// A host that widens the border overrides the key of the thickness, here on the frame itself.
+		var hooks = new CompletionPresenterHooks
 		{
-			WindowTheme = new CompletionWindowTheme
-			{
-				BorderBrush = Brushes.Gray,
-				Background = Brushes.Black,
-				Foreground = Brushes.White,
-				BorderThickness = 8.0,
-			},
+			ConfigureWindow = window =>
+				GetFrameElement(window).Resources[LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderThickness] = new Thickness(8.0),
 		};
 
 		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
-			CompletionTestHelpers.CreateHostedController(presentation: presentation);
+			CompletionTestHelpers.CreateHostedController(hooks, presentation: presentation);
 
 		using (hosted.HostWindow)
 		{

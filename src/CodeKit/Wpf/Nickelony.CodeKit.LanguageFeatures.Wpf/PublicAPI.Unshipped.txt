@@ -101,12 +101,8 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.FiltersList.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipResolveDelay.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipResolveDelay.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipTheme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipTheme.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.WindowOptions.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions!
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.WindowOptions.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.WindowTheme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.WindowTheme.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.ApplyDirective(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective directive) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.CancelTooltipUpdate() -> void
@@ -115,11 +111,7 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.Dismiss() 
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.OpenOrRefresh(System.Collections.Generic.IReadOnlyList<ICSharpCode.AvalonEdit.CodeCompletion.ICompletionData!>! items, Nickelony.CodeKit.Text.TextRange replacementRange) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.ScheduleDismissWhenEmpty() -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.TooltipTheme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.TooltipTheme.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.WindowPresenter.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowPresenter!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.WindowTheme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.WindowTheme.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.BuildMarkdownContent.get -> System.Func<string!, System.Windows.UIElement?>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.BuildMarkdownContent.init -> void
@@ -140,38 +132,10 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionScopeTracker
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionScopeTracker.CompletionScopeTracker(ICSharpCode.AvalonEdit.Document.TextDocument! document, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionScopeTracker.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionScopeTracker.ScopeAt(int offset) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.Background.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.Background.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.BorderBrush.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.BorderBrush.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.BorderThickness.get -> System.Windows.Thickness
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.BorderThickness.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.CompletionTooltipTheme() -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.Equals(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.HorizontalOffset.get -> double
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.HorizontalOffset.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.Padding.get -> System.Windows.Thickness
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.Padding.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.Placement.get -> System.Windows.Controls.Primitives.PlacementMode
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.Placement.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowPresenter
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowPresenter.Close() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowPresenter.IsWindowOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowPresenter.WindowClosed -> System.EventHandler?
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.Background.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.Background.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.BorderBrush.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.BorderBrush.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.BorderThickness.get -> double
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.BorderThickness.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.CompletionWindowTheme() -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.Equals(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.Foreground.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.Foreground.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics.DiagnosticsControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights.DocumentHighlightControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights.DocumentHighlightRenderer
@@ -252,12 +216,6 @@ override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentati
 override Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.ToString() -> string!
-override Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.Equals(object? obj) -> bool
-override Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.GetHashCode() -> int
-override Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.ToString() -> string!
-override Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.Equals(object? obj) -> bool
-override Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.GetHashCode() -> int
-override Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.ToString() -> string!
@@ -271,12 +229,6 @@ static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionControllerFac
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowTheme? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics.DiagnosticsControllerFactory.Create(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy! identity, Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsProvider? provider, Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource? source, System.Action<Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer!>? configureRenderer = null, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights.DocumentHighlightControllerFactory.Create(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.IDocumentHighlightProvider! provider, System.Action<Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights.DocumentHighlightRenderer!>? configureRenderer = null, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightController!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks.DocumentLinkControllerFactory.Create(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.DocumentLinks.IDocumentLinkProvider! provider, System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! tryOpenAsync, System.Action<Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks.DocumentLinkColorizer!>? configureColorizer = null, System.Windows.Input.ModifierKeys modifiers = System.Windows.Input.ModifierKeys.Control, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkController!
@@ -378,3 +330,18 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.FeaturePopupChrome
 Nickelony.CodeKit.LanguageFeatures.Wpf.FeaturePopupChrome.FeaturePopupChrome() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys
 static readonly Nickelony.CodeKit.LanguageFeatures.Wpf.FeaturePopupChrome.CornerRadiusProperty -> System.Windows.DependencyProperty!
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipHorizontalOffset.get -> double
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipHorizontalOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipPlacement.get -> System.Windows.Controls.Primitives.PlacementMode
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipPlacement.init -> void
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipPadding.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowStyle.get -> System.Windows.ComponentResourceKey!

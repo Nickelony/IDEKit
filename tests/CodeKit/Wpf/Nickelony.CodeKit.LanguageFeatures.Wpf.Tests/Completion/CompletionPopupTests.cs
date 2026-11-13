@@ -217,21 +217,17 @@ public sealed class CompletionPopupTests
 	}
 
 	[TestMethod]
-	public void Frame_TakesTheThemeFromTheSeam()
+	public void Frame_TakesTheKeyedStyleAndTheHeightCapFromTheSeam()
 	{
 		(ICSharpCode.AvalonEdit.TextEditor editor, HostWindow hostWindow) = WpfTestHost.ShowHostedEditor("sample");
 
 		using (hostWindow)
 		{
-			CompletionPopup popup = CompletionSeam.CreateWindow(
-				editor.TextArea,
-				new CompletionWindowTheme { BorderThickness = 2.0, Foreground = Brushes.Red },
-				maxHeight: 150.0
-			);
+			CompletionPopup popup = CompletionSeam.CreateWindow(editor.TextArea, maxHeight: 150.0);
 
-			Assert.AreEqual(new Thickness(2.0), popup.Frame.BorderThickness);
+			Assert.AreEqual(new Thickness(1.0), popup.Frame.BorderThickness);
 			Assert.AreEqual(150.0, popup.Frame.MaxHeight);
-			Assert.AreSame(Brushes.Red, TextElement.GetForeground(popup.Frame));
+			Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ((SolidColorBrush)TextElement.GetForeground(popup.Frame)).Color);
 			Assert.AreSame(popup.CompletionList, popup.Frame.Child);
 		}
 	}

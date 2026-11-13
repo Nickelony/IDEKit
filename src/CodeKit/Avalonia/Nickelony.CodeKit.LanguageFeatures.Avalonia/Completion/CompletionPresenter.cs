@@ -21,7 +21,7 @@ public sealed partial class CompletionPresenter
 	private partial void InitializeTooltip(CompletionPresentationOptions presentation, CompletionPresenterHooks? hooks, ILogger logger) { }
 
 	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = InstanceHalfJustification)]
-	private partial void ApplyTooltipTheme(CompletionWindow completionWindow) { }
+	private partial void AttachTooltip(CompletionWindow completionWindow) { }
 
 	private static partial void CloseTooltip(CompletionWindow completionWindow) { }
 

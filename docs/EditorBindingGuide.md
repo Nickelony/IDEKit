@@ -245,8 +245,7 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
   `CodeEditor` adapter, and the offset under the pointer through a delegate or a source (`IHoverPointerSource`), so
   the host is never asked for them.
 - **Themes and style resolution** bind colors, brushes, and metrics to one toolkit's
-  rendering model (`CompletionWindowTheme`, `CompletionTooltipTheme`,
-  `CodeActionMenuTheme`, and the colorizer's style resolver).
+  rendering model (`CodeActionMenuTheme` and the colorizer's style resolver).
 - **Looks and templates.** The [lookless controls design](LooklessControlsDesign.md) decides how a control separates
   its look from its behavior and how a host themes it.
 - **Run styles stay engine-typed.** `TextRunStyle` carries brushes, typefaces and decoration collections,
@@ -290,7 +289,7 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
   lowest package they reference, as lever A of the [editor sharing guide](EditorSharingGuide.md#1-levers-for-sharing)
   sets out.
 - **The completion popup and its tooltip exist in the WPF binding only.** AvaloniaEdit's window shows its own
-  tooltip, so the Avalonia binding declares no TooltipTheme option, no ConfigureTooltip, ResolveDescriptionAsync or
+  tooltip, so the Avalonia binding declares no tooltip options, no ConfigureTooltip, ResolveDescriptionAsync or
   BuildMarkdownContent hook, and no `CompletionPopup`; the parity allow-list names each. The [language-features
   guide](EditorLanguageFeaturesGuide.md#the-completion-popup) describes them.
 - **Markdown documentation shows as raw text in the Avalonia tooltip.** AvaloniaEdit shows an item's Description in

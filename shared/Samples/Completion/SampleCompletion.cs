@@ -7,11 +7,9 @@ using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-using Nickelony.CodeKit.Editor.Avalonia.Media;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
-using Nickelony.CodeKit.Editor.Wpf.Media;
 #endif
 
 namespace Nickelony.Samples;
@@ -34,7 +32,7 @@ internal sealed class SampleCompletion : IDisposable
 	/// <param name="codeSyntax">
 	/// Tells code from comments and strings, where a typed letter opens no window, or <see langword="null"/> to open it after any letter.
 	/// </param>
-	/// <param name="theme">The look of the completion window.</param>
+	/// <param name="theme">The look of the Markdown in the completion tooltip, which only the WPF binding shows.</param>
 	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
 	internal SampleCompletion(
 		TextEditor editor,
@@ -63,17 +61,8 @@ internal sealed class SampleCompletion : IDisposable
 
 		Presenter = new CompletionPresenter(
 			textArea: editor.TextArea,
-
-			presentation: new CompletionPresentationOptions
-			{
-				WindowTheme = WindowThemeOf(theme),
-				// The kernel keeps the items that hold the typed letters as a subsequence, which the engine's own match would hide.
-				FiltersList = false,
-#if !AVALONIAEDIT
-				TooltipTheme = TooltipThemeOf(theme),
-#endif
-			},
-
+			// The kernel keeps the items that hold the typed letters as a subsequence, which the engine's own match would hide.
+			presentation: new CompletionPresentationOptions { FiltersList = false },
 			hooks,
 			logger
 		);
@@ -98,15 +87,10 @@ internal sealed class SampleCompletion : IDisposable
 	/// <summary>Asks the provider for items at the caret and shows the window when it answers any.</summary>
 	internal Task<bool> RequestAsync() => Controller.RequestAsync();
 
-	/// <summary>Switches the look of the next completion window.</summary>
-	internal void ApplyTheme(SampleTheme theme)
-	{
-		Presenter.WindowTheme = WindowThemeOf(theme);
 #if !AVALONIAEDIT
-		_theme = theme;
-		Presenter.TooltipTheme = TooltipThemeOf(theme);
+	/// <summary>Switches the look of the Markdown that the next tooltip renders; the window and the tooltip follow the theme variant themselves.</summary>
+	internal void ApplyTheme(SampleTheme theme) => _theme = theme;
 #endif
-	}
 
 	public void Dispose()
 	{
@@ -115,19 +99,4 @@ internal sealed class SampleCompletion : IDisposable
 		Presenter.Dispose();
 		_scopes?.Dispose();
 	}
-
-	private static CompletionWindowTheme WindowThemeOf(SampleTheme theme)
-	{
-		return new()
-		{
-			Background = theme.Surface.ToBrush(),
-			Foreground = theme.Foreground.ToBrush(),
-			BorderBrush = theme.Border.ToBrush(),
-		};
-	}
-
-#if !AVALONIAEDIT
-	private static CompletionTooltipTheme TooltipThemeOf(SampleTheme theme) =>
-		new() { Background = theme.Surface.ToBrush(), BorderBrush = theme.Border.ToBrush() };
-#endif
 }

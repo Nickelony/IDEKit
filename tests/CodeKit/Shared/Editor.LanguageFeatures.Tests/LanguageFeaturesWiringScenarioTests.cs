@@ -76,7 +76,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 
 		CompletionPresenterHooks completionHooks = CompletionTooltipTestHelpers.CreateWiringHooks(editor);
 
-		using var completion = new CompletionPresenter(editor.TextArea, CompletionTooltipTestHelpers.CreateThemedPresentation(), completionHooks);
+		using var completion = new CompletionPresenter(editor.TextArea, CompletionPresentationOptions.Default, completionHooks);
 
 		using CompletionController completionController = CompletionControllerFactory.Create(
 			textArea: editor.TextArea,
@@ -198,7 +198,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 
 		var completion = new CompletionPresenter(
 			editor.TextArea,
-			new CompletionPresentationOptions { WindowTheme = CompletionWindowTheme.Default },
+			CompletionPresentationOptions.Default,
 			hooks
 		);
 

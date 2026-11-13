@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Editing;
@@ -59,18 +58,13 @@ internal static class CompletionSeam
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreateWindow']/*"/>
 	/// <remarks>
-	/// The popup draws its own frame, so the theme and the height cap go on the frame, and the foreground goes there for the list to inherit.
+	/// The popup draws its own frame and styles it by key when it is created, so the height cap is the one value that goes on the frame here.
 	/// </remarks>
-	internal static CompletionPopup CreateWindow(TextArea textArea, CompletionWindowTheme theme, double maxHeight)
+	internal static CompletionPopup CreateWindow(TextArea textArea, double maxHeight)
 	{
 		var popup = new CompletionPopup(textArea);
 
-		popup.Frame.BorderThickness = new Thickness(theme.BorderThickness);
-		popup.Frame.Background = theme.Background;
-		popup.Frame.BorderBrush = theme.BorderBrush;
 		popup.Frame.MaxHeight = maxHeight;
-
-		TextElement.SetForeground(popup.Frame, theme.Foreground);
 
 		return popup;
 	}

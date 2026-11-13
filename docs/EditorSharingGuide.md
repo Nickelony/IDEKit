@@ -191,7 +191,7 @@ Rules for a shared file:
 - A **public member that only one engine has** goes into a partial half of its type, as an own file in that
   binding.
 - A sealed options or hooks record cannot take a partial property before C# 13, so it declares the
-  member behind `#if !AVALONIAEDIT` in the shared file (`CompletionPresentationOptions.TooltipTheme`,
+  member behind `#if !AVALONIAEDIT` in the shared file (`CompletionPresentationOptions.TooltipPlacement`,
   `CompletionPresenterHooks.ConfigureTooltip`), and the binding parity allow-list names it with its reason.
 - Such a declaration-level block is outside the 15-line measure of step 2, which counts member bodies.
 - A **doc comment cannot be split** by a preprocessor directive: Roslyn reports `CS1587` ("XML comment is
@@ -292,7 +292,7 @@ causes:
   AvaloniaEdit's window shows its own tooltip.
 
 The engine-typed **public** members that stay on purpose are the engine-typed themes (for example
-`CompletionWindowTheme`), the margin `*Property` fields, the diagnostics renderer, the Markdown facade, and
+`CodeActionMenuTheme`), the margin `*Property` fields, the diagnostics renderer, the Markdown facade, and
 the framework-typed host hooks; none can be re-shaped neutrally without losing the host-facing capability it
 exists for.
 

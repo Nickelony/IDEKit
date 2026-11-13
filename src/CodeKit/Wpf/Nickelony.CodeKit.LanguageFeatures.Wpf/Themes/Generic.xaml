@@ -6,5 +6,6 @@
 	<ResourceDictionary.MergedDictionaries>
 		<ResourceDictionary Source="/Nickelony.CodeKit.LanguageFeatures.Wpf;component/Themes/Light.xaml" />
 		<ResourceDictionary Source="/Nickelony.CodeKit.LanguageFeatures.Wpf;component/Themes/FeaturePopupChrome.xaml" />
+		<ResourceDictionary Source="/Nickelony.CodeKit.LanguageFeatures.Wpf;component/Themes/CompletionPresenter.xaml" />
 	</ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

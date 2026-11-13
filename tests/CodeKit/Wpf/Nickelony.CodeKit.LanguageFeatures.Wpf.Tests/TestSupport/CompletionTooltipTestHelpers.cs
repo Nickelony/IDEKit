@@ -42,17 +42,6 @@ internal static class CompletionTooltipTestHelpers
 	/// <param name="completion">The completion presenter.</param>
 	internal static void CancelPendingUpdate(CompletionPresenter completion) => completion.CancelTooltipUpdate();
 
-	/// <summary>Creates a presentation with the default window theme and a dark tooltip theme.</summary>
-	/// <returns>The presentation options.</returns>
-	internal static CompletionPresentationOptions CreateThemedPresentation()
-	{
-		return new()
-		{
-			WindowTheme = CompletionWindowTheme.Default,
-			TooltipTheme = CompletionTooltipTheme.Default with { Background = Brushes.Black, BorderBrush = Brushes.Gray },
-		};
-	}
-
 	/// <summary>Opens the tooltip of the window with content that describes an earlier selection.</summary>
 	/// <param name="window">The completion window.</param>
 	/// <returns>An action that asserts the stale content is gone.</returns>

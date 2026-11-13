@@ -728,9 +728,9 @@ The Avalonia binding builds no tooltip pipeline, because AvaloniaEdit's completi
 `Description` in its own tooltip, so an Avalonia host sees a Markdown documentation as raw text.
 
 When the engine
-exposes one, add to the Avalonia binding what the WPF binding declares for it, so that the Markdown renders there too: `CompletionTooltipPresenter`, `CompletionTooltipTheme`,
-the `TooltipTheme` and `TooltipResolveDelay` options, the `ConfigureTooltip`, `ResolveDescriptionAsync` and
-`BuildMarkdownContent` hooks, and `CompletionPresenter.CancelTooltipUpdate()` and `TooltipTheme`.
+exposes one, add to the Avalonia binding what the WPF binding declares for it, so that the Markdown renders there too: `CompletionTooltipPresenter`, the keys and style of
+the tooltip, the `TooltipPlacement`, `TooltipHorizontalOffset` and `TooltipResolveDelay` options, the `ConfigureTooltip`, `ResolveDescriptionAsync` and
+`BuildMarkdownContent` hooks, and `CompletionPresenter.CancelTooltipUpdate()`.
 Drop their rows from the parity allow-list.
 
 The presenter shows a Markdown documentation of the

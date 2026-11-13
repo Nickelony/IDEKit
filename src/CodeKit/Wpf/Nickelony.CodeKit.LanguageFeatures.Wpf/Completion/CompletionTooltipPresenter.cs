@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
@@ -11,8 +12,8 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 /// <summary>
-/// Owns the completion tooltip pipeline: tooltip chrome styling, the debounced description resolution, and the tooltip reporting that feeds
-/// the completion presentation state.
+/// Owns the completion tooltip pipeline: tooltip placement, the debounced description resolution, and the tooltip reporting that feeds the completion
+/// presentation state.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -48,6 +49,8 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	)]
 	private static partial void LogTooltipResolutionFailed(ILogger logger, Exception? exception);
 
+	private readonly PlacementMode _placement;
+	private readonly double _horizontalOffset;
 	private readonly ILogger _logger;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly Func<CompletionPopup?> _getActiveWindow;
@@ -69,7 +72,8 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	private bool _isDisposed;
 
 	/// <param name="context">The dispatcher and callbacks the presenter runs against.</param>
-	/// <param name="theme">The tooltip chrome applied to each window's tooltip.</param>
+	/// <param name="placement">The side of the item list that each window's tooltip is placed on.</param>
+	/// <param name="horizontalOffset">The horizontal offset between the item list and the tooltip.</param>
 	/// <param name="hooks">
 	/// The host hooks the presenter reads its description resolution,
 	/// tooltip configuration and Markdown building from, or <see langword="null"/> when the host supplied none. Without a resolve hook,
@@ -79,13 +83,15 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	/// <param name="logger">The logger for tooltip failures.</param>
 	internal CompletionTooltipPresenter(
 		CompletionTooltipPresenterContext context,
-		CompletionTooltipTheme theme,
+		PlacementMode placement,
+		double horizontalOffset,
 		CompletionPresenterHooks? hooks,
 		TimeSpan resolveDelay,
 		ILogger logger
 	)
 	{
-		Theme = theme;
+		_placement = placement;
+		_horizontalOffset = horizontalOffset;
 
 		_logger = logger;
 		_dispatcher = context.Dispatcher;
@@ -106,39 +112,25 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	internal bool IsUpdatePending => _updateDebouncer.IsPending;
 
 	/// <summary>
-	/// The tooltip chrome that <see cref="ApplyTheme"/> applies to the next window; a window that is open keeps its tooltip chrome.
+	/// Places the tooltip of a newly created completion popup and wires the list selection changes that schedule debounced tooltip updates.
 	/// </summary>
-	internal CompletionTooltipTheme Theme { get; set; }
-
-	/// <summary>
-	/// Applies the tooltip theme to the tooltip of a newly created completion popup and wires the list selection changes that schedule debounced
-	/// tooltip updates.
-	/// </summary>
-	/// <param name="completionWindow">The completion popup to style.</param>
+	/// <param name="completionWindow">The completion popup whose tooltip is placed.</param>
 	/// <remarks>
-	/// The configuration hook supplied to the constructor runs after the theme, so a host can override any of the theme's values;
-	/// a throwing hook propagates to the completion presenter's window rollback scope together with the window hook. Each call subscribes
-	/// the popup's list once: a subscription left over from an earlier popup is detached first, and the completion presenter detaches this popup's
-	/// subscription through <see cref="Detach"/> when the popup closes.
+	/// The popup styles its tooltip by key when it is created. The configuration hook supplied to the constructor runs after the placement,
+	/// so a host can override any value the presenter applied; a throwing hook propagates to the completion presenter's window rollback scope
+	/// together with the window hook. Each call subscribes the popup's list once: a subscription left over from an earlier popup is detached first,
+	/// and the completion presenter detaches this popup's subscription through <see cref="Detach"/> when the popup closes.
 	/// </remarks>
-	internal void ApplyTheme(CompletionPopup completionWindow)
+	internal void Attach(CompletionPopup completionWindow)
 	{
 		ListBox listBox = completionWindow.CompletionList.ListBox;
 		ToolTip tooltip = completionWindow.Tooltip;
 
-		if (Theme.Background is not null)
-			tooltip.Background = Theme.Background;
-
-		if (Theme.BorderBrush is not null)
-			tooltip.BorderBrush = Theme.BorderBrush;
-
-		tooltip.BorderThickness = Theme.BorderThickness;
-		tooltip.Padding = Theme.Padding;
 		tooltip.PlacementTarget = listBox;
-		tooltip.Placement = Theme.Placement;
-		tooltip.HorizontalOffset = Theme.HorizontalOffset;
+		tooltip.Placement = _placement;
+		tooltip.HorizontalOffset = _horizontalOffset;
 
-		// The hook runs after the theme so a host can override placement, offsets, and padding.
+		// The hook runs after the placement so a host can override the placement, the offsets, the padding and the colors.
 		_configureTooltip?.Invoke(tooltip);
 
 		// A previous subscription can only still exist when its window was never detached; the presenter
@@ -153,7 +145,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		completionWindow.CompletionList.SelectionChanged += HandleCompletionListSelectionChanged;
 	}
 
-	/// <summary>Detaches the list-selection handler installed by <see cref="ApplyTheme"/> and cancels pending tooltip work.</summary>
+	/// <summary>Detaches the list-selection handler installed by <see cref="Attach"/> and cancels pending tooltip work.</summary>
 	/// <remarks>
 	/// The completion presenter calls this when a window closes, so a closed window's list box stops scheduling tooltip updates and a queued
 	/// selection change cannot write into that window's tooltip. The method is idempotent.
@@ -455,7 +447,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		}
 	}
 
-	// The popup, completion list, and tooltip that ApplyTheme subscribed to; the list raises the selection
+	// The popup, completion list, and tooltip that Attach subscribed to; the list raises the selection
 	// changes that update and schedule updates for that tooltip.
 	private sealed record WindowSubscription(CompletionPopup Window, CompletionList List, ToolTip Tooltip);
 }

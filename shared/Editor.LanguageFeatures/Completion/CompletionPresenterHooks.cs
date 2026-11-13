@@ -35,9 +35,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// is created or refreshed, the window is closed and the tracked state is reset.
 /// </para>
 /// <para>
-/// The flat bag is deliberate: grouping the hooks into nested sizing and tooltip records would not reduce the number of members
-/// a host sets, and one optional hook object keeps wiring declarative. The window and tooltip themes are not hooks but inputs of their own and travel
-/// in <see cref="CompletionPresentationOptions"/>.
+/// The flat bag is deliberate: grouping the hooks into nested sizing and tooltip records would not reduce the number of members a host sets,
+/// and one optional hook object keeps wiring declarative. The window and tooltip look is not a hook but a set of theme keys.
 /// </para>
 /// </remarks>
 public sealed class CompletionPresenterHooks
@@ -61,12 +60,13 @@ public sealed class CompletionPresenterHooks
 	public Action<CompletionPopup>? ConfigureWindow { get; init; }
 
 #if !AVALONIAEDIT
-	/// <summary>The hook that configures the completion tooltip after the presenter applies its theme.</summary>
+	/// <summary>The hook that configures the completion tooltip after the presenter styles and places it.</summary>
 	/// <remarks>
-	/// The presenter applies the <see cref="CompletionPresentationOptions.TooltipTheme"/> chrome before invoking this hook, so a host
-	/// can override any of those values for its own theme. The hook runs only when a window is opened, not when an open window is refreshed.
-	/// An exception it throws is handled as the remarks of the class describe for a host hook: the window being opened is closed and the exception
-	/// propagates to the caller of the open, unless the request pipeline contains and logs it.
+	/// The presenter applies the keyed tooltip style and the <see cref="CompletionPresentationOptions.TooltipPlacement"/>
+	/// and <see cref="CompletionPresentationOptions.TooltipHorizontalOffset"/> options before invoking this hook, so a host
+	/// can override any of those values. The hook runs only when a window is opened, not when an open window is refreshed. An exception it throws
+	/// is handled as the remarks of the class describe for a host hook: the window being opened is closed and the exception propagates to the caller
+	/// of the open, unless the request pipeline contains and logs it.
 	/// </remarks>
 	public Action<ToolTip>? ConfigureTooltip { get; init; }
 #endif

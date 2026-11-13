@@ -62,6 +62,9 @@ public sealed class CompletionPopup
 
 		Frame = new Border { Child = CompletionList };
 
+		// A style of this assembly never reaches a platform type by itself, so the frame and the tooltip take theirs by key.
+		Frame.SetResourceReference(FrameworkElement.StyleProperty, LanguageFeaturesResourceKeys.CompletionPresenterWindowStyle);
+
 		// The list builds its list box once the frame holds it.
 		CompletionList.ListBox.Focusable = false;
 
@@ -77,6 +80,7 @@ public sealed class CompletionPopup
 		CompletionList.InsertionRequested += HandleInsertionRequested;
 
 		Tooltip = new ToolTip { PlacementTarget = Frame, Placement = PlacementMode.Right };
+		Tooltip.SetResourceReference(FrameworkElement.StyleProperty, LanguageFeaturesResourceKeys.CompletionPresenterTooltipStyle);
 		Tooltip.Closed += HandleTooltipClosed;
 
 		Popup = new Popup

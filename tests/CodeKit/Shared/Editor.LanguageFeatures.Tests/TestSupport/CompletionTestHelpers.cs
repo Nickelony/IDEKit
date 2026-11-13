@@ -42,41 +42,28 @@ internal static class CompletionTestHelpers
 	/// <summary>Creates a text editor with the given text.</summary>
 	internal static TextEditor CreateEditor(string text = "sample") => TestHost.CreateEditor(text);
 
-	/// <summary>Creates the fixed test theme for completion windows.</summary>
-	internal static CompletionWindowTheme CreateTheme()
-	{
-		return new()
-		{
-			BorderBrush = Brushes.Gray,
-			Background = Brushes.Black,
-			Foreground = Brushes.White,
-		};
-	}
-
 	/// <summary>
-	/// Creates the fixed test presentation with the test window theme, the default tooltip theme, a one-millisecond tooltip delay, and the given
-	/// window options.
+	/// Creates the fixed test presentation with a one-millisecond tooltip delay and the given window options.
 	/// </summary>
 	/// <param name="windowOptions">The window options, or <see langword="null"/> for <see cref="CompletionWindowOptions.Default"/>.</param>
 	internal static CompletionPresentationOptions CreatePresentation(CompletionWindowOptions? windowOptions = null) =>
 		new()
 		{
-			WindowTheme = CreateTheme(),
 			WindowOptions = windowOptions ?? CompletionWindowOptions.Default,
 #if !AVALONIAEDIT
 			TooltipResolveDelay = TimeSpan.FromMilliseconds(1.0),
 #endif
 		};
 
-	/// <summary>Creates a window presenter bound to the editor's text area with a fixed test theme.</summary>
+	/// <summary>Creates a window presenter bound to the editor's text area.</summary>
 	/// <param name="editor">The editor whose text area the presenter serves.</param>
 	/// <param name="showWindow">The action that replaces showing a created window, or <see langword="null"/> to show it.</param>
 	internal static CompletionWindowPresenter CreateWindowPresenter(TextEditor editor, Action<CompletionPopup>? showWindow = null) =>
-		showWindow is null ? new(editor.TextArea, CreateTheme()) : new(editor.TextArea, CreateTheme(), showWindow);
+		new(editor.TextArea, showWindow);
 
 	/// <summary>
 	/// Creates a completion presenter and the controller that shows its decisions, with the given options, hooks, logger, and presentation;
-	/// the default presentation uses a fresh test theme.
+	/// the default presentation is <see cref="CreatePresentation"/>.
 	/// </summary>
 	/// <param name="options">The controller options, or <see langword="null"/> for <see cref="s_fastOptions"/>.</param>
 	/// <param name="hooks">The presenter hooks, or <see langword="null"/> for none.</param>

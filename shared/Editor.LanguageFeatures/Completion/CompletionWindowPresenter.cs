@@ -24,15 +24,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif
 
-/// <summary>
-/// Creates, shows, and closes the completion windows of a single text area with the default theme, so at most one window is tracked at a time.
-/// </summary>
+/// <summary>Creates, shows, and closes the completion windows of a single text area, so at most one window is tracked at a time.</summary>
 /// <remarks>
 /// <para>
 /// Creating a new window closes the window created or tracked by an earlier call, and a window is tracked only while it is shown.
 /// The presenter is owned by the <see cref="CompletionPresenter"/> of its text area, which creates and shows windows through it, so every shown
-/// window went through the presenter's configuration pipeline (sizing, tooltip theme, window hook, and click selection) and the reported presentation
-/// state stays truthful.
+/// window went through the presenter's configuration pipeline (sizing, tooltip, window hook, and click selection) and the reported presentation state
+/// stays truthful.
 /// </para>
 /// <para>
 /// A host observes the tracked window through <see cref="IsWindowOpen"/>, learns about closures through <see cref="WindowClosed"/>,
@@ -51,21 +49,19 @@ public sealed class CompletionWindowPresenter
 	private CompletionPopup? _createdWindow;
 
 	/// <param name="textArea">The text area completion windows are created for.</param>
-	/// <param name="defaultTheme">The default theme applied to created windows.</param>
 	/// <param name="showWindow">
 	/// Shows a created window, or <see langword="null"/> to show it with the editor's own <c>Show</c>. A test replaces
 	/// it to force the show-failure rollback, which the engine cannot reproduce through its public surface: a shown popup reopens instead of throwing
 	/// when it is shown again.
 	/// </param>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
-	internal CompletionWindowPresenter(TextArea textArea, CompletionWindowTheme defaultTheme, Action<CompletionPopup>? showWindow = null)
+	internal CompletionWindowPresenter(TextArea textArea, Action<CompletionPopup>? showWindow = null)
 	{
 		// The presenter creates and shows the text area's completion windows and subscribes to their events
 		// directly, so creating it off the text area's thread is a caller error.
 		textArea.Dispatcher.VerifyAccess();
 
 		_textArea = textArea;
-		Theme = defaultTheme;
 		_showWindow = showWindow ?? (static window => window.Show());
 	}
 
@@ -90,9 +86,6 @@ public sealed class CompletionWindowPresenter
 	/// <summary>Indicates whether a completion window is currently tracked; a window is tracked only after a successful show.</summary>
 	public bool IsWindowOpen => ActiveWindow is not null;
 
-	/// <summary>The default chrome of the next window that <see cref="Create"/> makes; a window that is open keeps its chrome.</summary>
-	internal CompletionWindowTheme Theme { get; set; }
-
 	/// <summary>Creates a new completion window with the given maximum height, closing the window created or tracked by an earlier call.</summary>
 	/// <param name="maxHeight">
 	/// The maximum window height; the window sizes to its content up to this value. The completion presenter
@@ -102,8 +95,8 @@ public sealed class CompletionWindowPresenter
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="maxHeight"/> is negative or not finite.</exception>
 	/// <remarks>
 	/// Any tracked window is closed by the replacement and <see cref="WindowClosed"/> is raised for it. The created window is not tracked
-	/// until it is shown through <see cref="Show"/>. The default chrome goes on the element that draws the frame of the engine's completion window
-	/// (<see cref="CompletionSeam.CreateWindow"/> names it). The caller sizes that element before showing the window.
+	/// until it is shown through <see cref="Show"/>. The keyed look of the completion frame goes on the element that draws the frame of the engine's
+	/// completion window (<see cref="CompletionSeam.CreateWindow"/> names it). The caller sizes that element before showing the window.
 	/// </remarks>
 	internal CompletionPopup Create(double maxHeight)
 	{
@@ -114,7 +107,7 @@ public sealed class CompletionWindowPresenter
 		// repeated Create without Show would leave the first window untracked and never closed.
 		Close();
 
-		return _createdWindow = CompletionSeam.CreateWindow(_textArea, Theme, maxHeight);
+		return _createdWindow = CompletionSeam.CreateWindow(_textArea, maxHeight);
 	}
 
 	/// <summary>Shows the completion window created by <see cref="Create"/>, if one exists, and tracks it until it closes.</summary>

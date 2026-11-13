@@ -291,7 +291,9 @@ internal sealed class SampleLanguageSession : IDisposable
 			_editor.TextArea.TextView.Redraw();
 		}
 
+#if !AVALONIAEDIT
 		Completion?.ApplyTheme(theme);
+#endif
 		Hover?.ApplyTheme(theme);
 		SignatureHelp.ApplyTheme(theme);
 		CodeActions?.ApplyTheme(theme);

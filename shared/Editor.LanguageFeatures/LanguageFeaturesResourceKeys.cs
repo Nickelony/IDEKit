@@ -1,7 +1,9 @@
 #if AVALONIAEDIT
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using ResourceKey = string;
 #else
 using System.Windows;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using ResourceKey = System.Windows.ComponentResourceKey;
 #endif // AVALONIAEDIT
 
@@ -43,10 +45,51 @@ public static class LanguageFeaturesResourceKeys
 	/// <summary>The widest the frame of a hover or signature-help popup grows before its content wraps, in device-independent pixels.</summary>
 	public static ResourceKey FeaturePopupChromeMaxWidth { get; } = Create(typeof(FeaturePopupChrome), nameof(FeaturePopupChromeMaxWidth));
 
+	/// <summary>The background of the frame of the completion window.</summary>
+	public static ResourceKey CompletionPresenterWindowBackground { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowBackground));
+
+	/// <summary>The color of the text in the completion window that an item does not color itself.</summary>
+	public static ResourceKey CompletionPresenterWindowForeground { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowForeground));
+
+	/// <summary>The border brush of the frame of the completion window.</summary>
+	public static ResourceKey CompletionPresenterWindowBorderBrush { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowBorderBrush));
+
+	/// <summary>The thickness of the border of the frame of the completion window.</summary>
+	public static ResourceKey CompletionPresenterWindowBorderThickness { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowBorderThickness));
+
 #if AVALONIAEDIT
+	/// <summary>
+	/// The style class that the presenter adds to the completion list of a window, which the theme selects to give the list the keys of the window.
+	/// </summary>
+	public static string CompletionPresenterWindowStyleClass { get; } = "nickelony-completion-window";
+
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.LanguageFeatures.Avalonia/Themes/Generic.axaml");
 #else
+	/// <summary>The background of the tooltip that shows the documentation of the selected completion item.</summary>
+	public static ResourceKey CompletionPresenterTooltipBackground { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBackground));
+
+	/// <summary>The color of the text in the completion tooltip that its content does not color itself.</summary>
+	public static ResourceKey CompletionPresenterTooltipForeground { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipForeground));
+
+	/// <summary>The border brush of the completion tooltip.</summary>
+	public static ResourceKey CompletionPresenterTooltipBorderBrush { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBorderBrush));
+
+	/// <summary>The thickness of the border of the completion tooltip.</summary>
+	public static ResourceKey CompletionPresenterTooltipBorderThickness { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBorderThickness));
+
+	/// <summary>The space between the border of the completion tooltip and its content.</summary>
+	public static ResourceKey CompletionPresenterTooltipPadding { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipPadding));
+
+	/// <summary>
+	/// The style of the frame of the completion window, which the presenter applies to the frame with <c>SetResourceReference</c> because a style
+	/// of this assembly never reaches an engine type.
+	/// </summary>
+	public static ResourceKey CompletionPresenterWindowStyle { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowStyle));
+
+	/// <summary>The style of the completion tooltip, which the presenter applies like the style of the window.</summary>
+	public static ResourceKey CompletionPresenterTooltipStyle { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipStyle));
+
 	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
 	public static Uri LightThemeUri { get; } = new("pack://application:,,,/Nickelony.CodeKit.LanguageFeatures.Wpf;component/Themes/Light.xaml");
 

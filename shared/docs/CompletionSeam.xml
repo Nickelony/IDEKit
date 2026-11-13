@@ -39,9 +39,8 @@
 		</member>
 
 		<member name="CreateWindow">
-			<summary>Creates a completion window that carries the theme's frame and the height cap.</summary>
+			<summary>Creates a completion window that carries the keyed look of the completion frame and the height cap.</summary>
 			<param name="textArea">The text area the window completes in.</param>
-			<param name="theme">The theme whose brushes and border thickness frame the window.</param>
 			<param name="maxHeight">The maximum window height.</param>
 			<returns>The created window, which is not shown yet.</returns>
 		</member>

@@ -41,7 +41,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 #endif
 
 /// <summary>
-/// Shows completion in the window of an editor: it creates, sizes, themes and closes the completion windows of one text area, shows the tooltip
+/// Shows completion in the window of an editor: it creates, sizes and closes the completion windows of one text area, shows the tooltip
 /// of the selected item, and applies the commit-character input policy.
 /// </summary>
 /// <remarks>
@@ -101,7 +101,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 	/// <param name="textArea">The text area the presenter serves.</param>
 	/// <param name="presentation">
-	/// The themes, the completion window options and the commit-character and tooltip settings,
+	/// The completion window options and the commit-character and tooltip settings,
 	/// or <see langword="null"/> for <see cref="CompletionPresentationOptions.Default"/>.
 	/// </param>
 	/// <param name="hooks">The optional host hooks, or <see langword="null"/> when the host needs none.</param>
@@ -133,7 +133,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		_commitResolveTimeout = presentation.CommitResolveTimeout;
 
 		presentation.WindowOptions.Validate(nameof(presentation));
-		WindowPresenter = new CompletionWindowPresenter(textArea, presentation.WindowTheme);
+		WindowPresenter = new CompletionWindowPresenter(textArea);
 
 		_configureWindow = hooks?.ConfigureWindow;
 		_completionItemFactory = hooks?.CompletionItemFactory;
@@ -164,27 +164,6 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	/// and the pending tooltip update.
 	/// </remarks>
 	public CompletionWindowPresenter WindowPresenter { get; }
-
-	/// <summary>
-	/// The theme of the completion windows this presenter opens; it starts as <see cref="CompletionPresentationOptions.WindowTheme"/>.
-	/// </summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the presenter's dispatcher thread.</exception>
-	/// <remarks>
-	/// A host that switches themes assigns the new one: the next window takes it, and a window that is open keeps its chrome.
-	/// </remarks>
-	public CompletionWindowTheme WindowTheme
-	{
-		get => WindowPresenter.Theme;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-
-			_dispatcher.VerifyAccess();
-
-			WindowPresenter.Theme = value;
-		}
-	}
 
 	/// <summary>Dismisses the active completion window and hides any completion tooltip.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the presenter's dispatcher thread.</exception>
@@ -353,7 +332,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 		try
 		{
-			ApplyTooltipTheme(completionWindow);
+			AttachTooltip(completionWindow);
 			ConfigureItemClick(completionWindow);
 
 			completionWindow.StartOffset = startOffset;
@@ -543,14 +522,14 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	}
 
 	/// <summary>Creates the tooltip pipeline for the text area, if the engine has one to style.</summary>
-	/// <param name="presentation">The presentation options that carry the tooltip theme.</param>
+	/// <param name="presentation">The presentation options that carry the tooltip settings.</param>
 	/// <param name="hooks">The host hooks that carry the tooltip hooks, or <see langword="null"/>.</param>
 	/// <param name="logger">The logger for failures of the pipeline.</param>
 	private partial void InitializeTooltip(CompletionPresentationOptions presentation, CompletionPresenterHooks? hooks, ILogger logger);
 
-	/// <summary>Applies the tooltip chrome to a window the presenter created.</summary>
+	/// <summary>Styles and places the tooltip of a window the presenter created and wires the selection changes that update it.</summary>
 	/// <param name="completionWindow">The created window.</param>
-	private partial void ApplyTooltipTheme(CompletionPopup completionWindow);
+	private partial void AttachTooltip(CompletionPopup completionWindow);
 
 	/// <summary>Hides the tooltip of a window.</summary>
 	/// <param name="completionWindow">The window whose tooltip is hidden.</param>

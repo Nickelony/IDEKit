@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIAEDIT
 
-/// <summary>Covers the completion window presenter's lifecycle, closure reporting, and theme validation.</summary>
+/// <summary>Covers the completion window presenter's lifecycle and closure reporting.</summary>
 [STATestClass]
 #if !AVALONIAEDIT
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -61,63 +61,25 @@ public sealed class CompletionWindowPresenterTests
 	}
 
 	[TestMethod]
-	public void Create_AppliesTheDocumentedWindowProperties()
+	public void Create_GivesTheFrameTheHeightCapAndTheKeyedLook()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor();
 
-		var theme = new CompletionWindowTheme
-		{
-			BorderBrush = Brushes.Gray,
-			Background = Brushes.Black,
-			Foreground = Brushes.White,
-			BorderThickness = 2.0,
-		};
-
-		var presenter = new CompletionWindowPresenter(editor.TextArea, theme);
+		var presenter = new CompletionWindowPresenter(editor.TextArea);
 
 		using (hostWindow)
 		{
-			CompletionPopup window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup window = presenter.Create(maxHeight: 250.0);
 
-			// The theme is the only source of these values; the border thickness comes from the theme.
 			var frame = GetFrameElement(window);
 
-			Assert.AreEqual(new Thickness(2.0), frame.BorderThickness);
-			Assert.AreSame(theme.Background, frame.Background);
-			Assert.AreSame(theme.Foreground, GetForeground(window));
-			Assert.AreSame(theme.BorderBrush, frame.BorderBrush);
+			Assert.AreEqual(250.0, frame.MaxHeight);
+#if AVALONIAEDIT
+			Assert.IsTrue(frame.Classes.Contains(LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass));
+#else
+			Assert.IsNotNull(frame.Style);
+#endif
 		}
-	}
-
-	[TestMethod]
-	public void Theme_PartialInitializer_KeepsTheDefaultBrushes()
-	{
-		// A partial initializer is valid: every brush already carries a non-null default, so the record does
-		// not require the caller to repeat the binding's baseline chrome.
-		var theme = new CompletionWindowTheme { BorderThickness = 2.0 };
-
-		Assert.AreSame(CompletionWindowTheme.Default.BorderBrush, theme.BorderBrush);
-		Assert.AreSame(CompletionWindowTheme.Default.Background, theme.Background);
-		Assert.AreSame(CompletionWindowTheme.Default.Foreground, theme.Foreground);
-		Assert.AreEqual(2.0, theme.BorderThickness);
-	}
-
-	[TestMethod]
-	public void Theme_NegativeBorderThickness_ThrowsArgumentOutOfRangeException()
-	{
-		// The theme validates itself, so the failure site is the object initializer instead of the presenter
-		// constructor.
-		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			new CompletionWindowTheme
-			{
-				BorderBrush = Brushes.Gray,
-				Background = Brushes.Black,
-				Foreground = Brushes.White,
-				BorderThickness = -1.0,
-			}
-		);
-
-		Assert.AreEqual("BorderThickness", exception.ParamName);
 	}
 
 	[TestMethod]
@@ -364,51 +326,6 @@ public sealed class CompletionWindowPresenterTests
 			Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => presenter.Create(-1.0));
 			Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => presenter.Create(double.NaN));
 		}
-	}
-
-	[TestMethod]
-	public void Theme_NullBrush_ThrowsArgumentNullException()
-	{
-		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new CompletionWindowTheme
-			{
-				BorderBrush = null!,
-				Background = Brushes.Black,
-				Foreground = Brushes.White,
-			}
-		);
-
-		Assert.AreEqual("BorderBrush", exception.ParamName);
-	}
-
-	[TestMethod]
-	public void Theme_NullBackgroundBrush_ThrowsArgumentNullException()
-	{
-		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new CompletionWindowTheme
-			{
-				BorderBrush = Brushes.Gray,
-				Background = null!,
-				Foreground = Brushes.White,
-			}
-		);
-
-		Assert.AreEqual("Background", exception.ParamName);
-	}
-
-	[TestMethod]
-	public void Theme_NullForegroundBrush_ThrowsArgumentNullException()
-	{
-		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new CompletionWindowTheme
-			{
-				BorderBrush = Brushes.Gray,
-				Background = Brushes.Black,
-				Foreground = null!,
-			}
-		);
-
-		Assert.AreEqual("Foreground", exception.ParamName);
 	}
 
 	[TestMethod]

@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
@@ -36,13 +37,14 @@ public sealed class CompletionTooltipPresenterTests
 
 			using var presenter = new CompletionTooltipPresenter(
 				context,
-				theme: CompletionTooltipTheme.Default,
+				placement: PlacementMode.Right,
+				horizontalOffset: 10.0,
 				hooks: null,
 				resolveDelay: CreateFastDelay(),
 				logger
 			);
 
-			presenter.ApplyTheme(completionWindow);
+			presenter.Attach(completionWindow);
 
 			completionWindow.CompletionList.SelectItem("sample");
 			Assert.IsTrue(presenter.IsUpdatePending, "Selecting an item must schedule the debounced tooltip update.");
@@ -83,7 +85,8 @@ public sealed class CompletionTooltipPresenterTests
 
 			using var presenter = new CompletionTooltipPresenter(
 				context,
-				theme: CompletionTooltipTheme.Default,
+				placement: PlacementMode.Right,
+				horizontalOffset: 10.0,
 
 				hooks: new CompletionPresenterHooks
 				{
@@ -98,7 +101,7 @@ public sealed class CompletionTooltipPresenterTests
 				logger
 			);
 
-			presenter.ApplyTheme(completionWindow);
+			presenter.Attach(completionWindow);
 
 			// The window opens its list before it is tracked, so a selection change then belongs to no tracked window's tooltip.
 			completionWindow.CompletionList.SelectItem("sample");
@@ -143,13 +146,14 @@ public sealed class CompletionTooltipPresenterTests
 
 				using var presenter = new CompletionTooltipPresenter(
 					context,
-					theme: CompletionTooltipTheme.Default,
+					placement: PlacementMode.Right,
+				horizontalOffset: 10.0,
 					hooks: new CompletionPresenterHooks { ResolveDescriptionAsync = (_, _) => resolution.Task },
 					resolveDelay: CreateFastDelay(),
 					logger
 				);
 
-				presenter.ApplyTheme(completionWindow);
+				presenter.Attach(completionWindow);
 
 				completionWindow.CompletionList.SelectItem("sample");
 				DispatcherTestHelpers.PumpUntil(() => !presenter.IsUpdatePending);
@@ -200,13 +204,14 @@ public sealed class CompletionTooltipPresenterTests
 
 			using var presenter = new CompletionTooltipPresenter(
 				context,
-				theme: CompletionTooltipTheme.Default,
+				placement: PlacementMode.Right,
+				horizontalOffset: 10.0,
 				hooks: null,
 				resolveDelay: CreateFastDelay(),
 				logger
 			);
 
-			presenter.ApplyTheme(completionWindow);
+			presenter.Attach(completionWindow);
 
 			completionWindow.CompletionList.ListBox.SelectedItem = plain;
 			DispatcherTestHelpers.PumpUntil(() => !presenter.IsUpdatePending);

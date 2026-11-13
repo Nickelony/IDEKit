@@ -58,6 +58,41 @@ public sealed partial class LooklessParityGuardTests
 		(
 			"Nickelony.CodeKit.Editor: EditorSurfaceTextViewStyle",
 			"The WPF style of the text view of an editor, applied by key like the style of the editor; Avalonia styles the text view through the same style class."
+		),
+
+		(
+			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipBackground",
+			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
+		),
+
+		(
+			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipForeground",
+			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
+		),
+
+		(
+			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipBorderBrush",
+			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
+		),
+
+		(
+			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipBorderThickness",
+			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
+		),
+
+		(
+			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipPadding",
+			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
+		),
+
+		(
+			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipStyle",
+			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
+		),
+
+		(
+			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterWindowStyle",
+			"The WPF style of the frame of the completion window, which the popup applies by key because a style of this assembly never reaches an engine type; Avalonia selects the style class that the completion presenter adds to the completion list."
 		)
 	);
 
