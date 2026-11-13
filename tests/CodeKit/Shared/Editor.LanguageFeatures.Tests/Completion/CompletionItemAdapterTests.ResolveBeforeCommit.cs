@@ -97,6 +97,95 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
+	public void Complete_ResolveBeforeCommitItemWhoseResolveOutlastsTheTimeout_CommitsTheListedItemWhenTheTimeoutPasses()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+
+		var clock = new FakeTimeProvider();
+		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		TimeSpan timeout = TimeSpan.FromMilliseconds(250.0);
+
+		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, commitResolveTimeout: timeout, timeProvider: clock);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+		clock.Advance(timeout - TimeSpan.FromMilliseconds(1.0));
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual("pr", editor.Text);
+
+		clock.Advance(TimeSpan.FromMilliseconds(1.0));
+		DispatcherTestHelpers.PumpUntil(() => editor.Text != "pr");
+
+		Assert.AreEqual("print", editor.Text);
+
+		// The resolve that ends after the commit changes nothing.
+		gate.SetResult(Resolved("print()"));
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual("print", editor.Text);
+	}
+
+	[TestMethod]
+	public void Complete_ResolveBeforeCommitItemWhoseResolveEndsInsideTheTimeout_CommitsTheResolvedItemAndLeavesNoTimer()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+
+		var clock = new FakeTimeProvider();
+		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		TimeSpan timeout = TimeSpan.FromMilliseconds(250.0);
+
+		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, commitResolveTimeout: timeout, timeProvider: clock);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+		clock.Advance(TimeSpan.FromMilliseconds(100.0));
+		gate.SetResult(Resolved("print()"));
+		DispatcherTestHelpers.PumpUntil(() => editor.Text != "pr");
+
+		Assert.AreEqual("print()", editor.Text);
+		Assert.AreEqual(0, clock.ArmedTimerCount);
+	}
+
+	[TestMethod]
+	public void Complete_ResolveBeforeCommitItemWithoutAnExplicitTimeout_WaitsForTheDefaultOfThePresentationOptions()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+
+		var clock = new FakeTimeProvider();
+		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, commitResolveTimeout: null, timeProvider: clock);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+		clock.Advance(CompletionPresentationOptions.Default.CommitResolveTimeout);
+		DispatcherTestHelpers.PumpUntil(() => editor.Text != "pr");
+
+		Assert.AreEqual("print", editor.Text);
+	}
+
+	[TestMethod]
+	public void Complete_ResolveBeforeCommitItemWithAZeroTimeout_CommitsTheListedItemAtOnce()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, commitResolveTimeout: TimeSpan.Zero);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+
+		Assert.AreEqual("print", editor.Text);
+	}
+
+	[TestMethod]
+	public void Constructor_NegativeCommitResolveTimeout_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			new CompletionItemAdapter(new CompletionItem("print"), hooks: null, commitResolveTimeout: TimeSpan.FromMilliseconds(-1.0))
+		);
+	}
+
+	[TestMethod]
 	public void Complete_ResolveBeforeCommitItemWhoseCaretLeftTheWord_CommitsNothing()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("pr + tail");

@@ -25,6 +25,7 @@ public sealed record CompletionPresentationOptions
 {
 	private readonly CompletionWindowTheme _windowTheme = CompletionWindowTheme.Default;
 	private readonly CompletionWindowOptions _windowOptions = CompletionWindowOptions.Default;
+	private readonly TimeSpan _commitResolveTimeout = TimeSpan.FromMilliseconds(250.0);
 #if !AVALONIAEDIT
 	private readonly CompletionTooltipTheme _tooltipTheme = CompletionTooltipTheme.Default;
 	private readonly TimeSpan _tooltipResolveDelay = TimeSpan.FromMilliseconds(120.0);
@@ -95,4 +96,17 @@ public sealed record CompletionPresentationOptions
 	/// to never accept an item on a typed character sets this option to <see langword="false"/>.
 	/// </remarks>
 	public bool AcceptOnCommitCharacters { get; init; } = true;
+
+	/// <summary>How long a commit by Enter or Tab waits for the resolve of an item that needs one; defaults to 250 milliseconds.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
+	/// <remarks>
+	/// Only an item with <see cref="CompletionItem.ResolveBeforeCommit"/> waits. When the bound passes first, the commit inserts the item as listed
+	/// and the late resolve changes nothing. A value of <see cref="TimeSpan.Zero"/> never waits, as VS Code never does: it inserts the listed item
+	/// at once.
+	/// </remarks>
+	public TimeSpan CommitResolveTimeout
+	{
+		get => _commitResolveTimeout;
+		init => _commitResolveTimeout = NumericValidation.NonNegative(value, nameof(CommitResolveTimeout));
+	}
 }

@@ -45,9 +45,30 @@ public sealed class CompletionPresenterValidationTests
 		CompletionPresentationOptions options = CompletionPresentationOptions.Default;
 
 		Assert.IsTrue(options.AcceptOnCommitCharacters);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(250.0), options.CommitResolveTimeout);
 #if !AVALONIAEDIT
 		Assert.AreEqual(TimeSpan.FromMilliseconds(120.0), options.TooltipResolveDelay);
 #endif
+	}
+
+	[TestMethod]
+	public void PresentationOptions_NegativeCommitResolveTimeout_ThrowsAtAssignment()
+	{
+		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			CompletionPresentationOptions.Default with
+			{
+				CommitResolveTimeout = TimeSpan.FromMilliseconds(-1.0),
+			}
+		);
+
+		Assert.AreEqual("CommitResolveTimeout", exception.ParamName);
+	}
+
+	[TestMethod]
+	public void PresentationOptions_ZeroCommitResolveTimeout_IsAccepted()
+	{
+		CompletionPresentationOptions options = CompletionPresentationOptions.Default with { CommitResolveTimeout = TimeSpan.Zero };
+		Assert.AreEqual(TimeSpan.Zero, options.CommitResolveTimeout);
 	}
 
 #if !AVALONIAEDIT

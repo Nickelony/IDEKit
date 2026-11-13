@@ -120,6 +120,45 @@ public sealed class CompletionPresenterApplyDirectiveTests
 	}
 
 	[TestMethod]
+	public void ApplyDirective_PresentationCommitResolveTimeout_ReachesTheDefaultAdapters()
+	{
+		// A zero timeout never waits, so an item whose resolve is still pending commits as listed at once.
+		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CompletionTestHelpers.CreateHostedController(
+				text: "sample",
+				presentation: CompletionTestHelpers.CreatePresentation() with { CommitResolveTimeout = TimeSpan.Zero }
+			);
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					var pending = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+					var item = new CompletionItem("sample")
+					{
+						InsertText = "sample_insert",
+						ResolveBeforeCommit = true,
+						ResolveCallback = _ => pending.Task,
+					};
+
+					Assert.IsTrue(hosted.Completion.ApplyDirective(CompletionSessionDirective.Open([item], TextRange.FromBounds(0, 6))));
+
+					CompletionPopup window =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
+					CompletionItemAdapter[] adapters = [.. window.CompletionList.CompletionData.OfType<CompletionItemAdapter>()];
+
+					adapters[0].Complete(window.TextArea, new TextSegment { StartOffset = 0, Length = 6 }, EventArgs.Empty);
+					Assert.AreEqual("sample_insert", window.TextArea.Document.Text);
+				}
+			}
+		}
+	}
+
+	[TestMethod]
 	public void ApplyDirective_ItemAdapterHooks_ShowTheHookImageAndAdjustTheCommit()
 	{
 		var image = new DrawingImage();

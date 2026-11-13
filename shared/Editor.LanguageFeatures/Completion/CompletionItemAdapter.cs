@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
+using Nickelony.CodeKit.Text.Validation;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 #if AVALONIAEDIT
 using Avalonia.Controls;
@@ -66,6 +67,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 
 	private readonly bool _isDeprecated;
 	private readonly CompletionItemAdapterHooks? _hooks;
+	private readonly TimeSpan _commitResolveTimeout;
+	private readonly TimeProvider _timeProvider;
 
 	private object? _content;
 
@@ -75,14 +78,29 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 
 	/// <param name="item">The completion item to present.</param>
 	/// <param name="hooks">The host hooks of the icon, the commit gate and the insertion, or <see langword="null"/> when the host needs none.</param>
+	/// <param name="commitResolveTimeout">
+	/// How long a commit by Enter or Tab waits for the resolve, or <see langword="null"/> for the default
+	/// of <see cref="CompletionPresentationOptions.CommitResolveTimeout"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
-	public CompletionItemAdapter(CompletionItem item, CompletionItemAdapterHooks? hooks = null)
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="commitResolveTimeout"/> is negative.</exception>
+	public CompletionItemAdapter(CompletionItem item, CompletionItemAdapterHooks? hooks = null, TimeSpan? commitResolveTimeout = null)
+		: this(item, hooks, commitResolveTimeout, timeProvider: TimeProvider.System) { }
+
+	internal CompletionItemAdapter(CompletionItem item, CompletionItemAdapterHooks? hooks, TimeSpan? commitResolveTimeout, TimeProvider timeProvider)
 	{
 		ArgumentNullException.ThrowIfNull(item);
 
 		Item = item;
 
 		_hooks = hooks;
+		_timeProvider = timeProvider;
+
+		_commitResolveTimeout = NumericValidation.NonNegative(
+			commitResolveTimeout ?? CompletionPresentationOptions.Default.CommitResolveTimeout,
+			nameof(commitResolveTimeout)
+		);
+
 		_isDeprecated = ContainsDeprecatedTag(item.Tags);
 	}
 
@@ -194,9 +212,9 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// </para>
 	/// <para>
 	/// An item with <see cref="CompletionItem.ResolveBeforeCommit"/> commits as its resolved item, which the tooltip
-	/// may have resolved already. A commit that has to wait for the resolve returns at once and lands when the resolve ends, unless the caret left
-	/// the word meanwhile, and a failed resolve commits the item as listed. A commit by a typed character never waits, because the character reaches
-	/// the document right after the commit.
+	/// may have resolved already. A commit that has to wait for the resolve returns at once and lands when the resolve ends, unless the caret
+	/// left the word meanwhile. It commits the item as listed when the resolve fails or outlasts the commit timeout, and the late resolve
+	/// then changes nothing. A commit by a typed character never waits, because the character reaches the document right after the commit.
 	/// </para>
 	/// <para>
 	/// The <see cref="CompletionItemAdapterHooks.RunCommandAsync"/> hook receives the command of the committed item once its edits are applied.
@@ -212,7 +230,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 
 		bool isTyped = insertionRequestEventArgs is TextInputEventArgs;
 
-		if (_resolved is null && !isTyped && Item is { ResolveBeforeCommit: true, CanResolve: true })
+		if (_resolved is null && !isTyped && _commitResolveTimeout > TimeSpan.Zero && Item is { ResolveBeforeCommit: true, CanResolve: true })
 		{
 			Task<CompletionItem> resolution = StartResolutionAsync();
 
@@ -265,13 +283,17 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		TextDocument? document = textArea.Document;
 		CompletionItem item = Item;
 
+		// A resolve that outlasts the timeout is awaited by nobody, so its late fault is observed here.
+		_ = TaskFaultObserver.ObserveAsync(resolution, static _ => { });
+
 		try
 		{
-			item = await resolution.ConfigureAwait(true);
+			item = await resolution.WaitAsync(_commitResolveTimeout, _timeProvider).ConfigureAwait(true);
 		}
 		catch
 		{
-			// The item commits as listed, without what resolving would have added; the resolve reports its own failure.
+			// The item commits as listed, without what resolving would have added, when the resolve fails or outlasts the timeout; the resolve
+			// reports its own failure and keeps running for the tooltip, and the commit below happens once, so a late answer commits nothing.
 		}
 
 		// The commit runs on the thread of the text area whatever thread ended the resolve, and it lands on the word that was open, in the document
@@ -344,12 +366,14 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// <param name="items">The items to map.</param>
 	/// <param name="itemFactory">The host factory, or <see langword="null"/> to wrap each item in a <see cref="CompletionItemAdapter"/>.</param>
 	/// <param name="hooks">The hooks of each adapter this method creates; a host factory receives none.</param>
+	/// <param name="commitResolveTimeout">The commit timeout of each adapter this method creates.</param>
 	/// <returns>The completion data in the order of <paramref name="items"/>.</returns>
 	/// <exception cref="InvalidOperationException"><paramref name="itemFactory"/> returned <see langword="null"/> for an item.</exception>
 	internal static ICompletionData[] CreateAll(
 		IReadOnlyList<CompletionItem> items,
 		Func<CompletionItem, ICompletionData>? itemFactory,
-		CompletionItemAdapterHooks? hooks
+		CompletionItemAdapterHooks? hooks,
+		TimeSpan commitResolveTimeout
 	)
 	{
 		var data = new ICompletionData[items.Count];
@@ -359,7 +383,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 			// A null return violates the factory contract in a way no caller can act on as a parameter
 			// error, so it is reported as an invalid operation naming the offending item.
 			data[i] = itemFactory is null
-				? new CompletionItemAdapter(items[i], hooks)
+				? new CompletionItemAdapter(items[i], hooks, commitResolveTimeout)
 				: itemFactory(items[i])
 					?? throw new InvalidOperationException($"The completion item factory returned null for the item '{items[i].Label}'.");
 		}

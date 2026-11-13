@@ -157,11 +157,16 @@ the resolved item only, such as the additional edits of an auto-import or a comm
 
 - The commit uses the item that the tooltip resolved when it did, and otherwise it waits for the resolve. It returns
   at once and lands when the resolve ends, in the same undo unit as any commit.
+- The wait ends after `CommitResolveTimeout` of `CompletionPresentationOptions`, so a slow or hung server cannot
+  leave Enter without an effect. The commit then inserts the item as listed, and the resolve that ends later
+  changes nothing. VS Code never waits for the resolve and inserts the listed item at once; a timeout of zero does the
+  same here, and drops what the server would have added.
 - The commit lands only while the caret still stands in the word that was open, in the document that was open.
 - A failed resolve commits the item as listed, and a late commit that fails leaves the document unchanged.
 - A commit by a typed commit character never waits, because the character reaches the document right after the
   commit, so it commits the item as listed unless the tooltip resolved it.
-- A host with its own completion data resolves the item with `ResolveAsync` and commits the item it returns.
+- A host with its own completion data resolves the item with `ResolveAsync` and commits the item it returns. A host
+  that builds the default adapter itself passes the timeout to its constructor.
 
 The command of the committed item reaches the `RunCommandAsync` hook of `CompletionItemAdapterHooks` once the commit
 has applied the edits. A host passes the `ICodeActionCommandRunner` of its provider, which runs a command that the

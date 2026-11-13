@@ -31,6 +31,7 @@
 		<Compile Include="..\..\TestSupport\ScriptedCompletionProvider.cs" Link="TestSupport\ScriptedCompletionProvider.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\DispatcherTestHelpers.cs" Link="TestSupport\DispatcherTestHelpers.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\TestWindowActivation.cs" Link="TestSupport\TestWindowActivation.cs" />
+		<Compile Include="..\..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
 		<Compile Include="..\..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
 		<Compile Include="..\..\TestSupport\TestBitmapRendering.Avalonia.cs" Link="TestSupport\TestBitmapRendering.Avalonia.cs" />
 		<!-- Shared binding tests: one body compiled into the AvalonEdit and AvaloniaEdit suites, with a

@@ -77,6 +77,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 	private readonly CompletionWindowOptions _windowOptions;
 	private readonly bool _filtersList;
+	private readonly TimeSpan _commitResolveTimeout;
 	private readonly Action<CompletionPopup>? _configureWindow;
 	private readonly Func<CompletionItem, ICompletionData>? _completionItemFactory;
 	private readonly CompletionItemAdapterHooks? _itemAdapterHooks;
@@ -129,6 +130,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		_dispatcher = UiDispatcher.From(textArea.Dispatcher);
 		_windowOptions = presentation.WindowOptions;
 		_filtersList = presentation.FiltersList;
+		_commitResolveTimeout = presentation.CommitResolveTimeout;
 
 		presentation.WindowOptions.Validate(nameof(presentation));
 		WindowPresenter = new CompletionWindowPresenter(textArea, presentation.WindowTheme);
@@ -474,7 +476,12 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 			return false;
 
 		// The array is built here and no host receives it, so the open or refresh reuses it instead of copying it.
-		ICompletionData[] items = CompletionItemAdapter.CreateAll(decisionItems, _completionItemFactory, _itemAdapterHooks);
+		ICompletionData[] items = CompletionItemAdapter.CreateAll(
+			items: decisionItems,
+			itemFactory: _completionItemFactory,
+			hooks: _itemAdapterHooks,
+			commitResolveTimeout: _commitResolveTimeout
+		);
 
 		return OpenOrRefreshOwned(items, replacementRange);
 	}

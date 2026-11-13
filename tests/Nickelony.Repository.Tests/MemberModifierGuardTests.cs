@@ -72,6 +72,11 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
+			"shared/Editor.LanguageFeatures/Completion/CompletionItemAdapter.cs: CompletionItemAdapter..ctor",
+			"The public constructor chains to this one, so the guard stands before the first statement that any caller reaches."
+		),
+
+		(
 			"shared/TreeList/TreeListView.Common.cs: TreeListView..ctor",
 			"The public constructor chains to this one, so the guard stands before the first statement that any caller reaches."
 		),

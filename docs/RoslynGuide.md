@@ -215,8 +215,9 @@ The profile turns that command into the edit of the item, so the host commits it
   server sends `-1`, and the caret stays after the text.
 - **The text keeps the indentation the server wrote,** because the item's insert mode is `AsIs`.
 - **The item resolves before it commits.** The default adapter of the [editor bindings](EditorLanguageFeaturesGuide.md#completion)
-  waits for the resolve, so a host with its own completion data resolves the item first and commits the resolved one.
-  A commit that no resolve preceded inserts the listed item, which changes nothing beyond the word.
+  waits for the resolve, up to its commit timeout, so a host with its own completion data resolves the item first and
+  commits the resolved one. A commit that no resolve preceded, or that outlasted the timeout, inserts the listed item,
+  which changes nothing beyond the word.
 
 Another command of a completion item runs through `workspace/executeCommand` when the server lists it, and is dropped
 otherwise. The [language features guide](LanguageFeaturesGuide.md#completion-resolve-lifecycle-and-merge-rules) owns the
