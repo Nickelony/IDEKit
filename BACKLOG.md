@@ -92,7 +92,15 @@ Done when 20 parallel runs of the solution tests show none of the three, and the
 Whole-set diagnostic materialization per drain cycle is unmeasured at large workspace sizes. Profile a 10k-diagnostic burst before choosing
 between incremental delivery and batching.
 
-Done when a profile of a 10k-diagnostic burst decides between incremental delivery and batching.
+The pull has a second cost that the same profile can show. `DiagnosticsPullCoordinator` pulls every identifier that the server lists for a
+document on each refresh, all at once, and applies each report as it arrives, so the quick sources show first. The Roslyn server also lists
+the project-wide source `NonLocal`, which in a large project answers a change long after the rest, and every refresh asks it again.
+Passenger pulls the sources of the document alone as the user types and the project-wide source in a pass of its own
+(`DiagnosticPull.Own` and `DiagnosticPull.ProjectWide`, in `src/Passenger.Lsp/DiagnosticPull.cs`). A schedule per source would be a
+new init-only option or a hook of the profile, so it adds to the surface and breaks nothing.
+
+Done when a profile of a 10k-diagnostic burst decides between incremental delivery and batching, and a profile of a large solution decides
+whether the project-wide source needs a pull schedule of its own.
 
 ### CLIENT-32 - `System.Text.Json` source generation
 **P3 · perf**
@@ -207,8 +215,16 @@ reports a missing root and starts its watcher again when the root reappears. On 
 looks active and reports nothing. The integration test of a deleted real root ends inconclusive where the platform
 raises none, and no Linux or macOS run has shown which case holds.
 
+Two further failures of the native watchers have no handling of their own. On Linux the watches of a user can run out, and the watcher
+raises an error that does not say how to raise the limit. Passenger names `fs.inotify.max_user_watches` and the command that raises it
+(`src/Passenger.Workspace/FolderWatching.cs`). On macOS the queue of FSEvents drops changes without an error when a few hundred arrive
+within a second, and the watcher of .NET passes over it. Passenger takes 256 changes within one second as a burst that may have lost others
+and lists the folder again (`src/Passenger.App/Workspace/WatchedTree.cs`). `FileSystemWatcherSet` hands every `Error` of a native watcher to
+the supervisor as a watcher failure, which replaces the watcher and reconciles, and nothing detects the silent drop.
+
 Done when a Linux and a macOS run of the `Integration` category shows the test passing, or shows the platform raising
-no error and the supervisor then checks the existence of its root itself.
+no error and the supervisor then checks the existence of its root itself, and an exhausted inotify limit reaches the owner as a failure
+that names the setting and how to raise it, and a burst of changes on macOS that may have lost others triggers a reconciliation.
 
 ### PROVIDER-64 - Read workspace file paths under the case rule of their volume
 **P3 · design**
@@ -274,7 +290,22 @@ Done when a copy of a provider with the wrong constant fails a test, and a call 
 
 ## Nickelony.Lsp.Lua
 
-## Nickelony.Lsp.Provider.Abstractions
+## Nickelony.Lsp.Roslyn
+
+### ROSLYN-3 - Roslyn project contexts for a multi-targeted file
+**P3 · feature**
+
+A file of a project with several target frameworks belongs to one project for each target, and the Roslyn server answers a request for it
+under the context that it picked. The server lists the contexts with the request `textDocument/_vs_getProjectContexts`, and a client names
+the chosen one in the `_vs_projectContext` member of the document identifier of every later request. The profile sends neither, so a host
+cannot show which target a file is analyzed under or switch it. Passenger does both (`ProjectContextsAsync` in
+`src/Passenger.Lsp/RoslynSession.cs`, and the switcher in `src/Passenger.App/MainWindow.TargetFramework.cs`). The list could go out through
+`LanguageServerFeatureProvider.SendDocumentRequestAsync` with a typed wrapper in the Roslyn package. Carrying the chosen context needs a
+seam in the provider, because `TextDocumentIdentifier` holds the URI only and the pipeline builds the identifier of each request; a hook of
+the profile that adds members to the identifier would be additive.
+
+Done when a document of a multi-targeted project lists its contexts, a chosen context reaches the hover, completion and diagnostic requests of
+that document, and the Roslyn guide states how a host switches it, checked by a live test against a server.
 
 ### ABS-6 - Measure the full-text-per-request hand-off
 **P3 · perf · measurement-gated**
@@ -478,6 +509,21 @@ that state the exclusion together.
 
 Done when a placeholder file of a synced folder appears in the file list and in the recovery snapshot under
 the option, and a run without it is unchanged, covered by tests on Windows.
+
+### WS-71 - Local history of every saved and outside-changed version of a file
+**P4 · feature · trigger-gated**
+
+No package keeps an earlier version of a file once a save or a write from outside replaces it: the document store holds the current text of
+an open document, `Toolkit.AtomicFiles` replaces a file in place, and an undo stack ends with its document. A local history keeps each
+version that a save, an outside change, a delete or a move replaced. The text of a version is stored once by its hash, so equal
+versions share it. The history is pruned by days of activity, where a pause of twelve hours counts for nothing and so a holiday keeps what
+came before it, and by a size. It is safe for two processes that keep the history of one folder, which append to one change log and write a
+blob once. Passenger's `LocalHistory` is the worked example (`src/Passenger.App/History/LocalHistory.cs`): compressed blobs under the state of
+the folder, one line per event in a change log, and labels for the events of a test run or a checkout. The state folder would come from
+`Toolkit.WorkspaceState`, and the writes from `Toolkit.AtomicFiles`.
+
+Done when a saved file and an outside-changed file each leave a version that a host can list and read back, two processes on one folder keep
+one history without a lost or a repeated line, and a pruned history keeps the days of activity that its options name.
 
 ## Nickelony.CodeKit editor bindings (Wpf and Avalonia)
 
@@ -825,6 +871,20 @@ backslash on the Linux leg of the CI job. Additive.
 
 Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the Windows behavior is unchanged.
 
+## Nickelony.Toolkit.TextFiles
+
+### UTF-17 - Read and write UTF-32 text files
+**P4 · feature**
+
+`TextFileCodec.Decode` fails with a `DecoderFallbackException` on a UTF-32 byte-order mark, and `TextEncoding` rejects the UTF-32 and UTF-7 code
+pages, so a UTF-32 file never opens as text. The failure is safe, because the bytes are never read as another encoding, but a host with
+such a file has no way to read it. Accepting UTF-32 adds `TextEncoding` members and breaks nothing, but the mark `FF FE 00 00` is also the
+UTF-16 little-endian mark followed by U+0000, which the codec rejects today, so the change decides that ambiguity and states it. Passenger reads UTF-32 by its mark only and never as a candidate for a file without one
+(`src/Passenger.Text/FileEncoding.cs`).
+
+Done when a UTF-32 file with a mark in either byte order decodes and writes back byte for byte, a file without a mark never decodes as
+UTF-32, and the codec documents which reading a UTF-16 mark followed by U+0000 gets.
+
 ## Nickelony.Toolkit.TreeList, Nickelony.Toolkit.TreeList.Files and the window packages
 
 ### TREELIST-7 - Confirm the file explorer on Linux and macOS
@@ -839,6 +899,16 @@ on macOS and `XQueryPointer` under X11, and for the preview that native Wayland 
 Done when the Files tests pass on the Linux leg, and a drive of the Avalonia sample on Linux and on macOS shows the drags within
 the tree, between two trees, from the file manager and to it, and a cut, copy and paste between the tree and the file manager, and
 shows the drag preview following the pointer outside the window on macOS and under X11 and inside the window on native Wayland.
+
+The explorer watches its folders through `FileTreeSource`, which reloads everything and starts a new watcher after a native error and raises
+`WatcherFailed`. Two failures of the native watchers need a check there too, as PROVIDER-59 describes. A Linux user whose inotify watches
+are used up gets a watcher error that does not say how to raise the limit. On macOS the FSEvents queue drops changes without an error when
+a few hundred arrive within a second, so the tree stays stale and nothing detects it. Passenger names `fs.inotify.max_user_watches` and the
+command that raises it (`src/Passenger.Workspace/FolderWatching.cs`), and lists the folders again after 256 changes within one second
+(`src/Passenger.App/Workspace/WatchedTree.cs`).
+
+Done when a drive on Linux with the inotify limit set low shows the failure naming the setting, and a drive on macOS that writes a few hundred
+files at once shows the tree listing them.
 
 ### TREELIST-8 - Follow a move that replaces a file, and copy unsaved text, in the document-store bridge
 **P4 · feature**
