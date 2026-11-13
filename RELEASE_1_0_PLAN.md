@@ -749,23 +749,16 @@ binding surface and a sample.
   look) runs between those lanes. The tree list keeps its own control and moves onto the same core and hub, so
   a drag between a tree list and a list box works. Design first: the design pass compares the feature list of
   gong-wpf-dragdrop with this one and checks what Avalonia offers today, and the samples gain a reorderable
-  list. Runs after 6.15. Status: the design is `a865ab943` and `c812f9e1a` (an Opus review applied: a
-  tentative leave, the layout seam `IDropTargetLayout`, one-shot preview keys, list hooks for a host's model,
-  a keyboard reorder). Steps 1 and 2 are merged as `40639f4ba` to `88b6b3d17`: the core
-  `Nickelony.Toolkit.DragDrop` (with `.Adapters`) and the `.Wpf` and `.Avalonia` packages, the tree list on
-  the core with its old drag types deleted or moved, the built-in list policies, a Control press on a selected
-  row that waits for the release, and the Avalonia drag loop measured on Windows (it pumps the dispatcher, and
-  its leave position is current). Step 3 is merged: the lookless
-  `DropLine`, `DropHighlight`, `DropHint` and `DragPreview` with `DragDropResourceKeys` and Light, Dark and
-  HighContrast themes in each engine, the preview reading its keys once on the source at drag start, the tree list
-  on the same controls with `TreeListTheme` and `ViewTheme` deleted, and both samples driven live with real input in
-  Light, Dark and the high-contrast variant. Steps 4 and 5 are done in the lane `lane-dragdrop2`, awaiting their
-  merge: `DragDropBehavior` and the built-in handler for list boxes, list views and flat items controls in both
-  engines (the press that waits, the place by item, the tentative leave, the scroll, Alt+Up and Alt+Down through the
-  policy, the hub mismatch named), the reorderable lists in both sample heads, `docs/DragDropGuide.md` with the
-  readmes, and live drives with real input in both engines: a reorder, a move, a Control copy, Escape, a model between
-  a tree list and a list box in both directions, the keys, a refusal with its reason and a file dropped from a second
-  window. A `TreeView` is not in the handler, and the note says why. The design note is rewritten as durable rationale.
+  list. Runs after 6.15. Status: the design is `a865ab943` and `c812f9e1a` (an Opus review applied). Steps 1
+  and 2 are `40639f4ba` to `88b6b3d17` (the core and the engine packages, the tree list on the core, the
+  Avalonia drag loop measured on Windows). Step 3 is `cc2d81f36` and `8d81081ab` (the lookless `DropLine`,
+  `DropHighlight`, `DropHint` and `DragPreview` with `DragDropResourceKeys` in Light, Dark and HighContrast;
+  `TreeListTheme` and `ViewTheme` deleted). Steps 4 and 5 are `0228cc17b` to `6ec769169` (`DragDropBehavior`
+  and the built-in handler for list boxes, list views and flat items controls, Alt+Up and Alt+Down through the
+  policy, the reorderable sample lists, `docs/DragDropGuide.md`, the note rewritten as rationale), and
+  `6fc80bd8e` and `205f3682a` add the standard `TreeView` (before, after and inside a node, hover expansion,
+  no drop into its own subtree). Every step was driven live in both engines with real input; the Windows
+  high-contrast check stays with the owner's check of 6.16.
 - [ ] **6.9** Phase gate and Opus review. The review reads every template part name, visual state and resource
   key of the lookless controls as frozen public API, since a rename after 1.0 breaks every host template.
 - [ ] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids
