@@ -697,10 +697,11 @@ edits under the label of their change annotation, puts a check box on each file 
 with the checked edits applied. Apply builds a `WorkspaceEdit` from what stayed checked and applies it through `WorkspaceEditApplier`, so its
 undo and its failure reporting are those of any other workspace edit.
 
-The view reads change annotations (a label, a description and `needsConfirmation`). The protocol layer parses them into
-`WorkspaceEditChangeAnnotationPayload`, and the edit model has to keep them on each edit, with a host hook that decides whether an edit that
-needs confirmation applies. The preview is the surface that hook shows: an edit that needs confirmation opens it, and an edit that does not
-applies at once. The control is lookless per engine, over the tree list and the diff panel that exist.
+The view reads the change annotations that `WorkspaceEdit` keeps on each `TextEdit` and `ResourceOperation`; `AnnotationGroups`
+groups them by label, with a description and `NeedsConfirmation`. `WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync` is the hook
+that decides whether an edit that needs confirmation applies, and the preview is the surface that hook shows: an edit that needs
+confirmation opens it, and an edit that does not applies at once. The control is lookless per engine, over the tree list and the diff panel
+that exist.
 
 Done when a rename of the sample that changes several files opens the preview in both bindings, unchecking an edit or a file leaves its text
 unchanged after Apply while the rest applies, a created or renamed file shows as a row, and Cancel changes nothing.
