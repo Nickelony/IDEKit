@@ -46,6 +46,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	private bool _isBuildingFilter;
 
 	private bool _hasDeferredPress;
+	private InputModifiers _deferredPressModifiers;
 	private bool _isDisposed;
 
 	/// <summary>Creates a controller and reads the roots of the source.</summary>
@@ -415,12 +416,17 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (ItemNodeAt(rowIndex) is not { } node)
 			return false;
 
-		bool plain = (modifiers & (InputModifiers.Control | InputModifiers.Shift)) == InputModifiers.None;
+		// A press with Shift extends the range at once. A plain press and a Control press on a selected row of several wait, because the press may
+		// start a drag of all of them, and Control is the key that turns that drag into a copy.
+		bool waits = (modifiers & InputModifiers.Shift) == InputModifiers.None;
 
-		if (plain && _options.SelectionMode == TreeListSelectionMode.Extended && _selection.IsSelected(node.Key) && _selection.Count > 1)
+		if (waits && _options.SelectionMode == TreeListSelectionMode.Extended && _selection.IsSelected(node.Key) && _selection.Count > 1)
 		{
 			_selection.SetFocus(node.Key);
+
 			_hasDeferredPress = true;
+			_deferredPressModifiers = modifiers & InputModifiers.Control;
+
 			Publish();
 
 			return true;
@@ -442,7 +448,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		if (ItemNodeAt(rowIndex) is { } node)
 		{
-			ApplySelection(index: rowIndex, node, modifiers: InputModifiers.None, keyboard: false);
+			ApplySelection(index: rowIndex, node, modifiers: _deferredPressModifiers, keyboard: false);
 			Publish();
 		}
 	}

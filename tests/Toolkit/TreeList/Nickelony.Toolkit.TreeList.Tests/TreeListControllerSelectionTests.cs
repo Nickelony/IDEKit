@@ -197,7 +197,7 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
-	public void BeginPress_WithControlOnASelectedRow_TogglesItAtOnce()
+	public void BeginPress_WithControlOnOneOfSeveralSelectedRows_KeepsTheSelectionUntilTheRelease()
 	{
 		using TreeListTestHost host = CreateHost();
 
@@ -206,8 +206,64 @@ public sealed class TreeListControllerSelectionTests
 
 		bool deferred = host.Controller.BeginPress(2, InputModifiers.Control);
 
-		Assert.IsFalse(deferred);
+		Assert.IsTrue(deferred);
+		Assert.AreEqual(3, host.Controller.SelectedCount);
+	}
+
+	[TestMethod]
+	public void CompletePress_AfterAControlPress_TogglesThePressedRow()
+	{
+		using TreeListTestHost host = CreateHost();
+
+		host.Controller.SelectRow(1, InputModifiers.None);
+		host.Controller.SelectRow(3, InputModifiers.Shift);
+
+		_ = host.Controller.BeginPress(2, InputModifiers.Control);
+		host.Controller.CompletePress(2, InputModifiers.None);
+
 		CollectionAssert.AreEqual(new[] { "c", "e" }, host.Controller.SelectedKeys.ToArray());
+	}
+
+	[TestMethod]
+	public void CancelPress_AfterAControlPress_KeepsTheWholeSelection()
+	{
+		using TreeListTestHost host = CreateHost();
+
+		host.Controller.SelectRow(1, InputModifiers.None);
+		host.Controller.SelectRow(3, InputModifiers.Shift);
+
+		_ = host.Controller.BeginPress(2, InputModifiers.Control);
+
+		host.Controller.CancelPress();
+		host.Controller.CompletePress(2, InputModifiers.Control);
+
+		Assert.AreEqual(3, host.Controller.SelectedCount);
+	}
+
+	[TestMethod]
+	public void BeginPress_WithControlOnTheOnlySelectedRow_TogglesItAtOnce()
+	{
+		using TreeListTestHost host = CreateHost();
+		host.Controller.SelectRow(2, InputModifiers.None);
+
+		bool deferred = host.Controller.BeginPress(2, InputModifiers.Control);
+
+		Assert.IsFalse(deferred);
+		Assert.AreEqual(0, host.Controller.SelectedCount);
+	}
+
+	[TestMethod]
+	public void BeginPress_WithShiftOnASelectedRow_ExtendsTheRangeAtOnce()
+	{
+		using TreeListTestHost host = CreateHost();
+
+		host.Controller.SelectRow(1, InputModifiers.None);
+		host.Controller.SelectRow(2, InputModifiers.Shift);
+
+		bool deferred = host.Controller.BeginPress(3, InputModifiers.Shift);
+
+		Assert.IsFalse(deferred);
+		Assert.AreEqual(3, host.Controller.SelectedCount);
 	}
 
 	[TestMethod]

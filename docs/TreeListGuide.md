@@ -64,7 +64,8 @@ thousand children costs one splice and no rebuild.
   an extended selection that toggles a row with Control and extends from the anchor with Shift, over the visible rows.
   Collapsing an item drops the selection below it.
 - **A press on one of several selected rows waits.** `BeginPress` keeps the selection until the release, because the
-  press may start a drag of all of them, and `CompletePress` then selects the row alone.
+  press may start a drag of all of them, and Control is the key that turns that drag into a copy. `CompletePress` then
+  selects the row alone, or, for a Control press, toggles it. A press with Shift extends the range at once.
 - **The keyboard model is a method.** `HandleKey` takes a `TreeListKeyKind` and answers whether the controller used
   it: arrows, page and edge keys move the focus, Shift extends the selection, Control moves the focus alone, left and
   right collapse, expand and walk the levels, Enter and Delete raise `ItemsActivated` and `DeleteRequested`, F2 begins
