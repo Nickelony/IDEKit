@@ -1,0 +1,3 @@
+#nullable enable
+Nickelony.CodeKit.Editor.Tasks.ProblemTrackerTaskExtensions
+static Nickelony.CodeKit.Editor.Tasks.ProblemTrackerTaskExtensions.SetTaskProblems(this Nickelony.CodeKit.Editor.Problems.ProblemTracker! tracker, Nickelony.Toolkit.Tasks.TaskProblemSet! problems) -> void

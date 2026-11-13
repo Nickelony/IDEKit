@@ -1459,6 +1459,7 @@ Nickelony.CodeKit.Editor.Problems.ProblemTracker.ProblemTracker(Nickelony.CodeKi
 Nickelony.CodeKit.Editor.Problems.ProblemTracker.RemoveDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
 Nickelony.CodeKit.Editor.Problems.ProblemTracker.SetDocumentProblems(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Problems.ProblemEntry!>! problems) -> void
 Nickelony.CodeKit.Editor.Problems.ProblemTracker.SetFilter(Nickelony.CodeKit.Editor.Problems.ProblemFilter! filter) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemTracker.SetSourceProblems(string! source, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Problems.ProblemEntry!>! problems) -> void
 Nickelony.CodeKit.Editor.Problems.ProblemTracker.ShownCounts.get -> Nickelony.CodeKit.Editor.Problems.ProblemCounts
 Nickelony.CodeKit.Editor.Problems.ProblemTracker.TotalCounts.get -> Nickelony.CodeKit.Editor.Problems.ProblemCounts
 Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions

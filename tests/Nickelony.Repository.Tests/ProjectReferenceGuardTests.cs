@@ -28,6 +28,7 @@ public sealed class ProjectReferenceGuardTests
 		("CodeKit.Text.Roslyn", ["CodeKit.Text"]),
 		("CodeKit.Editor", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.LocalPaths", "Toolkit.TextDiff", "Toolkit.WorkspaceState"]),
 		("CodeKit.Editor.Commands", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.LanguageFeatures", "Toolkit.Commands", "Toolkit.LocalPaths"]),
+		("CodeKit.Editor.Tasks", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.LocalPaths", "Toolkit.Tasks"]),
 		("CodeKit.LanguageFeatures", ["CodeKit.Text", "Toolkit.LocalPaths"]),
 
 		(

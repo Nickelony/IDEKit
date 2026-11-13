@@ -144,6 +144,10 @@ host that reads the editor context with no command runner takes neither. It refe
 symbol providers its hooks take, and no review or document-store package: the host shows a proposed change through a
 hook.
 
+`Nickelony.CodeKit.Editor.Tasks` files the problems that a task of `Nickelony.Toolkit.Tasks` found in the `ProblemTracker`
+of `Editor`. It is a package of its own because `Editor` takes no dependency that a host with no task needs, and the records
+of `Toolkit.Tasks` name no editor type, so the reference runs from the editor package down to the leaf.
+
 The quick pick is not an editor feature: its controller needs the synchronization context of the thread that
 creates it and nothing else, and its window is drawn against any element of a host. It sits in `Toolkit`, so a
 host with no editor, such as a 3D view, takes a command palette without a `CodeKit` package.

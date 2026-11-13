@@ -378,6 +378,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Editor.Tasks: ProblemTrackerTaskExtensions",
+			"extension: A host lists the problems of a task by calling SetTaskProblems on its problem tracker with each set that a run publishes (TasksGuide)."
+		),
+
+		(
 			"Toolkit.Tasks: BackgroundPatternPair",
 			"scenario: A host that runs a compiler in watch mode tells the runner which output lines start and end one pass of the tool (TasksGuide)."
 		),
@@ -385,11 +390,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.Tasks: ProblemFileLocationMode",
 			"scenario: A host tells a matcher whether its tool prints full paths, paths relative to a folder or either (TasksGuide)."
-		),
-
-		(
-			"Toolkit.Tasks: ProblemMatch",
-			"scenario: A host lists or navigates the problems that a matcher found in the output of a tool (TasksGuide)."
 		),
 
 		(
@@ -408,11 +408,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Tasks: ProblemSeverity",
-			"scenario: A host maps the severity of a problem that a matcher found to the severity of its own problems list (TasksGuide)."
-		),
-
-		(
 			"Toolkit.Tasks: TaskContext",
 			"scenario: A host tells the variables of a task which folder and file it works on, and adds variables of its own (TasksGuide)."
 		),
@@ -420,11 +415,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.Tasks: TaskDefinition",
 			"scenario: A host describes a tool to run, with its arguments, folder, environment and matchers (TasksGuide)."
-		),
-
-		(
-			"Toolkit.Tasks: TaskProblemSet",
-			"scenario: A host replaces the earlier problems of a task with the problems that one run or one cycle of it found (TasksGuide)."
 		),
 
 		(

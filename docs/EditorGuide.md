@@ -496,8 +496,14 @@ foreach (ProblemGroup source in tracker.Groups)
 - **A set replaces one document.** `SetDocumentProblems` replaces the problems of a document and an empty list removes
   it, while `RemoveDocument` and `Clear` drop problems too. A problem is filed under the document the call names,
   whatever its own `DocumentUri` says.
+- **A source set replaces one source.** `SetSourceProblems` replaces every problem that a tool reported, in whatever
+  documents, and stamps each with the source name, so a build that reports in many files replaces its earlier report as a
+  whole. An empty list removes the source. The two kinds of set live side by side, so a build and a language server can
+  both report on one document: `SetDocumentProblems` replaces no problem of a source and `SetSourceProblems` replaces no
+  problem of a document. `RemoveDocument` leaves the problems of a source alone, and `Clear` drops them.
 - **The identity policy tells documents apart.** `ProblemTrackerOptions.Identity` is the `DocumentIdentityPolicy` of
-  the host, so two spellings of one `file` URI share a document under the case rule of its volume.
+  the host, so two spellings of one `file` URI share a document under the case rule of its volume, and a file group
+  holds the problems of a document set and of a source set together.
 - **Rows follow their text between two sets.** `HandleTextChanged` takes the text before, the changes in the order
   they were made and the text after, and moves the ranges of that document. A start moves right with text typed at it
   and an end stays put, so typing at the edge of a problem does not grow it. An edit inside a problem stretches or
@@ -513,6 +519,31 @@ foreach (ProblemGroup source in tracker.Groups)
 - **One event tells a view to list again.** `Changed` is raised on the thread that made a change, and a call that
   changes nothing, such as `Clear` on an empty tracker, raises nothing. Every member is safe to call from any thread,
   and a `Groups` list stays as it was when a later change comes.
+
+### Problems of a task
+
+`SetTaskProblems` of `Nickelony.CodeKit.Editor.Tasks` files the problems that a task of the
+[tasks guide](TasksGuide.md) found, and each set replaces the earlier problems of the task:
+
+```csharp
+using Nickelony.CodeKit.Editor.Tasks;
+
+var runner = new TaskRunner();
+
+await runner.RunAsync(
+    new TaskRunRequest { Task = compileTask, ProblemsPublished = problems => tracker.SetTaskProblems(problems) },
+    cancellationToken);
+```
+
+- **The task name is the source.** The set calls `SetSourceProblems` with the name of the task, so a problem that the tool
+  stops reporting disappears at the next run, and an empty set clears the task.
+- **A line and a column become zero-based.** A tool prints them from 1, and a problem with no place starts at the top of its
+  file. A problem with no end is an empty range at its start, an end column with no end line ends on the start line, and an
+  end line with no end column ends at the start of that line.
+- **A problem with no file lists under the task.** Its document is an `untitled` URI named for the task, so a message that
+  is about the whole run still has a row.
+- **The callback runs on the pool.** `ProblemsPublished` arrives on a thread of the pool, and `ProblemTracker` raises
+  `Changed` on the thread that called it, so a host that lists the groups in a UI posts the call to its UI thread.
 
 ## Output links
 

@@ -180,3 +180,10 @@ two lines. A session serves one run and is not safe for several threads.
 foreach (ProblemMatch problem in matcher.FindProblems(compilerOutput.Split('\n'), projectFolder))
     Console.WriteLine($"{problem.Severity} {problem.FilePath}:{problem.LineNumber} {problem.Message}");
 ```
+
+## The editor bridge
+
+The records of the package name no editor type. `Nickelony.CodeKit.Editor.Tasks` files a `TaskProblemSet` in the
+`ProblemTracker` of the editor, so the problems of a task group by source and file beside the diagnostics of a language
+server, and each set replaces the earlier problems of its task. The [editor guide](EditorGuide.md#problems-of-a-task)
+describes the call and what a line and a column become.
