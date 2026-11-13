@@ -25,6 +25,12 @@ public sealed partial class BreadcrumbBar : Control
 	private static void ApplySegmentStyle(Button button) =>
 		button.SetResourceReference(StyleProperty, LanguageFeaturesResourceKeys.BreadcrumbBarSegmentStyle);
 
+	private static void ApplyLabelLook(TextBlock label) =>
+		label.SetResourceReference(TextBlock.PaddingProperty, LanguageFeaturesResourceKeys.BreadcrumbBarSegmentPadding);
+
+	// A hidden element keeps its place in the layout, and it reports itself offscreen to assistive technology.
+	private static void HideGap(TextBlock gap) => gap.Visibility = Visibility.Hidden;
+
 	private static void ApplyMenuStyle(ContextMenu menu) =>
 		menu.SetResourceReference(StyleProperty, LanguageFeaturesResourceKeys.BreadcrumbBarMenuStyle);
 

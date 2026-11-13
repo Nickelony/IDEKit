@@ -27,7 +27,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// <para>
 /// The bar draws what <see cref="ShowPath"/> hands it and raises <see cref="SymbolPicked"/> for a symbol the user picks from a list;
 /// a <c>BreadcrumbsController</c> connects it to the caret of an editor. The segments take the foreground, the font and the font size of the bar,
-/// and the bar builds them again when the <see cref="Separator"/> changes.
+/// and the bar builds them again when the <see cref="Separator"/> changes. The bar keeps its height while its path is empty, so the text view
+/// under it does not move when the caret leaves a symbol; only the host hides it. A bar with a <see cref="FileName"/> shows the name of the document
+/// before the path, so an empty path still shows where the caret is.
 /// </para>
 /// <para>
 /// The look is a key of <see cref="LanguageFeaturesResourceKeys"/> or a standard property of the control. The default template
@@ -51,7 +53,12 @@ public sealed partial class BreadcrumbBar
 
 	private ContentPresenter? _segmentsHost;
 	private IReadOnlyList<DocumentSymbolPathSegment> _path = [];
+
 	private string _separator = "›";
+	private string _fileName = string.Empty;
+
+	/// <summary>Creates a bar that shows an empty row.</summary>
+	public BreadcrumbBar() => BuildSegments();
 
 	/// <summary>Raised on the bar's thread after the user picked a symbol from the list of a segment.</summary>
 	public event EventHandler<SymbolPickedEventArgs>? SymbolPicked;
@@ -77,6 +84,27 @@ public sealed partial class BreadcrumbBar
 		}
 	}
 
+	/// <summary>The name of the document, which the bar shows as a segment that picks nothing before the segments of the path.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// An empty name shows no such segment. A change builds the segments on show again.
+	/// </remarks>
+	public string FileName
+	{
+		get => _fileName;
+		set
+		{
+			ArgumentNullException.ThrowIfNull(value);
+
+			if (string.Equals(_fileName, value, StringComparison.Ordinal))
+				return;
+
+			_fileName = value;
+
+			BuildSegments();
+		}
+	}
+
 	/// <summary>The segments on show, from the outermost to the innermost.</summary>
 	public IReadOnlyList<DocumentSymbolPathSegment> Path => _path;
 
@@ -87,7 +115,7 @@ public sealed partial class BreadcrumbBar
 	internal Panel Segments => _segments;
 
 	/// <summary>Replaces the segments on show.</summary>
-	/// <param name="path">The segments from the outermost to the innermost; an empty list shows an empty bar.</param>
+	/// <param name="path">The segments from the outermost to the innermost; an empty list shows an empty row as high as a row of segments.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	public void ShowPath(IReadOnlyList<DocumentSymbolPathSegment> path)
 	{
@@ -117,9 +145,18 @@ public sealed partial class BreadcrumbBar
 	{
 		_segments.Children.Clear();
 
+		bool hasFileName = _fileName.Length > 0;
+
+		// A caret outside every symbol has no path, and a bar that shrank to its padding would move the text view under it, so a bar with nothing
+		// to show keeps one invisible segment that gives the row the height of a row of segments.
+		if (hasFileName)
+			_segments.Children.Add(CreateLabel(_fileName));
+		else if (_path.Count == 0)
+			_segments.Children.Add(CreateGap());
+
 		for (int i = 0; i < _path.Count; i++)
 		{
-			if (i > 0)
+			if (i > 0 || hasFileName)
 				_segments.Children.Add(CreateSeparator());
 
 			_segments.Children.Add(CreateSegment(_path[i]));
@@ -128,11 +165,38 @@ public sealed partial class BreadcrumbBar
 
 	private Button CreateSegment(DocumentSymbolPathSegment segment)
 	{
-		var button = new Button { Content = segment.Symbol.Name, Focusable = false };
-
-		ApplySegmentStyle(button);
+		Button button = CreateButton(segment.Symbol.Name);
 
 		button.Click += (_, _) => OpenList(button, segment);
+
+		return button;
+	}
+
+	// A label has the height of a segment with a one-line name, because it takes the padding of a segment, and it picks nothing.
+	private TextBlock CreateLabel(string text)
+	{
+		var label = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center };
+
+		ApplyLabelLook(label);
+
+		return label;
+	}
+
+	// The gap is a label of a no-break space that the pointer and assistive technology skip.
+	private TextBlock CreateGap()
+	{
+		TextBlock gap = CreateLabel("\u00A0");
+
+		HideGap(gap);
+
+		return gap;
+	}
+
+	private Button CreateButton(string text)
+	{
+		var button = new Button { Content = text, Focusable = false };
+
+		ApplySegmentStyle(button);
 
 		return button;
 	}

@@ -1,13 +1,18 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 using Brush = Avalonia.Media.IBrush;
 
@@ -18,6 +23,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
@@ -48,6 +55,21 @@ public sealed class BreadcrumbBarTests
 		TestHost.PumpDispatcher(window.Dispatcher, DispatcherPriority.Background);
 #endif
 	}
+
+	private static double Height(BreadcrumbBar bar) =>
+#if AVALONIAEDIT
+		bar.Bounds.Height;
+#else
+		bar.ActualHeight;
+#endif
+
+	// The height of the bar and the top of the text view, which moves when the bar changes its height.
+	private static (double Height, double Top) Measure(BreadcrumbBar bar, TextEditor editor, DockPanel panel) =>
+#if AVALONIAEDIT
+		(bar.Bounds.Height, editor.TextArea.TextView.TranslatePoint(default, panel)!.Value.Y);
+#else
+		(bar.ActualHeight, editor.TextArea.TextView.TranslatePoint(default, panel).Y);
+#endif
 
 	private static ContentPresenter FindPart(Control control, string name) =>
 #if AVALONIAEDIT
@@ -155,6 +177,125 @@ public sealed class BreadcrumbBarTests
 	}
 
 	[TestMethod]
+	public void Bar_WhenTheCaretMovesBetweenAMemberAndABlankLine_KeepsItsHeightAndTheTopOfTheTextView()
+	{
+		// The function spans offsets 0 to 26, the inner call 15 to 22, and the blank line starts at 27 outside every symbol.
+		const string text = "function f()\n  inner()\nend\n\nlocal x";
+
+		TextEditor editor = TestHost.CreateEditor(text);
+
+		var bar = new BreadcrumbBar();
+		var panel = new DockPanel();
+
+		DockPanel.SetDock(bar, Dock.Top);
+
+		panel.Children.Add(bar);
+		panel.Children.Add(editor);
+
+		DocumentSymbol inner = new("inner", DocumentSymbolKind.Function, TextRange.FromBounds(15, 22));
+
+		DocumentSymbol function = new(name: "f", kind: DocumentSymbolKind.Function, range: TextRange.FromBounds(0, 26), selectionRange: TextRange.FromBounds(9, 10))
+		{
+			Children = [inner],
+		};
+
+		using (TestHost.ShowInHostWindow(panel))
+		{
+			using DocumentSymbolController symbols = DocumentSymbolControllerFactory.Create(
+				editor: editor.GetCodeEditor(),
+				documentUri: TestDocumentUris.Of("bar-height.lua"),
+				provider: new FixedSymbolProvider(function),
+				options: DocumentSymbolControllerOptions.Default with { SettleDelay = TimeSpan.FromMilliseconds(1.0) }
+			);
+
+			DispatcherTestHelpers.PumpUntil(() => symbols.Snapshot.Symbols.Count > 0);
+
+			using BreadcrumbsController controller = BreadcrumbsControllerFactory.Create(editor.GetCodeEditor(), symbols, bar);
+
+			editor.TextArea.Caret.Offset = 17;
+			panel.UpdateLayout();
+
+			Assert.HasCount(2, bar.Path);
+
+			(double height, double top) = Measure(bar, editor, panel);
+
+			Assert.IsGreaterThan(10.0, height, "A bar with segments must be higher than its padding.");
+
+			editor.TextArea.Caret.Offset = 27;
+			panel.UpdateLayout();
+
+			Assert.IsEmpty(bar.Path);
+
+			(double emptyHeight, double emptyTop) = Measure(bar, editor, panel);
+
+			Assert.AreEqual(expected: height, actual: emptyHeight, delta: 0.01, message: "The bar keeps its height while the path is empty.");
+			Assert.AreEqual(expected: top, actual: emptyTop, delta: 0.01, message: "The text view does not move when the caret leaves the symbols.");
+
+			editor.TextArea.Caret.Offset = 17;
+			panel.UpdateLayout();
+
+			(double backHeight, double backTop) = Measure(bar, editor, panel);
+
+			Assert.AreEqual(height, backHeight, 0.01);
+			Assert.AreEqual(top, backTop, 0.01);
+		}
+	}
+
+	[TestMethod]
+	public void Bar_WithoutAPath_ShowsAnEmptyRowOfTheHeightOfASegment()
+	{
+		var withPath = CreateBarWithTwoSegments();
+		var empty = new BreadcrumbBar();
+
+		using (TestHost.ShowInHostWindow(withPath))
+		{
+			using (TestHost.ShowInHostWindow(empty))
+			{
+				Assert.IsEmpty(empty.Path);
+				Assert.AreEqual(Height(withPath), Height(empty), 0.01);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void FileName_ShowsALabelBeforeThePath_AndAnEmptyPathStillShowsIt()
+	{
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+
+		bar.FileName = "main.lua";
+
+		Assert.AreEqual("main.lua", ((TextBlock)bar.Segments.Children[0]).Text);
+		Assert.HasCount(2, bar.Segments.Children.OfType<Button>());
+		Assert.HasCount(3, bar.Segments.Children.OfType<TextBlock>(), "The label and the two separators.");
+
+		bar.ShowPath([]);
+
+		Assert.HasCount(1, bar.Segments.Children);
+		Assert.AreEqual("main.lua", ((TextBlock)bar.Segments.Children[0]).Text);
+
+		bar.FileName = string.Empty;
+
+		Assert.HasCount(1, bar.Segments.Children, "An empty name leaves the invisible row of an empty bar.");
+		Assert.AreNotEqual("main.lua", ((TextBlock)bar.Segments.Children[0]).Text);
+	}
+
+	[TestMethod]
+	public void FileName_Null_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new BreadcrumbBar().FileName = null!);
+
+	[TestMethod]
+	public void Bar_WithAFileNameAndNoPath_HasTheHeightOfABarWithSegments()
+	{
+		var withPath = CreateBarWithTwoSegments();
+		var named = new BreadcrumbBar { FileName = "main.lua" };
+
+		using (TestHost.ShowInHostWindow(withPath))
+		{
+			using (TestHost.ShowInHostWindow(named))
+				Assert.AreEqual(Height(withPath), Height(named), 0.01);
+		}
+	}
+
+	[TestMethod]
 	public void CreateMenu_ListsTheSiblingsAndTakesTheKeyedStyle()
 	{
 		DocumentSymbol first = new("first", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
@@ -171,5 +312,11 @@ public sealed class BreadcrumbBarTests
 		Assert.IsNotNull(menu.Style);
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(menu.Background));
 #endif
+	}
+
+	private sealed class FixedSymbolProvider(DocumentSymbol symbol) : IDocumentSymbolProvider
+	{
+		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default) =>
+			Task.FromResult<IReadOnlyList<DocumentSymbol>>([symbol]);
 	}
 }

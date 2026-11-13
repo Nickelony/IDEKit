@@ -1,6 +1,8 @@
 #nullable enable
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.BreadcrumbBar() -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.FileName.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.FileName.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.Path.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment>!
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.Separator.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.Separator.set -> void

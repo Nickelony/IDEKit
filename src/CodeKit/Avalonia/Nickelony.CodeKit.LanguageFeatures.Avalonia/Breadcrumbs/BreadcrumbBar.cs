@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -33,6 +34,18 @@ public sealed partial class BreadcrumbBar : TemplatedControl
 	{
 		button.Classes.Add(LanguageFeaturesResourceKeys.BreadcrumbBarSegmentStyleClass);
 		button.Bind(ForegroundProperty, this.GetObservable(ForegroundProperty));
+	}
+
+	private static void ApplyLabelLook(TextBlock label) =>
+		label.Bind(TextBlock.PaddingProperty, label.GetResourceObservable(LanguageFeaturesResourceKeys.BreadcrumbBarSegmentPadding));
+
+	// An invisible element of Avalonia is collapsed, so the gap is transparent instead, takes no pointer and is raw for assistive technology.
+	private static void HideGap(TextBlock gap)
+	{
+		gap.Opacity = 0.0;
+		gap.IsHitTestVisible = false;
+
+		AutomationProperties.SetAccessibilityView(gap, AccessibilityView.Raw);
 	}
 
 	private static void ApplyMenuStyle(ContextMenu menu) => menu.Classes.Add(LanguageFeaturesResourceKeys.BreadcrumbBarMenuStyleClass);

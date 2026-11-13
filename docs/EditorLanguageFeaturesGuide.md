@@ -1332,6 +1332,10 @@ using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(ed
   keeps the symbols on show and logs, and a provider that answers `null` keeps them without a log entry.
 - A provider whose `Range` covers only the declaration line shows a path only while the caret is on that line. A language
   server answers the whole symbol, and the sample's Markdown provider answers the whole section.
+- The bar keeps its height while the path is empty, so a caret that leaves every symbol shows an empty row as high as a
+  row of segments and the text view under the bar does not move. Only the host hides the bar, by its visibility.
+- A host that sets `BreadcrumbBar.FileName` gets the name of the document as the first segment, which picks nothing. An
+  empty path then shows the name alone, and a path shows the name, a separator and the symbols.
 - The bar is a lookless control. A segment takes the foreground, the font and the font size of the bar, so a host sets them
   on the bar, and a separator shows the `Separator` text, which builds the segments again when it changes. The colors come
   from the keys of `LanguageFeaturesResourceKeys` that start with `BreadcrumbBar`, so a switch of the theme variant restyles

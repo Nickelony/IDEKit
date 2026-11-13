@@ -83,7 +83,7 @@ internal sealed class SampleEditorSession : IDisposable
 		_hoverDelay = hoverDelay;
 		_highlighting = CreateHighlighter(editor, Kind, theme);
 
-		Breadcrumbs = new BreadcrumbBar { FontSize = 12.0 };
+		Breadcrumbs = new BreadcrumbBar { FontSize = 12.0, FileName = Path.GetFileName(documentId) };
 		Editing = new SampleEditingFeatures(editor, Kind) { LiteralLines = () => (_highlighting as TextMateHighlighter)?.LinesInsideStrings };
 		Search = new SampleSearch(editor);
 		LineStatus = new SampleLineStatus(editor, bookmarkStore);

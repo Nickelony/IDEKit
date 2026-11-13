@@ -1,6 +1,8 @@
 #nullable enable
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.BreadcrumbBar() -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.FileName.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.FileName.set -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.Path.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment>!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.Separator.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.Separator.set -> void

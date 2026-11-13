@@ -174,6 +174,43 @@ public sealed class AutomationIdentityTests
 	}
 
 	[TestMethod]
+	public void BreadcrumbBar_WithoutAPath_HidesTheRowThatKeepsItsHeightFromAssistiveTechnology()
+	{
+		var bar = new BreadcrumbBar();
+
+		using (TestHost.ShowInHostWindow(bar))
+		{
+			Assert.AreEqual("Breadcrumbs", NameOf(bar));
+
+			var gap = bar.Segments.Children[0];
+
+#if AVALONIAEDIT
+			Assert.AreEqual(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView(gap));
+#else
+			Assert.IsTrue(PeerOf(gap).IsOffscreen());
+#endif
+		}
+	}
+
+	[TestMethod]
+	public void BreadcrumbBar_WithAFileName_ReadsTheNameBeforeTheSegments()
+	{
+		DocumentSymbol function = new("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 30));
+
+		var bar = new BreadcrumbBar { FileName = "main.lua" };
+
+		bar.ShowPath([new DocumentSymbolPathSegment(function, [function])]);
+
+		using (TestHost.ShowInHostWindow(bar))
+		{
+			string[] names = NamesBelow(PeerOf(bar));
+
+			Assert.AreEqual("main.lua", names[0]);
+			CollectionAssert.Contains(names, "f");
+		}
+	}
+
+	[TestMethod]
 	public void StickyScrollStrip_IsAGroupNamedStickyScrollWhoseRowsReadAsTheirHeaders()
 	{
 		var strip = new StickyScrollStrip { RowHeight = 18.0 };
