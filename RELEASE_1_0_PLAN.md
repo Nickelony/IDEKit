@@ -695,21 +695,24 @@ binding surface and a sample.
   tentative leave, the layout seam `IDropTargetLayout`, one-shot preview keys, list hooks for a host's model,
   a keyboard reorder).
 - [ ] **6.9** Phase gate and Opus review.
-- [x] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids
+- [ ] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids
   that still resolve, so stored key binding overrides and recents follow a rename; search aliases; titles that
   depend on context; an opt-in single run per command; context menus built from commands with the menu key;
   and the macOS native menu in the Avalonia surface (Passenger `AppActions.cs`, `ActionWork.cs`,
-  `MainMenu.cs`). Status: `12cb74845` (the alias map lives on the descriptors, `CommandDescriptor.FormerIds` and
-  `KeyBindingDescriptor.FormerCommandIds`, and each consumer resolves it where stored data is read: the catalog,
-  the load of the overrides and the ranker of the palette; both samples driven live with real input, the menu key
-  and a right click, the bookmark title and the alias in the palette). A macOS run of the Avalonia sample must
-  show the platform menu bar and no in-window menu, with the menus File to Run, plain titles without access keys,
-  a key gesture beside each single-stroke binding, a dimmed item with its reason as the tooltip for an
-  unavailable command, and a bookmark item that reads Add or Remove for the caret line each time a menu opens.
-- [ ] **6.23 new** Mouse and modifier gestures (Passenger comparison of 2026-11-12, decision D14): mouse
+  `MainMenu.cs`). Status: `7cde1cf2a` (the alias map lives on the descriptors, `CommandDescriptor.FormerIds`
+  and `KeyBindingDescriptor.FormerCommandIds`, and each consumer resolves it where stored data is read: the
+  catalog, the load of the overrides and the ranker of the palette; both samples driven live with real input,
+  the menu key and a right click, the bookmark title and the alias in the palette). A macOS run of the
+  Avalonia sample must show the platform menu bar and no in-window menu, with the menus File to Run, plain
+  titles without access keys, a key gesture beside each single-stroke binding, a dimmed item with its reason
+  as the tooltip for an unavailable command, and a bookmark item that reads Add or Remove for the caret line
+  each time a menu opens.
+- [x] **6.23 new** Mouse and modifier gestures (Passenger comparison of 2026-11-12, decision D14): mouse
   buttons with modifiers (side, middle, double click) and double-tapped modifiers bind through the key binding
   service with its contexts and conflict rules (Passenger `src/Passenger.Editor/Keymap.cs`). Keymap presets
-  stay host data, because command ids belong to the host.
+  stay host data, because command ids belong to the host. Status: `d58e6ec41` (gestures are `KeyCode` members
+  bound through the service, contexts and conflict rules; `ModifierDoubleTapDetector`; driven live in both
+  samples: a double Shift opens the palette, a middle click runs go to definition at the pointer).
 - [x] **6.24 new** Settings that evolve (Passenger comparison of 2026-11-12, decision D14): upgrade steps per
   document version, per-property clamping on read, and a merge of set-valued lists written by two processes
   (Passenger `src/Passenger.App/State/StateDocument.cs`, `Settings/SettingsStore.cs`). Status: `2789d72bf`
@@ -789,13 +792,15 @@ binding surface and a sample.
   documents, linear streamed Markdown) and the ten commits after `7eae4c3bd` that end at `129421934` (the rest
   of change review and the transcript); filed INTEL-53 and EDITOR-162; gate m30 green but for a WPF test-host
   crash that passes alone.
-- [x] **7.8 new** Agent setup snippets (Passenger comparison of 2026-11-12, decision D14): the commands guide
+- [ ] **7.8 new** Agent setup snippets (Passenger comparison of 2026-11-12, decision D14): the commands guide
   and a helper give the client configuration of the agent bridge for each common agent from the running bridge
-  (Passenger `src/Passenger.App/Mcp/AgentSetup.cs`). Status: `e6a28bd0e` (`CommandMcpAgentSnippetFactory.Create`
-  writes a command line or a configuration entry per agent from the running `CommandMcpServer`, with the
-  executable, the relay arguments and the shell as options; both samples gain Run > Show the agent setup and were
-  driven live with real input: the bridge started with the window, the command was run from the palette, and the
-  Output tab showed the quoted executable path and the pipe name of the bridge).
+  (Passenger `src/Passenger.App/Mcp/AgentSetup.cs`). Status: `c38961ae4`
+  (`CommandMcpAgentSnippetFactory.Create` writes a command line or a configuration entry per agent from the
+  running `CommandMcpServer`, with the executable, the relay arguments and the shell as options; both samples
+  gain Run > Show the agent setup and were driven live with real input: the bridge started with the window,
+  the command was run from the palette, and the Output tab showed the quoted executable path and the pipe name
+  of the bridge). Open: the setup formats of each agent are checked against its current documentation before
+  the tick.
 
 ### Phase 8 - Measure everything that waits on a measurement (D5)
 
