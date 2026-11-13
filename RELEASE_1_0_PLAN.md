@@ -313,12 +313,14 @@ binding surface and a sample.
   one-provider shape of the controllers holds, because the composite is the provider contract; the sibling
   feature contracts stay one member per controller; a later route by region is an added option, stated in the
   provider guide).
-- [ ] **3.25 new** Nested snippet placeholders and mirrors (Passenger comparison of 2026-11-12, decision D14):
+- [x] **3.25 new** Nested snippet placeholders and mirrors (Passenger comparison of 2026-11-12, decision D14):
   a snippet session of our own (anchored ranges, nested and touching tab stops, mirrors, multi-line defaults)
   replaces the plain-text fallback in both bindings (Passenger `src/Passenger.Editor/Snippet.cs`,
   `CodeEditor.Snippets.cs`). Done when every case the editor language-features guide lists under "The commit
   is plain text when" expands with its tab stops. Runs after 6.21, because it edits the shared completion
-  source.
+  source. Status: `00d8348ec` and `9e7b909be` (an engine-free `SnippetSession` that keeps every stop on its
+  text, and one shared session per binding over `CodeEditor`; both samples driven live with the nested `class`
+  snippet; a choice placeholder inserts its first choice, and its list is EDITOR-207).
 
 ### Phase 4 - The editing experience
 
@@ -507,10 +509,13 @@ binding surface and a sample.
   resolution of simple conflicts (Passenger `ThreeWayMerge.ResolveSimply`), bands joining changes across
   panes, the side editors of the merge view kept level, find inside a diff, and jump to source. Runs after
   6.18, which converts these panels.
-- [ ] **5.16 new** Explorer filter and file nesting (Passenger comparison of 2026-11-12, decision D14): a
+- [x] **5.16 new** Explorer filter and file nesting (Passenger comparison of 2026-11-12, decision D14): a
   filter that matches the whole folder from a file index, not only loaded rows, and file nesting by name rules
   (`Counter.razor` over `Counter.razor.cs`) whose dependents follow a rename (Passenger `ExplorerFilter.cs`,
-  `FileNesting.cs`).
+  `FileNesting.cs`). Status: `78fc986e5` and `70652fbac` (`FileNestingPolicy` in the rule syntax of Visual
+  Studio Code, a rename that carries the nested files with undo; `ITreeListFilterSource` over a file-name
+  index built on the first search; both samples driven live; a move, copy or delete acts on the selected rows
+  only).
 - [x] **5.17 new** Cross-file undo (Passenger comparison of 2026-11-12, decision D14): one undo takes back a
   workspace edit across files, renames, moves and created files included, only while every file is as the edit
   left it, through `CommandRunnerOptions.UndoScopeFactory` (Passenger
