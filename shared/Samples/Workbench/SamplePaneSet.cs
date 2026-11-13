@@ -56,9 +56,6 @@ internal sealed class SamplePaneSet : IReadOnlyList<SamplePane>
 
 	internal void Add(SamplePane pane) => _panes.Add(pane);
 
-	internal void InsertAfter(SamplePane existing, SamplePane pane) => _panes.Insert(_panes.IndexOf(existing) + 1, pane);
-
-	internal int IndexOf(SamplePane pane) => _panes.IndexOf(pane);
-
-	internal void RemoveAt(int index) => _panes.RemoveAt(index);
+	internal void Remove(SamplePane pane) => _panes.Remove(pane);
 }
+

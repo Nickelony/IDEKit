@@ -252,19 +252,22 @@ public sealed class EditorLayout
 		Publish();
 	}
 
-	/// <summary>Splits the group of a tab, shows the document of the tab in the new group and makes that tab the shown one.</summary>
+	/// <summary>
+	/// Splits the group of a tab, shows a document in the new group, which is the document of the tab by default, and makes that tab the shown one.
+	/// </summary>
 	/// <param name="tab">The tab whose document the new group shows.</param>
 	/// <param name="kind">Where the new group stands in relation to the group that was split.</param>
 	/// <param name="tag">The host's object for the tab of the new group, such as a view made for it.</param>
+	/// <param name="documentUri">The document the new group shows, or <see langword="null"/> for the document of <paramref name="tab"/>.</param>
 	/// <returns>The new unpinned tab, which is the only tab of the new group.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="tab"/> is closed or belongs to another layout.</exception>
 	/// <exception cref="InvalidEnumArgumentException"><paramref name="kind"/> is not a member of <see cref="EditorSplitKind"/>.</exception>
 	/// <remarks>
-	/// The tab of the original group stays where it is, so the document has two tabs and each needs a view of its own. A split of a group
-	/// that is already half of a split nests a new split in its place.
+	/// The tab of the original group stays where it is, so a split of the same document leaves it two tabs that each need a view
+	/// of their own. A split of a group that is already half of a split nests a new split in its place.
 	/// </remarks>
-	public EditorTab Split(EditorTab tab, EditorSplitKind kind, object? tag = null)
+	public EditorTab Split(EditorTab tab, EditorSplitKind kind, object? tag = null, DocumentUri? documentUri = null)
 	{
 		ArgumentNullException.ThrowIfNull(tab);
 
@@ -283,7 +286,7 @@ public sealed class EditorLayout
 
 		_recentGroups.Add(created);
 
-		var shown = new EditorTab(tab.DocumentUri, tag, isPinned: false);
+		var shown = new EditorTab(documentUri ?? tab.DocumentUri, tag, isPinned: false);
 
 		Attach(created, shown, index: null);
 		Show(created, shown);

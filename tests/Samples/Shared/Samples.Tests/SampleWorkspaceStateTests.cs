@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
@@ -320,6 +321,58 @@ public sealed class SampleWorkspaceStateTests
 	}
 
 	[TestMethod]
+	public async Task Restore_PinsTheTabsThatWerePinned_AndKeepsThemFirst()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		string readme = Path.Combine(directory.Path, "README.md");
+		string util = Path.Combine(directory.Path, "lib", "util.lua");
+
+		_ = new SampleFiles(directory.Path);
+		WriteTabsState(directory, """{ "version": 1, "tabs": ["lib/util.lua", "README.md"], "active": "README.md", "pinned": ["lib/util.lua"] }""");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				Assert.AreSequenceEqual([util, readme], [.. workbench.Tabs.OrderedPanes.Select(pane => pane.FilePath)]);
+				Assert.IsTrue(workbench.Tabs.TabOf(workbench.Tabs.Panes.Find(util)!)!.IsPinned);
+				Assert.IsFalse(workbench.Tabs.TabOf(workbench.Tabs.Panes.Find(readme)!)!.IsPinned);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task APinnedTab_IsRemembered_InTheOrderOfTheStrip()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane readme = await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "README.md"));
+				SamplePane util = await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "lib", "util.lua"));
+
+				workbench.Tabs.Layout.Pin(workbench.Tabs.TabOf(util)!);
+
+				await SampleTestHost.WaitUntilAsync(() => PinnedKeysOf(ReadTabsState(workbench)) is ["lib/util.lua"], "The pinned tab was not written.");
+
+				// The pinned tab leads the strip, so it leads the remembered tabs too.
+				string[] keys = TabKeysOf(ReadTabsState(workbench));
+
+				Assert.AreEqual("lib/util.lua", keys[0]);
+				Assert.AreEqual("README.md", keys[^1]);
+				Assert.AreSame(readme, workbench.Tabs.Panes.Find(readme.FilePath));
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task Restore_WhenTheActiveFileIsGone_ActivatesTheFirstRestoredTab()
 	{
 		using var directory = new TemporaryDirectory("sample-");
@@ -449,6 +502,27 @@ public sealed class SampleWorkspaceStateTests
 		Assert.IsFalse(files.IsInStateFolder(Path.Combine(directory.Path, SampleFiles.StateFolderName + "2", "tabs.json")));
 		Assert.IsFalse(files.IsInStateFolder(files.LuaPath));
 		Assert.IsFalse(files.IsInStateFolder("not a full path"));
+	}
+
+	private static string[] TabKeysOf(string state) => ReadKeys(state, "tabs");
+
+	private static string[] PinnedKeysOf(string state) => ReadKeys(state, "pinned");
+
+	// A write in progress leaves text that is no JSON yet, which reads as no keys.
+	private static string[] ReadKeys(string state, string property)
+	{
+		try
+		{
+			using JsonDocument document = JsonDocument.Parse(state);
+
+			return document.RootElement.TryGetProperty(property, out JsonElement keys) && keys.ValueKind == JsonValueKind.Array
+				? [.. keys.EnumerateArray().Select(key => key.GetString() ?? string.Empty)]
+				: [];
+		}
+		catch (JsonException)
+		{
+			return [];
+		}
 	}
 
 	private static string ReadTabsState(SampleWorkbench workbench)

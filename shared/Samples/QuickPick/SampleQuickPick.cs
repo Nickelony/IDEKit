@@ -222,7 +222,9 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 	/// <summary>Shows the palette in a window placed against an element of the main window.</summary>
 	/// <param name="host">The element the palette hangs from.</param>
-	/// <remarks>The window is a lookless box, so the Light, Dark or high-contrast variant of the application restyles it.</remarks>
+	/// <remarks>
+	/// The window is a lookless box, so the Light, Dark or high-contrast variant of the application restyles it.
+	/// </remarks>
 	internal void Attach(PlacementTarget host)
 	{
 		_presenter?.Dispose();
@@ -258,17 +260,21 @@ internal sealed partial class SampleQuickPick : IDisposable
 	private string[] GetClosedPaths() => [.. _closed];
 
 	// The file opens in a tab like one chosen in the explorer, and a line and column typed after its name place the caret, clamped to the file.
-	// A negative line counts from the end of the file. Ctrl+Enter opens the file in the second editor group, in the view that a split of the
-	// document made earlier or else in a new one.
+	// A negative line counts from the end of the file. Ctrl+Enter opens the file in the group beside the active one, in the view that group
+	// shows already or else in a new one, and in a new group to the right when no group stands beside.
 	private static async Task OpenFileAsync(Func<string, Task> openFileAsync, SampleTabs tabs, FileOpenRequest request)
 	{
 		await openFileAsync(request.FilePath);
 
-		SamplePane? opened = tabs.Panes.Showing(request.FilePath).FirstOrDefault();
+		// The open made the tab of the file the active one, so the side is the side of that tab.
+		SamplePane? opened =
+			tabs.ActivePane is { } active && SampleDocuments.PathComparer.Equals(active.FilePath, request.FilePath)
+				? active
+				: tabs.Panes.Showing(request.FilePath).FirstOrDefault();
 
 		if (opened is not null && request.OpensToSide)
 		{
-			opened = tabs.Panes.Showing(request.FilePath).FirstOrDefault(pane => pane.Instance > 1) ?? await tabs.SplitAsync(opened);
+			opened = await tabs.ShowToTheSideAsync(opened);
 
 			if (opened is not null)
 				tabs.ActivePane = opened;

@@ -479,7 +479,7 @@ public sealed class SampleQuickPickTests
 	}
 
 	[TestMethod]
-	public async Task AcceptAsync_OpensToSide_ShowsTheFileInTheSecondGroup()
+	public async Task AcceptAsync_OpensToSide_ShowsTheFileInANewGroupToTheRight_AndAgainInTheViewThatGroupHolds()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -498,8 +498,21 @@ public sealed class SampleQuickPickTests
 
 				Assert.HasCount(2, views);
 				Assert.AreSame(views.Single(view => view.Instance == 2), workbench.Tabs.ActivePane);
-				Assert.Contains(workbench.Tabs.ActivePane!, workbench.Tabs.TabsBeside);
+				Assert.AreSame(workbench.Tabs.Layout.Groups[1], workbench.Tabs.Layout.ActiveGroup);
+				Assert.AreSame(workbench.Tabs.Layout.Groups[0], workbench.Tabs.TabOf(views.Single(view => view.Instance == 1))!.Group);
 				Assert.AreEqual(6, workbench.Tabs.ActivePane!.Editor.TextArea.Caret.Line);
+
+				// From the first group, the same request shows the view of the group to the right, instead of a third one.
+				workbench.Tabs.ActivePane = views.Single(view => view.Instance == 1);
+
+				workbench.Commands.QuickPick.Controller.Open("util.lua:6");
+
+				await WaitUntilAsync(() => workbench.Commands.QuickPick.Controller.State.ActiveItem?.Label == "util.lua");
+
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync(opensToSide: true));
+				Assert.HasCount(2, workbench.Tabs.Panes.Where(pane => pane.Title.StartsWith("util.lua", StringComparison.Ordinal)).ToList());
+				Assert.HasCount(2, workbench.Tabs.Layout.Groups);
+				Assert.AreSame(views.Single(view => view.Instance == 2), workbench.Tabs.ActivePane);
 			}
 		);
 	}

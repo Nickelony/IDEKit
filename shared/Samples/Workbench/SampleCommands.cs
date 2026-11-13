@@ -36,6 +36,22 @@ internal sealed partial class SampleCommands : IDisposable
 		SampleCommandIds.Preview,
 	];
 
+	private static readonly IReadOnlyList<ContextMenuEntry> s_tabContextMenu =
+	[
+		SampleCommandIds.CloseTab,
+		SampleCommandIds.CloseOtherTabs,
+		SampleCommandIds.CloseTabsToTheRight,
+		SampleCommandIds.CloseSavedTabs,
+		SampleCommandIds.CloseAllTabs,
+		ContextMenuEntry.Separator,
+		SampleCommandIds.PinTab,
+		SampleCommandIds.UnpinTab,
+		ContextMenuEntry.Separator,
+		SampleCommandIds.Split,
+		SampleCommandIds.SplitDown,
+		SampleCommandIds.Preview,
+	];
+
 	private readonly SampleFiles _files;
 	private readonly ILogger _logger;
 	private readonly IUiDispatcher _dispatcher;
@@ -144,6 +160,13 @@ internal sealed partial class SampleCommands : IDisposable
 		KeyBindings.BindingsChanged += (_, _) => Surface.Refresh();
 		_tabs.ThemeChanged += (_, _) => Runner.NotifyStateChanged(SampleCommandIds.ToggleTheme);
 
+		// Pinning a tab enables its opposite, and the menus ask again.
+		_tabs.TabsChanged += (_, _) =>
+		{
+			Runner.NotifyStateChanged(SampleCommandIds.PinTab);
+			Runner.NotifyStateChanged(SampleCommandIds.UnpinTab);
+		};
+
 		// The menus and the palette enable Back, Forward and the edit steps from the history, so they ask again whenever it changes.
 		_tabs.History.AvailabilityChanged += (_, _) =>
 		{
@@ -175,6 +198,11 @@ internal sealed partial class SampleCommands : IDisposable
 
 	/// <summary>The entries of the context menu of an editor, which the menu lists each time it opens.</summary>
 	internal IReadOnlyList<ContextMenuEntry> EditorContextMenu => s_editorContextMenu;
+
+	/// <summary>
+	/// The entries of the context menu of a tab, which the menu lists each time it opens and which act on the tab the pointer pressed.
+	/// </summary>
+	internal IReadOnlyList<ContextMenuEntry> TabContextMenu => s_tabContextMenu;
 
 	/// <summary>The commands that convert the indentation of the active pane, in menu order.</summary>
 	internal IReadOnlyList<SampleCommand> IndentationCommands =>
@@ -502,6 +530,22 @@ internal sealed partial class SampleCommands : IDisposable
 		return ToSampleCommand(created, caption, menu, beginsGroup, runsAnywhere, description, availability);
 	}
 
+	// A command that takes no arguments and answers with data, so a caller with no window reads what it did.
+	private SampleCommand Command<TAnswer>(
+		string id,
+		string caption,
+		string menu,
+		Func<Task<TAnswer>> run,
+		string description,
+		bool beginsGroup = false,
+		bool runsAnywhere = false,
+		Func<string?>? availability = null
+	)
+	{
+		var created = CommandDescriptor.Create<TAnswer>(id, CommandKind.Action, (_, _) => run());
+		return ToSampleCommand(created, caption, menu, beginsGroup, runsAnywhere, description, availability);
+	}
+
 	private SampleCommand ToSampleCommand(
 		CommandDescriptor created,
 		string caption,
@@ -666,6 +710,67 @@ internal sealed partial class SampleCommands : IDisposable
 				beginsGroup: true,
 				runsAnywhere: true,
 				availability: _tabs.FindNoDocumentReason
+			),
+
+			Command<DocumentArguments, ClosedFiles>(
+				id: SampleCommandIds.CloseOtherTabs,
+				caption: "Close _other tabs",
+				menu: "_File",
+				run: _operations.CloseOtherTabsAsync,
+				description: "Closes the other tabs of the group that shows a document, and keeps that tab and the pinned tabs. Answers the tabs it closed, in the order they closed. A tab whose document has unsaved changes and no other tab asks the person first, so save with file.saveAll first; a tab that stays open ends the run as unavailable, with the reason.",
+				runsAnywhere: true,
+				availability: _tabs.FindNoDocumentReason
+			),
+
+			Command<DocumentArguments, ClosedFiles>(
+				id: SampleCommandIds.CloseTabsToTheRight,
+				caption: "Close tabs to the _right",
+				menu: "_File",
+				run: _operations.CloseTabsToTheRightAsync,
+				description: "Closes the tabs that follow the tab of a document in its group, the pinned ones excepted. Answers the tabs it closed. Unsaved changes ask the person first, as file.closeOtherTabs does.",
+				runsAnywhere: true,
+				availability: _tabs.FindNoDocumentReason
+			),
+
+			Command<ClosedFiles>(
+				id: SampleCommandIds.CloseSavedTabs,
+				caption: "Close sa_ved tabs",
+				menu: "_File",
+				run: _operations.CloseSavedTabsAsync,
+				description: "Closes the tabs of every group whose documents have no unsaved changes, the pinned ones excepted, and answers the tabs it closed.",
+				runsAnywhere: true,
+				availability: _tabs.FindNoDocumentReason
+			),
+
+			Command<ClosedFiles>(
+				id: SampleCommandIds.CloseAllTabs,
+				caption: "Close all _tabs",
+				menu: "_File",
+				run: _operations.CloseAllTabsAsync,
+				description: "Closes every tab of every group, the pinned ones excepted, and answers the tabs it closed. A document with unsaved changes asks the person first, and a tab that stays open ends the run as unavailable, with the reason.",
+				runsAnywhere: true,
+				availability: _tabs.FindNoDocumentReason
+			),
+
+			Command<DocumentArguments, OpenedFile>(
+				id: SampleCommandIds.PinTab,
+				caption: "_Pin tab",
+				menu: "_File",
+				run: _tabs.PinTabAsync,
+				description: "Pins the tab of a document, which moves it to the end of the pinned tabs at the start of its group, and answers the tab. Closing the other tabs, the tabs to the right, the saved tabs or all tabs leaves a pinned tab open.",
+				beginsGroup: true,
+				runsAnywhere: true,
+				availability: _tabs.FindPinReason
+			),
+
+			Command<DocumentArguments, OpenedFile>(
+				id: SampleCommandIds.UnpinTab,
+				caption: "Unpin ta_b",
+				menu: "_File",
+				run: _tabs.UnpinTabAsync,
+				description: "Unpins the tab of a document, which moves it to the first place after the pinned tabs of its group, and answers the tab.",
+				runsAnywhere: true,
+				availability: _tabs.FindUnpinReason
 			),
 
 			Command(
@@ -1141,7 +1246,37 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "_Split editor",
 				menu: "_View",
 				run: _tabs.SplitTabAsync,
-				description: "Opens a document in a second editor beside the first, and answers the new tab. Both show one document, so an edit in either one appears in both.",
+				description: "Opens a document in a second editor in a new group to the right of the group that shows it, and answers the new tab. Both show one document, so an edit in either one appears in both.",
+				runsAnywhere: true,
+				availability: _tabs.FindNoDocumentReason
+			),
+
+			Command<DocumentArguments, OpenedFile>(
+				id: SampleCommandIds.SplitDown,
+				caption: "Split editor _down",
+				menu: "_View",
+				run: _tabs.SplitTabDownAsync,
+				description: "Opens a document in a second editor in a new group below the group that shows it, and answers the new tab. Both show one document, so an edit in either one appears in both.",
+				runsAnywhere: true,
+				availability: _tabs.FindNoDocumentReason
+			),
+
+			Command<OpenedFile>(
+				id: SampleCommandIds.NextRecentTab,
+				caption: "_Next recent tab",
+				menu: "_View",
+				run: () => _tabs.ShowRecentTabAsync(1),
+				description: "Shows the tab that the active group showed before the tab it shows now, as Ctrl+Tab does, and answers it. Run it again to go back, because the tabs keep the order they were shown in. A group with fewer than two tabs is unavailable.",
+				runsAnywhere: true,
+				availability: _tabs.FindNoDocumentReason
+			),
+
+			Command<OpenedFile>(
+				id: SampleCommandIds.PreviousRecentTab,
+				caption: "Pre_vious recent tab",
+				menu: "_View",
+				run: () => _tabs.ShowRecentTabAsync(-1),
+				description: "Shows the tab that the active group showed least recently, as Ctrl+Shift+Tab does, and answers it. A group with fewer than two tabs is unavailable.",
 				runsAnywhere: true,
 				availability: _tabs.FindNoDocumentReason
 			),

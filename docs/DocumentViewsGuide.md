@@ -1103,8 +1103,10 @@ layout.Split(tab, EditorSplitKind.Right, tag: beside);
   recently.
 - **Splits nest.** `Split` replaces a group with an `EditorSplit` of columns (`EditorSplitKind.Right`) or rows
   (`Down`), `Root` is the group or the split that holds every group, and `Groups` lists them left to right and top to
-  bottom. A group that loses its last tab leaves the layout and its sibling takes its room, and the active group
-  becomes the one shown most recently. The only group stays, even when it is empty.
+  bottom. The new group shows the document of the tab by default, and a host that opens something else beside it,
+  such as a preview, names that document in `documentUri`. A group that loses its last tab leaves the layout and its
+  sibling takes its room, and the active group becomes the one shown most recently. The only group stays, even when it
+  is empty.
 - **One notification per operation.** `TabClosed` names each tab that left, and `IsLastTabOfDocument` tells the host
   that no group shows the document any more, so it can release the document. `Changed` follows once. A tab that
   moves to another group closes nothing, and a tab that moves into a group that already shows its document closes.

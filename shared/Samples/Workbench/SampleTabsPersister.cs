@@ -113,10 +113,17 @@ internal sealed class SampleTabsPersister
 		StringComparer comparer = _files.State.PathComparison.Comparer;
 		List<string> keys = [];
 
-		foreach (SamplePane pane in _tabs.Panes.Where(pane => !pane.IsUntitled))
+		List<string> pinned = [];
+
+		foreach (SamplePane pane in _tabs.OrderedPanes.Where(pane => !pane.IsUntitled))
 		{
-			if (_files.State.TryGetKey(pane.FilePath, out string key) && !keys.Contains(key, comparer))
-				keys.Add(key);
+			if (!_files.State.TryGetKey(pane.FilePath, out string key) || keys.Contains(key, comparer))
+				continue;
+
+			keys.Add(key);
+
+			if (_tabs.TabOf(pane) is { IsPinned: true })
+				pinned.Add(key);
 		}
 
 		string? active =
@@ -124,7 +131,7 @@ internal sealed class SampleTabsPersister
 				? activeKey
 				: null;
 
-		return new SampleTabsState(SampleTabsState.CurrentVersion, keys, active);
+		return new SampleTabsState(Version: SampleTabsState.CurrentVersion, Tabs: keys, active, pinned);
 	}
 
 	private async Task WriteAsync(Task previous, SampleTabsState state)
@@ -158,9 +165,16 @@ internal sealed class SampleTabsPersister
 			}
 		}
 
+		// The pinned tabs are the first of the strip, so pinning them in the order they were remembered keeps that order.
+		foreach (string key in state.Pinned ?? [])
+		{
+			if (_files.State.TryGetFilePath(key, out string pinnedPath) && _tabs.Panes.Find(pinnedPath) is { } pane && _tabs.TabOf(pane) is { } tab)
+				_tabs.Layout.Pin(tab);
+		}
+
 		SamplePane? active =
 			state.Active is not null && _files.State.TryGetFilePath(state.Active, out string activePath) ? _tabs.Panes.Find(activePath) : null;
 
-		_tabs.ActivePane = active ?? (_tabs.Panes.Count > 0 ? _tabs.Panes[0] : null);
+		_tabs.ActivePane = active ?? (_tabs.OrderedPanes is [var first, ..] ? first : null);
 	}
 }

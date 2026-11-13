@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -21,7 +22,9 @@ namespace Nickelony.Samples;
 
 /// <summary>Holds the editor tabs and the Markdown previews of the window, with the settings and the theme that they show.</summary>
 /// <remarks>
-/// Every member runs on the UI thread. The panes themselves live in <see cref="Panes"/>, which the language servers and the project check read.
+/// Every member runs on the UI thread. <see cref="Layout"/> owns which tab stands in which group, the pinned tabs and the order of use,
+/// and <see cref="Closer"/> closes tabs by the close rules. The panes themselves live in <see cref="Panes"/>, which the language servers
+/// and the project check read.
 /// </remarks>
 internal sealed class SampleTabs
 {
@@ -41,7 +44,9 @@ internal sealed class SampleTabs
 	private readonly SampleProjectDiagnostics _projectDiagnostics;
 	private readonly SampleServerSet _servers;
 	private readonly SampleEditApplier _editApplier;
-	private readonly List<MarkdownPreviewView> _previews = [];
+
+	// The untitled documents that a closed tab carried away, which the next close awaits so a command answers once the name is free again.
+	private readonly List<Task> _releases = [];
 
 	private SamplePane? _activePane;
 	private int _viewCount;
@@ -87,9 +92,15 @@ internal sealed class SampleTabs
 		_projectDiagnostics = projectDiagnostics;
 		_servers = servers;
 		_editApplier = editApplier;
+
+		Layout = new EditorLayout(SampleDocuments.Identity);
+		Closer = new EditorTabCloser(Layout, coordinator: documents.Coordinator, confirmCloseAsync: (tab, cancellationToken) => ConfirmCloseAsync(tab, cancellationToken), dispatcher);
+
+		Layout.TabClosed += HandleTabClosed;
+		Layout.Changed += (_, _) => HandleLayoutChanged();
 	}
 
-	/// <summary>Raised after a tab opened, closed or took the place of another, so the window updates its tabs.</summary>
+	/// <summary>Raised after a tab opened, closed, moved, was pinned or took the place of another, so the window updates its tabs.</summary>
 	internal event EventHandler? TabsChanged;
 
 	/// <summary>
@@ -100,11 +111,29 @@ internal sealed class SampleTabs
 	/// <summary>Raised after <see cref="Theme"/> changed, so the window chrome can follow the editors.</summary>
 	internal event EventHandler? ThemeChanged;
 
+	/// <summary>The groups of the editor area, the tabs of each group, the pinned tabs and the order each group showed its tabs in.</summary>
+	internal EditorLayout Layout { get; }
+
+	/// <summary>Closes tabs by the close rules, and asks <see cref="ConfirmCloseAsync"/> before the last tab of an unsaved document goes.</summary>
+	internal EditorTabCloser Closer { get; }
+
+	/// <summary>
+	/// Asks what to do with the unsaved changes of the document of a tab that is about to close,
+	/// and saves or drops them; the persister sets it, and without one a tab with unsaved changes stays open.
+	/// </summary>
+	internal Func<EditorTab, CancellationToken, Task<EditorTabCloseDecision>> ConfirmCloseAsync { get; set; } =
+		static (_, _) => Task.FromResult(EditorTabCloseDecision.Keep);
+
 	/// <summary>The editor panes, in the order they opened.</summary>
 	internal SamplePaneSet Panes { get; }
 
+	/// <summary>The editor panes in the order the groups show them: group by group, each strip from its first tab.</summary>
+	internal IReadOnlyList<SamplePane> OrderedPanes =>
+		[.. Layout.Groups.SelectMany(group => group.Tabs).Select(tab => tab.Tag).OfType<SamplePane>()];
+
 	/// <summary>The Markdown previews, each a view of a document beside its editor.</summary>
-	internal IReadOnlyList<MarkdownPreviewView> Previews => _previews;
+	internal IReadOnlyList<MarkdownPreviewView> Previews =>
+		[.. Layout.Groups.SelectMany(group => group.Tabs).Select(tab => tab.Tag).OfType<MarkdownPreviewView>()];
 
 	/// <summary>The settings that the editors follow, which saving the settings file replaces.</summary>
 	internal SampleSettings Settings { get; private set; }
@@ -130,55 +159,33 @@ internal sealed class SampleTabs
 		get => _activePane;
 		set
 		{
-			if (value == _activePane)
-				return;
-
-			_activePane = value;
-			_panels.Follow(value);
-
-			// A tab the person chose is a place they went to, whether or not its editor took the keyboard focus.
-			History.HandleActivated(value);
-
-			ActivePaneChanged?.Invoke(this, EventArgs.Empty);
+			// The layout holds the tab that is shown, and its change moves the active pane, so an activation of an active pane changes nothing.
+			if (value is not null && TabOf(value) is { } tab)
+				Layout.Activate(tab);
 		}
 	}
 
-	/// <summary>
-	/// The tabs of the second editor group: each preview, and each view that a split opened while an earlier view of its document is open.
-	/// </summary>
-	/// <remarks>
-	/// A view shows beside the view it follows, so an edit in one shows in the other at once. The group stays empty when every tab
-	/// would be in it, so closing the first views does not leave an empty group.
-	/// </remarks>
-	internal IReadOnlyList<object> TabsBeside
-	{
-		get
-		{
-			List<object> beside =
-			[
-				.. Panes.Where(pane => Panes.Any(other => other.Instance < pane.Instance && ShowSameDocument(other, pane))),
-				.. _previews,
-			];
+	/// <summary>Finds the tab of the layout that holds a pane or a preview.</summary>
+	/// <returns>The tab, or <see langword="null"/> when no group holds the view.</returns>
+	internal EditorTab? TabOf(object view) =>
+		Layout.Groups.SelectMany(group => group.Tabs).FirstOrDefault(tab => ReferenceEquals(tab.Tag, view));
 
-			return beside.Count < Panes.Count + _previews.Count ? beside : [];
-		}
-	}
-
-	/// <summary>Shows a file in a tab: the tab that shows it already, or a new one.</summary>
+	/// <summary>Shows a file in a tab: the tab that shows it already, or a new one in the active group.</summary>
 	/// <param name="path">The file to show.</param>
 	/// <param name="activate">Whether the tab becomes the active one.</param>
 	/// <param name="encoding">
 	/// The one encoding to read a file that no tab shows with, or <see langword="null"/> to try the candidates of the sample.
 	/// </param>
 	/// <remarks>
-	/// A file that does not exist opens as a new, empty document, which a save creates.
+	/// A file that does not exist opens as a new, empty document, which a save creates. A file that a tab of another group shows is shown
+	/// by that tab, so only a split puts one document in more than one group.
 	/// </remarks>
 	internal async Task<SamplePane> OpenAsync(string path, bool activate = true, TextEncoding? encoding = null)
 	{
 		// An untitled document has no file to open: its tab is the only way to show it.
 		if (SampleDocuments.IsUntitled(path))
 		{
-			SamplePane untitled = Panes.Find(path) ?? throw new IOException($"{SampleDocuments.DisplayNameOf(path)} is not open.");
+			SamplePane untitled = FindPane(path) ?? throw new IOException($"{SampleDocuments.DisplayNameOf(path)} is not open.");
 
 			if (activate)
 				ActivePane = untitled;
@@ -188,14 +195,14 @@ internal sealed class SampleTabs
 
 		path = Path.GetFullPath(path);
 
-		if (Panes.Find(path) is not { } pane)
+		if (FindPane(path) is not { } pane)
 		{
 			string text = await _documents.OpenAsync(path, encoding);
 			pane = CreatePane(path, text, instance: 1);
 			await _documents.AttachAsync(path, pane.View);
 
 			Panes.Add(pane);
-			TabsChanged?.Invoke(this, EventArgs.Empty);
+			Layout.Open(SampleDocuments.UriOf(path), tag: pane, activate: false);
 		}
 
 		if (activate)
@@ -226,8 +233,7 @@ internal sealed class SampleTabs
 		}
 
 		Panes.Add(pane);
-		TabsChanged?.Invoke(this, EventArgs.Empty);
-		ActivePane = pane;
+		Layout.Open(SampleDocuments.UriOf(documentId), tag: pane);
 
 		return pane;
 	}
@@ -265,7 +271,9 @@ internal sealed class SampleTabs
 		return true;
 	}
 
-	/// <summary>Shows a place of the navigation history: the tab of its document, opened when it is closed, with the caret and the selection of the place.</summary>
+	/// <summary>
+	/// Shows a place of the navigation history: the tab of its document, opened when it is closed, with the caret and the selection of the place.
+	/// </summary>
 	/// <returns><see langword="false"/> when the document is gone, or cannot be read, so the place cannot be shown.</returns>
 	internal async Task<bool> ShowPlaceAsync(NavigationLocation place)
 	{
@@ -300,8 +308,38 @@ internal sealed class SampleTabs
 		return true;
 	}
 
-	/// <summary>Opens the document of a pane in a second editor, which the store keeps in step with the first as either one is typed in.</summary>
-	internal async Task<SamplePane?> SplitAsync(SamplePane? pane) => pane is null ? null : await SplitCoreAsync(pane);
+	/// <summary>
+	/// Opens the document of a pane in a second editor in a new group, which the store keeps in step with the first as either one is typed in.
+	/// </summary>
+	/// <param name="pane">The pane whose document the new group shows.</param>
+	/// <param name="kind">Whether the new group stands to the right of the group of the pane or below it.</param>
+	internal async Task<SamplePane?> SplitAsync(SamplePane? pane, EditorSplitKind kind = EditorSplitKind.Right) =>
+		pane is null ? null : await SplitCoreAsync(pane, kind);
+
+	/// <summary>
+	/// Shows the document of a pane in the group beside the group of the pane: the view of that group when it has one, else a new view, in a new
+	/// group to the right when no group stands beside.
+	/// </summary>
+	internal async Task<SamplePane?> ShowToTheSideAsync(SamplePane pane)
+	{
+		if (TabOf(pane)?.Group is not { } group)
+			return null;
+
+		if (FindSideGroup(group) is not { } side)
+			return await SplitCoreAsync(pane, EditorSplitKind.Right);
+
+		if (Layout.FindTab(SampleDocuments.UriOf(pane.FilePath), side)?.Tag is SamplePane shown)
+		{
+			ActivePane = shown;
+			return shown;
+		}
+
+		SamplePane created = await CreateViewAsync(pane);
+
+		Layout.Open(SampleDocuments.UriOf(created.FilePath), tag: created, group: side);
+
+		return created;
+	}
 
 	/// <summary>Opens the rendered Markdown of a pane as a view of its document, which follows each edit.</summary>
 	internal async Task<MarkdownPreviewView?> OpenPreviewAsync(SamplePane? pane)
@@ -318,9 +356,8 @@ internal sealed class SampleTabs
 	/// <summary>Closes a Markdown preview.</summary>
 	internal void ClosePreview(MarkdownPreviewView preview)
 	{
-		_documents.Detach(preview);
-		_previews.Remove(preview);
-		TabsChanged?.Invoke(this, EventArgs.Empty);
+		if (TabOf(preview) is { } tab)
+			Layout.Remove(tab);
 	}
 
 	/// <summary>Switches every editor and preview to the named theme of <see cref="SampleThemes.Catalog"/>.</summary>
@@ -331,14 +368,16 @@ internal sealed class SampleTabs
 		foreach (SamplePane pane in Panes)
 			pane.Session.ApplyTheme(Theme);
 
-		foreach (MarkdownPreviewView preview in _previews)
+		foreach (MarkdownPreviewView preview in Previews)
 			preview.ApplyTheme(Theme);
 
 		ThemeChanged?.Invoke(this, EventArgs.Empty);
 		_statusBar.Report($"Theme: {Theme.Name}");
 	}
 
-	/// <summary>Runs a command of the window by its id, which the window sets once its commands exist; a code lens runs its command through it.</summary>
+	/// <summary>
+	/// Runs a command of the window by its id, which the window sets once its commands exist; a code lens runs its command through it.
+	/// </summary>
 	internal Action<string>? CommandRunner { get; set; }
 
 	private void RunCommand(string commandId) => CommandRunner?.Invoke(commandId);
@@ -453,6 +492,10 @@ internal sealed class SampleTabs
 
 	internal string? FindNoDocumentReason() => ActivePane is null ? NoDocumentReason : null;
 
+	internal string? FindPinReason() => FindNoDocumentReason() ?? (Layout.ActiveTab is { IsPinned: true } ? "The tab is pinned already." : null);
+
+	internal string? FindUnpinReason() => FindNoDocumentReason() ?? (Layout.ActiveTab is { IsPinned: false } ? "The tab is not pinned." : null);
+
 	// A path names an open document, and no path means the active one. A document that is not open has no editor text to read. A relative path
 	// starts at the open folder, because the working folder of the process means nothing to a caller.
 	internal SamplePane RequireDocument(string? path)
@@ -484,10 +527,69 @@ internal sealed class SampleTabs
 		}
 	}
 
-	internal async Task<OpenedFile> SplitTabAsync(DocumentArguments arguments)
+	/// <summary>
+	/// Finds the tab that a command acts on: the tab of the named document, or the tab the active group shows when no document is named.
+	/// </summary>
+	/// <exception cref="CommandUnavailableException">No tab is open, or the named document is not open.</exception>
+	internal EditorTab RequireTab(string? path)
 	{
-		SamplePane split = await SplitCoreAsync(RequireDocument(arguments.Path));
-		return new OpenedFile(split.FilePath, split.Title);
+		if (string.IsNullOrWhiteSpace(path))
+			return Layout.ActiveTab ?? throw new CommandUnavailableException(NoDocumentReason);
+
+		return TabOf(RequireDocument(path)) ?? throw new CommandUnavailableException($"{path} is not open.");
+	}
+
+	/// <summary>Describes a tab as a command answers it: the path of its document and the title of the tab.</summary>
+	internal static OpenedFile Describe(EditorTab tab)
+	{
+		return tab.Tag switch
+		{
+			SamplePane pane => new OpenedFile(pane.FilePath, pane.Title),
+			MarkdownPreviewView preview => new OpenedFile(preview.FilePath ?? string.Empty, preview.Title),
+			_ => new OpenedFile(SampleDocuments.PathOf(tab.DocumentUri), SampleDocuments.DisplayNameOf(SampleDocuments.PathOf(tab.DocumentUri))),
+		};
+	}
+
+	internal async Task<OpenedFile> SplitTabAsync(DocumentArguments arguments) => await SplitTabCoreAsync(arguments, EditorSplitKind.Right);
+
+	internal async Task<OpenedFile> SplitTabDownAsync(DocumentArguments arguments) => await SplitTabCoreAsync(arguments, EditorSplitKind.Down);
+
+	internal Task<OpenedFile> PinTabAsync(DocumentArguments arguments)
+	{
+		EditorTab tab = RequireTab(arguments.Path);
+
+		Layout.Pin(tab);
+
+		return Task.FromResult(Describe(tab));
+	}
+
+	internal Task<OpenedFile> UnpinTabAsync(DocumentArguments arguments)
+	{
+		EditorTab tab = RequireTab(arguments.Path);
+
+		Layout.Unpin(tab);
+
+		return Task.FromResult(Describe(tab));
+	}
+
+	/// <summary>Shows the tab that the active group showed before the active one, or the one it showed least recently.</summary>
+	/// <param name="step">What <see cref="EditorGroup.GetRecentTab"/> takes: 1 for the tab shown before, -1 for the one shown least recently.</param>
+	internal Task<OpenedFile> ShowRecentTabAsync(int step)
+	{
+		EditorTab tab = Layout.ActivateRecent(step) ?? throw new CommandUnavailableException("Fewer than two tabs are open in the active group.");
+		return Task.FromResult(Describe(tab));
+	}
+
+	/// <summary>
+	/// Awaits the release of the untitled documents that the last close carried away, so a command answers once their names are free.
+	/// </summary>
+	internal async Task AwaitReleasesAsync()
+	{
+		Task[] pending = [.. _releases];
+
+		_releases.Clear();
+
+		await Task.WhenAll(pending);
 	}
 
 	internal async Task<OpenedFile> OpenPreviewTabAsync(DocumentArguments arguments)
@@ -502,7 +604,9 @@ internal sealed class SampleTabs
 		return new OpenedFile(pane.FilePath, preview.Title);
 	}
 
-	/// <summary>Makes the panes of a document that took another file follow it now, instead of when the view callback reaches the dispatcher.</summary>
+	/// <summary>
+	/// Makes the panes of a document that took another file follow it now, instead of when the view callback reaches the dispatcher.
+	/// </summary>
 	/// <param name="documentKey">The key of the document, which a rename and a save as keep.</param>
 	internal void FollowRenamedDocument(DocumentKey documentKey)
 	{
@@ -510,25 +614,11 @@ internal sealed class SampleTabs
 			FollowRename(pane);
 	}
 
-	/// <summary>Removes the tab of a pane and disposes it, and activates the tab that takes its place.</summary>
+	/// <summary>Removes the tab of a pane and disposes it, with no question about unsaved text; the group shows the tab used before it.</summary>
 	internal void RemovePane(SamplePane pane)
 	{
-		int index = Panes.IndexOf(pane);
-
-		if (index < 0)
-			return;
-
-		DisposePane(pane);
-		Panes.RemoveAt(index);
-
-		// An untitled document that no pane shows is gone with its tab, and nothing can open its places again.
-		if (pane.IsUntitled && !Panes.Showing(pane.FilePath).Any())
-			History.Forget(SampleDocuments.UriOf(pane.FilePath));
-
-		TabsChanged?.Invoke(this, EventArgs.Empty);
-
-		if (pane == _activePane)
-			ActivePane = Panes.Count == 0 ? null : Panes[Math.Min(index, Panes.Count - 1)];
+		if (TabOf(pane) is { } tab)
+			Layout.Remove(tab);
 	}
 
 	/// <summary>Stops the callbacks of views and documents from changing the tabs.</summary>
@@ -537,6 +627,8 @@ internal sealed class SampleTabs
 	/// <summary>Disposes every pane, after the document store stopped, so no reload can touch an editor that is already disposed.</summary>
 	internal void Dispose()
 	{
+		Closer.Dispose();
+
 		foreach (SamplePane pane in Panes)
 		{
 			pane.Session.Dispose();
@@ -544,44 +636,126 @@ internal sealed class SampleTabs
 		}
 	}
 
-	private async Task<SamplePane> SplitCoreAsync(SamplePane pane)
+	private async Task<OpenedFile> SplitTabCoreAsync(DocumentArguments arguments, EditorSplitKind kind)
 	{
-		int instance = Panes.Showing(pane.FilePath).Max(other => other.Instance) + 1;
+		SamplePane split = await SplitCoreAsync(RequireDocument(arguments.Path), kind);
+		return new OpenedFile(split.FilePath, split.Title);
+	}
 
-		SamplePane split = CreatePane(pane.FilePath, pane.Editor.Text, instance);
-		await _documents.AttachAsync(pane.FilePath, split.View);
+	private async Task<SamplePane> SplitCoreAsync(SamplePane pane, EditorSplitKind kind)
+	{
+		SamplePane split = await CreateViewAsync(pane);
 
-		Panes.InsertAfter(pane, split);
-		TabsChanged?.Invoke(this, EventArgs.Empty);
-		ActivePane = split;
+		// The tab of the pane may have closed while the new view attached, and the view still shows the document in the active group then.
+		if (TabOf(pane) is { } source)
+			Layout.Split(source, kind, tag: split);
+		else
+			Layout.Open(SampleDocuments.UriOf(split.FilePath), tag: split);
+
 		_statusBar.Report($"{split.Title} shows the same document beside the first view; type in either one");
 
 		return split;
 	}
+
+	// Another view of the document of a pane, which the store keeps in step with the others, and which no group holds yet.
+	private async Task<SamplePane> CreateViewAsync(SamplePane pane)
+	{
+		int instance = Panes.Showing(pane.FilePath).Max(other => other.Instance) + 1;
+
+		SamplePane created = CreatePane(pane.FilePath, pane.Editor.Text, instance);
+		await _documents.AttachAsync(pane.FilePath, created.View);
+
+		Panes.Add(created);
+
+		return created;
+	}
+
+	// The group after another in the order of the layout, which is the one to its right or below it.
+	private EditorGroup? FindSideGroup(EditorGroup group)
+	{
+		IReadOnlyList<EditorGroup> groups = Layout.Groups;
+
+		for (int index = 0; index < groups.Count - 1; index++)
+		{
+			if (groups[index] == group)
+				return groups[index + 1];
+		}
+
+		return null;
+	}
+
+	private SamplePane? FindPane(string documentId) => Layout.FindTab(SampleDocuments.UriOf(documentId))?.Tag as SamplePane;
 
 	private async Task<MarkdownPreviewView> OpenPreviewCoreAsync(SamplePane pane)
 	{
 		// The editor text becomes the document first, so the preview shows what the user sees.
 		await _documents.PublishAsync(pane.FilePath);
 
-		var preview = new MarkdownPreviewView($"preview {++_viewCount}", Theme);
+		int number = ++_viewCount;
+
+		var preview = new MarkdownPreviewView($"preview {number}", Theme);
 		preview.DocumentRenamed += (_, _) => TabsChanged?.Invoke(this, EventArgs.Empty);
 		await _documents.AttachAsync(pane.FilePath, preview);
 
-		_previews.Add(preview);
-		TabsChanged?.Invoke(this, EventArgs.Empty);
+		// A preview is a tab of a name of its own, so the tabs that show the document are its editors, and the close of the last editor of an
+		// unsaved document asks the question however many previews stay open.
+		DocumentUri previewUri = DocumentUri.Untitled($"preview-{number}");
+
+		if (TabOf(pane) is not { Group: { } group } source)
+			Layout.Open(previewUri, tag: preview);
+		else if (FindSideGroup(group) is { } side)
+			Layout.Open(previewUri, tag: preview, group: side);
+		else
+			Layout.Split(tab: source, kind: EditorSplitKind.Right, tag: preview, documentUri: previewUri);
 
 		return preview;
 	}
 
-	// The views of one document share its key through a rename, while their panes follow the new path one after the other, so the key tells
-	// whether two panes show one document and the path only decides for a view that has no document yet. A tab that left its group during the
-	// rename would come back blank.
-	private static bool ShowSameDocument(SamplePane first, SamplePane second)
+	// The tab of the layout is gone, so the view that it held goes with it, and an untitled document that no tab shows is released.
+	private void HandleTabClosed(object? sender, TabClosedEventArgs e)
 	{
-		return first.View.DocumentKey is { } key && second.View.DocumentKey is { } otherKey
-			? key == otherKey
-			: SampleDocuments.PathComparer.Equals(first.FilePath, second.FilePath);
+		switch (e.Tab.Tag)
+		{
+			case SamplePane pane:
+				Panes.Remove(pane);
+				DisposePane(pane);
+
+				// An untitled document that no pane shows is gone with its tab, and nothing can open its places again.
+				if (pane.IsUntitled && e.IsLastTabOfDocument)
+				{
+					History.Forget(SampleDocuments.UriOf(pane.FilePath));
+					_releases.Add(_documents.ReleaseAsync(pane.FilePath));
+				}
+
+				break;
+
+			case MarkdownPreviewView preview:
+				_documents.Detach(preview);
+				break;
+		}
+	}
+
+	// The layout shows another tab, or another set of tabs, so the window follows, and the active pane follows what the layout shows.
+	private void HandleLayoutChanged()
+	{
+		TabsChanged?.Invoke(this, EventArgs.Empty);
+
+		SamplePane? shown = Layout.ActiveTab?.Tag as SamplePane;
+
+		// A preview in front leaves the editing commands on the pane they acted on while it is open, and the first open pane otherwise.
+		if (shown is null && Layout.ActiveTab is not null)
+			shown = _activePane is { } current && TabOf(current) is not null ? current : OrderedPanes is [var first, ..] ? first : null;
+
+		if (shown == _activePane)
+			return;
+
+		_activePane = shown;
+		_panels.Follow(shown);
+
+		// A tab the person chose is a place they went to, whether or not its editor took the keyboard focus.
+		History.HandleActivated(shown);
+
+		ActivePaneChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	private SamplePane CreatePane(string path, string text, int instance)
@@ -685,7 +859,7 @@ internal sealed class SampleTabs
 	{
 		if (
 			IsStopped
-			|| Panes.IndexOf(pane) < 0
+			|| !Panes.Contains(pane)
 			|| pane.View.DocumentUri?.LocalPath is not { } newPath
 			|| SampleDocuments.PathComparer.Equals(newPath, pane.FilePath)
 		)
@@ -698,6 +872,7 @@ internal sealed class SampleTabs
 		pane.Session.FollowRename(newPath, _servers.FeaturesFor(newPath));
 
 		History.FollowRename(pane, oldDocumentId);
+		Layout.RenameDocument(SampleDocuments.UriOf(oldDocumentId), SampleDocuments.UriOf(newPath));
 
 		_projectDiagnostics.HandleProjectChanged();
 		TabsChanged?.Invoke(this, EventArgs.Empty);

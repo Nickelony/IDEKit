@@ -15,6 +15,12 @@ internal static class SampleCommandIds
 	internal const string Revert = "file.revert";
 	internal const string CompareWithSaved = "file.compareWithSaved";
 	internal const string CloseTab = "file.closeTab";
+	internal const string CloseOtherTabs = "file.closeOtherTabs";
+	internal const string CloseTabsToTheRight = "file.closeTabsToTheRight";
+	internal const string CloseSavedTabs = "file.closeSavedTabs";
+	internal const string CloseAllTabs = "file.closeAllTabs";
+	internal const string PinTab = "file.pinTab";
+	internal const string UnpinTab = "file.unpinTab";
 	internal const string Cut = "edit.cut";
 	internal const string Copy = "edit.copy";
 	internal const string Paste = "edit.paste";
@@ -69,6 +75,9 @@ internal static class SampleCommandIds
 	internal const string ToggleHierarchyRow = "navigate.toggleHierarchyRow";
 	internal const string NextProblem = "navigate.nextProblem";
 	internal const string Split = "view.split";
+	internal const string SplitDown = "view.splitDown";
+	internal const string NextRecentTab = "view.nextRecentTab";
+	internal const string PreviousRecentTab = "view.previousRecentTab";
 	internal const string Preview = "view.preview";
 	internal const string ToggleTheme = "view.toggleTheme";
 	internal const string ToggleInlayHints = "view.toggleInlayHints";

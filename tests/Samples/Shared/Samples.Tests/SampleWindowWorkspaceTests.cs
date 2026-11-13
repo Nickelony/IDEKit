@@ -1,4 +1,5 @@
 using System.IO;
+using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.KeyBindings;
 #if AVALONIAEDIT
@@ -225,7 +226,7 @@ public sealed class SampleWindowWorkspaceTests
 	}
 
 	[TestMethod]
-	public async Task Split_AndPreview_ShowBesideTheirFirstView_UntilItCloses()
+	public async Task Split_AndPreview_GetGroupsBesideTheirFirstView_UntilTheyClose()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -238,20 +239,30 @@ public sealed class SampleWindowWorkspaceTests
 				SamplePane pane = workbench.LuaPane();
 				SamplePane? split = await workbench.Tabs.SplitAsync(pane);
 
-				MarkdownPreviewView? preview = await workbench.Tabs.OpenPreviewAsync(
-					await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "README.md"))
-				);
+				SamplePane readme = await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "README.md"));
+				MarkdownPreviewView? preview = await workbench.Tabs.OpenPreviewAsync(readme);
 
 				Assert.IsNotNull(split);
 				Assert.IsNotNull(preview);
-				Assert.AreSequenceEqual([split, preview], [.. workbench.Tabs.TabsBeside]);
+
+				EditorGroup splitGroup = workbench.Tabs.TabOf(split)!.Group!;
+
+				Assert.AreNotSame(workbench.Tabs.TabOf(pane)!.Group, splitGroup);
 				Assert.AreNotSame(SampleWindowTestHelpers.TabGroupOf(pane), SampleWindowTestHelpers.TabGroupOf(split));
 
-				// The split is the only view of its document once the first one closes, so it moves to the first group.
-				Assert.IsTrue(await workbench.Persister.CloseAsync(pane));
-				Assert.AreSequenceEqual([preview], [.. workbench.Tabs.TabsBeside]);
+				// The README opened in the group that the split made active, and its preview took a group of its own beside it.
+				Assert.AreSame(splitGroup, workbench.Tabs.TabOf(readme)!.Group);
+				Assert.AreNotSame(splitGroup, workbench.Tabs.TabOf(preview)!.Group);
+				Assert.HasCount(3, workbench.Tabs.Layout.Groups);
 
-				Assert.AreSame(SampleWindowTestHelpers.TabGroupOf(workbench.SettingsPane()), SampleWindowTestHelpers.TabGroupOf(split));
+				// The split shows the document on its own once the first view closes.
+				Assert.IsTrue(await workbench.Persister.CloseAsync(pane));
+				Assert.AreSame(splitGroup, workbench.Tabs.TabOf(split)!.Group);
+
+				workbench.Tabs.ClosePreview(preview);
+
+				Assert.HasCount(2, workbench.Tabs.Layout.Groups);
+				Assert.IsEmpty(workbench.Tabs.Previews);
 			}
 		);
 	}

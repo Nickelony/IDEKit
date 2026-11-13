@@ -16,6 +16,7 @@ using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.CodeKit.Markdown.Avalonia;
 using Nickelony.CodeKit.Text;
@@ -43,11 +44,7 @@ namespace Nickelony.Samples.Avalonia;
 /// </remarks>
 internal sealed class SampleWindow : Window
 {
-	private readonly TabControl _tabs = new();
-	private readonly TabControl _tabsBeside = new() { IsVisible = false };
-
-	private readonly GridSplitter _groupSplitter = new() { ResizeDirection = GridResizeDirection.Columns, IsVisible = false };
-	private readonly Grid _groups = new() { ColumnDefinitions = new ColumnDefinitions("*,0,0") };
+	private readonly SampleEditorGroups _groups;
 	private readonly TabControl _lists = new();
 	private readonly ChatTranscriptView _chat = new();
 
@@ -102,7 +99,6 @@ internal sealed class SampleWindow : Window
 	private readonly List<(SampleCommand Command, TextBlock Shortcut)> _shortcuts = [];
 
 	private IDisposable? _nativeMenuSubscription;
-	private readonly Dictionary<object, TabItem> _tabItems = [];
 
 	private IDisposable? _chordCancellation;
 	private bool _isClosing;
@@ -111,6 +107,7 @@ internal sealed class SampleWindow : Window
 	internal SampleWindow(SampleWorkbench workbench)
 	{
 		Workbench = workbench;
+		_groups = new SampleEditorGroups(Workbench.Tabs.Layout, CreateTab, ConfigureGroup);
 
 		Title = "Nickelony sample (Avalonia)";
 		Width = 1280;
@@ -325,16 +322,6 @@ internal sealed class SampleWindow : Window
 			if (e.Key is Key.Right or Key.Left)
 				ToggleHierarchyRow();
 		};
-
-		foreach (TabControl group in new[] { _tabs, _tabsBeside })
-		{
-			group.SelectionChanged += (_, e) =>
-			{
-				// A selection change of a control inside a tab bubbles to the tabs, and only the tabs pick the pane.
-				if (e.Source == group && group.SelectedItem is TabItem { Tag: SamplePane pane })
-					Workbench.Tabs.ActivePane = pane;
-			};
-		}
 
 		// The list reports a double click or Enter on a row as an activation, and the key Delete as a request, as the keys of any tree list do.
 		Workbench.Explorer.Controller.ItemsActivated += HandleExplorerActivated;
@@ -565,67 +552,27 @@ internal sealed class SampleWindow : Window
 			_caret.Text = string.Empty;
 	}
 
-	// The tabs follow the panes and previews of the workbench: a new one gets a tab at its place in its group, and a closed or replaced one loses its tab.
+	// The strips follow the groups of the layout: a new tab gets an item at its place in its group, a moved tab changes strips, and a closed tab or
+	// group loses its item or strip.
 	private void SyncTabs()
 	{
-		List<object> wanted = [.. Workbench.Tabs.Panes, .. Workbench.Tabs.Previews];
-		IReadOnlyList<object> beside = Workbench.Tabs.TabsBeside;
+		_groups.Sync();
 
-		foreach (object gone in _tabItems.Keys.Where(item => !wanted.Contains(item)).ToList())
-		{
-			_tabs.Items.Remove(_tabItems[gone]);
-			_tabsBeside.Items.Remove(_tabItems[gone]);
-			_tabItems.Remove(gone);
-		}
-
-		SyncGroup(_tabs, _tabsBeside, [.. wanted.Except(beside)]);
-		SyncGroup(_tabsBeside, _tabs, beside);
-
-		ShowGroupBeside(beside.Count > 0);
-
-		foreach (TabItem tab in _tabItems.Values)
+		foreach (TabItem tab in _groups.Items)
 			UpdateHeader(tab);
 
 		SelectActiveTab();
 	}
 
-	private void SyncGroup(TabControl group, TabControl other, IReadOnlyList<object> wanted)
+	// A strip tells the layout which tab the person chose, and its group becomes the active group.
+	private void ConfigureGroup(EditorGroup group, TabControl control)
 	{
-		foreach (TabItem moved in group.Items.Cast<TabItem>().Where(tab => !wanted.Contains(tab.Tag)).ToList())
-			group.Items.Remove(moved);
-
-		for (int index = 0; index < wanted.Count; index++)
+		control.SelectionChanged += (_, e) =>
 		{
-			if (!_tabItems.TryGetValue(wanted[index], out TabItem? tab))
-			{
-				tab = CreateTab(wanted[index]);
-				_tabItems[wanted[index]] = tab;
-			}
-
-			int current = group.Items.IndexOf(tab);
-
-			if (current == index)
-				continue;
-
-			if (current >= 0)
-				group.Items.RemoveAt(current);
-
-			other.Items.Remove(tab);
-			group.Items.Insert(index, tab);
-		}
-	}
-
-	// The second group takes half of the editor area while it has a tab and no room otherwise. The widths change only when it appears or goes, so a
-	// drag of the splitter between the groups holds.
-	private void ShowGroupBeside(bool isShown)
-	{
-		if (_tabsBeside.IsVisible == isShown)
-			return;
-
-		_tabsBeside.IsVisible = isShown;
-		_groupSplitter.IsVisible = isShown;
-		_groups.ColumnDefinitions[1].Width = new GridLength(isShown ? 5 : 0);
-		_groups.ColumnDefinitions[2].Width = isShown ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+			// A selection change of a control inside a tab bubbles to the tabs, and only the tabs pick the tab.
+			if (!_groups.IsSyncing && e.Source == control && control.SelectedItem is TabItem { Tag: EditorTab tab })
+				Workbench.Tabs.Layout.Activate(tab);
+		};
 	}
 
 	// The bar of the symbol path sits above the editor, and it is hidden while the pane has no symbols. The find bar sits over the editor.
@@ -651,11 +598,29 @@ internal sealed class SampleWindow : Window
 		return content;
 	}
 
-	private TabItem CreateTab(object item)
+	private TabItem CreateTab(EditorTab editorTab)
 	{
-		var tab = new TabItem { Tag = item };
+		var tab = new TabItem { Tag = editorTab };
 
-		if (item is SamplePane pane)
+		// A press on a tab makes it the active one, also when its strip shows it already, so the menu and the commands that follow act on the
+		// tab that was pressed.
+		tab.AddHandler(
+			PointerPressedEvent,
+
+			(_, e) =>
+			{
+				PointerPointProperties properties = e.GetCurrentPoint(tab).Properties;
+
+				if (properties.IsLeftButtonPressed || properties.IsRightButtonPressed)
+					Workbench.Tabs.Layout.Activate(editorTab);
+			},
+
+			RoutingStrategies.Tunnel
+		);
+
+		tab.ContextMenu = CommandSurfaceEmitter.CreateContextMenu(Workbench.Commands.Surface, () => Workbench.Commands.TabContextMenu);
+
+		if (editorTab.Tag is SamplePane pane)
 		{
 			tab.Content = CreatePaneContent(pane);
 			pane.Editor.ContextMenu = CreateEditorMenu();
@@ -689,25 +654,24 @@ internal sealed class SampleWindow : Window
 			pane.Editor.TextChanged += (_, _) => ShowFormatOfOtherView(pane);
 			pane.View.DirtyChanged += (_, _) => UpdateHeader(tab);
 
-			// Both groups show a selected tab, so a click into the editor of the other group makes its pane the active one.
+			// Every strip shows a selected tab, so a click into the editor of another group makes its pane the active one.
 			pane.Editor.TextArea.GotFocus += (_, _) => Workbench.Tabs.ActivePane = pane;
 		}
-		else if (item is MarkdownPreviewView preview)
+		else if (editorTab.Tag is MarkdownPreviewView preview)
 		{
 			tab.Content = preview.Content;
 		}
 
+		CreateHeader(tab);
+
 		return tab;
 	}
 
-	private void UpdateHeader(TabItem tab)
+	// The header is made once, so a press on its close button is never lost to a header that a change of the layout replaced.
+	private void CreateHeader(TabItem tab)
 	{
-		(string title, bool isDirty) = tab.Tag switch
-		{
-			SamplePane pane => (pane.Title, pane.View.IsDirty),
-			MarkdownPreviewView preview => (preview.Title, false),
-			_ => ("Preview", false),
-		};
+		var pin = new TextBlock { Text = "\U0001F4CC ", VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
+		var title = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
 
 		var close = new Button
 		{
@@ -727,31 +691,43 @@ internal sealed class SampleWindow : Window
 
 		var header = new StackPanel { Orientation = Orientation.Horizontal };
 
-		header.Children.Add(new TextBlock { Text = isDirty ? $"{title} ●" : title, VerticalAlignment = VerticalAlignment.Center });
+		header.Children.Add(pin);
+		header.Children.Add(title);
 		header.Children.Add(close);
 
 		tab.Header = header;
 	}
 
+	private static void UpdateHeader(TabItem tab)
+	{
+		if (tab.Tag is not EditorTab editorTab || tab.Header is not StackPanel { Children: [TextBlock pin, TextBlock text, ..] })
+			return;
+
+		(string title, bool isDirty) = editorTab.Tag switch
+		{
+			SamplePane pane => (pane.Title, pane.View.IsDirty),
+			MarkdownPreviewView preview => (preview.Title, false),
+			_ => ("Preview", false),
+		};
+
+		text.Text = isDirty ? $"{title} ●" : title;
+		pin.IsVisible = editorTab.IsPinned;
+
+		// The header holds no text a screen reader can read as the name of the tab, so the tab takes the title as its name.
+		AutomationProperties.SetName(tab, text.Text);
+	}
+
 	private void CloseTab(TabItem tab)
 	{
-		if (tab.Tag is SamplePane pane)
-			_ = Workbench.Persister.CloseAsync(pane);
-		else if (tab.Tag is MarkdownPreviewView preview)
-			Workbench.Tabs.ClosePreview(preview);
+		if (tab.Tag is EditorTab editorTab)
+			_ = Workbench.Persister.CloseAsync(editorTab);
 	}
 
 	private void SelectActiveTab()
 	{
-		if (Workbench.Tabs.ActivePane is { } pane)
-		{
-			if (_tabItems.TryGetValue(pane, out TabItem? tab))
-				(_tabsBeside.Items.Contains(tab) ? _tabsBeside : _tabs).SelectedItem = tab;
-
-			// A document without a file is in no folder.
-			if (!pane.IsUntitled)
-				Workbench.Explorer.RequestReveal(pane.FilePath, _explorer.ScrollIntoView);
-		}
+		// A document without a file is in no folder.
+		if (Workbench.Tabs.ActivePane is { IsUntitled: false } pane)
+			Workbench.Explorer.RequestReveal(pane.FilePath, _explorer.ScrollIntoView);
 
 		ShowCaret();
 		ShowIndentation();
@@ -1222,17 +1198,9 @@ internal sealed class SampleWindow : Window
 		AddToRow(side, CreateCaption("Outline"), 3);
 		AddToRow(side, outline, 4);
 
-		// The second group shows a split view or a preview beside the tab it follows.
-		Grid.SetColumn(_groupSplitter, 1);
-		Grid.SetColumn(_tabsBeside, 2);
-
-		_groups.Children.Add(_tabs);
-		_groups.Children.Add(_groupSplitter);
-		_groups.Children.Add(_tabsBeside);
-
 		var editorArea = new Grid { RowDefinitions = new RowDefinitions("*,5,180"), Margin = new Thickness(left: 0, top: 6, right: 6, bottom: 6) };
 
-		AddToRow(editorArea, _groups, 0);
+		AddToRow(editorArea, _groups.Root, 0);
 		AddToRow(editorArea, new GridSplitter { ResizeDirection = GridResizeDirection.Rows }, 1);
 		AddToRow(editorArea, _lists, 2);
 

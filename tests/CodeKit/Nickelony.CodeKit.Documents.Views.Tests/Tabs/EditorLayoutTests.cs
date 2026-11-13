@@ -272,6 +272,20 @@ public sealed class EditorLayoutTests
 	}
 
 	[TestMethod]
+	public void Split_WithADocument_ShowsThatDocumentInTheNewGroup()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"));
+		EditorTab beside = layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "other", documentUri: Uri("b"));
+
+		Assert.AreEqual(Uri("b"), beside.DocumentUri);
+		Assert.AreEqual(Uri("a"), a.DocumentUri);
+		Assert.IsNull(layout.FindTab(Uri("b"), a.Group));
+		Assert.AreSame(beside, layout.FindTab(Uri("b")));
+	}
+
+	[TestMethod]
 	public void Split_AGroupThatIsHalfOfASplit_NestsANewSplitInItsPlace()
 	{
 		var layout = new EditorLayout();

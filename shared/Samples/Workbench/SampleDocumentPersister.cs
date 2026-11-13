@@ -2,6 +2,7 @@ using System.IO;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Samples;
@@ -17,6 +18,9 @@ internal sealed class SampleDocumentPersister
 	private readonly SampleStatusBar _statusBar;
 	private readonly string _settingsPath;
 
+	// Why the last close left a tab open, which the close that asked the question reads; the closer answers only that a tab stayed.
+	private string? _keepReason;
+
 	/// <param name="tabs">Holds the panes whose documents the operations act on.</param>
 	/// <param name="documents">The store that writes and reverts the documents.</param>
 	/// <param name="statusBar">Receives the outcome of each operation.</param>
@@ -27,6 +31,8 @@ internal sealed class SampleDocumentPersister
 		_documents = documents;
 		_statusBar = statusBar;
 		_settingsPath = settingsPath;
+
+		tabs.ConfirmCloseAsync = SettleBeforeCloseAsync;
 
 		documents.DiskTextApplied += (_, e) => ApplyDiskText(e.Path, e.Text);
 	}
@@ -51,8 +57,8 @@ internal sealed class SampleDocumentPersister
 	/// Asks for the file that a document without one is saved as; the window shows the question, and without one no file is chosen.
 	/// </summary>
 	/// <remarks>
-	/// A save, a save all and the question of a closing tab route an untitled document here. The answer is a path, or <see langword="null"/> when
-	/// the person canceled, and the document stays untitled then.
+	/// A save, a save all and the question of a closing tab route an untitled document here. The answer is a path,
+	/// or <see langword="null"/> when the person canceled, and the document stays untitled then.
 	/// </remarks>
 	internal Func<SamplePane, Task<string?>> ChooseSavePathAsync { get; set; } = _ => Task.FromResult<string?>(null);
 
@@ -61,8 +67,8 @@ internal sealed class SampleDocumentPersister
 	/// <param name="format">The encoding and the byte-order mark to save with, or <see langword="null"/> to keep those of the document.</param>
 	/// <returns><see langword="true"/> when the file was written; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// Saving the settings file applies its values. A save that fails reports the outcome and the failure code of the store. A document without a
-	/// file is saved as the file that <see cref="ChooseSavePathAsync"/> answers.
+	/// Saving the settings file applies its values. A save that fails reports the outcome and the failure code of the store.
+	/// A document without a file is saved as the file that <see cref="ChooseSavePathAsync"/> answers.
 	/// </remarks>
 	internal async Task<bool> SaveAsync(SamplePane? pane, TextFileFormat? format = null)
 	{
@@ -119,8 +125,8 @@ internal sealed class SampleDocumentPersister
 	/// <param name="path">The full path of the file to write.</param>
 	/// <returns>Why the file was not written, or <see langword="null"/> when it was.</returns>
 	/// <remarks>
-	/// The write is atomic and keeps the file of a document that had one, so only the new file holds the text. The tabs follow at once: their
-	/// title, path and language session are those of the new file when the call returns.
+	/// The write is atomic and keeps the file of a document that had one, so only the new file holds the text. The tabs follow at once: their title,
+	/// path and language session are those of the new file when the call returns.
 	/// </remarks>
 	internal async Task<string?> WriteAsAsync(SamplePane pane, string path)
 	{
@@ -190,12 +196,23 @@ internal sealed class SampleDocumentPersister
 	/// <remarks>
 	/// A tab that stays open says why in the status line.
 	/// </remarks>
-	internal async Task<bool> CloseAsync(SamplePane pane)
+	internal async Task<bool> CloseAsync(SamplePane pane) => _tabs.TabOf(pane) is not { } tab || await CloseAsync(tab);
+
+	/// <summary>Closes a tab of a pane or of a preview, first asking what to do with unsaved changes when no other tab shows the document.</summary>
+	/// <returns>
+	/// <see langword="true"/> when the tab closed; otherwise, <see langword="false"/> because the answer or a failed save kept it open.
+	/// </returns>
+	/// <remarks>
+	/// A tab that stays open says why in the status line.
+	/// </remarks>
+	internal async Task<bool> CloseAsync(EditorTab tab)
 	{
-		if (await CloseCoreAsync(pane) is not { } reason)
+		(_, string? stayed) = await RunCloseAsync(closer => closer.CloseAsync(tab));
+
+		if (stayed is null)
 			return true;
 
-		_statusBar.Report(reason);
+		_statusBar.Report(stayed);
 
 		return false;
 	}
@@ -236,15 +253,33 @@ internal sealed class SampleDocumentPersister
 
 	internal async Task<ClosedFile> CloseTabAsync(DocumentArguments arguments)
 	{
-		SamplePane pane = _tabs.RequireDocument(arguments.Path);
-		var closed = new ClosedFile(pane.FilePath, pane.Title);
+		EditorTab tab = _tabs.RequireTab(arguments.Path);
+		OpenedFile described = SampleTabs.Describe(tab);
 
 		// A tab that stays open ends the run as unavailable, so a caller with no window does not read a completed run.
-		if (await CloseCoreAsync(pane) is { } reason)
-			throw new CommandUnavailableException(reason);
+		(_, string? stayed) = await RunCloseAsync(closer => closer.CloseAsync(tab));
 
-		return closed;
+		if (stayed is not null)
+			throw new CommandUnavailableException(stayed);
+
+		return new ClosedFile(described.Path, described.Title);
 	}
+
+	internal async Task<ClosedFiles> CloseOtherTabsAsync(DocumentArguments arguments)
+	{
+		EditorTab keep = _tabs.RequireTab(arguments.Path);
+		return await CloseByRuleAsync(closer => closer.CloseOthersAsync(keep));
+	}
+
+	internal async Task<ClosedFiles> CloseTabsToTheRightAsync(DocumentArguments arguments)
+	{
+		EditorTab from = _tabs.RequireTab(arguments.Path);
+		return await CloseByRuleAsync(closer => closer.CloseToTheRightAsync(from));
+	}
+
+	internal async Task<ClosedFiles> CloseSavedTabsAsync() => await CloseByRuleAsync(closer => closer.CloseSavedAsync());
+
+	internal async Task<ClosedFiles> CloseAllTabsAsync() => await CloseByRuleAsync(closer => closer.CloseAllAsync());
 
 	// Drops the unsaved changes of a document, in every tab that shows it, and answers the document as it is on disk.
 	internal async Task<ChangedDocument> RevertDocumentAsync(DocumentArguments arguments)
@@ -329,37 +364,64 @@ internal sealed class SampleDocumentPersister
 			: $"{outcome} ({failure.Code})";
 	}
 
-	// Answers why the tab stays open, or null when it closed, so a caller chooses how the reason reaches the user.
-	private async Task<string?> CloseCoreAsync(SamplePane pane)
+	// Runs a close rule, which answers every tab it closed. A tab the window kept open ends the run as unavailable with its reason, after the
+	// tabs before it closed, so a caller with no window does not read a completed run.
+	private async Task<ClosedFiles> CloseByRuleAsync(Func<EditorTabCloser, Task<EditorTabCloseResult>> close)
 	{
-		bool isLastView = !_tabs.Panes.Any(other => other != pane && SampleDocuments.PathComparer.Equals(other.FilePath, pane.FilePath));
+		(EditorTabCloseResult result, string? stayed) = await RunCloseAsync(close);
 
-		if (isLastView && pane.View.IsDirty)
-		{
-			switch (await DecideSaveAsync(pane))
-			{
-				case SampleSaveDecision.Cancel:
-					return $"{pane.Title} stays open: its unsaved changes were kept.";
+		ClosedFiles closed = new([.. result.ClosedTabs.Select(DescribeClosed)]);
 
-				case SampleSaveDecision.Save:
-					if (await WriteAsync(pane) is { } failure)
-						return failure;
+		return stayed is null ? closed : throw new CommandUnavailableException($"{stayed} Closed {closed.Files.Count} tabs before it.");
+	}
 
-					break;
+	private static ClosedFile DescribeClosed(EditorTab tab)
+	{
+		OpenedFile described = SampleTabs.Describe(tab);
+		return new ClosedFile(described.Path, described.Title);
+	}
 
-				default:
-					await _documents.RevertAsync(pane.FilePath);
-					break;
-			}
-		}
+	// Runs one close of the closer and answers its result with why a tab stayed open, or null when none did, so a caller chooses how the reason
+	// reaches the user.
+	private async Task<(EditorTabCloseResult Result, string? Stayed)> RunCloseAsync(Func<EditorTabCloser, Task<EditorTabCloseResult>> close)
+	{
+		_keepReason = null;
 
-		_tabs.RemovePane(pane);
+		EditorTabCloseResult result = await close(_tabs.Closer);
 
 		// An untitled document has nothing to reopen, so its last tab takes the document away, and its name is free again.
-		if (isLastView && pane.IsUntitled)
-			await _documents.ReleaseAsync(pane.FilePath);
+		await _tabs.AwaitReleasesAsync();
 
-		return null;
+		string? stayed = result is { Outcome: EditorTabCloseOutcome.Declined, DeclinedTab: { } declined } ? _keepReason ?? $"{SampleTabs.Describe(declined).Title} stays open." : null;
+
+		return (result, stayed);
+	}
+
+	// The closer asks once for the last tab of a document with unsaved changes, and the window answers whether to save them or drop them.
+	private async Task<EditorTabCloseDecision> SettleBeforeCloseAsync(EditorTab tab, CancellationToken cancellationToken)
+	{
+		if (tab.Tag is not SamplePane pane)
+			return EditorTabCloseDecision.Close;
+
+		switch (await DecideSaveAsync(pane))
+		{
+			case SampleSaveDecision.Cancel:
+				_keepReason = $"{pane.Title} stays open: its unsaved changes were kept.";
+				return EditorTabCloseDecision.Keep;
+
+			case SampleSaveDecision.Save:
+				if (await WriteAsync(pane) is { } failure)
+				{
+					_keepReason = failure;
+					return EditorTabCloseDecision.Keep;
+				}
+
+				return EditorTabCloseDecision.Close;
+
+			default:
+				await _documents.RevertAsync(pane.FilePath);
+				return EditorTabCloseDecision.Close;
+		}
 	}
 
 	// An untitled document is saved as the file the window chooses for it; with no choice it stays untitled and the tab stays open.

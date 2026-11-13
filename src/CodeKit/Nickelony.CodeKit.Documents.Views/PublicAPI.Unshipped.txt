@@ -393,7 +393,7 @@ Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Pin(Nickelony.CodeKit.Docume
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Remove(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.RenameDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Root.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutNode!
-Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Split(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind kind, object? tag = null) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Split(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind kind, object? tag = null, Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri = null) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.TabClosed -> System.EventHandler<Nickelony.CodeKit.Documents.Views.Tabs.TabClosedEventArgs!>?
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Unpin(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutNode
