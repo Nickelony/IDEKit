@@ -754,9 +754,10 @@ binding surface and a sample.
   `DiffHunkMargin`, `MergeConflictMargin`, `ReviewBlockGenerator`, and the highlights and action margins of
   `InlineReviewPresenter`. `DiffTheme`, `DiffPanel.DiffTheme`, `MergePanel.DiffTheme` and
   `InlineReviewPresenter.Theme` are deleted, and `ChatTranscriptView` passes unset Markdown colors instead of
-  building a theme from its keys. Done when the lane gate of 6.16 holds for these controls, no source file
-  names `DiffTheme`, a variant switch restyles a closed chat block with no re-render, and the chat-stream
-  `Performance` test passes.
+  building a theme from its keys. The lane follows section 6 of `docs/InlineWidgetDesign.md`, so the review
+  rows and the code lens stay movable onto the inline widget host after 1.0. Done when the lane gate of 6.16
+  holds for these controls, no source file names `DiffTheme`, a variant switch restyles a closed chat block
+  with no re-render, and the chat-stream `Performance` test passes.
 - [ ] **6.19 new** The remaining drawn surfaces, the fourth lane, which starts once 6.18 is merged: the
   overview ruler and the minimap, squiggles, indent guides, the document-highlight renderer, the margins
   (bookmark, change marker, folding chevron, code action, and the line-status icon default), the bracket
@@ -765,9 +766,10 @@ binding surface and a sample.
   inline-value, inline-completion and code-lens generators, the color-swatch border and the link decoration,
   all read through `ThemeResourceSource`; semantic-token and TextMate styles stay host input.
   `EditorVisualPalette` and its `Apply` overloads are deleted, with the `...Palette` row of the vocabulary.
-  Done when the lane gate of 6.16 holds for these surfaces, the parity guard compares each color fallback in
-  code with its Light entry, and no drawn surface calls a resource lookup in a render, colorizer or generator
-  call.
+  The lane follows section 6 of `docs/InlineWidgetDesign.md`, so the review rows and the code lens stay
+  movable onto the inline widget host after 1.0. Done when the lane gate of 6.16 holds for these surfaces, the
+  parity guard compares each color fallback in code with its Light entry, and no drawn surface calls a
+  resource lookup in a render, colorizer or generator call.
 - [x] **6.20 new** Drag and drop for any control (owner decision of 2026-11-13; the first consumer is the
   reorderable trigger list of Tomb Editor). The engine-free core moves out of the tree list into
   `Nickelony.Toolkit.DragDrop`: a drag source and a drop target any element can be, a small typed drop request
