@@ -165,9 +165,10 @@ Toolkit:
   (`FileWatchSupervisorRequest`), `9a7425fdc` (`StopGate` in `Nickelony.Toolkit.AsyncCoordination.Teardown`),
   `0a56c316f` (`PrimaryModifierProfile.Windows`, `Linux` and `MacOS` like the key display presets; `Default`
   removed); a scan of the public surface found no other stretched role.
-- [ ] **1.14 (KEYS-29)** A `when`-expression subset for bindings. Status: decided, not built: the existing
+- [x] **1.14 (KEYS-29)** A `when`-expression subset for bindings. Status: decided, not built: the existing
   answer (chain tiers gated by `CanRunCommand`) is documented and both rejected options are recorded in
-  `docs/KeyBindingContextDesign.md`; awaiting the owner's review.
+  `docs/KeyBindingContextDesign.md`; the owner confirmed it on 2026-11-13 (D16), so no expression language is
+  built.
 - [x] **1.15 (AGENT-16)** The approval callback of the MCP bridge, with its refusal wording.
 - [x] **1.16** Phase gate, Opus review, and the tomb-gate4 break list updated. Status: two Opus reviews of the
   phase, fixed by `4d6ff3fcd` to `b80a56bbb` (key bindings, the agent bridge decision, the enter action, the
@@ -331,12 +332,13 @@ binding surface and a sample.
   the public `Diagnostic` shape, so it lands before 1.0. Done when an unused `using` fades and an obsolete
   call is struck through in both samples, confirmed against a real Roslyn server, and a related location in
   the hover navigates.
-- [ ] **3.27 new** Change annotations (feature scout of 2026-11-13, decision D17): the workspace edit model of
-  `Nickelony.CodeKit.Documents.Views` keeps the change annotations of an LSP edit (label, description,
-  `needsConfirmation`) on each edit, and an edit that needs confirmation applies only after a host hook
-  accepts it; the client advertises `changeAnnotationSupport` only when the host supplies that hook. The
-  preview view is EDITOR-209 after 1.0. Done when a test refuses an annotated edit through the hook and
-  nothing changes, an accepted one applies whole, and a host without the hook advertises no support.
+- [ ] **3.27 new** Change annotations (feature scout of 2026-11-13, decision D17): `WorkspaceEdit` of
+  `Nickelony.CodeKit.LanguageFeatures` keeps the change annotations of an LSP edit (label, description,
+  `needsConfirmation`) on each edit, and an edit that needs confirmation applies only after a hook of the
+  applier in `Nickelony.CodeKit.Documents.Views` accepts it; the client advertises `changeAnnotationSupport`
+  only when the host supplies that hook. The preview view is EDITOR-209 after 1.0. Done when a test refuses an
+  annotated edit through the hook and nothing changes, an accepted one applies whole, and a host without the
+  hook advertises no support.
 
 ### Phase 4 - The editing experience
 
