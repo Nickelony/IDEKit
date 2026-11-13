@@ -59,7 +59,8 @@ reflection metadata above.
 - **Canceled** is a fourth outcome: the token stopped the load, and `Current` keeps the value it had.
 - **A file is rejected** when its text is not valid JSON, when it holds the JSON value `null` or a value of another
   shape, when a member has the wrong type, when it is larger than the bound of the store, and when it cannot be
-  opened or read. `RejectionReason` carries the reason and `Exception` the exception, when there is one.
+  opened or read. `RejectionReason` carries the reason and `Exception` the exception, when there is one. A member with
+  the wrong type can take its default instead, as [the mismatch policy](#values-of-the-wrong-kind) says.
 - **A missing member keeps its default.** The document type declares the defaults as property initializers, so a file
   that omits a member reads with the default of that member.
 
@@ -82,8 +83,8 @@ one copies the file before it asks the user to fix it.
 
 `Save` and `SaveAsync` normalize the document, write it through `AtomicFileWriter`, and make it the current one. The
 destination holds the old file or the complete new file whatever happens meanwhile: a crash, a failed write or a
-canceled token leaves the old file and the old `Current`. The outcome is `Saved`, `Rejected`, `Canceled`, `Failed` or
-`Conflict`; a failed write is a result with the exception, not a throw.
+canceled token leaves the old file and the old `Current`. The outcome is `Saved`, `Rejected`, `Canceled`, `Failed`,
+`Conflict` or `Merged`; a failed write is a result with the exception, not a throw.
 
 A hand edit made after the store last read or wrote the file is never overwritten. The store remembers a hash of the
 bytes it saw, and a save compares it with the file once the new content is staged:
@@ -95,6 +96,8 @@ bytes it saw, and a save compares it with the file once the new content is stage
 - **The caller applies its edit to the reloaded document and saves again.** A handler of `Changed` may do so, because
   the store has released its gate when it raises the event.
 - **A rewrite with the same bytes is no change.** Only the content counts, not the time stamp of the file.
+- **The `Merge` conflict policy merges instead.** [Two writers](#merging-two-writers) that change different
+  settings both keep their change.
 
 An edit made in the moment between that comparison and the replace is not detected, because nothing locks the file
 against other programs.
@@ -108,6 +111,89 @@ thread.
 The `normalize` argument of the store returns the canonical form of a document. The store applies it to the
 defaults, to every document it reads and to every document it saves, so `Current` is always normalized. A function
 that clamps a number or repairs an empty name keeps that rule in one place.
+
+## Upgrade steps
+
+A document that outlives one release changes shape. `JsonDocumentStoreOptions.Upgrades` lists one step per past shape,
+and the store keeps the version of the file in a property named `version`:
+
+```csharp
+var options = new JsonDocumentStoreOptions
+{
+    Upgrades =
+    [
+        document => Rename(document, from: "Title", to: "Name"),   // version 0 to 1
+        document => Rename(document, from: "Width", to: "Size"),   // version 1 to 2
+    ],
+};
+```
+
+- **The step at index `n` takes a document from version `n` to version `n + 1`.** The first step takes a file written
+  before it carried a version, and the version of the current build is the number of steps.
+- **A load runs the steps from the version of the file onward.** The steps see the JSON object of the file, so they
+  rename, move or delete properties before the document type reads it.
+- **A save writes the version as the first property of the file.** A store with no steps writes no version and treats a
+  property named `version` like any other property.
+- **A step that cannot upgrade a file throws.** `JsonException`, `InvalidOperationException`, `ArgumentException`,
+  `FormatException`, `InvalidCastException` and `NotSupportedException` reject the file with the version in the reason,
+  and the file stays as it is.
+- **A version that is no whole number rejects the file.** `VersionPropertyName` names another property when
+  `version` is taken.
+
+A file written by a build with more steps cannot be read in full by this one. Under the default conflict policy the
+store rejects it, so a save never drops what the newer build wrote. Under
+[`Merge`](#merging-two-writers) the store reads it and keeps its version and its unknown properties on every save.
+
+## Values of the wrong kind
+
+By default a property whose value its member cannot take, such as text where a number goes, rejects the whole file.
+`MismatchPolicy = JsonDocumentMismatchPolicy.UseDefault` passes over such a property alone:
+
+- **The property takes the default of its member.** Every other property reads as the file has it, and the normalize
+  step still runs.
+- **The load reports each property it passed over.** `JsonDocumentLoadResult<T>.PropertyIssues` holds a
+  `JsonDocumentPropertyIssue` with the name and the reason, so the host can tell the user which line to fix.
+- **A property is passed over whole.** A list or an object with one bad entry takes the default of the whole member.
+- **A file that is no object, or that no property selection can read, is still rejected.**
+
+A save without `Merge` writes the default over the passed-over value. With `Merge`, the value stays in the file until
+the host changes that setting.
+
+## Merging two writers
+
+Two processes of one application can share a settings file, such as two windows that each keep a recent-files list.
+The default conflict policy refuses the second save. `ConflictPolicy = JsonDocumentConflictPolicy.Merge` merges it:
+
+```csharp
+var options = new JsonDocumentStoreOptions
+{
+    ConflictPolicy = JsonDocumentConflictPolicy.Merge,
+    SetProperties = ["recentFiles"],
+};
+```
+
+The merge compares three documents: the file as it is now, the document the store last read or wrote, and the document
+being saved.
+
+| The property | The merge keeps |
+| --- | --- |
+| Changed by the saving side | the value of the saving side, even when the file changed it too |
+| Changed by the file only | the value of the file |
+| In the file only | the property, which a newer build may have written |
+| Removed by the saving side | nothing |
+| A list named in `SetProperties` | the members of the file, less what the saving side removed, plus what it added |
+| An entry of a nested object | the same rules per entry, and an entry the file removed stays removed |
+
+- **A save ends as `Merged` when it took something from a changed file.** The store holds the merged document,
+  raises `Changed` with it, and the caller reads `Current` and not the document it passed.
+- **A save over an unchanged file ends as `Saved`.** It still keeps the properties of the file that the document type
+  does not know.
+- **A list that is not named in `SetProperties` is one value.** The side that changed it supplies the whole list,
+  because its order may matter.
+- **A file that cannot be read, or that holds a value the document cannot take, still ends the save as `Conflict`.**
+  The store rejects the file as it does without `Merge`.
+- **Another writer that replaces the file during the merge starts the merge over.** Three starts in a row end the
+  save as `Conflict`.
 
 ## Reload
 

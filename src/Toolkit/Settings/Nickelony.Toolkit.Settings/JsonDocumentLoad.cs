@@ -37,4 +37,11 @@ public sealed record JsonDocumentLoadResult<T>(
 	string? RejectionReason = null,
 	Exception? Exception = null
 )
-	where T : class;
+	where T : class
+{
+	/// <summary>
+	/// The properties that took their default because their value had a kind their member cannot take,
+	/// which only <see cref="JsonDocumentMismatchPolicy.UseDefault"/> allows; otherwise, empty.
+	/// </summary>
+	public IReadOnlyList<JsonDocumentPropertyIssue> PropertyIssues { get; init; } = [];
+}

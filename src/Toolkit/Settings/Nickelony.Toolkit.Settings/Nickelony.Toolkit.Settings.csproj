@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>A JSON settings file for any application: defaults, a normalize step, an atomic save, a reload that raises an event, and a rule that a file which cannot be read is rejected and never overwritten.</Description>
+		<Description>A JSON settings file for any application: defaults, a normalize step, upgrade steps per document version, an atomic save that can merge with another process's changes, a reload that raises an event, and a rule that a file which cannot be read is rejected and never overwritten.</Description>
 		<PackageTags>settings;json;configuration;persistence;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>

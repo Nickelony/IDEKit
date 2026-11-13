@@ -373,6 +373,21 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Settings: JsonDocumentConflictPolicy",
+			"scenario: Two processes of one application save the same settings file, and the host picks the policy that merges a save with the other's changes (SettingsGuide)."
+		),
+
+		(
+			"Toolkit.Settings: JsonDocumentMismatchPolicy",
+			"scenario: A host keeps the rest of a hand-edited settings file when one value has the wrong kind, and picks the policy that gives that property its default (SettingsGuide)."
+		),
+
+		(
+			"Toolkit.Settings: JsonDocumentPropertyIssue",
+			"scenario: A host lists the properties of a settings file that took their default, from the load result, so the user can fix them (SettingsGuide)."
+		),
+
+		(
 			"Toolkit.Localization: FolderLocalizationFileSource",
 			"scenario: A host reads its language folders with it (LocalizationGuide)."
 		),

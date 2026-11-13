@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
-using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Win32.SafeHandles;
 using Nickelony.Toolkit.AtomicFiles;
@@ -24,6 +24,10 @@ namespace Nickelony.Toolkit.Settings;
 /// and the replace is not detected, because nothing locks the file against other programs.
 /// </para>
 /// <para>
+/// <see cref="JsonDocumentStoreOptions"/> adds three behaviors that are off by default: upgrade steps that bring a file written by an older build
+/// up to the document, a default for a property whose value has the wrong kind, and a merge with the file on a conflict.
+/// </para>
+/// <para>
 /// A load and a save never run at the same time. The members that wait for a file operation do not capture the calling context, so the synchronous
 /// members are safe to call from a UI thread. The store is safe to use from several threads.
 /// </para>
@@ -38,8 +42,14 @@ public sealed class JsonDocumentStore<T>
 {
 	private const long MaxDocumentBytes = 64L * 1024 * 1024;
 
+	// A merge reads the file, merges and publishes with the precondition that the file is still the one it read; another writer that
+	// wins that race makes the merge start over, and this many starts end it as a conflict.
+	private const int MaxMergeAttempts = 3;
+
 	private readonly AtomicFileWriter _writer;
-	private readonly JsonTypeInfo<T> _typeInfo;
+	private readonly JsonDocumentStoreTestHooks _testHooks;
+	private readonly JsonDocumentCodec<T> _codec;
+	private readonly IReadOnlySet<string> _setProperties;
 	private readonly Func<T> _createDefaults;
 	private readonly Func<T, T>? _normalize;
 	private readonly JsonDocumentStoreOptions _options;
@@ -49,6 +59,10 @@ public sealed class JsonDocumentStore<T>
 	private T _current;
 	private string? _rejectionReason;
 	private bool _loaded;
+
+	// The object form of the document as the store last read or wrote it, which a merge compares the document it saves with. Null unless
+	// the options ask for a merge.
+	private JsonObject? _knownObject;
 
 	// The SHA-256 of the bytes the file held when the store last read or wrote it, or null when it held none.
 	private string? _fileHash;
@@ -97,16 +111,19 @@ public sealed class JsonDocumentStore<T>
 		Func<T> createDefaults,
 		Func<T, T>? normalize,
 		JsonDocumentStoreOptions? options,
-		AtomicFileWriter writer
+		AtomicFileWriter writer,
+		JsonDocumentStoreTestHooks? testHooks = null
 	)
 	{
 		FilePath = LocalPath.Normalize(filePath);
 
-		_typeInfo = typeInfo;
 		_createDefaults = createDefaults;
 		_normalize = normalize;
 		_options = options ?? JsonDocumentStoreOptions.Default;
+		_codec = new JsonDocumentCodec<T>(typeInfo, _options);
+		_setProperties = new HashSet<string>(_options.SetProperties, StringComparer.Ordinal);
 		_writer = writer;
+		_testHooks = testHooks ?? JsonDocumentStoreTestHooks.None;
 		_current = CreateNormalizedDefaults();
 	}
 
@@ -207,7 +224,11 @@ public sealed class JsonDocumentStore<T>
 		ArgumentNullException.ThrowIfNull(document);
 
 		T normalized = Normalize(document);
-		byte[] content = JsonSerializer.SerializeToUtf8Bytes(normalized, _typeInfo);
+
+		// The caller may change the document once this call returns, so the call serializes it before it waits for the gate.
+		SavePayload payload = _options.ConflictPolicy is JsonDocumentConflictPolicy.Merge
+			? new SavePayload(Object: _codec.ToObject(normalized))
+			: new SavePayload(Content: _codec.Encode(normalized));
 
 		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
 			return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled);
@@ -216,7 +237,7 @@ public sealed class JsonDocumentStore<T>
 
 		try
 		{
-			saveResult = await SaveCoreAsync(normalized, content, cancellationToken).ConfigureAwait(false);
+			saveResult = await SaveCoreAsync(normalized, payload, cancellationToken).ConfigureAwait(false);
 		}
 		finally
 		{
@@ -252,7 +273,7 @@ public sealed class JsonDocumentStore<T>
 		}
 	}
 
-	private async Task<SaveCoreResult> SaveCoreAsync(T normalized, byte[] content, CancellationToken cancellationToken)
+	private async Task<SaveCoreResult> SaveCoreAsync(T normalized, SavePayload payload, CancellationToken cancellationToken)
 	{
 		if (!IsLoaded)
 		{
@@ -265,21 +286,31 @@ public sealed class JsonDocumentStore<T>
 		if (RejectionReason is { } reason)
 			return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Rejected, reason));
 
-		return await WriteAsync(normalized, content, cancellationToken).ConfigureAwait(false);
+		if (CreateFolder() is { } failure)
+			return failure;
+
+		return payload.Object is { } saved
+			? await MergeAsync(normalized, saved, cancellationToken).ConfigureAwait(false)
+			: await WriteAsync(normalized, payload.Content ?? [], cancellationToken).ConfigureAwait(false);
 	}
 
-	private async Task<SaveCoreResult> WriteAsync(T normalized, byte[] content, CancellationToken cancellationToken)
+	private SaveCoreResult? CreateFolder()
 	{
 		try
 		{
 			if (Path.GetDirectoryName(FilePath) is { } folder)
 				Directory.CreateDirectory(folder);
+
+			return null;
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
 			return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Failed, Exception: exception));
 		}
+	}
 
+	private async Task<SaveCoreResult> WriteAsync(T normalized, byte[] content, CancellationToken cancellationToken)
+	{
 		string? expectedHash;
 
 		lock (_stateLock)
@@ -307,6 +338,125 @@ public sealed class JsonDocumentStore<T>
 
 			default:
 				return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Failed, Exception: written.Exception));
+		}
+	}
+
+	// Merges the document with the file as it is now and publishes the merge, starting over when another writer replaced the file in between.
+	private async Task<SaveCoreResult> MergeAsync(T normalized, JsonObject saved, CancellationToken cancellationToken)
+	{
+		JsonObject known;
+		string? knownHash;
+
+		lock (_stateLock)
+		{
+			known = _knownObject ?? [];
+			knownHash = _fileHash;
+		}
+
+		for (int attempt = 1; ; attempt++)
+		{
+			(byte[]? fileBytes, SaveCoreResult? stop) = await ReadFileForMergeAsync(cancellationToken).ConfigureAwait(false);
+
+			if (stop is not null)
+				return stop;
+
+			if (_testHooks.AfterMergeRead is { } afterRead)
+				await afterRead(attempt).ConfigureAwait(false);
+
+			string? fileHash = fileBytes is null ? null : HashOf(fileBytes);
+			JsonObject file = [];
+			int fileVersion = 0;
+
+			if (fileBytes is not null)
+			{
+				JsonDocumentParseResult parse = _codec.Parse(fileBytes);
+
+				// A file that cannot be read is the other writer's, so the save ends as a conflict and the store rejects the file.
+				if (parse.Node is not JsonObject parsed)
+					return await ReloadAfterConflictAsync(cancellationToken).ConfigureAwait(false);
+
+				file = parsed;
+				fileVersion = parse.FileVersion;
+			}
+
+			JsonObject merged = JsonDocumentMerger.Merge(file, known, saved, sets: _setProperties);
+			JsonDocumentDecodeResult<T> decoding = _codec.Decode(merged);
+
+			// A merge that no document can be read from means the file holds a value the document cannot take, which a conflict rejects.
+			if (decoding.Document is not { } mergedDocument)
+				return await ReloadAfterConflictAsync(cancellationToken).ConfigureAwait(false);
+
+			byte[] content = _codec.Encode(merged, Math.Max(_codec.Version, fileVersion));
+			var options = new AtomicWriteOptions { Precondition = token => FileMatchesAsync(fileHash, token) };
+			AtomicWriteResult written = await _writer.WriteAsync(destinationPath: FilePath, content, options, cancellationToken).ConfigureAwait(false);
+
+			switch (written.Outcome)
+			{
+				case AtomicWriteOutcome.Written:
+					return CommitMerge(normalized, saved, mergedDocument, issues: decoding.Issues, content, tookFromFile: !string.Equals(fileHash, knownHash, StringComparison.Ordinal));
+
+				case AtomicWriteOutcome.Canceled:
+					return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled));
+
+				case AtomicWriteOutcome.Rejected when attempt < MaxMergeAttempts:
+					continue;
+
+				case AtomicWriteOutcome.Rejected:
+					return await ReloadAfterConflictAsync(cancellationToken).ConfigureAwait(false);
+
+				default:
+					return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Failed, Exception: written.Exception));
+			}
+		}
+	}
+
+	// A merge over a file that did not change since the store saw it leaves the document the caller passed as the current one. Otherwise, the
+	// store holds the merged document and announces it, because the caller's copy is out of date.
+	private SaveCoreResult CommitMerge(
+		T normalized,
+		JsonObject saved,
+		T mergedDocument,
+		IReadOnlyList<JsonDocumentPropertyIssue> issues,
+		byte[] content,
+		bool tookFromFile
+	)
+	{
+		T current = tookFromFile ? Normalize(mergedDocument) : normalized;
+		JsonObject known = tookFromFile ? _codec.ToObject(current) : saved;
+
+		lock (_stateLock)
+		{
+			_current = current;
+			_knownObject = known;
+			_fileHash = HashOf(content);
+		}
+
+		if (!tookFromFile)
+			return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Saved));
+
+		var reload = new JsonDocumentLoadResult<T>(JsonDocumentLoadOutcome.Read, current) { PropertyIssues = issues };
+
+		return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Merged), reload);
+	}
+
+	// The bytes of the file, or none when it does not exist; the result carries the end of the save when the file cannot be read.
+	private async Task<(byte[]? Bytes, SaveCoreResult? Stop)> ReadFileForMergeAsync(CancellationToken cancellationToken)
+	{
+		try
+		{
+			return (await ReadFileAsync(cancellationToken).ConfigureAwait(false), null);
+		}
+		catch (OperationCanceledException)
+		{
+			return (null, new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled)));
+		}
+		catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+		{
+			return (null, null);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			return (null, new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Failed, Exception: exception)));
 		}
 	}
 
@@ -344,9 +494,12 @@ public sealed class JsonDocumentStore<T>
 		if (load.Outcome is JsonDocumentLoadOutcome.Canceled)
 			return load;
 
+		JsonObject? known = _options.ConflictPolicy is JsonDocumentConflictPolicy.Merge ? _codec.ToObject(load.Value) : null;
+
 		lock (_stateLock)
 		{
 			_current = load.Value;
+			_knownObject = known;
 			_rejectionReason = load.RejectionReason;
 			_fileHash = fileHash;
 			_loaded = true;
@@ -378,18 +531,19 @@ public sealed class JsonDocumentStore<T>
 		}
 
 		string fileHash = HashOf(bytes);
+		JsonDocumentParseResult parse = _codec.Parse(bytes);
 
-		try
-		{
-			if (JsonSerializer.Deserialize(bytes, _typeInfo) is { } document)
-				return (new JsonDocumentLoadResult<T>(JsonDocumentLoadOutcome.Read, Normalize(document)), fileHash);
+		if (parse.Node is null)
+			return (RejectedLoad(parse.RejectionReason ?? "The file could not be read.", parse.Exception), fileHash);
 
-			return (RejectedLoad("The file holds the JSON value null, not a settings document.", exception: null), fileHash);
-		}
-		catch (Exception exception) when (exception is JsonException or NotSupportedException)
-		{
-			return (RejectedLoad(exception.Message, exception), fileHash);
-		}
+		JsonDocumentDecodeResult<T> decoding = _codec.Decode(parse.Node);
+
+		if (decoding.Document is null)
+			return (RejectedLoad(decoding.RejectionReason ?? "The file could not be read.", decoding.Exception), fileHash);
+
+		var load = new JsonDocumentLoadResult<T>(JsonDocumentLoadOutcome.Read, Normalize(decoding.Document)) { PropertyIssues = decoding.Issues };
+
+		return (load, fileHash);
 	}
 
 	private JsonDocumentLoadResult<T> RejectedLoad(string reason, Exception? exception) =>
@@ -466,6 +620,9 @@ public sealed class JsonDocumentStore<T>
 		Normalize(_createDefaults() ?? throw new InvalidOperationException("The function that creates the defaults returned null."));
 
 	private sealed record SaveCoreResult(JsonDocumentSaveResult Result, JsonDocumentLoadResult<T>? Reload = null);
+
+	// What a save writes: the finished bytes, or the object form of the document that a merge composes the bytes from.
+	private sealed record SavePayload(byte[]? Content = null, JsonObject? Object = null);
 
 	private void RaiseChanged(JsonDocumentLoadResult<T> load)
 	{

@@ -68,6 +68,6 @@ public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 
 		JsonDocumentSaveResult save = await _store.SaveAsync(document).ConfigureAwait(false);
 
-		return save.Outcome is JsonDocumentSaveOutcome.Saved;
+		return save.Outcome is JsonDocumentSaveOutcome.Saved or JsonDocumentSaveOutcome.Merged;
 	}
 }

@@ -39,6 +39,9 @@ store.Save(settings);                                      // refused while the 
 - **A save is atomic.** It goes through `AtomicFileWriter`, so a crash leaves the old file or the complete new one.
 - **A save never overwrites a hand edit made after the last load.** It ends as `Conflict`, reloads the file and raises `Changed`.
 - **A reload raises `Changed`.** Pass an `IUiDispatcher` in the options and the handler runs on the UI thread.
+- **A file from an older build is upgraded.** `Upgrades` lists one step per past shape, and a save writes the version.
+- **Two processes can share the file.** `ConflictPolicy = Merge` merges a save with the other process's changes, and `SetProperties` names the lists that merge as sets.
+- **A value of the wrong kind can take its default.** `MismatchPolicy = UseDefault` passes over that property alone and reports it.
 
 The [settings guide](https://github.com/Nickelony/Toolkit/blob/main/docs/SettingsGuide.md) owns the outcomes, the rejected-file rule and the normalize step.
 

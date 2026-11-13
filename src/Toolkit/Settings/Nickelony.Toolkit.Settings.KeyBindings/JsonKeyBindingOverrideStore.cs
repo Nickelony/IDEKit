@@ -89,6 +89,6 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		return save.Outcome is JsonDocumentSaveOutcome.Saved;
+		return save.Outcome is JsonDocumentSaveOutcome.Saved or JsonDocumentSaveOutcome.Merged;
 	}
 }

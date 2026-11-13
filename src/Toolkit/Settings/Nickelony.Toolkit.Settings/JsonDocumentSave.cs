@@ -29,6 +29,13 @@ public enum JsonDocumentSaveOutcome
 	/// to the reloaded document and saves again.
 	/// </summary>
 	Conflict = 5,
+
+	/// <summary>
+	/// The file changed after the store last read or wrote it, and the save wrote the merge of the document with the file,
+	/// as <see cref="JsonDocumentConflictPolicy.Merge"/> says. The store holds the merged document and raised <c>Changed</c> with it, so the caller
+	/// reads <c>Current</c> and not the document it passed.
+	/// </summary>
+	Merged = 6,
 }
 
 /// <summary>How a save ended, and why when it did not save.</summary>
