@@ -528,8 +528,8 @@ foreach (OutputLink link in scanner.Scan("src/Game.cs(12,5): error CS0103: The n
     if (link.Target is OutputFileTarget { Position: { } position } file)
     {
         // The host opens the document in an editor, then moves the caret to the place the output names.
-        IEditorNavigationTarget target = host.OpenEditor(file.DocumentUri);
-        target.MoveCaret(position.Line + 1, position.Character + 1);
+        CodeEditor editor = host.OpenEditor(file.DocumentUri);
+        editor.MoveCaret(position.Line + 1, position.Character + 1);
     }
 }
 ```
