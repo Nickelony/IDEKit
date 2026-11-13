@@ -188,6 +188,7 @@
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests/Nickelony.Toolkit.LocalPaths.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Operations.Tests/Nickelony.Toolkit.Operations.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests/Nickelony.Toolkit.SingleInstance.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests.FakeApplication/Nickelony.Toolkit.SingleInstance.Tests.FakeApplication.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.SpacedPanels.Wpf.Tests/Nickelony.Toolkit.SpacedPanels.Wpf.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests/Nickelony.Toolkit.Subprocess.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Subprocess.Windows.Tests/Nickelony.Toolkit.Subprocess.Windows.Tests.csproj" />

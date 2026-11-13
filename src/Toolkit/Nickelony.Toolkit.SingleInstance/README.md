@@ -35,6 +35,7 @@ using (gate)
 
 - **The operating system releases the lock when the owner exits or crashes.** A stale lock never keeps the next start out.
 - **A hand-over is acknowledged.** `SendAsync` ends as `Delivered` once the owner received the arguments and queued its handler.
+- **A request to close asks every executable of an install to leave.** An updater passes the names to `SingleInstanceCloser.RequestAsync`; each executable answers through the `handleCloseRequest` of `TryAcquire` after it saved, and the result says which ones refused.
 - **A message is bounded.** `MaxArgumentCount` arguments of `MaxArgumentBytes` bytes each, so a peer that sends garbage costs one refused message.
 
 The [single-instance guide](https://github.com/Nickelony/Toolkit/blob/main/docs/SingleInstanceGuide.md) owns the protocol and the outcomes.

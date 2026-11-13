@@ -35,6 +35,11 @@ public sealed class TestOrganizationGuardTests
 		),
 
 		(
+			"tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests.FakeApplication/Program.cs",
+			"The entry point of the fake desktop application that the close-request tests start as a process, an executable and no test assembly."
+		),
+
+		(
 			"tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests/Program.cs",
 			"The entry point that the relay tests start as a process, as a host starts its own executable with a flag."
 		)

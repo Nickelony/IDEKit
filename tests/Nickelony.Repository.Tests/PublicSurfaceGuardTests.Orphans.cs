@@ -373,6 +373,56 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.SingleInstance: SingleInstanceCloser",
+			"scenario: An updater asks every running executable of an install to save or ask its user and exit before it replaces the files they run from (SingleInstanceGuide)."
+		),
+
+		(
+			"Toolkit.SingleInstance: SingleInstanceCloseRequest",
+			"scenario: An updater names the executables of an install and how long a user may take to answer and an executable to exit (SingleInstanceGuide)."
+		),
+
+		(
+			"Toolkit.SingleInstance: SingleInstanceCloseResult",
+			"scenario: An updater reads whether it may proceed and which executables refused or are still open from the result of the request to close (SingleInstanceGuide)."
+		),
+
+		(
+			"Toolkit.SingleInstance: SingleInstanceCloseAnswer",
+			"scenario: An updater tells its user which executable refused to close and why, from its answer (SingleInstanceGuide)."
+		),
+
+		(
+			"Toolkit.SingleInstance: SingleInstanceCloseOutcome",
+			"scenario: An updater tells an executable that closed from one that refused, did not answer or could not be reached (SingleInstanceGuide)."
+		),
+
+		(
+			"Toolkit.SingleInstance: SingleInstanceCloseDecision",
+			"scenario: An editor with unsaved work refuses a request to close, and an editor that saved agrees and hands the gate the action that ends it (SingleInstanceGuide)."
+		),
+
+		(
+			"Toolkit.AtomicFiles: AtomicFolderReplacer",
+			"scenario: A host replaces a component folder, such as the engine files of a project, with a staged folder so that a failed update leaves the old folder working (AtomicFilesGuide)."
+		),
+
+		(
+			"Toolkit.AtomicFiles: AtomicFolderReplaceRequest",
+			"scenario: A host names the staged folder, the folder to replace and whether the old folder is kept (AtomicFilesGuide)."
+		),
+
+		(
+			"Toolkit.AtomicFiles: AtomicFolderReplaceResult",
+			"scenario: A host reads how a folder replacement ended and where the old content waits after a failed rollback (AtomicFilesGuide)."
+		),
+
+		(
+			"Toolkit.AtomicFiles: AtomicFolderReplaceOutcome",
+			"scenario: A host tells a replaced folder from one that was rolled back or could not be put back (AtomicFilesGuide)."
+		),
+
+		(
 			"Toolkit.AsyncCoordination: KeyedSingleFlightGate",
 			"scenario: Three views ask for the same download at once and the host wants it fetched once, with every view awaiting the one result (AsyncCoordinationGuide)."
 		),

@@ -209,6 +209,40 @@ await SharingViolationRetry.RunAsync(() => File.Move(source, destination), cance
   `null` when the operation ran, or the precondition's answer when it declined a further attempt, so a path that
   another writer changed during the delay is reported and not overwritten.
 
+## Replacing a folder
+
+A component folder that an update deletes and extracts in place is empty or half written when the update fails.
+`AtomicFolderReplacer` swaps instead: the caller stages the complete new folder beside the destination, and the replacer
+moves the old folder aside, moves the staged folder in, and deletes the old one. A move within a volume is a rename, so the
+destination holds the old folder or the new one and never a mix.
+
+```csharp
+string staged = AtomicFolderReplacer.CreateStagingFolderPath(engineFolder);
+ZipFile.ExtractToDirectory(engineArchive, staged);
+
+AtomicFolderReplaceResult result = await new AtomicFolderReplacer().ReplaceAsync(
+    new AtomicFolderReplaceRequest { StagedFolderPath = staged, DestinationFolderPath = engineFolder },
+    cancellationToken);
+```
+
+| `AtomicFolderReplaceOutcome` | The destination holds | The staged folder |
+| --- | --- | --- |
+| `Replaced` | the complete new content | is gone, moved to the destination |
+| `Failed` | the old content, untouched | is where the caller left it |
+| `Canceled` | the old content, untouched | is where the caller left it |
+| `RolledBack` | the old content, put back | is where the caller left it |
+| `RollbackFailed` | nothing; the old content waits at `BackupFolderPath` | is where the caller left it |
+
+- **`CreateStagingFolderPath` names a hidden sibling of the destination.** A rename cannot cross a volume, so the staged
+  folder is on the volume of the destination.
+- **A move that fails with a sharing violation or an access refusal runs again** after a short delay, a bounded number of
+  times, as `SharingViolationRetry` does for a file. A process that works in the folder, or holds a file of it open, keeps the
+  move failing, and the old folder stays; [`FileHolderLocator`](#who-holds-a-file) names the process.
+- **The token is observed before the old folder is moved.** Once the old folder is aside, the replacer runs to its end,
+  because a swap that stopped there would leave the destination missing.
+- **A replaced folder can leave the old content behind.** `KeepBackup` keeps it at `BackupFolderPath` on purpose, and a
+  backup that could not be deleted is reported there with its exception, while the outcome stays `Replaced`.
+
 ## Who holds a file
 
 Windows refuses to move or delete a file that another process holds open without delete sharing, and a folder that a

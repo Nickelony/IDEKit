@@ -56,6 +56,8 @@
       href: WindowingGuide.md
     - name: Single instance
       href: SingleInstanceGuide.md
+    - name: Application updates
+      href: ApplicationUpdatesGuide.md
     - name: Shell integration
       href: ShellIntegrationGuide.md
     - name: Settings

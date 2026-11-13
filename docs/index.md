@@ -64,8 +64,10 @@ command and a runnable example.
   read the [localization guide](LocalizationGuide.md).
 - To show the progress and the cancel request of the long operations an application runs, read the
   [operations guide](OperationsGuide.md).
-- To let the first instance of a desktop application own its name and receive the command line of a later one, read
-  the [single-instance guide](SingleInstanceGuide.md).
+- To let the first instance of a desktop application own its name and receive the command line of a later one, or to
+  ask the running executables of an install to save and exit before an update, read the
+  [single-instance guide](SingleInstanceGuide.md). The [application updates guide](ApplicationUpdatesGuide.md) walks
+  through such an update.
 - To associate a file extension with an application, to write the icon of an application for Windows, macOS and Linux, or to
   look up the icon of a file, read the [shell integration guide](ShellIntegrationGuide.md).
 - To keep the settings of an application in a JSON file that is never overwritten when it cannot be read, read the

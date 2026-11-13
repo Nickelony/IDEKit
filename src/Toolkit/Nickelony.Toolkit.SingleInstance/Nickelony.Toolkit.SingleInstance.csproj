@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>A single-instance gate for a desktop application on Windows, Linux and macOS: the first instance owns a per-user lock, and a later instance hands its command line to the owner over a per-user pipe and exits.</Description>
+		<Description>A single-instance gate for a desktop application on Windows, Linux and macOS: the first instance owns a per-user lock, and a later instance hands its command line to the owner over a per-user pipe and exits, and an updater asks every running executable of an install to save and exit.</Description>
 		<PackageTags>single-instance;ipc;named-pipe;command-line;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>

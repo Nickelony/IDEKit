@@ -42,6 +42,7 @@ if (result.Outcome != AtomicWriteOutcome.Written)
   `Exception` say what happened, and a write that did not reach its publish leaves the old file untouched.
 - **The directory must exist.** The writer stages a `.{guid}.tmp` file beside the destination and does not create
   the directory.
+- **`AtomicFolderReplacer` swaps a folder.** The caller stages the new folder beside the destination; the replacer moves the old one aside, moves the staged one in and deletes the old one, and a failed swap puts the old folder back.
 - **`FileHolderLocator.Find` names who refused.** When Windows refuses to move or delete a file or a folder, it lists the
   processes that hold it open; the answer is empty on every other platform.
 

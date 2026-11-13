@@ -27,6 +27,7 @@ namespace Nickelony.Toolkit.SingleInstance;
 public sealed class SingleInstanceGate : IDisposable
 {
 	private const string PipePrefix = "nsi";
+	private const string ClosePipePrefix = "ncl";
 
 	private static readonly TimeSpan s_connectTimeout = TimeSpan.FromSeconds(5);
 
@@ -38,6 +39,7 @@ public sealed class SingleInstanceGate : IDisposable
 	private readonly FileStream _lock;
 	private readonly CancellationTokenSource _listening = new();
 	private readonly Task _listener;
+	private readonly Task? _closeListener;
 	private readonly Action<IReadOnlyList<string>>? _handleArguments;
 	private readonly IUiDispatcher? _dispatcher;
 	private readonly Action<Exception> _reportFault;
@@ -51,7 +53,9 @@ public sealed class SingleInstanceGate : IDisposable
 		NamedPipeServerStream firstServer,
 		Action<IReadOnlyList<string>>? handleArguments,
 		IUiDispatcher? dispatcher,
-		Action<Exception>? reportFault
+		Action<Exception>? reportFault,
+		CloseRequestServer? closeListener,
+		NamedPipeServerStream? firstCloseServer
 	)
 	{
 		_pipeName = pipeName;
@@ -62,7 +66,14 @@ public sealed class SingleInstanceGate : IDisposable
 
 		CancellationToken cancellationToken = _listening.Token;
 		_listener = Task.Run(() => ListenAsync(firstServer, cancellationToken));
+
+		if (closeListener is not null && firstCloseServer is not null)
+			_closeListener = Task.Run(() => closeListener.ListenAsync(firstCloseServer, cancellationToken));
 	}
+
+	internal static string PipeNameOf(string appName) => UserPipe.PipeName(PipePrefix, appName);
+
+	internal static string ClosePipeNameOf(string appName) => UserPipe.PipeName(ClosePipePrefix, appName);
 
 	/// <summary>The most arguments that one hand-over carries.</summary>
 	public static int MaxArgumentCount => SingleInstanceMessageCodec.MaxArgumentCount;
@@ -83,7 +94,16 @@ public sealed class SingleInstanceGate : IDisposable
 	/// The dispatcher that runs <paramref name="handleArguments"/>, or <see langword="null"/> for a thread-pool thread.
 	/// </param>
 	/// <param name="reportFault">
-	/// Receives the exception of <paramref name="handleArguments"/> and the I/O fault of a connection, or <see langword="null"/> to drop them.
+	/// Receives the exception of <paramref name="handleArguments"/> and <paramref name="handleCloseRequest"/> and the I/O fault of a connection,
+	/// or <see langword="null"/> to drop them.
+	/// </param>
+	/// <param name="handleCloseRequest">
+	/// Answers a request of <see cref="SingleInstanceCloser"/> to close,
+	/// with the reason that the requester gave, or <see langword="null"/> for an application that does not listen
+	/// for such requests. The handler saves the work or asks the user, and answers <see cref="SingleInstanceCloseDecision.Agree"/> with the action
+	/// that ends the application, or <see cref="SingleInstanceCloseDecision.Refuse"/>. It runs on the dispatcher thread when there is a dispatcher
+	/// and on a thread-pool thread otherwise, may take as long as the user does, and runs for one request at a time. A hand-over of a command line
+	/// does not wait for it. Its token is canceled when the gate is disposed.
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when this instance is the owner; otherwise, <see langword="false"/>, and the instance hands its command line
@@ -101,7 +121,8 @@ public sealed class SingleInstanceGate : IDisposable
 		[NotNullWhen(true)] out SingleInstanceGate? gate,
 		Action<IReadOnlyList<string>>? handleArguments = null,
 		IUiDispatcher? dispatcher = null,
-		Action<Exception>? reportFault = null
+		Action<Exception>? reportFault = null,
+		Func<string?, CancellationToken, Task<SingleInstanceCloseDecision>>? handleCloseRequest = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(appName);
@@ -116,17 +137,33 @@ public sealed class SingleInstanceGate : IDisposable
 		if (lockFile is null)
 			return false;
 
+		NamedPipeServerStream? firstServer = null;
+		NamedPipeServerStream? firstCloseServer = null;
+
 		try
 		{
-			NamedPipeServerStream firstServer = UserPipe.CreateServer(pipeName, isFirstInstance: true);
-			gate = new SingleInstanceGate(pipeName, lockFile, firstServer, handleArguments, dispatcher, reportFault);
+			firstServer = UserPipe.CreateServer(pipeName, isFirstInstance: true);
+			CloseRequestServer? closeListener = null;
+
+			if (handleCloseRequest is not null)
+			{
+				string closePipeName = ClosePipeNameOf(appName);
+
+				firstCloseServer = UserPipe.CreateServer(closePipeName, isFirstInstance: true);
+				closeListener = new CloseRequestServer(pipeName: closePipeName, handler: handleCloseRequest, dispatcher, reportFault: reportFault ?? (static _ => { }));
+			}
+
+			gate = new SingleInstanceGate(pipeName, lockFile, firstServer, handleArguments, dispatcher, reportFault, closeListener, firstCloseServer);
 
 			return true;
 		}
 		catch (Exception exception) when (exception is UnauthorizedAccessException or IOException)
 		{
 			// Another process of the current user already serves the pipe name, so this instance is not the owner whatever the lock said.
+			firstServer?.Dispose();
+			firstCloseServer?.Dispose();
 			lockFile.Dispose();
+
 			return false;
 		}
 	}
@@ -196,7 +233,7 @@ public sealed class SingleInstanceGate : IDisposable
 
 		try
 		{
-			_listener.Wait(TimeSpan.FromSeconds(1));
+			Task.WaitAll([_listener, _closeListener ?? Task.CompletedTask], TimeSpan.FromSeconds(1));
 		}
 		catch (AggregateException)
 		{

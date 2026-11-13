@@ -1,4 +1,53 @@
 #nullable enable
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.<Clone>$() -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer!
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.AppName.get -> string!
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.AppName.init -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.Deconstruct(out string! AppName, out Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome Outcome, out string? Reason, out System.Exception? Exception) -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.Equals(Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer? other) -> bool
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.Exception.get -> System.Exception?
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.Exception.init -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.Outcome.get -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.Outcome.init -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.Reason.get -> string?
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.Reason.init -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.SingleInstanceCloseAnswer(string! AppName, Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome Outcome, string? Reason = null, System.Exception? Exception = null) -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseDecision
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseDecision.Agreed.get -> bool
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseDecision.Reason.get -> string?
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome.Canceled = 8 -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome.Closed = 2 -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome.Failed = 7 -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome.NotRunning = 1 -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome.Refused = 3 -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome.StillRunning = 4 -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome.Unanswered = 5 -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome.Unknown = 0 -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome.Unreachable = 6 -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseOutcome
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.<Clone>$() -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest!
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.AnswerTimeout.get -> System.TimeSpan
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.AnswerTimeout.init -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.AppNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.AppNames.init -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.Equals(Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest? other) -> bool
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.ExitTimeout.get -> System.TimeSpan
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.ExitTimeout.init -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.Reason.get -> string?
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.Reason.init -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.SingleInstanceCloseRequest() -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.<Clone>$() -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult!
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.Answers.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer!>!
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.Answers.init -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.CanProceed.get -> bool
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer!>! Answers) -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.Equals(Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult? other) -> bool
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.Refusals.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer!>!
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.SingleInstanceCloseResult(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer!>! Answers) -> void
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.StillOpen.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer!>!
+Nickelony.Toolkit.SingleInstance.SingleInstanceCloser
 Nickelony.Toolkit.SingleInstance.SingleInstanceGate
 Nickelony.Toolkit.SingleInstance.SingleInstanceGate.Dispose() -> void
 Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome
@@ -7,7 +56,25 @@ Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome.Delivered = 1 -> Nick
 Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome.Failed = 3 -> Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome
 Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome.Unavailable = 2 -> Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome
 Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome.Unknown = 0 -> Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome
+override Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.Equals(object? obj) -> bool
+override Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.GetHashCode() -> int
+override Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.ToString() -> string!
+override Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.GetHashCode() -> int
+override Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.ToString() -> string!
+override Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.GetHashCode() -> int
+override Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.ToString() -> string!
+static Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.operator !=(Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer? left, Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer? right) -> bool
+static Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer.operator ==(Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer? left, Nickelony.Toolkit.SingleInstance.SingleInstanceCloseAnswer? right) -> bool
+static Nickelony.Toolkit.SingleInstance.SingleInstanceCloseDecision.Agree(System.Action! exit) -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseDecision!
+static Nickelony.Toolkit.SingleInstance.SingleInstanceCloseDecision.Refuse(string? reason = null) -> Nickelony.Toolkit.SingleInstance.SingleInstanceCloseDecision!
+static Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.operator !=(Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest? left, Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest? right) -> bool
+static Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest.operator ==(Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest? left, Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest? right) -> bool
+static Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.operator !=(Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult? left, Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult? right) -> bool
+static Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult.operator ==(Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult? left, Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult? right) -> bool
+static Nickelony.Toolkit.SingleInstance.SingleInstanceCloser.RequestAsync(Nickelony.Toolkit.SingleInstance.SingleInstanceCloseRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.SingleInstance.SingleInstanceCloseResult!>!
 static Nickelony.Toolkit.SingleInstance.SingleInstanceGate.MaxArgumentBytes.get -> int
 static Nickelony.Toolkit.SingleInstance.SingleInstanceGate.MaxArgumentCount.get -> int
 static Nickelony.Toolkit.SingleInstance.SingleInstanceGate.SendAsync(string! appName, System.Collections.Generic.IReadOnlyList<string!>! arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.SingleInstance.SingleInstanceSendOutcome>!
-static Nickelony.Toolkit.SingleInstance.SingleInstanceGate.TryAcquire(string! appName, out Nickelony.Toolkit.SingleInstance.SingleInstanceGate? gate, System.Action<System.Collections.Generic.IReadOnlyList<string!>!>? handleArguments = null, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher? dispatcher = null, System.Action<System.Exception!>? reportFault = null) -> bool
+static Nickelony.Toolkit.SingleInstance.SingleInstanceGate.TryAcquire(string! appName, out Nickelony.Toolkit.SingleInstance.SingleInstanceGate? gate, System.Action<System.Collections.Generic.IReadOnlyList<string!>!>? handleArguments = null, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher? dispatcher = null, System.Action<System.Exception!>? reportFault = null, System.Func<string?, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Toolkit.SingleInstance.SingleInstanceCloseDecision!>!>? handleCloseRequest = null) -> bool

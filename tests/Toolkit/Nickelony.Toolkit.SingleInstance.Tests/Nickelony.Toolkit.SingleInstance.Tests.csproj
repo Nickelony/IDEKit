@@ -13,7 +13,20 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.SingleInstance\Nickelony.Toolkit.SingleInstance.csproj" />
+		<ProjectReference
+			Include="..\Nickelony.Toolkit.SingleInstance.Tests.FakeApplication\Nickelony.Toolkit.SingleInstance.Tests.FakeApplication.csproj"
+			ReferenceOutputAssembly="false"
+			OutputItemType="FakeApplicationAssembly"
+		/>
 	</ItemGroup>
+
+	<!-- The tests close the compiled fake application as a process; the path that the project reference resolves is injected so the tests
+	     find the build output without depending on the working directory or the configuration. -->
+	<Target Name="InjectFakeApplicationAssemblyPath" DependsOnTargets="ResolveProjectReferences" BeforeTargets="GetAssemblyAttributes">
+		<ItemGroup>
+			<AssemblyMetadata Include="FakeApplicationAssemblyPath" Value="@(FakeApplicationAssembly->'%(FullPath)')" />
+		</ItemGroup>
+	</Target>
 
 	<ItemGroup>
 		<Compile Include="..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />

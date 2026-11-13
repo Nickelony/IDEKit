@@ -15,6 +15,39 @@ Nickelony.Toolkit.AtomicFiles.AtomicFileWriter
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.AtomicFileWriter() -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.AtomicFileWriter(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives! primitives) -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.WriteAsync(string! destinationPath, System.ReadOnlyMemory<byte> content, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AtomicFiles.AtomicWriteResult!>!
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome.Canceled = 3 -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome.Failed = 2 -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome.Replaced = 1 -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome.RollbackFailed = 5 -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome.RolledBack = 4 -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome.Unknown = 0 -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.<Clone>$() -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest!
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.AtomicFolderReplaceRequest() -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.BackupFolderPath.get -> string?
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.BackupFolderPath.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.DestinationFolderPath.get -> string!
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.DestinationFolderPath.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.Equals(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest? other) -> bool
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.KeepBackup.get -> bool
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.KeepBackup.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.StagedFolderPath.get -> string!
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.StagedFolderPath.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.<Clone>$() -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult!
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.AtomicFolderReplaceResult(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome Outcome, System.Exception? Exception = null, string? BackupFolderPath = null) -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.BackupFolderPath.get -> string?
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.BackupFolderPath.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.Deconstruct(out Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome Outcome, out System.Exception? Exception, out string? BackupFolderPath) -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.Equals(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult? other) -> bool
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.Exception.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.Outcome.get -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.Outcome.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplacer
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplacer.AtomicFolderReplacer() -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplacer.ReplaceAsync(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult!>!
 Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
 Nickelony.Toolkit.AtomicFiles.AtomicWriteMode.CreateNew = 2 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
 Nickelony.Toolkit.AtomicFiles.AtomicWriteMode.ReplaceExisting = 1 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
@@ -60,6 +93,12 @@ Nickelony.Toolkit.AtomicFiles.SymbolicLinkResolver
 override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Equals(object? obj) -> bool
 override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.GetHashCode() -> int
 override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.ToString() -> string!
+override Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.GetHashCode() -> int
+override Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.ToString() -> string!
+override Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.GetHashCode() -> int
+override Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.ToString() -> string!
 override Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.GetHashCode() -> int
 override Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.ToString() -> string!
@@ -72,6 +111,11 @@ override Nickelony.Toolkit.AtomicFiles.FileHolder.ToString() -> string!
 static Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Default.get -> Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives!
 static Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? left, Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? left, Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest? left, Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest? left, Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult? left, Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult? left, Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.AtomicFolderReplacer.CreateStagingFolderPath(string! destinationFolderPath) -> string!
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Default.get -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions!
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? right) -> bool

@@ -413,6 +413,11 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `Nickelony.Toolkit.UserPipes` (`UserPipe`). The agent bridge of `Nickelony.Toolkit.Commands.Mcp` and the
   [single-instance gate](SingleInstanceGuide.md) of `Nickelony.Toolkit.SingleInstance` build their pipes with it, so the
   rule that admits one user exists once.
+- The request that asks the running executables of an install to save and exit before an update is in
+  `Nickelony.Toolkit.SingleInstance` (`SingleInstanceCloser`), because the name that finds a running executable is the gate's,
+  and the swap of a component folder with a rollback is in `Nickelony.Toolkit.AtomicFiles` (`AtomicFolderReplacer`), beside
+  the atomic write of a file. The [application updates guide](ApplicationUpdatesGuide.md) joins them. No package references
+  an updater, so a host takes the updater of its choice.
 - The association of a file extension with an application for the current user is in `Nickelony.Toolkit.FileAssociation`,
   and the icons of an application on Windows, macOS and Linux are written, and the icon of a file is looked up, in
   `Nickelony.Toolkit.Icons`; the [shell integration guide](ShellIntegrationGuide.md) owns both. They are two packages

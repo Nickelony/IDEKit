@@ -48,6 +48,42 @@ internal static class InstanceLockFolder
 		RestrictToOwner(folder, OwnerFolderMode);
 	}
 
+	/// <summary>Tells whether a process holds the lock of a name, without taking it or creating its file.</summary>
+	/// <param name="pipeName">The name from <c>UserPipe.PipeName</c> with the prefix of the gate.</param>
+	/// <returns><see langword="true"/> while a process of the user owns the name.</returns>
+	/// <exception cref="UnauthorizedAccessException">The user has no folder for the lock file.</exception>
+	/// <remarks>
+	/// The probe holds the file for an instant, so an instance that starts at that instant finds the lock taken and hands its command line to a pipe
+	/// that nobody serves yet; the hand-over then ends as unavailable and the instance asks again.
+	/// </remarks>
+	internal static bool IsHeld(string pipeName)
+	{
+		string folder = Resolve(
+			OperatingSystem.IsWindows() ? null : Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR"),
+			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+		);
+
+		string path = Path.Combine(folder, $"{pipeName}.lock");
+
+		try
+		{
+			using var probe = new FileStream(path, mode: FileMode.Open, access: FileAccess.ReadWrite, share: FileShare.None);
+			return false;
+		}
+		catch (FileNotFoundException)
+		{
+			return false;
+		}
+		catch (DirectoryNotFoundException)
+		{
+			return false;
+		}
+		catch (IOException)
+		{
+			return true;
+		}
+	}
+
 	// The operating system holds the lock for the life of the process, whichever way the process ends. The lock sits in a folder that only its
 	// owner enters, so another user can neither hold the name nor plant a file of that name.
 	internal static FileStream? OpenLock(string pipeName)

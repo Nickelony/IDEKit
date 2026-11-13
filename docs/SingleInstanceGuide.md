@@ -3,8 +3,8 @@
 `Nickelony.Toolkit.SingleInstance` lets one instance of a desktop application own a name and lets every later
 instance hand its command line to the owner and exit. The usual Windows solution is a window message, which no other
 platform has, so the package uses a per-user lock and a per-user pipe and runs the same code on Windows, Linux and
-macOS. This guide owns the ownership rule, the protocol and the outcomes. The pipe comes from
-`Nickelony.Toolkit.UserPipes`.
+macOS. This guide owns the ownership rule, the protocol, the outcomes and the request to close that an updater sends.
+The pipe comes from `Nickelony.Toolkit.UserPipes`.
 
 ## Example
 
@@ -82,3 +82,56 @@ and writes one byte back, and `SendAsync` ends as `Delivered` when it reads that
   slow handler never turns a delivered hand-over into `Unavailable`, and a message that arrives meanwhile waits its turn.
 - **A client that does not close its end is dropped.** On Windows the owner waits a bounded time for the client to
   read the acknowledgment and close, because a server that closes first discards what the client has not read.
+
+## Asking the applications to close
+
+An update that replaces the files of an install must not end the processes that run from them without a word. A process
+that owns a name can also listen for a request to close, and a later process, such as the updater, asks every
+application of the install:
+
+```csharp
+// In each application: answer after the work is saved or the user decided.
+SingleInstanceGate.TryAcquire(
+    "tomb-editor",
+    out SingleInstanceGate? gate,
+    handleCloseRequest: async (reason, cancellationToken) =>
+        await SaveOrAskAsync(reason, cancellationToken)
+            ? SingleInstanceCloseDecision.Agree(exit: () => Application.Exit())
+            : SingleInstanceCloseDecision.Refuse("level.prj2 has unsaved work"));
+
+// In the updater: ask all of them at once.
+SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(
+    new SingleInstanceCloseRequest { AppNames = ["tomb-editor", "tombide", "wadtool", "soundtool"], Reason = "Updating" });
+
+if (!result.CanProceed)
+    ShowOpenApplications(result.StillOpen);
+```
+
+Each `SingleInstanceCloseAnswer` of the result names an application and carries one of these outcomes:
+
+| `SingleInstanceCloseOutcome` | Meaning |
+| --- | --- |
+| `NotRunning` | No process owns the name. |
+| `Closed` | The application agreed and its process ended; the lock of the name was released. |
+| `Refused` | The application refused; `Reason` says why when it did. |
+| `StillRunning` | The application agreed and was still running when `ExitTimeout` ended. |
+| `Unanswered` | A process owns the name and did not answer within `AnswerTimeout`. |
+| `Unreachable` | A process owns the name and passes no handler, so it listens for no request. |
+| `Failed` | The connection broke or the answer broke the protocol. |
+| `Canceled` | The token canceled the request. |
+
+- **The close pipe is a pipe of its own.** A hand-over of a command line never waits behind a user who decides, and the
+  handler runs for one request at a time.
+- **The handler may take as long as the user does.** It runs on the dispatcher thread when `TryAcquire` got a dispatcher and
+  on a thread-pool thread otherwise, and its token is canceled when the gate is disposed. `AnswerTimeout` bounds the wait of
+  the requester, two minutes by default.
+- **`Agree` carries the action that ends the application.** The gate runs it once, after the answer has left, so the requester
+  reads the answer before the process ends. An agreement that nobody received, because the requester gave up, does not end the application.
+- **A handler that throws refuses.** The exception message is the reason and the fault goes to `reportFault`, because an
+  application that cannot say whether it is safe to end must not be ended.
+- **The requester waits for the lock to go.** `Closed` means the name is free, which is what an updater needs before it replaces
+  the files. `NotRunning` is decided by a look at the lock without taking it; an instance that starts in that instant finds the
+  lock taken and hands its command line to a pipe that nobody serves yet, so its hand-over ends as unavailable.
+- **The reason is cut to 4,096 bytes of UTF-8,** as the answer's reason is.
+
+The [application updates guide](ApplicationUpdatesGuide.md) walks through an update of an install with several executables.
