@@ -274,12 +274,14 @@ binding surface and a sample.
   registrations, `RequestPrepareRenameAsync`) and `943850653..5f15f1942` (the range request once per text and
   scroll, requests kept through a redraw, the hooks as sealed classes with a guard, the inline completion past
   the caret); filed PROVIDER-71 to PROVIDER-73 and CLIENT-53; gate m27 green (21,529 passed).
-- [ ] **3.19 new** The command of a completion item (Passenger comparison of 2026-11-12). `CompletionItem` and
+- [x] **3.19 new** The command of a completion item (Passenger comparison of 2026-11-12). `CompletionItem` and
   the protocol payload carry the item's `command`, the controller runs it after the commit through the host's
   command path, and the Roslyn profile runs `roslyn.client.completionComplexEdit` (the edit and the caret it
   names), so an override's body or the `async` an `await` needs inserts in full. A real Roslyn server confirms
   the shape before the change, and the test replays its answer. Runs after the phase gate, so the 9.1 health
-  check reviews it.
+  check reviews it. Status: `c61055450` (confirmed against the Roslyn server of the C# extension 2.160.4: the
+  resolved item carries `roslyn.client.completionComplexEdit`, the profile edit replaces the listed one, and a
+  commit by Enter or Tab waits for the resolve).
 - [ ] **3.20 new** Messages outside the standard set, and a TCP transport (Passenger comparison of 2026-11-12,
   decision D14). `LanguageServerClientHooks` gains a handler for a server request or notification by method
   name, with the raw parameters and the host's answer, so a host can serve the extension messages of Razor,
@@ -370,16 +372,17 @@ binding surface and a sample.
   full-document costs measured before and after) and `8debc4c9d..3f43f9395` (the quick pick row, snippet
   transforms, fuzzy ranking and selection, sticky scroll over the caret and after a zoom, stale breadcrumb
   picks); filed EDITOR-163 and INTEL-54; gate m31 green (21,980 passed).
-- [ ] **4.19 new** Indentation conversion that keeps literal lines (Passenger comparison of 2026-11-12):
+- [x] **4.19 new** Indentation conversion that keeps literal lines (Passenger comparison of 2026-11-12):
   converting a file between tabs and spaces rewrites the leading whitespace inside a multi-line string, which
   changes its content. `IndentationPlanner` gains an overload that takes the lines to keep (an optional
   parameter would break callers), the language layer supplies the lines of multi-line strings and other
   literal blocks where it knows them, and a conversion that would touch a block whose meaning depends on its
   indentation is refused with a reason. Done when a conversion of a file with a multi-line string leaves the
-  string unchanged in both bindings.
-- [ ] **4.20 new** `LineEditKind` states that its set can grow, so a line command added after 1.0 (start a new
+  string unchanged in both bindings. Status: `4c3f9ae5b` (the TextMate session names the lines inside strings
+  once it has read the whole document; a host adds its own).
+- [x] **4.20 new** `LineEditKind` states that its set can grow, so a line command added after 1.0 (start a new
   line above or below, sort) is additive under the growth routes of the architecture guide. Done when its
-  remarks say so and a host `switch` example in the guide keeps a default branch.
+  remarks say so and a host `switch` example in the guide keeps a default branch. Status: `60ed31bca`.
 - [ ] **4.21 new** One save pass (Passenger comparison of 2026-11-12, decision D14): before a save, one
   planned edit applies `insert_final_newline`, trims trailing whitespace except on a line that holds a caret,
   and converts line endings, each from the `.editorconfig` settings or the host's options (Passenger
