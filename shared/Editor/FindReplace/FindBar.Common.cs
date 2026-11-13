@@ -325,7 +325,15 @@ public partial class FindBar
 
 	private FindQuery ReadQuery() => new(Text: FindText, MatchCase: MatchCaseOn, MatchWholeWord: MatchWholeWordOn, UseRegex: UseRegexOn);
 
-	private void ApplyEdits(IReadOnlyList<TextIncrementalEdit> edits) => TextEditorEditApplier.ApplyPlan(_editor, _ => edits, editTarget: null);
+	private void ApplyEdits(IReadOnlyList<TextIncrementalEdit> edits)
+	{
+		if (edits.Count == 0)
+			return;
+
+		CodeEditor editor = _editor.GetCodeEditor();
+
+		editor.EditTarget.Apply(TextEditKernel.Prepare(editor.CreateSnapshot(), edits).Edits);
+	}
 
 	// Brings the controller to the text of the editor, with the scope that the anchors follow, before a query or a move reads it.
 	private void SyncText()

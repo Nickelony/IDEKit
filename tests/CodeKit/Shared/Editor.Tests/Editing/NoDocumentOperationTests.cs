@@ -1,11 +1,11 @@
+using Nickelony.CodeKit.Editor.Editing;
+using Nickelony.CodeKit.Editor.Formatting;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
-using Nickelony.CodeKit.Editor.Avalonia.Comments;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
-using Nickelony.CodeKit.Editor.Avalonia.Formatting;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
@@ -21,9 +21,7 @@ using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
-using Nickelony.CodeKit.Editor.Wpf.Comments;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
-using Nickelony.CodeKit.Editor.Wpf.Formatting;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.CodeKit.Editor.Wpf.Tests.EditingTestHelpers;
@@ -52,7 +50,7 @@ public sealed class NoDocumentOperationTests
 	{
 		var editor = CreateEditorWithoutDocument();
 
-		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.InsertText(0, "x"));
+		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().InsertText(0, "x"));
 
 		Assert.AreEqual(NoDocumentMessage, exception.Message);
 	}
@@ -62,7 +60,7 @@ public sealed class NoDocumentOperationTests
 	{
 		var editor = CreateEditorWithoutDocument();
 
-		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.ApplyEdit(new TextEditRequest(new TextRange(0, 0), "x")));
+		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ApplyEdit(new TextEditRequest(new TextRange(0, 0), "x")));
 
 		Assert.AreEqual(NoDocumentMessage, exception.Message);
 	}
@@ -71,11 +69,8 @@ public sealed class NoDocumentOperationTests
 	public void SelectLine_EditorWithoutDocument_ThrowsInvalidOperationException()
 	{
 		var editor = CreateEditorWithoutDocument();
-		DocumentLine line = new TextDocument("line").GetLineByNumber(1);
 
-		// The missing document is rejected before the line is resolved, so the foreign line never runs
-		// through the live-line check.
-		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.SelectLine(line));
+		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().SelectLine(1));
 
 		Assert.AreEqual(NoDocumentMessage, exception.Message);
 	}
@@ -84,9 +79,8 @@ public sealed class NoDocumentOperationTests
 	public void ReplaceLine_EditorWithoutDocument_ThrowsInvalidOperationException()
 	{
 		var editor = CreateEditorWithoutDocument();
-		DocumentLine line = new TextDocument("line").GetLineByNumber(1);
 
-		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.ReplaceLine(line, "replacement"));
+		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ReplaceLine(1, "replacement"));
 
 		Assert.AreEqual(NoDocumentMessage, exception.Message);
 	}
@@ -96,7 +90,7 @@ public sealed class NoDocumentOperationTests
 	{
 		var editor = CreateEditorWithoutDocument();
 
-		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.ReplaceContent("content"));
+		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ReplaceContent("content"));
 
 		Assert.AreEqual(NoDocumentMessage, exception.Message);
 	}
@@ -107,7 +101,7 @@ public sealed class NoDocumentOperationTests
 		var editor = CreateEditorWithoutDocument();
 		var service = new DocumentFormatterService();
 
-		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => service.FormatDocument(editor, new IdentityFormatter()));
+		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => service.FormatDocument(editor.GetCodeEditor(), new IdentityFormatter()));
 
 		Assert.AreEqual(NoDocumentMessage, exception.Message);
 	}
@@ -119,7 +113,7 @@ public sealed class NoDocumentOperationTests
 		var service = new LineCommentService();
 
 		var exception = Assert.ThrowsExactly<InvalidOperationException>(() =>
-			service.ApplyEdit(editor, s_doubleSlashSyntax, LineCommentActionKind.Comment)
+			service.ApplyEdit(editor.GetCodeEditor(), s_doubleSlashSyntax, LineCommentActionKind.Comment)
 		);
 
 		Assert.AreEqual(NoDocumentMessage, exception.Message);

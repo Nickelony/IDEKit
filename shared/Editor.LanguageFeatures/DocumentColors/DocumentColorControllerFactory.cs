@@ -8,7 +8,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
-using Nickelony.CodeKit.Editor.Avalonia.Editing;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
@@ -16,7 +16,7 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.CodeKit.Editor.Wpf.Editing;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif // AVALONIAEDIT
@@ -155,6 +155,6 @@ public static class DocumentColorControllerFactory
 		if (!prepared.Succeeded)
 			throw new InvalidOperationException("The edits of the color presentation overlap or leave the text.");
 
-		new TextEditorEditTarget(editor).Apply(prepared.Edits);
+		editor.GetCodeEditor().EditTarget.Apply(prepared.Edits);
 	}
 }

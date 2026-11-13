@@ -288,6 +288,17 @@ public sealed class TextEditorAdapter : CodeEditor
 		_editor.Document is { } document ? document.GetLineByNumber(Math.Clamp(lineNumber, 1, document.LineCount)).Length : 0;
 
 	/// <inheritdoc/>
+	public override int GetLineOffset(int lineNumber) =>
+		_editor.Document is { } document ? document.GetLineByNumber(Math.Clamp(lineNumber, 1, document.LineCount)).Offset : 0;
+
+	/// <inheritdoc/>
+	public override int GetLineNumber(int offset) =>
+		_editor.Document is { } document ? document.GetLineByOffset(Math.Clamp(offset, 0, document.TextLength)).LineNumber : 1;
+
+	/// <inheritdoc/>
+	public override string GetText(int offset, int length) => RequireDocument().GetText(offset, length);
+
+	/// <inheritdoc/>
 	public override void SetSelection(int offset, int length)
 	{
 		RequireDocument();

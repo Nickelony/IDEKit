@@ -122,27 +122,6 @@ public sealed partial class TextAreaNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public async Task GoToDefinitionAsync_BareTextAreaHost_AppliesTheLocation()
-	{
-		var textArea = new TextArea { Document = new TextDocument(DocumentText) };
-
-		using HostWindow hostWindow = TestHost.ShowInHostWindow(textArea);
-
-		bool navigated = await textArea.GoToDefinitionAsync(
-			DocumentUri,
-			provider: new StubDefinitionProvider(LocationAt(3, 5)),
-			offset: 0,
-			cancellationToken: TestContext.CancellationToken
-		);
-
-		DocumentLine line = textArea.Document.GetLineByNumber(3);
-
-		Assert.IsTrue(navigated);
-		Assert.AreEqual(line.Offset + 4, textArea.Caret.Offset);
-		Assert.IsTrue(textArea.Selection.IsEmpty);
-	}
-
-	[TestMethod]
 	public void GoToDefinitionAsync_TokenCanceledWhileAProviderThatIgnoresItRuns_AppliesNothingAndCancels()
 	{
 		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();

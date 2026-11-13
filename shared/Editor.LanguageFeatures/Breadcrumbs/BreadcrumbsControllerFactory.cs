@@ -5,10 +5,10 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit.Editing;
-using Nickelony.CodeKit.Editor.Avalonia.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 #else
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.Editor.Wpf.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 #endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
@@ -58,7 +58,9 @@ public static class BreadcrumbsControllerFactory
 			if (textArea.Document is null || range.EndOffset > textArea.Document.TextLength)
 				return;
 
-			textArea.ApplyLocation(new NavigationLocation(DocumentUri: null, CaretOffset: range.Offset, Selection: range, PreferredDocumentLine: null));
+			TextAreaEditorResolver.Resolve(textArea).ApplyLocation(
+				new NavigationLocation(DocumentUri: null, CaretOffset: range.Offset, Selection: range, PreferredDocumentLine: null)
+			);
 		}
 
 		void Detach()

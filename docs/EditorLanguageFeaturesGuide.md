@@ -701,10 +701,10 @@ decisions discards a stale one itself.
 ### Carrying edits through the typing
 
 `FormattingService.FormatDocumentAsync` reports a document that changed while the provider worked as `Stale`. A
-host that passes a `TextEditorChangeTracker` of the editor lets the answer's edits move through the typing instead:
+host that passes an `EditorChangeTracker` of the editor lets the answer's edits move through the typing instead:
 
 ```csharp
-using var changeTracker = new TextEditorChangeTracker(editor);
+using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
 FormattingOutcome outcome = await formatting.FormatDocumentAsync(editor, provider, documentUri, options, changeTracker: changeTracker);
 ```
@@ -777,7 +777,7 @@ text area that replaces its document retires the controller the same way, so a h
 document. After a theme change, a host redraws the text view.
 
 `SemanticTokensControllerOptions` holds the behaviors a host opts into. `Changes` takes the `ChangeTracker` of the
-editor's text (`TextEditorChangeTracker.Tracker`) and carries a set that was computed for earlier text through the typing
+editor's text (`EditorChangeTracker.Tracker`) and carries a set that was computed for earlier text through the typing
 since, and `ChangesVersionOf` translates the number a source gives a text into a version of that tracker.
 `RequestRangeAsync` asks the source for the lines on show before the source refreshes the whole document.
 

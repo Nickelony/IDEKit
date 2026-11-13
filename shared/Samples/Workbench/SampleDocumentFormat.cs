@@ -1,13 +1,9 @@
 using System.IO;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
-#if AVALONIAEDIT
-using Nickelony.CodeKit.Editor.Avalonia.Editing;
-#else
-using Nickelony.CodeKit.Editor.Wpf.Editing;
-#endif
 
 namespace Nickelony.Samples;
 
@@ -157,7 +153,7 @@ internal sealed class SampleDocumentFormat
 
 		string label = style.GetDisplayName();
 
-		if (pane.Editor.ConvertLineTerminators(style))
+		if (pane.CodeEditor.ConvertLineTerminators(style))
 		{
 			// The view publishes once typing pauses, so the document records the style at once only when asked.
 			await _documents.PublishAsync(pane.FilePath);
@@ -166,7 +162,7 @@ internal sealed class SampleDocumentFormat
 		else if (pane.Editor.Document.LineCount == 1)
 		{
 			// The choice lasts as long as the editor, so the handle needs no owner.
-			_ = pane.Editor.UseLineTerminator(style);
+			_ = pane.CodeEditor.UseLineTerminator(style);
 			_statusBar.Report($"The text has no line terminator yet; the editor inserts {label} for the first new line");
 		}
 		else

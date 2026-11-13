@@ -1,7 +1,6 @@
 #if AVALONIAEDIT
 using Avalonia.Threading;
 using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia.Context;
 using Nickelony.CodeKit.Editor.Context;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
@@ -12,7 +11,6 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Context;
-using Nickelony.CodeKit.Editor.Wpf.Context;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -28,7 +26,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #if !AVALONIAEDIT
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
-public sealed class TextEditorContextDocumentTests
+public sealed class EditorContextDocumentTests
 {
 	private static readonly DocumentUri s_uri = TestDocumentUris.Of("context.lua");
 
@@ -39,9 +37,9 @@ public sealed class TextEditorContextDocumentTests
 	{
 		TextEditor editor = TestHost.CreateEditor("one");
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new TextEditorContextDocument(null!, s_uri, () => true));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new TextEditorContextDocument(editor, null!, () => true));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new TextEditorContextDocument(editor, s_uri, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorContextDocument(null!, s_uri, () => true));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorContextDocument(editor.GetCodeEditor(), null!, () => true));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorContextDocument(editor.GetCodeEditor(), s_uri, null!));
 	}
 
 	[TestMethod]
@@ -52,7 +50,7 @@ public sealed class TextEditorContextDocumentTests
 		bool isActive = false;
 		bool isDirty = false;
 
-		using var document = new TextEditorContextDocument(editor, documentUri: s_uri, isActive: () => isActive, languageId: "lua", isDirty: () => isDirty);
+		using var document = new EditorContextDocument(editor: editor.GetCodeEditor(), documentUri: s_uri, isActive: () => isActive, languageId: "lua", isDirty: () => isDirty);
 
 		Assert.AreSame(s_uri, document.DocumentUri);
 		Assert.AreEqual("lua", document.LanguageId);
@@ -71,7 +69,7 @@ public sealed class TextEditorContextDocumentTests
 	{
 		TextEditor editor = TestHost.CreateEditor("one");
 
-		using var document = new TextEditorContextDocument(editor, s_uri, () => true);
+		using var document = new EditorContextDocument(editor.GetCodeEditor(), s_uri, () => true);
 
 		Assert.IsFalse(document.IsDirty);
 		Assert.IsNull(document.LanguageId);
@@ -81,7 +79,7 @@ public sealed class TextEditorContextDocumentTests
 	public void CaptureView_ASelectionAcrossLines_ReadsTheTextTheCaretAndTheSelection()
 	{
 		TextEditor editor = TestHost.CreateEditor("alpha\r\nbeta\r\ngamma");
-		using var document = new TextEditorContextDocument(editor, s_uri, () => true);
+		using var document = new EditorContextDocument(editor.GetCodeEditor(), s_uri, () => true);
 
 		editor.Select(3, 10);
 
@@ -96,7 +94,7 @@ public sealed class TextEditorContextDocumentTests
 	public void CaptureView_ACaretOnly_HasAnEmptySelectionAtTheCaret()
 	{
 		TextEditor editor = TestHost.CreateEditor("one two");
-		using var document = new TextEditorContextDocument(editor, s_uri, () => true);
+		using var document = new EditorContextDocument(editor.GetCodeEditor(), s_uri, () => true);
 
 		editor.CaretOffset = 4;
 
@@ -110,7 +108,7 @@ public sealed class TextEditorContextDocumentTests
 	public void CaptureView_AnEditorThatWasNeverLaidOut_HasNoVisibleLines()
 	{
 		TextEditor editor = TestHost.CreateEditor(LongText(50));
-		using var document = new TextEditorContextDocument(editor, s_uri, () => true);
+		using var document = new EditorContextDocument(editor.GetCodeEditor(), s_uri, () => true);
 
 		EditorViewSnapshot view = document.CaptureView();
 
@@ -124,7 +122,7 @@ public sealed class TextEditorContextDocumentTests
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(LongText(300));
 
 		using HostWindow _ = hostWindow;
-		using var document = new TextEditorContextDocument(editor, s_uri, () => true);
+		using var document = new EditorContextDocument(editor.GetCodeEditor(), s_uri, () => true);
 
 		EditorViewSnapshot top = document.CaptureView();
 
@@ -148,7 +146,7 @@ public sealed class TextEditorContextDocumentTests
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(LongText(300));
 
 		using HostWindow _ = hostWindow;
-		using var document = new TextEditorContextDocument(editor, s_uri, () => true);
+		using var document = new EditorContextDocument(editor.GetCodeEditor(), s_uri, () => true);
 
 		int raised = 0;
 
@@ -175,7 +173,7 @@ public sealed class TextEditorContextDocumentTests
 	public void Dispose_StopsRaisingChanged_AndCanRepeat()
 	{
 		TextEditor editor = TestHost.CreateEditor("one two");
-		var document = new TextEditorContextDocument(editor, s_uri, () => true);
+		var document = new EditorContextDocument(editor.GetCodeEditor(), s_uri, () => true);
 		int raised = 0;
 
 		document.Changed += (_, _) => raised++;

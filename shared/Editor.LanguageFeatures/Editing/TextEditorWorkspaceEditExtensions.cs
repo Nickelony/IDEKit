@@ -1,12 +1,13 @@
+using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia.Formatting;
+using Nickelony.CodeKit.Editor.Avalonia;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.Editor.Wpf.Formatting;
+using Nickelony.CodeKit.Editor.Wpf;
 #endif
 
 #if AVALONIAEDIT
@@ -79,7 +80,7 @@ public static class TextEditorWorkspaceEditExtensions
 		TextEditConversionOutcome outcome = TextEditConversion.Convert(textEditor.Text, edits, out PreparedTextEdits prepared);
 
 		if (outcome == TextEditConversionOutcome.Converted && prepared.Operations.Count > 0)
-			s_applier.ApplyEdits(textEditor, prepared, editTarget);
+			s_applier.ApplyEdits(textEditor.GetCodeEditor(), prepared, editTarget);
 
 		return outcome;
 	}

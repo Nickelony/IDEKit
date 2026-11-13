@@ -12,11 +12,9 @@ using Nickelony.Toolkit.TextFiles;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
-using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Documents.Views.Wpf;
-using Nickelony.CodeKit.Editor.Wpf.Navigation;
 #endif
 
 namespace Nickelony.Samples;
@@ -257,7 +255,7 @@ internal sealed class SampleTabs
 
 		var selection = new TextRange(start, Math.Clamp(location.Range.Length, 0, length - start));
 
-		pane.Editor.TextArea.ApplyLocation(
+		pane.CodeEditor.ApplyLocation(
 			new NavigationLocation(DocumentUri: SampleDocuments.UriOf(pane.FilePath), CaretOffset: start, selection, PreferredDocumentLine: null)
 		);
 

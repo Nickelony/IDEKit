@@ -6,11 +6,9 @@ public sealed partial class PublicSurfaceGuardTests
 	private static readonly AllowList s_untestedTypes = new(
 		"untested public types",
 		("CodeKit.Editor.Avalonia: IAutoClosingService", "The contract of AutoClosingService, whose suites drive the implementation."),
-		("CodeKit.Editor.Avalonia: ILineCommentService", "The contract of LineCommentService, whose suites drive the implementation."),
-		("CodeKit.Editor.Avalonia: IDocumentFormatterService", "The contract of DocumentFormatterService, whose suites drive the implementation."),
 		("CodeKit.Editor.Wpf: IAutoClosingService", "The contract of AutoClosingService, whose suites drive the implementation."),
-		("CodeKit.Editor.Wpf: ILineCommentService", "The contract of LineCommentService, whose suites drive the implementation."),
-		("CodeKit.Editor.Wpf: IDocumentFormatterService", "The contract of DocumentFormatterService, whose suites drive the implementation."),
+		("CodeKit.Editor: ILineCommentService", "The contract of LineCommentService, whose suites drive the implementation."),
+		("CodeKit.Editor: IDocumentFormatterService", "The contract of DocumentFormatterService, whose suites drive the implementation."),
 		("CodeKit.Text: ITextEditVersionSource", "The read half of ITextEditVersionTarget, which TextEditTargetVersionContractTests pins."),
 
 		(

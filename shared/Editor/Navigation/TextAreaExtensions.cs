@@ -1,21 +1,15 @@
-using Nickelony.CodeKit.Editor.Navigation;
-using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.Text.Identifiers;
-using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
-using Nickelony.CodeKit.Editor.Avalonia.Text;
 using PointOrigin = Avalonia.Visual;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.CodeKit.Editor.Wpf.Text;
 using System.Windows;
 using PointOrigin = System.Windows.UIElement;
 #endif // AVALONIAEDIT
@@ -30,48 +24,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
 
 #endif
 
-/// <summary>Provides helpers that resolve document positions from offsets and points, and that create and apply navigation locations.</summary>
+/// <summary>Provides helpers that map a point of the text area to a document offset.</summary>
 /// <remarks>
-/// The helpers read and update the text area's document, which is thread-affine, so they must be called on the text area's thread.
-/// They extend <see cref="TextArea"/>, which carries the caret, selection, and document state; a host with a <see cref="TextEditor"/>
-/// passes <c>editor.TextArea</c>.
+/// The helpers translate the point through the layout of the text view, which belongs to the engine, so they extend <see cref="TextArea"/>
+/// and are bound to the engine. The helpers that read the document alone, such as a navigation location, extend the editor contract
+/// of the editor package. They run on the text area's thread, and a host with a <see cref="TextEditor"/> passes <c>editor.TextArea</c>.
 /// </remarks>
 public static class TextAreaExtensions
 {
-	/// <summary>Returns the word at a document offset, where a word is a run of identifier characters.</summary>
-	/// <param name="textArea">The text area to inspect.</param>
-	/// <param name="offset">The zero-based document offset to inspect. Values outside the document are clamped.</param>
-	/// <param name="policy">The policy for which characters form a word. Defaults to <see cref="IdentifierCharacterPolicy.Default"/>.</param>
-	/// <returns>The word at <paramref name="offset"/>, or <see langword="null"/> when its character cannot be part of a word.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The text area has no document assigned.</exception>
-	/// <remarks>
-	/// <para>
-	/// The word is resolved by <see cref="IdentifierOperations.FindTokenSpan"/> in <see cref="IdentifierSpanMode.AtOffset"/> mode,
-	/// so the preceding-token preference of <see cref="IdentifierSpanMode.Containing"/> does not apply.
-	/// </para>
-	/// <para>
-	/// An offset at the end of the document belongs to the word that ends there, unless the document ends with a line terminator, where the probe
-	/// sits on the terminator and yields <see langword="null"/>. Only <see cref="IdentifierCharacterPolicy.IsPartCharacter(char)"/> is consulted,
-	/// so a run that starts with a digit is returned.
-	/// </para>
-	/// </remarks>
-	public static string? GetWordFromOffset(this TextArea textArea, int offset, IdentifierCharacterPolicy? policy = null)
-	{
-		ArgumentNullException.ThrowIfNull(textArea);
-
-		var snapshot = new TextDocumentSnapshot(GetRequiredDocument(textArea));
-
-		TextRange? word = IdentifierOperations.FindTokenSpan(
-			snapshot,
-			offset,
-			policy: policy ?? IdentifierCharacterPolicy.Default,
-			mode: IdentifierSpanMode.AtOffset
-		);
-
-		return word is { } span ? snapshot.GetText(span.Offset, span.Length) : null;
-	}
-
 	/// <summary>Tries to map a point in the text area to a zero-based document offset.</summary>
 	/// <param name="textArea">The text area to inspect.</param>
 	/// <param name="point">The point in the text area's coordinate space to map.</param>
@@ -171,143 +131,5 @@ public static class TextAreaExtensions
 		// The document clamps the column to the line's bounds, so the offset is always within the document.
 		offset = document.GetOffset(position.Value.Line, position.Value.Column);
 		return true;
-	}
-
-	/// <summary>Creates a zero-length location at a one-based editor position in the text area's document.</summary>
-	/// <param name="textArea">The text area whose document provides the offset mapping.</param>
-	/// <param name="documentUri">The URI of the target document, or <see langword="null"/> for a document that has none.</param>
-	/// <param name="position">The one-based editor position to navigate to.</param>
-	/// <returns>The created location.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The text area has no document assigned.</exception>
-	/// <remarks>
-	/// The position is clamped when the offset is calculated: a column beyond the line end maps to the position before that line's terminator.
-	/// The original line number is stored as the preferred scroll line and clamped to the document's line range (at least 1) when the location
-	/// is applied.
-	/// </remarks>
-	public static NavigationLocation CreateCaretLocation(this TextArea textArea, DocumentUri? documentUri, TextLocation position)
-	{
-		ArgumentNullException.ThrowIfNull(textArea);
-
-		int offset = GetOffset(textArea, position);
-
-		return new NavigationLocation(documentUri, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredDocumentLine: position.Line);
-	}
-
-	/// <summary>Creates a location that selects a one-based editor position range.</summary>
-	/// <param name="textArea">The text area whose document provides the offset mapping.</param>
-	/// <param name="documentUri">The URI of the target document, or <see langword="null"/> for a document that has none.</param>
-	/// <param name="start">The one-based start position.</param>
-	/// <param name="end">The one-based end position.</param>
-	/// <returns>The created location.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The text area has no document assigned.</exception>
-	/// <remarks>
-	/// Both endpoints are clamped to the document: a column beyond a line's end maps to the position before that line's terminator. If the end
-	/// offset precedes the start offset, the selection is empty and collapses at the start position; the caret and the scroll position always follow
-	/// the start position. The original start line number is stored as the preferred scroll line and clamped to the document's line range
-	/// (at least 1) when the location is applied.
-	/// </remarks>
-	public static NavigationLocation CreateRangeLocation(this TextArea textArea, DocumentUri? documentUri, TextLocation start, TextLocation end)
-	{
-		ArgumentNullException.ThrowIfNull(textArea);
-
-		int startOffset = GetOffset(textArea, start);
-		int endOffset = GetOffset(textArea, end);
-		int selectionLength = Math.Max(0, endOffset - startOffset);
-
-		return new NavigationLocation(
-			documentUri,
-			CaretOffset: startOffset,
-			Selection: new TextRange(startOffset, selectionLength),
-			PreferredDocumentLine: start.Line
-		);
-	}
-
-	/// <summary>Applies a navigation location to the text area and reveals the target line.</summary>
-	/// <param name="textArea">The text area to update.</param>
-	/// <param name="location">The location to apply.</param>
-	/// <param name="focus">
-	/// <see cref="EditorFocusMode.Focus"/> to focus the editor before applying the location; <see cref="EditorFocusMode.LeaveUnchanged"/> to leave
-	/// focus unchanged.
-	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The text area has no document assigned.</exception>
-	/// <remarks>
-	/// <para>
-	/// The caret and selection offsets are clamped, and every boundary is snapped out of the interior of a CRLF terminator
-	/// (between <c>\r</c> and <c>\n</c>, where a later insertion would split the pair) to the start of the terminator. Offsets are not remapped
-	/// between terminator styles, so a location captured against one style can shift when the target document uses another.
-	/// </para>
-	/// <para>
-	/// The recorded caret is honored: inside a non-collapsed selection it is kept, and outside it is clamped to the nearest selection edge.
-	/// A collapsed selection collapses at the recorded caret, so a caret-only location is applied unchanged.
-	/// </para>
-	/// <para>
-	/// Without a preferred line, the line of the applied selection start is scrolled into view, which is the caret line for a location
-	/// that carries no selection. The line is revealed through <see cref="TextEditor.ScrollToLine(int)"/> of the owning editor; a standalone text
-	/// area falls back to the text view's own reveal primitive. The reveal leaves the horizontal offset alone and needs a laid-out view,
-	/// so revealing a line before the editor's template has been applied scrolls nothing.
-	/// </para>
-	/// <para>
-	/// <see cref="NavigationLocation.DocumentUri"/> is not inspected, so a location that belongs to another document is applied
-	/// to <paramref name="textArea"/> nonetheless. Callers that navigate across documents must activate the target document first.
-	/// </para>
-	/// </remarks>
-	public static void ApplyLocation(this TextArea textArea, NavigationLocation location, EditorFocusMode focus = EditorFocusMode.Focus)
-	{
-		ArgumentNullException.ThrowIfNull(textArea);
-
-		TextDocument document = GetRequiredDocument(textArea);
-
-		NavigationLocationPlan plan = NavigationLocationPlanner.Plan(new TextDocumentCharSource(document), document.LineCount, location);
-
-		if (focus == EditorFocusMode.Focus)
-			textArea.Focus();
-
-		// Assigning the selection does not move the caret, but the selection must exist first: the caret
-		// assignment must land inside it, and the editor validates that relationship asynchronously.
-		textArea.Selection = Selection.Create(textArea, plan.Selection.Offset, plan.Selection.EndOffset);
-		textArea.Caret.Offset = plan.CaretOffset;
-
-		ScrollToLine(textArea, plan.ScrollLine ?? document.GetLineByOffset(plan.Selection.Offset).LineNumber);
-	}
-
-	/// <summary>Returns the text area's document, rejecting a text area that has none assigned.</summary>
-	private static TextDocument GetRequiredDocument(TextArea textArea) =>
-		textArea.Document ?? throw new InvalidOperationException("The text area has no document assigned.");
-
-	/// <summary>Scrolls the target line into view, deferring to the owning editor's scroll when the text area is part of one.</summary>
-	/// <remarks>
-	/// <c>TextEditor.ScrollToLine</c> carries the centering and viewing-margin rules, so an editor-owned text
-	/// area scrolls exactly as the editor does. A standalone text area has no editor to ask and falls back to the text view's own reveal primitive,
-	/// which scrolls the minimum distance and never pans horizontally.
-	/// </remarks>
-	private static void ScrollToLine(TextArea textArea, int line)
-	{
-		if (textArea.GetService(typeof(TextEditor)) is TextEditor editor)
-		{
-			editor.ScrollToLine(line);
-			return;
-		}
-
-		TextDocument document = GetRequiredDocument(textArea);
-		int safeLine = Math.Max(1, Math.Min(line, document.LineCount));
-		TextView textView = textArea.TextView;
-		VisualLine visualLine = textView.GetOrConstructVisualLine(document.GetLineByNumber(safeLine));
-		Vector offset = textView.ScrollOffset;
-
-		// The rect stays inside the current horizontal window, so only the vertical offset moves.
-		textView.MakeVisible(new Rect(x: offset.X + 1, y: visualLine.VisualTop, width: 1, height: visualLine.Height));
-	}
-
-	private static int GetOffset(TextArea textArea, TextLocation location)
-	{
-		// The line is clamped because the document rejects out-of-range line numbers, while
-		// TextDocument.GetOffset clamps the column to the line's bounds itself.
-		TextDocument document = GetRequiredDocument(textArea);
-		int safeLineNumber = Math.Max(1, Math.Min(location.Line, document.LineCount));
-
-		return document.GetOffset(safeLineNumber, location.Column);
 	}
 }

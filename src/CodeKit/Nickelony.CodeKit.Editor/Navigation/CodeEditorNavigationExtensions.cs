@@ -1,0 +1,165 @@
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Identifiers;
+using Nickelony.Toolkit.LocalPaths;
+
+namespace Nickelony.CodeKit.Editor.Navigation;
+
+/// <summary>Provides helpers that resolve document positions from offsets and that create and apply navigation locations.</summary>
+/// <remarks>
+/// The helpers read and update the editor's document, which is thread-affine, so they must be called on the editor's thread. Mapping a point
+/// of the screen to an offset needs the layout of the engine, so those helpers stay with the binding.
+/// </remarks>
+public static class CodeEditorNavigationExtensions
+{
+	/// <summary>Returns the word at a document offset, where a word is a run of identifier characters.</summary>
+	/// <param name="editor">The editor to inspect.</param>
+	/// <param name="offset">The zero-based document offset to inspect. Values outside the document are clamped.</param>
+	/// <param name="policy">The policy for which characters form a word. Defaults to <see cref="IdentifierCharacterPolicy.Default"/>.</param>
+	/// <returns>The word at <paramref name="offset"/>, or <see langword="null"/> when its character cannot be part of a word.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
+	/// <remarks>
+	/// <para>
+	/// The word is resolved by <see cref="IdentifierOperations.FindTokenSpan"/> in <see cref="IdentifierSpanMode.AtOffset"/> mode,
+	/// so the preceding-token preference of <see cref="IdentifierSpanMode.Containing"/> does not apply.
+	/// </para>
+	/// <para>
+	/// An offset at the end of the document belongs to the word that ends there, unless the document ends with a line terminator, where the probe
+	/// sits on the terminator and yields <see langword="null"/>. Only <see cref="IdentifierCharacterPolicy.IsPartCharacter(char)"/> is consulted,
+	/// so a run that starts with a digit is returned.
+	/// </para>
+	/// </remarks>
+	public static string? GetWordFromOffset(this CodeEditor editor, int offset, IdentifierCharacterPolicy? policy = null)
+	{
+		ArgumentNullException.ThrowIfNull(editor);
+
+		ITextSnapshot snapshot = editor.CreateSnapshot();
+
+		TextRange? word = IdentifierOperations.FindTokenSpan(
+			snapshot,
+			offset,
+			policy: policy ?? IdentifierCharacterPolicy.Default,
+			mode: IdentifierSpanMode.AtOffset
+		);
+
+		return word is { } span ? snapshot.GetText(span.Offset, span.Length) : null;
+	}
+
+	/// <summary>Creates a zero-length location at a one-based editor position in the editor's document.</summary>
+	/// <param name="editor">The editor whose document provides the offset mapping.</param>
+	/// <param name="documentUri">The URI of the target document, or <see langword="null"/> for a document that has none.</param>
+	/// <param name="lineNumber">The one-based line to navigate to.</param>
+	/// <param name="column">The one-based column to navigate to.</param>
+	/// <returns>The created location.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
+	/// <remarks>
+	/// The position is clamped when the offset is calculated: a column beyond the line end maps to the position before that line's terminator.
+	/// The original line number is stored as the preferred scroll line and clamped to the document's line range (at least 1) when the location
+	/// is applied.
+	/// </remarks>
+	public static NavigationLocation CreateCaretLocation(this CodeEditor editor, DocumentUri? documentUri, int lineNumber, int column)
+	{
+		ArgumentNullException.ThrowIfNull(editor);
+
+		int offset = GetOffset(editor, lineNumber, column);
+
+		return new NavigationLocation(documentUri, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredDocumentLine: lineNumber);
+	}
+
+	/// <summary>Creates a location that selects a one-based editor position range.</summary>
+	/// <param name="editor">The editor whose document provides the offset mapping.</param>
+	/// <param name="documentUri">The URI of the target document, or <see langword="null"/> for a document that has none.</param>
+	/// <param name="startLineNumber">The one-based line of the start position.</param>
+	/// <param name="startColumn">The one-based column of the start position.</param>
+	/// <param name="endLineNumber">The one-based line of the end position.</param>
+	/// <param name="endColumn">The one-based column of the end position.</param>
+	/// <returns>The created location.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
+	/// <remarks>
+	/// Both endpoints are clamped to the document: a column beyond a line's end maps to the position before that line's terminator. If the end
+	/// offset precedes the start offset, the selection is empty and collapses at the start position; the caret and the scroll position always follow
+	/// the start position. The original start line number is stored as the preferred scroll line and clamped to the document's line range
+	/// (at least 1) when the location is applied.
+	/// </remarks>
+	public static NavigationLocation CreateRangeLocation(
+		this CodeEditor editor,
+		DocumentUri? documentUri,
+		int startLineNumber,
+		int startColumn,
+		int endLineNumber,
+		int endColumn
+	)
+	{
+		ArgumentNullException.ThrowIfNull(editor);
+
+		int startOffset = GetOffset(editor, startLineNumber, startColumn);
+		int endOffset = GetOffset(editor, endLineNumber, endColumn);
+		int selectionLength = Math.Max(0, endOffset - startOffset);
+
+		return new NavigationLocation(
+			documentUri,
+			CaretOffset: startOffset,
+			Selection: new TextRange(startOffset, selectionLength),
+			PreferredDocumentLine: startLineNumber
+		);
+	}
+
+	/// <summary>Applies a navigation location to the editor and reveals the target line.</summary>
+	/// <param name="editor">The editor to update.</param>
+	/// <param name="location">The location to apply.</param>
+	/// <param name="focus">
+	/// <see cref="EditorFocusMode.Focus"/> to focus the editor before applying the location; <see cref="EditorFocusMode.LeaveUnchanged"/> to leave
+	/// focus unchanged.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
+	/// <remarks>
+	/// <para>
+	/// The caret and selection offsets are clamped, and every boundary is snapped out of the interior of a CRLF terminator
+	/// (between <c>\r</c> and <c>\n</c>, where a later insertion would split the pair) to the start of the terminator. Offsets are not remapped
+	/// between terminator styles, so a location captured against one style can shift when the target document uses another.
+	/// </para>
+	/// <para>
+	/// The recorded caret is honored: inside a non-collapsed selection it is kept, and outside it is clamped to the nearest selection edge.
+	/// A collapsed selection collapses at the recorded caret, so a caret-only location is applied unchanged.
+	/// </para>
+	/// <para>
+	/// Without a preferred line, the line of the applied selection start is scrolled into view, which is the caret line for a location
+	/// that carries no selection. The reveal leaves the horizontal offset alone and needs a laid-out view, so revealing a line before the editor's
+	/// template has been applied scrolls nothing.
+	/// </para>
+	/// <para>
+	/// <see cref="NavigationLocation.DocumentUri"/> is not inspected, so a location that belongs to another document is applied
+	/// to <paramref name="editor"/> nonetheless. Callers that navigate across documents must activate the target document first.
+	/// </para>
+	/// </remarks>
+	public static void ApplyLocation(this CodeEditor editor, NavigationLocation location, EditorFocusMode focus = EditorFocusMode.Focus)
+	{
+		ArgumentNullException.ThrowIfNull(editor);
+
+		NavigationLocationPlan plan = NavigationLocationPlanner.Plan(editor.CreateSnapshot(), editor.LineCount, location);
+
+		if (focus == EditorFocusMode.Focus)
+			editor.Focus();
+
+		// The selection is set first, because it puts the caret at its end, and the recorded caret is then assigned inside it.
+		editor.SetSelection(plan.Selection.Offset, plan.Selection.Length);
+		editor.CaretOffset = plan.CaretOffset;
+
+		editor.RevealLine(plan.ScrollLine ?? editor.GetLineNumber(plan.Selection.Offset));
+	}
+
+	private static int GetOffset(CodeEditor editor, int lineNumber, int column)
+	{
+		if (!editor.HasDocument)
+			throw new InvalidOperationException("The editor has no document assigned.");
+
+		// The line is clamped to the document, and the column to the bounds of the line, so the offset always lies within the document.
+		int safeLineNumber = Math.Clamp(lineNumber, 1, editor.LineCount);
+		int safeColumn = Math.Clamp(column, 1, editor.GetLineLength(safeLineNumber) + 1);
+
+		return editor.GetLineOffset(safeLineNumber) + safeColumn - 1;
+	}
+}

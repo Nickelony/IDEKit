@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
@@ -12,7 +13,7 @@ using Avalonia.Input;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
-using Nickelony.CodeKit.Editor.Avalonia.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using PointerModifiers = Avalonia.Input.KeyModifiers;
 #else
@@ -20,7 +21,7 @@ using System.Windows.Input;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
-using Nickelony.CodeKit.Editor.Wpf.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
 #endif // AVALONIAEDIT
@@ -629,13 +630,15 @@ public static class TextAreaNavigationExtensions
 		// column addition saturates so a start character at int.MaxValue still clamps to the line end instead of
 		// overflowing into a negative column. The location names no document, because the caret is placed at once and
 		// the document URI is not inspected.
-		NavigationLocation navigationLocation = TextAreaExtensions.CreateCaretLocation(
-			textArea,
+		CodeEditor editor = TextAreaEditorResolver.Resolve(textArea);
+
+		NavigationLocation navigationLocation = editor.CreateCaretLocation(
 			documentUri: null,
-			new TextLocation(start.Line + 1, (int)Math.Min((long)start.Character + 1, int.MaxValue))
+			lineNumber: start.Line + 1,
+			column: (int)Math.Min((long)start.Character + 1, int.MaxValue)
 		);
 
-		textArea.ApplyLocation(navigationLocation);
+		editor.ApplyLocation(navigationLocation);
 		return true;
 	}
 }

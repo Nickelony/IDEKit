@@ -93,7 +93,7 @@ internal sealed class LineTerminatorSubscription : IDisposable
 		return subscription;
 	}
 
-	/// <summary>Returns the style a host chose for an editor with <see cref="TextEditorLineTerminatorExtensions.UseLineTerminator"/>.</summary>
+	/// <summary>Returns the style a host chose for an editor with <see cref="CodeEditor.UseLineTerminator"/>.</summary>
 	/// <param name="editor">The editor to ask.</param>
 	/// <returns>The chosen style, or <see langword="null"/> when the host made no choice.</returns>
 	internal static LineTerminatorStyle? GetChosenStyle(TextEditor editor) =>

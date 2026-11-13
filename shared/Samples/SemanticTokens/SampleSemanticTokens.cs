@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.CodeKit.Text.Editing;
@@ -5,11 +6,11 @@ using Nickelony.Lsp.Provider.Abstractions;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia.Editing;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.Editor.Wpf.Editing;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 #endif
 
@@ -33,7 +34,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 
 	private readonly TextEditor _editor;
 	private readonly FunctionSemanticTokensSource? _tokenizer;
-	private readonly TextEditorChangeTracker? _changes;
+	private readonly EditorChangeTracker? _changes;
 	private readonly IDisposable? _serverWatch;
 	private readonly DocumentUri _documentUri;
 	private readonly FunctionTokenStyleResolver _styles;
@@ -65,7 +66,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 		if (source is FunctionSemanticTokensSource tokenizer)
 		{
 			_tokenizer = tokenizer;
-			_changes = new TextEditorChangeTracker(editor);
+			_changes = new EditorChangeTracker(editor.GetCodeEditor());
 
 			options = options with
 			{
@@ -83,7 +84,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 
 			if (serverVersions is not null)
 			{
-				_changes = new TextEditorChangeTracker(editor);
+				_changes = new EditorChangeTracker(editor.GetCodeEditor());
 
 				var versions = new SampleEditorVersions(editor, _changes.Tracker);
 				_serverWatch = serverVersions.Watch(documentUri, versions.Note);

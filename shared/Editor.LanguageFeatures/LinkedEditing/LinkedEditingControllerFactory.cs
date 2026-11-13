@@ -9,7 +9,7 @@ using Nickelony.Toolkit.LocalPaths;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using Nickelony.CodeKit.Editor.Avalonia.Editing;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentHighlights;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
@@ -17,7 +17,7 @@ using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.Editor.Wpf.Editing;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
@@ -218,6 +218,6 @@ public static class LinkedEditingControllerFactory
 		if (!prepared.Succeeded)
 			throw new InvalidOperationException("The linked edits overlap or leave the text.");
 
-		new TextEditorEditTarget(editor).Apply(prepared.Edits);
+		editor.GetCodeEditor().EditTarget.Apply(prepared.Edits);
 	}
 }

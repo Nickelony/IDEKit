@@ -62,6 +62,16 @@ public sealed class MemberModifierGuardTests
 		"null guards in non-public members",
 
 		(
+			"shared/Editor/Editing/TextEditorEditTarget.cs: TextEditorEditTarget.Apply",
+			"A member of a public interface is public without the keyword, and a host reaches the target through CodeEditor.EditTarget, so the check backs the null promise of ITextEditTarget."
+		),
+
+		(
+			"shared/Editor/Editing/TextEditorEditTarget.cs: TextEditorEditTarget.TryApply",
+			"A member of a public interface is public without the keyword, and a host reaches the target through CodeEditor.EditTarget, so the check backs the null promise of ITextEditVersionTarget."
+		),
+
+		(
 			"shared/TreeList/TreeListView.Common.cs: TreeListView..ctor",
 			"The public constructor chains to this one, so the guard stands before the first statement that any caller reaches."
 		),

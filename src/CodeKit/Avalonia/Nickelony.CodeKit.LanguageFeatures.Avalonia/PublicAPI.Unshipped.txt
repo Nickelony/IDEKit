@@ -159,8 +159,6 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentSymbols.DocumentSymbolContro
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing.TextEditorWorkspaceEditExtensions
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding.FoldingControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting.FormattingService
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting.FormattingService.FormatDocumentAsync(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.LanguageFeatures.Formatting.IFormattingProvider! provider, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null, Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorChangeTracker? changeTracker = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome>!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting.FormattingService.FormattingService(Nickelony.CodeKit.Editor.Avalonia.Formatting.IDocumentFormatterService? documentFormatterService = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions!
@@ -372,3 +370,5 @@ static Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues.InlineValueContr
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues.InlineValueControllerFactory.DefaultMarginLines.get -> int
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHooks.RunCommandAsync.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand!, System.Threading.Tasks.Task!>?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHooks.RunCommandAsync.init -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting.FormattingService.FormatDocumentAsync(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.LanguageFeatures.Formatting.IFormattingProvider! provider, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null, Nickelony.CodeKit.Editor.Editing.EditorChangeTracker? changeTracker = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome>!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting.FormattingService.FormattingService(Nickelony.CodeKit.Editor.Formatting.IDocumentFormatterService? documentFormatterService = null) -> void

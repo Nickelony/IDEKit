@@ -1,14 +1,15 @@
 using Nickelony.CodeKit.Documents.Views;
+using Nickelony.CodeKit.Editor.Editing;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia.Editing;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.Editor.Wpf.Editing;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf;
@@ -51,7 +52,7 @@ public sealed class EditorDocumentView : DocumentTextViewBase
 	protected override string ReadText() => _editor.Text;
 
 	/// <inheritdoc/>
-	protected override void ReplaceText(string text) => _editor.ReplaceContent(text);
+	protected override void ReplaceText(string text) => _editor.GetCodeEditor().ReplaceContent(text);
 
 	/// <inheritdoc/>
 	protected override void Dispose(bool disposing)

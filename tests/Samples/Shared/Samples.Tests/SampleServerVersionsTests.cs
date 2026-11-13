@@ -1,14 +1,17 @@
+using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 
 namespace Nickelony.Samples.Wpf.Tests;
@@ -30,7 +33,7 @@ public sealed class SampleServerVersionsTests
 		{
 			var editor = new TextEditor { Text = "print(1)" };
 
-			using var changes = new TextEditorChangeTracker(editor);
+			using var changes = new EditorChangeTracker(editor.GetCodeEditor());
 			var versions = new SampleEditorVersions(editor, changes.Tracker);
 
 			editor.Document.Insert(0, " ");
@@ -51,7 +54,7 @@ public sealed class SampleServerVersionsTests
 		{
 			var editor = new TextEditor { Text = "print(1)" };
 
-			using var changes = new TextEditorChangeTracker(editor);
+			using var changes = new EditorChangeTracker(editor.GetCodeEditor());
 			var versions = new SampleEditorVersions(editor, changes.Tracker);
 
 			editor.Document.Insert(0, " ");
@@ -74,7 +77,7 @@ public sealed class SampleServerVersionsTests
 		{
 			var editor = new TextEditor { Text = "print(1)" };
 
-			using var changes = new TextEditorChangeTracker(editor);
+			using var changes = new EditorChangeTracker(editor.GetCodeEditor());
 			var versions = new SampleEditorVersions(editor, changes.Tracker);
 
 			for (int storeVersion = 0; storeVersion < 70; storeVersion++)
@@ -96,7 +99,7 @@ public sealed class SampleServerVersionsTests
 		{
 			var editor = new TextEditor { Text = "x" };
 
-			using var changes = new TextEditorChangeTracker(editor);
+			using var changes = new EditorChangeTracker(editor.GetCodeEditor());
 			var versions = new SampleEditorVersions(editor, changes.Tracker);
 
 			for (int storeVersion = 0; storeVersion < 100; storeVersion++)

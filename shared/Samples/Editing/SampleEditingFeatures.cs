@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Formatting;
@@ -9,18 +10,14 @@ using Nickelony.CodeKit.Text;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
-using Nickelony.CodeKit.Editor.Avalonia.Comments;
-using Nickelony.CodeKit.Editor.Avalonia.Formatting;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
-using Nickelony.CodeKit.Editor.Avalonia.LineEditing;
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
-using Nickelony.CodeKit.Editor.Wpf.Comments;
-using Nickelony.CodeKit.Editor.Wpf.Formatting;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
-using Nickelony.CodeKit.Editor.Wpf.LineEditing;
 #endif // AVALONIAEDIT
 
 namespace Nickelony.Samples;
@@ -47,6 +44,7 @@ internal sealed class SampleEditingFeatures
 	private static readonly CommentSyntax s_visualBasicComments = new("'", null, StringLiteralStyles.DoubleQuoted);
 
 	private readonly TextEditor _editor;
+	private readonly CodeEditor _codeEditor;
 	private readonly AutoClosingService _autoClosing = new();
 	private readonly LineCommentService _lineComments = new();
 	private readonly BlockCommentService _blockComments = new();
@@ -67,6 +65,7 @@ internal sealed class SampleEditingFeatures
 	internal SampleEditingFeatures(TextEditor editor, SampleDocumentKind kind)
 	{
 		_editor = editor;
+		_codeEditor = editor.GetCodeEditor();
 
 		_autoClosingOptions = new AutoClosingOptions
 		{
@@ -148,17 +147,17 @@ internal sealed class SampleEditingFeatures
 
 	/// <summary>Comments the selected lines, or uncomments them when every one is already commented; the delimiters line up.</summary>
 	internal void ToggleLineComment() =>
-		_lineComments.ApplyEdit(editor: _editor, commentSyntax: _comments, action: LineCommentActionKind.Toggle, placement: LineCommentPlacementMode.AtMinimumIndentation);
+		_lineComments.ApplyEdit(editor: _codeEditor, commentSyntax: _comments, action: LineCommentActionKind.Toggle, placement: LineCommentPlacementMode.AtMinimumIndentation);
 
 	/// <summary>Wraps the selection in a block comment, or removes the block comment around it; a language with only line comments comments the lines.</summary>
-	internal void ToggleBlockComment() => _blockComments.ApplyEdit(_editor, _comments);
+	internal void ToggleBlockComment() => _blockComments.ApplyEdit(_codeEditor, _comments);
 
 	/// <summary>Duplicates, moves, joins or deletes the lines of the selection as one undo step; a collapsed fold counts as one line.</summary>
 	/// <returns>Whether the text changed.</returns>
-	internal bool EditLines(LineEditKind kind) => _editor.ApplyLineEdit(kind);
+	internal bool EditLines(LineEditKind kind) => _codeEditor.ApplyLineEdit(kind);
 
 	/// <summary>Trims the trailing whitespace of every line as one undo step.</summary>
-	internal void TrimTrailingWhitespace() => _formatting.FormatDocument(_editor, TrimTrailingWhitespaceFormatter.Instance);
+	internal void TrimTrailingWhitespace() => _formatting.FormatDocument(_codeEditor, TrimTrailingWhitespaceFormatter.Instance);
 
 	/// <summary>
 	/// Sets the editor's indentation to the one the text shows, and to spaces of <paramref name="defaultSize"/> columns for what it does not show.
@@ -166,7 +165,7 @@ internal sealed class SampleEditingFeatures
 	/// <param name="defaultSize">The number of spaces of one level in a text that shows no size.</param>
 	internal void DetectIndentation(int defaultSize)
 	{
-		_detection = _editor.DetectIndentation(defaultInsertSpaces: true, defaultSize);
+		_detection = _codeEditor.DetectIndentation(defaultInsertSpaces: true, defaultSize);
 		_isIndentationChosen = false;
 	}
 
@@ -223,7 +222,7 @@ internal sealed class SampleEditingFeatures
 	/// <returns>Whether any line changed.</returns>
 	internal bool ConvertIndentationToSpaces()
 	{
-		IndentationConversionPlan plan = _editor.ConvertIndentationToSpaces(ConversionOptions(), IndentationCaretMode.VisualColumn);
+		IndentationConversionPlan plan = _codeEditor.ConvertIndentationToSpaces(ConversionOptions(), IndentationCaretMode.VisualColumn);
 		_isIndentationChosen = true;
 
 		return plan.Edits.Count > 0;
@@ -236,7 +235,7 @@ internal sealed class SampleEditingFeatures
 	/// <returns>Whether any line changed.</returns>
 	internal bool ConvertIndentationToTabs()
 	{
-		IndentationConversionPlan plan = _editor.ConvertIndentationToTabs(ConversionOptions(), IndentationCaretMode.VisualColumn);
+		IndentationConversionPlan plan = _codeEditor.ConvertIndentationToTabs(ConversionOptions(), IndentationCaretMode.VisualColumn);
 		_isIndentationChosen = true;
 
 		return plan.Edits.Count > 0;
@@ -256,7 +255,7 @@ internal sealed class SampleEditingFeatures
 		if (!shown.SizeDetected || shown.Size == newSize)
 			return false;
 
-		bool changed = _editor.ResizeIndentation(shown.Size, newSize);
+		bool changed = _codeEditor.ResizeIndentation(shown.Size, newSize);
 		_isIndentationChosen = true;
 
 		return changed;

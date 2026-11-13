@@ -1,24 +1,8 @@
-using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
-#if AVALONIAEDIT
-using AvaloniaEdit;
-using AvaloniaEdit.Document;
-#else
-using ICSharpCode.AvalonEdit;
-using ICSharpCode.AvalonEdit.Document;
-#endif
 
-#if AVALONIAEDIT
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Comments;
-
-#else
-
-namespace Nickelony.CodeKit.Editor.Wpf.Comments;
-
-#endif
+namespace Nickelony.CodeKit.Editor.Comments;
 
 /// <summary>Provides line-comment transformations for an individual editor.</summary>
 /// <remarks>
@@ -31,7 +15,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Comments;
 public interface ILineCommentService
 {
 	/// <summary>Creates an edit for the requested line-comment transformation on the selected lines.</summary>
-	/// <param name="document">The editor's <see cref="TextDocument"/> containing the selection.</param>
+	/// <param name="snapshot">A snapshot of the editor's document, which holds the selection.</param>
 	/// <param name="selection">The zero-based selection range within the document.</param>
 	/// <param name="commentSyntax">The comment syntax whose line-comment delimiter is applied.</param>
 	/// <param name="action">The line-comment transformation to apply.</param>
@@ -42,17 +26,17 @@ public interface ILineCommentService
 	/// <see langword="true"/> when the document contains text and <paramref name="commentSyntax"/> provides
 	/// a non-blank line-comment delimiter; otherwise, <see langword="false"/>.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The transformation covers every line the selection touches: a non-collapsed selection ending at a line start
 	/// excludes that line, while a collapsed selection at a line start includes it. The returned edit can be a no-op when no selected line changes;
 	/// <see cref="ApplyEdit"/> skips identical text, and a caller that applies edits directly should too, to avoid a pointless undo entry.
 	/// The edit's offsets are valid only for the document state at call time, so a caller that applies it later must re-create it. The method takes
-	/// the document instead of a <see cref="LineCommentRequest"/>, whose snapshot it captures; a caller that already holds a snapshot calls
+	/// the snapshot and the options separately instead of a <see cref="LineCommentRequest"/>; a caller that builds a request calls
 	/// <see cref="LineCommentPlanner"/> directly.
 	/// </remarks>
 	bool TryCreateEdit(
-		TextDocument document,
+		ITextSnapshot snapshot,
 		TextRange selection,
 		CommentSyntax commentSyntax,
 		LineCommentActionKind action,
@@ -76,7 +60,7 @@ public interface ILineCommentService
 	/// selection is restored right after the target returns; a target that publishes the change later leaves the selection on stale content.
 	/// </remarks>
 	void ApplyEdit(
-		TextEditor editor,
+		CodeEditor editor,
 		CommentSyntax commentSyntax,
 		LineCommentActionKind action,
 		LineCommentSpacingStyle spacing = LineCommentSpacingStyle.SpaceAfterDelimiter,

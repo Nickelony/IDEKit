@@ -1,7 +1,6 @@
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Folding;
-using Nickelony.CodeKit.Editor.Avalonia.LineEditing;
 using Nickelony.CodeKit.Editor.LineEditing;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
@@ -10,14 +9,13 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Folding;
 using Nickelony.CodeKit.Editor.LineEditing;
-using Nickelony.CodeKit.Editor.Wpf.LineEditing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIAEDIT
 
 [STATestClass]
-public sealed class TextEditorLineEditingExtensionsTests
+public sealed class CodeEditorLineEditingExtensionsTests
 {
 	private static TextEditor CreateEditor(string text, int caret, int selectionLength = 0)
 	{
@@ -33,7 +31,7 @@ public sealed class TextEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\nbc\nd", caret: 3);
 
-		bool changed = editor.ApplyLineEdit(LineEditKind.DuplicateDown);
+		bool changed = editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DuplicateDown);
 
 		Assert.IsTrue(changed);
 		Assert.AreEqual("a\nbc\nbc\nd", editor.Text);
@@ -45,7 +43,7 @@ public sealed class TextEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\nb\nc\nd", caret: 2, selectionLength: 3);
 
-		editor.ApplyLineEdit(LineEditKind.MoveUp);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveUp);
 
 		Assert.AreEqual("b\nc\na\nd", editor.Text);
 		Assert.AreEqual(0, editor.SelectionStart);
@@ -57,7 +55,7 @@ public sealed class TextEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\nb\nc", caret: 2);
 
-		editor.ApplyLineEdit(LineEditKind.MoveDown);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveDown);
 		editor.Document.UndoStack.Undo();
 
 		Assert.AreEqual("a\nb\nc", editor.Text);
@@ -69,7 +67,7 @@ public sealed class TextEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\nb", caret: 0);
 
-		bool changed = editor.ApplyLineEdit(LineEditKind.MoveUp);
+		bool changed = editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveUp);
 
 		Assert.IsFalse(changed);
 		Assert.AreEqual("a\nb", editor.Text);
@@ -81,7 +79,7 @@ public sealed class TextEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\n   b\nc", caret: 0);
 
-		editor.ApplyLineEdit(LineEditKind.Join);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.Join);
 
 		Assert.AreEqual("a b\nc", editor.Text);
 		Assert.AreEqual(1, editor.CaretOffset);
@@ -92,7 +90,7 @@ public sealed class TextEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\nbc\nd", caret: 3);
 
-		editor.ApplyLineEdit(LineEditKind.Delete);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.Delete);
 
 		Assert.AreEqual("a\nd", editor.Text);
 		Assert.AreEqual(3, editor.CaretOffset);
@@ -107,7 +105,7 @@ public sealed class TextEditorLineEditingExtensionsTests
 
 		fold.IsFolded = true;
 
-		editor.ApplyLineEdit(LineEditKind.MoveDown);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveDown);
 
 		Assert.AreEqual("b\nc\nd\na\ne", editor.Text);
 
@@ -122,7 +120,7 @@ public sealed class TextEditorLineEditingExtensionsTests
 
 		manager.CreateFolding(3, 7);
 
-		editor.ApplyLineEdit(LineEditKind.MoveDown);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveDown);
 
 		Assert.AreEqual("b\na\nc\nd\ne", editor.Text);
 
@@ -135,19 +133,19 @@ public sealed class TextEditorLineEditingExtensionsTests
 		TextEditor editor = CreateEditor("a\nb", caret: 0);
 		var target = new FakeEditTarget(editor);
 
-		editor.ApplyLineEdit(LineEditKind.DuplicateDown, target);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DuplicateDown, target);
 
 		Assert.AreEqual("a\na\nb", target.Text);
 	}
 
 	[TestMethod]
 	public void ApplyLineEdit_NullEditor_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => ((TextEditor)null!).ApplyLineEdit(LineEditKind.Delete));
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((CodeEditor)null!).ApplyLineEdit(LineEditKind.Delete));
 
 	[TestMethod]
 	public void ApplyLineEdit_UnknownCommand_Throws()
 	{
 		TextEditor editor = CreateEditor("a", caret: 0);
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.ApplyLineEdit((LineEditKind)99));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().ApplyLineEdit((LineEditKind)99));
 	}
 }

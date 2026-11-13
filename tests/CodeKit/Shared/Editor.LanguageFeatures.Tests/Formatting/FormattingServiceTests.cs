@@ -1,7 +1,9 @@
+using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
@@ -12,6 +14,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
@@ -113,7 +116,7 @@ public sealed class FormattingServiceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("print(1)\nprint(2)");
 
-		using var changeTracker = new TextEditorChangeTracker(editor);
+		using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
 		var provider = new ScriptedFormattingProvider(_ =>
 		{
@@ -138,7 +141,7 @@ public sealed class FormattingServiceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("print(1)");
 
-		using var changeTracker = new TextEditorChangeTracker(editor);
+		using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
 		var provider = new ScriptedFormattingProvider(_ =>
 		{
@@ -165,7 +168,7 @@ public sealed class FormattingServiceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("print(1)");
 
-		using var changeTracker = new TextEditorChangeTracker(editor);
+		using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
 		var provider = new ScriptedFormattingProvider(_ =>
 		{
@@ -190,7 +193,7 @@ public sealed class FormattingServiceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("print(1)");
 
-		TextEditorChangeTracker? changeTracker = null;
+		EditorChangeTracker? changeTracker = null;
 
 		try
 		{
@@ -199,7 +202,7 @@ public sealed class FormattingServiceTests
 				editor.Document.Insert(0, "-- typed meanwhile\n");
 
 				// The tracker starts after the typing, so it cannot tell where the typing went.
-				changeTracker = new TextEditorChangeTracker(editor);
+				changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
 				return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
 			});

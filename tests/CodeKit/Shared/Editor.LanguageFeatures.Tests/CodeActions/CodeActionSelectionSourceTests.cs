@@ -1,5 +1,7 @@
+using Nickelony.CodeKit.Editor.Indentation;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
@@ -12,6 +14,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
@@ -192,7 +195,7 @@ public sealed class CodeActionSelectionSourceTests
 		editor.Select(6, 9);
 		int before = raised;
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		CodeActionSelection? context = source.Capture();
 

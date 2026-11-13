@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Editing;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -17,7 +18,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIAEDIT
 
 [STATestClass]
-public sealed class TextEditorEditingExtensionsLineTests
+public sealed class CodeEditorEditingExtensionsLineTests
 {
 	[TestMethod]
 	public void SelectLine_SelectsContentExcludingTerminator()
@@ -25,7 +26,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		DocumentLine line = editor.Document.GetLineByNumber(2);
 
-		editor.SelectLine(line);
+		editor.GetCodeEditor().SelectLine(line.LineNumber);
 
 		Assert.AreEqual(5, editor.SelectionStart);
 		Assert.AreEqual(3, editor.SelectionLength);
@@ -37,7 +38,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		DocumentLine line = editor.Document.GetLineByNumber(2);
 
-		editor.ReplaceLine(line, "TWO");
+		editor.GetCodeEditor().ReplaceLine(line.LineNumber, "TWO");
 
 		Assert.AreEqual("one\r\nTWO\r\nthree", editor.Text);
 	}
@@ -48,7 +49,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		DocumentLine line = editor.Document.GetLineByNumber(2);
 
-		editor.ReplaceLine(line, "TWO");
+		editor.GetCodeEditor().ReplaceLine(line.LineNumber, "TWO");
 
 		Assert.AreEqual("one\r\nTWO\r\nthree", editor.Text);
 		Assert.AreEqual(0, editor.SelectionLength);
@@ -61,7 +62,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		DocumentLine line = editor.Document.GetLineByNumber(2);
 
-		editor.ReplaceLine(line, "TWO", selection: LineReplacementSelectionMode.Select);
+		editor.GetCodeEditor().ReplaceLine(line.LineNumber, "TWO", selection: LineReplacementSelectionMode.Select);
 
 		Assert.AreEqual("one\r\nTWO\r\nthree", editor.Text);
 		Assert.AreEqual(5, editor.SelectionStart);
@@ -75,7 +76,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		DocumentLine line = editor.Document.GetLineByNumber(2);
 
-		editor.ReplaceLine(line, "A\r\nB");
+		editor.GetCodeEditor().ReplaceLine(line.LineNumber, "A\r\nB");
 
 		Assert.AreEqual("one\r\nA\r\nB\r\nthree", editor.Text);
 		Assert.AreEqual(0, editor.SelectionLength);
@@ -88,7 +89,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		DocumentLine line = editor.Document.GetLineByNumber(2);
 
-		editor.ReplaceLine(line, "A\r\nB", selection: LineReplacementSelectionMode.Select);
+		editor.GetCodeEditor().ReplaceLine(line.LineNumber, "A\r\nB", selection: LineReplacementSelectionMode.Select);
 
 		Assert.AreEqual("one\r\nA\r\nB\r\nthree", editor.Text);
 		Assert.AreEqual(5, editor.SelectionStart);
@@ -103,7 +104,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 		int caret = editor.Text.IndexOf("three", StringComparison.Ordinal) + 2;
 		editor.CaretOffset = caret;
 
-		editor.ReplaceContent("one\r\nsecond\r\nthree");
+		editor.GetCodeEditor().ReplaceContent("one\r\nsecond\r\nthree");
 
 		Assert.AreEqual("one\r\nsecond\r\nthree", editor.Text);
 		Assert.AreEqual(caret + "second".Length - "two".Length, editor.CaretOffset);
@@ -119,7 +120,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 		var target = new FakeEditTarget(editor);
 		editor.Document.Text = "two";
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => editor.ReplaceContent("three", target));
+		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ReplaceContent("three", target));
 	}
 
 	[TestMethod]
@@ -128,7 +129,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
 		editor.Document.UndoStack.ClearAll();
 
-		editor.ReplaceLine(editor.Document.GetLineByNumber(1), "one");
+		editor.GetCodeEditor().ReplaceLine(1, "one");
 
 		Assert.AreEqual("one\r\ntwo", editor.Text);
 		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
@@ -141,7 +142,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
 		editor.Document.UndoStack.ClearAll();
 
-		editor.ReplaceLine(editor.Document.GetLineByNumber(1), "one", selection: LineReplacementSelectionMode.Select);
+		editor.GetCodeEditor().ReplaceLine(1, "one", selection: LineReplacementSelectionMode.Select);
 
 		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
 		Assert.AreEqual(0, editor.SelectionStart);
@@ -156,7 +157,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 		editor.Document.UndoStack.ClearAll();
 		editor.Select(0, 2);
 
-		editor.ReplaceContent("one\r\ntwo");
+		editor.GetCodeEditor().ReplaceContent("one\r\ntwo");
 
 		Assert.AreEqual("one\r\ntwo", editor.Text);
 		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
@@ -172,7 +173,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 
 		var target = new FakeEditTarget(editor);
 
-		editor.ReplaceLine(line, "TWO", editTarget: target);
+		editor.GetCodeEditor().ReplaceLine(line.LineNumber, "TWO", editTarget: target);
 
 		Assert.HasCount(1, target.Operations);
 
@@ -198,7 +199,7 @@ public sealed class TextEditorEditingExtensionsLineTests
 
 		var target = new FakeEditTarget(editor);
 
-		editor.ReplaceContent("x", target);
+		editor.GetCodeEditor().ReplaceContent("x", target);
 
 		Assert.HasCount(1, target.Operations);
 
@@ -216,64 +217,41 @@ public sealed class TextEditorEditingExtensionsLineTests
 	}
 
 	[TestMethod]
-	public void SelectLine_LineFromAnotherDocument_Throws()
+	[DataRow(0)]
+	[DataRow(-1)]
+	[DataRow(3)]
+	public void SelectLine_LineOutsideTheDocument_Throws(int lineNumber)
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
-		var otherDocument = new TextDocument("alpha\r\nbeta");
 
-		Assert.ThrowsExactly<ArgumentException>(() => editor.SelectLine(otherDocument.GetLineByNumber(1)));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().SelectLine(lineNumber));
 
 		Assert.AreEqual(0, editor.SelectionStart);
 		Assert.AreEqual(0, editor.SelectionLength);
 	}
 
 	[TestMethod]
-	public void SelectLine_DeletedLine_Throws()
-	{
-		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
-		DocumentLine deletedLine = editor.Document.GetLineByNumber(2);
-
-		editor.Document.Replace(0, editor.Document.TextLength, "single");
-
-		Assert.IsTrue(deletedLine.IsDeleted);
-		Assert.ThrowsExactly<ArgumentException>(() => editor.SelectLine(deletedLine));
-	}
-
-	[TestMethod]
-	public void SelectLine_LineCapturedBeforeAnUnrelatedEdit_StillResolves()
+	public void SelectLine_LineNumberAfterAnEarlierEdit_SelectsTheLineNowThere()
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
-		DocumentLine line = editor.Document.GetLineByNumber(2);
 
 		editor.Document.Insert(0, "X");
-
-		// A line handle of this document stays valid across edits; its offsets follow the edit.
-		editor.SelectLine(line);
+		editor.GetCodeEditor().SelectLine(2);
 
 		Assert.AreEqual("two", editor.SelectedText);
 		Assert.AreEqual(6, editor.SelectionStart);
 	}
 
 	[TestMethod]
-	public void ReplaceLine_LineFromAnotherDocument_ThrowsWithoutChangingTheDocument()
+	[DataRow(0)]
+	[DataRow(-1)]
+	[DataRow(3)]
+	public void ReplaceLine_LineOutsideTheDocument_ThrowsWithoutChangingTheDocument(int lineNumber)
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
-		var otherDocument = new TextDocument("alpha\r\nbeta");
 
-		Assert.ThrowsExactly<ArgumentException>(() => editor.ReplaceLine(otherDocument.GetLineByNumber(1), "X"));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().ReplaceLine(lineNumber, "X"));
 
 		Assert.AreEqual("one\r\ntwo", editor.Text);
-	}
-
-	[TestMethod]
-	public void ReplaceLine_DeletedLine_ThrowsWithoutChangingTheDocument()
-	{
-		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
-		DocumentLine deletedLine = editor.Document.GetLineByNumber(2);
-
-		editor.Document.Replace(0, editor.Document.TextLength, "single");
-
-		Assert.ThrowsExactly<ArgumentException>(() => editor.ReplaceLine(deletedLine, "X"));
-		Assert.AreEqual("single", editor.Text);
 	}
 }

@@ -1,26 +1,11 @@
-using Nickelony.CodeKit.Editor.Formatting;
+using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
-#if AVALONIAEDIT
-using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia.Editing;
-#else
-using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.Editor.Wpf.Editing;
-#endif
 
-#if AVALONIAEDIT
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Formatting;
-
-#else
-
-namespace Nickelony.CodeKit.Editor.Wpf.Formatting;
-
-#endif
+namespace Nickelony.CodeKit.Editor.Formatting;
 
 /// <summary>
-/// Applies formatted document changes to the editor's <see cref="TextEditor"/> as minimal edits; the built-in target applies them as one undo step.
+/// Applies formatted document changes to a <see cref="CodeEditor"/> as minimal edits; the built-in target applies them as one undo step.
 /// </summary>
 /// <remarks>
 /// The replacement is computed from the common prefix and suffix of the formatting result,
@@ -30,12 +15,12 @@ namespace Nickelony.CodeKit.Editor.Wpf.Formatting;
 public sealed class DocumentFormatterService : IDocumentFormatterService
 {
 	/// <inheritdoc/>
-	public void FormatDocument(TextEditor editor, IDocumentFormatter formatter, ITextEditTarget? editTarget = null)
+	public void FormatDocument(CodeEditor editor, IDocumentFormatter formatter, ITextEditTarget? editTarget = null)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(formatter);
 
-		TextEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.RequireDocument(editor);
 
 		// The batch, the caret, the selection, and the scroll are all expressed in the editor's document, so every offset belongs to one text.
 		// A supplied target is the apply route, not a second content source: a batch prepared here and applied to a differing target would
@@ -68,12 +53,12 @@ public sealed class DocumentFormatterService : IDocumentFormatterService
 	}
 
 	/// <inheritdoc/>
-	public void ApplyEdits(TextEditor editor, PreparedTextEdits edits, ITextEditTarget? editTarget = null)
+	public void ApplyEdits(CodeEditor editor, PreparedTextEdits edits, ITextEditTarget? editTarget = null)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(edits);
 
-		TextEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.RequireDocument(editor);
 
 		if (editTarget is not null && !string.Equals(editTarget.Text, editor.Text, StringComparison.Ordinal))
 			throw new InvalidOperationException("The edit target's content does not match the editor's document.");

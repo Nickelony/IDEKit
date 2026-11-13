@@ -598,18 +598,98 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.Editor.Wpf: ILineCommentService",
-			"scenario: A host that composes services per editor substitutes its own implementation (EditorUsageGuide)."
-		),
-
-		(
 			"CodeKit.Editor.Avalonia: IAutoClosingService",
 			"scenario: A host that composes services per editor substitutes its own implementation (EditorUsageGuide)."
 		),
 
 		(
-			"CodeKit.Editor.Avalonia: ILineCommentService",
+			"CodeKit.Editor: ILineCommentService",
 			"scenario: A host that composes services per editor substitutes its own implementation (EditorUsageGuide)."
+		),
+
+		(
+			"CodeKit.Editor: IDocumentFormatter",
+			"scenario: A host formats the text of an editor with a formatter of its own through IDocumentFormatterService (EditorBindingGuide)."
+		),
+
+		(
+			"CodeKit.Editor: BlockCommentRequest",
+			"scenario: A host that toggles block comments over a text it holds with no editor builds the request for BlockCommentPlanner (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: BlockCommentPlan",
+			"scenario: A host that toggles block comments over a text it holds with no editor reads the edits and the selection from the plan of BlockCommentPlanner (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: BlockCommentPlanner",
+			"scenario: A host that toggles block comments over a text it holds with no editor plans the toggle with it (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LineCommentRequest",
+			"scenario: A host that comments lines of a text it holds with no editor builds the request for LineCommentPlanner (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LineCommentEdit",
+			"scenario: A host that comments lines of a text it holds with no editor reads the replacement and the selection from the edit of LineCommentPlanner (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LineCommentPlanner",
+			"scenario: A host that comments lines of a text it holds with no editor plans the edit with it (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LineCommentSpacingStyle",
+			"scenario: A host sets how a commented line follows its delimiter on LineCommentRequest or on ApplyEdit of the line comment service (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: IndentationPlanner",
+			"scenario: A host that converts the indentation of a text it holds with no editor plans the edits with it (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: IndentationCaretMapper",
+			"scenario: A host that applies the plan of IndentationPlanner itself maps its caret through the conversion with it (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LineEditRequest",
+			"scenario: A host that edits the lines of a text it holds with no editor builds the request for LineEditPlanner (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LineEditPlan",
+			"scenario: A host that edits the lines of a text it holds with no editor reads the edits and the selection from the plan of LineEditPlanner (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LineEditPlanner",
+			"scenario: A host that edits the lines of a text it holds with no editor plans the command with it (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: EditorViewSnapshot",
+			"scenario: A host with a document that has no editor builds the view that its IEditorContextDocument returns (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: EditorFocusMode",
+			"scenario: A host that moves the caret without taking the keyboard focus passes LeaveUnchanged to ApplyLocation (EditorBindingGuide)."
+		),
+
+		(
+			"CodeKit.Editor: NavigationLocationPlanner",
+			"scenario: A host that applies a navigation location to an editor of its own plans the selection, the caret and the line with it (EditorUsageGuide)."
+		),
+
+		(
+			"CodeKit.Editor: NavigationLocationPlan",
+			"scenario: A host that applies a navigation location to an editor of its own reads the selection, the caret and the line from the plan (EditorUsageGuide)."
 		),
 
 		(

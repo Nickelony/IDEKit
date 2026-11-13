@@ -197,8 +197,6 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentSymbols.DocumentSymbolControllerF
 Nickelony.CodeKit.LanguageFeatures.Wpf.Editing.TextEditorWorkspaceEditExtensions
 Nickelony.CodeKit.LanguageFeatures.Wpf.Folding.FoldingControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting.FormattingService
-Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting.FormattingService.FormatDocumentAsync(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.LanguageFeatures.Formatting.IFormattingProvider! provider, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null, Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorChangeTracker? changeTracker = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome>!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting.FormattingService.FormattingService(Nickelony.CodeKit.Editor.Wpf.Formatting.IDocumentFormatterService? documentFormatterService = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions!
@@ -416,3 +414,5 @@ static Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues.InlineValueController
 static Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues.InlineValueControllerFactory.DefaultMarginLines.get -> int
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.RunCommandAsync.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand!, System.Threading.Tasks.Task!>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.RunCommandAsync.init -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting.FormattingService.FormatDocumentAsync(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.LanguageFeatures.Formatting.IFormattingProvider! provider, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null, Nickelony.CodeKit.Editor.Editing.EditorChangeTracker? changeTracker = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome>!
+Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting.FormattingService.FormattingService(Nickelony.CodeKit.Editor.Formatting.IDocumentFormatterService? documentFormatterService = null) -> void

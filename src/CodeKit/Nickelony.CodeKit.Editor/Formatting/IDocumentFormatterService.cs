@@ -1,20 +1,6 @@
-using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.Text.Editing;
-#if AVALONIAEDIT
-using AvaloniaEdit;
-#else
-using ICSharpCode.AvalonEdit;
-#endif
 
-#if AVALONIAEDIT
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Formatting;
-
-#else
-
-namespace Nickelony.CodeKit.Editor.Wpf.Formatting;
-
-#endif
+namespace Nickelony.CodeKit.Editor.Formatting;
 
 /// <summary>Provides whole-document formatting for an individual editor.</summary>
 /// <remarks>
@@ -45,7 +31,7 @@ public interface IDocumentFormatterService
 	/// the caret or the selection, the selection collapses to the end of the line with the original caret line number (the column is not preserved),
 	/// or to the end of the document when that line is absent from the result.
 	/// </remarks>
-	void FormatDocument(TextEditor editor, IDocumentFormatter formatter, ITextEditTarget? editTarget = null);
+	void FormatDocument(CodeEditor editor, IDocumentFormatter formatter, ITextEditTarget? editTarget = null);
 
 	/// <summary>
 	/// Applies a prepared edit batch to the editor's current document and keeps the caret, the selection, and the scroll position where the edits
@@ -64,5 +50,5 @@ public interface IDocumentFormatterService
 	/// This is the apply half of <see cref="FormatDocument"/>, for a caller that produced the batch itself, such as one built
 	/// from a formatting provider's edits. The caret and selection follow the same rule as <see cref="FormatDocument"/>.
 	/// </remarks>
-	void ApplyEdits(TextEditor editor, PreparedTextEdits edits, ITextEditTarget? editTarget = null);
+	void ApplyEdits(CodeEditor editor, PreparedTextEdits edits, ITextEditTarget? editTarget = null);
 }

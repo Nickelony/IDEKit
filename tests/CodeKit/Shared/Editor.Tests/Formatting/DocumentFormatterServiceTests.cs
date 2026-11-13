@@ -5,7 +5,6 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
-using Nickelony.CodeKit.Editor.Avalonia.Formatting;
 using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.CodeKit.Editor.Avalonia.Tests.EditingTestHelpers;
@@ -20,7 +19,6 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
-using Nickelony.CodeKit.Editor.Wpf.Formatting;
 using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.CodeKit.Editor.Wpf.Tests.EditingTestHelpers;
 
@@ -55,7 +53,7 @@ public sealed class DocumentFormatterServiceTests
 		Assert.IsGreaterThan(0.0, scrollBefore.Y);
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, new CrLfTrimFormatter());
+		service.FormatDocument(editor.GetCodeEditor(), new CrLfTrimFormatter());
 
 		Assert.AreEqual(TrimTrailingWhitespace(original), editor.Text);
 
@@ -82,7 +80,7 @@ public sealed class DocumentFormatterServiceTests
 
 		textArea.Selection = new RectangleSelection(textArea, new TextViewPosition(1, 1), new TextViewPosition(2, 3));
 
-		new DocumentFormatterService().FormatDocument(editor, TrimTrailingWhitespaceFormatter.Instance);
+		new DocumentFormatterService().FormatDocument(editor.GetCodeEditor(), TrimTrailingWhitespaceFormatter.Instance);
 
 		Assert.AreEqual("ab\r\ncd\r\nef", editor.Text);
 		Assert.IsInstanceOfType<RectangleSelection>(textArea.Selection);
@@ -101,7 +99,7 @@ public sealed class DocumentFormatterServiceTests
 		editor.CaretOffset = 3;
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, new IdentityFormatter());
+		service.FormatDocument(editor.GetCodeEditor(), new IdentityFormatter());
 
 		Assert.AreEqual("No changes here", editor.Text);
 		Assert.AreEqual(3, editor.CaretOffset);
@@ -120,7 +118,7 @@ public sealed class DocumentFormatterServiceTests
 		editor.Document.UndoStack.ClearAll();
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, new IdentityFormatter());
+		service.FormatDocument(editor.GetCodeEditor(), new IdentityFormatter());
 
 		Assert.IsEmpty(editor.Text);
 		Assert.AreEqual(0, editor.CaretOffset);
@@ -135,7 +133,7 @@ public sealed class DocumentFormatterServiceTests
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, TrimTrailingWhitespaceFormatter.Instance);
+		service.FormatDocument(editor.GetCodeEditor(), TrimTrailingWhitespaceFormatter.Instance);
 
 		// The host selects the trim formatter explicitly, so no other formatting policy is applied.
 		Assert.AreEqual("Customize= CUST_BAR,foo" + "\r\n" + "Legend =1", editor.Text);
@@ -151,7 +149,7 @@ public sealed class DocumentFormatterServiceTests
 		editor.CaretOffset = editor.Document.TextLength;
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, TrimTrailingWhitespaceFormatter.Instance);
+		service.FormatDocument(editor.GetCodeEditor(), TrimTrailingWhitespaceFormatter.Instance);
 
 		Assert.AreEqual("keep\r\nchange me\r\nkeep", editor.Text);
 
@@ -178,7 +176,7 @@ public sealed class DocumentFormatterServiceTests
 		editor.CaretOffset = change.Range.EndOffset;
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, TrimTrailingWhitespaceFormatter.Instance);
+		service.FormatDocument(editor.GetCodeEditor(), TrimTrailingWhitespaceFormatter.Instance);
 
 		Assert.AreEqual(formatted, editor.Text);
 		Assert.AreEqual(change.Range.Offset + change.NewText.Length, editor.CaretOffset);
@@ -195,7 +193,7 @@ public sealed class DocumentFormatterServiceTests
 		editor.CaretOffset = 2;
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, new RemoveTrailingMarkerFormatter());
+		service.FormatDocument(editor.GetCodeEditor(), new RemoveTrailingMarkerFormatter());
 
 		Assert.AreEqual("ab", editor.Text);
 		Assert.AreEqual(2, editor.CaretOffset);
@@ -218,7 +216,7 @@ public sealed class DocumentFormatterServiceTests
 
 		var target = new TopScrollingEditTarget(editor, hostWindow.Dispatcher);
 
-		new DocumentFormatterService().FormatDocument(editor, new CrLfTrimFormatter(), target);
+		new DocumentFormatterService().FormatDocument(editor.GetCodeEditor(), new CrLfTrimFormatter(), target);
 
 		// The WPF scroll viewer applies a scroll command on the next dispatcher turn.
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
@@ -278,7 +276,7 @@ public sealed class DocumentFormatterServiceTests
 		editor.CaretOffset = editor.Document.GetLineByNumber(3).Offset;
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, new CollapseFormatter());
+		service.FormatDocument(editor.GetCodeEditor(), new CollapseFormatter());
 
 		// The original caret line (3) is gone after the collapse; the caret lands at the document end.
 		Assert.AreEqual("collapsed", editor.Text);
@@ -293,7 +291,7 @@ public sealed class DocumentFormatterServiceTests
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, new EmptyFormatter());
+		service.FormatDocument(editor.GetCodeEditor(), new EmptyFormatter());
 
 		// The caret line (1) survives as the only line of the empty result.
 		Assert.IsEmpty(editor.Text);
@@ -308,7 +306,7 @@ public sealed class DocumentFormatterServiceTests
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, new AppendingFormatter());
+		service.FormatDocument(editor.GetCodeEditor(), new AppendingFormatter());
 
 		Assert.AreEqual("!", editor.Text);
 
@@ -326,7 +324,7 @@ public sealed class DocumentFormatterServiceTests
 		editor.CaretOffset = editor.Document.GetOffset(1, 3);
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, TrimTrailingWhitespaceFormatter.Instance);
+		service.FormatDocument(editor.GetCodeEditor(), TrimTrailingWhitespaceFormatter.Instance);
 
 		// The changed range is on line 2; the caret on line 1 keeps its exact offset.
 		Assert.AreEqual(editor.Document.GetOffset(1, 3), editor.CaretOffset);
@@ -343,7 +341,7 @@ public sealed class DocumentFormatterServiceTests
 		editor.Select(0, 4);
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, TrimTrailingWhitespaceFormatter.Instance);
+		service.FormatDocument(editor.GetCodeEditor(), TrimTrailingWhitespaceFormatter.Instance);
 
 		Assert.AreEqual(0, editor.SelectionStart);
 		Assert.AreEqual(4, editor.SelectionLength);
@@ -361,7 +359,7 @@ public sealed class DocumentFormatterServiceTests
 		editor.CaretOffset = 1;
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, TrimTrailingWhitespaceFormatter.Instance);
+		service.FormatDocument(editor.GetCodeEditor(), TrimTrailingWhitespaceFormatter.Instance);
 
 		Assert.AreEqual(0, editor.SelectionStart);
 		Assert.AreEqual(4, editor.SelectionLength);
@@ -381,7 +379,7 @@ public sealed class DocumentFormatterServiceTests
 		editor.CaretOffset = editor.Document.GetLineByNumber(2).Offset;
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, TrimTrailingWhitespaceFormatter.Instance);
+		service.FormatDocument(editor.GetCodeEditor(), TrimTrailingWhitespaceFormatter.Instance);
 
 		Assert.AreEqual(0, editor.SelectionLength);
 		Assert.AreEqual(2, editor.Document.GetLineByOffset(editor.CaretOffset).LineNumber);
@@ -397,7 +395,7 @@ public sealed class DocumentFormatterServiceTests
 		editor.Document.UndoStack.ClearAll();
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, new NullFormatter());
+		service.FormatDocument(editor.GetCodeEditor(), new NullFormatter());
 
 		// A formatter that declines (null) means "no changes": the document and the undo stack stay
 		// untouched.
@@ -418,7 +416,7 @@ public sealed class DocumentFormatterServiceTests
 
 		// The failure happens before any edit is applied, so the document and the undo stack stay
 		// untouched and the exception reaches the caller.
-		Assert.ThrowsExactly<InvalidOperationException>(() => service.FormatDocument(editor, new ThrowingFormatter()));
+		Assert.ThrowsExactly<InvalidOperationException>(() => service.FormatDocument(editor.GetCodeEditor(), new ThrowingFormatter()));
 
 		Assert.AreEqual("content", editor.Text);
 		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
@@ -437,7 +435,7 @@ public sealed class DocumentFormatterServiceTests
 		editor.CaretOffset = 3;
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, TrimTrailingWhitespaceFormatter.Instance);
+		service.FormatDocument(editor.GetCodeEditor(), TrimTrailingWhitespaceFormatter.Instance);
 
 		Assert.AreEqual("keep\r\nchange me\r\nkeep", editor.Text);
 		Assert.AreEqual(0, editor.SelectionLength);
@@ -458,7 +456,7 @@ public sealed class DocumentFormatterServiceTests
 		var target = new FakeEditTarget(editor);
 		var service = new DocumentFormatterService();
 
-		service.FormatDocument(editor, TrimTrailingWhitespaceFormatter.Instance, target);
+		service.FormatDocument(editor.GetCodeEditor(), TrimTrailingWhitespaceFormatter.Instance, target);
 
 		string expected = "a" + "\r\n" + "b";
 
@@ -480,7 +478,7 @@ public sealed class DocumentFormatterServiceTests
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, TrimTrailingWhitespaceFormatter.Instance, target);
+		service.FormatDocument(editor.GetCodeEditor(), TrimTrailingWhitespaceFormatter.Instance, target);
 
 		Assert.HasCount(1, target.Operations);
 
@@ -512,7 +510,7 @@ public sealed class DocumentFormatterServiceTests
 		// that reports other content would receive a batch prepared for a text those offsets do not belong
 		// to. The edit-target contract requires the same content, and the violation fails fast before the
 		// formatter runs instead of applying to one text and moving the caret through another.
-		Assert.ThrowsExactly<InvalidOperationException>(() => service.FormatDocument(editor, formatter, target));
+		Assert.ThrowsExactly<InvalidOperationException>(() => service.FormatDocument(editor.GetCodeEditor(), formatter, target));
 
 		Assert.IsNull(formatter.LastInput);
 		Assert.AreEqual(0, target.ApplyCalls);
@@ -529,7 +527,7 @@ public sealed class DocumentFormatterServiceTests
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
 		var service = new DocumentFormatterService();
-		service.FormatDocument(editor, new IdentityFormatter(), target);
+		service.FormatDocument(editor.GetCodeEditor(), new IdentityFormatter(), target);
 
 		Assert.IsEmpty(target.Operations);
 		Assert.AreEqual(0, target.ApplyCalls);

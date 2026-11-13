@@ -121,6 +121,42 @@ public abstract class CodeEditor
 	/// <returns>The number of UTF-16 code units in the line, or <c>0</c> when the editor has no document.</returns>
 	public abstract int GetLineLength(int lineNumber);
 
+	/// <summary>Gets the offset where a line starts.</summary>
+	/// <param name="lineNumber">The one-based line; a line outside the document clamps to it.</param>
+	/// <returns>The zero-based offset, or <c>0</c> when the editor has no document.</returns>
+	/// <remarks>
+	/// The default reads a snapshot, so an editor that can answer from its document overrides it.
+	/// </remarks>
+	public virtual int GetLineOffset(int lineNumber)
+	{
+		if (!HasDocument)
+			return 0;
+
+		ITextSnapshot snapshot = CreateSnapshot();
+
+		return snapshot.GetLineByNumber(Math.Clamp(lineNumber, 1, snapshot.LineCount)).Offset;
+	}
+
+	/// <summary>Gets the line that holds an offset.</summary>
+	/// <param name="offset">The zero-based offset; an offset outside the document clamps to it.</param>
+	/// <returns>The one-based line, or <c>1</c> when the editor has no document.</returns>
+	/// <remarks>
+	/// The default reads a snapshot, so an editor that can answer from its document overrides it.
+	/// </remarks>
+	public virtual int GetLineNumber(int offset) =>
+		HasDocument ? CreateSnapshot().GetLineByOffset(Math.Clamp(offset, 0, TextLength)).LineNumber : 1;
+
+	/// <summary>Gets a part of the text of the document.</summary>
+	/// <param name="offset">The zero-based start of the part.</param>
+	/// <param name="length">The length of the part.</param>
+	/// <returns>The text of the part.</returns>
+	/// <exception cref="InvalidOperationException">The editor has no document.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">The part lies outside the document.</exception>
+	/// <remarks>
+	/// The default reads a snapshot, so an editor that can answer from its document overrides it.
+	/// </remarks>
+	public virtual string GetText(int offset, int length) => CreateSnapshot().GetText(offset, length);
+
 	/// <summary>Selects a range with the caret at its end.</summary>
 	/// <param name="offset">The zero-based start of the range.</param>
 	/// <param name="length">The length of the range, which is <c>0</c> to clear the selection and place the caret.</param>
@@ -164,7 +200,16 @@ public abstract class CodeEditor
 	/// <paramref name="style"/> is <see cref="LineTerminatorStyle.Mixed"/> or <see cref="LineTerminatorStyle.None"/>.
 	/// </exception>
 	/// <remarks>
-	/// A text that already has a terminator is left alone, because the engine then inserts the terminator of the caret's line.
+	/// <para>
+	/// Without a choice, the engine inserts <see cref="Environment.NewLine"/> for the first line break of a text with no line terminator, so a host
+	/// that records another style for such a text sees the platform's terminator appear. With a choice, the Enter key and a paste that bring
+	/// line breaks into that text insert the chosen style instead: the call replaces the terminators that the input inserted, inside the undo step
+	/// of the input, so one undo removes both.
+	/// </para>
+	/// <para>
+	/// The choice lasts as long as the editor does, until the returned subscription is disposed or another call replaces it. A text that has a line
+	/// terminator is not touched, because the engine then inserts the terminator of the caret's line.
+	/// </para>
 	/// </remarks>
 	public abstract IDisposable UseLineTerminator(LineTerminatorStyle style);
 

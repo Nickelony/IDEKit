@@ -9,11 +9,6 @@ using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
-using Nickelony.CodeKit.Editor.Avalonia.Context;
-#else
-using Nickelony.CodeKit.Editor.Wpf.Context;
-#endif
 
 namespace Nickelony.Samples;
 
@@ -56,7 +51,7 @@ internal sealed class SampleEditorContext : IDisposable
 	private readonly SampleReviews _reviews;
 	private readonly string _root;
 	private readonly DiagnosticsContextSource _diagnostics = new(SampleDocuments.Identity);
-	private readonly Dictionary<SamplePane, TextEditorContextDocument> _contextDocuments = [];
+	private readonly Dictionary<SamplePane, EditorContextDocument> _contextDocuments = [];
 	private readonly Dictionary<DocumentUri, (DiagnosticsController Controller, EventHandler Stamp)> _attached = new(SampleDocuments.UriComparer);
 	private readonly Dictionary<DocumentUri, long> _stamps = new(SampleDocuments.UriComparer);
 
@@ -118,7 +113,7 @@ internal sealed class SampleEditorContext : IDisposable
 		Service.Dispose();
 		_diagnostics.Dispose();
 
-		foreach (TextEditorContextDocument document in _contextDocuments.Values)
+		foreach (EditorContextDocument document in _contextDocuments.Values)
 			document.Dispose();
 
 		_contextDocuments.Clear();
@@ -193,18 +188,18 @@ internal sealed class SampleEditorContext : IDisposable
 			DocumentUri uri = SampleDocuments.UriOf(pane.FilePath);
 
 			// A rename gives the pane another URI, and a document keeps the URI it was built with.
-			if (_contextDocuments.TryGetValue(pane, out TextEditorContextDocument? existing) && !SampleDocuments.UriComparer.Equals(existing.DocumentUri, uri))
+			if (_contextDocuments.TryGetValue(pane, out EditorContextDocument? existing) && !SampleDocuments.UriComparer.Equals(existing.DocumentUri, uri))
 			{
 				existing.Dispose();
 				_contextDocuments.Remove(pane);
 			}
 
-			if (!_contextDocuments.TryGetValue(pane, out TextEditorContextDocument? document))
+			if (!_contextDocuments.TryGetValue(pane, out EditorContextDocument? document))
 			{
 				SamplePane captured = pane;
 
-				document = new TextEditorContextDocument(
-					editor: pane.Editor,
+				document = new EditorContextDocument(
+					editor: pane.CodeEditor,
 					documentUri: uri,
 					isActive: () => captured == _tabs.ActivePane,
 					languageId: pane.Session.Kind.ToString().ToLowerInvariant(),

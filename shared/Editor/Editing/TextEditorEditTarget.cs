@@ -31,7 +31,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 /// through <see cref="CaptureVersion"/> without subscribing to its events, so it adds no event handler to the editor or its document.
 /// </para>
 /// </remarks>
-public sealed class TextEditorEditTarget : ITextEditVersionTarget
+internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 {
 	private readonly TextEditor _editor;
 
@@ -40,12 +40,7 @@ public sealed class TextEditorEditTarget : ITextEditVersionTarget
 	private bool _isInitialized;
 
 	/// <param name="editor">The editor whose document this target updates.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
-	public TextEditorEditTarget(TextEditor editor)
-	{
-		ArgumentNullException.ThrowIfNull(editor);
-		_editor = editor;
-	}
+	internal TextEditorEditTarget(TextEditor editor) => _editor = editor;
 
 	/// <inheritdoc/>
 	/// <remarks>

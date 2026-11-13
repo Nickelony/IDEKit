@@ -1,6 +1,8 @@
+using Nickelony.CodeKit.Editor.Editing;
 #if AVALONIAEDIT
 using Avalonia.Media;
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
@@ -16,6 +18,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 #else
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
@@ -45,7 +48,7 @@ public sealed class SemanticTokensControllerCarryTests
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
 
 		using (window)
-		using (var changes = new TextEditorChangeTracker(editor))
+		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
 			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.Tracker });
@@ -72,7 +75,7 @@ public sealed class SemanticTokensControllerCarryTests
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
 
 		using (window)
-		using (var changes = new TextEditorChangeTracker(editor))
+		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
 			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.Tracker });
@@ -96,7 +99,7 @@ public sealed class SemanticTokensControllerCarryTests
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = other");
 
 		using (window)
-		using (var changes = new TextEditorChangeTracker(editor))
+		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
 			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.Tracker });
@@ -126,7 +129,7 @@ public sealed class SemanticTokensControllerCarryTests
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
 
 		using (window)
-		using (var changes = new TextEditorChangeTracker(editor))
+		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
 
@@ -162,7 +165,7 @@ public sealed class SemanticTokensControllerCarryTests
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
 
 		using (window)
-		using (var changes = new TextEditorChangeTracker(editor))
+		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
 			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.Tracker });
@@ -206,7 +209,7 @@ public sealed class SemanticTokensControllerCarryTests
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
 
 		using (window)
-		using (var changes = new TextEditorChangeTracker(editor))
+		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
 			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.Tracker });
@@ -224,7 +227,7 @@ public sealed class SemanticTokensControllerCarryTests
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
 
 		using (window)
-		using (var changes = new TextEditorChangeTracker(editor))
+		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
 			List<long> asked = [];
@@ -266,7 +269,7 @@ public sealed class SemanticTokensControllerCarryTests
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
 
 		using (window)
-		using (var changes = new TextEditorChangeTracker(editor))
+		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
 
@@ -294,7 +297,7 @@ public sealed class SemanticTokensControllerCarryTests
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("local value = 1");
 
 		using (window)
-		using (var changes = new TextEditorChangeTracker(editor))
+		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
 			int asked = 0;
@@ -535,7 +538,7 @@ public sealed class SemanticTokensControllerCarryTests
 		}
 	}
 
-	private static long VersionOf(TextEditorChangeTracker changes) => changes.Tracker.Version;
+	private static long VersionOf(EditorChangeTracker changes) => changes.Tracker.Version;
 
 	private static SemanticTokensController Create(TextEditor editor, ISemanticTokensSource source, SemanticTokensControllerOptions? options)
 	{

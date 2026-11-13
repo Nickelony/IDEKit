@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Editing;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -18,7 +19,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// Covers how <c>ReplaceContent</c> keeps the caret, the selection and the anchors of an editor that another view of the document changed.
 /// </summary>
 [STATestClass]
-public sealed class TextEditorEditingExtensionsReplaceContentTests
+public sealed class CodeEditorEditingExtensionsReplaceContentTests
 {
 	private const string Spaces = "function f()\n    if x then\n        print(y)\n    end\nend\n";
 	private const string Tabs = "function f()\n\tif x then\n\t\tprint(y)\n\tend\nend\n";
@@ -49,7 +50,7 @@ public sealed class TextEditorEditingExtensionsReplaceContentTests
 
 		editor.Document.Changed += (_, _) => changes++;
 
-		editor.ReplaceContent(to);
+		editor.GetCodeEditor().ReplaceContent(to);
 
 		Assert.AreEqual(to, editor.Text);
 		Assert.AreEqual(1, changes, "The batch is one change of the document.");
@@ -67,7 +68,7 @@ public sealed class TextEditorEditingExtensionsReplaceContentTests
 
 		editor.Select(from.IndexOf("print", StringComparison.Ordinal), 5);
 
-		editor.ReplaceContent(toTabs ? Tabs : Spaces);
+		editor.GetCodeEditor().ReplaceContent(toTabs ? Tabs : Spaces);
 
 		Assert.AreEqual("print", editor.SelectedText);
 	}
@@ -82,7 +83,7 @@ public sealed class TextEditorEditingExtensionsReplaceContentTests
 
 		editor.Select(start, end - start);
 
-		editor.ReplaceContent(Tabs);
+		editor.GetCodeEditor().ReplaceContent(Tabs);
 
 		Assert.AreEqual("if x then\n\t\tprint", editor.SelectedText);
 	}
@@ -96,7 +97,7 @@ public sealed class TextEditorEditingExtensionsReplaceContentTests
 		editor.Select(crlf.IndexOf("beta", StringComparison.Ordinal), 4);
 		editor.CaretOffset = crlf.IndexOf("mma", StringComparison.Ordinal);
 
-		editor.ReplaceContent(crlf.Replace("\r\n", "\n", StringComparison.Ordinal));
+		editor.GetCodeEditor().ReplaceContent(crlf.Replace("\r\n", "\n", StringComparison.Ordinal));
 
 		Assert.AreEqual("mma", editor.Text.Substring(editor.CaretOffset, 3));
 	}
@@ -112,7 +113,7 @@ public sealed class TextEditorEditingExtensionsReplaceContentTests
 		editor.CaretOffset = before.IndexOf("ree", StringComparison.Ordinal);
 		editor.Select(before.IndexOf("four", StringComparison.Ordinal), 4);
 
-		editor.ReplaceContent(after);
+		editor.GetCodeEditor().ReplaceContent(after);
 
 		Assert.AreEqual("four", editor.SelectedText);
 	}
@@ -128,7 +129,7 @@ public sealed class TextEditorEditingExtensionsReplaceContentTests
 		editor.CaretOffset = before.IndexOf('d');
 		editor.Select(before.IndexOf('a'), 1);
 
-		editor.ReplaceContent(after);
+		editor.GetCodeEditor().ReplaceContent(after);
 
 		Assert.AreEqual("a", editor.SelectedText);
 	}
@@ -141,7 +142,7 @@ public sealed class TextEditorEditingExtensionsReplaceContentTests
 
 		editor.Document.Changed += (_, e) => entries.Add((e.Offset, e.RemovalLength, e.InsertionLength));
 
-		editor.ReplaceContent("one\ntXo\nthree");
+		editor.GetCodeEditor().ReplaceContent("one\ntXo\nthree");
 
 		Assert.AreEqual(1, entries.Count);
 		Assert.AreEqual((5, 1, 1), entries[0]);
@@ -152,7 +153,7 @@ public sealed class TextEditorEditingExtensionsReplaceContentTests
 	{
 		TextEditor editor = CreateEditor(Spaces);
 
-		editor.ReplaceContent(Tabs);
+		editor.GetCodeEditor().ReplaceContent(Tabs);
 		editor.Document.UndoStack.Undo();
 
 		Assert.AreEqual(Spaces, editor.Text);

@@ -62,7 +62,7 @@ This guide uses these nouns in a precise sense:
 - **binding** - the [architecture guide](ArchitectureGuide.md#binding) defines it; the two bindings are
   `Nickelony.CodeKit.Editor.Wpf` and `Nickelony.CodeKit.Editor.Avalonia` with their feature layers.
 - **adapter**, **bridge** - not synonyms for a binding; each names a type that adapts a neutral
-  contract to an engine API (the `TextEditorEditTarget` adapter, the
+  contract to an engine API (the `TextEditorAdapter` adapter, the
   `PolicyIndentationStrategy` indentation bridge). A type named `...Adapter` works the other way, as the
   [vocabulary table](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) defines.
 - **seam** - the [editor sharing guide](EditorSharingGuide.md#2-the-shared-source-shape-lever-b) defines it.
@@ -200,18 +200,12 @@ binding is free to arrange them differently.
 | Piece | AvalonEdit reference | Composes |
 |---|---|---|
 | Snapshot and document adapters | `TextDocumentSnapshot` (base) | `CodeKit.Text` snapshot/line contracts (`ITextSnapshot`) |
-| Edit-target adapter | `TextEditorEditTarget` (base) | `ITextEditTarget` (`CodeKit.Text.Editing`) |
-| Editing and line operations | `TextEditorEditingExtensions` (base) | `CodeKit.Text`/`CodeKit.Text.Editing` primitives |
+| Editor contract adapter | `TextEditorAdapter` and `TextEditorExtensions.GetCodeEditor` (base) | `CodeEditor` (`Editor`), with `IUiDispatcher` for its dispatcher |
+| Edit-target adapter | `TextEditorEditTarget` (base, internal; the adapter hands it out as `CodeEditor.EditTarget`) | `ITextEditVersionTarget` (`CodeKit.Text.Editing`) |
 | Auto-closing input service | `AutoClosingService` (base) | `AutoClosingPlanner` (`Editor.AutoClosing`) |
-| Line-comment service | `LineCommentService` (base) | `LineCommentPlanner` (`Editor.Comments`) |
-| Block-comment service | `BlockCommentService` (base) | `BlockCommentPlanner` (`Editor.Comments`) |
-| Formatting service and indentation bridge | `DocumentFormatterService` (base) | `Editor.Formatting`/`Editor.Indentation` contracts, `EditorSelectionMapper` (`CodeKit.Text.Editing`) |
-| Indentation conversion and detected options | `TextEditorIndentationExtensions` (base) | `IndentationPlanner`, `IndentationDetector`, `IndentationCaretMapper` (`Editor.Indentation`), `TextEditKernel` (`CodeKit.Text.Editing`) |
-| Line terminator conversion | `TextEditorLineTerminatorExtensions` (base) | `LineTerminatorPlanner`, `TextEditKernel` (`CodeKit.Text.Editing`) |
-| Line commands | `TextEditorLineEditingExtensions` (base) | `LineEditPlanner` (`Editor.LineEditing`), `TextEditKernel` (`CodeKit.Text.Editing`) |
 | Bracket pair colors | `BracketPairColorizer` (base) | `BracketOperations` (`Editor.Brackets`), `CommentSyntax` (`Editor.Scanning`) |
 | Provider-backed formatting | `FormattingService` (language features) | `IFormattingProvider` (`LanguageFeatures.Formatting`), `TextEditKernel` (`CodeKit.Text.Editing`) |
-| Navigation helpers | `TextAreaExtensions` (base) | `NavigationLocation` (`Editor.Navigation`) |
+| Pointer-to-offset helpers | `TextAreaExtensions` and `TextEditorNavigationExtensions` (base) | none - they map a point through the layout of the text view |
 | Navigation history reporting | `NavigationHistoryObserver` (base) | `NavigationHistory` (`Editor.Navigation`) |
 | Definition-navigation glue | `TextAreaNavigationExtensions` (language features) | `DefinitionResolver` (`Controllers.Navigation`), `HoverDefinitionResolver` (`Controllers.Hover`) |
 | Line-status margins and markers | `LineStatusMarginBase` (base) | `Editor.LineStatus`/`Editor.Bookmarks` contracts |
@@ -231,6 +225,10 @@ binding is free to arrange them differently.
 | Hover and signature-help presenters | `HoverPresenter`, `SignatureHelpPresenter` (language features) | The display hooks of `HoverControllerHooks` and `SignatureHelpControllerHooks` |
 | Code-action presenter | `CodeActionPresenter` (language features) | The controller's `Actions`, marked lines and `Changed` notification |
 | Semantic-token colorizer | `SemanticTokensColorizer` (language features) | `LanguageFeatures.SemanticTokens` payloads; `TextRunStyle` for painting |
+
+The editing extensions, the line-comment, block-comment and formatting services, the indentation and line commands,
+the change tracker and the context document work over `CodeEditor` and live in `Nickelony.CodeKit.Editor`, so a binding
+writes none of them. It writes the adapter, and they follow.
 
 ## 4. Intentional per-binding pieces
 
@@ -315,9 +313,9 @@ materialization because toggling is a user-rate command. Copy both the shape and
 
 ### 6.2 Edit target over the editor document
 
-`TextEditorEditTarget` implements `ITextEditTarget` and its version contract. The binding's editing
-operations accept an optional host target and apply through the binding's own target over the document
-when none is supplied. The [edit-target contract](EditorUsageGuide.md#programmatic-edits-and-the-edit-target-contract)
+The adapter creates a `TextEditorEditTarget`, which implements `ITextEditTarget` and its version contract, and hands it out as
+`CodeEditor.EditTarget`. The editing operations of `Editor` accept an optional host target and apply through that target over the
+document when none is supplied. The [edit-target contract](EditorUsageGuide.md#programmatic-edits-and-the-edit-target-contract)
 states what a host target must guarantee.
 
 ### 6.3 The resolve/apply split
@@ -327,7 +325,7 @@ planner or resolver (`LineCommentPlanner`, `AutoClosingPlanner`, `IDocumentForma
 apply the result through the edit target.
 
 The binding keeps only input glue, read-only policy, document edits, and insertion tracking
-(`LineCommentService` and `AutoClosingService` are the references). `DocumentFormatterService` keeps the
+(`LineCommentService` in `Editor` and `AutoClosingService` in the binding are the references). `DocumentFormatterService` keeps the
 same split: `EditorSelectionMapper` decides where the caret and the selection go, and the service applies
 the result. If a new feature needs text-only logic that does not exist yet, add the planner to `Editor` with
 this shape instead of keeping logic in the binding.

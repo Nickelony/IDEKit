@@ -4,12 +4,12 @@ using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.Commands;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia.Editing;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.Editor.Wpf.Editing;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.FindReplace;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
 #endif
@@ -80,7 +80,7 @@ internal sealed class SampleSearch
 		IReadOnlyList<TextIncrementalEdit> edits = controller.GetReplaceAllEdits(replacement);
 
 		if (edits.Count > 0)
-			new TextEditorEditTarget(_editor).Apply(TextEditKernel.Prepare(new StringTextSnapshot(controller.Text), edits).Edits);
+			_editor.GetCodeEditor().EditTarget.Apply(TextEditKernel.Prepare(new StringTextSnapshot(controller.Text), edits).Edits);
 
 		return edits.Count;
 	}

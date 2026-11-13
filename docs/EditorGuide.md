@@ -100,12 +100,14 @@ bool vbi = ContinuationMarkerProbe.EndsWithContinuationMarker(
 ## Comment commands
 
 `LineCommentPlanner` and `BlockCommentPlanner` plan the comment commands, and `CommentContinuationPolicy` plans what the Enter key does,
-over the [comment syntax](#comment-and-string-scanning) of a language.
+over the [comment syntax](#comment-and-string-scanning) of a language. A `LineCommentRequest` returns a `LineCommentEdit`, and a
+`BlockCommentRequest` returns a `BlockCommentPlan`.
 
 - **A line comment can align.** `LineCommentRequest.Placement` set to `LineCommentPlacementMode.AtMinimumIndentation` puts every
   delimiter after the leading run of spaces and tabs that all the non-blank selected lines share, as VS Code does, so the
   delimiters line up. A blank line stays as it is, unless every selected line is blank, and then each one gets the delimiter.
-  The default, `AtLineIndentation`, puts each delimiter after the indentation of its own line.
+  The default, `AtLineIndentation`, puts each delimiter after the indentation of its own line. `LineCommentSpacingStyle` says
+  whether a space follows the delimiter.
 - **A block comment toggles around the selection.** `BlockCommentPlanner.TryPlan` wraps the selection in the delimiters with one
   space inside each, or removes them when the selection is a block comment or sits inside one. A caret with no selection removes
   the comment it is in, or inserts an empty one with the caret in its middle.
@@ -303,7 +305,7 @@ indentation, as the [editor conventions](#editor-conventions) state.
 ## Line commands
 
 `LineEditPlanner.TryPlan` plans the duplicate, move, join and delete line commands over a snapshot, the selection
-and the collapsed fold ranges, and returns the edits with the caret and the selection to apply after them.
+and the collapsed fold ranges, and returns a `LineEditPlan`: the edits with the caret and the selection to apply after them.
 
 - **A command acts on the lines the selection touches.** A selection that ends at the start of a line leaves that
   line out, and a collapsed selection acts on the caret's line.
@@ -453,14 +455,14 @@ The result is an `EditorContextSnapshot` of plain records, so it carries no tran
 ```csharp
 var context = new EditorContextService(dispatcher, diagnostics);
 
-context.SetDocuments([new TextEditorContextDocument(editor, uri, isActive: () => true, languageId: "lua")]);
+context.SetDocuments([new EditorContextDocument(editor.GetCodeEditor(), uri, isActive: () => true, languageId: "lua")]);
 
 EditorContextSnapshot snapshot = context.Capture();
 ```
 
 - **The host hands over the documents.** `SetDocuments` replaces the set whenever a tab opens, closes or takes
-  the focus. `TextEditorContextDocument` of the binding reads one `TextEditor`, and a host with a document
-  that has no editor implements `IEditorContextDocument` itself.
+  the focus. `EditorContextDocument` reads one `CodeEditor`, and a host with a document
+  that has no editor implements `IEditorContextDocument` itself and returns an `EditorViewSnapshot` from `CaptureView`.
 - **The host decides what is exposed.** `EditorContextOptions` drops the selected text, the open documents or
   the diagnostics, bounds the selected text and the diagnostics of a document, and hides a document with
   `IsDocumentExposed`. A hidden document appears nowhere and is never the active one.

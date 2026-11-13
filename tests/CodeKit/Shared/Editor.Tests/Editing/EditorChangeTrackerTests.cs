@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Editing;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -19,14 +20,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIAEDIT
 
 [STATestClass]
-public sealed class TextEditorChangeTrackerTests
+public sealed class EditorChangeTrackerTests
 {
 	[TestMethod]
 	public void Log_AfterTypingBeforeAnEdit_MapsTheEditThroughTheTyping()
 	{
 		TextEditor editor = TestHost.CreateEditor("0123456789");
 
-		using var changeTracker = new TextEditorChangeTracker(editor);
+		using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
 		long since = changeTracker.Tracker.Version;
 
@@ -41,7 +42,7 @@ public sealed class TextEditorChangeTrackerTests
 	{
 		TextEditor editor = TestHost.CreateEditor("0123456789");
 
-		using var changeTracker = new TextEditorChangeTracker(editor);
+		using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
 		long since = changeTracker.Tracker.Version;
 
@@ -57,7 +58,7 @@ public sealed class TextEditorChangeTrackerTests
 	{
 		TextEditor editor = TestHost.CreateEditor("0123456789");
 
-		using var changeTracker = new TextEditorChangeTracker(editor);
+		using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
 		long since = changeTracker.Tracker.Version;
 
@@ -79,7 +80,7 @@ public sealed class TextEditorChangeTrackerTests
 	{
 		TextEditor editor = TestHost.CreateEditor("0123456789");
 
-		var changeTracker = new TextEditorChangeTracker(editor);
+		var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
 		changeTracker.Dispose();
 		changeTracker.Dispose();
@@ -92,7 +93,7 @@ public sealed class TextEditorChangeTrackerTests
 	}
 
 	[TestMethod]
-	public void Constructor_NullEditor_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new TextEditorChangeTracker(null!));
+	public void Constructor_NullEditor_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new EditorChangeTracker(null!));
 
 	private static PreparedTextEdits Prepare(int offset, int length) => Prepare((offset, length, "X"));
 

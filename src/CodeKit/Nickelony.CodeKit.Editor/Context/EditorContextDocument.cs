@@ -1,39 +1,23 @@
-using Nickelony.CodeKit.Editor.Context;
 using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
-using AvaloniaEdit;
-using AvaloniaEdit.Rendering;
-#else
-using ICSharpCode.AvalonEdit;
-using ICSharpCode.AvalonEdit.Rendering;
-#endif
 
-#if AVALONIAEDIT
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Context;
-
-#else
-
-namespace Nickelony.CodeKit.Editor.Wpf.Context;
-
-#endif
+namespace Nickelony.CodeKit.Editor.Context;
 
 /// <summary>
-/// Gives <see cref="EditorContextService"/> the text, the caret, the selection and the visible lines of a <see cref="TextEditor"/>.
+/// Gives <see cref="EditorContextService"/> the text, the caret, the selection and the visible lines of a <see cref="CodeEditor"/>.
 /// </summary>
 /// <remarks>
 /// <see cref="IChangeNotificationSource.Changed"/> is raised for a change of the text, the caret, the selection or the scroll position.
 /// The document follows the editor for its lifetime and belongs to the thread of the editor, so <see cref="Dispose"/> detaches it.
 /// </remarks>
-public sealed class TextEditorContextDocument : IEditorContextDocument, IDisposable
+public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 {
-	private readonly TextEditor _editor;
+	private readonly CodeEditor _editor;
 	private readonly Func<bool> _isActive;
 	private readonly Func<bool>? _isDirty;
 
-	private TextView? _textView;
+	private bool _isDisposed;
 
 	/// <param name="editor">The editor whose view the document captures.</param>
 	/// <param name="documentUri">The URI the host opened the document with.</param>
@@ -43,7 +27,7 @@ public sealed class TextEditorContextDocument : IEditorContextDocument, IDisposa
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="editor"/>, <paramref name="documentUri"/> or <paramref name="isActive"/> is <see langword="null"/>.
 	/// </exception>
-	public TextEditorContextDocument(TextEditor editor, DocumentUri documentUri, Func<bool> isActive, string? languageId = null, Func<bool>? isDirty = null)
+	public EditorContextDocument(CodeEditor editor, DocumentUri documentUri, Func<bool> isActive, string? languageId = null, Func<bool>? isDirty = null)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(documentUri);
@@ -57,11 +41,9 @@ public sealed class TextEditorContextDocument : IEditorContextDocument, IDisposa
 		LanguageId = languageId;
 
 		_editor.TextChanged += HandleEditorChanged;
-		_editor.TextArea.Caret.PositionChanged += HandleEditorChanged;
-		_editor.TextArea.SelectionChanged += HandleEditorChanged;
-
-		_textView = _editor.TextArea.TextView;
-		_textView.ScrollOffsetChanged += HandleEditorChanged;
+		_editor.CaretMoved += HandleEditorChanged;
+		_editor.SelectionChanged += HandleEditorChanged;
+		_editor.ScrollChanged += HandleEditorChanged;
 	}
 
 	/// <inheritdoc/>
@@ -82,41 +64,36 @@ public sealed class TextEditorContextDocument : IEditorContextDocument, IDisposa
 	/// <inheritdoc/>
 	public EditorViewSnapshot CaptureView()
 	{
-		string text = _editor.Document?.Text ?? string.Empty;
+		string text = _editor.Text;
 		int length = text.Length;
 
 		int caret = Math.Clamp(_editor.CaretOffset, 0, length);
-		int selectionLength = Math.Clamp(_editor.SelectionLength, 0, length);
-		int selectionStart = Math.Clamp(_editor.SelectionStart, 0, length - selectionLength);
+		int selectionLength = Math.Clamp(_editor.Selection.Length, 0, length);
+		int selectionStart = Math.Clamp(_editor.Selection.Offset, 0, length - selectionLength);
 
-		(int? first, int? last) = ReadVisibleLines();
+		(int First, int Last)? visible = _editor.VisibleLines;
 
-		return new EditorViewSnapshot(text, CaretOffset: caret, Selection: new TextRange(selectionStart, selectionLength), FirstVisibleLine: first, LastVisibleLine: last);
+		return new EditorViewSnapshot(
+			text,
+			CaretOffset: caret,
+			Selection: new TextRange(selectionStart, selectionLength),
+			FirstVisibleLine: visible?.First,
+			LastVisibleLine: visible?.Last
+		);
 	}
 
 	/// <summary>Stops following the editor.</summary>
 	public void Dispose()
 	{
-		if (_textView is not { } textView)
+		if (_isDisposed)
 			return;
 
-		_textView = null;
+		_isDisposed = true;
 
 		_editor.TextChanged -= HandleEditorChanged;
-		_editor.TextArea.Caret.PositionChanged -= HandleEditorChanged;
-		_editor.TextArea.SelectionChanged -= HandleEditorChanged;
-		textView.ScrollOffsetChanged -= HandleEditorChanged;
-	}
-
-	// The lines the editor drew last: an editor that was never laid out, or whose lines an edit invalidated, has none yet.
-	private (int? First, int? Last) ReadVisibleLines()
-	{
-		TextView textView = _editor.TextArea.TextView;
-
-		if (!textView.VisualLinesValid || textView.Document is null || textView.VisualLines.Count == 0)
-			return (null, null);
-
-		return (textView.VisualLines[0].FirstDocumentLine.LineNumber - 1, textView.VisualLines[^1].LastDocumentLine.LineNumber - 1);
+		_editor.CaretMoved -= HandleEditorChanged;
+		_editor.SelectionChanged -= HandleEditorChanged;
+		_editor.ScrollChanged -= HandleEditorChanged;
 	}
 
 	private void HandleEditorChanged(object? sender, EventArgs e) => Changed?.Invoke(this, EventArgs.Empty);

@@ -5,11 +5,6 @@ using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
-using Nickelony.CodeKit.Editor.Avalonia.Navigation;
-#else
-using Nickelony.CodeKit.Editor.Wpf.Navigation;
-#endif
 
 namespace Nickelony.Samples;
 
@@ -39,7 +34,7 @@ internal sealed class SampleNavigation
 	}
 
 	/// <summary>Returns the word at the caret of the pane, which the rename window offers as the new name to edit.</summary>
-	internal static string GetSymbolAtCaret(SamplePane pane) => pane.Editor.TextArea.GetWordFromOffset(pane.Editor.CaretOffset) ?? string.Empty;
+	internal static string GetSymbolAtCaret(SamplePane pane) => pane.CodeEditor.GetWordFromOffset(pane.Editor.CaretOffset) ?? string.Empty;
 
 	/// <summary>Asks the language provider whether the symbol at the caret can be renamed, before the rename window opens.</summary>
 	/// <param name="pane">The pane whose caret names the symbol.</param>
@@ -348,7 +343,7 @@ internal sealed class SampleNavigation
 
 		using NavigationStep? jump = _tabs.History.BeginJump(pane);
 
-		pane.Editor.TextArea.ApplyLocation(
+		pane.CodeEditor.ApplyLocation(
 			new NavigationLocation(DocumentUri: SampleDocuments.UriOf(pane.FilePath), CaretOffset: target.Offset, Selection: target, PreferredDocumentLine: null)
 		);
 

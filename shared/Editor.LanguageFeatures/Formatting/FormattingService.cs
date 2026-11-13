@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Editor.Editing;
+using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
@@ -6,12 +8,10 @@ using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia.Editing;
-using Nickelony.CodeKit.Editor.Avalonia.Formatting;
+using Nickelony.CodeKit.Editor.Avalonia;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.Editor.Wpf.Editing;
-using Nickelony.CodeKit.Editor.Wpf.Formatting;
+using Nickelony.CodeKit.Editor.Wpf;
 #endif
 
 #if AVALONIAEDIT
@@ -72,7 +72,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		DocumentUri documentUri,
 		FormattingOptions options,
 		ITextEditTarget? editTarget = null,
-		TextEditorChangeTracker? changeTracker = null,
+		EditorChangeTracker? changeTracker = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -246,7 +246,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		TextEditor editor,
 		DocumentUri documentUri,
 		ITextEditTarget? editTarget,
-		TextEditorChangeTracker? changeTracker,
+		EditorChangeTracker? changeTracker,
 		Func<string, CancellationToken, Task<WorkspaceEdit?>> askAsync,
 		CancellationToken cancellationToken
 	)
@@ -300,7 +300,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 			edits = carried;
 		}
 
-		_documentFormatterService.ApplyEdits(editor, edits, editTarget);
+		_documentFormatterService.ApplyEdits(editor.GetCodeEditor(), edits, editTarget);
 
 		return FormattingOutcome.Applied;
 	}

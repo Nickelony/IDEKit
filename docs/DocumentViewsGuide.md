@@ -136,8 +136,8 @@ public sealed class EditorView : DocumentTextViewBase
 
     protected override string ReadText() => _editor.Text;
 
-    // ReplaceContent of an editor binding replaces only the lines and characters that differ, so the caret, the selection and the scroll stay.
-    protected override void ReplaceText(string text) => _editor.ReplaceContent(text);
+    // ReplaceContent of the editor contract replaces only the lines and characters that differ, so the caret, the selection and the scroll stay.
+    protected override void ReplaceText(string text) => _editor.GetCodeEditor().ReplaceContent(text);
 }
 ```
 

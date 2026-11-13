@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIAEDIT
 
 [STATestClass]
-public sealed class TextEditorIndentationExtensionsTests
+public sealed class CodeEditorIndentationExtensionsTests
 {
 	private const string SpaceIndented = "function f()\n    if x then\n        print(\"a\tb\")\n    end\nend\n";
 
@@ -45,7 +45,7 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor(SpaceIndented);
 
-		bool changed = editor.ConvertIndentationToTabs();
+		bool changed = editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.IsTrue(changed);
 		Assert.AreEqual("function f()\n\tif x then\n\t\tprint(\"a\tb\")\n\tend\nend\n", editor.Text);
@@ -57,7 +57,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		TextEditor editor = CreateEditor("a\n  b\n    c\n");
 		editor.Options.IndentationSize = 2;
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual("a\n\tb\n\t\tc\n", editor.Text);
 	}
@@ -68,7 +68,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		TextEditor editor = CreateEditor("a\nb\n");
 		editor.Options.ConvertTabsToSpaces = true;
 
-		bool changed = editor.ConvertIndentationToTabs();
+		bool changed = editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.IsFalse(changed);
 		Assert.IsFalse(editor.Options.ConvertTabsToSpaces);
@@ -80,7 +80,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		TextEditor editor = CreateEditor("a\n    b\n");
 		editor.Options.ConvertTabsToSpaces = false;
 
-		bool changed = editor.ConvertIndentationToSpaces();
+		bool changed = editor.GetCodeEditor().ConvertIndentationToSpaces();
 
 		Assert.IsFalse(changed);
 		Assert.IsTrue(editor.Options.ConvertTabsToSpaces);
@@ -91,7 +91,7 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor("\tprint(\"a\tb\")\t-- note\n");
 
-		editor.ConvertIndentationToSpaces();
+		editor.GetCodeEditor().ConvertIndentationToSpaces();
 
 		Assert.AreEqual("    print(\"a\tb\")\t-- note\n", editor.Text);
 		Assert.IsTrue(editor.Options.ConvertTabsToSpaces);
@@ -103,7 +103,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		TextEditor editor = CreateEditor("a\n  b\n    c\n   d\n");
 		editor.Options.ConvertTabsToSpaces = false;
 
-		bool changed = editor.ResizeIndentation(currentSize: 2, newSize: 3);
+		bool changed = editor.GetCodeEditor().ResizeIndentation(currentSize: 2, newSize: 3);
 
 		Assert.IsTrue(changed);
 		Assert.AreEqual("a\n   b\n      c\n    d\n", editor.Text);
@@ -120,7 +120,7 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\n  b\n");
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.ResizeIndentation(currentSize, newSize));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().ResizeIndentation(currentSize, newSize));
 
 		Assert.AreEqual("a\n  b\n", editor.Text);
 		Assert.AreEqual(4, editor.Options.IndentationSize);
@@ -135,7 +135,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		string text = SpaceIndented.Replace("\n", terminator, StringComparison.Ordinal);
 		TextEditor editor = CreateEditor(text);
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual(ToTabs(text), editor.Text);
 	}
@@ -153,7 +153,7 @@ public sealed class TextEditorIndentationExtensionsTests
 			entries.AddRange(e.OffsetChangeMap.Select(entry => (entry.Offset, entry.RemovalLength, entry.InsertionLength)));
 		};
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual("a\n\tb\n\t\tc\n\td\ne\n", editor.Text);
 		Assert.AreEqual(1, changeCount);
@@ -167,7 +167,7 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor(SpaceIndented);
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		editor.Document.UndoStack.Undo();
 
@@ -184,7 +184,7 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor(SpaceIndented);
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 		editor.Document.UndoStack.Undo();
 
 		Assert.AreEqual(SpaceIndented, editor.Text);
@@ -199,7 +199,7 @@ public sealed class TextEditorIndentationExtensionsTests
 
 		TextAnchor[] anchors = [.. markers.Select(marker => editor.Document.CreateAnchor(SpaceIndented.IndexOf(marker, StringComparison.Ordinal)))];
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		for (int index = 0; index < markers.Length; index++)
 			Assert.AreEqual(editor.Text.IndexOf(markers[index], StringComparison.Ordinal), anchors[index].Offset, markers[index]);
@@ -213,7 +213,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		// The caret sits behind the "x" of "if x then".
 		editor.CaretOffset = SpaceIndented.IndexOf("x then", StringComparison.Ordinal) + 1;
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual(editor.Text.IndexOf("x then", StringComparison.Ordinal) + 1, editor.CaretOffset);
 	}
@@ -231,7 +231,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		// them behind the new indentation.
 		editor.CaretOffset = caret;
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual("a\n\t\tb\n", editor.Text);
 		Assert.AreEqual(expected, editor.CaretOffset);
@@ -250,7 +250,7 @@ public sealed class TextEditorIndentationExtensionsTests
 
 		editor.CaretOffset = caret;
 
-		editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+		editor.GetCodeEditor().ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
 
 		Assert.AreEqual("a\n\t\tb\n", editor.Text);
 		Assert.AreEqual(expected, editor.CaretOffset);
@@ -267,7 +267,7 @@ public sealed class TextEditorIndentationExtensionsTests
 
 		editor.CaretOffset = caret;
 
-		editor.ConvertIndentationToSpaces(IndentationCaretMode.VisualColumn, editTarget: null);
+		editor.GetCodeEditor().ConvertIndentationToSpaces(IndentationCaretMode.VisualColumn, editTarget: null);
 
 		Assert.AreEqual("a\n        b\n", editor.Text);
 		Assert.AreEqual(expected, editor.CaretOffset);
@@ -281,7 +281,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		// From column 4 of the second line to column 4 of the third.
 		editor.Select(6, 10);
 
-		editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+		editor.GetCodeEditor().ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
 
 		Assert.AreEqual("a\n\t\tb\n\tc\n", editor.Text);
 		Assert.AreEqual(3, editor.SelectionStart);
@@ -296,7 +296,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		editor.Select(6, 10);
 		editor.CaretOffset = 6;
 
-		editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+		editor.GetCodeEditor().ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
 
 		Assert.AreEqual(editor.SelectionStart, editor.CaretOffset);
 	}
@@ -306,7 +306,7 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor(SpaceIndented);
 
-		editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+		editor.GetCodeEditor().ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
 		editor.Document.UndoStack.Undo();
 
 		Assert.AreEqual(SpaceIndented, editor.Text);
@@ -320,7 +320,7 @@ public sealed class TextEditorIndentationExtensionsTests
 
 		editor.Select(1, 2);
 
-		bool changed = editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+		bool changed = editor.GetCodeEditor().ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
 
 		Assert.IsFalse(changed);
 		Assert.AreEqual(1, editor.SelectionStart);
@@ -336,7 +336,7 @@ public sealed class TextEditorIndentationExtensionsTests
 
 		textArea.Selection = new RectangleSelection(textArea, new TextViewPosition(2, 6), new TextViewPosition(3, 8));
 
-		editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+		editor.GetCodeEditor().ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
 
 		Assert.IsInstanceOfType<RectangleSelection>(textArea.Selection);
 	}
@@ -349,7 +349,7 @@ public sealed class TextEditorIndentationExtensionsTests
 
 		editor.CaretOffset = 6;
 
-		editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, target);
+		editor.GetCodeEditor().ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, target);
 
 		Assert.AreEqual("a\n\t\tb\n", editor.Text);
 		Assert.AreEqual(3, editor.CaretOffset);
@@ -361,8 +361,8 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\n    b\n");
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.ConvertIndentationToTabs((IndentationCaretMode)9, editTarget: null));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.ConvertIndentationToSpaces((IndentationCaretMode)9, editTarget: null));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().ConvertIndentationToTabs((IndentationCaretMode)9, editTarget: null));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().ConvertIndentationToSpaces((IndentationCaretMode)9, editTarget: null));
 	}
 
 	[TestMethod]
@@ -372,7 +372,7 @@ public sealed class TextEditorIndentationExtensionsTests
 
 		editor.CaretOffset = 6;
 
-		editor.ConvertIndentationToTabs(IndentationCaretMode.Anchored, editTarget: null);
+		editor.GetCodeEditor().ConvertIndentationToTabs(IndentationCaretMode.Anchored, editTarget: null);
 
 		Assert.AreEqual(4, editor.CaretOffset);
 	}
@@ -385,7 +385,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		// From inside the indentation of the second line to inside the indentation of the third.
 		editor.Select(3, 12);
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual("a\n\t\tb\n\tc\n", editor.Text);
 		Assert.AreEqual("b\n", editor.SelectedText);
@@ -401,7 +401,7 @@ public sealed class TextEditorIndentationExtensionsTests
 
 		editor.Select(start, end - start);
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual("x then\n\t\tprint(\"a\tb\")\n\tend", editor.SelectedText);
 	}
@@ -413,7 +413,7 @@ public sealed class TextEditorIndentationExtensionsTests
 
 		editor.SelectAll();
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual(editor.Text, editor.SelectedText);
 	}
@@ -428,7 +428,7 @@ public sealed class TextEditorIndentationExtensionsTests
 
 		editor.Select(start, end - start);
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual("\tif x then\n\t\tprint(\"a\tb\")\n", editor.SelectedText);
 	}
@@ -441,7 +441,7 @@ public sealed class TextEditorIndentationExtensionsTests
 
 		textArea.Selection = new RectangleSelection(textArea, new TextViewPosition(2, 6), new TextViewPosition(4, 8));
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual("function f()\n\talpha\n\tbeta\n\tgamma\nend\n", editor.Text);
 		Assert.IsInstanceOfType<RectangleSelection>(textArea.Selection);
@@ -456,7 +456,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		editor.Select(3, 4);
 		editor.Document.Changed += (_, _) => changeCount++;
 
-		bool changed = editor.ConvertIndentationToTabs();
+		bool changed = editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.IsFalse(changed);
 		Assert.AreEqual("a\n\tb\n  c\n", editor.Text);
@@ -471,7 +471,7 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor(string.Empty);
 
-		bool changed = editor.ConvertIndentationToTabs();
+		bool changed = editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.IsFalse(changed);
 		Assert.IsEmpty(editor.Text);
@@ -483,7 +483,7 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\n    \nb");
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual("a\n\t\nb", editor.Text);
 	}
@@ -493,7 +493,7 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\n    b");
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual("a\n\tb", editor.Text);
 	}
@@ -501,10 +501,10 @@ public sealed class TextEditorIndentationExtensionsTests
 	[TestMethod]
 	public void ConvertIndentation_NullEditor_Throws()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => TextEditorIndentationExtensions.ConvertIndentationToTabs(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => TextEditorIndentationExtensions.ConvertIndentationToSpaces(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => TextEditorIndentationExtensions.ResizeIndentation(null!, 2, 4));
-		Assert.ThrowsExactly<ArgumentNullException>(() => TextEditorIndentationExtensions.DetectIndentation(null!, true, 4));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorIndentationExtensions.ConvertIndentationToTabs(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorIndentationExtensions.ConvertIndentationToSpaces(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorIndentationExtensions.ResizeIndentation(null!, 2, 4));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorIndentationExtensions.DetectIndentation(null!, true, 4));
 	}
 
 	[TestMethod]
@@ -512,8 +512,8 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		var editor = new TextEditor { Document = null };
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => editor.ConvertIndentationToTabs());
-		Assert.ThrowsExactly<InvalidOperationException>(() => editor.DetectIndentation(true, 4));
+		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ConvertIndentationToTabs());
+		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().DetectIndentation(true, 4));
 	}
 
 	[TestMethod]
@@ -522,7 +522,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		TextEditor editor = CreateEditor(SpaceIndented);
 		var target = new FakeEditTarget(editor);
 
-		editor.ConvertIndentationToTabs(editTarget: target);
+		editor.GetCodeEditor().ConvertIndentationToTabs(editTarget: target);
 
 		Assert.AreEqual(ToTabs(SpaceIndented), editor.Text);
 		Assert.AreEqual(editor.Text, target.Text);
@@ -535,7 +535,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		TextEditor editor = CreateEditor(SpaceIndented);
 		var target = new RecordingEditTarget("other");
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => editor.ConvertIndentationToTabs(editTarget: target));
+		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ConvertIndentationToTabs(editTarget: target));
 
 		Assert.AreEqual(SpaceIndented, editor.Text);
 		Assert.AreEqual(0, target.ApplyCalls);
@@ -558,7 +558,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		// Premise: the vertical scroll offset must be genuinely nonzero, or the preservation assertion would be vacuous.
 		Assert.IsGreaterThan(0.0, scrollBefore.Y);
 
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual(scrollBefore.Y, editor.TextArea.TextView.ScrollOffset.Y, 1.0);
 		Assert.StartsWith("\tline 1\n", editor.Text);
@@ -583,7 +583,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		editor.Document.Changed += (_, _) => changeCount++;
 
 		var watch = System.Diagnostics.Stopwatch.StartNew();
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 		IReadOnlyList<int> marked = tracker.GetMarkedLineNumbers();
 		watch.Stop();
 
@@ -598,7 +598,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		TextEditor editor = CreateEditor("a\n  b\n    c\n  d\ne\n");
 		editor.Options.ConvertTabsToSpaces = false;
 
-		IndentationDetection detection = editor.DetectIndentation(defaultInsertSpaces: false, defaultSize: 8);
+		IndentationDetection detection = editor.GetCodeEditor().DetectIndentation(defaultInsertSpaces: false, defaultSize: 8);
 
 		Assert.AreEqual(new IndentationDetection(InsertSpaces: true, Size: 2, InsertSpacesDetected: true, SizeDetected: true), detection);
 		Assert.IsTrue(editor.Options.ConvertTabsToSpaces);
@@ -610,7 +610,7 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\n\tb\n\t\tc\n\td\ne\n");
 
-		IndentationDetection detection = editor.DetectIndentation(defaultInsertSpaces: true, defaultSize: 3);
+		IndentationDetection detection = editor.GetCodeEditor().DetectIndentation(defaultInsertSpaces: true, defaultSize: 3);
 
 		Assert.AreEqual(new IndentationDetection(InsertSpaces: false, Size: 3, InsertSpacesDetected: true, SizeDetected: false), detection);
 		Assert.IsFalse(editor.Options.ConvertTabsToSpaces);
@@ -623,7 +623,7 @@ public sealed class TextEditorIndentationExtensionsTests
 		TextEditor editor = CreateEditor("print(1)\n");
 		editor.Options.ConvertTabsToSpaces = false;
 
-		IndentationDetection detection = editor.DetectIndentation(defaultInsertSpaces: true, defaultSize: 6);
+		IndentationDetection detection = editor.GetCodeEditor().DetectIndentation(defaultInsertSpaces: true, defaultSize: 6);
 
 		Assert.IsFalse(detection.InsertSpacesDetected);
 		Assert.IsFalse(detection.SizeDetected);
@@ -640,8 +640,8 @@ public sealed class TextEditorIndentationExtensionsTests
 		TextEditor late = CreateEditor(unindented + indented);
 		TextEditor early = CreateEditor(indented + unindented);
 
-		IndentationDetection lateDetection = late.DetectIndentation(true, 2);
-		IndentationDetection earlyDetection = early.DetectIndentation(true, 2);
+		IndentationDetection lateDetection = late.GetCodeEditor().DetectIndentation(true, 2);
+		IndentationDetection earlyDetection = early.GetCodeEditor().DetectIndentation(true, 2);
 
 		Assert.IsFalse(lateDetection.SizeDetected);
 		Assert.AreEqual(2, late.Options.IndentationSize);
@@ -655,10 +655,10 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor(BigSpaceIndented(100_000));
 
-		_ = editor.DetectIndentation(true, 4);
+		_ = editor.GetCodeEditor().DetectIndentation(true, 4);
 
 		long before = GC.GetAllocatedBytesForCurrentThread();
-		_ = editor.DetectIndentation(true, 4);
+		_ = editor.GetCodeEditor().DetectIndentation(true, 4);
 		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
 		// The whole text is about 3.6 MB of UTF-16; the first 10,000 lines are about a tenth of it.
@@ -671,7 +671,7 @@ public sealed class TextEditorIndentationExtensionsTests
 	public void DetectIndentation_DefaultSizeOutsideTheLimits_Throws(int defaultSize)
 	{
 		TextEditor editor = CreateEditor("a");
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.DetectIndentation(true, defaultSize));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().DetectIndentation(true, defaultSize));
 	}
 
 	[TestMethod]
@@ -679,8 +679,8 @@ public sealed class TextEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\n  b\n    c\n  d\ne\n");
 
-		editor.DetectIndentation(true, 4);
-		editor.ConvertIndentationToTabs();
+		editor.GetCodeEditor().DetectIndentation(true, 4);
+		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual("a\n\tb\n\t\tc\n\td\ne\n", editor.Text);
 		Assert.IsFalse(editor.Options.ConvertTabsToSpaces);

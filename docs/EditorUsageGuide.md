@@ -24,21 +24,22 @@ feature imports both. A host that wires several features declares the imports on
 serves a WPF host that uses the features of this guide, and an Avalonia host writes `Avalonia` for `Wpf`:
 
 ```csharp
+global using Nickelony.CodeKit.Editor;
 global using Nickelony.CodeKit.Editor.AutoClosing;
 global using Nickelony.CodeKit.Editor.Bookmarks;
 global using Nickelony.CodeKit.Editor.Brackets;
+global using Nickelony.CodeKit.Editor.Editing;
 global using Nickelony.CodeKit.Editor.Highlighting;
 global using Nickelony.CodeKit.Editor.Indentation;
 global using Nickelony.CodeKit.Editor.LineEditing;
 global using Nickelony.CodeKit.Editor.LineStatus;
+global using Nickelony.CodeKit.Editor.Wpf;
 global using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 global using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 global using Nickelony.CodeKit.Editor.Wpf.Brackets;
 global using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
-global using Nickelony.CodeKit.Editor.Wpf.Editing;
 global using Nickelony.CodeKit.Editor.Wpf.Highlighting;
 global using Nickelony.CodeKit.Editor.Wpf.Indentation;
-global using Nickelony.CodeKit.Editor.Wpf.LineEditing;
 global using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 global using Nickelony.CodeKit.Text.Editing;
 ```
@@ -52,13 +53,20 @@ An editor feature that needs only the text, the caret, the selection or the view
 `GetCodeEditor` returns the same adapter for the same control every time:
 
 ```csharp
-TextEditorAdapter editor = textEditor.GetCodeEditor();   // a CodeEditor; textEditor is the TextEditor of the engine
-TextEditor control = editor.Engine;                      // the control again, for a renderer or a margin
+TextEditorAdapter codeEditor = editor.GetCodeEditor();   // a CodeEditor; editor is the TextEditor of the engine
+TextEditor control = codeEditor.Engine;                   // the control again, for a renderer or a margin
 ```
 
 - **The adapter holds the control and the engine types.** `TextEditorAdapter.Engine` is the control, so a renderer, a
   margin, a colorizer or an element generator still reaches the engine. Those extension points, and the constructors
   of the controls, are bound to the engine and take its types.
+- **The editing extensions and services work on the contract.** The programmatic edits, the indentation and line commands,
+  the comment and formatting services, the navigation locations and the context document take a `CodeEditor`, so the
+  examples below call them on `codeEditor`. What reads the engine's input or layout keeps the engine types: mapping a
+  point of the screen to an offset, the auto-closing service, and the renderers, margins and colorizers.
+- **A navigation location is planned, then applied.** `ApplyLocation` plans the selection, the caret and the line to
+  reveal with `NavigationLocationPlanner`, which returns a `NavigationLocationPlan`, and applies the plan through the
+  members of the contract.
 - **The members are the ones the features read.** They cover the dispatcher, the text and its snapshot, the edit
   target, the caret, the selection, the lines, the view, the indentation options, and the events that follow a
   replaced document, an edit, the caret, the selection and the scroll position. Every member runs on the thread of
@@ -107,7 +115,7 @@ and `UiDispatcher.FromCurrent()` wraps the calling thread's dispatcher on WPF an
 The editing operations apply through an optional `ITextEditTarget` (the Text interface for targets that own
 document store), so the generic helpers stay reusable while a host wires the target where it needs
 it. With no target, edits apply directly to the editor's document through the built-in
-`TextEditorEditTarget`; with a target, the edit goes through it.
+target of `CodeEditor.EditTarget`; with a target, the edit goes through it.
 
 A host-supplied target must satisfy the contract:
 
@@ -123,7 +131,7 @@ The requested caret and selection offsets are clamped to the editor's current do
 target's content. A target that does not update the editor's document leaves that length stale, so the
 host sets the view state after it publishes the change.
 
-The built-in `TextEditorEditTarget` derives its change stamp from the editor's current document, so a
+The built-in target of `CodeEditor.EditTarget` derives its change stamp from the editor's current document, so a
 document swap, including clearing the document, invalidates a batch prepared against the previous
 document once `CaptureVersion` observes it. It holds no event subscriptions. `Text` and `Version` never
 throw: an editor without a document reports empty text, and `Version` changes only when `CaptureVersion`
@@ -139,7 +147,7 @@ The same optional target is exposed by the other editing surfaces:
   transformations and whole-document formatting through it; the formatter receives the editor's text, and
   `FormatDocument` throws `InvalidOperationException` before it runs the formatter when the target's content
   differs from the editor's document.
-- `TextEditorEditingExtensions` exposes it on its replacement operations; its selection and caret helpers
+- `CodeEditorEditingExtensions` exposes it on its replacement operations; its selection and caret helpers
   act on the editor directly, so a host that owns its documents must observe those calls and keep
   its own content in sync.
 - `AutoClosingService.ApplyTextEntering` and `TryDeletePair` apply the typed pair (or the pair
@@ -188,8 +196,8 @@ once the document moved on.
 - A fault of the provider goes to the optional `reportFault` callback, because no caller awaits a request that a
   keystroke started.
 
-A line handle passed to the line operations is resolved against the editor's document first, so a
-deleted line or a line from another document fails fast instead of editing an unrelated range.
+A line number passed to `SelectLine` or `ReplaceLine` is one-based and must name a line of the document, or the call
+throws `ArgumentOutOfRangeException` before it changes anything.
 
 The editor-facing services implement `IAutoClosingService`, `ILineCommentService`, and
 `IDocumentFormatterService`, so a host that composes services per editor can substitute its own.
@@ -366,13 +374,13 @@ public EnterAction GetEnterAction(in IndentationRequest request) =>
 conversions change the text and the options together:
 
 ```csharp
-IndentationDetection detection = editor.DetectIndentation(defaultInsertSpaces: true, defaultSize: 4);
+IndentationDetection detection = codeEditor.DetectIndentation(defaultInsertSpaces: true, defaultSize: 4);
 
-editor.ConvertIndentationToTabs();
+codeEditor.ConvertIndentationToTabs();
 ```
 
-- `ConvertIndentationToSpaces` and `ConvertIndentationToTabs` read the tab size from `Options.IndentationSize`, and
-  `ResizeIndentation` takes the current and the new size. Each one sets `ConvertTabsToSpaces` to match the text,
+- `ConvertIndentationToSpaces` and `ConvertIndentationToTabs` read the tab size from `CodeEditor.IndentationSize`, and
+  `ResizeIndentation` takes the current and the new size. Each one sets `InsertSpaces` to match the text,
   even when no line changes, and `ResizeIndentation` also sets `IndentationSize` to the new size.
 - A conversion replaces only the leading whitespace of the lines that change, as one batch in one undo step, so
   the scroll position stays and the engine's anchors keep the caret and the selection, a rectangle included, on
@@ -380,7 +388,7 @@ editor.ConvertIndentationToTabs();
 - A caret or a selection end inside a replaced indentation lands at an end of the new indentation, where the
   engine's anchors put it. Pass `IndentationCaretMode.VisualColumn` to `ConvertIndentationToSpaces` or
   `ConvertIndentationToTabs` to keep its visual column instead, clamped to the new width:
-  `editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null)`. A column that falls inside
+  `codeEditor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null)`. A column that falls inside
   a tab puts the position before that tab, and a rectangular selection stays as the anchors leave it.
 - The options are not part of the undo step, so an undo restores the text and keeps the options.
 - A conversion that changes nothing leaves the document, the undo stack and the selection untouched, and returns
@@ -396,7 +404,7 @@ a TextMate session names, and read the plan to see what the conversion did:
 ```csharp
 IReadOnlySet<int>? lines = session.GetLinesInsideStrings();
 
-IndentationConversionPlan plan = editor.ConvertIndentationToTabs(
+IndentationConversionPlan plan = codeEditor.ConvertIndentationToTabs(
 	new IndentationConversionOptions { LiteralLineNumbers = lines ?? new HashSet<int>() },
 	IndentationCaretMode.Anchored);
 ```
@@ -466,7 +474,7 @@ var colorizer = new BracketPairColorizer(editor.TextArea)
 `ApplyLineEdit` duplicates, moves, joins or deletes the lines of the editor's selection:
 
 ```csharp
-editor.ApplyLineEdit(LineEditKind.MoveDown);
+codeEditor.ApplyLineEdit(LineEditKind.MoveDown);
 ```
 
 - The command is one undo step, and it returns `false`, with the document and the undo stack untouched, when it
@@ -497,7 +505,7 @@ string Describe(LineEditKind kind) => kind switch
 `ConvertLineTerminators` gives every line terminator of the document one style:
 
 ```csharp
-editor.ConvertLineTerminators(LineTerminatorStyle.Lf);
+codeEditor.ConvertLineTerminators(LineTerminatorStyle.Lf);
 ```
 
 - It replaces only the terminators, as one batch in one undo step, so the scroll position stays and the engine's
@@ -511,7 +519,7 @@ editor.ConvertLineTerminators(LineTerminatorStyle.Lf);
   first new line, whichever style the host recorded for it. `UseLineTerminator` chooses that style instead:
 
   ```csharp
-  using IDisposable choice = editor.UseLineTerminator(LineTerminatorStyle.Lf);
+  using IDisposable choice = codeEditor.UseLineTerminator(LineTerminatorStyle.Lf);
   ```
 
   The Enter key and a paste that bring line breaks into a text with no terminator then insert the chosen style, and

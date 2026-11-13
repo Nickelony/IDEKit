@@ -1,14 +1,6 @@
 using Nickelony.CodeKit.Text.Editing;
 
-#if AVALONIAEDIT
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Editing;
-
-#else
-
-namespace Nickelony.CodeKit.Editor.Wpf.Editing;
-
-#endif
+namespace Nickelony.CodeKit.Editor.Editing;
 
 /// <summary>The range, texts and selection outcome of one skip-identical replacement.</summary>
 /// <param name="StartOffset">The zero-based start offset of the replaced range.</param>

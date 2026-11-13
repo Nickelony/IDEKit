@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Editing;
 #if AVALONIAEDIT
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Text;
@@ -15,14 +16,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIAEDIT
 
 [STATestClass]
-public sealed class TextEditorEditingExtensionsEditTests
+public sealed class CodeEditorEditingExtensionsEditTests
 {
 	[TestMethod]
 	public void InsertText_InsertsAtOffsetAndPlacesCaretAfterText()
 	{
 		var editor = TestHost.CreateEditor("ab");
 
-		editor.InsertText(1, "XY");
+		editor.GetCodeEditor().InsertText(1, "XY");
 
 		Assert.AreEqual("aXYb", editor.Text);
 		Assert.AreEqual(3, editor.CaretOffset);
@@ -34,14 +35,14 @@ public sealed class TextEditorEditingExtensionsEditTests
 		var editor = TestHost.CreateEditor("ab");
 		editor.Document.UndoStack.ClearAll();
 
-		editor.InsertText(1, "XY");
+		editor.GetCodeEditor().InsertText(1, "XY");
 
 		editor.Document.UndoStack.Undo();
 
 		Assert.AreEqual("ab", editor.Text);
 		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
 
-		editor.ApplyEdit(new TextEditRequest(new TextRange(0, 2), "Z"));
+		editor.GetCodeEditor().ApplyEdit(new TextEditRequest(new TextRange(0, 2), "Z"));
 
 		editor.Document.UndoStack.Undo();
 
@@ -54,7 +55,7 @@ public sealed class TextEditorEditingExtensionsEditTests
 	{
 		var editor = TestHost.CreateEditor(string.Empty);
 
-		editor.InsertText(0, "X");
+		editor.GetCodeEditor().InsertText(0, "X");
 
 		Assert.AreEqual("X", editor.Text);
 		Assert.AreEqual(1, editor.CaretOffset);
@@ -65,7 +66,7 @@ public sealed class TextEditorEditingExtensionsEditTests
 	{
 		var editor = TestHost.CreateEditor("ab");
 
-		editor.ApplyEdit(new TextEditRequest(new TextRange(1, 0), "X") { CaretOffsetAfterEdit = 1 });
+		editor.GetCodeEditor().ApplyEdit(new TextEditRequest(new TextRange(1, 0), "X") { CaretOffsetAfterEdit = 1 });
 
 		Assert.AreEqual("aXb", editor.Text);
 		Assert.AreEqual(1, editor.CaretOffset);
@@ -76,7 +77,7 @@ public sealed class TextEditorEditingExtensionsEditTests
 	{
 		var editor = TestHost.CreateEditor("abcdef");
 
-		editor.ApplyEdit(new TextEditRequest(new TextRange(1, 3), "X"));
+		editor.GetCodeEditor().ApplyEdit(new TextEditRequest(new TextRange(1, 3), "X"));
 
 		Assert.AreEqual("aXef", editor.Text);
 		Assert.AreEqual(2, editor.CaretOffset);
@@ -87,7 +88,7 @@ public sealed class TextEditorEditingExtensionsEditTests
 	{
 		var editor = TestHost.CreateEditor(string.Empty);
 
-		editor.ApplyEdit(new TextEditRequest(new TextRange(0, 0), "XY"));
+		editor.GetCodeEditor().ApplyEdit(new TextEditRequest(new TextRange(0, 0), "XY"));
 
 		Assert.AreEqual("XY", editor.Text);
 		Assert.AreEqual(2, editor.CaretOffset);
@@ -99,7 +100,7 @@ public sealed class TextEditorEditingExtensionsEditTests
 		var editor = TestHost.CreateEditor("ab");
 		var target = new FakeEditTarget(editor);
 
-		editor.InsertText(1, "X", editTarget: target);
+		editor.GetCodeEditor().InsertText(1, "X", editTarget: target);
 
 		Assert.HasCount(1, target.Operations);
 
@@ -122,7 +123,7 @@ public sealed class TextEditorEditingExtensionsEditTests
 		var editor = TestHost.CreateEditor("ab");
 		var target = new RecordingEditTarget("ab");
 
-		editor.ApplyEdit(new TextEditRequest(new TextRange(1, 0), "XYZ") { CaretOffsetAfterEdit = 100 }, target);
+		editor.GetCodeEditor().ApplyEdit(new TextEditRequest(new TextRange(1, 0), "XYZ") { CaretOffsetAfterEdit = 100 }, target);
 
 		// The double deliberately does not update the editor document, so the requested caret offset
 		// is clamped against the stale editor length instead of the target's post-edit content.
@@ -135,7 +136,7 @@ public sealed class TextEditorEditingExtensionsEditTests
 	{
 		var editor = TestHost.CreateEditor("ab");
 
-		editor.ApplyEdit(new TextEditRequest(new TextRange(1, 0), "X") { CaretOffsetAfterEdit = 100 });
+		editor.GetCodeEditor().ApplyEdit(new TextEditRequest(new TextRange(1, 0), "X") { CaretOffsetAfterEdit = 100 });
 
 		Assert.AreEqual(3, editor.CaretOffset);
 	}
@@ -145,7 +146,7 @@ public sealed class TextEditorEditingExtensionsEditTests
 	{
 		var editor = TestHost.CreateEditor("ab");
 
-		editor.ApplyEdit(new TextEditRequest(new TextRange(1, 0), "X") { CaretOffsetAfterEdit = -5 });
+		editor.GetCodeEditor().ApplyEdit(new TextEditRequest(new TextRange(1, 0), "X") { CaretOffsetAfterEdit = -5 });
 
 		Assert.AreEqual("aXb", editor.Text);
 		Assert.AreEqual(0, editor.CaretOffset);
@@ -156,7 +157,7 @@ public sealed class TextEditorEditingExtensionsEditTests
 	{
 		var editor = TestHost.CreateEditor("ab");
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.InsertText(10, "X"));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().InsertText(10, "X"));
 
 		Assert.AreEqual("ab", editor.Text);
 		Assert.AreEqual(0, editor.CaretOffset);
@@ -167,7 +168,7 @@ public sealed class TextEditorEditingExtensionsEditTests
 	{
 		var editor = TestHost.CreateEditor("ab");
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.ApplyEdit(new TextEditRequest(new TextRange(1, 10), "X")));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().ApplyEdit(new TextEditRequest(new TextRange(1, 10), "X")));
 
 		Assert.AreEqual("ab", editor.Text);
 	}
@@ -177,7 +178,7 @@ public sealed class TextEditorEditingExtensionsEditTests
 	{
 		var editor = TestHost.CreateEditor("ab");
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.InsertText(-1, "X"));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().InsertText(-1, "X"));
 
 		Assert.AreEqual("ab", editor.Text);
 		Assert.AreEqual(0, editor.CaretOffset);

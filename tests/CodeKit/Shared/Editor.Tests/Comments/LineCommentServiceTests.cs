@@ -1,8 +1,8 @@
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
-using Nickelony.CodeKit.Editor.Avalonia.Comments;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
+using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
@@ -13,9 +13,9 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Scanning;
-using Nickelony.CodeKit.Editor.Wpf.Comments;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
@@ -43,7 +43,7 @@ public sealed class LineCommentServiceTests
 		var service = new LineCommentService();
 
 		bool created = service.TryCreateEdit(
-			document,
+			snapshot: new TextDocumentSnapshot(document),
 			selection: new TextRange(0, 0),
 			commentSyntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
@@ -64,7 +64,7 @@ public sealed class LineCommentServiceTests
 		var syntaxWithoutLineComments = new CommentSyntax(null, null, StringLiteralStyles.None);
 
 		bool created = service.TryCreateEdit(
-			document,
+			snapshot: new TextDocumentSnapshot(document),
 			selection: new TextRange(0, document.TextLength),
 			commentSyntax: syntaxWithoutLineComments,
 			action: LineCommentActionKind.Comment,
@@ -84,7 +84,7 @@ public sealed class LineCommentServiceTests
 		var service = new LineCommentService();
 
 		bool created = service.TryCreateEdit(
-			document,
+			snapshot: new TextDocumentSnapshot(document),
 			selection: new TextRange(0, document.TextLength),
 			commentSyntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
@@ -108,7 +108,7 @@ public sealed class LineCommentServiceTests
 		// Removing a delimiter the line does not have leaves the text unchanged; the planner still
 		// reports the edit, and ApplyEdit is what skips the identical replacement.
 		bool created = service.TryCreateEdit(
-			document,
+			snapshot: new TextDocumentSnapshot(document),
 			selection: new TextRange(0, document.TextLength),
 			commentSyntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Uncomment,
@@ -128,7 +128,7 @@ public sealed class LineCommentServiceTests
 		var service = new LineCommentService();
 
 		editor.SelectAll();
-		service.ApplyEdit(editor, s_doubleSlashSyntax, LineCommentActionKind.Comment);
+		service.ApplyEdit(editor.GetCodeEditor(), s_doubleSlashSyntax, LineCommentActionKind.Comment);
 
 		string expected = "// first" + "\r\n" + "  // second";
 
@@ -145,7 +145,7 @@ public sealed class LineCommentServiceTests
 		var syntaxWithoutLineComments = new CommentSyntax(null, null, StringLiteralStyles.None);
 
 		editor.SelectAll();
-		service.ApplyEdit(editor, syntaxWithoutLineComments, LineCommentActionKind.Comment);
+		service.ApplyEdit(editor.GetCodeEditor(), syntaxWithoutLineComments, LineCommentActionKind.Comment);
 
 		Assert.AreEqual("first", editor.Text);
 	}
@@ -160,7 +160,7 @@ public sealed class LineCommentServiceTests
 		int originalLength = editor.Document.TextLength;
 
 		editor.SelectAll();
-		service.ApplyEdit(editor, commentSyntax: s_doubleSlashSyntax, action: LineCommentActionKind.Comment, editTarget: target);
+		service.ApplyEdit(editor: editor.GetCodeEditor(), commentSyntax: s_doubleSlashSyntax, action: LineCommentActionKind.Comment, editTarget: target);
 
 		Assert.HasCount(1, target.Operations);
 
@@ -186,7 +186,7 @@ public sealed class LineCommentServiceTests
 
 		editor.CaretOffset = editor.Document.GetLineByNumber(2).Offset + 2;
 
-		service.ApplyEdit(editor, s_doubleSlashSyntax, LineCommentActionKind.Comment);
+		service.ApplyEdit(editor.GetCodeEditor(), s_doubleSlashSyntax, LineCommentActionKind.Comment);
 
 		Assert.AreEqual("first" + "\r\n" + "// second", editor.Text);
 		Assert.AreEqual("// second", editor.SelectedText);
@@ -201,7 +201,7 @@ public sealed class LineCommentServiceTests
 		editor.SelectAll();
 
 		service.ApplyEdit(
-			editor,
+			editor: editor.GetCodeEditor(),
 			commentSyntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			editTarget: new TextEditorEditTarget(editor)
@@ -221,7 +221,7 @@ public sealed class LineCommentServiceTests
 		var target = new RecordingEditTarget();
 
 		editor.SelectAll();
-		service.ApplyEdit(editor, commentSyntax: s_doubleSlashSyntax, action: LineCommentActionKind.Comment, editTarget: target);
+		service.ApplyEdit(editor: editor.GetCodeEditor(), commentSyntax: s_doubleSlashSyntax, action: LineCommentActionKind.Comment, editTarget: target);
 
 		// The target deliberately violates the contract by not publishing the edit to the editor
 		// document; the documented behavior is that the document keeps its content while the restored
@@ -242,7 +242,7 @@ public sealed class LineCommentServiceTests
 
 		var service = new LineCommentService();
 
-		service.ApplyEdit(editor, s_doubleSlashSyntax, LineCommentActionKind.Uncomment);
+		service.ApplyEdit(editor.GetCodeEditor(), s_doubleSlashSyntax, LineCommentActionKind.Uncomment);
 
 		Assert.AreEqual("first\r\nsecond", editor.Text);
 		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
@@ -257,7 +257,7 @@ public sealed class LineCommentServiceTests
 		editor.Document.UndoStack.ClearAll();
 		editor.SelectAll();
 
-		service.ApplyEdit(editor, s_doubleSlashSyntax, LineCommentActionKind.Comment);
+		service.ApplyEdit(editor.GetCodeEditor(), s_doubleSlashSyntax, LineCommentActionKind.Comment);
 
 		Assert.AreEqual("// first\r\n// second", editor.Text);
 		Assert.IsTrue(editor.Document.UndoStack.CanUndo, "The comment transformation must be undoable.");
@@ -277,7 +277,7 @@ public sealed class LineCommentServiceTests
 		var service = new LineCommentService();
 
 		bool created = service.TryCreateEdit(
-			document,
+			snapshot: new TextDocumentSnapshot(document),
 			selection: new TextRange(0, document.TextLength),
 			commentSyntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
@@ -299,7 +299,7 @@ public sealed class LineCommentServiceTests
 		editor.SelectAll();
 
 		service.ApplyEdit(
-			editor,
+			editor: editor.GetCodeEditor(),
 			commentSyntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			spacing: LineCommentSpacingStyle.DelimiterOnly
@@ -313,7 +313,7 @@ public sealed class LineCommentServiceTests
 		// Uncommenting removes the delimiter plus one following space when one is present, whatever the
 		// spacing, so the bare form round-trips as well.
 		service.ApplyEdit(
-			editor,
+			editor: editor.GetCodeEditor(),
 			commentSyntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Uncomment,
 			spacing: LineCommentSpacingStyle.DelimiterOnly
@@ -332,7 +332,7 @@ public sealed class LineCommentServiceTests
 
 		editor.CaretOffset = 2;
 
-		service.ApplyEdit(editor, s_doubleSlashSyntax, LineCommentActionKind.Comment);
+		service.ApplyEdit(editor.GetCodeEditor(), s_doubleSlashSyntax, LineCommentActionKind.Comment);
 
 		const string expected = "// a\U0001F600b\r\nsecond";
 
@@ -351,7 +351,7 @@ public sealed class LineCommentServiceTests
 
 		editor.Select(0, editor.Text.Length);
 
-		service.ApplyEdit(editor, commentSyntax: s_doubleSlashSyntax, action: LineCommentActionKind.Comment, placement: LineCommentPlacementMode.AtMinimumIndentation);
+		service.ApplyEdit(editor: editor.GetCodeEditor(), commentSyntax: s_doubleSlashSyntax, action: LineCommentActionKind.Comment, placement: LineCommentPlacementMode.AtMinimumIndentation);
 
 		Assert.AreEqual("  //   a\n  // b", editor.Text);
 	}
