@@ -36,8 +36,9 @@ host's decision, because the library only carries the drop to its policy.
 ## 2. What the engines do
 
 These facts hold for the engine versions the repository pins. Each rule below rests on one of them. The WPF
-facts were measured in a process that drove its own window on a real desktop, and the Avalonia facts on the
-headless platform of the pinned version, whose `DragDrop` extension raises the events of the real drag device.
+facts were measured in a process that drove its own window on a real desktop. The Avalonia facts were measured on the
+headless platform of the pinned version, whose `DragDrop` extension raises the events of the real drag device, and the
+drag loop and the leave of Avalonia on Windows in a process that drove its own window with real input.
 
 | Engine | Fact | The rule that rests on it |
 | --- | --- | --- |
@@ -51,12 +52,12 @@ headless platform of the pinned version, whose `DragDrop` extension raises the e
 | WPF | A `DataObject` is name-keyed and holds objects, and only strings, file lists and serializable values cross a process. | The drag carries a descriptor string, the file list and the text (section 9). |
 | Avalonia | `DragDrop.AllowDrop` inherits down the tree: set on a parent it reads `True` on a list and on its rows, and `False` again when the parent resets it. | A target sets it once, and the events still arrive from the rows (section 6.5). |
 | Avalonia | `HeadlessWindowExtensions.DragDrop` raises `DragEnter`, `DragOver` and `Drop` through the real drag device. `DragEventArgs.DragEffects` holds the allowed effects on entry, and a handler replaces it with the effect. | An Avalonia test drives the real events with no seam (section 12). |
-| Avalonia | Moving from one row to the next raises `DragLeave` and then `DragEnter` on the list, and on the headless platform the leave carries the new position. Moving outside the list raises a leave, and moving back in an enter. On Windows the target is an OLE drop target (`OleDropTarget` of `Avalonia.Win32`), the mechanism that gives WPF its stale leave position. | The leave rule of WPF holds in both engines, and a leave position decides nothing (section 6.5). |
+| Avalonia | Moving from one row to the next raises `DragLeave` and then `DragEnter` on the list, and on the headless platform the leave carries the new position. Moving outside the list raises a leave, and moving back in an enter. On Windows the target is an OLE drop target (`OleDropTarget` of `Avalonia.Win32`), the mechanism that gives WPF its stale leave position. Measured there with real input: a move from one row to the next raised a leave and an over in the same millisecond, and the leave carried the new position inside the list; a move out of the list raised a leave at the position outside it; Escape raised a leave at the origin of the window, 45 ms before the drag call completed with `None`. | The leave rule of WPF holds in both engines, because a hand-over arrives as a leave and an over in one callback and Escape gives a leave at no meaningful position, so a leave position decides nothing (section 6.5). |
 | Avalonia | A press on a selected row of a `ListBox` with five rows selected leaves one selected at once. A tunnel handler that marks the press handled keeps five. | The same deferred press as WPF (section 6.2). |
-| Avalonia | `DragDrop.DoDragDropAsync(pressedEventArgs, data, effects)` releases the pointer capture of the press. In the in-process source the task stays incomplete until pointer events arrive, and then raises enter, over, leave and drop on the targets and completes with the effect. On Windows the source is `OleDragSource` of `Avalonia.Win32` over the OLE `DoDragDrop`, and its pumping of the dispatcher is not measured. | The adapter keeps the press event for the threshold, and the drag is awaited (section 5). A timer tick and a Normal-priority post inside that loop are measured before auto-scroll and deferred answers rely on them there (section 5.4). |
+| Avalonia | `DragDrop.DoDragDropAsync(pressedEventArgs, data, effects)` releases the pointer capture of the press. In the in-process source the task stays incomplete until pointer events arrive, and then raises enter, over, leave and drop on the targets and completes with the effect. On Windows the source is `OleDragSource` of `Avalonia.Win32` over the OLE `DoDragDrop`, and its loop pumps the dispatcher: with the pointer still for 1.5 s, a 50 ms `DispatcherTimer` ticked 24 times, a Normal-priority post from a worker thread ran 25 times and a Normal-priority `InvokeAsync` completed 24 times. | The adapter keeps the press event for the threshold, and the drag is awaited (section 5). Auto-scroll, hover expansion and the answer of a deferred decision run in the loop of Avalonia on Windows as in WPF (section 5.4). |
 | Avalonia | A `TemplatedControl` added to the `AdornerLayer` of the window with `SetAdornedElement` gets the layer as its logical parent and its template, is arranged at the bounds of the adorned element, and keeps its template across a theme variant switch. | The insertion line is a templated control in the adorner layer (section 8.2). |
 | Avalonia | The drag has no image and no custom cursor. A `DragDropEffects` value is `Copy = 1`, `Move = 2`, `Link = 4`. Data formats are typed (`DataFormat`), an application format reaches other processes, and files are `IStorageItem` values that the `StorageProvider` of the window creates asynchronously. | The preview is a window or a layer of the adapter, and starting a drag awaits (sections 8.4 and 9). |
-| Avalonia | Over a still pointer, `DragOver` repeats on Windows only; the other platforms raise it on motion (read from the sources of the pinned version, not measured). | The answer of a deferred decision may wait for the next motion off Windows (section 5). |
+| Avalonia | Over a still pointer, `DragOver` repeats on Windows, where it was raised 25 times in 1.5 s, about every 63 ms; the other platforms raise it on motion (read from the sources of the pinned version, not measured). | The answer of a deferred decision may wait for the next motion off Windows (section 5). |
 | Both | The system, and not the application, applies its modifier rules to an effect set that holds several flags. | The adapters hand back exactly one flag (section 5). |
 
 ## 3. Packages
@@ -265,9 +266,9 @@ The adapter returns exactly one effect flag to the system, because the system ap
 
 A policy that needs time, such as one that reads a file before it accepts, returns `DropDecision.Defer` with the
 work that produces the answer. The gate calls it once for the position, refuses the drop and shows the hint
-while it runs, and cancels its token when the pointer leaves the position. Because the WPF loop pumps the
-dispatcher with the pointer still (section 2), the answer is ready between two repeated `DragOver` events and
-reaches the system at the next one. Where Avalonia raises no `DragOver` over a still pointer, the indicator shows
+while it runs, and cancels its token when the pointer leaves the position. Because the WPF loop and the Avalonia loop on Windows
+pump the dispatcher with the pointer still (section 2), the answer is ready between two repeated `DragOver` events and
+reaches the system at the next one. Where a platform raises no `DragOver` over a still pointer, the indicator shows
 the answer at once and the system learns the effect at the next motion.
 
 A resolver, and every continuation of it, runs inside the system's drag loop. It reads and answers and never opens a
@@ -384,7 +385,8 @@ source is outside the hub:
    the indicator.
 
 The check runs inside the pumped loop while the button is held, and after `DoDragDrop` returns when Escape ends the
-drag. A drop ends the hover too. Both engines follow the rule, because Avalonia on Windows uses the same OLE target.
+drag. A drop ends the hover too. Both engines follow the rule: Avalonia on Windows uses the same OLE target and hands
+over from one row to the next as a leave and an over in one callback, and its leave on Escape carries the origin of the window.
 The tree list is one surface that raises one leave when the pointer leaves it, so its leave ends the hover at once.
 
 ### 6.6 After a drop
