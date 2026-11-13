@@ -881,14 +881,19 @@ binding surface and a sample.
   per engine over `Nickelony.Toolkit.Settings.KeyBindings` with the command list and its search, a shortcut
   recorder, conflicts reported through validation, and reset; the key binding windows of the samples move onto
   it. Done when both samples use it and the lane gate of 6.16 holds for it.
-- [ ] **6.32 new** Docking adapter design (owner decision of 2026-11-13, D18: TombIDE adopts AvalonDock with
+- [x] **6.32 new** Docking adapter design (owner decision of 2026-11-13, D18: TombIDE adopts AvalonDock with
   floating windows): a design note mapping the editor layout of 5.13 onto AvalonDock (WPF) and Dock
   (Avalonia): groups, splits and tabs to their document panes and documents, floating windows, tool windows
   for the host's panels, layout persistence beside the workspace state, which side owns the layout and how
   each library's own changes (a drag to a pane edge, a float, a close) reach the model, and the gaps of each
   library (pinned documents, Ctrl+Tab, preview tabs). It settles the change the model needs before 1.0, such
   as a floating group or a move of a whole group, so the adapters stay additive. Done when the note is
-  reviewed by Opus and its model change is listed for 6.33.
+  reviewed by Opus and its model change is listed for 6.33. Status: `21a5992cf` and `17150a5e9`
+  (`docs/DockingDesign.md`: the editor layout owns the editor area and each library is a view; an Opus review
+  applied: splits of any number of parts, `Arrange`, the derive algorithm, the reconcile held during an
+  AvalonDock drag, a tab panel that never reorders, an area close, every fact marked measured or read from
+  source; packages `Nickelony.CodeKit.Documents.Views.Docking`, `.Docking.AvalonDock.Wpf` and
+  `.Docking.Dock.Avalonia`; AvalonDock 5.0.2 as the floor). Section 4 lists the model change 6.33 makes first.
 - [ ] **6.33 new** Docking adapters (owner decision of 2026-11-13, D18: TombIDE adopts AvalonDock with
   floating windows): the model change of 6.32 in `Nickelony.CodeKit.Documents.Views`, and an adapter package
   per engine over AvalonDock and Dock that keeps the editor layout and the library's layout in step both ways,
