@@ -289,11 +289,12 @@ binding surface and a sample.
   stdio starts a server on a port or attaches to one that listens (Passenger
   `src/Passenger.Lsp/ServerStart.cs`). Done when a fake server's custom request reaches the hook and its
   answer reaches the server, and a TCP server passes the transport tests stdio passes. Status: `3e13053f2`.
-- [ ] **3.22 new** Restart a stopped server on request (Passenger comparison of 2026-11-12, decision D14): a
+- [x] **3.22 new** Restart a stopped server on request (Passenger comparison of 2026-11-12, decision D14): a
   provider member resets the restart budget of PROVIDER-63 and starts the server again after
   `RestartLimitReached`, so a host offers a restart without recreating the provider (Passenger
   `ServerRestarts.Forget`). Done when a test exhausts the budget, calls it, and the provider serves requests
-  again.
+  again. Status: `e3004d798`; its restart test waits for its own open through `WaitForBackgroundTasksAsync`
+  (`5fe39d52a`), and an open caught behind a restart stays mirrored on the new session.
 - [x] **3.23 new** Roslyn auto-insert and the extension recipe (Passenger comparison of 2026-11-12, decision
   D14). A typed `textDocument/_vs_onAutoInsert` runs after a typed character the server lists, so `///` above
   a member writes the documentation skeleton (Passenger `RoslynSession.AutoInsertAsync`); the Roslyn guide
