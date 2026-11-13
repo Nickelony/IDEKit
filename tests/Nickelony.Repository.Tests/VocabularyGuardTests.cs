@@ -23,6 +23,7 @@ public sealed class VocabularyGuardTests
 		[
 			.. Nouns(
 				"The specification's own name for the structure or value that the type models (N4).",
+				"Annotation",
 				"Capabilities",
 				"Content",
 				"Details",

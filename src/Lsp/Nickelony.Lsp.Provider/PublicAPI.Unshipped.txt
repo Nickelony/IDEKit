@@ -142,6 +142,8 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.TelemetryEvent.get -> 
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.TelemetryEvent.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.<Clone>$() -> Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions!
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits.get -> bool
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HostApplication.get -> Nickelony.Lsp.Provider.HostApplication?
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HostApplication.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.DocumentIdentity.get -> Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy!
@@ -324,7 +326,7 @@ static Nickelony.Lsp.Provider.DiagnosticMappingPolicy.operator !=(Nickelony.Lsp.
 static Nickelony.Lsp.Provider.DiagnosticMappingPolicy.operator ==(Nickelony.Lsp.Provider.DiagnosticMappingPolicy? left, Nickelony.Lsp.Provider.DiagnosticMappingPolicy? right) -> bool
 static Nickelony.Lsp.Provider.HostApplication.operator !=(Nickelony.Lsp.Provider.HostApplication? left, Nickelony.Lsp.Provider.HostApplication? right) -> bool
 static Nickelony.Lsp.Provider.HostApplication.operator ==(Nickelony.Lsp.Provider.HostApplication? left, Nickelony.Lsp.Provider.HostApplication? right) -> bool
-static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesBuilder.Build(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions! options, bool applyResourceOperations = false) -> System.Text.Json.Nodes.JsonObject!
+static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesBuilder.Build(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions! options, bool applyResourceOperations = false, bool supportsChangeAnnotations = false) -> System.Text.Json.Nodes.JsonObject!
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.Default.get -> Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions!
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.operator !=(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? left, Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? right) -> bool
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.operator ==(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? left, Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? right) -> bool

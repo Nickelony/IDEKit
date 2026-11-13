@@ -4,12 +4,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 
 /// <summary>Represents a step of a <see cref="WorkspaceEdit"/> that creates, renames or deletes a file or folder.</summary>
 /// <remarks>
-/// An operation names its resources by URI, and a record compares them by the spelling of the URI. The options of each case decide
-/// whether an existing or a missing target changes the step, skips it, or fails it.
+/// An operation names its resources by URI, and a record compares them by the spelling of the URI, with its options and its annotation.
+/// The options of each case decide whether an existing or a missing target changes the step, skips it, or fails it.
 /// </remarks>
 public abstract record ResourceOperation : WorkspaceChange
 {
 	private protected ResourceOperation() { }
+
+	/// <summary>The annotation that says why the server makes the change, or <see langword="null"/> when the operation has none.</summary>
+	public ChangeAnnotation? Annotation { get; init; }
 
 	private protected static bool SameSpelling(DocumentUri first, DocumentUri second) =>
 		string.Equals(first.ToString(), second.ToString(), StringComparison.Ordinal);
@@ -44,12 +47,19 @@ public sealed record CreateFile : ResourceOperation
 	/// <summary>Determines whether the supplied operation names the same file and has the same options.</summary>
 	/// <param name="other">The operation to compare with.</param>
 	/// <returns><see langword="true"/> when the values are equal; otherwise, <see langword="false"/>.</returns>
-	public bool Equals(CreateFile? other) =>
-		other is not null && SameSpelling(DocumentUri, other.DocumentUri) && Overwrite == other.Overwrite && IgnoreIfExists == other.IgnoreIfExists;
+	public bool Equals(CreateFile? other)
+	{
+		return other is not null
+		&& SameSpelling(DocumentUri, other.DocumentUri)
+		&& Overwrite == other.Overwrite
+		&& IgnoreIfExists == other.IgnoreIfExists
+		&& Equals(Annotation, other.Annotation);
+	}
 
 	/// <summary>Serves as the hash function for <see cref="CreateFile"/>.</summary>
 	/// <returns>A hash code over the spelling of the URI and the options.</returns>
-	public override int GetHashCode() => HashCode.Combine(SpellingHash(DocumentUri), Overwrite, IgnoreIfExists);
+	public override int GetHashCode() =>
+		HashCode.Combine(value1: SpellingHash(DocumentUri), value2: Overwrite, value3: IgnoreIfExists, value4: Annotation);
 }
 
 /// <summary>Renames or moves a file or folder.</summary>
@@ -92,13 +102,14 @@ public sealed record RenameFile : ResourceOperation
 		&& SameSpelling(OldUri, other.OldUri)
 		&& SameSpelling(NewUri, other.NewUri)
 		&& Overwrite == other.Overwrite
-		&& IgnoreIfExists == other.IgnoreIfExists;
+		&& IgnoreIfExists == other.IgnoreIfExists
+		&& Equals(Annotation, other.Annotation);
 	}
 
 	/// <summary>Serves as the hash function for <see cref="RenameFile"/>.</summary>
 	/// <returns>A hash code over the spelling of both URIs and the options.</returns>
 	public override int GetHashCode() =>
-		HashCode.Combine(value1: SpellingHash(OldUri), value2: SpellingHash(NewUri), value3: Overwrite, value4: IgnoreIfExists);
+		HashCode.Combine(value1: SpellingHash(OldUri), value2: SpellingHash(NewUri), value3: Overwrite, value4: IgnoreIfExists, value5: Annotation);
 }
 
 /// <summary>Deletes a file or folder.</summary>
@@ -128,10 +139,17 @@ public sealed record DeleteFile : ResourceOperation
 	/// <summary>Determines whether the supplied operation names the same resource and has the same options.</summary>
 	/// <param name="other">The operation to compare with.</param>
 	/// <returns><see langword="true"/> when the values are equal; otherwise, <see langword="false"/>.</returns>
-	public bool Equals(DeleteFile? other) =>
-		other is not null && SameSpelling(DocumentUri, other.DocumentUri) && Recursive == other.Recursive && IgnoreIfNotExists == other.IgnoreIfNotExists;
+	public bool Equals(DeleteFile? other)
+	{
+		return other is not null
+		&& SameSpelling(DocumentUri, other.DocumentUri)
+		&& Recursive == other.Recursive
+		&& IgnoreIfNotExists == other.IgnoreIfNotExists
+		&& Equals(Annotation, other.Annotation);
+	}
 
 	/// <summary>Serves as the hash function for <see cref="DeleteFile"/>.</summary>
 	/// <returns>A hash code over the spelling of the URI and the options.</returns>
-	public override int GetHashCode() => HashCode.Combine(SpellingHash(DocumentUri), Recursive, IgnoreIfNotExists);
+	public override int GetHashCode() =>
+		HashCode.Combine(value1: SpellingHash(DocumentUri), value2: Recursive, value3: IgnoreIfNotExists, value4: Annotation);
 }

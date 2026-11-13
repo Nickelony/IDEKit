@@ -55,6 +55,26 @@ public sealed record WorkspaceEditApplierOptions
 	/// </remarks>
 	public bool CommitsUnattachedDocuments { get; init; }
 
+	/// <summary>
+	/// The hook that asks the person before an edit with a change annotation that needs confirmation is applied,
+	/// or <see langword="null"/> (the default), which refuses such an edit.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The hook gets the annotated changes of the edit grouped by label, with the documents each group touches, and answers <see langword="true"/>
+	/// to apply the whole edit or <see langword="false"/> to leave every document and file as it is. The apply asks once, before it opens,
+	/// publishes or changes anything, and only for an edit with an annotation that needs confirmation. A canceled token ends the apply
+	/// without an answer.
+	/// </para>
+	/// <para>
+	/// The hook runs on the thread that called <c>ApplyAsync</c>, before the apply first awaits, so it can show a window. Two applies at once can run
+	/// the hook at once, so the hook is reentrant. An exception of the hook ends the apply with that exception, and no document changed.
+	/// A host that sets this also sets <c>LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits</c>, which tells the server that annotations
+	/// are welcome.
+	/// </para>
+	/// </remarks>
+	public Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>>? ConfirmAnnotatedEditAsync { get; init; }
+
 	/// <summary>The choices of the replacement, such as whether it continues past a document that is not replaced.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public DocumentReplacementApplierOptions Replacement

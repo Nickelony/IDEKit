@@ -16,6 +16,13 @@ internal sealed class SampleEditApplier
 		_statusBar = statusBar;
 	}
 
+	/// <summary>The question that an edit with a change annotation that needs confirmation asks the person, which accepts until a window sets it.</summary>
+	internal Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>> ConfirmAnnotatedEdit
+	{
+		get => _documents.ConfirmAnnotatedEdit;
+		set => _documents.ConfirmAnnotatedEdit = value;
+	}
+
 	/// <summary>Applies the edit and reports how many documents changed.</summary>
 	internal async Task ApplyAsync(WorkspaceEdit edit)
 	{

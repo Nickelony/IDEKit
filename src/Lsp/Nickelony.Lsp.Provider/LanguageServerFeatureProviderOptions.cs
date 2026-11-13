@@ -388,6 +388,23 @@ public sealed record LanguageServerFeatureProviderOptions
 	public bool ApplyResourceOperations { get; init; }
 
 	/// <summary>
+	/// Whether the host asks the person before it applies an edit whose change annotations ask for confirmation, so a server may annotate the changes
+	/// of the edits it returns and asks the host to apply; defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The setting is what the provider tells a server it supports: it advertises <c>workspace.workspaceEdit.documentChanges</c>
+	/// and <c>changeAnnotationSupport</c> with <c>groupsOnLabel</c>. Without it the provider advertises no change annotation, so a server sends none.
+	/// </para>
+	/// <para>
+	/// A host that sets it also sets <c>WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync</c> on the applier it applies
+	/// the edits with, because an applier that has no such hook refuses an edit that needs confirmation. The edits then carry each annotation
+	/// in the <see cref="TextEdit.Annotation"/> of a text edit and the <see cref="ResourceOperation.Annotation"/> of a file operation.
+	/// </para>
+	/// </remarks>
+	public bool ConfirmAnnotatedEdits { get; init; }
+
+	/// <summary>
 	/// The debounce, retry and buffer choices of the watcher that follows each workspace root; defaults to <see cref="FileWatcherOptions.Default"/>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>

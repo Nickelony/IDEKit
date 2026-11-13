@@ -32,6 +32,19 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
+	public void WorkspaceEditConfirmationOutcomeValues_AreStable()
+	{
+		AssertPinnedValues(
+			(WorkspaceEditConfirmationOutcome.Unknown, 0),
+			(WorkspaceEditConfirmationOutcome.NotRequired, 1),
+			(WorkspaceEditConfirmationOutcome.Accepted, 2),
+			(WorkspaceEditConfirmationOutcome.Declined, 3),
+			(WorkspaceEditConfirmationOutcome.NoHook, 4),
+			(WorkspaceEditConfirmationOutcome.Canceled, 5)
+		);
+	}
+
+	[TestMethod]
 	public void ChangeReviewOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(

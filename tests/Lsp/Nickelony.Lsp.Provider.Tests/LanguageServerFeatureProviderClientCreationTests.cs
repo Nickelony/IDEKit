@@ -290,6 +290,25 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
+	public void Constructor_WithAHostThatConfirmsAnnotatedEdits_AdvertisesChangeAnnotationsToTheServer()
+	{
+		using var confirming = new LanguageServerFeatureProvider(
+			profile: TestProviders.Profile,
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
+			options: new LanguageServerFeatureProviderOptions { ConfirmAnnotatedEdits = true }
+		);
+
+		using LanguageServerFeatureProvider plain = CreateProvider(TestProviders.Profile);
+
+		var advertised = RequireSpecification(confirming).Options.ClientCapabilitiesFactory([TestPaths.Root]) as JsonNode;
+		var unadvertised = RequireSpecification(plain).Options.ClientCapabilitiesFactory([TestPaths.Root]) as JsonNode;
+
+		Assert.AreEqual(true, advertised?["workspace"]?["workspaceEdit"]?["changeAnnotationSupport"]?["groupsOnLabel"]?.GetValue<bool>());
+		Assert.IsNull(unadvertised?["workspace"]?["workspaceEdit"]);
+	}
+
+	[TestMethod]
 	public void Constructor_WithAWorkspaceFolderName_HandsItToTheClient()
 	{
 		Func<string, string> name = static path => path;

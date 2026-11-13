@@ -63,13 +63,14 @@ internal static class WorkspaceEditParser
 			return null;
 
 		ServerLineMapCache? lineMaps = positions?.Begin();
+		IReadOnlyDictionary<string, ChangeAnnotation>? annotations = ReadAnnotations(response.Value.ChangeAnnotations);
 
 		var editsByDocument = new Dictionary<DocumentUri, List<TextEdit>>(documentIdentity.Comparer);
 		var statedVersions = new Dictionary<DocumentUri, int>(documentIdentity.Comparer);
 
 		// A list with a file operation keeps the order of its steps, because a later step can address the file an earlier step created or moved.
 		if (allowsResourceOperations && response.Value.DocumentChanges is { } steps && steps.Any(static step => step.IsResourceOperation))
-			return ParseOrdered(steps, hostVersionOf, logger, authority, isTracked, maxLoggedTextCharacters, lineMaps);
+			return ParseOrdered(steps, hostVersionOf, logger, authority, isTracked, maxLoggedTextCharacters, lineMaps, annotations);
 
 		// documentChanges takes precedence; it fails closed for resource operations and unresolvable URIs.
 		if (
@@ -82,7 +83,8 @@ internal static class WorkspaceEditParser
 				authority,
 				isTracked,
 				maxLoggedTextCharacters,
-				lineMaps
+				lineMaps,
+				annotations
 			)
 		)
 		{
@@ -133,11 +135,13 @@ internal static class WorkspaceEditParser
 	/// <param name="textEdits">The destination list that receives the converted edits.</param>
 	/// <param name="documentUri">The document the edits are for.</param>
 	/// <param name="lineMaps">Converts the server's positions to the host's line numbering, or <see langword="null"/> for none.</param>
+	/// <param name="annotations">The change annotations of the edit by identifier, or <see langword="null"/> when it declares none.</param>
 	private static void AppendTextEdits(
 		IReadOnlyList<TextEditPayload>? edits,
 		List<TextEdit> textEdits,
 		DocumentUri documentUri,
-		ServerLineMapCache? lineMaps
+		ServerLineMapCache? lineMaps,
+		IReadOnlyDictionary<string, ChangeAnnotation>? annotations = null
 	)
 	{
 		if (edits is null)
@@ -145,7 +149,7 @@ internal static class WorkspaceEditParser
 
 		for (int i = 0; i < edits.Count; i++)
 		{
-			if (TryParseTextEdit(edit: edits[i], documentUri, lineMaps, out TextEdit? textEdit))
+			if (TryParseTextEdit(edit: edits[i], documentUri, lineMaps, annotations, out TextEdit? textEdit))
 				textEdits.Add(textEdit);
 		}
 	}
@@ -203,7 +207,8 @@ internal static class WorkspaceEditParser
 		FileUriAuthorityPolicy authority,
 		Func<DocumentUri, bool>? isTracked,
 		int? maxLoggedTextCharacters,
-		ServerLineMapCache? lineMaps
+		ServerLineMapCache? lineMaps,
+		IReadOnlyDictionary<string, ChangeAnnotation>? annotations
 	)
 	{
 		List<WorkspaceChange> changes = new(steps.Count);
@@ -212,7 +217,7 @@ internal static class WorkspaceEditParser
 		{
 			if (step.IsResourceOperation)
 			{
-				if (ToOperation(step, authority) is not { } operation)
+				if (ToOperation(step, authority, annotations) is not { } operation)
 				{
 					logger?.LogWarning(
 						"Ignoring workspace edit because a file operation lacks a member or names a target that is not a local file (kind: '{Kind}', uri: '{Uri}', oldUri: '{OldUri}', newUri: '{NewUri}').",
@@ -240,7 +245,7 @@ internal static class WorkspaceEditParser
 			}
 
 			List<TextEdit> textEdits = [];
-			AppendTextEdits(edits: step.Edits, textEdits, documentUri, lineMaps);
+			AppendTextEdits(edits: step.Edits, textEdits, documentUri, lineMaps, annotations);
 
 			if (textEdits.Count == 0)
 				continue;
@@ -254,20 +259,35 @@ internal static class WorkspaceEditParser
 	}
 
 	// An option the server left out is false. An entry that lacks a member of its operation, or names a target that is no local file, has no operation.
-	private static ResourceOperation? ToOperation(WorkspaceDocumentChangePayload change, FileUriAuthorityPolicy authority)
+	private static ResourceOperation? ToOperation(
+		WorkspaceDocumentChangePayload change,
+		FileUriAuthorityPolicy authority,
+		IReadOnlyDictionary<string, ChangeAnnotation>? annotations
+	)
 	{
 		WorkspaceResourceOperationOptionsPayload? options = change.Options;
+		ChangeAnnotation? annotation = FindAnnotation(annotations, change.AnnotationId);
 
 		switch (change.Kind)
 		{
 			case "create" when TryReadFile(change.Uri, authority, out DocumentUri? target):
-				return new CreateFile(target) { Overwrite = options?.Overwrite == true, IgnoreIfExists = options?.IgnoreIfExists == true };
+				return new CreateFile(target) { Overwrite = options?.Overwrite == true, IgnoreIfExists = options?.IgnoreIfExists == true, Annotation = annotation };
 
 			case "rename" when TryReadFile(change.OldUri, authority, out DocumentUri? source) && TryReadFile(change.NewUri, authority, out DocumentUri? destination):
-				return new RenameFile(source, destination) { Overwrite = options?.Overwrite == true, IgnoreIfExists = options?.IgnoreIfExists == true };
+				return new RenameFile(source, destination)
+				{
+					Overwrite = options?.Overwrite == true,
+					IgnoreIfExists = options?.IgnoreIfExists == true,
+					Annotation = annotation,
+				};
 
 			case "delete" when TryReadFile(change.Uri, authority, out DocumentUri? doomed):
-				return new DeleteFile(doomed) { Recursive = options?.Recursive == true, IgnoreIfNotExists = options?.IgnoreIfNotExists == true };
+				return new DeleteFile(doomed)
+				{
+					Recursive = options?.Recursive == true,
+					IgnoreIfNotExists = options?.IgnoreIfNotExists == true,
+					Annotation = annotation,
+				};
 
 			default:
 				return null;
@@ -286,7 +306,8 @@ internal static class WorkspaceEditParser
 		FileUriAuthorityPolicy authority,
 		Func<DocumentUri, bool>? isTracked,
 		int? maxLoggedTextCharacters,
-		ServerLineMapCache? lineMaps
+		ServerLineMapCache? lineMaps,
+		IReadOnlyDictionary<string, ChangeAnnotation>? annotations
 	)
 	{
 		if (documentChanges is null)
@@ -320,7 +341,7 @@ internal static class WorkspaceEditParser
 			}
 
 			List<TextEdit> textEdits = GetOrCreateTextEditBucket(editsByDocument, documentUri);
-			AppendTextEdits(edits: documentChange.Edits, textEdits, documentUri, lineMaps);
+			AppendTextEdits(edits: documentChange.Edits, textEdits, documentUri, lineMaps, annotations);
 
 			if (documentChange.TextDocument?.Version is { } statedVersion)
 			{
@@ -353,12 +374,14 @@ internal static class WorkspaceEditParser
 	/// <param name="edit">The protocol edit to convert.</param>
 	/// <param name="documentUri">The document the edit is for.</param>
 	/// <param name="lineMaps">Converts the server's positions to the host's line numbering, or <see langword="null"/> for none.</param>
+	/// <param name="annotations">The change annotations of the edit by identifier, or <see langword="null"/> when it declares none.</param>
 	/// <param name="textEdit">The converted edit when successful.</param>
 	/// <returns><see langword="true"/> when the edit has a valid range and replacement text; otherwise, <see langword="false"/>.</returns>
 	private static bool TryParseTextEdit(
 		TextEditPayload edit,
 		DocumentUri documentUri,
 		ServerLineMapCache? lineMaps,
+		IReadOnlyDictionary<string, ChangeAnnotation>? annotations,
 		[NotNullWhen(true)] out TextEdit? textEdit
 	)
 	{
@@ -367,9 +390,37 @@ internal static class WorkspaceEditParser
 		if (!ProtocolRangeConversion.TryGetTextPositionRange(edit.Range, out TextPositionRange range) || edit.NewText is null)
 			return false;
 
-		textEdit = new TextEdit(lineMaps?.ToHost(documentUri, range) ?? range, edit.NewText);
+		textEdit = new TextEdit(lineMaps?.ToHost(documentUri, range) ?? range, edit.NewText) { Annotation = FindAnnotation(annotations, edit.AnnotationId) };
 		return true;
 	}
+
+	/// <summary>Reads the change annotations a workspace edit declares, by identifier.</summary>
+	/// <param name="declared">The annotations of the payload, or <see langword="null"/> when the server sent none.</param>
+	/// <returns>
+	/// The annotations by identifier, or <see langword="null"/> when there are none. An annotation without a label takes its identifier as the label.
+	/// </returns>
+	private static Dictionary<string, ChangeAnnotation>? ReadAnnotations(IReadOnlyDictionary<string, WorkspaceEditChangeAnnotationPayload>? declared)
+	{
+		if (declared is not { Count: > 0 })
+			return null;
+
+		var annotations = new Dictionary<string, ChangeAnnotation>(declared.Count, StringComparer.Ordinal);
+
+		foreach ((string id, WorkspaceEditChangeAnnotationPayload payload) in declared)
+		{
+			annotations[id] = new ChangeAnnotation(string.IsNullOrWhiteSpace(payload.Label) ? id : payload.Label)
+			{
+				Description = payload.Description,
+				NeedsConfirmation = payload.NeedsConfirmation == true,
+			};
+		}
+
+		return annotations;
+	}
+
+	// An identifier that the edit does not declare names no annotation, so the change applies as an unannotated one.
+	private static ChangeAnnotation? FindAnnotation(IReadOnlyDictionary<string, ChangeAnnotation>? annotations, string? annotationId) =>
+		annotations is not null && annotationId is not null && annotations.TryGetValue(annotationId, out ChangeAnnotation? annotation) ? annotation : null;
 
 	/// <summary>Returns the edit bucket for <paramref name="documentUri"/>, creating it when absent.</summary>
 	/// <param name="editsByDocument">The per-document edit buckets.</param>

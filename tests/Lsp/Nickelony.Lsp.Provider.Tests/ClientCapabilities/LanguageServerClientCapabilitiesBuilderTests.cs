@@ -6,8 +6,14 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed class LanguageServerClientCapabilitiesBuilderTests
 {
-	private static JsonElement Build(LanguageServerClientCapabilitiesOptions options, bool applyResourceOperations = false) =>
-		JsonSerializer.SerializeToElement(LanguageServerClientCapabilitiesBuilder.Build(options, applyResourceOperations));
+	private static JsonElement Build(
+		LanguageServerClientCapabilitiesOptions options,
+		bool applyResourceOperations = false,
+		bool supportsChangeAnnotations = false
+	)
+	{
+		return JsonSerializer.SerializeToElement(LanguageServerClientCapabilitiesBuilder.Build(options, applyResourceOperations, supportsChangeAnnotations));
+	}
 
 	private static string?[] Strings(JsonElement array) => [.. array.EnumerateArray().Select(entry => entry.GetString())];
 
@@ -417,6 +423,39 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	{
 		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);
 		Assert.IsFalse(capabilities.GetProperty("workspace").TryGetProperty("workspaceEdit", out _));
+	}
+
+	[TestMethod]
+	public void Create_ForAHostThatConfirmsAnnotatedEdits_DeclaresDocumentChangesAndGroupedChangeAnnotations()
+	{
+		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default, supportsChangeAnnotations: true);
+
+		JsonElement workspaceEdit = capabilities.GetProperty("workspace").GetProperty("workspaceEdit");
+
+		Assert.IsTrue(workspaceEdit.GetProperty("documentChanges").GetBoolean());
+		Assert.IsTrue(workspaceEdit.GetProperty("changeAnnotationSupport").GetProperty("groupsOnLabel").GetBoolean());
+		Assert.IsFalse(workspaceEdit.TryGetProperty("resourceOperations", out _));
+	}
+
+	[TestMethod]
+	public void Create_ForAHostThatAlsoAppliesResourceOperations_KeepsBothDeclarationsInOneWorkspaceEdit()
+	{
+		JsonElement workspaceEdit = Build(LanguageServerClientCapabilitiesOptions.Default, applyResourceOperations: true, supportsChangeAnnotations: true)
+			.GetProperty("workspace")
+			.GetProperty("workspaceEdit");
+
+		Assert.AreSequenceEqual(["create", "rename", "delete"], Strings(workspaceEdit.GetProperty("resourceOperations")));
+		Assert.IsTrue(workspaceEdit.GetProperty("changeAnnotationSupport").GetProperty("groupsOnLabel").GetBoolean());
+	}
+
+	[TestMethod]
+	public void Create_ForAHostThatSuppliesNoConfirmation_AdvertisesNoChangeAnnotation()
+	{
+		JsonElement plain = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("workspace");
+		JsonElement applying = Build(LanguageServerClientCapabilitiesOptions.Default, applyResourceOperations: true).GetProperty("workspace").GetProperty("workspaceEdit");
+
+		Assert.IsFalse(plain.TryGetProperty("workspaceEdit", out _));
+		Assert.IsFalse(applying.TryGetProperty("changeAnnotationSupport", out _));
 	}
 
 	[TestMethod]

@@ -23,6 +23,7 @@ public sealed class WorkspaceEditApplier
 	private readonly DocumentReplacementApplierOptions _replacementOptions;
 	private readonly bool _commitsUnattachedDocuments;
 	private readonly IWorkspaceEditObserver? _observer;
+	private readonly Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>>? _confirmAnnotatedEditAsync;
 
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow the replacements.</param>
 	/// <param name="options">
@@ -45,10 +46,13 @@ public sealed class WorkspaceEditApplier
 		_checksDocumentVersions = options.ChecksDocumentVersions;
 		_replacementOptions = options.Replacement;
 		_commitsUnattachedDocuments = options.CommitsUnattachedDocuments;
+		_confirmAnnotatedEditAsync = options.ConfirmAnnotatedEditAsync;
 		_observer = observer;
 	}
 
-	/// <summary>Applies the edit when every document it names can be changed as asked.</summary>
+	/// <summary>
+	/// Applies the edit when every document it names can be changed as asked, and the host confirmed it when an annotation asks for that.
+	/// </summary>
 	/// <param name="edit">The edit a language-server provider returned.</param>
 	/// <param name="cancellationToken">A token that can cancel the apply.</param>
 	/// <returns>
@@ -58,16 +62,83 @@ public sealed class WorkspaceEditApplier
 	/// <exception cref="ArgumentNullException"><paramref name="edit"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator was stopped or disposed before the plan, so no document changed.</exception>
 	/// <remarks>
+	/// <para>
+	/// An edit with a change annotation that needs confirmation goes to <see cref="WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync"/> first.
+	/// A declined edit, and one that needs confirmation while the applier has no hook, change no document and no file, and the result says
+	/// which in <see cref="WorkspaceEditApplyResult.Confirmation"/>.
+	/// </para>
+	/// <para>
 	/// A canceled token never throws. A cancellation before the plan
 	/// returns a plan that names no target and no issue, with a <see cref="DocumentReplacementOutcome.Canceled"/> replacement result,
 	/// so no document changed. From the first replacement on, a cancellation or a stop of the coordinator ends the apply with a canceled
 	/// or partial <see cref="WorkspaceEditApplyResult.Replacement"/>. A document the apply opened stays tracked with its changes unsaved,
 	/// a canceled apply included, and <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it.
+	/// </para>
 	/// </remarks>
 	public Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(edit);
-		return edit.HasResourceOperations ? ApplyOrderedAsync(edit, cancellationToken) : ApplyObservedTextAsync(edit, cancellationToken);
+		return ApplyConfirmedAsync(edit, cancellationToken);
+	}
+
+	// The confirmation comes first and runs before the first await, on the thread of the caller, so nothing is opened, published or changed
+	// for an edit that the host declines.
+	private async Task<WorkspaceEditApplyResult> ApplyConfirmedAsync(WorkspaceEdit edit, CancellationToken cancellationToken)
+	{
+		WorkspaceEditConfirmationOutcome confirmation = WorkspaceEditConfirmationOutcome.NotRequired;
+
+		if (edit.NeedsConfirmation)
+		{
+			confirmation = await ConfirmAsync(edit.AnnotationGroups, cancellationToken).ConfigureAwait(false);
+
+			if (confirmation != WorkspaceEditConfirmationOutcome.Accepted)
+				return Refused(confirmation, _coordinator.Documents.Options);
+		}
+
+		WorkspaceEditApplyResult applied = await (
+			edit.HasResourceOperations ? ApplyOrderedAsync(edit, cancellationToken) : ApplyObservedTextAsync(edit, cancellationToken)
+		)
+			.ConfigureAwait(false);
+
+		return applied with { Confirmation = confirmation };
+	}
+
+	private async Task<WorkspaceEditConfirmationOutcome> ConfirmAsync(IReadOnlyList<ChangeAnnotationGroup> groups, CancellationToken cancellationToken)
+	{
+		if (_confirmAnnotatedEditAsync is not { } confirmAsync)
+			return WorkspaceEditConfirmationOutcome.NoHook;
+
+		if (cancellationToken.IsCancellationRequested)
+			return WorkspaceEditConfirmationOutcome.Canceled;
+
+		try
+		{
+			return await confirmAsync(groups, cancellationToken).ConfigureAwait(false)
+				? WorkspaceEditConfirmationOutcome.Accepted
+				: WorkspaceEditConfirmationOutcome.Declined;
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			// The token that the caller passed ended the question, which ends the apply as a cancellation does.
+			return WorkspaceEditConfirmationOutcome.Canceled;
+		}
+	}
+
+	// A refused edit reports what a cancellation before the plan reports: a plan that names nothing to change. A cancellation also carries its canceled
+	// replacement result, and a decline carries none, because nothing was canceled.
+	private static WorkspaceEditApplyResult Refused(WorkspaceEditConfirmationOutcome confirmation, DocumentStoreOptions options)
+	{
+		if (confirmation == WorkspaceEditConfirmationOutcome.Canceled)
+			return CanceledBeforeThePlan(options) with { Confirmation = confirmation };
+
+		return new WorkspaceEditApplyResult(
+			new WorkspaceEditPlan(targets: [], issues: []),
+			Replacement: null,
+			new Dictionary<DocumentUri, DocumentViewSynchronizationResult>(options.DocumentIdentity.Comparer)
+		)
+		{
+			Confirmation = confirmation,
+		};
 	}
 
 	// Carries out the steps in the order the edit lists them: a run of text edits is planned and replaced as a whole, each file operation

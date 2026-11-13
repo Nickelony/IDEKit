@@ -69,6 +69,35 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 	}
 
 	[TestMethod]
+	public async Task Provider_WithRealRoslynLanguageServerAndConfirmedAnnotatedEdits_InitializesWithTheChangeAnnotationCapabilityAndReportsDiagnostics()
+	{
+		using var session = new RealRoslynLanguageServerTestSession();
+		using var logger = new RecordingLogger();
+
+		string filePath = session.WriteSource(TypeErrorSource);
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
+			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			serverExecutablePath: session.ExecutablePath,
+			options: new LanguageServerFeatureProviderOptions { ApplyResourceOperations = true, ConfirmAnnotatedEdits = true },
+			logger: logger
+		);
+
+		provider.OpenDocument(TestDocumentUris.Of(filePath), TypeErrorSource);
+
+		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath))),
+			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == TypeErrorCode),
+			timeout: s_diagnosticsTimeout,
+			failureMessage: "Expected the server to accept the change annotation capability and report the seeded type error.",
+			describeLastResult: reported => Describe(reported, logger)
+		);
+
+		Assert.IsTrue(diagnostics.Any(diagnostic => diagnostic.Code == TypeErrorCode));
+	}
+
+	[TestMethod]
 	public async Task Provider_WithRealRoslynLanguageServer_TagsAnUnusedUsingAsUnnecessaryAndAnObsoleteCallAsDeprecatedAndLinksTheCode()
 	{
 		using var session = new RealRoslynLanguageServerTestSession();

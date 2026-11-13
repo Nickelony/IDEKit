@@ -24,4 +24,10 @@ public sealed record TextEdit
 	public TextPositionRange Range { get; }
 
 	public string NewText { get; }
+
+	/// <summary>The annotation that says why the server makes the edit, or <see langword="null"/> when the edit has none.</summary>
+	/// <remarks>
+	/// The edit compares its annotation by value with the rest of its members.
+	/// </remarks>
+	public ChangeAnnotation? Annotation { get; init; }
 }

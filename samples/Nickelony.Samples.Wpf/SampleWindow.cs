@@ -13,6 +13,7 @@ using Microsoft.Win32;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Markdown.Wpf;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands.Surface.Wpf;
@@ -124,6 +125,7 @@ internal sealed class SampleWindow : Window
 		Workbench.Persister.DecideSaveAllAsync = DecideSaveAllAsync;
 		Workbench.Persister.ChooseSavePathAsync = ChooseSavePathAsync;
 		Workbench.FindAndReplace.ConfirmReplaceInFiles = ConfirmReplaceInFilesAsync;
+		Workbench.EditApplier.ConfirmAnnotatedEdit = ConfirmAnnotatedEditAsync;
 		Workbench.AgentBridge.ApproveAsync = ApproveAgentRunAsync;
 
 		Subscribe();
@@ -1369,6 +1371,22 @@ internal sealed class SampleWindow : Window
 			owner: this,
 			message: $"Replace {matchCount} match(es) in {fileCount} file(s)? A file with an open tab keeps the change unsaved and can be undone, and any other file is saved.",
 			caption: "Replace in files",
+			buttons: MessageBoxButtons.YesNo,
+			icon: MessageBoxIcon.Question,
+			defaultButton: MessageBoxDefaultButton.Button2
+		);
+
+		return answer == MessageBoxOutcome.Yes;
+	}
+
+	private async Task<bool> ConfirmAnnotatedEditAsync(IReadOnlyList<ChangeAnnotationGroup> groups, CancellationToken cancellationToken)
+	{
+		string changes = string.Join(Environment.NewLine, groups.Select(group => $"{group.Label} ({group.DocumentUris.Count} file(s)){(group.NeedsConfirmation ? " - needs confirmation" : string.Empty)}"));
+
+		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+			owner: this,
+			message: $"The language server asks you to confirm these changes:{Environment.NewLine}{changes}",
+			caption: "Confirm the changes",
 			buttons: MessageBoxButtons.YesNo,
 			icon: MessageBoxIcon.Question,
 			defaultButton: MessageBoxDefaultButton.Button2

@@ -279,6 +279,8 @@ passes to its provider:
 - A quick fix that is a command, such as LuaLS's **Remove all trailing spaces**, runs on the server, and the edit it
   asks for goes to the document store like a rename's edit.
 - The sample refuses an edit that names a file outside its folder.
+- An edit whose change annotation asks for confirmation opens a dialog that lists the labels of its changes and the
+  number of files each touches, and **No** leaves every file as it is.
 - The starter folder holds `Sample.csproj`, the project that lets Roslyn report compiler errors in `Sample.cs`.
 
 ## Tests

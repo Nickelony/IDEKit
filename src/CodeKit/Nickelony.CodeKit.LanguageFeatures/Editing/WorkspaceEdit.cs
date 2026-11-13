@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 
@@ -12,6 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 public sealed record WorkspaceEdit
 {
 	private readonly ReadOnlyCollection<TextDocumentEdit> _documentEdits;
+	private readonly ReadOnlyCollection<ChangeAnnotationGroup> _annotationGroups;
 
 	/// <param name="changes">
 	/// The steps in the order they apply; a <see cref="TextDocumentEdit"/> list converts to the parameter, so an edit of text alone passes
@@ -26,6 +28,7 @@ public sealed record WorkspaceEdit
 		Changes = CollectionSnapshots.Capture(changes, "changes", nameof(changes));
 		_documentEdits = Array.AsReadOnly([.. Changes.OfType<TextDocumentEdit>()]);
 		HasResourceOperations = Changes.Any(static change => change is ResourceOperation);
+		_annotationGroups = GroupAnnotations(Changes);
 	}
 
 	/// <summary>The immutable snapshot of the steps, in the order they apply.</summary>
@@ -36,6 +39,15 @@ public sealed record WorkspaceEdit
 
 	/// <summary>Whether <see cref="Changes"/> holds a file operation.</summary>
 	public bool HasResourceOperations { get; }
+
+	/// <summary>The annotated changes grouped by the label of their annotation, in the order the first change of each label appears.</summary>
+	/// <remarks>
+	/// Empty for an edit that no annotation describes. A host that previews the edit lists one node for each group, with the documents it touches.
+	/// </remarks>
+	public IReadOnlyList<ChangeAnnotationGroup> AnnotationGroups => _annotationGroups;
+
+	/// <summary>Whether an annotation of the edit asks the person to confirm it before it is applied.</summary>
+	public bool NeedsConfirmation => _annotationGroups.Any(static group => group.NeedsConfirmation);
 
 	/// <summary>Indicates whether applying this edit set can change a document or a file.</summary>
 	/// <remarks>
@@ -101,4 +113,78 @@ public sealed record WorkspaceEdit
 	}
 
 	private static bool ChangesDocument(TextEdit textEdit) => textEdit.NewText.Length > 0 || !textEdit.Range.IsEmpty;
+
+	private static ReadOnlyCollection<ChangeAnnotationGroup> GroupAnnotations(IReadOnlyList<WorkspaceChange> changes)
+	{
+		var groups = new Dictionary<string, GroupBuilder>(StringComparer.Ordinal);
+		var order = new List<string>();
+
+		void Add(ChangeAnnotation? annotation, params DocumentUri[] documentUris)
+		{
+			if (annotation is null)
+				return;
+
+			if (!groups.TryGetValue(annotation.Label, out GroupBuilder? group))
+			{
+				group = new GroupBuilder();
+				groups[annotation.Label] = group;
+				order.Add(annotation.Label);
+			}
+
+			group.Add(annotation, documentUris);
+		}
+
+		foreach (WorkspaceChange change in changes)
+		{
+			switch (change)
+			{
+				case TextDocumentEdit documentEdit:
+					foreach (TextEdit textEdit in documentEdit.TextEdits)
+						Add(textEdit.Annotation, documentEdit.DocumentUri);
+
+					break;
+
+				case CreateFile create:
+					Add(create.Annotation, create.DocumentUri);
+					break;
+
+				case DeleteFile delete:
+					Add(delete.Annotation, delete.DocumentUri);
+					break;
+
+				case RenameFile rename:
+					Add(rename.Annotation, rename.OldUri, rename.NewUri);
+					break;
+			}
+		}
+
+		return order.Count == 0
+			? CollectionSnapshots.Empty<ChangeAnnotationGroup>()
+			: Array.AsReadOnly([.. order.Select(label => groups[label].Build(label))]);
+	}
+
+	private sealed class GroupBuilder
+	{
+		private readonly List<string> _descriptions = [];
+		private readonly List<DocumentUri> _documentUris = [];
+
+		private bool _needsConfirmation;
+
+		internal void Add(ChangeAnnotation annotation, DocumentUri[] documentUris)
+		{
+			_needsConfirmation |= annotation.NeedsConfirmation;
+
+			if (annotation.Description is { Length: > 0 } description && !_descriptions.Contains(description, StringComparer.Ordinal))
+				_descriptions.Add(description);
+
+			foreach (DocumentUri documentUri in documentUris)
+			{
+				if (!_documentUris.Contains(documentUri))
+					_documentUris.Add(documentUri);
+			}
+		}
+
+		internal ChangeAnnotationGroup Build(string label) =>
+			new(label, Descriptions: Array.AsReadOnly([.. _descriptions]), NeedsConfirmation: _needsConfirmation, DocumentUris: Array.AsReadOnly([.. _documentUris]));
+	}
 }

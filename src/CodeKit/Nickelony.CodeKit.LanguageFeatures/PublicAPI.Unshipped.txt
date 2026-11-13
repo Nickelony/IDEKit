@@ -1395,3 +1395,41 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.CaretOffset.get
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.CaretOffset.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.ResolveBeforeCommit.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.ResolveBeforeCommit.init -> void
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation!
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.ChangeAnnotation(string! label) -> void
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.Description.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.Description.init -> void
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.Label.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.NeedsConfirmation.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.NeedsConfirmation.init -> void
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup!
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.ChangeAnnotationGroup(string! Label, System.Collections.Generic.IReadOnlyList<string!>! Descriptions, bool NeedsConfirmation, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>! DocumentUris) -> void
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.Deconstruct(out string! Label, out System.Collections.Generic.IReadOnlyList<string!>! Descriptions, out bool NeedsConfirmation, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>! DocumentUris) -> void
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.Descriptions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.Descriptions.init -> void
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.DocumentUris.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>!
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.DocumentUris.init -> void
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.Label.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.Label.init -> void
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.NeedsConfirmation.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.NeedsConfirmation.init -> void
+Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation.Annotation.get -> Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation?
+Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation.Annotation.init -> void
+Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit.Annotation.get -> Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation?
+Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit.Annotation.init -> void
+Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit.AnnotationGroups.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup!>!
+Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit.NeedsConfirmation.get -> bool
+override Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.operator !=(Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation? left, Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation.operator ==(Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation? left, Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotation? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.operator !=(Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup? left, Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup.operator ==(Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup? left, Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup? right) -> bool

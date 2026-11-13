@@ -33,6 +33,7 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreEqual(1, options.InitialDocumentVersion);
 		Assert.IsNull(options.WorkspaceFolderName);
 		Assert.IsFalse(options.ApplyResourceOperations);
+		Assert.IsFalse(options.ConfirmAnnotatedEdits);
 	}
 
 	[TestMethod]

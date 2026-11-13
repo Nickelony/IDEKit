@@ -553,6 +553,11 @@ server did not send.
   document that is no file fails the whole edit closed. The option also decides the `workspace.workspaceEdit` capability
   (`documentChanges`, create, rename and delete, and the `abort` failure handling), which `LanguageServerClientCapabilitiesBuilder`
   leaves out without it, so a server that is told nothing sends no operation.
+- A change annotation resolves by identifier against the `changeAnnotations` of the edit. A text edit or a file operation
+  that names a declared identifier carries that annotation, an annotation without a label takes its identifier as the label,
+  and an identifier the edit never declares leaves its change unannotated, so it applies like a plain one.
+  `ConfirmAnnotatedEdits` adds `changeAnnotationSupport` with `groupsOnLabel` to the `workspace.workspaceEdit` capability,
+  beside `documentChanges`, and a host that sets neither option gets no `workspace.workspaceEdit` at all.
 
 Provider is the one boundary that sees both a model type and a wire type of the same name, such as the
 diagnostic severity enums. A file that names both qualifies the wire side with `Protocol.`, which a file under

@@ -63,7 +63,14 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		// An edit that names a missing file is an issue, so a save never brings the file into existence.
 		EditHistory = new WorkspaceEditHistory(
 			_coordinator,
-			new WorkspaceEditApplierOptions { OpenOptions = SampleEncodings.OpenOptions with { CreateIfMissing = false }, CommitsUnattachedDocuments = true },
+
+			new WorkspaceEditApplierOptions
+			{
+				OpenOptions = SampleEncodings.OpenOptions with { CreateIfMissing = false },
+				CommitsUnattachedDocuments = true,
+				ConfirmAnnotatedEditAsync = (groups, cancellationToken) => ConfirmAnnotatedEdit(groups, cancellationToken),
+			},
+
 			new WorkspaceEditHistoryOptions { MaxSteps = 10 }
 		);
 
@@ -419,6 +426,12 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		return discarded.StoreResult.Applied;
 	}
 
+	/// <summary>
+	/// The question that an edit with a change annotation that needs confirmation asks the person; the window replaces it with a dialog, and it accepts
+	/// until then.
+	/// </summary>
+	internal Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>> ConfirmAnnotatedEdit { get; set; } = static (_, _) => Task.FromResult(true);
+
 	/// <summary>Applies the edits of a language server to the documents they name and keeps every view in step.</summary>
 	/// <param name="edit">The edits of the language server.</param>
 	/// <returns>The number of documents the edit changed.</returns>
@@ -433,6 +446,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	internal async Task<int> ApplyEditAsync(WorkspaceEdit edit)
 	{
 		WorkspaceEditApplyResult applied = await EditHistory.ApplyAsync(edit);
+
+		if (applied.Confirmation is WorkspaceEditConfirmationOutcome.Declined or WorkspaceEditConfirmationOutcome.NoHook)
+			throw new InvalidOperationException("The person did not confirm the edit, so it changed nothing.");
 
 		// A committed document is clean, so the store need not keep the ones the apply opened; a document whose commit failed or that stayed
 		// uncommitted keeps its text, and a document the store tracked before the apply stays tracked.

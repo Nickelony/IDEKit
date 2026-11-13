@@ -153,6 +153,11 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
   and delete steps in `WorkspaceEdit.Changes`, in the order the server sent them, and applies them with
   `WorkspaceEditApplier`. The option also advertises the operations and the `abort` failure handling to the server,
   so a host that sets it must stop at the first step that fails.
+- A server that `LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits` told that annotations are welcome may mark
+  the changes of its edit as needing confirmation. The annotations arrive in `TextEdit.Annotation` and
+  `ResourceOperation.Annotation`, and `WorkspaceEditApplier` asks through `WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync`
+  before it changes anything. A host answers the server that the edit was applied only when `WorkspaceEditApplyResult.Confirmation`
+  is `NotRequired` or `Accepted`.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
   the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEdit` hook.
 - When the `ApplyWorkspaceEdit` hook throws, the server hears only that the host did not apply the edit.

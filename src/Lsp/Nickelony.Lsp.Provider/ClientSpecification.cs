@@ -28,7 +28,8 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 
 			ClientCapabilitiesFactory = _ => LanguageServerClientCapabilitiesBuilder.Build(
 				profile.ClientCapabilities,
-				applyResourceOperations: tunables.ApplyResourceOperations
+				applyResourceOperations: tunables.ApplyResourceOperations,
+				supportsChangeAnnotations: tunables.ConfirmAnnotatedEdits
 			),
 
 			InitializationOptionsFactory = _ => profile.Hooks.InitializationOptionsFactory(),

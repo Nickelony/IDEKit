@@ -1069,6 +1069,7 @@ Nickelony.Lsp.Protocol.WorkspaceConfigurationParams.WorkspaceConfigurationParams
 Nickelony.Lsp.Protocol.WorkspaceConfigurationParams.WorkspaceConfigurationParams(Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload[]? Items) -> void
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.<Clone>$() -> Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload!
+Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.AnnotationId.get -> string?
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.Edits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>?
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.Equals(Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload? other) -> bool
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.IsResourceOperation.get -> bool
@@ -1078,7 +1079,7 @@ Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.OldUri.get -> string?
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.Options.get -> Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload?
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.TextDocument.get -> Nickelony.Lsp.Protocol.OptionalVersionedTextDocumentIdentifier?
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.Uri.get -> string?
-Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.WorkspaceDocumentChangePayload(Nickelony.Lsp.Protocol.OptionalVersionedTextDocumentIdentifier? textDocument, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>? edits, string? kind, string? uri, string? oldUri, string? newUri, Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload? options = null) -> void
+Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.WorkspaceDocumentChangePayload(Nickelony.Lsp.Protocol.OptionalVersionedTextDocumentIdentifier? textDocument, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>? edits, string? kind, string? uri, string? oldUri, string? newUri, Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload? options = null, string? annotationId = null) -> void
 Nickelony.Lsp.Protocol.WorkspaceEditChangeAnnotationPayload
 Nickelony.Lsp.Protocol.WorkspaceEditChangeAnnotationPayload.Deconstruct(out string? Label, out bool? NeedsConfirmation, out string? Description) -> void
 Nickelony.Lsp.Protocol.WorkspaceEditChangeAnnotationPayload.Description.get -> string?

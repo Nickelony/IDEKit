@@ -12,6 +12,7 @@ public sealed record WorkspaceDocumentChangePayload
 	/// <param name="oldUri">The source URI for rename operations.</param>
 	/// <param name="newUri">The destination URI for rename operations.</param>
 	/// <param name="options">The resource-operation options (overwrite and ignore flags) for create, rename, or delete operations.</param>
+	/// <param name="annotationId">The change-annotation identifier of a create, rename, or delete operation, or <see langword="null"/>.</param>
 	[JsonConstructor]
 	public WorkspaceDocumentChangePayload(
 		OptionalVersionedTextDocumentIdentifier? textDocument,
@@ -20,7 +21,8 @@ public sealed record WorkspaceDocumentChangePayload
 		string? uri,
 		string? oldUri,
 		string? newUri,
-		WorkspaceResourceOperationOptionsPayload? options = null
+		WorkspaceResourceOperationOptionsPayload? options = null,
+		string? annotationId = null
 	)
 	{
 		TextDocument = textDocument;
@@ -30,6 +32,7 @@ public sealed record WorkspaceDocumentChangePayload
 		OldUri = oldUri;
 		NewUri = newUri;
 		Options = options;
+		AnnotationId = annotationId;
 	}
 
 	/// <summary>The target text document descriptor, including the optional version the server sent for the edit.</summary>
@@ -75,6 +78,18 @@ public sealed record WorkspaceDocumentChangePayload
 	[JsonPropertyName("options")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public WorkspaceResourceOperationOptionsPayload? Options { get; }
+
+	/// <summary>
+	/// The identifier of the change annotation that describes a create, rename, or delete operation, or <see langword="null"/> when the server
+	/// named none.
+	/// </summary>
+	/// <remarks>
+	/// The identifier addresses an entry of <see cref="WorkspaceEditPayload.ChangeAnnotations"/>. A text-document change carries its identifiers
+	/// on its edits instead, as <see cref="TextEditPayload.AnnotationId"/>.
+	/// </remarks>
+	[JsonPropertyName("annotationId")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public string? AnnotationId { get; }
 
 	/// <summary>Whether the payload describes a resource operation (<c>create</c>, <c>rename</c>, or <c>delete</c>) rather than text edits.</summary>
 	/// <remarks>

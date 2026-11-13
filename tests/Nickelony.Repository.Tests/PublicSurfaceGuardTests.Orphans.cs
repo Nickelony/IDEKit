@@ -1162,7 +1162,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("CodeKit.Editor.Wpf: EditorResourceKeys", "scenario: A host overrides the opacity of faded text or the color of the strike through deprecated text in the resources of its editor (EditorLanguageFeaturesGuide)."),
 		("CodeKit.Editor.Avalonia: EditorResourceKeys", "scenario: A host overrides the opacity of faded text or the color of the strike through deprecated text in the resources of its editor (EditorLanguageFeaturesGuide)."),
 		("Lsp.Protocol: OptionalVersionedTextDocumentIdentifier", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: WorkspaceEditChangeAnnotationPayload", "wire: A host reads the wire record through a Client event or a request result.")
+		("Lsp.Protocol: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result.")
 	);
 }

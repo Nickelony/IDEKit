@@ -744,6 +744,43 @@ folders above its target. A text edit after a rename names the new URI, as the s
 operations, `Plan` and `Replacement` cover the runs of text edits that were planned and applied, so a plan with an issue can come
 with the replacement of the steps before it. An edit of file operations alone reports a completed replacement of no document.
 
+### Edits that need confirmation
+
+A server can annotate a change with a label, a description and a request that the person confirm it first. An edit with
+such an annotation goes to `WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync` before the applier opens, publishes
+or changes anything. The hook gets the annotated changes as `ChangeAnnotationGroup` values, one per label with the
+documents it touches, and answers `true` to apply the whole edit or `false` to leave every document and file as it is:
+
+```csharp
+var edits = new WorkspaceEditApplier(
+    coordinator,
+    new WorkspaceEditApplierOptions
+    {
+        ConfirmAnnotatedEditAsync = (groups, cancellationToken) => ShowChangesAsync(groups, cancellationToken),
+    });
+
+WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
+// result.Confirmation: NotRequired, Accepted, Declined, NoHook or Canceled.
+```
+
+| `Confirmation` | What happened |
+| --- | --- |
+| `NotRequired` | No annotation of the edit asks for confirmation, so the hook was not asked. |
+| `Accepted` | The hook answered `true`, and the apply went on. |
+| `Declined` | The hook answered `false`, so no document and no file changed. |
+| `NoHook` | An annotation asks for confirmation and the applier has no hook, so it refused the edit. |
+| `Canceled` | The token was canceled before the hook answered, so no document and no file changed. |
+
+A declined edit, and one with no hook to ask, comes back with a plan that names nothing, no `Replacement` and no file
+operation, so a host that reports the outcome to a server counts an edit as applied only for `NotRequired` and
+`Accepted`. The hook runs on the thread that called `ApplyAsync`, before the apply first awaits, so it can show a
+window. Two applies at once can ask at once. An exception of the hook ends the apply with that exception, and no
+document changed.
+
+A host that sets the hook also sets `LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits`, which tells the server
+that annotations are welcome (the [provider guide](ProviderGuide.md#options)). `WorkspaceEditHistory` takes the same
+options, and a refused edit leaves no step to undo.
+
 ### Undoing an edit across files
 
 `WorkspaceEditHistory` of the `Nickelony.CodeKit.Documents.Views.Undo` namespace applies the edits through a

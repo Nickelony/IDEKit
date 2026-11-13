@@ -58,15 +58,22 @@ public static class LanguageServerClientCapabilitiesBuilder
 	/// <summary>Builds the capabilities payload for the initialize request.</summary>
 	/// <param name="options">The per-language deltas.</param>
 	/// <param name="applyResourceOperations">Whether the host carries out the file operations of a workspace edit.</param>
+	/// <param name="supportsChangeAnnotations">Whether the host confirms the edits whose change annotations ask for it.</param>
 	/// <returns>The capabilities payload.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The payload omits <c>workspace.workspaceEdit</c> unless <paramref name="applyResourceOperations"/> is set, so a server
-	/// keeps the simple changes form and sends no file operation. With it, the payload declares <c>documentChanges</c>, create, rename and delete,
-	/// and the <c>abort</c> failure handling. The provider passes the <c>ApplyResourceOperations</c> option of the host, because the host decides
-	/// whether it applies such an edit and a language cannot.
+	/// The payload omits <c>workspace.workspaceEdit</c> unless <paramref name="applyResourceOperations"/>
+	/// or <paramref name="supportsChangeAnnotations"/> is set, so a server keeps the simple changes form and sends no file operation
+	/// and no annotation. With <paramref name="applyResourceOperations"/>, the payload declares <c>documentChanges</c>, create, rename and delete,
+	/// and the <c>abort</c> failure handling. With <paramref name="supportsChangeAnnotations"/>, it declares <c>documentChanges</c>
+	/// and <c>changeAnnotationSupport</c> with <c>groupsOnLabel</c>. The provider passes the <c>ApplyResourceOperations</c>
+	/// and <c>ConfirmAnnotatedEdits</c> options of the host, because the host decides whether it applies such an edit and a language cannot.
 	/// </remarks>
-	public static JsonObject Build(LanguageServerClientCapabilitiesOptions options, bool applyResourceOperations = false)
+	public static JsonObject Build(
+		LanguageServerClientCapabilitiesOptions options,
+		bool applyResourceOperations = false,
+		bool supportsChangeAnnotations = false
+	)
 	{
 		ArgumentNullException.ThrowIfNull(options);
 
@@ -249,6 +256,16 @@ public static class LanguageServerClientCapabilitiesBuilder
 				["resourceOperations"] = new JsonArray("create", "rename", "delete"),
 				["failureHandling"] = "abort",
 			};
+		}
+
+		if (supportsChangeAnnotations)
+		{
+			// An annotation rides on an entry of documentChanges, so the form is declared with it. The host shows the changes of equal labels as
+			// one group, and it asks before it applies an annotated change that needs confirmation.
+			JsonObject workspaceEdit = workspace["workspaceEdit"] as JsonObject ?? new JsonObject { ["documentChanges"] = true };
+
+			workspaceEdit["changeAnnotationSupport"] = new JsonObject { ["groupsOnLabel"] = true };
+			workspace["workspaceEdit"] = workspaceEdit;
 		}
 
 		if (options.SupportsPullDiagnostics)

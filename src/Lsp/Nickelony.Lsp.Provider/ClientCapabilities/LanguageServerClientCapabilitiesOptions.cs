@@ -4,7 +4,7 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// <para>
 /// Override individual values on <see cref="Default"/> with a <c>with</c> expression or an object initializer, then pass the instance
-/// to <see cref="LanguageServerClientCapabilitiesBuilder.Build(LanguageServerClientCapabilitiesOptions, bool)"/>.
+/// to <see cref="LanguageServerClientCapabilitiesBuilder.Build(LanguageServerClientCapabilitiesOptions, bool, bool)"/>.
 /// </para>
 /// <para>
 /// Record equality compares <see cref="CodeActionKinds"/> and <see cref="ExtraSemanticTokenModifiers"/> by reference, and each initializer stores

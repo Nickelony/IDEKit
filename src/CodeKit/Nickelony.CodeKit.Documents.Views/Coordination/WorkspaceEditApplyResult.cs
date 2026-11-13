@@ -10,8 +10,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// and no issue.
 /// </param>
 /// <param name="Replacement">
-/// The per-document result of the replacements, or <see langword="null"/> when the plan did not succeed. A canceled apply reports
-/// <see cref="DocumentReplacementOutcome.Canceled"/> when no document changed.
+/// The per-document result of the replacements, or <see langword="null"/> when the plan did not succeed or the confirmation refused the edit.
+/// A canceled apply reports <see cref="DocumentReplacementOutcome.Canceled"/> when no document changed.
 /// </param>
 /// <param name="ViewSynchronization">
 /// The view synchronization of each document the coordinator replaced or its views blocked, keyed by document URI: a blocked document names the views
@@ -23,6 +23,15 @@ public sealed record WorkspaceEditApplyResult(
 	IReadOnlyDictionary<DocumentUri, DocumentViewSynchronizationResult> ViewSynchronization
 )
 {
+	/// <summary>
+	/// How the confirmation of an edit with change annotations ended; <see cref="WorkspaceEditConfirmationOutcome.NotRequired"/> for any other edit.
+	/// </summary>
+	/// <remarks>
+	/// An edit that was declined, or that needed confirmation with no hook to ask, comes back with an empty <see cref="Plan"/>
+	/// and no <see cref="Replacement"/>, and no document or file changed.
+	/// </remarks>
+	public WorkspaceEditConfirmationOutcome Confirmation { get; init; } = WorkspaceEditConfirmationOutcome.NotRequired;
+
 	/// <summary>The file operations the apply ran, in the order of the edit; empty for an edit of text alone.</summary>
 	/// <remarks>
 	/// The apply stops at the first operation that failed, so that one is the last entry and the steps after it did not run.

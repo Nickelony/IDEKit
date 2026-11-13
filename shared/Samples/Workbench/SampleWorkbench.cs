@@ -52,6 +52,8 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		var bookmarks = new BookmarkWorkspaceStore(files.State);
 		var editApplier = new SampleEditApplier(documents, StatusBar);
 
+		EditApplier = editApplier;
+
 		_projectDiagnostics = new SampleProjectDiagnostics(root: files.Root, captureEditorTexts: panes.CaptureEditorTexts, dispatcher, logger);
 
 		Servers = new SampleServerSet(files, logger, dispatcher, documents, panes, projectDiagnostics: _projectDiagnostics, StatusBar, editApplier, OutputLog);
@@ -188,6 +190,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 	/// <summary>Finds and replaces text with the options of the find bar.</summary>
 	internal SampleFindAndReplace FindAndReplace { get; }
+
+	/// <summary>Applies the edits of a language server and asks the person before an edit that a change annotation marks as needing confirmation.</summary>
+	internal SampleEditApplier EditApplier { get; }
 
 	/// <summary>Goes to definitions, references and problems, and renames symbols.</summary>
 	internal SampleNavigation Navigation { get; }
