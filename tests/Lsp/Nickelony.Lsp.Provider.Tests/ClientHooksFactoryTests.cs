@@ -197,6 +197,7 @@ public sealed class ClientHooksFactoryTests
 	[DataRow(MessageType.Warning, WindowMessageKind.Warning)]
 	[DataRow(MessageType.Information, WindowMessageKind.Information)]
 	[DataRow(MessageType.Log, WindowMessageKind.Log)]
+	[DataRow(MessageType.Debug, WindowMessageKind.Debug)]
 	[DataRow((MessageType)99, WindowMessageKind.Log)]
 	public void ShowMessage_HandsTheKindAndTheTextToTheHostHook(MessageType type, WindowMessageKind expectedKind)
 	{

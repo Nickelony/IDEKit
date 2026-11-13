@@ -35,8 +35,8 @@ public sealed record WindowMessage
 
 /// <summary>Classifies how severe a <see cref="WindowMessage"/> is.</summary>
 /// <remarks>
-/// The members follow the language server protocol's message types. A host that switches over the kind keeps a default branch, because a server
-/// message of an unknown type reads as <see cref="Log"/>.
+/// The members follow the language server protocol's message types. The enum can grow as the protocol adds one, so a host that switches over the kind
+/// keeps a default branch, and a server message of an unknown type reads as <see cref="Log"/>.
 /// </remarks>
 public enum WindowMessageKind
 {
@@ -49,6 +49,9 @@ public enum WindowMessageKind
 	/// <summary>The message informs the user.</summary>
 	Information,
 
-	/// <summary>The message is a log line, the least intrusive kind.</summary>
+	/// <summary>The message is a log line.</summary>
 	Log,
+
+	/// <summary>The message is a debug line, the least intrusive kind.</summary>
+	Debug,
 }

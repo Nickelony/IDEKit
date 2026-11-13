@@ -737,8 +737,7 @@ internal sealed class ClientRpcTarget
 
 		messageText = LoggedServerText.Cut(messageText, _maxLoggedTextCharacters);
 
-		// A missing severity is a log message (the least intrusive protocol level); an unknown numeric
-		// value falls through to the same case.
+		// A missing severity is a log message; an unknown numeric value falls through to the same case.
 		MessageType messageType = parameters.Type ?? MessageType.Log;
 
 		switch (messageType)
@@ -753,6 +752,10 @@ internal sealed class ClientRpcTarget
 
 			case MessageType.Information:
 				_logger.LogInformation("[LS {Method}] {Message}", method, messageText);
+				break;
+
+			case MessageType.Debug:
+				_logger.LogTrace("[LS {Method}] {Message}", method, messageText);
 				break;
 
 			default:

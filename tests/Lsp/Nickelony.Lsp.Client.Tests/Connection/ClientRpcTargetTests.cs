@@ -437,6 +437,16 @@ public sealed class ClientRpcTargetTests
 	}
 
 	[TestMethod]
+	public void ShowMessage_ADebugMessage_LogsAtTrace()
+	{
+		using var fixture = new TestHost(LogLevel.Trace);
+
+		fixture.Target.ShowMessage(new WindowMessageParams(MessageType.Debug, "from the server"));
+
+		Assert.Contains("Trace|[LS window/showMessage] from the server|", fixture.Logger.Logs);
+	}
+
+	[TestMethod]
 	public void LogMessage_WithoutAType_LogsAtDebug()
 	{
 		using var fixture = new TestHost();

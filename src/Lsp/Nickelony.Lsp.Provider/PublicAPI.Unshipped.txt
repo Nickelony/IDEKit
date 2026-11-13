@@ -260,6 +260,7 @@ Nickelony.Lsp.Provider.WindowMessage.Kind.get -> Nickelony.Lsp.Provider.WindowMe
 Nickelony.Lsp.Provider.WindowMessage.Text.get -> string!
 Nickelony.Lsp.Provider.WindowMessage.WindowMessage(Nickelony.Lsp.Provider.WindowMessageKind kind, string! text, System.Collections.Generic.IReadOnlyList<string!>? actions = null) -> void
 Nickelony.Lsp.Provider.WindowMessageKind
+Nickelony.Lsp.Provider.WindowMessageKind.Debug = 4 -> Nickelony.Lsp.Provider.WindowMessageKind
 Nickelony.Lsp.Provider.WindowMessageKind.Error = 0 -> Nickelony.Lsp.Provider.WindowMessageKind
 Nickelony.Lsp.Provider.WindowMessageKind.Information = 2 -> Nickelony.Lsp.Provider.WindowMessageKind
 Nickelony.Lsp.Provider.WindowMessageKind.Log = 3 -> Nickelony.Lsp.Provider.WindowMessageKind

@@ -3,7 +3,7 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Maps the protocol message type onto the shared <see cref="WindowMessageKind"/>.</summary>
 /// <remarks>
 /// The mapping is explicit instead of a cast, so a value the protocol does not define cannot leak an undefined enum member. The protocol defines
-/// no default type, so an omitted or unknown type reads as <see cref="WindowMessageKind.Log"/>, the least intrusive kind.
+/// no default type, so an omitted or unknown type reads as <see cref="WindowMessageKind.Log"/>.
 /// </remarks>
 internal static class WindowMessageKindConversion
 {
@@ -17,6 +17,8 @@ internal static class WindowMessageKindConversion
 			Protocol.MessageType.Error => WindowMessageKind.Error,
 			Protocol.MessageType.Warning => WindowMessageKind.Warning,
 			Protocol.MessageType.Information => WindowMessageKind.Information,
+			Protocol.MessageType.Log => WindowMessageKind.Log,
+			Protocol.MessageType.Debug => WindowMessageKind.Debug,
 			_ => WindowMessageKind.Log,
 		};
 	}

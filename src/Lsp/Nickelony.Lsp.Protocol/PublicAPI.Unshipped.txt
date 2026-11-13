@@ -640,6 +640,7 @@ Nickelony.Lsp.Protocol.MessageActionItemPayload.MessageActionItemPayload(string?
 Nickelony.Lsp.Protocol.MessageActionItemPayload.Title.get -> string?
 Nickelony.Lsp.Protocol.MessageActionItemPayload.Title.init -> void
 Nickelony.Lsp.Protocol.MessageType
+Nickelony.Lsp.Protocol.MessageType.Debug = 5 -> Nickelony.Lsp.Protocol.MessageType
 Nickelony.Lsp.Protocol.MessageType.Error = 1 -> Nickelony.Lsp.Protocol.MessageType
 Nickelony.Lsp.Protocol.MessageType.Information = 3 -> Nickelony.Lsp.Protocol.MessageType
 Nickelony.Lsp.Protocol.MessageType.Log = 4 -> Nickelony.Lsp.Protocol.MessageType
