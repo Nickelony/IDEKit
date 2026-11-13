@@ -789,9 +789,13 @@ binding surface and a sample.
   documents, linear streamed Markdown) and the ten commits after `7eae4c3bd` that end at `129421934` (the rest
   of change review and the transcript); filed INTEL-53 and EDITOR-162; gate m30 green but for a WPF test-host
   crash that passes alone.
-- [ ] **7.8 new** Agent setup snippets (Passenger comparison of 2026-11-12, decision D14): the commands guide
+- [x] **7.8 new** Agent setup snippets (Passenger comparison of 2026-11-12, decision D14): the commands guide
   and a helper give the client configuration of the agent bridge for each common agent from the running bridge
-  (Passenger `src/Passenger.App/Mcp/AgentSetup.cs`).
+  (Passenger `src/Passenger.App/Mcp/AgentSetup.cs`). Status: `e6a28bd0e` (`CommandMcpAgentSnippetFactory.Create`
+  writes a command line or a configuration entry per agent from the running `CommandMcpServer`, with the
+  executable, the relay arguments and the shell as options; both samples gain Run > Show the agent setup and were
+  driven live with real input: the bridge started with the window, the command was run from the palette, and the
+  Output tab showed the quoted executable path and the pipe name of the bridge).
 
 ### Phase 8 - Measure everything that waits on a measurement (D5)
 
