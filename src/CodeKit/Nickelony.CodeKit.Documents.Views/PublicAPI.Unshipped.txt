@@ -387,8 +387,9 @@ Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.EditorLayout(Nickelony.Toolk
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.FindTab(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup? group = null) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab?
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.FindTabs(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!>!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Groups.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.KeepOpen(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Move(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup! group, int? index = null) -> void
-Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Open(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, object? tag = null, Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup? group = null, bool activate = true, int? index = null) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Open(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, object? tag = null, Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup? group = null, bool activate = true, int? index = null, bool isPreview = false) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Pin(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Remove(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.RenameDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> void
@@ -409,6 +410,7 @@ Nickelony.CodeKit.Documents.Views.Tabs.EditorTab
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.Group.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup?
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.IsOpen.get -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.IsPreview.get -> bool
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.IsPinned.get -> bool
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.Tag.get -> object?
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.Tag.set -> void

@@ -1097,6 +1097,11 @@ layout.Split(tab, EditorSplitKind.Right, tag: beside);
   the group does not show.
 - **The pinned tabs stand first.** `Pin` and `Unpin` move a tab to the border between the pinned and the other tabs,
   `Open` and `Move` keep a tab on its side of that border, and the rules that close several tabs spare the pinned ones.
+- **A preview tab holds a document that was looked at and not chosen.** `Open` with `isPreview` gives the group a
+  preview tab and replaces the one it holds, in its place, so a group has at most one. `KeepOpen` makes a tab a
+  tab that the next preview leaves alone, and so does pinning it and opening its document again without `isPreview`.
+  The layout never sees an edit and closes the replaced tab without a question, so a host calls `KeepOpen` on the
+  first edit of a preview tab.
 - **Each group keeps its tabs in the order they were shown.** `EditorGroup.RecentTabs` lists the most recent first. A
   close gives the group to the tab shown most recently before the closed one, and `ActivateRecent` steps along the
   list: 1 shows the tab shown before the active one, which is what Ctrl+Tab does, and -1 shows the one shown least

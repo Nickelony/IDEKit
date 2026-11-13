@@ -26,7 +26,7 @@ namespace Nickelony.Samples;
 /// and <see cref="Closer"/> closes tabs by the close rules. The panes themselves live in <see cref="Panes"/>, which the language servers
 /// and the project check read.
 /// </remarks>
-internal sealed class SampleTabs
+internal sealed class SampleTabs : IDisposable
 {
 	/// <summary>The reason an editing command gives when no tab is open.</summary>
 	internal const string NoDocumentReason = "Open a document first.";
@@ -44,6 +44,8 @@ internal sealed class SampleTabs
 	private readonly SampleProjectDiagnostics _projectDiagnostics;
 	private readonly SampleServerSet _servers;
 	private readonly SampleEditApplier _editApplier;
+
+	private readonly SemaphoreSlim _openGate = new(1, 1);
 
 	// The untitled documents that a closed tab carried away, which the next close awaits so a command answers once the name is free again.
 	private readonly List<Task> _releases = [];
@@ -176,11 +178,15 @@ internal sealed class SampleTabs
 	/// <param name="encoding">
 	/// The one encoding to read a file that no tab shows with, or <see langword="null"/> to try the candidates of the sample.
 	/// </param>
+	/// <param name="preview">
+	/// Whether a new tab is the preview tab of the group, which the next preview replaces, as for a file that a click or a jump reached.
+	/// A tab that shows the file already is a tab to keep open from then on when this is <see langword="false"/>.
+	/// </param>
 	/// <remarks>
 	/// A file that does not exist opens as a new, empty document, which a save creates. A file that a tab of another group shows is shown
-	/// by that tab, so only a split puts one document in more than one group.
+	/// by that tab, so only a split puts one document in more than one group. Two opens of one file that overlap make one tab.
 	/// </remarks>
-	internal async Task<SamplePane> OpenAsync(string path, bool activate = true, TextEncoding? encoding = null)
+	internal async Task<SamplePane> OpenAsync(string path, bool activate = true, TextEncoding? encoding = null, bool preview = false)
 	{
 		// An untitled document has no file to open: its tab is the only way to show it.
 		if (SampleDocuments.IsUntitled(path))
@@ -195,15 +201,7 @@ internal sealed class SampleTabs
 
 		path = Path.GetFullPath(path);
 
-		if (FindPane(path) is not { } pane)
-		{
-			string text = await _documents.OpenAsync(path, encoding);
-			pane = CreatePane(path, text, instance: 1);
-			await _documents.AttachAsync(path, pane.View);
-
-			Panes.Add(pane);
-			Layout.Open(SampleDocuments.UriOf(path), tag: pane, activate: false);
-		}
+		SamplePane pane = await GetOrCreatePaneAsync(path, encoding, preview);
 
 		if (activate)
 			ActivePane = pane;
@@ -251,7 +249,7 @@ internal sealed class SampleTabs
 		// The jump joins the history once the target is shown, so a file that cannot be opened leaves the history as it was.
 		using NavigationStep? jump = History.BeginJump(ActivePane);
 
-		SamplePane pane = await OpenAsync(location.DocumentId);
+		SamplePane pane = await OpenAsync(location.DocumentId, preview: true);
 
 		// The pane may have become visible only now, so its layout runs before the location scrolls it.
 		pane.Editor.UpdateLayout();
@@ -291,7 +289,7 @@ internal sealed class SampleTabs
 
 		try
 		{
-			pane = await OpenAsync(documentId);
+			pane = await OpenAsync(documentId, preview: true);
 		}
 		catch (IOException exception)
 		{
@@ -494,6 +492,9 @@ internal sealed class SampleTabs
 
 	internal string? FindPinReason() => FindNoDocumentReason() ?? (Layout.ActiveTab is { IsPinned: true } ? "The tab is pinned already." : null);
 
+	internal string? FindKeepReason() =>
+		FindNoDocumentReason() ?? (Layout.ActiveTab is { IsPreview: false } ? "The tab is open to stay already." : null);
+
 	internal string? FindUnpinReason() => FindNoDocumentReason() ?? (Layout.ActiveTab is { IsPinned: false } ? "The tab is not pinned." : null);
 
 	// A path names an open document, and no path means the active one. A document that is not open has no editor text to read. A relative path
@@ -572,6 +573,15 @@ internal sealed class SampleTabs
 		return Task.FromResult(Describe(tab));
 	}
 
+	internal Task<OpenedFile> KeepTabOpenAsync(DocumentArguments arguments)
+	{
+		EditorTab tab = RequireTab(arguments.Path);
+
+		Layout.KeepOpen(tab);
+
+		return Task.FromResult(Describe(tab));
+	}
+
 	/// <summary>Shows the tab that the active group showed before the active one, or the one it showed least recently.</summary>
 	/// <param name="step">What <see cref="EditorGroup.GetRecentTab"/> takes: 1 for the tab shown before, -1 for the one shown least recently.</param>
 	internal Task<OpenedFile> ShowRecentTabAsync(int step)
@@ -625,9 +635,10 @@ internal sealed class SampleTabs
 	internal void Stop() => IsStopped = true;
 
 	/// <summary>Disposes every pane, after the document store stopped, so no reload can touch an editor that is already disposed.</summary>
-	internal void Dispose()
+	public void Dispose()
 	{
 		Closer.Dispose();
+		_openGate.Dispose();
 
 		foreach (SamplePane pane in Panes)
 		{
@@ -682,6 +693,37 @@ internal sealed class SampleTabs
 		}
 
 		return null;
+	}
+
+	// A click that opens a preview and the double click that follows it ask for one file twice, so the second waits for the first and finds its tab.
+	private async Task<SamplePane> GetOrCreatePaneAsync(string path, TextEncoding? encoding, bool preview)
+	{
+		await _openGate.WaitAsync();
+
+		try
+		{
+			if (FindPane(path) is { } existing)
+			{
+				if (!preview && TabOf(existing) is { IsPreview: true } kept)
+					Layout.KeepOpen(kept);
+
+				return existing;
+			}
+
+			string text = await _documents.OpenAsync(path, encoding);
+			SamplePane pane = CreatePane(path, text, instance: 1);
+
+			await _documents.AttachAsync(path, pane.View);
+
+			Panes.Add(pane);
+			Layout.Open(documentUri: SampleDocuments.UriOf(path), tag: pane, activate: false, isPreview: preview);
+
+			return pane;
+		}
+		finally
+		{
+			_ = _openGate.Release();
+		}
 	}
 
 	private SamplePane? FindPane(string documentId) => Layout.FindTab(SampleDocuments.UriOf(documentId))?.Tag as SamplePane;
@@ -797,6 +839,13 @@ internal sealed class SampleTabs
 		var view = new EditorDocumentView($"{path} #{++_viewCount}", editor, s_publishDelay);
 		var pane = new SamplePane(editor, session, view, instance);
 
+		// A person who types in a preview tab means to keep it, and the next preview would otherwise close it with the text.
+		view.DirtyChanged += (_, _) =>
+		{
+			if (view.IsDirty && TabOf(pane) is { IsPreview: true } preview)
+				Layout.KeepOpen(preview);
+		};
+
 		History.Attach(pane);
 
 		// The change markers compare the editor with the text the store saved, so no save, reload or rename sets a baseline by hand.
@@ -824,7 +873,7 @@ internal sealed class SampleTabs
 		if (location.DocumentUri?.LocalPath is not { } documentId)
 			return false;
 
-		SamplePane pane = await OpenAsync(documentId);
+		SamplePane pane = await OpenAsync(documentId, preview: true);
 		int offset = TextLineMap.Build(pane.Editor.Text).GetOffset(location.NavigationStart);
 
 		return await NavigateToAsync(new SampleLocation(string.Empty, pane.FilePath, new TextRange(offset, 0)));

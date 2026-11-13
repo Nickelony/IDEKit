@@ -46,6 +46,7 @@ internal sealed partial class SampleCommands : IDisposable
 		ContextMenuEntry.Separator,
 		SampleCommandIds.PinTab,
 		SampleCommandIds.UnpinTab,
+		SampleCommandIds.KeepTabOpen,
 		ContextMenuEntry.Separator,
 		SampleCommandIds.Split,
 		SampleCommandIds.SplitDown,
@@ -165,6 +166,7 @@ internal sealed partial class SampleCommands : IDisposable
 		{
 			Runner.NotifyStateChanged(SampleCommandIds.PinTab);
 			Runner.NotifyStateChanged(SampleCommandIds.UnpinTab);
+			Runner.NotifyStateChanged(SampleCommandIds.KeepTabOpen);
 		};
 
 		// The menus and the palette enable Back, Forward and the edit steps from the history, so they ask again whenever it changes.
@@ -183,6 +185,11 @@ internal sealed partial class SampleCommands : IDisposable
 		QuickPick = new SampleQuickPick(files, tabs, servers, Runner, KeyBindings, openFileAsync: OpenFromExplorerAsync, logger);
 		servers.OpenFileAsync = OpenFromExplorerAsync;
 	}
+
+	/// <summary>Shows a file in the preview tab of the active group, as a click on its row in the explorer does.</summary>
+	/// <param name="path">The file to show.</param>
+	internal Task PreviewFromExplorerAsync(string path) =>
+		Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.OpenFile, new OpenFileArguments(path, Preview: true)));
 
 	/// <summary>Raised when a command needs a child window, which only the window can open.</summary>
 	internal event EventHandler<DialogRequestedEventArgs>? DialogRequested;
@@ -425,7 +432,7 @@ internal sealed partial class SampleCommands : IDisposable
 					if (!File.Exists(path))
 						throw new CommandUnavailableException($"{Path.GetFileName(path)} does not exist.");
 
-					SamplePane pane = await _tabs.OpenAsync(path);
+					SamplePane pane = await _tabs.OpenAsync(path, preview: arguments.Preview);
 
 					return new OpenedFile(pane.FilePath, pane.Title);
 				}
@@ -434,7 +441,8 @@ internal sealed partial class SampleCommands : IDisposable
 			.WithCategory("File")
 			.WithDescription(
 				"Shows a file in a tab and makes it the active document. Call it to read or edit a file that is not open yet. The path is absolute or relative to "
-					+ "the open folder, and a file that does not exist is unavailable."
+					+ "the open folder, and a file that does not exist is unavailable. With preview the tab is the preview tab of the active group, which the next "
+					+ "preview replaces unless the document is edited, pinned or kept open."
 			);
 	}
 
@@ -771,6 +779,16 @@ internal sealed partial class SampleCommands : IDisposable
 				description: "Unpins the tab of a document, which moves it to the first place after the pinned tabs of its group, and answers the tab.",
 				runsAnywhere: true,
 				availability: _tabs.FindUnpinReason
+			),
+
+			Command<DocumentArguments, OpenedFile>(
+				id: SampleCommandIds.KeepTabOpen,
+				caption: "_Keep tab open",
+				menu: "_File",
+				run: _tabs.KeepTabOpenAsync,
+				description: "Makes the preview tab of a document a tab that the next preview does not replace, and answers the tab. A tab opened by a click or a jump is a preview until it is edited, pinned, opened again or kept open; a tab that is open to stay already is unavailable.",
+				runsAnywhere: true,
+				availability: _tabs.FindKeepReason
 			),
 
 			Command(

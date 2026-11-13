@@ -553,6 +553,230 @@ public sealed class EditorLayoutTests
 	}
 
 	[TestMethod]
+	public void Open_AsAPreview_MarksTheTab_AndTheNextPreviewReplacesItInPlace()
+	{
+		var layout = new EditorLayout();
+		List<string> closed = [];
+
+		EditorTab kept = layout.Open(Uri("kept"), tag: "kept");
+		EditorTab first = layout.Open(Uri("a"), tag: "a", isPreview: true);
+		EditorTab after = layout.Open(Uri("after"), tag: "after");
+
+		layout.TabClosed += (_, e) => closed.Add(Name(e.Tab));
+
+		EditorTab second = layout.Open(Uri("b"), tag: "b", isPreview: true);
+
+		Assert.IsTrue(second.IsPreview);
+		Assert.IsFalse(kept.IsPreview);
+		Assert.IsFalse(after.IsPreview);
+		Assert.IsFalse(first.IsOpen);
+		Assert.AreEqual("kept b after", Names(layout.ActiveGroup), "The new preview takes the place of the one it replaced.");
+		Assert.AreSequenceEqual(new[] { "a" }, closed);
+		Assert.AreSame(second, layout.ActiveTab);
+	}
+
+	[TestMethod]
+	public void Open_AsAPreview_ReportsTheReplacedTabBeforeTheChange()
+	{
+		var layout = new EditorLayout();
+		List<string> events = [];
+
+		layout.Open(Uri("a"), tag: "a", isPreview: true);
+
+		layout.TabClosed += (_, e) => events.Add($"closed {Name(e.Tab)} last={e.IsLastTabOfDocument}");
+		layout.Changed += (_, _) => events.Add("changed");
+
+		layout.Open(Uri("b"), tag: "b", isPreview: true);
+
+		Assert.AreSequenceEqual(new[] { "closed a last=True", "changed" }, events);
+	}
+
+	[TestMethod]
+	public void Open_AsAPreview_WhenThePreviewIsTheOnlyTabOfAGroup_ReplacesItAndKeepsTheGroup()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab beside = layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "p", documentUri: Uri("p"));
+		EditorTab preview = layout.Open(documentUri: Uri("q"), tag: "q", group: beside.Group, isPreview: true);
+
+		layout.Remove(beside);
+
+		Assert.AreSame(preview.Group, Assert.ContainsSingle(preview.Group!.Tabs).Group);
+		Assert.HasCount(2, layout.Groups);
+
+		EditorTab replacing = layout.Open(documentUri: Uri("r"), tag: "r", group: preview.Group, isPreview: true);
+
+		Assert.HasCount(2, layout.Groups);
+		Assert.IsFalse(preview.IsOpen);
+		Assert.AreEqual("r", Names(replacing.Group!));
+		Assert.AreSame(replacing, layout.ActiveTab);
+	}
+
+	[TestMethod]
+	public void Open_AsAPreview_OfADocumentTheGroupShows_ChangesNothing()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab permanent = layout.Open(Uri("a"), tag: "a");
+		EditorTab preview = layout.Open(Uri("b"), tag: "b", isPreview: true);
+
+		Assert.AreSame(permanent, layout.Open(Uri("a"), tag: "other", isPreview: true));
+		Assert.AreSame(preview, layout.Open(Uri("b"), tag: "other", isPreview: true));
+
+		Assert.IsFalse(permanent.IsPreview, "A tab that is open never becomes a preview.");
+		Assert.IsTrue(preview.IsPreview);
+		Assert.AreEqual("a b", Names(layout.ActiveGroup));
+	}
+
+	[TestMethod]
+	public void Open_WithoutThePreviewFlag_KeepsTheTabOfADocumentThatIsAPreview()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab preview = layout.Open(Uri("a"), tag: "a", isPreview: true);
+		int changes = 0;
+
+		layout.Changed += (_, _) => changes++;
+
+		Assert.AreSame(preview, layout.Open(Uri("a")));
+		Assert.IsFalse(preview.IsPreview);
+		Assert.AreEqual(1, changes);
+
+		EditorTab next = layout.Open(Uri("b"), tag: "b", isPreview: true);
+
+		Assert.IsTrue(preview.IsOpen, "A tab that was kept is not replaced.");
+		Assert.AreEqual("a b", Names(layout.ActiveGroup));
+		Assert.IsTrue(next.IsPreview);
+	}
+
+	[TestMethod]
+	public void Open_WithoutThePreviewFlag_NeverReplacesThePreviewTab()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab preview = layout.Open(Uri("a"), tag: "a", isPreview: true);
+		EditorTab other = layout.Open(Uri("b"), tag: "b");
+
+		Assert.IsTrue(preview.IsPreview);
+		Assert.IsFalse(other.IsPreview);
+		Assert.AreEqual("a b", Names(layout.ActiveGroup));
+	}
+
+	[TestMethod]
+	public void KeepOpen_MakesThePreviewTabPermanent_AndRaisesChangedOnce()
+	{
+		var layout = new EditorLayout();
+		int changes = 0;
+
+		EditorTab preview = layout.Open(Uri("a"), tag: "a", isPreview: true);
+
+		layout.Changed += (_, _) => changes++;
+
+		layout.KeepOpen(preview);
+		layout.KeepOpen(preview);
+
+		Assert.IsFalse(preview.IsPreview);
+		Assert.AreEqual(1, changes, "A tab that is no preview changes nothing.");
+
+		EditorTab next = layout.Open(Uri("b"), tag: "b", isPreview: true);
+
+		Assert.IsTrue(preview.IsOpen);
+		Assert.AreEqual("a b", Names(layout.ActiveGroup));
+		Assert.IsTrue(next.IsPreview);
+	}
+
+	[TestMethod]
+	public void Pin_OfAPreviewTab_KeepsItOpen()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab preview = layout.Open(Uri("a"), tag: "a", isPreview: true);
+
+		layout.Pin(preview);
+
+		Assert.IsFalse(preview.IsPreview);
+
+		layout.Open(Uri("b"), tag: "b", isPreview: true);
+
+		Assert.IsTrue(preview.IsOpen);
+	}
+
+	[TestMethod]
+	public void EachGroupHoldsItsOwnPreviewTab()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a", isPreview: true);
+		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab other = layout.Open(documentUri: Uri("b"), tag: "b", group: beside.Group, isPreview: true);
+
+		Assert.IsTrue(a.IsPreview);
+		Assert.IsFalse(beside.IsPreview, "A split shows the document in a tab to keep.");
+		Assert.IsTrue(other.IsPreview);
+		Assert.IsTrue(a.IsOpen);
+	}
+
+	[TestMethod]
+	public void Move_OfAPreviewTabIntoAGroupThatHasOne_KeepsTheTabThatMoved()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab previewA = layout.Open(documentUri: Uri("p"), tag: "p", group: a.Group, isPreview: true);
+		EditorTab previewB = layout.Open(documentUri: Uri("q"), tag: "q", group: beside.Group, isPreview: true);
+
+		layout.Move(previewA, beside.Group!);
+
+		Assert.AreSame(beside.Group, previewA.Group);
+		Assert.IsFalse(previewA.IsPreview);
+		Assert.IsTrue(previewB.IsPreview);
+	}
+
+	[TestMethod]
+	public void Move_OfAPreviewTabIntoAGroupWithNone_KeepsItAPreview()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab preview = layout.Open(documentUri: Uri("p"), tag: "p", group: a.Group, isPreview: true);
+
+		layout.Move(preview, beside.Group!);
+
+		Assert.IsTrue(preview.IsPreview);
+	}
+
+	[TestMethod]
+	public void ThePreviewTab_ReplacedWhileShown_LeavesTheNewTabShownOnActivation()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab preview = layout.Open(Uri("p"), tag: "p", isPreview: true);
+		EditorTab next = layout.Open(documentUri: Uri("q"), tag: "q", activate: false, isPreview: true);
+
+		Assert.IsFalse(preview.IsOpen);
+		Assert.AreEqual("a q", Names(layout.ActiveGroup));
+		Assert.AreSame(a, layout.ActiveTab, "A replaced tab that was shown gives the group to the tab used before it when the new one is not shown.");
+		Assert.IsTrue(next.IsPreview);
+	}
+
+	[TestMethod]
+	public void KeepOpen_OfAClosedTabOrANull_Throws()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"));
+
+		layout.Remove(a);
+
+		Assert.ThrowsExactly<ArgumentException>(() => layout.KeepOpen(a));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.KeepOpen(null!));
+	}
+
+	[TestMethod]
 	public void Activate_ATabOfAnotherGroup_MakesThatGroupActive()
 	{
 		var layout = new EditorLayout();

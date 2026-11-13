@@ -464,6 +464,7 @@ public sealed class SampleTabGroupTests
 					SampleCommandIds.CloseAllTabs,
 					SampleCommandIds.PinTab,
 					SampleCommandIds.UnpinTab,
+					SampleCommandIds.KeepTabOpen,
 					SampleCommandIds.Split,
 					SampleCommandIds.SplitDown,
 					SampleCommandIds.Preview,
@@ -472,6 +473,214 @@ public sealed class SampleTabGroupTests
 				Assert.AreSequenceEqual(expected, ids);
 
 				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task AFileOpenedAsAPreview_TakesThePreviewTab_AndTheNextPreviewReplacesIt()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+				string util = Path.Combine(directory.Path, "lib", "util.lua");
+
+				OpenedFile first = Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(readme, Preview: true)));
+				SamplePane firstPane = workbench.Tabs.Panes.Find(readme)!;
+
+				Assert.AreEqual("README.md", first.Title);
+				Assert.IsTrue(workbench.Tabs.TabOf(firstPane)!.IsPreview);
+
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(util, Preview: true)));
+
+				Assert.IsNull(workbench.Tabs.TabOf(firstPane), "The next preview replaced the tab.");
+				Assert.DoesNotContain(firstPane, workbench.Tabs.Panes, "The replaced tab released its pane.");
+				Assert.AreSequenceEqual(["sample.lua", "settings.json", "util.lua"], Titles(workbench));
+				Assert.IsTrue(workbench.Tabs.TabOf(workbench.Tabs.ActivePane!)!.IsPreview);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task AFileOpenedToStay_NeverBecomesAPreview_AndKeepsAPreviewTabOfTheSameFile()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+
+				SamplePane lua = workbench.LuaPane();
+
+				Assert.IsFalse(workbench.Tabs.TabOf(lua)!.IsPreview);
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(lua.FilePath, Preview: true)));
+				Assert.IsFalse(workbench.Tabs.TabOf(lua)!.IsPreview, "An open tab never becomes a preview.");
+
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(readme, Preview: true)));
+				SamplePane pane = workbench.Tabs.Panes.Find(readme)!;
+
+				Assert.IsTrue(workbench.Tabs.TabOf(pane)!.IsPreview);
+
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(readme)));
+
+				Assert.IsFalse(workbench.Tabs.TabOf(pane)!.IsPreview);
+				Assert.AreSame(pane, workbench.Tabs.Panes.Find(readme));
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task AJump_OpensThePreviewTab_AndTheNextJumpReplacesIt()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+				string util = Path.Combine(directory.Path, "lib", "util.lua");
+
+				Assert.IsTrue(await workbench.Tabs.NavigateToAsync(new SampleLocation(string.Empty, readme, new TextRange(0, 0))));
+
+				SamplePane first = workbench.Tabs.Panes.Find(readme)!;
+
+				Assert.IsTrue(workbench.Tabs.TabOf(first)!.IsPreview);
+				Assert.IsTrue(await workbench.Tabs.NavigateToAsync(new SampleLocation(string.Empty, util, new TextRange(0, 0))));
+				Assert.IsNull(workbench.Tabs.TabOf(first));
+				Assert.AreSequenceEqual(["sample.lua", "settings.json", "util.lua"], Titles(workbench));
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task AnEditInAPreviewTab_KeepsItOpen()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+				string util = Path.Combine(directory.Path, "lib", "util.lua");
+
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(readme, Preview: true)));
+				SamplePane pane = workbench.Tabs.Panes.Find(readme)!;
+
+				pane.Editor.Text = "typed\n";
+
+				Assert.IsFalse(workbench.Tabs.TabOf(pane)!.IsPreview);
+
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(util, Preview: true)));
+
+				Assert.IsNotNull(workbench.Tabs.TabOf(pane));
+				Assert.AreSequenceEqual(["sample.lua", "settings.json", "README.md", "util.lua"], Titles(workbench));
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task PinAndKeepTabOpen_KeepAPreviewTabOpen_AndKeepTabOpenRefusesATabThatStaysAlready()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+				string util = Path.Combine(directory.Path, "lib", "util.lua");
+				string quick = Path.Combine(directory.Path, "Sample.cs");
+
+				Assert.AreEqual(CommandRunOutcome.Unavailable, (await RunAsync(workbench, SampleCommandIds.KeepTabOpen)).Outcome);
+
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(readme, Preview: true)));
+				SamplePane readmePane = workbench.Tabs.Panes.Find(readme)!;
+
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.PinTab));
+
+				Assert.IsFalse(workbench.Tabs.TabOf(readmePane)!.IsPreview);
+				Assert.IsTrue(workbench.Tabs.TabOf(readmePane)!.IsPinned);
+
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(util, Preview: true)));
+				SamplePane utilPane = workbench.Tabs.Panes.Find(util)!;
+
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.KeepTabOpen));
+
+				Assert.IsFalse(workbench.Tabs.TabOf(utilPane)!.IsPreview);
+				Assert.AreEqual(CommandRunOutcome.Unavailable, (await RunAsync(workbench, SampleCommandIds.KeepTabOpen)).Outcome);
+
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(quick, Preview: true)));
+
+				Assert.IsNotNull(workbench.Tabs.TabOf(readmePane));
+				Assert.IsNotNull(workbench.Tabs.TabOf(utilPane));
+				Assert.AreSequenceEqual(["README.md", "sample.lua", "settings.json", "util.lua", "Sample.cs"], Titles(workbench));
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task TwoOpensOfOneFile_ThatOverlap_MakeOneTab_ThatTheSecondKeepsOpen()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+
+				// A click opens the preview and the double click that follows asks for the file again before the first open ends.
+				Task preview = RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(readme, Preview: true));
+				Task kept = RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(readme));
+
+				await Task.WhenAll(preview, kept);
+
+				SamplePane pane = Assert.ContainsSingle(workbench.Tabs.Panes.Where(candidate => candidate.FilePath == readme).ToList());
+
+				Assert.IsFalse(workbench.Tabs.TabOf(pane)!.IsPreview);
+				Assert.AreSequenceEqual(["sample.lua", "settings.json", "README.md"], Titles(workbench));
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task EachGroupHoldsItsOwnPreviewTab()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+				string util = Path.Combine(directory.Path, "lib", "util.lua");
+
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(readme, Preview: true)));
+				SamplePane inFirst = workbench.Tabs.Panes.Find(readme)!;
+
+				await workbench.Tabs.SplitAsync(workbench.LuaPane());
+
+				Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(util, Preview: true)));
+				SamplePane inSecond = workbench.Tabs.Panes.Find(util)!;
+
+				Assert.AreNotSame(workbench.Tabs.TabOf(inFirst)!.Group, workbench.Tabs.TabOf(inSecond)!.Group);
+				Assert.IsTrue(workbench.Tabs.TabOf(inFirst)!.IsPreview);
+				Assert.IsTrue(workbench.Tabs.TabOf(inSecond)!.IsPreview);
 			}
 		);
 	}

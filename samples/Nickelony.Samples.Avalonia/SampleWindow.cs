@@ -331,6 +331,24 @@ internal sealed class SampleWindow : Window
 		Workbench.Explorer.ConflictResolver.Decide = DecideConflictsAsync;
 		Workbench.Explorer.MoveQuestion = AskMoveAsync;
 
+		// A click on a file opens it in the preview tab, and the double click that may follow opens it to stay through the activation of the row.
+		var explorerClicks = 0;
+
+		_explorer.AddHandler(routedEvent: PointerPressedEvent, handler: (_, e) => explorerClicks = e.ClickCount, routes: RoutingStrategies.Tunnel, handledEventsToo: true);
+
+		_explorer.AddHandler(
+			routedEvent: PointerReleasedEvent,
+
+			handler: (_, e) =>
+			{
+				if (e.InitialPressMouseButton == MouseButton.Left && explorerClicks == 1 && e.KeyModifiers == KeyModifiers.None && SelectedEntry() is { } path && File.Exists(path))
+					_ = Workbench.Commands.PreviewFromExplorerAsync(path);
+			},
+
+			routes: RoutingStrategies.Bubble,
+			handledEventsToo: true
+		);
+
 		_explorer.KeyDown += (_, e) =>
 		{
 			if (e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Key is Key.Z or Key.Y)
@@ -620,6 +638,13 @@ internal sealed class SampleWindow : Window
 
 		tab.ContextMenu = CommandSurfaceEmitter.CreateContextMenu(Workbench.Commands.Surface, () => Workbench.Commands.TabContextMenu);
 
+		// A double click on a tab keeps it open.
+		tab.DoubleTapped += (_, _) =>
+		{
+			if (editorTab.IsOpen)
+				Workbench.Tabs.Layout.KeepOpen(editorTab);
+		};
+
 		if (editorTab.Tag is SamplePane pane)
 		{
 			tab.Content = CreatePaneContent(pane);
@@ -712,6 +737,9 @@ internal sealed class SampleWindow : Window
 
 		text.Text = isDirty ? $"{title} ●" : title;
 		pin.IsVisible = editorTab.IsPinned;
+
+		// A preview tab is in italics until it is kept open, as the editors that have such a tab show it.
+		text.FontStyle = editorTab.IsPreview ? FontStyle.Italic : FontStyle.Normal;
 
 		// The header holds no text a screen reader can read as the name of the tab, so the tab takes the title as its name.
 		AutomationProperties.SetName(tab, text.Text);

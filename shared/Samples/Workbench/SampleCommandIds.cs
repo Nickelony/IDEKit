@@ -21,6 +21,7 @@ internal static class SampleCommandIds
 	internal const string CloseAllTabs = "file.closeAllTabs";
 	internal const string PinTab = "file.pinTab";
 	internal const string UnpinTab = "file.unpinTab";
+	internal const string KeepTabOpen = "file.keepTabOpen";
 	internal const string Cut = "edit.cut";
 	internal const string Copy = "edit.copy";
 	internal const string Paste = "edit.paste";

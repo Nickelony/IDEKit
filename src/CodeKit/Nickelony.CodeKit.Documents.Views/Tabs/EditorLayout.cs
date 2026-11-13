@@ -109,17 +109,31 @@ public sealed class EditorLayout
 	/// <param name="group">The group that shows the document, or <see langword="null"/> for <see cref="ActiveGroup"/>.</param>
 	/// <param name="activate">Whether the tab becomes the one its group shows and the group becomes the active group.</param>
 	/// <param name="index">
-	/// The place of a new tab in the strip, kept after the pinned tabs, or <see langword="null"/> for the end. An existing tab stays where it is.
+	/// The place of a new tab in the strip, kept after the pinned tabs, or <see langword="null"/> for the end. An existing tab stays
+	/// where it is, and a new preview tab that replaces another takes the place of the one it replaces.
+	/// </param>
+	/// <param name="isPreview">
+	/// Whether the tab is a preview tab, which replaces the preview tab the group holds already and which a person keeps open
+	/// by editing it, pinning it, or opening the document again without this flag.
 	/// </param>
 	/// <returns>The tab that shows the document in the group.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="group"/> is not a group of this layout.</exception>
 	/// <remarks>
-	/// The first tab of an empty group is shown whatever <paramref name="activate"/> says, so a group that holds
-	/// a tab always shows one. A host that makes a view for a new tab calls <see cref="FindTab"/> first, so it makes none for a document the group
-	/// already shows.
+	/// The first tab of an empty group is shown whatever <paramref name="activate"/> says,
+	/// so a group that holds a tab always shows one. A host that makes a view for a new tab calls <see cref="FindTab"/> first,
+	/// so it makes none for a document the group already shows. A document that the group shows already keeps its tab: a preview tab
+	/// that is opened without <paramref name="isPreview"/> stays open from then on, and an open tab never becomes a preview. The replaced tab closes
+	/// without a question, so a host calls <see cref="KeepOpen"/> on the first edit of a preview tab.
 	/// </remarks>
-	public EditorTab Open(DocumentUri documentUri, object? tag = null, EditorGroup? group = null, bool activate = true, int? index = null)
+	public EditorTab Open(
+		DocumentUri documentUri,
+		object? tag = null,
+		EditorGroup? group = null,
+		bool activate = true,
+		int? index = null,
+		bool isPreview = false
+	)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
@@ -127,6 +141,12 @@ public sealed class EditorLayout
 
 		if (FindTabIn(target, documentUri) is { } existing)
 		{
+			if (!isPreview && existing.IsPreview)
+			{
+				existing.IsPreview = false;
+				_isChanged = true;
+			}
+
 			if (activate)
 				Show(target, existing);
 
@@ -136,8 +156,15 @@ public sealed class EditorLayout
 		}
 
 		var tab = new EditorTab(documentUri, tag, isPinned: false);
+		EditorTab? replaced = isPreview ? target.TabList.Find(static other => other.IsPreview) : null;
 
-		Attach(target, tab, index);
+		// The new tab goes in before the old one goes out, so a group whose only tab is the preview tab stays in the layout.
+		Attach(target, tab, index ?? (replaced is null ? null : target.TabList.IndexOf(replaced)));
+
+		if (replaced is not null)
+			Close(target, replaced);
+
+		tab.IsPreview = isPreview;
 
 		if (activate || target.TabList.Count == 1)
 			Show(target, tab);
@@ -145,6 +172,25 @@ public sealed class EditorLayout
 		Publish();
 
 		return tab;
+	}
+
+	/// <summary>Makes a preview tab a tab that the next preview does not replace.</summary>
+	/// <param name="tab">The tab to keep open; a tab that is no preview changes nothing.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="tab"/> is closed or belongs to another layout.</exception>
+	public void KeepOpen(EditorTab tab)
+	{
+		ArgumentNullException.ThrowIfNull(tab);
+
+		RequireTab(tab);
+
+		if (tab.IsPreview)
+		{
+			tab.IsPreview = false;
+			_isChanged = true;
+		}
+
+		Publish();
 	}
 
 	/// <summary>Makes a tab the one its group shows and its group the active group.</summary>
@@ -245,6 +291,11 @@ public sealed class EditorLayout
 		else
 		{
 			Detach(source, tab);
+
+			// A group has one preview tab, so the one that arrives is kept.
+			if (tab.IsPreview && group.TabList.Exists(static other => other.IsPreview))
+				tab.IsPreview = false;
+
 			Attach(group, tab, index);
 			Show(group, tab);
 		}
@@ -403,6 +454,10 @@ public sealed class EditorLayout
 	{
 		group.TabList.Remove(tab);
 		tab.IsPinned = isPinned;
+
+		// A pinned tab is one the person chose to keep.
+		if (isPinned)
+			tab.IsPreview = false;
 
 		group.TabList.Insert(CountPinned(group), tab);
 

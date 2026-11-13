@@ -312,6 +312,13 @@ internal sealed class SampleWindow : Window
 		Workbench.Explorer.ConflictResolver.Decide = DecideConflictsAsync;
 		Workbench.Explorer.MoveQuestion = AskMoveAsync;
 
+		// A click on a file opens it in the preview tab, and the double click that may follow opens it to stay through the activation of the row.
+		_explorer.PreviewMouseLeftButtonUp += (_, e) =>
+		{
+			if (e.ClickCount == 1 && Keyboard.Modifiers == ModifierKeys.None && SelectedEntry() is { } path && File.Exists(path))
+				_ = Workbench.Commands.PreviewFromExplorerAsync(path);
+		};
+
 		_explorer.KeyDown += (_, e) =>
 		{
 			if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && e.Key is Key.Z or Key.Y)
@@ -669,6 +676,13 @@ internal sealed class SampleWindow : Window
 
 		tab.ContextMenu = CommandSurfaceEmitter.CreateContextMenu(Workbench.Commands.Surface, () => Workbench.Commands.TabContextMenu);
 
+		// A double click on a tab keeps it open.
+		tab.MouseDoubleClick += (_, _) =>
+		{
+			if (editorTab.IsOpen)
+				Workbench.Tabs.Layout.KeepOpen(editorTab);
+		};
+
 		if (editorTab.Tag is SamplePane pane)
 		{
 			tab.Content = CreatePaneContent(pane);
@@ -753,6 +767,9 @@ internal sealed class SampleWindow : Window
 
 		text.Text = isDirty ? $"{title} ●" : title;
 		pin.Visibility = editorTab.IsPinned ? Visibility.Visible : Visibility.Collapsed;
+
+		// A preview tab is in italics until it is kept open, as the editors that have such a tab show it.
+		text.FontStyle = editorTab.IsPreview ? FontStyles.Italic : FontStyles.Normal;
 
 		// The header holds no text a screen reader can read as the name of the tab, so the tab takes the title as its name.
 		System.Windows.Automation.AutomationProperties.SetName(tab, text.Text);

@@ -250,6 +250,7 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.CloseAllTabs),
 			Descriptor(SampleCommandIds.PinTab),
 			Descriptor(SampleCommandIds.UnpinTab),
+			Descriptor(SampleCommandIds.KeepTabOpen),
 			Descriptor(SampleCommandIds.Complete, primary.Stroke(KeyCode.Space)),
 			Descriptor(SampleCommandIds.CodeActions, primary.Stroke(KeyCode.Period)),
 			Descriptor(SampleCommandIds.TriggerInlineCompletion, new KeyStroke(KeyCode.Backslash, KeyModifiers.Alt)),

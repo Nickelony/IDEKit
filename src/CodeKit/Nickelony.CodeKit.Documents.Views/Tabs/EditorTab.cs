@@ -29,6 +29,15 @@ public sealed class EditorTab
 	/// </summary>
 	public bool IsPinned { get; internal set; }
 
+	/// <summary>
+	/// Whether the next preview tab opened in the group replaces this tab, which holds the document a person looked at without choosing to keep it.
+	/// </summary>
+	/// <remarks>
+	/// A group has at most one preview tab. A tab stops being a preview when the host calls <see cref="EditorLayout.KeepOpen"/>,
+	/// when the tab is pinned, and when the document is opened again as a tab to keep.
+	/// </remarks>
+	public bool IsPreview { get; internal set; }
+
 	/// <summary>The group that holds the tab, or <see langword="null"/> once the tab is closed.</summary>
 	public EditorGroup? Group { get; internal set; }
 
