@@ -1,0 +1,470 @@
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.LocalPaths;
+
+namespace Nickelony.CodeKit.Editor.Navigation;
+
+/// <summary>Keeps the places a person left and the places they edited, so a host can go back, forward and to the last edit.</summary>
+/// <remarks>
+/// <para>
+/// A place is a caret and a selection in a document, held as offsets that every <see cref="HandleTextChanged"/> moves,
+/// so an edit above a place moves it with its text. The history is engine-free and keyed by <see cref="DocumentUri"/> under the identity
+/// policy of its options, so an untitled document has places like a file. A host reports what it sees: <see cref="Observe"/> for each move
+/// of the caret that the person makes, <see cref="RecordEdit"/> for each edit, and the text changes, renames and deletes
+/// of its documents. It carries out a navigation through a <see cref="NavigationStep"/>: <see cref="BeginBack"/>, <see cref="BeginForward"/>,
+/// <see cref="BeginLastEdit"/> and <see cref="BeginNextEdit"/> lead to a place, and <see cref="BeginJump"/> keeps the place
+/// that a go to definition, a reference, a search result or a diagnostic leaves.
+/// </para>
+/// <para>
+/// A caret that moves less than <see cref="NavigationHistoryOptions.MergeLineDistance"/> lines from the place it is at takes that place
+/// along and records nothing; any other move puts the place it left on the back list and empties the forward list. The back list, the forward list
+/// and the list of edit places keep at most <see cref="NavigationHistoryOptions.MaxPlaceCount"/> places each. The history keeps no time:
+/// a place is recorded when it is left, however long the caret stayed.
+/// </para>
+/// <para>
+/// A history belongs to the thread of the editors it observes and is not thread-safe. <see cref="AvailabilityChanged"/> is raised on that thread.
+/// </para>
+/// </remarks>
+public sealed class NavigationHistory
+{
+	private readonly NavigationHistoryOptions _options;
+	private readonly DocumentUriComparer _documents;
+
+	private readonly List<NavigationPlace> _back = [];
+	private readonly List<NavigationPlace> _forward = [];
+	private readonly List<NavigationPlace> _edits = [];
+
+	private NavigationPlace? _current;
+	private NavigationStep? _pending;
+
+	// The index of the edit place the last edit step went to, or the count of the edit places when no step went to one since the last edit.
+	private int _editCursor;
+
+	private AvailabilitySnapshot _published;
+
+	/// <param name="options">
+	/// The bounds, the merge distance and the identity policy, or <see langword="null"/> for <see cref="NavigationHistoryOptions.Default"/>.
+	/// </param>
+	public NavigationHistory(NavigationHistoryOptions? options = null)
+	{
+		_options = options ?? NavigationHistoryOptions.Default;
+		_documents = _options.IdentityPolicy.Comparer;
+	}
+
+	/// <summary>Whether <see cref="BeginBack"/> has a place to go to.</summary>
+	public bool CanGoBack => _back.Count > 0;
+
+	/// <summary>Whether <see cref="BeginForward"/> has a place to go to.</summary>
+	public bool CanGoForward => _forward.Count > 0;
+
+	/// <summary>Whether <see cref="BeginLastEdit"/> has an older edit place to go to.</summary>
+	/// <remarks>
+	/// A place near the caret is passed over when the step begins, so a step can still find none.
+	/// </remarks>
+	public bool CanGoToLastEdit => _editCursor > 0;
+
+	/// <summary>Whether <see cref="BeginNextEdit"/> has a newer edit place than the one the last edit step went to.</summary>
+	public bool CanGoToNextEdit => _editCursor < _edits.Count - 1;
+
+	/// <summary>
+	/// Raised after <see cref="CanGoBack"/>, <see cref="CanGoForward"/>, <see cref="CanGoToLastEdit"/> or <see cref="CanGoToNextEdit"/> changed.
+	/// </summary>
+	/// <remarks>
+	/// It is raised on the thread that made the call, after the history changed, so a command surface refreshes its items from the properties.
+	/// </remarks>
+	public event EventHandler? AvailabilityChanged;
+
+	/// <summary>Takes in a place the caret moved to by the person's own doing: a click, a key, or a switch to another document.</summary>
+	/// <param name="location">The caret and the selection; a location with no document URI is ignored.</param>
+	/// <param name="text">The text of the document of <paramref name="location"/>, which tells the lines two places are apart.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// While a step is pending, the place becomes the starting
+	/// point and nothing is recorded. Otherwise, a place within <see cref="NavigationHistoryOptions.MergeLineDistance"/> lines of the one the caret
+	/// is at replaces it, and any other place puts the previous one on the back list and empties the forward list. The first place the history sees
+	/// is the starting point.
+	/// </remarks>
+	public void Observe(NavigationLocation location, ITextSnapshot text)
+	{
+		ArgumentNullException.ThrowIfNull(text);
+
+		if (NavigationPlace.From(location) is not { } place)
+			return;
+
+		if (_pending is { } step)
+		{
+			_current = place;
+			step.WasObserved = true;
+
+			return;
+		}
+
+		if (_current is not null && !IsNear(_current, place, text))
+		{
+			PushDistinct(_back, _current);
+			_forward.Clear();
+		}
+
+		_current = place;
+
+		RaiseAvailabilityChanged();
+	}
+
+	/// <summary>Takes in the place of an edit, which the list of edit places keeps.</summary>
+	/// <param name="location">The caret after the edit; a location with no document URI is ignored.</param>
+	/// <param name="text">The text of the document after the edit.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// An edit within <see cref="NavigationHistoryOptions.MergeLineDistance"/> lines of the last edit place replaces it, and any other edit
+	/// is a new edit place. Recording an edit moves the edit cursor past the newest place, so <see cref="BeginLastEdit"/> starts from the latest
+	/// edit again.
+	/// </remarks>
+	public void RecordEdit(NavigationLocation location, ITextSnapshot text)
+	{
+		ArgumentNullException.ThrowIfNull(text);
+
+		if (NavigationPlace.From(location) is not { } place)
+			return;
+
+		if (_edits.Count > 0 && IsNear(_edits[^1], place, text))
+			_edits[^1] = place;
+		else
+			Append(_edits, place);
+
+		_editCursor = _edits.Count;
+
+		RaiseAvailabilityChanged();
+	}
+
+	/// <summary>Moves the places of a document through one change of its text.</summary>
+	/// <param name="documentUri">The document whose text changed.</param>
+	/// <param name="change">
+	/// The change, whose offset addresses the text before it. A batch of changes is reported one change at a time, in order.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A place before the replaced text stays, a place after it moves by the difference in length, and a place inside the replaced text
+	/// or at either end of it lands after the inserted text. A host that replaces a whole text reports the change that differs, because one change
+	/// that replaces everything carries every place to the end of the text.
+	/// </remarks>
+	public void HandleTextChanged(DocumentUri documentUri, TextChange change)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		foreach (NavigationPlace place in EnumeratePlaces())
+		{
+			if (IsSameDocument(place.DocumentUri, documentUri))
+				place.Map(change);
+		}
+	}
+
+	/// <summary>Moves the places of a document to its new URI after a rename, a save as, or a move of its file.</summary>
+	/// <param name="oldDocumentUri">The URI the document had.</param>
+	/// <param name="newDocumentUri">The URI the document has now.</param>
+	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// An untitled document that is saved to a file is a rename like any other.
+	/// </remarks>
+	public void HandleDocumentRenamed(DocumentUri oldDocumentUri, DocumentUri newDocumentUri)
+	{
+		ArgumentNullException.ThrowIfNull(oldDocumentUri);
+		ArgumentNullException.ThrowIfNull(newDocumentUri);
+
+		foreach (NavigationPlace place in EnumeratePlaces())
+		{
+			if (IsSameDocument(place.DocumentUri, oldDocumentUri))
+				place.DocumentUri = newDocumentUri;
+		}
+	}
+
+	/// <summary>Moves the places of every document below a directory to the new path of the directory.</summary>
+	/// <param name="sourceDirectoryPath">The path the directory had.</param>
+	/// <param name="destinationDirectoryPath">The path the directory has now.</param>
+	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">An argument is not a fully qualified local path.</exception>
+	/// <remarks>
+	/// A document belongs to the directory by the case rule of the volume that holds it. Only a <c>file</c> document can lie below a directory.
+	/// </remarks>
+	public void HandleDirectoryRenamed(string sourceDirectoryPath, string destinationDirectoryPath)
+	{
+		ArgumentNullException.ThrowIfNull(sourceDirectoryPath);
+		ArgumentNullException.ThrowIfNull(destinationDirectoryPath);
+
+		string source = LocalPath.Normalize(sourceDirectoryPath);
+		string destination = LocalPath.Normalize(destinationDirectoryPath);
+
+		foreach (NavigationPlace place in EnumeratePlaces())
+		{
+			if (place.DocumentUri.LocalPath is { } path && _documents.TryGetRelativePath(path, source, out string relativePath) && relativePath.Length > 0)
+				place.DocumentUri = DocumentUri.FromLocalPath(Path.Combine(destination, relativePath));
+		}
+	}
+
+	/// <summary>Drops the places of a document that is gone, and leaves every other place where it was.</summary>
+	/// <param name="documentUri">The document that was deleted, closed without a file, or could not be opened.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// An untitled document that closes is gone too, because nothing can open it again. A host that cannot open the target of a step calls
+	/// this for that document, so Back reaches the next place.
+	/// </remarks>
+	public void HandleDocumentDeleted(DocumentUri documentUri)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+		Remove(place => IsSameDocument(place.DocumentUri, documentUri));
+	}
+
+	/// <summary>Drops the places of every document below a directory that was deleted.</summary>
+	/// <param name="directoryPath">The path of the deleted directory.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="directoryPath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="directoryPath"/> is not a fully qualified local path.</exception>
+	public void HandleDirectoryDeleted(string directoryPath)
+	{
+		ArgumentNullException.ThrowIfNull(directoryPath);
+
+		string directory = LocalPath.Normalize(directoryPath);
+
+		Remove(place => place.DocumentUri.LocalPath is { } path && _documents.IsDirectoryOrDescendant(path, directory));
+	}
+
+	/// <summary>Begins the navigation to the place before the one the person is at.</summary>
+	/// <param name="here">Where the person is now; the step puts it on the forward list. A location with no document URI is not kept.</param>
+	/// <returns>
+	/// The step, whose <see cref="NavigationStep.Target"/> is the place to show, or <see langword="null"/> when there is no place,
+	/// or another step is pending. A place that holds the same caret and selection as <paramref name="here"/> is passed over.
+	/// </returns>
+	public NavigationStep? BeginBack(NavigationLocation here) => BeginList(NavigationStepKind.Back, _back, here);
+
+	/// <summary>Begins the navigation to the place that Back came from.</summary>
+	/// <param name="here">Where the person is now; the step puts it on the back list. A location with no document URI is not kept.</param>
+	/// <returns>
+	/// The step, whose <see cref="NavigationStep.Target"/> is the place to show, or <see langword="null"/> when there is no place,
+	/// or another step is pending. A place that holds the same caret and selection as <paramref name="here"/> is passed over.
+	/// </returns>
+	public NavigationStep? BeginForward(NavigationLocation here) => BeginList(NavigationStepKind.Forward, _forward, here);
+
+	/// <summary>Begins the navigation to an older edit place than the one the last edit step went to, or to the latest edit place.</summary>
+	/// <param name="here">Where the person is now; the step puts it on the back list.</param>
+	/// <param name="text">
+	/// The text of the document of <paramref name="here"/>, which tells the places near the caret that the step passes over.
+	/// </param>
+	/// <returns>The step, or <see langword="null"/> when no older edit place lies away from the caret, or another step is pending.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+	public NavigationStep? BeginLastEdit(NavigationLocation here, ITextSnapshot text)
+	{
+		ArgumentNullException.ThrowIfNull(text);
+		return BeginEdit(kind: NavigationStepKind.LastEdit, here, text, direction: -1);
+	}
+
+	/// <summary>Begins the navigation to a newer edit place than the one the last edit step went to.</summary>
+	/// <param name="here">Where the person is now; the step puts it on the back list.</param>
+	/// <param name="text">
+	/// The text of the document of <paramref name="here"/>, which tells the places near the caret that the step passes over.
+	/// </param>
+	/// <returns>The step, or <see langword="null"/> when no newer edit place lies away from the caret, or another step is pending.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+	public NavigationStep? BeginNextEdit(NavigationLocation here, ITextSnapshot text)
+	{
+		ArgumentNullException.ThrowIfNull(text);
+		return BeginEdit(kind: NavigationStepKind.NextEdit, here, text, direction: 1);
+	}
+
+	/// <summary>Begins a jump, which the host performs itself, from the place it leaves.</summary>
+	/// <param name="origin">The caret and the selection before the jump, which completing the step puts on the back list.</param>
+	/// <returns>
+	/// The step, whose <see cref="NavigationStep.Target"/> is <see langword="null"/>, or <see langword="null"/> when the origin names no document
+	/// or another step is pending. A host that gets <see langword="null"/> jumps all the same, and nothing is recorded.
+	/// </returns>
+	/// <remarks>
+	/// Completing the step empties the forward list, as any other navigation does. A go to definition, a reference, a search result
+	/// and a diagnostic are jumps. A host begins the step before it opens another document, so the first caret of the new document is no navigation.
+	/// </remarks>
+	public NavigationStep? BeginJump(NavigationLocation origin)
+	{
+		if (_pending is not null || NavigationPlace.From(origin) is not { } place)
+			return null;
+
+		return Start(new NavigationStep(owner: this, kind: NavigationStepKind.Jump, origin: place, target: null, consumed: []));
+	}
+
+	internal void CompleteStep(NavigationStep step)
+	{
+		if (!ReferenceEquals(_pending, step))
+			return;
+
+		_pending = null;
+
+		switch (step.Kind)
+		{
+			case NavigationStepKind.Back:
+				RemoveConsumed(_back, step);
+				PushOrigin(_forward, step);
+				break;
+
+			case NavigationStepKind.Forward:
+				RemoveConsumed(_forward, step);
+				PushOrigin(_back, step);
+				break;
+
+			case NavigationStepKind.LastEdit or NavigationStepKind.NextEdit:
+				PushOrigin(_back, step);
+				_forward.Clear();
+
+				if (step.TargetPlace is { } edit && _edits.IndexOf(edit) is >= 0 and var index)
+					_editCursor = index;
+
+				break;
+
+			default:
+				PushOrigin(_back, step);
+				_forward.Clear();
+				break;
+		}
+
+		if (!step.WasObserved)
+			_current = step.Kind == NavigationStepKind.Jump ? null : step.TargetPlace?.Clone();
+
+		RaiseAvailabilityChanged();
+	}
+
+	internal void AbandonStep(NavigationStep step)
+	{
+		if (ReferenceEquals(_pending, step))
+			_pending = null;
+	}
+
+	private NavigationStep? BeginList(NavigationStepKind kind, List<NavigationPlace> list, NavigationLocation here)
+	{
+		if (_pending is not null)
+			return null;
+
+		NavigationPlace? origin = NavigationPlace.From(here);
+		int index = list.Count - 1;
+
+		// A place that equals the one the person is at would show nothing, so the step passes over it and takes it off its list on completion.
+		while (index >= 0 && origin is not null && list[index].IsSameAs(origin, _documents))
+			index--;
+
+		if (index < 0)
+			return null;
+
+		return Start(new NavigationStep(owner: this, kind, origin, target: list[index], consumed: [.. list.Skip(index)]));
+	}
+
+	private NavigationStep? BeginEdit(NavigationStepKind kind, NavigationLocation here, ITextSnapshot text, int direction)
+	{
+		if (_pending is not null)
+			return null;
+
+		NavigationPlace? origin = NavigationPlace.From(here);
+
+		for (int index = Math.Min(_editCursor, _edits.Count) + direction; index >= 0 && index < _edits.Count; index += direction)
+		{
+			// The step passes over the places near the caret, so a person who is at the last edit goes to the one before.
+			if (origin is null || !IsNear(_edits[index], origin, text))
+				return Start(new NavigationStep(owner: this, kind, origin, target: _edits[index], consumed: []));
+		}
+
+		return null;
+	}
+
+	private NavigationStep Start(NavigationStep step)
+	{
+		_pending = step;
+		return step;
+	}
+
+	private void PushOrigin(List<NavigationPlace> list, NavigationStep step)
+	{
+		if (step.Origin is { } origin)
+			PushDistinct(list, origin);
+	}
+
+	private static void RemoveConsumed(List<NavigationPlace> list, NavigationStep step)
+	{
+		foreach (NavigationPlace place in step.Consumed)
+			list.Remove(place);
+	}
+
+	private void PushDistinct(List<NavigationPlace> list, NavigationPlace place)
+	{
+		if (list.Count > 0 && list[^1].IsSameAs(place, _documents))
+			return;
+
+		Append(list, place);
+	}
+
+	private void Append(List<NavigationPlace> list, NavigationPlace place)
+	{
+		list.Add(place);
+
+		if (list.Count > _options.MaxPlaceCount)
+			list.RemoveAt(0);
+	}
+
+	private void Remove(Predicate<NavigationPlace> isGone)
+	{
+		_back.RemoveAll(isGone);
+		_forward.RemoveAll(isGone);
+
+		// The cursor counts the edit places before it, so each one that goes takes the cursor down by one.
+		int goneBeforeCursor = _edits.Take(Math.Min(_editCursor, _edits.Count)).Count(place => isGone(place));
+
+		_edits.RemoveAll(isGone);
+		_editCursor = Math.Clamp(_editCursor - goneBeforeCursor, 0, _edits.Count);
+
+		if (_current is not null && isGone(_current))
+			_current = null;
+
+		RaiseAvailabilityChanged();
+	}
+
+	private IEnumerable<NavigationPlace> EnumeratePlaces()
+	{
+		foreach (NavigationPlace place in _back)
+			yield return place;
+
+		foreach (NavigationPlace place in _forward)
+			yield return place;
+
+		foreach (NavigationPlace place in _edits)
+			yield return place;
+
+		if (_current is not null)
+			yield return _current;
+
+		if (_pending?.Origin is { } origin)
+			yield return origin;
+	}
+
+	private bool IsSameDocument(DocumentUri first, DocumentUri second) => ReferenceEquals(first, second) || _documents.Equals(first, second);
+
+	// Two places of one document are near when they are less than the merge distance apart in lines. The lines are only read when the offsets
+	// are too far apart to decide, because places that are few characters apart are few lines apart.
+	private bool IsNear(NavigationPlace stored, NavigationPlace other, ITextSnapshot text)
+	{
+		if (!IsSameDocument(stored.DocumentUri, other.DocumentUri))
+			return false;
+
+		if (Math.Abs(stored.CaretOffset - other.CaretOffset) < _options.MergeLineDistance)
+			return true;
+
+		int storedLine = text.GetLineByOffset(Math.Clamp(stored.CaretOffset, 0, text.TextLength)).LineNumber;
+		int otherLine = text.GetLineByOffset(Math.Clamp(other.CaretOffset, 0, text.TextLength)).LineNumber;
+
+		return Math.Abs(storedLine - otherLine) < _options.MergeLineDistance;
+	}
+
+	private void RaiseAvailabilityChanged()
+	{
+		var now = new AvailabilitySnapshot(Back: CanGoBack, Forward: CanGoForward, LastEdit: CanGoToLastEdit, NextEdit: CanGoToNextEdit);
+
+		if (now == _published)
+			return;
+
+		_published = now;
+
+		AvailabilityChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	private readonly record struct AvailabilitySnapshot(bool Back, bool Forward, bool LastEdit, bool NextEdit);
+}

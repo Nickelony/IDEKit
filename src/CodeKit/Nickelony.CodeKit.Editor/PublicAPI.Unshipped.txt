@@ -545,6 +545,41 @@ Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.MoveCaret(int lineNu
 Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.RestoreView() -> void
 Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.SaveView() -> void
 Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.SelectRange(Nickelony.CodeKit.Text.TextPositionRange range) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.AvailabilityChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.BeginBack(Nickelony.CodeKit.Editor.Navigation.NavigationLocation here) -> Nickelony.CodeKit.Editor.Navigation.NavigationStep?
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.BeginForward(Nickelony.CodeKit.Editor.Navigation.NavigationLocation here) -> Nickelony.CodeKit.Editor.Navigation.NavigationStep?
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.BeginJump(Nickelony.CodeKit.Editor.Navigation.NavigationLocation origin) -> Nickelony.CodeKit.Editor.Navigation.NavigationStep?
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.BeginLastEdit(Nickelony.CodeKit.Editor.Navigation.NavigationLocation here, Nickelony.CodeKit.Text.ITextSnapshot! text) -> Nickelony.CodeKit.Editor.Navigation.NavigationStep?
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.BeginNextEdit(Nickelony.CodeKit.Editor.Navigation.NavigationLocation here, Nickelony.CodeKit.Text.ITextSnapshot! text) -> Nickelony.CodeKit.Editor.Navigation.NavigationStep?
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.CanGoBack.get -> bool
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.CanGoForward.get -> bool
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.CanGoToLastEdit.get -> bool
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.CanGoToNextEdit.get -> bool
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.HandleDirectoryDeleted(string! directoryPath) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.HandleDirectoryRenamed(string! sourceDirectoryPath, string! destinationDirectoryPath) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.HandleDocumentDeleted(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.HandleDocumentRenamed(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.HandleTextChanged(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.Editing.TextChange change) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.NavigationHistory(Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions? options = null) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.Observe(Nickelony.CodeKit.Editor.Navigation.NavigationLocation location, Nickelony.CodeKit.Text.ITextSnapshot! text) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.RecordEdit(Nickelony.CodeKit.Editor.Navigation.NavigationLocation location, Nickelony.CodeKit.Text.ITextSnapshot! text) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions
+Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions!
+static Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.Default.get -> Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions!
+Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.Equals(Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions? other) -> bool
+override Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.GetHashCode() -> int
+Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.IdentityPolicy.get -> Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy!
+Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.IdentityPolicy.init -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.MaxPlaceCount.get -> int
+Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.MaxPlaceCount.init -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.MergeLineDistance.get -> int
+Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.MergeLineDistance.init -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.NavigationHistoryOptions() -> void
+override Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.ToString() -> string!
+static Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.operator !=(Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions? left, Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions.operator ==(Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions? left, Nickelony.CodeKit.Editor.Navigation.NavigationHistoryOptions? right) -> bool
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.CaretOffset.get -> int
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.CaretOffset.init -> void
@@ -886,6 +921,10 @@ static Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe.EndsWithContinu
 ~override Nickelony.CodeKit.Editor.Navigation.NavigationLocation.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.ToString() -> string
+Nickelony.CodeKit.Editor.Navigation.NavigationStep
+Nickelony.CodeKit.Editor.Navigation.NavigationStep.Complete() -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationStep.Dispose() -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationStep.Target.get -> Nickelony.CodeKit.Editor.Navigation.NavigationLocation?
 ~override Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Scanning.CommentSpan.Equals(object obj) -> bool

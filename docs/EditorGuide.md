@@ -3,8 +3,8 @@
 `Nickelony.CodeKit.Editor` holds the editor-neutral engines that bindings and hosts call, over the text model of
 `Nickelony.CodeKit.Text`, whose conventions the [Text guide](TextGuide.md) owns. This guide covers the conventions
 of those engines, comment and string scanning, the behavior rules of auto-closing, find and replace,
-indentation, bookmarks and the diff view, and the trade-offs the package accepts deliberately. The types of every other area
-document themselves.
+indentation, bookmarks, navigation history and the diff view, and the trade-offs the package accepts
+deliberately. The types of every other area document themselves.
 
 ## Editor conventions
 
@@ -371,6 +371,76 @@ if (workspace.TryLoad(documentUri, out var numbers) && numbers.Count == 0 && sid
     numbers = old;
 }
 ```
+
+## Navigation history
+
+`NavigationHistory` in `Editor.Navigation` keeps the places a person left, so a host can go back, go forward and
+go to the last edit. A place is a caret and a selection in a document, held as offsets that the edits of the
+document move. The history has no editor: the host reports what it sees, and it carries out each navigation
+through a `NavigationStep`.
+
+```csharp
+var history = new NavigationHistory();
+history.AvailabilityChanged += (_, _) => RefreshBackAndForwardItems();
+
+// For each move of the caret that the person makes, and each edit, with the text of the document.
+history.Observe(location, snapshot);
+history.HandleTextChanged(documentUri, textChange);
+history.RecordEdit(caretLocationAfterTheEdit, snapshot);
+
+// Back changes the lists only when the host calls Complete, after it showed the place.
+using NavigationStep? step = history.BeginBack(currentLocation);
+
+if (step is { Target: { } target } && await ShowAsync(target))
+    step.Complete();
+```
+
+- **A place is recorded when the caret leaves it.** A move of less than `MergeLineDistance` lines (10 by default)
+  from the place the caret is at takes that place along and records nothing. Any other move, to another
+  line far away or to another document, puts the place it left on the back list and empties the forward list.
+  The distance counts lines, never characters, so a long line and a short one weigh alike.
+- **A jump is recorded on purpose.** A go to definition, a reference, a search result or a diagnostic calls
+  `BeginJump` with the place it leaves, before it opens the other document, and calls `Complete` once the target is
+  shown. While a step is pending, `Observe` takes the place as the new starting point and records nothing, so the
+  caret of a document that opens leaves no place behind.
+- **A step that does not complete changes nothing.** A host that cannot open the target disposes the step, and
+  both lists are as they were. It then calls `HandleDocumentDeleted` for that document when the document is gone,
+  so the next `BeginBack` reaches the next place instead of the same one.
+- **Places move with the text.** `HandleTextChanged` takes each change of a document in order, and a place
+  before the replaced text stays, a place after it moves by the difference in length, and a place inside it or
+  at either end lands after the inserted text. A host that replaces a whole text reports the change that
+  differs, because one change that replaces everything carries every place to the end.
+- **Documents are keyed by `DocumentUri`.** An untitled document has places like a file. The
+  `DocumentIdentityPolicy` of `NavigationHistoryOptions` decides which spellings are one document, so a
+  case-sensitive volume keeps `File.lua` and `file.lua` apart. `HandleDocumentRenamed` covers a rename, a move
+  and a save as of an untitled document, `HandleDirectoryRenamed` moves the places below a directory, and
+  `HandleDocumentDeleted` and `HandleDirectoryDeleted` drop only the places of what is gone.
+- **Each list is bounded.** The back list, the forward list and the list of edit places keep `MaxPlaceCount`
+  places (50 by default) each, and the oldest place leaves first.
+- **The last edit location has a list of its own.** `RecordEdit` takes the caret after an edit; an edit within
+  the merge distance of the last edit place replaces it. `BeginLastEdit` goes to the latest edit place away from
+  the caret and then to older ones, `BeginNextEdit` goes back toward the latest, and the next edit starts
+  again from the latest. Going to an edit place puts the place the person left on the back list.
+- **`AvailabilityChanged` tells a command surface** when `CanGoBack`, `CanGoForward`, `CanGoToLastEdit` or
+  `CanGoToNextEdit` changed, on the thread of the call.
+
+The history follows the back and forward rules of VS Code: the same bound of 50 places, the same distance of ten
+lines, the places of a moved file kept with their selections, and the places of a deleted file or folder dropped.
+It differs where this list says:
+
+- It keeps two lists and an explicit starting point where VS Code keeps one list with an index, which gives the same
+  result.
+- It always records the place a jump leaves, where VS Code lets a similar place win.
+- It steps through the edit places in both directions and passes over the ones near the caret, where VS Code goes
+  to the last one only.
+
+A host with an AvalonEdit or AvaloniaEdit control does not write that reporting. `NavigationHistoryObserver` of
+the binding reports the caret moves, the focus, the document changes and the edit places of one `TextEditor`, and
+`CreateLocation` reads the place the person is at for a step. It reports a caret only while the text area holds the
+keyboard focus, because the caret of a background editor moves when an edit shifts it. Several editors of one
+document set `ReportsTextChanges` to `false` on all but one observer, so a change moves the places once.
+
+The history is not thread-safe; it belongs to the thread of the editors it observes.
 
 ## Editor context
 

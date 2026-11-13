@@ -209,6 +209,14 @@ Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.GetMarkedLine
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.SetBaseline(string! content) -> void
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.UnsavedChangesTracker(System.Func<AvaloniaEdit.Document.TextDocument?>! documentProvider) -> void
 Nickelony.CodeKit.Editor.Avalonia.Media.ArgbColorExtensions
+Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver
+Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.CreateLocation() -> Nickelony.CodeKit.Editor.Navigation.NavigationLocation
+Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.Dispose() -> void
+Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.DocumentUri.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.NavigationHistoryObserver(AvaloniaEdit.TextEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Editor.Navigation.NavigationHistory! history) -> void
+Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.ReportsTextChanges.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.ReportsTextChanges.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Navigation.TextAreaExtensions
 Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions
 Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget
