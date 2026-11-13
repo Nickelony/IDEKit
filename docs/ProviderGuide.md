@@ -126,6 +126,105 @@ itself: it hands the provider to a `DocumentSynchronizer`, which opens each docu
 it and reports each commit as a save, as the
 [document views guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server) describes.
 
+## Several servers on one document
+
+A document can have more than one language server: a language service next to a linter, or a server for the
+code of a file next to one for its markup. `CompositeLanguageServerFeatureProvider` is an
+`ILanguageServerFeatureProvider` over an ordered list of such providers, so it goes where a provider goes:
+
+```csharp
+using var provider = new CompositeLanguageServerFeatureProvider([roslyn, linter]);
+
+formatting.AttachOnTypeFormatting(editor, provider, documentUri, optionsFactory);
+```
+
+**The controllers keep one provider each.** Every controller and service of an editor binding takes one
+contract per feature, and the composite is that contract, so merging the answers of several servers needs no
+controller change and no second copy of the merge rules in each binding. A host that gives each feature its
+own provider, as the
+[sample](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Language/SampleLanguageFeatures.cs)
+does, passes the composite wherever it passed the provider.
+
+Other shapes were weighed and left out. A controller that takes a list of providers changes the contract of
+every controller and repeats the merge rules in each binding. One `LanguageServerFeatureProvider` over several
+clients breaks what the provider holds per server: the startup state, the restart budget, the capability
+snapshot and the request timeouts.
+
+### Routing
+
+A member answers a request when it serves the document and offers the feature:
+
+- **It serves the document** when the `Serves` rule of `CompositeLanguageServerFeatureProviderOptions` says so
+  for the member and the document's URI. Without the rule every member serves every document, which suits two
+  servers of one file. A workspace that holds several languages passes a rule such as the file extension, so a
+  server never receives a document of another one. A member that serves a document sees its whole text.
+- **It offers the feature** unless it is available and its capabilities list no support for it. A request that
+  a typed character caused, for completion, signature help or on-type formatting, goes only to the members
+  whose capabilities list the character. A member that is not available yet is asked, because the request
+  starts it, and a member answers the fallback of a feature it does not advertise, so a server that leaves a
+  feature unanswered hides nothing of the other's. A single provider attempts hover, definition, completion
+  and signature help whatever its server advertises, and the composite does not ask an available member for a
+  feature it does not advertise.
+- **A member that throws** is logged through the optional logger and counts as its fallback. Only the
+  cancellation of the caller's token ends the call, as it ends the call of one provider.
+
+### Merging
+
+| Feature | The answer |
+| --- | --- |
+| Completion items, code actions, document symbols, workspace symbols | The answers of the members, in member order. |
+| References, implementations, document highlights, document links, folding ranges | The same, and an entry that two members both answer appears once. |
+| Diagnostics | The diagnostics of the members, in member order. |
+| Hover | The contents of the members that answered, joined, with the range of the first. |
+| Definition, type definition, declaration, signature help, selection ranges, rename, formatting, range formatting, on-type formatting, semantic tokens | The answer of the first member that has one, in member order. |
+| Prepare rename | The first member that finds the name renameable, otherwise the first answer that is not unsupported. |
+| Will-save and will-run file operation edits | The edits of the members, as one edit that lists them in member order. |
+| Document synchronization, workspace folders, did-run file operations | Every member that serves the document. |
+| Capabilities | The union of the members, and the provider is available when a member is. |
+
+- **An item keeps its owner.** A completion item resolves through its own callback. A code action and its
+  command belong to the member that offered them, and the composite resolves and runs them through that
+  member, and asks the members in order for a command it did not offer.
+- **The edits of one document address the same text.** Each member computes its edit against the text it was
+  given, and the host that applies the merged edit checks the edits of one document together, so edits that
+  overlap fail there and never apply half.
+- **The events are the members' events** with the composite as sender. `DiagnosticsUpdated` carries the
+  diagnostics of every member for the document, not the list of the member that raised it, so a handler needs
+  no second read.
+- **The composite owns its members** and disposes them with itself.
+- **A feature that arrives as a sibling contract** of `ILanguageServerFeatureProvider`, such as inlay hints,
+  code lenses, document colors and the workspace symbol stream, is not merged: the composite does not
+  implement the contract, so a host passes the member that serves the feature to that feature's controller.
+
+### Embedded languages
+
+A file that mixes languages, such as Razor markup with script and VB.NET regions, needs a server per language
+that sees only its own regions. The composite does not map regions: a member that serves a document sees all
+of its text, and the composite translates no position. A rule that picks members by position inside a document
+and maps positions in and out plugs into the composite without a change to any public member that exists:
+
+- **The members stay plain providers.** The server of a region serves a virtual document, which is the file
+  with the other regions blanked and has a URI of its own. A member holds it as it holds any document, so the
+  provider contract needs no change.
+- **The rule is a new options member.** A router interface takes the URI and a position or range of the file
+  and answers the members that see it, each with its virtual document and the mapping of positions between
+  that document and the file. It joins `CompositeLanguageServerFeatureProviderOptions` as an init-only
+  property beside `Serves`, so a host that sets none compiles and behaves as before, and `Serves` still
+  narrows the documents first.
+- **Routing is one step.** The composite picks the members of every request in one place, from the document
+  and the feature, and the router adds the position to that step. A request about a position goes to the
+  members whose region holds it, so the merge rules above hold per region.
+- **The mapping stays at the edge of the composite.** The composite sends each member the synchronization
+  calls of its virtual document, rewrites a request to the member's document and position, and maps what comes
+  back to the file: diagnostic ranges, locations, edits, completion replace ranges and semantic tokens, which
+  join by position. `GetDiagnostics` and `DiagnosticsUpdated` already answer for the file and not for a
+  member, so a host sees the diagnostics of the file whatever the members raise.
+- **The controllers see the same contract.** The composite stays the one provider of each feature, so no
+  controller or binding changes.
+
+The region map, the virtual documents and the position mapping belong to the router, which a host or a
+language package supplies.
+
 ## Feature behavior
 
 These rules hold for every language package, whichever server answers.

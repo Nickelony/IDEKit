@@ -72,10 +72,11 @@ types that the folders name, and `(composition)` holds the facade, the provider 
 compose them. `Watching` stands for the files directly in that folder, and `Watching/Changes` is a folder of
 its own. A feature folder (`Completion/`, `Hover/`, `Navigation/` and so on) holds the internal provider of
 that feature, its response parser and its converters, and `Markup/` and `Ranges/` hold only the rules several
-features share.
+features share. `Composite/` holds the provider that serves a document from several providers, and it talks to
+them only through the provider contract, so it names no other folder.
 
 ```text
-ClientCapabilities, Globs, Markup, Ranges, Tracking
+ClientCapabilities, Composite, Globs, Markup, Ranges, Tracking
 Editing
 (root)
 Scheduling, Session

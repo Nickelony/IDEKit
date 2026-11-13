@@ -18,6 +18,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Lsp.Provider: CompositeLanguageServerFeatureProvider",
+			"scenario: A host serves one document from several language servers, such as a language service next to a linter, as the one provider that its controllers take (ProviderGuide)."
+		),
+
+		(
+			"Lsp.Provider: CompositeLanguageServerFeatureProviderOptions",
+			"scenario: A host that serves a workspace of several languages tells the composite which server takes which document (ProviderGuide)."
+		),
+
+		(
 			"CodeKit.Editor: FindReplaceOperations",
 			"adopter: tomb-gate4 FindReplaceService runs the find-and-replace primitives over the text of its scripting editors."
 		),
