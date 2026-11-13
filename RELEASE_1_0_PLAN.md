@@ -46,7 +46,7 @@ and the executor writes the design into the guide that owns the topic.
 | D1 | Pull every entry forward except the list in section 5. | The owner asked for a complete 1.0. |
 | D2 | Breaking changes land in phase 1 where possible, and are allowed in any phase before phase 10. | A breaking change after 1.0 costs a major version; doing the shape first spares later phases a rework. |
 | D3 | A debug adapter (DAP) family is out of 1.0 and is the headline of 1.1. | It is a new family with its own views (breakpoints, call stack, variables); it is additive, so it breaks nothing by waiting, and it would double the scope. |
-| D4 | Package splits and moves (V2-1, V2-2, V2-3, V2-4, V2-7) stay for 2.0. | The owner's rule of 2026-11-08: no split until a consumer asks. |
+| D4 | Package splits and moves (V2-1, V2-2, V2-3, V2-4, V2-7) are ranked by the sweep of 9.4; the owner picks which land before 1.0, and the rest stay for 2.0. | The owner's guidance of 2026-11-08 (no split for tidiness alone) is a guideline, as the owner said on 2026-11-13: a split that is good hygiene costs least before 1.0 freezes the shape. |
 | D5 | Every measurement-gated, watch and perf entry is measured in phase 8 with the harness from phase 0, fixed when it misses its gate, and deleted with its numbers recorded in the guide when it does not. | A gate that is never measured never closes. |
 | D6 | The editor staples the code lacks (breadcrumbs, sticky scroll, bracket pairs, indent guides, rename preview) join phase 4 as new items. | A modern editor has them; a grep of `src`, `shared` and `BACKLOG.md` finds none. |
 | D7 | INTEL-52 is split: document colors, linked editing and inline values come forward; monikers and notebook sync stay. | The first set changes what a person sees in the editor; the second has no host or server that asks. |
@@ -835,11 +835,12 @@ binding surface and a sample.
   that serves another concern would read better extracted, or moved to the package that owns that concern. It
   proposes a move, a rename or an extraction only where the gain in clarity or separation of concerns is real
   and lasting, and states for each the cost in churn (files, baselines, docs, tomb-gate4 breaks) against the
-  gain, so no finding is churn with little benefit. A proposal that adds a package goes to the owner first,
-  under the rule of 2026-11-08 and decision D4. It runs beside the reviewers of 9.1, once phases 3 to 8 are
-  merged, and its accepted findings join the fix plan of 9.1, before the documentation pass of phase 10. Done
-  when each finding is accepted, rejected with a reason, or answered by the owner, and the accepted ones are
-  merged with their baselines and docs.
+  gain, so no finding is churn with little benefit. It also ranks the candidates for extraction into a package
+  of their own, the entries of D4 included, by the gain in separation of concerns against the churn, and the
+  owner picks which land before 1.0. It runs beside the reviewers of 9.1, once phases 3 to 8 are merged, and
+  its accepted findings join the fix plan of 9.1, before the documentation pass of phase 10. Done when each
+  finding is accepted, rejected with a reason, or answered by the owner, and the accepted ones are merged with
+  their baselines and docs.
 
 ### Phase 10 - Documentation and release
 
@@ -858,7 +859,7 @@ binding surface and a sample.
 | Entry | Reason |
 | --- | --- |
 | SERVER-1 | A new server package; it serves VS Code hosts, which no 1.0 host is, and it is additive. |
-| V2-1, V2-2, V2-3, V2-4, V2-7 | Package splits and moves (D4). |
+| V2-1, V2-2, V2-3, V2-4, V2-7 | The package splits and moves that the sweep of 9.4 ranks and the owner leaves for later (D4). |
 | V2-8, V2-10, PROVIDER-15 | Internal refactors that change nothing a host sees; any release can carry them. |
 | INTEL-52 (monikers, notebook sync) | No host or server asks (D7). |
 | EDITOR-110 | Blocked until AvaloniaEdit exposes the completion tooltip. |
