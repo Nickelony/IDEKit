@@ -167,7 +167,11 @@ Toolkit:
   answer (chain tiers gated by `CanRunCommand`) is documented and both rejected options are recorded in
   `docs/KeyBindingContextDesign.md`; awaiting the owner's review.
 - [x] **1.15 (AGENT-16)** The approval callback of the MCP bridge, with its refusal wording.
-- [ ] **1.16** Phase gate, Opus review, and the tomb-gate4 break list updated.
+- [x] **1.16** Phase gate, Opus review, and the tomb-gate4 break list updated. Status: two Opus reviews of the
+  phase, fixed by `4d6ff3fcd` to `b80a56bbb` (key bindings, the agent bridge decision, the enter action, the
+  Lows), `71be211c6` to `99a4f06e7` with `da8f408cb` (the Lsp surface), and `6577d2e5b` to `4b10438fb` with
+  `c4068a18a` (document identity: `DocumentUri` value equality, one identity policy, one semantic-token read,
+  view cancellation); gate m46c green at `4b10438fb`; the tomb-gate4 break list is current.
 
 ### Phase 2 - Robustness and defects
 
