@@ -241,7 +241,7 @@ public sealed class CommandSurfaceTests
 	}
 
 	[TestMethod]
-	public void Changed_OfAFakeCatalog_ReportsTheIdsThatJoinedLeftAndWereReplaced_WhileTheSurfaceRebuilds()
+	public void CommandsChanged_OfAFakeCatalog_ReportsTheIdsThatJoinedLeftAndWereReplaced_WhileTheSurfaceRebuilds()
 	{
 		CommandDescriptor kept = TestSurfaceCatalogs.Action("kept", "Kept").WithMenuPlacement("One");
 
@@ -253,9 +253,9 @@ public sealed class CommandSurfaceTests
 
 		using var surface = new CommandSurface(new CommandRunner(catalog));
 
-		List<ChangedEventArgs> changes = [];
+		List<CommandsChangedEventArgs> changes = [];
 
-		catalog.Changed += (_, e) => changes.Add(e);
+		catalog.CommandsChanged += (_, e) => changes.Add(e);
 
 		catalog.Replace([
 			kept,
@@ -263,7 +263,7 @@ public sealed class CommandSurfaceTests
 			TestSurfaceCatalogs.Action("new", "New").WithMenuPlacement("Two"),
 		]);
 
-		ChangedEventArgs change = Assert.ContainsSingle(changes);
+		CommandsChangedEventArgs change = Assert.ContainsSingle(changes);
 
 		Assert.AreSequenceEqual(["new"], change.AddedIds);
 		Assert.AreSequenceEqual(["old"], change.RemovedIds);
@@ -282,10 +282,10 @@ public sealed class CommandSurfaceTests
 		using var surface = new CommandSurface(new CommandRunner(catalog));
 
 		int rebuilt = 0;
-		List<ChangedEventArgs> changes = [];
+		List<CommandsChangedEventArgs> changes = [];
 
 		surface.Rebuilt += (_, _) => rebuilt++;
-		catalog.Changed += (_, e) => changes.Add(e);
+		catalog.CommandsChanged += (_, e) => changes.Add(e);
 
 		IDisposable plugin = catalog.Register([TestSurfaceCatalogs.Action("acme.go", "Go").WithMenuPlacement("Acme")], "acme");
 

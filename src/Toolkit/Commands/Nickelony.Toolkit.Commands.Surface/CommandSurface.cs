@@ -9,8 +9,8 @@ namespace Nickelony.Toolkit.Commands.Surface;
 /// </para>
 /// <para>
 /// The surface refreshes the state of its commands when the runner raises <see cref="CommandRunner.StateChanged"/>,
-/// and rebuilds itself when a <see cref="INotifyingCommandCatalog"/> raises <see cref="INotifyingCommandCatalog.Changed"/>. It works on the thread
-/// that raised the event, so a runner with a dispatcher keeps a UI-bound surface on its thread.
+/// and rebuilds itself when a <see cref="INotifyingCommandCatalog"/> raises <see cref="INotifyingCommandCatalog.CommandsChanged"/>.
+/// It works on the thread that raised the event, so a runner with a dispatcher keeps a UI-bound surface on its thread.
 /// </para>
 /// </remarks>
 public sealed class CommandSurface : IDisposable
@@ -39,7 +39,7 @@ public sealed class CommandSurface : IDisposable
 		_runner.StateChanged += HandleStateChanged;
 
 		if (_runner.Catalog is INotifyingCommandCatalog catalog)
-			catalog.Changed += HandleCatalogChanged;
+			catalog.CommandsChanged += HandleCommandsChanged;
 	}
 
 	/// <summary>Raised after <see cref="Rebuild"/> or a change of the catalog replaced <see cref="Menus"/> and <see cref="Toolbars"/>.</summary>
@@ -115,7 +115,7 @@ public sealed class CommandSurface : IDisposable
 		_runner.StateChanged -= HandleStateChanged;
 
 		if (_runner.Catalog is INotifyingCommandCatalog catalog)
-			catalog.Changed -= HandleCatalogChanged;
+			catalog.CommandsChanged -= HandleCommandsChanged;
 	}
 
 	private void HandleStateChanged(object? sender, StateChangedEventArgs e)
@@ -190,7 +190,7 @@ public sealed class CommandSurface : IDisposable
 		return command;
 	}
 
-	private void HandleCatalogChanged(object? sender, ChangedEventArgs e) => Rebuild();
+	private void HandleCommandsChanged(object? sender, CommandsChangedEventArgs e) => Rebuild();
 
 	private void Build()
 	{

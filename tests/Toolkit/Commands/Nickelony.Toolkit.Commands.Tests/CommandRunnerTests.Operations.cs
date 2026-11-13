@@ -7,7 +7,7 @@ public sealed partial class CommandRunnerTests
 	{
 		var tracker = new OperationTracker();
 		List<OperationSnapshot> changes = [];
-		tracker.Changed += (object? _, OperationChangedEventArgs e) => changes.Add(e.Operation);
+		tracker.Changed += (object? _, ChangedEventArgs e) => changes.Add(e.Operation);
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Operations = tracker },
@@ -34,7 +34,7 @@ public sealed partial class CommandRunnerTests
 		var handlerStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		List<OperationState> states = [];
-		tracker.Changed += (object? _, OperationChangedEventArgs e) => states.Add(e.Operation.State);
+		tracker.Changed += (object? _, ChangedEventArgs e) => states.Add(e.Operation.State);
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Operations = tracker },
@@ -71,7 +71,7 @@ public sealed partial class CommandRunnerTests
 	{
 		var tracker = new OperationTracker();
 		List<string> titles = [];
-		tracker.Changed += (object? _, OperationChangedEventArgs e) => titles.Add(e.Operation.Title);
+		tracker.Changed += (object? _, ChangedEventArgs e) => titles.Add(e.Operation.Title);
 
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Operations = tracker }, TestCommands.Rotate(() => s_noSelection));
 

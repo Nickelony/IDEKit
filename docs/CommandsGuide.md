@@ -445,17 +445,17 @@ plugin.Dispose(); // "acme.format" is gone; disposing again does nothing
 
 - **The list is a snapshot.** `Descriptors` never changes after a caller got it, and each change swaps in a new
   list, so a menu or an agent that reads it on another thread sees a complete list.
-- **The event comes after the change.** `Changed` is raised after the new list is visible, outside the catalog's
-  lock and on the thread that registered or disposed, so a UI-bound subscriber marshals the call. Its
-  `ChangedEventArgs` carry `AddedIds`, `RemovedIds`, `ReplacedIds` and the `Contributor` that was given to
+- **The event comes after the change.** `CommandsChanged` is raised after the new list is visible, outside the
+  catalog's lock and on the thread that registered or disposed, so a UI-bound subscriber marshals the call. Its
+  `CommandsChangedEventArgs` carry `AddedIds`, `RemovedIds`, `ReplacedIds` and the `Contributor` that was given to
   `Register`, which is `null` when none was. Two threads that change the catalog at once can raise their events in
   either order, so a subscriber that needs the current state reads `Descriptors`.
 - **A clash throws and changes nothing.** `Register` applies the rules of `CommandCatalog`: it throws
   `ArgumentException` for an id that is in the catalog or twice in the batch, and for a former id that is the id or
   a former id of another command.
 - **A fixed catalog stays fixed.** `CommandCatalog` is the right choice for a host whose commands are known when it
-  starts. A host with other needs implements `INotifyingCommandCatalog` itself and raises `Changed` with the same
-  meaning.
+  starts. A host with other needs implements `INotifyingCommandCatalog` itself and raises `CommandsChanged` with
+  the same meaning.
 
 ### Ids of a contributor
 
@@ -548,8 +548,9 @@ Console.WriteLine(item.IsChecked); // True
   host's key bindings, as the palette does, so `Commands` and `KeyBindings` still reference neither the other. The host
   calls `CommandSurface.Refresh` when a binding or the language changes, and `Rebuild` for the menu headers.
 - **A catalog that changes implements `INotifyingCommandCatalog`.** The surface rebuilds and raises `Rebuilt` after the
-  catalog raises `Changed`, and an emitter writes its controls again. [`MutableCommandCatalog`](#commands-that-come-and-go)
-  is the implementation for a host that registers commands at run time.
+  catalog raises `CommandsChanged`, and an emitter writes its controls again.
+  [`MutableCommandCatalog`](#commands-that-come-and-go) is the implementation for a host that registers commands at
+  run time.
 
 `Nickelony.Toolkit.Commands.Surface.Wpf` and `Nickelony.Toolkit.Commands.Surface.Avalonia` write the model as controls from
 one shared source: `CommandSurfaceEmitter.CreateMenu(surface)` returns the menu bar and

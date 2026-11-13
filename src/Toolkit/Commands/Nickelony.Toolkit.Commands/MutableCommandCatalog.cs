@@ -13,9 +13,9 @@ namespace Nickelony.Toolkit.Commands;
 /// </para>
 /// <para>
 /// Any thread can register, dispose a handle, read <see cref="Descriptors"/> or look a command up. <see cref="Descriptors"/> is a snapshot
-/// that never changes after a caller got it, and each change swaps in a new one. <see cref="Changed"/> is raised after the new list is visible,
-/// outside the lock, on the thread that made the change. Two threads that change the catalog at once can raise their events in either order,
-/// so a subscriber that needs the current state reads <see cref="Descriptors"/> and does not accumulate the ids.
+/// that never changes after a caller got it, and each change swaps in a new one. <see cref="CommandsChanged"/> is raised after the new
+/// list is visible, outside the lock, on the thread that made the change. Two threads that change the catalog at once can raise their events
+/// in either order, so a subscriber that needs the current state reads <see cref="Descriptors"/> and does not accumulate the ids.
 /// </para>
 /// </remarks>
 public sealed class MutableCommandCatalog : INotifyingCommandCatalog
@@ -25,7 +25,7 @@ public sealed class MutableCommandCatalog : INotifyingCommandCatalog
 	private volatile CommandCatalogSnapshot _snapshot = new([], "descriptors");
 
 	/// <inheritdoc/>
-	public event EventHandler<ChangedEventArgs>? Changed;
+	public event EventHandler<CommandsChangedEventArgs>? CommandsChanged;
 
 	/// <inheritdoc/>
 	public IReadOnlyList<CommandDescriptor> Descriptors => _snapshot.Descriptors;
@@ -33,8 +33,9 @@ public sealed class MutableCommandCatalog : INotifyingCommandCatalog
 	/// <summary>Adds commands to the end of the catalog.</summary>
 	/// <param name="descriptors">The commands to add, which the catalog copies. An empty list changes nothing and raises no event.</param>
 	/// <param name="contributor">
-	/// The id of whoever adds the commands, which <see cref="ChangedEventArgs.Contributor"/> reports for this registration and for its removal,
-	/// or <see langword="null"/> for none. A contributor prefixes the ids of its commands with its own id, as the commands guide explains.
+	/// The id of whoever adds the commands, which <see cref="CommandsChangedEventArgs.Contributor"/> reports for this registration
+	/// and for its removal, or <see langword="null"/> for none. A contributor prefixes the ids of its commands with its own id, as the commands
+	/// guide explains.
 	/// </param>
 	/// <returns>A handle whose disposal removes exactly these commands. Disposing it again does nothing.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="descriptors"/> is <see langword="null"/>.</exception>
@@ -61,7 +62,7 @@ public sealed class MutableCommandCatalog : INotifyingCommandCatalog
 			_snapshot = new CommandCatalogSnapshot([.. _snapshot.Descriptors, .. added], nameof(descriptors));
 		}
 
-		RaiseChanged(added.Select(descriptor => descriptor.Id), removedIds: [], contributor);
+		RaiseCommandsChanged(added.Select(descriptor => descriptor.Id), removedIds: [], contributor);
 
 		return new Subscription(this, added, contributor);
 	}
@@ -78,11 +79,11 @@ public sealed class MutableCommandCatalog : INotifyingCommandCatalog
 		lock (_gate)
 			_snapshot = new CommandCatalogSnapshot([.. _snapshot.Descriptors.Where(descriptor => !removed.Contains(descriptor))], "descriptors");
 
-		RaiseChanged(addedIds: [], removed.Select(descriptor => descriptor.Id), contributor);
+		RaiseCommandsChanged(addedIds: [], removed.Select(descriptor => descriptor.Id), contributor);
 	}
 
-	private void RaiseChanged(IEnumerable<string> addedIds, IEnumerable<string> removedIds, string? contributor) =>
-		Changed?.Invoke(this, new ChangedEventArgs(addedIds: [.. addedIds], removedIds: [.. removedIds], replacedIds: [], contributor));
+	private void RaiseCommandsChanged(IEnumerable<string> addedIds, IEnumerable<string> removedIds, string? contributor) =>
+		CommandsChanged?.Invoke(this, new CommandsChangedEventArgs(addedIds: [.. addedIds], removedIds: [.. removedIds], replacedIds: [], contributor));
 
 	private sealed class Subscription(MutableCommandCatalog catalog, CommandDescriptor[] descriptors, string? contributor) : IDisposable
 	{

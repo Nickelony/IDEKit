@@ -33,14 +33,14 @@ public sealed class MutableCommandCatalogTests
 	}
 
 	[TestMethod]
-	public void Register_RaisesChangedWithTheAddedIdsAndTheContributor_AfterTheListIsVisible()
+	public void Register_RaisesCommandsChangedWithTheAddedIdsAndTheContributor_AfterTheListIsVisible()
 	{
 		var catalog = new MutableCommandCatalog();
 
-		List<ChangedEventArgs> events = [];
+		List<CommandsChangedEventArgs> events = [];
 		List<string> listedDuringEvent = [];
 
-		catalog.Changed += (sender, e) =>
+		catalog.CommandsChanged += (sender, e) =>
 		{
 			Assert.AreSame(catalog, sender);
 			events.Add(e);
@@ -49,7 +49,7 @@ public sealed class MutableCommandCatalogTests
 
 		catalog.Register([Command("acme.first"), Command("acme.second")], contributor: "acme");
 
-		ChangedEventArgs changed = Assert.ContainsSingle(events);
+		CommandsChangedEventArgs changed = Assert.ContainsSingle(events);
 
 		Assert.AreSequenceEqual(["acme.first", "acme.second"], changed.AddedIds);
 		Assert.IsEmpty(changed.RemovedIds);
@@ -62,9 +62,9 @@ public sealed class MutableCommandCatalogTests
 	public void Register_WithoutAContributor_ReportsNull()
 	{
 		var catalog = new MutableCommandCatalog();
-		ChangedEventArgs? changed = null;
+		CommandsChangedEventArgs? changed = null;
 
-		catalog.Changed += (_, e) => changed = e;
+		catalog.CommandsChanged += (_, e) => changed = e;
 		catalog.Register([Command("a.first")]);
 
 		Assert.IsNotNull(changed);
@@ -72,14 +72,14 @@ public sealed class MutableCommandCatalogTests
 	}
 
 	[TestMethod]
-	public void Register_RaisesChangedOnTheCallingThread_OutsideItsLock()
+	public void Register_RaisesCommandsChangedOnTheCallingThread_OutsideItsLock()
 	{
 		var catalog = new MutableCommandCatalog();
 
 		int eventThread = -1;
 		bool anotherThreadRegistered = false;
 
-		catalog.Changed += (_, e) =>
+		catalog.CommandsChanged += (_, e) =>
 		{
 			if (e.Contributor != "outer")
 				return;
@@ -103,7 +103,7 @@ public sealed class MutableCommandCatalogTests
 		var catalog = new MutableCommandCatalog();
 		int raised = 0;
 
-		catalog.Changed += (_, _) => raised++;
+		catalog.CommandsChanged += (_, _) => raised++;
 
 		IDisposable handle = catalog.Register([]);
 		handle.Dispose();
@@ -121,9 +121,9 @@ public sealed class MutableCommandCatalogTests
 		IDisposable plugin = catalog.Register([Command("acme.first"), Command("acme.second")], "acme");
 		catalog.Register([Command("other.command")], "other");
 
-		List<ChangedEventArgs> events = [];
+		List<CommandsChangedEventArgs> events = [];
 
-		catalog.Changed += (_, e) => events.Add(e);
+		catalog.CommandsChanged += (_, e) => events.Add(e);
 		plugin.Dispose();
 
 		Assert.AreSequenceEqual(["host.kept", "other.command"], Ids(catalog));
@@ -131,7 +131,7 @@ public sealed class MutableCommandCatalogTests
 		Assert.IsTrue(catalog.TryGetDescriptor("host.kept", out CommandDescriptor? found));
 		Assert.AreSame(kept, found);
 
-		ChangedEventArgs changed = Assert.ContainsSingle(events);
+		CommandsChangedEventArgs changed = Assert.ContainsSingle(events);
 
 		Assert.IsEmpty(changed.AddedIds);
 		Assert.AreSequenceEqual(["acme.first", "acme.second"], changed.RemovedIds);
@@ -156,9 +156,9 @@ public sealed class MutableCommandCatalogTests
 		var catalog = new MutableCommandCatalog();
 
 		IDisposable handle = catalog.Register([Command("a.first")]);
-		List<ChangedEventArgs> events = [];
+		List<CommandsChangedEventArgs> events = [];
 
-		catalog.Changed += (_, e) => events.Add(e);
+		catalog.CommandsChanged += (_, e) => events.Add(e);
 
 		handle.Dispose();
 		catalog.Register([Command("a.first")]);
@@ -179,7 +179,7 @@ public sealed class MutableCommandCatalogTests
 		int raised = 0;
 
 		catalog.Register([first]);
-		catalog.Changed += (_, _) => raised++;
+		catalog.CommandsChanged += (_, _) => raised++;
 
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => catalog.Register([Command("b.second"), Command("a.first")]));
 
@@ -321,7 +321,7 @@ public sealed class MutableCommandCatalogTests
 
 		catalog.Register([permanent]);
 
-		catalog.Changed += (_, e) =>
+		catalog.CommandsChanged += (_, e) =>
 		{
 			Interlocked.Add(ref added, e.AddedIds.Count);
 			Interlocked.Add(ref removed, e.RemovedIds.Count);

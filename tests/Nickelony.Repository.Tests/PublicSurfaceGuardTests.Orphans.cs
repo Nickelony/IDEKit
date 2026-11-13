@@ -388,6 +388,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Operations: ChangedEventArgs",
+			"scenario: A host handler of the Changed event of an operation tracker reads the snapshot of the operation that changed (OperationsGuide)."
+		),
+
+		(
 			"Toolkit.Commands: StartedEventArgs",
 			"scenario: A host handler of the Started event of the command runner reads the request and the operation id of a run that is about to start (CommandsGuide)."
 		),

@@ -2,13 +2,13 @@ namespace Nickelony.Toolkit.Commands;
 
 /// <summary>
 /// Carries the ids of the commands that joined a catalog, left it or were replaced to the subscribers
-/// of <see cref="INotifyingCommandCatalog.Changed"/>.
+/// of <see cref="INotifyingCommandCatalog.CommandsChanged"/>.
 /// </summary>
 /// <remarks>
 /// A subscriber that cannot use the ids, such as a menu that rebuilds in full, ignores them. An id is the current id of the command
 /// and never a former id, and no id is in two of the lists.
 /// </remarks>
-public sealed class ChangedEventArgs : EventArgs
+public sealed class CommandsChangedEventArgs : EventArgs
 {
 	/// <param name="addedIds">The ids of the commands that joined the catalog. The event args copy the list.</param>
 	/// <param name="removedIds">The ids of the commands that left the catalog. The event args copy the list.</param>
@@ -19,7 +19,7 @@ public sealed class ChangedEventArgs : EventArgs
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="addedIds"/>, <paramref name="removedIds"/> or <paramref name="replacedIds"/> is <see langword="null"/>.
 	/// </exception>
-	public ChangedEventArgs(
+	public CommandsChangedEventArgs(
 		IReadOnlyList<string> addedIds,
 		IReadOnlyList<string> removedIds,
 		IReadOnlyList<string> replacedIds,

@@ -2,12 +2,12 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Toolkit.Commands.Testing;
 
-/// <summary>A catalog whose commands a test replaces, which raises <see cref="Changed"/> after each replacement with the ids that the replacement added, removed and replaced.</summary>
+/// <summary>A catalog whose commands a test replaces, which raises <see cref="CommandsChanged"/> after each replacement with the ids that the replacement added, removed and replaced.</summary>
 internal sealed class FakeNotifyingCatalog(IReadOnlyList<CommandDescriptor> descriptors) : INotifyingCommandCatalog
 {
 	private IReadOnlyList<CommandDescriptor> _descriptors = descriptors;
 
-	public event EventHandler<ChangedEventArgs>? Changed;
+	public event EventHandler<CommandsChangedEventArgs>? CommandsChanged;
 
 	public IReadOnlyList<CommandDescriptor> Descriptors => _descriptors;
 
@@ -33,6 +33,6 @@ internal sealed class FakeNotifyingCatalog(IReadOnlyList<CommandDescriptor> desc
 				.Select(descriptor => descriptor.Id),
 		];
 
-		Changed?.Invoke(this, new ChangedEventArgs(addedIds, removedIds, replacedIds));
+		CommandsChanged?.Invoke(this, new CommandsChangedEventArgs(addedIds, removedIds, replacedIds));
 	}
 }
