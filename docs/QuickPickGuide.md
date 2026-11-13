@@ -690,9 +690,10 @@ element can reduce.
 
 ### The template of a row
 
-`QuickPickBox.ItemTemplate` draws the rows. The presenter wraps each `QuickPickRow` in a `QuickPickRowModel` and hands the
-model to the template as its data context. The default template has one layout for each `QuickPickRowKind`: an item with its
-icon, label, description, detail and trailing text, a separator, and the message of an empty list. The model reads as follows:
+The default theme draws the rows with one layout for each `QuickPickRowKind`: an item with its icon, label, description,
+detail and trailing text, a separator, and the message of an empty list. The presenter wraps each `QuickPickRow` in a
+`QuickPickRowModel` and hands the model to the layout as its data context, and a host sets `QuickPickBox.ItemTemplate` to draw
+every row with a template of its own, which reads the model the same way. The model reads as follows:
 
 - **`Text`** is the label of an item, the text of a separator or the message, and `TextRuns` cuts the label at its highlight
   ranges into plain and bold runs.

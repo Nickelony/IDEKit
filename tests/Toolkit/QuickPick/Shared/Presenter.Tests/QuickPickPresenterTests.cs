@@ -128,6 +128,19 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
+	public void Open_TheDefaultRows_RealizeNoMoreContainersThanTheVisibleRowCount()
+	{
+		using var host = new QuickPickPresenterTestHost(ProviderOf([.. Enumerable.Range(0, 60).Select(index => $"item{index:D2}")]));
+
+		host.Open();
+
+		DispatcherTestHelpers.PumpUntil(() => host.Presenter.List.Items.Count == 60);
+		TestQuickPickInput.UpdateLayout(host.Presenter.List);
+
+		Assert.IsLessThanOrEqualTo(host.Presenter.Box.MaxVisibleRows, TestQuickPickInput.RealizedRowCount(host.Presenter.List));
+	}
+
+	[TestMethod]
 	public void Open_AKeystrokeAndTheRowsItBrings_ApplyTheTemplateOfTheBoxOnlyOnce()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha", "beta", "alps"));

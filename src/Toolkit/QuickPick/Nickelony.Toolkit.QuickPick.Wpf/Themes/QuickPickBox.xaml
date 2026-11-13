@@ -1,12 +1,11 @@
 <!--
-	The default style and template of QuickPickBox with the template of each kind of row, and the opacities, which are the same in every variant and so
+	The default style and template of QuickPickBox with the template of each kind of row, which a selector picks from for each row, and the opacities, which are the same in every variant and so
 	live here and not in the variant files. The row templates bind with OneTime because the models of the rows never change.
 -->
 <ResourceDictionary
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:local="clr-namespace:Nickelony.Toolkit.QuickPick.Wpf"
-	xmlns:quickpick="clr-namespace:Nickelony.Toolkit.QuickPick;assembly=Nickelony.Toolkit.QuickPick"
 	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
 >
 	<sys:Double x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed}">0.65</sys:Double>
@@ -19,7 +18,7 @@
 				<DockPanel
 					x:Name="Row"
 					Margin="6,2,6,2"
-					MinHeight="{Binding RowHeight, RelativeSource={RelativeSource AncestorType={x:Type local:QuickPickBox}}}"
+					MinHeight="{Binding Path=(local:QuickPickBox.RowHeight), RelativeSource={RelativeSource Self}}"
 				>
 					<Image
 						x:Name="Icon"
@@ -92,6 +91,13 @@
 					Text="{Binding Text, Mode=OneTime}"
 				/>
 			</DataTemplate>
+
+			<local:QuickPickRowTemplate
+				x:Key="RowTemplate"
+				ItemRow="{StaticResource ItemRow}"
+				MessageRow="{StaticResource MessageRow}"
+				SeparatorRow="{StaticResource SeparatorRow}"
+			/>
 		</Style.Resources>
 
 		<Setter Property="Background" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxBackground}}" />
@@ -107,21 +113,6 @@
 		<Setter Property="Effect">
 			<Setter.Value>
 				<DropShadowEffect BlurRadius="8" Opacity="0.3" ShadowDepth="2" />
-			</Setter.Value>
-		</Setter>
-		<Setter Property="ItemTemplate">
-			<Setter.Value>
-				<DataTemplate>
-					<ContentPresenter x:Name="Presenter" Content="{Binding}" ContentTemplate="{StaticResource ItemRow}" />
-					<DataTemplate.Triggers>
-						<DataTrigger Binding="{Binding Kind, Mode=OneTime}" Value="{x:Static quickpick:QuickPickRowKind.Separator}">
-							<Setter TargetName="Presenter" Property="ContentTemplate" Value="{StaticResource SeparatorRow}" />
-						</DataTrigger>
-						<DataTrigger Binding="{Binding Kind, Mode=OneTime}" Value="{x:Static quickpick:QuickPickRowKind.Message}">
-							<Setter TargetName="Presenter" Property="ContentTemplate" Value="{StaticResource MessageRow}" />
-						</DataTrigger>
-					</DataTemplate.Triggers>
-				</DataTemplate>
 			</Setter.Value>
 		</Setter>
 		<Setter Property="Template">
@@ -171,6 +162,7 @@
 								Focusable="False"
 								Foreground="{TemplateBinding Foreground}"
 								ItemTemplate="{TemplateBinding ItemTemplate}"
+								ItemTemplateSelector="{StaticResource RowTemplate}"
 								ItemsSource="{TemplateBinding Rows}"
 								ScrollViewer.HorizontalScrollBarVisibility="Disabled"
 								SelectionMode="Single"

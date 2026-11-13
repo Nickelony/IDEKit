@@ -39,12 +39,22 @@ public sealed partial class QuickPickBox : Control
 		validateValueCallback: value => IsPositive((int)value)
 	);
 
-	/// <summary>Identifies the <see cref="RowHeight"/> dependency property.</summary>
-	public static readonly DependencyProperty RowHeightProperty = DependencyProperty.Register(
+	/// <summary>Identifies the <see cref="RowHeight"/> dependency property, which the elements of a row inherit.</summary>
+	/// <remarks>
+	/// The property is registered as an attached property so that it inherits, which lets a row read
+	/// it from itself at once, and not through a binding to the box that resolves after the list measured the row.
+	/// </remarks>
+	public static readonly DependencyProperty RowHeightProperty = DependencyProperty.RegisterAttached(
 		name: nameof(RowHeight),
 		propertyType: typeof(double),
 		ownerType: typeof(QuickPickBox),
-		typeMetadata: new FrameworkPropertyMetadata(24.0, (sender, _) => ((QuickPickBox)sender).UpdateListHeight()),
+
+		defaultMetadata: new FrameworkPropertyMetadata(
+			defaultValue: 24.0,
+			flags: FrameworkPropertyMetadataOptions.Inherits,
+			propertyChangedCallback: (sender, _) => (sender as QuickPickBox)?.UpdateListHeight()
+		),
+
 		validateValueCallback: value => IsFinitePositive((double)value)
 	);
 
@@ -117,7 +127,8 @@ public sealed partial class QuickPickBox : Control
 	}
 
 	/// <summary>
-	/// The template of a row, which receives a <see cref="QuickPickRowModel"/>; the default theme draws one layout for each kind of row.
+	/// The template that draws every row and receives a <see cref="QuickPickRowModel"/>; while it is unset, the default theme draws one layout
+	/// for each kind of row.
 	/// </summary>
 	public DataTemplate? ItemTemplate
 	{

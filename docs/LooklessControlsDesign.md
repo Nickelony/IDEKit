@@ -91,7 +91,7 @@ The table lists the controls and what makes each look. Each new control name is 
 | Control | Look | Group |
 | --- | --- | --- |
 | `QuickPickBox` | A popup frame, an input, a placeholder, a busy bar and a list. | Composite |
-| Quick-pick row | An item, a separator or a message. | Composite: the default `ItemTemplate` of the box, one template for each kind (section 4.3) |
+| Quick-pick row | An item, a separator or a message. | Composite: one template for each kind, which the default theme picks for the box (section 4.3) |
 | `TreeListView` | A `Border` over a canvas, a scroll bar and the overlays. | Composite |
 | `TreeListRowElement` | One realized slot of the list. | Composite: public, so a host can retemplate a row |
 | Rename box, filter box, frame of the tree list | Elements that the list adds to its canvas. | Composite: parts of `TreeListView` |
@@ -184,13 +184,18 @@ is the worked case:
 
 - **The row model holds what the template needs.** The presenter maps each `QuickPickRow` to a
   `QuickPickRowModel` with the kind (`QuickPickRowKind`: item, separator or message), the text, the resolved icon, the
-  highlight runs, and the deprecated and disabled states. The box's default `ItemTemplate` picks one template for each kind.
+  highlight runs, and the deprecated and disabled states. The default theme draws one template for each kind: the default
+  `ItemTemplate` picks it in Avalonia, and WPF leaves `ItemTemplate` unset and gives the list a template selector, so a row
+  is templated once and the host's `ItemTemplate` still wins.
 - **The presenter resolves the icon.** `ResolveIcon` is a host hook, and a data template cannot call a hook, so the
   model carries the resolved image. The model calls the hook when a template first reads `Icon`, so a long list pays for
   the rows it realizes.
 - **An attached property writes the highlight runs.** WPF's `TextBlock.Inlines` cannot be bound, so a template
   sets an attached property of the box that builds the inlines from the runs of the model. Avalonia uses the
   same property, so the template reads alike.
+- **A row reads `RowHeight` from itself in WPF.** The property inherits, so the rows take their least height at once, and a
+  binding to the box would resolve after the list measured the row and make the list realize more containers than fit.
+  Avalonia binds to the box.
 - **The opacities are keys.** The dimmed and the disabled opacity of a row and the opacity of the placeholder
   are `double` keys (`QuickPickBoxRowOpacityDimmed`, `QuickPickBoxRowOpacityDisabled`,
   `QuickPickBoxPlaceholderOpacity`), not constants of the emitter.
