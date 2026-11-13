@@ -96,6 +96,11 @@ internal static class SampleCommandIds
 	internal const string StartRoslynServer = "language.startRoslynServer";
 	internal const string StopRoslynServer = "language.stopRoslynServer";
 	internal const string Run = "run.command";
+	internal const string TaskCheck = "task.check";
+	internal const string TaskLint = "task.lint";
+	internal const string TaskCheckFile = "task.checkFile";
+	internal const string TaskWatch = "task.watch";
+	internal const string TaskStopWatch = "task.stopWatch";
 	internal const string ReadDocument = "document.read";
 	internal const string ReadSelection = "selection.read";
 	internal const string ReplaceText = "edit.replaceText";

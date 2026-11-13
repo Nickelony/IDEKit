@@ -104,6 +104,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		Chat = new SampleChat(Tabs, Reviews, StatusBar);
 		EditorContext = new SampleEditorContext(Tabs, documents, Servers, Reviews, root: files.Root, dispatcher);
 		AgentBridge = new SampleAgentBridge(logger, StatusBar);
+		Tasks = new SampleTasks(files, Tabs, Panels, OutputLog, StatusBar, dispatcher);
 
 		Commands = new SampleCommands(
 			files,
@@ -123,7 +124,8 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			Reviews,
 			EditorContext,
 			Chat,
-			documents
+			documents,
+			Tasks
 		);
 
 		Tabs.CommandRunner = Commands.RunCommand;
@@ -207,6 +209,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 	/// <summary>Serves the commands of the window to an agent.</summary>
 	internal SampleAgentBridge AgentBridge { get; }
+
+	/// <summary>The tasks of the Run menu, which run the fake compiler and list the problems in its output.</summary>
+	internal SampleTasks Tasks { get; }
 
 	/// <summary>The log of the command runs and the output of the run command.</summary>
 	internal SampleOutputLog OutputLog { get; }
@@ -332,6 +337,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		Reviews.Dispose();
 		Chat.Dispose();
 		Commands.Dispose();
+
+		// A running watch task ends with its tool, so no process outlives the window.
+		await Tasks.DisposeAsync();
 
 		// The bridge stops before the documents, so no command of an agent reaches a closed store.
 		await AgentBridge.DisposeAsync();

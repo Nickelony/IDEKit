@@ -9,6 +9,9 @@ internal static class Program
 	[STAThread]
 	private static int Main(string[] args)
 	{
+		if (args.Length > 0 && args[0] == FakeCompiler.Argument)
+			return FakeCompiler.RunAsProcess(args[1..]);
+
 		if (args.Contains(SampleAgentBridge.RelayArgument))
 			return CommandMcpRelay.RunAsync(SampleAgentBridge.PipeName).GetAwaiter().GetResult();
 

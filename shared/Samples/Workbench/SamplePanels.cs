@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using Nickelony.CodeKit.Editor.Problems;
+using Nickelony.CodeKit.Editor.Tasks;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
@@ -9,6 +10,7 @@ using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.FileSearch;
 using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.Tasks;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 #else
@@ -42,6 +44,9 @@ internal sealed class SamplePanels
 	);
 
 	private readonly Dictionary<string, TextLineMap> _problemLines = new(SampleDocuments.PathComparer);
+	private readonly Dictionary<string, TextLineMap> _taskProblemLines = new(SampleDocuments.PathComparer);
+
+	private readonly HashSet<string> _taskNames = new(StringComparer.Ordinal);
 	private readonly HashSet<string> _workspaceProblemPaths = new(SampleDocuments.PathComparer);
 
 	private SamplePane? _active;
@@ -545,6 +550,28 @@ internal sealed class SamplePanels
 		RebuildProblems();
 	}
 
+	/// <summary>Lists the problems that one run of a task found, which replace the problems that the task listed before.</summary>
+	/// <param name="problems">The problems of the task, which a run or a pass of a watch task published.</param>
+	/// <param name="readText">Returns the text of a file, or <see langword="null"/> when it cannot be read.</param>
+	/// <remarks>
+	/// The tool counted the lines and the columns of the file it read, and the list converts them to offsets with the text of the file, so a row
+	/// opens its file at the problem. A problem in a file that cannot be read, and a problem that names no file, count in the title and have no row.
+	/// </remarks>
+	internal void ShowTaskProblems(TaskProblemSet problems, Func<string, string?> readText)
+	{
+		_ = _taskNames.Add(problems.TaskName);
+
+		foreach (string path in problems.Problems.Select(static problem => problem.FilePath).OfType<string>().Distinct(SampleDocuments.PathComparer))
+		{
+			if (readText(path) is { } text)
+				_taskProblemLines[path] = TextLineMap.Build(text);
+		}
+
+		_problemTracker.SetTaskProblems(problems);
+
+		RebuildProblems();
+	}
+
 	// The rows follow the groups of the tracker, source by source and file by file, so the list shows what the filter lets through in one order.
 	private void RebuildProblems()
 	{
@@ -555,12 +582,16 @@ internal sealed class SamplePanels
 			foreach (ProblemEntry entry in source.Children.SelectMany(static file => file.Entries))
 			{
 				string path = SampleDocuments.PathOf(entry.DocumentUri);
+				bool isTaskProblem = entry.Source is { } name && _taskNames.Contains(name);
+				Dictionary<string, TextLineMap> lines = isTaskProblem ? _taskProblemLines : _problemLines;
 
-				if (!_problemLines.TryGetValue(path, out TextLineMap? lineMap) || !lineMap.TryGetOffsets(entry.Range, out TextRange range))
+				if (!lines.TryGetValue(path, out TextLineMap? lineMap) || !lineMap.TryGetOffsets(entry.Range, out TextRange range))
 					continue;
 
 				TextPosition start = entry.Range.Start;
-				rows.Add(new SampleLocation($"{entry.Severity}  {DisplayName(path)}:{start.Line + 1}:{start.Character + 1}  {entry.Message}", path, range));
+				string origin = isTaskProblem ? $"  [{entry.Source}{(entry.Code is { } code ? $" {code}" : string.Empty)}]" : string.Empty;
+
+				rows.Add(new SampleLocation($"{entry.Severity}  {DisplayName(path)}:{start.Line + 1}:{start.Character + 1}  {entry.Message}{origin}", path, range));
 			}
 		}
 

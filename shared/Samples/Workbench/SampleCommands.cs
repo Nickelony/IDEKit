@@ -68,6 +68,7 @@ internal sealed partial class SampleCommands : IDisposable
 	private readonly SampleAgentBridge _agentBridge;
 	private readonly SampleChat _chat;
 	private readonly SampleDocuments _documents;
+	private readonly SampleTasks _tasks;
 
 	/// <param name="files">The files of the sample, which the key bindings and the palette store beside.</param>
 	/// <param name="logger">Receives the contained failures of the commands, the key bindings and the palette.</param>
@@ -87,6 +88,7 @@ internal sealed partial class SampleCommands : IDisposable
 	/// <param name="chat">Streams the scripted answer of the chat panel.</param>
 	/// <param name="editorContext">Offers the commands that read the editor context and move around the open documents.</param>
 	/// <param name="documents">Holds the history of the workspace edits, which one run of a command is one step of.</param>
+	/// <param name="tasks">Runs the tasks of the Run menu.</param>
 	internal SampleCommands(
 		SampleFiles files,
 		ILogger logger,
@@ -105,7 +107,8 @@ internal sealed partial class SampleCommands : IDisposable
 		SampleReviews reviews,
 		SampleEditorContext editorContext,
 		SampleChat chat,
-		SampleDocuments documents
+		SampleDocuments documents,
+		SampleTasks tasks
 	)
 	{
 		_files = files;
@@ -123,6 +126,7 @@ internal sealed partial class SampleCommands : IDisposable
 		_agentBridge = agentBridge;
 		_chat = chat;
 		_documents = documents;
+		_tasks = tasks;
 
 		CommandDescriptor openFile = CreateOpenFileCommand();
 		MenuCommands = [.. CreateMenuCommands(openFile).Select(PlaceInMenu)];
@@ -159,6 +163,14 @@ internal sealed partial class SampleCommands : IDisposable
 		);
 
 		KeyBindings.BindingsChanged += (_, _) => Surface.Refresh();
+
+		// The menus and the palette offer one of the two watch commands, so they ask again whenever the watch task starts or stops.
+		_tasks.WatchingChanged += (_, _) =>
+		{
+			Runner.NotifyStateChanged(SampleCommandIds.TaskWatch);
+			Runner.NotifyStateChanged(SampleCommandIds.TaskStopWatch);
+		};
+
 		_tabs.ThemeChanged += (_, _) => Runner.NotifyStateChanged(SampleCommandIds.ToggleTheme);
 
 		// Pinning a tab enables its opposite, and the menus ask again.
@@ -1471,6 +1483,66 @@ internal sealed partial class SampleCommands : IDisposable
 				),
 
 				descriptor => descriptor.WithSingleRun()
+			),
+
+			Described(
+				Command(
+					id: SampleCommandIds.TaskCheck,
+					caption: "_Check the Lua files",
+					menu: "_Run",
+					run: () => _tasks.RunAsync(_tasks.Check),
+					beginsGroup: true,
+					runsAnywhere: true,
+					description: "Runs the check task: a compiler-like tool reads the Lua files of the folder, and each error and warning it prints, as file(line,column): severity CODE: message, becomes a problem in the Problems tab."
+				),
+
+				descriptor => descriptor.WithSingleRun()
+			),
+
+			Described(
+				Command(
+					id: SampleCommandIds.TaskLint,
+					caption: "_Lint the Lua files",
+					menu: "_Run",
+					run: () => _tasks.RunAsync(_tasks.Lint),
+					runsAnywhere: true,
+					description: "Runs the lint task: a style checker prints each Lua file with findings once and then an indented line for each finding, which becomes a problem in the Problems tab."
+				),
+
+				descriptor => descriptor.WithSingleRun()
+			),
+
+			Described(
+				Command(
+					id: SampleCommandIds.TaskCheckFile,
+					caption: "Check the active _file",
+					menu: "_Run",
+					run: () => _tasks.RunAsync(_tasks.CheckFile),
+					runsAnywhere: true,
+					description: "Runs the check task on the file of the active tab, which the variable ${file} names, and refuses to run while no file is open."
+				),
+
+				descriptor => descriptor.WithSingleRun()
+			),
+
+			Command(
+				id: SampleCommandIds.TaskWatch,
+				caption: "Start the watch _task",
+				menu: "_Run",
+				run: _tasks.StartWatch,
+				runsAnywhere: true,
+				description: "Starts the watch task, which checks the Lua files again each time one changes and replaces the problems of its earlier pass.",
+				availability: () => _tasks.IsWatching ? "The watch task is already running" : null
+			),
+
+			Command(
+				id: SampleCommandIds.TaskStopWatch,
+				caption: "Stop the watch tas_k",
+				menu: "_Run",
+				run: _tasks.StopWatchAsync,
+				runsAnywhere: true,
+				description: "Stops the watch task and its tool; the problems of its last complete pass stay in the Problems tab.",
+				availability: () => _tasks.IsWatching ? null : "The watch task is not running"
 			),
 
 			Command(
