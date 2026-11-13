@@ -33,9 +33,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 /// <summary>Draws the code lenses of a document as a line of text above the line of their declaration, without changing the text.</summary>
 /// <remarks>
 /// <para>
-/// A line that holds lenses grows by one row of the editor's line height, and the row above the text shows the lenses of the line side by side.
-/// The row belongs to the visual line, so a line number keeps standing next to the text of its line and no line is added to the document.
-/// A click on a lens that carries a command raises <see cref="LensActivated"/>.
+/// A line that holds lenses grows by one row of the editor's line height, and the row above the text shows the lenses of the line side by side,
+/// starting above the first character that is not whitespace. The row belongs to the visual line, so a line number keeps standing next to the text
+/// of its line and no line is added to the document. A click on a lens that carries a command raises <see cref="LensActivated"/>.
 /// </para>
 /// <para>
 /// The generator anchors each lens to the document it was set for, so an edit moves the lens with the text until the next answer replaces the lenses.
@@ -117,10 +117,11 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 		if (_segments is null || _segments.Count == 0 || !ReferenceEquals(CurrentContext.Document, _document))
 			return -1;
 
-		// The row stands at the start of the visual line, so the question is asked once, with the offset of that line.
+		// The row stands above the first character of the line that is not whitespace, so the question is asked once, with the offset of that character.
 		DocumentLine line = CurrentContext.VisualLine.FirstDocumentLine;
+		int anchor = TextUtilities.GetWhitespaceAfter(CurrentContext.Document, line.Offset).EndOffset;
 
-		return startOffset <= line.Offset && LensesOf(line).Any() ? line.Offset : -1;
+		return startOffset <= anchor && LensesOf(line).Any() ? anchor : -1;
 	}
 
 	/// <inheritdoc/>

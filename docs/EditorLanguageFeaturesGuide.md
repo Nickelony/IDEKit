@@ -1095,9 +1095,10 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
 );
 ```
 
-- A line that holds lenses grows by one row of the editor's line height, and the row shows the lenses of the line side by
-  side. The row belongs to the visual line, so a line number keeps standing next to the text of its line, the document
-  gains no line, and the caret crosses the row in the same key press that moves it over the next character.
+- A line that holds lenses grows by one row of the editor's line height, and the row shows the lenses of the line side by side,
+  above the first character of the line that is not whitespace. The row belongs to the visual line, so a line number keeps
+  standing next to the text of its line, the document gains no line, and the caret crosses the row in the same key press
+  that moves it over the next character.
 - A lens without text draws nothing until the provider resolves it, and the controller shows the list again as each lens
   gains its text. `CodeLensControllerOptions.ResolveParallelism` bounds how many resolve at once.
 - A click on a lens that carries a command passes the command to the callback, which maps it to the host's command pipeline.

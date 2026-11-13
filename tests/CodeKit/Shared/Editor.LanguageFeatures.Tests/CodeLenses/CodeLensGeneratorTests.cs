@@ -115,6 +115,37 @@ public sealed class CodeLensGeneratorTests
 	}
 
 	[TestMethod]
+	[DataRow("    ", 4)]
+	[DataRow("\t", 4)]
+	[DataRow("\t", 2)]
+	[DataRow("  \t ", 8)]
+	public void TheRow_OfAnIndentedLine_StartsAboveItsFirstCharacter(string indentation, int tabSize)
+	{
+		string text = $"first\n{indentation}local function b() end\n";
+
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(text, created => created.Options.IndentationSize = tabSize);
+
+		using (window)
+		{
+			var generator = new CodeLensGenerator(editor.TextArea.TextView);
+
+			editor.TextArea.TextView.ElementGenerators.Add(generator);
+
+			VisualLine plain = VisualLineOf(editor, 2);
+			double indent = plain.GetTextLineVisualXPosition(plain.TextLines[0], plain.GetVisualColumn(indentation.Length));
+
+			Assert.IsGreaterThan(0.0, indent);
+
+			generator.SetLenses([Lens(text.IndexOf("local", StringComparison.Ordinal))]);
+
+			VisualLine line = VisualLineOf(editor, 2);
+			VisualLineElement row = line.Elements.First(element => element.DocumentLength == 0);
+
+			Assert.AreEqual(expected: indent, actual: line.GetTextLineVisualXPosition(line.TextLines[0], row.VisualColumn), delta: 0.5, message: "The row starts above the first character, not at the margin.");
+		}
+	}
+
+	[TestMethod]
 	public void SetLenses_LensesOfOneLineShareOneRow_AndALensWithoutTextDrawsNothing()
 	{
 		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted();
