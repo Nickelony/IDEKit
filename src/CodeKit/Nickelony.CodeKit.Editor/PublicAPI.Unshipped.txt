@@ -1347,3 +1347,186 @@ static Nickelony.CodeKit.Editor.Navigation.CodeEditorNavigationExtensions.GetWor
 virtual Nickelony.CodeKit.Editor.CodeEditor.GetLineNumber(int offset) -> int
 virtual Nickelony.CodeKit.Editor.CodeEditor.GetLineOffset(int lineNumber) -> int
 virtual Nickelony.CodeKit.Editor.CodeEditor.GetText(int offset, int length) -> string!
+Nickelony.CodeKit.Editor.Output.OutputFileTarget
+Nickelony.CodeKit.Editor.Output.OutputFileTarget.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out Nickelony.CodeKit.Text.TextPosition? Position) -> void
+Nickelony.CodeKit.Editor.Output.OutputFileTarget.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Editor.Output.OutputFileTarget.DocumentUri.init -> void
+Nickelony.CodeKit.Editor.Output.OutputFileTarget.Equals(Nickelony.CodeKit.Editor.Output.OutputFileTarget? other) -> bool
+Nickelony.CodeKit.Editor.Output.OutputFileTarget.OutputFileTarget(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, Nickelony.CodeKit.Text.TextPosition? Position) -> void
+Nickelony.CodeKit.Editor.Output.OutputFileTarget.Position.get -> Nickelony.CodeKit.Text.TextPosition?
+Nickelony.CodeKit.Editor.Output.OutputFileTarget.Position.init -> void
+Nickelony.CodeKit.Editor.Output.OutputLink
+Nickelony.CodeKit.Editor.Output.OutputLink.Deconstruct(out int Start, out int Length, out Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
+Nickelony.CodeKit.Editor.Output.OutputLink.Equals(Nickelony.CodeKit.Editor.Output.OutputLink other) -> bool
+Nickelony.CodeKit.Editor.Output.OutputLink.Length.get -> int
+Nickelony.CodeKit.Editor.Output.OutputLink.Length.init -> void
+Nickelony.CodeKit.Editor.Output.OutputLink.OutputLink() -> void
+Nickelony.CodeKit.Editor.Output.OutputLink.OutputLink(int Start, int Length, Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
+Nickelony.CodeKit.Editor.Output.OutputLink.Start.get -> int
+Nickelony.CodeKit.Editor.Output.OutputLink.Start.init -> void
+Nickelony.CodeKit.Editor.Output.OutputLink.Target.get -> Nickelony.CodeKit.Editor.Output.OutputLinkTarget!
+Nickelony.CodeKit.Editor.Output.OutputLink.Target.init -> void
+Nickelony.CodeKit.Editor.Output.OutputLinkScanner
+Nickelony.CodeKit.Editor.Output.OutputLinkScanner.OutputLinkScanner(Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions? options = null) -> void
+Nickelony.CodeKit.Editor.Output.OutputLinkScanner.Scan(string! line) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Output.OutputLink>!
+Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions
+Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions!
+Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.Equals(Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions? other) -> bool
+Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.FileExists.get -> System.Func<string!, bool>?
+Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.FileExists.init -> void
+Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.Folders.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.Folders.init -> void
+Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.MaxLineCharacters.get -> int
+Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.MaxLineCharacters.init -> void
+Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.OutputLinkScannerOptions() -> void
+Nickelony.CodeKit.Editor.Output.OutputLinkTarget
+Nickelony.CodeKit.Editor.Output.OutputLinkTarget.OutputLinkTarget(Nickelony.CodeKit.Editor.Output.OutputLinkTarget! original) -> void
+Nickelony.CodeKit.Editor.Output.OutputWebTarget
+Nickelony.CodeKit.Editor.Output.OutputWebTarget.Address.get -> System.Uri!
+Nickelony.CodeKit.Editor.Output.OutputWebTarget.Address.init -> void
+Nickelony.CodeKit.Editor.Output.OutputWebTarget.Deconstruct(out System.Uri! Address) -> void
+Nickelony.CodeKit.Editor.Output.OutputWebTarget.Equals(Nickelony.CodeKit.Editor.Output.OutputWebTarget? other) -> bool
+Nickelony.CodeKit.Editor.Output.OutputWebTarget.OutputWebTarget(System.Uri! Address) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemCounts
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.Deconstruct(out int Errors, out int Warnings, out int Information, out int Hints) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.Equals(Nickelony.CodeKit.Editor.Problems.ProblemCounts other) -> bool
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.Errors.get -> int
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.Errors.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.Hints.get -> int
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.Hints.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.Information.get -> int
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.Information.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.ProblemCounts() -> void
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.ProblemCounts(int Errors, int Warnings, int Information, int Hints) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.Total.get -> int
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.Warnings.get -> int
+Nickelony.CodeKit.Editor.Problems.ProblemCounts.Warnings.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemEntry
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.<Clone>$() -> Nickelony.CodeKit.Editor.Problems.ProblemEntry!
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Code.get -> string?
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Code.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity, out string! Message, out Nickelony.CodeKit.Text.TextPositionRange Range) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.DocumentUri.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Equals(Nickelony.CodeKit.Editor.Problems.ProblemEntry? other) -> bool
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Message.get -> string!
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Message.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.ProblemEntry(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity, string! Message, Nickelony.CodeKit.Text.TextPositionRange Range) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Project.get -> string?
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Project.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Range.get -> Nickelony.CodeKit.Text.TextPositionRange
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Range.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Severity.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Severity.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Source.get -> string?
+Nickelony.CodeKit.Editor.Problems.ProblemEntry.Source.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemFilter
+Nickelony.CodeKit.Editor.Problems.ProblemFilter.<Clone>$() -> Nickelony.CodeKit.Editor.Problems.ProblemFilter!
+Nickelony.CodeKit.Editor.Problems.ProblemFilter.Equals(Nickelony.CodeKit.Editor.Problems.ProblemFilter? other) -> bool
+Nickelony.CodeKit.Editor.Problems.ProblemFilter.ProblemFilter() -> void
+Nickelony.CodeKit.Editor.Problems.ProblemFilter.Severities.get -> System.Collections.Generic.IReadOnlySet<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity>?
+Nickelony.CodeKit.Editor.Problems.ProblemFilter.Severities.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemFilter.Text.get -> string?
+Nickelony.CodeKit.Editor.Problems.ProblemFilter.Text.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemGroup
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.<Clone>$() -> Nickelony.CodeKit.Editor.Problems.ProblemGroup!
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Children.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Problems.ProblemGroup!>!
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Children.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Counts.get -> Nickelony.CodeKit.Editor.Problems.ProblemCounts
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Counts.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Deconstruct(out Nickelony.CodeKit.Editor.Problems.ProblemGroupKind Kind, out string! Key, out string! Label, out Nickelony.CodeKit.Editor.Problems.ProblemCounts Counts, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Problems.ProblemGroup!>! Children, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Problems.ProblemEntry!>! Entries) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Entries.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Problems.ProblemEntry!>!
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Entries.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Equals(Nickelony.CodeKit.Editor.Problems.ProblemGroup? other) -> bool
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Key.get -> string!
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Key.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Kind.get -> Nickelony.CodeKit.Editor.Problems.ProblemGroupKind
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Kind.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Label.get -> string!
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.Label.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemGroup.ProblemGroup(Nickelony.CodeKit.Editor.Problems.ProblemGroupKind Kind, string! Key, string! Label, Nickelony.CodeKit.Editor.Problems.ProblemCounts Counts, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Problems.ProblemGroup!>! Children, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Problems.ProblemEntry!>! Entries) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemGroupKind
+Nickelony.CodeKit.Editor.Problems.ProblemGroupKind.File = 2 -> Nickelony.CodeKit.Editor.Problems.ProblemGroupKind
+Nickelony.CodeKit.Editor.Problems.ProblemGroupKind.Project = 1 -> Nickelony.CodeKit.Editor.Problems.ProblemGroupKind
+Nickelony.CodeKit.Editor.Problems.ProblemGroupKind.Source = 0 -> Nickelony.CodeKit.Editor.Problems.ProblemGroupKind
+Nickelony.CodeKit.Editor.Problems.ProblemTracker
+Nickelony.CodeKit.Editor.Problems.ProblemTracker.Changed -> System.EventHandler?
+Nickelony.CodeKit.Editor.Problems.ProblemTracker.Clear() -> void
+Nickelony.CodeKit.Editor.Problems.ProblemTracker.Filter.get -> Nickelony.CodeKit.Editor.Problems.ProblemFilter!
+Nickelony.CodeKit.Editor.Problems.ProblemTracker.Groups.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Problems.ProblemGroup!>!
+Nickelony.CodeKit.Editor.Problems.ProblemTracker.HandleTextChanged(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! textBefore, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextChange>! changes, string! textAfter) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemTracker.ProblemTracker(Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions? options = null) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemTracker.RemoveDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
+Nickelony.CodeKit.Editor.Problems.ProblemTracker.SetDocumentProblems(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Problems.ProblemEntry!>! problems) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemTracker.SetFilter(Nickelony.CodeKit.Editor.Problems.ProblemFilter! filter) -> void
+Nickelony.CodeKit.Editor.Problems.ProblemTracker.ShownCounts.get -> Nickelony.CodeKit.Editor.Problems.ProblemCounts
+Nickelony.CodeKit.Editor.Problems.ProblemTracker.TotalCounts.get -> Nickelony.CodeKit.Editor.Problems.ProblemCounts
+Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions
+Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions!
+Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.Equals(Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions? other) -> bool
+Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.Grouping.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Problems.ProblemGroupKind>!
+Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.Grouping.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.Identity.get -> Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy!
+Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.Identity.init -> void
+Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.ProblemTrackerOptions() -> void
+abstract Nickelony.CodeKit.Editor.Output.OutputLinkTarget.<Clone>$() -> Nickelony.CodeKit.Editor.Output.OutputLinkTarget!
+override Nickelony.CodeKit.Editor.Output.OutputFileTarget.<Clone>$() -> Nickelony.CodeKit.Editor.Output.OutputFileTarget!
+override Nickelony.CodeKit.Editor.Output.OutputFileTarget.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Output.OutputFileTarget.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Output.OutputFileTarget.ToString() -> string!
+override Nickelony.CodeKit.Editor.Output.OutputLink.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.ToString() -> string!
+override Nickelony.CodeKit.Editor.Output.OutputLinkTarget.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Output.OutputLinkTarget.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Output.OutputLinkTarget.ToString() -> string!
+override Nickelony.CodeKit.Editor.Output.OutputWebTarget.<Clone>$() -> Nickelony.CodeKit.Editor.Output.OutputWebTarget!
+override Nickelony.CodeKit.Editor.Output.OutputWebTarget.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Output.OutputWebTarget.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Output.OutputWebTarget.ToString() -> string!
+override Nickelony.CodeKit.Editor.Problems.ProblemCounts.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Problems.ProblemEntry.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Problems.ProblemEntry.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Problems.ProblemEntry.ToString() -> string!
+override Nickelony.CodeKit.Editor.Problems.ProblemFilter.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Problems.ProblemFilter.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Problems.ProblemFilter.ToString() -> string!
+override Nickelony.CodeKit.Editor.Problems.ProblemGroup.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Problems.ProblemGroup.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Problems.ProblemGroup.ToString() -> string!
+override Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.ToString() -> string!
+override sealed Nickelony.CodeKit.Editor.Output.OutputFileTarget.Equals(Nickelony.CodeKit.Editor.Output.OutputLinkTarget? other) -> bool
+override sealed Nickelony.CodeKit.Editor.Output.OutputWebTarget.Equals(Nickelony.CodeKit.Editor.Output.OutputLinkTarget? other) -> bool
+static Nickelony.CodeKit.Editor.Output.OutputFileTarget.operator !=(Nickelony.CodeKit.Editor.Output.OutputFileTarget? left, Nickelony.CodeKit.Editor.Output.OutputFileTarget? right) -> bool
+static Nickelony.CodeKit.Editor.Output.OutputFileTarget.operator ==(Nickelony.CodeKit.Editor.Output.OutputFileTarget? left, Nickelony.CodeKit.Editor.Output.OutputFileTarget? right) -> bool
+static Nickelony.CodeKit.Editor.Output.OutputLink.operator !=(Nickelony.CodeKit.Editor.Output.OutputLink left, Nickelony.CodeKit.Editor.Output.OutputLink right) -> bool
+static Nickelony.CodeKit.Editor.Output.OutputLink.operator ==(Nickelony.CodeKit.Editor.Output.OutputLink left, Nickelony.CodeKit.Editor.Output.OutputLink right) -> bool
+static Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.Default.get -> Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions!
+static Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.operator !=(Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions? left, Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.operator ==(Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions? left, Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Output.OutputLinkTarget.operator !=(Nickelony.CodeKit.Editor.Output.OutputLinkTarget? left, Nickelony.CodeKit.Editor.Output.OutputLinkTarget? right) -> bool
+static Nickelony.CodeKit.Editor.Output.OutputLinkTarget.operator ==(Nickelony.CodeKit.Editor.Output.OutputLinkTarget? left, Nickelony.CodeKit.Editor.Output.OutputLinkTarget? right) -> bool
+static Nickelony.CodeKit.Editor.Output.OutputWebTarget.operator !=(Nickelony.CodeKit.Editor.Output.OutputWebTarget? left, Nickelony.CodeKit.Editor.Output.OutputWebTarget? right) -> bool
+static Nickelony.CodeKit.Editor.Output.OutputWebTarget.operator ==(Nickelony.CodeKit.Editor.Output.OutputWebTarget? left, Nickelony.CodeKit.Editor.Output.OutputWebTarget? right) -> bool
+static Nickelony.CodeKit.Editor.Problems.ProblemCounts.operator !=(Nickelony.CodeKit.Editor.Problems.ProblemCounts left, Nickelony.CodeKit.Editor.Problems.ProblemCounts right) -> bool
+static Nickelony.CodeKit.Editor.Problems.ProblemCounts.operator ==(Nickelony.CodeKit.Editor.Problems.ProblemCounts left, Nickelony.CodeKit.Editor.Problems.ProblemCounts right) -> bool
+static Nickelony.CodeKit.Editor.Problems.ProblemEntry.operator !=(Nickelony.CodeKit.Editor.Problems.ProblemEntry? left, Nickelony.CodeKit.Editor.Problems.ProblemEntry? right) -> bool
+static Nickelony.CodeKit.Editor.Problems.ProblemEntry.operator ==(Nickelony.CodeKit.Editor.Problems.ProblemEntry? left, Nickelony.CodeKit.Editor.Problems.ProblemEntry? right) -> bool
+static Nickelony.CodeKit.Editor.Problems.ProblemFilter.None.get -> Nickelony.CodeKit.Editor.Problems.ProblemFilter!
+static Nickelony.CodeKit.Editor.Problems.ProblemFilter.operator !=(Nickelony.CodeKit.Editor.Problems.ProblemFilter? left, Nickelony.CodeKit.Editor.Problems.ProblemFilter? right) -> bool
+static Nickelony.CodeKit.Editor.Problems.ProblemFilter.operator ==(Nickelony.CodeKit.Editor.Problems.ProblemFilter? left, Nickelony.CodeKit.Editor.Problems.ProblemFilter? right) -> bool
+static Nickelony.CodeKit.Editor.Problems.ProblemGroup.operator !=(Nickelony.CodeKit.Editor.Problems.ProblemGroup? left, Nickelony.CodeKit.Editor.Problems.ProblemGroup? right) -> bool
+static Nickelony.CodeKit.Editor.Problems.ProblemGroup.operator ==(Nickelony.CodeKit.Editor.Problems.ProblemGroup? left, Nickelony.CodeKit.Editor.Problems.ProblemGroup? right) -> bool
+static Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.Default.get -> Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions!
+static Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.operator !=(Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions? left, Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.operator ==(Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions? left, Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions? right) -> bool
+virtual Nickelony.CodeKit.Editor.Output.OutputLinkTarget.EqualityContract.get -> System.Type!
+virtual Nickelony.CodeKit.Editor.Output.OutputLinkTarget.Equals(Nickelony.CodeKit.Editor.Output.OutputLinkTarget? other) -> bool
+virtual Nickelony.CodeKit.Editor.Output.OutputLinkTarget.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override Nickelony.CodeKit.Editor.Output.OutputLink.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Output.OutputLink.ToString() -> string
+~override Nickelony.CodeKit.Editor.Problems.ProblemCounts.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Problems.ProblemCounts.ToString() -> string

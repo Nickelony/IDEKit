@@ -57,6 +57,9 @@ internal sealed class SampleWindow : Window
 
 	private readonly ListBox _outline = CreateList();
 	private readonly ListBox _problems = CreateList();
+
+	private readonly TabItem _problemsTab = new();
+
 	private readonly ListBox _references = CreateList();
 	private readonly ListBox _hierarchy = CreateList();
 	private readonly ListBox _searchResults = CreateList();
@@ -102,7 +105,9 @@ internal sealed class SampleWindow : Window
 		_models = CreateTreeList(Workbench.Assets.Models, Workbench.Assets.ModelsDrag, static _ => "■");
 		_slots = CreateTreeList(Workbench.Assets.Slots, Workbench.Assets.SlotsDrag, static _ => "□");
 
-		_lists.Items.Add(new TabItem { Header = "Problems", Content = _problems });
+		_problemsTab.Content = CreateProblemsPanel();
+
+		_lists.Items.Add(_problemsTab);
 		_lists.Items.Add(new TabItem { Header = "References", Content = _references });
 		_lists.Items.Add(new TabItem { Header = "Hierarchy", Content = _hierarchy });
 		_lists.Items.Add(new TabItem { Header = "Search results", Content = _searchResults });
@@ -233,6 +238,15 @@ internal sealed class SampleWindow : Window
 			_output.ScrollToEnd();
 		};
 
+		// A double click on a file name, a stack frame or a web address of the output opens the place it names.
+		_output.MouseDoubleClick += (_, e) =>
+		{
+			int index = _output.GetCharacterIndexFromPoint(e.GetPosition(_output), snapToText: false);
+
+			if (index >= 0)
+				_ = Workbench.OutputLinks.FollowAsync(_output.Text, index);
+		};
+
 		Workbench.Commands.KeyBindings.BindingsChanged += (_, _) => ShowShortcuts();
 
 		Workbench.Chat.Started += (_, _) => _lists.SelectedIndex = _lists.Items.Cast<TabItem>().ToList().FindIndex(tab => tab.Content == _chat);
@@ -252,7 +266,7 @@ internal sealed class SampleWindow : Window
 		Workbench.Tabs.ActivePaneChanged += (_, _) => SelectActiveTab();
 
 		panels.OutlineChanged += (_, _) => _outline.ItemsSource = panels.Outline;
-		panels.ProblemsChanged += (_, _) => _problems.ItemsSource = panels.Problems;
+		panels.ProblemsChanged += (_, _) => ShowProblems();
 		panels.ReferencesChanged += (_, _) => Show(_references, () => _references.ItemsSource = panels.References);
 		panels.SearchResultsChanged += (_, _) => Show(_searchResults, () => _searchResults.ItemsSource = panels.SearchRows);
 
@@ -266,7 +280,7 @@ internal sealed class SampleWindow : Window
 		};
 
 		_outline.ItemsSource = panels.Outline;
-		_problems.ItemsSource = panels.Problems;
+		ShowProblems();
 
 		foreach (ListBox list in new[] { _outline, _problems, _references, _hierarchy, _searchResults })
 		{
@@ -345,6 +359,26 @@ internal sealed class SampleWindow : Window
 		Workbench.Commands.RunCommand(commandId);
 
 		return true;
+	}
+
+	private void ShowProblems()
+	{
+		_problems.ItemsSource = Workbench.Panels.Problems;
+		_problemsTab.Header = Workbench.Panels.ProblemsTitle;
+	}
+
+	private DockPanel CreateProblemsPanel()
+	{
+		var filter = new TextBox { Margin = new Thickness(left: 0, top: 0, right: 0, bottom: 4), ToolTip = "Filter the problems by message, code, source or file" };
+		filter.TextChanged += (_, _) => Workbench.Panels.ProblemFilterText = filter.Text;
+
+		var panel = new DockPanel();
+		DockPanel.SetDock(filter, Dock.Top);
+
+		panel.Children.Add(filter);
+		panel.Children.Add(_problems);
+
+		return panel;
 	}
 
 	private void Show(UIElement list, Action update)

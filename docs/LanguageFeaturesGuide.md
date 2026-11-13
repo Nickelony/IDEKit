@@ -614,8 +614,9 @@ A feature whose results reach the host without a request is a source instead: `I
 `ISemanticTokensSource` raise an event when the current values of a document change, and return the latest
 values on demand. A producer that answers a diagnostics request for one snapshot implements
 `IDiagnosticsProvider`. A source that also reports the documents the host has not opened implements the sibling
-`IWorkspaceDiagnosticsSource`, which keys line-and-character diagnostics by `DocumentUri` for a problems list; a host
-reads it with a type test. An editor of one document subscribes through the `Subscribe` extension of
+`IWorkspaceDiagnosticsSource`, which keys line-and-character diagnostics by `DocumentUri` for a problems list; a
+host reads it with a type test, and the `ProblemTracker` of the [Editor guide](EditorGuide.md#problems) holds such
+a list. An editor of one document subscribes through the `Subscribe` extension of
 `Nickelony.CodeKit.LanguageFeatures.Controllers`, which delivers the current values first and then each change of
 that document on the UI thread:
 

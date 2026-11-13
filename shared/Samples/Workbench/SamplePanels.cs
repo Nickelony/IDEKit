@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using Nickelony.CodeKit.Editor.Problems;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
@@ -35,7 +36,14 @@ internal sealed class SamplePanels
 
 	private HierarchyTree? _hierarchyTree;
 	private Func<string, string?>? _hierarchyReadText;
-	private IReadOnlyList<SampleLocation> _workspaceProblems = [];
+
+	private readonly ProblemTracker _problemTracker = new(
+		new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.File], Identity = SampleDocuments.Identity }
+	);
+
+	private readonly Dictionary<string, TextLineMap> _problemLines = new(SampleDocuments.PathComparer);
+	private readonly HashSet<string> _workspaceProblemPaths = new(SampleDocuments.PathComparer);
+
 	private SamplePane? _active;
 	private string _outlineFilter = string.Empty;
 
@@ -60,8 +68,39 @@ internal sealed class SamplePanels
 	/// <summary>The symbols of the active pane, a child indented below its parent.</summary>
 	internal IReadOnlyList<SampleLocation> Outline { get; private set; } = [];
 
-	/// <summary>The diagnostics of the active pane in text order, followed by those a language server reported for files that no tab shows.</summary>
+	/// <summary>
+	/// The diagnostics of the active pane and those a language server reported for files that no tab shows, grouped by source and file in the order of
+	/// <see cref="ProblemTracker"/> and cut by its filter.
+	/// </summary>
 	internal IReadOnlyList<SampleLocation> Problems { get; private set; } = [];
+
+	/// <summary>The tab title of the problems list: its counts of errors and warnings, and the number it shows of all when the filter hides some.</summary>
+	internal string ProblemsTitle
+	{
+		get
+		{
+			ProblemCounts shown = _problemTracker.ShownCounts;
+			int total = _problemTracker.TotalCounts.Total;
+
+			if (total == 0)
+				return "Problems";
+
+			string counts = $"{shown.Errors} {(shown.Errors == 1 ? "error" : "errors")}, {shown.Warnings} {(shown.Warnings == 1 ? "warning" : "warnings")}";
+
+			return shown.Total == total ? $"Problems ({counts})" : $"Problems ({counts}; {shown.Total} of {total} shown)";
+		}
+	}
+
+	/// <summary>The text a problem must hold, ignoring case, to stay in <see cref="Problems"/>: in its message, code, source or file name.</summary>
+	internal string ProblemFilterText
+	{
+		get => _problemTracker.Filter.Text ?? string.Empty;
+		set
+		{
+			_problemTracker.SetFilter(new ProblemFilter { Text = value });
+			RebuildProblems();
+		}
+	}
 
 	/// <summary>The references the last search found, in open tabs and in files on disk.</summary>
 	internal IReadOnlyList<SampleLocation> References { get; private set; } = [];
@@ -126,15 +165,18 @@ internal sealed class SamplePanels
 	/// <summary>Makes the lists show the outline and the problems of another pane, or nothing when no tab is open.</summary>
 	internal void Follow(SamplePane? pane)
 	{
+		// The pane that stops being active lists its problems no more: a server's report names it again only while no tab shows it.
+		if (_active is { } previous && previous != pane)
+			_ = _problemTracker.RemoveDocument(SampleDocuments.UriOf(previous.FilePath));
+
 		_active = pane;
 
 		if (pane is null)
 		{
 			Outline = [];
-			Problems = _workspaceProblems;
 
 			OutlineChanged?.Invoke(this, EventArgs.Empty);
-			ProblemsChanged?.Invoke(this, EventArgs.Empty);
+			RebuildProblems();
 
 			return;
 		}
@@ -418,24 +460,41 @@ internal sealed class SamplePanels
 		if (pane != _active)
 			return;
 
-		List<SampleLocation> rows = [];
+		DocumentUri documentUri = SampleDocuments.UriOf(pane.FilePath);
+		TextLineMap? lineMap = null;
+		List<ProblemEntry> entries = [];
 
 		if (pane.Session.Language.Diagnostics is { } diagnostics)
 		{
 			// Each row takes the range its underline shows now, and a diagnostic whose text was deleted has no row until the next set.
 			for (int index = 0; index < diagnostics.Current.Count; index++)
 			{
-				if (diagnostics.TryGetShownRange(index, out TextRange range))
-					rows.Add(new SampleLocation(Describe(pane, diagnostics.Current[index], range), pane.FilePath, range));
+				if (!diagnostics.TryGetShownRange(index, out TextRange range))
+					continue;
+
+				// A document with no problem needs no line map, so typing in it copies no text.
+				lineMap ??= TextLineMap.Build(pane.Editor.Text);
+				Diagnostic diagnostic = diagnostics.Current[index];
+
+				entries.Add(
+					new ProblemEntry(documentUri, Severity: diagnostic.Severity, Message: diagnostic.Message, Range: lineMap.GetPositionRange(range))
+					{
+						Source = diagnostic.Source,
+						Code = diagnostic.Code,
+					}
+				);
 			}
 		}
 
-		Problems = [.. rows.OrderBy(row => row.Range.Offset), .. _workspaceProblems];
+		if (lineMap is not null)
+			_problemLines[SampleDocuments.PathOf(documentUri)] = lineMap;
 
-		ProblemsChanged?.Invoke(this, EventArgs.Empty);
+		_problemTracker.SetDocumentProblems(documentUri, entries);
+
+		RebuildProblems();
 	}
 
-	/// <summary>Lists the problems that a language server reported for files that no tab shows, below those of the active pane.</summary>
+	/// <summary>Lists the problems that a language server reported for files that no tab shows, with those of the active pane.</summary>
 	/// <param name="files">The diagnostics by the path of each file.</param>
 	/// <param name="readText">Returns the text of a file, or <see langword="null"/> when it cannot be read.</param>
 	/// <param name="isShown">Tells whether a tab shows the file, which then lists its own problems.</param>
@@ -449,31 +508,60 @@ internal sealed class SamplePanels
 		Func<string, bool> isShown
 	)
 	{
-		List<SampleLocation> rows = [];
+		foreach (string path in _workspaceProblemPaths)
+			_ = _problemTracker.RemoveDocument(SampleDocuments.UriOf(path));
+
+		_workspaceProblemPaths.Clear();
 
 		foreach ((string path, IReadOnlyList<WorkspaceDiagnostic> diagnostics) in files.OrderBy(file => file.Path, SampleDocuments.PathComparer))
 		{
 			if (isShown(path) || readText(path) is not { } text)
 				continue;
 
-			var lineMap = TextLineMap.Build(text);
+			DocumentUri documentUri = SampleDocuments.UriOf(path);
 
-			foreach (WorkspaceDiagnostic diagnostic in diagnostics)
-			{
-				if (!lineMap.TryGetOffsets(diagnostic.Range, out TextRange range))
-					continue;
+			_problemLines[SampleDocuments.PathOf(documentUri)] = TextLineMap.Build(text);
+			_workspaceProblemPaths.Add(path);
 
-				TextPosition start = diagnostic.Range.Start;
-				rows.Add(new SampleLocation($"{diagnostic.Severity}  {DisplayName(path)}:{start.Line + 1}:{start.Character + 1}  {diagnostic.Message}", path, range));
-			}
+			_problemTracker.SetDocumentProblems(
+				documentUri,
+
+				[
+					.. diagnostics.Select(diagnostic => new ProblemEntry(documentUri, Severity: diagnostic.Severity, Message: diagnostic.Message, Range: diagnostic.Range)
+					{
+						Source = diagnostic.Source,
+						Code = diagnostic.Code,
+					}),
+				]
+			);
 		}
-
-		_workspaceProblems = rows;
 
 		if (_active is not null)
 		{
 			RefreshProblemsOf(_active);
 			return;
+		}
+
+		RebuildProblems();
+	}
+
+	// The rows follow the groups of the tracker, source by source and file by file, so the list shows what the filter lets through in one order.
+	private void RebuildProblems()
+	{
+		List<SampleLocation> rows = [];
+
+		foreach (ProblemGroup source in _problemTracker.Groups)
+		{
+			foreach (ProblemEntry entry in source.Children.SelectMany(static file => file.Entries))
+			{
+				string path = SampleDocuments.PathOf(entry.DocumentUri);
+
+				if (!_problemLines.TryGetValue(path, out TextLineMap? lineMap) || !lineMap.TryGetOffsets(entry.Range, out TextRange range))
+					continue;
+
+				TextPosition start = entry.Range.Start;
+				rows.Add(new SampleLocation($"{entry.Severity}  {DisplayName(path)}:{start.Line + 1}:{start.Character + 1}  {entry.Message}", path, range));
+			}
 		}
 
 		Problems = rows;
@@ -494,13 +582,5 @@ internal sealed class SamplePanels
 			rows.Add(new SampleLocation($"{new string(' ', depth * 3)}{symbol.Name}{detail}  [{symbol.Kind}]", pane.FilePath, range));
 			AddSymbols(rows, pane, symbols: symbol.Children, depth: depth + 1);
 		}
-	}
-
-	private string Describe(SamplePane pane, Diagnostic diagnostic, TextRange range)
-	{
-		int offset = Math.Clamp(range.Offset, 0, pane.Editor.Document.TextLength);
-		TextLocation location = pane.Editor.Document.GetLocation(offset);
-
-		return $"{diagnostic.Severity}  {DisplayName(pane.FilePath)}:{location.Line}:{location.Column}  {diagnostic.Message}";
 	}
 }

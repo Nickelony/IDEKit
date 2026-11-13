@@ -3,8 +3,8 @@
 `Nickelony.CodeKit.Editor` holds the editor-neutral engines that bindings and hosts call, over the text model of
 `Nickelony.CodeKit.Text`, whose conventions the [Text guide](TextGuide.md) owns. This guide covers the conventions
 of those engines, comment and string scanning, the behavior rules of auto-closing, find and replace,
-indentation, bookmarks, navigation history and the diff view, and the trade-offs the package accepts
-deliberately. The types of every other area document themselves.
+indentation, bookmarks, navigation history, problems, output links and the diff view, and the trade-offs the
+package accepts deliberately. The types of every other area document themselves.
 
 ## Editor conventions
 
@@ -476,6 +476,81 @@ EditorContextSnapshot snapshot = context.Capture();
 
 The commands that serve a snapshot to an agent are in `Nickelony.CodeKit.Editor.Commands`, which the
 [commands guide](CommandsGuide.md#the-editor-commands) describes.
+
+## Problems
+
+`ProblemTracker` of `Nickelony.CodeKit.Editor.Problems` holds the problems of the documents of a workspace for a
+problems panel: grouped by source, project and file, counted by severity and cut by a filter. A host sets the
+problems of one document as a language server publishes them, and reads `Groups`:
+
+```csharp
+var tracker = new ProblemTracker(new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.File] });
+
+tracker.SetDocumentProblems(uri, [new ProblemEntry(uri, DiagnosticSeverity.Error, "Undefined name", range) { Source = "lua" }]);
+tracker.SetFilter(new ProblemFilter { Text = "undefined" });
+
+foreach (ProblemGroup source in tracker.Groups)
+    Console.WriteLine($"{source.Label}: {source.Counts.Errors} errors in {source.Children.Count} files");
+```
+
+- **A set replaces one document.** `SetDocumentProblems` replaces the problems of a document and an empty list removes
+  it, while `RemoveDocument` and `Clear` drop problems too. A problem is filed under the document the call names,
+  whatever its own `DocumentUri` says.
+- **The identity policy tells documents apart.** `ProblemTrackerOptions.Identity` is the `DocumentIdentityPolicy` of
+  the host, so two spellings of one `file` URI share a document under the case rule of its volume.
+- **Rows follow their text between two sets.** `HandleTextChanged` takes the text before, the changes in the order
+  they were made and the text after, and moves the ranges of that document. A start moves right with text typed at it
+  and an end stays put, so typing at the edge of a problem does not grow it. An edit inside a problem stretches or
+  shrinks it, an edit across an edge moves that edge to the front or the back of the replacement, and an edit that
+  deletes all of its text leaves an empty range where the text was. The next set replaces what the server reports.
+- **The groups nest as the options say.** `ProblemTrackerOptions.Grouping` lists each `ProblemGroupKind` at most once,
+  outermost first, and is project then file by default. A group holds its `Counts` and sorts by label ignoring case,
+  and only the last level holds `Entries`, ordered by severity, line and character, with a problem of no severity last.
+  A problem with no source or no project falls under the group `(no source)` or `(no project)`.
+- **The filter cuts the groups and not the total.** `ProblemFilter.Severities` keeps the severities it lists and `Text`
+  keeps the problems that hold it, ignoring case, in the message, code, source, project or file name. `ShownCounts`
+  follows the filter and `TotalCounts` ignores it, so a header can say that three of twelve problems show.
+- **One event tells a view to list again.** `Changed` is raised on the thread that made a change, and a call that
+  changes nothing, such as `Clear` on an empty tracker, raises nothing. Every member is safe to call from any thread,
+  and a `Groups` list stays as it was when a later change comes.
+
+## Output links
+
+`OutputLinkScanner` of `Nickelony.CodeKit.Editor.Output` finds the links in a line of output text, such as a build log
+or a console, and says where each one leads. A host scans a line when the pointer rests on it or when the output
+arrives, and turns a link into a navigation:
+
+```csharp
+var scanner = new OutputLinkScanner(new OutputLinkScannerOptions { Folders = [projectFolder] });
+
+foreach (OutputLink link in scanner.Scan("src/Game.cs(12,5): error CS0103: The name 'x' does not exist"))
+{
+    if (link.Target is OutputFileTarget { Position: { } position } file)
+    {
+        // The host opens the document in an editor, then moves the caret to the place the output names.
+        IEditorNavigationTarget target = host.OpenEditor(file.DocumentUri);
+        target.MoveCaret(position.Line + 1, position.Character + 1);
+    }
+}
+```
+
+- **A link is a range of the line and a target.** `OutputLink.Start` and `Length` count UTF-16 code units of the
+  line, and the target is an `OutputFileTarget` or an `OutputWebTarget` with an `http` or `https` address.
+- **A file has a place when the output names one.** The scanner reads `File.cs(12,5)`, `File.cs(12)` and the range
+  forms that MSBuild prints, a .NET stack frame `in /path/File.cs:line 12`, and `path:line` or `path:line:column` as a
+  compiler, a linter or an interpreter prints it. A path alone is a link too, when it is rooted or when it holds a directory
+  separator and a file extension. `OutputFileTarget.Position` is zero-based, though the tool printed it one-based, and
+  is `null` when the output names no line.
+- **A path is a link only to a file that exists.** A rooted path is tried as written, and a relative one below each of
+  `OutputLinkScannerOptions.Folders` in turn, with the `/_/` prefix that a deterministic build gives the source root
+  counted as relative. `FileExists` replaces the disk test, so a host that scans every line of a long output keeps
+  the file system out of it.
+- **A link never overlaps another.** The web address wins over a path inside it, then the stack frame, the compiler
+  message, the `path:line` form and the path alone. Punctuation that ends a sentence or closes a bracket after a
+  web address or a path alone stays outside the link, and only a stack frame may name a path with a space in it.
+- **A line that defeats the patterns keeps what was found.** A line over `MaxLineCharacters` has no links, and a
+  pattern that exceeds its match timeout ends the scan with the links found before it. The scanner holds no state, so
+  one instance serves every thread.
 
 ## Diff view
 

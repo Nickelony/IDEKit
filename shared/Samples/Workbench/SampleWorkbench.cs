@@ -98,6 +98,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		Drafts = new SampleDrafts(draftsFolderPath: files.DraftsFolderPath, documents, Tabs, StatusBar, dispatcher);
 		Autosave = new SampleAutosave(documents, settings, StatusBar, dispatcher);
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
+		OutputLinks = new SampleOutputLinks(root: files.Root, Tabs, StatusBar);
 		Reviews = new SampleReviews(Tabs, documents, StatusBar);
 		Chat = new SampleChat(Tabs, Reviews, StatusBar);
 		EditorContext = new SampleEditorContext(Tabs, documents, Servers, Reviews, root: files.Root, dispatcher);
@@ -205,6 +206,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 	/// <summary>The log of the command runs and the output of the run command.</summary>
 	internal SampleOutputLog OutputLog { get; }
+
+	/// <summary>Opens the file that a link in the text of <see cref="OutputLog"/> names.</summary>
+	internal SampleOutputLinks OutputLinks { get; }
 
 	/// <summary>The logger that the workbench passes to the libraries: the warnings and errors it receives reach <see cref="OutputLog"/>.</summary>
 	internal ILogger Logger { get; }
