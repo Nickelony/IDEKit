@@ -55,7 +55,7 @@ public static partial class CommandMcpAgentSnippetFactory
 			new(Agent: "Codex", Target: terminal, Language: "shell", Text: $"codex mcp add {commandLine}"),
 			new(Agent: "Codex", Target: "~/.codex/config.toml", Language: "toml", Text: WriteToml(name, executable, arguments)),
 			new(Agent: "VS Code", Target: ".vscode/mcp.json", Language: "json", Text: WriteJson(container: "servers", name, executable, arguments, includeType: true)),
-			new(Agent: "Cursor", Target: ".cursor/mcp.json", Language: "json", Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: false)),
+			new(Agent: "Cursor", Target: ".cursor/mcp.json", Language: "json", Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: true)),
 			new(Agent: "Gemini CLI", Target: "~/.gemini/settings.json", Language: "json", Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: false)),
 			new(Agent: "OpenCode", Target: "opencode.json", Language: "json", Text: WriteOpenCode(name, executable, arguments)),
 		];
@@ -119,7 +119,7 @@ public static partial class CommandMcpAgentSnippetFactory
 		});
 	}
 
-	// OpenCode lists the executable and its arguments as one array and enables a server with a flag.
+	// OpenCode lists the executable and its arguments as one array, and keeps its servers under the servers object of mcp.
 	private static string WriteOpenCode(string name, string executable, IReadOnlyList<string> arguments)
 	{
 		return Write(writer =>
@@ -128,6 +128,7 @@ public static partial class CommandMcpAgentSnippetFactory
 			writer.WriteString("$schema", "https://opencode.ai/config.json");
 
 			writer.WriteStartObject("mcp");
+			writer.WriteStartObject("servers");
 			writer.WriteStartObject(name);
 
 			writer.WriteString("type", "local");
@@ -138,8 +139,8 @@ public static partial class CommandMcpAgentSnippetFactory
 				writer.WriteStringValue(argument);
 
 			writer.WriteEndArray();
-			writer.WriteBoolean("enabled", true);
 
+			writer.WriteEndObject();
 			writer.WriteEndObject();
 			writer.WriteEndObject();
 			writer.WriteEndObject();

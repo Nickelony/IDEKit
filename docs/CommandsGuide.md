@@ -1111,7 +1111,8 @@ args = ["--mcp-relay"]
   shell would split it.
 
 An agent may change its configuration format, so a client that rejects an entry sends the person to the documentation
-of the agent. The set of agents grows with the package, so a host shows what `Create` returns and never a fixed set.
+of the agent. Gemini CLI asks for a server name without an underscore, so a bridge name with `_` is a poor fit for it.
+The set of agents grows with the package, so a host shows what `Create` returns and never a fixed set.
 
 The relay waits five seconds for the application, then exits with code 1 and one sentence on standard error that
 says the application is not running, its bridge is off, or every connection is in use. Each agent gets a session of

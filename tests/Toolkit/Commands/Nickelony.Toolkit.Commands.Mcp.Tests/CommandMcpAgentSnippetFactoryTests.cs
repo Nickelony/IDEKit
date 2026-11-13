@@ -111,8 +111,22 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 		string expected = Find(snippets, "Claude Code", ".mcp.json of the project").Text;
 
 		Assert.AreEqual(expected, Find(snippets, "Claude Desktop", "claude_desktop_config.json").Text);
-		Assert.AreEqual(expected, Find(snippets, "Cursor", ".cursor/mcp.json").Text);
 		Assert.AreEqual(expected, Find(snippets, "Gemini CLI", "~/.gemini/settings.json").Text);
+	}
+
+	[TestMethod]
+	public async Task Create_Cursor_NamesMcpServersWithTheStdioType()
+	{
+		await using var host = McpTestHost.Start([], name: "my-app");
+
+		CommandMcpAgentSnippet snippet = Find(CommandMcpAgentSnippetFactory.Create(host.Server, Options()), "Cursor", ".cursor/mcp.json");
+
+		using JsonDocument document = JsonDocument.Parse(snippet.Text);
+		JsonElement entry = document.RootElement.GetProperty("mcpServers").GetProperty("my-app");
+
+		Assert.AreEqual("stdio", entry.GetProperty("type").GetString());
+		Assert.AreEqual(Executable, entry.GetProperty("command").GetString());
+		Assert.AreSequenceEqual(["--mcp-relay"], entry.GetProperty("args").EnumerateArray().Select(item => item.GetString()));
 	}
 
 	[TestMethod]
@@ -131,18 +145,22 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 	}
 
 	[TestMethod]
-	public async Task Create_OpenCode_ListsTheExecutableAndTheArgumentsAsOneArray()
+	public async Task Create_OpenCode_ListsTheExecutableAndTheArgumentsAsOneArrayUnderMcpServers()
 	{
 		await using var host = McpTestHost.Start([], name: "my-app");
 
 		CommandMcpAgentSnippet snippet = Find(CommandMcpAgentSnippetFactory.Create(host.Server, Options()), "OpenCode", "opencode.json");
 
 		using JsonDocument document = JsonDocument.Parse(snippet.Text);
-		JsonElement entry = document.RootElement.GetProperty("mcp").GetProperty("my-app");
+		JsonElement mcp = document.RootElement.GetProperty("mcp");
 
+		JsonElement entry = mcp.GetProperty("servers").GetProperty("my-app");
+
+		Assert.AreEqual("https://opencode.ai/config.json", document.RootElement.GetProperty("$schema").GetString());
+		Assert.AreSequenceEqual(["servers"], mcp.EnumerateObject().Select(property => property.Name));
 		Assert.AreEqual("local", entry.GetProperty("type").GetString());
-		Assert.IsTrue(entry.GetProperty("enabled").GetBoolean());
 		Assert.AreSequenceEqual([Executable, "--mcp-relay"], entry.GetProperty("command").EnumerateArray().Select(item => item.GetString()));
+		Assert.AreSequenceEqual(["type", "command"], entry.EnumerateObject().Select(property => property.Name));
 	}
 
 	[TestMethod]
