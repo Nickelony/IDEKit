@@ -2,8 +2,8 @@
 
 `Nickelony.Toolkit.Subprocess` runs an external process to completion for compiler, formatter, linter, and
 generator integration. This guide owns the batch-scoped design, the output-capture behavior, the request
-validation, the outcome model, the handle lifetime, the options, the cancellation contract, and the child-process
-lifetime guard.
+validation, the outcome model, the handle lifetime, the options, the cancellation contract, the child-process
+lifetime guard, and the read of the login-shell environment.
 
 The package references no other package of this repository, so a host adopts process execution without an editor
 or UI-framework dependency.
@@ -223,6 +223,45 @@ A failed assignment is a diagnostic and not a fault: the operating system refuse
 already exited, and the process runs unguarded. A host that owns a container or a job of its own implements
 `IChildProcessLifetimeGuard` instead. `ProcessRunner` binds no process to a guard, and `IProcessHandle` exposes no
 `Process`, so a host that starts the process itself binds it.
+
+## The login-shell environment
+
+An application opened from the Finder or a desktop launcher gets the bare environment of the session, so its `PATH`
+lacks the folders where a terminal finds `dotnet`, `git`, `node` and a language server. `ProcessRunner` searches the
+`PATH` of the host process for a name without a directory, and never one that a request sets in `EnvironmentVariables`,
+so the host reads the environment of the login shell once and applies it to its own process:
+
+```csharp
+if (LoginShellEnvironmentReader.IsNeeded)
+{
+    LoginShellEnvironmentResult result = await new LoginShellEnvironmentReader().ReadAsync(cancellationToken);
+
+    if (result.Outcome is LoginShellEnvironmentOutcome.Read)
+        result.ApplyToCurrentProcess();
+    else
+        logger.LogWarning("Login shell: {Outcome} {Errors}", result.Outcome, Mask(result.StandardError));
+}
+```
+
+- **The read is a no-op where it has nothing to read.** `IsNeeded` is `false` on Windows, where a program starts with
+  the whole environment of the user, and in a host started from a terminal, which has the environment of that
+  shell. `ReadAsync` then answers `NotNeeded` without starting a process, so a host calls it on every platform.
+- **The shell runs as a login and interactive shell.** That is the only way to run both the profile and the rc file,
+  where most users set their `PATH`. The shell is `SHELL` where that names a file, and otherwise `/bin/zsh` on macOS,
+  `/bin/bash` where it exists, or `/bin/sh`.
+- **The shell writes its environment with `env -0` to a temporary file.** A value that spans lines survives, and a job
+  that the profile leaves running holds no pipe of the read. The shell's output is discarded and its error stream goes
+  to a file, which the result quotes from the start of a line when the read fails.
+- **The shell sets no variable for itself.** `PWD`, `OLDPWD`, `SHLVL`, `TERM`, `TERM_PROGRAM`, `TERM_PROGRAM_VERSION`,
+  `TERM_SESSION_ID`, `PS1`, `PS2`, `_` and an exported shell function are left out of `Variables`.
+- **The profile can tell it runs without a terminal.** The read sets `VSCODE_RESOLVING_ENVIRONMENT` and
+  `INTELLIJ_ENVIRONMENT_READER` to `1`, the markers that profiles already check to skip a multiplexer or a prompt.
+- **`ApplyToCurrentProcess` merges `PATH`.** The entries of the shell come first, and the entries the process had that
+  the shell lacks follow. Any other variable takes the value of the shell. The call is global to the process, so a host
+  makes it once, before it starts a language server or a tool.
+- **A slow or failing shell costs the host nothing else.** A read that exceeds `LoginShellEnvironmentOptions.Timeout`
+  (ten seconds) ends as `TimedOut`, a shell that fails or writes nothing as `Failed`, and the host keeps its environment.
+  The error text can echo a secret that a profile exports, so a host masks it before it logs it.
 
 ## Options
 

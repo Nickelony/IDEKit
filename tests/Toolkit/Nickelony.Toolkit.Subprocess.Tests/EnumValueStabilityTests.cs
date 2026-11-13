@@ -30,6 +30,19 @@ public sealed class EnumValueStabilityTests
 		);
 	}
 
+	[TestMethod]
+	public void LoginShellEnvironmentOutcomeValues_AreStable()
+	{
+		AssertPinnedValues(
+			(LoginShellEnvironmentOutcome.Unknown, 0),
+			(LoginShellEnvironmentOutcome.Read, 1),
+			(LoginShellEnvironmentOutcome.NotNeeded, 2),
+			(LoginShellEnvironmentOutcome.TimedOut, 3),
+			(LoginShellEnvironmentOutcome.Failed, 4),
+			(LoginShellEnvironmentOutcome.Canceled, 5)
+		);
+	}
+
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or a duplicated numeric value all fail
 	/// the test.

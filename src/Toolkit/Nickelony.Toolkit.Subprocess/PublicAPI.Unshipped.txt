@@ -35,6 +35,40 @@ Nickelony.Toolkit.Subprocess.IProcessLauncher.Start(Nickelony.Toolkit.Subprocess
 Nickelony.Toolkit.Subprocess.IProcessRunner
 Nickelony.Toolkit.Subprocess.IProcessRunner.Run(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Nickelony.Toolkit.Subprocess.ProcessRunResult!
 Nickelony.Toolkit.Subprocess.IProcessRunner.RunAsync(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Subprocess.ProcessRunResult!>!
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.<Clone>$() -> Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions!
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.Equals(Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions? other) -> bool
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.LoginShellEnvironmentOptions() -> void
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.ShellPath.get -> string?
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.ShellPath.init -> void
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.Timeout.get -> System.TimeSpan
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.Timeout.init -> void
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome.Canceled = 5 -> Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome.Failed = 4 -> Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome.NotNeeded = 2 -> Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome.Read = 1 -> Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome.TimedOut = 3 -> Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome.Unknown = 0 -> Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentReader
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentReader.LoginShellEnvironmentReader(Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions? options = null) -> void
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentReader.ReadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult!>!
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.<Clone>$() -> Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult!
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.ApplyToCurrentProcess() -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.Deconstruct(out Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome Outcome, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Variables, out string? ShellPath, out string? StandardError, out System.Exception? Exception) -> void
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.Equals(Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult? other) -> bool
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.Exception.init -> void
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.LoginShellEnvironmentResult(Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome Outcome, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Variables, string? ShellPath = null, string? StandardError = null, System.Exception? Exception = null) -> void
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.Outcome.get -> Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOutcome
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.Outcome.init -> void
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.ShellPath.get -> string?
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.ShellPath.init -> void
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.StandardError.get -> string?
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.StandardError.init -> void
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.Variables.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.Variables.init -> void
 Nickelony.Toolkit.Subprocess.PlatformChildProcessGuard
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Canceled = 5 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
@@ -125,6 +159,12 @@ Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.TerminationGracePeriod.init ->
 override Nickelony.Toolkit.Subprocess.ChildProcessBindResult.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Subprocess.ChildProcessBindResult.GetHashCode() -> int
 override Nickelony.Toolkit.Subprocess.ChildProcessBindResult.ToString() -> string!
+override Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.ToString() -> string!
+override Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.GetHashCode() -> int
+override Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.ToString() -> string!
 override Nickelony.Toolkit.Subprocess.ProcessRunRequest.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Subprocess.ProcessRunRequest.GetHashCode() -> int
 override Nickelony.Toolkit.Subprocess.ProcessRunRequest.ToString() -> string!
@@ -138,6 +178,12 @@ static Nickelony.Toolkit.Subprocess.ChildProcessBindResult.Bound.get -> Nickelon
 static Nickelony.Toolkit.Subprocess.ChildProcessBindResult.NotGuarded.get -> Nickelony.Toolkit.Subprocess.ChildProcessBindResult!
 static Nickelony.Toolkit.Subprocess.ChildProcessBindResult.operator !=(Nickelony.Toolkit.Subprocess.ChildProcessBindResult? left, Nickelony.Toolkit.Subprocess.ChildProcessBindResult? right) -> bool
 static Nickelony.Toolkit.Subprocess.ChildProcessBindResult.operator ==(Nickelony.Toolkit.Subprocess.ChildProcessBindResult? left, Nickelony.Toolkit.Subprocess.ChildProcessBindResult? right) -> bool
+static Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.Default.get -> Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions!
+static Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.operator !=(Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions? left, Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions? right) -> bool
+static Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions.operator ==(Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions? left, Nickelony.Toolkit.Subprocess.LoginShellEnvironmentOptions? right) -> bool
+static Nickelony.Toolkit.Subprocess.LoginShellEnvironmentReader.IsNeeded.get -> bool
+static Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.operator !=(Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult? left, Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult? right) -> bool
+static Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult.operator ==(Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult? left, Nickelony.Toolkit.Subprocess.LoginShellEnvironmentResult? right) -> bool
 static Nickelony.Toolkit.Subprocess.PlatformChildProcessGuard.Instance.get -> Nickelony.Toolkit.Subprocess.IChildProcessLifetimeGuard!
 static Nickelony.Toolkit.Subprocess.PlatformChildProcessGuard.WithWatchdog.get -> Nickelony.Toolkit.Subprocess.IChildProcessLifetimeGuard!
 static Nickelony.Toolkit.Subprocess.ProcessRunRequest.operator !=(Nickelony.Toolkit.Subprocess.ProcessRunRequest? left, Nickelony.Toolkit.Subprocess.ProcessRunRequest? right) -> bool
