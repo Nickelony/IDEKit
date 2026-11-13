@@ -120,8 +120,9 @@ The table lists the controls and what makes each look. Each new control name is 
 | `DiffHighlightRenderer`, `MergeRegionRenderer` | Background renderers. | Drawn |
 | `BracketPairColorizer` | A colorizing transformer that cycles its colors by depth. | Drawn |
 | `BookmarkMargin`, `ChangeMarkerMargin`, `FoldingChevronMargin`, `CodeActionMargin`, `DiffHunkMargin`, `MergeConflictMargin` | Margins of a text area, with the gray default of the line-status icon and of the code-action icon. | Drawn |
-| `ReviewBlockGenerator`, the highlights of `InlineReviewPresenter` | A line-element generator, and renderers. | Drawn |
-| Inlay-hint, inline-value, inline-completion and code-lens generators, the swatch border of the document-color generator, the link decoration | Generators and a decoration whose default colors are fixed in code. | Drawn: the defaults are keys, and the `Style` property stays as the local override (section 7) |
+| `ReviewBlockGenerator`, the code-lens generator | Line-element generators whose rows are built in code above or below a line and take vertical space. | Composite: the rows are plain elements styled by one shared style, as the sticky-strip rows are, and the keys belong to a public type that is not the generator (section 7; the [inline widget note](InlineWidgetDesign.md) says why) |
+| The highlights of `InlineReviewPresenter` | Renderers. | Drawn |
+| Inlay-hint, inline-value and inline-completion generators, the swatch border of the document-color generator, the link decoration | Generators and a decoration whose default colors are fixed in code. | Drawn: the defaults are keys, and the `Style` property stays as the local override (section 7) |
 | Semantic-token and TextMate colorizers | Colorizers that take a token theme from the host. | Unchanged: syntax data that the host passes in |
 | `SpacedGrid`, `SpacedStackPanel`, `SpacedDockPanel`, `SpacedUniformGrid`, `SpacedWrapPanel` | WPF panels. | Layout panel |
 
@@ -425,11 +426,16 @@ drawn object that is not an element (a renderer, a colorizer, a generator).
 - **A key that resolves to nothing falls back to the built-in sample color.** A host that forgot an Avalonia
   include still sees squiggles and guides. A fallback repeats the Light value of its key, so the parity guard
   compares each fallback in code with the Light entry and a value has one home.
-- **The look defaults of a generator are keys.** The default foreground of the inlay-hint, inline-value,
-  inline-completion and code-lens generators, the swatch border of the color generator and the link decoration
-  are keys owned by each type, read through a source bound to the text view. The `Style` property stays as the
-  local override, like a drawn surface's public brush. A gray fixed in code is look, and the owner wants one
-  mechanism for every part of the look.
+- **The look defaults of a generator are keys.** The default foreground of the inlay-hint, inline-value and
+  inline-completion generators, the swatch border of the color generator and the link decoration are keys owned
+  by each type, read through a source bound to the text view. The `Style` property stays as the local override,
+  like a drawn surface's public brush. A gray fixed in code is look, and the owner wants one mechanism for every
+  part of the look.
+- **A generator that builds rows takes its look from one shared style.** The review block and the code lens
+  create plain elements and style them with one shared style, as the sticky strip does. The keys are owned by
+  the public type that creates the generator, as the key rule says for an internal control, because both
+  generators are internal and a WPF key needs a public owner type. A host's override of the lens style is a
+  member of the options record of the controller factory.
 - **Syntax styles stay host input.** Semantic-token and TextMate styles are syntax data from a token theme, as
   `TextMateTokenTheme` is, and no control look.
 
@@ -662,7 +668,7 @@ A helper pair in `tests/TestSupport` gives a shared test one call shape, as the 
 | A streamed chat message | Once for the message | A token updates a part and does not apply the template again. |
 | A drag preview | Once for each drag | The drag start creates it, and the pointer moving does not. |
 | A sticky-scroll row, a breadcrumb separator | Never | They are plain elements rebuilt on scroll and caret moves, styled by a shared style. |
-| A text run or an inline element (inlay hint, code lens, color swatch, review row) | Never | The editor rebuilds them for each visual line. |
+| A text run or an inline element (inlay hint, code lens, color swatch, review row) | Never | The editor rebuilds them for each visual line, and the rows of a code lens or a review block are plain elements styled by one shared style. |
 | A render pass, a colorizer call, a generator call | Never | They read cached fields from `ThemeResourceSource`. |
 
 - **A template is applied once for each control instance.** A recycled slot keeps its template.
