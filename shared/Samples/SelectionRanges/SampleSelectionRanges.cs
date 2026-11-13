@@ -3,10 +3,10 @@ using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.SelectionRanges;
+using Nickelony.CodeKit.Editor.Avalonia;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.SelectionRanges;
+using Nickelony.CodeKit.Editor.Wpf;
 #endif
 
 namespace Nickelony.Samples;
@@ -20,7 +20,7 @@ internal sealed class SampleSelectionRanges : IDisposable
 	/// <param name="provider">Answers the selection range requests.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	internal SampleSelectionRanges(TextEditor editor, ISelectionRangeProvider provider, DocumentUri documentUri) =>
-		_controller = SelectionRangeControllerFactory.Create(editor, documentUri, provider);
+		_controller = SelectionRangeControllerFactory.Create(editor.GetCodeEditor(), documentUri, provider);
 
 	/// <summary>Selects the smallest enclosing range that is larger than the selection.</summary>
 	/// <returns><see langword="true"/> when the selection grew; otherwise, <see langword="false"/>.</returns>

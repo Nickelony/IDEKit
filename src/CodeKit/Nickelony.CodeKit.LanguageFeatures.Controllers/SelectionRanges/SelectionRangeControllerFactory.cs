@@ -1,28 +1,10 @@
-using Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges;
+using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
-using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
-using AvaloniaEdit;
-using AvaloniaEdit.Document;
-using Nickelony.Toolkit.AsyncCoordination.Avalonia;
-#else
-using ICSharpCode.AvalonEdit;
-using ICSharpCode.AvalonEdit.Document;
-using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIAEDIT
 
-#if AVALONIAEDIT
+namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges;
 
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SelectionRanges;
-
-#else
-
-namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SelectionRanges;
-
-#endif
-
-/// <summary>Creates a <see cref="SelectionRangeController"/> that grows and shrinks the selection of a text editor.</summary>
+/// <summary>Creates a <see cref="SelectionRangeController"/> that grows and shrinks the selection of an editor.</summary>
 /// <remarks>
 /// The controller reads the text and the selection of the editor and selects through it, so it must be created and used on the editor's thread.
 /// </remarks>
@@ -48,56 +30,41 @@ public static class SelectionRangeControllerFactory
 	/// <see cref="SelectionRangeController.ExpandAsync"/> resumes on the editor's thread, because it selects after the provider answered.
 	/// </para>
 	/// </remarks>
-	public static SelectionRangeController Create(TextEditor editor, DocumentUri documentUri, ISelectionRangeProvider provider)
+	public static SelectionRangeController Create(CodeEditor editor, DocumentUri documentUri, ISelectionRangeProvider provider)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(provider);
 
 		// The wiring subscribes to the editor, so the thread check comes first and a call from another thread touches nothing.
-		UiDispatcher.From(editor.TextArea.Dispatcher).VerifyAccess();
+		editor.Dispatcher.VerifyAccess();
 
 		SelectionRangeController? controller = null;
-		TextDocument? document = null;
 
 		void HandleTextChanged(object? sender, EventArgs e) => controller?.HandleTextChanged();
 
-		void Attach(TextDocument? next)
+		void HandleDocumentReplaced(object? sender, EventArgs e)
 		{
-			if (document is not null)
-				document.TextChanged -= HandleTextChanged;
-
-			document = next;
-
-			if (document is not null)
-				document.TextChanged += HandleTextChanged;
-		}
-
-		void HandleDocumentChanged(object? sender, EventArgs e)
-		{
-			Attach(null);
+			editor.TextChanged -= HandleTextChanged;
 			controller?.HandleDocumentReplaced();
 		}
 
 		void Detach()
 		{
-			editor.TextArea.DocumentChanged -= HandleDocumentChanged;
-			Attach(null);
+			editor.DocumentReplaced -= HandleDocumentReplaced;
+			editor.TextChanged -= HandleTextChanged;
 		}
 
 		var hooks = new SelectionRangeControllerHooks
 		{
-			GetText = () => editor.Document?.Text ?? string.Empty,
-
-			GetSelection = () =>
-				editor.TextArea.Selection.IsEmpty ? new TextRange(editor.CaretOffset, length: 0) : new TextRange(editor.SelectionStart, editor.SelectionLength),
-
-			SetSelection = range => editor.Select(range.Offset, range.Length),
+			GetText = () => editor.Text,
+			GetSelection = () => editor.Selection,
+			SetSelection = range => editor.SetSelection(range.Offset, range.Length),
 			Detach = Detach,
 		};
 
-		editor.TextArea.DocumentChanged += HandleDocumentChanged;
-		Attach(editor.Document);
+		editor.DocumentReplaced += HandleDocumentReplaced;
+		editor.TextChanged += HandleTextChanged;
 
 		controller = new SelectionRangeController(documentUri, provider, hooks);
 

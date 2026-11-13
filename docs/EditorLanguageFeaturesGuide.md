@@ -706,7 +706,7 @@ host that passes an `EditorChangeTracker` of the editor lets the answer's edits 
 ```csharp
 using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
-FormattingOutcome outcome = await formatting.FormatDocumentAsync(editor, provider, documentUri, options, changeTracker: changeTracker);
+FormattingOutcome outcome = await formatting.FormatDocumentAsync(editor.GetCodeEditor(), provider, documentUri, options, changeTracker: changeTracker);
 ```
 
 The tracker records each change of the document in an engine-free `ChangeTracker` of `Nickelony.CodeKit.Text`, and
@@ -952,7 +952,7 @@ that is larger, and `Shrink` restores the selection before each expansion. A lan
 `textDocument/selectionRange`.
 
 ```csharp
-using SelectionRangeController selection = SelectionRangeControllerFactory.Create(editor, documentUri, languageServerProvider);
+using SelectionRangeController selection = SelectionRangeControllerFactory.Create(editor.GetCodeEditor(), documentUri, languageServerProvider);
 
 // Shift+Alt+Right grows the selection, and Shift+Alt+Left shrinks it back.
 await selection.ExpandAsync();
@@ -972,6 +972,8 @@ selection.Shrink();
 - `ExpandAsync` resumes on the editor's thread, because it selects after the provider answered. When the editor
   replaces its document, the controller selects nothing more, so a host recreates it, as the
   [document rule](#one-controller-per-document) says.
+- A host with its own editor drives `SelectionRangeController` directly: it supplies the text, the selection and the
+  step that sets the selection through `SelectionRangeControllerHooks`.
 
 ## Inlay hints
 
@@ -1288,8 +1290,8 @@ the line map of the text they describe, and raises `Changed`. The features that 
 the symbols, so the bar adds no request of its own.
 
 ```csharp
-using DocumentSymbolController symbols = DocumentSymbolControllerFactory.Create(editor.TextArea, documentUri, provider);
-using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(editor.TextArea, symbols, bar);
+using DocumentSymbolController symbols = DocumentSymbolControllerFactory.Create(editor.GetCodeEditor(), documentUri, provider);
+using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(editor.GetCodeEditor(), symbols, bar);
 ```
 
 - `DocumentSymbolPath.Find` builds the path: the chain of nested symbols whose `Range` contains the offset, from the
@@ -1311,6 +1313,9 @@ using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(ed
   menu, which does while it is open.
 - The controller serves one document, like the others: when the text area replaces its document the symbols clear, and
   a host creates the controllers again.
+- `DocumentSymbolControllerOptions.SettleDelay` sets how long the text stays unchanged before the controller asks.
+- A host with its own editor drives `DocumentSymbolController` directly: it supplies the text and the detach step through
+  `DocumentSymbolControllerHooks` and reports each edit and each document replacement.
 
 ## Sticky scroll
 
@@ -1359,8 +1364,8 @@ name several documents, so a host applies it as it applies a rename, for example
 `WorkspaceEditApplier`, which plans every document's edits against the text its views published and changes
 nothing when the plan fails.
 
-`CodeActionControllerFactory.Create` supplies the engine side: it reads the caret, the selection, and the document
-of the text area, and runs the controller on the text area's dispatcher.
+`CodeActionControllerFactory.Create` takes a `CodeEditor` and supplies the editor side: it reads the caret, the
+selection and the document of the editor, and runs the controller on the editor's dispatcher.
 
 `CodeActionPresenter` shows the controller's actions in the text area. Its `Margin` renders the indicator,
 and `TryOpenMenu` opens the themed menu at the indicator line. Add the margin to the editor's left
@@ -1417,7 +1422,7 @@ or clears that snapshot, so its items always belong to the current set.
 
 ```csharp
 using var codeActions = CodeActionControllerFactory.Create(
-    editor.TextArea,
+    editor.GetCodeEditor(),
     codeActionProvider,
     new CodeActionControllerHooks(
         BuildRequest: BuildCodeActionRequest,
@@ -1441,13 +1446,13 @@ area. The presenter does not own the controller, and it leaves the margin in pla
 
 ## Definition navigation
 
-`TextAreaNavigationExtensions` navigates a text area to a definition. A host with an `IDefinitionProvider`, a
-language-server provider included, calls `GoToDefinitionAsync` from its F12 command and attaches the Ctrl+click
-gesture once:
+`CodeEditorDefinitionExtensions` navigates an editor to a definition, and `AttachPointerNavigation` of
+`TextAreaNavigationExtensions` binds the Ctrl+click gesture to a text area. A host with an `IDefinitionProvider`, a
+language-server provider included, calls `GoToDefinitionAsync` from its F12 command and attaches the gesture once:
 
 ```csharp
 // F12: the definition of the symbol at the caret.
-await editor.TextArea.GoToDefinitionAsync(documentUri, provider, editor.CaretOffset, OpenOtherDocumentAsync);
+await editor.GetCodeEditor().GoToDefinitionAsync(documentUri, provider, editor.CaretOffset, OpenOtherDocumentAsync);
 
 // Ctrl+click, or Command+click on macOS in the Avalonia binding, until the subscription is disposed.
 using IDisposable pointerNavigation = editor.TextArea.AttachPointerNavigation(documentUri, provider, OpenOtherDocumentAsync);

@@ -1,7 +1,9 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
@@ -11,6 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting;
@@ -53,7 +56,7 @@ public sealed class PartialFormattingServiceTests
 		);
 
 		// The range covers the last two lines.
-		FormattingOutcome outcome = await new FormattingService().FormatRangeAsync(editor, provider, DocumentUri, range: new TextRange(5, 7), options: s_options);
+		FormattingOutcome outcome = await new FormattingService().FormatRangeAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, range: new TextRange(5, 7), options: s_options);
 
 		Assert.AreEqual(FormattingOutcome.Applied, outcome);
 		Assert.AreEqual("a   \nb\nc", editor.Text);
@@ -72,7 +75,7 @@ public sealed class PartialFormattingServiceTests
 		TextEditor editor = TestHost.CreateEditor("abc");
 
 		await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() =>
-			new FormattingService().FormatRangeAsync(editor, provider: new ScriptedProvider(), DocumentUri, range: new TextRange(2, 5), options: s_options)
+			new FormattingService().FormatRangeAsync(editor: editor.GetCodeEditor(), provider: new ScriptedProvider(), DocumentUri, range: new TextRange(2, 5), options: s_options)
 		);
 	}
 
@@ -92,7 +95,7 @@ public sealed class PartialFormattingServiceTests
 			}
 		);
 
-		FormattingOutcome outcome = await new FormattingService().FormatOnTypeAsync(editor, provider, DocumentUri, triggerCharacter: "}", options: s_options);
+		FormattingOutcome outcome = await new FormattingService().FormatOnTypeAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, triggerCharacter: "}", options: s_options);
 
 		Assert.AreEqual(FormattingOutcome.Applied, outcome);
 		Assert.AreEqual("if x then\n}", editor.Text);
@@ -120,7 +123,7 @@ public sealed class PartialFormattingServiceTests
 			}
 		);
 
-		FormattingOutcome outcome = await new FormattingService().FormatOnTypeAsync(editor, provider, DocumentUri, triggerCharacter: "}", options: s_options);
+		FormattingOutcome outcome = await new FormattingService().FormatOnTypeAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, triggerCharacter: "}", options: s_options);
 
 		Assert.AreEqual(FormattingOutcome.Stale, outcome);
 		Assert.AreEqual("yyx}", editor.Text);
@@ -145,7 +148,7 @@ public sealed class PartialFormattingServiceTests
 
 		Assert.AreEqual(
 			FormattingOutcome.Canceled,
-			await new FormattingService().FormatOnTypeAsync(editor, provider, DocumentUri, triggerCharacter: "}", options: s_options, cancellationToken: canceled.Token)
+			await new FormattingService().FormatOnTypeAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, triggerCharacter: "}", options: s_options, cancellationToken: canceled.Token)
 		);
 
 		Assert.AreEqual(0, asked);

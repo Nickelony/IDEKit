@@ -1,11 +1,14 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting;
 #endif
 
@@ -63,7 +66,7 @@ internal sealed class SampleFormatting : IDisposable
 		if (_provider is not { } provider)
 			return Task.FromResult(FormattingOutcome.NothingToApply);
 
-		return _service.FormatDocumentAsync(editor: _editor, provider, documentUri: _documentUri, options: CreateOptions());
+		return _service.FormatDocumentAsync(editor: _editor.GetCodeEditor(), provider, documentUri: _documentUri, options: CreateOptions());
 	}
 
 	/// <summary>Asks the range provider to format the selection of the editor and applies its edits.</summary>
@@ -77,7 +80,7 @@ internal sealed class SampleFormatting : IDisposable
 
 		var range = new TextRange(_editor.SelectionStart, _editor.SelectionLength);
 
-		return _service.FormatRangeAsync(editor: _editor, provider, documentUri: _documentUri, range, options: CreateOptions());
+		return _service.FormatRangeAsync(editor: _editor.GetCodeEditor(), provider, documentUri: _documentUri, range, options: CreateOptions());
 	}
 
 	public void Dispose() => _onTypeFormatting?.Dispose();

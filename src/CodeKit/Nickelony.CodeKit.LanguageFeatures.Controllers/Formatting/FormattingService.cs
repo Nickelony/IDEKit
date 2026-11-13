@@ -1,28 +1,13 @@
+using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.CodeKit.Editor.Formatting;
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
-using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia;
-#else
-using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.Editor.Wpf;
-#endif
 
-#if AVALONIAEDIT
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
-
-#else
-
-namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting;
-
-#endif
+namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 
 /// <summary>Formats an editor's document, a range of it, or the line around the caret with the edits that a formatting provider answers.</summary>
 /// <param name="documentFormatterService">
@@ -67,7 +52,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	/// are applied reports <see cref="FormattingOutcome.Canceled"/>.
 	/// </remarks>
 	public async Task<FormattingOutcome> FormatDocumentAsync(
-		TextEditor editor,
+		CodeEditor editor,
 		IFormattingProvider provider,
 		DocumentUri documentUri,
 		FormattingOptions options,
@@ -118,7 +103,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	/// while the provider worked is stale. The provider may answer edits outside the range, and they are applied as answered.
 	/// </remarks>
 	public async Task<FormattingOutcome> FormatRangeAsync(
-		TextEditor editor,
+		CodeEditor editor,
 		IRangeFormattingProvider provider,
 		DocumentUri documentUri,
 		TextRange range,
@@ -169,7 +154,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	/// text that moved on, and the batch it applies is one undo step after the typed character.
 	/// </remarks>
 	public async Task<FormattingOutcome> FormatOnTypeAsync(
-		TextEditor editor,
+		CodeEditor editor,
 		IOnTypeFormattingProvider provider,
 		DocumentUri documentUri,
 		string triggerCharacter,
@@ -201,49 +186,10 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 			.ConfigureAwait(true);
 	}
 
-	/// <summary>Formats around the caret whenever one of the provider's trigger characters is typed, until the subscription is disposed.</summary>
-	/// <param name="editor">The editor whose typed characters trigger the formatting.</param>
-	/// <param name="provider">
-	/// The provider that answers the requests. When it implements <see cref="IOnTypeFormattingTriggerCharacters"/>,
-	/// its characters trigger the formatting, and a provider without the interface triggers on no character.
-	/// </param>
-	/// <param name="documentUri">The URI of the document that the provider's edits address.</param>
-	/// <param name="optionsFactory">Reads the tab size and indentation choice each time a request is made.</param>
-	/// <param name="reportFault">
-	/// Receives a fault of the provider or of the apply step, which the subscription contains because no caller awaits a request,
-	/// or <see langword="null"/> to drop it. It runs on the editor's thread.
-	/// </param>
-	/// <returns>The subscription, whose disposal detaches the editor and cancels the request in flight.</returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/>, <paramref name="provider"/>, <paramref name="documentUri"/> or <paramref name="optionsFactory"/>
-	/// is <see langword="null"/>.
-	/// </exception>
-	/// <remarks>
-	/// A typed character that is not a trigger asks nothing, and a later trigger cancels the request
-	/// of the earlier one. The subscription must be created and disposed on the editor's thread, and it follows one document: after the editor
-	/// replaces its document, a typed character asks nothing.
-	/// </remarks>
-	public IDisposable AttachOnTypeFormatting(
-		TextEditor editor,
-		IOnTypeFormattingProvider provider,
-		DocumentUri documentUri,
-		Func<FormattingOptions> optionsFactory,
-		Action<Exception>? reportFault = null
-	)
-	{
-		ArgumentNullException.ThrowIfNull(editor);
-		ArgumentNullException.ThrowIfNull(provider);
-
-		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(optionsFactory);
-
-		return new OnTypeFormattingSession(service: this, editor, provider, documentUri, optionsFactory, reportFault);
-	}
-
 	// The shared body of every request: the text is captured before the provider is asked, a canceled or stale answer applies nothing, and the
 	// planner validates the rest as one batch. With a tracker, typing since the request moves the edits instead of making the answer stale.
 	private async Task<FormattingOutcome> ApplyAnswerAsync(
-		TextEditor editor,
+		CodeEditor editor,
 		DocumentUri documentUri,
 		ITextEditTarget? editTarget,
 		EditorChangeTracker? changeTracker,
@@ -251,7 +197,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		CancellationToken cancellationToken
 	)
 	{
-		if (editor.Document is null)
+		if (!editor.HasDocument)
 			throw new InvalidOperationException("The editor has no document assigned.");
 
 		if (cancellationToken.IsCancellationRequested)
@@ -273,7 +219,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		if (cancellationToken.IsCancellationRequested)
 			return FormattingOutcome.Canceled;
 
-		if (editor.Document is null)
+		if (!editor.HasDocument)
 			return FormattingOutcome.Stale;
 
 		bool isTextChanged = !string.Equals(editor.Text, requestedText, StringComparison.Ordinal);
@@ -300,7 +246,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 			edits = carried;
 		}
 
-		_documentFormatterService.ApplyEdits(editor.GetCodeEditor(), edits, editTarget);
+		_documentFormatterService.ApplyEdits(editor, edits, editTarget);
 
 		return FormattingOutcome.Applied;
 	}

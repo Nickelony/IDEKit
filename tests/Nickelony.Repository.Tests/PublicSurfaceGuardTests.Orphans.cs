@@ -723,12 +723,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("CodeKit.LanguageFeatures.Wpf: CompletionWindowPresenter", "adopter: tomb-gate4 TextEditorBase holds one to show the completion window."),
-
-		(
-			"CodeKit.LanguageFeatures.Wpf: TextEditorWorkspaceEditExtensions",
-			"extension: A host that applies the document edits of a language-server workspace edit to an editor calls ApplyDocumentEdits."
-		),
-
 		("CodeKit.Editor.Wpf: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
 
 		(
@@ -759,11 +753,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CompletionWindowPresenter",
 			"scenario: An Avalonia host shows the completion window with it as the WPF twin does for tomb-gate4, and the binding parity guard keeps the surfaces equal (EditorLanguageFeaturesGuide)."
-		),
-
-		(
-			"CodeKit.LanguageFeatures.Avalonia: TextEditorWorkspaceEditExtensions",
-			"extension: A host that applies the document edits of a language-server workspace edit to an editor calls ApplyDocumentEdits."
 		),
 
 		("CodeKit.Editor.Avalonia: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
@@ -836,6 +825,36 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"CodeKit.LanguageFeatures.Controllers: DocumentSymbolSnapshot",
 			"scenario: A host that draws its own outline or path of the caret reads the symbols and their line map from DocumentSymbolController.Snapshot (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Controllers: DocumentSymbolControllerOptions",
+			"scenario: A host that waits longer or shorter after an edit before the symbols are asked for sets SettleDelay and passes it to DocumentSymbolControllerFactory.Create (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Controllers: DocumentSymbolControllerHooks",
+			"scenario: A host with its own editor builds DocumentSymbolController directly and supplies the text and the detach step through it (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Controllers: SelectionRangeControllerHooks",
+			"scenario: A host with its own editor builds SelectionRangeController directly and supplies the text, the selection and the step that sets it through it (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Controllers: CodeActionControllerOptions",
+			"scenario: A host that changes the debounce of the code-action request sets RequestDebounceDelay and passes it to CodeActionControllerFactory.Create (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Controllers: ICodeActionSelectionSource",
+			"scenario: A host that builds CodeActionController without the factory implements it to report the caret, the selection and the document (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Controllers: CodeEditorWorkspaceEditExtensions",
+			"extension: A host that applies the document edits of a language-server workspace edit to an editor calls ApplyDocumentEdits."
 		),
 
 		(

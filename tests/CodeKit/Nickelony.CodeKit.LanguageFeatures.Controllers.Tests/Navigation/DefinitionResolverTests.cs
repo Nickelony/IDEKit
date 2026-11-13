@@ -219,55 +219,6 @@ public sealed class DefinitionResolverTests
 	}
 
 	[TestMethod]
-	public async Task ResolveFromAsync_EveryProbe_RejectsNullArguments()
-	{
-		ITextSnapshot snapshot = CreateSnapshot();
-
-		static Task<DefinitionLocation?> ResolveDefinition(DefinitionRequest _1, CancellationToken _2) =>
-			Task.FromResult<DefinitionLocation?>(LocationAt(1));
-
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			DefinitionResolver.ResolveFromSymbolAsync(
-				definitionResolverAsync: null!,
-				documentUri: ScriptUri,
-				snapshot,
-				symbolName: "alpha",
-				cancellationToken: TestContext.CancellationToken
-			)
-		);
-
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			DefinitionResolver.ResolveFromSymbolAsync(
-				definitionResolverAsync: ResolveDefinition,
-				documentUri: ScriptUri,
-				snapshot: null!,
-				symbolName: "alpha",
-				cancellationToken: TestContext.CancellationToken
-			)
-		);
-
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			DefinitionResolver.ResolveAtOffsetAsync(
-				definitionResolverAsync: null!,
-				documentUri: ScriptUri,
-				snapshot,
-				offset: 0,
-				cancellationToken: TestContext.CancellationToken
-			)
-		);
-
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			DefinitionResolver.ResolveAtOffsetAsync(
-				definitionResolverAsync: ResolveDefinition,
-				documentUri: ScriptUri,
-				snapshot: null!,
-				offset: 0,
-				cancellationToken: TestContext.CancellationToken
-			)
-		);
-	}
-
-	[TestMethod]
 	public async Task ResolveAtOffsetAsync_DefinitionRequest_CarriesTheIdentifierAtTheOffsetAndTheOffset()
 	{
 		DefinitionRequest? definitionRequest = null;
@@ -421,10 +372,6 @@ public sealed class DefinitionResolverTests
 		Assert.IsNull(target);
 		Assert.IsFalse(resolverCalled);
 	}
-
-	[TestMethod]
-	public void Target_NullLocation_ThrowsArgumentNullException() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DefinitionNavigationTarget(null!));
 
 	[TestMethod]
 	public void Target_WithoutAnInDocumentStart_LeavesItNull()

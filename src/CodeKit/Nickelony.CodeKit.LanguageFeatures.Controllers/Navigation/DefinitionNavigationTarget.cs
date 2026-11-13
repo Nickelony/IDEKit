@@ -9,28 +9,25 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 /// or open the other document named by <see cref="Location"/>. <see cref="DocumentStart"/> is validated against the resolved document, so a host need
 /// not re-check it; the only tolerance is a column past the end of its line, which the host clamps when applying the position.
 /// </remarks>
-public sealed record DefinitionNavigationTarget
+internal sealed record DefinitionNavigationTarget
 {
 	/// <param name="location">The resolved definition location.</param>
 	/// <param name="documentStart">
 	/// The validated zero-based position to navigate to inside the requested document, or <see langword="null"/> when the location names
 	/// another document.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="location"/> is <see langword="null"/>.</exception>
-	public DefinitionNavigationTarget(DefinitionLocation location, TextPosition? documentStart = null)
+	internal DefinitionNavigationTarget(DefinitionLocation location, TextPosition? documentStart = null)
 	{
-		ArgumentNullException.ThrowIfNull(location);
-
 		Location = location;
 		DocumentStart = documentStart;
 	}
 
 	/// <summary>The resolved definition location.</summary>
-	public DefinitionLocation Location { get; }
+	internal DefinitionLocation Location { get; }
 
 	/// <summary>
 	/// The validated zero-based position to navigate to inside the requested document, or <see langword="null"/> when the definition is located
 	/// in another document.
 	/// </summary>
-	public TextPosition? DocumentStart { get; }
+	internal TextPosition? DocumentStart { get; }
 }

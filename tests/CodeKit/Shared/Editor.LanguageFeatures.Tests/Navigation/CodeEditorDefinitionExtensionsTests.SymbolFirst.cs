@@ -1,7 +1,9 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -11,6 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
@@ -20,7 +23,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIAEDIT
 
-public sealed partial class TextAreaNavigationExtensionsTests
+public sealed partial class CodeEditorDefinitionExtensionsTests
 {
 	[TestMethod]
 	public async Task GoToDefinitionBySymbolAsync_LocationWithoutFilePath_PlacesCaretInColumnWithoutSelecting()
@@ -32,7 +35,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		{
 			DocumentLine line = editor.Document.GetLineByNumber(2);
 
-			Assert.IsTrue(await GoToDefinitionBySymbolAsync(editor.TextArea, provider, "bravo"));
+			Assert.IsTrue(await GoToDefinitionBySymbolAsync(editor.GetCodeEditor(), provider, "bravo"));
 
 			// The caret is placed in the requested column without leaving the line selected.
 			Assert.AreEqual(line.Offset + 7, editor.CaretOffset);
@@ -51,7 +54,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		{
 			DocumentLine line = editor.Document.GetLineByNumber(3);
 
-			Assert.IsTrue(await GoToDefinitionBySymbolAsync(editor.TextArea, provider, "charlie"));
+			Assert.IsTrue(await GoToDefinitionBySymbolAsync(editor.GetCodeEditor(), provider, "charlie"));
 
 			Assert.AreEqual(line.EndOffset, editor.CaretOffset);
 			Assert.AreEqual(0, editor.SelectionLength);
@@ -68,7 +71,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		{
 			DocumentLine line = editor.Document.GetLineByNumber(2);
 
-			Assert.IsTrue(await GoToDefinitionBySymbolAsync(editor.TextArea, provider, "bravo"));
+			Assert.IsTrue(await GoToDefinitionBySymbolAsync(editor.GetCodeEditor(), provider, "bravo"));
 
 			// A column that would overflow the offset addition must still clamp to the line end.
 			Assert.AreEqual(line.EndOffset, editor.CaretOffset);
@@ -84,7 +87,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 		using (hostWindow)
 		{
-			Assert.IsFalse(await GoToDefinitionBySymbolAsync(editor.TextArea, provider, "alpha"));
+			Assert.IsFalse(await GoToDefinitionBySymbolAsync(editor.GetCodeEditor(), provider, "alpha"));
 			Assert.AreEqual(0, editor.CaretOffset);
 			Assert.AreEqual(0, editor.SelectionLength);
 		}
@@ -98,7 +101,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 		using (hostWindow)
 		{
-			Assert.IsFalse(await GoToDefinitionBySymbolAsync(editor.TextArea, provider, "source"));
+			Assert.IsFalse(await GoToDefinitionBySymbolAsync(editor.GetCodeEditor(), provider, "source"));
 			Assert.AreEqual(0, editor.CaretOffset);
 			Assert.AreEqual(0, editor.SelectionLength);
 		}
@@ -115,7 +118,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			Assert.IsTrue(
-				await GoToDefinitionBySymbolAsync(textArea: editor.TextArea, definitionProvider: provider, symbolName: "bravo", discriminator)
+				await GoToDefinitionBySymbolAsync(editor: editor.GetCodeEditor(), definitionProvider: provider, symbolName: "bravo", discriminator)
 			);
 
 			// The language-specific discriminator reaches the provider unchanged, so a provider can
@@ -135,7 +138,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			// A negative line cannot identify a location and must be rejected instead of clamping to line 1.
-			Assert.IsFalse(await GoToDefinitionBySymbolAsync(editor.TextArea, provider, "alpha"));
+			Assert.IsFalse(await GoToDefinitionBySymbolAsync(editor.GetCodeEditor(), provider, "alpha"));
 			Assert.AreEqual(0, editor.CaretOffset);
 			Assert.AreEqual(0, editor.SelectionLength);
 		}
@@ -150,7 +153,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 		using (hostWindow)
 		{
-			Assert.IsFalse(await GoToDefinitionBySymbolAsync(editor.TextArea, provider, "bravo"));
+			Assert.IsFalse(await GoToDefinitionBySymbolAsync(editor.GetCodeEditor(), provider, "bravo"));
 			Assert.AreEqual(0, editor.CaretOffset);
 			Assert.AreEqual(0, editor.SelectionLength);
 		}
@@ -169,7 +172,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		{
 			DocumentLine line = editor.Document.GetLineByNumber(2);
 
-			Assert.IsTrue(await GoToDefinitionBySymbolAsync(editor.TextArea, provider, "bravo"));
+			Assert.IsTrue(await GoToDefinitionBySymbolAsync(editor.GetCodeEditor(), provider, "bravo"));
 
 			// The one-based column addition saturates, so the caret clamps to the line end instead of
 			// overflowing into a negative column.
@@ -192,7 +195,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 			DocumentLine line = editor.Document.GetLineByNumber(2);
 
 			Assert.IsTrue(
-				await editor.TextArea.GoToDefinitionBySymbolAsync(
+				await editor.GetCodeEditor().GoToDefinitionBySymbolAsync(
 					DocumentUri,
 					(request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
 					"bravo"
@@ -217,7 +220,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			Assert.IsFalse(
-				await editor.TextArea.GoToDefinitionBySymbolAsync(
+				await editor.GetCodeEditor().GoToDefinitionBySymbolAsync(
 					DocumentUri,
 					definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
 					symbolName: "source",
@@ -239,7 +242,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 			editor.CaretOffset = 3;
 
 			Assert.IsTrue(
-				await editor.TextArea.GoToDefinitionBySymbolAsync(
+				await editor.GetCodeEditor().GoToDefinitionBySymbolAsync(
 					DocumentUri,
 					definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
 					symbolName: "source",
@@ -260,7 +263,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 		using (hostWindow)
 		{
-			Task<bool> navigation = editor.TextArea.GoToDefinitionBySymbolAsync(
+			Task<bool> navigation = editor.GetCodeEditor().GoToDefinitionBySymbolAsync(
 				DocumentUri,
 
 				async (_, _) =>
@@ -293,7 +296,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			Assert.IsFalse(
-				await editor.TextArea.GoToDefinitionBySymbolAsync(
+				await editor.GetCodeEditor().GoToDefinitionBySymbolAsync(
 					DocumentUri,
 
 					(request, cancellationToken) =>
@@ -321,7 +324,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 			cancellationTokenSource.Cancel();
 
 			await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
-				editor.TextArea.GoToDefinitionBySymbolAsync(
+				editor.GetCodeEditor().GoToDefinitionBySymbolAsync(
 					DocumentUri,
 					definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
 					symbolName: "alpha",
@@ -337,7 +340,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
 
 		using (hostWindow)
-			await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => editor.TextArea.GoToDefinitionBySymbolAsync(DocumentUri, null!, "alpha"));
+			await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => editor.GetCodeEditor().GoToDefinitionBySymbolAsync(DocumentUri, null!, "alpha"));
 	}
 
 	[TestMethod]
@@ -352,7 +355,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 			// affinity check runs.
 			Exception? captured = TestThreads.CaptureFailure(() =>
 				editor
-					.TextArea.GoToDefinitionBySymbolAsync(DocumentUri, (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(2, 8)), "bravo")
+					.GetCodeEditor().GoToDefinitionBySymbolAsync(DocumentUri, (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(2, 8)), "bravo")
 					.GetAwaiter()
 					.GetResult()
 			);

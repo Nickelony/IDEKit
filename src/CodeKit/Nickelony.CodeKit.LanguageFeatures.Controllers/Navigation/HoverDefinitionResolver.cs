@@ -1,10 +1,9 @@
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
+namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 
 /// <summary>Resolves the definition of the symbol under the pointer from a hover provider and a definition provider.</summary>
 /// <remarks>
@@ -13,7 +12,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 /// typically <see cref="IHoverProvider.GetHoverAsync"/> or <see cref="IDefinitionProvider.GetDefinitionAsync"/>. No method touches host state,
 /// so it may be called from any thread.
 /// </remarks>
-public static class HoverDefinitionResolver
+internal static class HoverDefinitionResolver
 {
 	/// <summary>Resolves the definition of the symbol hovered at the specified offset.</summary>
 	/// <param name="definitionResolverAsync">The callback that resolves definition locations asynchronously.</param>
@@ -28,16 +27,12 @@ public static class HoverDefinitionResolver
 	/// The resolved navigation target, or <see langword="null"/> when the offset is outside the snapshot, the hover resolver resolves no symbol,
 	/// or the symbol resolves to no applicable location.
 	/// </returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="definitionResolverAsync"/>, <paramref name="hoverResolverAsync"/>, <paramref name="documentUri"/>,
-	/// or <paramref name="snapshot"/> is <see langword="null"/>.
-	/// </exception>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
 	/// The document text is materialized once, so both resolvers evaluate the same snapshot. The definition request carries the hovered offset
 	/// beside the symbol name, so a provider that resolves by position can use it.
 	/// </remarks>
-	public static async Task<DefinitionNavigationTarget?> ResolveAsync(
+	internal static async Task<DefinitionNavigationTarget?> ResolveAsync(
 		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> definitionResolverAsync,
 		Func<HoverRequest, CancellationToken, Task<HoverInformation?>> hoverResolverAsync,
 		DocumentUri documentUri,
@@ -46,12 +41,6 @@ public static class HoverDefinitionResolver
 		CancellationToken cancellationToken = default
 	)
 	{
-		ArgumentNullException.ThrowIfNull(definitionResolverAsync);
-		ArgumentNullException.ThrowIfNull(hoverResolverAsync);
-
-		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(snapshot);
-
 		cancellationToken.ThrowIfCancellationRequested();
 
 		if (!DefinitionResolver.IsOffsetInSnapshot(snapshot, offset))

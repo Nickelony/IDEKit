@@ -4,6 +4,7 @@ using Nickelony.Toolkit.LocalPaths;
 using Avalonia.Controls;
 using Avalonia.Media;
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
@@ -15,6 +16,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
@@ -140,7 +142,7 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	internal CodeActionController CreateController(CodeActionControllerOptions? options = null, ILogger? logger = null)
 	{
 		return CodeActionControllerFactory.Create(
-			textArea: Editor.TextArea,
+			editor: Editor.GetCodeEditor(),
 			provider: this,
 
 			hooks: new CodeActionControllerHooks(
@@ -199,7 +201,7 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	)
 	{
 		return CodeActionControllerFactory.Create(
-			textArea: editor.TextArea,
+			editor: editor.GetCodeEditor(),
 			provider: new DelegateCodeActionProvider(requestCodeActionsAsync),
 			options: s_fastOptions,
 

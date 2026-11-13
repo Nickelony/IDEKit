@@ -5,10 +5,12 @@ using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 #endif
@@ -52,7 +54,7 @@ internal sealed class SampleCodeActions : IDisposable
 		_applyEditAsync = applyEditAsync;
 
 		_controller = CodeActionControllerFactory.Create(
-			textArea: editor.TextArea,
+			editor: editor.GetCodeEditor(),
 			provider,
 			hooks: new CodeActionControllerHooks(BuildRequest, ExecuteActionAsync: ApplyAsync),
 			logger: logger

@@ -1,12 +1,15 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 #endif
 
@@ -107,7 +110,7 @@ internal sealed class OnTypeFormattingSession : IDisposable
 		try
 		{
 			await _service
-				.FormatOnTypeAsync(editor: _editor, provider: _provider, documentUri: _documentUri, triggerCharacter, options: _optionsFactory(), cancellationToken: source.Token)
+				.FormatOnTypeAsync(editor: _editor.GetCodeEditor(), provider: _provider, documentUri: _documentUri, triggerCharacter, options: _optionsFactory(), cancellationToken: source.Token)
 				.ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (source.IsCancellationRequested)

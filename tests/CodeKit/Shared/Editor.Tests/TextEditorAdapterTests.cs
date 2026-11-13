@@ -1,6 +1,7 @@
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -10,6 +11,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -153,6 +155,17 @@ public sealed class TextEditorAdapterTests
 		Assert.AreEqual(new TextRange(2, 4), editor.Selection);
 		Assert.AreEqual(6, editor.CaretOffset);
 		Assert.IsFalse(editor.IsRectangularSelection);
+	}
+
+	[TestMethod]
+	public void Selection_CreatedBackward_IsTheOrderedRange()
+	{
+		TextEditor control = TestHost.CreateEditor("0123456789");
+
+		// A right-to-left drag anchors the selection at the offset after the one it ends at.
+		control.TextArea.Selection = Selection.Create(control.TextArea, 5, 2);
+
+		Assert.AreEqual(new TextRange(2, 3), control.GetCodeEditor().Selection);
 	}
 
 	[TestMethod]

@@ -2,6 +2,7 @@ using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Avalonia.Media;
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -29,6 +30,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
@@ -117,7 +119,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 		);
 
 		using CodeActionController codeActions = CodeActionControllerFactory.Create(
-			editor.TextArea,
+			editor.GetCodeEditor(),
 			provider,
 			new CodeActionControllerHooks(BuildRequest: static _ => null, ExecuteActionAsync: static (_, _) => Task.CompletedTask)
 		);

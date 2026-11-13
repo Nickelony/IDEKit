@@ -78,7 +78,8 @@ bool opened = await completion.RequestAsync();
   folding manager, asks an `IFoldingRangeProvider` after each edit settles, and keeps the folds the user collapsed
   while the next answer holds them.
 - `BreadcrumbsControllerFactory` shows the symbol path of the caret in a `BreadcrumbBar`, over the symbols that a
-  `DocumentSymbolControllerFactory` controller keeps; each segment lists its sibling symbols, and picking one moves the caret.
+  `DocumentSymbolControllerFactory` controller of `Nickelony.CodeKit.LanguageFeatures.Controllers` keeps; each segment lists its sibling
+  symbols, and picking one moves the caret.
 - `StickyScrollControllerFactory` pins the header lines of the scopes that the view is inside to the top of the text view in a
   `StickyScrollStrip`, over the same symbols; it is off until a host calls it, and a click on a row scrolls to the header.
 - The [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md)
@@ -86,7 +87,7 @@ bool opened = await completion.RequestAsync();
   the request-coordination semantics, the completion window sizing and tooltip rules, the refresh behavior,
   code actions, and thread affinity.
 - The controllers whose request logic names no engine type come from `Nickelony.CodeKit.LanguageFeatures.Controllers`;
-  this package adds their factories and the presenters that show the results.
+  this package adds the factories that read the control and the presenters that show the results.
 
 ## License
 

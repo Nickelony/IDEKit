@@ -1,36 +1,22 @@
+using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
-using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia;
-#else
-using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.Editor.Wpf;
-#endif
 
-#if AVALONIAEDIT
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
-
-#else
-
-namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
-
-#endif
+namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Editing;
 
 /// <summary>
 /// Applies the edits that a <see cref="WorkspaceEdit"/>, such as the one of a code action or a rename, makes to the document of an editor.
 /// </summary>
-public static class TextEditorWorkspaceEditExtensions
+public static class CodeEditorWorkspaceEditExtensions
 {
 	private static readonly DocumentFormatterService s_applier = new();
 
 	/// <summary>
 	/// Applies the edits that <paramref name="edit"/> makes to the document <paramref name="documentUri"/> names, as one undo step.
 	/// </summary>
-	/// <param name="textEditor">The editor that shows the document.</param>
+	/// <param name="editor">The editor that shows the document.</param>
 	/// <param name="edit">The edit whose document edits are applied.</param>
 	/// <param name="documentUri">The URI of the editor's document; the document edits that name it with the same spelling are applied.</param>
 	/// <param name="editTarget">
@@ -42,7 +28,7 @@ public static class TextEditorWorkspaceEditExtensions
 	/// with none for the document; otherwise, why nothing changed.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textEditor"/>, <paramref name="edit"/>, or <paramref name="documentUri"/> is <see langword="null"/>.
+	/// <paramref name="editor"/>, <paramref name="edit"/>, or <paramref name="documentUri"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
@@ -56,18 +42,18 @@ public static class TextEditorWorkspaceEditExtensions
 	/// uses that applier.
 	/// </remarks>
 	public static TextEditConversionOutcome ApplyDocumentEdits(
-		this TextEditor textEditor,
+		this CodeEditor editor,
 		WorkspaceEdit edit,
 		DocumentUri documentUri,
 		ITextEditTarget? editTarget = null
 	)
 	{
-		ArgumentNullException.ThrowIfNull(textEditor);
+		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(edit);
 
 		ArgumentNullException.ThrowIfNull(documentUri);
 
-		if (textEditor.Document is null)
+		if (!editor.HasDocument)
 			throw new InvalidOperationException("The editor has no document assigned.");
 
 		List<TextEdit> edits =
@@ -77,10 +63,10 @@ public static class TextEditorWorkspaceEditExtensions
 				.SelectMany(documentEdit => documentEdit.TextEdits),
 		];
 
-		TextEditConversionOutcome outcome = TextEditConversion.Convert(textEditor.Text, edits, out PreparedTextEdits prepared);
+		TextEditConversionOutcome outcome = TextEditConversion.Convert(editor.Text, edits, out PreparedTextEdits prepared);
 
 		if (outcome == TextEditConversionOutcome.Converted && prepared.Operations.Count > 0)
-			s_applier.ApplyEdits(textEditor.GetCodeEditor(), prepared, editTarget);
+			s_applier.ApplyEdits(editor, prepared, editTarget);
 
 		return outcome;
 	}

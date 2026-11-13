@@ -652,8 +652,8 @@ alone. A document whose text the callback cannot give still lists its changes, w
 the lines. The model applies nothing; the applier below applies the edit once the user accepts it.
 
 Use the applier when the documents live in the store. A host with no store applies the edits that name one editor's
-document with `TextEditorWorkspaceEditExtensions.ApplyDocumentEdits` of the `Nickelony.CodeKit.LanguageFeatures.Wpf` and
-`Nickelony.CodeKit.LanguageFeatures.Avalonia` packages. That call edits the one editor directly, skips the edits of every
+document with `CodeEditorWorkspaceEditExtensions.ApplyDocumentEdits` of `Nickelony.CodeKit.LanguageFeatures.Controllers`,
+called on the `CodeEditor` of the editor. That call edits the one editor directly, skips the edits of every
 other document and every file operation, applies several steps that name the document as one batch, and checks no store
 version, so the host rejects an edit that was computed for older text before it applies it. Only the applier plans every
 document of the edit against the store version, carries out the steps in order, reaches the documents that no editor

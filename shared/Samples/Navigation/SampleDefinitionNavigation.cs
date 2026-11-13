@@ -1,11 +1,14 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 #endif
 
@@ -74,7 +77,7 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 	internal Task<bool> GoToDefinitionAsync()
 	{
 		return _provider is { } provider
-			? _editor.TextArea.GoToDefinitionAsync(
+			? _editor.GetCodeEditor().GoToDefinitionAsync(
 				documentUri: _documentUri,
 				provider,
 				offset: _editor.CaretOffset,
@@ -88,7 +91,7 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 	internal Task<bool> GoToTypeDefinitionAsync()
 	{
 		return _typeDefinitions is { } provider
-			? _editor.TextArea.GoToTypeDefinitionAsync(
+			? _editor.GetCodeEditor().GoToTypeDefinitionAsync(
 				documentUri: _documentUri,
 				provider,
 				offset: _editor.CaretOffset,
@@ -102,7 +105,7 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 	internal Task<bool> GoToDeclarationAsync()
 	{
 		return _declarations is { } provider
-			? _editor.TextArea.GoToDeclarationAsync(
+			? _editor.GetCodeEditor().GoToDeclarationAsync(
 				documentUri: _documentUri,
 				provider,
 				offset: _editor.CaretOffset,
@@ -118,7 +121,7 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 	internal Task<IReadOnlyList<DefinitionLocation>> GoToImplementationAsync()
 	{
 		return _implementations is { } provider
-			? _editor.TextArea.GoToImplementationAsync(
+			? _editor.GetCodeEditor().GoToImplementationAsync(
 				documentUri: _documentUri,
 				provider,
 				offset: _editor.CaretOffset,

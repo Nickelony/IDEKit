@@ -152,8 +152,8 @@ The `Toolkit` packages it takes are in the [dependency
 diagram](https://github.com/Nickelony/Toolkit/blob/main/README.md#dependency-diagram) of the root README.
 The engine-free behavior that drives those contracts sits in one namespace per feature: a controller for each
 feature with its options, hooks and presentation state. It also holds the `CompletionSessionKernel` and
-`SnippetExpander` that completion shares, the definition resolvers (`DefinitionResolver`,
-`HoverDefinitionResolver`), the `DocumentSymbolOutlineBuilder` projection, and the quick-pick modes that read the
+`SnippetExpander` that completion shares, the go-to calls of `CodeEditorDefinitionExtensions`, the
+`DocumentSymbolOutlineBuilder` projection, and the quick-pick modes that read the
 editor or the language server.
 The [import map](ConsumerIntegration.md#packages-and-imports-by-feature) names each namespace. A language-server
 package never references it.
@@ -204,10 +204,10 @@ binding is free to arrange them differently.
 | Edit-target adapter | `TextEditorEditTarget` (base, internal; the adapter hands it out as `CodeEditor.EditTarget`) | `ITextEditVersionTarget` (`CodeKit.Text.Editing`) |
 | Auto-closing input service | `AutoClosingService` (base) | `AutoClosingPlanner` (`Editor.AutoClosing`) |
 | Bracket pair colors | `BracketPairColorizer` (base) | `BracketOperations` (`Editor.Brackets`), `CommentSyntax` (`Editor.Scanning`) |
-| Provider-backed formatting | `FormattingService` (language features) | `IFormattingProvider` (`LanguageFeatures.Formatting`), `TextEditKernel` (`CodeKit.Text.Editing`) |
+| On-type formatting attachment | `FormattingServiceExtensions.AttachOnTypeFormatting` (language features) | `FormattingService` (`Controllers.Formatting`), `IOnTypeFormattingProvider` (`LanguageFeatures.Formatting`) |
 | Pointer-to-offset helpers | `TextAreaExtensions` and `TextEditorNavigationExtensions` (base) | none - they map a point through the layout of the text view |
 | Navigation history reporting | `NavigationHistoryObserver` (base) | `NavigationHistory` (`Editor.Navigation`) |
-| Definition-navigation glue | `TextAreaNavigationExtensions` (language features) | `DefinitionResolver` (`Controllers.Navigation`), `HoverDefinitionResolver` (`Controllers.Hover`) |
+| Pointer-driven definition navigation | `TextAreaNavigationExtensions.AttachPointerNavigation` (language features) | `CodeEditorDefinitionExtensions` (`Controllers.Navigation`), `IDefinitionProvider` (`LanguageFeatures.Navigation`) |
 | Line-status margins and markers | `LineStatusMarginBase` (base) | `Editor.LineStatus`/`Editor.Bookmarks` contracts |
 | Bookmark persistence | `BookmarkTracker.SaveTo` and `RestoreFrom` (base) | `Editor.Bookmarks` store contracts |
 | Diagnostics renderer | `DiagnosticsRenderer` (base) | `CodeKit.Text.Diagnostics` segment and severity, fed by `DiagnosticSegmentConversion` (`LanguageFeatures.Diagnostics`) |
@@ -219,9 +219,8 @@ binding is free to arrange them differently.
 | Signature-help controller factory | `SignatureHelpControllerFactory` (language features) | `SignatureHelpController` and its options (`Controllers.SignatureHelp`), with the `LanguageFeatures.SignatureHelp` provider and payload family |
 | Diagnostics controller factory | `DiagnosticsControllerFactory` (language features) | `DiagnosticsController` and its hooks and options (`Controllers.Diagnostics`), with the `LanguageFeatures.Diagnostics` provider and source contracts |
 | Folding controller factory | `FoldingControllerFactory` and `FoldingPresenter` (language features) | `FoldingController`, its hooks and options, `FoldPlan` (`Controllers.Folding`), with the `LanguageFeatures.Folding` provider and request contracts |
-| Document-symbol and breadcrumbs controller factories | `DocumentSymbolControllerFactory`, `BreadcrumbsControllerFactory` and `BreadcrumbBar` (language features) | `DocumentSymbolController`, `BreadcrumbsController` and their hooks and options (`Controllers.DocumentSymbols`, `Controllers.Breadcrumbs`), `DocumentSymbolPath` (`LanguageFeatures.DocumentSymbols`) |
+| Breadcrumbs controller factory | `BreadcrumbsControllerFactory` and `BreadcrumbBar` (language features) | `BreadcrumbsController` and its hooks and options (`Controllers.Breadcrumbs`), over the symbols of `DocumentSymbolController` (`Controllers.DocumentSymbols`), `DocumentSymbolPath` (`LanguageFeatures.DocumentSymbols`) |
 | Sticky-scroll controller factory | `StickyScrollControllerFactory` and `StickyScrollStrip` (language features) | `StickyScrollController`, its hooks and options, `StickyScrollHeader` (`Controllers.StickyScroll`), over the symbols of `DocumentSymbolController` |
-| Code-action controller factory | `CodeActionControllerFactory` (language features) | `CodeActionController`, `ICodeActionSelectionSource` and the hook contracts (`Controllers.CodeActions`), with the `LanguageFeatures.CodeActions` provider and request contracts |
 | Hover and signature-help presenters | `HoverPresenter`, `SignatureHelpPresenter` (language features) | The display hooks of `HoverControllerHooks` and `SignatureHelpControllerHooks` |
 | Code-action presenter | `CodeActionPresenter` (language features) | The controller's `Actions`, marked lines and `Changed` notification |
 | Semantic-token colorizer | `SemanticTokensColorizer` (language features) | `LanguageFeatures.SemanticTokens` payloads; `TextRunStyle` for painting |
@@ -229,6 +228,10 @@ binding is free to arrange them differently.
 The editing extensions, the line-comment, block-comment and formatting services, the indentation and line commands,
 the change tracker and the context document work over `CodeEditor` and live in `Nickelony.CodeKit.Editor`, so a binding
 writes none of them. It writes the adapter, and they follow.
+
+The document-symbol, selection-range and code-action controller factories, `FormattingService`, the workspace-edit
+call `ApplyDocumentEdits` and the go-to calls of `CodeEditorDefinitionExtensions` work over `CodeEditor` too and
+live in `Nickelony.CodeKit.LanguageFeatures.Controllers`.
 
 ## 4. Intentional per-binding pieces
 
@@ -238,9 +241,9 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
 
 - **Framework-typed hooks** carry toolkit values (`ContextMenu`, windows) - they are the host's own editor
   state exposed to a binding's presenter or controller (`CodeActionMenuHooks` for the menu).
-- **The binding supplies the engine facts** its text area holds, such as the caret, the selection, and the offset
-  under the pointer, to the controller through a delegate or a source (`IHoverPointerSource`,
-  `ICodeActionSelectionSource`), so the host is never asked for them.
+- **The binding supplies the engine facts** its text area holds: the caret, the selection and the text through the
+  `CodeEditor` adapter, and the offset under the pointer through a delegate or a source (`IHoverPointerSource`), so
+  the host is never asked for them.
 - **Themes and style resolution** bind colors, brushes, and metrics to one toolkit's
   rendering model (`CompletionWindowTheme`, `CompletionTooltipTheme`,
   `CodeActionMenuTheme`, and the colorizer's style resolver).
@@ -384,14 +387,19 @@ ids](ArchitectureGuide.md#log-event-ids) registry lists for it.
 
 ### 6.8 Factory over a neutral controller
 
-A controller whose request logic names no engine type lives in `Nickelony.CodeKit.LanguageFeatures.Controllers` and takes
-the editor's facts through a source or a delegate. A binding writes one factory per such controller. The factory
-adapts the text area's dispatcher to `IUiDispatcher`, builds the engine source (`IHoverPointerSource` or
-`ICodeActionSelectionSource`) or the caret delegate, and creates the controller. It disposes the source when the
-controller's constructor throws, because the controller owns the source only once its constructor returns.
+A controller whose request logic names no engine type lives in `Nickelony.CodeKit.LanguageFeatures.Controllers`. When
+the facts it reads are in the `CodeEditor` contract, its factory lives there too and takes a `CodeEditor`, so no
+binding writes it: `CodeActionControllerFactory`, `DocumentSymbolControllerFactory` and
+`SelectionRangeControllerFactory` are the reference.
+
+A controller that reads a fact the contract does not carry, such as the offset under the pointer, takes it through a
+source or a delegate, and a binding writes one factory per such controller. The factory adapts the text area's
+dispatcher to `IUiDispatcher`, builds the engine source (`IHoverPointerSource`) or the caret delegate, and creates the
+controller. It disposes the source when the controller's constructor throws, because the controller owns the source
+only once its constructor returns.
 
 A source that subscribes to the text area is built after the thread check, so a call from another thread
-subscribes to nothing. `CodeActionControllerFactory` is the reference. `DiagnosticsControllerFactory` passes the
+subscribes to nothing. `HoverControllerFactory` is the reference. `DiagnosticsControllerFactory` passes the
 editor's facts as hooks instead of a source, so its `Detach` hook releases the text-area subscriptions and the
 renderer when the controller is disposed.
 

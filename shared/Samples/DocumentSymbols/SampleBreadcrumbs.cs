@@ -3,10 +3,12 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 #endif
@@ -31,7 +33,7 @@ internal sealed class SampleBreadcrumbs : IDisposable
 		ApplyTheme(theme);
 		SetShown(bar, true);
 
-		_controller = BreadcrumbsControllerFactory.Create(textArea: editor.TextArea, symbols, bar, logger);
+		_controller = BreadcrumbsControllerFactory.Create(editor: editor.GetCodeEditor(), symbols, bar, logger);
 	}
 
 	internal void ApplyTheme(SampleTheme theme)

@@ -1,4 +1,3 @@
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -225,51 +224,6 @@ public sealed class HoverDefinitionResolverTests
 				snapshot: CreateSnapshot(),
 				offset: 0,
 				cancellationToken: cancellationTokenSource.Token
-			)
-		);
-	}
-
-	[TestMethod]
-	public async Task ResolveAsync_NullArguments_Throw()
-	{
-		ITextSnapshot snapshot = CreateSnapshot();
-
-		Task<DefinitionLocation?> ResolveDefinition(DefinitionRequest _1, CancellationToken _2) =>
-			Task.FromResult<DefinitionLocation?>(LocationAt(1));
-
-		Task<HoverInformation?> ResolveHover(HoverRequest _1, CancellationToken _2) =>
-			Task.FromResult<HoverInformation?>(new HoverInformation("hover") { SymbolName = "alpha" });
-
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			HoverDefinitionResolver.ResolveAsync(
-				definitionResolverAsync: null!,
-				hoverResolverAsync: ResolveHover,
-				documentUri: ScriptUri,
-				snapshot,
-				offset: 0,
-				cancellationToken: TestContext.CancellationToken
-			)
-		);
-
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			HoverDefinitionResolver.ResolveAsync(
-				definitionResolverAsync: ResolveDefinition,
-				hoverResolverAsync: null!,
-				documentUri: ScriptUri,
-				snapshot,
-				offset: 0,
-				cancellationToken: TestContext.CancellationToken
-			)
-		);
-
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			HoverDefinitionResolver.ResolveAsync(
-				definitionResolverAsync: ResolveDefinition,
-				hoverResolverAsync: ResolveHover,
-				documentUri: ScriptUri,
-				snapshot: null!,
-				offset: 0,
-				cancellationToken: TestContext.CancellationToken
 			)
 		);
 	}

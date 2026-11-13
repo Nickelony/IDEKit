@@ -324,8 +324,8 @@ shared too:
 - The Markdown block-layout metrics are internal to `Nickelony.CodeKit.Markdown`; the plan carries the values
   an emitter needs.
 
-Inside a shared file, an operation with several entry points keeps one body. The asynchronous
-`TextAreaNavigationExtensions` entry points pass their resolver and cross-file hook to the private
+Inside one file, an operation with several entry points keeps one body. The asynchronous
+entry points of `CodeEditorDefinitionExtensions` pass their resolver and cross-file hook to the private
 `NavigateToDefinitionAsync`, which owns the snapshot capture and the applied target, and the pointer gesture calls
 `GoToDefinitionAsync`. Route a new entry point through that body rather than repeating its steps.
 

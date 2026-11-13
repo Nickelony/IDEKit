@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
@@ -49,7 +50,7 @@ public sealed class FormattingServiceTests
 			)
 		);
 
-		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(editor, provider, DocumentUri, options: s_options);
+		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, options: s_options);
 
 		Assert.AreEqual(FormattingOutcome.Applied, outcome);
 		Assert.AreEqual("local a = 1\nlocal b = 2\nlocal c = 3", editor.Text);
@@ -70,7 +71,7 @@ public sealed class FormattingServiceTests
 			return null;
 		});
 
-		await new FormattingService().FormatDocumentAsync(editor, provider, DocumentUri, options: s_options);
+		await new FormattingService().FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, options: s_options);
 
 		Assert.IsNotNull(seen);
 		Assert.AreEqual(DocumentUri, seen.DocumentUri);
@@ -88,7 +89,7 @@ public sealed class FormattingServiceTests
 			CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 1), new TextPosition(0, 4)), string.Empty))
 		);
 
-		await new FormattingService().FormatDocumentAsync(editor, provider, DocumentUri, options: s_options);
+		await new FormattingService().FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, options: s_options);
 
 		Assert.AreEqual("a\nbcd", editor.Text);
 		Assert.AreEqual(editor.Document.GetOffset(2, 3), editor.CaretOffset);
@@ -105,7 +106,7 @@ public sealed class FormattingServiceTests
 			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
 		});
 
-		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(editor, provider, DocumentUri, options: s_options);
+		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, options: s_options);
 
 		Assert.AreEqual(FormattingOutcome.Stale, outcome);
 		Assert.AreEqual("-- typed meanwhile\nprint(1)", editor.Text);
@@ -125,7 +126,7 @@ public sealed class FormattingServiceTests
 		});
 
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
-			editor,
+			editor: editor.GetCodeEditor(),
 			provider,
 			DocumentUri,
 			options: s_options,
@@ -150,7 +151,7 @@ public sealed class FormattingServiceTests
 		});
 
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
-			editor,
+			editor: editor.GetCodeEditor(),
 			provider,
 			DocumentUri,
 			options: s_options,
@@ -177,7 +178,7 @@ public sealed class FormattingServiceTests
 		});
 
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
-			editor,
+			editor: editor.GetCodeEditor(),
 			provider,
 			DocumentUri,
 			options: s_options,
@@ -208,7 +209,7 @@ public sealed class FormattingServiceTests
 			});
 
 			FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
-				editor,
+				editor: editor.GetCodeEditor(),
 				provider,
 				DocumentUri,
 				options: s_options,
@@ -240,7 +241,7 @@ public sealed class FormattingServiceTests
 		await cancellation.CancelAsync();
 
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
-			editor,
+			editor: editor.GetCodeEditor(),
 			provider,
 			DocumentUri,
 			options: s_options,
@@ -265,7 +266,7 @@ public sealed class FormattingServiceTests
 		});
 
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
-			editor,
+			editor: editor.GetCodeEditor(),
 			provider,
 			DocumentUri,
 			options: s_options,
@@ -289,7 +290,7 @@ public sealed class FormattingServiceTests
 		});
 
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
-			editor,
+			editor: editor.GetCodeEditor(),
 			provider,
 			DocumentUri,
 			options: s_options,
@@ -309,7 +310,7 @@ public sealed class FormattingServiceTests
 		var provider = new ScriptedFormattingProvider(_ => throw new OperationCanceledException(foreign.Token));
 
 		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
-			new FormattingService().FormatDocumentAsync(editor, provider, DocumentUri, options: s_options)
+			new FormattingService().FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, options: s_options)
 		);
 	}
 
@@ -326,11 +327,11 @@ public sealed class FormattingServiceTests
 		);
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			service.FormatDocumentAsync(editor, provider: null!, DocumentUri, options: s_options)
+			service.FormatDocumentAsync(editor: editor.GetCodeEditor(), provider: null!, DocumentUri, options: s_options)
 		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => service.FormatDocumentAsync(editor, provider, DocumentUri, options: null!));
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => service.FormatDocumentAsync(editor, provider, documentUri: TestDocumentUris.Of(" "), options: s_options));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => service.FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, options: null!));
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() => service.FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, documentUri: TestDocumentUris.Of(" "), options: s_options));
 	}
 
 	private static WorkspaceEdit CreateEdit(params TextEdit[] edits) => new([new TextDocumentEdit(DocumentUri, edits)]);

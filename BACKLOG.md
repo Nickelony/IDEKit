@@ -688,8 +688,8 @@ shift, covered by a test that compares the incremental tokens with `BracketOpera
 ### EDITOR-206 - Record the jumps of the definition navigation in the navigation history
 **P2 · feature**
 
-`TextAreaNavigationExtensions` moves the caret to a definition, a type definition, a declaration or an implementation, or hands the
-location in another document to the host's callback, and neither path tells a `NavigationHistory`. A host records the jump itself,
+`CodeEditorDefinitionExtensions` and `TextAreaNavigationExtensions.AttachPointerNavigation` move the caret to a definition, a type definition, a declaration or an implementation, or hands the
+location in another document to the host's callback, and no path tells a `NavigationHistory`. A host records the jump itself,
 as `SampleNavigation` does: it calls `NavigationHistory.BeginJump` with the place the caret leaves before it navigates and completes
 the step once the caret moved or the callback reported that it showed the document. The shape is an optional history and origin on
 each entry point, so a host that passes the history once gets every jump, and a request that finds no location leaves the history
@@ -697,6 +697,23 @@ as it was.
 
 Done when each go-to entry point and the pointer navigation of both bindings completes a jump step through an optional history,
 and a test on both engines pins the recorded jump and the unchanged history for a request with no location.
+
+### EDITOR-196 - Take the pointer and typed-text factories over the editor contract
+**P3 · design**
+
+`CodeEditor` carries the text, the caret, the selection, the scroll, the events of those and the edit target, so the factories
+that read only those take it. The factories that read the pointer or the typed text still take the engine control, because
+the contract has no event for either: `HoverControllerFactory`, `CompletionControllerFactory`, `SignatureHelpControllerFactory`,
+`DocumentLinkControllerFactory`, `FormattingServiceExtensions.AttachOnTypeFormatting`,
+`TextAreaNavigationExtensions.AttachPointerNavigation` and `AutoClosingService`. The shape is a neutral pointer event (the
+offset under the pointer, the modifiers and the button) and a typed-text event as virtual members of `CodeEditor` with default
+implementations, so a derived class written before them still compiles, and the engine mapping of a point to an offset stays in
+the adapter. Each controller factory then moves to `Nickelony.CodeKit.LanguageFeatures.Controllers`, and the factory of each
+binding goes.
+
+Done when each factory listed takes a `CodeEditor` and lives in an engine-free package, the observation of a typed character and
+the pointer-to-offset mapping exist once in the adapter of each binding, and the shared binding tests reach the factories through
+`GetCodeEditor()`.
 
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 

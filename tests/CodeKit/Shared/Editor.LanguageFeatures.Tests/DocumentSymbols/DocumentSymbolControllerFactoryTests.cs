@@ -5,15 +5,15 @@ using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Document;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentSymbols;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentSymbols;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -42,7 +42,7 @@ public sealed class DocumentSymbolControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("function f()\nend");
 		var provider = new WholeTextProvider();
 
-		using DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, options: s_fastOptions);
+		using DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(editor: editor.GetCodeEditor(), DocumentUri, provider, options: s_fastOptions);
 
 		DispatcherTestHelpers.PumpUntil(() => controller.Snapshot.Symbols.Count == 1);
 
@@ -56,7 +56,7 @@ public sealed class DocumentSymbolControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("a");
 		var provider = new WholeTextProvider();
 
-		using DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, options: s_fastOptions);
+		using DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(editor: editor.GetCodeEditor(), DocumentUri, provider, options: s_fastOptions);
 
 		DispatcherTestHelpers.PumpUntil(() => provider.Requests.Count == 1);
 
@@ -73,7 +73,7 @@ public sealed class DocumentSymbolControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("abc");
 		var provider = new WholeTextProvider();
 
-		using DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, options: s_fastOptions);
+		using DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(editor: editor.GetCodeEditor(), DocumentUri, provider, options: s_fastOptions);
 
 		DispatcherTestHelpers.PumpUntil(() => controller.Snapshot.Symbols.Count == 1);
 
@@ -93,7 +93,7 @@ public sealed class DocumentSymbolControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("abc");
 		var provider = new WholeTextProvider();
 
-		DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, options: s_fastOptions);
+		DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(editor: editor.GetCodeEditor(), DocumentUri, provider, options: s_fastOptions);
 
 		DispatcherTestHelpers.PumpUntil(() => provider.Requests.Count == 1);
 
@@ -111,8 +111,8 @@ public sealed class DocumentSymbolControllerFactoryTests
 		var provider = new WholeTextProvider();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolControllerFactory.Create(null!, DocumentUri, provider));
-		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolControllerFactory.Create(editor.TextArea, null!, provider));
-		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolControllerFactory.Create(editor.TextArea, DocumentUri, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolControllerFactory.Create(editor.GetCodeEditor(), null!, provider));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolControllerFactory.Create(editor.GetCodeEditor(), DocumentUri, null!));
 	}
 
 	/// <summary>Answers one symbol over the whole text of each request, and records the texts.</summary>

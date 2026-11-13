@@ -54,9 +54,10 @@ else if (directive.AllItemsFilteredOut)
 
 ## Remarks
 
-- **A controller whose request logic names no engine type lives here.** An editor binding supplies the engine
-  through a per-engine factory (`CodeActionControllerFactory.Create` over a text area), and a host with another
-  editor passes its own source or delegate to the controller.
+- **A controller whose request logic names no engine type lives here.** A factory that needs only the `CodeEditor`
+  contract lives here too (`CodeActionControllerFactory.Create` over a `CodeEditor`). A controller that reads more, such
+  as the offset under the pointer, comes from a per-engine factory of the editor binding (`HoverControllerFactory.Create`
+  over a text area), and a host with another editor implements `CodeEditor` or passes its own source or delegate.
 - **The completion kernel keeps no state and no cache.** Every request invokes the provider again, so
   incompleteness, caching, and retriggering are host policy.
 - **A host with another editor drives completion through `CompletionController`.** It passes a delegate that

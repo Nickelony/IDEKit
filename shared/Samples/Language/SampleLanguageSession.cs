@@ -6,14 +6,14 @@ using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentSymbols;
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentSymbols;
 #endif
 
 namespace Nickelony.Samples;
@@ -163,7 +163,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		// The breadcrumbs and the sticky scroll read the same symbols, so one controller asks for them.
 		if (features.DocumentSymbols is { } documentSymbols)
 		{
-			Symbols = DocumentSymbolControllerFactory.Create(textArea: editor.TextArea, documentUri: _documentUri, provider: documentSymbols, logger: logger);
+			Symbols = DocumentSymbolControllerFactory.Create(editor: editor.GetCodeEditor(), documentUri: _documentUri, provider: documentSymbols, logger: logger);
 			Breadcrumbs = new SampleBreadcrumbs(editor, bar: breadcrumbBar, Symbols, theme, logger);
 			StickyScroll = new SampleStickyScroll(editor, Symbols, theme, logger);
 		}

@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.CodeKit.Editor;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
@@ -7,6 +9,7 @@ using Avalonia;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using PointerModifiers = Avalonia.Input.KeyModifiers;
 #else
@@ -14,6 +17,7 @@ using System.Windows;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
 #endif // AVALONIAEDIT
@@ -53,6 +57,7 @@ internal sealed partial class PointerNavigationSession : IDisposable
 	private static partial void LogNavigationFailed(ILogger logger, Exception exception);
 
 	private readonly TextArea _textArea;
+	private readonly CodeEditor _editor;
 	private readonly IDefinitionProvider _provider;
 	private readonly DocumentUri _documentUri;
 	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _tryNavigateCrossFileDefinitionAsync;
@@ -96,6 +101,7 @@ internal sealed partial class PointerNavigationSession : IDisposable
 	)
 	{
 		_textArea = textArea;
+		_editor = TextAreaEditorResolver.Resolve(textArea);
 		_provider = provider;
 		_documentUri = documentUri;
 		_tryNavigateCrossFileDefinitionAsync = tryNavigateCrossFileDefinitionAsync;
@@ -149,14 +155,13 @@ internal sealed partial class PointerNavigationSession : IDisposable
 
 	private async Task NavigateAsync(int offset, CancellationTokenSource navigation)
 	{
-		TextDocument? document = _textArea.Document;
-		ITextSourceVersion? version = document?.Version;
+		long? version = _editor.HasDocument ? _editor.EditTarget.CaptureVersion() : null;
 		int caretOffset = _textArea.Caret.Offset;
 		bool navigated = false;
 
 		try
 		{
-			navigated = await _textArea
+			navigated = await _editor
 				.GoToDefinitionAsync(
 					documentUri: _documentUri,
 					provider: _provider,
@@ -179,7 +184,7 @@ internal sealed partial class PointerNavigationSession : IDisposable
 			.From(_textArea.Dispatcher)
 			.InvokeAsync(() =>
 			{
-				if (!navigated && !navigation.IsCancellationRequested && IsUnchanged(document, version, caretOffset))
+				if (!navigated && !navigation.IsCancellationRequested && IsUnchanged(version, caretOffset))
 					PlaceCaret(offset);
 
 				if (ReferenceEquals(_navigation, navigation))
@@ -191,13 +196,8 @@ internal sealed partial class PointerNavigationSession : IDisposable
 	}
 
 	// A click that navigated nowhere places the caret where a plain click would, unless an edit or a caret move came after the press.
-	private bool IsUnchanged(TextDocument? document, ITextSourceVersion? version, int caretOffset)
-	{
-		return document is not null
-			&& version is not null
-			&& TextAreaNavigationExtensions.IsCurrentSnapshot(_textArea, document, version)
-			&& _textArea.Caret.Offset == caretOffset;
-	}
+	private bool IsUnchanged(long? version, int caretOffset) =>
+		version is not null && _editor.EditTarget.CaptureVersion() == version && _textArea.Caret.Offset == caretOffset;
 
 	private void PlaceCaret(int offset)
 	{

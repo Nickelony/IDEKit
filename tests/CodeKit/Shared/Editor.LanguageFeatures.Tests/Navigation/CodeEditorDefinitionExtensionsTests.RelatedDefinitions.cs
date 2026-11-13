@@ -1,7 +1,10 @@
+using Nickelony.CodeKit.Editor;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -10,6 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
@@ -18,7 +22,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIAEDIT
 
-public sealed partial class TextAreaNavigationExtensionsTests
+public sealed partial class CodeEditorDefinitionExtensionsTests
 {
 	[TestMethod]
 	public async Task GoToTypeDefinitionAsync_SendsTheNameAndTheOffsetAndMovesTheCaret()
@@ -29,7 +33,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 		using (hostWindow)
 		{
-			bool navigated = await editor.TextArea.GoToTypeDefinitionAsync(
+			bool navigated = await editor.GetCodeEditor().GoToTypeDefinitionAsync(
 				DocumentUri,
 				provider,
 				offset,
@@ -55,7 +59,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 		using (hostWindow)
 		{
-			bool navigated = await editor.TextArea.GoToDeclarationAsync(
+			bool navigated = await editor.GetCodeEditor().GoToDeclarationAsync(
 				DocumentUri,
 				provider: new RelatedProvider(single: location),
 				offset: 0,
@@ -84,7 +88,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			Assert.IsFalse(
-				await editor.TextArea.GoToTypeDefinitionAsync(
+				await editor.GetCodeEditor().GoToTypeDefinitionAsync(
 					DocumentUri,
 					provider: new RelatedProvider(single: null),
 					offset: 0,
@@ -104,7 +108,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 		using (hostWindow)
 		{
-			IReadOnlyList<DefinitionLocation> locations = await editor.TextArea.GoToImplementationAsync(
+			IReadOnlyList<DefinitionLocation> locations = await editor.GetCodeEditor().GoToImplementationAsync(
 				DocumentUri,
 				provider: new RelatedProvider(many: [location]),
 				offset: 0,
@@ -127,7 +131,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 		using (hostWindow)
 		{
-			IReadOnlyList<DefinitionLocation> locations = await editor.TextArea.GoToImplementationAsync(
+			IReadOnlyList<DefinitionLocation> locations = await editor.GetCodeEditor().GoToImplementationAsync(
 				DocumentUri,
 				provider: new RelatedProvider(many: found),
 				offset: 0,
@@ -155,7 +159,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			Assert.IsEmpty(
-				await editor.TextArea.GoToImplementationAsync(
+				await editor.GetCodeEditor().GoToImplementationAsync(
 					DocumentUri,
 					provider: new RelatedProvider(many: []),
 					offset: 0,
@@ -165,7 +169,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		}
 
 		Assert.IsEmpty(
-			await new TextArea().GoToImplementationAsync(
+			await new TextEditor { Document = null }.GetCodeEditor().GoToImplementationAsync(
 				DocumentUri,
 				provider: new RelatedProvider(many: [LocationAt(1)]),
 				offset: 0,
@@ -177,14 +181,14 @@ public sealed partial class TextAreaNavigationExtensionsTests
 	[TestMethod]
 	public async Task TheRelatedEntryPoints_RejectMissingArguments()
 	{
-		var textArea = new TextArea();
+		CodeEditor editor = new TextEditor { Document = null }.GetCodeEditor();
 		var provider = new RelatedProvider(single: null);
 
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => textArea.GoToTypeDefinitionAsync(DocumentUri, null!, offset: 0));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => textArea.GoToDeclarationAsync(DocumentUri, null!, offset: 0));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => textArea.GoToImplementationAsync(DocumentUri, null!, offset: 0));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => textArea.GoToTypeDefinitionAsync(null!, provider, offset: 0));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => textArea.GoToImplementationAsync(null!, provider, offset: 0));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => editor.GoToTypeDefinitionAsync(DocumentUri, null!, offset: 0));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => editor.GoToDeclarationAsync(DocumentUri, null!, offset: 0));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => editor.GoToImplementationAsync(DocumentUri, null!, offset: 0));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => editor.GoToTypeDefinitionAsync(null!, provider, offset: 0));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => editor.GoToImplementationAsync(null!, provider, offset: 0));
 	}
 
 	private sealed class RelatedProvider(DefinitionLocation? single = null, IReadOnlyList<DefinitionLocation>? many = null)

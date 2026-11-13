@@ -1,7 +1,10 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
+using Nickelony.CodeKit.Editor;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
@@ -12,6 +15,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -26,18 +30,18 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #if !AVALONIAEDIT
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
-public sealed partial class TextAreaNavigationExtensionsTests
+public sealed partial class CodeEditorDefinitionExtensionsTests
 {
 	private const string DocumentText = "sample alpha = 1\nsample bravo = 2\nsample charlie = 3";
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("navigation-test.txt");
 
 	[TestMethod]
-	public async Task DocumentlessTextArea_AllAsyncEntryPoints_ReturnFalseWithoutFailing()
+	public async Task DocumentlessEditor_AllAsyncEntryPoints_ReturnFalseWithoutFailing()
 	{
-		var textArea = new TextArea();
+		CodeEditor editor = new TextEditor { Document = null }.GetCodeEditor();
 
 		Assert.IsFalse(
-			await textArea.GoToDefinitionByHoverAsync(
+			await editor.GoToDefinitionByHoverAsync(
 				DocumentUri,
 				definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
 				hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
@@ -47,7 +51,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		);
 
 		Assert.IsFalse(
-			await textArea.GoToDefinitionAsync(
+			await editor.GoToDefinitionAsync(
 				DocumentUri,
 				provider: new StubDefinitionProvider(LocationAt(1)),
 				offset: 0,
@@ -56,7 +60,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		);
 
 		Assert.IsFalse(
-			await textArea.GoToDefinitionBySymbolAsync(
+			await editor.GoToDefinitionBySymbolAsync(
 				DocumentUri,
 				definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
 				symbolName: "alpha",
@@ -104,13 +108,13 @@ public sealed partial class TextAreaNavigationExtensionsTests
 	private static (TextEditor Editor, HostWindow HostWindow) CreateHostedEditor() => TestHost.ShowHostedEditor(DocumentText);
 
 	private Task<bool> GoToDefinitionByHoverAsync(
-		TextArea textArea,
+		CodeEditor editor,
 		StubDefinitionProvider definitionProvider,
 		StubHoverProvider hoverProvider,
 		int offset
 	)
 	{
-		return textArea.GoToDefinitionByHoverAsync(
+		return editor.GoToDefinitionByHoverAsync(
 			DocumentUri,
 			definitionResolverAsync: definitionProvider.GetDefinitionAsync,
 			hoverResolverAsync: hoverProvider.GetHoverAsync,
@@ -120,13 +124,13 @@ public sealed partial class TextAreaNavigationExtensionsTests
 	}
 
 	private Task<bool> GoToDefinitionBySymbolAsync(
-		TextArea textArea,
+		CodeEditor editor,
 		StubDefinitionProvider definitionProvider,
 		string? symbolName,
 		DefinitionDiscriminator? discriminator = null
 	)
 	{
-		return textArea.GoToDefinitionBySymbolAsync(
+		return editor.GoToDefinitionBySymbolAsync(
 			DocumentUri,
 			definitionResolverAsync: definitionProvider.GetDefinitionAsync,
 			symbolName,

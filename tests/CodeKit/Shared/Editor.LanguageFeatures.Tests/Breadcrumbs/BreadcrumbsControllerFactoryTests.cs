@@ -8,8 +8,8 @@ using Nickelony.Toolkit.LocalPaths;
 using Avalonia.Controls;
 using Avalonia.Media;
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentSymbols;
 using Brush = Avalonia.Media.IBrush;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -18,8 +18,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentSymbols;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -48,7 +48,7 @@ public sealed class BreadcrumbsControllerFactoryTests
 	private static DocumentSymbolController CreateSymbols(TextEditor editor, DocumentSymbol[] symbols)
 	{
 		DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(
-			textArea: editor.TextArea,
+			editor: editor.GetCodeEditor(),
 			DocumentUri,
 			provider: new FixedSymbolProvider(symbols),
 			options: s_fastOptions
@@ -80,7 +80,7 @@ public sealed class BreadcrumbsControllerFactoryTests
 		using DocumentSymbolController symbols = CreateSymbols(editor, [function]);
 		var bar = new BreadcrumbBar();
 
-		using BreadcrumbsController controller = BreadcrumbsControllerFactory.Create(editor.TextArea, symbols, bar);
+		using BreadcrumbsController controller = BreadcrumbsControllerFactory.Create(editor.GetCodeEditor(), symbols, bar);
 
 		Assert.IsEmpty(bar.Path);
 
@@ -104,7 +104,7 @@ public sealed class BreadcrumbsControllerFactoryTests
 		using DocumentSymbolController symbols = CreateSymbols(editor, [Function()]);
 		var bar = new BreadcrumbBar();
 
-		using BreadcrumbsController controller = BreadcrumbsControllerFactory.Create(editor.TextArea, symbols, bar);
+		using BreadcrumbsController controller = BreadcrumbsControllerFactory.Create(editor.GetCodeEditor(), symbols, bar);
 
 		Assert.AreEqual("f", Assert.ContainsSingle(bar.Path).Symbol.Name);
 	}
@@ -116,7 +116,7 @@ public sealed class BreadcrumbsControllerFactoryTests
 		DocumentSymbol function = Function();
 
 		using DocumentSymbolController symbols = CreateSymbols(editor, [function]);
-		using BreadcrumbsController controller = BreadcrumbsControllerFactory.Create(editor.TextArea, symbols, new BreadcrumbBar());
+		using BreadcrumbsController controller = BreadcrumbsControllerFactory.Create(editor.GetCodeEditor(), symbols, new BreadcrumbBar());
 
 		editor.TextArea.Caret.Offset = 32;
 
@@ -166,7 +166,7 @@ public sealed class BreadcrumbsControllerFactoryTests
 		using DocumentSymbolController symbols = CreateSymbols(editor, [Function()]);
 		var bar = new BreadcrumbBar();
 
-		BreadcrumbsController controller = BreadcrumbsControllerFactory.Create(editor.TextArea, symbols, bar);
+		BreadcrumbsController controller = BreadcrumbsControllerFactory.Create(editor.GetCodeEditor(), symbols, bar);
 
 		controller.Dispose();
 		editor.TextArea.Caret.Offset = 3;
@@ -207,8 +207,8 @@ public sealed class BreadcrumbsControllerFactoryTests
 		var bar = new BreadcrumbBar();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => BreadcrumbsControllerFactory.Create(null!, symbols, bar));
-		Assert.ThrowsExactly<ArgumentNullException>(() => BreadcrumbsControllerFactory.Create(editor.TextArea, null!, bar));
-		Assert.ThrowsExactly<ArgumentNullException>(() => BreadcrumbsControllerFactory.Create(editor.TextArea, symbols, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => BreadcrumbsControllerFactory.Create(editor.GetCodeEditor(), null!, bar));
+		Assert.ThrowsExactly<ArgumentNullException>(() => BreadcrumbsControllerFactory.Create(editor.GetCodeEditor(), symbols, null!));
 	}
 
 	private sealed class FixedSymbolProvider(IReadOnlyList<DocumentSymbol> symbols) : IDocumentSymbolProvider

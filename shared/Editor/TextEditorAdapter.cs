@@ -100,10 +100,19 @@ public sealed class TextEditorAdapter : CodeEditor
 	}
 
 	/// <inheritdoc/>
-	public override TextRange Selection =>
-		_editor.Document is null || _editor.TextArea.Selection.IsEmpty
-			? new TextRange(_editor.CaretOffset, 0)
-			: new TextRange(_editor.SelectionStart, _editor.SelectionLength);
+	public override TextRange Selection
+	{
+		get
+		{
+			if (_editor.Document is null || _editor.TextArea.Selection.IsEmpty)
+				return new TextRange(_editor.CaretOffset, 0);
+
+			// The surrounding segment starts at its lower offset whichever way the user dragged, so a backward or rectangular selection needs no reordering.
+			ISegment segment = _editor.TextArea.Selection.SurroundingSegment;
+
+			return TextRange.FromBounds(segment.Offset, segment.EndOffset);
+		}
+	}
 
 	/// <inheritdoc/>
 	public override bool IsRectangularSelection => _editor.TextArea.Selection is RectangleSelection;

@@ -13,7 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 /// so all may be called from any thread. The host applies <see cref="DefinitionNavigationTarget.DocumentStart"/> and owns opening another document
 /// for a cross-document target.
 /// </remarks>
-public static class DefinitionResolver
+internal static class DefinitionResolver
 {
 	/// <summary>Resolves the definition of the supplied symbol name through an asynchronous definition resolver.</summary>
 	/// <param name="definitionResolverAsync">The callback that resolves definition locations asynchronously.</param>
@@ -27,14 +27,11 @@ public static class DefinitionResolver
 	/// <returns>
 	/// The resolved navigation target, or <see langword="null"/> when the name is blank or the resolver resolves no applicable location.
 	/// </returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="definitionResolverAsync"/>, <paramref name="documentUri"/>, or <paramref name="snapshot"/> is <see langword="null"/>.
-	/// </exception>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
 	/// The request carries no symbol offset, because the caller names the symbol without a position in the document.
 	/// </remarks>
-	public static async Task<DefinitionNavigationTarget?> ResolveFromSymbolAsync(
+	internal static async Task<DefinitionNavigationTarget?> ResolveFromSymbolAsync(
 		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> definitionResolverAsync,
 		DocumentUri documentUri,
 		ITextSnapshot snapshot,
@@ -43,10 +40,6 @@ public static class DefinitionResolver
 		CancellationToken cancellationToken = default
 	)
 	{
-		ArgumentNullException.ThrowIfNull(definitionResolverAsync);
-		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(snapshot);
-
 		cancellationToken.ThrowIfCancellationRequested();
 
 		if (string.IsNullOrWhiteSpace(symbolName))
@@ -75,15 +68,12 @@ public static class DefinitionResolver
 	/// The resolved navigation target, or <see langword="null"/> when the offset is outside the snapshot or the resolver resolves
 	/// no applicable location.
 	/// </returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="definitionResolverAsync"/>, <paramref name="documentUri"/>, or <paramref name="snapshot"/> is <see langword="null"/>.
-	/// </exception>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
 	/// The request carries the identifier that contains the offset, or the one that ends at it, and the offset itself, so a provider that resolves
 	/// by name and one that resolves by position, such as a language server, both answer it. The name is empty where no identifier is there.
 	/// </remarks>
-	public static async Task<DefinitionNavigationTarget?> ResolveAtOffsetAsync(
+	internal static async Task<DefinitionNavigationTarget?> ResolveAtOffsetAsync(
 		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> definitionResolverAsync,
 		DocumentUri documentUri,
 		ITextSnapshot snapshot,
@@ -91,10 +81,6 @@ public static class DefinitionResolver
 		CancellationToken cancellationToken = default
 	)
 	{
-		ArgumentNullException.ThrowIfNull(definitionResolverAsync);
-		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(snapshot);
-
 		cancellationToken.ThrowIfCancellationRequested();
 
 		if (!IsOffsetInSnapshot(snapshot, offset))
@@ -120,15 +106,12 @@ public static class DefinitionResolver
 	/// One target for each applicable location, in the resolver's order, which is empty when the offset is outside the snapshot or the resolver
 	/// resolves no applicable location.
 	/// </returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="locationsResolverAsync"/>, <paramref name="documentUri"/>, or <paramref name="snapshot"/> is <see langword="null"/>.
-	/// </exception>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
 	/// The request is the one of <see cref="ResolveAtOffsetAsync"/>. A location in this document whose position the snapshot cannot hold
 	/// is left out, as <see cref="ResolveAtOffsetAsync"/> reports it as no navigation.
 	/// </remarks>
-	public static async Task<IReadOnlyList<DefinitionNavigationTarget>> ResolveManyAtOffsetAsync(
+	internal static async Task<IReadOnlyList<DefinitionNavigationTarget>> ResolveManyAtOffsetAsync(
 		Func<DefinitionRequest, CancellationToken, Task<IReadOnlyList<DefinitionLocation>>> locationsResolverAsync,
 		DocumentUri documentUri,
 		ITextSnapshot snapshot,
@@ -136,10 +119,6 @@ public static class DefinitionResolver
 		CancellationToken cancellationToken = default
 	)
 	{
-		ArgumentNullException.ThrowIfNull(locationsResolverAsync);
-		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(snapshot);
-
 		cancellationToken.ThrowIfCancellationRequested();
 
 		if (!IsOffsetInSnapshot(snapshot, offset))

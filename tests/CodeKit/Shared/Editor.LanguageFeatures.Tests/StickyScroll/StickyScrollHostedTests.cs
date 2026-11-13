@@ -10,8 +10,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Rendering;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
 using Brush = Avalonia.Media.IBrush;
 
@@ -22,8 +22,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
@@ -73,7 +73,7 @@ public sealed class StickyScrollHostedTests
 
 			var symbol = new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, text.Length - 1));
 
-			_symbols = DocumentSymbolControllerFactory.Create(textArea: Editor.TextArea, DocumentUri, provider: new FixedSymbolProvider(symbol), options: s_fastOptions);
+			_symbols = DocumentSymbolControllerFactory.Create(editor: Editor.GetCodeEditor(), DocumentUri, provider: new FixedSymbolProvider(symbol), options: s_fastOptions);
 
 			DispatcherTestHelpers.PumpUntil(() => _symbols.Snapshot.Symbols.Count > 0);
 

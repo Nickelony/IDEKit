@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 /// and <see cref="TextEditKernel"/> validates them as one batch, so a batch with an edit outside the document or two conflicting edits
 /// is rejected in full. The editor binding applies the batch.
 /// </remarks>
-public static class FormattingPlanner
+internal static class FormattingPlanner
 {
 	/// <summary>Plans the edits that the answer prescribes for one document.</summary>
 	/// <param name="documentText">The document text that the request carried.</param>
@@ -24,10 +24,7 @@ public static class FormattingPlanner
 	/// returns <see langword="false"/>.
 	/// </param>
 	/// <returns><see langword="true"/> when the batch holds at least one effective edit.</returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentText"/> or <paramref name="documentUri"/> is <see langword="null"/>.
-	/// </exception>
-	public static bool TryPlan(
+	internal static bool TryPlan(
 		string documentText,
 		DocumentUri documentUri,
 		WorkspaceEdit? response,
@@ -35,9 +32,6 @@ public static class FormattingPlanner
 		out FormattingOutcome failure
 	)
 	{
-		ArgumentNullException.ThrowIfNull(documentText);
-		ArgumentNullException.ThrowIfNull(documentUri);
-
 		edits = TextEditKernel.Prepare([]).Edits;
 		failure = FormattingOutcome.NothingToApply;
 

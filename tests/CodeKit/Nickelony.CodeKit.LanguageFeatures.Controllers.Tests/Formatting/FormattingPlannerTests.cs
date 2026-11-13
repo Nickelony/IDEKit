@@ -116,16 +116,4 @@ public sealed class FormattingPlannerTests
 
 		Assert.AreEqual(FormattingOutcome.Rejected, failure);
 	}
-
-	[TestMethod]
-	public void TryPlan_NullArguments_Throw()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			FormattingPlanner.TryPlan(documentText: null!, DocumentUri, response: null, edits: out _, failure: out _)
-		);
-
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			FormattingPlanner.TryPlan(documentText: "text", documentUri: null!, response: null, edits: out _, failure: out _)
-		);
-	}
 }

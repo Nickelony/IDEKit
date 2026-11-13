@@ -1,5 +1,6 @@
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
@@ -11,6 +12,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
@@ -40,8 +42,8 @@ public sealed class CodeActionControllerFactoryTests
 
 		CodeActionControllerHooks hooks = CreateHooks();
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => CodeActionControllerFactory.Create(textArea: null!, provider, hooks));
-		Assert.ThrowsExactly<ArgumentNullException>(() => CodeActionControllerFactory.Create(editor.TextArea, provider: null!, hooks));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CodeActionControllerFactory.Create(editor: null!, provider, hooks));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CodeActionControllerFactory.Create(editor.GetCodeEditor(), provider: null!, hooks));
 	}
 
 	[TestMethod]
@@ -53,7 +55,7 @@ public sealed class CodeActionControllerFactoryTests
 		var hooks = new CodeActionControllerHooks(BuildRequest: null!, ExecuteActionAsync: static (_, _) => Task.CompletedTask);
 
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
-			CodeActionControllerFactory.Create(editor.TextArea, provider, hooks)
+			CodeActionControllerFactory.Create(editor.GetCodeEditor(), provider, hooks)
 		);
 
 		string? paramName = exception.ParamName;
@@ -71,7 +73,7 @@ public sealed class CodeActionControllerFactoryTests
 		var hooks = new CodeActionControllerHooks(BuildRequest: static _ => null, ExecuteActionAsync: null!);
 
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
-			CodeActionControllerFactory.Create(editor.TextArea, provider, hooks)
+			CodeActionControllerFactory.Create(editor.GetCodeEditor(), provider, hooks)
 		);
 
 		string? paramName = exception.ParamName;
@@ -96,7 +98,7 @@ public sealed class CodeActionControllerFactoryTests
 		{
 			try
 			{
-				CodeActionControllerFactory.Create(editor.TextArea, provider, hooks).Dispose();
+				CodeActionControllerFactory.Create(editor.GetCodeEditor(), provider, hooks).Dispose();
 			}
 			catch (Exception exception)
 			{
@@ -111,7 +113,7 @@ public sealed class CodeActionControllerFactoryTests
 
 		// The engine rejects an off-thread read of the text area with the same exception type, so the stack tells where the factory stopped: it
 		// refused the thread before it built the selection source, which would subscribe to the text area.
-		Assert.DoesNotContain(nameof(CodeActionSelectionSource), failure?.StackTrace ?? string.Empty);
+		Assert.DoesNotContain("CodeActionSelectionSource", failure?.StackTrace ?? string.Empty);
 	}
 
 	[TestMethod]
@@ -294,7 +296,7 @@ public sealed class CodeActionControllerFactoryTests
 	private static CodeActionController CreateController(TextEditor editor, ICodeActionProvider provider, List<CodeActionSelection>? contexts = null)
 	{
 		return CodeActionControllerFactory.Create(
-			textArea: editor.TextArea,
+			editor: editor.GetCodeEditor(),
 			provider,
 			hooks: CreateHooks(contexts),
 			options: CodeActionPresenterTestHost.s_fastOptions

@@ -176,7 +176,7 @@ starts there, and `AutoClosingOptions.PairDeletionTracking` decides whether the 
 when the event is already handled, the key is not Backspace, a Ctrl or Alt modifier is held, the editor has no
 document or has an active selection, or the editor's read-only section provider refuses the deletion.
 
-`FormattingService` in the language-features package is the formatting service for a provider: it asks an
+`FormattingService` in `Nickelony.CodeKit.LanguageFeatures.Controllers` is the formatting service for a provider: it asks an
 `IFormattingProvider` to format the document, converts the answer's line and character edits to offsets, validates
 them as one batch, and hands the batch to `IDocumentFormatterService.ApplyEdits`. It reports the result as a
 `FormattingOutcome` instead of throwing, and an edit the user makes while the provider works makes the
@@ -187,7 +187,8 @@ The same service formats a part of the document. `FormatRangeAsync` asks an `IRa
 was typed. Both apply the answer with the rules above, so the answer to an earlier keystroke is dropped as `Stale`
 once the document moved on.
 
-`AttachOnTypeFormatting` requests the on-type formatting for the editor until the returned subscription is disposed:
+`AttachOnTypeFormatting`, an extension of `FormattingService` in the engine package of the language features, requests the
+on-type formatting for a text editor until the returned subscription is disposed:
 
 - The characters come from a provider that implements `IOnTypeFormattingTriggerCharacters`, and a provider without it
   triggers on nothing. `LanguageServerFeatureProvider` implements it from the negotiated `documentOnTypeFormattingProvider`

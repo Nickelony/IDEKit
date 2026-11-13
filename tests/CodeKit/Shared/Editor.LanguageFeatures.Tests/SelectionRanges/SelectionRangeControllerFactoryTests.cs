@@ -5,15 +5,15 @@ using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Document;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.SelectionRanges;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.SelectionRanges;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -37,7 +37,7 @@ public sealed class SelectionRangeControllerFactoryTests
 		editor.CaretOffset = 15;
 		var provider = new ScriptedProvider(new TextRange(14, 3), new TextRange(10, 7), new TextRange(0, 18));
 
-		using SelectionRangeController controller = SelectionRangeControllerFactory.Create(editor, DocumentUri, provider);
+		using SelectionRangeController controller = SelectionRangeControllerFactory.Create(editor.GetCodeEditor(), DocumentUri, provider);
 
 		Assert.IsTrue(await controller.ExpandAsync(TestContext.CancellationToken));
 		Assert.AreEqual((14, 3), (editor.SelectionStart, editor.SelectionLength));
@@ -62,7 +62,7 @@ public sealed class SelectionRangeControllerFactoryTests
 		editor.CaretOffset = 15;
 		var provider = new ScriptedProvider(new TextRange(14, 3), new TextRange(0, 18));
 
-		using SelectionRangeController controller = SelectionRangeControllerFactory.Create(editor, DocumentUri, provider);
+		using SelectionRangeController controller = SelectionRangeControllerFactory.Create(editor.GetCodeEditor(), DocumentUri, provider);
 
 		await controller.ExpandAsync(TestContext.CancellationToken);
 		Assert.IsTrue(controller.CanShrink);
@@ -79,7 +79,7 @@ public sealed class SelectionRangeControllerFactoryTests
 		editor.CaretOffset = 15;
 		var provider = new ScriptedProvider(new TextRange(14, 3));
 
-		SelectionRangeController controller = SelectionRangeControllerFactory.Create(editor, DocumentUri, provider);
+		SelectionRangeController controller = SelectionRangeControllerFactory.Create(editor.GetCodeEditor(), DocumentUri, provider);
 
 		editor.Document = new TextDocument(Source);
 		editor.CaretOffset = 15;
@@ -98,8 +98,8 @@ public sealed class SelectionRangeControllerFactoryTests
 		var provider = new ScriptedProvider();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => SelectionRangeControllerFactory.Create(null!, DocumentUri, provider));
-		Assert.ThrowsExactly<ArgumentNullException>(() => SelectionRangeControllerFactory.Create(editor, null!, provider));
-		Assert.ThrowsExactly<ArgumentNullException>(() => SelectionRangeControllerFactory.Create(editor, DocumentUri, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => SelectionRangeControllerFactory.Create(editor.GetCodeEditor(), null!, provider));
+		Assert.ThrowsExactly<ArgumentNullException>(() => SelectionRangeControllerFactory.Create(editor.GetCodeEditor(), DocumentUri, null!));
 	}
 
 	public TestContext TestContext { get; set; } = null!;
