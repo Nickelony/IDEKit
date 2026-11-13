@@ -46,7 +46,7 @@ public sealed class SliceGuardTests
 
 		(
 			"Navigation",
-			"Editor holds caret history and the navigation target of an editor, and LanguageFeatures holds definition and reference locations."
+			"Editor holds caret history and the navigation location of an editor, and LanguageFeatures holds definition and reference locations."
 		)
 	);
 

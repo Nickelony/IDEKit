@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references `Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.LanguageFeatures` and `Nickelony.Toolkit.Commands`, and no UI-framework, document-store or language-server package. The commands read the editor context of `EditorContextService`, move the editors through the `IEditorNavigationTarget` that the host gives for a document, and reach everything else through hooks of the host.
+The package references `Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.LanguageFeatures` and `Nickelony.Toolkit.Commands`, and no UI-framework, document-store or language-server package. The commands read the editor context of `EditorContextService`, move the editors through the `CodeEditor` that the host gives for a document, and reach everything else through hooks of the host.
 
 ## Getting started
 

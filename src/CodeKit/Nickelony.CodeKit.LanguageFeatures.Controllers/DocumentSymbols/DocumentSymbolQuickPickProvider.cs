@@ -1,5 +1,5 @@
 using System.Globalization;
-using Nickelony.CodeKit.Editor.Navigation;
+using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.FuzzyMatching;
@@ -25,7 +25,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 	private readonly object _outlineGate = new();
 
 	private (SymbolDocumentDescriptor Document, Task<IReadOnlyList<OutlineEntry>> Outline, CancellationTokenSource Cancellation)? _outline;
-	private IEditorNavigationTarget? _previewed;
+	private CodeEditor? _previewed;
 	private Exception? _lastReportedFault;
 	private string? _initialActiveKey;
 
@@ -108,7 +108,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 	public string? InitialActiveKey => _initialActiveKey;
 
 	// The entries list parents before their children, so the last entry whose extent holds the caret is the innermost one.
-	private static string? FindSymbolAtCaret(IEditorNavigationTarget target, IReadOnlyList<OutlineEntry> entries)
+	private static string? FindSymbolAtCaret(CodeEditor target, IReadOnlyList<OutlineEntry> entries)
 	{
 		var caret = new TextPosition(target.CaretLineNumber - 1, target.CaretColumn - 1);
 		string? key = null;

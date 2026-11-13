@@ -8,8 +8,8 @@
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 The binding provides programmatic edits, line operations, configurable auto-closing, navigation, line comments,
-bookmarks, change markers, offset clamping, diagnostic underlines, and the navigation target that lets a quick-pick
-mode move the caret of the editor. It targets `net8.0` and depends on `Avalonia.AvaloniaEdit`,
+bookmarks, change markers, offset clamping, diagnostic underlines, and the adapter that gives a control the `CodeEditor`
+contract of `Nickelony.CodeKit.Editor`. It targets `net8.0` and depends on `Avalonia.AvaloniaEdit`,
 `Nickelony.CodeKit.Editor` and `Nickelony.CodeKit.Text`.
 
 ## Getting started

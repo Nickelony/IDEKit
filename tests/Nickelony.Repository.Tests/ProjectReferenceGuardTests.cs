@@ -71,7 +71,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.FileEnumeration", ["Toolkit.LocalPaths"]),
 		("Toolkit.FileSearch", ["Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.TextFiles"]),
 		("Toolkit.FileWatching", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.LocalPaths", "Toolkit.TextDiff"]),
+		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.AsyncCoordination", "Toolkit.AsyncCoordination.{Engine}", "Toolkit.LocalPaths", "Toolkit.TextDiff"]),
 
 		(
 			"CodeKit.LanguageFeatures.{Engine}",

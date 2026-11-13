@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 [TestClass]
 public sealed class GoToLineQuickPickProviderTests
 {
-	private static FakeEditorNavigationTarget DocumentOf(int lineCount = 50, int lineLength = 7) =>
+	private static FakeCodeEditor DocumentOf(int lineCount = 50, int lineLength = 7) =>
 		new([.. Enumerable.Repeat(lineLength, lineCount)]);
 
 	[TestMethod]
@@ -20,7 +20,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void Texts_DefaultToEnglishAndFollowTheOptions()
 	{
-		FakeEditorNavigationTarget target = DocumentOf(lineCount: 9);
+		FakeCodeEditor target = DocumentOf(lineCount: 9);
 		IQuickPickProvider english = new GoToLineQuickPickProvider(() => target);
 
 		Assert.AreEqual("Go to line", english.Name);
@@ -79,7 +79,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void Open_APosition_ListsOneItemAndMovesTheCaretToIt()
 	{
-		FakeEditorNavigationTarget target = DocumentOf();
+		FakeCodeEditor target = DocumentOf();
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":12");
@@ -92,7 +92,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void Open_ALineAndAColumn_NamesBothAndMovesThere()
 	{
-		FakeEditorNavigationTarget target = DocumentOf();
+		FakeCodeEditor target = DocumentOf();
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":12:5");
@@ -104,7 +104,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void SetText_WhileTyping_MovesTheCaretWithEachPositionAndSavesTheViewOnce()
 	{
-		FakeEditorNavigationTarget target = DocumentOf();
+		FakeCodeEditor target = DocumentOf();
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":");
@@ -121,7 +121,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void Dismiss_AfterAPreview_PutsTheViewBack()
 	{
-		FakeEditorNavigationTarget target = DocumentOf();
+		FakeCodeEditor target = DocumentOf();
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":30:4");
@@ -137,7 +137,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void Dismiss_WithoutAPosition_RestoresNothing()
 	{
-		FakeEditorNavigationTarget target = DocumentOf();
+		FakeCodeEditor target = DocumentOf();
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":");
@@ -149,7 +149,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void SetText_ToTextThatIsNoPosition_PutsTheViewBackAndMovesNothing()
 	{
-		FakeEditorNavigationTarget target = DocumentOf();
+		FakeCodeEditor target = DocumentOf();
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":12");
@@ -164,7 +164,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void SetText_ToAPositionAfterTextThatWasNone_SavesTheViewAgain()
 	{
-		FakeEditorNavigationTarget target = DocumentOf();
+		FakeCodeEditor target = DocumentOf();
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":12");
@@ -180,7 +180,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void Open_TextThatIsNoPosition_ListsADimmedHintWithTheCurrentPositionAndTheRange()
 	{
-		FakeEditorNavigationTarget target = DocumentOf(lineCount: 300);
+		FakeCodeEditor target = DocumentOf(lineCount: 300);
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":");
@@ -197,7 +197,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void SetText_ToTextThatIsNoPositionDuringAPreview_TellsWhereTheCaretStoodBeforeThePreview()
 	{
-		FakeEditorNavigationTarget target = DocumentOf(lineCount: 100);
+		FakeCodeEditor target = DocumentOf(lineCount: 100);
 
 		target.MoveCaret(10, 3);
 		target.Log.Clear();
@@ -218,7 +218,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void SetText_ToTextThatIsNoPositionAfterThePreviewEnded_TellsTheLiveCaret()
 	{
-		FakeEditorNavigationTarget target = DocumentOf(lineCount: 100);
+		FakeCodeEditor target = DocumentOf(lineCount: 100);
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":");
@@ -244,7 +244,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void Open_ALineBeyondTheDocument_ClampsToTheLastLine()
 	{
-		FakeEditorNavigationTarget target = DocumentOf(lineCount: 50);
+		FakeCodeEditor target = DocumentOf(lineCount: 50);
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":999");
@@ -256,7 +256,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void Open_AColumnBeyondTheLine_ClampsToTheColumnAfterTheLastCharacter()
 	{
-		FakeEditorNavigationTarget target = DocumentOf(lineLength: 7);
+		FakeCodeEditor target = DocumentOf(lineLength: 7);
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":2:999");
@@ -268,7 +268,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void AcceptAsync_KeepsThePositionAndNeverPutsTheViewBack()
 	{
-		FakeEditorNavigationTarget target = DocumentOf();
+		FakeCodeEditor target = DocumentOf();
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":12:3");
@@ -284,7 +284,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void AcceptAsync_Twice_ForgetsTheFirstViewSoTheNextPreviewSavesThePositionOfTheFirstAccept()
 	{
-		FakeEditorNavigationTarget target = DocumentOf();
+		FakeCodeEditor target = DocumentOf();
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target));
 
 		host.Controller.Open(":12");
@@ -301,7 +301,7 @@ public sealed class GoToLineQuickPickProviderTests
 	[TestMethod]
 	public void SetText_ToAnotherMode_PutsTheViewBack()
 	{
-		FakeEditorNavigationTarget target = DocumentOf();
+		FakeCodeEditor target = DocumentOf();
 
 		var other = new ScriptedModeProvider(">");
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target), other);

@@ -1,4 +1,4 @@
-using Nickelony.CodeKit.Editor.Navigation;
+using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
@@ -22,7 +22,7 @@ public sealed class SymbolDocumentDescriptor
 	/// <paramref name="provider"/>, <paramref name="documentUri"/>, <paramref name="documentText"/> or <paramref name="target"/>
 	/// is <see langword="null"/>.
 	/// </exception>
-	public SymbolDocumentDescriptor(IDocumentSymbolProvider provider, DocumentUri documentUri, string documentText, IEditorNavigationTarget target)
+	public SymbolDocumentDescriptor(IDocumentSymbolProvider provider, DocumentUri documentUri, string documentText, CodeEditor target)
 	{
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(documentUri);
@@ -46,5 +46,5 @@ public sealed class SymbolDocumentDescriptor
 	public string DocumentText { get; }
 
 	/// <summary>The editor that shows the document.</summary>
-	public IEditorNavigationTarget Target { get; }
+	public CodeEditor Target { get; }
 }

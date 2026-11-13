@@ -198,7 +198,7 @@ same feature at different levels:
 - `Editing` is the offset-based edit kernel in Text and the LSP edit payloads in LanguageFeatures.
 - `Formatting` is a synchronous text-to-text formatter in Editor and an asynchronous provider of edits in
   LanguageFeatures.
-- `Navigation` is caret history and the navigation target of an editor in Editor and definition and reference
+- `Navigation` is caret history and the navigation location of an editor in Editor and definition and reference
   locations in LanguageFeatures.
 
 Text and Editor are offset-based, local and synchronous, and LanguageFeatures is shaped by providers: its

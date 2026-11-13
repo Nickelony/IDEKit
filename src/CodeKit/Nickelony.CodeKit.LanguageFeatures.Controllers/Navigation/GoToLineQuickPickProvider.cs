@@ -1,5 +1,5 @@
 using System.Globalization;
-using Nickelony.CodeKit.Editor.Navigation;
+using Nickelony.CodeKit.Editor;
 using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
@@ -20,10 +20,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 /// </remarks>
 public sealed class GoToLineQuickPickProvider : IQuickPickProvider
 {
-	private readonly Func<IEditorNavigationTarget?> _getTarget;
+	private readonly Func<CodeEditor?> _getTarget;
 	private readonly GoToLineQuickPickOptions _options;
 
-	private IEditorNavigationTarget? _previewed;
+	private CodeEditor? _previewed;
 	private (int Line, int Column) _caretBeforePreview;
 
 	/// <param name="getTarget">
@@ -31,7 +31,7 @@ public sealed class GoToLineQuickPickProvider : IQuickPickProvider
 	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="getTarget"/> is <see langword="null"/>.</exception>
-	public GoToLineQuickPickProvider(Func<IEditorNavigationTarget?> getTarget, GoToLineQuickPickOptions? options = null)
+	public GoToLineQuickPickProvider(Func<CodeEditor?> getTarget, GoToLineQuickPickOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(getTarget);
 
@@ -100,7 +100,7 @@ public sealed class GoToLineQuickPickProvider : IQuickPickProvider
 		_previewed = null;
 	}
 
-	private QuickPickItem ItemFor(IEditorNavigationTarget? target, string query)
+	private QuickPickItem ItemFor(CodeEditor? target, string query)
 	{
 		if (target is null)
 			return Hint(_options.NoEditorText);

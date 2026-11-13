@@ -2,7 +2,6 @@
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
-using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.Editor.Avalonia.Tests.DocumentTestHelpers;
 
@@ -12,7 +11,6 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.Editor.Wpf.Tests.DocumentTestHelpers;
 
@@ -21,14 +19,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIAEDIT
 
 /// <summary>
-/// Covers the editor navigation target in its binding: what it reads of the document, the caret move and the range selection
+/// Covers the navigation members of the adapter in its binding: what they read of the document, the caret move and the range selection
 /// with their clamps and scrolling, and the view that a preview saves and restores.
 /// </summary>
 [STATestClass]
 #if !AVALONIAEDIT
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
-public sealed class TextEditorNavigationTargetTests
+public sealed class TextEditorAdapterNavigationTests
 {
 	private static string LongText(int lineCount) => string.Join("\r\n", Enumerable.Range(1, lineCount).Select(line => $"line {line}"));
 
@@ -36,13 +34,10 @@ public sealed class TextEditorNavigationTargetTests
 		string.Join("\r\n", Enumerable.Range(1, lineCount).Select(line => line == 1 ? new string('x', 3_000) : $"line {line}"));
 
 	[TestMethod]
-	public void Constructor_NullEditor_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new TextEditorNavigationTarget(null!));
-
-	[TestMethod]
 	public void Members_ReadTheDocumentAndTheCaret()
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		editor.CaretOffset = 6;
 
@@ -58,7 +53,7 @@ public sealed class TextEditorNavigationTargetTests
 	public void GetLineLength_ALineOutsideTheDocument_ReadsTheNearestLine()
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\nthree");
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		Assert.AreEqual(3, target.GetLineLength(0));
 		Assert.AreEqual(5, target.GetLineLength(9));
@@ -70,7 +65,7 @@ public sealed class TextEditorNavigationTargetTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		editor.Select(0, 3);
 		target.MoveCaret(3, 2);
@@ -89,7 +84,7 @@ public sealed class TextEditorNavigationTargetTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		target.MoveCaret(1, 99);
 
@@ -107,7 +102,7 @@ public sealed class TextEditorNavigationTargetTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		target.MoveCaret(line, column);
 
@@ -119,7 +114,7 @@ public sealed class TextEditorNavigationTargetTests
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(LongText(300));
 		using HostWindow _ = hostWindow;
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		Assert.IsFalse(IsLineVisible(editor, 250));
 
@@ -135,7 +130,7 @@ public sealed class TextEditorNavigationTargetTests
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(WideText(3));
 		using HostWindow _ = hostWindow;
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		Assert.AreEqual(0.0, editor.TextArea.TextView.ScrollOffset.X);
 
@@ -155,7 +150,7 @@ public sealed class TextEditorNavigationTargetTests
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(LongText(300));
 		using HostWindow _ = hostWindow;
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		editor.Select(0, 4);
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
@@ -176,7 +171,7 @@ public sealed class TextEditorNavigationTargetTests
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(LongText(300));
 		using HostWindow _ = hostWindow;
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		target.RevealLine(9999);
 
@@ -197,7 +192,7 @@ public sealed class TextEditorNavigationTargetTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		editor.Select(0, 3);
 		target.SelectRange(new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 3)));
@@ -215,7 +210,7 @@ public sealed class TextEditorNavigationTargetTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		target.SelectRange(new TextPositionRange(new TextPosition(0, 1), new TextPosition(99, 99)));
 
@@ -232,7 +227,7 @@ public sealed class TextEditorNavigationTargetTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		target.SelectRange(new TextPositionRange(new TextPosition(1, 3), new TextPosition(0, 1)));
 
@@ -248,7 +243,7 @@ public sealed class TextEditorNavigationTargetTests
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(LongText(300));
 		using HostWindow _ = hostWindow;
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		Assert.IsFalse(IsLineVisible(editor, 250));
 
@@ -266,7 +261,7 @@ public sealed class TextEditorNavigationTargetTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		editor.Select(5, 3);
 		editor.CaretOffset = 8;
@@ -291,7 +286,7 @@ public sealed class TextEditorNavigationTargetTests
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(LongText(300));
 		using HostWindow _ = hostWindow;
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		editor.ScrollToLine(150);
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
@@ -317,7 +312,7 @@ public sealed class TextEditorNavigationTargetTests
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(WideText(3));
 		using HostWindow _ = hostWindow;
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		target.MoveCaret(1, 900);
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
@@ -344,7 +339,7 @@ public sealed class TextEditorNavigationTargetTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		target.MoveCaret(2, 2);
 		target.RestoreView();
@@ -360,7 +355,7 @@ public sealed class TextEditorNavigationTargetTests
 	public void Members_AnEditorWithoutADocument_CountOneLineAndMoveNothing()
 	{
 		TextEditor editor = TestHost.CreateEditor("one");
-		var target = new TextEditorNavigationTarget(editor);
+		var target = editor.GetCodeEditor();
 
 		editor.Document = null!;
 

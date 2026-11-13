@@ -220,16 +220,6 @@ Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.ReportsTe
 Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.ReportsTextChanges.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Navigation.TextAreaExtensions
 Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions
-Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget
-Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.CaretColumn.get -> int
-Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.CaretLineNumber.get -> int
-Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.GetLineLength(int lineNumber) -> int
-Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.LineCount.get -> int
-Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.MoveCaret(int lineNumber, int column) -> void
-Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.RestoreView() -> void
-Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.SaveView() -> void
-Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.SelectRange(Nickelony.CodeKit.Text.TextPositionRange range) -> void
-Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.TextEditorNavigationTarget(AvaloniaEdit.TextEditor! editor) -> void
 Nickelony.CodeKit.Editor.Avalonia.Rendering.DerivedTypefaceCache
 Nickelony.CodeKit.Editor.Avalonia.Rendering.DerivedTypefaceCache.DerivedTypefaceCache() -> void
 Nickelony.CodeKit.Editor.Avalonia.Rendering.DerivedTypefaceCache.GetOrAdd(Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle style, Avalonia.Media.Typeface baseTypeface) -> Avalonia.Media.Typeface
@@ -514,8 +504,47 @@ Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument.IsActive.get
 Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument.IsDirty.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument.LanguageId.get -> string?
 Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument.TextEditorContextDocument(AvaloniaEdit.TextEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Func<bool>! isActive, string? languageId = null, System.Func<bool>? isDirty = null) -> void
-Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.RevealLine(int lineNumber) -> void
 Nickelony.CodeKit.Editor.Avalonia.Indentation.TextEditorIndentationConversionExtensions
 static Nickelony.CodeKit.Editor.Avalonia.Indentation.TextEditorIndentationConversionExtensions.ConvertIndentationToSpaces(this AvaloniaEdit.TextEditor! textEditor, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options, Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode caretMode = Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode.Anchored, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
 static Nickelony.CodeKit.Editor.Avalonia.Indentation.TextEditorIndentationConversionExtensions.ConvertIndentationToTabs(this AvaloniaEdit.TextEditor! textEditor, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options, Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode caretMode = Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode.Anchored, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
 static Nickelony.CodeKit.Editor.Avalonia.Indentation.TextEditorIndentationConversionExtensions.ResizeIndentation(this AvaloniaEdit.TextEditor! textEditor, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options, int currentSize, int newSize, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
+Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter
+Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.Engine.get -> AvaloniaEdit.TextEditor!
+Nickelony.CodeKit.Editor.Avalonia.TextEditorExtensions
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretColumn.get -> int
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretLineNumber.get -> int
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretMoved -> System.EventHandler?
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretOffset.get -> int
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretOffset.set -> void
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.ChosenLineTerminator.get -> Nickelony.CodeKit.Text.LineTerminatorStyle?
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CreateSnapshot() -> Nickelony.CodeKit.Text.ITextSnapshot!
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher!
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.DocumentReplaced -> System.EventHandler?
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.EditTarget.get -> Nickelony.CodeKit.Text.Editing.ITextEditVersionTarget!
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.Focus() -> void
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.FoldedRanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>!
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.GetLineLength(int lineNumber) -> int
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.HasDocument.get -> bool
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.IndentationSize.get -> int
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.IndentationSize.set -> void
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.InsertSpaces.get -> bool
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.InsertSpaces.set -> void
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.IsRectangularSelection.get -> bool
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.LineCount.get -> int
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.MoveCaret(int lineNumber, int column) -> void
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.RevealCaret() -> void
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.RevealLine(int lineNumber) -> void
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.ScrollChanged -> System.EventHandler?
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.ScrollOffset.get -> (double Horizontal, double Vertical)
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.ScrollOffset.set -> void
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.SelectRange(Nickelony.CodeKit.Text.TextPositionRange range) -> void
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.Selection.get -> Nickelony.CodeKit.Text.TextRange
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.SelectionChanged -> System.EventHandler?
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.SetSelection(int offset, int length) -> void
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.Text.get -> string!
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.TextChanged -> System.EventHandler?
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.TextEdited -> System.EventHandler<Nickelony.CodeKit.Editor.TextEditedEventArgs!>?
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.TextLength.get -> int
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.UseLineTerminator(Nickelony.CodeKit.Text.LineTerminatorStyle style) -> System.IDisposable!
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.VisibleLines.get -> (int First, int Last)?
+static Nickelony.CodeKit.Editor.Avalonia.TextEditorExtensions.GetCodeEditor(this AvaloniaEdit.TextEditor! textEditor) -> Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter!

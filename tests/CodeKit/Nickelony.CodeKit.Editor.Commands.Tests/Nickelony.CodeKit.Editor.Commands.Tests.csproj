@@ -19,6 +19,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\TestSupport\FakeCodeEditor.cs" Link="TestSupport\FakeCodeEditor.cs" />
 		<Compile Include="..\..\TestSupport\FakeUiDispatcher.cs" Link="TestSupport\FakeUiDispatcher.cs" />
 		<Compile Include="..\..\TestSupport\TestDocumentUris.cs" Link="TestSupport\TestDocumentUris.cs" />
 		<Compile Include="..\..\TestSupport\TestPaths.cs" Link="TestSupport\TestPaths.cs" />
@@ -27,6 +28,7 @@
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+		<Using Include="Nickelony.CodeKit.Testing" />
 		<Using Include="Nickelony.Testing" />
 	</ItemGroup>
 </Project>

@@ -220,16 +220,6 @@ Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.ReportsTextCha
 Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.ReportsTextChanges.set -> void
 Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions
 Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationExtensions
-Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget
-Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.CaretColumn.get -> int
-Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.CaretLineNumber.get -> int
-Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.GetLineLength(int lineNumber) -> int
-Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.LineCount.get -> int
-Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.MoveCaret(int lineNumber, int column) -> void
-Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.RestoreView() -> void
-Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.SaveView() -> void
-Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.SelectRange(Nickelony.CodeKit.Text.TextPositionRange range) -> void
-Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.TextEditorNavigationTarget(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
 Nickelony.CodeKit.Editor.Wpf.Rendering.DerivedTypefaceCache
 Nickelony.CodeKit.Editor.Wpf.Rendering.DerivedTypefaceCache.DerivedTypefaceCache() -> void
 Nickelony.CodeKit.Editor.Wpf.Rendering.DerivedTypefaceCache.GetOrAdd(Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle style, System.Windows.Media.Typeface! baseTypeface) -> System.Windows.Media.Typeface!
@@ -514,8 +504,47 @@ Nickelony.CodeKit.Editor.Wpf.Context.TextEditorContextDocument.IsActive.get -> b
 Nickelony.CodeKit.Editor.Wpf.Context.TextEditorContextDocument.IsDirty.get -> bool
 Nickelony.CodeKit.Editor.Wpf.Context.TextEditorContextDocument.LanguageId.get -> string?
 Nickelony.CodeKit.Editor.Wpf.Context.TextEditorContextDocument.TextEditorContextDocument(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Func<bool>! isActive, string? languageId = null, System.Func<bool>? isDirty = null) -> void
-Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.RevealLine(int lineNumber) -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationConversionExtensions
 static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationConversionExtensions.ConvertIndentationToSpaces(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options, Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode caretMode = Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode.Anchored, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
 static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationConversionExtensions.ConvertIndentationToTabs(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options, Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode caretMode = Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode.Anchored, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
 static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationConversionExtensions.ResizeIndentation(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options, int currentSize, int newSize, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
+Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter
+Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.Engine.get -> ICSharpCode.AvalonEdit.TextEditor!
+Nickelony.CodeKit.Editor.Wpf.TextEditorExtensions
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.CaretColumn.get -> int
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.CaretLineNumber.get -> int
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.CaretMoved -> System.EventHandler?
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.CaretOffset.get -> int
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.CaretOffset.set -> void
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.ChosenLineTerminator.get -> Nickelony.CodeKit.Text.LineTerminatorStyle?
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.CreateSnapshot() -> Nickelony.CodeKit.Text.ITextSnapshot!
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher!
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.DocumentReplaced -> System.EventHandler?
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.EditTarget.get -> Nickelony.CodeKit.Text.Editing.ITextEditVersionTarget!
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.Focus() -> void
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.FoldedRanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>!
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.GetLineLength(int lineNumber) -> int
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.HasDocument.get -> bool
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.IndentationSize.get -> int
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.IndentationSize.set -> void
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.InsertSpaces.get -> bool
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.InsertSpaces.set -> void
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.IsRectangularSelection.get -> bool
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.LineCount.get -> int
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.MoveCaret(int lineNumber, int column) -> void
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.RevealCaret() -> void
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.RevealLine(int lineNumber) -> void
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.ScrollChanged -> System.EventHandler?
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.ScrollOffset.get -> (double Horizontal, double Vertical)
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.ScrollOffset.set -> void
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.SelectRange(Nickelony.CodeKit.Text.TextPositionRange range) -> void
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.Selection.get -> Nickelony.CodeKit.Text.TextRange
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.SelectionChanged -> System.EventHandler?
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.SetSelection(int offset, int length) -> void
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.Text.get -> string!
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.TextChanged -> System.EventHandler?
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.TextEdited -> System.EventHandler<Nickelony.CodeKit.Editor.TextEditedEventArgs!>?
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.TextLength.get -> int
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.UseLineTerminator(Nickelony.CodeKit.Text.LineTerminatorStyle style) -> System.IDisposable!
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.VisibleLines.get -> (int First, int Last)?
+static Nickelony.CodeKit.Editor.Wpf.TextEditorExtensions.GetCodeEditor(this ICSharpCode.AvalonEdit.TextEditor! textEditor) -> Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter!

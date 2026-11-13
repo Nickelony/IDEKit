@@ -325,7 +325,7 @@ CodeKit packages:
   CodeKit.Documents.Views.TreeList      -> CodeKit.Documents.Views, Toolkit.FileEnumeration, Toolkit.LocalPaths, Toolkit.TreeList.Files
 
 CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):
-  CodeKit.Editor.<Engine>               -> CodeKit.Text, CodeKit.Editor, Toolkit.LocalPaths, Toolkit.TextDiff, engine (no Documents)
+  CodeKit.Editor.<Engine>               -> CodeKit.Text, CodeKit.Editor, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.LocalPaths, Toolkit.TextDiff, engine (no Documents)
   CodeKit.LanguageFeatures.<Engine>     -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, CodeKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.LocalPaths, engine, Logging
   CodeKit.Markdown.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.Markdown, engine, Logging
   CodeKit.TextMate.<Engine>             -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.TextMate, Toolkit.AsyncCoordination.<Engine>, TextMateSharp, engine, Logging

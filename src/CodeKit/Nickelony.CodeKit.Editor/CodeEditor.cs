@@ -1,0 +1,198 @@
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+
+namespace Nickelony.CodeKit.Editor;
+
+/// <summary>One text editor in the terms of the text model, so the editor features work over it without naming an editor engine.</summary>
+/// <remarks>
+/// <para>
+/// Every member runs on the thread of <see cref="Dispatcher"/>, and every event is raised there. An editor can show no document,
+/// and then <see cref="HasDocument"/> is <see langword="false"/>, the text is empty and an operation that needs
+/// a document throws <see cref="InvalidOperationException"/>, as its documentation says.
+/// </para>
+/// <para>
+/// Lines and columns are one-based, as the editors count them: the column of the caret at the start of a line is <c>1</c>,
+/// and the column after the last character of a line is the length of the line plus one. A range of positions is a <see cref="TextPositionRange"/>,
+/// which counts lines and characters from zero. A member that takes a position clamps it to the document, so a caller may pass what a user typed.
+/// </para>
+/// <para>
+/// A binding creates the editor over its engine control, and the features take it instead of the control. A host with a control the binding
+/// does not cover derives from the class and implements every abstract member. A member added after the first release is virtual with a default,
+/// so a derived class keeps compiling. The extension points that draw into the engine, such as renderers, margins and element generators,
+/// stay bound to the engine and take its types.
+/// </para>
+/// </remarks>
+public abstract class CodeEditor
+{
+	private (int Caret, TextRange Selection, double Horizontal, double Vertical)? _savedView;
+
+	/// <summary>The dispatcher of the thread that owns the editor.</summary>
+	public abstract IUiDispatcher Dispatcher { get; }
+
+	/// <summary>Whether the editor shows a document.</summary>
+	public abstract bool HasDocument { get; }
+
+	/// <summary>The text of the document, or an empty string when the editor shows none.</summary>
+	public abstract string Text { get; }
+
+	/// <summary>The length of the text, or <c>0</c> when the editor shows no document.</summary>
+	public abstract int TextLength { get; }
+
+	/// <summary>The target that applies an edit to the document of the editor, and stamps each change of it.</summary>
+	/// <remarks>
+	/// One target serves the editor for its lifetime, so two stamps compare. An operation that takes a host-owned <see cref="ITextEditTarget"/>
+	/// routes its edit through that target instead, and a target of a host that shows no editor stays an <see cref="ITextEditTarget"/>
+	/// for that reason.
+	/// </remarks>
+	public abstract ITextEditVersionTarget EditTarget { get; }
+
+	/// <summary>The zero-based offset of the caret.</summary>
+	/// <exception cref="InvalidOperationException">The editor has no document.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">The setter received an offset outside the document.</exception>
+	/// <remarks>
+	/// The setter moves the caret without changing the selection, so an offset outside the selection is allowed.
+	/// </remarks>
+	public abstract int CaretOffset { get; set; }
+
+	/// <summary>The selected range, or an empty range at the caret when nothing is selected.</summary>
+	public abstract TextRange Selection { get; }
+
+	/// <summary>Whether the selection is a rectangle of columns and not a run of text.</summary>
+	/// <remarks>
+	/// A rectangle has no offset range, so <see cref="Selection"/> describes the run between its corners.
+	/// </remarks>
+	public abstract bool IsRectangularSelection { get; }
+
+	/// <summary>The number of lines of the document, which is at least one; an editor without a document counts one empty line.</summary>
+	public abstract int LineCount { get; }
+
+	/// <summary>The one-based line of the caret.</summary>
+	public abstract int CaretLineNumber { get; }
+
+	/// <summary>The one-based column of the caret.</summary>
+	public abstract int CaretColumn { get; }
+
+	/// <summary>
+	/// The first and last zero-based line the editor drew last, or <see langword="null"/> when it has not been laid out since an edit.
+	/// </summary>
+	public abstract (int First, int Last)? VisibleLines { get; }
+
+	/// <summary>The distance the view is scrolled from the left edge and from the top of the text, in device-independent units.</summary>
+	public abstract (double Horizontal, double Vertical) ScrollOffset { get; set; }
+
+	/// <summary>The ranges that the folds currently hide, or an empty list when the editor has no folding.</summary>
+	public abstract IReadOnlyList<TextRange> FoldedRanges { get; }
+
+	/// <summary>Whether the editor indents with spaces, which is <see langword="false"/> when it indents with tabs.</summary>
+	public abstract bool InsertSpaces { get; set; }
+
+	/// <summary>The number of columns of one indentation step, and of one tab stop.</summary>
+	public abstract int IndentationSize { get; set; }
+
+	/// <summary>The style that <see cref="UseLineTerminator"/> chose for the editor, or <see langword="null"/> when none is in force.</summary>
+	public abstract LineTerminatorStyle? ChosenLineTerminator { get; }
+
+	/// <summary>Raised after the editor shows another document, or none.</summary>
+	public abstract event EventHandler? DocumentReplaced;
+
+	/// <summary>Raised after the text of the document changed, once for an edit or for a batch that was applied as one update.</summary>
+	public abstract event EventHandler? TextChanged;
+
+	/// <summary>Raised immediately after each replacement of the text of the document, with the replacements in the order they happened.</summary>
+	public abstract event EventHandler<TextEditedEventArgs>? TextEdited;
+
+	/// <summary>Raised after the caret moved.</summary>
+	public abstract event EventHandler? CaretMoved;
+
+	/// <summary>Raised after the selection changed.</summary>
+	public abstract event EventHandler? SelectionChanged;
+
+	/// <summary>Raised after the view scrolled.</summary>
+	public abstract event EventHandler? ScrollChanged;
+
+	/// <summary>Captures an immutable snapshot of the text of the document, in constant time where the engine allows.</summary>
+	/// <returns>The snapshot, which later edits do not change.</returns>
+	/// <exception cref="InvalidOperationException">The editor has no document.</exception>
+	public abstract ITextSnapshot CreateSnapshot();
+
+	/// <summary>Gets the length of a line without its line terminator.</summary>
+	/// <param name="lineNumber">The one-based line; a line outside the document clamps to it.</param>
+	/// <returns>The number of UTF-16 code units in the line, or <c>0</c> when the editor has no document.</returns>
+	public abstract int GetLineLength(int lineNumber);
+
+	/// <summary>Selects a range with the caret at its end.</summary>
+	/// <param name="offset">The zero-based start of the range.</param>
+	/// <param name="length">The length of the range, which is <c>0</c> to clear the selection and place the caret.</param>
+	/// <exception cref="InvalidOperationException">The editor has no document.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">The range lies outside the document.</exception>
+	public abstract void SetSelection(int offset, int length);
+
+	/// <summary>Moves the caret to a position, clears the selection and scrolls the position into view, without taking the keyboard focus.</summary>
+	/// <param name="lineNumber">The one-based line; a line outside the document clamps to it.</param>
+	/// <param name="column">The one-based column; a column outside the line clamps to it.</param>
+	/// <remarks>
+	/// An editor without a document ignores the call.
+	/// </remarks>
+	public abstract void MoveCaret(int lineNumber, int column);
+
+	/// <summary>
+	/// Selects a range with the caret at its end and scrolls the line of its start and then the caret into view, without taking the keyboard focus.
+	/// </summary>
+	/// <param name="range">
+	/// The range to select; an endpoint outside the document clamps to it, and a reversed range selects the same text as the ordered one.
+	/// </param>
+	/// <remarks>
+	/// An editor without a document ignores the call.
+	/// </remarks>
+	public abstract void SelectRange(TextPositionRange range);
+
+	/// <summary>Scrolls a line into view, without moving the caret or the selection and without taking the keyboard focus.</summary>
+	/// <param name="lineNumber">The one-based line; a line outside the document clamps to it.</param>
+	public abstract void RevealLine(int lineNumber);
+
+	/// <summary>Scrolls the caret into view, horizontally as well, without taking the keyboard focus.</summary>
+	public abstract void RevealCaret();
+
+	/// <summary>Gives the editor the keyboard focus.</summary>
+	public abstract void Focus();
+
+	/// <summary>Gives the line breaks that the editor inserts into a text with no line terminator the style a host chose.</summary>
+	/// <param name="style">The style of the line breaks that typing and pasting insert into a text with no terminator.</param>
+	/// <returns>The subscription, which ends when it is disposed; a second call replaces the first.</returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="style"/> is <see cref="LineTerminatorStyle.Mixed"/> or <see cref="LineTerminatorStyle.None"/>.
+	/// </exception>
+	/// <remarks>
+	/// A text that already has a terminator is left alone, because the engine then inserts the terminator of the caret's line.
+	/// </remarks>
+	public abstract IDisposable UseLineTerminator(LineTerminatorStyle style);
+
+	/// <summary>Remembers the caret, the selection and the scroll position for a later <see cref="RestoreView"/>.</summary>
+	/// <remarks>
+	/// The two members work as a pair that a mode calls around a run of <see cref="MoveCaret"/> and <see cref="SelectRange"/> calls, so a preview
+	/// that scrolled the editor leaves no trace. One saved view is kept, and a later call replaces it.
+	/// </remarks>
+	public virtual void SaveView() =>
+		_savedView = HasDocument ? (CaretOffset, Selection, ScrollOffset.Horizontal, ScrollOffset.Vertical) : null;
+
+	/// <summary>Puts back what <see cref="SaveView"/> remembered, or does nothing when nothing is remembered.</summary>
+	/// <remarks>
+	/// An offset beyond the end of the document clamps to the end.
+	/// </remarks>
+	public virtual void RestoreView()
+	{
+		if (_savedView is not { } saved || !HasDocument)
+			return;
+
+		_savedView = null;
+
+		int length = TextLength;
+		int start = Math.Clamp(saved.Selection.Offset, 0, length);
+
+		SetSelection(start, Math.Clamp(saved.Selection.Length, 0, length - start));
+
+		CaretOffset = Math.Clamp(saved.Caret, 0, length);
+		ScrollOffset = (saved.Horizontal, saved.Vertical);
+	}
+}

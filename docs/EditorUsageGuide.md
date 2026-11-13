@@ -45,6 +45,34 @@ global using Nickelony.CodeKit.Text.Editing;
 
 The [import map](ConsumerIntegration.md#packages-and-imports-by-feature) lists the namespaces of every other feature.
 
+## The editor contract
+
+An editor feature that needs only the text, the caret, the selection or the view of an editor takes a `CodeEditor` of
+`Nickelony.CodeKit.Editor`, and not the control of an engine. The binding gives the contract over its control, and
+`GetCodeEditor` returns the same adapter for the same control every time:
+
+```csharp
+TextEditorAdapter editor = textEditor.GetCodeEditor();   // a CodeEditor; textEditor is the TextEditor of the engine
+TextEditor control = editor.Engine;                      // the control again, for a renderer or a margin
+```
+
+- **The adapter holds the control and the engine types.** `TextEditorAdapter.Engine` is the control, so a renderer, a
+  margin, a colorizer or an element generator still reaches the engine. Those extension points, and the constructors
+  of the controls, are bound to the engine and take its types.
+- **The members are the ones the features read.** They cover the dispatcher, the text and its snapshot, the edit
+  target, the caret, the selection, the lines, the view, the indentation options, and the events that follow a
+  replaced document, an edit, the caret, the selection and the scroll position. Every member runs on the thread of
+  the dispatcher, and every event is raised there.
+- **The adapter subscribes only while an event has a handler,** so an adapter nobody listens to adds no handler to the
+  control or its document.
+- **A host with another control derives from `CodeEditor`** and implements every abstract member. A member added after
+  the first release is virtual with a default, so a derived class keeps compiling.
+- **A seam that also serves something that is no editor stays an interface.** `ITextEditTarget` and
+  `ITextEditVersionSource` belong to the text model, and a view of a document that shows no editor implements them
+  when it takes part in the edit-target contract below. `IChangeNotificationSource` is implemented by the trackers and
+  the controllers that feed a margin. `IEditorContextDocument` describes a document that an editor shows or a store
+  holds.
+
 ## Thread affinity
 
 The editor-facing helpers, services, margins, and renderers are called on the UI thread that owns the

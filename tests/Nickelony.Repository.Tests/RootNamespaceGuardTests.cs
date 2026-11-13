@@ -118,6 +118,36 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
+			"Nickelony.CodeKit.Editor.CodeEditor",
+			"The contract of one editor, which the editing, navigation, formatting, indentation and context namespaces all read, and the name carries the package concept."
+		),
+
+		(
+			"Nickelony.CodeKit.Editor.TextEditedEventArgs",
+			"The payload of the text-edited event of CodeEditor, which sits beside the contract that raises it."
+		),
+
+		(
+			"Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter",
+			"The one adapter that gives the contract of the editor package over the engine's control, and the host-facing way to reach the control."
+		),
+
+		(
+			"Nickelony.CodeKit.Editor.Wpf.TextEditorExtensions",
+			"The extension that gets the adapter of a control, which every host with a control calls first."
+		),
+
+		(
+			"Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter",
+			"The one adapter that gives the contract of the editor package over the engine's control, and the host-facing way to reach the control."
+		),
+
+		(
+			"Nickelony.CodeKit.Editor.Avalonia.TextEditorExtensions",
+			"The extension that gets the adapter of a control, which every host with a control calls first."
+		),
+
+		(
 			"Nickelony.CodeKit.Documents.DocumentStoreOptions",
 			"One value serves every component of the package that compares document identities, and the name carries the package concept."
 		),

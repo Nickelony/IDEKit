@@ -1,4 +1,4 @@
-using Nickelony.CodeKit.Editor.Navigation;
+using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.Text;
@@ -34,11 +34,11 @@ public sealed class DocumentSymbolQuickPickProviderTests
 		];
 	}
 
-	private static FakeEditorNavigationTarget Target() => new(11, 12, 12, 13, 11);
+	private static FakeCodeEditor Target() => new(11, 12, 12, 13, 11);
 
 	private static DocumentSymbolQuickPickProvider ProviderOver(
 		RecordingDocumentSymbolProvider outline,
-		FakeEditorNavigationTarget target,
+		FakeCodeEditor target,
 		DocumentSymbolQuickPickOptions? options = null,
 		Func<string>? getText = null,
 		Action<Exception>? reportFault = null
@@ -92,7 +92,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 			new("Gamma", DocumentSymbolKind.Class, selectionRange: Of("Gamma")),
 		];
 
-		FakeEditorNavigationTarget target = Target();
+		FakeCodeEditor target = Target();
 		DocumentSymbolQuickPickProvider provider = ProviderOver(new RecordingDocumentSymbolProvider(outline), target);
 
 		Assert.IsNull(provider.InitialActiveKey);
@@ -180,10 +180,10 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_ReusesTheOutlineForAnotherEditorOfTheSameDocumentAndPointsTheItemsAtThatEditor()
 	{
-		FakeEditorNavigationTarget first = Target();
-		FakeEditorNavigationTarget second = Target();
+		FakeCodeEditor first = Target();
+		FakeCodeEditor second = Target();
 
-		IEditorNavigationTarget current = first;
+		CodeEditor current = first;
 
 		var outline = new RecordingDocumentSymbolProvider(Outline());
 
@@ -209,7 +209,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 
 		IDocumentSymbolProvider current = first;
 		DocumentUri documentUri = DocumentUri;
-		FakeEditorNavigationTarget target = Target();
+		FakeCodeEditor target = Target();
 
 		var provider = new DocumentSymbolQuickPickProvider(() =>
 			new SymbolDocumentDescriptor(provider: current, documentUri, documentText: Text, target)
@@ -472,7 +472,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_FallsBackToTheFullRangeWhenTheProviderGaveNoNameRange()
 	{
-		FakeEditorNavigationTarget target = Target();
+		FakeCodeEditor target = Target();
 
 		DocumentSymbolQuickPickProvider provider = ProviderOver(
 			new RecordingDocumentSymbolProvider(new DocumentSymbol("Beta", DocumentSymbolKind.Function, range: Of("function Beta"))),
@@ -739,7 +739,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	[TestMethod]
 	public void Preview_SelectsTheNameOfTheSymbolAndSavesTheViewOnce()
 	{
-		FakeEditorNavigationTarget target = Target();
+		FakeCodeEditor target = Target();
 		using var host = new QuickPickTestHost(ProviderOver(new RecordingDocumentSymbolProvider(Outline()), target));
 
 		host.Open("@");
@@ -751,7 +751,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	[TestMethod]
 	public void Dismiss_RestoresTheViewOnce()
 	{
-		FakeEditorNavigationTarget target = Target();
+		FakeCodeEditor target = Target();
 		using var host = new QuickPickTestHost(ProviderOver(new RecordingDocumentSymbolProvider(Outline()), target));
 
 		host.Open("@");
@@ -766,7 +766,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	[TestMethod]
 	public void Accept_KeepsTheSelectionAndRestoresNothing()
 	{
-		FakeEditorNavigationTarget target = Target();
+		FakeCodeEditor target = Target();
 		using var host = new QuickPickTestHost(ProviderOver(new RecordingDocumentSymbolProvider(Outline()), target));
 
 		host.Open("@");
@@ -782,7 +782,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	[TestMethod]
 	public void Accept_ForgetsThePreviewSoTheNextSessionSavesTheViewAgain()
 	{
-		FakeEditorNavigationTarget target = Target();
+		FakeCodeEditor target = Target();
 		using var host = new QuickPickTestHost(ProviderOver(new RecordingDocumentSymbolProvider(Outline()), target));
 
 		host.Open("@");
@@ -798,10 +798,10 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	[TestMethod]
 	public async Task Preview_InAnotherEditor_RestoresTheFirstEditorBeforeItSavesTheSecond()
 	{
-		FakeEditorNavigationTarget first = Target();
-		FakeEditorNavigationTarget second = Target();
+		FakeCodeEditor first = Target();
+		FakeCodeEditor second = Target();
 
-		IEditorNavigationTarget current = first;
+		CodeEditor current = first;
 
 		var outline = new RecordingDocumentSymbolProvider(Outline());
 
@@ -826,7 +826,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	[TestMethod]
 	public async Task Preview_OfAnItemWithoutARange_ChangesNothing()
 	{
-		FakeEditorNavigationTarget target = Target();
+		FakeCodeEditor target = Target();
 
 		DocumentSymbolQuickPickProvider provider = ProviderOver(
 			new RecordingDocumentSymbolProvider(new DocumentSymbol("Lost", DocumentSymbolKind.Variable)),

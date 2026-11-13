@@ -364,7 +364,7 @@ var controller = new QuickPickController(
                 tab => Activate(tab),
                 store.Options.DocumentIdentity,
                 new OpenEditorsQuickPickOptions { RootPaths = [rootFolder] })),
-        new QuickPickMode(new GoToLineQuickPickProvider(() => activeEditor is null ? null : new TextEditorNavigationTarget(activeEditor))),
+        new QuickPickMode(new GoToLineQuickPickProvider(() => activeEditor?.GetCodeEditor())),
     ],
     recentStore);
 
@@ -502,14 +502,14 @@ itself.
 - **The hint.** Text that is no position lists one dimmed row with the line and column the caret had before the
   preview and the range of lines. A host without an open editor returns `null` from `getTarget`, and the row asks
   for a file.
-- **The target.** The mode moves the caret through `IEditorNavigationTarget` of `Nickelony.CodeKit.Editor.Navigation`:
-  the line count, the length of a line, the caret, `MoveCaret`, `SelectRange` for a mode that previews a range, and
-  the pair of `SaveView` and `RestoreView` around the moves.
-- **The implementation.** `TextEditorNavigationTarget` in the `Navigation` namespace of each base binding implements
-  it for a `TextEditor`. A move does not take the keyboard focus from the input, and a restore puts back both
+- **The target.** The mode moves the caret through the `CodeEditor` of `Nickelony.CodeKit.Editor`: the line count,
+  the length of a line, the caret, `MoveCaret`, `SelectRange` for a mode that previews a range, and the pair of
+  `SaveView` and `RestoreView` around the moves.
+- **The implementation.** `TextEditorAdapter` in each base binding gives the contract over a `TextEditor`, and
+  `GetCodeEditor` gets it. A move does not take the keyboard focus from the input, and a restore puts back both
   scroll offsets.
-- **The lifetime.** Create a target for the editor that is active when the mode asks, and the mode keeps the target
-  it previewed in until the preview ends.
+- **The lifetime.** Get the editor that is active when the mode asks, and the mode keeps the editor it previewed in
+  until the preview ends.
 
 ## Symbols
 
@@ -524,7 +524,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 
 SymbolDocumentDescriptor? DescribeActiveDocument() =>
     activeTab?.Outline is { } outline
-        ? new SymbolDocumentDescriptor(outline, activeTab.Path, activeTab.Editor.Text, new TextEditorNavigationTarget(activeTab.Editor))
+        ? new SymbolDocumentDescriptor(outline, activeTab.Path, activeTab.Editor.Text, activeTab.CodeEditor)
         : null;
 
 var controller = new QuickPickController(
@@ -584,7 +584,7 @@ callback of the files mode, whose doc names the threads it runs on.
   dispatcher thread.
 - **The descriptor.** `getDocument` runs on the dispatcher thread each time the mode lists. It returns `null` for a
   document without an outline, and the mode then lists one dimmed hint. The descriptor carries the provider of that
-  document, its identifier and text, and the `IEditorNavigationTarget` of its editor.
+  document, its identifier and text, and the `CodeEditor` of its editor.
 
 ### Symbols of the workspace
 

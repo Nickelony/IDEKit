@@ -22,7 +22,7 @@ public sealed class EditorCommandFactoryTests
 	public void CreateCommands_NullArguments_Throw()
 	{
 		using var service = new EditorContextService(new FakeUiDispatcher());
-		var hooks = new EditorCommandHooks { OpenDocumentAsync = (_, _) => Task.FromResult<Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget?>(null) };
+		var hooks = new EditorCommandHooks { OpenDocumentAsync = (_, _) => Task.FromResult<CodeEditor?>(null) };
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => EditorCommandFactory.CreateCommands(null!, hooks, new DocumentIdentityPolicy()));
 		Assert.ThrowsExactly<ArgumentNullException>(() => EditorCommandFactory.CreateCommands(service, null!, new DocumentIdentityPolicy()));
@@ -231,7 +231,7 @@ public sealed class EditorCommandFactoryTests
 	public async Task OpenDocument_ShowsTheDocumentAndAnswersWithItsCaret()
 	{
 		using var host = new EditorCommandTestHost();
-		FakeEditorNavigationTarget editor = host.AddEditor(s_second, 10, 10);
+		FakeCodeEditor editor = host.AddEditor(s_second, 10, 10);
 
 		editor.MoveCaret(2, 4);
 		editor.Log.Clear();
@@ -261,7 +261,7 @@ public sealed class EditorCommandFactoryTests
 	public async Task GoTo_MovesTheCaretOfTheNamedDocumentByZeroBasedPosition()
 	{
 		using var host = new EditorCommandTestHost();
-		FakeEditorNavigationTarget editor = host.AddEditor(s_second, 5, 8, 3);
+		FakeCodeEditor editor = host.AddEditor(s_second, 5, 8, 3);
 
 		string arguments = JsonSerializer.Serialize(new { line = 1, character = 2, path = s_secondPath });
 		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.goTo {arguments}"));
@@ -277,7 +277,7 @@ public sealed class EditorCommandFactoryTests
 		var first = new FakeContextDocument(s_first, "one\r\ntwo") { IsActive = true };
 
 		using var host = new EditorCommandTestHost(documents: [first]);
-		FakeEditorNavigationTarget editor = host.AddEditor(s_first, 3, 3);
+		FakeCodeEditor editor = host.AddEditor(s_first, 3, 3);
 
 		EditorCommandTestHost.ValueOf(await host.RunAsync("editor.goTo {\"line\":1}"));
 
@@ -305,7 +305,7 @@ public sealed class EditorCommandFactoryTests
 	public async Task GoTo_APositionOutsideTheDocument_IsRefusedWithTheBounds(int line, int character, string expectedMessage)
 	{
 		using var host = new EditorCommandTestHost();
-		FakeEditorNavigationTarget editor = host.AddEditor(s_second, 5, 8, 3);
+		FakeCodeEditor editor = host.AddEditor(s_second, 5, 8, 3);
 
 		string arguments = JsonSerializer.Serialize(new { line, character, path = s_secondPath });
 		CommandRunResult result = await host.RunAsync($"editor.goTo {arguments}");
@@ -319,7 +319,7 @@ public sealed class EditorCommandFactoryTests
 	public async Task Select_SelectsTheRangeAndAnswersWithIt()
 	{
 		using var host = new EditorCommandTestHost();
-		FakeEditorNavigationTarget editor = host.AddEditor(s_second, 5, 8, 3);
+		FakeCodeEditor editor = host.AddEditor(s_second, 5, 8, 3);
 
 		string arguments = JsonSerializer.Serialize(new { startLine = 0, startCharacter = 2, endLine = 1, endCharacter = 4, path = s_secondPath });
 		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.select {arguments}"));
@@ -332,7 +332,7 @@ public sealed class EditorCommandFactoryTests
 	public async Task Select_ARangeThatEndsBeforeItStartsOrLeavesTheDocument_IsRefused()
 	{
 		using var host = new EditorCommandTestHost();
-		FakeEditorNavigationTarget editor = host.AddEditor(s_second, 5, 8, 3);
+		FakeCodeEditor editor = host.AddEditor(s_second, 5, 8, 3);
 
 		string reversed = JsonSerializer.Serialize(new { startLine = 1, startCharacter = 4, endLine = 0, endCharacter = 2, path = s_secondPath });
 		CommandRunResult reversedResult = await host.RunAsync($"editor.select {reversed}");
@@ -352,7 +352,7 @@ public sealed class EditorCommandFactoryTests
 	public async Task RevealLine_ScrollsTheLineWithoutMovingTheCaret()
 	{
 		using var host = new EditorCommandTestHost();
-		FakeEditorNavigationTarget editor = host.AddEditor(s_second, 5, 8, 3);
+		FakeCodeEditor editor = host.AddEditor(s_second, 5, 8, 3);
 
 		string arguments = JsonSerializer.Serialize(new { line = 2, path = s_secondPath });
 		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.revealLine {arguments}"));
@@ -459,7 +459,7 @@ public sealed class EditorCommandFactoryTests
 	public async Task ADocumentThatIsNoFile_GoesToTheHostWithoutAFolderTest()
 	{
 		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
-		FakeEditorNavigationTarget editor = host.AddEditor(TestDocumentUris.NonFile, 4);
+		FakeCodeEditor editor = host.AddEditor(TestDocumentUris.NonFile, 4);
 
 		string arguments = JsonSerializer.Serialize(new { line = 0, character = 1, path = TestDocumentUris.NonFile.ToString() });
 		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.goTo {arguments}"));

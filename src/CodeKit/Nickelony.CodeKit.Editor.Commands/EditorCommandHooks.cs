@@ -1,4 +1,3 @@
-using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.Toolkit.LocalPaths;
@@ -14,10 +13,10 @@ namespace Nickelony.CodeKit.Editor.Commands;
 public sealed class EditorCommandHooks
 {
 	/// <summary>
-	/// Shows a document and returns the navigation target of the editor that shows it, or <see langword="null"/> when the host
-	/// cannot or will not show it. The callback opens the document when no editor shows it and makes it the active one.
+	/// Shows a document and returns the editor that shows it, or <see langword="null"/> when the host cannot or will not show it. The callback opens
+	/// the document when no editor shows it and makes it the active one.
 	/// </summary>
-	public required Func<DocumentUri, CancellationToken, Task<IEditorNavigationTarget?>> OpenDocumentAsync { get; init; }
+	public required Func<DocumentUri, CancellationToken, Task<CodeEditor?>> OpenDocumentAsync { get; init; }
 
 	/// <summary>
 	/// Runs the editor command with an id and returns whether the host has such a command, or <see langword="null"/> to leave out the command

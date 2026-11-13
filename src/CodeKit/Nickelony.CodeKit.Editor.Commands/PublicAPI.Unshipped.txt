@@ -43,7 +43,7 @@ Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetDocumentSymbolProvider.g
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetDocumentSymbolProvider.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetWorkspaceSymbolProviders.get -> System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider!>!>?
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetWorkspaceSymbolProviders.init -> void
-Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.OpenDocumentAsync.get -> System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget?>!>!
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.OpenDocumentAsync.get -> System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.Editor.CodeEditor?>!>!
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.OpenDocumentAsync.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.ReadDiagnosticsAsync.get -> System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics?>!>?
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.ReadDiagnosticsAsync.init -> void

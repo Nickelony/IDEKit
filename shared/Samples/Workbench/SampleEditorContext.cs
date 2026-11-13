@@ -1,7 +1,7 @@
 using System.IO;
+using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.Editor.Commands;
 using Nickelony.CodeKit.Editor.Context;
-using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
@@ -11,10 +11,8 @@ using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Nickelony.CodeKit.Editor.Avalonia.Context;
-using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 #else
 using Nickelony.CodeKit.Editor.Wpf.Context;
-using Nickelony.CodeKit.Editor.Wpf.Navigation;
 #endif
 
 namespace Nickelony.Samples;
@@ -126,7 +124,7 @@ internal sealed class SampleEditorContext : IDisposable
 		_contextDocuments.Clear();
 	}
 
-	private async Task<IEditorNavigationTarget?> OpenDocumentAsync(DocumentUri uri, CancellationToken cancellationToken)
+	private async Task<CodeEditor?> OpenDocumentAsync(DocumentUri uri, CancellationToken cancellationToken)
 	{
 		// The text of a URI that is neither a file nor an untitled document is no path, so it is never handed to the file system.
 		if (SampleDocuments.DocumentIdOf(uri) is not { } path)
@@ -143,7 +141,7 @@ internal sealed class SampleEditorContext : IDisposable
 			// The pane may have become visible only now, so its layout runs before a position scrolls it.
 			pane.Editor.UpdateLayout();
 
-			return new TextEditorNavigationTarget(pane.Editor);
+			return pane.CodeEditor;
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{

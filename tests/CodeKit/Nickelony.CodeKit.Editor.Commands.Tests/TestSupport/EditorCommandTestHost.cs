@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Nickelony.CodeKit.Editor.Context;
-using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.CodeKit.Text;
@@ -14,7 +13,7 @@ internal sealed class EditorCommandTestHost : IDisposable
 {
 	private readonly FakeUiDispatcher _dispatcher = new();
 	private readonly EditorContextService _context;
-	private readonly Dictionary<DocumentUri, FakeEditorNavigationTarget> _editors = new(new DocumentIdentityPolicy().Comparer);
+	private readonly Dictionary<DocumentUri, FakeCodeEditor> _editors = new(new DocumentIdentityPolicy().Comparer);
 
 	internal EditorCommandTestHost(
 		EditorCommandOptions? options = null,
@@ -40,7 +39,7 @@ internal sealed class EditorCommandTestHost : IDisposable
 			OpenDocumentAsync = (uri, _) =>
 			{
 				Opened.Add(uri);
-				return Task.FromResult<IEditorNavigationTarget?>(_editors.GetValueOrDefault(uri));
+				return Task.FromResult<CodeEditor?>(_editors.GetValueOrDefault(uri));
 			},
 
 			RunEditorCommandAsync = withRunCommand
@@ -75,9 +74,9 @@ internal sealed class EditorCommandTestHost : IDisposable
 	internal List<string> RunEditorCommands { get; } = [];
 
 	/// <summary>Registers the editor the hook returns for a document.</summary>
-	internal FakeEditorNavigationTarget AddEditor(DocumentUri documentUri, params int[] lineLengths)
+	internal FakeCodeEditor AddEditor(DocumentUri documentUri, params int[] lineLengths)
 	{
-		var editor = new FakeEditorNavigationTarget(lineLengths);
+		var editor = new FakeCodeEditor(lineLengths);
 
 		_editors[documentUri] = editor;
 

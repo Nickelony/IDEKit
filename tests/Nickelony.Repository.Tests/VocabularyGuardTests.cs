@@ -226,6 +226,7 @@ public sealed class VocabularyGuardTests
 				"Diagnostics",
 				"Document",
 				"Edits",
+				"Editor",
 				"Element",
 				"Encoding",
 				"Events",
@@ -303,7 +304,6 @@ public sealed class VocabularyGuardTests
 				"Tracking",
 				"Traits",
 				"Truncation",
-				"Viewport",
 				"Vocabulary"
 			),
 		]

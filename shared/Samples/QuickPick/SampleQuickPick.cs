@@ -16,7 +16,6 @@ using Nickelony.Toolkit.Settings.QuickPick;
 using Avalonia;
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
-using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.Toolkit.QuickPick.Avalonia;
 using IconImage = Avalonia.Media.IImage;
 using PlacementTarget = Avalonia.Controls.Control;
@@ -24,7 +23,6 @@ using PlacementTarget = Avalonia.Controls.Control;
 using System.Windows;
 using System.Windows.Media;
 using Nickelony.CodeKit.Editor.Wpf.Media;
-using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.Toolkit.QuickPick.Wpf;
 using IconImage = System.Windows.Media.ImageSource;
 using PlacementTarget = System.Windows.UIElement;
@@ -149,7 +147,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 				),
 
 				new QuickPickMode(
-					new GoToLineQuickPickProvider(() => tabs.ActivePane is { } pane ? new TextEditorNavigationTarget(pane.Editor) : null)
+					new GoToLineQuickPickProvider(() => tabs.ActivePane is { } pane ? pane.CodeEditor : null)
 				),
 
 				new QuickPickMode(
@@ -280,7 +278,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 		{
 			tabs.ActivePane = opened;
 
-			var target = new TextEditorNavigationTarget(opened.Editor);
+			var target = opened.CodeEditor;
 			target.MoveCaret(LineColumnQuery.ResolveLine(line, target.LineCount), request.Column ?? 1);
 		}
 	}
@@ -293,7 +291,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 				provider,
 				documentUri: SampleDocuments.UriOf(pane.FilePath),
 				documentText: pane.Editor.Text,
-				target: new TextEditorNavigationTarget(pane.Editor)
+				target: pane.CodeEditor
 			)
 			: null;
 	}
@@ -312,7 +310,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 		)
 		{
 			tabs.ActivePane = opened;
-			new TextEditorNavigationTarget(opened.Editor).MoveCaret(range.Start.Line + 1, range.Start.Character + 1);
+			opened.CodeEditor.MoveCaret(range.Start.Line + 1, range.Start.Character + 1);
 		}
 	}
 

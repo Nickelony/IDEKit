@@ -1,9 +1,11 @@
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
+using Nickelony.CodeKit.Editor.Avalonia;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Documents.Views.Wpf;
+using Nickelony.CodeKit.Editor.Wpf;
 #endif
 
 namespace Nickelony.Samples;
@@ -21,6 +23,9 @@ internal sealed record SamplePane(TextEditor Editor, SampleEditorSession Session
 	/// The local path of the file the editor shows, or the URI of its untitled document, which follows a rename and a save as.
 	/// </summary>
 	internal string FilePath => Session.DocumentId;
+
+	/// <summary>The editor contract over <see cref="Editor"/>, which the features of the sample take.</summary>
+	internal TextEditorAdapter CodeEditor => Editor.GetCodeEditor();
 
 	/// <summary>Whether the editor shows a document that has no file yet.</summary>
 	internal bool IsUntitled => SampleDocuments.IsUntitled(FilePath);

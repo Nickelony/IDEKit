@@ -1,5 +1,4 @@
 using Nickelony.CodeKit.Editor.Context;
-using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
@@ -261,7 +260,7 @@ public sealed class EditorCommandFactory
 
 	private async Task<EditorLocationReading> OpenDocumentAsync(OpenDocumentArguments arguments, CancellationToken cancellationToken)
 	{
-		(DocumentUri uri, IEditorNavigationTarget target) = await RequireTargetAsync(arguments.Path, cancellationToken).ConfigureAwait(true);
+		(DocumentUri uri, CodeEditor target) = await RequireTargetAsync(arguments.Path, cancellationToken).ConfigureAwait(true);
 
 		var caret = new TextPosition(target.CaretLineNumber - 1, target.CaretColumn - 1);
 
@@ -270,7 +269,7 @@ public sealed class EditorCommandFactory
 
 	private async Task<EditorLocationReading> GoToAsync(GoToArguments arguments, CancellationToken cancellationToken)
 	{
-		(DocumentUri uri, IEditorNavigationTarget target) = await RequireTargetAsync(arguments.Path, cancellationToken).ConfigureAwait(true);
+		(DocumentUri uri, CodeEditor target) = await RequireTargetAsync(arguments.Path, cancellationToken).ConfigureAwait(true);
 
 		var position = new TextPosition(arguments.Line, arguments.Character);
 
@@ -282,7 +281,7 @@ public sealed class EditorCommandFactory
 
 	private async Task<EditorLocationReading> SelectAsync(SelectRangeArguments arguments, CancellationToken cancellationToken)
 	{
-		(DocumentUri uri, IEditorNavigationTarget target) = await RequireTargetAsync(arguments.Path, cancellationToken).ConfigureAwait(true);
+		(DocumentUri uri, CodeEditor target) = await RequireTargetAsync(arguments.Path, cancellationToken).ConfigureAwait(true);
 
 		var start = new TextPosition(arguments.StartLine, arguments.StartCharacter);
 		var end = new TextPosition(arguments.EndLine, arguments.EndCharacter);
@@ -302,7 +301,7 @@ public sealed class EditorCommandFactory
 
 	private async Task<EditorLocationReading> RevealLineAsync(RevealLineArguments arguments, CancellationToken cancellationToken)
 	{
-		(DocumentUri uri, IEditorNavigationTarget target) = await RequireTargetAsync(arguments.Path, cancellationToken).ConfigureAwait(true);
+		(DocumentUri uri, CodeEditor target) = await RequireTargetAsync(arguments.Path, cancellationToken).ConfigureAwait(true);
 
 		var position = new TextPosition(arguments.Line, 0);
 
@@ -327,16 +326,16 @@ public sealed class EditorCommandFactory
 		return new RanEditorCommandReading(arguments.Id);
 	}
 
-	private async Task<(DocumentUri Uri, IEditorNavigationTarget Target)> RequireTargetAsync(string? path, CancellationToken cancellationToken)
+	private async Task<(DocumentUri Uri, CodeEditor Target)> RequireTargetAsync(string? path, CancellationToken cancellationToken)
 	{
 		DocumentUri uri = _paths.ResolveUri(path);
 
-		IEditorNavigationTarget? target = await _hooks.OpenDocumentAsync(uri, cancellationToken).ConfigureAwait(true);
+		CodeEditor? target = await _hooks.OpenDocumentAsync(uri, cancellationToken).ConfigureAwait(true);
 
 		return (uri, target ?? throw new CommandUnavailableException($"{EditorPathResolver.PathOf(uri)} cannot be shown."));
 	}
 
-	private static void RequirePosition(IEditorNavigationTarget target, TextPosition position, string what)
+	private static void RequirePosition(CodeEditor target, TextPosition position, string what)
 	{
 		if (position.Line < 0 || position.Line >= target.LineCount)
 			throw new CommandInvalidArgumentsException($"The line of {what} is {position.Line}, but the document has lines 0 to {target.LineCount - 1}.");

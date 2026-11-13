@@ -496,8 +496,8 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDes
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.DocumentText.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.Provider.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider!
-Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.SymbolDocumentDescriptor(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider! provider, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget! target) -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.Target.get -> Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.SymbolDocumentDescriptor(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider! provider, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.CodeKit.Editor.CodeEditor! target) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.Target.get -> Nickelony.CodeKit.Editor.CodeEditor!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan
 Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.CollapsedText.get -> string?
@@ -601,7 +601,7 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvi
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.CancelPreview() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.GetItemsAsync(Nickelony.Toolkit.QuickPick.QuickPickRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickItem!>!>!
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.GoToLineQuickPickProvider(System.Func<Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget?>! getTarget, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? options = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.GoToLineQuickPickProvider(System.Func<Nickelony.CodeKit.Editor.CodeEditor?>! getTarget, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? options = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.Name.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.Placeholder.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.Prefix.get -> string!
