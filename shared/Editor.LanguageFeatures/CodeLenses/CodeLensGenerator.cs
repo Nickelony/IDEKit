@@ -6,6 +6,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
@@ -14,6 +15,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
@@ -33,9 +35,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 /// <summary>Draws the code lenses of a document as a line of text above the line of their declaration, without changing the text.</summary>
 /// <remarks>
 /// <para>
-/// A line that holds lenses grows by one row of the editor's line height, and the row above the text shows the lenses of the line side by side,
-/// starting above the first character that is not whitespace. The row belongs to the visual line, so a line number keeps standing next to the text
-/// of its line and no line is added to the document. A click on a lens that carries a command raises <see cref="LensActivated"/>.
+/// A line that holds lenses grows by one row of the editor's line height, and the row above the text shows the lenses of the line
+/// side by side, starting above the first character that is not whitespace. The row belongs to the visual line, so a line number keeps standing
+/// next to the text of its line and no line is added to the document. The row paints the background of the editor behind its lenses, so a highlight
+/// of the line, such as its selection, stops at the text. The row hides what the layers behind it draw in that band too, such as an indent guide.
+/// A click on a lens that carries a command raises <see cref="LensActivated"/>.
 /// </para>
 /// <para>
 /// The generator anchors each lens to the document it was set for, so an edit moves the lens with the text until the next answer replaces the lenses.
@@ -45,6 +49,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 /// </remarks>
 internal sealed class CodeLensGenerator : VisualLineElementGenerator
 {
+	// The background of the row reaches this far to each side, past any view, because the row stands at the indentation of its line, moves with the
+	// horizontal scroll, and the width of the view is not known when it is built.
+	private const double RowBackgroundReach = 50_000.0;
+
 	private static readonly TextRunStyle s_defaultStyle = new(Foreground: Brushes.Gray, IsBold: false, IsItalic: false, TextDecorations: null);
 
 	private readonly TextView _textView;
@@ -179,6 +187,17 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 		double halfGap = LineGapOf(_textView) / 2.0;
 
 		var row = new Canvas { Width = 0.0, Height = (lineHeight * 2.0) - (halfGap * 2.0), UseLayoutRounding = false };
+
+		// The highlights of the line, such as its selection, are as tall as the whole visual line, so the lens row hides the part of them that
+		// lies behind it under the background of the editor.
+		if (_textView.GetService(typeof(TextEditor)) is TextEditor { Background: { } background })
+		{
+			var backdrop = new Border { Background = background, Width = RowBackgroundReach * 2.0, Height = lineHeight };
+
+			Canvas.SetLeft(backdrop, -RowBackgroundReach);
+			Canvas.SetTop(backdrop, -halfGap);
+			row.Children.Add(backdrop);
+		}
 
 		Canvas.SetTop(panel, -halfGap);
 		row.Children.Add(panel);

@@ -19,6 +19,7 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
+using System.Windows.Media;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
 
@@ -164,6 +165,36 @@ public sealed class CodeLensGeneratorTests
 	}
 
 	[TestMethod]
+	public void TheSelection_OfALensLine_StopsAtTheTextRow()
+	{
+		var selected = Colors.Magenta;
+
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted(created =>
+		{
+			created.Background = new SolidColorBrush(Colors.White);
+			created.TextArea.SelectionBrush = new SolidColorBrush(selected);
+			created.TextArea.SelectionBorder = null;
+			created.TextArea.SelectionCornerRadius = 0.0;
+		});
+
+		using (window)
+		{
+			double plain = VisualLineOf(editor, 1).Height;
+			int second = Source.IndexOf("local function b", StringComparison.Ordinal);
+
+			generator.SetLenses([Lens(second)]);
+			editor.Select(second, "local function b() end".Length);
+
+			var bitmap = TestBitmapRendering.PumpAndRender(editor);
+
+			Assert.IsTrue(TestBitmapRendering.TryGetColorRowBounds(bitmap, stripWidth: int.MaxValue, target: selected, minRow: out int top, maxRow: out int bottom), "The selection draws.");
+
+			// The line is two rows tall, and the highlight is the row of the text only.
+			Assert.AreEqual(expected: plain, actual: bottom - top + 1, delta: 3.0, message: "The selection leaves the row of the lens uncolored.");
+		}
+	}
+
+	[TestMethod]
 	public void TheCaret_AtTheStartOfALensLine_CrossesTheRowAndTheFirstCharacterInOneStep()
 	{
 		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted();
@@ -260,7 +291,7 @@ public sealed class CodeLensGeneratorTests
 			generator.SetLenses([withCommand, withoutCommand]);
 
 			var row = (System.Windows.Controls.Canvas)VisualLineOf(editor, 1).Elements.OfType<InlineObjectElement>().Single().Element;
-			var blocks = ((System.Windows.Controls.StackPanel)row.Children[0]).Children.Cast<System.Windows.Controls.TextBlock>().ToList();
+			var blocks = row.Children.OfType<System.Windows.Controls.StackPanel>().Single().Children.Cast<System.Windows.Controls.TextBlock>().ToList();
 
 			foreach (System.Windows.Controls.TextBlock block in blocks)
 			{
