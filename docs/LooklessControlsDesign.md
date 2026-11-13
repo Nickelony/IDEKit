@@ -478,18 +478,19 @@ content follows a variant switch with no render, because the frame follows it at
 
 Drag and drop for any control shares one look between the tree list and every control that takes a drop. The
 insertion line, the drop highlight and the drag preview are elements and never drawn surfaces, so they need
-nothing from the editor packages.
+nothing from the editor packages. The [drag and drop note](DragDropDesign.md) owns the model, the controls and
+their keys.
 
 - **The insertion line and the drop highlight are a templated control in an adorner.** A templated control
   inside an adorner follows a variant switch (section 2).
 - **The drag preview is a lookless control with a content template.** A host templates the preview for each
-  kind of dragged item, and the preview takes no brush copied at drag start.
+  kind of dragged item, and no brush is assigned to an element of the preview.
 - **The keys belong to a public type of the drag-and-drop packages.** The tree list uses the same keys and
   elements, so a drag from a tree list to a list box shows one look behind one key set.
 - **A preview window resolves the keys of its source at drag start.** A separate window gets the application's
   overrides and the theme keys, and loses an override that sits on an ancestor of the source only. The drag
-  start therefore captures the brushes that the source resolves, through the theming leaf (section 7.1), so an
-  ancestor override still applies in the preview window.
+  start therefore reads the current value of each preview key through the theming leaf (section 7.1) and sets it in
+  the resources of the window, so an ancestor override still applies and the template still refers to keys.
 
 ## 10. The theme records
 

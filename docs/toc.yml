@@ -90,6 +90,8 @@
       href: KeyBindingContextDesign.md
     - name: Lookless controls
       href: LooklessControlsDesign.md
+    - name: Drag and drop
+      href: DragDropDesign.md
     - name: Roslyn-backed providers
       href: RoslynProviderDesign.md
 - name: Contributing
