@@ -293,7 +293,7 @@ internal sealed class SampleTabs
 
 		// The pane may have become visible only now, so its layout runs before the place scrolls it.
 		pane.Editor.UpdateLayout();
-		pane.Editor.TextArea.ApplyLocation(place);
+		pane.CodeEditor.ApplyLocation(place);
 
 		NavigatedPane = pane;
 
