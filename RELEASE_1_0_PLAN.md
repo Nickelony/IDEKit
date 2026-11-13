@@ -612,6 +612,12 @@ binding surface and a sample.
   readme has its theme section (the include beside the install line, the high-contrast rule); the samples
   show the lane in Light, Dark and HighContrast in each engine through the agent bridge, and a live WPF
   high-contrast switch is checked by hand.
+  Status: every lane of the item is merged: `ca213e073`, `bce2940ce` and `2f68460c9` (the theming leaf, the
+  key holders, the parity guard, the message box), `fef265e66` to `d015e49cb` and `3636dde14` (the quick pick,
+  with one row template per kind in WPF), and `eb8318ba2`, `66f317295` and `61998e8f4` (the tree list); gate
+  m45 green at `3636dde14`. Open: the owner's live WPF switch into a Windows high-contrast theme for the
+  message box, the quick pick and the tree list; TREELIST-12 holds the tree list's high-contrast colors until
+  then.
 - [ ] **6.21 new** One editor contract (owner decision of 2026-11-12, scoped to what it cleans up now, not to
   a future engine swap). A contract in `Nickelony.CodeKit.Editor` merges the editor seams that describe one
   editor (`ITextEditTarget`, `IEditorNavigationTarget`, `IEditorContextDocument`, `IChangeNotificationSource`,
