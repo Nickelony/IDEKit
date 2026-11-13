@@ -471,9 +471,9 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - A provider that computes the text on demand lists a lens without a `Title` and implements `ICodeLensResolver`. The
   controller resolves each lens it lists, a few at a time, and the language-server provider sends `codeLens/resolve` only
   for a lens it listed on the connection that is active.
-- The language-server provider keeps a command only when the server executes it, and a command that the server leaves to
-  the client leaves a lens that shows its text and does nothing on a click. `ICodeActionCommandRunner` runs the commands
-  that the server executes.
+- The language-server provider keeps the command of a lens whether the server executes it or leaves it to the client, as
+  Roslyn leaves `roslyn.client.peekReferences`. `ICodeActionCommandRunner` runs the commands that the server executes and
+  answers `false` for another, so the host's run hook interprets a client command.
 - The provider is a sibling of `ILanguageServerFeatureProvider` that `LanguageServerFeatureProvider` also implements, so a
   host reads it with `provider as ICodeLensProvider`. A server's `workspace/codeLens/refresh` reaches the controller
   through `IFeatureRefreshSource`.

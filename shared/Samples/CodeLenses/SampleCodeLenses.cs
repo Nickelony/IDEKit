@@ -3,12 +3,16 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses;
+using Nickelony.CodeKit.Text;
+using Nickelony.Lsp.Roslyn;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
 #else
 using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 #endif
 
@@ -51,18 +55,36 @@ internal sealed class SampleCodeLenses : IDisposable
 
 	public void Dispose() => _controller.Dispose();
 
-	// The window's own commands run through its command pipeline, and the commands of a language server run on that server.
+	// The window's own commands run through its command pipeline, the command that Roslyn leaves to the client asks for the references of a declaration,
+	// and the commands of a language server run on that server. Any other command of a server that the server does not execute runs nothing.
 	private async Task<bool> RunAsync(ICodeLensProvider provider, CodeActionCommand command, Action<string> runCommand, CancellationToken cancellationToken)
 	{
 		if (command.Name == FunctionReferenceLensProvider.FindReferencesCommand && command.Arguments is [{ } offset] && ToOffset(offset) is { } declaration)
 		{
-			_editor.CaretOffset = Math.Clamp(declaration, 0, _editor.Document.TextLength);
-			runCommand(SampleCommandIds.FindReferences);
+			FindReferencesAt(Math.Clamp(declaration, 0, _editor.Document.TextLength), runCommand);
+			return true;
+		}
 
+		if (RoslynCodeLensCommands.TryReadPeekReferences(command, out _, out TextPosition position))
+		{
+			FindReferencesAt(OffsetOf(position), runCommand);
 			return true;
 		}
 
 		return provider is ICodeActionCommandRunner runner && await runner.TryRunAsync(command, cancellationToken).ConfigureAwait(true);
+	}
+
+	// The references list shows what the references command finds at the caret, so the caret goes to the declaration first.
+	private void FindReferencesAt(int declaration, Action<string> runCommand)
+	{
+		_editor.CaretOffset = declaration;
+		runCommand(SampleCommandIds.FindReferences);
+	}
+
+	private int OffsetOf(TextPosition position)
+	{
+		DocumentLine line = _editor.Document.GetLineByNumber(Math.Clamp(position.Line + 1, 1, _editor.Document.LineCount));
+		return line.Offset + Math.Clamp(position.Character, 0, line.Length);
 	}
 
 	private static int? ToOffset(object argument)

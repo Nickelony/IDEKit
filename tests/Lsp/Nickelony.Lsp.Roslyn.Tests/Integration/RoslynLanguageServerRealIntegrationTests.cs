@@ -1,12 +1,14 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using EditorDiagnosticSeverity = Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity;
 
@@ -464,6 +466,51 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		Diagnostic syntaxError = diagnostics.First(diagnostic => diagnostic.Code == SyntaxErrorCode);
 
 		Assert.AreEqual(source.IndexOf("1\r\n}", StringComparison.Ordinal) + 1, syntaxError.Range.Offset);
+	}
+
+	[TestMethod]
+	public async Task Provider_WithRealRoslynLanguageServer_ListsTheReferenceCountLensesWithTheCommandThatTheClientRuns()
+	{
+		using var session = new RealRoslynLanguageServerTestSession();
+		using var logger = new RecordingLogger();
+
+		const string Source = "class Probe\r\n{\r\n    public void Run() { Helper(); }\r\n\r\n    void Helper() { }\r\n}\r\n";
+
+		string filePath = session.WriteSource(Source);
+		var documentUri = TestDocumentUris.Of(filePath);
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
+			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			serverExecutablePath: session.ExecutablePath,
+			logger: logger
+		);
+
+		provider.OpenDocument(documentUri, Source, 1);
+
+		IReadOnlyList<CodeLens>? listed = await TestPolling.WaitForAsync(
+			action: () => provider.GetCodeLensesAsync(new CodeLensRequest(documentUri, Source), TestContext.CancellationToken),
+			isSatisfied: lenses => lenses is { Count: > 0 },
+			timeout: s_diagnosticsTimeout,
+			failureMessage: "Expected the project to load and the server to list the reference counts.",
+			describeLastResult: _ => string.Join(Environment.NewLine, logger.Logs)
+		);
+
+		Assert.IsNotNull(listed);
+
+		CodeLens helper = listed.First(lens => lens.Range.Offset == Source.IndexOf("Helper() { }", StringComparison.Ordinal));
+		CodeLens resolved = await ((ICodeLensResolver)provider).ResolveAsync(helper, TestContext.CancellationToken);
+
+		Assert.AreEqual("1 reference", resolved.Title);
+
+		// The server executes nothing for the command, so the lens carries it for the host that shows the references.
+		CodeActionCommand? command = resolved.Command;
+
+		Assert.IsNotNull(command);
+
+		Assert.IsTrue(RoslynCodeLensCommands.TryReadPeekReferences(command, out _, out TextPosition position));
+		Assert.AreEqual(new TextPosition(Line: 4, Character: 9), position, "The position is the name of the declaration.");
+		Assert.IsFalse(await ((ICodeActionCommandRunner)provider).TryRunAsync(command, TestContext.CancellationToken), "The provider runs only what the server executes.");
 	}
 
 	private async Task<CompletionItem> ResolveCompletionAsync(

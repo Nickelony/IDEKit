@@ -32,8 +32,7 @@ internal sealed class CodeLensProvider(IDocumentRequestPipeline pipeline, Provid
 						document,
 						owner: this,
 						// The connection that is active as the pipeline hands over the response answered it, and the data of each lens means something only to it.
-						connectionGeneration: context.Client?.ConnectionGeneration ?? 0,
-						executableCommands: context.Client?.NegotiatedCapabilities.ExecuteCommands ?? []
+						connectionGeneration: context.Client?.ConnectionGeneration ?? 0
 					),
 
 				fallbackValue: null,
@@ -67,7 +66,7 @@ internal sealed class CodeLensProvider(IDocumentRequestPipeline pipeline, Provid
 				unresolvedItem: lens,
 				isListingConnectionActive: () => offer.ConnectionGeneration == client.ConnectionGeneration,
 				// An answer without text gains the host nothing, so the lens stays as it was.
-				adopt: resolved => CodeLensResponseParser.ParseResolved(resolved, lens, offer, executableCommands: client.NegotiatedCapabilities.ExecuteCommands),
+				adopt: resolved => CodeLensResponseParser.ParseResolved(resolved, lens, offer),
 
 				logFailure: exception =>
 					context.Logger.LogWarning(

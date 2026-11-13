@@ -1,4 +1,6 @@
 #nullable enable
+Nickelony.Lsp.Roslyn.RoslynCodeLensCommands
+const Nickelony.Lsp.Roslyn.RoslynCodeLensCommands.PeekReferences = "roslyn.client.peekReferences" -> string!
 Nickelony.Lsp.Roslyn.RoslynLanguage
 Nickelony.Lsp.Roslyn.RoslynLanguage.CSharp = 0 -> Nickelony.Lsp.Roslyn.RoslynLanguage
 Nickelony.Lsp.Roslyn.RoslynLanguage.VisualBasic = 1 -> Nickelony.Lsp.Roslyn.RoslynLanguage
@@ -28,3 +30,4 @@ static Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.operator ==(Nickelony.Ls
 static Nickelony.Lsp.Roslyn.RoslynLanguageServerProfileFactory.Create(Nickelony.Lsp.Roslyn.RoslynLanguage language, Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? options = null) -> Nickelony.Lsp.Provider.LanguageServerProfile!
 static Nickelony.Lsp.Roslyn.RoslynLanguageServerProfileFactory.CreateForLanguages(System.Collections.Generic.IReadOnlyCollection<Nickelony.Lsp.Roslyn.RoslynLanguage>! languages, Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? options = null) -> Nickelony.Lsp.Provider.LanguageServerProfile!
 static Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Nickelony.Lsp.Roslyn.RoslynCodeLensCommands.TryReadPeekReferences(Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand! command, out string? documentUri, out Nickelony.CodeKit.Text.TextPosition position) -> bool

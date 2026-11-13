@@ -1102,7 +1102,8 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
   gains its text. `CodeLensControllerOptions.ResolveParallelism` bounds how many resolve at once.
 - A click on a lens that carries a command passes the command to the callback, which maps it to the host's command pipeline.
   The language-server provider also implements `ICodeActionCommandRunner`, so a host runs the commands that the server
-  executes with `TryRunAsync`.
+  executes with `TryRunAsync`. A command that the server leaves to the client reaches the callback too, and the host
+  interprets it, as the [Roslyn guide](RoslynGuide.md#code-lenses) shows for the reference count.
 - Each lens anchors to the document, so an edit moves the lens with the text until the answer to the new
   text replaces it. An answer that arrives after an edit is dropped, an answer of `null` keeps the lenses on show, and an
   empty answer removes them.

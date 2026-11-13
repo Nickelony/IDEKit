@@ -229,6 +229,17 @@ Another command of a completion item runs through `workspace/executeCommand` whe
 otherwise. The [language features guide](LanguageFeaturesGuide.md#completion-resolve-lifecycle-and-merge-rules) owns the
 merge rules.
 
+## Code lenses
+
+The server lists the reference count of each declaration as a lens, and sends the title and the command with the resolved lens. The
+command is `roslyn.client.peekReferences`, with the document and the position of the declaration as arguments. It is not in the
+server's `executeCommandProvider`, because the client shows the references itself.
+
+- **The lens keeps the command,** so a click reaches the host's run hook of the [lens controller](EditorLanguageFeaturesGuide.md#code-lenses).
+  `ICodeActionCommandRunner` answers `false` for it, because the server executes nothing for it.
+- **`RoslynCodeLensCommands.TryReadPeekReferences` reads the position** of the declaration from the command. A host then finds the
+  references at that position through its own references feature, as the sample does.
+
 ## Auto-insert
 
 The Roslyn server lists no on-type formatting. It answers the request `textDocument/_vs_onAutoInsert` instead, which

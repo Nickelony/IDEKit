@@ -107,10 +107,10 @@ public sealed class CodeLensProviderTests
 			Assert.AreEqual("show.references", lenses[0].Command!.Name);
 			Assert.AreEqual(1, lenses[0].Command!.Arguments.Count);
 
-			// A command the server does not execute leaves text that a click does nothing with.
+			// A command the server does not execute is the client's to interpret, so the host's run hook receives it.
 			Assert.AreEqual(new TextRange(23, 5), lenses[1].Range);
 			Assert.AreEqual("Docs", lenses[1].Title);
-			Assert.IsNull(lenses[1].Command);
+			Assert.AreEqual("client.only", lenses[1].Command!.Name);
 		}
 	}
 
