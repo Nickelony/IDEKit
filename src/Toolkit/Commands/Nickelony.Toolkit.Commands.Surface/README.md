@@ -57,6 +57,7 @@ Console.WriteLine(item.IsEnabled); // True
 - **State is polled and signaled.** The availability check and the checked state are functions of the host, so the host calls `CommandRunner.NotifyStateChanged` when an answer changes, and `CommandSurface.Refresh` re-reads everything. The emitters refresh when a menu opens.
 - **The title stays plain text.** `WithAccessKey` names a character of it, and `HeaderText` marks the first occurrence with an underscore, which WPF and Avalonia display as an access key.
 - **A catalog that changes** implements `INotifyingCommandCatalog`; the surface then rebuilds and raises `Rebuilt`.
+- **A context menu is built from ids.** `CommandSurface.CreateContextMenu` takes the commands, separators and submenus a host names for the moment the menu opens, and keeps the state of each command current until the menu is disposed.
 - **A command that needs arguments cannot be placed**, because a menu item sends none; a preset of it can.
 
 The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#menus-and-toolbars) owns the rules.

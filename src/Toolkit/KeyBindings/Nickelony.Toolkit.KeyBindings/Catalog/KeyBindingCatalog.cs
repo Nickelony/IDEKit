@@ -12,14 +12,16 @@ namespace Nickelony.Toolkit.KeyBindings;
 public sealed class KeyBindingCatalog
 {
 	private readonly Dictionary<string, KeyBindingDescriptor> _descriptorsByCommand;
+	private readonly Dictionary<string, KeyBindingDescriptor> _descriptorsByFormerId = new(StringComparer.Ordinal);
+
 	private readonly ReadOnlyCollection<KeyBindingDescriptor> _descriptors;
 
 	/// <param name="descriptors">The descriptors to include in the catalog.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="descriptors"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The list contains a <see langword="null"/> entry, a command id is duplicated, a context token is empty or whitespace-only,
-	/// two descriptors claim the same default chord in co-active contexts, or one default chord is a strict prefix of another chord
-	/// in a co-active context.
+	/// The list contains a <see langword="null"/> entry, a command id is duplicated, a former id is the id or a former id of another command,
+	/// a context token is empty or whitespace-only, two descriptors claim the same default chord in co-active contexts, or one default chord
+	/// is a strict prefix of another chord in a co-active context.
 	/// </exception>
 	public KeyBindingCatalog(IReadOnlyList<KeyBindingDescriptor> descriptors)
 	{
@@ -74,6 +76,20 @@ public sealed class KeyBindingCatalog
 			catalogedDescriptors.Add(descriptor);
 		}
 
+		foreach (KeyBindingDescriptor descriptor in catalogedDescriptors)
+		{
+			foreach (string formerId in descriptor.FormerCommandIds)
+			{
+				if (_descriptorsByCommand.ContainsKey(formerId) || !_descriptorsByFormerId.TryAdd(formerId, descriptor))
+				{
+					throw new ArgumentException(
+						$"The former id '{formerId}' of command '{descriptor.CommandId}' already names another command.",
+						nameof(descriptors)
+					);
+				}
+			}
+		}
+
 		_descriptors = catalogedDescriptors.AsReadOnly();
 
 		// A chord that is a strict prefix of a co-active chord can never dispatch: the shorter chord
@@ -106,6 +122,16 @@ public sealed class KeyBindingCatalog
 		ArgumentNullException.ThrowIfNull(commandId);
 		return _descriptorsByCommand.TryGetValue(commandId, out descriptor);
 	}
+
+	/// <summary>Tells whether any command in the catalog has a former id.</summary>
+	internal bool HasFormerCommandIds => _descriptorsByFormerId.Count > 0;
+
+	/// <summary>Tries to get the command that now has a former id.</summary>
+	/// <param name="formerId">The id a stored override may still name.</param>
+	/// <param name="descriptor">The command that lists the id as a former id; otherwise, <see langword="null"/>.</param>
+	/// <returns><see langword="true"/> when a command lists the id; otherwise, <see langword="false"/>.</returns>
+	internal bool TryGetDescriptorByFormerId(string formerId, [NotNullWhen(true)] out KeyBindingDescriptor? descriptor) =>
+		_descriptorsByFormerId.TryGetValue(formerId, out descriptor);
 
 	/// <summary>Finds the cataloged commands whose id a set of known ids does not contain.</summary>
 	/// <param name="knownIds">The ids of the commands the host can run, compared ordinally.</param>

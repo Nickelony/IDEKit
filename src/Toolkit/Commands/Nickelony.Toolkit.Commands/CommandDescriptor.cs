@@ -25,6 +25,7 @@ public sealed class CommandDescriptor
 	private readonly CommandInvoker _invoker;
 	private readonly Func<string?>? _availability;
 	private readonly Func<bool>? _isChecked;
+	private readonly DescriptorState _state;
 
 	private CommandDescriptor(
 		string id,
@@ -34,7 +35,8 @@ public sealed class CommandDescriptor
 		string? category,
 		string? description,
 		Func<string?>? availability,
-		DescriptorSurface surface
+		DescriptorSurface surface,
+		DescriptorState state
 	)
 	{
 		Id = id;
@@ -50,6 +52,7 @@ public sealed class CommandDescriptor
 		_invoker = invoker;
 		_availability = availability;
 		_isChecked = surface.IsChecked;
+		_state = state;
 	}
 
 	// What a menu or a toolbar needs beyond the title: the fields that the surface methods set and every other copy carries along.
@@ -59,6 +62,15 @@ public sealed class CommandDescriptor
 		char? AccessKey,
 		string? IconId,
 		Func<bool>? IsChecked
+	);
+
+	// How a command is found and offered beyond its id and title: the ids it answers to, the words a search matches it by, the title that
+	// follows the host's state, and whether a second run waits for the first.
+	private readonly record struct DescriptorState(
+		IReadOnlyList<string> FormerIds,
+		IReadOnlyList<string> SearchAliases,
+		Func<string?>? ContextTitle,
+		bool IsSingleRun
 	);
 
 	/// <summary>The id of the command, unique in a catalog; ids compare ordinally.</summary>
@@ -82,6 +94,25 @@ public sealed class CommandDescriptor
 	/// the description of its target, as it does not inherit the title or the category.
 	/// </remarks>
 	public string? Description { get; }
+
+	/// <summary>The ids the command answered to before, so a stored id still finds it after a rename.</summary>
+	/// <remarks>
+	/// <see cref="CommandCatalog"/> resolves a former id to the command, so a recorded request, a stored key binding and a recent entry that name
+	/// the old id still reach it. A list shows <see cref="Id"/> only.
+	/// </remarks>
+	public IReadOnlyList<string> FormerIds => _state.FormerIds;
+
+	/// <summary>Other names a search finds the command by, such as an older title or a word from another tool.</summary>
+	/// <remarks>
+	/// The command palette matches the query against <see cref="Title"/> and <see cref="Category"/> first and then against these names,
+	/// and the <c>filter</c> of the agent bridge's <c>list_commands</c> matches them too. A name is never shown.
+	/// </remarks>
+	public IReadOnlyList<string> SearchAliases => _state.SearchAliases;
+
+	/// <summary>
+	/// Whether a second run waits out the first: the runner ends it as <see cref="CommandRunOutcome.Unavailable"/> while one is under way.
+	/// </summary>
+	public bool IsSingleRun => _state.IsSingleRun;
 
 	/// <summary>Where a menu lists the command, or <see langword="null"/> when no menu does.</summary>
 	public CommandPlacement? MenuPlacement { get; }
@@ -336,7 +367,7 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithTitle(string title)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(title);
-		return new CommandDescriptor(Id, Kind, invoker: _invoker, title, Category, Description, availability: _availability, surface: GetSurface());
+		return new CommandDescriptor(Id, Kind, invoker: _invoker, title, Category, Description, availability: _availability, surface: GetSurface(), state: _state);
 	}
 
 	/// <summary>Returns a copy of the descriptor with a category.</summary>
@@ -346,7 +377,7 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithCategory(string category)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(category);
-		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, category, Description, availability: _availability, surface: GetSurface());
+		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, category, Description, availability: _availability, surface: GetSurface(), state: _state);
 	}
 
 	/// <summary>Returns a copy of the descriptor with a description.</summary>
@@ -356,7 +387,7 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithDescription(string description)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
-		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, Category, description, availability: _availability, surface: GetSurface());
+		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, Category, description, availability: _availability, surface: GetSurface(), state: _state);
 	}
 
 	/// <summary>Returns a copy of the descriptor with the check that tells whether a run without arguments can start now.</summary>
@@ -375,7 +406,7 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithAvailability(Func<string?> getUnavailableReason)
 	{
 		ArgumentNullException.ThrowIfNull(getUnavailableReason);
-		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, Category, Description, availability: getUnavailableReason, surface: GetSurface());
+		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, Category, Description, availability: getUnavailableReason, surface: GetSurface(), state: _state);
 	}
 
 	/// <summary>Returns a copy of the descriptor that a menu lists.</summary>
@@ -448,12 +479,93 @@ public sealed class CommandDescriptor
 		return Copy(GetSurface() with { IsChecked = getIsChecked });
 	}
 
+	/// <summary>Returns a copy of the descriptor that also answers to the ids it had before.</summary>
+	/// <param name="formerIds">The former ids, none equal to <see cref="Id"/>, each a valid id and none repeated.</param>
+	/// <returns>The copy.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="formerIds"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">An id is not valid (<see cref="IsValidId"/>), equals <see cref="Id"/> or repeats another.</exception>
+	/// <remarks>
+	/// The call replaces the former ids of the descriptor. <see cref="CommandCatalog"/> refuses a former id that is the id or the former id
+	/// of another command.
+	/// </remarks>
+	public CommandDescriptor WithFormerIds(params string[] formerIds)
+	{
+		ArgumentNullException.ThrowIfNull(formerIds);
+
+		var seen = new HashSet<string>(StringComparer.Ordinal) { Id };
+
+		foreach (string formerId in formerIds)
+		{
+			if (!IsValidId(formerId))
+				throw new ArgumentException($"The former id '{formerId}' of the command '{Id}' must be a valid command id.", nameof(formerIds));
+
+			if (!seen.Add(formerId))
+				throw new ArgumentException($"The former id '{formerId}' of the command '{Id}' is the id itself or repeats another.", nameof(formerIds));
+		}
+
+		return Copy(_state with { FormerIds = Array.AsReadOnly([.. formerIds]) });
+	}
+
+	/// <summary>Returns a copy of the descriptor that a search also finds by other names.</summary>
+	/// <param name="searchAliases">The names, none empty or whitespace-only.</param>
+	/// <returns>The copy.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="searchAliases"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">A name is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <remarks>
+	/// The call replaces the search aliases of the descriptor.
+	/// </remarks>
+	public CommandDescriptor WithSearchAliases(params string[] searchAliases)
+	{
+		ArgumentNullException.ThrowIfNull(searchAliases);
+
+		foreach (string alias in searchAliases)
+		{
+			if (string.IsNullOrWhiteSpace(alias))
+				throw new ArgumentException("A search alias must not be empty or whitespace-only.", nameof(searchAliases));
+		}
+
+		return Copy(_state with { SearchAliases = Array.AsReadOnly([.. searchAliases.Distinct(StringComparer.OrdinalIgnoreCase)]) });
+	}
+
+	/// <summary>Returns a copy of the descriptor whose displayed title follows the state of the host, such as Pin Tab and Unpin Tab.</summary>
+	/// <param name="getContextTitle">
+	/// Returns the title for the state now, or <see langword="null"/> to show <see cref="Title"/>. It runs on the dispatcher thread of the runner
+	/// and stays cheap, like the availability check, and the host calls <see cref="CommandRunner.NotifyStateChanged"/> when its answer changes.
+	/// </param>
+	/// <returns>The copy.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="getContextTitle"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A menu and the command palette show the context title. A host that translates its titles reads the English text
+	/// from <see cref="GetContextTitle"/> in its title hook and looks that up.
+	/// </remarks>
+	public CommandDescriptor WithContextTitle(Func<string?> getContextTitle)
+	{
+		ArgumentNullException.ThrowIfNull(getContextTitle);
+		return Copy(_state with { ContextTitle = getContextTitle });
+	}
+
+	/// <summary>Returns a copy of the descriptor whose second run waits out the first.</summary>
+	/// <returns>The copy.</returns>
+	/// <remarks>
+	/// While a run of the command is under way, <see cref="CommandRunner"/> ends another request
+	/// for it as <see cref="CommandRunOutcome.Unavailable"/> and reports the command as unavailable, so a menu item and a palette entry show it busy.
+	/// A preset does not take the setting from its target.
+	/// </remarks>
+	public CommandDescriptor WithSingleRun() => Copy(_state with { IsSingleRun = true });
+
 	/// <summary>Asks the checked state whether the command is on now.</summary>
 	/// <returns><see langword="true"/> when the command declares a checked state and it is on; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// The method calls the check of the host, so an exception of the check reaches the caller.
 	/// </remarks>
 	public bool GetIsChecked() => _isChecked?.Invoke() ?? false;
+
+	/// <summary>Asks the context title what the command is called in the state of the host now.</summary>
+	/// <returns>The title, or <see langword="null"/> when the command declares none or it answers with no text.</returns>
+	/// <remarks>
+	/// The method calls the function of the host, so an exception of the function reaches the caller.
+	/// </remarks>
+	public string? GetContextTitle() => _state.ContextTitle?.Invoke() is { } title && !string.IsNullOrWhiteSpace(title) ? title : null;
 
 	/// <summary>Asks the availability check why a run without arguments cannot start now.</summary>
 	/// <returns>The reason, or <see langword="null"/> when the command can run or declares no check.</returns>
@@ -473,7 +585,10 @@ public sealed class CommandDescriptor
 	private DescriptorSurface GetSurface() => new(MenuPlacement, ToolbarPlacement, AccessKey, IconId, IsChecked: _isChecked);
 
 	private CommandDescriptor Copy(DescriptorSurface surface) =>
-		new(Id, Kind, invoker: _invoker, Title, Category, Description, availability: _availability, surface);
+		new(Id, Kind, invoker: _invoker, Title, Category, Description, availability: _availability, surface, state: _state);
+
+	private CommandDescriptor Copy(DescriptorState state) =>
+		new(Id, Kind, invoker: _invoker, Title, Category, Description, availability: _availability, surface: GetSurface(), state);
 
 	private void RequireRunsWithoutArguments()
 	{
@@ -499,6 +614,6 @@ public sealed class CommandDescriptor
 		if (!Enum.IsDefined(kind))
 			throw new ArgumentException("The kind must be a defined value.", nameof(kind));
 
-		return new CommandDescriptor(id, kind, invoker, title: null, category: null, description: null, availability: null, surface: default);
+		return new CommandDescriptor(id, kind, invoker, title: null, category: null, description: null, availability: null, surface: default, state: new DescriptorState(FormerIds: [], SearchAliases: [], ContextTitle: null, IsSingleRun: false));
 	}
 }

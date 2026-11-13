@@ -1,6 +1,7 @@
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
 
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -55,7 +56,13 @@ public sealed class SampleWindowMenuTests
 			yield return menu;
 
 		yield return window.ExplorerView.ContextMenu!;
-		yield return window.Workbench.LuaPane().Editor.ContextMenu!;
+
+		// The editor menu lists its commands as it opens, so the request for it comes first, as the menu key makes it.
+		var editor = window.Workbench.LuaPane().Editor;
+
+		editor.RaiseEvent(new ContextRequestedEventArgs());
+
+		yield return editor.ContextMenu!;
 	}
 
 	private static void CollectItems(ItemsControl parent, List<MenuItem> items)

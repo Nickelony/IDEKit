@@ -1,0 +1,117 @@
+using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.Commands.Surface;
+using Nickelony.Toolkit.KeyBindings;
+#if AVALONIAEDIT
+namespace Nickelony.Samples.Avalonia.Tests;
+
+#else
+namespace Nickelony.Samples.Wpf.Tests;
+
+#endif
+
+/// <summary>
+/// Verifies how the sample uses the details of a command: a former id, a search alias, a title that follows the caret, a single run and
+/// the context menu of an editor.
+/// </summary>
+[TestClass]
+public sealed class SampleCommandLookupTests
+{
+	[TestMethod]
+	public async Task GoToDefinition_StillAnswersToItsFormerId_InTheCatalogAndInTheKeyBindings()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(SampleCommandIds.FormerGoToDefinition, out CommandDescriptor? found));
+				Assert.AreEqual(SampleCommandIds.GoToDefinition, found.Id);
+
+				KeyBindingDescriptor descriptor = workbench.Commands.KeyBindings.Descriptors.Single(entry => entry.CommandId == SampleCommandIds.GoToDefinition);
+
+				Assert.AreSequenceEqual([SampleCommandIds.FormerGoToDefinition], descriptor.FormerCommandIds);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task ToggleBookmark_IsTitledByWhatItDoesToTheCaretLine_AndTheSearchFindsItByAnAlias()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				workbench.Tabs.ActivePane = workbench.LuaPane();
+
+				CommandDescriptor bookmark = workbench.Commands.Catalog.Descriptors.Single(descriptor => descriptor.Id == SampleCommandIds.ToggleBookmark);
+
+				Assert.AreEqual("Add bookmark", bookmark.GetContextTitle());
+
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleBookmark);
+
+				Assert.AreEqual("Remove bookmark", bookmark.GetContextTitle());
+
+				SurfaceCommand item = workbench.Commands.Surface.Menus
+					.SelectMany(menu => menu.Entries.OfType<SurfaceCommand>())
+					.Single(command => command.CommandId == SampleCommandIds.ToggleBookmark);
+
+				workbench.Commands.Surface.Refresh();
+
+				Assert.AreEqual("Remove bookmark", item.Title);
+
+				workbench.Commands.QuickPick.Controller.Open(">mark line");
+
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync());
+				Assert.AreEqual("Add bookmark", bookmark.GetContextTitle(), "The alias found the command, and accepting it ran it again.");
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_IsASingleRunCommand()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				Assert.IsTrue(workbench.Commands.Catalog.Descriptors.Single(descriptor => descriptor.Id == SampleCommandIds.Run).IsSingleRun);
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task EditorContextMenu_ListsOnlyCommandsOfTheCatalog_WithTheClipboardFirst()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				workbench.Tabs.ActivePane = workbench.LuaPane();
+
+				using SurfaceContextMenu menu = workbench.Commands.Surface.CreateContextMenu(workbench.Commands.EditorContextMenu);
+
+				string[] ids = [.. menu.Entries.OfType<SurfaceCommand>().Select(command => command.CommandId)];
+
+				Assert.AreSequenceEqual([SampleCommandIds.Cut, SampleCommandIds.Copy, SampleCommandIds.Paste], ids.Take(3));
+				Assert.Contains(SampleCommandIds.GoToDefinition, ids);
+				Assert.IsFalse(menu.Entries[0] is SurfaceSeparator || menu.Entries[^1] is SurfaceSeparator);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+}

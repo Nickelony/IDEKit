@@ -225,6 +225,34 @@ stroke follows the same rules by position: with `Control+K, Control+K` bound, `C
 prefix of it, so binding `Control+K` to a command is a `PrefixConflict`, while `Control+K, S` beside it is legal.
 `A, A` and `A, A, A` conflict for the same reason.
 
+### Former command ids
+
+An override stores the id of its command, so renaming a command would strand the keys a user chose. A descriptor lists the ids
+the command had before, and the service reads the override entry of a former id as the entry of the current id:
+
+```csharp
+var renamed = new KeyBindingCatalog(
+[
+    new KeyBindingDescriptor("editor.save", KeyBindingRemappingPolicy.Remappable, primary.Stroke(KeyCode.S))
+    {
+        FormerCommandIds = ["file.save"],
+    },
+]);
+```
+
+- **The entry moves when the document loads.** `KeyBindingService.CreateAsync`, `Create` and `ReloadAsync` rename the entries
+  they read, so a user's `file.save` override binds `editor.save` at once, and the next save writes it under `editor.save`.
+  The document the host passed stays as it was, and the store keeps the old id until that save.
+- **The current id wins.** When a document holds an entry for the current id and one for a former id, the service takes the
+  current one, and among former ids the first one the descriptor lists.
+- **An unknown id stays unknown.** An entry that names neither an id nor a former id is still preserved with the warning of
+  an unknown command.
+- **Calls take the current id.** `GetBindings`, `ApplyAsync` and the other members find a command by its current id only, so a
+  call under a former id is `KeyBindingOutcome.UnknownCommand`.
+- **The catalog refuses an ambiguous id.** The constructor throws when a former id is the id of another command or a former id
+  of one. [`CommandDescriptor.FormerIds`](CommandsGuide.md#renaming-and-finding-commands) lists the same ids on the command
+  side, and the host declares both because `Commands` and `KeyBindings` reference neither the other.
+
 ### Contexts
 
 A command's bindings can be scoped to a context token: an opaque, host-authored string that names a mutually

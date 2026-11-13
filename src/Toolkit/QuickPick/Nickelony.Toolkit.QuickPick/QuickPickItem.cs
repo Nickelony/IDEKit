@@ -18,6 +18,9 @@ public sealed record QuickPickItem
 	private IReadOnlyList<MatchRange> _labelHighlights = [];
 	private IReadOnlyList<MatchRange> _descriptionHighlights = [];
 
+	private IReadOnlyList<string> _formerKeys = [];
+	private IReadOnlyList<string> _searchAliases = [];
+
 	/// <param name="key">The identity of the item within its provider, which stays the same from query to query.</param>
 	/// <param name="label">The primary text of the item.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="key"/> or <paramref name="label"/> is <see langword="null"/>.</exception>
@@ -80,6 +83,29 @@ public sealed record QuickPickItem
 	{
 		get => _descriptionHighlights;
 		init => _descriptionHighlights = value ?? throw new ArgumentNullException(nameof(DescriptionHighlights));
+	}
+
+	/// <summary>The keys the item had before, so the recent entries stored under one of them rank the item; empty for none.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A key that changed between two runs leaves a stored entry under the old key. The ranker treats such an entry as a use of the item,
+	/// and the next accept records the current <see cref="Key"/>.
+	/// </remarks>
+	public IReadOnlyList<string> FormerKeys
+	{
+		get => _formerKeys;
+		init => _formerKeys = value ?? throw new ArgumentNullException(nameof(FormerKeys));
+	}
+
+	/// <summary>Other names the query matches the item by, shown nowhere; empty for none.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// Only <see cref="QuickPickFilterMode.Words"/> reads them, and only for a word that neither the label nor the description matches.
+	/// </remarks>
+	public IReadOnlyList<string> SearchAliases
+	{
+		get => _searchAliases;
+		init => _searchAliases = value ?? throw new ArgumentNullException(nameof(SearchAliases));
 	}
 
 	/// <summary>An object the provider attaches for its own use when the item is accepted or previewed; the controller never reads it.</summary>

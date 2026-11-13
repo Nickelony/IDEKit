@@ -44,7 +44,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 	public string CommandId { get; }
 
 	/// <summary>
-	/// The plain text of the item: the title of the descriptor, translated by the host's hook, or the id when the command has no title.
+	/// The plain text of the item: the title of the hook, else the context title of the descriptor, else its title, else the id of the command.
 	/// </summary>
 	public string Title => _title;
 
@@ -79,11 +79,11 @@ public sealed class SurfaceCommand : SurfaceEntry
 
 	internal void Refresh(CommandSurfaceHooks hooks)
 	{
-		string title = Normalize(hooks.GetTitle?.Invoke(_descriptor)) ?? _descriptor.Title ?? CommandId;
+		string title = Normalize(hooks.GetTitle?.Invoke(_descriptor)) ?? ReadContextTitle(_descriptor) ?? _descriptor.Title ?? CommandId;
 		string shortcut = Normalize(hooks.GetShortcutText?.Invoke(_descriptor)) ?? string.Empty;
 
 		bool enabled = _runner.CanRun(CommandId);
-		string? reason = ReadReason(_descriptor);
+		string? reason = _runner.GetUnavailableReason(CommandId);
 		bool isChecked = IsCheckable && ReadChecked(_descriptor);
 
 		bool changed =
@@ -113,12 +113,12 @@ public sealed class SurfaceCommand : SurfaceEntry
 
 	private static string? Normalize(string? text) => string.IsNullOrEmpty(text) ? null : text;
 
-	// A check of the host that throws counts as available and unchecked, as the runner treats it: the run reports the fault, and a menu opens.
-	private static string? ReadReason(CommandDescriptor descriptor)
+	// A function of the host that throws counts as unchecked and untitled, as the runner treats a check: the run reports the fault, and a menu opens.
+	private static string? ReadContextTitle(CommandDescriptor descriptor)
 	{
 		try
 		{
-			return descriptor.GetUnavailableReason();
+			return descriptor.GetContextTitle();
 		}
 		catch (Exception)
 		{

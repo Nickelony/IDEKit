@@ -144,6 +144,10 @@ internal sealed class SampleKeyBindings
 	/// <summary>The shortcut of a command as display text, or an empty string when it has none.</summary>
 	internal string GetDisplayText(string commandId) => _service.GetDisplayText(commandId);
 
+	/// <summary>The chords that run a command now, or none when it has no binding.</summary>
+	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
+	internal IReadOnlyList<KeyChord> GetBindings(string commandId) => _service.GetBindings(commandId);
+
 	/// <summary>The display text of one stroke, such as a stroke the key bindings window recorded.</summary>
 	internal string GetDisplayText(KeyStroke keyStroke) => _formatter.GetDisplayText(keyStroke);
 
@@ -248,7 +252,12 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.GoToLine, primary.Stroke(KeyCode.G)),
 			Descriptor(SampleCommandIds.GoToSymbol, primary.Stroke(KeyCode.O, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.GoToWorkspaceSymbol, primary.Stroke(KeyCode.T)),
-			Descriptor(SampleCommandIds.GoToDefinition, new KeyStroke(KeyCode.F12, KeyModifiers.None)),
+
+			new KeyBindingDescriptor(SampleCommandIds.GoToDefinition, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F12, KeyModifiers.None))
+			{
+				FormerCommandIds = [SampleCommandIds.FormerGoToDefinition],
+			},
+
 			Descriptor(SampleCommandIds.FindReferences, new KeyStroke(KeyCode.F12, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.GoToTypeDefinition, primary.Stroke(KeyCode.F12, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.GoToDeclaration, primary.Stroke(KeyCode.F12, KeyModifiers.Alt)),

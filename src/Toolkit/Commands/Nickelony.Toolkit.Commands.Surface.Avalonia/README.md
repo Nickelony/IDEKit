@@ -22,6 +22,14 @@ var surface = new CommandSurface(runner, new CommandSurfaceHooks { GetShortcutTe
 
 Menu menu = CommandSurfaceEmitter.CreateMenu(surface, createIcon: key => new Image { Source = icons[key] });
 StackPanel toolbar = CommandSurfaceEmitter.CreateToolbar(surface, "Main", createIcon: key => new Image { Source = icons[key] });
+
+editor.ContextMenu = CommandSurfaceEmitter.CreateContextMenu(surface, () => ["edit.cut", "edit.copy", "edit.paste", ContextMenuEntry.Separator, "navigate.goToDefinition"]);
+
+// On macOS the menu bar is the platform's, so the surface is written into a native menu instead of a Menu control.
+var nativeMenu = new NativeMenu();
+using IDisposable subscription = NativeMenuEmitter.Attach(nativeMenu, surface);
+
+NativeMenu.SetMenu(window, nativeMenu);
 ```
 
 ## Remarks
@@ -30,6 +38,8 @@ StackPanel toolbar = CommandSurfaceEmitter.CreateToolbar(surface, "Main", create
 - **A checked item shows the state of the command**, not a toggle of its own, so the check mark follows the host.
 - **A menu that opens refreshes the surface**, and a rebuilt surface fills the controls again.
 - **The shortcut shows in the header of the item**, because the Avalonia menu item displays the text of a key gesture and not the display text of the host's key bindings.
+- **A context menu fills as it opens**, from the entries the function returns at that moment, and opens on a right click and on the menu key.
+- **A native menu follows the surface.** `NativeMenuEmitter.Attach` fills a `NativeMenu` that the host owns, with the plain title of each command and the gesture that `NativeMenuOptions.GetGesture` maps, and writes it again after a rebuild.
 - **The toolbar is a `StackPanel`** of buttons, because Avalonia has no toolbar control.
 
 The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#menus-and-toolbars) owns the rest.

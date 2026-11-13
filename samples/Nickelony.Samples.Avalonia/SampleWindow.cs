@@ -93,6 +93,8 @@ internal sealed class SampleWindow : Window
 	private readonly List<(LineTerminatorStyle Style, MenuItem Item)> _lineTerminators = [];
 	private readonly TextBlock _servers = new() { VerticalAlignment = VerticalAlignment.Center };
 	private readonly List<(SampleCommand Command, TextBlock Shortcut)> _shortcuts = [];
+
+	private IDisposable? _nativeMenuSubscription;
 	private readonly Dictionary<object, TabItem> _tabItems = [];
 
 	private IDisposable? _chordCancellation;
@@ -137,13 +139,23 @@ internal sealed class SampleWindow : Window
 
 		var layout = new DockPanel();
 
-		Menu menu = CreateMenu();
 		Border statusBar = CreateStatusBar();
 
-		DockPanel.SetDock(menu, Dock.Top);
 		DockPanel.SetDock(statusBar, Dock.Bottom);
 
-		layout.Children.Add(menu);
+		if (OperatingSystem.IsMacOS())
+		{
+			// macOS draws the menu bar itself, so the window hands the menus to the platform instead of placing a Menu control.
+			_nativeMenuSubscription = AttachNativeMenu();
+		}
+		else
+		{
+			Menu menu = CreateMenu();
+
+			DockPanel.SetDock(menu, Dock.Top);
+			layout.Children.Add(menu);
+		}
+
 		layout.Children.Add(statusBar);
 		layout.Children.Add(CreateBody());
 
@@ -177,6 +189,7 @@ internal sealed class SampleWindow : Window
 
 	protected override void OnClosed(EventArgs e)
 	{
+		_nativeMenuSubscription?.Dispose();
 		Workbench.Commands.KeyBindings.RepeatGate?.Dispose();
 		_chordCancellation?.Dispose();
 
@@ -579,7 +592,7 @@ internal sealed class SampleWindow : Window
 		if (item is SamplePane pane)
 		{
 			tab.Content = CreatePaneContent(pane);
-			pane.Editor.ContextMenu = CreateEditorMenu(pane.Editor);
+			pane.Editor.ContextMenu = CreateEditorMenu();
 
 			// A right press puts the caret under the pointer before the menu opens, unless it lands inside the selection, so Cut and Copy keep
 			// their text.
@@ -675,26 +688,9 @@ internal sealed class SampleWindow : Window
 		ShowFormat();
 	}
 
-	// The explorer selects the file of the active tab and opens the folders above it, as the explorer of an editor reveals the active file.
-	private ContextMenu CreateEditorMenu(TextEditor editor)
-	{
-		var menu = new ContextMenu();
-
-		menu.Items.Add(CreateMenuItem("Cu_t", editor.Cut));
-		menu.Items.Add(CreateMenuItem("_Copy", editor.Copy));
-		menu.Items.Add(CreateMenuItem("_Paste", editor.Paste));
-
-		// The context menu runs the same commands as the main menu, so the clipboard and the language commands share one list.
-		foreach (SampleCommand command in Workbench.Commands.ContextMenuCommands)
-		{
-			if (command.Id is SampleCommandIds.GoToDefinition or SampleCommandIds.ToggleComment or SampleCommandIds.Split)
-				menu.Items.Add(new Separator());
-
-			menu.Items.Add(CreateMenuItem(command));
-		}
-
-		return menu;
-	}
+	// The menu lists the commands of the editor each time it opens, and the menu key opens it for the focused editor.
+	private ContextMenu CreateEditorMenu() =>
+		CommandSurfaceEmitter.CreateContextMenu(Workbench.Commands.Surface, () => Workbench.Commands.EditorContextMenu);
 
 	private static MenuItem CreateMenuItem(string caption, Action execute)
 	{
@@ -966,6 +962,35 @@ internal sealed class SampleWindow : Window
 	}
 
 	private Task OpenSelectedAsync(SampleDialogKind dialog) => SelectedEntry() is { } path ? OpenAsync(dialog, path) : Task.CompletedTask;
+
+	private IDisposable AttachNativeMenu()
+	{
+		var nativeMenu = new NativeMenu();
+		IDisposable subscription = NativeMenuEmitter.Attach(nativeMenu, Workbench.Commands.Surface, new NativeMenuOptions { GetGesture = FindGesture });
+
+		NativeMenu.SetMenu(this, nativeMenu);
+
+		return subscription;
+	}
+
+	// The native item draws a gesture of the platform, so the first binding of one stroke is read back from its canonical text; a key the
+	// gesture parser does not know leaves the item without one.
+	private KeyGesture? FindGesture(string commandId)
+	{
+		IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord> bindings = Workbench.Commands.KeyBindings.GetBindings(commandId);
+
+		if (bindings is not [{ StrokeCount: 1 } chord, ..])
+			return null;
+
+		try
+		{
+			return KeyGesture.Parse(chord.ToString());
+		}
+		catch (Exception exception) when (exception is ArgumentException or FormatException)
+		{
+			return null;
+		}
+	}
 
 	private Menu CreateMenu()
 	{

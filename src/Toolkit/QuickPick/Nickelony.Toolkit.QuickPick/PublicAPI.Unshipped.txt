@@ -92,6 +92,8 @@ Nickelony.Toolkit.QuickPick.QuickPickItem.DescriptionHighlights.init -> void
 Nickelony.Toolkit.QuickPick.QuickPickItem.Detail.get -> string?
 Nickelony.Toolkit.QuickPick.QuickPickItem.Detail.init -> void
 Nickelony.Toolkit.QuickPick.QuickPickItem.Equals(Nickelony.Toolkit.QuickPick.QuickPickItem? other) -> bool
+Nickelony.Toolkit.QuickPick.QuickPickItem.FormerKeys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.QuickPick.QuickPickItem.FormerKeys.init -> void
 Nickelony.Toolkit.QuickPick.QuickPickItem.Group.get -> Nickelony.Toolkit.QuickPick.QuickPickGroup?
 Nickelony.Toolkit.QuickPick.QuickPickItem.Group.init -> void
 Nickelony.Toolkit.QuickPick.QuickPickItem.IconKey.get -> string?
@@ -103,6 +105,8 @@ Nickelony.Toolkit.QuickPick.QuickPickItem.Label.get -> string!
 Nickelony.Toolkit.QuickPick.QuickPickItem.LabelHighlights.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>!
 Nickelony.Toolkit.QuickPick.QuickPickItem.LabelHighlights.init -> void
 Nickelony.Toolkit.QuickPick.QuickPickItem.QuickPickItem(string! key, string! label) -> void
+Nickelony.Toolkit.QuickPick.QuickPickItem.SearchAliases.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.QuickPick.QuickPickItem.SearchAliases.init -> void
 Nickelony.Toolkit.QuickPick.QuickPickItem.Tag.get -> object?
 Nickelony.Toolkit.QuickPick.QuickPickItem.Tag.init -> void
 Nickelony.Toolkit.QuickPick.QuickPickItem.TrailingText.get -> string?

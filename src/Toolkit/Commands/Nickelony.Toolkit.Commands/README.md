@@ -76,6 +76,7 @@ An agent, a script or a test sends the same run as JSON: `new CommandRunRequest(
 - **One run is one undo step.** `CommandRunnerOptions.UndoScopeFactory` opens it, and `Dispatcher` makes handlers start on the UI thread whichever thread calls. A WPF or Avalonia host passes `UiDispatcher.FromCurrent()` of `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`.
 - **A command declares what a surface asks about it.** `WithAvailability` tells a key, a menu and the palette whether a run with no arguments can start, `runner.CanRun(id)` answers from it, and `WithDescription` tells an agent what the command does and when to prefer it.
 - **A menu or a toolbar lists a command by its placement.** `WithMenuPlacement`, `WithToolbarPlacement`, `WithAccessKey`, `WithIcon` and `WithChecked` describe it, `CommandRunner.NotifyStateChanged` tells a surface that a state changed, and `Nickelony.Toolkit.Commands.Surface` turns a catalog into the menus.
+- **A rename keeps stored data working.** `WithFormerIds` makes the catalog resolve the old id, `WithSearchAliases` adds names a search matches, `WithContextTitle` makes the title follow the state of the host, and `WithSingleRun` turns a second run away while the first is under way.
 - **`Ran` reports every run** with its request and result, and a request prints to one line of text that `TryParse` reads back.
 - **The package depends on a newer `System.Text.Json` than the .NET 8 runtime ships**, because the schema generator is not in the runtime.
 

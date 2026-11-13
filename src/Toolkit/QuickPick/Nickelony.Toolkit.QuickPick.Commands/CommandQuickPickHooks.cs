@@ -11,8 +11,9 @@ public sealed class CommandQuickPickHooks
 {
 	/// <summary>Gets the text a command shows as its label, or <see langword="null"/> to show the title of the descriptor.</summary>
 	/// <remarks>
-	/// A host that translates its titles passes its lookup here. A text that is <see langword="null"/> or whitespace-only
-	/// shows <see cref="CommandDescriptor.Title"/> and, without one, <see cref="CommandDescriptor.Id"/>.
+	/// A host that translates its titles passes its lookup here, and one that translates a command with a context title reads the English
+	/// text from <see cref="CommandDescriptor.GetContextTitle"/>. A text that is <see langword="null"/> or whitespace-only shows the context title,
+	/// then <see cref="CommandDescriptor.Title"/> and, without one, <see cref="CommandDescriptor.Id"/>.
 	/// </remarks>
 	public Func<CommandDescriptor, string?>? GetTitle { get; init; }
 

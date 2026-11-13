@@ -81,6 +81,8 @@ sealed class MemoryOverridesStore : IKeyBindingOverrideStore
   `KeyBindingDispatcherHooks`, `runner.CanRun` and a call of `runner.Start`; the guide shows the
   [one-line connection](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#connecting-to-the-commands)
   and the startup check for a mistyped command id.
+- A renamed command keeps the keys a user chose: `KeyBindingDescriptor.FormerCommandIds` makes the service read
+  an override saved under the old id as the override of the current one.
 - The [key bindings guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md)
   owns the key model, the typed-input grammar, the override and context rules, the persistence model,
   display text, and the dispatch and hosting contracts.

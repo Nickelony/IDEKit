@@ -107,25 +107,27 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 
 	private static string? FirstText(string? preferred, string? fallback) => string.IsNullOrWhiteSpace(preferred) ? fallback : preferred;
 
-	private static string? FindUnavailableReason(CommandDescriptor descriptor)
+	// A function of the host that throws leaves the command with its plain title, so the palette still lists it.
+	private static string? ReadContextTitle(CommandDescriptor descriptor)
 	{
 		try
 		{
-			return descriptor.GetUnavailableReason();
+			return descriptor.GetContextTitle();
 		}
 		catch (Exception)
 		{
-			// The command stays enabled, so accepting it runs it and the run reports the fault of the check through Ran.
 			return null;
 		}
 	}
 
 	private QuickPickItem CreateItem(CommandDescriptor descriptor)
 	{
-		string title = FirstText(_hooks.GetTitle?.Invoke(descriptor), FirstText(descriptor.Title, descriptor.Id))!;
+		string title = FirstText(_hooks.GetTitle?.Invoke(descriptor), FirstText(ReadContextTitle(descriptor), FirstText(descriptor.Title, descriptor.Id)))!;
 
 		string? shortcut = _hooks.GetShortcutText?.Invoke(descriptor);
-		string? unavailable = FindUnavailableReason(descriptor);
+
+		// A check that throws leaves the command enabled, so accepting it runs it and the run reports the fault of the check through Ran.
+		string? unavailable = _runner.GetUnavailableReason(descriptor.Id);
 
 		return new QuickPickItem(descriptor.Id, title)
 		{
@@ -135,6 +137,8 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 			TrailingText = string.IsNullOrEmpty(shortcut) ? null : shortcut,
 			IsEnabled = unavailable is null,
 			Group = _otherGroup,
+			FormerKeys = descriptor.FormerIds,
+			SearchAliases = descriptor.SearchAliases,
 			Tag = descriptor,
 		};
 	}

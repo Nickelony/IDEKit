@@ -17,26 +17,34 @@ Nickelony.Toolkit.Commands.CommandDescriptor
 Nickelony.Toolkit.Commands.CommandDescriptor.AccessKey.get -> char?
 Nickelony.Toolkit.Commands.CommandDescriptor.Category.get -> string?
 Nickelony.Toolkit.Commands.CommandDescriptor.Description.get -> string?
+Nickelony.Toolkit.Commands.CommandDescriptor.FormerIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Commands.CommandDescriptor.GetContextTitle() -> string?
 Nickelony.Toolkit.Commands.CommandDescriptor.GetIsChecked() -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.GetUnavailableReason() -> string?
 Nickelony.Toolkit.Commands.CommandDescriptor.IconId.get -> string?
 Nickelony.Toolkit.Commands.CommandDescriptor.Id.get -> string!
 Nickelony.Toolkit.Commands.CommandDescriptor.IsCheckable.get -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.IsPreset.get -> bool
+Nickelony.Toolkit.Commands.CommandDescriptor.IsSingleRun.get -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.Kind.get -> Nickelony.Toolkit.Commands.CommandKind
 Nickelony.Toolkit.Commands.CommandDescriptor.MenuPlacement.get -> Nickelony.Toolkit.Commands.CommandPlacement?
 Nickelony.Toolkit.Commands.CommandDescriptor.ParameterSchema.get -> System.Text.Json.JsonElement
 Nickelony.Toolkit.Commands.CommandDescriptor.PresetTargetId.get -> string?
 Nickelony.Toolkit.Commands.CommandDescriptor.RunsWithoutArguments.get -> bool
+Nickelony.Toolkit.Commands.CommandDescriptor.SearchAliases.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.Commands.CommandDescriptor.Title.get -> string?
 Nickelony.Toolkit.Commands.CommandDescriptor.ToolbarPlacement.get -> Nickelony.Toolkit.Commands.CommandPlacement?
 Nickelony.Toolkit.Commands.CommandDescriptor.WithAccessKey(char accessKey) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithAvailability(System.Func<string?>! getUnavailableReason) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithCategory(string! category) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithChecked(System.Func<bool>! getIsChecked) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+Nickelony.Toolkit.Commands.CommandDescriptor.WithContextTitle(System.Func<string?>! getContextTitle) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithDescription(string! description) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+Nickelony.Toolkit.Commands.CommandDescriptor.WithFormerIds(params string![]! formerIds) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithIcon(string! iconId) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithMenuPlacement(string! menu, bool beginsGroup = false) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+Nickelony.Toolkit.Commands.CommandDescriptor.WithSearchAliases(params string![]! searchAliases) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+Nickelony.Toolkit.Commands.CommandDescriptor.WithSingleRun() -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithTitle(string! title) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithToolbarPlacement(string! toolbar, bool beginsGroup = false) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandInvalidArgumentsException
@@ -85,6 +93,7 @@ Nickelony.Toolkit.Commands.CommandRunner
 Nickelony.Toolkit.Commands.CommandRunner.CanRun(string! commandId) -> bool
 Nickelony.Toolkit.Commands.CommandRunner.Catalog.get -> Nickelony.Toolkit.Commands.ICommandCatalog!
 Nickelony.Toolkit.Commands.CommandRunner.CommandRunner(Nickelony.Toolkit.Commands.ICommandCatalog! catalog, Nickelony.Toolkit.Commands.CommandRunnerOptions? options = null) -> void
+Nickelony.Toolkit.Commands.CommandRunner.GetUnavailableReason(string! commandId) -> string?
 Nickelony.Toolkit.Commands.CommandRunner.InvokeOnHandlerThreadAsync(System.Action! callback) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.Commands.CommandRunner.NotifyStateChanged(string? commandId = null) -> void
 Nickelony.Toolkit.Commands.CommandRunner.Ran -> System.EventHandler<Nickelony.Toolkit.Commands.RanEventArgs!>?

@@ -22,6 +22,8 @@ var surface = new CommandSurface(runner, new CommandSurfaceHooks { GetShortcutTe
 
 Menu menu = CommandSurfaceEmitter.CreateMenu(surface, createIcon: key => new Image { Source = icons[key] });
 ToolBar toolbar = CommandSurfaceEmitter.CreateToolbar(surface, "Main", createIcon: key => new Image { Source = icons[key] });
+
+editor.ContextMenu = CommandSurfaceEmitter.CreateContextMenu(surface, () => ["edit.cut", "edit.copy", "edit.paste", ContextMenuEntry.Separator, "navigate.goToDefinition"]);
 ```
 
 ## Remarks
@@ -29,6 +31,7 @@ ToolBar toolbar = CommandSurfaceEmitter.CreateToolbar(surface, "Main", createIco
 - **An item binds to the `ICommand` of its command**, and the emitter copies the text, the shortcut, the check mark and the enabled state onto it each time the command raises a change.
 - **A checked item shows the state of the command**, not a toggle of its own, so the check mark follows the host.
 - **A menu that opens refreshes the surface**, and a rebuilt surface fills the controls again.
+- **A context menu fills as it opens**, from the entries the function returns at that moment, and opens on a right click and on the menu key. An empty list does not open it.
 - **The shortcut shows as the `InputGestureText`** of the item, which is the display text of the host's key bindings.
 
 The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#menus-and-toolbars) owns the rest.

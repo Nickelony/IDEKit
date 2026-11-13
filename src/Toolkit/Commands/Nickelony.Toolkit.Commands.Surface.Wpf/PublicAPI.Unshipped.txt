@@ -1,4 +1,5 @@
 #nullable enable
 Nickelony.Toolkit.Commands.Surface.Wpf.CommandSurfaceEmitter
+static Nickelony.Toolkit.Commands.Surface.Wpf.CommandSurfaceEmitter.CreateContextMenu(Nickelony.Toolkit.Commands.Surface.CommandSurface! surface, System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!>!>! getEntries, System.Func<string!, object?>? createIcon = null) -> System.Windows.Controls.ContextMenu!
 static Nickelony.Toolkit.Commands.Surface.Wpf.CommandSurfaceEmitter.CreateMenu(Nickelony.Toolkit.Commands.Surface.CommandSurface! surface, System.Func<string!, object?>? createIcon = null) -> System.Windows.Controls.Menu!
 static Nickelony.Toolkit.Commands.Surface.Wpf.CommandSurfaceEmitter.CreateToolbar(Nickelony.Toolkit.Commands.Surface.CommandSurface! surface, string! name, System.Func<string!, object?>? createIcon = null) -> System.Windows.Controls.ToolBar!

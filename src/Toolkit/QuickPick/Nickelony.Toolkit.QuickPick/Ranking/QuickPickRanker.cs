@@ -94,8 +94,19 @@ internal static class QuickPickRanker
 		return candidates;
 	}
 
-	private static int RecentRankOf(QuickPickItem item, Dictionary<string, int> recentRanks) =>
-		recentRanks.TryGetValue(item.Key, out int rank) ? rank : int.MaxValue;
+	// The latest use of the item counts, whichever key it was recorded under.
+	private static int RecentRankOf(QuickPickItem item, Dictionary<string, int> recentRanks)
+	{
+		int best = recentRanks.TryGetValue(item.Key, out int rank) ? rank : int.MaxValue;
+
+		foreach (string formerKey in item.FormerKeys)
+		{
+			if (recentRanks.TryGetValue(formerKey, out int formerRank) && formerRank < best)
+				best = formerRank;
+		}
+
+		return best;
+	}
 
 	// The words of the command palette keep the order of the provider, filter by prefix, word starts and substring, and put the recent items first.
 	private static List<Candidate> FilterByWords(
@@ -137,7 +148,7 @@ internal static class QuickPickRanker
 		return candidates;
 	}
 
-	// Every word of the query matches the label or else the description, wherever the words stand, so the order of the words is free.
+	// Every word of the query matches the label or else the description or else a search alias, wherever the words stand, so the order of the words is free.
 	private static bool TryMatchEveryWord(
 		string[] words,
 		QuickPickItem item,
@@ -162,7 +173,7 @@ internal static class QuickPickRanker
 			{
 				(inDescription ??= []).AddRange(descriptionMatch);
 			}
-			else
+			else if (!MatchesAlias(word, item.SearchAliases))
 			{
 				labelRanges = [];
 				descriptionRanges = [];
@@ -175,6 +186,17 @@ internal static class QuickPickRanker
 		descriptionRanges = inDescription is null ? Array.Empty<MatchRange>() : MergeRanges(inDescription);
 
 		return true;
+	}
+
+	private static bool MatchesAlias(string word, IReadOnlyList<string> aliases)
+	{
+		foreach (string alias in aliases)
+		{
+			if (WordMatcher.TryMatch(word, alias, out _))
+				return true;
+		}
+
+		return false;
 	}
 
 	// The ranges of several words, ascending, with the overlapping and touching ones joined.

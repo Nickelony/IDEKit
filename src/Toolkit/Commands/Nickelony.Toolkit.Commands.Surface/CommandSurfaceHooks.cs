@@ -11,8 +11,9 @@ public sealed class CommandSurfaceHooks
 {
 	/// <summary>Gets the text a command shows, or <see langword="null"/> to show the title of the descriptor.</summary>
 	/// <remarks>
-	/// A text that is <see langword="null"/> or empty
-	/// shows <see cref="CommandDescriptor.Title"/> and, without one, <see cref="CommandDescriptor.Id"/>.
+	/// A text that is <see langword="null"/> or empty shows <see cref="CommandDescriptor.GetContextTitle"/>,
+	/// then <see cref="CommandDescriptor.Title"/> and, without one, <see cref="CommandDescriptor.Id"/>. A host that translates a command
+	/// with a context title reads the English text from <see cref="CommandDescriptor.GetContextTitle"/> here.
 	/// </remarks>
 	public Func<CommandDescriptor, string?>? GetTitle { get; init; }
 

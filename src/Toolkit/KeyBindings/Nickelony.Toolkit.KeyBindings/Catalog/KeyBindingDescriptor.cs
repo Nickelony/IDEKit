@@ -7,6 +7,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </remarks>
 public sealed class KeyBindingDescriptor
 {
+	private IReadOnlyList<string> _formerCommandIds = [];
+
 	/// <param name="commandId">The stable id of the command, which persisted overrides name and which compares ordinally.</param>
 	/// <param name="remappingPolicy">The policy that controls who may change the command's bindings.</param>
 	/// <param name="defaultBindings">The default bindings defined by the application.</param>
@@ -49,6 +51,41 @@ public sealed class KeyBindingDescriptor
 
 	/// <summary>The default chords used when no override applies.</summary>
 	public IReadOnlyList<KeyChord> DefaultBindings { get; }
+
+	/// <summary>The ids the command had before, so the overrides a user saved under one of them still bind the command.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value holds an id that is empty or whitespace-only, equals <see cref="CommandId"/> or repeats another.
+	/// </exception>
+	/// <remarks>
+	/// The service reads the override entry of a former id as the entry of <see cref="CommandId"/> when it loads the overrides, and the next
+	/// save writes it under the current id. When a document holds an entry for the current id and one for a former id, the current id wins,
+	/// and among former ids the first one listed. <see cref="KeyBindingCatalog"/> refuses a former id that is the id or a former id
+	/// of another command.
+	/// </remarks>
+	public IReadOnlyList<string> FormerCommandIds
+	{
+		get => _formerCommandIds;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+
+			var seen = new HashSet<string>(StringComparer.Ordinal) { CommandId };
+
+			foreach (string formerId in value)
+			{
+				if (string.IsNullOrWhiteSpace(formerId) || !seen.Add(formerId))
+				{
+					throw new ArgumentException(
+						$"A former id of the command '{CommandId}' must be non-empty and differ from the id and the other former ids.",
+						nameof(value)
+					);
+				}
+			}
+
+			_formerCommandIds = Array.AsReadOnly([.. value]);
+		}
+	}
 
 	/// <summary>The context token this command's bindings belong to, or <see langword="null"/> when they are always active.</summary>
 	/// <remarks>

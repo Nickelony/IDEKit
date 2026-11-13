@@ -18,6 +18,7 @@ public sealed class CommandSurface : IDisposable
 	private readonly CommandRunner _runner;
 	private readonly CommandSurfaceHooks _hooks;
 	private readonly Dictionary<string, List<SurfaceCommand>> _commandsById = new(StringComparer.Ordinal);
+	private readonly List<SurfaceContextMenu> _contextMenus = [];
 
 	private IReadOnlyList<SurfaceMenu> _menus = [];
 	private IReadOnlyList<SurfaceToolbar> _toolbars = [];
@@ -53,6 +54,30 @@ public sealed class CommandSurface : IDisposable
 	/// <summary>The toolbars, in the order the catalog first names them.</summary>
 	public IReadOnlyList<SurfaceToolbar> Toolbars => _toolbars;
 
+	/// <summary>Builds a context menu from the commands a host lists, with their current titles, shortcuts and states.</summary>
+	/// <param name="entries">The commands, separators and submenus of the menu, in order.</param>
+	/// <returns>The menu, which the surface keeps current until it is disposed. Dispose it when the menu closes.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="entries"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// An entry is <see langword="null"/>, or names a command the catalog lacks or one that needs arguments, because a menu item sends none.
+	/// </exception>
+	/// <remarks>
+	/// A separator that comes first, last or twice in a row is dropped, and so is a submenu with no entries left. The same holds inside a submenu.
+	/// A host composes the list when the menu is requested, so a command it leaves out for the state it is in costs nothing.
+	/// </remarks>
+	public SurfaceContextMenu CreateContextMenu(IReadOnlyList<ContextMenuEntry> entries)
+	{
+		ArgumentNullException.ThrowIfNull(entries);
+
+		var commands = new List<SurfaceCommand>();
+		IReadOnlyList<SurfaceEntry> built = CreateContextEntries(entries, commands);
+		var menu = new SurfaceContextMenu(built, commands, release: ReleaseContextMenu);
+
+		_contextMenus.Add(menu);
+
+		return menu;
+	}
+
 	/// <summary>Reads the title, the shortcut, the availability and the checked state of every command again.</summary>
 	/// <remarks>
 	/// The host calls it when a rebound key or a language switch changes the text. A menu that is about to open
@@ -63,6 +88,12 @@ public sealed class CommandSurface : IDisposable
 		foreach (List<SurfaceCommand> commands in _commandsById.Values)
 		{
 			foreach (SurfaceCommand command in commands)
+				command.Refresh(_hooks);
+		}
+
+		foreach (SurfaceContextMenu menu in _contextMenus.ToArray())
+		{
+			foreach (SurfaceCommand command in menu.Commands)
 				command.Refresh(_hooks);
 		}
 	}
@@ -100,6 +131,63 @@ public sealed class CommandSurface : IDisposable
 			foreach (SurfaceCommand command in commands)
 				command.Refresh(_hooks);
 		}
+
+		foreach (SurfaceContextMenu menu in _contextMenus.ToArray())
+		{
+			foreach (SurfaceCommand command in menu.Commands.Where(command => command.CommandId == e.CommandId))
+				command.Refresh(_hooks);
+		}
+	}
+
+	private void ReleaseContextMenu(SurfaceContextMenu menu) => _contextMenus.Remove(menu);
+
+	// A separator that would come first, last or twice in a row is dropped, and a submenu left with nothing is dropped with its header.
+	private List<SurfaceEntry> CreateContextEntries(IReadOnlyList<ContextMenuEntry> entries, List<SurfaceCommand> commands)
+	{
+		var built = new List<SurfaceEntry>(entries.Count);
+
+		foreach (ContextMenuEntry entry in entries)
+		{
+			if (entry is null)
+				throw new ArgumentException("The entries must not contain null.", nameof(entries));
+
+			if (entry.CommandId is { } commandId)
+			{
+				built.Add(CreateContextCommand(commandId, commands));
+			}
+			else if (entry.Entries is { } children && entry.Title is { } title)
+			{
+				List<SurfaceEntry> submenu = CreateContextEntries(children, commands);
+
+				if (submenu.Count > 0)
+					built.Add(new SurfaceMenu(path: title, title, accessKey: entry.AccessKey, entries: submenu));
+			}
+			else if (built.Count > 0 && built[^1] is not SurfaceSeparator)
+			{
+				built.Add(new SurfaceSeparator());
+			}
+		}
+
+		if (built.Count > 0 && built[^1] is SurfaceSeparator)
+			built.RemoveAt(built.Count - 1);
+
+		return built;
+	}
+
+	private SurfaceCommand CreateContextCommand(string commandId, List<SurfaceCommand> commands)
+	{
+		if (!_runner.Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor))
+			throw new ArgumentException($"The catalog has no command '{commandId}', so a context menu cannot list it.");
+
+		if (!descriptor.RunsWithoutArguments)
+			throw new ArgumentException($"The command '{descriptor.Id}' needs arguments, and a menu item sends none, so a context menu cannot list it.");
+
+		var command = new SurfaceCommand(_runner, descriptor);
+
+		command.Refresh(_hooks);
+		commands.Add(command);
+
+		return command;
 	}
 
 	private void HandleCatalogChanged(object? sender, EventArgs e) => Rebuild();

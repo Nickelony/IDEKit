@@ -127,7 +127,8 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
   listed under its prefix, so one failing mode never hides the others.
 - **An item identifies itself by its `Key`.** The key stays the same from query to query, so the controller keeps
   the active item through a refresh and records the accepted item as recently used. The `Tag` of an item is the
-  provider's own payload, and the controller never reads it.
+  provider's own payload, and the controller never reads it. A key that changed between two runs is listed in `FormerKeys`,
+  and the ranker counts a recent entry stored under a former key as a use of the item.
 - **`TrailingText` is the right edge of the row.** A command mode puts the shortcut of the command there, and the files
   and open editors modes put the unsaved text there. The row draws it dimmed, and a screen reader announces it after
   the description.
@@ -182,7 +183,7 @@ so a host that switches over it keeps a default branch.
 | `Path` | As `Fuzzy`, and a query without a separator prefers the file name. | By kind of match, then by score. |
 | `None` | Keeps every item. | The provider's. |
 | `RankOnly` | Keeps every item, for a list that ranks without hiding. | The matches by kind of match, then by score, then the rest in the provider's order. |
-| `Words` | Splits the query into words and keeps the items whose label or description each word matches as a prefix, as word starts or as a substring, in any order of the words. | The provider's, with the recent items first. |
+| `Words` | Splits the query into words and keeps the items whose label, description or `SearchAliases` each word matches as a prefix, as word starts or as a substring, in any order of the words. | The provider's, with the recent items first. |
 
 `Words` is the filter of the command palette of VS Code. `Fuzzy` and `Path` use the `FuzzyMatcher` of
 `Nickelony.Toolkit.FuzzyMatching`, and `Words` uses its `WordMatcher`; the [fuzzy matching guide](FuzzyMatchingGuide.md) owns what matches
@@ -303,9 +304,16 @@ second `CommandRunner` over a narrower catalog.
 - **Queries stay out by default.** A command of kind `Query` answers with data that the palette does not show. Set
   `CommandQuickPickOptions.IncludeQueries` for a host that reads the answer from `Ran`. A command of kind `Interactive`
   appears, because a person is present.
-- **Items.** The label is the title from `GetTitle`, else the `Title` of the descriptor, else the id. The description is
-  the category from `GetCategory`, else the `Category` of the descriptor, and the icon key is always the `Category` of the
-  descriptor, so a translation does not change an icon.
+- **Items.** The label is the title from `GetTitle`, else the context title of the descriptor (`WithContextTitle`), else its
+  `Title`, else the id. The description is the category from `GetCategory`, else the `Category` of the descriptor, and the
+  icon key is always the `Category` of the descriptor, so a translation does not change an icon.
+- **Search aliases.** The `SearchAliases` of a descriptor reach the item, and the words filter matches a word that neither
+  the label nor the description holds against them. An alias highlights nothing and is shown nowhere.
+- **Recent commands follow a rename.** The `FormerIds` of a descriptor reach the item as `FormerKeys`, and the ranker counts a
+  recent entry stored under a former key as a use of the command, so a renamed command keeps its place in the recent list. The
+  next accept records the current id.
+- **A busy command is dimmed.** A single-run command (`WithSingleRun`) that is running is listed dimmed, with the reason
+  `CommandRunner.GetUnavailableReason` gives, and cannot be accepted.
 - **Shortcut, key and tag.** The shortcut is the trailing text, the key is the command id, and the `Tag` is the
   `CommandDescriptor`, so a host reads the command from an item without a lookup by key.
 - **Order.** The items come ordered by label in the current UI culture, and the `Words` filter keeps that order, so the

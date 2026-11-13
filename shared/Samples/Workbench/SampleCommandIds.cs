@@ -15,6 +15,9 @@ internal static class SampleCommandIds
 	internal const string Revert = "file.revert";
 	internal const string CompareWithSaved = "file.compareWithSaved";
 	internal const string CloseTab = "file.closeTab";
+	internal const string Cut = "edit.cut";
+	internal const string Copy = "edit.copy";
+	internal const string Paste = "edit.paste";
 	internal const string Complete = "edit.complete";
 	internal const string CodeActions = "edit.codeActions";
 	internal const string ToggleComment = "edit.toggleComment";
@@ -49,7 +52,8 @@ internal static class SampleCommandIds
 	internal const string GoToLine = "navigate.goToLine";
 	internal const string GoToSymbol = "navigate.goToSymbol";
 	internal const string GoToWorkspaceSymbol = "navigate.goToWorkspaceSymbol";
-	internal const string GoToDefinition = "navigate.definition";
+	internal const string GoToDefinition = "navigate.goToDefinition";
+	internal const string FormerGoToDefinition = "navigate.definition";
 	internal const string FindReferences = "navigate.references";
 	internal const string GoToTypeDefinition = "navigate.typeDefinition";
 	internal const string GoToDeclaration = "navigate.declaration";

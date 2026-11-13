@@ -18,8 +18,6 @@ internal sealed class SampleOutputLog
 		new ProcessRunner(new ProcessRunnerOptions { MaxCapturedCharactersPerStream = 20_000 })
 	);
 
-	private bool _isRunning;
-
 	/// <param name="statusBar">Receives the progress of a run.</param>
 	internal SampleOutputLog(SampleStatusBar statusBar) => _statusBar = statusBar;
 
@@ -40,30 +38,18 @@ internal sealed class SampleOutputLog
 	}
 
 	/// <summary>Runs a command line in a folder and adds its output to the text.</summary>
+	/// <remarks>
+	/// The command that calls it is a single-run command, so the runner turns a second call away while one is under way.
+	/// </remarks>
 	/// <param name="commandLine">The command line of the settings.</param>
 	/// <param name="folder">The folder to run in.</param>
 	internal async Task RunAsync(string commandLine, string folder)
 	{
-		if (_isRunning)
-		{
-			_statusBar.Report("A run is already in progress");
-			return;
-		}
+		_statusBar.Report($"Running: {commandLine}");
 
-		_isRunning = true;
+		string output = await _processRunner.RunAsync(commandLine, folder);
+		Append(output, reveal: true);
 
-		try
-		{
-			_statusBar.Report($"Running: {commandLine}");
-
-			string output = await _processRunner.RunAsync(commandLine, folder);
-			Append(output, reveal: true);
-
-			_statusBar.Report("Run finished");
-		}
-		finally
-		{
-			_isRunning = false;
-		}
+		_statusBar.Report("Run finished");
 	}
 }

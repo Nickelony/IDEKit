@@ -97,4 +97,48 @@ public sealed class CommandCatalogTests
 		ICommandCatalog catalog = new CommandCatalog([Command("a.first")]);
 		Assert.IsTrue(catalog.TryGetDescriptor("a.first", out _));
 	}
+
+	[TestMethod]
+	public void TryGetDescriptor_AFormerId_FindsTheCommandThatHasItNow()
+	{
+		CommandDescriptor rotate = Command("rooms.rotate").WithFormerIds("rooms.turn", "level.rotate");
+		var catalog = new CommandCatalog([rotate, Command("rooms.move")]);
+
+		Assert.IsTrue(catalog.TryGetDescriptor("rooms.turn", out CommandDescriptor? first));
+		Assert.IsTrue(catalog.TryGetDescriptor("level.rotate", out CommandDescriptor? second));
+		Assert.AreSame(rotate, first);
+		Assert.AreSame(rotate, second);
+		Assert.IsFalse(catalog.TryGetDescriptor("ROOMS.TURN", out _));
+	}
+
+	[TestMethod]
+	public void Descriptors_DoNotListACommandUnderItsFormerIds()
+	{
+		var catalog = new CommandCatalog([Command("rooms.rotate").WithFormerIds("rooms.turn")]);
+		Assert.AreSequenceEqual(["rooms.rotate"], catalog.Descriptors.Select(descriptor => descriptor.Id));
+	}
+
+	[TestMethod]
+	public void Constructor_AFormerIdThatIsTheIdOfAnotherCommand_ThrowsNamingTheId()
+	{
+		ArgumentException early = Assert.ThrowsExactly<ArgumentException>(() =>
+			new CommandCatalog([Command("rooms.rotate").WithFormerIds("rooms.move"), Command("rooms.move")])
+		);
+
+		ArgumentException late = Assert.ThrowsExactly<ArgumentException>(() =>
+			new CommandCatalog([Command("rooms.move"), Command("rooms.rotate").WithFormerIds("rooms.move")])
+		);
+
+		Assert.Contains("rooms.move", early.Message);
+		Assert.Contains("rooms.move", late.Message);
+		Assert.AreEqual("descriptors", early.ParamName);
+	}
+
+	[TestMethod]
+	public void Constructor_AFormerIdTwoCommandsListed_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new CommandCatalog([Command("a.one").WithFormerIds("old.id"), Command("b.two").WithFormerIds("old.id")])
+		);
+	}
 }

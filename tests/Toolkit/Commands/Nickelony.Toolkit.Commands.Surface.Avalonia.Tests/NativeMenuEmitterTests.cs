@@ -1,0 +1,242 @@
+using System.Reflection;
+using Avalonia.Controls;
+using Avalonia.Controls.Platform;
+using Avalonia.Input;
+
+namespace Nickelony.Toolkit.Commands.Surface.Avalonia.Tests;
+
+/// <summary>
+/// Verifies the native menu the emitter writes, which the macOS menu bar shows: the model and the emitter are driven with no platform, because
+/// a <see cref="NativeMenu"/> is a plain object until the platform exports it.
+/// </summary>
+[AvaloniaTestClass]
+public sealed class NativeMenuEmitterTests
+{
+	// The platform raises the event through an interface that Avalonia keeps to itself, so the test calls it the way the exporter does.
+	private static void RaiseNeedsUpdate(NativeMenu menu)
+	{
+		MethodInfo raise = typeof(INativeMenuExporterEventsImplBridge).GetMethod(
+			"RaiseNeedsUpdate",
+			BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+		)!;
+
+		raise.Invoke(menu, null);
+	}
+
+	private static IReadOnlyList<NativeMenuItemBase> ItemsOf(NativeMenu menu) => [.. menu.Items];
+
+	private static NativeMenuItem Item(NativeMenu menu, int index) => (NativeMenuItem)menu.Items[index];
+
+	private static CommandSurface CreateSurface(out CommandRunner runner, List<string>? runs = null, Func<string?>? saveAvailability = null, Func<bool>? wordWrap = null)
+	{
+		runner = new CommandRunner(TestSurfaceCatalogs.Create(runs ?? [], saveAvailability, wordWrap));
+		return new CommandSurface(runner);
+	}
+
+	[TestMethod]
+	public void Attach_WritesTheMenusTheSubmenusTheSeparatorsAndThePlainTitles()
+	{
+		using CommandSurface surface = CreateSurface(out _);
+		var menu = new NativeMenu();
+
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface);
+
+		Assert.AreSequenceEqual(["File", "Edit"], ItemsOf(menu).Cast<NativeMenuItem>().Select(item => item.Header));
+
+		NativeMenu file = Item(menu, 0).Menu!;
+		IReadOnlyList<NativeMenuItemBase> fileItems = ItemsOf(file);
+
+		Assert.HasCount(4, fileItems);
+		Assert.AreEqual("New", ((NativeMenuItem)fileItems[0]).Header, "A native item has no access key, so the title is plain.");
+		Assert.AreEqual("Recent", ((NativeMenuItem)fileItems[1]).Header);
+		Assert.HasCount(1, ((NativeMenuItem)fileItems[1]).Menu!.Items);
+		Assert.IsInstanceOfType<NativeMenuItemSeparator>(fileItems[2]);
+		Assert.AreEqual("Save", ((NativeMenuItem)fileItems[3]).Header);
+	}
+
+	[TestMethod]
+	public void Attach_AnItemRunsTheCommandOfTheSurface()
+	{
+		List<string> runs = [];
+
+		using CommandSurface surface = CreateSurface(out _, runs);
+		var menu = new NativeMenu();
+
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface);
+
+		NativeMenuItem save = Item(Item(menu, 0).Menu!, 3);
+
+		Assert.AreSame(((SurfaceCommand)surface.Menus[0].Entries[3]).Command, save.Command);
+
+		save.Command!.Execute(null);
+
+		Assert.AreSequenceEqual(["file.save"], runs);
+	}
+
+	[TestMethod]
+	public void Attach_AnItemFollowsTheAvailabilityAndTheDisabledReasonOfItsCommand()
+	{
+		string? reason = null;
+
+		using CommandSurface surface = CreateSurface(out CommandRunner runner, saveAvailability: () => reason);
+		var menu = new NativeMenu();
+
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface);
+
+		NativeMenuItem save = Item(Item(menu, 0).Menu!, 3);
+
+		Assert.IsTrue(save.IsEnabled);
+		Assert.IsNull(save.ToolTip);
+
+		reason = "Nothing to save.";
+		runner.NotifyStateChanged("file.save");
+
+		Assert.IsFalse(save.IsEnabled);
+		Assert.AreEqual("Nothing to save.", save.ToolTip);
+	}
+
+	[TestMethod]
+	public void Attach_ACheckableCommand_IsACheckBoxItemThatFollowsTheState()
+	{
+		bool wrapped = false;
+
+		using CommandSurface surface = CreateSurface(out CommandRunner runner, wordWrap: () => wrapped);
+		var menu = new NativeMenu();
+
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface);
+
+		NativeMenuItem wrap = Item(Item(menu, 1).Menu!, 1);
+
+		Assert.AreEqual(MenuItemToggleType.CheckBox, wrap.ToggleType);
+		Assert.IsFalse(wrap.IsChecked);
+
+		wrapped = true;
+		runner.NotifyStateChanged("view.wordWrap");
+
+		Assert.IsTrue(wrap.IsChecked);
+		Assert.AreEqual(MenuItemToggleType.None, Item(Item(menu, 1).Menu!, 0).ToggleType);
+	}
+
+	[TestMethod]
+	public void Attach_ATitleWithAnUnderscore_DoublesItSoThePlatformShowsIt()
+	{
+		CommandCatalog catalog = new([TestSurfaceCatalogs.Action("view.snake", "snake_case view").WithMenuPlacement("View")]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+		var menu = new NativeMenu();
+
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface);
+
+		Assert.AreEqual("snake__case view", Item(Item(menu, 0).Menu!, 0).Header);
+	}
+
+	[TestMethod]
+	public void Attach_TheGestureOption_ShowsTheGestureOfACommand()
+	{
+		using CommandSurface surface = CreateSurface(out _);
+
+		var menu = new NativeMenu();
+		var gesture = new KeyGesture(Key.S, KeyModifiers.Control);
+
+		var options = new NativeMenuOptions { GetGesture = id => id == "file.save" ? gesture : null };
+
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface, options);
+
+		NativeMenu file = Item(menu, 0).Menu!;
+
+		Assert.AreEqual(gesture, Item(file, 3).Gesture);
+		Assert.IsNull(Item(file, 0).Gesture);
+	}
+
+	[TestMethod]
+	public void Attach_TheIconOption_SetsNoIconForACommandWithoutAnIconKey()
+	{
+		using CommandSurface surface = CreateSurface(out _);
+
+		var menu = new NativeMenu();
+		var requested = new List<string>();
+
+		var options = new NativeMenuOptions
+		{
+			CreateIcon = key =>
+			{
+				requested.Add(key);
+				return null;
+			},
+		};
+
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface, options);
+
+		Assert.AreSequenceEqual(["new"], requested);
+	}
+
+	[TestMethod]
+	public void Attach_ARebuiltSurface_WritesTheSameNativeMenuAgain()
+	{
+		var catalog = new FakeNotifyingCatalog([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One")]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+		var menu = new NativeMenu();
+
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface);
+
+		Assert.HasCount(1, menu.Items);
+
+		catalog.Replace([TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("Two"), TestSurfaceCatalogs.Action("c", "C").WithMenuPlacement("Three")]);
+
+		Assert.HasCount(2, menu.Items, "The platform keeps the one native menu it was given, so the emitter refills it.");
+		Assert.AreEqual("Two", Item(menu, 0).Header);
+	}
+
+	[TestMethod]
+	public void Attach_ThePlatformAboutToShowTheMenu_RefreshesTheSurface()
+	{
+		string? reason = "Nothing to save.";
+
+		using CommandSurface surface = CreateSurface(out _, saveAvailability: () => reason);
+		var menu = new NativeMenu();
+
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface);
+
+		NativeMenuItem save = Item(Item(menu, 0).Menu!, 3);
+
+		Assert.IsFalse(save.IsEnabled);
+
+		reason = null;
+		RaiseNeedsUpdate(menu);
+
+		Assert.IsTrue(save.IsEnabled, "A state the host changed without a notice is read when the platform asks.");
+	}
+
+	[TestMethod]
+	public void Dispose_StopsFollowingTheSurfaceAndTheCommands()
+	{
+		bool wrapped = false;
+
+		using CommandSurface surface = CreateSurface(out CommandRunner runner, wordWrap: () => wrapped);
+		var menu = new NativeMenu();
+
+		IDisposable subscription = NativeMenuEmitter.Attach(menu, surface);
+
+		subscription.Dispose();
+		subscription.Dispose();
+
+		wrapped = true;
+		runner.NotifyStateChanged("view.wordWrap");
+
+		Assert.IsFalse(Item(Item(menu, 1).Menu!, 1).IsChecked);
+
+		surface.Rebuild();
+
+		Assert.HasCount(2, menu.Items);
+	}
+
+	[TestMethod]
+	public void Attach_RejectsNullArguments()
+	{
+		using CommandSurface surface = CreateSurface(out _);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => NativeMenuEmitter.Attach(null!, surface));
+		Assert.ThrowsExactly<ArgumentNullException>(() => NativeMenuEmitter.Attach(new NativeMenu(), null!));
+	}
+}

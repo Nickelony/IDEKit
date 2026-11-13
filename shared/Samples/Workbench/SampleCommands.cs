@@ -17,14 +17,20 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed partial class SampleCommands : IDisposable
 {
-	private static readonly string[] s_contextMenuCommandIds =
+	private static readonly IReadOnlyList<ContextMenuEntry> s_editorContextMenu =
 	[
+		SampleCommandIds.Cut,
+		SampleCommandIds.Copy,
+		SampleCommandIds.Paste,
+		ContextMenuEntry.Separator,
 		SampleCommandIds.GoToDefinition,
 		SampleCommandIds.FindReferences,
 		SampleCommandIds.Rename,
 		SampleCommandIds.CodeActions,
+		ContextMenuEntry.Separator,
 		SampleCommandIds.ToggleComment,
 		SampleCommandIds.Format,
+		ContextMenuEntry.Separator,
 		SampleCommandIds.Split,
 		SampleCommandIds.Preview,
 	];
@@ -152,9 +158,8 @@ internal sealed partial class SampleCommands : IDisposable
 	/// <summary>Runs the commands of <see cref="Catalog"/> for a key, a menu item, the palette and a window.</summary>
 	internal CommandRunner Runner { get; }
 
-	/// <summary>The commands of the editor's context menu, in menu order, after its clipboard commands.</summary>
-	internal IReadOnlyList<SampleCommand> ContextMenuCommands =>
-		[.. s_contextMenuCommandIds.Select(id => MenuCommands.First(command => command.Id == id))];
+	/// <summary>The entries of the context menu of an editor, which the menu lists each time it opens.</summary>
+	internal IReadOnlyList<ContextMenuEntry> EditorContextMenu => s_editorContextMenu;
 
 	/// <summary>The commands that convert the indentation of the active pane, in menu order.</summary>
 	internal IReadOnlyList<SampleCommand> IndentationCommands =>
@@ -515,6 +520,23 @@ internal sealed partial class SampleCommands : IDisposable
 		);
 	}
 
+	private string? FindBookmarkTitle()
+	{
+		if (_tabs.ActivePane is not { } pane)
+			return null;
+
+		return pane.Session.LineStatus.BookmarkedLines.Contains(pane.Editor.TextArea.Caret.Line) ? "Remove bookmark" : "Add bookmark";
+	}
+
+	// The descriptor of the command with a change that the factory methods above have no parameter for.
+	private static SampleCommand Described(SampleCommand command, Func<CommandDescriptor, CommandDescriptor> change)
+	{
+		return command with
+		{
+			Descriptor = change(command.Descriptor),
+		};
+	}
+
 	// The menu shows the command with a check mark while the check holds.
 	private static SampleCommand WithChecked(SampleCommand command, Func<bool> isChecked)
 	{
@@ -609,7 +631,32 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command(
+				id: SampleCommandIds.Cut,
+				caption: "Cu_t",
+				menu: "_Edit",
+				run: () => _tabs.RequirePane().Editor.Cut(),
+				description: "Cuts the selection of the active document to the clipboard."
+			),
+
+			Command(
+				id: SampleCommandIds.Copy,
+				caption: "_Copy",
+				menu: "_Edit",
+				run: () => _tabs.RequirePane().Editor.Copy(),
+				description: "Copies the selection of the active document to the clipboard."
+			),
+
+			Command(
+				id: SampleCommandIds.Paste,
+				caption: "_Paste",
+				menu: "_Edit",
+				run: () => _tabs.RequirePane().Editor.Paste(),
+				description: "Pastes the clipboard into the active document at the caret."
+			),
+
+			Command(
 				id: SampleCommandIds.Complete,
+				beginsGroup: true,
 				caption: "_Complete word",
 				menu: "_Edit",
 				run: () => _tabs.RequirePane().Session.Language.Completion?.RequestAsync() ?? Task.CompletedTask,
@@ -801,18 +848,23 @@ internal sealed partial class SampleCommands : IDisposable
 				beginsGroup: true
 			),
 
-			Command(
-				id: SampleCommandIds.ToggleBookmark,
-				caption: "Toggle _bookmark",
-				menu: "_Edit",
+			// The menu says what the command does to the caret line: it reads the bookmarks each time a menu opens or the palette lists.
+			Described(
+				Command(
+					id: SampleCommandIds.ToggleBookmark,
+					caption: "Toggle _bookmark",
+					menu: "_Edit",
 
-				run: () =>
-				{
-					SamplePane pane = _tabs.RequirePane();
-					pane.Session.LineStatus.ToggleBookmark(pane.Editor.CaretOffset);
-				},
+					run: () =>
+					{
+						SamplePane pane = _tabs.RequirePane();
+						pane.Session.LineStatus.ToggleBookmark(pane.Editor.CaretOffset);
+					},
 
-				description: "Adds or removes a bookmark on the caret line of the active document. A bookmark is a marker in the margin and changes no text."
+					description: "Adds or removes a bookmark on the caret line of the active document. A bookmark is a marker in the margin and changes no text."
+				),
+
+				descriptor => descriptor.WithContextTitle(FindBookmarkTitle).WithSearchAliases("mark line", "flag line")
 			),
 
 			Command(
@@ -916,13 +968,17 @@ internal sealed partial class SampleCommands : IDisposable
 				runsAnywhere: true
 			),
 
-			Command<DocumentArguments, SelectionReading>(
-				id: SampleCommandIds.GoToDefinition,
-				caption: "Go to _definition",
-				menu: "_Navigate",
-				run: _navigation.GoToDefinitionAsync,
-				description: "Moves the caret of a document to the definition of the symbol at the caret, when the language provider finds one, and answers the selection where the caret is now, which can be in another document. A symbol with no definition is unavailable.",
-				beginsGroup: true
+			Described(
+				Command<DocumentArguments, SelectionReading>(
+					id: SampleCommandIds.GoToDefinition,
+					caption: "Go to _definition",
+					menu: "_Navigate",
+					run: _navigation.GoToDefinitionAsync,
+					description: "Moves the caret of a document to the definition of the symbol at the caret, when the language provider finds one, and answers the selection where the caret is now, which can be in another document. A symbol with no definition is unavailable.",
+					beginsGroup: true
+				),
+
+				descriptor => descriptor.WithFormerIds(SampleCommandIds.FormerGoToDefinition)
 			),
 
 			Command<FindReferencesArguments, LocationsReading>(
@@ -1162,12 +1218,16 @@ internal sealed partial class SampleCommands : IDisposable
 				description: "Stops the Roslyn language server, so the C# and Visual Basic documents have highlighting only."
 			),
 
-			Command(
-				id: SampleCommandIds.Run,
-				caption: "_Run command",
-				menu: "_Run",
-				run: () => _outputLog.RunAsync(_tabs.Settings.RunCommand, _files.Root),
-				runsAnywhere: true
+			Described(
+				Command(
+					id: SampleCommandIds.Run,
+					caption: "_Run command",
+					menu: "_Run",
+					run: () => _outputLog.RunAsync(_tabs.Settings.RunCommand, _files.Root),
+					runsAnywhere: true
+				),
+
+				descriptor => descriptor.WithSingleRun()
 			),
 
 			Command(

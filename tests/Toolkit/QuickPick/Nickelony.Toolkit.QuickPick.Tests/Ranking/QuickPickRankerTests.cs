@@ -543,4 +543,65 @@ public sealed class QuickPickRankerTests
 		// A matrix of this size would take megabytes, so a small figure shows the single pass over the text rejected the item first.
 		Assert.IsLessThan(1_000_000L, GC.GetAllocatedBytesForCurrentThread() - before);
 	}
+
+	[TestMethod]
+	public void Rank_AnItemWhoseFormerKeyWasUsed_CountsAsRecentlyUsed()
+	{
+		var provider = new ScriptedQuickPickProvider { RecentGroup = s_recentGroup };
+
+		QuickPickItem[] items =
+		[
+			new QuickPickItem("a", "a"),
+			new QuickPickItem("b.new", "b") { FormerKeys = ["b.old"] },
+			new QuickPickItem("c", "c"),
+		];
+
+		IReadOnlyList<QuickPickRow> rows = Rank(provider, query: "", items, recentKeys: ["b.old", "c"]);
+
+		Assert.AreSequenceEqual(["--recently used--", "b", "c", "a"], Texts(rows));
+		Assert.AreEqual(s_recentGroup, rows[1].Item!.Group);
+	}
+
+	[TestMethod]
+	public void Rank_AnItemUsedUnderItsKeyAndItsFormerKey_TakesTheLatestUse()
+	{
+		var provider = new ScriptedQuickPickProvider { RecentGroup = s_recentGroup };
+
+		QuickPickItem[] items = [new QuickPickItem("a", "a"), new QuickPickItem("b.new", "b") { FormerKeys = ["b.old"] }, new QuickPickItem("c", "c")];
+
+		IReadOnlyList<QuickPickRow> rows = Rank(provider, query: "", items, recentKeys: ["c", "b.old", "b.new", "a"]);
+
+		Assert.AreSequenceEqual(["--recently used--", "c", "b", "a"], Texts(rows));
+	}
+
+	[TestMethod]
+	public void Rank_WordsMode_AWordThatOnlyASearchAliasHolds_KeepsTheItem()
+	{
+		var provider = new ScriptedQuickPickProvider { FilterMode = QuickPickFilterMode.Words };
+
+		QuickPickItem[] items =
+		[
+			new QuickPickItem("view.reset", "Reset view") { SearchAliases = ["home camera", "recenter"] },
+			new QuickPickItem("file.save", "Save file"),
+		];
+
+		IReadOnlyList<QuickPickRow> byAlias = Rank(provider, "recent", items);
+		IReadOnlyList<QuickPickRow> byAliasAndLabel = Rank(provider, "reset camera", items);
+		IReadOnlyList<QuickPickRow> missing = Rank(provider, "reset elsewhere", items);
+
+		Assert.AreSequenceEqual(["Reset view"], Texts(byAlias));
+		Assert.IsEmpty(byAlias[0].Item!.LabelHighlights, "An alias is shown nowhere, so it highlights nothing.");
+		Assert.AreSequenceEqual(["Reset view"], Texts(byAliasAndLabel));
+		Assert.IsEmpty(Texts(missing));
+	}
+
+	[TestMethod]
+	public void Rank_FuzzyMode_IgnoresTheSearchAliases()
+	{
+		var provider = new ScriptedQuickPickProvider();
+
+		QuickPickItem[] items = [new QuickPickItem("view.reset", "Reset view") { SearchAliases = ["recenter"] }];
+
+		Assert.IsEmpty(Rank(provider, "recenter", items));
+	}
 }

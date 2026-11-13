@@ -42,6 +42,8 @@ Nickelony.Toolkit.KeyBindings.KeyBindingDescriptor.CommandId.get -> string!
 Nickelony.Toolkit.KeyBindings.KeyBindingDescriptor.Context.get -> string?
 Nickelony.Toolkit.KeyBindings.KeyBindingDescriptor.Context.init -> void
 Nickelony.Toolkit.KeyBindings.KeyBindingDescriptor.DefaultBindings.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>!
+Nickelony.Toolkit.KeyBindings.KeyBindingDescriptor.FormerCommandIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.KeyBindings.KeyBindingDescriptor.FormerCommandIds.init -> void
 Nickelony.Toolkit.KeyBindings.KeyBindingDescriptor.KeyBindingDescriptor(string! commandId, Nickelony.Toolkit.KeyBindings.KeyBindingRemappingPolicy remappingPolicy, params Nickelony.Toolkit.KeyBindings.KeyChord[]! defaultBindings) -> void
 Nickelony.Toolkit.KeyBindings.KeyBindingDescriptor.RemappingPolicy.get -> Nickelony.Toolkit.KeyBindings.KeyBindingRemappingPolicy
 Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher

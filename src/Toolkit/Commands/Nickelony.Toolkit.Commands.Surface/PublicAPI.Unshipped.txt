@@ -1,6 +1,7 @@
 #nullable enable
 Nickelony.Toolkit.Commands.Surface.CommandSurface
 Nickelony.Toolkit.Commands.Surface.CommandSurface.CommandSurface(Nickelony.Toolkit.Commands.CommandRunner! runner, Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks? hooks = null) -> void
+Nickelony.Toolkit.Commands.Surface.CommandSurface.CreateContextMenu(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!>! entries) -> Nickelony.Toolkit.Commands.Surface.SurfaceContextMenu!
 Nickelony.Toolkit.Commands.Surface.CommandSurface.Dispose() -> void
 Nickelony.Toolkit.Commands.Surface.CommandSurface.Menus.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.SurfaceMenu!>!
 Nickelony.Toolkit.Commands.Surface.CommandSurface.Rebuild() -> void
@@ -17,6 +18,7 @@ Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.GetShortcutText.get -> Sy
 Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.GetShortcutText.init -> void
 Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.GetTitle.get -> System.Func<Nickelony.Toolkit.Commands.CommandDescriptor!, string?>?
 Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.GetTitle.init -> void
+Nickelony.Toolkit.Commands.Surface.ContextMenuEntry
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.AccessKey.get -> char?
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.Changed -> System.EventHandler?
@@ -30,6 +32,9 @@ Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsChecked.get -> bool
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsEnabled.get -> bool
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.ShortcutText.get -> string!
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.Title.get -> string!
+Nickelony.Toolkit.Commands.Surface.SurfaceContextMenu
+Nickelony.Toolkit.Commands.Surface.SurfaceContextMenu.Dispose() -> void
+Nickelony.Toolkit.Commands.Surface.SurfaceContextMenu.Entries.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.SurfaceEntry!>!
 Nickelony.Toolkit.Commands.Surface.SurfaceEntry
 Nickelony.Toolkit.Commands.Surface.SurfaceMenu
 Nickelony.Toolkit.Commands.Surface.SurfaceMenu.AccessKey.get -> char?
@@ -41,3 +46,7 @@ Nickelony.Toolkit.Commands.Surface.SurfaceSeparator
 Nickelony.Toolkit.Commands.Surface.SurfaceToolbar
 Nickelony.Toolkit.Commands.Surface.SurfaceToolbar.Entries.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.SurfaceEntry!>!
 Nickelony.Toolkit.Commands.Surface.SurfaceToolbar.Name.get -> string!
+static Nickelony.Toolkit.Commands.Surface.ContextMenuEntry.ForCommand(string! commandId) -> Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!
+static Nickelony.Toolkit.Commands.Surface.ContextMenuEntry.ForSubmenu(string! title, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!>! entries, char? accessKey = null) -> Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!
+static Nickelony.Toolkit.Commands.Surface.ContextMenuEntry.Separator.get -> Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!
+static Nickelony.Toolkit.Commands.Surface.ContextMenuEntry.implicit operator Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!(string! commandId) -> Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!

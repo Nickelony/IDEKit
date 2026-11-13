@@ -12,6 +12,7 @@ namespace Nickelony.Toolkit.Commands;
 public sealed class CommandRunner
 {
 	private readonly CommandRunnerOptions _options;
+	private readonly HashSet<string> _singleRunsUnderWay = new(StringComparer.Ordinal);
 
 	/// <param name="catalog">The commands the runner can run.</param>
 	/// <param name="options">
@@ -94,8 +95,9 @@ public sealed class CommandRunner
 	/// </summary>
 	/// <param name="commandId">The id of the command.</param>
 	/// <returns>
-	/// <see langword="true"/> when the catalog holds the command, a request without arguments
-	/// binds (<see cref="CommandDescriptor.RunsWithoutArguments"/>), and its availability check names no reason; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the catalog
+	/// holds the command, a request without arguments binds (<see cref="CommandDescriptor.RunsWithoutArguments"/>),
+	/// and <see cref="GetUnavailableReason"/> names no reason; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -106,18 +108,28 @@ public sealed class CommandRunner
 	{
 		ArgumentNullException.ThrowIfNull(commandId);
 
-		if (!Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor) || !descriptor.RunsWithoutArguments)
-			return false;
+		return Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor)
+			&& descriptor.RunsWithoutArguments
+			&& FindUnavailableReason(descriptor) is null;
+	}
 
-		try
-		{
-			return descriptor.GetUnavailableReason() is null;
-		}
-		catch (Exception)
-		{
-			// The run asks the check again and reports its fault through Ran, where the host reads every failure.
-			return true;
-		}
+	/// <summary>
+	/// Tells why a run that sends no arguments cannot start now, which a menu item and a palette entry show beside the dimmed command.
+	/// </summary>
+	/// <param name="commandId">The id of the command.</param>
+	/// <returns>
+	/// The reason, which is the availability check of the descriptor or, for a single-run command (<see cref="CommandDescriptor.IsSingleRun"/>)
+	/// that is under way, a sentence that says so; <see langword="null"/> when the command can start or the catalog lacks it.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The caller is on the dispatcher thread, because the check reads host state. A check that throws counts as available,
+	/// as for <see cref="CanRun"/>.
+	/// </remarks>
+	public string? GetUnavailableReason(string commandId)
+	{
+		ArgumentNullException.ThrowIfNull(commandId);
+		return Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor) ? FindUnavailableReason(descriptor) : null;
 	}
 
 	/// <summary>Tells the surfaces that the availability or the checked state of a command changed.</summary>
@@ -202,6 +214,44 @@ public sealed class CommandRunner
 		_ = RunCoreAsync(request, progress: null, CancellationToken.None);
 	}
 
+	private string? FindUnavailableReason(CommandDescriptor descriptor)
+	{
+		if (descriptor.IsSingleRun && IsUnderWay(descriptor.Id))
+			return DescribeBusy(descriptor);
+
+		try
+		{
+			return descriptor.GetUnavailableReason();
+		}
+		catch (Exception)
+		{
+			// The run asks the check again and reports its fault through Ran, where the host reads every failure.
+			return null;
+		}
+	}
+
+	private static string DescribeBusy(CommandDescriptor descriptor) => $"'{descriptor.Title ?? descriptor.Id}' is already running.";
+
+	private bool IsUnderWay(string id)
+	{
+		lock (_singleRunsUnderWay)
+			return _singleRunsUnderWay.Contains(id);
+	}
+
+	private bool TryEnterSingleRun(string id)
+	{
+		lock (_singleRunsUnderWay)
+			return _singleRunsUnderWay.Add(id);
+	}
+
+	private void LeaveSingleRun(string id)
+	{
+		lock (_singleRunsUnderWay)
+			_singleRunsUnderWay.Remove(id);
+
+		NotifyStateChanged(id);
+	}
+
 	private async Task<CommandRunResult> RunCoreAsync(
 		CommandRunRequest request,
 		IProgress<CommandProgress>? progress,
@@ -211,6 +261,14 @@ public sealed class CommandRunner
 		CommandRunState? run = null;
 		OperationHandle? operation = null;
 		CancellationTokenSource? linked = null;
+		string? singleRunId = null;
+
+		// The single-run claim ends with the run, before Ran is raised, so a subscriber of Ran can start the command again.
+		void ReleaseSingleRun()
+		{
+			if (Interlocked.Exchange(ref singleRunId, null) is { } held)
+				LeaveSingleRun(held);
+		}
 
 		try
 		{
@@ -240,6 +298,18 @@ public sealed class CommandRunner
 					.ConfigureAwait(false);
 			}
 
+			if (descriptor.IsSingleRun)
+			{
+				if (!TryEnterSingleRun(descriptor.Id))
+				{
+					return await EndAsync(request, new CommandRunResult(CommandRunOutcome.Unavailable, message: DescribeBusy(descriptor)), viaDispatcher: true)
+						.ConfigureAwait(false);
+				}
+
+				singleRunId = descriptor.Id;
+				NotifyStateChanged(descriptor.Id);
+			}
+
 			// A request without arguments is the one a key, a menu or the palette sends, so the availability check applies to it alone.
 			bool sendsArguments = request.Arguments is { ValueKind: not JsonValueKind.Null };
 
@@ -254,6 +324,7 @@ public sealed class CommandRunner
 
 				onFinished: result =>
 				{
+					ReleaseSingleRun();
 					EndOperation(operation, result);
 					RaiseRan(request, result);
 				},
@@ -292,6 +363,7 @@ public sealed class CommandRunner
 					message: $"The dispatcher refused the work, so the command did not start: {exception.Message}"
 				);
 
+				ReleaseSingleRun();
 				EndOperation(operation, refused);
 
 				return await EndAsync(request, refused, viaDispatcher: false).ConfigureAwait(false);
@@ -308,12 +380,15 @@ public sealed class CommandRunner
 			// with the fault, because the disposal would otherwise end it as one that was cut short.
 			var failed = new CommandRunResult(CommandRunOutcome.Failed, message: exception.Message, exception: exception);
 
+			ReleaseSingleRun();
 			EndOperation(operation, failed);
 
 			return await EndAsync(request, failed, viaDispatcher: false).ConfigureAwait(false);
 		}
 		finally
 		{
+			ReleaseSingleRun();
+
 			linked?.Dispose();
 			operation?.Dispose();
 		}

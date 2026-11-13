@@ -190,16 +190,18 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		_contexts = catalog.Descriptors.Select(descriptor => descriptor.Context).OfType<string>().ToFrozenSet(StringComparer.Ordinal);
 
-		KeyBindingMapBuilder.MapBuildResult buildResult = _mapBuilder.Build(initialOverrides, logDiagnostics: true);
+		KeyBindingOverrides current = ReadFormerIds(initialOverrides);
+
+		KeyBindingMapBuilder.MapBuildResult buildResult = _mapBuilder.Build(current, logDiagnostics: true);
 
 		if (!buildResult.Succeeded)
 			throw new InvalidOperationException(buildResult.Reason);
 
 		PublishedSnapshot maps = buildResult.Maps;
 
-		LogUnknownOverrideEntries(initialOverrides);
+		LogUnknownOverrideEntries(current);
 
-		_appliedOverrides = initialOverrides.Clone();
+		_appliedOverrides = current.Clone();
 		_published = maps.WithDisplayText(_displayTextFormatter);
 	}
 
@@ -471,12 +473,12 @@ public sealed partial class KeyBindingService : IKeyBindingService
 					return KeyBindingOutcome.InvalidOverrides;
 				}
 
-				if (!TryBuildReloaded(loaded, out PublishedSnapshot? maps))
+				if (!TryBuildReloaded(loaded, out KeyBindingOverrides? current, out PublishedSnapshot? maps))
 					return KeyBindingOutcome.InvalidOverrides;
 
-				LogUnknownOverrideEntries(loaded);
+				LogUnknownOverrideEntries(current);
 
-				_appliedOverrides = loaded.Clone();
+				_appliedOverrides = current.Clone();
 				_published = maps.WithDisplayText(_displayTextFormatter);
 
 				RaiseBindingsChanged(new BindingsChangedEventArgs(commandId: null, affectsAllCommands: true));
@@ -489,8 +491,13 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	}
 
 	/// <summary>Builds the maps of a reloaded document, or reports that the document cannot be applied.</summary>
-	private bool TryBuildReloaded(KeyBindingOverrides loaded, [NotNullWhen(true)] out PublishedSnapshot? maps)
+	private bool TryBuildReloaded(
+		KeyBindingOverrides loaded,
+		[NotNullWhen(true)] out KeyBindingOverrides? current,
+		[NotNullWhen(true)] out PublishedSnapshot? maps
+	)
 	{
+		current = null;
 		maps = null;
 
 		try
@@ -505,14 +512,22 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		if (loaded.Version != KeyBindingOverrides.CurrentVersion)
 			return false;
 
-		KeyBindingMapBuilder.MapBuildResult buildResult = _mapBuilder.Build(loaded, logDiagnostics: true);
+		KeyBindingOverrides read = ReadFormerIds(loaded);
+
+		KeyBindingMapBuilder.MapBuildResult buildResult = _mapBuilder.Build(read, logDiagnostics: true);
 
 		if (!buildResult.Succeeded)
 			return false;
 
+		current = read;
 		maps = buildResult.Maps;
+
 		return true;
 	}
+
+	/// <summary>Reads the entries a user saved under a former id of a command as the entries of its current id.</summary>
+	private KeyBindingOverrides ReadFormerIds(KeyBindingOverrides overrides) =>
+		_catalog.HasFormerCommandIds ? overrides.CloneWithCurrentIds(_catalog) : overrides;
 
 	/// <summary>
 	/// Runs a mutation once no other mutation runs, or reports <see cref="KeyBindingOutcome.Canceled"/> when the token is canceled first.

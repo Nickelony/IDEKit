@@ -632,7 +632,7 @@ internal sealed class SampleWindow : Window
 		if (item is SamplePane pane)
 		{
 			tab.Content = CreatePaneContent(pane);
-			pane.Editor.ContextMenu = CreateEditorMenu(pane.Editor);
+			pane.Editor.ContextMenu = CreateEditorMenu();
 
 			// A right press puts the caret under the pointer before the menu opens, unless it lands inside the selection, so Cut and Copy keep
 			// their text.
@@ -718,26 +718,9 @@ internal sealed class SampleWindow : Window
 		ShowFormat();
 	}
 
-	// The explorer selects the file of the active tab and opens the folders above it, as the explorer of an editor reveals the active file.
-	private ContextMenu CreateEditorMenu(TextEditor editor)
-	{
-		var menu = new ContextMenu();
-
-		menu.Items.Add(CreateMenuItem("Cu_t", editor.Cut));
-		menu.Items.Add(CreateMenuItem("_Copy", editor.Copy));
-		menu.Items.Add(CreateMenuItem("_Paste", editor.Paste));
-
-		// The context menu runs the same commands as the main menu, so the clipboard and the language commands share one list.
-		foreach (SampleCommand command in Workbench.Commands.ContextMenuCommands)
-		{
-			if (command.Id is SampleCommandIds.GoToDefinition or SampleCommandIds.ToggleComment or SampleCommandIds.Split)
-				menu.Items.Add(new Separator());
-
-			menu.Items.Add(CreateMenuItem(command));
-		}
-
-		return menu;
-	}
+	// The menu lists the commands of the editor each time it opens, and the menu key opens it for the focused editor.
+	private ContextMenu CreateEditorMenu() =>
+		CommandSurfaceEmitter.CreateContextMenu(Workbench.Commands.Surface, () => Workbench.Commands.EditorContextMenu);
 
 	// The Fluent template draws the mark of a menu item only when the item is checkable, and a checkable item toggles itself on a click, so the
 	// click shows the status again, which sets each mark from the state of the document.

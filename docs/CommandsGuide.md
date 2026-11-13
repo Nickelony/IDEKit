@@ -335,6 +335,40 @@ deadlock an interactive handler that waits for a dialog which runs an action. A 
 serializes the calls it makes itself. The [agent bridge](#one-action-at-a-time) serializes its own, and a key press or a
 menu click during an agent's action still overlaps it.
 
+### One run at a time
+
+A command that two runs must not share, such as a build or a process, is declared with `WithSingleRun`. While a run of it
+is under way, the runner ends another request for it as `Unavailable` and starts no handler, with the message
+`'Build level' is already running.`. The claim ends when the run does, before `Ran` is raised, so a subscriber of `Ran`
+can start the command again.
+
+```csharp
+var gate = new TaskCompletionSource();
+
+CommandDescriptor build = CommandDescriptor
+    .CreateWithoutResult("level.build", CommandKind.Action, async (context, cancellationToken) => await gate.Task)
+    .WithTitle("Build level")
+    .WithSingleRun();
+
+var buildRunner = new CommandRunner(new CommandCatalog([build]));
+
+Task<CommandRunResult> first = buildRunner.RunAsync(new CommandRunRequest("level.build"));
+
+Console.WriteLine(buildRunner.GetUnavailableReason("level.build")); // 'Build level' is already running.
+Console.WriteLine((await buildRunner.RunAsync(new CommandRunRequest("level.build"))).Outcome); // Unavailable
+
+gate.SetResult();
+await first;
+```
+
+- `CommandRunner.GetUnavailableReason` returns that sentence while the run is under way, and `CanRun` is `false`, so a menu
+  item and a palette entry show the command busy. The runner raises `StateChanged` for the command when the claim starts and
+  when it ends.
+- The setting is per descriptor. A preset does not take it from its target, and a request under a former id counts as a run
+  of the command.
+- A run that is canceled, fails or never starts releases the claim. The setting limits the runs of one runner and not those of
+  another.
+
 ## Presets
 
 Keys, menus and the palette cannot ask for an argument, so they run commands that need none. `CommandDescriptor.Preset`
@@ -361,6 +395,56 @@ runner.Ran += (_, e) => Console.WriteLine($"{e.Request} -> {e.Result.Outcome}");
 
 runner.Start(new CommandRunRequest("rooms.rotateClockwise")); // rooms.rotateClockwise -> Completed
 ```
+
+## Renaming and finding commands
+
+A request, a key binding and a recent entry keep the id of a command, so a rename that drops the old id strands them.
+`WithFormerIds` lists the ids a command answered to, and `CommandCatalog` resolves each of them to the command:
+
+```csharp
+CommandDescriptor renamed = rotate.WithFormerIds("level.rotateRooms").WithSearchAliases("spin rooms", "turn rooms");
+
+var renamedRunner = new CommandRunner(new CommandCatalog([renamed]));
+
+CommandRunResult old = await renamedRunner.RunAsync(CommandRunRequest.Create("level.rotateRooms", new RotateRoomsArguments(1, [3])));
+
+Console.WriteLine($"{old.Outcome} {renamed.Id}"); // Completed rooms.rotate
+```
+
+- **A former id resolves wherever the catalog does.** `RunAsync`, `CanRun`, a replay of a recorded request and the agent bridge
+  find the command by it, and a rule that hides the command hides it under its former ids too. A list shows the current id
+  only, and `Ran` reports the request as sent.
+- **A catalog refuses an ambiguous id.** The constructor throws when a former id is the id of another command or a former id
+  of one. A host that implements `ICommandCatalog` resolves former ids the same way.
+- **Stored data follows the rename.** [Key binding overrides](KeyBindingsGuide.md#former-command-ids) and the recent entries of
+  the [command palette](QuickPickGuide.md#the-command-palette) keep working under the old id, so the host never rewrites a
+  user's files.
+- **Search aliases are other names a person may type.** `WithSearchAliases` adds words that the palette and the `filter` of the
+  agent bridge's `list_commands` match after the title and the category. An alias is shown nowhere.
+
+## Titles that follow the state
+
+A command that names its effect by the state of the host, such as Pin Tab and Unpin Tab, gives `WithContextTitle` a function
+that returns the title for the state now, or `null` for the plain `Title`:
+
+```csharp
+bool pinned = false;
+
+CommandDescriptor pin = CommandDescriptor
+    .CreateWithoutResult("tab.pin", CommandKind.Action, (context, cancellationToken) => Task.CompletedTask)
+    .WithTitle("Pin tab")
+    .WithContextTitle(() => pinned ? "Unpin tab" : null);
+
+Console.WriteLine(pin.GetContextTitle() ?? pin.Title); // Pin tab
+
+pinned = true;
+
+Console.WriteLine(pin.GetContextTitle() ?? pin.Title); // Unpin tab
+```
+
+A menu item and a palette entry show the context title, and the host calls `CommandRunner.NotifyStateChanged` when the answer
+changes, as for the availability check. A title hook that translates titles reads the English text from `GetContextTitle`
+and looks it up. The agent bridge and the operation tracker use `Title`, because they read no state of the user interface.
 
 ## Menus and toolbars
 
@@ -419,6 +503,63 @@ one shared source: `CommandSurfaceEmitter.CreateMenu(surface)` returns the menu 
 `CreateToolbar(surface, "Main")` a toolbar. A menu item binds to the `ICommand` of its command, which starts the
 command on the runner and follows its availability. A checked item shows the state of the command and does not toggle
 by itself, so the check mark follows the host.
+
+### Context menus
+
+A context menu lists the commands a host names for the moment it opens, so it is built from ids and not from placements.
+`CommandSurfaceEmitter.CreateContextMenu` takes a function that returns the entries, and writes the menu again each time it
+opens. The model behind it is `CommandSurface.CreateContextMenu`:
+
+```csharp
+IReadOnlyList<ContextMenuEntry> entries =
+[
+    "view.wordWrap",
+    ContextMenuEntry.Separator,
+    ContextMenuEntry.ForSubmenu("File", ["view.wordWrap"], accessKey: 'F'),
+];
+
+using SurfaceContextMenu open = surface.CreateContextMenu(entries);
+
+Console.WriteLine(open.Entries.Count); // 3
+```
+
+In a WPF or Avalonia host the call is `control.ContextMenu = CommandSurfaceEmitter.CreateContextMenu(surface, () => entries)`.
+The control then opens the menu on a right click and on the menu key, which is the behavior of the toolkit for any context menu
+(Shift+F10 where the toolkit and the platform map it). The rules are these:
+
+- **A command is listed by id.** An id of the catalog or a former id of a command lists it, a command with no placement is
+  listed too, and an unknown id or a command that needs arguments throws an `ArgumentException`.
+- **A separator never comes first, last or twice in a row.** `CreateContextMenu` drops it, and drops a submenu left with no
+  entry, so a host that leaves some commands out for its state needs no bookkeeping for the separators between them.
+- **An empty list does not open the menu.**
+- **Each opening reads the state again.** The titles, the shortcuts, the availability and the check marks are those of that
+  moment, and the surface follows the commands of the open menu until it closes. A closed menu holds nothing of the surface.
+
+### The native menu bar
+
+macOS draws the menu bar itself, and a Linux desktop may draw a global menu. `NativeMenuEmitter.Attach` in
+`Nickelony.Toolkit.Commands.Surface.Avalonia` writes the menus of a surface into a `NativeMenu` that the host owns, and the host
+assigns it with `NativeMenu.SetMenu`:
+
+```csharp
+var nativeMenu = new NativeMenu();
+
+using IDisposable subscription = NativeMenuEmitter.Attach(
+    nativeMenu,
+    surface,
+    new NativeMenuOptions { GetGesture = id => gestures.GetValueOrDefault(id) });
+
+NativeMenu.SetMenu(window, nativeMenu);
+```
+
+- **The host keeps one native menu.** macOS refuses a second native menu for one window, so a rebuilt surface is written again
+  into the same object.
+- **An item has no access key.** The text is the plain title with each underscore doubled, because the platform reads a lone
+  underscore as a mark.
+- **The shortcut is a gesture.** The platform draws the key gesture of an item, such as `Cmd+S`, and not the display text of the
+  key bindings, so `NativeMenuOptions.GetGesture` maps a command id to the `KeyGesture` of its first binding.
+- **The platform asks before it shows a menu.** The emitter refreshes the surface then, so a state the host changed without
+  a notice is read.
 
 A menu or a toolbar follows the surface from its creation until it leaves its window, because the surface and its
 commands outlive a window and would otherwise keep the closed window alive through the handlers of the controls. A
@@ -625,7 +766,7 @@ the user turns it on.
 
 | Tool | What it does |
 | --- | --- |
-| `list_commands` | Lists `id \| kind \| title \| category \| description`, one command per line, 100 at a time. A dash means none, and a description is cut at 200 characters. `filter` keeps the commands whose text, description included, holds every word, and `offset` reads the next page. |
+| `list_commands` | Lists `id \| kind \| title \| category \| description`, one command per line, 100 at a time. A dash means none, and a description is cut at 200 characters. `filter` keeps the commands whose text, description and search aliases included, holds every word, and `offset` reads the next page. |
 | `describe_command` | Returns the kind, the title, the category, the whole description, the JSON Schema of the arguments and, for a command that answers with data, the JSON Schema of the answer under `result`. `id` reads one command. `ids` reads up to 50 and answers a JSON array in the order asked, where an id that is unknown or refused has `error` and `message` members in place of the description. |
 | `run_command` | Runs the command `id` with the JSON object `arguments` and returns the answer as JSON text. |
 | `query_command` | Runs the command `id` the same way, but only when its kind is `Query`. The tool is annotated read-only, so a client can allow it without allowing `run_command`. An `Action` answers `Refused` and names `run_command`. |

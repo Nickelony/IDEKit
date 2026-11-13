@@ -733,7 +733,7 @@ internal sealed class CommandMcpToolSet(
 		if (words.Length == 0)
 			return true;
 
-		string text = $"{descriptor.Id} {KindName(descriptor.Kind)} {descriptor.Title} {descriptor.Category} {descriptor.Description}";
+		string text = $"{descriptor.Id} {KindName(descriptor.Kind)} {descriptor.Title} {descriptor.Category} {descriptor.Description} {string.Join(' ', descriptor.SearchAliases)}";
 		return words.All(word => text.Contains(word, StringComparison.OrdinalIgnoreCase));
 	}
 

@@ -106,6 +106,42 @@ public static class CommandSurfaceEmitter
 		return toolbar;
 	}
 
+	/// <summary>Writes a context menu that asks the host for its entries each time it opens.</summary>
+	/// <param name="surface">The surface that supplies the commands.</param>
+	/// <param name="getEntries">
+	/// Returns the commands, separators and submenus of the menu for the state of the host now. It runs on the UI thread when the menu
+	/// is about to open.
+	/// </param>
+	/// <param name="createIcon">Creates the icon for a command from its icon key, or <see langword="null"/> to show no icons.</param>
+	/// <returns>The context menu, which a host assigns to the <c>ContextMenu</c> of a control.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="surface"/> or <paramref name="getEntries"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The menu is written each time it opens, from the entries of that moment and the state of the commands then, and it opens
+	/// on a right click and on the menu key of the control it belongs to, which is the toolkit's own behavior for a <c>ContextMenu</c>.
+	/// An empty list does not open it. The surface follows the commands of an open menu until it closes, so the menu holds nothing of the surface
+	/// while it is closed.
+	/// </remarks>
+	public static ContextMenu CreateContextMenu(CommandSurface surface, Func<IReadOnlyList<ContextMenuEntry>> getEntries, Func<string, object?>? createIcon = null)
+	{
+		ArgumentNullException.ThrowIfNull(surface);
+		ArgumentNullException.ThrowIfNull(getEntries);
+
+#if AVALONIACOMMANDS
+		var menu = new ContextMenu();
+		var session = new ContextMenuSession(menu, surface, getEntries, createIcon);
+
+		menu.Opening += (_, e) => e.Cancel = !session.Begin();
+		menu.Closed += (_, _) => session.End();
+#else
+		var menu = new EmittedContextMenu();
+		var session = new ContextMenuSession(menu, surface, getEntries, createIcon);
+
+		menu.Session = session;
+#endif // AVALONIACOMMANDS
+
+		return menu;
+	}
+
 	private static void FillMenu(Menu menu, CommandSurface surface, SurfaceSubscription subscription, Func<string, object?>? createIcon)
 	{
 		menu.Items.Clear();
@@ -142,19 +178,20 @@ public static class CommandSurfaceEmitter
 		var item = new MenuItem { Header = surfaceMenu.HeaderText };
 
 		foreach (SurfaceEntry entry in surfaceMenu.Entries)
-		{
-			object child = entry switch
-			{
-				SurfaceMenu submenu => CreateMenuItem(submenu, subscription, createIcon),
-				SurfaceCommand command => CreateCommandItem(command, subscription, createIcon),
-				SurfaceSeparator => new Separator(),
-				_ => throw new InvalidOperationException("The surface holds an entry of an unknown kind."),
-			};
-
-			item.Items.Add(child);
-		}
+			item.Items.Add(CreateEntry(entry, subscription, createIcon));
 
 		return item;
+	}
+
+	private static object CreateEntry(SurfaceEntry entry, SurfaceSubscription subscription, Func<string, object?>? createIcon)
+	{
+		return entry switch
+		{
+			SurfaceMenu submenu => CreateMenuItem(submenu, subscription, createIcon),
+			SurfaceCommand command => CreateCommandItem(command, subscription, createIcon),
+			SurfaceSeparator => new Separator(),
+			_ => throw new InvalidOperationException("The surface holds an entry of an unknown kind."),
+		};
 	}
 
 	private static MenuItem CreateCommandItem(SurfaceCommand command, SurfaceSubscription subscription, Func<string, object?>? createIcon)
@@ -276,6 +313,77 @@ public static class CommandSurfaceEmitter
 		control.ToolTip = tip;
 #endif
 	}
+
+	// One stay of a context menu: the model is built when the menu is about to open, so the entries and the states are those of that moment, and it
+	// is released when the menu closes, so the surface keeps no command of a menu nobody sees.
+	private sealed class ContextMenuSession(ContextMenu menu, CommandSurface surface, Func<IReadOnlyList<ContextMenuEntry>> getEntries, Func<string, object?>? createIcon)
+	{
+		private SurfaceContextMenu? _model;
+		private SurfaceSubscription? _subscription;
+
+		// Fills the menu and tells whether it has anything to show.
+		internal bool Begin()
+		{
+			End();
+
+			SurfaceContextMenu model = surface.CreateContextMenu(getEntries());
+
+			if (model.Entries.Count == 0)
+			{
+				model.Dispose();
+				return false;
+			}
+
+			_model = model;
+			_subscription = new SurfaceSubscription(surface, current => FillContextMenu(menu, model, subscription: current, createIcon));
+
+			_subscription.Attach();
+
+			return true;
+		}
+
+		internal void End()
+		{
+			_subscription?.Detach();
+			_subscription = null;
+
+			_model?.Dispose();
+			_model = null;
+		}
+	}
+
+	private static void FillContextMenu(ContextMenu menu, SurfaceContextMenu model, SurfaceSubscription subscription, Func<string, object?>? createIcon)
+	{
+		menu.Items.Clear();
+
+		foreach (SurfaceEntry entry in model.Entries)
+			menu.Items.Add(CreateEntry(entry, subscription, createIcon));
+	}
+
+#if !AVALONIACOMMANDS
+	// WPF has no event before a ContextMenu opens, so the menu fills itself as its IsOpen turns true, ahead of the popup that measures it. It ends
+	// its stay as IsOpen turns false, because the Closed event waits for the popup to finish closing.
+	private sealed class EmittedContextMenu : ContextMenu
+	{
+		internal ContextMenuSession? Session { get; set; }
+
+		protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+		{
+			bool isOpening = e.Property == IsOpenProperty && e.NewValue is true;
+
+			if (isOpening && Session is { } session && !session.Begin())
+			{
+				// An empty menu stays closed; the property is set back once this change has run.
+				Dispatcher.BeginInvoke(() => IsOpen = false, DispatcherPriority.Send);
+			}
+
+			base.OnPropertyChanged(e);
+
+			if (e.Property == IsOpenProperty && e.NewValue is false)
+				Session?.End();
+		}
+	}
+#endif // AVALONIACOMMANDS
 
 	// The surface and its commands outlive a window, so every handler an emitted control registers on them goes through here, and a control that
 	// leaves its window releases them all. Attaching again writes the control from the surface, because it missed the changes made while it was away.

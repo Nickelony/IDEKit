@@ -58,6 +58,44 @@ public sealed class KeyBindingOverrides
 		return clone;
 	}
 
+	/// <summary>
+	/// Copies the entries into a new collection of the same version, reading each entry of a former id as the entry of the current id.
+	/// </summary>
+	/// <remarks>
+	/// An entry for the current id of a command wins over its former ones, and among former ids the first one the descriptor lists wins.
+	/// An entry for an id the catalog names neither way stays as it is.
+	/// </remarks>
+	internal KeyBindingOverrides CloneWithCurrentIds(KeyBindingCatalog catalog)
+	{
+		var clone = new KeyBindingOverrides { Version = Version };
+
+		foreach (KeyBindingOverrideEntry entry in Entries)
+		{
+			if (!catalog.TryGetDescriptorByFormerId(entry.CommandId, out _))
+				clone.Entries.Add(entry.Clone());
+		}
+
+		foreach (KeyBindingDescriptor descriptor in catalog.Descriptors)
+		{
+			if (descriptor.FormerCommandIds.Count == 0 || clone.Find(descriptor.CommandId) is not null)
+				continue;
+
+			foreach (string formerId in descriptor.FormerCommandIds)
+			{
+				if (Find(formerId) is not { } former)
+					continue;
+
+				KeyBindingOverrideEntry moved = former.Clone();
+				moved.CommandId = descriptor.CommandId;
+				clone.Entries.Add(moved);
+
+				break;
+			}
+		}
+
+		return clone;
+	}
+
 	/// <summary>Copies every entry except the one for a command into a new collection of the same version.</summary>
 	internal KeyBindingOverrides CloneWithout(string commandId) =>
 		CloneWhere(entry => !string.Equals(entry.CommandId, commandId, StringComparison.Ordinal));
