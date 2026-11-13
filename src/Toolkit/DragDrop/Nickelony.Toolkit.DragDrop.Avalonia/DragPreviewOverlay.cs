@@ -3,16 +3,17 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Element = Avalonia.Controls.Control;
 
-namespace Nickelony.Toolkit.TreeList.Avalonia;
+namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 /// <summary>
-/// The drag preview drawn as a layer inside the window of the list, for a system that lets no application place a window of its own.
+/// The drag preview drawn as a layer inside the window of the source, for a system that lets no application place a window of its own.
 /// </summary>
 /// <remarks>
-/// A client of native Wayland can neither place a window nor read the pointer outside its own surfaces, so the preview follows the pointer
-/// over the window of the list and nowhere else. It sits in the overlay layer of the window, where it covers the list without taking a pointer event.
+/// A client of native Wayland can neither place a window nor read the pointer outside its own surfaces, so the preview follows
+/// the pointer over the window of the source and nowhere else. It sits in the overlay layer of the window, where it covers the content without taking
+/// a pointer event.
 /// </remarks>
-internal sealed class TreeListPreviewOverlay
+internal sealed class DragPreviewOverlay
 {
 	/// <summary>The distance between the pointer and the preview, in pixels.</summary>
 	internal const double Offset = 16.0;
@@ -23,7 +24,7 @@ internal sealed class TreeListPreviewOverlay
 	private readonly OverlayLayer _layer;
 	private readonly Border _frame;
 
-	private TreeListPreviewOverlay(TopLevel topLevel, OverlayLayer layer, Border frame)
+	private DragPreviewOverlay(TopLevel topLevel, OverlayLayer layer, Border frame)
 	{
 		_topLevel = topLevel;
 		_layer = layer;
@@ -47,7 +48,7 @@ internal sealed class TreeListPreviewOverlay
 	/// <param name="owner">The element that starts the drag.</param>
 	/// <param name="frame">The frame that draws the preview.</param>
 	/// <returns>The overlay, or <see langword="null"/> when the element is in no window or its window has no overlay layer.</returns>
-	internal static TreeListPreviewOverlay? Open(Element owner, Border frame)
+	internal static DragPreviewOverlay? Open(Element owner, Border frame)
 	{
 		if (TopLevel.GetTopLevel(owner) is not { } top || OverlayLayer.GetOverlayLayer(top) is not { } layer)
 			return null;
@@ -56,7 +57,7 @@ internal sealed class TreeListPreviewOverlay
 		frame.IsVisible = false;
 
 		layer.Children.Add(frame);
-		return new TreeListPreviewOverlay(top, layer, frame);
+		return new DragPreviewOverlay(top, layer, frame);
 	}
 
 	/// <summary>Places the preview beside a position on the screen, and shows it from the first call on.</summary>

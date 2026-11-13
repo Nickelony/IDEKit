@@ -132,6 +132,8 @@ compiles the `#else` branch:
 - `AVALONIAMESSAGEBOX` selects them for the one source of `MessageBoxWindowOptions` and `MessageBoxResourceKeys`, and for the shared
   half of `MessageBoxContent`, `MessageBoxOverlay`, `MessageBoxWindow` and `MessageBoxPresenter`, under `shared/MessageBox/`;
   each package keeps the toolkit half of each type in its own file and the theme files of the controls in its `Themes` folder.
+- `AVALONIADRAGDROP` selects them for the one source of the preview presenter, the system drag and the drop input under `shared/DragDrop/`; each
+  package keeps its seam, which is the one file that names the `DragDrop` class of its engine, and its interop for the cursor and the preview window.
 - `AVALONIATREELIST` selects them for the one source of `TreeListResourceKeys`, the boxes and the drop overlay, and for the shared
   half of `TreeListView` and `TreeListRowElement`, under `shared/TreeList/`; each package keeps the engine half of each type in its
   own file and the theme files of the controls in its `Themes` folder.

@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Nickelony.Toolkit.TreeList.Avalonia;
+namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 /// <summary>
 /// Reads the position of the pointer under X11 with <c>XQueryPointer</c>, which answers for the whole screen during a drag of the system.
@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.TreeList.Avalonia;
 /// </para>
 /// <para>
 /// Under XWayland the server knows the pointer only while it is over a window of X11, so the position stays
-/// where the pointer left them. The view calls this type from the UI thread alone.
+/// where the pointer left them. The presenter calls this type from the UI thread alone.
 /// </para>
 /// </remarks>
 internal static class X11CursorInterop

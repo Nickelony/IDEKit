@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Nickelony.Toolkit.TreeList.Wpf;
+namespace Nickelony.Toolkit.DragDrop.Wpf;
 
 /// <summary>Places the window of the drag preview in physical pixels, and keeps it from taking the focus or a pointer event.</summary>
 /// <remarks>

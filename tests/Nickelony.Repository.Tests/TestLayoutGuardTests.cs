@@ -281,6 +281,16 @@ public sealed class TestLayoutGuardTests
 			return projectNames.Length > 0;
 		}
 
+		if (root == RepositoryModel.DragDropSharedTreesFolder)
+		{
+			projectNames =
+				tree == "Presenter.Tests"
+					? ["Nickelony.Toolkit.DragDrop.Wpf.Tests", "Nickelony.Toolkit.DragDrop.Avalonia.Tests"]
+					: [];
+
+			return projectNames.Length > 0;
+		}
+
 		if (root == RepositoryModel.TreeListSharedTreesFolder)
 		{
 			projectNames =

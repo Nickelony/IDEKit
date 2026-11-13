@@ -19,6 +19,8 @@ internal static class RepositoryModel
 		"src/Lsp/",
 		"src/Toolkit/Commands/",
 		"src/Toolkit/TreeList/",
+		"src/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop.Wpf/",
+		"src/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop.Avalonia/",
 		"src/Toolkit/KeyBindings/",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/",
@@ -64,6 +66,9 @@ internal static class RepositoryModel
 	/// <summary>The folder below which each subfolder is one shared test tree of the tree list adapter packages.</summary>
 	internal const string TreeListSharedTreesFolder = "tests/Toolkit/TreeList/Shared";
 
+	/// <summary>The folder below which each subfolder is one shared test tree of the drag and drop adapter packages.</summary>
+	internal const string DragDropSharedTreesFolder = "tests/Toolkit/DragDrop/Shared";
+
 	/// <summary>The folder below which each subfolder is one shared test tree of the command-surface adapter packages.</summary>
 	internal const string CommandsSharedTreesFolder = "tests/Toolkit/Commands/Shared";
 
@@ -86,6 +91,7 @@ internal static class RepositoryModel
 		CommandsSharedTreesFolder,
 		MessageBoxSharedTreesFolder,
 		TreeListSharedTreesFolder,
+		DragDropSharedTreesFolder,
 		KeyBindingsSharedTreesFolder,
 		SamplesSharedTreesFolder,
 	];
@@ -128,6 +134,7 @@ internal static class RepositoryModel
 		new(Folder: "shared/Commands", Kind: SharedHomeKind.Commands, Namespace: "Nickelony.Toolkit.Commands.Surface.{Engine}", FolderDerived: false),
 		new(Folder: "shared/MessageBox", Kind: SharedHomeKind.MessageBox, Namespace: "Nickelony.Toolkit.MessageBox.{Engine}", FolderDerived: false),
 		new(Folder: "shared/TreeList", Kind: SharedHomeKind.TreeList, Namespace: "Nickelony.Toolkit.TreeList.{Engine}", FolderDerived: false),
+		new(Folder: "shared/DragDrop", Kind: SharedHomeKind.DragDrop, Namespace: "Nickelony.Toolkit.DragDrop.{Engine}", FolderDerived: false),
 
 		new(
 			Folder: "shared/Localization",
@@ -191,6 +198,13 @@ internal static class RepositoryModel
 			Folder: $"{TreeListSharedTreesFolder}/View.Tests",
 			Kind: SharedHomeKind.TreeList,
 			Namespace: "Nickelony.Toolkit.TreeList.{Engine}.Tests",
+			FolderDerived: false
+		),
+
+		new(
+			Folder: $"{DragDropSharedTreesFolder}/Presenter.Tests",
+			Kind: SharedHomeKind.DragDrop,
+			Namespace: "Nickelony.Toolkit.DragDrop.{Engine}.Tests",
 			FolderDerived: false
 		),
 

@@ -1,0 +1,2 @@
+<!-- WPF loads this dictionary under high contrast. It holds no key yet; the keys of the package are read from SystemColors here. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />

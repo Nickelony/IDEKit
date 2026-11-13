@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Nickelony.Toolkit.TreeList.Avalonia;
+namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 /// <summary>
 /// Reads the position of the pointer on macOS through Quartz, which reports it for the whole screen while a drag of the system runs.

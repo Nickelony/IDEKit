@@ -21,24 +21,6 @@ internal readonly record struct TreeListPointerInput(double X, double Y, InputMo
 /// <param name="Modifiers">The modifier keys held down.</param>
 internal readonly record struct TreeListKeyInput(TreeListKeyKind? Key, string? Text, InputModifiers Modifiers);
 
-/// <summary>A drag over or a drop on the list, in the neutral form that the view reads.</summary>
-/// <param name="DescriptorText">The text under the drag format of the tree list, or <see langword="null"/>.</param>
-/// <param name="Files">The paths of the files in the data.</param>
-/// <param name="Text">The plain text in the data, or <see langword="null"/>.</param>
-/// <param name="X">The horizontal position relative to the list.</param>
-/// <param name="Y">The vertical position relative to the list.</param>
-/// <param name="Modifiers">The modifier keys held down.</param>
-/// <param name="AllowedEffects">The effects the operating system allows.</param>
-internal readonly record struct TreeListDropInput(
-	string? DescriptorText,
-	IReadOnlyList<string> Files,
-	string? Text,
-	double X,
-	double Y,
-	InputModifiers Modifiers,
-	TransferEffects AllowedEffects
-);
-
 /// <summary>A key of the inline rename box that the view reacts to.</summary>
 internal enum TreeListEditBoxKind
 {

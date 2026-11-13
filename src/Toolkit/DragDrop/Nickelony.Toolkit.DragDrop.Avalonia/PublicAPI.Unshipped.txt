@@ -1,0 +1,32 @@
+#nullable enable
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewPresenter
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewPresenter.Close() -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewPresenter.DragPreviewPresenter() -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DragPreviewPresenter.Show(Avalonia.Controls.Control! owner, string! text, Avalonia.Media.IBrush! background, Avalonia.Media.IBrush! foreground) -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.AllowedEffects.get -> Nickelony.Toolkit.DragDrop.TransferEffects
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.AllowedEffects.init -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Deconstruct(out string? DescriptorText, out System.Collections.Generic.IReadOnlyList<string!>! Files, out string? Text, out double X, out double Y, out Nickelony.Toolkit.DragDrop.InputModifiers Modifiers, out Nickelony.Toolkit.DragDrop.TransferEffects AllowedEffects) -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.DescriptorText.get -> string?
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.DescriptorText.init -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.DropInput() -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.DropInput(string? DescriptorText, System.Collections.Generic.IReadOnlyList<string!>! Files, string? Text, double X, double Y, Nickelony.Toolkit.DragDrop.InputModifiers Modifiers, Nickelony.Toolkit.DragDrop.TransferEffects AllowedEffects) -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Equals(Nickelony.Toolkit.DragDrop.Avalonia.DropInput other) -> bool
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Files.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Files.init -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Modifiers.get -> Nickelony.Toolkit.DragDrop.InputModifiers
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Modifiers.init -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Text.get -> string?
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Text.init -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.X.get -> double
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.X.init -> void
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Y.get -> double
+Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Y.init -> void
+Nickelony.Toolkit.DragDrop.Avalonia.SystemDrag
+override Nickelony.Toolkit.DragDrop.Avalonia.DropInput.GetHashCode() -> int
+static Nickelony.Toolkit.DragDrop.Avalonia.DropInput.operator !=(Nickelony.Toolkit.DragDrop.Avalonia.DropInput left, Nickelony.Toolkit.DragDrop.Avalonia.DropInput right) -> bool
+static Nickelony.Toolkit.DragDrop.Avalonia.DropInput.operator ==(Nickelony.Toolkit.DragDrop.Avalonia.DropInput left, Nickelony.Toolkit.DragDrop.Avalonia.DropInput right) -> bool
+static Nickelony.Toolkit.DragDrop.Avalonia.SystemDrag.AttachTarget(Avalonia.Controls.Control! target, System.Func<Nickelony.Toolkit.DragDrop.Avalonia.DropInput, Nickelony.Toolkit.DragDrop.TransferEffects>! over, System.Action! leave, System.Func<Nickelony.Toolkit.DragDrop.Avalonia.DropInput, Nickelony.Toolkit.DragDrop.TransferEffects>! drop) -> void
+static Nickelony.Toolkit.DragDrop.Avalonia.SystemDrag.StartAsync(Avalonia.Controls.Control! source, object? pressSource, Nickelony.Toolkit.DragDrop.Adapters.SystemDragRequest! request) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragDrop.TransferEffects>!
+~override Nickelony.Toolkit.DragDrop.Avalonia.DropInput.Equals(object obj) -> bool
+~override Nickelony.Toolkit.DragDrop.Avalonia.DropInput.ToString() -> string

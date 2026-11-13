@@ -1,0 +1,32 @@
+#nullable enable
+Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter
+Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter.Close() -> void
+Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter.DragPreviewPresenter() -> void
+Nickelony.Toolkit.DragDrop.Wpf.DragPreviewPresenter.Show(System.Windows.FrameworkElement! owner, string! text, System.Windows.Media.Brush! background, System.Windows.Media.Brush! foreground) -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropInput
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.AllowedEffects.get -> Nickelony.Toolkit.DragDrop.TransferEffects
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.AllowedEffects.init -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.Deconstruct(out string? DescriptorText, out System.Collections.Generic.IReadOnlyList<string!>! Files, out string? Text, out double X, out double Y, out Nickelony.Toolkit.DragDrop.InputModifiers Modifiers, out Nickelony.Toolkit.DragDrop.TransferEffects AllowedEffects) -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.DescriptorText.get -> string?
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.DescriptorText.init -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.DropInput() -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.DropInput(string? DescriptorText, System.Collections.Generic.IReadOnlyList<string!>! Files, string? Text, double X, double Y, Nickelony.Toolkit.DragDrop.InputModifiers Modifiers, Nickelony.Toolkit.DragDrop.TransferEffects AllowedEffects) -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.Equals(Nickelony.Toolkit.DragDrop.Wpf.DropInput other) -> bool
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.Files.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.Files.init -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.Modifiers.get -> Nickelony.Toolkit.DragDrop.InputModifiers
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.Modifiers.init -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.Text.get -> string?
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.Text.init -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.X.get -> double
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.X.init -> void
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.Y.get -> double
+Nickelony.Toolkit.DragDrop.Wpf.DropInput.Y.init -> void
+Nickelony.Toolkit.DragDrop.Wpf.SystemDrag
+override Nickelony.Toolkit.DragDrop.Wpf.DropInput.GetHashCode() -> int
+static Nickelony.Toolkit.DragDrop.Wpf.DropInput.operator !=(Nickelony.Toolkit.DragDrop.Wpf.DropInput left, Nickelony.Toolkit.DragDrop.Wpf.DropInput right) -> bool
+static Nickelony.Toolkit.DragDrop.Wpf.DropInput.operator ==(Nickelony.Toolkit.DragDrop.Wpf.DropInput left, Nickelony.Toolkit.DragDrop.Wpf.DropInput right) -> bool
+static Nickelony.Toolkit.DragDrop.Wpf.SystemDrag.AttachTarget(System.Windows.FrameworkElement! target, System.Func<Nickelony.Toolkit.DragDrop.Wpf.DropInput, Nickelony.Toolkit.DragDrop.TransferEffects>! over, System.Action! leave, System.Func<Nickelony.Toolkit.DragDrop.Wpf.DropInput, Nickelony.Toolkit.DragDrop.TransferEffects>! drop) -> void
+static Nickelony.Toolkit.DragDrop.Wpf.SystemDrag.StartAsync(System.Windows.FrameworkElement! source, object? pressSource, Nickelony.Toolkit.DragDrop.Adapters.SystemDragRequest! request) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragDrop.TransferEffects>!
+~override Nickelony.Toolkit.DragDrop.Wpf.DropInput.Equals(object obj) -> bool
+~override Nickelony.Toolkit.DragDrop.Wpf.DropInput.ToString() -> string

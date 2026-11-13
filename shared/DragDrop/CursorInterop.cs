@@ -1,16 +1,16 @@
 using System.Runtime.InteropServices;
 
-#if AVALONIATREELIST
-namespace Nickelony.Toolkit.TreeList.Avalonia;
+#if AVALONIADRAGDROP
+namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 #else
 
-namespace Nickelony.Toolkit.TreeList.Wpf;
+namespace Nickelony.Toolkit.DragDrop.Wpf;
 
 #endif
 
 /// <summary>Reads the position of the cursor on the screen, which no toolkit reports while the operating system runs a drag.</summary>
-internal static class TreeListCursorInterop
+internal static class CursorInterop
 {
 	/// <summary>Gets the cursor position on the screen, in the unit that the windows of the toolkit are placed in.</summary>
 	/// <param name="x">The horizontal position when the call returns <see langword="true"/>.</param>
@@ -27,13 +27,13 @@ internal static class TreeListCursorInterop
 		x = 0.0;
 		y = 0.0;
 
-#if AVALONIATREELIST
+#if AVALONIADRAGDROP
 		if (OperatingSystem.IsMacOS())
 			return MacCursorInterop.TryGetPosition(out x, out y);
 
 		if (OperatingSystem.IsLinux())
 			return X11CursorInterop.TryGetPosition(out x, out y);
-#endif // AVALONIATREELIST
+#endif // AVALONIADRAGDROP
 
 		if (!OperatingSystem.IsWindows() || !GetCursorPos(out NativePoint point))
 			return false;

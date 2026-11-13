@@ -66,7 +66,7 @@ public sealed partial class TreeListView : IDisposable
 	private readonly Func<Element, object?, SystemDragRequest, Task<TransferEffects>> _startDrag;
 	private readonly TreeListInputHooks _hooks;
 	private readonly List<TreeListRowElement> _visuals = [];
-	private readonly TreeListDragPreview _preview = new();
+	private readonly DragPreviewPresenter _preview = new();
 
 	private Canvas? _canvas;
 	private ScrollBar? _scrollBar;
@@ -113,7 +113,7 @@ public sealed partial class TreeListView : IDisposable
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="controller"/> is <see langword="null"/>.</exception>
 	public TreeListView(ITreeListController controller, ITreeListDragCoordinator? dragCoordinator = null, Action<Exception>? reportFault = null)
-		: this(controller, dragCoordinator, reportFault, startDrag: TreeListSeam.StartDragAsync) { }
+		: this(controller, dragCoordinator, reportFault, startDrag: SystemDrag.StartAsync) { }
 
 	// The drag of the operating system is a modal loop, so a test replaces it with a collaborator that plays the part of the system.
 	internal TreeListView(
@@ -633,7 +633,7 @@ public sealed partial class TreeListView : IDisposable
 	{
 		try
 		{
-			_preview.Show(this, label, _theme);
+			_preview.Show(owner: this, text: label, background: _theme.PreviewBackground, foreground: _theme.PreviewForeground);
 		}
 		catch (Exception exception)
 		{
@@ -668,7 +668,7 @@ public sealed partial class TreeListView : IDisposable
 		_controller.CancelPress();
 	}
 
-	internal TransferEffects HandleDragOver(TreeListDropInput input)
+	internal TransferEffects HandleDragOver(DropInput input)
 	{
 		if (_coordinator is null)
 			return TransferEffects.None;
@@ -699,7 +699,7 @@ public sealed partial class TreeListView : IDisposable
 		Refresh();
 	}
 
-	internal TransferEffects HandleDrop(TreeListDropInput input)
+	internal TransferEffects HandleDrop(DropInput input)
 	{
 		if (_coordinator is null)
 			return TransferEffects.None;

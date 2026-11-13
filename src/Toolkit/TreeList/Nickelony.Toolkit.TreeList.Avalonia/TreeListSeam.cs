@@ -6,31 +6,21 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
-using Avalonia.Layout;
-using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Element = Avalonia.Controls.Control;
-using EngineDragDrop = Avalonia.Input.DragDrop;
-using AvaloniaBrush = Avalonia.Media.IBrush;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 
-/// <summary>
-/// Gives the shared tree list view its Avalonia calls: the input events, the drag of the operating system, the scroll bar, the rename box
-/// and the preview.
-/// </summary>
+/// <summary>Gives the shared tree list view its Avalonia calls: the input events, the scroll bar, the rename box and the clipboard.</summary>
 /// <remarks>
-/// The Avalonia drag starts from the pressed event of the pointer and is awaited, and a drop carries typed data formats instead of names.
-/// The two toolkit packages declare the same members, so the shared view reads one set of names.
+/// The drag of the operating system, the reading of a drop and the preview belong to <c>Nickelony.Toolkit.DragDrop.Avalonia</c>. The two toolkit
+/// packages declare the same members, so the shared view reads one set of names.
 /// </remarks>
 internal static class TreeListSeam
 {
-	private const double PreviewOffset = TreeListPreviewOverlay.Offset;
 	private const double DragThreshold = 4.0;
-
-	private static readonly DataFormat<string> s_descriptorFormat = DataFormat.CreateStringApplicationFormat(DragHub.DescriptorFormatName);
 
 	// Windows file managers tell a cut from a copy with the preferred drop effect, and Linux file managers with their own formats.
 	private static readonly DataFormat<byte[]> s_preferredDropEffect = DataFormat.CreateBytesPlatformFormat("Preferred DropEffect");
@@ -96,23 +86,6 @@ internal static class TreeListSeam
 	internal static void AttachSizeChanged(Element element, Action changed) => element.SizeChanged += (_, _) => changed();
 
 	internal static (double X, double Y) GetDragThreshold() => (DragThreshold, DragThreshold);
-
-	// Avalonia reports the pointer of a drag only to the controls that accept a drop, so the preview follows the positions that the window
-	// of its list sees while the drag passes over it.
-	internal static IDisposable TrackPointer(Element owner, Action<double, double> moved)
-	{
-		if (TopLevel.GetTopLevel(owner) is not { } top)
-			return new Subscription(() => { });
-
-		void Handle(object? sender, DragEventArgs e)
-		{
-			PixelPoint onScreen = top.PointToScreen(e.GetPosition(top));
-			moved(onScreen.X, onScreen.Y);
-		}
-
-		top.AddHandler(EngineDragDrop.DragOverEvent, Handle, handledEventsToo: true);
-		return new Subscription(() => top.RemoveHandler(EngineDragDrop.DragOverEvent, Handle));
-	}
 
 	internal static void CapturePointer(Element element, object? source)
 	{
@@ -312,143 +285,7 @@ internal static class TreeListSeam
 		surface.PointerCaptureLost += (_, _) => hooks.CaptureLost();
 		surface.PointerWheelChanged += (_, e) => hooks.Wheel(e.Delta.Y > 0.0 ? -1 : 1);
 
-		EngineDragDrop.SetAllowDrop(surface, true);
-		EngineDragDrop.AddDragEnterHandler(surface, (_, e) => HandleDragOver(e, surface, hooks));
-		EngineDragDrop.AddDragOverHandler(surface, (_, e) => HandleDragOver(e, surface, hooks));
-		EngineDragDrop.AddDragLeaveHandler(surface, (_, _) => hooks.DragLeave());
-
-		EngineDragDrop.AddDropHandler(
-			surface,
-
-			(_, e) =>
-			{
-				e.DragEffects = ToDragDropEffects(hooks.Drop(ReadDrop(e, surface)));
-				e.Handled = true;
-			}
-		);
-	}
-
-	internal static async Task<TransferEffects> StartDragAsync(Element source, object? pressSource, SystemDragRequest request)
-	{
-		if (pressSource is not PointerPressedEventArgs pressed)
-			return TransferEffects.None;
-
-		DataTransfer data = new();
-
-		data.Add(DataTransferItem.Create(s_descriptorFormat, request.DescriptorText));
-		data.Add(DataTransferItem.CreateText(request.FilePaths.Count > 0 ? string.Join(Environment.NewLine, request.FilePaths) : request.Label));
-
-		if (TopLevel.GetTopLevel(source)?.StorageProvider is { } storage)
-		{
-			foreach (string path in request.FilePaths)
-			{
-				IStorageItem? item = Directory.Exists(path) ? await storage.TryGetFolderFromPathAsync(path).ConfigureAwait(true) : await storage.TryGetFileFromPathAsync(new Uri(path)).ConfigureAwait(true);
-
-				if (item is not null)
-					data.Add(DataTransferItem.CreateFile(item));
-			}
-		}
-
-		DragDropEffects result = await EngineDragDrop.DoDragDropAsync(pressed, data, ToDragDropEffects(request.AllowedEffects)).ConfigureAwait(true);
-		return ToTransferEffects(result);
-	}
-
-	internal static object CreatePreview(Element owner, string text, AvaloniaBrush background, AvaloniaBrush foreground)
-	{
-		Border frame = new()
-		{
-			Background = background,
-			CornerRadius = new CornerRadius(3.0),
-			Padding = new Thickness(left: 8.0, top: 3.0, right: 8.0, bottom: 3.0),
-			Child = new TextBlock { Text = text, Foreground = foreground },
-		};
-
-		// Native Wayland lets an application place no window and tell no pointer outside its own surfaces, so the preview is a layer in the window.
-		string? platform = TopLevel.GetTopLevel(owner)?.PlatformImpl?.GetType().Namespace;
-
-		if (TreeListPreviewOverlay.IsNeededFor(platform) && TreeListPreviewOverlay.Open(owner, frame) is { } overlay)
-			return overlay;
-
-		Window window = new()
-		{
-			WindowDecorations = WindowDecorations.None,
-			ShowInTaskbar = false,
-			ShowActivated = false,
-			Topmost = true,
-			CanResize = false,
-			SizeToContent = SizeToContent.WidthAndHeight,
-			Background = Brushes.Transparent,
-			TransparencyLevelHint = [WindowTransparencyLevel.Transparent],
-			IsHitTestVisible = false,
-			Focusable = false,
-			Content = frame,
-			WindowStartupLocation = WindowStartupLocation.Manual,
-		};
-
-		return window;
-	}
-
-	// The window of the preview can leave the window of the list, so the position of the pointer on the screen places it where the system
-	// tells that position. The overlay stays inside the window of the list, so it follows only what that window saw.
-	internal static bool TryReadPointer(object handle, out double screenX, out double screenY)
-	{
-		screenX = 0.0;
-		screenY = 0.0;
-
-		return handle is Window && TreeListCursorInterop.TryGetPosition(out screenX, out screenY);
-	}
-
-	// The window opens at its first position, because a window shown before it has one flashes at the corner of the screen.
-	internal static void MovePreview(object handle, double screenX, double screenY)
-	{
-		if (handle is TreeListPreviewOverlay overlay)
-		{
-			overlay.Move(screenX, screenY);
-			return;
-		}
-
-		Window window = (Window)handle;
-
-		window.Position = new PixelPoint((int)(screenX + PreviewOffset), (int)(screenY + PreviewOffset));
-
-		if (!window.IsVisible)
-			window.Show();
-	}
-
-	internal static void ClosePreview(object handle)
-	{
-		if (handle is TreeListPreviewOverlay overlay)
-			overlay.Close();
-		else
-			((Window)handle).Close();
-	}
-
-	private static void HandleDragOver(DragEventArgs e, Element surface, TreeListInputHooks hooks)
-	{
-		e.DragEffects = ToDragDropEffects(hooks.DragOver(ReadDrop(e, surface)));
-		e.Handled = true;
-	}
-
-	private static TreeListDropInput ReadDrop(DragEventArgs e, Element surface)
-	{
-		Point position = e.GetPosition(surface);
-		IDataTransfer data = e.DataTransfer;
-
-		string? descriptor = data.TryGetValue(s_descriptorFormat);
-		string? text = data.TryGetText();
-
-		List<string> files = [];
-
-		if (data.TryGetFiles() is { } items)
-		{
-			foreach (IStorageItem item in items)
-			{
-				if (item.TryGetLocalPath() is { } path)
-					files.Add(path);
-			}
-		}
-
-		return new TreeListDropInput(DescriptorText: descriptor, files, text, X: position.X, Y: position.Y, Modifiers: ReadModifiers(e.KeyModifiers), AllowedEffects: ToTransferEffects(e.DragEffects));
+		SystemDrag.AttachTarget(target: surface, over: hooks.DragOver, leave: hooks.DragLeave, drop: hooks.Drop);
 	}
 
 	private static TreeListPointerInput ReadPointer(PointerEventArgs e, Element surface, bool isPrimary, int clickCount)
@@ -511,45 +348,8 @@ internal static class TreeListSeam
 			&& !modifiers.HasFlag(InputModifiers.Alt);
 	}
 
-	private static DragDropEffects ToDragDropEffects(TransferEffects effects)
-	{
-		DragDropEffects result = DragDropEffects.None;
-
-		if (effects.HasFlag(TransferEffects.Move))
-			result |= DragDropEffects.Move;
-
-		if (effects.HasFlag(TransferEffects.Copy))
-			result |= DragDropEffects.Copy;
-
-		if (effects.HasFlag(TransferEffects.Link))
-			result |= DragDropEffects.Link;
-
-		return result;
-	}
-
-	private static TransferEffects ToTransferEffects(DragDropEffects effects)
-	{
-		TransferEffects result = TransferEffects.None;
-
-		if (effects.HasFlag(DragDropEffects.Move))
-			result |= TransferEffects.Move;
-
-		if (effects.HasFlag(DragDropEffects.Copy))
-			result |= TransferEffects.Copy;
-
-		if (effects.HasFlag(DragDropEffects.Link))
-			result |= TransferEffects.Link;
-
-		return result;
-	}
-
 	private sealed class TimerHandle(DispatcherTimer timer) : IDisposable
 	{
 		public void Dispose() => timer.Stop();
-	}
-
-	private sealed class Subscription(Action detach) : IDisposable
-	{
-		public void Dispose() => detach();
 	}
 }

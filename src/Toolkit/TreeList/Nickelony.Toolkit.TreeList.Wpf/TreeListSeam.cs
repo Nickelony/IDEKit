@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -7,25 +6,18 @@ using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Interop;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Element = System.Windows.FrameworkElement;
-using EngineDragDrop = System.Windows.DragDrop;
-using WpfBrush = System.Windows.Media.Brush;
 
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
-/// <summary>
-/// Gives the shared tree list view its WPF calls: the input events, the drag of the operating system, the scroll bar, the rename box and the preview.
-/// </summary>
+/// <summary>Gives the shared tree list view its WPF calls: the input events, the scroll bar, the rename box and the clipboard.</summary>
 /// <remarks>
-/// The WPF drag is a modal loop that returns the final effect, and the list reads the data object of a drop directly. The two toolkit packages
+/// The drag of the operating system, the reading of a drop and the preview belong to <c>Nickelony.Toolkit.DragDrop.Wpf</c>. The two toolkit packages
 /// declare the same members, so the shared view reads one set of names.
 /// </remarks>
 internal static class TreeListSeam
 {
-	private const double PreviewOffset = 16.0;
 	private const string PreferredDropEffectFormat = "Preferred DropEffect";
 
 	internal static void SetToolTip(Element element, string? text) => element.ToolTip = text;
@@ -83,9 +75,6 @@ internal static class TreeListSeam
 
 	internal static (double X, double Y) GetDragThreshold() =>
 		(SystemParameters.MinimumHorizontalDragDistance, SystemParameters.MinimumVerticalDragDistance);
-
-	// WPF runs on Windows only, where the cursor interop reads the position during a drag, so no event has to be followed.
-	internal static IDisposable TrackPointer(Element owner, Action<double, double> moved) => new Subscription();
 
 	internal static void CapturePointer(Element element, object? source) => _ = element.CaptureMouse();
 
@@ -238,110 +227,7 @@ internal static class TreeListSeam
 		surface.LostMouseCapture += (_, _) => hooks.CaptureLost();
 		surface.MouseWheel += (_, e) => hooks.Wheel(e.Delta > 0 ? -1 : 1);
 
-		surface.AllowDrop = true;
-
-		surface.DragEnter += (_, e) => HandleDragOver(e, surface, hooks);
-		surface.DragOver += (_, e) => HandleDragOver(e, surface, hooks);
-		surface.DragLeave += (_, _) => hooks.DragLeave();
-
-		surface.Drop += (_, e) =>
-		{
-			e.Effects = ToDragDropEffects(hooks.Drop(ReadDrop(e, surface)));
-			e.Handled = true;
-		};
-	}
-
-	internal static Task<TransferEffects> StartDragAsync(Element source, object? pressSource, SystemDragRequest request)
-	{
-		DataObject data = new();
-
-		data.SetData(DragHub.DescriptorFormatName, request.DescriptorText);
-
-		if (request.FilePaths.Count > 0)
-		{
-			StringCollection files = [.. request.FilePaths];
-			data.SetFileDropList(files);
-		}
-
-		data.SetText(request.FilePaths.Count > 0 ? string.Join(Environment.NewLine, request.FilePaths) : request.Label);
-
-		DragDropEffects result = EngineDragDrop.DoDragDrop(source, data, ToDragDropEffects(request.AllowedEffects));
-		return Task.FromResult(ToTransferEffects(result));
-	}
-
-	internal static object CreatePreview(Element owner, string text, WpfBrush background, WpfBrush foreground)
-	{
-		Border frame = new()
-		{
-			Background = background,
-			CornerRadius = new CornerRadius(3.0),
-			Padding = new Thickness(left: 8.0, top: 3.0, right: 8.0, bottom: 3.0),
-			Child = new TextBlock { Text = text, Foreground = foreground },
-		};
-
-		Window window = new()
-		{
-			WindowStyle = WindowStyle.None,
-			AllowsTransparency = true,
-			Background = Brushes.Transparent,
-			ShowInTaskbar = false,
-			ShowActivated = false,
-			Topmost = true,
-			ResizeMode = ResizeMode.NoResize,
-			SizeToContent = SizeToContent.WidthAndHeight,
-			IsHitTestVisible = false,
-			Focusable = false,
-			Content = frame,
-			WindowStartupLocation = WindowStartupLocation.Manual,
-		};
-
-		PreviewWindowInterop.MakeClickThrough(new WindowInteropHelper(window).EnsureHandle());
-		return window;
-	}
-
-	// The window of the preview can leave the window of the list, so the cursor position of the system places it.
-	internal static bool TryReadPointer(object handle, out double screenX, out double screenY) =>
-		TreeListCursorInterop.TryGetPosition(out screenX, out screenY);
-
-	// The window opens at its first position, invisible until it stands there, because a window shown before it has one flashes at the corner of
-	// the screen.
-	internal static void MovePreview(object handle, double screenX, double screenY)
-	{
-		Window window = (Window)handle;
-		IntPtr native = new WindowInteropHelper(window).Handle;
-
-		int x = (int)(screenX + PreviewOffset);
-		int y = (int)(screenY + PreviewOffset);
-
-		PreviewWindowInterop.MoveTo(native, x, y);
-
-		if (window.IsVisible)
-			return;
-
-		window.Opacity = 0.0;
-		window.Show();
-
-		PreviewWindowInterop.MoveTo(native, x, y);
-		window.Opacity = 1.0;
-	}
-
-	internal static void ClosePreview(object handle) => ((Window)handle).Close();
-
-	private static void HandleDragOver(DragEventArgs e, Element surface, TreeListInputHooks hooks)
-	{
-		e.Effects = ToDragDropEffects(hooks.DragOver(ReadDrop(e, surface)));
-		e.Handled = true;
-	}
-
-	private static TreeListDropInput ReadDrop(DragEventArgs e, Element surface)
-	{
-		Point position = e.GetPosition(surface);
-		IDataObject data = e.Data;
-		string? descriptor = data.GetDataPresent(DragHub.DescriptorFormatName) ? data.GetData(DragHub.DescriptorFormatName) as string : null;
-		string[] files = data.GetDataPresent(DataFormats.FileDrop) && data.GetData(DataFormats.FileDrop) is string[] dropped ? dropped : [];
-		string? text = data.GetDataPresent(DataFormats.UnicodeText) ? data.GetData(DataFormats.UnicodeText) as string : null;
-
-		return new TreeListDropInput(DescriptorText: descriptor, files, text, X: position.X, Y: position.Y, Modifiers: ReadModifiers(e.KeyStates), AllowedEffects: ToTransferEffects(e.AllowedEffects));
+		SystemDrag.AttachTarget(target: surface, over: hooks.DragOver, leave: hooks.DragLeave, drop: hooks.Drop);
 	}
 
 	private static TreeListPointerInput ReadPointer(MouseEventArgs e, Element surface, bool isPrimary, int clickCount)
@@ -365,22 +251,6 @@ internal static class TreeListSeam
 
 		if (keys.HasFlag(ModifierKeys.Windows))
 			modifiers |= InputModifiers.Meta;
-
-		return modifiers;
-	}
-
-	private static InputModifiers ReadModifiers(DragDropKeyStates states)
-	{
-		InputModifiers modifiers = InputModifiers.None;
-
-		if (states.HasFlag(DragDropKeyStates.ControlKey))
-			modifiers |= InputModifiers.Control;
-
-		if (states.HasFlag(DragDropKeyStates.ShiftKey))
-			modifiers |= InputModifiers.Shift;
-
-		if (states.HasFlag(DragDropKeyStates.AltKey))
-			modifiers |= InputModifiers.Alt;
 
 		return modifiers;
 	}
@@ -416,45 +286,8 @@ internal static class TreeListSeam
 	private static bool IsCommandChord(InputModifiers modifiers) =>
 		modifiers.HasFlag(InputModifiers.Control) && !modifiers.HasFlag(InputModifiers.Shift) && !modifiers.HasFlag(InputModifiers.Alt);
 
-	private static DragDropEffects ToDragDropEffects(TransferEffects effects)
-	{
-		DragDropEffects result = DragDropEffects.None;
-
-		if (effects.HasFlag(TransferEffects.Move))
-			result |= DragDropEffects.Move;
-
-		if (effects.HasFlag(TransferEffects.Copy))
-			result |= DragDropEffects.Copy;
-
-		if (effects.HasFlag(TransferEffects.Link))
-			result |= DragDropEffects.Link;
-
-		return result;
-	}
-
-	private static TransferEffects ToTransferEffects(DragDropEffects effects)
-	{
-		TransferEffects result = TransferEffects.None;
-
-		if (effects.HasFlag(DragDropEffects.Move))
-			result |= TransferEffects.Move;
-
-		if (effects.HasFlag(DragDropEffects.Copy))
-			result |= TransferEffects.Copy;
-
-		if (effects.HasFlag(DragDropEffects.Link))
-			result |= TransferEffects.Link;
-
-		return result;
-	}
-
 	private sealed class TimerHandle(DispatcherTimer timer) : IDisposable
 	{
 		public void Dispose() => timer.Stop();
-	}
-
-	private sealed class Subscription : IDisposable
-	{
-		public void Dispose() { }
 	}
 }

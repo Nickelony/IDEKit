@@ -249,13 +249,13 @@ shared source, so both answer the same way. The view is a lookless control that 
   files, with the cut flag in the format that a Windows file manager writes, and on Linux in the formats that GNOME and
   KDE file managers write.
 - **A drag starts past the system threshold.** The view asks the coordinator for the drag request, starts the drag of the
-  system with the descriptor, the file paths and the text, and reports the effect the system returned. WPF runs the drag
-  as a modal call, Avalonia awaits it.
-- **A drop is read from the data of the system.** The view reads the descriptor, the files and the text, lets the coordinator
-  decide, and hands back one effect. A frame timer calls `Tick` while a drag is over the view, which expands a hovered
+  system with `SystemDrag` of the drag and drop package of its engine, with the descriptor, the file paths and the text,
+  and reports the effect the system returned. WPF runs the drag as a modal call, Avalonia awaits it.
+- **A drop is read from the data of the system.** `SystemDrag` reads the descriptor, the files and the text into a
+  `DropInput`, the view lets the coordinator decide, and hands back one effect. A frame timer calls `Tick` while a drag is over the view, which expands a hovered
   folder and scrolls near the edges.
 - **The preview follows the pointer where the system tells where it is.** The system owns the pointer during a drag, so
-  the view reads the position of the pointer on a timer: the cursor position on Windows, the Quartz event location on
+  the `DragPreviewPresenter` of the drag and drop package of the engine reads the position of the pointer on a timer: the cursor position on Windows, the Quartz event location on
   macOS, and `XQueryPointer` under X11. The preview is a small window of its own there, so it leaves the window of the list
   and follows the pointer over any other window of the application and over other applications. Under XWayland the
   X server knows the pointer only over a window of X11, so the preview stops at the edge of those windows.

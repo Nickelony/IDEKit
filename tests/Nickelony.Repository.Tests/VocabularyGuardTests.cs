@@ -116,6 +116,11 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
+				"The drag of the operating system, which the engine package starts for a session and whose drops it reads, named for the system feature that no table word names.",
+				"Drag"
+			),
+
+			.. Nouns(
 				"The parts of the file operations of a tree: the host's contract that follows each step, the record of the paths that the tree changed itself, the place that holds a deleted item until the delete is undone or the host empties it, and the clipboard of the operating system that cut, copy and paste of files use.",
 				"Clipboard",
 				"Ledger",

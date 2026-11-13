@@ -28,11 +28,11 @@ internal sealed class TreeListInputHooks
 	internal required Func<TreeListKeyInput, bool> Key { get; init; }
 
 	/// <summary>A drag moved over the list; the result is the effect to hand back to the system.</summary>
-	internal required Func<TreeListDropInput, TransferEffects> DragOver { get; init; }
+	internal required Func<DropInput, TransferEffects> DragOver { get; init; }
 
 	/// <summary>A drag left the list.</summary>
 	internal required Action DragLeave { get; init; }
 
 	/// <summary>A drag was dropped on the list; the result is the effect to hand back to the system.</summary>
-	internal required Func<TreeListDropInput, TransferEffects> Drop { get; init; }
+	internal required Func<DropInput, TransferEffects> Drop { get; init; }
 }

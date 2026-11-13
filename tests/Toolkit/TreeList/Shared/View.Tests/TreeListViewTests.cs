@@ -443,7 +443,7 @@ public sealed class TreeListViewTests
 			{
 				completion = request.Session.Completion;
 
-				TreeListDropInput over = new(DescriptorText: request.DescriptorText, Files: [], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+				DropInput over = new(DescriptorText: request.DescriptorText, Files: [], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
 
 				TransferEffects effect = target.View.HandleDragOver(over);
 				TransferEffects dropped = target.View.HandleDrop(over);
@@ -477,7 +477,7 @@ public sealed class TreeListViewTests
 	public void ADragOver_ShowsTheDropIndicatorOfTheCoordinator()
 	{
 		using ViewTestHost host = new(Tree());
-		TreeListDropInput over = new(DescriptorText: null, Files: ["C:\\x.txt"], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+		DropInput over = new(DescriptorText: null, Files: ["C:\\x.txt"], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
 
 		TransferEffects effect = host.View.HandleDragOver(over);
 
@@ -498,7 +498,7 @@ public sealed class TreeListViewTests
 		// Rows: src(0), docs(1), readme(2), license(3). The readme ends docs, so a drop below it can land beside docs.
 		host.Controller.ToggleRow(1);
 
-		TreeListDropInput Over(double x) =>
+		DropInput Over(double x) =>
 			new(DescriptorText: null, Files: ["C:\\x.txt"], Text: null, x, Y: (2 * ViewTestHost.RowHeight) + 18.0, Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
 
 		_ = host.View.HandleDragOver(Over(x: 5.0));
@@ -517,7 +517,7 @@ public sealed class TreeListViewTests
 	public void FilesFromTheSystem_ReachThePolicyAsAnExternalPayload()
 	{
 		using ViewTestHost host = new(Tree());
-		TreeListDropInput drop = new(DescriptorText: null, Files: ["C:\\a.txt", "C:\\b.txt"], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+		DropInput drop = new(DescriptorText: null, Files: ["C:\\a.txt", "C:\\b.txt"], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
 
 		TransferEffects effect = host.View.HandleDrop(drop);
 		DispatcherTestHelpers.PumpUntil(() => host.Policy.Dropped.Count == 1);
