@@ -42,6 +42,8 @@ if (result.Outcome != AtomicWriteOutcome.Written)
   `Exception` say what happened, and a write that did not reach its publish leaves the old file untouched.
 - **The directory must exist.** The writer stages a `.{guid}.tmp` file beside the destination and does not create
   the directory.
+- **`FileHolderLocator.Find` names who refused.** When Windows refuses to move or delete a file or a folder, it lists the
+  processes that hold it open; the answer is empty on every other platform.
 
 The [atomic files guide](https://github.com/Nickelony/Toolkit/blob/main/docs/AtomicFilesGuide.md) owns the outcomes,
 the write modes, the precondition, the retry of a sharing violation and the substitution of the file operations.

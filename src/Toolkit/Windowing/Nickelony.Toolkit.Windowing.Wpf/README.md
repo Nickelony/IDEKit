@@ -1,0 +1,40 @@
+# Nickelony.Toolkit.Windowing.Wpf
+
+**The WPF adapter of the windowing package:** it fits a `Window` to the monitors that exist now, reads its bounds in the pixels of the virtual desktop, and flashes its taskbar button to ask for the attention of the user.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Windowing.Wpf.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Windowing.Wpf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+It depends on [`Nickelony.Toolkit.Windowing`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/README.md) and WPF and targets `net8.0-windows`.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.Windowing.Wpf --prerelease
+```
+
+```csharp
+using Nickelony.Toolkit.Windowing.Wpf;
+
+window.WindowStartupLocation = WindowStartupLocation.Manual;
+window.FitToScreens(settings.MainWindowBounds);     // before Show
+
+// when the window closes
+settings.MainWindowBounds = window.GetBounds();
+
+// when a long task ends in a window that is in the background
+using var attention = window.RequestAttention();    // flashes until the window comes to the front
+```
+
+## Remarks
+
+- **`GetBounds` and `FitToScreens` speak pixels of the virtual desktop.** A process that is per-monitor DPI aware reads the real pixels of each monitor, and any other process reads the scaled coordinates of Windows consistently.
+- **The state of the window stays with the host.** A maximized or minimized window reports the bounds it returns to, and the host sets `WindowState` after the fit.
+- **A fit before `Show` needs a manual start location.** The extensions create the handle of the window without showing it.
+
+See the [windowing guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WindowingGuide.md) for the fit rules.
+
+## License
+
+MIT © 2026 Kewin Kupilas.

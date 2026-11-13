@@ -209,6 +209,33 @@ await SharingViolationRetry.RunAsync(() => File.Move(source, destination), cance
   `null` when the operation ran, or the precondition's answer when it declined a further attempt, so a path that
   another writer changed during the delay is reported and not overwritten.
 
+## Who holds a file
+
+Windows refuses to move or delete a file that another process holds open without delete sharing, and a folder that a
+process works in or holds a file in. The refusal names no process, so `FileHolderLocator.Find` asks Windows after the
+fact, which a host does once a move or a delete failed:
+
+```csharp
+try
+{
+    Directory.Move(projectFolder, archiveFolder);
+}
+catch (IOException)
+{
+    foreach (FileHolder holder in FileHolderLocator.Find(projectFolder))
+        statusLine.Show($"{holder.Name} (process {holder.ProcessId}) holds {projectFolder}");
+}
+```
+
+- **The locator is Windows-only.** The answer is empty on every other platform, where a held file can be deleted, and
+  wherever Windows does not say. It combines the processes that hold the path itself, which includes a folder that a
+  process works in, with the Restart Manager's list for the files inside.
+- **A folder is asked about its first 200 files.** The Restart Manager lists the holders of files and never of
+  folders, and an answer for a few thousand files takes about a second, so `MaxFilesAsked` bounds the question.
+- **A process of the caller is listed only when it holds a file in the path.** The probe that asks about the path
+  holds it too, so that handle is left out.
+- **The locator only reads.** It closes nothing and asks nobody to close; the host shows the names and the user decides.
+
 ## Substituting the file operations
 
 `AtomicFilePrimitives` holds the four operations the writer probes, publishes and cleans up with: `FileExists`,

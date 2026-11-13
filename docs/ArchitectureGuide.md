@@ -332,7 +332,8 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   of it are one document, is in `Nickelony.Toolkit.LocalPaths` beside the path rules it builds on. The
   [provider internals guide](ProviderInternals.md#document-identity) says how the provider uses it.
 - The atomic write of a file, which stages the content, flushes it and publishes it by a replace or a move, is in
-  `Nickelony.Toolkit.AtomicFiles`, together with the bounded retry of a sharing or lock violation (`SharingViolationRetry`).
+  `Nickelony.Toolkit.AtomicFiles`, together with the bounded retry of a sharing or lock violation (`SharingViolationRetry`)
+  and the names of the processes that hold a file or a folder when Windows refuses a move or a delete (`FileHolderLocator`).
   A host with no code editor takes the package alone.
 - The document store and the bookmark sidecar write through `AtomicFiles`, and the document store's move and delete and
   the workspace state's read use its retry.
@@ -397,6 +398,11 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `AtomicFiles`. The stores that keep the key-binding overrides and the quick-pick recent items in such a file are the
   packages `Nickelony.Toolkit.Settings.KeyBindings` and `Nickelony.Toolkit.Settings.QuickPick`, because `KeyBindings`
   and `QuickPick` reference no settings package and a host takes the store only when it keeps the document in a file.
+- The fit of window bounds to the screens that exist now and the request for the attention of the user are in
+  `Nickelony.Toolkit.Windowing`, which references no UI framework. `Nickelony.Toolkit.Windowing.Wpf` and
+  `Nickelony.Toolkit.Windowing.Avalonia` are the adapters that read the bounds and the screens of a `Window` and give its
+  native handle, because a toolkit needs its UI framework for those and the fit rules, which depend on none, exist once in
+  the core. It is a `Toolkit` package because an application with no code editor places windows too.
 - The state of the long operations an application runs, with their progress and cancel requests, is in
   `Nickelony.Toolkit.Operations` (`OperationTracker`). `Nickelony.Toolkit.Commands` feeds it one operation per run, and a
   host that shows progress for work of its own takes the package alone.

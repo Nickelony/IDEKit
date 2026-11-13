@@ -1,0 +1,126 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Platform;
+
+namespace Nickelony.Toolkit.Windowing.Avalonia;
+
+/// <summary>Fits an Avalonia <see cref="Window"/> to the screens that exist now and asks for the attention of the user.</summary>
+/// <remarks>
+/// <para>
+/// The extensions work in the physical pixels of the virtual desktop, which is what <see cref="WindowBounds"/> holds, so a host stores the bounds
+/// it reads with <see cref="GetBounds"/> and hands them back to <see cref="FitToScreens"/> at the next start.
+/// </para>
+/// <para>
+/// A window that is fitted before it is shown has no frame yet, so its size is the size of the client area; the host sets
+/// <see cref="Window.WindowStartupLocation"/> to <see cref="WindowStartupLocation.Manual"/> so the fit keeps the position.
+/// </para>
+/// </remarks>
+public static class WindowExtensions
+{
+	/// <summary>Gets the native handle of a window.</summary>
+	/// <param name="window">The window.</param>
+	/// <returns>
+	/// The handle and its window system, or <see langword="null"/> when the window has no native handle
+	/// yet or the platform has none, as the headless platform.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	public static NativeWindow? GetNativeWindow(this Window window)
+	{
+		ArgumentNullException.ThrowIfNull(window);
+
+		if (window.TryGetPlatformHandle() is not { } handle)
+			return null;
+
+		NativeWindowKind kind = handle.HandleDescriptor switch
+		{
+			"HWND" => NativeWindowKind.Win32,
+			"NSWindow" => NativeWindowKind.Cocoa,
+			"XID" => NativeWindowKind.X11,
+			_ => NativeWindowKind.Unknown,
+		};
+
+		return new NativeWindow(handle.Handle, kind);
+	}
+
+	/// <summary>Asks the desktop to mark the window as one that wants the attention of the user.</summary>
+	/// <param name="window">The window.</param>
+	/// <returns>
+	/// The request, which the caller disposes when the window has the attention of the user; it is not in force for a window without a native handle
+	/// or on a desktop that lets an application ask for none, such as Wayland.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// Call it on the UI thread.
+	/// </remarks>
+	public static WindowAttentionHandle RequestAttention(this Window window)
+	{
+		ArgumentNullException.ThrowIfNull(window);
+		return WindowAttentionHandle.Request(window.GetNativeWindow() ?? new NativeWindow(Handle: 0, NativeWindowKind.Unknown));
+	}
+
+	/// <summary>Reads the bounds of the frame of a window in the pixels of the virtual desktop.</summary>
+	/// <param name="window">The window.</param>
+	/// <returns>The position of the window and the size of its frame, or of its client area when the window has no frame yet.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	public static WindowBounds GetBounds(this Window window)
+	{
+		ArgumentNullException.ThrowIfNull(window);
+
+		Size size = window.FrameSize ?? window.ClientSize;
+		double scaling = window.DesktopScaling;
+
+		return new WindowBounds(X: window.Position.X, Y: window.Position.Y, Width: (int)Math.Round(size.Width * scaling), Height: (int)Math.Round(size.Height * scaling));
+	}
+
+	/// <summary>Moves and sizes the window to the bounds it wants, kept on the screens that exist now.</summary>
+	/// <param name="window">The window.</param>
+	/// <param name="wanted">The bounds the window wants, such as the bounds the host saved when it closed.</param>
+	/// <param name="centerOver">
+	/// The bounds of the window to center this one over, such as the owner of a dialog, or <see langword="null"/> to keep the position
+	/// of <paramref name="wanted"/>.
+	/// </param>
+	/// <returns>The plan the window now follows.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The platform lists no screen.</exception>
+	/// <remarks>
+	/// The minimum size of the window is its <c>MinWidth</c> and <c>MinHeight</c> in pixels. The window state is not changed: a host that saved
+	/// a maximized window sets <see cref="Window.WindowState"/> after this call.
+	/// </remarks>
+	public static WindowFitPlan FitToScreens(this Window window, WindowBounds wanted, WindowBounds? centerOver = null)
+	{
+		ArgumentNullException.ThrowIfNull(window);
+
+		double scaling = window.DesktopScaling;
+
+		ScreenDescriptor[] screens =
+		[
+			.. window.Screens.All.Select(screen => new ScreenDescriptor(
+				new WindowBounds(X: screen.WorkingArea.X, Y: screen.WorkingArea.Y, Width: screen.WorkingArea.Width, Height: screen.WorkingArea.Height),
+				screen.IsPrimary
+			)),
+		];
+
+		if (screens.Length == 0)
+			throw new InvalidOperationException("The platform lists no screen.");
+
+		WindowFitPlan plan = WindowFitPlanner.Plan(
+			new WindowFitRequest
+			{
+				Bounds = wanted,
+				Screens = screens,
+				MinimumWidth = (int)Math.Ceiling(window.MinWidth * scaling),
+				MinimumHeight = (int)Math.Ceiling(window.MinHeight * scaling),
+				CenterOver = centerOver,
+			}
+		);
+
+		// The frame adds to the client area what the title bar and the borders take, which is nothing until the window is shown.
+		Size frame = window.FrameSize is { } outer ? outer - window.ClientSize : default;
+
+		window.Position = new PixelPoint(plan.Bounds.X, plan.Bounds.Y);
+		window.Width = Math.Max(0, (plan.Bounds.Width / scaling) - frame.Width);
+		window.Height = Math.Max(0, (plan.Bounds.Height / scaling) - frame.Height);
+
+		return plan;
+	}
+}

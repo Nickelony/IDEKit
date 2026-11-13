@@ -373,6 +373,26 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.AtomicFiles: FileHolderLocator",
+			"scenario: A host whose move or delete of a file or a folder Windows refused names the programs that hold it, so the user knows which to close (AtomicFilesGuide)."
+		),
+
+		(
+			"Toolkit.AtomicFiles: FileHolder",
+			"scenario: A host lists the name and the identifier of each program that holds the file whose move or delete Windows refused (AtomicFilesGuide)."
+		),
+
+		(
+			"Toolkit.Windowing.Wpf: WindowExtensions",
+			"extension: A WPF host fits its main window to the monitors that exist now at start, reads the bounds at close, and flashes the taskbar button when a task ends in the background (WindowingGuide)."
+		),
+
+		(
+			"Toolkit.Windowing.Avalonia: WindowExtensions",
+			"extension: An Avalonia host fits its main window to the screens that exist now at start, reads the bounds at close, and asks for the attention of the user when a task ends in the background (WindowingGuide)."
+		),
+
+		(
 			"Toolkit.Settings: JsonDocumentConflictPolicy",
 			"scenario: Two processes of one application save the same settings file, and the host picks the policy that merges a save with the other's changes (SettingsGuide)."
 		),

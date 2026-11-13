@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<Description>WPF adapter for Nickelony.Toolkit.Windowing: it fits a Window to the monitors that exist now, reads its bounds in the pixels of the virtual desktop, and flashes its taskbar button to ask for the attention of the user.</Description>
+		<PackageTags>wpf;window;multi-monitor;taskbar;attention;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Wpf</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Windowing\Nickelony.Toolkit.Windowing.csproj" />
+	</ItemGroup>
+</Project>

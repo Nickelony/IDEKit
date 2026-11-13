@@ -54,6 +54,8 @@ command and a runnable example.
   [message box guide](MessageBoxGuide.md).
 - To include the theme of a lookless control, select Light, Dark or high contrast, and override a few keys, read the
   [theming guide](ThemingGuide.md).
+- To open a window on a screen that exists, whatever monitors the user had last time, and to flash its taskbar button or
+  bounce its Dock icon, read the [windowing guide](WindowingGuide.md).
 - To space the rows, columns and children of a WPF layout the way Avalonia 12 does, read the
   [spaced panels guide](SpacedPanelsGuide.md).
 - To show a tree or a list of any items with selection, inline rename and drag and drop between trees, read the

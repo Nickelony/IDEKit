@@ -1,0 +1,95 @@
+#nullable enable
+Nickelony.Toolkit.Windowing.NativeWindow
+Nickelony.Toolkit.Windowing.NativeWindow.Deconstruct(out nint Handle, out Nickelony.Toolkit.Windowing.NativeWindowKind Kind) -> void
+Nickelony.Toolkit.Windowing.NativeWindow.Equals(Nickelony.Toolkit.Windowing.NativeWindow other) -> bool
+Nickelony.Toolkit.Windowing.NativeWindow.Handle.get -> nint
+Nickelony.Toolkit.Windowing.NativeWindow.Handle.init -> void
+Nickelony.Toolkit.Windowing.NativeWindow.Kind.get -> Nickelony.Toolkit.Windowing.NativeWindowKind
+Nickelony.Toolkit.Windowing.NativeWindow.Kind.init -> void
+Nickelony.Toolkit.Windowing.NativeWindow.NativeWindow() -> void
+Nickelony.Toolkit.Windowing.NativeWindow.NativeWindow(nint Handle, Nickelony.Toolkit.Windowing.NativeWindowKind Kind) -> void
+Nickelony.Toolkit.Windowing.NativeWindowKind
+Nickelony.Toolkit.Windowing.NativeWindowKind.Cocoa = 2 -> Nickelony.Toolkit.Windowing.NativeWindowKind
+Nickelony.Toolkit.Windowing.NativeWindowKind.Unknown = 0 -> Nickelony.Toolkit.Windowing.NativeWindowKind
+Nickelony.Toolkit.Windowing.NativeWindowKind.Win32 = 1 -> Nickelony.Toolkit.Windowing.NativeWindowKind
+Nickelony.Toolkit.Windowing.NativeWindowKind.X11 = 3 -> Nickelony.Toolkit.Windowing.NativeWindowKind
+Nickelony.Toolkit.Windowing.ScreenDescriptor
+Nickelony.Toolkit.Windowing.ScreenDescriptor.<Clone>$() -> Nickelony.Toolkit.Windowing.ScreenDescriptor!
+Nickelony.Toolkit.Windowing.ScreenDescriptor.Deconstruct(out Nickelony.Toolkit.Windowing.WindowBounds WorkingArea, out bool IsPrimary) -> void
+Nickelony.Toolkit.Windowing.ScreenDescriptor.Equals(Nickelony.Toolkit.Windowing.ScreenDescriptor? other) -> bool
+Nickelony.Toolkit.Windowing.ScreenDescriptor.IsPrimary.get -> bool
+Nickelony.Toolkit.Windowing.ScreenDescriptor.IsPrimary.init -> void
+Nickelony.Toolkit.Windowing.ScreenDescriptor.ScreenDescriptor(Nickelony.Toolkit.Windowing.WindowBounds WorkingArea, bool IsPrimary = false) -> void
+Nickelony.Toolkit.Windowing.ScreenDescriptor.WorkingArea.get -> Nickelony.Toolkit.Windowing.WindowBounds
+Nickelony.Toolkit.Windowing.ScreenDescriptor.WorkingArea.init -> void
+Nickelony.Toolkit.Windowing.WindowAttentionHandle
+Nickelony.Toolkit.Windowing.WindowAttentionHandle.Dispose() -> void
+Nickelony.Toolkit.Windowing.WindowAttentionHandle.IsInForce.get -> bool
+Nickelony.Toolkit.Windowing.WindowBounds
+Nickelony.Toolkit.Windowing.WindowBounds.Bottom.get -> int
+Nickelony.Toolkit.Windowing.WindowBounds.Deconstruct(out int X, out int Y, out int Width, out int Height) -> void
+Nickelony.Toolkit.Windowing.WindowBounds.Equals(Nickelony.Toolkit.Windowing.WindowBounds other) -> bool
+Nickelony.Toolkit.Windowing.WindowBounds.Height.get -> int
+Nickelony.Toolkit.Windowing.WindowBounds.Height.init -> void
+Nickelony.Toolkit.Windowing.WindowBounds.Right.get -> int
+Nickelony.Toolkit.Windowing.WindowBounds.Width.get -> int
+Nickelony.Toolkit.Windowing.WindowBounds.Width.init -> void
+Nickelony.Toolkit.Windowing.WindowBounds.WindowBounds() -> void
+Nickelony.Toolkit.Windowing.WindowBounds.WindowBounds(int X, int Y, int Width, int Height) -> void
+Nickelony.Toolkit.Windowing.WindowBounds.X.get -> int
+Nickelony.Toolkit.Windowing.WindowBounds.X.init -> void
+Nickelony.Toolkit.Windowing.WindowBounds.Y.get -> int
+Nickelony.Toolkit.Windowing.WindowBounds.Y.init -> void
+Nickelony.Toolkit.Windowing.WindowFitPlan
+Nickelony.Toolkit.Windowing.WindowFitPlan.<Clone>$() -> Nickelony.Toolkit.Windowing.WindowFitPlan!
+Nickelony.Toolkit.Windowing.WindowFitPlan.Bounds.get -> Nickelony.Toolkit.Windowing.WindowBounds
+Nickelony.Toolkit.Windowing.WindowFitPlan.Bounds.init -> void
+Nickelony.Toolkit.Windowing.WindowFitPlan.Deconstruct(out Nickelony.Toolkit.Windowing.WindowBounds Bounds, out int ScreenIndex, out bool WasAdjusted) -> void
+Nickelony.Toolkit.Windowing.WindowFitPlan.Equals(Nickelony.Toolkit.Windowing.WindowFitPlan? other) -> bool
+Nickelony.Toolkit.Windowing.WindowFitPlan.ScreenIndex.get -> int
+Nickelony.Toolkit.Windowing.WindowFitPlan.ScreenIndex.init -> void
+Nickelony.Toolkit.Windowing.WindowFitPlan.WasAdjusted.get -> bool
+Nickelony.Toolkit.Windowing.WindowFitPlan.WasAdjusted.init -> void
+Nickelony.Toolkit.Windowing.WindowFitPlan.WindowFitPlan(Nickelony.Toolkit.Windowing.WindowBounds Bounds, int ScreenIndex, bool WasAdjusted) -> void
+Nickelony.Toolkit.Windowing.WindowFitPlanner
+Nickelony.Toolkit.Windowing.WindowFitRequest
+Nickelony.Toolkit.Windowing.WindowFitRequest.<Clone>$() -> Nickelony.Toolkit.Windowing.WindowFitRequest!
+Nickelony.Toolkit.Windowing.WindowFitRequest.Bounds.get -> Nickelony.Toolkit.Windowing.WindowBounds
+Nickelony.Toolkit.Windowing.WindowFitRequest.Bounds.init -> void
+Nickelony.Toolkit.Windowing.WindowFitRequest.CenterOver.get -> Nickelony.Toolkit.Windowing.WindowBounds?
+Nickelony.Toolkit.Windowing.WindowFitRequest.CenterOver.init -> void
+Nickelony.Toolkit.Windowing.WindowFitRequest.Equals(Nickelony.Toolkit.Windowing.WindowFitRequest? other) -> bool
+Nickelony.Toolkit.Windowing.WindowFitRequest.MinimumHeight.get -> int
+Nickelony.Toolkit.Windowing.WindowFitRequest.MinimumHeight.init -> void
+Nickelony.Toolkit.Windowing.WindowFitRequest.MinimumWidth.get -> int
+Nickelony.Toolkit.Windowing.WindowFitRequest.MinimumWidth.init -> void
+Nickelony.Toolkit.Windowing.WindowFitRequest.Screens.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Windowing.ScreenDescriptor!>!
+Nickelony.Toolkit.Windowing.WindowFitRequest.Screens.init -> void
+Nickelony.Toolkit.Windowing.WindowFitRequest.WindowFitRequest() -> void
+override Nickelony.Toolkit.Windowing.NativeWindow.GetHashCode() -> int
+override Nickelony.Toolkit.Windowing.ScreenDescriptor.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Windowing.ScreenDescriptor.GetHashCode() -> int
+override Nickelony.Toolkit.Windowing.ScreenDescriptor.ToString() -> string!
+override Nickelony.Toolkit.Windowing.WindowBounds.GetHashCode() -> int
+override Nickelony.Toolkit.Windowing.WindowFitPlan.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Windowing.WindowFitPlan.GetHashCode() -> int
+override Nickelony.Toolkit.Windowing.WindowFitPlan.ToString() -> string!
+override Nickelony.Toolkit.Windowing.WindowFitRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Windowing.WindowFitRequest.GetHashCode() -> int
+override Nickelony.Toolkit.Windowing.WindowFitRequest.ToString() -> string!
+static Nickelony.Toolkit.Windowing.NativeWindow.operator !=(Nickelony.Toolkit.Windowing.NativeWindow left, Nickelony.Toolkit.Windowing.NativeWindow right) -> bool
+static Nickelony.Toolkit.Windowing.NativeWindow.operator ==(Nickelony.Toolkit.Windowing.NativeWindow left, Nickelony.Toolkit.Windowing.NativeWindow right) -> bool
+static Nickelony.Toolkit.Windowing.ScreenDescriptor.operator !=(Nickelony.Toolkit.Windowing.ScreenDescriptor? left, Nickelony.Toolkit.Windowing.ScreenDescriptor? right) -> bool
+static Nickelony.Toolkit.Windowing.ScreenDescriptor.operator ==(Nickelony.Toolkit.Windowing.ScreenDescriptor? left, Nickelony.Toolkit.Windowing.ScreenDescriptor? right) -> bool
+static Nickelony.Toolkit.Windowing.WindowAttentionHandle.Request(Nickelony.Toolkit.Windowing.NativeWindow window) -> Nickelony.Toolkit.Windowing.WindowAttentionHandle!
+static Nickelony.Toolkit.Windowing.WindowBounds.operator !=(Nickelony.Toolkit.Windowing.WindowBounds left, Nickelony.Toolkit.Windowing.WindowBounds right) -> bool
+static Nickelony.Toolkit.Windowing.WindowBounds.operator ==(Nickelony.Toolkit.Windowing.WindowBounds left, Nickelony.Toolkit.Windowing.WindowBounds right) -> bool
+static Nickelony.Toolkit.Windowing.WindowFitPlan.operator !=(Nickelony.Toolkit.Windowing.WindowFitPlan? left, Nickelony.Toolkit.Windowing.WindowFitPlan? right) -> bool
+static Nickelony.Toolkit.Windowing.WindowFitPlan.operator ==(Nickelony.Toolkit.Windowing.WindowFitPlan? left, Nickelony.Toolkit.Windowing.WindowFitPlan? right) -> bool
+static Nickelony.Toolkit.Windowing.WindowFitPlanner.Plan(Nickelony.Toolkit.Windowing.WindowFitRequest! request) -> Nickelony.Toolkit.Windowing.WindowFitPlan!
+static Nickelony.Toolkit.Windowing.WindowFitRequest.operator !=(Nickelony.Toolkit.Windowing.WindowFitRequest? left, Nickelony.Toolkit.Windowing.WindowFitRequest? right) -> bool
+static Nickelony.Toolkit.Windowing.WindowFitRequest.operator ==(Nickelony.Toolkit.Windowing.WindowFitRequest? left, Nickelony.Toolkit.Windowing.WindowFitRequest? right) -> bool
+~override Nickelony.Toolkit.Windowing.NativeWindow.Equals(object obj) -> bool
+~override Nickelony.Toolkit.Windowing.NativeWindow.ToString() -> string
+~override Nickelony.Toolkit.Windowing.WindowBounds.Equals(object obj) -> bool
+~override Nickelony.Toolkit.Windowing.WindowBounds.ToString() -> string

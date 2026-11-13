@@ -72,6 +72,7 @@ public sealed class VocabularyGuardTests
 				"Leaf"
 			),
 
+			.. Nouns("A process that holds a file or a folder open, named for what a person asks when a move or a delete is refused: who holds it.", "Holder"),
 			.. Nouns("The part of an operating system that a file association is written for, which the package selects by the platform the host runs on.", "Platform"),
 
 			.. Nouns(

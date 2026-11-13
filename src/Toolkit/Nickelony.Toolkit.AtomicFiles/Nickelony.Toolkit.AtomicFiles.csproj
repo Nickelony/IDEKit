@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Dependency-free atomic file writes for any application: the content is staged beside the destination, flushed to the device and published by a replace or a move, so the destination holds the old content or the complete new content, never a partial file.</Description>
+		<Description>Dependency-free atomic file writes for any application: the content is staged beside the destination, flushed to the device and published by a replace or a move, so the destination holds the old content or the complete new content, never a partial file, and the names of the processes that hold a file when Windows refuses a move or a delete.</Description>
 		<PackageTags>file-system;atomic-write;durability;crash-safe;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>

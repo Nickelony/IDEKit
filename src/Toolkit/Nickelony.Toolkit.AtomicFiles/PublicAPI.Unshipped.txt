@@ -45,6 +45,16 @@ Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Outcome.get -> Nickelony.Toolkit
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Outcome.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.get -> string?
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.init -> void
+Nickelony.Toolkit.AtomicFiles.FileHolder
+Nickelony.Toolkit.AtomicFiles.FileHolder.<Clone>$() -> Nickelony.Toolkit.AtomicFiles.FileHolder!
+Nickelony.Toolkit.AtomicFiles.FileHolder.Deconstruct(out int ProcessId, out string! Name) -> void
+Nickelony.Toolkit.AtomicFiles.FileHolder.Equals(Nickelony.Toolkit.AtomicFiles.FileHolder? other) -> bool
+Nickelony.Toolkit.AtomicFiles.FileHolder.FileHolder(int ProcessId, string! Name) -> void
+Nickelony.Toolkit.AtomicFiles.FileHolder.Name.get -> string!
+Nickelony.Toolkit.AtomicFiles.FileHolder.Name.init -> void
+Nickelony.Toolkit.AtomicFiles.FileHolder.ProcessId.get -> int
+Nickelony.Toolkit.AtomicFiles.FileHolder.ProcessId.init -> void
+Nickelony.Toolkit.AtomicFiles.FileHolderLocator
 Nickelony.Toolkit.AtomicFiles.SharingViolationRetry
 Nickelony.Toolkit.AtomicFiles.SymbolicLinkResolver
 override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Equals(object? obj) -> bool
@@ -56,6 +66,9 @@ override Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.ToString() -> string!
 override Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Equals(object? obj) -> bool
 override Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.GetHashCode() -> int
 override Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.ToString() -> string!
+override Nickelony.Toolkit.AtomicFiles.FileHolder.Equals(object? obj) -> bool
+override Nickelony.Toolkit.AtomicFiles.FileHolder.GetHashCode() -> int
+override Nickelony.Toolkit.AtomicFiles.FileHolder.ToString() -> string!
 static Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Default.get -> Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives!
 static Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? left, Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? left, Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? right) -> bool
@@ -64,6 +77,10 @@ static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.operator !=(Nickelony.To
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.FileHolder.operator !=(Nickelony.Toolkit.AtomicFiles.FileHolder? left, Nickelony.Toolkit.AtomicFiles.FileHolder? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.FileHolder.operator ==(Nickelony.Toolkit.AtomicFiles.FileHolder? left, Nickelony.Toolkit.AtomicFiles.FileHolder? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.FileHolderLocator.Find(string! path) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.AtomicFiles.FileHolder!>!
+static Nickelony.Toolkit.AtomicFiles.FileHolderLocator.MaxFilesAsked.get -> int
 static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.IsSharingViolation(System.IO.IOException! exception) -> bool
 static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.RunAsync(System.Action! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.RunAsync<TRejection>(System.Action! operation, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<TRejection?>!>? precondition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TRejection?>!

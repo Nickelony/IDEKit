@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Avalonia is cross-platform, so this adapter targets net8.0 (not net8.0-windows). -->
+		<TargetFramework>net8.0</TargetFramework>
+		<Description>Avalonia adapter for Nickelony.Toolkit.Windowing: it fits a Window to the screens that exist now, reads its bounds in the pixels of the virtual desktop, and asks for the attention of the user on Windows, macOS and X11.</Description>
+		<PackageTags>avalonia;window;multi-monitor;taskbar;dock;attention;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Avalonia</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Windowing\Nickelony.Toolkit.Windowing.csproj" />
+	</ItemGroup>
+</Project>

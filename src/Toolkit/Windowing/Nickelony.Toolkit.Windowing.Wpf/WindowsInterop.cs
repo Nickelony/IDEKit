@@ -1,0 +1,92 @@
+using System.Runtime.InteropServices;
+
+namespace Nickelony.Toolkit.Windowing.Wpf;
+
+/// <summary>Reads and sets the bounds of a window and lists the monitors through the Win32 calls that report pixels of the virtual desktop.</summary>
+internal static class WindowsInterop
+{
+	private const uint MonitorInfoPrimary = 1;
+	private const uint NoZOrder = 0x0004;
+	private const uint NoActivate = 0x0010;
+
+	private delegate bool MonitorEnumProc(nint monitor, nint context, ref NativeBounds area, nint data);
+
+	internal static WindowBounds GetWindowBounds(nint window)
+	{
+		if (!GetWindowRect(window, out NativeBounds rect))
+			throw new InvalidOperationException("Windows did not report the bounds of the window.");
+
+		return new WindowBounds(X: rect._left, Y: rect._top, Width: rect._right - rect._left, Height: rect._bottom - rect._top);
+	}
+
+	internal static void SetWindowBounds(nint window, WindowBounds bounds)
+	{
+		if (!SetWindowPos(window, insertAfter: 0, x: bounds.X, y: bounds.Y, width: bounds.Width, height: bounds.Height, flags: NoZOrder | NoActivate))
+			throw new InvalidOperationException("Windows did not move the window.");
+	}
+
+	internal static IReadOnlyList<ScreenDescriptor> GetScreens()
+	{
+		List<ScreenDescriptor> screens = [];
+
+		bool enumerated = EnumDisplayMonitors(
+			context: 0,
+			clip: 0,
+
+			callback: (nint monitor, nint context, ref NativeBounds area, nint data) =>
+			{
+				var info = new MonitorInfo { _size = (uint)Marshal.SizeOf<MonitorInfo>() };
+
+				if (GetMonitorInfo(monitor, ref info))
+				{
+					NativeBounds work = info._work;
+					screens.Add(new ScreenDescriptor(new WindowBounds(X: work._left, Y: work._top, Width: work._right - work._left, Height: work._bottom - work._top), (info._flags & MonitorInfoPrimary) != 0));
+				}
+
+				return true;
+			},
+
+			data: 0
+		);
+
+		return enumerated && screens.Count > 0
+			? screens
+			: throw new InvalidOperationException("Windows did not list the monitors.");
+	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	private struct NativeBounds
+	{
+		internal int _left;
+		internal int _top;
+		internal int _right;
+		internal int _bottom;
+	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	private struct MonitorInfo
+	{
+		internal uint _size;
+
+		internal NativeBounds _monitor;
+		internal NativeBounds _work;
+
+		internal uint _flags;
+	}
+
+	[DllImport("user32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool GetWindowRect(nint window, out NativeBounds rect);
+
+	[DllImport("user32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool SetWindowPos(nint window, nint insertAfter, int x, int y, int width, int height, uint flags);
+
+	[DllImport("user32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool EnumDisplayMonitors(nint context, nint clip, MonitorEnumProc callback, nint data);
+
+	[DllImport("user32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool GetMonitorInfo(nint monitor, ref MonitorInfo info);
+}
