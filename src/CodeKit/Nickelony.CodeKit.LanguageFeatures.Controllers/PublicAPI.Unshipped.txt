@@ -296,6 +296,20 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceh
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Range.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.SnippetPlaceholder() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.SnippetPlaceholder(int Index, Nickelony.CodeKit.Text.TextRange Range, System.Collections.Generic.IReadOnlyList<string!>? Choices) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholderMapper
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.ActiveIndex.get -> int?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.End() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.FinalRange.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.Finish() -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.FollowCaret(int caretOffset) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.IsEnded.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.MoveNext() -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.MovePrevious() -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.Placeholders.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.Span.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.Text.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.Track(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextChange>! changes, Nickelony.CodeKit.Text.ITextSnapshot! snapshot) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan!>! Elements) -> void
@@ -945,6 +959,8 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.Snippe
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander.WithVariables(System.Func<string!, string?>! variables) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholderMapper.Map(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder>! placeholders, string! oldText, string! newText) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder>!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession.Create(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion expansion, int startOffset) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetSession?
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan? right) -> bool
