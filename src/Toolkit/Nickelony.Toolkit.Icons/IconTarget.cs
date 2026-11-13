@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Icons;
 
 /// <summary>The kind of place that an icon writer put an icon into.</summary>
+/// <remarks>
+/// The enum can grow as the icon writers learn another place to put an icon, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum IconTargetKind
 {
 	/// <summary>The icon group of a Windows executable or library.</summary>

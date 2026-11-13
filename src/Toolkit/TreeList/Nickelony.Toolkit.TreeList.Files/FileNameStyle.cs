@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>Which file system's naming rules a <see cref="FileNamePolicy"/> applies.</summary>
+/// <remarks>
+/// The enum can grow as the policy learns the naming rules of another file system, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum FileNameStyle
 {
 	/// <summary>The rules of Windows: reserved device names, no trailing dot or space, and the characters that Win32 refuses.</summary>

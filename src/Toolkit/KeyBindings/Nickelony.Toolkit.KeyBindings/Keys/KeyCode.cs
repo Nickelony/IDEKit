@@ -4,13 +4,14 @@ namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Identifies the primary input of a <see cref="KeyStroke"/>: a keyboard key, a mouse button or the double tap of a modifier.</summary>
 /// <remarks>
-/// Values are dense from <c>1</c>, package-owned, and a persisted contract; an adapter maps through an explicit table, not an integer cast.
-/// The last members, from <see cref="MouseLeft"/> on, are gestures: a press of a mouse button and the double tap of a modifier key. A gesture binds
-/// through the same service, contexts and conflict rules as a key, and it is a chord of one stroke. Member names are the canonical serialized names -
-/// the unshifted US character or physical position, not the active layout's label. <c>0</c> (the <see langword="default"/>) is not a member.
-/// The set keeps every desktop key a host can bind as a shortcut, including the browser, media and application-launch keys, and leaves out only keys
-/// that can never be a shortcut, such as the modifier and lock keys. A toolkit adapter converts a toolkit key outside the set
-/// to <see langword="null"/>.
+/// Values are dense from <c>1</c>, package-owned, and a persisted contract; an adapter maps through an explicit table,
+/// not an integer cast. The members from <see cref="MouseLeft"/> on are gestures: a press of a mouse button and the double tap of a modifier key.
+/// A gesture binds through the same service, contexts and conflict rules as a key, and it is a chord of one stroke. Member names are the canonical
+/// serialized names - the unshifted US character or physical position, not the active layout's label. <c>0</c> (the <see langword="default"/>)
+/// is not a member. The set keeps every desktop key a host can bind as a shortcut, including the browser, media and application-launch keys,
+/// and leaves out only keys that can never be a shortcut, such as the modifier and lock keys. A toolkit adapter converts a toolkit
+/// key outside the set to <see langword="null"/>. The enum can grow as a platform adds a key or a gesture, so a host that switches over it keeps
+/// a default branch; a new member takes the next value and no member is renumbered.
 /// </remarks>
 public enum KeyCode
 {

@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Localization;
 
 /// <summary>What a localizer found wrong while it loaded a file or resolved a string.</summary>
+/// <remarks>
+/// The enum can grow as the localizer learns another problem to report, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum LocalizationProblemKind
 {
 	/// <summary>No loaded language holds the key, so the string shows the last segment of the key.</summary>

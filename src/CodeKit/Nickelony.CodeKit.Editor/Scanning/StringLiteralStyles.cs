@@ -5,7 +5,9 @@ namespace Nickelony.CodeKit.Editor.Scanning;
 /// Members are flags and combine for languages that support several quote characters,
 /// for example <c>DoubleQuoted | SingleQuoted | BacktickQuoted</c> for JavaScript; the backtick, triple-quoted, long-bracket,
 /// and verbatim double-quoted styles describe multi-line strings. A multi-line string that never closes keeps the scan inside the string to the end
-/// of the text, so comment delimiters after it are not recognized.
+/// of the text, so comment delimiters after it are not recognized. The flags can grow as the scanner learns another style of string literal,
+/// so a host names the styles its language needs and relies on no combination that holds every style. A new member takes the next bit, and no member
+/// changes its value.
 /// </remarks>
 [Flags]
 public enum StringLiteralStyles

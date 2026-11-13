@@ -1,6 +1,10 @@
 namespace Nickelony.CodeKit.LanguageFeatures.Refresh;
 
 /// <summary>Names the features whose answers a provider asks the host to request again.</summary>
+/// <remarks>
+/// The flags can grow as a provider learns another feature that a server asks the host to refresh, so a host that handles a refresh compares the kind
+/// with the features it serves and ignores the rest. A new member takes the next bit, and no member changes its value.
+/// </remarks>
 [Flags]
 public enum FeatureRefreshKinds
 {

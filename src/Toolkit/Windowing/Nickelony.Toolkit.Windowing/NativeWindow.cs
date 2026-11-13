@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Windowing;
 
 /// <summary>The native window system that a <see cref="NativeWindow"/> handle belongs to.</summary>
+/// <remarks>
+/// The enum can grow as the package supports another window system, such as Wayland, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum NativeWindowKind
 {
 	/// <summary>The handle belongs to no window system this package knows, so asking for attention does nothing.</summary>
