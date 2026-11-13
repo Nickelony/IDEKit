@@ -450,6 +450,19 @@ editor.ApplyLineEdit(LineEditKind.MoveDown);
   Alt+Down to move, Shift+Alt+Up and Shift+Alt+Down to duplicate, Ctrl+J to join and Ctrl+Shift+K to delete.
 - An optional `ITextEditTarget` routes the edit through a host-owned target that holds the same content as the editor
   and applies the edit before it returns.
+- `LineEditKind` can grow, so a host `switch` over it keeps a default branch, and a new line command arrives as a new
+  member:
+
+```csharp
+string Describe(LineEditKind kind) => kind switch
+{
+    LineEditKind.DuplicateUp or LineEditKind.DuplicateDown => "Duplicate",
+    LineEditKind.MoveUp or LineEditKind.MoveDown => "Move",
+    LineEditKind.Join => "Join",
+    LineEditKind.Delete => "Delete",
+    _ => kind.ToString(),
+};
+```
 
 ## Line terminators
 

@@ -1,6 +1,10 @@
 namespace Nickelony.CodeKit.Editor.LineEditing;
 
 /// <summary>Selects the line command that <see cref="LineEditPlanner"/> plans.</summary>
+/// <remarks>
+/// The enum can grow as the editor gains line commands, such as starting a new line above or below, or sorting lines, so a host that switches
+/// over it keeps a default branch. A member keeps its value, and a command that a host does not know is the host's to ignore or to report.
+/// </remarks>
 public enum LineEditKind
 {
 	/// <summary>Copies the lines of the selection above themselves; the selection stays on the upper copy.</summary>

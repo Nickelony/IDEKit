@@ -319,6 +319,8 @@ and the collapsed fold ranges, and returns the edits with the caret and the sele
   its end; a block that ends the text takes the terminator before it, so no empty last line remains.
 - **A command that changes nothing reports `false`.** That covers a move above the first line or below the last, a
   join on the last line and a delete in an empty text.
+- **The set of commands can grow.** `LineEditKind` is open to new members, so a host that switches over it keeps a
+  default branch, and `TryPlan` plans every member that the release defines.
 
 ## Bookmarks
 
