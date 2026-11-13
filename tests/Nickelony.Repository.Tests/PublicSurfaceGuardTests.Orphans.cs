@@ -373,6 +373,26 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.AsyncCoordination: KeyedSingleFlightGate",
+			"scenario: Three views ask for the same download at once and the host wants it fetched once, with every view awaiting the one result (AsyncCoordinationGuide)."
+		),
+
+		(
+			"Toolkit.AsyncCoordination: ErrorTracker",
+			"scenario: A host lists the errors that escaped its handlers and tasks in a status bar, with the repeats of one error counted as one entry (AsyncCoordinationGuide)."
+		),
+
+		(
+			"Toolkit.AsyncCoordination: ErrorEntry",
+			"scenario: A host shows the type, the message, the details and the count of an error that its tracker lists (AsyncCoordinationGuide)."
+		),
+
+		(
+			"Toolkit.AsyncCoordination: ErrorReportedEventArgs",
+			"scenario: A host handler of the ErrorReported event of an error tracker reads the entry that was recorded (AsyncCoordinationGuide)."
+		),
+
+		(
 			"Toolkit.AtomicFiles: FileHolderLocator",
 			"scenario: A host whose move or delete of a file or a folder Windows refused names the programs that hold it, so the user knows which to close (AtomicFilesGuide)."
 		),

@@ -112,6 +112,7 @@ public sealed class TypeNameGuardTests
 		("KeyBindingService", "The host-facing facade of the key bindings, which holds their runtime state."),
 		("KeyRepeatGate", "Admits the press of a key once while the key is held, and forgets the key on its release."),
 		("LatestRequestGate", "Admits the newest request of one slot, cancels the superseded one and lets only the newest request publish."),
+		("KeyedSingleFlightGate", "Admits the work of a key once while it runs and holds back every later caller to share the one result."),
 		("BlockCommentService", "Applies the block-comment toggles of the Editor package to an engine editor."),
 		("LineCommentService", "Applies the line-comment edits of the Editor package to an engine editor."),
 		("LineStatusInvalidationGate", "Coalesces the visual invalidation of a line-status margin."),

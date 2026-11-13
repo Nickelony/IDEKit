@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Dependency-free coordination of asynchronous work for any application: latest-wins request gates, a debouncer, a stop gate, callback containment and a UI-dispatcher contract.</Description>
+		<Description>Dependency-free coordination of asynchronous work for any application: latest-wins request gates, a single-flight gate, a debouncer, a stop gate, callback containment, an error list and a UI-dispatcher contract.</Description>
 		<PackageTags>async;cancellation;debounce;latest-request;dispatcher;synchronization-context;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>

@@ -3,6 +3,35 @@ Nickelony.Toolkit.AsyncCoordination.Callbacks.ActionSubscription
 Nickelony.Toolkit.AsyncCoordination.Callbacks.ActionSubscription.ActionSubscription(System.Action! unsubscribe) -> void
 Nickelony.Toolkit.AsyncCoordination.Callbacks.ActionSubscription.Dispose() -> void
 Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.<Clone>$() -> Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry!
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.Count.get -> int
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.Count.init -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.Deconstruct(out System.DateTimeOffset FirstReportedAt, out System.DateTimeOffset LastReportedAt, out string! ExceptionType, out string! Message, out string! Details, out int Count) -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.Details.get -> string!
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.Details.init -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.Equals(Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry? other) -> bool
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.ErrorEntry(System.DateTimeOffset FirstReportedAt, System.DateTimeOffset LastReportedAt, string! ExceptionType, string! Message, string! Details, int Count) -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.ExceptionType.get -> string!
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.ExceptionType.init -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.FirstReportedAt.get -> System.DateTimeOffset
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.FirstReportedAt.init -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.LastReportedAt.get -> System.DateTimeOffset
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.LastReportedAt.init -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.Message.get -> string!
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.Message.init -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorReportedEventArgs
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorReportedEventArgs.Entry.get -> Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry!
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorReportedEventArgs.ErrorReportedEventArgs(Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry! entry, bool isListed) -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorReportedEventArgs.IsListed.get -> bool
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorTracker
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorTracker.Clear() -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorTracker.Entries.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry!>!
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorTracker.ErrorReported -> System.EventHandler<Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorReportedEventArgs!>?
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorTracker.ErrorTracker(int? maxEntries = null, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher? dispatcher = null) -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorTracker.ObserveAsync(System.Threading.Tasks.Task! task) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorTracker.Report(System.Exception! exception) -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorTracker.UnlistedCount.get -> int
 Nickelony.Toolkit.AsyncCoordination.Callbacks.TaskFaultObserver
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>.Begin(TKey key, System.Threading.CancellationToken cancellationToken) -> Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>
@@ -13,6 +42,10 @@ Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.CancellationToken.get -> System.Threading.CancellationToken
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.Dispose() -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.KeyedRequestLease() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult>
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult>.IsRunning(TKey key) -> bool
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult>.KeyedSingleFlightGate(System.Collections.Generic.IEqualityComparer<TKey>? comparer = null) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult>.RunAsync(TKey key, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! work, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TResult>!
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.Begin() -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.CanPublish(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle request) -> bool
@@ -90,11 +123,17 @@ Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Background = 
 Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.ContextIdle = 1 -> Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
 Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal = 2 -> Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
 Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Render = 3 -> Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
+override Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.Equals(object? obj) -> bool
+override Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.GetHashCode() -> int
+override Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.ToString() -> string!
 override Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.GetHashCode() -> int
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.Invoke<TResult>(System.Func<TResult>! callback, TResult fallbackValue, System.Action<System.Exception!>! reportFault) -> TResult
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryCancel(System.Threading.CancellationTokenSource! source, System.Action<System.Exception!>! reportFault) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryRun(System.Action! callback, System.Action<System.Exception!>! reportFault) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryRun<TResult>(System.Func<TResult>! callback, System.Action<System.Exception!>! reportFault, out TResult result) -> bool
+static Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.operator !=(Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry? left, Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry? right) -> bool
+static Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.operator ==(Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry? left, Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry? right) -> bool
+static Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorTracker.DefaultMaxEntries.get -> int
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.TaskFaultObserver.GetFault(System.Threading.Tasks.Task! task) -> System.Exception?
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.TaskFaultObserver.ObserveAsync(System.Threading.Tasks.Task! task, System.Action<System.Exception!>! reportFault) -> System.Threading.Tasks.Task!
 static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.None.get -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle

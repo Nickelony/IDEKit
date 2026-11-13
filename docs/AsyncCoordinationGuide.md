@@ -1,8 +1,8 @@
 # Async coordination guide
 
 `Nickelony.Toolkit.AsyncCoordination` keeps asynchronous work consistent for any application, with no editor and
-no other package. This guide covers the rules of the latest-request gates, the stop gate, the containment of host
-callbacks and the observation of a task nobody awaits. The debouncer and the members of the UI-dispatcher contract
+no other package. This guide covers the rules of the latest-request gates, the single-flight gate, the stop gate, the containment of host
+callbacks, the observation of a task nobody awaits and the list of the errors nobody handled. The debouncer and the members of the UI-dispatcher contract
 document themselves.
 
 The package adapts no UI toolkit. `Nickelony.Toolkit.AsyncCoordination.Wpf` and `Nickelony.Toolkit.AsyncCoordination.Avalonia`
@@ -71,6 +71,25 @@ keys share a request, and `Begin` returns a lease whose token a newer request fo
 token cancels, so a host awaits its work inside `using` and releases the lease when the request settles.
 `Close` closes the gate: a request that begins afterwards gets an already canceled lease. Closing never
 waits for a request in flight.
+
+### Sharing one run of the work
+
+`KeyedSingleFlightGate<TKey, TResult>` is the opposite rule: callers that ask for one key while its work runs
+share that one run instead of superseding each other, so a download that three views start at once downloads once.
+
+```csharp
+var downloads = new KeyedSingleFlightGate<string, byte[]>(StringComparer.Ordinal);
+
+byte[] bytes = await downloads.RunAsync(url, token => DownloadAsync(url, token), cancellationToken);
+```
+
+- **The first caller starts the work and the others join its flight.** All of them await the same task, and the work
+  runs on the thread of the first caller up to its first `await`. The gate keeps no result, so a caller that asks after
+  the work ended starts it again.
+- **A caller that cancels leaves the flight and the work goes on.** The work receives a token of its own and never a token
+  of a caller. It is canceled only when the last caller has left, and the next caller then starts the work afresh.
+- **A fault reaches every caller of the flight.** The next call starts the work again.
+- **A token that is canceled before the call starts nothing.**
 
 ## Stopping, containment and observation
 
@@ -171,6 +190,33 @@ _ = TaskFaultObserver.ObserveAsync(
 - **The delegate runs on the thread that completed the task**, or on the calling thread when the task is already
   complete. An exception of the delegate is contained, because nothing is left to receive it there.
 - **The returned task completes after the delegate returned and never faults.**
+
+### Listing the errors nobody handled
+
+`ErrorTracker` lists the exceptions that ended without a handler and counts the repeats of one error as one entry, so a
+loop that fails a hundred times a second fills one line and not the list.
+
+```csharp
+var errors = new ErrorTracker(dispatcher: uiDispatcher);
+
+errors.ErrorReported += (_, e) => statusBar.Show($"{e.Entry.Message} ({e.Entry.Count})");
+
+TaskScheduler.UnobservedTaskException += (_, e) => errors.Report(e.Exception);
+_ = errors.ObserveAsync(RefreshAsync());
+CallbackContainment.TryRun(() => hostCallback(), errors.Report);
+```
+
+- **Two reports are one error when the whole text of their exceptions is.** The text includes the stack trace, so the
+  same failure from the same line is one `ErrorEntry`, which keeps the first and the last time it came and its count.
+- **The same exception instance reported twice counts once.** An exception that a dispatcher caught and that then
+  faults its task reaches the tracker from two places.
+- **The list holds a bounded number of different errors.** `ErrorTracker.DefaultMaxEntries` is the default, and an error
+  past the bound only raises `UnlistedCount`; a host that logs every report keeps the rest in its log.
+- **`Report` is an `Action<Exception>`.** It fits the `reportFault` parameter of `CallbackContainment` and
+  `TaskFaultObserver`, and `ObserveAsync` reports the fault of a task and never a cancellation.
+- **`ErrorReported` is raised outside the lock of the tracker.** It runs on the reporting thread, or on the dispatcher
+  the tracker was given, for a first report and for each repeat. Its `ErrorReportedEventArgs` carry the entry and whether
+  the list holds it.
 
 ### Subscriptions
 
