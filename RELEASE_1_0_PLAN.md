@@ -180,6 +180,18 @@ Toolkit:
   `SemanticTokensRefreshRequested` and `DiagnosticRefreshRequested` fold into `ServerRefreshRequested` as two
   more `ServerRefreshKind` members and are deleted, as the entry says. It deletes public events, so it lands
   before 1.0.
+- [ ] **1.18 new** Open enum sets (Opus enum review of 2026-11-13): `DocumentSymbolKind` becomes a sealed
+  class in the shape of `CompletionItemKind` (an identifier, the well-known kinds as static members, `Generic`
+  and `Section`, `CreateCustom` and `FromIdentifier` keeping an unknown identifier as custom, and a JSON
+  converter that writes the identifier, which `CompletionItemKind` and `FoldingRangeKind` gain too), so an
+  unknown protocol kind reads as `Generic` instead of `File` and a hierarchy item with one is kept; the enums
+  whose set grows outside our control (`ServerRefreshKind`, `FeatureRefreshKinds`, `KeyCode`,
+  `NativeWindowKind`, `StringLiteralStyles`, `CommandMcpShellKind`, `IconTargetKind`,
+  `LocalizationProblemKind`, `FileNameStyle`) say in their remarks that they can grow, so a later member is
+  additive; `MessageType.Debug` and `WindowMessageKind.Debug` from LSP 3.18; and an enum pin test in each
+  package that has public enums and none. Done when a document symbol, a workspace symbol and a hierarchy item
+  with an unknown kind show as `Generic` in tests, a host's custom kind round-trips through the agent-bridge
+  JSON, and tomb-gate4's symbol providers compile unchanged.
 
 ### Phase 2 - Robustness and defects
 
