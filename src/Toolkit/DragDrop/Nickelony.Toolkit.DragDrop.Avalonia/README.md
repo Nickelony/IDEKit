@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.DragDrop.Avalonia
 
-**Avalonia calls and controls for the Nickelony drag and drop core**: the drag of the system, the reading of a drop, the lookless drop line, drop highlight and drop hint, and a preview that follows the pointer, as a window where the platform lets an application place one and as a layer in the window on native Wayland.
+**Drag and drop for any Avalonia control**: attached properties that make a list box reorder its items and exchange them with other lists, the drag of the system, the lookless drop line, drop highlight and drop hint, and a preview that follows the pointer, as a window where the platform lets an application place one and as a layer in the window on native Wayland.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.DragDrop.Avalonia.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.DragDrop.Avalonia)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -21,13 +21,25 @@ Uri theme = DragDropResourceKeys.ThemeUri;
 Styles.Add(new StyleInclude(theme) { Source = theme });
 ```
 
-An element takes drops, and each event arrives as a `DropInput` with the single effect to hand back to the system:
+Two attached properties make a list box reorder its items by drag, with no policy and no code. A window that sets one hub lets its lists and tree lists exchange items:
+
+```xml
+<ListBox xmlns:dd="using:Nickelony.Toolkit.DragDrop.Avalonia"
+         ItemsSource="{Binding Steps}" SelectionMode="Multiple"
+         dd:DragDropBehavior.IsDragSource="True" dd:DragDropBehavior.IsDropTarget="True" />
+```
+
+```csharp
+DragDropBehavior.SetHub(window, new DragHub());
+```
+
+An element that is no list takes drops of the system itself, and each event arrives as a `DropInput` with the single effect to hand back to the system:
 
 ```csharp
 using Nickelony.Toolkit.DragDrop;
 using Nickelony.Toolkit.DragDrop.Avalonia;
 
-SystemDrag.AttachTarget(
+using IDisposable subscription = SystemDrag.AttachTarget(
     list,
     over: input => input.Files.Count > 0 ? TransferEffects.Copy : TransferEffects.None,
     leave: () => { },
@@ -46,13 +58,16 @@ preview.Close();
 
 ## Remarks
 
+- **The built-in handler covers `ListBox` and a flat `ItemsControl`.** A press on a selected item of a selection waits for the release, a drop lands beside the item under the pointer in the list that receives the items, a hover ends only when no enter follows a leave, and Alt+Up and Alt+Down move the selected items through the drop policy.
+- **The indicator is a templated control in the adorner layer.** A control with no layer above it takes the drop with no indicator.
+- **`ReportFault` receives the failures the behavior contained,** such as a policy that threw and a source under another hub.
 - **The Avalonia drag starts from the press event and is awaited.** A call with no press event starts no drag and returns `TransferEffects.None`.
 - **The look is a theme.** `DropLine`, `DropHighlight`, `DropHint` and `DragPreview` are lookless controls with a Light, Dark and `HighContrast` entry for each key of `DragDropResourceKeys`, and a style or a theme of one type restyles it. Fluent has no high-contrast variant, so the host assigns `ThemeVariantResolver.Resolve(requested, PlatformSettings)` of `Nickelony.Toolkit.Theming.Avalonia` to `RequestedThemeVariant`.
 - **The preview reads its keys from the source once.** `Show` resolves each key of `DragPreview` on the element that starts the drag, in the theme variant of that element, so a value set on an ancestor of the source reaches the preview window. A drag lasts seconds, so a variant switch reaches the next drag.
 - **The preview follows the cursor where the system reports it.** Windows, macOS and X11 report the position for the whole screen. On native Wayland the preview is a layer in the window of the source and follows only what that window sees.
 - **A target answers with one effect,** because the system applies its own modifier rules to a set of several.
 
-The [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DragDropDesign.md) owns the rules of drag and drop, and the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) owns the keys and the variants.
+The [drag and drop guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DragDropGuide.md) owns the policies, the hub and the handler, the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DragDropDesign.md) owns the reasons, and the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) owns the keys and the variants.
 
 ## License
 

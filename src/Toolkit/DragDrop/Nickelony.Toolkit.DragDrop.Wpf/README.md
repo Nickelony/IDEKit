@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.DragDrop.Wpf
 
-**WPF calls and controls for the Nickelony drag and drop core**: the drag of the system, the reading of a drop, the lookless drop line, drop highlight and drop hint, and a preview window that follows the pointer, also over other windows and applications.
+**Drag and drop for any WPF control**: attached properties that make a list box reorder its items and exchange them with other lists, the drag of the system, the lookless drop line, drop highlight and drop hint, and a preview window that follows the pointer, also over other windows and applications.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.DragDrop.Wpf.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.DragDrop.Wpf)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -14,19 +14,31 @@ The package carries the WPF half of drag and drop and shares its one source with
 dotnet add package Nickelony.Toolkit.DragDrop.Wpf --prerelease
 ```
 
+Two attached properties make a list box reorder its items by drag, with no policy and no code. A window that sets one hub lets its lists and tree lists exchange items:
+
+```xml
+<ListBox xmlns:dd="clr-namespace:Nickelony.Toolkit.DragDrop.Wpf;assembly=Nickelony.Toolkit.DragDrop.Wpf"
+         ItemsSource="{Binding Steps}" SelectionMode="Extended"
+         dd:DragDropBehavior.IsDragSource="True" dd:DragDropBehavior.IsDropTarget="True" />
+```
+
+```csharp
+DragDropBehavior.SetHub(window, new DragHub());
+```
+
 The Light theme needs no include. For Dark, merge the dictionary into the resources of the application:
 
 ```csharp
 Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = DragDropResourceKeys.DarkThemeUri });
 ```
 
-An element takes drops, and each event arrives as a `DropInput` with the single effect to hand back to the system:
+An element that is no list takes drops of the system itself, and each event arrives as a `DropInput` with the single effect to hand back to the system:
 
 ```csharp
 using Nickelony.Toolkit.DragDrop;
 using Nickelony.Toolkit.DragDrop.Wpf;
 
-SystemDrag.AttachTarget(
+using IDisposable subscription = SystemDrag.AttachTarget(
     list,
     over: input => input.Files.Count > 0 ? TransferEffects.Copy : TransferEffects.None,
     leave: () => { },
@@ -45,13 +57,16 @@ preview.Close();
 
 ## Remarks
 
+- **The built-in handler covers `ListBox`, `ListView` and a flat `ItemsControl`.** A press on a selected item of a selection waits for the release, a drop lands beside the item under the pointer in the list that receives the items, a hover ends only when no enter follows a leave, and Alt+Up and Alt+Down move the selected items through the drop policy.
+- **The indicator is a templated control in the adorner layer.** A control with no layer above it takes the drop with no indicator, and a view that sorts or groups refuses a reorder with the reason.
+- **`ReportFault` receives the failures the behavior contained,** such as a policy that threw and a source under another hub.
 - **The WPF drag is a modal loop.** `StartAsync` returns when the loop ends, and a timer and the dispatcher keep running inside it while a button is held.
 - **The look is a theme.** `DropLine`, `DropHighlight`, `DropHint` and `DragPreview` are lookless controls, `DragDropResourceKeys` declares their keys, and a style or a template of one type restyles it. High contrast needs no code: WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`, and a merged `Dark.xaml` outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
 - **The preview is a window of its own.** It is transparent, never takes the focus or a pointer event, and follows the cursor position of the system on a 16 ms timer, so it leaves the window of the source.
 - **The preview reads its keys from the source once.** `Show` resolves each key of `DragPreview` on the element that starts the drag, so a value set on an ancestor of the source, in its resources or in the dictionaries of the application, reaches the window, which does not inherit from that ancestor. A host with no `Application`, such as a WPF control in an `ElementHost`, sets the keys on an ancestor of the source.
 - **A target answers with one effect,** because the system applies its own modifier rules to a set of several.
 
-The [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DragDropDesign.md) owns the rules of drag and drop, and the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) owns the keys and the variants.
+The [drag and drop guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DragDropGuide.md) owns the policies, the hub and the handler, the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DragDropDesign.md) owns the reasons, and the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) owns the keys and the variants.
 
 ## License
 

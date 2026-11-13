@@ -48,6 +48,8 @@
       href: SpacedPanelsGuide.md
     - name: Tree list
       href: TreeListGuide.md
+    - name: Drag and drop
+      href: DragDropGuide.md
     - name: Localization
       href: LocalizationGuide.md
     - name: Operations and progress

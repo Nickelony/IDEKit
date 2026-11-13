@@ -59,8 +59,8 @@ command and a runnable example.
 - To space the rows, columns and children of a WPF layout the way Avalonia 12 does, read the
   [spaced panels guide](SpacedPanelsGuide.md).
 - To show a tree or a list of any items with selection, inline rename and drag and drop between trees, read the
-  [tree list guide](TreeListGuide.md). The drag and drop of any other control follows the
-  [drag-and-drop design](DragDropDesign.md).
+  [tree list guide](TreeListGuide.md). Drag and drop for any other control, a list box that reorders its items by drag included, is in the
+  [drag and drop guide](DragDropGuide.md).
 - To localize the strings of an application, with fallback languages, plural forms and a check that every key resolves,
   read the [localization guide](LocalizationGuide.md).
 - To show the progress and the cancel request of the long operations an application runs, read the

@@ -753,11 +753,17 @@ binding surface and a sample.
   `Nickelony.Toolkit.DragDrop` (with `.Adapters`) and the `.Wpf` and `.Avalonia` packages, the tree list on
   the core with its old drag types deleted or moved, the built-in list policies, a Control press on a selected
   row that waits for the release, and the Avalonia drag loop measured on Windows (it pumps the dispatcher, and
-  its leave position is current). Step 3 is done in the lane `lane-dragdrop`, awaiting its merge: the lookless
+  its leave position is current). Step 3 is merged: the lookless
   `DropLine`, `DropHighlight`, `DropHint` and `DragPreview` with `DragDropResourceKeys` and Light, Dark and
   HighContrast themes in each engine, the preview reading its keys once on the source at drag start, the tree list
   on the same controls with `TreeListTheme` and `ViewTheme` deleted, and both samples driven live with real input in
-  Light, Dark and the high-contrast variant. Steps 4 and 5 are open.
+  Light, Dark and the high-contrast variant. Steps 4 and 5 are done in the lane `lane-dragdrop2`, awaiting their
+  merge: `DragDropBehavior` and the built-in handler for list boxes, list views and flat items controls in both
+  engines (the press that waits, the place by item, the tentative leave, the scroll, Alt+Up and Alt+Down through the
+  policy, the hub mismatch named), the reorderable lists in both sample heads, `docs/DragDropGuide.md` with the
+  readmes, and live drives with real input in both engines: a reorder, a move, a Control copy, Escape, a model between
+  a tree list and a list box in both directions, the keys, a refusal with its reason and a file dropped from a second
+  window. A `TreeView` is not in the handler, and the note says why. The design note is rewritten as durable rationale.
 - [ ] **6.9** Phase gate and Opus review. The review reads every template part name, visual state and resource
   key of the lookless controls as frozen public API, since a rename after 1.0 breaks every host template.
 - [ ] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids

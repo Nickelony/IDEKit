@@ -100,11 +100,10 @@ An `ITreeListEditPolicy<TItem, TKey>` makes a tree editable. `BeginRename` opens
 
 ## Drag and drop
 
-Drag and drop has three parts: the **zones** of a row, the **policy** of a tree, and the **hub** that connects
-trees. The policy, the hub, the effects and the coordinators belong to `Nickelony.Toolkit.DragDrop`, which any control
-can use, and the [design note](DragDropDesign.md) owns them. A `TreeListDragCoordinator<TItem, TKey>` builds the
-coordinators for one tree over its controller and its zones, and the window package of a toolkit feeds it with the
-pointer.
+The policy, the hub, the effects and the coordinators that a tree list drags with belong to `Nickelony.Toolkit.DragDrop`,
+and the [drag and drop guide](DragDropGuide.md) owns them: a tree list and a list box exchange items when one hub
+reaches both. A `TreeListDragCoordinator<TItem, TKey>` builds the coordinators for one tree over its controller and its
+zones, and the window package of a toolkit feeds it with the pointer. The tree list keeps what only a tree has.
 
 - **The zones are values, not flags.** The coordinator turns the pointer position over a row into a `DropPosition`
   with a `DropPlacementKind`. A reorderable tree splits a leaf at half its height and a container at a quarter and three
@@ -114,38 +113,13 @@ pointer.
   is in as `DropHit.PointerLevel`. A drop below the last child of a nested container lands after that container,
   beside it, when the pointer is that far left, and after the child when it is not. The pointer reaches no further
   out than the outermost container the row ends, and `DropPosition.Level` carries the result.
-- **A reorder inside one list does its index arithmetic with `DropIndexOperations`.** `GetInsertionIndex` gives the
-  index to insert at once the moved items are removed, and `IsNoOp` recognizes a drop that leaves the list as it is.
-- **The policy decides and works.** `IDropPolicy.Decide` answers from a `DropRequest` once for each position, and
-  `DropAsync` carries out an accepted drop and returns a `TransferResult` with the keys to select; a result with no
-  keys leaves the selection alone. The request holds the dragged items as objects, and a policy reads the target with
-  `TryGetTargetItem<T>`. The coordinator refuses a drop on a dragged item or below it before it asks, and refuses an
-  effect that the source does not allow.
-- **A slow policy answers later.** `DropDecision.Defer` takes the work that produces the answer, such as reading a
-  file. The coordinator calls it once for a position, refuses the drop and shows the hint while it runs, and shows the
-  answer only if the pointer is still there. A pointer that moved on or left cancels the work with its token, so a late
-  answer never draws a stale indicator. The system learns the effect at the first pointer move after the answer.
-- **A drop has one effect.** `TransferEffects` is a set for what the source and the system allow and one flag for a
-  decision, because the operating system applies its own modifier rules to a set. `TransferEffectOperations.Choose`
-  picks the effect from the allowed set and the keys held down, with the copy key of the platform in the options.
-- **Trees of different item types exchange items.** A target policy reads the payload with `TryGetItems<T>`, and
-  does its own copy, including any remapping of ids. The source names the kind of its items in `SourceKind` and
-  offers a copy only when it is read-only.
-- **The hub holds the drag.** `DragHub` is an instance a host shares among the trees, windows and tests that
-  exchange items; two trees with two hubs stay apart. Data in the operating system carries a small descriptor text under
-  `DragHub.DescriptorFormatName`, and the hub resolves it to the typed session of the same process. A descriptor
-  of another process or of an ended session leaves files and text only, and the payload still names the kind of items in
-  `ForeignSourceKind` and tells with `IsFromOtherProcess` whether another process sent it. The next drag may begin as
-  soon as the drag of the operating system ended, while the work behind the earlier drop still runs.
-- **The source learns the result.** `HandleDragCompleted` runs when the work behind a drop ends, possibly seconds
-  after the operating system ended the drag. For a target in another application `TransferResult.IsReported` is true,
-  only the effect that the system reported is known, and a source deletes nothing because the system reported a move.
+- **The tree refuses a drop on a dragged row or below one** before it asks the policy, because it knows the ancestry of
+  its rows through the controller.
 - **Hovering expands.** A decision with `ExpandsTarget` expands the hovered container after
-  `AutoExpandDelay`; the adapter calls `Tick` from the frame timer that also scrolls the list, with the step that
+  `AutoExpandDelay`; the view calls `Tick` from the frame timer that also scrolls the list, with the step that
   `State.AutoScrollStep` carries.
-
-The coordinator starts the work of a drop after the drop callback of the operating system returned, so a policy that
-raises a dialog does not do it inside the callback.
+- **A press on a selected row of a selection waits for the release,** with the Control key as with none, so a drag of
+  the selection keeps every row.
 
 ## Files
 
@@ -275,20 +249,10 @@ shared source, so both answer the same way. The view is a lookless control that 
   controller (Command on macOS in Avalonia), and `TreeListFileClipboard` reads and fills the clipboard of the system for
   files, with the cut flag in the format that a Windows file manager writes, and on Linux in the formats that GNOME and
   KDE file managers write.
-- **A drag starts past the system threshold.** The view asks the coordinator for the drag request, starts the drag of the
-  system with `SystemDrag` of the drag and drop package of its engine, with the descriptor, the file paths and the text,
-  and reports the effect the system returned. WPF runs the drag as a modal call, Avalonia awaits it.
-- **A drop is read from the data of the system.** `SystemDrag` reads the descriptor, the files and the text into a
-  `DropInput`, the view lets the coordinator decide, and hands back one effect. A frame timer calls `Tick` while a drag is over the view, which expands a hovered
-  folder and scrolls near the edges.
-- **The preview follows the pointer where the system tells where it is.** The system owns the pointer during a drag, so
-  the `DragPreviewPresenter` of the drag and drop package of the engine reads the position of the pointer on a timer: the cursor position on Windows, the Quartz event location on
-  macOS, and `XQueryPointer` under X11. The preview is a small window of its own there, so it leaves the window of the list
-  and follows the pointer over any other window of the application and over other applications. Under XWayland the
-  X server knows the pointer only over a window of X11, so the preview stops at the edge of those windows.
-- **Native Wayland tells a client the pointer only over its own windows.** It lets an application place no window, so
-  the Avalonia view draws the preview as a layer inside the window of the list, which follows the pointer there and
-  nowhere else, and the drop indicator and its text carry the feedback over another window and another application.
+- **The view hands the drag to the engine package.** It asks the coordinator for the drag request, starts the drag of the
+  system and reads each drop with `SystemDrag`, shows the preview with `DragPreviewPresenter`, and calls `Tick` from a
+  frame timer while a drag is over it, which expands a hovered folder and scrolls near the edges. The
+  [drag and drop guide](DragDropGuide.md#the-system-drag-and-the-preview) owns the calls and the preview.
 
 The WPF and Avalonia [samples](https://github.com/Nickelony/Toolkit/blob/main/samples/README.md) show the explorer
 over a real folder, with nested creation, inline rename, undo and a conflict question, and two lists of different item

@@ -14,7 +14,7 @@ The package references no other package and no UI framework, so a tree list, a l
 dotnet add package Nickelony.Toolkit.DragDrop --prerelease
 ```
 
-`ListDropPolicy` reorders the items of a plain list and exchanges items with a list of the same type. A key binding moves items through the same decision as a drop:
+`ListDropPolicy` reorders the items of a plain list and exchanges items with a list of the same type. A key binding moves items through the same decision as a drop, and `DropRequest.CreateMove` builds the request of that move for any policy:
 
 ```csharp
 using Nickelony.Toolkit.DragDrop;
@@ -43,7 +43,7 @@ sealed class TextFilePolicy(List<string> opened) : IDropPolicy
 }
 ```
 
-Controls that exchange items share one `DragHub`, an instance a host owns, so two windows and the tests of one process stay apart.
+Controls that exchange items share one `DragHub`, an instance a host owns, so two windows and the tests of one process stay apart. `Nickelony.Toolkit.DragDrop.Wpf` and `Nickelony.Toolkit.DragDrop.Avalonia` attach these policies to a list box with `DragDropBehavior`.
 
 ## Remarks
 
@@ -55,7 +55,7 @@ Controls that exchange items share one `DragHub`, an instance a host owns, so tw
 - **The work of a drop starts after the drop callback of the system returned,** so a policy that raises a dialog does not do it inside the callback.
 - **The coordinators and the facts an adapter reads sit in `Nickelony.Toolkit.DragDrop.Adapters`.** A host imports them only to adapt an engine or a control.
 
-The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md#drag-and-drop) describes the drag and drop of the tree list, and the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DragDropDesign.md) owns the rules of the package.
+The [drag and drop guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DragDropGuide.md) owns the policies, the hub and the handler, the [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md#drag-and-drop) describes the drag and drop of the tree list, and the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DragDropDesign.md) owns the reasons.
 
 ## License
 

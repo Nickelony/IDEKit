@@ -4,34 +4,34 @@ Drag and drop is a service of any element: a list reorders its items, two lists 
 hands rows to a list, and another application drops files on any of them. This note decides how one
 engine-free core and one attached behavior per engine give every control that service in WPF and in
 Avalonia. It covers the comparison with gong-wpf-dragdrop, what the engines do, the packages and their types, the
-flow of one drag, the built-in handler for items controls, the look, the cross-application payloads, the move of
-the tree list, the tests and samples, and the order of the work.
+flow of one drag, the built-in handler for items controls, the look, the cross-application payloads, the tree list on
+the core, and the tests and samples.
 
 ## 1. Why
 
-The tree list owns the only drag and drop of the repository, and it is welded to the tree list:
+One engine-free core serves every control, because the parts of a drag do not depend on the control that drags:
 
-- **A plain list cannot take part.** A `ListBox` that reorders its items needs the press threshold, the deferred
-  press of a multi-selection, the hit test of a row, the insertion line, the auto-scroll, the choice of an
-  effect and a preview, once per engine. Only the tree list has them, behind a coordinator that needs a
-  controller, a key for each item and a canvas that it draws on.
-- **Two controls cannot exchange items.** The hub, the session and the payload carry `TreeList` in their names
-  and live in the tree list package, so a `ListBox` cannot start a drag that a tree list accepts, or the other
-  way round.
-- **The look is a record.** `TreeListTheme` holds five brushes, a host builds its own with a `with` expression
-  and assigns it to the view, and the drag preview is a window that copies those brushes. That is the shape
-  that [the lookless note](LooklessControlsDesign.md) removes everywhere else.
+- **A plain list needs what a tree needs.** A `ListBox` that reorders its items needs the press threshold, the deferred
+  press of a multi-selection, the hit test of an item, the insertion line, the auto-scroll, the choice of an effect and
+  a preview, once per engine. The parts therefore belong to a core that needs no controller, no key for each item and no
+  canvas, and the tree list is one adapter of it.
+- **Two controls of different kinds exchange items.** The hub, the session and the payload name no control, so a
+  `ListBox` starts a drag that a tree list accepts, and the other way round, with no package of either in the other's
+  way.
+- **The look is a key, not a record.** The insertion line, the highlight, the hint and the preview are lookless
+  controls that read the keys of one public type, so a host restyles them with a theme or a style, as
+  [the lookless note](LooklessControlsDesign.md) decides for every control.
 - **The engines differ in every call.** WPF runs a modal loop and sets the effect on a routed event, and Avalonia
-  awaits the drag and sets the effect on another one. A host that supports both writes the logic twice.
+  awaits the drag and sets the effect on another one. A host that supports both writes the logic once, in a policy that
+  names no engine type, and each engine package keeps only its calls.
 
 The first consumer is the trigger list of Tomb Editor. It is a WinForms `DarkListView` that the editor rebuilds on
 each event, shown in the order the level compilers emit: `TriggerInstance.SortTriggerList` is a stable `OrderBy` that
 puts setup triggers first, then non-target, target and camera triggers last. A user order therefore survives only
 within one of those groups, and only if the host writes it to every sector of the trigger's area through its undo.
 The port is a WPF `ListBox` in an `ElementHost` with the two attached properties and a host `IDropPolicy` that
-refuses a drop across groups with a reason. The samples gate this design, and the port is consumer work that
-follows once the library settles. Which order wins when the sectors of an area list the triggers differently is the
-host's decision, because the library only carries the drop to its policy.
+refuses a drop across groups with a reason. Which order wins when the sectors of an area list the triggers differently is
+the host's decision, because the library only carries the drop to its policy.
 
 ## 2. What the engines do
 
@@ -100,7 +100,7 @@ of packages in `src/Toolkit/DragDrop/`, by the pattern of the quick pick and the
 ## 4. The core
 
 The core has no static state and names no engine type. Every type below is in `Nickelony.Toolkit.DragDrop` unless
-section 3 puts it in the adapter namespace. Section 10 maps each type to the tree-list type it replaces.
+section 3 puts it in the adapter namespace. Section 10 shows how the tree list uses them.
 
 ### 4.1 The values of one drag
 
@@ -123,9 +123,8 @@ section 3 puts it in the adapter namespace. Section 10 maps each type to the tre
 | `DropHit` | Where the pointer is over a list, as an adapter measured it: the item index, the fraction along the layout axis, the offset, the segment and the level of the pointer. |
 | `DropPlacementKind`, `DropIndicatorKind`, `DropZonePolicy`, `TransferOutcome` | The enums of the placement (`Inside`, `Before`, `After`, `FirstChild`), the indicator (`None`, `Line`, `Item`, `Subtree`, `Target`), the zones of a row (`Reorderable`, `Sorted`) and the end of a transfer. |
 
-The renames that change a meaning are the indicator, where `Row` becomes `Item` and `Root` becomes `Target`, and
-`DropRowDescriptor`, which becomes `DropItemDescriptor`, because a list box has items and no rows and its
-whole-control highlight names no root.
+The indicator kinds are `Item` and `Target`, and the descriptor is `DropItemDescriptor`, because a list box has items
+and no rows and its whole-control highlight names no root.
 
 - **`InputModifiers` makes the tree list depend on the core for its keyboard API.** A host that takes the tree list
   takes the core anyway, because the payload, the effects and the policies live there. `KeyModifiers` of
@@ -182,8 +181,8 @@ whole-control highlight names no root.
   decisions and an internal attacher for the events.
 - **`...Coordinator`** sequences collaborators it does not own through a flow. Each coordinator takes a row in
   `TypeNameGuardTests` with its job.
-- **`...State`, `...Result`, `...Decision`, `...Options`** keep their table meaning. `DropState` replaces
-  `TreeListDragState`.
+- **`...State`, `...Result`, `...Decision`, `...Options`** keep their table meaning. `DropState` is what a target
+  publishes about a drag over it.
 - **`...Behavior`** is a new row of the vocabulary: a static holder of attached properties that gives any element a
   behavior without a subclass. `DragDropBehavior` is its first use.
 - **`Drag` and `Drop` as the last word** of `SystemDrag`, `DropLine`, `DropHighlight` and `DropHint` are concept
@@ -473,8 +472,8 @@ and it clips to the bounds of the target so that an item scrolled half out of vi
 the control. It is created when a drag enters the target, removed on leave or drop, and invisible to hit tests.
 
 - **A target without a layer shows no indicator.** A WPF control that has no `AdornerDecorator` above it gets no
-  line and still takes the drop. A list in an `ElementHost` has a layer, so a WinForms host shows the line; a lane
-  confirms that drag events reach the list through the host.
+  line and still takes the drop. A list in an `ElementHost` has a layer, so a WinForms host shows the line; drag events reach the list through the
+  host.
 - **The tree list uses the same controls on its own canvas.** It has no adorner, because its geometry is its canvas.
 - **A control of an adorner is parented to the layer.** Avalonia gives it its template through the layer as its
   logical parent (section 2).
@@ -484,15 +483,14 @@ the control. It is created when a drag enters the target, removed on leave or dr
 One key holder, `DragDropResourceKeys`, names every key, from one shared source, typed `ComponentResourceKey` in
 WPF and `string` in Avalonia, and exposes the addresses of the theme files, as the lookless note decides.
 
-| Key | Replaces |
+| Key | Styles |
 | --- | --- |
-| `DropLineBackground`, `DropLineThickness` | `TreeListTheme.DropLine` |
-| `DropHighlightBackground`, `DropHighlightBorderBrush`, `DropHighlightBorderThickness`, `DropHighlightCornerRadius` | `TreeListTheme.DropHighlightBackground`, `TreeListTheme.DropHighlightBorder` |
-| `DropHintBackground`, `DropHintForeground`, `DropHintPadding`, `DropHintCornerRadius` | `TreeListTheme.PreviewBackground` and `PreviewForeground` for the text beside the pointer |
-| `DragPreviewBackground`, `DragPreviewForeground`, `DragPreviewBorderBrush`, `DragPreviewBorderThickness`, `DragPreviewPadding`, `DragPreviewCornerRadius`, `DragPreviewOpacity` | `TreeListTheme.PreviewBackground` and `PreviewForeground` for the preview |
+| `DropLineBackground`, `DropLineThickness` | the insertion line |
+| `DropHighlightBackground`, `DropHighlightBorderBrush`, `DropHighlightBorderThickness`, `DropHighlightCornerRadius` | the highlight of an item, a subtree or a control |
+| `DropHintBackground`, `DropHintForeground`, `DropHintPadding`, `DropHintCornerRadius` | the text beside the pointer |
+| `DragPreviewBackground`, `DragPreviewForeground`, `DragPreviewBorderBrush`, `DragPreviewBorderThickness`, `DragPreviewPadding`, `DragPreviewCornerRadius`, `DragPreviewOpacity` | the preview that follows the pointer |
 
-Each key is defined in Light, Dark and HighContrast, and the parity guard compares the key sets. The Light and
-Dark values are the ones of `TreeListTheme.Light` and `Dark`, so a tree list looks as it did.
+Each key is defined in Light, Dark and HighContrast, and the parity guard compares the key sets.
 
 - **A key that is the same in every variant is defined once in the file of its control.** They are the thickness of
   the line, the border thickness, the radius and the padding of the highlight, the hint and the preview, and the
@@ -522,8 +520,7 @@ the pointer. `DragPreviewPresenter` in the engine packages owns it:
   only. The presenter therefore reads each `DragPreview` key once, on the source element, when the drag starts:
   `FrameworkElement.TryFindResource(key)` in WPF and `TryFindResource(key, ActualThemeVariant, out value)` in
   Avalonia. A drag lasts seconds and a variant switch does not happen inside it, so the one-shot read needs no live
-  subscription and the package takes no reference to the theming leaf. A lane confirms the WPF read finds a key
-  that only the theme dictionary defines.
+  subscription and the package takes no reference to the theming leaf.
 - **The values are set on the preview control.** The presenter writes them to the `Resources` of the `DragPreview`
   control, which is the root of the window and, on native Wayland, of the overlay layer. The template still refers
   to the keys, so a host can retemplate, and no brush is assigned to an element. `Application.Resources` is not
@@ -559,39 +556,31 @@ A drag out of this application and a drag into it are two directions of one wire
 ## 10. The tree list
 
 The tree list keeps its control, its controller, its row model and its drop zones, and builds its drag and drop on
-the core and the engine packages. The table maps each member of its drag and drop to its home.
+the core and the engine packages.
 
-| Member of the tree list packages | Home |
+| What the tree list uses | Home |
 | --- | --- |
-| `TreeListDragHub`, `TreeListDragSession`, `TreeListDragPayload`, `TreeListDragRequest` | `DragHub`, `DragSession`, `DragPayload`, `SystemDragRequest` of the core |
-| `TreeListDragDescriptor`, the format name `nickelony-treelist` | an internal `DragDescriptor`, the format name `nickelony-drag` |
-| `TransferEffects`, `TransferEffectOperations`, `TransferResult`, `TransferOutcome`, `InputModifiers`, `DropDecision` | the same types in the core |
-| `DropPlacementKind`, `DropIndicatorKind`, `DropZonePolicy`, `DropPosition`, `DropIndexOperations` | the same types in the core, with the indicator rename of section 4.1 |
-| `AutoScrollOperations`, `DropZoneCalculator`, `DropRowDescriptor` | public in the adapter namespace of the core, because the engine packages call them; the descriptor becomes `DropItemDescriptor` |
-| `TreeListHit`, `TreeListDragState`, `TreeListDropResult` | `DropHit`, `DropState`, `DropResult` |
-| `ITreeListDragSourcePolicy<TItem, TKey>`, `ITreeListDropPolicy<TItem, TKey>`, `DropOffer<TItem, TKey>` | deleted for `IDragSourcePolicy`, `IDropPolicy` and `DropRequest` |
-| `TreeListDragCoordinatorOptions` | keeps `ZonePolicy` and holds a `DragOptions` for the copy and link keys and the hover delay |
-| `TreeListDragCoordinator<TItem, TKey>`, `ITreeListDragCoordinator` | stay in `Nickelony.Toolkit.TreeList`, built from a `DragSourceCoordinator` and a `DropTargetCoordinator`, and keep the controller, the press and the zones; the coordinator implements `IDropTargetLayout` over the controller (section 4.4) |
-| `TreeListTheme`, `TreeListView.ViewTheme` | deleted; the keys of section 8.3 |
-| The drop overlay, the drag preview, the preview window, the cursor and the pointer-position interop of the tree list packages | move into the engine packages; the view uses `DropLine`, `DropHighlight`, `DropHint` and `DragPreviewPresenter` |
-| `TreeListSeam.StartDragAsync` and the drop reading | public `SystemDrag` and `DropInput` of the engine packages |
+| The hub, the session, the payload and the system drag request | `DragHub`, `DragSession`, `DragPayload` and `SystemDragRequest` of the core, with the descriptor format `nickelony-drag` |
+| The effects, the decisions, the placement and the index arithmetic | `TransferEffects`, `TransferEffectOperations`, `TransferResult`, `InputModifiers`, `DropDecision`, `DropPlacementKind`, `DropIndicatorKind`, `DropZonePolicy`, `DropPosition` and `DropIndexOperations` of the core |
+| The pointer over its rows, the state it draws and the result of a drop | `DropHit`, `DropState` and `DropResult` of the adapter namespace |
+| The rules of a source and a target | `IDragSourcePolicy` and `IDropPolicy` over a `DropRequest` |
+| The coordinator of one tree | `TreeListDragCoordinator<TItem, TKey>` in `Nickelony.Toolkit.TreeList`, built from a `DragSourceCoordinator` and a `DropTargetCoordinator`, with the controller, the press and the zones; it implements `IDropTargetLayout` over the controller (section 4.4) |
+| The options of the coordinator | `TreeListDragCoordinatorOptions`: the zone policy, and a `DragOptions` for the copy and link keys and the hover delay |
+| The insertion line, the highlight, the hint and the preview | `DropLine`, `DropHighlight`, `DropHint` and `DragPreviewPresenter` of the engine package, which the view places on its own canvas |
+| The drag of the system and the reading of a drop | `SystemDrag` and `DropInput` of the engine package |
 
-- **A member moves or goes in one change**, with no forwarding alias, and the baselines of the tree list packages
-  and the core list the removals and the additions.
-- **The tree list defers a Control press too.** Its controller defers a press only without Shift and Control today.
-  It adopts the rule of section 6.2, which is Explorer's: a Control press on a selected row of a multi-selection
-  waits, and the release that started no drag toggles the row.
-- **The files package follows the policies.** `FileTreePolicy` and `FileOperationService`, which takes
-  `TransferEffects`, move onto the core types in the same change as the tree list.
-- **`FileTreePolicy` becomes an `IDropPolicy` and an `IDragSourcePolicy`.** It casts `DropRequest.TargetItem` and
-  keeps its rules. A host policy for a tree list now works on a list box too.
+- **The tree list defers a Control press.** A Control press on a selected row of a multi-selection waits, as Explorer's
+  does, and the release that started no drag toggles the row (section 6.2).
+- **The files package uses the core types.** `FileTreePolicy` is an `IDropPolicy` and an `IDragSourcePolicy`, casts
+  `DropRequest.TargetItem` and keeps its rules, and `FileOperationService` takes `TransferEffects`. A host policy for a
+  tree list works on a list box too.
 - **A drag between a tree list and a list box works.** Both are under one hub, so a row dragged from the tree list
   is a session that a `ListDropPolicy` reads with `TryGetItems<T>`, and a list item dropped on a tree list is the
-  session of a `ListDragSourcePolicy`. The tree list's `SourceKind` and the list's decide who accepts.
+  session of a `ListDragSourcePolicy`. The `SourceKind` of the tree list and of the list decide who accepts.
 - **The tree list keeps its zones.** It computes `DropHit` from its rows, so a drop between rows and the level of a
   nested drop behave as the tree list guide describes, and `DropZoneCalculator` is the one function that both the
   tree list and the items handler call.
-- **`TreeListResourceKeys` gains no drag key.** The drag keys belong to `DragDropResourceKeys`.
+- **`TreeListResourceKeys` has no drag key.** The drag keys belong to `DragDropResourceKeys`.
 
 ## 11. Gong compared
 
@@ -739,33 +728,3 @@ How the members of `DropInfo` map:
   and no reference to the leaf.
 - **Touch and right-button drags, the grid, a `TreeView`, and a reorder inside a sorted or grouped view.** Not in the first
   version, with the reasons of the comparison table.
-
-## 14. Order of the work
-
-The work lands in steps that each keep the build, the guards and the tree list working:
-
-1. **The core move.** Create `Nickelony.Toolkit.DragDrop` and move the engine-free types out of the tree list as
-   section 10 maps them: the values, the hub, the coordinators, `FileTreePolicy`, `FileOperationService` and the
-   tree list controller (`InputModifiers`, `TransferEffects`, the Control press). Add `IDropTargetLayout`, the
-   `object` policies, `ListDropPolicy`, `ListDropPolicy<T>` and the hooks, and move the tests with their types. Edit
-   the shared view and both seams for the new names only. This step changes no look and shares no file with the
-   theming work, so it can run beside it. It also carries the rows that follow a new package and a move: the
-   project-reference, type-name, vocabulary and public-type guards, `EnumValueStabilityTests`, the readme catalogs,
-   the architecture guide and the baselines.
-2. **The engine packages without the look.** Create `Nickelony.Toolkit.DragDrop.Wpf` and `.Avalonia` with their
-   `ThemeInfo`, `Classic.xaml` and empty `Aero*.xaml` files in WPF. Move the system drag calls, the drop reading,
-   the preview window and the cursor interop out of the tree list engine packages into `SystemDrag`, `DropInput` and
-   `DragPreviewPresenter`, keeping the behavior and the tree list's own brushes, and keep the alias rule in one seam
-   file for each engine. Measure a timer tick, a Normal-priority post and the leave position inside an Avalonia drag
-   on Windows, and settle sections 5.4 and 6.5 for Avalonia from the result.
-3. **The look.** Add the lookless controls, `DragDropResourceKeys` and the Light, Dark and HighContrast themes, and
-   let the presenter read the keys as section 8.4 says. Switch the tree list to them and delete `TreeListTheme` and
-   `ViewTheme`, with the sample theme pickers (`SampleWindow`, `SampleAssetBins`, `SampleExplorer` and
-   `SampleWorkbench`) and the guard allow-lists that name them. This step edits files that the other lookless work
-   edits, so it runs between those lanes and not beside them.
-4. **The behavior and the handler.** Add `DragDropBehavior`, the items-control handler with the leave, press, zone,
-   scroll and index rules, the keyboard route, the hub-mismatch hint, and the Avalonia and WPF tests of section 12.2.
-   Count the public types of each namespace and confirm the split of section 3 first.
-5. **The samples, the guide and the drives.** Add the lists of section 12.3, a drag-and-drop guide that takes over
-   the drag sections of `docs/TreeListGuide.md`, the readmes of the drag-and-drop packages, and the live drives in both
-   engines.
