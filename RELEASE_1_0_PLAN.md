@@ -176,6 +176,10 @@ Toolkit:
   Lows), `71be211c6` to `99a4f06e7` with `da8f408cb` (the Lsp surface), and `6577d2e5b` to `4b10438fb` with
   `c4068a18a` (document identity: `DocumentUri` value equality, one identity policy, one semantic-token read,
   view cancellation); gate m46c green at `4b10438fb`; the tomb-gate4 break list is current.
+- [ ] **1.17 (CLIENT-53)** One event for every server refresh request (triage of 2026-11-13):
+  `SemanticTokensRefreshRequested` and `DiagnosticRefreshRequested` fold into `ServerRefreshRequested` as two
+  more `ServerRefreshKind` members and are deleted, as the entry says. It deletes public events, so it lands
+  before 1.0.
 
 ### Phase 2 - Robustness and defects
 
@@ -210,6 +214,13 @@ Toolkit:
   the real-server test passes).
 - [x] **2.11 (EDITOR-28, KEYS-34)** Wide rendered Markdown content; forget the consumed press when focus
   moves. Status: `0a34b3d2` (opt-in horizontal scroll) and `088da53c`.
+- [ ] **2.12 (PROVIDER-71, PROVIDER-72, PROVIDER-73, PROVIDER-74, CLIENT-54)** Provider tracking and labels,
+  and the client's disposal clock (triage of 2026-11-13): each entry's done-when.
+- [ ] **2.13 (INTEL-53)** Name the document version of a pushed diagnostics set (triage of 2026-11-13). Runs
+  after 3.26, which changes the same event arguments.
+- [ ] **2.14 (ATOMIC-2, PROC-9)** Stage under the destination's access control on Windows; confirm the child
+  guard on Linux and macOS (triage of 2026-11-13). The Linux and macOS half needs a CI run after the owner's
+  push, recorded in a `Status:` line as in 2.5.
 - [x] **2.12** Phase gate and Opus review. Status: two Opus reviews at `7c6100698` (the language-server
   lifecycle: a retried recovery dispatch that overwrote a newer reconciliation; processes, files and the
   store: a staged file and a Windows backup file left beside a destination under contention, the cause of the
@@ -455,12 +466,13 @@ binding surface and a sample.
   regular expressions, and occurrence highlighting of the word at the caret, over the existing provider
   interfaces; the sample's own in-process providers move onto them where they match. Done when a document with
   no server shows each of them in both samples.
-- [ ] **4.31 (EDITOR-213)** Quick fixes in the diagnostic hover (owner decision of 2026-11-13): the hover of a
-  diagnostic offers a "Quick Fix..." row that asks for the code actions of that diagnostic's range with the
-  diagnostic in the request, not the caret's, and opens the code-action menu at the hover; the row comes
-  through a hook of the hover presenter, because the host builds the popup content. Runs after 6.17 and 3.26,
-  which rewrite the hover. Done when hovering a fixable diagnostic away from the caret in both samples lists
-  its fixes and applying one changes the text, and a diagnostic without fixes shows no row.
+- [ ] **4.31 (EDITOR-213, INTEL-54)** Quick fixes in the diagnostic hover (owner decision of 2026-11-13): the
+  hover of a diagnostic offers a "Quick Fix..." row that asks for the code actions of that diagnostic's range
+  with the diagnostic in the request, not the caret's, and opens the code-action menu at the hover; the row
+  comes through a hook of the hover presenter, because the host builds the popup content. Runs after 6.17 and
+  3.26, which rewrite the hover. Done when hovering a fixable diagnostic away from the caret in both samples
+  lists its fixes and applying one changes the text, and a diagnostic without fixes shows no row; the open
+  code-action menu refreshes in place when its actions change (INTEL-54).
 
 ### Phase 5 - The IDE surfaces around the editor
 
@@ -869,6 +881,9 @@ binding surface and a sample.
   with floating windows. Done when both samples dock their editor groups and panels in the library of their
   engine, a document floated into its own window and docked back keeps its tab state, the close rules and the
   preview tab hold in a floating window, and a saved layout restores.
+- [ ] **6.34 (MSGBOX-2, THEMING-1)** The Avalonia message box takes a `TopLevel?` owner, and a helper follows
+  a change of the contrast preference (triage of 2026-11-13). The owner parameter changes type, so it lands
+  before 1.0.
 
 ### Phase 7 - Agent support
 
@@ -919,7 +934,7 @@ binding surface and a sample.
 ### Phase 8 - Measure everything that waits on a measurement (D5)
 
 - [ ] **8.1** Text and Editor: CORE-1, CORE-2, CORE-3, CORE-7, CORE-18, CORE-30, EDITOR-7, EDITOR-16,
-  EDITOR-44, EDITOR-47, EDITOR-49, EDITOR-79.
+  EDITOR-163, EDITOR-44, EDITOR-47, EDITOR-49, EDITOR-79.
 - [ ] **8.2** Language features and bindings: EDITOR-1, EDITOR-29, EDITOR-34, EDITOR-39, EDITOR-60, INTEL-7,
   INTEL-9, INTEL-10, INTEL-12, ABS-6.
 - [ ] **8.3** Lsp: CLIENT-16, CLIENT-32, CLIENT-49, CLIENT-50, PROVIDER-14, PROVIDER-36.
@@ -975,6 +990,7 @@ binding surface and a sample.
 | D3 | The DAP family, as the headline of 1.1. |
 | V2-8, V2-10, PROVIDER-15 | Internal refactors that change nothing a host sees; any release can carry them. |
 | EDITOR-110 | Blocked until AvaloniaEdit exposes the completion tooltip. |
+| EDITOR-162 | Waits for a host whose review rows outgrow the viewport; the inline widget host of 6.30 and EDITOR-208 is its natural fix. |
 | IDEAS.md | The far-future possibilities. `BACKLOG.md` holds only work that is planned, of high value, or that a current host benefits from (owner rule of 2026-11-13); every other worthwhile entry is an idea there. |
 
 ## 6. Execution estimate
