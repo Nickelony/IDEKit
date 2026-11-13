@@ -20,22 +20,16 @@ public sealed class HierarchyItem
 	/// <param name="documentUri">The URI of the document that declares the symbol.</param>
 	/// <param name="range">The range of the whole declaration.</param>
 	/// <param name="selectionRange">The range of the name of the symbol, which lies inside <paramref name="range"/>.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="name"/>, <paramref name="kind"/> or <paramref name="documentUri"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="name"/> is blank.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined <see cref="DocumentSymbolKind"/> value.</exception>
 	public HierarchyItem(string name, DocumentSymbolKind kind, DocumentUri documentUri, TextPositionRange range, TextPositionRange selectionRange)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(name);
-		ArgumentNullException.ThrowIfNull(documentUri);
 
-		if (!Enum.IsDefined(kind))
-		{
-			throw new ArgumentOutOfRangeException(
-				nameof(kind),
-				kind,
-				"The kind is not a defined symbol kind; default(DocumentSymbolKind) is not a valid kind."
-			);
-		}
+		ArgumentNullException.ThrowIfNull(kind);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		Name = name;
 		Kind = kind;

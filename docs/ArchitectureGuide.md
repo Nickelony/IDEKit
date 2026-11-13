@@ -544,6 +544,9 @@ the type differs from the route below.
   Without a default branch, a new member reaches the `switch` as an unhandled value, which costs a host most.
 - **Other enums.** Every other enum is closed unless its remarks say it can grow, as those of `QuickPickFilterMode`
   do, so a host that switches over a closed enum needs no default branch.
+- **Open kinds.** A kind that a host may extend is a sealed class with static members, such as
+  `CompletionItemKind`, and not an enum, so a new well-known member is additive, and a host that draws by kind keeps
+  a default branch for the kinds it does not know, a custom one included.
 - **Failure codes.** A `...FailureCodes` string set is open, so a host that branches on a code keeps a default branch,
   and a failure mode that the operation's result had no word for arrives as a new code.
 - **Interfaces.** An interface that a host can implement, whether as an adapter, a decorator or a fake, grows by a

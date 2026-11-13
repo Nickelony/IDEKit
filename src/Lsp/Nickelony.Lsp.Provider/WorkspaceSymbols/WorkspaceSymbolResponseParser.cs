@@ -93,10 +93,8 @@ internal static class WorkspaceSymbolResponseParser
 			return null;
 		}
 
-		// The protocol defines no default symbol kind, so a kind that a newer server sends maps to File, as the document symbols map it.
-		DocumentSymbolKind kind = DocumentSymbolKindConversion.TryFromProtocol(payload.Kind, out DocumentSymbolKind mapped)
-			? mapped
-			: DocumentSymbolKind.File;
+		// A kind that a newer server sends reads as Generic, as the document symbols read it.
+		DocumentSymbolKind kind = DocumentSymbolKindConversion.FromProtocol(payload.Kind);
 
 		TextPositionRange? range = ProtocolRangeConversion.TryGetTextPositionRange(location.Range, out TextPositionRange converted)
 			? positions?.ToHost(documentUri, converted) ?? converted

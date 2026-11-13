@@ -36,13 +36,12 @@ public sealed class WorkspaceSymbolTests
 	}
 
 	[TestMethod]
-	public void Constructor_RejectsABlankNameANullLocationAndAnUndefinedKind()
+	public void Constructor_RejectsABlankNameANullLocationAndANullKind()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbol(null!, DocumentSymbolKind.Class, s_location));
 		Assert.ThrowsExactly<ArgumentException>(() => new WorkspaceSymbol(" ", DocumentSymbolKind.Class, s_location));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbol("Util", DocumentSymbolKind.Class, null!));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new WorkspaceSymbol("Util", default, s_location));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new WorkspaceSymbol("Util", (DocumentSymbolKind)99, s_location));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbol("Util", null!, s_location));
 	}
 
 	[TestMethod]

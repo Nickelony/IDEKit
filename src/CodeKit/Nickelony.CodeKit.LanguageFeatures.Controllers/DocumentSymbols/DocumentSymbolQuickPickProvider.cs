@@ -21,7 +21,6 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 	private readonly DocumentSymbolQuickPickOptions _options;
 	private readonly Action<Exception>? _reportFault;
 	private readonly QuickPickGroup _symbolsGroup;
-	private readonly Dictionary<DocumentSymbolKind, QuickPickGroup> _kindGroups;
 	private readonly object _outlineGate = new();
 
 	private (SymbolDocumentDescriptor Document, Task<IReadOnlyList<OutlineEntry>> Outline, CancellationTokenSource Cancellation)? _outline;
@@ -50,7 +49,6 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 		_options = options ?? DocumentSymbolQuickPickOptions.Default;
 		_reportFault = reportFault;
 		_symbolsGroup = new QuickPickGroup("symbols", _options.SymbolsLabel, showsCount: true);
-		_kindGroups = CreateKindGroups(_options);
 	}
 
 	/// <inheritdoc/>
@@ -321,6 +319,8 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 		var matcher = new SymbolQueryMatcher(query);
 		var matches = new List<(int Score, int Index, QuickPickItem Item)>(entries.Count);
 
+		Dictionary<DocumentSymbolKind, QuickPickGroup>? kindGroups = _options.GroupByKind ? CreateKindGroups(_options, entries) : null;
+
 		for (int index = 0; index < entries.Count; index++)
 		{
 			OutlineEntry entry = entries[index];
@@ -335,7 +335,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 				)
 			)
 			{
-				matches.Add((score, index, CreateItem(document, entry, index, labelHighlights: nameRanges, descriptionHighlights: containerRanges)));
+				matches.Add((score, index, CreateItem(document, entry, index, kindGroups, labelHighlights: nameRanges, descriptionHighlights: containerRanges)));
 			}
 		}
 
@@ -351,6 +351,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 		SymbolDocumentDescriptor document,
 		OutlineEntry entry,
 		int index,
+		Dictionary<DocumentSymbolKind, QuickPickGroup>? kindGroups,
 		IReadOnlyList<MatchRange> labelHighlights,
 		IReadOnlyList<MatchRange> descriptionHighlights
 	)
@@ -359,7 +360,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 		{
 			Description = entry.Container,
 			IconKey = entry.Kind.ToIconKey(),
-			Group = _options.GroupByKind ? _kindGroups[entry.Kind] : _symbolsGroup,
+			Group = kindGroups is null ? _symbolsGroup : kindGroups[entry.Kind],
 			IsEnabled = entry.Range is not null,
 			LabelHighlights = labelHighlights,
 			DescriptionHighlights = descriptionHighlights,
@@ -367,14 +368,22 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 		};
 	}
 
-	// The separators of the grouped mode are listed alphabetically by their text, so the order of a group is the rank of its text.
-	private static Dictionary<DocumentSymbolKind, QuickPickGroup> CreateKindGroups(DocumentSymbolQuickPickOptions options)
+	// The separators of the grouped mode are listed alphabetically by their text, so the order of a group is the rank of its text among the kinds
+	// the outline holds. The kinds are open, so a group is made for each kind that occurs, and equal texts keep the order of the identifiers.
+	private static Dictionary<DocumentSymbolKind, QuickPickGroup> CreateKindGroups(
+		DocumentSymbolQuickPickOptions options,
+		IReadOnlyList<OutlineEntry> entries
+	)
 	{
 		var comparer = StringComparer.Create(CultureInfo.InvariantCulture, ignoreCase: true);
 
 		DocumentSymbolKind[] ranked =
 		[
-			.. Enum.GetValues<DocumentSymbolKind>().OrderBy(kind => options.GroupLabel(kind) ?? string.Empty, comparer).ThenBy(kind => kind),
+			.. entries
+				.Select(static entry => entry.Kind)
+				.Distinct()
+				.OrderBy(kind => options.GroupLabel(kind) ?? string.Empty, comparer)
+				.ThenBy(static kind => kind.Identifier, StringComparer.Ordinal),
 		];
 
 		var groups = new Dictionary<DocumentSymbolKind, QuickPickGroup>(ranked.Length);
@@ -382,7 +391,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 		for (int rank = 0; rank < ranked.Length; rank++)
 		{
 			groups[ranked[rank]] = new QuickPickGroup(
-				id: ranked[rank].ToIconKey(),
+				id: "kind:" + ranked[rank].Identifier,
 				label: options.GroupLabel(ranked[rank]),
 				showsCount: true,
 				order: rank

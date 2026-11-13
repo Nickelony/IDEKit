@@ -645,6 +645,67 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public void GroupByKind_ListsGenericAndACustomKindUnderTheirOwnSeparators()
+	{
+		DocumentSymbolKind chapter = DocumentSymbolKind.CreateCustom("vendor.chapter");
+
+		DocumentSymbol[] outline =
+		[
+			new("c", chapter, Of("Alpha")),
+			new("s", DocumentSymbolKind.Section, Of("Alpha")),
+			new("g", DocumentSymbolKind.Generic, Of("Alpha")),
+			new("f", DocumentSymbolKind.Function, Of("Alpha")),
+			new("d", DocumentSymbolKind.CreateCustom("vendor.chapter"), Of("Alpha")),
+		];
+
+		DocumentSymbolQuickPickProvider provider = ProviderOver(
+			new RecordingDocumentSymbolProvider(outline),
+			Target(),
+
+			DocumentSymbolQuickPickOptions.Default with
+			{
+				GroupByKind = true,
+			}
+		);
+
+		using var host = new QuickPickTestHost(provider);
+
+		host.Open("@:");
+
+		Assert.AreSequenceEqual(
+			["--functions (1)--", "f", "--sections (1)--", "s", "--symbols (1)--", "g", "--vendor.chapter (2)--", "c", "d"],
+			[.. host.RowTexts]
+		);
+	}
+
+	[TestMethod]
+	public void GroupByKind_KeepsTheOrderOfTheIdentifiersForKindsWithTheSameLabel()
+	{
+		DocumentSymbol[] outline =
+		[
+			new("y", DocumentSymbolKind.CreateCustom("vendor.y"), Of("Alpha")),
+			new("x", DocumentSymbolKind.CreateCustom("vendor.x"), Of("Alpha")),
+		];
+
+		DocumentSymbolQuickPickProvider provider = ProviderOver(
+			new RecordingDocumentSymbolProvider(outline),
+			Target(),
+
+			DocumentSymbolQuickPickOptions.Default with
+			{
+				GroupByKind = true,
+				GroupLabel = _ => "same",
+			}
+		);
+
+		using var host = new QuickPickTestHost(provider);
+
+		host.Open("@:");
+
+		Assert.AreSequenceEqual(["--same (1)--", "x", "--same (1)--", "y"], [.. host.RowTexts]);
+	}
+
+	[TestMethod]
 	public void GroupByKind_UsesTheLabelsOfTheOptions()
 	{
 		DocumentSymbolQuickPickOptions options = DocumentSymbolQuickPickOptions.Default with

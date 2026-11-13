@@ -15,22 +15,16 @@ public sealed class WorkspaceSymbol
 	/// <param name="name">The display name of the symbol.</param>
 	/// <param name="kind">The semantic category of the symbol.</param>
 	/// <param name="location">Where the symbol is declared.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="location"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="name"/>, <paramref name="kind"/> or <paramref name="location"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="name"/> is blank.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined <see cref="DocumentSymbolKind"/> value.</exception>
 	public WorkspaceSymbol(string name, DocumentSymbolKind kind, WorkspaceSymbolLocation location)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(name);
-		ArgumentNullException.ThrowIfNull(location);
 
-		if (!Enum.IsDefined(kind))
-		{
-			throw new ArgumentOutOfRangeException(
-				nameof(kind),
-				kind,
-				"The kind is not a defined symbol kind; default(DocumentSymbolKind) is not a valid kind."
-			);
-		}
+		ArgumentNullException.ThrowIfNull(kind);
+		ArgumentNullException.ThrowIfNull(location);
 
 		Name = name;
 		Kind = kind;

@@ -178,7 +178,7 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 	private static string IdentityOf(WorkspaceSymbol symbol)
 	{
 		string start = symbol.Location.Range is { } range ? $"{range.Start.Line}:{range.Start.Character}" : "?";
-		return string.Create(CultureInfo.InvariantCulture, $"{(int)symbol.Kind}|{symbol.ContainerName}|{symbol.Name}|{start}");
+		return string.Create(CultureInfo.InvariantCulture, $"{symbol.Kind.Identifier}|{symbol.ContainerName}|{symbol.Name}|{start}");
 	}
 
 	// What one provider answered: its symbols, or the failure that cost them.

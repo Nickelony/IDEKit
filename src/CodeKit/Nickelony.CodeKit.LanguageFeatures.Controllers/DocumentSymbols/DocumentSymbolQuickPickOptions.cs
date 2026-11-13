@@ -8,6 +8,38 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 /// </remarks>
 public sealed record DocumentSymbolQuickPickOptions
 {
+	private static readonly Dictionary<DocumentSymbolKind, string> s_defaultGroupLabels = new()
+	{
+		[DocumentSymbolKind.Generic] = "symbols",
+		[DocumentSymbolKind.Section] = "sections",
+		[DocumentSymbolKind.File] = "files",
+		[DocumentSymbolKind.Module] = "modules",
+		[DocumentSymbolKind.Namespace] = "namespaces",
+		[DocumentSymbolKind.Package] = "packages",
+		[DocumentSymbolKind.Class] = "classes",
+		[DocumentSymbolKind.Method] = "methods",
+		[DocumentSymbolKind.Property] = "properties",
+		[DocumentSymbolKind.Field] = "fields",
+		[DocumentSymbolKind.Constructor] = "constructors",
+		[DocumentSymbolKind.Enum] = "enumerations",
+		[DocumentSymbolKind.Interface] = "interfaces",
+		[DocumentSymbolKind.Function] = "functions",
+		[DocumentSymbolKind.Variable] = "variables",
+		[DocumentSymbolKind.Constant] = "constants",
+		[DocumentSymbolKind.String] = "strings",
+		[DocumentSymbolKind.Number] = "numbers",
+		[DocumentSymbolKind.Boolean] = "booleans",
+		[DocumentSymbolKind.Array] = "arrays",
+		[DocumentSymbolKind.Object] = "objects",
+		[DocumentSymbolKind.Key] = "keys",
+		[DocumentSymbolKind.Null] = "nulls",
+		[DocumentSymbolKind.EnumMember] = "enumeration members",
+		[DocumentSymbolKind.Struct] = "structs",
+		[DocumentSymbolKind.Event] = "events",
+		[DocumentSymbolKind.Operator] = "operators",
+		[DocumentSymbolKind.TypeParameter] = "type parameters",
+	};
+
 	private Func<DocumentSymbolKind, string?> _groupLabel = DefaultGroupLabel;
 
 	private string _name = "Go to symbol in editor";
@@ -101,39 +133,14 @@ public sealed record DocumentSymbolQuickPickOptions
 
 	/// <summary>Gets the English separator text that VS Code shows for a kind, such as "methods" or "type parameters".</summary>
 	/// <param name="kind">The kind of the symbols.</param>
-	/// <returns>The plural name of the kind.</returns>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined <see cref="DocumentSymbolKind"/> value.</exception>
+	/// <returns>
+	/// The plural name of the kind. <see cref="DocumentSymbolKind.Generic"/> is "symbols", and a custom kind has no plural name,
+	/// so its identifier stands.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="kind"/> is <see langword="null"/>.</exception>
 	public static string DefaultGroupLabel(DocumentSymbolKind kind)
 	{
-		return kind switch
-		{
-			DocumentSymbolKind.File => "files",
-			DocumentSymbolKind.Module => "modules",
-			DocumentSymbolKind.Namespace => "namespaces",
-			DocumentSymbolKind.Package => "packages",
-			DocumentSymbolKind.Class => "classes",
-			DocumentSymbolKind.Method => "methods",
-			DocumentSymbolKind.Property => "properties",
-			DocumentSymbolKind.Field => "fields",
-			DocumentSymbolKind.Constructor => "constructors",
-			DocumentSymbolKind.Enum => "enumerations",
-			DocumentSymbolKind.Interface => "interfaces",
-			DocumentSymbolKind.Function => "functions",
-			DocumentSymbolKind.Variable => "variables",
-			DocumentSymbolKind.Constant => "constants",
-			DocumentSymbolKind.String => "strings",
-			DocumentSymbolKind.Number => "numbers",
-			DocumentSymbolKind.Boolean => "booleans",
-			DocumentSymbolKind.Array => "arrays",
-			DocumentSymbolKind.Object => "objects",
-			DocumentSymbolKind.Key => "keys",
-			DocumentSymbolKind.Null => "nulls",
-			DocumentSymbolKind.EnumMember => "enumeration members",
-			DocumentSymbolKind.Struct => "structs",
-			DocumentSymbolKind.Event => "events",
-			DocumentSymbolKind.Operator => "operators",
-			DocumentSymbolKind.TypeParameter => "type parameters",
-			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The kind is not a defined symbol kind."),
-		};
+		ArgumentNullException.ThrowIfNull(kind);
+		return s_defaultGroupLabels.TryGetValue(kind, out string? label) ? label : kind.Identifier;
 	}
 }

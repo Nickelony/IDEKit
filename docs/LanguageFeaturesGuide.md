@@ -53,6 +53,12 @@ per-feature notes that do not belong on a signature.
   identifier of a well-known kind, such as `Generic`, and equality compares the normalized identifier
   ordinally. A renderer that does not recognize a custom identifier uses `Generic` presentation while
   preserving the original `Identifier` value, so custom categories need no registry.
+- `DocumentSymbolKind` mirrors the protocol's `SymbolKind` one-to-one and is open the same way. `Section` names a
+  part of a document that no code construct declares, such as a header of a script, and `Generic` is the
+  presentation fallback. A protocol kind that the package does not define reads as `Generic` in a document symbol, a
+  workspace symbol and a hierarchy item, and the entry stays in the list.
+- An open kind, such as `CompletionItemKind` or `DocumentSymbolKind`, serializes as its identifier, a
+  string, and reads back through `FromIdentifier`, so a custom kind round-trips through the JSON of the agent bridge.
 - `CompletionContext` is an open vocabulary (`Invoked` by default); a host defines custom triggers the same
   way, and the `Invoked` and `TriggerCharacter` identifiers are reserved. `CompletionContext.ForCharacter`
   names the character a user typed, and any character qualifies, a whitespace character included.
@@ -350,6 +356,8 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   one grouping level; a caller that needs deeper nesting builds the `DocumentSymbol` tree itself, because a
   symbol takes its children as an init-only list. `DocumentSymbolOutlineHooks` holds the selectors of one item
   type; the name and kind selectors are required.
+- A host that draws a symbol by its kind keeps a default branch, because the kind is open: the quick pick gives
+  `Generic` and every custom kind the icon key `symbol-misc` and, in the grouped mode, a separator of their own.
 
 ### Folding
 

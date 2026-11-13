@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 
 /// <summary>Identifies the semantic category of a completion item for icon and styling purposes.</summary>
@@ -8,6 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 /// a well-known name to its category. The protocol bridge lives in <c>Nickelony.Lsp.Provider</c>, so this package stays protocol-free;
 /// <see cref="Generic"/> is the fallback, not an LSP kind.
 /// </remarks>
+[JsonConverter(typeof(CompletionItemKindJsonConverter))]
 public sealed class CompletionItemKind : IEquatable<CompletionItemKind>
 {
 	/// <summary>The presentation fallback for a completion item whose producer cannot supply a category.</summary>

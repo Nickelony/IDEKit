@@ -1017,7 +1017,7 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 | `editor.runCommand` | `Action` | Runs an editor command by its id; it exists only when the host gives `RunEditorCommandAsync`, which decides the ids. |
 | `editor.getDiagnostics` | `Query` | Reads the diagnostics of a document, open or not, with the document version they were computed for; it needs `ReadDiagnosticsAsync`. |
 | `editor.getWorkspaceDiagnostics` | `Query` | Reads the diagnostics of every document that has some, grouped by document; it needs `ReadWorkspaceDiagnosticsAsync`. |
-| `editor.getDocumentSymbols` | `Query` | Lists the symbols of a document as a tree with the range of each; it needs `GetDocumentSymbolProvider` and `ReadTextAsync`. |
+| `editor.getDocumentSymbols` | `Query` | Lists the symbols of a document as a tree with the range of each and the identifier of its kind, such as `Function`; it needs `GetDocumentSymbolProvider` and `ReadTextAsync`. |
 | `editor.searchWorkspaceSymbols` | `Query` | Searches the symbols of the workspace by name across the providers of `GetWorkspaceSymbolProviders`, and resolves the range of each answer. |
 | `editor.proposeChange` | `Action` | Proposes edits for the person to review and waits until the review closes; it needs `ReviewChangeAsync` and `ReadTextAsync`. |
 

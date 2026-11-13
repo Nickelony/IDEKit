@@ -144,7 +144,7 @@ public sealed class HierarchyProviderTests
 	}
 
 	[TestMethod]
-	public async Task PrepareCallHierarchyAsync_LeavesOutAnItemWithoutANameAKnownKindAUriOrRanges()
+	public async Task PrepareCallHierarchyAsync_LeavesOutAnItemWithoutANameAUriOrRanges()
 	{
 		(SynchronizerTestHost host, RecordingDocumentRequestPipeline pipeline, HierarchyProvider provider) = Create();
 
@@ -153,7 +153,6 @@ public sealed class HierarchyProviderTests
 			pipeline.Response = (IReadOnlyList<HierarchyItemPayload>)
 				[
 					Payload(new { kind = 12, uri = s_documentUri.ToString(), range = RangeOf(0, 0, 1), selectionRange = RangeOf(0, 0, 1) }),
-					Payload(new { name = "no kind value", kind = 99, uri = s_documentUri.ToString(), range = RangeOf(0, 0, 1), selectionRange = RangeOf(0, 0, 1) }),
 					Payload(new { name = "no uri", kind = 12, range = RangeOf(0, 0, 1), selectionRange = RangeOf(0, 0, 1) }),
 					Payload(new { name = "no range", kind = 12, uri = s_documentUri.ToString(), selectionRange = RangeOf(0, 0, 1) }),
 					Payload(ItemShape("kept", s_documentUri.ToString())),
@@ -164,6 +163,39 @@ public sealed class HierarchyProviderTests
 				.ConfigureAwait(false);
 
 			Assert.AreEqual("kept", Assert.ContainsSingle(items).Name);
+		}
+	}
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(27)]
+	[DataRow(99)]
+	public async Task PrepareCallHierarchyAsync_KeepsAnItemWhoseKindTheProtocolDoesNotDefineAsGeneric(int protocolKind)
+	{
+		(SynchronizerTestHost host, RecordingDocumentRequestPipeline pipeline, HierarchyProvider provider) = Create();
+
+		using (host)
+		{
+			pipeline.Response = (IReadOnlyList<HierarchyItemPayload>)
+				[
+					Payload(new
+					{
+						name = "future",
+						kind = protocolKind,
+						uri = s_documentUri.ToString(),
+						range = RangeOf(0, 0, 1),
+						selectionRange = RangeOf(0, 0, 1),
+					}),
+				];
+
+			IReadOnlyList<HierarchyItem> items = await provider
+				.PrepareCallHierarchyAsync(new HierarchyRequest(s_documentUri, Document, 15), TestContext.CancellationToken)
+				.ConfigureAwait(false);
+
+			HierarchyItem item = Assert.ContainsSingle(items);
+
+			Assert.AreEqual("future", item.Name);
+			Assert.AreSame(DocumentSymbolKind.Generic, item.Kind);
 		}
 	}
 

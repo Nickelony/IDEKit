@@ -209,39 +209,15 @@ Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.Data.get -> ob
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.Data.init -> void
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.Detail.get -> string?
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.Detail.init -> void
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.DocumentSymbol(string! name, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind kind, Nickelony.CodeKit.Text.TextRange? range = null, Nickelony.CodeKit.Text.TextRange? selectionRange = null) -> void
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.Kind.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.DocumentSymbol(string! name, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind! kind, Nickelony.CodeKit.Text.TextRange? range = null, Nickelony.CodeKit.Text.TextRange? selectionRange = null) -> void
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.Name.get -> string!
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.Range.get -> Nickelony.CodeKit.Text.TextRange?
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.SelectionRange.get -> Nickelony.CodeKit.Text.TextRange?
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.Kind.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolFilter
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Array = 18 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Boolean = 17 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Class = 5 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Constant = 14 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Constructor = 9 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Enum = 10 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.EnumMember = 22 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Event = 24 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Field = 8 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.File = 1 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Function = 12 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Interface = 11 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Key = 20 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Method = 6 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Module = 2 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Namespace = 3 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Null = 21 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Number = 16 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Object = 19 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Operator = 25 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Package = 4 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Property = 7 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.String = 15 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Struct = 23 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.TypeParameter = 26 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Variable = 13 -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Equals(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Identifier.get -> string!
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPath
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Deconstruct(out Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol! Symbol, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>! Siblings) -> void
@@ -587,10 +563,8 @@ Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.ContainerNam
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.ContainerName.init -> void
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.Data.get -> object?
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.Data.init -> void
-Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.Kind.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.Location.get -> Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation!
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.Name.get -> string!
-Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.WorkspaceSymbol(string! name, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind kind, Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation! location) -> void
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry!
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.Deconstruct(out Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider! Provider, out Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol! Symbol, out string! Identity) -> void
@@ -699,6 +673,9 @@ override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSe
 override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.ToString() -> string!
@@ -866,6 +843,38 @@ static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegm
 static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.operator ==(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment left, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest? left, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest? left, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Array.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Boolean.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Class.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Constant.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Constructor.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.CreateCustom(string! identifier) -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Enum.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.EnumMember.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Event.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Field.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.File.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.FromIdentifier(string! identifier) -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Function.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Generic.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Interface.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Key.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Method.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Module.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Namespace.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Null.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Number.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Object.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Operator.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Package.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Property.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Section.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.String.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Struct.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.TypeParameter.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Variable.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.operator !=(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind? left, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.operator ==(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind? left, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.operator !=(Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit? left, Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.operator ==(Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit? left, Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit.operator !=(Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit? left, Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit? right) -> bool
@@ -1037,13 +1046,13 @@ Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Data.init -> void
 Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Detail.get -> string?
 Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Detail.init -> void
 Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
-Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.HierarchyItem(string! name, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind kind, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.TextPositionRange range, Nickelony.CodeKit.Text.TextPositionRange selectionRange) -> void
 Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.IsDeprecated.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.IsDeprecated.init -> void
-Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Kind.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
 Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Name.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Range.get -> Nickelony.CodeKit.Text.TextPositionRange
 Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.SelectionRange.get -> Nickelony.CodeKit.Text.TextPositionRange
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.HierarchyItem(string! name, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind! kind, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.TextPositionRange range, Nickelony.CodeKit.Text.TextPositionRange selectionRange) -> void
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Kind.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
 Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest
 Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest!
 Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.DocumentText.get -> string!
@@ -1071,6 +1080,8 @@ static Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.operator !=
 static Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? left, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? right) -> bool
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.IsDeprecated.get -> bool
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.IsDeprecated.init -> void
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.Kind.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.WorkspaceSymbol(string! name, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind! kind, Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation! location) -> void
 Nickelony.CodeKit.LanguageFeatures.InlineCompletions.IInlineCompletionProvider
 Nickelony.CodeKit.LanguageFeatures.InlineCompletions.IInlineCompletionProvider.GetInlineCompletionsAsync(Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionItem!>?>!
 Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionItem

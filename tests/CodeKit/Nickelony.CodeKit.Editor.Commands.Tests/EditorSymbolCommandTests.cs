@@ -110,6 +110,58 @@ public sealed class EditorSymbolCommandTests
 	}
 
 	[TestMethod]
+	public async Task GetDocumentSymbols_AnswersTheIdentifierOfEachKind_AndAnAnswerReadsACustomKindBack()
+	{
+		DocumentSymbolKind chapter = DocumentSymbolKind.CreateCustom("vendor.Chapter");
+
+		DocumentSymbol[] symbols =
+		[
+			Symbol(name: "first", kind: DocumentSymbolKind.Function, offset: 0, length: 5),
+			Symbol(name: "second", kind: chapter, offset: 6, length: 5),
+			Symbol(name: "third", kind: DocumentSymbolKind.Section, offset: 12, length: 5),
+		];
+
+		using var host = new EditorCommandTestHost(
+			readText: (_, _) => Task.FromResult<string?>(Text),
+			symbolProviderFor: _ => new RecordingDocumentSymbolProvider(symbols)
+		);
+
+		CommandRunResult result = await host.RunAsync("editor.getDocumentSymbols", new { path = s_path });
+		JsonElement answer = EditorCommandTestHost.ValueOf(result);
+
+		Assert.AreSequenceEqual(
+			["Function", "vendor.Chapter", "Section"],
+			[.. answer.GetProperty("symbols").EnumerateArray().Select(symbol => symbol.GetProperty("kind").GetString())]
+		);
+
+		DocumentSymbolsReading? reading = result.ReadValue<DocumentSymbolsReading>();
+
+		Assert.IsNotNull(reading);
+		Assert.AreSame(DocumentSymbolKind.Function, reading.Symbols[0].Kind);
+		Assert.AreEqual(chapter, reading.Symbols[1].Kind);
+		Assert.AreSame(DocumentSymbolKind.Section, reading.Symbols[2].Kind);
+	}
+
+	[TestMethod]
+	public void ResultSchemas_DescribeTheKindOfASymbolAsAString()
+	{
+		using var host = new EditorCommandTestHost(
+			readText: (_, _) => Task.FromResult<string?>(Text),
+			symbolProviderFor: _ => null,
+			workspaceSymbolProviders: () => []
+		);
+
+		CommandDescriptor documentSymbols = host.Descriptors.Single(command => command.Id == "editor.getDocumentSymbols");
+		CommandDescriptor workspaceSymbols = host.Descriptors.Single(command => command.Id == "editor.searchWorkspaceSymbols");
+
+		foreach (CommandDescriptor command in new[] { documentSymbols, workspaceSymbols })
+		{
+			JsonElement kind = command.ResultSchema!.Value.GetProperty("properties").GetProperty("symbols").GetProperty("items").GetProperty("properties").GetProperty("kind");
+			Assert.Contains("as a string", kind.GetProperty("description").GetString()!, command.Id);
+		}
+	}
+
+	[TestMethod]
 	public async Task GetDocumentSymbols_ARangePastTheEndOfTheText_IsClampedInsteadOfFailing()
 	{
 		DocumentSymbol[] symbols = [new(name: "late", kind: DocumentSymbolKind.Variable, range: new TextRange(Text.Length - 2, 500), selectionRange: null)];
@@ -150,6 +202,35 @@ public sealed class EditorSymbolCommandTests
 		Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
 		Assert.Contains("cannot be read", result.Message!);
 		Assert.IsEmpty(provider.Requests);
+	}
+
+	[TestMethod]
+	public async Task SearchWorkspaceSymbols_AnswersTheIdentifierOfAKind_AndAnAnswerReadsACustomKindBack()
+	{
+		DocumentSymbolKind chapter = DocumentSymbolKind.CreateCustom("vendor.Chapter");
+
+		var provider = new FakeWorkspaceSymbolProvider(
+			[
+				new WorkspaceSymbol("greet", chapter, new WorkspaceSymbolLocation(s_document, Range(1, 9, 14))),
+				Located("greeting", s_other, Range(2, 0, 3)),
+			]
+		);
+
+		using var host = new EditorCommandTestHost(workspaceSymbolProviders: () => [provider]);
+
+		CommandRunResult result = await host.RunAsync("editor.searchWorkspaceSymbols", new { query = "gre" });
+		JsonElement answer = EditorCommandTestHost.ValueOf(result);
+
+		Assert.AreSequenceEqual(
+			["vendor.Chapter", "Function"],
+			[.. answer.GetProperty("symbols").EnumerateArray().Select(symbol => symbol.GetProperty("kind").GetString())]
+		);
+
+		WorkspaceSymbolsReading? reading = result.ReadValue<WorkspaceSymbolsReading>();
+
+		Assert.IsNotNull(reading);
+		Assert.AreEqual(chapter, reading.Symbols[0].Kind);
+		Assert.AreSame(DocumentSymbolKind.Function, reading.Symbols[1].Kind);
 	}
 
 	[TestMethod]

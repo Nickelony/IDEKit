@@ -5,18 +5,16 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Maps the protocol symbol kind onto the shared <see cref="DocumentSymbolKind"/> vocabulary.</summary>
 /// <remarks>
 /// The mapping is explicit instead of a cast, so a value that a newer server sends and the protocol version of this package does not define
-/// cannot leak an undefined member. The protocol defines no default symbol kind, so a caller chooses its own fallback instead of receiving
-/// one silently.
+/// reads as <see cref="DocumentSymbolKind.Generic"/>, the presentation fallback, instead of failing or posing as another kind.
 /// </remarks>
 internal static class DocumentSymbolKindConversion
 {
-	/// <summary>Attempts to resolve a protocol symbol kind to the corresponding member.</summary>
+	/// <summary>Resolves a protocol symbol kind to the corresponding well-known member.</summary>
 	/// <param name="kind">The protocol symbol kind.</param>
-	/// <param name="mapped">Receives the matching member when the method returns <see langword="true"/>; otherwise, the default value.</param>
-	/// <returns><see langword="true"/> when <paramref name="kind"/> is a defined protocol symbol kind; otherwise, <see langword="false"/>.</returns>
-	internal static bool TryFromProtocol(Protocol.SymbolKind kind, out DocumentSymbolKind mapped)
+	/// <returns>The matching well-known member, or <see cref="DocumentSymbolKind.Generic"/> for a value the protocol does not define.</returns>
+	internal static DocumentSymbolKind FromProtocol(Protocol.SymbolKind kind)
 	{
-		DocumentSymbolKind? result = kind switch
+		return kind switch
 		{
 			Protocol.SymbolKind.File => DocumentSymbolKind.File,
 			Protocol.SymbolKind.Module => DocumentSymbolKind.Module,
@@ -44,10 +42,7 @@ internal static class DocumentSymbolKindConversion
 			Protocol.SymbolKind.Event => DocumentSymbolKind.Event,
 			Protocol.SymbolKind.Operator => DocumentSymbolKind.Operator,
 			Protocol.SymbolKind.TypeParameter => DocumentSymbolKind.TypeParameter,
-			_ => null,
+			_ => DocumentSymbolKind.Generic,
 		};
-
-		mapped = result.GetValueOrDefault();
-		return result.HasValue;
 	}
 }

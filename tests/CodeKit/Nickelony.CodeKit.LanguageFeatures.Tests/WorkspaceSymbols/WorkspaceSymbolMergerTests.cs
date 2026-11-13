@@ -135,7 +135,7 @@ public sealed class WorkspaceSymbolMergerTests
 		WorkspaceSymbolEntry first = (await MergeAsync(merger, "u")).Entries.Single();
 		WorkspaceSymbolEntry second = (await MergeAsync(merger, "ut")).Entries.Single();
 
-		Assert.AreEqual("5||Util|3:2", first.Identity);
+		Assert.AreEqual("Class||Util|3:2", first.Identity);
 		Assert.AreEqual(first.Identity, second.Identity);
 	}
 

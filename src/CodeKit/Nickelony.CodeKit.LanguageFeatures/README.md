@@ -51,9 +51,10 @@ public sealed class KeywordCompletionProvider : ICompletionProvider
   `ReferenceLocation`, `WorkspaceSymbolLocation`, and `TextEdit` are the exceptions, with zero-based line and
   character positions, and `FoldingRange` addresses whole lines; `TextLineMap` of `Nickelony.CodeKit.Text` converts
   between the families.
-- **Vocabularies are closed or open by design.** Completion kinds mirror the protocol's `CompletionItemKind`
-  one-to-one, except members such as `Namespace` that have no protocol value. A host defines additional
-  categories with `CompletionItemKind.CreateCustom`.
+- **Vocabularies are closed or open by design.** Completion kinds and symbol kinds mirror the protocol's
+  `CompletionItemKind` and `SymbolKind` one-to-one, except members such as `CompletionItemKind.Namespace` and
+  `DocumentSymbolKind.Section` that have no protocol value. A host defines additional categories with
+  `CompletionItemKind.CreateCustom` and `DocumentSymbolKind.CreateCustom`.
 - **The library never rewrites snippet text on the wire.** A snippet item keeps its raw tabstop syntax.
 
 The [language features

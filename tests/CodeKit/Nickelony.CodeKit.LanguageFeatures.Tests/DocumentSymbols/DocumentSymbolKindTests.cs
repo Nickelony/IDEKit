@@ -6,38 +6,120 @@ namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 public sealed class DocumentSymbolKindTests
 {
 	[TestMethod]
-	public void Members_MatchLspSymbolKindValues()
+	public void WellKnownKinds_HaveUniqueIdentifiersAndAreRecognized()
 	{
-		// Pin the numeric values so renumbering a member cannot silently break the LSP mapping.
-		// MSTEST0032 is suppressed because asserting literal constants is the entire point of this
-		// API-stability test.
-#pragma warning disable MSTEST0032
-		Assert.AreEqual(1, (int)DocumentSymbolKind.File);
-		Assert.AreEqual(2, (int)DocumentSymbolKind.Module);
-		Assert.AreEqual(3, (int)DocumentSymbolKind.Namespace);
-		Assert.AreEqual(4, (int)DocumentSymbolKind.Package);
-		Assert.AreEqual(5, (int)DocumentSymbolKind.Class);
-		Assert.AreEqual(6, (int)DocumentSymbolKind.Method);
-		Assert.AreEqual(7, (int)DocumentSymbolKind.Property);
-		Assert.AreEqual(8, (int)DocumentSymbolKind.Field);
-		Assert.AreEqual(9, (int)DocumentSymbolKind.Constructor);
-		Assert.AreEqual(10, (int)DocumentSymbolKind.Enum);
-		Assert.AreEqual(11, (int)DocumentSymbolKind.Interface);
-		Assert.AreEqual(12, (int)DocumentSymbolKind.Function);
-		Assert.AreEqual(13, (int)DocumentSymbolKind.Variable);
-		Assert.AreEqual(14, (int)DocumentSymbolKind.Constant);
-		Assert.AreEqual(15, (int)DocumentSymbolKind.String);
-		Assert.AreEqual(16, (int)DocumentSymbolKind.Number);
-		Assert.AreEqual(17, (int)DocumentSymbolKind.Boolean);
-		Assert.AreEqual(18, (int)DocumentSymbolKind.Array);
-		Assert.AreEqual(19, (int)DocumentSymbolKind.Object);
-		Assert.AreEqual(20, (int)DocumentSymbolKind.Key);
-		Assert.AreEqual(21, (int)DocumentSymbolKind.Null);
-		Assert.AreEqual(22, (int)DocumentSymbolKind.EnumMember);
-		Assert.AreEqual(23, (int)DocumentSymbolKind.Struct);
-		Assert.AreEqual(24, (int)DocumentSymbolKind.Event);
-		Assert.AreEqual(25, (int)DocumentSymbolKind.Operator);
-		Assert.AreEqual(26, (int)DocumentSymbolKind.TypeParameter);
-#pragma warning restore MSTEST0032
+		// Derived from the public static surface so a newly added well-known kind cannot escape the check.
+		DocumentSymbolKind[] kinds = StaticMemberTestHelpers.GetPropertyValues<DocumentSymbolKind>(typeof(DocumentSymbolKind));
+
+		string[] expectedIdentifiers =
+		[
+			"Generic",
+			"Section",
+			"File",
+			"Module",
+			"Namespace",
+			"Package",
+			"Class",
+			"Method",
+			"Property",
+			"Field",
+			"Constructor",
+			"Enum",
+			"Interface",
+			"Function",
+			"Variable",
+			"Constant",
+			"String",
+			"Number",
+			"Boolean",
+			"Array",
+			"Object",
+			"Key",
+			"Null",
+			"EnumMember",
+			"Struct",
+			"Event",
+			"Operator",
+			"TypeParameter",
+		];
+
+		Assert.AreSequenceEqual(expectedIdentifiers, [.. kinds.Select(kind => kind.Identifier)], SequenceOrder.InAnyOrder);
+
+		// The protocol spells a kind with a capital first letter, and a host may read it in any casing, so each spelling must resolve to the
+		// well-known instance instead of a phantom custom kind.
+		foreach (DocumentSymbolKind kind in kinds)
+		{
+			Assert.AreSame(kind, DocumentSymbolKind.FromIdentifier(kind.Identifier), $"'{kind.Identifier}' should resolve to the well-known kind.");
+
+			Assert.AreSame(
+				kind,
+				DocumentSymbolKind.FromIdentifier(kind.Identifier.ToLowerInvariant()),
+				$"The lowercase identifier of '{kind.Identifier}' should resolve to the well-known kind."
+			);
+		}
+	}
+
+	[TestMethod]
+	[DataRow("Generic")]
+	[DataRow("section")]
+	[DataRow("FUNCTION")]
+	[DataRow(" Class ")]
+	public void CreateCustom_ReservedIdentifiersRegardlessOfCasingOrPadding_Throw(string identifier) =>
+		Assert.ThrowsExactly<ArgumentException>(() => DocumentSymbolKind.CreateCustom(identifier));
+
+	[TestMethod]
+	public void CreateCustomAndFromIdentifier_BlankIdentifier_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => DocumentSymbolKind.CreateCustom(" \t\r\n "));
+		Assert.ThrowsExactly<ArgumentException>(() => DocumentSymbolKind.FromIdentifier(" \t\r\n "));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolKind.CreateCustom(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolKind.FromIdentifier(null!));
+	}
+
+	[TestMethod]
+	public void FromIdentifier_AnUnknownIdentifier_IsKeptAsACustomKind()
+	{
+		DocumentSymbolKind kind = DocumentSymbolKind.FromIdentifier("  vendor.Chapter  ");
+
+		Assert.AreEqual("vendor.Chapter", kind.Identifier);
+		Assert.AreEqual(kind, DocumentSymbolKind.CreateCustom("vendor.Chapter"));
+		Assert.AreNotEqual(kind, DocumentSymbolKind.Generic);
+		Assert.AreNotEqual(kind, DocumentSymbolKind.FromIdentifier("vendor.chapter"));
+	}
+
+	[TestMethod]
+	public void CreateCustom_TrimsKeepsTheCasingAndComparesByIdentifier()
+	{
+		var created = DocumentSymbolKind.CreateCustom("  host.Docs  ");
+		var parsed = DocumentSymbolKind.FromIdentifier("host.Docs");
+
+		Assert.AreEqual("host.Docs", created.Identifier);
+		Assert.AreEqual(created, parsed);
+		Assert.AreEqual(created.GetHashCode(), parsed.GetHashCode());
+		Assert.AreNotSame(created, parsed);
+	}
+
+	[TestMethod]
+	public void ToStringAndOperators_UseTheIdentifier()
+	{
+		DocumentSymbolKind kind = DocumentSymbolKind.Function;
+
+		Assert.AreEqual("Function", kind.ToString());
+		Assert.IsTrue(kind == DocumentSymbolKind.FromIdentifier("function"));
+		Assert.IsTrue(kind != DocumentSymbolKind.Method);
+		Assert.IsFalse(kind == DocumentSymbolKind.Method);
+	}
+
+	[TestMethod]
+	public void EqualityOperators_NullOperands_CompareByIdentity()
+	{
+		DocumentSymbolKind? missing = null;
+
+		Assert.IsTrue(missing == null);
+		Assert.IsFalse(missing != null);
+		Assert.IsFalse(DocumentSymbolKind.Function == null);
+		Assert.IsTrue(DocumentSymbolKind.Function != null);
+		Assert.IsFalse(DocumentSymbolKind.Function.Equals((DocumentSymbolKind?)null));
+		Assert.IsFalse(DocumentSymbolKind.Function.Equals((object?)"Function"));
 	}
 }

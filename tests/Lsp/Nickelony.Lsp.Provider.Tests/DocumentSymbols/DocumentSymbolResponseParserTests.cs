@@ -75,7 +75,7 @@ public sealed class DocumentSymbolResponseParserTests
 	}
 
 	[TestMethod]
-	public void Parse_UnknownProtocolKinds_FallBackToTheFirstKind()
+	public void Parse_UnknownProtocolKinds_ReadAsGeneric()
 	{
 		const string content = "local value = 1";
 
@@ -106,11 +106,10 @@ public sealed class DocumentSymbolResponseParserTests
 			documentIdentity: TestPaths.Identity
 		);
 
-		// The shared symbol-kind mapping falls back to the protocol's first kind for out-of-range
-		// values; the completion-kind bridge uses a presentation fallback (Generic) instead.
+		// A value the protocol does not define reads as the presentation fallback, as the completion kinds read.
 		Assert.HasCount(2, symbols);
-		Assert.AreEqual(DocumentSymbolKind.File, symbols[0].Kind);
-		Assert.AreEqual(DocumentSymbolKind.File, symbols[1].Kind);
+		Assert.AreSame(DocumentSymbolKind.Generic, symbols[0].Kind);
+		Assert.AreSame(DocumentSymbolKind.Generic, symbols[1].Kind);
 	}
 
 	[TestMethod]
@@ -228,7 +227,7 @@ public sealed class DocumentSymbolResponseParserTests
 				SelectionRange = ProtocolRange(startLine: 2, startCharacter: 0, endLine: 2, endCharacter: 3),
 			},
 
-			// A hand-built payload without a kind falls back to the protocol's first kind.
+			// A hand-built payload without a kind reads as Generic.
 			new DocumentSymbolPayload
 			{
 				Name = "noKind",
@@ -287,7 +286,7 @@ public sealed class DocumentSymbolResponseParserTests
 
 		DocumentSymbol noKind = symbols[2];
 
-		Assert.AreEqual(DocumentSymbolKind.File, noKind.Kind);
+		Assert.AreSame(DocumentSymbolKind.Generic, noKind.Kind);
 
 		DocumentSymbol spawn = symbols[3];
 

@@ -15,15 +15,14 @@ public static class DocumentSymbolOutlineBuilder
 	/// <param name="items">The item data to project.</param>
 	/// <param name="hooks">The selectors applied to every item.</param>
 	/// <returns>A new caller-owned list with one symbol per item and no children.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="items"/> or <paramref name="hooks"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="items"/> or <paramref name="hooks"/> is <see langword="null"/>, or the kind selector returned <see langword="null"/>;
+	/// <see cref="DocumentSymbol"/> rejects the kind when the entry is constructed.
+	/// </exception>
 	/// <exception cref="InvalidOperationException">The name selector returned <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="hooks"/> supplies no name selector or no kind selector, or the name selector returned a blank name;
 	/// <see cref="DocumentSymbol"/> rejects the name when the entry is constructed.
-	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException">
-	/// The projection's kind selector returned a value that is not a defined <see cref="DocumentSymbolKind"/>;
-	/// <see cref="DocumentSymbol"/> rejects it when the entry is constructed.
 	/// </exception>
 	public static IReadOnlyList<DocumentSymbol> Build<TItem>(IReadOnlyList<TItem> items, DocumentSymbolOutlineHooks<TItem> hooks)
 	{
@@ -50,7 +49,8 @@ public static class DocumentSymbolOutlineBuilder
 	/// <returns>A new caller-owned list with one root per group, carrying the group's projected items as children.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="groups"/>, <paramref name="groupHooks"/>, <paramref name="groupItemsSelector"/>,
-	/// or <paramref name="itemHooks"/> is <see langword="null"/>.
+	/// or <paramref name="itemHooks"/> is <see langword="null"/>, or a projection's kind selector returned <see langword="null"/>;
+	/// <see cref="DocumentSymbol"/> rejects the kind when the entry is constructed.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// <paramref name="groupItemsSelector"/> returned <see langword="null"/> for a group, or a projection's name selector
@@ -58,10 +58,6 @@ public static class DocumentSymbolOutlineBuilder
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// A projection's name selector returned a blank name; <see cref="DocumentSymbol"/> rejects it when the entry is constructed.
-	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException">
-	/// A projection's kind selector returned a value that is not a defined <see cref="DocumentSymbolKind"/>;
-	/// <see cref="DocumentSymbol"/> rejects it when the entry is constructed.
 	/// </exception>
 	public static IReadOnlyList<DocumentSymbol> Build<TGroup, TItem>(
 		IReadOnlyList<TGroup> groups,

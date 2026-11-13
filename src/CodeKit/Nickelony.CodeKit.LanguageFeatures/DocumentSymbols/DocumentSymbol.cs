@@ -22,21 +22,12 @@ public sealed class DocumentSymbol
 	/// The zero-based full range of the symbol, or <see langword="null"/> to fall back to <paramref name="selectionRange"/>.
 	/// </param>
 	/// <param name="selectionRange">The zero-based range of the symbol name, or <see langword="null"/> when unknown.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="kind"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="name"/> is blank.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined <see cref="DocumentSymbolKind"/> value.</exception>
 	public DocumentSymbol(string name, DocumentSymbolKind kind, TextRange? range = null, TextRange? selectionRange = null)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(name);
-
-		if (!Enum.IsDefined(kind))
-		{
-			throw new ArgumentOutOfRangeException(
-				nameof(kind),
-				kind,
-				"The kind is not a defined symbol kind; default(DocumentSymbolKind) is not a valid kind."
-			);
-		}
+		ArgumentNullException.ThrowIfNull(kind);
 
 		Name = name;
 		Kind = kind;

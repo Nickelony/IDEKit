@@ -58,11 +58,8 @@ internal static class DocumentSymbolResponseParser
 			return null;
 
 		// The protocol kind is required by the payload contract; a hand-built payload without one carries the
-		// undefined enum value zero, which maps to File, the protocol's first kind, because the
-		// protocol defines no default symbol kind.
-		DocumentSymbolKind kind = DocumentSymbolKindConversion.TryFromProtocol(payload.Kind, out DocumentSymbolKind mappedKind)
-			? mappedKind
-			: DocumentSymbolKind.File;
+		// undefined enum value zero, which reads as Generic like any other kind this package does not define.
+		DocumentSymbolKind kind = DocumentSymbolKindConversion.FromProtocol(payload.Kind);
 
 		// A flat SymbolInformation entry describes one location; entries that target another document
 		// do not belong in this document's outline and are skipped.

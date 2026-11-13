@@ -376,21 +376,21 @@ public sealed class DocumentSymbolOutlineBuilderTests
 	}
 
 	[TestMethod]
-	public void Build_Flat_UndefinedKindSelectorResult_ThrowsArgumentOutOfRangeException()
+	public void Build_Flat_NullKindSelectorResult_ThrowsArgumentNullException()
 	{
 		// The builder does not re-validate the projection, so the kind check of DocumentSymbol
-		// propagates: a selector that returns default(DocumentSymbolKind) is rejected.
-		var projection = new DocumentSymbolOutlineHooks<string> { NameSelector = text => text, KindSelector = _ => default };
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => DocumentSymbolOutlineBuilder.Build(["value"], projection));
+		// propagates: a selector that returns a null kind is rejected.
+		var projection = new DocumentSymbolOutlineHooks<string> { NameSelector = text => text, KindSelector = _ => null! };
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolOutlineBuilder.Build(["value"], projection));
 	}
 
 	[TestMethod]
-	public void Build_Grouped_UndefinedKindSelectorResult_ThrowsArgumentOutOfRangeException()
+	public void Build_Grouped_NullKindSelectorResult_ThrowsArgumentNullException()
 	{
 		var groupProjection = new DocumentSymbolOutlineHooks<string> { NameSelector = group => group, KindSelector = _ => DocumentSymbolKind.Module };
-		var itemProjection = new DocumentSymbolOutlineHooks<string> { NameSelector = text => text, KindSelector = _ => default };
+		var itemProjection = new DocumentSymbolOutlineHooks<string> { NameSelector = text => text, KindSelector = _ => null! };
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			DocumentSymbolOutlineBuilder.Build(
 				groups: ["Group"],
 				groupHooks: groupProjection,

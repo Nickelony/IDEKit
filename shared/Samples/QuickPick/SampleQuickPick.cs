@@ -333,40 +333,71 @@ internal sealed partial class SampleQuickPick : IDisposable
 	private static partial void LogContainedFailure(ILogger logger, Exception exception);
 
 	// The kinds of one group share a color, so the symbols of a type, of a callable, of a value and of a container read apart at a glance.
+	// A custom kind has the icon key of Generic, so it takes the color of the remaining kinds.
 	private static Dictionary<string, ArgbColor> CreateSymbolColors()
 	{
 		var colors = new Dictionary<string, ArgbColor>();
 
-		foreach (DocumentSymbolKind kind in Enum.GetValues<DocumentSymbolKind>())
-		{
-			colors[kind.ToIconKey()] = kind switch
-			{
-				DocumentSymbolKind.Class
-				or DocumentSymbolKind.Struct
-				or DocumentSymbolKind.Interface
-				or DocumentSymbolKind.Enum
-				or DocumentSymbolKind.TypeParameter => ArgbColor.FromRgb(0xE6, 0x7E, 0x22),
+		AddSymbolColor(
+			colors,
+			ArgbColor.FromRgb(0xE6, 0x7E, 0x22),
+			DocumentSymbolKind.Class,
+			DocumentSymbolKind.Struct,
+			DocumentSymbolKind.Interface,
+			DocumentSymbolKind.Enum,
+			DocumentSymbolKind.TypeParameter
+		);
 
-				DocumentSymbolKind.Method
-				or DocumentSymbolKind.Function
-				or DocumentSymbolKind.Constructor
-				or DocumentSymbolKind.Event
-				or DocumentSymbolKind.Operator => ArgbColor.FromRgb(0x8E, 0x44, 0xAD),
+		AddSymbolColor(
+			colors,
+			ArgbColor.FromRgb(0x8E, 0x44, 0xAD),
+			DocumentSymbolKind.Method,
+			DocumentSymbolKind.Function,
+			DocumentSymbolKind.Constructor,
+			DocumentSymbolKind.Event,
+			DocumentSymbolKind.Operator
+		);
 
-				DocumentSymbolKind.Field
-				or DocumentSymbolKind.Property
-				or DocumentSymbolKind.Variable
-				or DocumentSymbolKind.Constant
-				or DocumentSymbolKind.EnumMember => ArgbColor.FromRgb(0x2E, 0x86, 0xDE),
+		AddSymbolColor(
+			colors,
+			ArgbColor.FromRgb(0x2E, 0x86, 0xDE),
+			DocumentSymbolKind.Field,
+			DocumentSymbolKind.Property,
+			DocumentSymbolKind.Variable,
+			DocumentSymbolKind.Constant,
+			DocumentSymbolKind.EnumMember
+		);
 
-				DocumentSymbolKind.File or DocumentSymbolKind.Module or DocumentSymbolKind.Namespace or DocumentSymbolKind.Package =>
-					ArgbColor.FromRgb(0x27, 0xAE, 0x60),
+		AddSymbolColor(
+			colors,
+			ArgbColor.FromRgb(0x27, 0xAE, 0x60),
+			DocumentSymbolKind.File,
+			DocumentSymbolKind.Module,
+			DocumentSymbolKind.Namespace,
+			DocumentSymbolKind.Package,
+			DocumentSymbolKind.Section
+		);
 
-				_ => ArgbColor.FromRgb(0x16, 0xA0, 0x85),
-			};
-		}
+		AddSymbolColor(
+			colors,
+			ArgbColor.FromRgb(0x16, 0xA0, 0x85),
+			DocumentSymbolKind.String,
+			DocumentSymbolKind.Number,
+			DocumentSymbolKind.Boolean,
+			DocumentSymbolKind.Array,
+			DocumentSymbolKind.Object,
+			DocumentSymbolKind.Key,
+			DocumentSymbolKind.Null,
+			DocumentSymbolKind.Generic
+		);
 
 		return colors;
+	}
+
+	private static void AddSymbolColor(Dictionary<string, ArgbColor> colors, ArgbColor color, params DocumentSymbolKind[] kinds)
+	{
+		foreach (DocumentSymbolKind kind in kinds)
+			colors[kind.ToIconKey()] = color;
 	}
 
 	// A category keeps one color for the session, so the dots of one menu match, and the dot of an unsaved document is the same orange everywhere.

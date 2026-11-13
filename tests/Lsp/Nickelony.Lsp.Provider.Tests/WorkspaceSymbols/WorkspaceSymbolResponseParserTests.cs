@@ -265,7 +265,7 @@ public sealed class WorkspaceSymbolResponseParserTests
 	[DataRow(0)]
 	[DataRow(27)]
 	[DataRow(99)]
-	public void Parse_ForAKindTheProtocolDoesNotDefine_MapsTheSymbolToFile(int protocolKind)
+	public void Parse_ForAKindTheProtocolDoesNotDefine_ReadsTheSymbolAsGeneric(int protocolKind)
 	{
 		WorkspaceSymbol symbol = Parse(
 				ResponseOf(
@@ -279,7 +279,7 @@ public sealed class WorkspaceSymbolResponseParserTests
 			)
 			.Single();
 
-		Assert.AreEqual(DocumentSymbolKind.File, symbol.Kind);
+		Assert.AreSame(DocumentSymbolKind.Generic, symbol.Kind);
 	}
 
 	[TestMethod]

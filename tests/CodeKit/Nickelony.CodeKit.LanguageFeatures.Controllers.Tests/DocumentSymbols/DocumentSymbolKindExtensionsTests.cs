@@ -1,3 +1,4 @@
+using System.Reflection;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 
@@ -6,10 +7,21 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 [TestClass]
 public sealed class DocumentSymbolKindExtensionsTests
 {
-	[TestMethod]
-	public void ToIconKey_GivesEveryKindItsOwnSymbolKey()
+	private static DocumentSymbolKind[] WellKnownKinds()
 	{
-		DocumentSymbolKind[] kinds = Enum.GetValues<DocumentSymbolKind>();
+		return
+		[
+			.. typeof(DocumentSymbolKind)
+				.GetProperties(BindingFlags.Public | BindingFlags.Static)
+				.Where(property => property.PropertyType == typeof(DocumentSymbolKind))
+				.Select(property => (DocumentSymbolKind)property.GetValue(null)!),
+		];
+	}
+
+	[TestMethod]
+	public void ToIconKey_GivesEveryWellKnownKindButGenericItsOwnSymbolKey()
+	{
+		DocumentSymbolKind[] kinds = [.. WellKnownKinds().Where(kind => kind != DocumentSymbolKind.Generic)];
 		string[] keys = [.. kinds.Select(kind => kind.ToIconKey())];
 
 		Assert.HasCount(kinds.Length, keys.Distinct(StringComparer.Ordinal));
@@ -22,23 +34,36 @@ public sealed class DocumentSymbolKindExtensionsTests
 		Assert.AreEqual("symbol-method", DocumentSymbolKind.Method.ToIconKey());
 		Assert.AreEqual("symbol-enum-member", DocumentSymbolKind.EnumMember.ToIconKey());
 		Assert.AreEqual("symbol-type-parameter", DocumentSymbolKind.TypeParameter.ToIconKey());
+		Assert.AreEqual("symbol-section", DocumentSymbolKind.Section.ToIconKey());
 	}
 
 	[TestMethod]
-	public void ToIconKey_RejectsAKindThatIsNotDefined()
+	public void ToIconKey_GenericAndACustomKind_ShareTheGenericKey()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ((DocumentSymbolKind)0).ToIconKey());
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ((DocumentSymbolKind)99).ToIconKey());
+		Assert.AreEqual("symbol-misc", DocumentSymbolKind.Generic.ToIconKey());
+		Assert.AreEqual("symbol-misc", DocumentSymbolKind.CreateCustom("vendor.chapter").ToIconKey());
+		Assert.AreEqual("symbol-misc", DocumentSymbolKind.CreateCustom("vendor.verse").ToIconKey());
 	}
 
 	[TestMethod]
-	public void DefaultGroupLabel_NamesEveryKindInThePlural()
+	public void ToIconKey_ANullKind_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolKindExtensions.ToIconKey(null!));
+
+	[TestMethod]
+	public void DefaultGroupLabel_NamesEveryWellKnownKindInThePlural()
 	{
-		string[] labels = [.. Enum.GetValues<DocumentSymbolKind>().Select(DocumentSymbolQuickPickOptions.DefaultGroupLabel)];
+		string[] labels = [.. WellKnownKinds().Select(DocumentSymbolQuickPickOptions.DefaultGroupLabel)];
 
 		Assert.HasCount(labels.Length, labels.Distinct(StringComparer.Ordinal));
 		Assert.AreEqual("classes", DocumentSymbolQuickPickOptions.DefaultGroupLabel(DocumentSymbolKind.Class));
 		Assert.AreEqual("enumeration members", DocumentSymbolQuickPickOptions.DefaultGroupLabel(DocumentSymbolKind.EnumMember));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => DocumentSymbolQuickPickOptions.DefaultGroupLabel((DocumentSymbolKind)0));
+		Assert.AreEqual("sections", DocumentSymbolQuickPickOptions.DefaultGroupLabel(DocumentSymbolKind.Section));
+		Assert.AreEqual("symbols", DocumentSymbolQuickPickOptions.DefaultGroupLabel(DocumentSymbolKind.Generic));
+	}
+
+	[TestMethod]
+	public void DefaultGroupLabel_ACustomKind_FallsBackToItsIdentifier()
+	{
+		Assert.AreEqual("vendor.chapter", DocumentSymbolQuickPickOptions.DefaultGroupLabel(DocumentSymbolKind.CreateCustom("vendor.chapter")));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolQuickPickOptions.DefaultGroupLabel(null!));
 	}
 }

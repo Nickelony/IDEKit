@@ -317,7 +317,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 	}
 
 	[TestMethod]
-	public async Task GetWorkspaceSymbolsAsync_MapsAKindThatTheProtocolDoesNotDefineToFile()
+	public async Task GetWorkspaceSymbolsAsync_ReadsAKindThatTheProtocolDoesNotDefineAsGeneric()
 	{
 		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider) = await StartAsync(client =>
 			client.WorkspaceSymbolResponse = Json(
@@ -342,7 +342,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 					TestContext.CancellationToken
 				);
 
-				Assert.AreEqual(DocumentSymbolKind.File, symbols.Single().Kind);
+				Assert.AreSame(DocumentSymbolKind.Generic, symbols.Single().Kind);
 			}
 		}
 	}

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Nickelony.CodeKit.LanguageFeatures.Folding;
 
 /// <summary>Classifies what a <see cref="FoldingRange"/> hides.</summary>
@@ -8,6 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Folding;
 /// a well-known name to its kind. The protocol bridge in <c>Nickelony.Lsp.Provider</c> keeps a kind string that a server names beyond the protocol's
 /// as a custom kind, so this package stays protocol-free.
 /// </remarks>
+[JsonConverter(typeof(FoldingRangeKindJsonConverter))]
 public sealed class FoldingRangeKind : IEquatable<FoldingRangeKind>
 {
 	/// <summary>The kind of a range that names none.</summary>

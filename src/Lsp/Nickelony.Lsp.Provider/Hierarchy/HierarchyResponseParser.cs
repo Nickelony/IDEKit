@@ -7,10 +7,11 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Parses the items and the calls of the hierarchy requests into the shared model.</summary>
 /// <remarks>
-/// An entry without a name, a usable URI, a defined kind or usable ranges is dropped individually, so a malformed entry under-reports the list
-/// instead of failing it. An item in a document that is no file keeps its URI, whose <see cref="DocumentUri.LocalPath"/> is <see langword="null"/>.
-/// A range of a call that cannot be converted is left out of its call, and the call stays. When <c>positions</c> is set, each range is converted
-/// to the host's line numbering over the document it lies in, and a range in a document without a known text keeps the server's positions.
+/// An entry without a name, a usable URI or usable ranges is dropped individually, so a malformed entry under-reports
+/// the list instead of failing it. A kind that the protocol does not define reads as <see cref="DocumentSymbolKind.Generic"/>, and the entry stays.
+/// An item in a document that is no file keeps its URI, whose <see cref="DocumentUri.LocalPath"/> is <see langword="null"/>. A range of a call
+/// that cannot be converted is left out of its call, and the call stays. When <c>positions</c> is set, each range is converted to the host's line
+/// numbering over the document it lies in, and a range in a document without a known text keeps the server's positions.
 /// </remarks>
 internal sealed class HierarchyResponseParser(
 	object owner,
@@ -78,7 +79,6 @@ internal sealed class HierarchyResponseParser(
 		if (
 			payload is not { Name: { } name }
 			|| string.IsNullOrWhiteSpace(name)
-			|| !DocumentSymbolKindConversion.TryFromProtocol(payload.Kind, out DocumentSymbolKind kind)
 			|| !DocumentUri.TryParse(payload.Uri, authority, out DocumentUri? documentUri)
 			|| !ProtocolRangeConversion.TryGetTextPositionRange(payload.Range, out TextPositionRange range)
 			|| !ProtocolRangeConversion.TryGetTextPositionRange(payload.SelectionRange, out TextPositionRange selectionRange)
@@ -86,6 +86,8 @@ internal sealed class HierarchyResponseParser(
 		{
 			return null;
 		}
+
+		DocumentSymbolKind kind = DocumentSymbolKindConversion.FromProtocol(payload.Kind);
 
 		// A server names the requested document by a URI whose text can differ from the request's, so the item names it the way the request did.
 		if (requestDocumentUri is not null && comparer is not null && comparer.Equals(documentUri, requestDocumentUri))

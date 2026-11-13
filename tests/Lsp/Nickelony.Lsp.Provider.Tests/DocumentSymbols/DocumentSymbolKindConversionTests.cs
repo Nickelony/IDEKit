@@ -1,3 +1,4 @@
+using System.Reflection;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 
 namespace Nickelony.Lsp.Provider.Tests;
@@ -6,7 +7,7 @@ namespace Nickelony.Lsp.Provider.Tests;
 public sealed class DocumentSymbolKindConversionTests
 {
 	[TestMethod]
-	public void TryFromProtocol_MapsEveryMemberOfBothEnums()
+	public void FromProtocol_MapsEveryProtocolKindToItsWellKnownMember()
 	{
 		// The full LSP 3.17 SymbolKind set in protocol order (ordinal values 1-26): every defined
 		// protocol value resolves one-to-one.
@@ -41,13 +42,37 @@ public sealed class DocumentSymbolKindConversionTests
 		];
 
 		Assert.HasCount(expectedKinds.Length, Enum.GetValues<Protocol.SymbolKind>(), "A protocol member without a row is unmapped.");
-		Assert.HasCount(expectedKinds.Length, Enum.GetValues<DocumentSymbolKind>(), "A model member without a row is never produced.");
 
 		for (int protocolValue = 1; protocolValue <= expectedKinds.Length; protocolValue++)
 		{
-			Assert.IsTrue(DocumentSymbolKindConversion.TryFromProtocol((Protocol.SymbolKind)protocolValue, out DocumentSymbolKind kind));
-			Assert.AreEqual(expectedKinds[protocolValue - 1], kind, $"LSP kind {protocolValue} must map one-to-one.");
+			DocumentSymbolKind kind = DocumentSymbolKindConversion.FromProtocol((Protocol.SymbolKind)protocolValue);
+			Assert.AreSame(expectedKinds[protocolValue - 1], kind, $"LSP kind {protocolValue} must map one-to-one.");
 		}
+	}
+
+	[TestMethod]
+	public void FromProtocol_NeverProducesTheKindsThatTheProtocolLacks()
+	{
+		// A well-known member that no protocol value maps to is a library kind, and the two that the model declares for that are listed here, so a
+		// member added without a conversion row fails this test instead of being silently unreachable from a server.
+		DocumentSymbolKind[] declared =
+		[
+			.. typeof(DocumentSymbolKind)
+				.GetProperties(BindingFlags.Public | BindingFlags.Static)
+				.Where(property => property.PropertyType == typeof(DocumentSymbolKind))
+				.Select(property => (DocumentSymbolKind)property.GetValue(null)!),
+		];
+
+		DocumentSymbolKind[] produced =
+		[
+			.. Enum.GetValues<Protocol.SymbolKind>().Select(DocumentSymbolKindConversion.FromProtocol).Distinct(),
+		];
+
+		Assert.AreSequenceEqual(
+			["Generic", "Section"],
+			[.. declared.Except(produced).Select(kind => kind.Identifier)],
+			SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
@@ -56,9 +81,6 @@ public sealed class DocumentSymbolKindConversionTests
 	[DataRow(27)]
 	[DataRow(int.MinValue)]
 	[DataRow(int.MaxValue)]
-	public void TryFromProtocol_OutOfProtocolRange_ReturnsFalse(int protocolValue)
-	{
-		Assert.IsFalse(DocumentSymbolKindConversion.TryFromProtocol((Protocol.SymbolKind)protocolValue, out DocumentSymbolKind kind));
-		Assert.AreEqual(default, kind);
-	}
+	public void FromProtocol_OutOfProtocolRange_ReadsAsGeneric(int protocolValue) =>
+		Assert.AreSame(DocumentSymbolKind.Generic, DocumentSymbolKindConversion.FromProtocol((Protocol.SymbolKind)protocolValue));
 }

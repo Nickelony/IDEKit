@@ -37,11 +37,11 @@ public sealed class HierarchyItemTests
 	}
 
 	[TestMethod]
-	public void Constructor_RejectsABlankNameANullUriAndAnUndefinedKind()
+	public void Constructor_RejectsABlankNameANullUriAndANullKind()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => new HierarchyItem(name: " ", kind: DocumentSymbolKind.Function, documentUri: s_uri, range: s_range, selectionRange: s_name));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new HierarchyItem(name: "run", kind: DocumentSymbolKind.Function, documentUri: null!, range: s_range, selectionRange: s_name));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new HierarchyItem(name: "run", kind: default, documentUri: s_uri, range: s_range, selectionRange: s_name));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new HierarchyItem(name: "run", kind: null!, documentUri: s_uri, range: s_range, selectionRange: s_name));
 	}
 
 	[TestMethod]

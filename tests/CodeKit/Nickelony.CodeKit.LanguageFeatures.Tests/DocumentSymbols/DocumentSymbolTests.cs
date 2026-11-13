@@ -138,7 +138,7 @@ public sealed class DocumentSymbolTests
 	}
 
 	[TestMethod]
-	public void Constructor_UndefinedKind_Throws() => Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new DocumentSymbol("name", default));
+	public void Constructor_NullKind_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSymbol("name", null!));
 
 	[TestMethod]
 	public void Constructor_BlankName_Throws() =>

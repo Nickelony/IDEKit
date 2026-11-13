@@ -563,10 +563,11 @@ callback of the files mode, whose doc names the threads it runs on.
   - A name that holds the whole query needs no container.
   - The best score comes first, and equal scores keep document order.
 - **The kinds.** `ToIconKey` of `DocumentSymbolKindExtensions` spells the icon key, which is the codicon name that VS
-  Code uses for the kind, such as `symbol-method`, and a host maps the keys it draws through `ResolveIcon`.
+  Code uses for the kind, such as `symbol-method`, and a host maps the keys it draws through `ResolveIcon`. `Generic`
+  and every custom kind share `symbol-misc`, and `Section` has `symbol-section`, which VS Code does not define.
 - **The separators.** The mode `@` lists the symbols under one separator that counts them, such as `symbols (12)`. The
   mode `@:` lists one separator per kind, such as `methods (3)`, ordered alphabetically by the text of the separator,
-  as VS Code orders them.
+  as VS Code orders them. A custom kind has no plural name, so its separator shows its identifier.
 - **The texts.** `DocumentSymbolQuickPickOptions.GroupLabel` and `SymbolsLabel` set the texts, so a host
   localizes them or hides a separator with `null`.
 - **The preview.** The active symbol is selected in the editor by its name, and scrolled into view while the user moves
