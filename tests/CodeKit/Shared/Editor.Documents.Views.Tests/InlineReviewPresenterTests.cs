@@ -9,6 +9,7 @@ using Nickelony.Toolkit.TextDiff;
 using Nickelony.Toolkit.TextFiles;
 #if AVALONIAEDIT
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -19,6 +20,7 @@ namespace Nickelony.CodeKit.Documents.Views.Avalonia.Tests;
 
 #else
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
@@ -291,6 +293,29 @@ public sealed class InlineReviewPresenterTests
 	}
 
 	[TestMethod]
+	public void ABlock_AboveALineThatAnotherElementReservesRowsAbove_StandsAboveThem()
+	{
+		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+
+		TextView textView = host.Editor.TextArea.TextView;
+
+		textView.EnsureVisualLines();
+
+		double block = textView.VisualLines.First(line => line.FirstDocumentLine.LineNumber == 1).Height;
+
+		textView.ElementGenerators.Add(new RowAboveFirstLineGenerator(textView));
+		textView.Redraw();
+		textView.EnsureVisualLines();
+
+		VisualLine first = textView.VisualLines.First(line => line.FirstDocumentLine.LineNumber == 1);
+
+		Assert.AreEqual(expected: block + textView.DefaultLineHeight, actual: first.Height, delta: 0.5, message: "The rows of the block and of the other element add up.");
+		Assert.AreEqual(expected: block, actual: first.GetTextLineVisualYPosition(first.TextLines[0], VisualYPosition.TextTop) - first.VisualTop, delta: 0.5, message: "The text starts below both rows.");
+	}
+
+	[TestMethod]
 	[DataRow("a\tb", 4, "a   b")]
 	[DataRow("\tx", 4, "    x")]
 	[DataRow("abcd\te", 4, "abcd    e")]
@@ -407,6 +432,26 @@ public sealed class InlineReviewPresenterTests
 #endif
 
 	// A document of a temporary file with an editor and its view, and a review of one change to it.
+	/// <summary>Reserves one row above the text of the first line, as the row of a code lens does.</summary>
+	private sealed class RowAboveFirstLineGenerator(TextView textView) : VisualLineElementGenerator
+	{
+		public override int GetFirstInterestedOffset(int startOffset)
+		{
+			DocumentLine line = CurrentContext.VisualLine.FirstDocumentLine;
+			return line.LineNumber == 1 && startOffset <= line.Offset ? line.Offset : -1;
+		}
+
+		public override VisualLineElement ConstructElement(int offset)
+		{
+			double lineHeight = textView.DefaultLineHeight;
+			var row = new Canvas { Width = 0.0, Height = lineHeight * 2.0, UseLayoutRounding = false };
+
+			TextBlock.SetBaselineOffset(row, lineHeight + textView.DefaultBaseline);
+
+			return new InlineObjectElement(0, row);
+		}
+	}
+
 	private sealed class PresenterHost : IDisposable
 	{
 		private readonly TemporaryDirectory _directory = new();

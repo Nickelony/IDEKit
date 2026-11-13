@@ -9,6 +9,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 using Brush = Avalonia.Media.IBrush;
+using TextRun = Avalonia.Media.TextFormatting.TextRun;
 using Size = Avalonia.Size;
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia;
@@ -21,6 +22,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
 using Brush = System.Windows.Media.Brush;
+using TextRun = System.Windows.Media.TextFormatting.TextRun;
 using Size = System.Windows.Size;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
 
@@ -118,9 +120,16 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 	public override VisualLineElement? ConstructElement(int offset)
 	{
 		DocumentLine line = CurrentContext.VisualLine.FirstDocumentLine;
+		return _blocks.TryGetValue(line.LineNumber - 1, out ReviewBlock? block) ? CreateElement(block) : null;
+	}
 
-		double halfGap = LineGapOf(_editor.TextArea.TextView) / 2.0;
-		return _blocks.TryGetValue(line.LineNumber - 1, out ReviewBlock? block) ? new BlockElement(CreateBlock(block, halfGap)) : null;
+	private BlockElement CreateElement(ReviewBlock block)
+	{
+		TextView textView = _editor.TextArea.TextView;
+		double halfGap = LineGapOf(textView) / 2.0;
+		Canvas canvas = CreateBlock(block, halfGap);
+
+		return new BlockElement(canvas, stacksAbove: !block.Below, textBaseline: textView.DefaultBaseline - halfGap);
 	}
 
 	// The block is as tall as its rows plus the line it belongs to, and it sits on the baseline of that line's text, so the rows fill the part above
@@ -190,8 +199,30 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 	}
 
 	/// <summary>The block of one line, which holds no length in the document and one caret stop, on its far side.</summary>
-	private sealed class BlockElement(Canvas block) : InlineObjectElement(0, block)
+	/// <remarks>
+	/// Two elements that reserve height above one text line take the taller height, not the sum, so a block above the line adds
+	/// the rows that another zero-width element of the line, such as the row of a code lens, already reserves above the text. The block then stands
+	/// above that element, which keeps its place next to the text.
+	/// </remarks>
+	private sealed class BlockElement(Canvas block, bool stacksAbove, double textBaseline) : InlineObjectElement(0, block)
 	{
+		private readonly double _ownHeight = block.Height;
+		private readonly double _ownBaseline = TextBlock.GetBaselineOffset(block);
+
+		/// <inheritdoc/>
+		public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context)
+		{
+			if (stacksAbove)
+			{
+				double reservedAbove = ReservedAbove(context.VisualLine);
+
+				block.Height = _ownHeight + reservedAbove;
+				TextBlock.SetBaselineOffset(block, _ownBaseline + reservedAbove);
+			}
+
+			return base.CreateTextRun(startVisualColumn, context);
+		}
+
 		/// <inheritdoc/>
 		/// <remarks>
 		/// The block claims the borders of its line, so the line adds no stop in front of it. That stop would stand at the same document offset
@@ -209,6 +240,25 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 				return visualColumn < stop ? stop : -1;
 
 			return visualColumn > stop ? stop : -1;
+		}
+
+		// The height that the other zero-width elements of the line reserve above the text row, read from the baseline offset each gives its content.
+		private double ReservedAbove(VisualLine visualLine)
+		{
+			double reserved = 0.0;
+
+			foreach (VisualLineElement other in visualLine.Elements)
+			{
+				if (other is InlineObjectElement { DocumentLength: 0 } inline && other is not BlockElement)
+				{
+					double baseline = TextBlock.GetBaselineOffset(inline.Element);
+
+					if (!double.IsNaN(baseline) && baseline > textBaseline)
+						reserved += baseline - textBaseline;
+				}
+			}
+
+			return reserved;
 		}
 	}
 }
