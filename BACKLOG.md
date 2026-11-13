@@ -276,6 +276,20 @@ method name.
 
 Done when a copy of a provider with the wrong constant fails a test, and a call site names its method once.
 
+### PROVIDER-15 - Event-raising handler isolation
+**P3 · refactor · trigger-gated**
+
+`ProviderEvents.Raise` and the sequential subscriptions of the client each catch a throwing subscriber and log
+it, and the client also isolates a throwing logger callback. `ProjectDiagnosticsSource` and
+`CommandRunner.Ran` loop over the invocation list and contain each subscriber with
+`CallbackContainment.TryRun`, the shared home for the catch in `Nickelony.Toolkit.AsyncCoordination`. Add an
+additive `RaiseEach` there over a handler, its sender, its arguments, a fault report and an optional stop
+test, so the loop has one home as well. The attached-document forwarder of `Nickelony.CodeKit.Documents.Views`
+rethrows each fault on the dispatcher, which a fault report can do, so it can use the helper. The two delivery
+models differ, because the provider raises synchronously and stops at a handler boundary once it is disposed,
+while the client queues one drain per subscriber, so the move waits for a change that touches one of the raise
+paths.
+
 ## Nickelony.Lsp.Roslyn
 
 ### ROSLYN-34 - Put the caret inside the documentation skeleton
@@ -706,6 +720,32 @@ Editor is a hand-written tree of sources and items with no next or previous resu
 Done when the sample shows its references and its search results in the control in both bindings, next and previous result move through the
 entries across files and wrap, and the current entry stays when the list refreshes with the same location.
 
+### EDITOR-110 - Re-enable the completion tooltip when AvaloniaEdit exposes it
+**P3 · feature · trigger-gated**
+
+The Avalonia binding builds no tooltip pipeline, because AvaloniaEdit's completion window publishes no tooltip member; the window shows an item's
+`Description` in its own tooltip, so an Avalonia host sees a Markdown documentation as raw text.
+
+When the engine
+exposes one, add to the Avalonia binding what the WPF binding declares for it, so that the Markdown renders there too: `CompletionTooltipPresenter`, `CompletionTooltipTheme`,
+the `TooltipTheme` and `TooltipResolveDelay` options, the `ConfigureTooltip`, `ResolveDescriptionAsync` and
+`BuildMarkdownContent` hooks, and `CompletionPresenter.CancelTooltipUpdate()` and `TooltipTheme`.
+Drop their rows from the parity allow-list.
+
+The presenter shows a Markdown documentation of the
+default adapter as the element that `BuildMarkdownContent` builds, as the WPF presenter does, and it does so in the selection change that
+follows the engine's own handler, so the raw Markdown is never drawn. Without a `ResolveDescriptionAsync` hook it also resolves the selected
+item of the default adapter through the item's own resolve callback, and it builds the element once per documentation. The `CompletionPresenter` engine halves already
+route every tooltip call through partial methods that the Avalonia half leaves empty.
+
+The engine's own tooltip competes with the content of the presenter, so the presenter owns the content as an
+opt-in option: `Description` keeps its value unless a host opts in, and only then is it `null` while a resolver
+is configured.
+
+Done when the Avalonia binding shows a completion tooltip through the members above, a Markdown documentation
+renders as the built element in it, and the opt-in single-owner mode leaves `Description` unchanged for a
+host that does not select it.
+
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### EDITOR-207 - Offer the choices of a snippet placeholder
@@ -958,6 +998,29 @@ Done when a drive of the WPF sample under a high-contrast Windows theme, and of 
 rows, the selection with and without the focus, the focused row, the rename box with an error and a warning, the filter box with no
 match, and a drag with its line, highlight, hint and preview, each readable, and the mapping is changed where one is not.
 
+## Nickelony.Toolkit.MessageBox and Nickelony.Toolkit.Theming.Avalonia
+
+### MSGBOX-2 - Let an Avalonia single-view host name the owner of a message box
+**P3 · api**
+
+`MessageBoxWindow.ShowAsync` takes a `Window?` owner. An application with a single-view lifetime has no `Window`, so it passes
+`null` and the box finds the main view through the lifetime. A host that shows several views, or a browser page with more than
+one top level, cannot name the one the overlay belongs to. Take a `TopLevel?` instead of the `Window?` in the Avalonia overloads,
+which a `Window` call still satisfies, and let the overlay of an owner that is no window use the same overlay layer.
+
+Done when a single-view test passes a view as the owner and the overlay appears in that view, and this entry is deleted.
+
+### THEMING-1 - Follow a change of the contrast preference while the application runs
+**P4 · api**
+
+`ThemeVariantResolver.Resolve` reads the contrast preference once, so a host assigns the variant again by hand when
+`PlatformSettings.ColorValuesChanged` is raised. Offer a small helper that subscribes to the event and assigns the resolved variant
+to `RequestedThemeVariant`, with the requested variant of the host as its input, so no host repeats the subscription. Additive: a
+new method on the resolver or a sibling type.
+
+Done when a headless test raises the event and sees the application take the `HighContrast` variant and leave it, and this entry
+is deleted.
+
 ## New Toolkit packages without an editor
 
 ### STATUS-1 - A status item model and a lookless status bar
@@ -1037,3 +1100,28 @@ deny plugin commands to agents.
 
 Done when a sample plugin folder adds a command, a key binding and a localized title to both samples, and
 removing it removes them after a restart.
+
+### V2-8 - Share the sequential delivery and the keyed operation lanes
+**P4 · refactor**
+
+`Lsp.Client` delivers server messages per subscriber on a drain worker, and `Lsp.Provider` serializes
+operations per document in `DocumentOperationScheduler`. Both are internal and generic in shape. Extract them
+when a second consumer appears; the move is not breaking because the types are internal.
+
+Done when a Toolkit leaf holds one of them and two packages use it.
+
+### V2-10 - Fold the call order of the provider into the document lanes
+**P4 · refactor**
+
+The synchronizer's calls (open, update, close, save, rename) take a place in `CallOrderTracker` when they are
+called. An open and an update wait for the connection before they join their document's lane in
+`DocumentOperationScheduler`, while a close, a save and a rename do not, so without the place an open and a close
+called in that order could join the lane close first, and the server would get the close of a document it never
+opened. The lanes keep the order from the moment a call joins them, so each path has two order structures.
+Joining the lane when the call is made would leave one, but the connection wait cannot move into the lane: a
+restart replay queues lane operations under the start lock, and an operation that waits on that lock deadlocks
+its own lane (`MirroredDocumentSynchronizer.OpenDocumentAsync` documents it). Decide first how a lane entry waits
+for the connection without that deadlock, and whether such an entry holds back a request on the same document.
+
+Done when the lanes alone order the calls of a path, `CallOrderTracker` is deleted, and the ordering tests of
+the synchronizer pass unchanged.

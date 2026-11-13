@@ -207,20 +207,6 @@ resolver implementation. It earns its place when one of those appears.
 An `IHighlightingDefinitionResolver` seam over the TextMate highlighting registry would let two isolated editor
 configurations in one process use different registries. It earns its place when a host needs that.
 
-### The completion tooltip on Avalonia
-
-The Avalonia binding builds no tooltip pipeline, because AvaloniaEdit's completion window publishes no tooltip
-member; the window shows an item's `Description` in its own tooltip, so an Avalonia host sees a Markdown
-documentation as raw text. When the engine exposes one, the Avalonia binding would declare what the WPF binding
-declares for it: `CompletionTooltipPresenter`, `CompletionTooltipTheme`, the `TooltipTheme` and
-`TooltipResolveDelay` options, the `ConfigureTooltip`, `ResolveDescriptionAsync` and `BuildMarkdownContent`
-hooks, and `CompletionPresenter.CancelTooltipUpdate()`, and its rows leave the parity allow-list. The presenter
-shows the Markdown as the element that `BuildMarkdownContent` builds, in the selection change that follows the
-engine's own handler, so the raw Markdown is never drawn. The engine's own tooltip competes with the content of
-the presenter, so the presenter owns the content as an opt-in option: `Description` keeps its value unless a host
-opts in, and only then is it `null` while a resolver is configured. The `CompletionPresenter` engine halves
-already route every tooltip call through partial methods that the Avalonia half leaves empty.
-
 ### Interpolated strings and more dialects in the comment scanner
 
 The comment scanner does not model interpolated-string holes, and the fixed-three dialects (Java text blocks,
@@ -347,21 +333,6 @@ option on the controller would give any source the same row, such as a namespace
 projection contract needs a decision, and the folding of the file source moves behind it. Additive: a controller
 option, and the file source keeps its own folding until the projection serves it.
 
-### Name any top level as the owner of an Avalonia message box
-
-`MessageBoxWindow.ShowAsync` takes a `Window?` owner. An application with a single-view lifetime has no `Window`,
-so it passes `null` and the box finds the main view through the lifetime. A host that shows several views, or a
-browser page with more than one top level, cannot name the one the overlay belongs to. The Avalonia overloads
-could take a `TopLevel?`, which a `Window` call still satisfies, and let the overlay of an owner that is no
-window use the same overlay layer.
-
-### Follow a change of the contrast preference while the application runs
-
-`ThemeVariantResolver.Resolve` reads the contrast preference once, so a host assigns the variant again by hand
-when `PlatformSettings.ColorValuesChanged` is raised. A small helper, a new method on the resolver or a sibling
-type, would subscribe to the event and assign the resolved variant to `RequestedThemeVariant`, with the
-requested variant of the host as its input, so no host repeats the subscription.
-
 ### A test explorer model
 
 Tests show as a tree with run and debug actions, result marks in the gutter, and a failure message that carries
@@ -421,36 +392,3 @@ returned as a snippet with tab stops.
 A read-only and then editable byte view over a file or a buffer, for hosts that open binary assets beside their
 text, with the offset column, the text column and a goto-offset command. It is a control of its own and shares
 only the document store and the file watching with the text editor.
-
-## Internal structure
-
-### Isolate event-raising handlers in one helper
-
-`ProviderEvents.Raise` and the sequential subscriptions of the client each catch a throwing subscriber and log
-it, and the client also isolates a throwing logger callback. `ProjectDiagnosticsSource` and `CommandRunner.Ran`
-loop over the invocation list and contain each subscriber with `CallbackContainment.TryRun`, the shared home for
-the catch in `Nickelony.Toolkit.AsyncCoordination`. An additive `RaiseEach` there over a handler, its sender, its
-arguments, a fault report and an optional stop test would give the loop one home as well. The attached-document
-forwarder of `Nickelony.CodeKit.Documents.Views` rethrows each fault on the dispatcher, which a fault report can
-do, so it can use the helper. The two delivery models differ, because the provider raises synchronously and stops
-at a handler boundary once it is disposed, while the client queues one drain per subscriber, so the move waits
-for a change that touches one of the raise paths.
-
-### Share the sequential delivery and the keyed operation lanes
-
-`Lsp.Client` delivers server messages per subscriber on a drain worker, and `Lsp.Provider` serializes operations
-per document in `DocumentOperationScheduler`. Both are internal and generic in shape. A Toolkit leaf could hold
-one of them once a second consumer appears; the move is not breaking because the types are internal.
-
-### Fold the call order of the provider into the document lanes
-
-The synchronizer's calls (open, update, close, save, rename) take a place in `CallOrderTracker` when they are
-called. An open and an update wait for the connection before they join their document's lane in
-`DocumentOperationScheduler`, while a close, a save and a rename do not, so without the place an open and a
-close called in that order could join the lane close first, and the server would get the close of a document it
-never opened. The lanes keep the order from the moment a call joins them, so each path has two order
-structures. Joining the lane when the call is made would leave one, but the connection wait cannot move into the
-lane: a restart replay queues lane operations under the start lock, and an operation that waits on that lock
-deadlocks its own lane (`MirroredDocumentSynchronizer.OpenDocumentAsync` documents it). The first decision is
-how a lane entry waits for the connection without that deadlock, and whether such an entry holds back a request
-on the same document. With it done, the lanes alone order the calls of a path and `CallOrderTracker` goes.

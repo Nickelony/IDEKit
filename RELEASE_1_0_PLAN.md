@@ -853,7 +853,7 @@ binding surface and a sample.
   recorder, conflicts reported through validation, and reset; the key binding windows of the samples move onto
   it. Done when both samples use it and the lane gate of 6.16 holds for it.
 - [ ] **6.32 new** Docking adapter design (owner decision of 2026-11-13, D18: TombIDE adopts AvalonDock with
-  floating windows): a design note that maps the editor layout of 5.13 onto AvalonDock (WPF) and Dock
+  floating windows): a design note mapping the editor layout of 5.13 onto AvalonDock (WPF) and Dock
   (Avalonia): groups, splits and tabs to their document panes and documents, floating windows, tool windows
   for the host's panels, layout persistence beside the workspace state, which side owns the layout and how
   each library's own changes (a drag to a pane edge, a float, a close) reach the model, and the gaps of each
@@ -970,6 +970,8 @@ binding surface and a sample.
 | STATUS-1 | A new Toolkit leaf of its own; the scripting studio of Tomb Editor builds its status strip by hand. |
 | D15 | Docking, Git, a terminal and multiple carets. |
 | D3 | The DAP family, as the headline of 1.1. |
+| V2-8, V2-10, PROVIDER-15 | Internal refactors that change nothing a host sees; any release can carry them. |
+| EDITOR-110 | Blocked until AvaloniaEdit exposes the completion tooltip. |
 | IDEAS.md | The far-future possibilities. `BACKLOG.md` holds only work that is planned, of high value, or that a current host benefits from (owner rule of 2026-11-13); every other worthwhile entry is an idea there. |
 
 ## 6. Execution estimate
