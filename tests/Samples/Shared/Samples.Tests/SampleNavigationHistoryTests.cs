@@ -308,6 +308,108 @@ public sealed class SampleNavigationHistoryTests
 		);
 	}
 
+	// The tab of util.lua is closed after the caret left it, so only the history still knows the place.
+	private static async Task<string> LeaveAClosedPlaceInAsync(SampleWorkbench workbench, string path)
+	{
+		SamplePane script = workbench.LuaPane();
+
+		script.Editor.CaretOffset = 40;
+		workbench.Tabs.ActivePane = script;
+
+		Assert.IsTrue(await workbench.Tabs.NavigateToAsync(new SampleLocation(string.Empty, path, new TextRange(3, 0))));
+		Assert.IsTrue(await workbench.Tabs.NavigateToAsync(new SampleLocation(string.Empty, script.FilePath, new TextRange(0, 0))));
+
+		workbench.Tabs.RemovePane(workbench.Tabs.Panes.Single(candidate => candidate.FilePath == path));
+
+		return script.FilePath;
+	}
+
+	[TestMethod]
+	public async Task Back_AfterTheExplorerRenamedTheFile_OpensTheRenamedFile()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string utilPath = Path.Combine(directory.Path, "lib", "util.lua");
+				string renamedPath = Path.Combine(directory.Path, "lib", "tools.lua");
+
+				await LeaveAClosedPlaceInAsync(workbench, utilPath);
+				await workbench.Entries.RenameEntryAsync(utilPath, "tools.lua");
+				await AssertCompletedAsync(workbench, SampleCommandIds.GoBack);
+
+				Assert.AreEqual(renamedPath, workbench.Tabs.ActivePane?.FilePath);
+				Assert.AreEqual(3, workbench.Tabs.ActivePane?.Editor.CaretOffset);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task Back_AfterTheExplorerRenamedTheFolder_OpensTheFileBelowIt()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string utilPath = Path.Combine(directory.Path, "lib", "util.lua");
+				string movedPath = Path.Combine(directory.Path, "library", "util.lua");
+
+				await LeaveAClosedPlaceInAsync(workbench, utilPath);
+				await workbench.Entries.RenameEntryAsync(Path.Combine(directory.Path, "lib"), "library");
+				await AssertCompletedAsync(workbench, SampleCommandIds.GoBack);
+
+				Assert.AreEqual(movedPath, workbench.Tabs.ActivePane?.FilePath);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task Forward_AfterTheExplorerDeletedTheFile_HasNoPlaceOfIt_AndBackStillWorks()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		string trash = $"{directory.Path}.Trash";
+
+		try
+		{
+			await SampleTestHost.RunWorkbenchAsync(
+				directory,
+
+				async workbench =>
+				{
+					SamplePane script = workbench.LuaPane();
+					string utilPath = Path.Combine(directory.Path, "lib", "util.lua");
+
+					script.Editor.CaretOffset = 40;
+					workbench.Tabs.ActivePane = script;
+
+					// The jump to util.lua leaves the place of the script behind, and Back leaves the place of util.lua ahead.
+					Assert.IsTrue(await workbench.Tabs.NavigateToAsync(new SampleLocation(string.Empty, utilPath, new TextRange(3, 0))));
+					await AssertCompletedAsync(workbench, SampleCommandIds.GoBack);
+
+					workbench.Tabs.RemovePane(workbench.Tabs.Panes.Single(candidate => candidate.FilePath == utilPath));
+
+					Assert.IsTrue(workbench.Tabs.History.CanGoForward);
+
+					await workbench.Entries.DeleteEntryAsync(utilPath);
+
+					// The delete dropped the place of the file and left the one of the script.
+					Assert.IsFalse(workbench.Tabs.History.CanGoForward);
+					Assert.AreEqual(40, script.Editor.CaretOffset);
+				}
+			);
+		}
+		finally
+		{
+			TemporaryDirectory.DeleteBestEffort(trash);
+		}
+	}
+
 	[TestMethod]
 	public async Task NavigateTo_ToAFileThatDoesNotExist_RecordsNoPlace()
 	{
