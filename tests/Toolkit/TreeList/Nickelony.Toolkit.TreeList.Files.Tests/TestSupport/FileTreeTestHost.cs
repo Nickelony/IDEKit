@@ -6,12 +6,13 @@ internal sealed class FileTreeTestHost : IDisposable
 	public FileTreeTestHost(
 		FileTreeSourceOptions? options = null,
 		IFileConflictResolver? resolver = null,
-		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMove = null
+		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMove = null,
+		FileNestingPolicy? nesting = null
 	)
 	{
 		Tree = new FakeWritableFileTree(TestPaths.Root, ignoreCase: true);
 		Source = new FileTreeSource(Tree.Root, Tree, options ?? FileTreeSourceOptions.Default with { CompactFolders = false });
-		Service = new FileOperationService(fileSystem: Tree, namePolicy: FileNamePolicy.Windows, participants: null, conflictResolver: resolver);
+		Service = new FileOperationService(fileSystem: Tree, namePolicy: FileNamePolicy.Windows, participants: null, conflictResolver: resolver, nesting: nesting);
 		Follow = Source.Follow(Service);
 		Policy = new FileTreePolicy(Service, Source) { ConfirmMove = confirmMove };
 

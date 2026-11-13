@@ -156,6 +156,22 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 - **Compact folders fold a chain.** A folder that holds exactly one folder shows with it as one row, `src/main/java`,
   keyed by the deepest folder. A drop on one segment of the row goes to the folder of that segment, a rename edits the
   name of the deepest folder, and a new sibling splits the row on the next reload.
+- **Nesting puts a generated file under its source.** `FileTreeSourceOptions.Nesting` takes a `FileNestingPolicy`, a
+  list of `FileNestingRule` values that each give a parent name and the names that nest under it: `*.razor` with
+  `${capture}.razor.cs` puts `Counter.razor.cs` under `Counter.razor`, where the `*` matches at least one character and
+  `${capture}` repeats it. A parent without a `*`, such as `appsettings.json`, names one file, and a child may use `*`
+  for any text, as in `appsettings.*.json`. `FileNestingPolicy.Default` covers .NET markup and designer files, T4
+  templates, the outputs of TypeScript, JavaScript and the style preprocessors, the environment files of
+  `appsettings.json` and the lock files of `package.json`, and a host adds rules to `FileNestingPolicy.DefaultRules`.
+  Nesting is one level: a file whose parent is nested goes under that parent's parent, a file with two parents goes under
+  the one of the earlier rule, and files whose parents go round in a circle nest under none. The nested files are the
+  child rows of the file item and come with the listing of its folder, so they need no read of their own.
+- **A rename carries the nested files.** With the same policy given to `FileOperationService`, renaming `Counter.razor`
+  to `Clicker.razor` also renames `Counter.razor.cs` and the files nested under that, as one undoable operation. A nested
+  file whose new name is taken or invalid keeps its name and the plan warns, and a file that a rule names without a
+  capture, such as `package-lock.json`, stays. A move, a copy and a delete act on the rows selected, so a host that wants
+  the nested files along selects them too. `GetAncestorKeys` ends with the file that a nested file goes under, which takes a
+  read of its folder.
 - **The watcher is optional and its echo is ignored.** `StartWatching` reloads the folders that changed outside the
   tree. The tree's own operations reload their folders at once through `Follow` and are remembered for a moment, one
   creation or deletion each, so the watcher's first report of the same change reloads nothing and a later change of the

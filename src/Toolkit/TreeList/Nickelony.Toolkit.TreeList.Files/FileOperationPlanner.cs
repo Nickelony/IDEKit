@@ -13,22 +13,31 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// A move, a copy and a delete act on the roots of the paths given: an item below another given item is carried
 /// along with it. A folder is never moved or copied into itself, and a move into its own folder changes nothing.
 /// </para>
+/// <para>
+/// With a <see cref="FileNestingPolicy"/>, the rename of a file also renames the files that nest under it, so they keep their place. A nested file
+/// whose new name is taken or invalid keeps its name, and the plan carries a warning that says so.
+/// </para>
 /// </remarks>
 public sealed class FileOperationPlanner
 {
 	private readonly IFileTreeFileSystem _fileSystem;
 	private readonly FileNamePolicy _namePolicy;
+	private readonly FileNestingPolicy? _nesting;
 
 	/// <summary>Creates a planner.</summary>
 	/// <param name="fileSystem">The file system the plans are made against.</param>
 	/// <param name="namePolicy">The naming rules, or <see langword="null"/> for the rules of the current platform.</param>
+	/// <param name="nesting">
+	/// The rules whose nested files follow the rename of their parent, or <see langword="null"/> for a rename of one item.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
-	public FileOperationPlanner(IFileTreeFileSystem fileSystem, FileNamePolicy? namePolicy = null)
+	public FileOperationPlanner(IFileTreeFileSystem fileSystem, FileNamePolicy? namePolicy = null, FileNestingPolicy? nesting = null)
 	{
 		ArgumentNullException.ThrowIfNull(fileSystem);
 
 		_fileSystem = fileSystem;
 		_namePolicy = namePolicy ?? FileNamePolicy.ForCurrentPlatform;
+		_nesting = nesting;
 	}
 
 	/// <summary>The naming rules of the planner.</summary>
@@ -42,7 +51,7 @@ public sealed class FileOperationPlanner
 	/// by the planner of the service.
 	/// </returns>
 	public FileOperationPlanner WithListingCache(TimeSpan lifetime, TimeProvider? timeProvider = null) =>
-		new(new ListingCacheFileSystem(_fileSystem, lifetime, timeProvider ?? TimeProvider.System), _namePolicy);
+		new(new ListingCacheFileSystem(_fileSystem, lifetime, timeProvider ?? TimeProvider.System), _namePolicy, _nesting);
 
 	/// <summary>Plans the creation of a file or a folder, and of the folders above it that do not exist.</summary>
 	/// <param name="parentFolder">The folder that receives the new item.</param>
@@ -114,7 +123,8 @@ public sealed class FileOperationPlanner
 	/// <param name="newName">The new name: one segment, because a slash would move the item.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="newName"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A rename that only changes the case on a case-insensitive file system goes through a temporary name.
+	/// A rename that only changes the case on a case-insensitive file system goes through a temporary name. A file that the nesting policy
+	/// of the planner puts under the item takes the new name that its rule gives, after the item, so an undo puts them all back.
 	/// </remarks>
 	public FileOperationPlan PlanRename(string path, string newName)
 	{
@@ -144,27 +154,15 @@ public sealed class FileOperationPlanner
 		if (sibling is { } other && !_namePolicy.Comparison.Comparer.Equals(Path.GetFullPath(other.Path), Path.GetFullPath(path)))
 			return Refuse("Rename", $"\"{newName}\" already exists in this folder.");
 
-		if (sibling is not null)
+		List<FileOperationStep> steps = [];
+
+		AddRename(steps, folder: parent, path, destination, viaTemporaryName: sibling is not null);
+
+		TreeListEditIssue? nestedIssue = AddFollowingRenames(steps, folder: parent, name, newName);
+
+		return new FileOperationPlan($"Rename {name} to {newName}", steps)
 		{
-			string temporary = Combine(parent, $".{Guid.NewGuid():N}.rename");
-
-			return new FileOperationPlan(
-				$"Rename {name} to {newName}",
-
-				[
-					new FileOperationStep(FileOperationKind.Move, temporary) { SourcePath = path },
-					new FileOperationStep(FileOperationKind.Move, destination) { SourcePath = temporary },
-				]
-			)
-			{
-				Issue = issue,
-				ResultPaths = [destination],
-			};
-		}
-
-		return new FileOperationPlan($"Rename {name} to {newName}", [new FileOperationStep(FileOperationKind.Move, destination) { SourcePath = path }])
-		{
-			Issue = issue,
+			Issue = issue ?? nestedIssue,
 			ResultPaths = [destination],
 		};
 	}
@@ -353,6 +351,76 @@ public sealed class FileOperationPlanner
 
 	// The folder that a paste into an item targets: the item itself when it is a folder, otherwise the folder above it.
 	internal string? GetFolderOf(string path) => _fileSystem.DirectoryExists(path) ? path : Path.GetDirectoryName(path);
+
+	// A rename that only changes the case of a name on a case-insensitive file system leaves the name taken, so it goes through a temporary name.
+	private static void AddRename(List<FileOperationStep> steps, string folder, string path, string destination, bool viaTemporaryName)
+	{
+		if (!viaTemporaryName)
+		{
+			steps.Add(new FileOperationStep(FileOperationKind.Move, destination) { SourcePath = path });
+			return;
+		}
+
+		string temporary = Combine(folder, $".{Guid.NewGuid():N}.rename");
+
+		steps.Add(new FileOperationStep(FileOperationKind.Move, temporary) { SourcePath = path });
+		steps.Add(new FileOperationStep(FileOperationKind.Move, destination) { SourcePath = temporary });
+	}
+
+	// Renames the files that nest under a renamed file, each by the name its rule gives. A file whose new name is invalid or taken by another item keeps
+	// its name, and the first of them is the warning of the plan.
+	private TreeListEditIssue? AddFollowingRenames(List<FileOperationStep> steps, string folder, string name, string newName)
+	{
+		if (_nesting is null)
+			return null;
+
+		IReadOnlyList<FileTreeEntry> entries = ReadFolderOrEmpty(folder);
+		string[] files = [.. entries.Where(entry => !entry.IsDirectory).Select(entry => entry.Name)];
+
+		if (!files.Contains(name, _namePolicy.Comparison.Comparer))
+			return null;
+
+		HashSet<string> taken = new(_namePolicy.Comparison.Comparer) { newName };
+		TreeListEditIssue? warning = null;
+
+		foreach ((string nestedName, string renamed) in _nesting.GetFollowingNames(files, name, newName))
+		{
+			bool isSameFile = _namePolicy.NamesAreEqual(nestedName, renamed);
+			bool isTaken = taken.Contains(renamed) || (!isSameFile && entries.Any(entry => _namePolicy.NamesAreEqual(entry.Name, renamed)));
+
+			TreeListEditIssue? problem = _namePolicy.Validate(renamed);
+
+			if (isTaken || problem is { Severity: TreeListEditSeverity.Error })
+			{
+				warning ??= new TreeListEditIssue(
+					TreeListEditSeverity.Warning,
+
+					!isTaken && problem is { } invalid
+						? $"\"{nestedName}\" keeps its name: {invalid.Message}"
+						: $"\"{nestedName}\" keeps its name, because \"{renamed}\" exists."
+				);
+
+				continue;
+			}
+
+			_ = taken.Add(renamed);
+			AddRename(steps, folder, path: Combine(folder, nestedName), destination: Combine(folder, renamed), viaTemporaryName: isSameFile);
+		}
+
+		return warning;
+	}
+
+	private IReadOnlyList<FileTreeEntry> ReadFolderOrEmpty(string folder)
+	{
+		try
+		{
+			return _fileSystem.ReadFolder(folder);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			return [];
+		}
+	}
 
 	private static FileOperationPlan Refuse(string label, string message) =>
 		new(label, []) { Issue = new TreeListEditIssue(TreeListEditSeverity.Error, message) };

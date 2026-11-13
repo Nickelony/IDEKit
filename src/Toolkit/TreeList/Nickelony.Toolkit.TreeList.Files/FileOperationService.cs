@@ -29,6 +29,9 @@ public sealed class FileOperationService
 	/// <param name="trash">
 	/// Receives the items that <see cref="DeleteAsync"/> removes, so the delete can be undone, or <see langword="null"/> to delete for good.
 	/// </param>
+	/// <param name="nesting">
+	/// The rules whose nested files follow the rename of their parent, or <see langword="null"/> for a rename of one item.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
 	public FileOperationService(
 		IWritableFileTreeFileSystem fileSystem,
@@ -36,7 +39,8 @@ public sealed class FileOperationService
 		IReadOnlyList<IFileOperationParticipant>? participants = null,
 		IFileConflictResolver? conflictResolver = null,
 		UndoHistory? history = null,
-		IFileTrash? trash = null
+		IFileTrash? trash = null,
+		FileNestingPolicy? nesting = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(fileSystem);
@@ -46,7 +50,7 @@ public sealed class FileOperationService
 		_conflictResolver = conflictResolver;
 		_trash = trash;
 
-		Planner = new FileOperationPlanner(fileSystem, namePolicy);
+		Planner = new FileOperationPlanner(fileSystem, namePolicy, nesting);
 		History = history ?? new UndoHistory();
 	}
 
@@ -67,7 +71,7 @@ public sealed class FileOperationService
 	public Task<FileOperationResult> CreateAsync(string parentFolder, string rawInput, bool isFolder, CancellationToken cancellationToken) =>
 		RunAsync(Planner.PlanCreate(parentFolder, rawInput, isFolder), cancellationToken);
 
-	/// <summary>Renames a file or a folder.</summary>
+	/// <summary>Renames a file or a folder, and the files nested under a file when the service has a nesting policy.</summary>
 	/// <param name="path">The item.</param>
 	/// <param name="newName">The new name.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>

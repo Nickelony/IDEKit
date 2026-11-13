@@ -15,12 +15,17 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// that holds it, because a new sibling splits a compact row.
 /// </para>
 /// <para>
+/// With <see cref="FileTreeSourceOptions.Nesting"/> set, a file that the rules nest under another file of its folder is the child row of that file
+/// and not a row of the folder. The listing of the folder carries the nested files, so the child rows need no read of their own.
+/// </para>
+/// <para>
 /// The event may be raised on any thread; give the controller a dispatcher so it applies the change on the UI thread.
 /// </para>
 /// </remarks>
 public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITreeListAncestorSource<string>, IDisposable
 {
 	private static readonly TimeSpan s_watcherRestartDelay = TimeSpan.FromSeconds(1);
+	private static readonly Dictionary<string, string> s_noParents = [];
 
 	private readonly IFileTreeFileSystem _fileSystem;
 	private readonly FileTreeSourceOptions _options;
@@ -133,7 +138,7 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	public bool HasChildren(FileTreeItem item)
 	{
 		ArgumentNullException.ThrowIfNull(item);
-		return item.IsDirectory;
+		return item.IsDirectory || item.NestedItems.Count > 0;
 	}
 
 	/// <inheritdoc/>
@@ -141,24 +146,44 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	{
 		ArgumentNullException.ThrowIfNull(item);
 
-		children = [];
-		return false;
+		// The files under a file came with the listing of its folder, and a folder is read when it expands.
+		children = item.NestedItems;
+		return !item.IsDirectory;
 	}
 
 	/// <inheritdoc/>
 	public ValueTask<IReadOnlyList<FileTreeItem>> GetChildrenAsync(FileTreeItem item, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(item);
+
+		if (!item.IsDirectory)
+			return new ValueTask<IReadOnlyList<FileTreeItem>>(item.NestedItems);
+
 		return new ValueTask<IReadOnlyList<FileTreeItem>>(Task.Run<IReadOnlyList<FileTreeItem>>(() => Map(ReadVisibleOrEmpty(item.Path)), cancellationToken));
 	}
 
 	/// <inheritdoc/>
+	/// <remarks>
+	/// With <see cref="FileTreeSourceOptions.Nesting"/> set, the file that a nested file goes under is its last ancestor, which takes a read
+	/// of its folder.
+	/// </remarks>
 	public IReadOnlyList<string> GetAncestorKeys(string key)
 	{
 		ArgumentNullException.ThrowIfNull(key);
 
+		string path = LocalPath.Normalize(key);
+		List<string> ancestors = GetFolderAncestorKeys(path);
+
+		if (FindNestingParent(path) is { } parent)
+			ancestors.Add(parent);
+
+		return ancestors;
+	}
+
+	private List<string> GetFolderAncestorKeys(string path)
+	{
 		List<string> ancestors = [];
-		string? current = Path.GetDirectoryName(LocalPath.Normalize(key));
+		string? current = Path.GetDirectoryName(path);
 
 		while (current is not null && LocalPath.IsDirectoryOrDescendant(current, RootFolderPath, _options.PathComparison))
 		{
@@ -175,6 +200,28 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 		ancestors.Reverse();
 		return ancestors;
+	}
+
+	// The file that a file nests under, found in the listing of its folder; a name that no rule gives a parent needs no read.
+	private string? FindNestingParent(string path)
+	{
+		if (_options.Nesting is not { } nesting || Path.GetDirectoryName(path) is not { } folder)
+			return null;
+
+		string name = Path.GetFileName(path);
+
+		if (nesting.GetParentCandidates(name).Count == 0)
+			return null;
+
+		List<string> names = [name];
+
+		foreach (FileTreeEntry entry in ReadVisibleOrNothing(folder))
+		{
+			if (!entry.IsDirectory)
+				names.Add(entry.Name);
+		}
+
+		return nesting.GetParents(names).TryGetValue(name, out string? parent) ? LocalPath.Normalize(Path.Combine(folder, parent)) : null;
 	}
 
 	/// <summary>Starts the watcher of the root folder, so a change made outside the tree reaches it.</summary>
@@ -493,12 +540,41 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 	private List<FileTreeItem> Map(List<FileTreeEntry> entries)
 	{
+		IReadOnlyDictionary<string, string> parents = GetNestingParents(entries);
+		Dictionary<string, List<FileTreeItem>> nested = new(StringComparer.Ordinal);
 		List<FileTreeItem> items = new(entries.Count);
 
 		foreach (FileTreeEntry entry in entries)
-			items.Add(entry.IsDirectory && _options.CompactFolders ? CompactFolder(entry) : new FileTreeItem(entry.Path, entry.Name, entry.IsDirectory));
+		{
+			if (!entry.IsDirectory && parents.TryGetValue(entry.Name, out string? parent))
+			{
+				if (!nested.TryGetValue(parent, out List<FileTreeItem>? under))
+					nested[parent] = under = [];
+
+				under.Add(new FileTreeItem(entry.Path, entry.Name, IsDirectory: false));
+			}
+			else
+			{
+				items.Add(entry.IsDirectory && _options.CompactFolders ? CompactFolder(entry) : new FileTreeItem(entry.Path, entry.Name, entry.IsDirectory));
+			}
+		}
+
+		for (int index = 0; index < items.Count && nested.Count > 0; index++)
+		{
+			if (!items[index].IsDirectory && nested.TryGetValue(items[index].Name, out List<FileTreeItem>? under))
+				items[index] = items[index] with { NestedItems = under };
+		}
 
 		return items;
+	}
+
+	// The files that nest, by name, each with the name of the file it goes under.
+	private IReadOnlyDictionary<string, string> GetNestingParents(List<FileTreeEntry> entries)
+	{
+		if (_options.Nesting is not { } nesting)
+			return s_noParents;
+
+		return nesting.GetParents([.. entries.Where(entry => !entry.IsDirectory).Select(entry => entry.Name)]);
 	}
 
 	// Follows the folders that each hold exactly one folder, so the chain shows as one row keyed by its deepest folder.

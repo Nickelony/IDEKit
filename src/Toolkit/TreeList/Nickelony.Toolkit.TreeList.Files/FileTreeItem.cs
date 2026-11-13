@@ -1,12 +1,14 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
-/// <summary>A file or a folder of a file tree: its full path, its name, and for a compact row the folders it folds.</summary>
+/// <summary>
+/// A file or a folder of a file tree: its full path, its name, for a compact row the folders it folds, and for a file the files nested under it.
+/// </summary>
 /// <param name="Path">The full path, which is also the key of the item in the tree.</param>
 /// <param name="Name">The name of the file or folder, without the folder above it.</param>
 /// <param name="IsDirectory"><see langword="true"/> for a folder.</param>
 /// <remarks>
 /// A compact row stands for a chain of folders that each hold exactly one folder, such as <c>src/main/java</c>; its path and name
-/// are those of the deepest folder. The record compares its segment lists by reference, so two items are equal when they came from the same read.
+/// are those of the deepest folder. The record compares its lists by reference, so two items are equal when they came from the same read.
 /// </remarks>
 public sealed record FileTreeItem(string Path, string Name, bool IsDirectory)
 {
@@ -15,6 +17,12 @@ public sealed record FileTreeItem(string Path, string Name, bool IsDirectory)
 
 	/// <summary>The names of the folders a compact row folds, outermost first. Empty for an ordinary row.</summary>
 	public IReadOnlyList<string> SegmentNames { get; init; } = [];
+
+	/// <summary>
+	/// The files that nest under a file by the <see cref="FileTreeSourceOptions.Nesting"/> policy, in the order of the folder; empty for a folder
+	/// and for a file that nothing nests under. Each is a child row of the file, and none appears in the listing of the folder.
+	/// </summary>
+	public IReadOnlyList<FileTreeItem> NestedItems { get; init; } = [];
 
 	/// <summary>Whether the item is a protected item that the user cannot change, such as a read-only root.</summary>
 	public bool IsReadOnly { get; init; }

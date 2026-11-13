@@ -209,15 +209,26 @@ public sealed class FileTreePolicy
 	// The disk changed, so the folders that the name check remembered are old.
 	private void ForgetListings() => Volatile.Write(ref _namePlanner, _service.Planner.WithListingCache(s_listingLifetime));
 
-	private string GetParentFolder(TreeListEditRequest<FileTreeItem, string> request) =>
-		request.HasItem && request.Item is { } parent ? parent.Path : _source.RootFolderPath;
+	private string GetParentFolder(TreeListEditRequest<FileTreeItem, string> request)
+	{
+		if (!request.HasItem || request.Item is not { } parent)
+			return _source.RootFolderPath;
+
+		return parent.IsDirectory ? parent.Path : Path.GetDirectoryName(parent.Path) ?? _source.RootFolderPath;
+	}
 
 	private string? GetTargetFolder(DropRequest request)
 	{
 		if (request.Position.IsRoot)
 			return _source.RootFolderPath;
 
-		return request.TryGetTargetItem(out FileTreeItem? item) && item.IsDirectory ? item.GetSegmentPath(request.Position.SegmentIndex) : null;
+		if (!request.TryGetTargetItem(out FileTreeItem? item))
+			return null;
+
+		if (item.IsDirectory)
+			return item.GetSegmentPath(request.Position.SegmentIndex);
+
+		return item.NestedItems.Count > 0 ? Path.GetDirectoryName(item.Path) : null;
 	}
 
 	private static IReadOnlyList<string> GetPaths(DragPayload payload)

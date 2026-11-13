@@ -8,7 +8,7 @@ public sealed record FileTreeSourceOptions
 {
 	private readonly TimeSpan _echoWindow = TimeSpan.FromSeconds(1.5);
 
-	/// <summary>The default options: compact folders, no root item, no filter, and a 1.5-second echo window.</summary>
+	/// <summary>The default options: compact folders, no root item, no filter, no nesting, and a 1.5-second echo window.</summary>
 	public static FileTreeSourceOptions Default { get; } = new();
 
 	/// <summary>Whether a chain of folders that each hold exactly one folder shows as one row.</summary>
@@ -24,6 +24,12 @@ public sealed record FileTreeSourceOptions
 
 	/// <summary>The <c>.gitignore</c> rules of the entries to leave out, or <see langword="null"/> to ignore none.</summary>
 	public GitIgnoreFilter? GitIgnore { get; init; }
+
+	/// <summary>
+	/// The rules that nest a file under another file of its folder, or <see langword="null"/> to list every file in its folder. The nested files
+	/// become the child rows of the file they nest under.
+	/// </summary>
+	public FileNestingPolicy? Nesting { get; init; }
 
 	/// <summary>How paths compare; the default is the assumption for the current platform.</summary>
 	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;

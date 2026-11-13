@@ -173,7 +173,8 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		_changed();
 	}
 
-	// Replaces the children of a node by the items of the source. A child whose key survives keeps its node, so its expanded subtree stays.
+	// Replaces the children of a node by the items of the source. A child whose key survives keeps its node, so its expanded subtree stays; when
+	// the source holds the children of such a child in memory, the new item carries them, so they replace the loaded ones.
 	private void ApplyChildren(RowNode<TItem, TKey> parent, IReadOnlyList<TItem> items)
 	{
 		if (parent.IsDetached)
@@ -197,6 +198,8 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		List<RowNode<TItem, TKey>> children = [];
 		List<RowNode<TItem, TKey>> toExpand = [];
 
+		List<(RowNode<TItem, TKey> Node, IReadOnlyList<TItem> Items)> refreshed = [];
+
 		HashSet<TKey> seen = new(_source.KeyComparer);
 
 		foreach (TItem item in ordered)
@@ -214,7 +217,16 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 				existing.IsExpandable = expandable;
 
 				if (!expandable)
+				{
 					RowTree<TItem, TKey>.SetExpanded(existing, false);
+
+					if (existing.AreChildrenLoaded)
+						refreshed.Add((existing, []));
+				}
+				else if (existing.AreChildrenLoaded && _source.TryGetChildren(item, out IReadOnlyList<TItem> inner))
+				{
+					refreshed.Add((existing, inner));
+				}
 
 				children.Add(existing);
 				continue;
@@ -232,6 +244,10 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 			if (expandable && _expanded.Contains(key))
 				toExpand.Add(created);
 		}
+
+		// A child that moved from one level to another takes its key over here, before the node it left is dropped, so its selection stays.
+		foreach ((RowNode<TItem, TKey> node, IReadOnlyList<TItem> inner) in refreshed)
+			ApplyChildren(node, inner);
 
 		List<TKey> removedKeys = [];
 

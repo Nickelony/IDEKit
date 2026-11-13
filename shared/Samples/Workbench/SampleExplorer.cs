@@ -10,11 +10,15 @@ namespace Nickelony.Samples;
 
 /// <summary>The file tree of the sample folder: the source, the operations and the controller that the explorer of a window shows.</summary>
 /// <remarks>
-/// Hidden entries, whose names start with a dot, stay out of the tree, the way an editor hides its tool folders. The tree reloads the folders
-/// that its own operations change, and <see cref="Refresh"/> reloads every folder that is open after a change on disk.
+/// Hidden entries, whose names start with a dot, stay out of the tree, the way an editor hides its tool folders. A file that the nesting rules
+/// name, such as <c>Counter.razor.cs</c> or <c>util.test.lua</c>, is a child row of its source file. The tree reloads the folders that its own
+/// operations change, and <see cref="Refresh"/> reloads every folder that is open after a change on disk.
 /// </remarks>
 internal sealed class SampleExplorer : IDisposable
 {
+	// The default rules and one of the sample's own: a Lua test file nests under its module.
+	private static readonly FileNestingPolicy s_nesting = new([.. FileNestingPolicy.DefaultRules, new FileNestingRule("*.lua", ["${capture}.test.lua"])]);
+
 	private readonly IDisposable _follow;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly Action<Exception> _reportFault;
@@ -47,11 +51,11 @@ internal sealed class SampleExplorer : IDisposable
 		Source = new FileTreeSource(
 			rootPath,
 			fileSystem,
-			new FileTreeSourceOptions { PathFilter = new PathGlobFilter([".*"], LocalPathComparisonPolicy.ForCurrentPlatform) }
+			new FileTreeSourceOptions { PathFilter = new PathGlobFilter([".*"], LocalPathComparisonPolicy.ForCurrentPlatform), Nesting = s_nesting }
 		);
 
 		// The sample folder may be copied to another system, so a name has to be valid on all of them.
-		Service = new FileOperationService(fileSystem, namePolicy: FileNamePolicy.Portable, participants, ConflictResolver, trash: trash);
+		Service = new FileOperationService(fileSystem, namePolicy: FileNamePolicy.Portable, participants, ConflictResolver, trash: trash, nesting: s_nesting);
 		_follow = Source.Follow(Service);
 
 		Source.WatcherFailed += HandleWatcherFailed;
@@ -104,7 +108,7 @@ internal sealed class SampleExplorer : IDisposable
 	/// <summary>The paths of the selected entries in the order of their rows, without an entry whose folder is selected too.</summary>
 	internal IReadOnlyList<string> SelectedRootPaths => [.. Controller.GetSelectedRoots().Select(row => row.Key)];
 
-	/// <summary>The folder a new entry goes into: the selected folder, the folder of the selected file, or the sample folder.</summary>
+	/// <summary>The folder a new entry goes into: the selected folder, the folder of the selected file, nested or not, or the sample folder.</summary>
 	internal string SelectedFolder
 	{
 		get
@@ -116,7 +120,7 @@ internal sealed class SampleExplorer : IDisposable
 
 			TreeListRowSnapshot<FileTreeItem, string> last = selected[^1];
 
-			return last.IsContainer ? last.Key : Path.GetDirectoryName(last.Key) ?? RootPath;
+			return last.Item.IsDirectory ? last.Key : Path.GetDirectoryName(last.Key) ?? RootPath;
 		}
 	}
 
