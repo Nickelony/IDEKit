@@ -1,6 +1,8 @@
 # Backlog
 
-Open work only, one entry per GitHub issue. The heading is the title, the bold line is the label set, the body is the issue.
+Open work that is planned, of high value, or that a current host benefits from, one entry per GitHub issue. The
+heading is the title, the bold line is the label set, the body is the issue. [IDEAS.md](IDEAS.md) holds the
+far-future possibilities; an idea moves here, with an id, when a host needs it or a plan takes it.
 
 No open entry outside the last section needs a breaking change under the
 [evolution policy](docs/ArchitectureGuide.md#evolution-after-publication). Each of them adds public surface in
@@ -8,9 +10,9 @@ an additive form, such as an overload, an init-only option, a default interface 
 a new tool of the agent bridge; or it fixes behavior that a document already states; or it touches tests,
 documents, samples, tooling or internals only. So each can land in a minor or patch release after publication.
 An entry whose work needs a breaking change lands before publication and is deleted then, or it is rewritten
-to name the additive form. The last section, Ideas for 2.0, is the exception: it holds the ideas that need a
-breaking change or a larger effort than a minor release carries, and the ones that need a breaking change wait
-for a major version.
+to name the additive form. The last section, Splits, moves and larger changes, is the exception: it holds the
+changes that need a breaking change or a larger effort than a minor release carries, and the ones that need a
+breaking change wait for a major version.
 
 ## Repository, packaging and process
 
@@ -172,20 +174,6 @@ the wait for the startup gate is bounded on that clock too, and the budget tests
 Forwarding and snapshot application resolve the owning scope by scanning every root per path. A prefix index would keep that flat per path
 if host configurations grow many roots.
 
-### PROVIDER-15 - Event-raising handler isolation
-**P3 · refactor · trigger-gated**
-
-`ProviderEvents.Raise` and the sequential subscriptions of the client each catch a throwing subscriber and log
-it, and the client also isolates a throwing logger callback. `ProjectDiagnosticsSource` and
-`CommandRunner.Ran` loop over the invocation list and contain each subscriber with
-`CallbackContainment.TryRun`, the shared home for the catch in `Nickelony.Toolkit.AsyncCoordination`. Add an
-additive `RaiseEach` there over a handler, its sender, its arguments, a fault report and an optional stop
-test, so the loop has one home as well. The attached-document forwarder of `Nickelony.CodeKit.Documents.Views`
-rethrows each fault on the dispatcher, which a fault report can do, so it can use the helper. The two delivery
-models differ, because the provider raises synchronously and stops at a handler boundary once it is disposed,
-while the client queues one drain per subscriber, so the move waits for a change that touches one of the raise
-paths.
-
 ### PROVIDER-36 - Offer a snapshot tracker that skips the content fingerprint
 **P4 · perf**
 
@@ -288,24 +276,7 @@ method name.
 
 Done when a copy of a provider with the wrong constant fails a test, and a call site names its method once.
 
-## Nickelony.Lsp.Lua
-
 ## Nickelony.Lsp.Roslyn
-
-### ROSLYN-3 - Roslyn project contexts for a multi-targeted file
-**P3 · feature**
-
-A file of a project with several target frameworks belongs to one project for each target, and the Roslyn server answers a request for it
-under the context that it picked. The server lists the contexts with the request `textDocument/_vs_getProjectContexts`, and a client names
-the chosen one in the `_vs_projectContext` member of the document identifier of every later request. The profile sends neither, so a host
-cannot show which target a file is analyzed under or switch it. Passenger does both (`ProjectContextsAsync` in
-`src/Passenger.Lsp/RoslynSession.cs`, and the switcher in `src/Passenger.App/MainWindow.TargetFramework.cs`). The list could go out through
-`LanguageServerFeatureProvider.SendDocumentRequestAsync` with a typed wrapper in the Roslyn package. Carrying the chosen context needs a
-seam in the provider, because `TextDocumentIdentifier` holds the URI only and the pipeline builds the identifier of each request; a hook of
-the profile that adds members to the identifier would be additive.
-
-Done when a document of a multi-targeted project lists its contexts, a chosen context reaches the hover, completion and diagnostic requests of
-that document, and the Roslyn guide states how a host switches it, checked by a live test against a server.
 
 ### ROSLYN-34 - Put the caret inside the documentation skeleton
 **P3 · feature**
@@ -320,21 +291,6 @@ member of the answer.
 Done when typing `///` above a method in the Roslyn sample leaves the caret inside the summary, and the language features guide states
 how a provider answers a snippet edit after a typed character.
 
-### ROSLYN-35 - Razor files through the Roslyn server, with their HTML on an HTML server
-**P3 · feature**
-
-The Roslyn server hosts Razor when it starts with Razor's extension, as the C# extension of Visual Studio Code starts it. Razor then answers
-the C# and the components of a `.razor` or `.cshtml` file, and leaves the markup to the client: it sends each open file's HTML with the C#
-blanked out (`razor/updateHtml`), so offsets stay the file's own, and forwards its HTML questions (completion, completion resolve, hover and
-others) for the client to answer. The Roslyn package does neither, so a host shows a Razor file with C# answers only. Passenger keeps each
-file's HTML as a virtual document on an HTML language server (`vscode-html-language-server`) and relays each forwarded question to it, which
-also answers the CSS of a `<style>` and the JavaScript of a `<script>` (`src/Passenger.Lsp/RazorHtml.cs`, the Razor handlers in
-`LanguageServer.cs`, `IsRazor` in `RoslynSession.cs`). Our version would start the server with Razor's extension, send
-`razor/documentClosed` on close, and serve Razor's messages by method name with a relay to a second server for the same file.
-
-Done when a Razor sample file shows C# completion inside `@code`, HTML completion in its markup and CSS hover inside a `<style>`, and a host
-without an HTML server keeps Razor's own answers, checked by a live test against a server.
-
 ### ABS-6 - Measure the full-text-per-request hand-off
 **P3 · perf · measurement-gated**
 
@@ -343,22 +299,6 @@ considering any snapshot/version alternative. The request records keep `string D
 alternative would be a new init-only property beside it.
 
 Done when a measurement of the copy cost on a large document decides whether a snapshot alternative is needed.
-
-## Nickelony.Lsp.Server
-
-### SERVER-1 - A language server over the editor contracts
-**P3 · feature**
-
-A new package `Nickelony.Lsp.Server` would reference `Nickelony.Lsp.Protocol` and not `Nickelony.Lsp.Client`. It could
-implement the same `Nickelony.CodeKit.LanguageFeatures` contracts an in-process provider does, so one provider serves a
-host's editor and VS Code. The protocol converters were built for reading, so a server that writes the messages needs a
-test of the written JSON of each message type first. Some writers produce shapes the specification does not allow:
-`HoverResponseJsonConverter` writes several fragments as an array of `MarkupContent` and an empty hover as `{}`
-without `contents`. The server capabilities that the client reads are internal to `Nickelony.Lsp.Client`, so the
-server package models the initialize result that it writes.
-
-Done when a provider written against the contracts answers both an in-process editor and an LSP client over stdio, and
-tests write each message type that the server sends and compare the JSON.
 
 ## Nickelony.CodeKit.Text and Nickelony.CodeKit.Editor
 
@@ -429,12 +369,6 @@ sibling interface a snapshot opts into, so an existing implementer compiles unch
 Passenger's snapshot shows the shape: a read into a span and a chunk visitor, a line walk through one pooled
 block with no string per line (`LineWalk`), and one forward pass for many offsets. Its rope does not transfer,
 so `TextDocumentSnapshot` would read through the engine's own text source instead of building the whole text.
-
-### CORE-15 - Comment-scanner dialect gaps
-**P3 · feature · trigger-gated**
-
-Interpolated-string holes are not modeled and the fixed-three dialects (Java text blocks, Kotlin, Swift) are approximations; both are
-documented. Revisit only if a host needs tokenizer-accurate scanning (the docs point such hosts at their own tokenizer).
 
 ### CORE-16 - Bookmark cross-process coordination
 **P3 · feature · trigger-gated**
@@ -538,21 +472,6 @@ that state the exclusion together.
 Done when a placeholder file of a synced folder appears in the file list and in the recovery snapshot under
 the option, and a run without it is unchanged, covered by tests on Windows.
 
-### WS-71 - Local history of every saved and outside-changed version of a file
-**P4 · feature · trigger-gated**
-
-No package keeps an earlier version of a file once a save or a write from outside replaces it: the document store holds the current text of
-an open document, `Toolkit.AtomicFiles` replaces a file in place, and an undo stack ends with its document. A local history keeps each
-version that a save, an outside change, a delete or a move replaced. The text of a version is stored once by its hash, so equal
-versions share it. The history is pruned by days of activity, where a pause of twelve hours counts for nothing and so a holiday keeps what
-came before it, and by a size. It is safe for two processes that keep the history of one folder, which append to one change log and write a
-blob once. Passenger's `LocalHistory` is the worked example (`src/Passenger.App/History/LocalHistory.cs`): compressed blobs under the state of
-the folder, one line per event in a change log, and labels for the events of a test run or a checkout. The state folder would come from
-`Toolkit.WorkspaceState`, and the writes from `Toolkit.AtomicFiles`.
-
-Done when a saved file and an outside-changed file each leave a version that a host can list and read back, two processes on one folder keep
-one history without a lost or a repeated line, and a pruned history keeps the days of activity that its options name.
-
 ### EDITOR-214 - Text transforms and camel-hump word movement
 **P3 · feature**
 
@@ -564,52 +483,11 @@ transform is an engine-free planner in `Nickelony.CodeKit.Editor` that returns `
 agent commands share it. The case conversions split an identifier at hump and separator boundaries with the one rule that the word movement
 uses. Movement by hump (`fooBarBaz` stops after `foo` and after `Bar`) is separate from the Ctrl+Left and Ctrl+Right of the engine, because
 `IdentifierOperations` knows the characters of an identifier but not its hump boundaries. A caret handler per engine moves, extends the
-selection and deletes by hump when the host enables it.
+selection and deletes by hump when the host enables it. The scripting studio of Tomb Editor implements its
+trim-whitespace and tab-conversion commands in an editor base class of its own.
 
 Done when each transform has a planner with tests over empty, single-line, multi-line and CRLF selections, a command per transform runs in
 both bindings as one undo step, and the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in both bindings.
-
-### EDITOR-215 - Highlight invisible and confusable characters
-**P3 · feature**
-
-Nothing in the repository looks for characters that make source read differently from how it compiles: bidirectional control characters
-(U+202A to U+202E and U+2066 to U+2069, the characters of the "Trojan Source" attack), zero-width and other invisible characters (U+200B,
-U+200C, U+200D, U+2060, and U+FEFF inside a line), a no-break space where a space was meant, and letters of another script that look like Latin
-ones. Visual Studio Code, GitHub and Rider draw them as a visible box and name them in a hover. A scanner in `Nickelony.CodeKit.Editor` returns
-the ranges of a text with their kind, as `CommentOperations.EnumerateComments` returns comment spans, and a renderer per engine draws a box or
-a replacement glyph over each range, with a hover that names the code point. Options enable each kind on its own and can leave out comments or
-strings. Confusable detection needs a table from letters to the Latin letters they imitate, which the package carries as data from the Unicode
-confusables list.
-
-Done when a file with one character of each kind shows a marker and a hover in both bindings, the scanner has tests for each kind and for text
-with none, and a host option turns a kind off.
-
-### EDITOR-216 - List the TODO, FIXME and HACK comments of a workspace
-**P4 · feature**
-
-Visual Studio's Task List, the TODO tool window of Rider and the Todo Tree extension of Visual Studio Code list the comments that carry a marker
-word. The pieces exist and nothing joins them: `CommentOperations.EnumerateComments` finds the comment spans of a text for a `CommentSyntax`,
-`FileSearchOperations` walks the files of a folder and reads the unsaved text of open documents in place of the disk, and `ProblemTracker`
-groups entries by source, project and file with counts and keeps them on their text through edits. A scanner takes a marker table (word,
-severity, and whether a colon or an author is required) and a `CommentSyntax` per file extension, and reports a marker only inside a comment, so
-a `TODO` in a string is no marker. A source feeds the entries to `ProblemTracker` under a `Source` of their own, so the problems list shows or
-hides them as a group. An open document is scanned again when it changes, and a closed file when the file watcher reports it.
-
-Done when the sample lists the markers of its workspace beside its problems, a `TODO` inside a string does not appear, an edit moves or removes
-its entry, and hiding the source removes the group.
-
-### EDITOR-217 - Jump to the previous and next change inside an editor
-**P4 · feature**
-
-`DiffPanel.GoToNextChange` and `GoToPreviousChange` move the caret between hunks, and `MergePanel.GoToNextConflict` between conflicts, but in a
-plain editor nothing moves between changes. `UnsavedChangesTracker` marks the lines inserted or modified against a saved text for the
-`ChangeMarkerMargin` and the overview ruler, and `BookmarkTracker` answers `GetNextBookmarkLine`; no member finds the next marked line of an
-`ILineStatusSource`. An engine-free helper over `GetMarkedLineNumbers()` (sorted ascending) returns the first line of the next or previous run
-of marked lines, with an option to wrap, and a caret command per engine uses it, so it works for the unsaved changes and for any other line
-status source.
-
-Done when the sample moves the caret to the next and the previous changed line of an edited document in both bindings, wraps when the option
-is on, and does nothing in a document with no change.
 
 ### EDITOR-218 - A named output channel model
 **P4 · feature**
@@ -620,24 +498,11 @@ a language server, a task and the host itself. An `OutputChannel` has a name, a 
 line, a thread-safe append, and a `Changed` event with the appended range; an `OutputChannels` registry creates or finds a channel by name and
 lists them. An `ILogger` provider writes into a channel, and a language server's standard error and trace lines go to a channel named after the
 server. A lookless output panel per engine has a channel selector, a level filter, a follow-the-end toggle that pauses when the person scrolls
-up, a clear command, and links through the scanner.
+up, a clear command, and links through the scanner. The compiler log pane of the scripting studio of Tomb Editor
+builds a new `FlowDocument` from the whole log text on each update and colors a line by two fixed phrases.
 
 Done when the sample shows a channel for the host and one for each language server session, a level filter hides the lines below it, the
 follow toggle pauses on a scroll up and resumes at the end, and a channel never holds more than its bound.
-
-### WS-72 - Compare a document with its saved text, the clipboard or a file, and compare two folders
-**P4 · feature**
-
-`DiffPanel` shows two texts and takes the original as text the host sets, and `UnsavedChangesTracker` follows an `ISavedTextSource` for the
-gutter marks. The sample's `file.compareWithSaved` command opens a dialog of its own, so the choice of what a document is compared with is host
-code, and no library type names a comparison source. A source has a label and an asynchronous read of its text, with cases for the saved text
-of a document, the clipboard text, a file the host chooses and a revision text the host supplies. A command that takes a source opens the diff
-panel in a tab or a window with both sides labeled. A folder comparison model pairs the files of two roots by relative path through
-`FileTreeWalker`, with its ignore filters, classifies each pair as identical, different, left only or right only (size and time first, then the
-content through `LineDiffer`), reports progress and cancels, and a `TreeList` shows the result and opens the diff of a pair.
-
-Done when the sample compares a document with its saved text, the clipboard and another file through one command in both bindings, each side
-carries its label, and two folders with a changed, an added and a removed file list those pairs and open the diff of the changed one.
 
 ## Nickelony.CodeKit editor bindings (Wpf and Avalonia)
 
@@ -714,24 +579,6 @@ repaint (`ChangeLinePart(..., element => ApplyStyle(element, style))`). AvalonEd
 same pattern, so replace it with a reusable applier per resolved style only if profiling shows paint cost on
 pathological lines.
 
-### EDITOR-55 - TextMate selector operators
-**P4 · feature · trigger-gated**
-
-Support the remaining selector operators (exclusion, wildcard, priority, grouping) when a real `.tmTheme`
-needs them. A selector that uses one is reported and dropped today, so matching it changes how an existing
-theme styles text; the support is an opt-in option of the resolver, taken through a new
-`TextMateScopeResolver` constructor overload, and the existing constructor keeps dropping such selectors.
-
-### EDITOR-56 - `ITextMateStyleResolver` seam
-**P4 · feature · trigger-gated**
-
-Add the seam when computed-style overlays or a second resolver implementation appears.
-
-### EDITOR-57 - `IHighlightingDefinitionResolver` seam
-**P3 · feature · trigger-gated**
-
-Add the TextMate highlighting-registry seam when two isolated editor configurations need different registries in one process.
-
 ### EDITOR-60 - Lighter Markdown code-block presenter
 **P4 · perf · watch**
 
@@ -746,32 +593,6 @@ presenter, which changes it and is therefore an opt-in option whose default keep
 Avoid re-splitting snapshot text by maintaining an incremental line map (as `UnsavedChangesTracker` does). The materialization cost (a
 snapshot line read forces a full text copy once per recomputing burst) is documented on the type and pinned with a deletion-burst test, but
 the incremental line map stays open here.
-
-### EDITOR-110 - Re-enable the completion tooltip when AvaloniaEdit exposes it
-**P3 · feature · trigger-gated**
-
-The Avalonia binding builds no tooltip pipeline, because AvaloniaEdit's completion window publishes no tooltip member; the window shows an item's
-`Description` in its own tooltip, so an Avalonia host sees a Markdown documentation as raw text.
-
-When the engine
-exposes one, add to the Avalonia binding what the WPF binding declares for it, so that the Markdown renders there too: `CompletionTooltipPresenter`, `CompletionTooltipTheme`,
-the `TooltipTheme` and `TooltipResolveDelay` options, the `ConfigureTooltip`, `ResolveDescriptionAsync` and
-`BuildMarkdownContent` hooks, and `CompletionPresenter.CancelTooltipUpdate()` and `TooltipTheme`.
-Drop their rows from the parity allow-list.
-
-The presenter shows a Markdown documentation of the
-default adapter as the element that `BuildMarkdownContent` builds, as the WPF presenter does, and it does so in the selection change that
-follows the engine's own handler, so the raw Markdown is never drawn. Without a `ResolveDescriptionAsync` hook it also resolves the selected
-item of the default adapter through the item's own resolve callback, and it builds the element once per documentation. The `CompletionPresenter` engine halves already
-route every tooltip call through partial methods that the Avalonia half leaves empty.
-
-The engine's own tooltip competes with the content of the presenter, so the presenter owns the content as an
-opt-in option: `Description` keeps its value unless a host opts in, and only then is it `null` while a resolver
-is configured.
-
-Done when the Avalonia binding shows a completion tooltip through the members above, a Markdown documentation
-renders as the built element in it, and the opt-in single-owner mode leaves `Description` unchanged for a
-host that does not select it.
 
 ### EDITOR-162 - Let a long row of an inline review block scroll into view
 **P4 · feature · trigger-gated**
@@ -844,7 +665,7 @@ request to size to the content, and a `Changed` event. The host of each engine p
 height in the visual line, keeps it in place through scrolling, wrapping and edits above it, and hands the keyboard between the control and the
 caret: a key moves into the zone and Escape returns to the line. The height reservation and the scroll are measured on each engine before the
 model is fixed, because the view takes the height of a visual line from its content when it lays the line out, so a zone that grows has to make
-the view lay its line out again. Peek (EDITOR-210) and the inline prompt of EDITOR-221 are the first consumers, and the work decides whether
+the view lay its line out again. Peek and the inline prompt of a model, which [IDEAS.md](IDEAS.md) describes, are the first consumers, and the work decides whether
 `ReviewBlockGenerator` and `CodeLensGenerator` move onto the host or stay.
 
 Done when the sample opens a zone that holds a text box below a line in both bindings, the zone keeps its line through edits above it, scrolls
@@ -870,36 +691,6 @@ applies at once. The control is lookless per engine, over the tree list and the 
 Done when a rename of the sample that changes several files opens the preview in both bindings, unchecking an edit or a file leaves its text
 unchanged after Apply while the rest applies, a created or renamed file shows as a row, and Cancel changes nothing.
 
-### EDITOR-212 - Import a Visual Studio Code color theme
-**P3 · feature**
-
-A host builds each theme by hand: `TextMateTokenTheme` takes its rules in code (scope, foreground, font style), and the sample derives its editor
-colors, popup colors and Markdown colors from one palette record (`SampleTheme`). No code reads a theme file, so a host cannot offer the themes
-people already have. A Visual Studio Code theme is one JSON file with comments (JSONC), an optional `include` of a base theme, and the maps
-`colors` (workbench and editor keys such as `editor.background`, `editorLineNumber.foreground` and `editor.selectionBackground`), `tokenColors`
-(TextMate scope selectors with `foreground` and `fontStyle`) and `semanticTokenColors` (token types and modifiers). A loader in a new neutral
-package, `Nickelony.CodeKit.Themes`, reads the file, resolves the include, and returns a `TextMateTokenTheme` for the token colors, a style
-set for the semantic tokens that a host gives its `ISemanticTokenStyleResolver`, and the editor colors mapped onto the theme resource keys of
-the editor surfaces, so `ThemeCatalog<TTheme>` lists imported themes beside built-in ones. A key with no counterpart is ignored and logged once
-for the file, and a malformed file fails with the position of the error. The mapping of `colors` needs the keys that the restyle of the editor
-surfaces defines, so the work follows that restyle.
-
-Done when a dark and a light theme file load in the sample and restyle the text, the selection, the line numbers, the semantic tokens and the
-popups in both bindings, and a theme with an `include` resolves the base theme first.
-
-### EDITOR-219 - A color picker popup for document colors
-**P4 · feature**
-
-`DocumentColorGenerator` draws a swatch beside each color that a provider lists, and a click raises `ColorActivated` with the `DocumentColor`.
-`IColorPresentationProvider` turns a color back into text, and the sample answers the click with a quick pick of the presentations
-(`ColorPresentationQuickPickProvider`), so no ready surface lets a person choose a color. A lookless popup per engine anchors to the swatch and
-holds a saturation and value square, hue and alpha sliders, a hex field, and the list of presentations that the provider returns for the
-chosen color. Each change replaces the text of the color range in one undo group, and Escape restores the text the popup opened on. The
-color-space conversions are engine-free, beside `RgbaColor`.
-
-Done when a click on a swatch in the sample opens the popup in both bindings, a drag changes the text of the color live, one undo reverts the
-whole session, and Escape restores the original text.
-
 ### EDITOR-220 - A grouped-locations results control with next and previous result
 **P3 · feature**
 
@@ -909,24 +700,11 @@ and the only next and previous navigation is `DiffPanel.GoToNextChange` and the 
 entries (document URI, range, preview text with the match span, a group key and a count) that any of those sources produces, and a result
 cursor with `MoveNext` and `MovePrevious` that wraps, names the current entry and raises `Changed`, so the control and the commands that step
 through results share one position. A lookless control per engine over `TreeList` shows the file groups with counts, the preview with the match
-highlighted, and opens a location on Enter or a click.
+highlighted, and opens a location on Enter or a click. The search results pane of the scripting studio of Tomb
+Editor is a hand-written tree of sources and items with no next or previous result.
 
 Done when the sample shows its references and its search results in the control in both bindings, next and previous result move through the
 entries across files and wrap, and the current entry stays when the list refreshes with the same location.
-
-### EDITOR-221 - A prompt composer and an inline chat prompt
-**P3 · feature**
-
-`ChatTranscript` and `ChatTranscriptView` show a conversation, with streamed Markdown, tool calls and code blocks, and a `ChangeProposal` with
-`InlineReviewPresenter` shows a proposed change inside the editor with accept and reject, but nothing takes the prompt. A composer model
-holds the text, the attachments (a file, the selection, the diagnostics of a document, a symbol), `@` mentions that providers resolve (files,
-workspace symbols, open documents), slash commands from a list the host registers, the history of earlier prompts, and `Submitted` and
-`Canceled` events. The package calls no model, and the host answers a submit by appending to the transcript. A lookless composer control per
-engine puts a text editor under the transcript and opens the completion popup for `@` and `/`. The inline form anchors the same composer in an
-inline widget (EDITOR-208) over the selection, and the host's answer arrives as a `ChangeProposal` that the inline review accepts or rejects.
-
-Done when the sample submits a prompt with an attachment and a slash command from the composer under the transcript, an inline prompt over a
-selection shows a returned change in the inline review, and neither path calls a model from the library.
 
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
@@ -969,13 +747,6 @@ public, because the builder is in `LanguageFeatures.Controllers`, `DocumentSymbo
 An unknown identifier allocates a fresh instance per call; the equality-based design makes this harmless, but a parse-heavy provider could
 intern non-well-known results if profiling justifies it.
 
-### INTEL-52 - The remaining language features of LSP 3.17
-**P4 · feature · trigger-gated**
-
-`textDocument/moniker` and the `notebookDocument/*` synchronization have no
-host that asks for them. Each takes the additive form of the entries above. Add one when a host or an adopted server needs
-it.
-
 ### INTEL-53 - Name the document version that a pushed diagnostics set was computed for
 **P3 · correctness**
 
@@ -988,7 +759,7 @@ the mirrored one, which leaves only that window. Thread the producer's version t
 ahead of the text a set describes by the edits that the provider has not mirrored yet.
 
 ### INTEL-54 - Refresh an open code-action menu in place
-**P4 Â· feature**
+**P4 · feature**
 
 With `RefreshesOpenMenu`, a newer set of actions closes the open menu and opens a new one at the same anchor. The close of the
 menu returns the keyboard focus to the element that had it before the menu opened, the new menu then takes it, and the new menu
@@ -999,40 +770,6 @@ refreshed set still holds an action of the same title. A WPF context menu focuse
 one does after its popup shows, so the replacement has to give a focused item back explicitly in each engine.
 
 Done when a refresh moves no keyboard focus to the editor, keeps the highlighted action by title, and a test on each engine covers both.
-
-### EDITOR-210 - Peek a definition, references or implementations in place
-**P3 · feature**
-
-Go to definition, declaration and implementation leave the place of the caret: `CodeEditorDefinitionExtensions` moves the caret, or hands a location
-in another document to the host's callback, and a host shows the references that `IReferenceProvider` returns in a panel of its own. No view
-shows a target without leaving. A peek opens an inline widget (EDITOR-208) below the line with the locations of the request as a list and
-the text of the selected location beside it, in an editor that is a view of that document through the view coordinator, as the second editor of a split group is, so an
-edit made inside the peek is an edit of the document and the language features of the document follow it. Enter or a double click promotes the
-location to a tab, and Escape closes the peek and returns the caret to the line. An engine-free peek session in
-`Nickelony.CodeKit.LanguageFeatures.Controllers` holds the request, the locations and the selected one, and the controller factories of both
-bindings open it for a definition, a reference or an implementation.
-
-Done when a peek of a definition and a peek of the references of the sample open in both bindings, an edit in the peek changes the document and
-its other views, Enter promotes the location to a tab, and Escape closes the peek with the caret where it was.
-
-### EDITOR-211 - Announce editor events to a screen reader and cue them by sound
-**P3 · feature**
-
-The rows of the tree list, the message box overlay and the Markdown links have automation peers, but nothing announces what the editor features
-do. A completion list that opens, the item the selection moves to, a diagnostic under the caret, a code action that becomes available and a
-search match ("3 of 12") change the screen and say nothing, because no seam carries a spoken message. Visual Studio Code and Visual Studio
-announce these and play audio cues, such as a tone for an error on the caret line and a chime for a finished task. `MessageBoxPresenter` plays a
-system sound on WPF; the editor features play none. The names and roles of the popups themselves are a separate change of the popups, and this
-entry is the announcer and the cues.
-
-A small engine-free seam, `IAnnouncer.Announce(message, priority)`, lives in a Toolkit leaf that an application with no editor uses for its own
-status messages. A second seam, `IAudioCue`, plays named cues (error on the line, warning, folded region, task finished) that the host enables or
-disables. Each engine implements the announcer: WPF raises a UI Automation notification through the window's peer
-(`AutomationPeer.RaiseNotificationEvent`), and Avalonia uses a live region, which is checked against a real screen reader on Windows before it
-ships. The controllers take an optional announcer and report their events through it, so a host with none sees no change.
-
-Done when, with Narrator on Windows, the opening of the completion list, its selection, a diagnostic at the caret, the availability of a code
-action and a find match are spoken in both samples, each cue plays only while enabled, and a host with no announcer sees no change.
 
 ### EDITOR-213 - Offer the quick fixes of a diagnostic in its hover
 **P3 · feature**
@@ -1048,36 +785,6 @@ answers, so the hover never waits for the server.
 Done when hovering an unused `using` in the sample shows the message and a quick fix link, the link opens the code action menu for that
 diagnostic and applying an action changes the text, and a diagnostic with no fix shows no link.
 
-### EDITOR-222 - Next-edit suggestions beyond the caret
-**P4 · feature**
-
-Inline completion shows ghost text at the caret: an `InlineCompletionItem` holds one text and one replacement range, and the controller
-steps through the items with `ShowNext` and `ShowPrevious` and accepts a word at a time with `AcceptNextWord`. It has no way to suggest an edit
-away from the caret, such as the second place a rename or a changed signature needs. Visual Studio Code and Visual Studio offer that as a
-next-edit suggestion: an arrow in the margin and a diff preview of the edit, Tab jumps to it and Tab again accepts it. A provider seam returns
-a list of `TextEdit` values with the line to jump to, a presenter shows the edit as struck text and ghost text at its place (with the
-inline widget of EDITOR-208 for a large edit), and the controller owns the jump, the accept and the dismiss, so a host with a model backs the
-provider and a host without one sees no change.
-
-Done when a provider of the sample suggests an edit two lines below the caret in both bindings, Tab jumps to it, a second Tab applies it in one
-undo step, and typing elsewhere dismisses the suggestion.
-
-### EDITOR-223 - Spell checking of comments and strings
-**P3 · feature**
-
-The repository has no spell checking. The seams for it exist: `IDiagnosticsProvider` returns diagnostics for a document snapshot,
-`ICodeActionProvider` offers fixes for a range, and `CommentOperations.EnumerateComments` returns the comment spans of a text for a
-`CommentSyntax`. A new package, `Nickelony.CodeKit.SpellChecking`, holds an `ISpellChecker` seam (`IsCorrect(word, culture)` and
-`Suggest(word, culture, limit)`), a word splitter that cuts at hump and separator boundaries and skips URLs, numbers, hexadecimal literals and
-words under a minimum length, a diagnostics provider that checks comments and string literals (identifiers only by option) at information
-severity under the source `spell`, and a code action provider that offers the suggestions, "Add to dictionary" and "Ignore". The package ships
-no dictionary: the host passes a checker over a Hunspell dictionary or the Windows spell checking service, and a user dictionary goes through a
-store the host supplies. The scan of string literals needs a public string-literal scan beside the comment scan, because `StringLiteralScanner`
-is internal.
-
-Done when a misspelled word in a comment of the sample shows an information squiggle in both bindings, its code action replaces the word with
-a suggestion in one undo step, "Add to dictionary" silences it for the next check, and a host with no checker sees no change.
-
 ## Nickelony.Toolkit.QuickPick and Nickelony.Toolkit.QuickPick.Files
 
 ### CORE-30 - Bound the score matrix of a very long label
@@ -1090,42 +797,6 @@ bound or a label length cap in the ranker would limit the cost, and no benchmark
 of long labels.
 
 Done when a benchmark over long labels decides whether a bound or a cap lands, with the parity suites unchanged.
-
-## Nickelony.Toolkit.Commands and Nickelony.Toolkit.Commands.Mcp
-
-### AGENT-17 - Serve MCP resources and prompts from the agent bridge
-**P3 · feature**
-
-`CommandMcpSession` advertises the tools capability only (its `ServerCapabilities` holds `Tools` with `ListChanged` off) and registers a
-list-tools and a call-tool handler. The tools `list_commands`, `describe_command`, `run_command` and `query_command` reach everything the
-application can do, including what the sample's query commands answer (`editor.getContext`, `editor.getDiagnostics`,
-`editor.getDocumentSymbols`, `editor.openDocument`), but a client that attaches context to a conversation by itself can offer none of it, because
-none of it is a resource. MCP resources let a client list and read the open documents (a URI each), the diagnostics of a document and its
-outline, and subscribe to a change; MCP prompts are named templates with arguments, such as "explain the selection", that a client shows as
-slash commands. `CommandMcpServerOptions` takes an optional resource source and an optional prompt source, and the bridge advertises each
-capability only while its source is set. `Nickelony.CodeKit.Editor.Commands` can supply the editor resources, because the Toolkit part must not
-reference CodeKit. A resource read reaches only what the host exposes, as `query_command` reaches only the commands a rule of the host exposes.
-A change in the list of resources or prompts raises the list-changed notice of that capability. The tools capability needs none, because a
-command is a row of `list_commands` and not a tool, so a catalog that changes changes no tool list.
-
-Done when an MCP client lists and reads the open documents and the diagnostics of the sample as resources, receives an updated notice when a
-subscribed document changes, lists the prompts and gets one with its arguments, and a bridge with neither source still advertises the tools
-capability alone.
-
-### COMMANDS-1 - Record and replay a sequence of commands as a macro
-**P3 · feature**
-
-The commands guide names the macro recorder as a consumer of `CommandRunner.Ran`, which is raised once for each run with the
-`CommandRunRequest`, a text form that prints and parses back, and the `CommandRunResult`. No type records. A recorder subscribes to `Ran`,
-keeps the requests of the runs that completed, and leaves out the commands that a macro must not hold: its own start and stop, the commands of
-kind `Interactive`, and the ones a host marks. A macro is a named list of recorded requests. A player runs them in order through `RunAsync`,
-stops at the first run that does not complete unless told to go on, repeats a count of times or until a run fails, and reports where it
-stopped. A macro saves and loads as one line of the text form for each request, so a host keeps it in its settings. Typed characters raise no
-run, so a recording holds typing only once the editor offers a command that inserts text or the recorder reads the text-entered events of the
-engine; that choice belongs to the work.
-
-Done when the sample records a few commands, replays them once and ten times, a macro round-trips through its text form, and a failed run stops
-the replay and names the command.
 
 ## Nickelony.Toolkit.KeyBindings
 
@@ -1211,33 +882,6 @@ Each redirected stream parks one thread-pool thread while a quiet child runs (th
 redirection). `docs/SubprocessGuide.md` documents it; revisit only if a host profile shows thread-pool
 starvation.
 
-## Nickelony.Toolkit.WorkspaceState
-
-### STATE-1 - Operations on the state folder beyond whole-file read, write and update
-**P4 · feature · trigger-gated**
-
-`WorkspaceStateStore` and `BookmarkWorkspaceStore` offer what their first two consumers need. A host asks for the
-members below next, and each is additive, so none waits for a breaking change:
-
-- **Delete a state file.** A host that resets its tabs or layout can only write empty content, and nothing cleans up
-  an orphan state folder. Add `DeleteAsync(fileName, cancellationToken)` to `WorkspaceStateStore`, reporting through an
-  `...Outcome` as the write does.
-- **List state files and bookmark keys.** A host cannot list the files of the state folder or the keys of
-  `bookmarks.json`, so it cannot show the bookmarks of a whole workspace or prune the entries of deleted documents.
-- **Listing methods.** Add a listing method to `WorkspaceStateStore` for the file names and one to
-  `BookmarkWorkspaceStore` for the document identifiers.
-- **A synchronous path.** `BookmarkWorkspaceStore` and the sidecar file system block on `GetAwaiter().GetResult()`
-  because `IBookmarkStore` is synchronous. Add `Write`, `Read` and `Update` overloads to `WorkspaceStateStore` and a
-  `Write` to `AtomicFileWriter`.
-- **A prefix rename.** A folder rename moves the bookmarks by one `TryRename` per file, and each call reads, decodes and
-  may publish `bookmarks.json`. Add a default interface member `TryRenameFolder(oldFolderId, newFolderId)` to
-  `IBookmarkStore` that `BookmarkWorkspaceStore` overrides with one publish.
-- **A choice of the bookmark file name.** `BookmarkWorkspaceStore` fixes `bookmarks.json`. Add a constructor overload
-  that takes the file name, validated as a state file name.
-
-Done when each member exists with a test, and the sample renames a folder through the prefix rename in one publish of
-the state file.
-
 ## Nickelony.Toolkit.LocalPaths
 
 ### PATH-1 - Read a Unix file name that starts with a backslash
@@ -1250,35 +894,6 @@ a Unix backslash stays a name character, and cover the round trip of a name with
 backslash on the Linux leg of the CI job. Additive.
 
 Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the Windows behavior is unchanged.
-
-## Nickelony.Toolkit.TextFiles
-
-### UTF-17 - Read and write UTF-32 text files
-**P4 · feature**
-
-`TextFileCodec.Decode` fails with a `DecoderFallbackException` on a UTF-32 byte-order mark, and `TextEncoding` rejects the UTF-32 and UTF-7 code
-pages, so a UTF-32 file never opens as text. The failure is safe, because the bytes are never read as another encoding, but a host with
-such a file has no way to read it. Accepting UTF-32 adds `TextEncoding` members and breaks nothing, but the mark `FF FE 00 00` is also the
-UTF-16 little-endian mark followed by U+0000, which the codec rejects today, so the change decides that ambiguity and states it. Passenger reads UTF-32 by its mark only and never as a candidate for a file without one
-(`src/Passenger.Text/FileEncoding.cs`).
-
-Done when a UTF-32 file with a mark in either byte order decodes and writes back byte for byte, a file without a mark never decodes as
-UTF-32, and the codec documents which reading a UTF-16 mark followed by U+0000 gets.
-
-### UTF-18 - Detect the encoding of a file without a byte-order mark from its bytes
-**P4 · feature**
-
-`TextFileCodec.Decode` takes the encoding from a byte-order mark, and for a file without one it tries an ordered list of candidates, so the
-first candidate that decodes wins. A single-byte code page decodes nearly every byte string, so a Windows-1251 file read with Windows-1252 listed first
-decodes without an error and shows the wrong letters: the order of the list decides, not the bytes. The package carries no detector. A detector
-scores the candidates from the bytes: a valid UTF-8 sequence of several bytes is strong evidence for UTF-8, the double-byte structure of a CJK
-code page is checked for validity, and a single-byte code page is scored from letter and pair frequencies of its languages, in the manner of
-Mozilla's universalchardet or ICU. It returns the candidates ranked with a confidence, the codec takes its candidate order from it, and the
-options name the code pages the host allows and the confidence below which the host's fallback applies. The strict decode stays the default
-when no detector is given.
-
-Done when sample files without a mark in Windows-1251, Windows-1252, Shift-JIS and GBK each decode as their own encoding from a candidate list
-that holds all four, an ambiguous short text reports a low confidence, and a call with no detector behaves as it does now.
 
 ## Nickelony.Toolkit.TreeList, Nickelony.Toolkit.TreeList.Files and the window packages
 
@@ -1328,15 +943,6 @@ focus model in which those elements are reused as the list scrolls. Decide that 
 
 Done when moving the focus with the arrow keys in the Avalonia sample raises a UI Automation focus change that names the row.
 
-### TREELIST-11 - Compact folders for any tree
-**P4 · design**
-
-`FileTreeSource` folds a chain of single-folder rows into one compact row inside the file package. A projection option on the
-controller would give any source the same row, such as a namespace chain in a symbol tree. Decide the projection contract, and
-move the folding behind it. Additive: a controller option, and the file source keeps its own folding until the projection serves it.
-
-Done when a symbol tree folds a chain of namespaces with no code of its own, and the file tree keeps its rows.
-
 ### TREELIST-12 - Confirm the high-contrast look of the tree list on a high-contrast desktop
 **P3 · platform**
 
@@ -1352,59 +958,7 @@ Done when a drive of the WPF sample under a high-contrast Windows theme, and of 
 rows, the selection with and without the focus, the focused row, the rename box with an error and a warning, the filter box with no
 match, and a drag with its line, highlight, hint and preview, each readable, and the mapping is changed where one is not.
 
-## Nickelony.Toolkit.MessageBox and Nickelony.Toolkit.Theming.Avalonia
-
-### MSGBOX-2 - Let an Avalonia single-view host name the owner of a message box
-**P3 · api**
-
-`MessageBoxWindow.ShowAsync` takes a `Window?` owner. An application with a single-view lifetime has no `Window`, so it passes
-`null` and the box finds the main view through the lifetime. A host that shows several views, or a browser page with more than
-one top level, cannot name the one the overlay belongs to. Take a `TopLevel?` instead of the `Window?` in the Avalonia overloads,
-which a `Window` call still satisfies, and let the overlay of an owner that is no window use the same overlay layer.
-
-Done when a single-view test passes a view as the owner and the overlay appears in that view, and this entry is deleted.
-
-### THEMING-1 - Follow a change of the contrast preference while the application runs
-**P4 · api**
-
-`ThemeVariantResolver.Resolve` reads the contrast preference once, so a host assigns the variant again by hand when
-`PlatformSettings.ColorValuesChanged` is raised. Offer a small helper that subscribes to the event and assigns the resolved variant
-to `RequestedThemeVariant`, with the requested variant of the host as its input, so no host repeats the subscription. Additive: a
-new method on the resolver or a sibling type.
-
-Done when a headless test raises the event and sees the application take the `HighContrast` variant and leave it, and this entry
-is deleted.
-
 ## New Toolkit packages without an editor
-
-### NOTIFY-1 - A notification center
-**P3 · feature**
-
-The library has a modal `MessageBox`, the one-line status of the sample, and hooks that hand a language server's messages to the host
-(`LanguageServerClientHooks.ShowMessage`, `ShowMessageRequest` with its actions, and `Progress`), and no surface that keeps a message after it
-shows. A leaf package, `Nickelony.Toolkit.Notifications`, holds a center of notifications: each has a severity, a message, an optional detail,
-actions, a source, an optional `OperationHandle` of `Nickelony.Toolkit.Operations` for progress, a de-duplication key and a timeout. The center
-raises, updates and dismisses them, keeps a bounded history, has a do-not-disturb state, and remembers "do not show again" by key through a
-store the host supplies. Its `Changed` event is marshaled to the UI thread as the operation tracker's is. A lookless control per engine shows a
-stack of toasts in the overlay layer of the owner window, as `MessageBoxOverlay` does, and a list of the history. A bridge from the client
-hooks to the center raises one notification per server message and one with progress per work-done progress token.
-
-Done when a server message, a message with actions, and a progress notification show in the toast stack of both samples, a repeated message
-with one key shows once, a dismissed notification stays in the history, and "do not show again" survives a restart.
-
-### CLIPBOARD-1 - A clipboard history ring with a paste-from-history command
-**P4 · feature**
-
-Visual Studio, Rider, Sublime Text and Notepad++ keep the recent copies and list them on a key. The clipboard code of the repository handles
-files only (`IFileClipboard`, `FileClipboardService`), and the editors use the copy, cut and paste of the engine. A leaf package,
-`Nickelony.Toolkit.ClipboardHistory`, holds a bounded ring of the text the application copied (by count and by total characters), drops an entry
-equal to the newest, labels each entry with its source such as a document name, and skips text that the clipboard marks as excluded from history
-(on Windows the `ExcludeClipboardContentFromMonitorProcessing` format, which password managers set). It records the copies the application makes
-through its own copy and cut commands and listens to no system-wide clipboard. A "Paste from history" command lists the ring in the quick pick
-(`Nickelony.Toolkit.QuickPick`) and pastes the chosen entry through the paste path of the editor as one undo step.
-
-Done when copying three selections in the sample lists them newest first on the command, choosing the second pastes it, an equal repeat adds
-no entry, and the ring never holds more than its bounds.
 
 ### STATUS-1 - A status item model and a lookless status bar
 **P4 · feature**
@@ -1414,30 +968,13 @@ sample head builds its own bar. A leaf package holds the model, which names no e
 or right), a priority that orders it, a visibility, a severity that tints it, and an optional command id that a click runs through
 `CommandRunner`. A `StatusBarModel` adds, updates and removes items and raises `Changed` marshaled to the UI thread. Sources over the editor,
 in a CodeKit package, feed items from the caret and selection of the active editor, its indentation and language, the encoding and line
-terminator of its document, and the counts of `ProblemTracker.TotalCounts`. A lookless status bar control per engine renders the model.
+terminator of its document, and the counts of `ProblemTracker.TotalCounts`. A lookless status bar control per engine renders the model. The scripting studio of Tomb Editor builds its strip
+by hand from a list of segments (caret position, selection length, zoom, syntax preview).
 
 Done when both samples draw their bar from the model, a click on the line and column item runs its command, the problem counts change with the
 diagnostics, and an item that a host adds or removes appears or goes without a restart.
 
-## Test explorer family
-
-### TESTS-1 - A test explorer model
-**P4 · feature**
-
-Visual Studio Code, Visual Studio, Rider and Fleet show tests as a tree with run and debug actions, result marks in the gutter, and a failure
-message that carries a diff and a stack. No package models it. It is a family of its own beside the debug adapter family, because a debug
-profile of a test needs that family. The model holds test items (an id, a label, a document URI and range, tags and children that resolve
-on demand), run profiles (run, debug, coverage), and a run with a state for each item (queued, running, passed, failed, errored, skipped), a
-duration and messages (text, expected and actual text for a diff, a location, and a stack of frames). A source seam, which a host implements
-for its test framework, discovers the items and runs a selection, and a host that runs `dotnet test` or a runner of its own does it through
-`Nickelony.Toolkit.Subprocess`. The views are built from parts that exist: a `TreeList` of the items with state icons, `ILineStatusSource`
-margins for the gutter marks of a test method, `DiffPanel` for expected against actual, `OutputLinkScanner` for the frames of a stack, and
-`ProblemTracker` for failures that show as problems.
-
-Done when a sample source lists a tree of tests, a run of one item or a selection updates the tree and the gutter marks live, a failed item
-shows its message with a diff and its stack frames navigate, and the debug profile is offered only when a debug adapter is present.
-
-## Ideas for 2.0
+## Splits, moves and larger changes
 
 ### V2-1 - Move the stamped file operations into a Toolkit leaf
 **P4 · design**
@@ -1486,31 +1023,6 @@ evolution policy.
 host without an editor that wants named themes would need a Toolkit leaf, which moves a public type.
 
 Done when a host without an editor consumes the catalog from a Toolkit package.
-
-### V2-8 - Share the sequential delivery and the keyed operation lanes
-**P4 · refactor**
-
-`Lsp.Client` delivers server messages per subscriber on a drain worker, and `Lsp.Provider` serializes
-operations per document in `DocumentOperationScheduler`. Both are internal and generic in shape. Extract them
-when a second consumer appears; the move is not breaking because the types are internal.
-
-Done when a Toolkit leaf holds one of them and two packages use it.
-
-### V2-10 - Fold the call order of the provider into the document lanes
-**P4 · refactor**
-
-The synchronizer's calls (open, update, close, save, rename) take a place in `CallOrderTracker` when they are
-called. An open and an update wait for the connection before they join their document's lane in
-`DocumentOperationScheduler`, while a close, a save and a rename do not, so without the place an open and a close
-called in that order could join the lane close first, and the server would get the close of a document it never
-opened. The lanes keep the order from the moment a call joins them, so each path has two order structures.
-Joining the lane when the call is made would leave one, but the connection wait cannot move into the lane: a
-restart replay queues lane operations under the start lock, and an operation that waits on that lock deadlocks
-its own lane (`MirroredDocumentSynchronizer.OpenDocumentAsync` documents it). Decide first how a lane entry waits
-for the connection without that deadlock, and whether such an entry holds back a request on the same document.
-
-Done when the lanes alone order the calls of a path, `CallOrderTracker` is deleted, and the ordering tests of
-the synchronizer pass unchanged.
 
 ### V2-11 - A plugin host package
 **P4 · design**

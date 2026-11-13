@@ -270,12 +270,15 @@ the few facts the signature does not carry. Install and a first successful comma
 
 ### Living documentation
 
-- The live set is `README.md`, the per-package `README.md` files, the `docs/` guides, `BACKLOG.md`,
+- The live set is `README.md`, the per-package `README.md` files, the `docs/` guides, `BACKLOG.md`, `IDEAS.md`,
   `CONVENTIONS.md`, `REVIEWING.md`, and this file. These track the code, so update the affected one in the same
   change that invalidates it.
-- `BACKLOG.md` is the only record of open work: one issue-shaped entry per item, with no completed work and no
-  process narration, deleted when the work lands. A plan or review that has served its purpose is deleted, not
-  kept. Nothing else in the tree records history.
+- `BACKLOG.md` is the record of open work that is planned, of high value, or that a current host benefits from:
+  one issue-shaped entry per item, with no completed work and no process narration, deleted when the work lands.
+  `IDEAS.md` is the record of far-future possibilities: one short entry per idea, with no id and no priority.
+  An idea moves to `BACKLOG.md`, with an id, when a host needs it or a plan takes it. A plan or review that has
+  served its purpose is deleted, not kept. Completed work appears in neither file, and nothing else in the tree
+  records history.
 - A design note that outlives its originating wave is rewritten as durable rationale. The wave identifiers and
   file-by-file estimates come out, and the model and the rejected alternatives stay. The note lives in `docs/`,
   and the guide that owns its topic links it. `docs/KeyBindingContextDesign.md` is the worked example.

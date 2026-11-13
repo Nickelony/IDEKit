@@ -959,29 +959,18 @@ binding surface and a sample.
 
 | Entry | Reason |
 | --- | --- |
-| SERVER-1 | A new server package; it serves VS Code hosts, which no 1.0 host is, and it is additive. |
 | V2-1, V2-2, V2-3, V2-4, V2-7 | The package splits and moves that the sweep of 9.4 ranks and the owner leaves for later (D4). |
-| V2-8, V2-10, PROVIDER-15 | Internal refactors that change nothing a host sees; any release can carry them. |
-| INTEL-52 (monikers, notebook sync) | No host or server asks (D7). |
-| EDITOR-110 | Blocked until AvaloniaEdit exposes the completion tooltip. |
-| EDITOR-55, EDITOR-56, EDITOR-57 | TextMate and highlighting resolver seams with no host that asks. |
-| CORE-15, CORE-16, STATE-1, PATH-1 | Edge dialects, cross-process bookmarks, state-folder operations and a Unix file-name edge; low value. |
-| TREELIST-11 | Compact folders for any tree; the file tree has them, and no other tree asks. |
-| UTF-17, ROSLYN-3, WS-71 | UTF-32 files, Roslyn project contexts and a local history: a UTF-32 mark fails the read safely, no 1.0 host multi-targets C#, and a local history is a new storage family (D14). |
-| ROSLYN-35 | Razor files: no 1.0 host edits Razor, and it adds to the Roslyn package without a break once a server serves one document beside another. |
+| CORE-16, PATH-1 | Cross-process bookmarks and a Unix file-name edge; low value. |
 | EDITOR-207 | Snippet choices: the first choice is inserted and the stop works; a list is a comfort after the completion popup's restyle. |
 | KEYS-35, V2-11 | Plugin support: additive after 1.0 once 6.29 has typed the catalog event (D16). |
-| EDITOR-208, EDITOR-210, EDITOR-221 | The inline widget host is designed in 6.30 and built after 1.0 (D17); peek and the inline prompt of the composer are its first consumers, and each adds to the editor without a break. |
+| EDITOR-208 | The inline widget host is designed in 6.30 and built after 1.0 (D17); it adds to the editor without a break. |
 | EDITOR-209 | The preview of a workspace edit reads the change annotations that 3.27 gives the edit model; the view is a new control and breaks nothing (D17). |
-| EDITOR-211 | The popup names are part of 6.17; the announcer and the audio cues add to those popups without a break (D17). |
-| EDITOR-212 | The theme import maps onto the keys that 6.17 to 6.19 settle, so it follows them (D17). |
-| EDITOR-214, EDITOR-215, EDITOR-216, EDITOR-217, EDITOR-218, WS-72, UTF-18 | Editor and text comforts that each add a planner, a scanner, a model or a detector and break nothing; value medium to low (feature scout of 2026-11-13). |
-| EDITOR-219, EDITOR-220, EDITOR-222, EDITOR-223 | A color picker, a grouped-locations control, next-edit suggestions and spell checking, each on a seam that exists or a package of its own; additive. |
-| AGENT-17, COMMANDS-1 | MCP resources and prompts, and macro recording over `CommandRunner.Ran`; additive on the agent bridge and the runner. A changing catalog needs no list-changed notice for tools, because a command is a row of `list_commands` (D16). |
-| NOTIFY-1, CLIPBOARD-1, STATUS-1 | New Toolkit leaves; no 1.0 host needs them and each is a package of its own. |
-| TESTS-1 | A test explorer is a family beside the debug adapter family and ships with it (D3). |
+| EDITOR-214, EDITOR-218 | Text transforms and an output channel model, each a planner or a model that breaks nothing; the scripting studio of Tomb Editor builds the matching commands and log pane by hand (feature scout of 2026-11-13). |
+| EDITOR-220 | A grouped-locations control on the tree list; additive, and the search results of the scripting studio of Tomb Editor are a hand-written tree. |
+| STATUS-1 | A new Toolkit leaf of its own; the scripting studio of Tomb Editor builds its status strip by hand. |
 | D15 | Docking, Git, a terminal and multiple carets. |
 | D3 | The DAP family, as the headline of 1.1. |
+| IDEAS.md | The far-future possibilities. `BACKLOG.md` holds only work that is planned, of high value, or that a current host benefits from (owner rule of 2026-11-13); every other worthwhile entry is an idea there. |
 
 ## 6. Execution estimate
 
