@@ -98,6 +98,8 @@
       href: LooklessControlsDesign.md
     - name: Drag and drop
       href: DragDropDesign.md
+    - name: Inline widgets
+      href: InlineWidgetDesign.md
     - name: Roslyn-backed providers
       href: RoslynProviderDesign.md
 - name: Contributing
