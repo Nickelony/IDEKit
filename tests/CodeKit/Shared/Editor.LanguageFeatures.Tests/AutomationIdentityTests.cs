@@ -5,6 +5,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using Avalonia.Automation;
@@ -14,6 +15,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
 using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.AutomationTestHelpers;
@@ -30,6 +32,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.AutomationTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
@@ -85,6 +88,19 @@ public sealed class AutomationIdentityTests
 
 		Assert.AreEqual("ToolTip", RoleOf(presenter.Popup.Chrome));
 		Assert.AreEqual("Hover text of the symbol.", NameOf(presenter.Popup.Chrome));
+	}
+
+	[TestMethod]
+	public void SignatureHelpPopup_ReportsTheTextOfTheSignature()
+	{
+		using var host = new PopupTestHost("first line");
+
+		using var presenter = new SignatureHelpPresenter(host.Editor.TextArea, static information => new TextBlock { Text = information.ActiveSignature.Label });
+
+		presenter.Show(new SignatureHelpInformation([new SignatureInformation("call(alpha, beta)")]), 0);
+
+		Assert.AreEqual("ToolTip", RoleOf(presenter.Popup.Chrome));
+		Assert.AreEqual("call(alpha, beta)", NameOf(presenter.Popup.Chrome));
 	}
 
 	[TestMethod]
