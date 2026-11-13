@@ -8,6 +8,7 @@ using Nickelony.Toolkit.LocalPaths;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -16,6 +17,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
 
@@ -138,20 +140,28 @@ public sealed class CodeLensGeneratorTests
 			var unresolved = new CodeLens(new TextRange(0, 0));
 			var provider = new ScriptedProvider { Answer = [unresolved] };
 
-			CodeLensGenerator? generator = null;
+			IReadOnlyList<CodeLens> shown = [];
+
+			var style = new TextRunStyle(Foreground: null, IsBold: true, IsItalic: false, TextDecorations: null);
 
 			using CodeLensController controller = CodeLensControllerFactory.Create(
 				textArea: editor.TextArea,
 				DocumentUri,
 				provider,
 				tryRunAsync: (_, _) => Task.FromResult(true),
-				configureGenerator: created => generator = created,
+				display: new CodeLensDisplayOptions { Style = style, LensesShown = lenses => shown = lenses },
 				options: CodeLensControllerOptions.Default with { SettleDelay = TimeSpan.Zero }
 			);
 
-			DispatcherTestHelpers.PumpUntil(() => generator!.Lenses.Count == 1 && generator.Lenses[0].Title == "1 reference");
+			DispatcherTestHelpers.PumpUntil(() => shown.Count == 1 && shown[0].Title == "1 reference");
 
-			Assert.AreEqual(new TextRange(0, 0), generator!.Lenses[0].Range);
+			CodeLensGenerator generator = editor.TextArea.TextView.ElementGenerators.OfType<CodeLensGenerator>().Single();
+
+			Assert.AreEqual(new TextRange(0, 0), shown[0].Range);
+			Assert.AreEqual(style, generator.Style);
+
+			CollectionAssert.AreEqual(shown.ToList(), generator.Lenses.ToList());
+
 			Assert.AreEqual(Source, provider.Requests[0].DocumentText);
 			Assert.Contains(generator, editor.TextArea.TextView.ElementGenerators);
 
@@ -196,21 +206,10 @@ public sealed class CodeLensGeneratorTests
 #endif // !AVALONIAEDIT
 
 	[TestMethod]
-	public void LensActivatedEventArgs_CarryTheLens_AndRejectANullOne()
+	public void LensActivatedEventArgs_CarryTheLens()
 	{
 		CodeLens lens = Lens(0);
-
 		Assert.AreSame(lens, new LensActivatedEventArgs(lens).Lens);
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LensActivatedEventArgs(null!));
-	}
-
-	[TestMethod]
-	public void SetLenses_WithANullList_Throws()
-	{
-		(TextEditor _, CodeLensGenerator generator, HostWindow window) = CreateHosted();
-
-		using (window)
-			Assert.ThrowsExactly<ArgumentNullException>(() => generator.SetLenses(null!));
 	}
 
 	private sealed class ScriptedProvider : ICodeLensProvider, ICodeLensResolver

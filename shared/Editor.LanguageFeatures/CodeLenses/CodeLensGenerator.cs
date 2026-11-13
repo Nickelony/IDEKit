@@ -38,11 +38,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 /// </para>
 /// <para>
 /// The generator anchors each lens to the document it was set for, so an edit moves the lens with the text until the next answer replaces the lenses.
-/// The host removes the generator from the text view before the view is torn down, and the generator is single-threaded: call its members
+/// The factory removes the generator from the text view when its controller is disposed, and the generator is single-threaded: call its members
 /// from the thread that owns the view. The controller of <see cref="CodeLensControllerFactory"/> sets the lenses.
 /// </para>
 /// </remarks>
-public sealed class CodeLensGenerator : VisualLineElementGenerator
+internal sealed class CodeLensGenerator : VisualLineElementGenerator
 {
 	private static readonly TextRunStyle s_defaultStyle = new(Foreground: Brushes.Gray, IsBold: false, IsItalic: false, TextDecorations: null);
 
@@ -55,21 +55,16 @@ public sealed class CodeLensGenerator : VisualLineElementGenerator
 	private TextSegmentCollection<LensSegment>? _segments;
 
 	/// <param name="textView">The text view that is redrawn when the lenses change.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="textView"/> is <see langword="null"/>.</exception>
-	public CodeLensGenerator(TextView textView)
-	{
-		ArgumentNullException.ThrowIfNull(textView);
-		_textView = textView;
-	}
+	internal CodeLensGenerator(TextView textView) => _textView = textView;
 
 	/// <summary>Raised on the thread of the view when the user presses a lens that carries a command.</summary>
-	public event EventHandler<LensActivatedEventArgs>? LensActivated;
+	internal event EventHandler<LensActivatedEventArgs>? LensActivated;
 
 	/// <summary>How a lens is drawn; defaults to gray text.</summary>
 	/// <remarks>
 	/// A style assigned between passes applies to the next pass, so the view is redrawn when the style changes.
 	/// </remarks>
-	public TextRunStyle Style
+	internal TextRunStyle Style
 	{
 		get => _style;
 		set
@@ -80,19 +75,16 @@ public sealed class CodeLensGenerator : VisualLineElementGenerator
 	}
 
 	/// <summary>The lenses on show, as the provider answered them.</summary>
-	public IReadOnlyList<CodeLens> Lenses { get; private set; } = [];
+	internal IReadOnlyList<CodeLens> Lenses { get; private set; } = [];
 
 	/// <summary>Replaces the lenses the generator draws and redraws the view.</summary>
 	/// <param name="lenses">The lenses, whose ranges address the text the view shows; an empty list draws nothing.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="lenses"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
 	/// A lens without text, and a lens that does not fit the text of the view, are left out of the anchored ones but stay in <see cref="Lenses"/>.
 	/// </remarks>
-	public void SetLenses(IReadOnlyList<CodeLens> lenses)
+	internal void SetLenses(IReadOnlyList<CodeLens> lenses)
 	{
-		ArgumentNullException.ThrowIfNull(lenses);
-
 		_textView.Dispatcher.VerifyAccess();
 
 		TextDocument? document = _textView.Document;

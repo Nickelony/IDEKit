@@ -46,10 +46,8 @@ public static partial class CodeLensControllerFactory
 	/// Runs the command of a lens and reports whether it did. What running means is the host's: <see cref="ICodeActionCommandRunner"/> runs a command
 	/// that the language server executes, and a host maps its own commands to its command pipeline.
 	/// </param>
-	/// <param name="configureGenerator">
-	/// Configures the generator, for example its style, before the controller
-	/// asks for the first lenses, or <see langword="null"/> to keep its defaults. A host keeps the generator to read the lenses on show
-	/// with <see cref="CodeLensGenerator.Lenses"/>.
+	/// <param name="display">
+	/// The look of the lenses and the callback that reports the lenses on show, or <see langword="null"/> to keep the defaults.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request, hook and run failures.</param>
@@ -69,7 +67,7 @@ public static partial class CodeLensControllerFactory
 		DocumentUri documentUri,
 		ICodeLensProvider provider,
 		Func<CodeActionCommand, CancellationToken, Task<bool>> tryRunAsync,
-		Action<CodeLensGenerator>? configureGenerator = null,
+		CodeLensDisplayOptions? display = null,
 		CodeLensControllerOptions? options = null,
 		ILogger? logger = null
 	)
@@ -86,7 +84,8 @@ public static partial class CodeLensControllerFactory
 
 		var generator = new CodeLensGenerator(textArea.TextView);
 
-		configureGenerator?.Invoke(generator);
+		if (display?.Style is { } style)
+			generator.Style = style;
 
 		CodeLensController? controller = null;
 		TextDocument? document = null;
@@ -139,7 +138,13 @@ public static partial class CodeLensControllerFactory
 		var hooks = new CodeLensControllerHooks
 		{
 			GetText = () => textArea.Document?.Text ?? string.Empty,
-			ShowLenses = generator.SetLenses,
+
+			ShowLenses = lenses =>
+			{
+				generator.SetLenses(lenses);
+				display?.LensesShown?.Invoke(lenses);
+			},
+
 			TryRunAsync = tryRunAsync,
 			Detach = Detach,
 		};

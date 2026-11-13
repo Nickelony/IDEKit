@@ -345,19 +345,6 @@ override Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints.InlayHintGenerator.Ge
 static Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints.InlayHintControllerFactory.Create(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.InlayHints.IInlayHintProvider! provider, System.Action<Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints.InlayHintGenerator!>? configureGenerator = null, int? marginLines = null, Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintController!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints.InlayHintControllerFactory.DefaultMarginLines.get -> int
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensControllerFactory
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensGenerator
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensGenerator.CodeLensGenerator(ICSharpCode.AvalonEdit.Rendering.TextView! textView) -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensGenerator.Lenses.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>!
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensGenerator.SetLenses(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>! lenses) -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensGenerator.Style.get -> Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensGenerator.Style.set -> void
-override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensGenerator.ConstructElement(int offset) -> ICSharpCode.AvalonEdit.Rendering.VisualLineElement?
-override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensGenerator.GetFirstInterestedOffset(int startOffset) -> int
-static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensControllerFactory.Create(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.CodeLenses.ICodeLensProvider! provider, System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! tryRunAsync, System.Action<Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensGenerator!>? configureGenerator = null, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController!
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensGenerator.LensActivated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.LensActivatedEventArgs!>?
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.LensActivatedEventArgs
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.LensActivatedEventArgs.Lens.get -> Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.LensActivatedEventArgs.LensActivatedEventArgs(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens! lens) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions.InlineCompletionControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions.InlineCompletionGenerator
 Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions.InlineCompletionGenerator.Ghost.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost?
@@ -400,3 +387,18 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.Run
 Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting.FormattingServiceExtensions
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbsControllerFactory.Create(Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController! symbols, Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar! bar, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs.BreadcrumbsController!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting.FormattingServiceExtensions.AttachOnTypeFormatting(this Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting.FormattingService! service, ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingProvider! provider, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Func<Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!>! optionsFactory, System.Action<System.Exception!>? reportFault = null) -> System.IDisposable!
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions!
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.CodeLensDisplayOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.LensesShown.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>!>?
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.LensesShown.init -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.Style.get -> Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle?
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.Style.init -> void
+override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensControllerFactory.Create(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.CodeLenses.ICodeLensProvider! provider, System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! tryRunAsync, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions? display = null, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions!

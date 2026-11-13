@@ -1072,14 +1072,12 @@ declaration, and runs the command of a lens on a click. It asks an `ICodeLensPro
 once the document opens and after each edit settles. A language server's provider answers from `textDocument/codeLens`.
 
 ```csharp
-CodeLensGenerator? generator = null;
-
 using CodeLensController lenses = CodeLensControllerFactory.Create(
     editor.TextArea,
     documentUri,
     languageServerProvider,
     tryRunAsync: (command, cancellationToken) => RunThroughTheWindowAsync(command, cancellationToken),
-    configureGenerator: created => generator = created
+    display: new CodeLensDisplayOptions { Style = lensStyle }   // optional: the look of the lens row
 );
 ```
 
@@ -1089,15 +1087,14 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
 - A lens without text draws nothing until the provider resolves it, and the controller shows the list again as each lens
   gains its text. `CodeLensControllerOptions.ResolveParallelism` bounds how many resolve at once.
 - A click on a lens that carries a command passes the command to the callback, which maps it to the host's command pipeline.
-  A host that wires the generator by hand reads the pressed lens from `LensActivatedEventArgs`, which the generator's
-  `LensActivated` event raises.
   The language-server provider also implements `ICodeActionCommandRunner`, so a host runs the commands that the server
   executes with `TryRunAsync`.
-- The generator anchors each lens to the document, so an edit moves the lens with the text until the answer to the new
+- Each lens anchors to the document, so an edit moves the lens with the text until the answer to the new
   text replaces it. An answer that arrives after an edit is dropped, an answer of `null` keeps the lenses on show, and an
   empty answer removes them.
 - A provider that implements `IFeatureRefreshSource` makes the controller ask again at once when the server asks for new lenses.
-- `CodeLensGenerator.Style` draws the lenses; the default is gray text.
+- `CodeLensDisplayOptions.Style` draws the lenses; the default is gray text, and `LensesShown` reports the lenses on show
+  each time they change.
 - When the editor replaces its document, the controller removes the lenses and asks nothing more, so a host recreates it, as
   the [document rule](#one-controller-per-document) says.
 - A host with its own editor drives `CodeLensController` directly: it supplies the text, the display and the command run

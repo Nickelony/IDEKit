@@ -19,7 +19,8 @@ internal sealed class SampleCodeLenses : IDisposable
 {
 	private readonly TextEditor _editor;
 	private readonly CodeLensController _controller;
-	private readonly CodeLensGenerator _generator;
+
+	private IReadOnlyList<CodeLens> _current = [];
 
 	/// <param name="editor">The editor whose text view draws the lenses and whose caret a lens command moves.</param>
 	/// <param name="provider">Answers the lens requests, resolves a lens when it implements <see cref="ICodeLensResolver"/>, and runs a command of the language server when it implements <see cref="ICodeActionCommandRunner"/>.</param>
@@ -30,22 +31,18 @@ internal sealed class SampleCodeLenses : IDisposable
 	{
 		_editor = editor;
 
-		CodeLensGenerator? generator = null;
-
 		_controller = CodeLensControllerFactory.Create(
 			textArea: editor.TextArea,
 			documentUri,
 			provider,
 			tryRunAsync: (command, cancellationToken) => RunAsync(provider, command, runCommand, cancellationToken),
-			configureGenerator: created => generator = created,
+			display: new CodeLensDisplayOptions { LensesShown = lenses => _current = lenses },
 			logger: logger
 		);
-
-		_generator = generator ?? throw new InvalidOperationException("The factory did not configure the generator.");
 	}
 
 	/// <summary>The lenses on show, which a test or an agent reads.</summary>
-	internal IReadOnlyList<CodeLens> Current => _generator.Lenses;
+	internal IReadOnlyList<CodeLens> Current => _current;
 
 	/// <summary>Runs the command of a lens as a click on it does.</summary>
 	/// <param name="lens">A lens of <see cref="Current"/>.</param>
