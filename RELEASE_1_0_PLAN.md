@@ -686,12 +686,14 @@ binding surface and a sample.
   insertion line and the drag preview). The insertion line and the drop highlight are a templated adorner and
   the drag preview is a lookless control with a content template; their keys belong to a public type of the
   drag-and-drop packages, the tree list moves onto the same keys and `TreeListTheme` is deleted here, and the
-  preview captures the source's resolved brushes at drag start through the theming leaf. The lane may run
-  beside 6.17 to 6.19 only after 6.16 is merged, and then only in the files of the drag-and-drop packages and
-  the drop and preview keys of the tree list. The tree list keeps its own control and moves onto the same core
-  and hub, so a drag between a tree list and a list box works. Design first: the design pass compares the
-  feature list of gong-wpf-dragdrop with this one and checks what Avalonia offers today, and the samples gain
-  a reorderable list. Runs after 6.15.
+  preview reads each of its keys once on the source element at drag start. The order of the work is the last
+  section of `docs/DragDropDesign.md`: its steps 1, 2, 4 and 5 may run beside 6.17 to 6.19, and step 3 (the
+  look) runs between those lanes. The tree list keeps its own control and moves onto the same core and hub, so
+  a drag between a tree list and a list box works. Design first: the design pass compares the feature list of
+  gong-wpf-dragdrop with this one and checks what Avalonia offers today, and the samples gain a reorderable
+  list. Runs after 6.15. Status: the design is `a865ab943` and `c812f9e1a` (an Opus review applied: a
+  tentative leave, the layout seam `IDropTargetLayout`, one-shot preview keys, list hooks for a host's model,
+  a keyboard reorder).
 - [ ] **6.9** Phase gate and Opus review.
 - [ ] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids
   that still resolve, so stored key binding overrides and recents follow a rename; search aliases; titles that
