@@ -437,8 +437,10 @@ It differs where this list says:
 A host with an AvalonEdit or AvaloniaEdit control does not write that reporting. `NavigationHistoryObserver` of
 the binding reports the caret moves, the focus, the document changes and the edit places of one `TextEditor`, and
 `CreateLocation` reads the place the person is at for a step. It reports a caret only while the text area holds the
-keyboard focus, because the caret of a background editor moves when an edit shifts it. Several editors of one
-document set `ReportsTextChanges` to `false` on all but one observer, so a change moves the places once.
+keyboard focus, because the caret of a background editor moves when an edit shifts it, and a host calls
+`HandleActivated` when the person switches to an editor without giving it the focus, such as a click on its tab.
+Several editors of one document set `ReportsTextChanges` to `false` on all but one observer, so a change moves the
+places once.
 
 The history is not thread-safe; it belongs to the thread of the editors it observes.
 

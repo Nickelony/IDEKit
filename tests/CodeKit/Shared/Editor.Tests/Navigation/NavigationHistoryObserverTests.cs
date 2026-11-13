@@ -127,6 +127,24 @@ public sealed class NavigationHistoryObserverTests
 	}
 
 	[TestMethod]
+	public void HandleActivated_ReportsTheCaretWhetherOrNotTheEditorHoldsTheFocus()
+	{
+		var session = new Session(focused: false);
+		DocumentUri other = DocumentUri.FromLocalPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "other.lua"));
+
+		session.History.Observe(new NavigationLocation(DocumentUri: other, CaretOffset: 0, Selection: default, PreferredDocumentLine: null), new StringTextSnapshot("text"));
+		session.Editor.CaretOffset = OffsetOf(30);
+
+		Assert.IsFalse(session.History.CanGoBack, "A caret move of an editor without the focus is no navigation.");
+
+		session.Observer.HandleActivated();
+
+		// The person chose the tab of the editor, so the place they left in the other document is a place to go back to.
+		Assert.IsTrue(session.History.CanGoBack);
+		Assert.AreEqual(other, session.GoBack()?.DocumentUri);
+	}
+
+	[TestMethod]
 	public void TextChanges_WhileFocused_AreRecordedAsEditPlaces()
 	{
 		var session = new Session();

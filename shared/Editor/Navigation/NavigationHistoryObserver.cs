@@ -29,10 +29,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
 /// <summary>Reports the caret moves, the edits and the focus of one <see cref="TextEditor"/> to a <see cref="NavigationHistory"/>.</summary>
 /// <remarks>
 /// <para>
-/// A move of the caret and the editor taking the focus are reported as places the person went to, but only while the text
-/// area holds the keyboard focus: the caret of a background editor moves when an edit shifts it, and that is no navigation. A change of the document
-/// is reported to <see cref="NavigationHistory.HandleTextChanged"/> and recorded as an edit place when the text area holds the focus. A new document
-/// in the editor ends the observation of the old one.
+/// A move of the caret is reported as a place the person went to only while the text area holds the keyboard focus: the caret of a background
+/// editor moves when an edit shifts it, and that is no navigation. The editor taking the focus is reported, and so is <see cref="HandleActivated"/>.
+/// A change of the document is reported to <see cref="NavigationHistory.HandleTextChanged"/> and recorded as an edit place when the text area
+/// holds the focus. A new document in the editor ends the observation of the old one.
 /// </para>
 /// <para>
 /// A document that several editors show is reported by one of them. The others set <see cref="ReportsTextChanges"/> to <see langword="false"/>,
@@ -109,6 +109,13 @@ public sealed class NavigationHistoryObserver : IDisposable
 		return new NavigationLocation(DocumentUri: _documentUri, caretOffset, selection, PreferredDocumentLine: null);
 	}
 
+	/// <summary>Reports the caret of the editor as a place the person went to, whether or not the editor holds the keyboard focus.</summary>
+	/// <remarks>
+	/// A host calls it when the editor becomes the one the person works in without taking the focus, such as a click on its tab. While a step
+	/// of the history is pending, the place becomes the starting point and nothing is recorded.
+	/// </remarks>
+	public void HandleActivated() => ReportPlace();
+
 	/// <summary>Stops reporting and detaches from the editor and its document; a call on a disposed observer does nothing.</summary>
 	public void Dispose()
 	{
@@ -134,9 +141,13 @@ public sealed class NavigationHistoryObserver : IDisposable
 		Attach(_editor.Document);
 	}
 
-	private void HandleCaretPositionChanged(object? sender, EventArgs e) => Observe();
+	private void HandleCaretPositionChanged(object? sender, EventArgs e)
+	{
+		if (_hasFocus())
+			ReportPlace();
+	}
 
-	private void HandleGotFocus(object? sender, EventArgs e) => Observe();
+	private void HandleGotFocus(object? sender, EventArgs e) => ReportPlace();
 
 	private void HandleDocumentChanged(object? sender, DocumentChangeEventArgs e)
 	{
@@ -164,12 +175,10 @@ public sealed class NavigationHistoryObserver : IDisposable
 		_history.RecordEdit(location, new TextDocumentSnapshot(document));
 	}
 
-	private void Observe()
+	private void ReportPlace()
 	{
-		if (_document is not { } document || !_hasFocus())
-			return;
-
-		_history.Observe(CreateLocation(), new TextDocumentSnapshot(document));
+		if (_document is { } document)
+			_history.Observe(CreateLocation(), new TextDocumentSnapshot(document));
 	}
 
 	private void Attach(TextDocument? document)

@@ -214,6 +214,7 @@ Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.CreateLocation
 Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.Dispose() -> void
 Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.DocumentUri.set -> void
+Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.HandleActivated() -> void
 Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.NavigationHistoryObserver(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Editor.Navigation.NavigationHistory! history) -> void
 Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.ReportsTextChanges.get -> bool
 Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.ReportsTextChanges.set -> void
