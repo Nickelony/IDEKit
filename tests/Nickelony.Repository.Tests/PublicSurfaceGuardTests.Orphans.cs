@@ -388,11 +388,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Operations: ChangedEventArgs",
-			"scenario: A host handler of the Changed event of an operation tracker reads the snapshot of the operation that changed (OperationsGuide)."
-		),
-
-		(
 			"Toolkit.Commands: StartedEventArgs",
 			"scenario: A host handler of the Started event of the command runner reads the request and the operation id of a run that is about to start (CommandsGuide)."
 		),
@@ -604,7 +599,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.Commands: ICommandCatalog",
-			"scenario: A host whose commands change while it runs, such as one that loads scripts, implements it (CommandsGuide)."
+			"scenario: A host whose commands come from a store of its own, not from registrations, implements it (CommandsGuide)."
+		),
+
+		(
+			"Toolkit.Commands: MutableCommandCatalog",
+			"scenario: A host that loads scripts or plugins registers their commands while it runs and removes them again through the handle (CommandsGuide)."
 		),
 
 		(

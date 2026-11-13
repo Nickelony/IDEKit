@@ -1,4 +1,10 @@
 #nullable enable
+Nickelony.Toolkit.Commands.ChangedEventArgs
+Nickelony.Toolkit.Commands.ChangedEventArgs.AddedIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Commands.ChangedEventArgs.ChangedEventArgs(System.Collections.Generic.IReadOnlyList<string!>! addedIds, System.Collections.Generic.IReadOnlyList<string!>! removedIds, System.Collections.Generic.IReadOnlyList<string!>! replacedIds, string? contributor = null) -> void
+Nickelony.Toolkit.Commands.ChangedEventArgs.Contributor.get -> string?
+Nickelony.Toolkit.Commands.ChangedEventArgs.RemovedIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Commands.ChangedEventArgs.ReplacedIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.Commands.CommandAttachment
 Nickelony.Toolkit.Commands.CommandAttachment.CommandAttachment(string! name, string! mediaType, System.ReadOnlyMemory<byte> data) -> void
 Nickelony.Toolkit.Commands.CommandAttachment.Data.get -> System.ReadOnlyMemory<byte>
@@ -121,7 +127,13 @@ Nickelony.Toolkit.Commands.ICommandCatalog
 Nickelony.Toolkit.Commands.ICommandCatalog.Descriptors.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
 Nickelony.Toolkit.Commands.ICommandCatalog.TryGetDescriptor(string! id, out Nickelony.Toolkit.Commands.CommandDescriptor? descriptor) -> bool
 Nickelony.Toolkit.Commands.INotifyingCommandCatalog
-Nickelony.Toolkit.Commands.INotifyingCommandCatalog.Changed -> System.EventHandler?
+Nickelony.Toolkit.Commands.INotifyingCommandCatalog.Changed -> System.EventHandler<Nickelony.Toolkit.Commands.ChangedEventArgs!>?
+Nickelony.Toolkit.Commands.MutableCommandCatalog
+Nickelony.Toolkit.Commands.MutableCommandCatalog.Changed -> System.EventHandler<Nickelony.Toolkit.Commands.ChangedEventArgs!>?
+Nickelony.Toolkit.Commands.MutableCommandCatalog.Descriptors.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
+Nickelony.Toolkit.Commands.MutableCommandCatalog.MutableCommandCatalog() -> void
+Nickelony.Toolkit.Commands.MutableCommandCatalog.Register(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.Commands.CommandDescriptor!>! descriptors, string? contributor = null) -> System.IDisposable!
+Nickelony.Toolkit.Commands.MutableCommandCatalog.TryGetDescriptor(string! id, out Nickelony.Toolkit.Commands.CommandDescriptor? descriptor) -> bool
 Nickelony.Toolkit.Commands.RanEventArgs
 Nickelony.Toolkit.Commands.RanEventArgs.RanEventArgs(Nickelony.Toolkit.Commands.CommandRunRequest! request, Nickelony.Toolkit.Commands.CommandRunResult! result) -> void
 Nickelony.Toolkit.Commands.RanEventArgs.Request.get -> Nickelony.Toolkit.Commands.CommandRunRequest!

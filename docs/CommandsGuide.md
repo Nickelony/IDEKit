@@ -418,13 +418,61 @@ Console.WriteLine($"{old.Outcome} {renamed.Id}"); // Completed rooms.rotate
 - **A former id resolves wherever the catalog does.** `RunAsync`, `CanRun`, a replay of a recorded request and the agent bridge
   find the command by it, and a rule that hides the command hides it under its former ids too. A list shows the current id
   only, and `Ran` reports the request as sent.
-- **A catalog refuses an ambiguous id.** The constructor throws when a former id is the id of another command or a former id
-  of one. A host that implements `ICommandCatalog` resolves former ids the same way.
+- **A catalog refuses an ambiguous id.** The constructor, and `MutableCommandCatalog.Register`, throw when a former id is
+  the id of another command or a former id of one. A host that implements `ICommandCatalog` resolves former ids the same way.
 - **Stored data follows the rename.** [Key binding overrides](KeyBindingsGuide.md#former-command-ids) and the recent entries of
   the [command palette](QuickPickGuide.md#the-command-palette) keep working under the old id, so the host never rewrites a
   user's files.
 - **Search aliases are other names a person may type.** `WithSearchAliases` adds words that the palette and the `filter` of the
   agent bridge's `list_commands` match after the title and the category. An alias is shown nowhere.
+
+## Commands that come and go
+
+A host that loads scripts or plugins registers their commands while it runs. `MutableCommandCatalog` takes a batch of
+commands and returns a handle that removes exactly that batch, so a contributor that disposes its handle leaves every
+other command in place:
+
+```csharp
+var catalog = new MutableCommandCatalog();
+var runner = new CommandRunner(catalog);
+
+CommandDescriptor format = CommandDescriptor.CreateWithoutResult("acme.format", CommandKind.Action, (_, _) => Task.CompletedTask);
+
+IDisposable plugin = catalog.Register([format], contributor: "acme"); // "acme.format" is listed and runs
+
+plugin.Dispose(); // "acme.format" is gone; disposing again does nothing
+```
+
+- **The list is a snapshot.** `Descriptors` never changes after a caller got it, and each change swaps in a new
+  list, so a menu or an agent that reads it on another thread sees a complete list.
+- **The event comes after the change.** `Changed` is raised after the new list is visible, outside the catalog's
+  lock and on the thread that registered or disposed, so a UI-bound subscriber marshals the call. Its
+  `ChangedEventArgs` carry `AddedIds`, `RemovedIds`, `ReplacedIds` and the `Contributor` that was given to
+  `Register`, which is `null` when none was. Two threads that change the catalog at once can raise their events in
+  either order, so a subscriber that needs the current state reads `Descriptors`.
+- **A clash throws and changes nothing.** `Register` applies the rules of `CommandCatalog`: it throws
+  `ArgumentException` for an id that is in the catalog or twice in the batch, and for a former id that is the id or
+  a former id of another command.
+- **A fixed catalog stays fixed.** `CommandCatalog` is the right choice for a host whose commands are known when it
+  starts. A host with other needs implements `INotifyingCommandCatalog` itself and raises `Changed` with the same
+  meaning.
+
+### Ids of a contributor
+
+The catalog holds one flat set of ids, compared ordinally, so several contributors share it by convention:
+
+- **A contributor prefixes the ids of its commands with its own id.** The plugin `acme` registers `acme.format`, not
+  `format`, so no two contributors collide and a person reading a request or a key binding file sees whose command it
+  is.
+- **A localization file name is a contributor id without dots.** `Localizer` ends the file name at the first dot of a
+  key, as the [localization guide](LocalizationGuide.md#files-and-keys) explains, so the strings of `acme.tools`
+  live in the file `acmetools`.
+- **Quick-pick prefixes and context tokens are global.** A prefix picks a [mode](QuickPickGuide.md#modes) for the
+  whole controller, which refuses two modes with one prefix, and a [context token](KeyBindingsGuide.md#contexts)
+  names a state of the whole host, so a contributor chooses values that no other contributor uses.
+- **A former id counts for collisions.** A command answers to its former ids
+  ([renaming](#renaming-and-finding-commands)), so a contributor that registers an id which another command once
+  had is refused like one that registers a current id.
 
 ## Titles that follow the state
 
@@ -500,7 +548,8 @@ Console.WriteLine(item.IsChecked); // True
   host's key bindings, as the palette does, so `Commands` and `KeyBindings` still reference neither the other. The host
   calls `CommandSurface.Refresh` when a binding or the language changes, and `Rebuild` for the menu headers.
 - **A catalog that changes implements `INotifyingCommandCatalog`.** The surface rebuilds and raises `Rebuilt` after the
-  catalog raises `Changed`, and an emitter writes its controls again.
+  catalog raises `Changed`, and an emitter writes its controls again. [`MutableCommandCatalog`](#commands-that-come-and-go)
+  is the implementation for a host that registers commands at run time.
 
 `Nickelony.Toolkit.Commands.Surface.Wpf` and `Nickelony.Toolkit.Commands.Surface.Avalonia` write the model as controls from
 one shared source: `CommandSurfaceEmitter.CreateMenu(surface)` returns the menu bar and
@@ -1171,6 +1220,7 @@ of the samples does, and take an optional version so an edit fails when the docu
   [`Nickelony.Toolkit.Commands.Mcp`](#the-agent-bridge) is the agent bridge.
 - The package ships no command palette. `Nickelony.Toolkit.QuickPick.Commands` lists a catalog in a quick pick, and the
   [quick pick guide](QuickPickGuide.md#the-command-palette) describes it.
-- A catalog is immutable. A host whose commands change while it runs implements `ICommandCatalog` and synchronizes it
-  itself, because the runner reads it on the thread of its caller and the bridge on pool threads. The runner looks the
+- `CommandCatalog` is immutable. A host whose commands change while it runs uses
+  [`MutableCommandCatalog`](#commands-that-come-and-go), or implements `ICommandCatalog` and synchronizes it itself,
+  because the runner reads it on the thread of its caller and the bridge on pool threads. The runner looks the
   command up once per run. A catalog that a menu follows implements `INotifyingCommandCatalog` too.

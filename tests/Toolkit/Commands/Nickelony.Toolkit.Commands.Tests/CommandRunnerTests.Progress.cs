@@ -49,7 +49,7 @@ public sealed partial class CommandRunnerTests
 	{
 		var tracker = new OperationTracker();
 		List<OperationSnapshot> changes = [];
-		tracker.Changed += (object? _, ChangedEventArgs e) => changes.Add(e.Operation);
+		tracker.Changed += (object? _, OperationChangedEventArgs e) => changes.Add(e.Operation);
 
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Operations = tracker }, ThreeSteps());
 
@@ -68,7 +68,7 @@ public sealed partial class CommandRunnerTests
 		var progress = new RecordingCommandProgress();
 
 		List<double?> fractions = [];
-		tracker.Changed += (object? _, ChangedEventArgs e) => fractions.Add(e.Operation.Progress);
+		tracker.Changed += (object? _, OperationChangedEventArgs e) => fractions.Add(e.Operation.Progress);
 
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Operations = tracker }, ThreeSteps());
 

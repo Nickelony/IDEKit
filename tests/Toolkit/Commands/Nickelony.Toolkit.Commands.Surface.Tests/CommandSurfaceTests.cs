@@ -241,6 +241,67 @@ public sealed class CommandSurfaceTests
 	}
 
 	[TestMethod]
+	public void Changed_OfAFakeCatalog_ReportsTheIdsThatJoinedLeftAndWereReplaced_WhileTheSurfaceRebuilds()
+	{
+		CommandDescriptor kept = TestSurfaceCatalogs.Action("kept", "Kept").WithMenuPlacement("One");
+
+		var catalog = new FakeNotifyingCatalog([
+			kept,
+			TestSurfaceCatalogs.Action("old", "Old").WithMenuPlacement("One"),
+			TestSurfaceCatalogs.Action("same", "Same").WithMenuPlacement("One"),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		List<ChangedEventArgs> changes = [];
+
+		catalog.Changed += (_, e) => changes.Add(e);
+
+		catalog.Replace([
+			kept,
+			TestSurfaceCatalogs.Action("same", "Same again").WithMenuPlacement("One"),
+			TestSurfaceCatalogs.Action("new", "New").WithMenuPlacement("Two"),
+		]);
+
+		ChangedEventArgs change = Assert.ContainsSingle(changes);
+
+		Assert.AreSequenceEqual(["new"], change.AddedIds);
+		Assert.AreSequenceEqual(["old"], change.RemovedIds);
+		Assert.AreSequenceEqual(["same"], change.ReplacedIds);
+		Assert.IsNull(change.Contributor);
+		Assert.AreSequenceEqual(["One", "Two"], surface.Menus.Select(menu => menu.Title));
+	}
+
+	[TestMethod]
+	public void Rebuilt_ARegistrationOnAMutableCatalogAddsItsCommands_AndDisposingTheHandleRemovesThem()
+	{
+		var catalog = new MutableCommandCatalog();
+
+		catalog.Register([TestSurfaceCatalogs.Action("host.open", "Open").WithMenuPlacement("File")], "host");
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		int rebuilt = 0;
+		List<ChangedEventArgs> changes = [];
+
+		surface.Rebuilt += (_, _) => rebuilt++;
+		catalog.Changed += (_, e) => changes.Add(e);
+
+		IDisposable plugin = catalog.Register([TestSurfaceCatalogs.Action("acme.go", "Go").WithMenuPlacement("Acme")], "acme");
+
+		Assert.AreEqual(1, rebuilt);
+		Assert.AreSequenceEqual(["File", "Acme"], surface.Menus.Select(menu => menu.Title));
+		Assert.AreSequenceEqual(["acme.go"], changes[0].AddedIds);
+		Assert.AreEqual("acme", changes[0].Contributor);
+
+		plugin.Dispose();
+
+		Assert.AreEqual(2, rebuilt);
+		Assert.AreSequenceEqual(["File"], surface.Menus.Select(menu => menu.Title));
+		Assert.AreSequenceEqual(["acme.go"], changes[1].RemovedIds);
+	}
+
+	[TestMethod]
 	public void Dispose_StopsFollowingTheRunnerAndTheCatalog()
 	{
 		var catalog = new FakeNotifyingCatalog([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One")]);

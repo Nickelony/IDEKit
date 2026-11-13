@@ -2,12 +2,12 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Toolkit.Commands.Testing;
 
-/// <summary>A catalog whose commands a test replaces, which raises <see cref="Changed"/> after each replacement.</summary>
+/// <summary>A catalog whose commands a test replaces, which raises <see cref="Changed"/> after each replacement with the ids that the replacement added, removed and replaced.</summary>
 internal sealed class FakeNotifyingCatalog(IReadOnlyList<CommandDescriptor> descriptors) : INotifyingCommandCatalog
 {
 	private IReadOnlyList<CommandDescriptor> _descriptors = descriptors;
 
-	public event EventHandler? Changed;
+	public event EventHandler<ChangedEventArgs>? Changed;
 
 	public IReadOnlyList<CommandDescriptor> Descriptors => _descriptors;
 
@@ -19,7 +19,20 @@ internal sealed class FakeNotifyingCatalog(IReadOnlyList<CommandDescriptor> desc
 
 	internal void Replace(IReadOnlyList<CommandDescriptor> descriptors)
 	{
+		IReadOnlyList<CommandDescriptor> previous = _descriptors;
+
 		_descriptors = descriptors;
-		Changed?.Invoke(this, EventArgs.Empty);
+
+		string[] addedIds = [.. descriptors.Select(descriptor => descriptor.Id).Except(previous.Select(descriptor => descriptor.Id))];
+		string[] removedIds = [.. previous.Select(descriptor => descriptor.Id).Except(descriptors.Select(descriptor => descriptor.Id))];
+
+		string[] replacedIds =
+		[
+			.. descriptors
+				.Where(descriptor => previous.Any(old => old.Id == descriptor.Id && !ReferenceEquals(old, descriptor)))
+				.Select(descriptor => descriptor.Id),
+		];
+
+		Changed?.Invoke(this, new ChangedEventArgs(addedIds, removedIds, replacedIds));
 	}
 }

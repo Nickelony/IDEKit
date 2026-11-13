@@ -190,7 +190,7 @@ public sealed class CommandSurface : IDisposable
 		return command;
 	}
 
-	private void HandleCatalogChanged(object? sender, EventArgs e) => Rebuild();
+	private void HandleCatalogChanged(object? sender, ChangedEventArgs e) => Rebuild();
 
 	private void Build()
 	{
