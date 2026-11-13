@@ -43,7 +43,9 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// The document is named <c>untitled:Untitled-1</c>, <c>untitled:Untitled-2</c> and so on, and takes the lowest
-	/// number that no tracked document holds, so a document that was saved to a file or released frees its number. The snapshot carries
+	/// number that no tracked document holds, so a document that was saved to a file or released frees its number,
+	/// and the next untitled document takes it. State that a host keys by the <c>untitled</c> URI therefore outlives its document unless the host
+	/// drops it when the document leaves the store; the <see cref="DocumentKey"/> tells two documents of one URI apart. The snapshot carries
 	/// that name as its <see cref="DocumentSnapshot.DisplayName"/> and the missing stamp, and an operation that needs a file reports
 	/// its <c>NotOnDisk</c> outcome. A <see cref="SaveAsAsync"/> to a path gives the document its file and keeps its <see cref="DocumentKey"/>.
 	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#untitled-documents">document store guide</see>

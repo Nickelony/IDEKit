@@ -166,8 +166,12 @@ var saved = await store.SaveAsAsync(new(created.Identity, created.OnDiskStamp, p
 
 The document starts clean, with its text as the persisted baseline and the new-file format of the open options.
 It takes the lowest name among `untitled:Untitled-1`, `untitled:Untitled-2` and so on that no tracked document
-holds, so a document that was saved to a file or released frees its number. Its `DisplayName` is that name, and
-its stamp is `FileStamp.Missing`.
+holds, so a document that was saved to a file or released frees its number, and the next untitled document takes
+it. Its `DisplayName` is that name, and its stamp is `FileStamp.Missing`.
+
+State that a host keys by an `untitled` URI, such as navigation history or a late diagnostics answer, therefore
+outlives its document unless the host drops it when the document leaves the store. The `DocumentKey` tells two
+documents of one URI apart.
 
 - **A save-as gives the document its file.** The write is atomic, the document URI changes from the untitled
   URI to the `file` URI, and the `DocumentKey` stays, so the editors and bookmarks that hold the document keep
