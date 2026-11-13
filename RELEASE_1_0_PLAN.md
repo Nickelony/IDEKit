@@ -531,10 +531,13 @@ binding surface and a sample.
   rename and delete retarget or drop, untitled documents included; the samples bind Alt+Left, Alt+Right, the
   last edit location and the mouse side buttons, driven live in both engines; EDITOR-206 wires the navigation
   extensions once 6.21 lands).
-- [ ] **5.13 new** A tab and editor-group model (Passenger comparison of 2026-11-12, decision D14):
+- [x] **5.13 new** A tab and editor-group model (Passenger comparison of 2026-11-12, decision D14):
   engine-free, over the view coordinator: pinned tabs kept left and spared by close-others, a tab MRU, split
   right and down, one document in several groups, and the close rules; the samples move onto it (Passenger
-  `src/Passenger.App/Editors/EditorGroup.cs`).
+  `src/Passenger.App/Editors/EditorGroup.cs`). Status: `cd215b55f`, `ed8fd0ebd` and `7835d1d2b`
+  (`EditorLayout`, `EditorGroup`, `EditorSplit`, `EditorTab` and `EditorTabCloser` in
+  `Nickelony.CodeKit.Documents.Views.Tabs`; preview tabs from an explorer click or a jump; both samples on the
+  model and driven live; quick open opens permanent tabs, as Visual Studio Code does by default).
 - [x] **5.14 new** Problems and output (Passenger comparison of 2026-11-12, decision D14): a problems model
   that groups by source, project and file with counts, keeps its rows on their text through edits and filters
   them (Passenger `ProblemsModel.cs`), and an output-link scanner that turns `file(line,col)`, stack frames,
