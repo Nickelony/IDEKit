@@ -13,15 +13,15 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		new([TreeListTestHost.Folder("docs"), TreeListTestHost.Folder("notes"), TreeListTestHost.File("c")]);
 
 	private TreeListDragCoordinator<FakeNode, string> CreateCoordinator(TreeListTestHost host) =>
-		new(controller: host.Controller, hub: new TreeListDragHub(), sourcePolicy: _policy, dropPolicy: _policy, reportFault: _faults.Add);
+		new(controller: host.Controller, hub: new DragHub(), sourcePolicy: _policy, dropPolicy: _policy, reportFault: _faults.Add);
 
-	private static TreeListDragPayload ExternalFiles() => new TreeListDragHub().ReadPayload(null, ["x"], null);
+	private static DragPayload ExternalFiles() => new DragHub().ReadPayload(null, ["x"], null);
 
 	private static TransferEffects Over(TreeListDragCoordinator<FakeNode, string> coordinator, int row)
 	{
 		return coordinator.HandleDragOver(
 		payload: ExternalFiles(),
-		hit: new TreeListHit(RowIndex: row, YFraction: 0.5, XOffset: 10.0, SegmentIndex: -1),
+		hit: new DropHit(ItemIndex: row, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
 		modifiers: InputModifiers.None,
 		allowedEffects: Both,
 		pointerY: 100.0,
@@ -50,14 +50,14 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		Assert.AreEqual(TransferEffects.None, effect);
 		Assert.IsFalse(coordinator.State.IsAccepted);
 		Assert.AreEqual(DropIndicatorKind.None, coordinator.State.Indicator);
-		Assert.AreEqual("Reading the folder", coordinator.State.Text);
+		Assert.AreEqual("Reading the folder", coordinator.State.Hint);
 
 		answer.SetResult(DropDecision.Accept(TransferEffects.Move) with { Hint = "Move into docs" });
 		WaitFor(() => coordinator.State.IsAccepted);
 
-		Assert.AreEqual(DropIndicatorKind.Row, coordinator.State.Indicator);
-		Assert.AreEqual(0, coordinator.State.IndicatorRowIndex);
-		Assert.AreEqual("Move into docs", coordinator.State.Text);
+		Assert.AreEqual(DropIndicatorKind.Item, coordinator.State.Indicator);
+		Assert.AreEqual(0, coordinator.State.IndicatorIndex);
+		Assert.AreEqual("Move into docs", coordinator.State.Hint);
 		Assert.AreEqual(TransferEffects.Move, Over(coordinator, row: 0));
 	}
 
@@ -98,7 +98,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 
 		_policy.DecideAnswer = offer =>
 		{
-			if ((string?)offer.TargetKey != "docs")
+			if ((string?)offer.Position.TargetKey != "docs")
 				return DropDecision.Accept(TransferEffects.Copy);
 
 			return DropDecision.Defer(token =>
@@ -118,8 +118,8 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		await SettleAsync();
 
 		Assert.IsTrue(coordinator.State.IsAccepted);
-		Assert.AreEqual(1, coordinator.State.IndicatorRowIndex);
-		Assert.IsNull(coordinator.State.Text);
+		Assert.AreEqual(1, coordinator.State.IndicatorIndex);
+		Assert.IsNull(coordinator.State.Hint);
 	}
 
 	[TestMethod]
@@ -138,7 +138,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		answer.SetResult(DropDecision.Accept(TransferEffects.Move));
 		await SettleAsync();
 
-		Assert.AreEqual(TreeListDragState.Idle, coordinator.State);
+		Assert.AreEqual(DropState.Idle, coordinator.State);
 	}
 
 	[TestMethod]
@@ -149,9 +149,9 @@ public sealed class TreeListDragCoordinatorDeferredTests
 
 		_policy.DecideAnswer = _ => DropDecision.Defer(_ => new TaskCompletionSource<DropDecision>().Task);
 
-		TreeListDropResult result = coordinator.HandleDrop(
+		DropResult result = coordinator.HandleDrop(
 			payload: ExternalFiles(),
-			hit: new TreeListHit(RowIndex: 0, YFraction: 0.5, XOffset: 10.0, SegmentIndex: -1),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
 			modifiers: InputModifiers.None,
 			allowedEffects: Both
 		);
@@ -172,9 +172,9 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		_ = Over(coordinator, row: 0);
 		WaitFor(() => coordinator.State.IsAccepted);
 
-		TreeListDropResult result = coordinator.HandleDrop(
+		DropResult result = coordinator.HandleDrop(
 			payload: ExternalFiles(),
-			hit: new TreeListHit(RowIndex: 0, YFraction: 0.5, XOffset: 10.0, SegmentIndex: -1),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
 			modifiers: InputModifiers.None,
 			allowedEffects: Both
 		);
@@ -196,7 +196,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 
 		_ = Over(coordinator, row: 0);
 		answer.SetException(new IOException("The file is gone."));
-		WaitFor(() => coordinator.State.Text == "The file is gone.");
+		WaitFor(() => coordinator.State.Hint == "The file is gone.");
 
 		Assert.IsFalse(coordinator.State.IsAccepted);
 		Assert.HasCount(1, _faults);
@@ -211,7 +211,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		_policy.DecideAnswer = _ => DropDecision.Defer(_ => Task.FromResult(DropDecision.Defer(_ => new TaskCompletionSource<DropDecision>().Task)));
 
 		_ = Over(coordinator, row: 0);
-		WaitFor(() => coordinator.State.Text is not null);
+		WaitFor(() => coordinator.State.Hint is not null);
 
 		Assert.IsFalse(coordinator.State.IsAccepted);
 	}
@@ -225,7 +225,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		_policy.DecideAnswer = _ => DropDecision.Defer(_ => Task.FromResult(DropDecision.Accept(TransferEffects.Link)));
 
 		_ = Over(coordinator, row: 0);
-		WaitFor(() => coordinator.State.Text is not null);
+		WaitFor(() => coordinator.State.Hint is not null);
 
 		Assert.IsFalse(coordinator.State.IsAccepted);
 	}
@@ -241,7 +241,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		TransferEffects effect = Over(coordinator, row: 0);
 
 		Assert.AreEqual(TransferEffects.None, effect);
-		Assert.AreEqual("broken", coordinator.State.Text);
+		Assert.AreEqual("broken", coordinator.State.Hint);
 		Assert.HasCount(1, _faults);
 	}
 

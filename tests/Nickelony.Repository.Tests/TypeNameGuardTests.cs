@@ -79,6 +79,21 @@ public sealed class TypeNameGuardTests
 			"Sequences the controller, the drag and drop policies and the hub through the flow of one drag, and decides which placement, effect and indicator apply."
 		),
 
+		(
+			"DragSourceCoordinator",
+			"Sequences the policy of a source, the hub and the session of one drag out, and decides whether the hub takes the drag and how the drag ended."
+		),
+
+		(
+			"DropTargetCoordinator",
+			"Sequences the policy of a target, the decision gate, the hover timer and the layout of the control through the flow of one drag in, and decides which effect, indicator and work apply."
+		),
+
+		(
+			"DropDecisionGate",
+			"Admits one question to the policy for each place of the pointer, holds a deferred answer and drops it when the place changes."
+		),
+
 		("ClientLifetime", "Owns the cancellation token and the disposed state of one client."),
 		("ClientTeardown", "Runs the ordered shutdown of the collaborators of one client."),
 		("CommandMcpApprovalGate", "Admits the run of a command for an agent only after the host approved it, and shares one question between concurrent calls."),

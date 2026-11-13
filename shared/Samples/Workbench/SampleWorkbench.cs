@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.Documents.Views.TreeList;
 using Nickelony.CodeKit.Editor.Bookmarks;
+using Nickelony.Toolkit.DragDrop;
 using Nickelony.Toolkit.TreeList;
 #if AVALONIAEDIT
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
@@ -76,7 +77,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		Persister = new SampleDocumentPersister(Tabs, documents, StatusBar, settingsPath: files.SettingsPath);
 		Format = new SampleDocumentFormat(Tabs, documents, StatusBar, operations: Persister);
-		DragHub = new TreeListDragHub();
+		DragHub = new DragHub();
 
 		var explorerHooks = new SampleExplorerHooks(dispatcher, Tabs, documents, bookmarks, StatusBar);
 
@@ -149,7 +150,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	/// <summary>
 	/// Holds the drag that starts in one list of the window for the others, so a drop can cross from the explorer to the asset bins.
 	/// </summary>
-	internal TreeListDragHub DragHub { get; }
+	internal DragHub DragHub { get; }
 
 	/// <summary>The file tree of the sample folder, with the operations that change it.</summary>
 	internal SampleExplorer Explorer { get; }

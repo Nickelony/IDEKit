@@ -80,11 +80,11 @@ of packages in `src/Toolkit/DragDrop/`, by the pattern of the quick pick and the
   from the tree list, so a list box uses it with no tree list package.
 - **The core has a second namespace for the authors of an engine adapter.** A namespace holds a bounded number of
   public types (`PublicTypeBoundGuardTests`), and the core outgrows it once the policies, the seam of section 4.4
-  and the generic list policy are counted. A host names the values, the policies, the hub and the options. Only
-  the code that adapts an engine or a control names the coordinators, `SystemDragRequest`, `DropState`, `DropHit`,
-  `DropItemDescriptor`, `DropZoneCalculator`, `AutoScrollOperations`, `TransferEffectOperations` and
-  `IDropTargetLayout`, so those sit in `Nickelony.Toolkit.DragDrop.Adapters`. A lane counts the public types of each
-  namespace before it settles the split.
+  and the generic list policy are counted. A host names the values, the policies, the hub, the options and
+  `TransferEffectOperations`, which a policy calls to pick an effect. Only the code that adapts an engine or a control
+  names the coordinators, `DropTargetRequest`, `SystemDragRequest`, `DropState`, `DropHit`, `DropItemDescriptor`,
+  `DropZoneCalculator`, `AutoScrollOperations` and `IDropTargetLayout`, so those sit in
+  `Nickelony.Toolkit.DragDrop.Adapters`. `PublicTypeBoundGuardTests` keeps both namespaces under the bound.
 - **The namespace is `Nickelony.Toolkit.DragDrop`, and engine code under `Nickelony.Toolkit` aliases the engine
   class.** A file in `Nickelony.Toolkit.DragDrop.Wpf` or `Nickelony.Toolkit.TreeList.Wpf` that writes
   `DragDrop.DoDragDrop` binds `DragDrop` to the namespace of the toolkit and fails with CS0234, because the
@@ -113,6 +113,7 @@ section 3 puts it in the adapter namespace. Section 10 maps each type to the tre
 | `DragSourceRequest` | What a source policy sees when a drag may begin: the source element as an object and the items the handler found. |
 | `DragOptions` | The keys that mean copy and link, the pause before a hovered node expands, and the minimum distance of a press. |
 | `DropRequest` | The input of one decision: the payload, the position, the modifiers, the allowed effects, the pointer position, the target item, the list that receives the items, the insertion index and whether the target is the source. |
+| `DropTargetRequest` | The input of one pointer event over a target: the fields of a `DropRequest` before the source narrows the allowed effects, and the auto-scroll step. The coordinator turns it into a `DropRequest` when a place is new. |
 | `DropPosition` | Where a drop lands relative to its target: the placement, the level, whether the zone moved to the parent, the segment of a compact row and, for a tree, the key of the target. |
 | `DropDecision` | `Accept(effect)`, `Reject(reason)` or `Defer(resolve)`, with a hint and `ExpandsTarget`. |
 | `TransferResult` | The outcome of the work behind a drop, with the keys that arrived, a message and whether only the system reported the effect. |
@@ -129,10 +130,11 @@ whole-control highlight names no root.
   takes the core anyway, because the payload, the effects and the policies live there. `KeyModifiers` of
   `Nickelony.Toolkit.KeyBindings` names the modifiers of a key chord and belongs to a package that a tree list does
   not reference, so the two enums stay apart.
-- **Per-event values are structs.** `DropHit` and `DropPosition` are built for every pointer event and are
-  `readonly record struct` types passed by `in`. `DropRequest` is a record class, because `DropAsync` is asynchronous
-  and an `async` method cannot take an `in` parameter, and the coordinator builds it only after the decision key
-  (section 5.2) shows that the position, the modifiers or the session changed.
+- **Per-event values are structs.** `DropHit`, `DropPosition` and `DropTargetRequest` are built for every pointer event
+  and are `readonly record struct` types passed by `in`. `DropRequest` is a record class, because `DropAsync` is
+  asynchronous and an `async` method cannot take an `in` parameter, and the coordinator builds it from the
+  `DropTargetRequest` only after the decision key (section 5.2) shows that the position, the modifiers, the allowed
+  effects, the session, the list or the insertion index changed.
 
 ### 4.2 The contracts and the services
 
@@ -200,7 +202,7 @@ facts, and the control that owns the geometry implements it:
 | Index of a target key | The position of an item in the layout, or none. |
 | Subtree count | How many layout positions an item and its descendants fill, which a `Subtree` indicator highlights. |
 | Inside the dragged items | Whether a target is one of the dragged keys or a descendant of one. |
-| Descriptor of an item | A `DropItemDescriptor`: the key, the depth, whether it holds items, whether it is expanded, the parent and the closed ancestors that a drop after it can land beside. |
+| Descriptor of an item | A `DropItemDescriptor`: the key, the depth, whether it holds items, whether it shows an expander, whether it is expanded, the parent and the closed ancestors that a drop after it can land beside. |
 | Expand | Expands an item and completes when its children exist. |
 
 - **The tree list implements it over its controller.** `TreeListDragCoordinator` stays in the tree list package with
@@ -241,8 +243,8 @@ the pointer, the threshold, the hit test and the system calls, and the core owns
    the effects the system allows.
 3. The coordinator refuses a drop on a dragged item or inside one, which it asks the target's layout
    (section 4.4), and an effect the source does not allow. For the rest it asks the policy for a decision, once for
-   each decision key (section 4.2), and chooses the one effect from the decision, the allowed effects and the keys
-   with `TransferEffectOperations.Choose`.
+   each decision key (section 4.2). The decision holds the one effect, which a policy picks from the allowed effects and
+   the keys held down with `TransferEffectOperations.Choose`.
 4. The coordinator publishes a `DropState`: the engine draws the indicator from it, and scrolls and expands
    from its step and hover.
 

@@ -21,14 +21,14 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// </remarks>
 public sealed class FileTreePolicy
     : ITreeListEditPolicy<FileTreeItem, string>,
-        ITreeListDropPolicy<FileTreeItem, string>,
-        ITreeListDragSourcePolicy<FileTreeItem, string>
+        IDropPolicy,
+        IDragSourcePolicy
 {
 	private static readonly TimeSpan s_listingLifetime = TimeSpan.FromSeconds(2);
 
 	private readonly FileOperationService _service;
 	private readonly FileTreeSource _source;
-	private readonly TreeListDragCoordinatorOptions _dragOptions;
+	private readonly DragOptions _dragOptions;
 
 	// The check of a typed name runs on every key on the UI thread, so it reads a folder once for a few seconds; a commit starts a new one.
 	private FileOperationPlanner _namePlanner;
@@ -38,14 +38,14 @@ public sealed class FileTreePolicy
 	/// <param name="source">The source of the tree, which names the root folder.</param>
 	/// <param name="dragOptions">The keys that pick an effect, or <see langword="null"/> for the defaults.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="service"/> or <paramref name="source"/> is <see langword="null"/>.</exception>
-	public FileTreePolicy(FileOperationService service, FileTreeSource source, TreeListDragCoordinatorOptions? dragOptions = null)
+	public FileTreePolicy(FileOperationService service, FileTreeSource source, DragOptions? dragOptions = null)
 	{
 		ArgumentNullException.ThrowIfNull(service);
 		ArgumentNullException.ThrowIfNull(source);
 
 		_service = service;
 		_source = source;
-		_dragOptions = dragOptions ?? TreeListDragCoordinatorOptions.Default;
+		_dragOptions = dragOptions ?? DragOptions.Default;
 		_namePlanner = service.Planner.WithListingCache(s_listingLifetime);
 	}
 
@@ -107,49 +107,59 @@ public sealed class FileTreePolicy
 	}
 
 	/// <inheritdoc/>
-	public TransferEffects GetAllowedEffects(IReadOnlyList<FileTreeItem> items)
+	public IReadOnlyList<object> GetItems(DragSourceRequest request)
 	{
-		ArgumentNullException.ThrowIfNull(items);
-		return items.Any(item => item.IsReadOnly) ? TransferEffects.Copy : TransferEffects.Move | TransferEffects.Copy;
+		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(request.Items);
+
+		return request.Items;
 	}
 
 	/// <inheritdoc/>
-	public string? GetDragLabel(IReadOnlyList<FileTreeItem> items)
+	public TransferEffects GetAllowedEffects(IReadOnlyList<object> items)
+	{
+		ArgumentNullException.ThrowIfNull(items);
+		return items.OfType<FileTreeItem>().Any(item => item.IsReadOnly) ? TransferEffects.Copy : TransferEffects.Move | TransferEffects.Copy;
+	}
+
+	/// <inheritdoc/>
+	public string? GetDragLabel(IReadOnlyList<object> items)
 	{
 		ArgumentNullException.ThrowIfNull(items);
 		return null;
 	}
 
 	/// <inheritdoc/>
-	public IReadOnlyList<string> GetFilePaths(IReadOnlyList<FileTreeItem> items)
+	public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items)
 	{
 		ArgumentNullException.ThrowIfNull(items);
-		return [.. items.Select(item => item.Path)];
+		return [.. items.OfType<FileTreeItem>().Select(item => item.Path)];
 	}
 
 	/// <inheritdoc/>
 	/// <remarks>
 	/// A file tree has nothing to do when a drag ends: the service and the watcher reload the folders that changed.
 	/// </remarks>
-	public void HandleDragCompleted(TreeListDragSession session, TransferResult result)
+	public void HandleDragCompleted(DragSession session, TransferResult result)
 	{
 		ArgumentNullException.ThrowIfNull(session);
 		ArgumentNullException.ThrowIfNull(result);
 	}
 
 	/// <inheritdoc/>
-	public DropDecision Decide(DropOffer<FileTreeItem, string> offer)
+	public DropDecision Decide(DropRequest request)
 	{
-		ArgumentNullException.ThrowIfNull(offer);
+		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(request.Payload);
 
-		string? target = GetTargetFolder(offer);
-		IReadOnlyList<string> paths = GetPaths(offer.Payload);
+		string? target = GetTargetFolder(request);
+		IReadOnlyList<string> paths = GetPaths(request.Payload);
 
 		if (target is null || paths.Count == 0)
 			return DropDecision.Reject();
 
-		TransferEffects preferred = offer.Payload.IsExternal ? TransferEffects.Copy : TransferEffects.Move;
-		TransferEffects effect = TransferEffectOperations.Choose(allowed: offer.AllowedEffects & (TransferEffects.Move | TransferEffects.Copy), modifiers: offer.Modifiers, preferred, options: _dragOptions);
+		TransferEffects preferred = request.Payload.IsExternal ? TransferEffects.Copy : TransferEffects.Move;
+		TransferEffects effect = TransferEffectOperations.Choose(allowed: request.AllowedEffects & (TransferEffects.Move | TransferEffects.Copy), modifiers: request.Modifiers, preferred, options: _dragOptions);
 
 		if (effect == TransferEffects.None)
 			return DropDecision.Reject();
@@ -168,15 +178,16 @@ public sealed class FileTreePolicy
 	}
 
 	/// <inheritdoc/>
-	public async Task<TransferResult> DropAsync(DropOffer<FileTreeItem, string> offer, DropDecision decision, CancellationToken cancellationToken)
+	public async Task<TransferResult> DropAsync(DropRequest request, DropDecision decision, CancellationToken cancellationToken)
 	{
-		ArgumentNullException.ThrowIfNull(offer);
+		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(request.Payload);
 		ArgumentNullException.ThrowIfNull(decision);
 
-		string target = GetTargetFolder(offer) ?? _source.RootFolderPath;
-		IReadOnlyList<string> sources = GetPaths(offer.Payload);
+		string target = GetTargetFolder(request) ?? _source.RootFolderPath;
+		IReadOnlyList<string> sources = GetPaths(request.Payload);
 
-		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirm = decision.Effect == TransferEffects.Move && !offer.Payload.IsExternal ? ConfirmMove : null;
+		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirm = decision.Effect == TransferEffects.Move && !request.Payload.IsExternal ? ConfirmMove : null;
 
 		if (confirm is not null && !await confirm(new FileMoveRequest(sources, target), cancellationToken).ConfigureAwait(false))
 			return TransferResult.Canceled();
@@ -201,15 +212,15 @@ public sealed class FileTreePolicy
 	private string GetParentFolder(TreeListEditRequest<FileTreeItem, string> request) =>
 		request.HasItem && request.Item is { } parent ? parent.Path : _source.RootFolderPath;
 
-	private string? GetTargetFolder(DropOffer<FileTreeItem, string> offer)
+	private string? GetTargetFolder(DropRequest request)
 	{
-		if (offer.Position.IsRoot)
+		if (request.Position.IsRoot)
 			return _source.RootFolderPath;
 
-		return offer.TargetItem is { IsDirectory: true } item ? item.GetSegmentPath(offer.Position.SegmentIndex) : null;
+		return request.TryGetTargetItem(out FileTreeItem? item) && item.IsDirectory ? item.GetSegmentPath(request.Position.SegmentIndex) : null;
 	}
 
-	private static IReadOnlyList<string> GetPaths(TreeListDragPayload payload)
+	private static IReadOnlyList<string> GetPaths(DragPayload payload)
 	{
 		if (payload.TryGetItems(out IReadOnlyList<FileTreeItem> items))
 			return [.. items.Select(item => item.Path)];

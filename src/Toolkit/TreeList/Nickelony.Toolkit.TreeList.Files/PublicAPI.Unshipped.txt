@@ -77,7 +77,7 @@ Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.NamePolicy.get -> Nickelon
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanCreate(string! parentFolder, string! rawInput, bool isFolder) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanDelete(System.Collections.Generic.IReadOnlyList<string!>! paths, bool toTrash = false) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanRename(string! path, string! newName) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
-Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanTransfer(System.Collections.Generic.IReadOnlyList<string!>! sourcePaths, string! targetFolder, Nickelony.Toolkit.TreeList.TransferEffects effect, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.TreeList.Files.FileConflictPolicy>? resolutions = null) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
+Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.PlanTransfer(System.Collections.Generic.IReadOnlyList<string!>! sourcePaths, string! targetFolder, Nickelony.Toolkit.DragDrop.TransferEffects effect, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.TreeList.Files.FileConflictPolicy>? resolutions = null) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan!
 Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.WithListingCache(System.TimeSpan lifetime, System.TimeProvider? timeProvider = null) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlanner!
 Nickelony.Toolkit.TreeList.Files.FileOperationResult
 Nickelony.Toolkit.TreeList.Files.FileOperationResult.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileOperationResult!
@@ -104,7 +104,7 @@ Nickelony.Toolkit.TreeList.Files.FileOperationService.FoldersChanged -> System.E
 Nickelony.Toolkit.TreeList.Files.FileOperationService.History.get -> Nickelony.Toolkit.TreeList.UndoHistory!
 Nickelony.Toolkit.TreeList.Files.FileOperationService.Planner.get -> Nickelony.Toolkit.TreeList.Files.FileOperationPlanner!
 Nickelony.Toolkit.TreeList.Files.FileOperationService.RenameAsync(string! path, string! newName, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.Files.FileOperationResult!>!
-Nickelony.Toolkit.TreeList.Files.FileOperationService.TransferAsync(System.Collections.Generic.IReadOnlyList<string!>! sourcePaths, string! targetFolder, Nickelony.Toolkit.TreeList.TransferEffects effect, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.Files.FileOperationResult!>!
+Nickelony.Toolkit.TreeList.Files.FileOperationService.TransferAsync(System.Collections.Generic.IReadOnlyList<string!>! sourcePaths, string! targetFolder, Nickelony.Toolkit.DragDrop.TransferEffects effect, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.Files.FileOperationResult!>!
 Nickelony.Toolkit.TreeList.Files.FileOperationStep
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileOperationStep!
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.Deconstruct(out Nickelony.Toolkit.TreeList.Files.FileOperationKind Kind, out string! Path) -> void
@@ -148,13 +148,14 @@ Nickelony.Toolkit.TreeList.Files.FileTreePolicy.CanRename(Nickelony.Toolkit.Tree
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.CommitAsync(Nickelony.Toolkit.TreeList.TreeListEditRequest<Nickelony.Toolkit.TreeList.Files.FileTreeItem!, string!>! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.TreeListEditResult!>!
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.ConfirmMove.get -> System.Func<Nickelony.Toolkit.TreeList.Files.FileMoveRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.ConfirmMove.init -> void
-Nickelony.Toolkit.TreeList.Files.FileTreePolicy.Decide(Nickelony.Toolkit.TreeList.DropOffer<Nickelony.Toolkit.TreeList.Files.FileTreeItem!, string!>! offer) -> Nickelony.Toolkit.TreeList.DropDecision!
-Nickelony.Toolkit.TreeList.Files.FileTreePolicy.DropAsync(Nickelony.Toolkit.TreeList.DropOffer<Nickelony.Toolkit.TreeList.Files.FileTreeItem!, string!>! offer, Nickelony.Toolkit.TreeList.DropDecision! decision, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.TransferResult!>!
-Nickelony.Toolkit.TreeList.Files.FileTreePolicy.FileTreePolicy(Nickelony.Toolkit.TreeList.Files.FileOperationService! service, Nickelony.Toolkit.TreeList.Files.FileTreeSource! source, Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions? dragOptions = null) -> void
-Nickelony.Toolkit.TreeList.Files.FileTreePolicy.GetAllowedEffects(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileTreeItem!>! items) -> Nickelony.Toolkit.TreeList.TransferEffects
-Nickelony.Toolkit.TreeList.Files.FileTreePolicy.GetDragLabel(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileTreeItem!>! items) -> string?
-Nickelony.Toolkit.TreeList.Files.FileTreePolicy.GetFilePaths(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileTreeItem!>! items) -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.Toolkit.TreeList.Files.FileTreePolicy.HandleDragCompleted(Nickelony.Toolkit.TreeList.TreeListDragSession! session, Nickelony.Toolkit.TreeList.TransferResult! result) -> void
+Nickelony.Toolkit.TreeList.Files.FileTreePolicy.Decide(Nickelony.Toolkit.DragDrop.DropRequest! request) -> Nickelony.Toolkit.DragDrop.DropDecision!
+Nickelony.Toolkit.TreeList.Files.FileTreePolicy.DropAsync(Nickelony.Toolkit.DragDrop.DropRequest! request, Nickelony.Toolkit.DragDrop.DropDecision! decision, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragDrop.TransferResult!>!
+Nickelony.Toolkit.TreeList.Files.FileTreePolicy.FileTreePolicy(Nickelony.Toolkit.TreeList.Files.FileOperationService! service, Nickelony.Toolkit.TreeList.Files.FileTreeSource! source, Nickelony.Toolkit.DragDrop.DragOptions? dragOptions = null) -> void
+Nickelony.Toolkit.TreeList.Files.FileTreePolicy.GetAllowedEffects(System.Collections.Generic.IReadOnlyList<object!>! items) -> Nickelony.Toolkit.DragDrop.TransferEffects
+Nickelony.Toolkit.TreeList.Files.FileTreePolicy.GetDragLabel(System.Collections.Generic.IReadOnlyList<object!>! items) -> string?
+Nickelony.Toolkit.TreeList.Files.FileTreePolicy.GetFilePaths(System.Collections.Generic.IReadOnlyList<object!>! items) -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.TreeList.Files.FileTreePolicy.GetItems(Nickelony.Toolkit.DragDrop.DragSourceRequest! request) -> System.Collections.Generic.IReadOnlyList<object!>!
+Nickelony.Toolkit.TreeList.Files.FileTreePolicy.HandleDragCompleted(Nickelony.Toolkit.DragDrop.DragSession! session, Nickelony.Toolkit.DragDrop.TransferResult! result) -> void
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.SourceKind.get -> string!
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.Validate(Nickelony.Toolkit.TreeList.TreeListEditRequest<Nickelony.Toolkit.TreeList.Files.FileTreeItem!, string!>! request) -> Nickelony.Toolkit.TreeList.TreeListEditIssue?
 Nickelony.Toolkit.TreeList.Files.FileTreeSource
@@ -235,10 +236,10 @@ Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.GetPathOnDisk(s
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.LocalWritableFileTreeFileSystem() -> void
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.ReadFolder(string! folderPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
+Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.ReadText(string! filePath) -> string?
 Nickelony.Toolkit.TreeList.Files.WatcherFailedEventArgs
 Nickelony.Toolkit.TreeList.Files.WatcherFailedEventArgs.Error.get -> System.Exception!
 Nickelony.Toolkit.TreeList.Files.WatcherFailedEventArgs.WatcherFailedEventArgs(System.Exception! error) -> void
-Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.ReadText(string! filePath) -> string?
 override Nickelony.Toolkit.TreeList.Files.FileConflict.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.Files.FileConflict.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.Files.FileConflict.ToString() -> string!

@@ -8,6 +8,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\DragDrop\Nickelony.Toolkit.DragDrop\Nickelony.Toolkit.DragDrop.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.TreeList\Nickelony.Toolkit.TreeList.csproj" />
 	</ItemGroup>
 

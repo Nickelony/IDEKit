@@ -75,6 +75,10 @@
 		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface/Nickelony.Toolkit.Commands.Surface.csproj" />
 	</Folder>
 
+	<Folder Name="/src/Toolkit/DragDrop/">
+		<Project Path="src/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop/Nickelony.Toolkit.DragDrop.csproj" />
+	</Folder>
+
 	<Folder Name="/src/Toolkit/KeyBindings/">
 		<Project Path="src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/Nickelony.Toolkit.KeyBindings.Avalonia.csproj" />
 		<Project Path="src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/Nickelony.Toolkit.KeyBindings.Wpf.csproj" />
@@ -211,6 +215,10 @@
 		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Tests/Nickelony.Toolkit.Commands.Surface.Tests.csproj" />
 		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Wpf.Tests/Nickelony.Toolkit.Commands.Surface.Wpf.Tests.csproj" />
 		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Tests/Nickelony.Toolkit.Commands.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/DragDrop/">
+		<Project Path="tests/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop.Tests/Nickelony.Toolkit.DragDrop.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/KeyBindings/">

@@ -10,27 +10,29 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
 #endif // AVALONIATREELIST
 /// <summary>A drag policy over <see cref="FakeViewNode"/> that accepts every drop and records what it saw.</summary>
-internal sealed class ScriptedViewPolicy : ITreeListDragSourcePolicy<FakeViewNode, string>, ITreeListDropPolicy<FakeViewNode, string>
+internal sealed class ScriptedViewPolicy : IDragSourcePolicy, IDropPolicy
 {
 	public string SourceKind => "view-nodes";
 
-	public List<DropOffer<FakeViewNode, string>> Dropped { get; } = [];
+	public List<DropRequest> Dropped { get; } = [];
 
 	public List<TransferResult> Completed { get; } = [];
 
-	public TransferEffects GetAllowedEffects(IReadOnlyList<FakeViewNode> items) => TransferEffects.Move | TransferEffects.Copy;
+	public IReadOnlyList<object> GetItems(DragSourceRequest request) => request.Items;
 
-	public string? GetDragLabel(IReadOnlyList<FakeViewNode> items) => null;
+	public TransferEffects GetAllowedEffects(IReadOnlyList<object> items) => TransferEffects.Move | TransferEffects.Copy;
 
-	public IReadOnlyList<string> GetFilePaths(IReadOnlyList<FakeViewNode> items) => [];
+	public string? GetDragLabel(IReadOnlyList<object> items) => null;
 
-	public void HandleDragCompleted(TreeListDragSession session, TransferResult result) => Completed.Add(result);
+	public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => [];
 
-	public DropDecision Decide(DropOffer<FakeViewNode, string> offer) => DropDecision.Accept(TransferEffects.Move) with { Hint = "Move here" };
+	public void HandleDragCompleted(DragSession session, TransferResult result) => Completed.Add(result);
 
-	public Task<TransferResult> DropAsync(DropOffer<FakeViewNode, string> offer, DropDecision decision, CancellationToken cancellationToken)
+	public DropDecision Decide(DropRequest request) => DropDecision.Accept(TransferEffects.Move) with { Hint = "Move here" };
+
+	public Task<TransferResult> DropAsync(DropRequest request, DropDecision decision, CancellationToken cancellationToken)
 	{
-		Dropped.Add(offer);
-		return Task.FromResult(TransferResult.Completed(TransferEffects.Move, offer.Payload.Session?.Keys ?? []));
+		Dropped.Add(request);
+		return Task.FromResult(TransferResult.Completed(TransferEffects.Move, request.Payload.Session?.Keys ?? []));
 	}
 }

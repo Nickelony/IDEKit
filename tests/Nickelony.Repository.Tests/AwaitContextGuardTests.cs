@@ -52,6 +52,11 @@ public sealed partial class AwaitContextGuardTests
 			"The controllers resume on the editor thread, and the sessions, resolvers and sources they drive do not."
 		),
 
+		(
+			"Nickelony.Toolkit.DragDrop",
+			"The coordinators resume on the thread of their target after a deferred answer, the expansion of a node or the work of a drop, and the hub, the session and the policies do not."
+		),
+
 		("Nickelony.Toolkit.QuickPick", "The quick-pick controller resumes on its creating thread, and the provider query and the gates do not."),
 		("Nickelony.Toolkit.TreeList", "The tree list controller resumes on its creating thread after the load of children, a commit or a drop, and the row structure and the history do not.")
 	);
@@ -64,7 +69,7 @@ public sealed partial class AwaitContextGuardTests
 		"awaits that state no ConfigureAwait",
 
 		(
-			"src/Toolkit/TreeList/Nickelony.Toolkit.TreeList/Transfer/TreeListDragCoordinator.cs: TreeListDragCoordinator.RunDropAsync",
+			"src/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop/Adapters/DropTargetCoordinator.cs: DropTargetCoordinator.RunDropAsync",
 			"Task.Yield returns an awaiter that has no ConfigureAwait, and the yield resumes through the captured context, so the work of a drop starts after the drop callback of the system returned."
 		)
 	);

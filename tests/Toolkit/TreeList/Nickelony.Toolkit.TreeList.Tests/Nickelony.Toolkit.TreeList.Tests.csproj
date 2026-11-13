@@ -24,5 +24,7 @@
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Testing" />
+		<Using Include="Nickelony.Toolkit.DragDrop" />
+		<Using Include="Nickelony.Toolkit.DragDrop.Adapters" />
 	</ItemGroup>
 </Project>

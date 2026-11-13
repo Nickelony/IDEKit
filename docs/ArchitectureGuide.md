@@ -257,6 +257,12 @@ and the facade exposes a wire type through `DiagnosticsPublishedEventArgs.Parame
 `NegotiatedServerCapabilities.TextDocumentSyncKind` and the delegates of `LanguageServerClientHooks`, so a host that
 names one of those types imports the wire namespace as well.
 
+`Nickelony.Toolkit.DragDrop` has a second namespace for the code that adapts an engine or a control. A host names the
+values, the policies, the hub and the options, which sit in `Nickelony.Toolkit.DragDrop`. Only the code that drives a
+drag for a control names the coordinators and the facts they exchange with it (`DropState`, `DropHit`,
+`IDropTargetLayout` and the like), so those sit in `Nickelony.Toolkit.DragDrop.Adapters`, under `Adapters/`. The root
+namespace would otherwise pass the bound of public types, and every audience would import the types of the other.
+
 `Nickelony.Toolkit.KeyBindings` has a second namespace for the entries of its override document. A host names
 `KeyBindingOverrides` and `IKeyBindingOverrideStore`, because it persists the document through a store of its
 own, but it reaches `KeyBindingOverrideEntry`, `KeyBindingOverrideChord` and `KeyBindingOverrideStroke` only through
@@ -378,8 +384,13 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   a key has one home, the package of its owner type.
 - The spacing panels of `Nickelony.Toolkit.SpacedPanels.Wpf` reference no other package and have no Avalonia counterpart,
   because Avalonia 12 spaces its grid, stack, dock, uniform and wrap panels natively with the same property names.
-- The rows, the selection, the keyboard, the inline edit, the drag-and-drop decisions and the undo history of a tree or a list
-  are in `Nickelony.Toolkit.TreeList`, which references no UI framework and takes only the async coordination.
+- The session, the payload, the hub, the policies and the coordinators of a drag and drop, which any control can take part in,
+  are in `Nickelony.Toolkit.DragDrop`, which references no UI framework and no other package. The tree list takes it
+  for the drags of its rows, and a list box or a control of a host takes it with no tree list package. The
+  [drag-and-drop design](DragDropDesign.md) owns the rules.
+- The rows, the selection, the keyboard, the inline edit, the zones of a drop and the undo history of a tree or a list
+  are in `Nickelony.Toolkit.TreeList`, which references no UI framework and takes the async coordination and the drag
+  and drop core.
   `Nickelony.Toolkit.TreeList.Files` adds the file source and the file operations over the file enumeration, the file watching and the local-path rules,
   and a document store joins an operation through a participant contract, so the package takes no `CodeKit` package.
   `Nickelony.CodeKit.Documents.Views.TreeList` is the home of the join for a host with a document store: a file system

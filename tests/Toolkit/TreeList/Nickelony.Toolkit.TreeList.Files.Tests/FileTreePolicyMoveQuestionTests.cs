@@ -7,7 +7,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 
 	private readonly List<FileMoveRequest> _questions = [];
 
-	private static TreeListHit Over(int row) => new(RowIndex: row, YFraction: 0.5, XOffset: 10.0, SegmentIndex: -1);
+	private static DropHit Over(int row) => new(ItemIndex: row, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1);
 
 	private Func<FileMoveRequest, CancellationToken, Task<bool>> Answer(bool answer)
 	{
@@ -18,7 +18,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 		};
 	}
 
-	private static async Task<(FileTreeTestHost Host, TreeListDragPayload Payload)> StartDragOfAFileAsync(Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMove)
+	private static async Task<(FileTreeTestHost Host, DragPayload Payload)> StartDragOfAFileAsync(Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMove)
 	{
 		FileTreeTestHost host = new(confirmMove: confirmMove);
 
@@ -32,18 +32,18 @@ public sealed class FileTreePolicyMoveQuestionTests
 		host.Controller.SelectRow(1, InputModifiers.None);
 		host.Coordinator.HandlePress(1, InputModifiers.None);
 
-		TreeListDragRequest request = host.Coordinator.StartDrag()!;
+		SystemDragRequest request = host.Coordinator.StartDrag()!;
 		return (host, host.Hub.ReadPayload(request.DescriptorText, [], null));
 	}
 
 	[TestMethod]
 	public async Task AMove_AsksOnceWithTheItemsAndTheFolder_AndMovesWhenTheAnswerIsYes()
 	{
-		(FileTreeTestHost host, TreeListDragPayload payload) = await StartDragOfAFileAsync(Answer(true));
+		(FileTreeTestHost host, DragPayload payload) = await StartDragOfAFileAsync(Answer(true));
 
 		using (host)
 		{
-			TreeListDropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+			DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
 			host.Coordinator.HandleDragFinished(drop.Effect);
 			TransferResult result = await drop.Completion;
 
@@ -60,11 +60,11 @@ public sealed class FileTreePolicyMoveQuestionTests
 	[TestMethod]
 	public async Task AMove_WhoseAnswerIsNo_IsACanceledDropThatChangesNothing()
 	{
-		(FileTreeTestHost host, TreeListDragPayload payload) = await StartDragOfAFileAsync(Answer(false));
+		(FileTreeTestHost host, DragPayload payload) = await StartDragOfAFileAsync(Answer(false));
 
 		using (host)
 		{
-			TreeListDropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+			DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
 			host.Coordinator.HandleDragFinished(drop.Effect);
 			TransferResult result = await drop.Completion;
 
@@ -79,11 +79,11 @@ public sealed class FileTreePolicyMoveQuestionTests
 	[TestMethod]
 	public async Task ACopy_NeverAsks()
 	{
-		(FileTreeTestHost host, TreeListDragPayload payload) = await StartDragOfAFileAsync(Answer(false));
+		(FileTreeTestHost host, DragPayload payload) = await StartDragOfAFileAsync(Answer(false));
 
 		using (host)
 		{
-			TreeListDropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.Control, allowedEffects: MoveOrCopy);
+			DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.Control, allowedEffects: MoveOrCopy);
 			host.Coordinator.HandleDragFinished(drop.Effect);
 			TransferResult result = await drop.Completion;
 
@@ -96,7 +96,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 	[TestMethod]
 	public async Task HoveringAFolder_NeverAsksBeforeTheDrop()
 	{
-		(FileTreeTestHost host, TreeListDragPayload payload) = await StartDragOfAFileAsync(Answer(false));
+		(FileTreeTestHost host, DragPayload payload) = await StartDragOfAFileAsync(Answer(false));
 
 		using (host)
 		{
@@ -115,8 +115,8 @@ public sealed class FileTreePolicyMoveQuestionTests
 		_ = host.Tree.AddFolder("target");
 		host.Source.Refresh();
 
-		TreeListDragPayload payload = new TreeListDragHub().ReadPayload(null, [outside], null);
-		TreeListDropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(1), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move);
+		DragPayload payload = new DragHub().ReadPayload(null, [outside], null);
+		DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(1), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move);
 		TransferResult result = await drop.Completion;
 
 		Assert.AreEqual(TransferEffects.Move, drop.Effect);
@@ -127,11 +127,11 @@ public sealed class FileTreePolicyMoveQuestionTests
 	[TestMethod]
 	public async Task ATreeWithNoQuestion_MovesWithoutAsking()
 	{
-		(FileTreeTestHost host, TreeListDragPayload payload) = await StartDragOfAFileAsync(confirmMove: null);
+		(FileTreeTestHost host, DragPayload payload) = await StartDragOfAFileAsync(confirmMove: null);
 
 		using (host)
 		{
-			TreeListDropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+			DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
 			TransferResult result = await drop.Completion;
 
 			Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
@@ -142,11 +142,11 @@ public sealed class FileTreePolicyMoveQuestionTests
 	[TestMethod]
 	public async Task AQuestionThatThrows_FailsTheDropAndReportsTheFault()
 	{
-		(FileTreeTestHost host, TreeListDragPayload payload) = await StartDragOfAFileAsync((_, _) => throw new InvalidOperationException("no dialog"));
+		(FileTreeTestHost host, DragPayload payload) = await StartDragOfAFileAsync((_, _) => throw new InvalidOperationException("no dialog"));
 
 		using (host)
 		{
-			TreeListDropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+			DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
 			TransferResult result = await drop.Completion;
 
 			Assert.AreEqual(TransferOutcome.Failed, result.Outcome);

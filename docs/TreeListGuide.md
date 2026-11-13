@@ -98,23 +98,26 @@ An `ITreeListEditPolicy<TItem, TKey>` makes a tree editable. `BeginRename` opens
 ## Drag and drop
 
 Drag and drop has three parts: the **zones** of a row, the **policy** of a tree, and the **hub** that connects
-trees. A `TreeListDragCoordinator<TItem, TKey>` sequences them for one tree, and the window package of a toolkit
-feeds it with the pointer.
+trees. The policy, the hub, the effects and the coordinators belong to `Nickelony.Toolkit.DragDrop`, which any control
+can use, and the [design note](DragDropDesign.md) owns them. A `TreeListDragCoordinator<TItem, TKey>` builds the
+coordinators for one tree over its controller and its zones, and the window package of a toolkit feeds it with the
+pointer.
 
 - **The zones are values, not flags.** The coordinator turns the pointer position over a row into a `DropPosition`
   with a `DropPlacementKind`. A reorderable tree splits a leaf at half its height and a container at a quarter and three
   quarters, and an expanded container turns its lower band into a first-child drop. A sorted tree, such as a file
   tree, accepts only a drop inside a container, and a drop on a leaf goes to its parent.
 - **A reorderable tree takes the level of a drop from the pointer.** The view reports the indent column the pointer
-  is in as `TreeListHit.PointerLevel`. A drop below the last child of a nested container lands after that container,
+  is in as `DropHit.PointerLevel`. A drop below the last child of a nested container lands after that container,
   beside it, when the pointer is that far left, and after the child when it is not. The pointer reaches no further
   out than the outermost container the row ends, and `DropPosition.Level` carries the result.
 - **A reorder inside one list does its index arithmetic with `DropIndexOperations`.** `GetInsertionIndex` gives the
   index to insert at once the moved items are removed, and `IsNoOp` recognizes a drop that leaves the list as it is.
-- **The policy decides and works.** `ITreeListDropPolicy.Decide` answers from an offer on every pointer move, and
+- **The policy decides and works.** `IDropPolicy.Decide` answers from a `DropRequest` once for each position, and
   `DropAsync` carries out an accepted drop and returns a `TransferResult` with the keys to select; a result with no
-  keys leaves the selection alone. The coordinator refuses a drop on a dragged item or below it before it asks, and
-  refuses an effect that the source does not allow.
+  keys leaves the selection alone. The request holds the dragged items as objects, and a policy reads the target with
+  `TryGetTargetItem<T>`. The coordinator refuses a drop on a dragged item or below it before it asks, and refuses an
+  effect that the source does not allow.
 - **A slow policy answers later.** `DropDecision.Defer` takes the work that produces the answer, such as reading a
   file. The coordinator calls it once for a position, refuses the drop and shows the hint while it runs, and shows the
   answer only if the pointer is still there. A pointer that moved on or left cancels the work with its token, so a late
@@ -125,9 +128,9 @@ feeds it with the pointer.
 - **Trees of different item types exchange items.** A target policy reads the payload with `TryGetItems<T>`, and
   does its own copy, including any remapping of ids. The source names the kind of its items in `SourceKind` and
   offers a copy only when it is read-only.
-- **The hub holds the drag.** `TreeListDragHub` is an instance a host shares among the trees, windows and tests that
+- **The hub holds the drag.** `DragHub` is an instance a host shares among the trees, windows and tests that
   exchange items; two trees with two hubs stay apart. Data in the operating system carries a small descriptor text under
-  `TreeListDragHub.DescriptorFormatName`, and the hub resolves it to the typed session of the same process. A descriptor
+  `DragHub.DescriptorFormatName`, and the hub resolves it to the typed session of the same process. A descriptor
   of another process or of an ended session leaves files and text only, and the payload still names the kind of items in
   `ForeignSourceKind` and tells with `IsFromOtherProcess` whether another process sent it. The next drag may begin as
   soon as the drag of the operating system ended, while the work behind the earlier drop still runs.

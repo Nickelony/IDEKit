@@ -155,6 +155,36 @@ public sealed class RootNamespaceGuardTests
 		(
 			"Nickelony.Toolkit.Icons.ApplicationIcon*",
 			"The one-call writer of the icon of an application is the surface a build tool imports first."
+		),
+
+		(
+			"Nickelony.Toolkit.DragDrop.Drag*",
+			"The host-facing surface: the hub, the session, the payload, the options and the source policy that a host composes, while the coordinators and the facts an adapter reads sit in the Adapters namespace."
+		),
+
+		(
+			"Nickelony.Toolkit.DragDrop.Drop*",
+			"The host-facing surface: the request, decision, position and result that a policy exchanges with a target, while the coordinators and the facts an adapter reads sit in the Adapters namespace."
+		),
+
+		(
+			"Nickelony.Toolkit.DragDrop.Transfer*",
+			"The host-facing surface: the effects and the outcome of a drop, which every policy returns and every adapter hands to the system."
+		),
+
+		(
+			"Nickelony.Toolkit.DragDrop.InputModifiers",
+			"The keys held during a press or a drag, which a policy reads and a tree list takes for its selection, so the package owns the one enum."
+		),
+
+		(
+			"Nickelony.Toolkit.DragDrop.IDragSourcePolicy",
+			"The source policy a host implements once; the coordinators of the Adapters namespace reach a control through it."
+		),
+
+		(
+			"Nickelony.Toolkit.DragDrop.IDropPolicy",
+			"The target policy a host implements once; the coordinators of the Adapters namespace reach a control through it."
 		)
 	);
 

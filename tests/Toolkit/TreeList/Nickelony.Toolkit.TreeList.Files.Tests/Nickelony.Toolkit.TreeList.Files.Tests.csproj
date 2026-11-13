@@ -28,6 +28,8 @@
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Testing" />
+		<Using Include="Nickelony.Toolkit.DragDrop" />
+		<Using Include="Nickelony.Toolkit.DragDrop.Adapters" />
 		<Using Include="Nickelony.Toolkit.FileEnumeration" />
 		<Using Include="Nickelony.Toolkit.FileWatching" />
 		<Using Include="Nickelony.Toolkit.LocalPaths" />

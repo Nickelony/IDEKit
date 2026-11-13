@@ -384,7 +384,7 @@ public sealed class TreeListViewTests
 	[TestMethod]
 	public void ADrag_PastTheThreshold_StartsTheDragOfTheSystemWithTheSelectedRows()
 	{
-		TreeListDragRequest? seen = null;
+		SystemDragRequest? seen = null;
 
 		using ViewTestHost host = new(
 			Flat(10),
@@ -430,7 +430,7 @@ public sealed class TreeListViewTests
 	[TestMethod]
 	public void ADragFromOneViewToAnother_DropsTheItemsAndTellsTheSourceTheResult()
 	{
-		TreeListDragHub hub = new();
+		DragHub hub = new();
 		ViewTestHost? source = null;
 		ViewTestHost target = new([new FakeViewNode("existing")], hub);
 		Task<TransferResult>? completion = null;
@@ -482,12 +482,12 @@ public sealed class TreeListViewTests
 		TransferEffects effect = host.View.HandleDragOver(over);
 
 		Assert.AreEqual(TransferEffects.Move, effect & TransferEffects.Move);
-		Assert.AreEqual(DropIndicatorKind.Row, host.Coordinator.State.Indicator);
-		Assert.AreEqual(0, host.Coordinator.State.IndicatorRowIndex);
+		Assert.AreEqual(DropIndicatorKind.Item, host.Coordinator.State.Indicator);
+		Assert.AreEqual(0, host.Coordinator.State.IndicatorIndex);
 
 		host.View.HandleDragLeave();
 
-		Assert.AreEqual(TreeListDragState.Idle, host.Coordinator.State);
+		Assert.AreEqual(DropState.Idle, host.Coordinator.State);
 	}
 
 	[TestMethod]
@@ -504,12 +504,12 @@ public sealed class TreeListViewTests
 		_ = host.View.HandleDragOver(Over(x: 5.0));
 
 		Assert.AreEqual(DropIndicatorKind.Line, host.Coordinator.State.Indicator);
-		Assert.AreEqual(2, host.Coordinator.State.IndicatorRowIndex);
+		Assert.AreEqual(2, host.Coordinator.State.IndicatorIndex);
 		Assert.AreEqual(0, host.Coordinator.State.IndicatorLevel);
 
 		_ = host.View.HandleDragOver(Over(x: 150.0));
 
-		Assert.AreEqual(2, host.Coordinator.State.IndicatorRowIndex);
+		Assert.AreEqual(2, host.Coordinator.State.IndicatorIndex);
 		Assert.AreEqual(1, host.Coordinator.State.IndicatorLevel);
 	}
 

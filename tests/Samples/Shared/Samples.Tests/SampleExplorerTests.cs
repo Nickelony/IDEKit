@@ -1,4 +1,6 @@
 using System.IO;
+using Nickelony.Toolkit.DragDrop;
+using Nickelony.Toolkit.DragDrop.Adapters;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Files;
 
@@ -165,7 +167,7 @@ public sealed class SampleExplorerTests
 
 				await SampleTestHost.WaitUntilAsync(() => explorer.Controller.FindRowIndex(readme) >= 0, "The explorer did not list the file.");
 
-				TreeListDropResult drop = DropOnto(workbench, entry: readme, folder: lib, modifiers: InputModifiers.None);
+				DropResult drop = DropOnto(workbench, entry: readme, folder: lib, modifiers: InputModifiers.None);
 				TransferResult result = await drop.Completion;
 
 				Assert.AreEqual(expected, result.Outcome);
@@ -257,12 +259,12 @@ public sealed class SampleExplorerTests
 				explorer.Controller.SelectKeys([readme]);
 				explorer.Coordinator.HandlePress(explorer.Controller.FindRowIndex(readme), InputModifiers.None);
 
-				TreeListDragRequest request = explorer.Coordinator.StartDrag()!;
-				TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
-				TreeListHit overLib = new(RowIndex: explorer.Controller.FindRowIndex(lib), YFraction: 0.5, XOffset: 40.0, SegmentIndex: -1);
+				SystemDragRequest request = explorer.Coordinator.StartDrag()!;
+				DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+				DropHit overLib = new(ItemIndex: explorer.Controller.FindRowIndex(lib), Fraction: 0.5, Offset: 40.0, SegmentIndex: -1);
 
 				TransferEffects effect = explorer.Coordinator.HandleDragOver(payload, hit: overLib, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
-				TreeListDropResult drop = explorer.Coordinator.HandleDrop(payload, hit: overLib, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+				DropResult drop = explorer.Coordinator.HandleDrop(payload, hit: overLib, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
 
 				explorer.Coordinator.HandleDragFinished(drop.Effect);
 				TransferResult result = await drop.Completion;
@@ -306,8 +308,8 @@ public sealed class SampleExplorerTests
 					return Task.FromResult(answer);
 				};
 
-				TreeListDragPayload files = workbench.DragHub.ReadPayload(null, [outside], null);
-				TreeListDropResult drop = workbench.Explorer.Coordinator.HandleDrop(payload: files, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy);
+				DragPayload files = workbench.DragHub.ReadPayload(null, [outside], null);
+				DropResult drop = workbench.Explorer.Coordinator.HandleDrop(payload: files, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy);
 
 				_ = await drop.Completion;
 
@@ -337,10 +339,10 @@ public sealed class SampleExplorerTests
 
 				await SampleTestHost.WaitUntilAsync(() => explorer.Controller.FindRowIndex(lib) >= 0, "The explorer did not list the folder.");
 
-				TreeListDragPayload files = workbench.DragHub.ReadPayload(null, [outside], null);
-				TreeListHit overLib = new(RowIndex: explorer.Controller.FindRowIndex(lib), YFraction: 0.5, XOffset: 40.0, SegmentIndex: -1);
+				DragPayload files = workbench.DragHub.ReadPayload(null, [outside], null);
+				DropHit overLib = new(ItemIndex: explorer.Controller.FindRowIndex(lib), Fraction: 0.5, Offset: 40.0, SegmentIndex: -1);
 
-				TreeListDropResult drop = explorer.Coordinator.HandleDrop(payload: files, hit: overLib, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy);
+				DropResult drop = explorer.Coordinator.HandleDrop(payload: files, hit: overLib, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy);
 				TransferResult result = await drop.Completion;
 
 				string dropped = Path.Combine(lib, "dropped.txt");
@@ -355,7 +357,7 @@ public sealed class SampleExplorerTests
 				explorer.Controller.SelectKeys([dropped]);
 				explorer.Coordinator.HandlePress(explorer.Controller.FindRowIndex(dropped), InputModifiers.None);
 
-				TreeListDragRequest? request = explorer.Coordinator.StartDrag();
+				SystemDragRequest? request = explorer.Coordinator.StartDrag();
 
 				Assert.IsNotNull(request);
 				CollectionAssert.AreEqual(new[] { dropped }, request.FilePaths.ToArray());
@@ -363,19 +365,19 @@ public sealed class SampleExplorerTests
 		);
 	}
 
-	private static TreeListDropResult DropOnto(SampleWorkbench workbench, string entry, string folder, InputModifiers modifiers)
+	private static DropResult DropOnto(SampleWorkbench workbench, string entry, string folder, InputModifiers modifiers)
 	{
 		SampleExplorer explorer = workbench.Explorer;
 
 		explorer.Controller.SelectKeys([entry]);
 		explorer.Coordinator.HandlePress(explorer.Controller.FindRowIndex(entry), InputModifiers.None);
 
-		TreeListDragRequest request = explorer.Coordinator.StartDrag()!;
-		TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
-		TreeListHit overFolder = new(RowIndex: explorer.Controller.FindRowIndex(folder), YFraction: 0.5, XOffset: 40.0, SegmentIndex: -1);
+		SystemDragRequest request = explorer.Coordinator.StartDrag()!;
+		DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+		DropHit overFolder = new(ItemIndex: explorer.Controller.FindRowIndex(folder), Fraction: 0.5, Offset: 40.0, SegmentIndex: -1);
 
 		_ = explorer.Coordinator.HandleDragOver(payload, hit: overFolder, modifiers, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
-		TreeListDropResult drop = explorer.Coordinator.HandleDrop(payload, hit: overFolder, modifiers, allowedEffects: MoveOrCopy);
+		DropResult drop = explorer.Coordinator.HandleDrop(payload, hit: overFolder, modifiers, allowedEffects: MoveOrCopy);
 
 		explorer.Coordinator.HandleDragFinished(drop.Effect);
 		return drop;

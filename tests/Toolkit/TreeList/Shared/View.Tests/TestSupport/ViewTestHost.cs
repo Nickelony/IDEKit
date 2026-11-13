@@ -21,10 +21,10 @@ internal sealed class ViewTestHost : IDisposable
 
 	public ViewTestHost(
 		IReadOnlyList<FakeViewNode> roots,
-		TreeListDragHub? hub = null,
+		DragHub? hub = null,
 		double width = 400.0,
 		double height = 110.0,
-		Func<TreeListDragRequest, Task<TransferEffects>>? startDrag = null,
+		Func<SystemDragRequest, Task<TransferEffects>>? startDrag = null,
 		DropZonePolicy zonePolicy = DropZonePolicy.Sorted
 	)
 	{
@@ -42,7 +42,7 @@ internal sealed class ViewTestHost : IDisposable
 			EditPolicy
 		);
 
-		Hub = hub ?? new TreeListDragHub();
+		Hub = hub ?? new DragHub();
 		Policy = new ScriptedViewPolicy();
 
 		Coordinator = new TreeListDragCoordinator<FakeViewNode, string>(
@@ -87,7 +87,7 @@ internal sealed class ViewTestHost : IDisposable
 
 	public TreeListController<FakeViewNode, string> Controller { get; }
 
-	public TreeListDragHub Hub { get; }
+	public DragHub Hub { get; }
 
 	public ScriptedViewPolicy Policy { get; }
 

@@ -19,10 +19,10 @@ public interface ITreeListDragCoordinator
 	event EventHandler? StateChanged;
 
 	/// <summary>The hub that holds the drag in progress.</summary>
-	TreeListDragHub Hub { get; }
+	DragHub Hub { get; }
 
 	/// <summary>What the pointer is doing over the tree during a drag in.</summary>
-	TreeListDragState State { get; }
+	DropState State { get; }
 
 	/// <summary>Reports the press of the primary pointer button on a row.</summary>
 	/// <param name="rowIndex">The index of the row.</param>
@@ -36,7 +36,7 @@ public interface ITreeListDragCoordinator
 
 	/// <summary>Creates the session of a drag out of the selected rows.</summary>
 	/// <returns>What to start the drag of the system with, or <see langword="null"/> when nothing can be dragged.</returns>
-	TreeListDragRequest? StartDrag();
+	SystemDragRequest? StartDrag();
 
 	/// <summary>Reports that the drag of the operating system ended.</summary>
 	/// <param name="effect">The effect the system reported.</param>
@@ -51,8 +51,8 @@ public interface ITreeListDragCoordinator
 	/// <param name="viewportHeight">The height of the viewport.</param>
 	/// <returns>The single effect to hand back to the system; <see cref="TransferEffects.None"/> when a drop would be refused.</returns>
 	TransferEffects HandleDragOver(
-		TreeListDragPayload payload,
-		TreeListHit hit,
+		DragPayload payload,
+		DropHit hit,
 		InputModifiers modifiers,
 		TransferEffects allowedEffects,
 		double pointerY,
@@ -67,7 +67,8 @@ public interface ITreeListDragCoordinator
 	/// <param name="hit">Where the pointer is over the list.</param>
 	/// <param name="modifiers">The modifier keys held down.</param>
 	/// <param name="allowedEffects">The effects the operating system allows.</param>
-	TreeListDropResult HandleDrop(TreeListDragPayload payload, TreeListHit hit, InputModifiers modifiers, TransferEffects allowedEffects);
+	/// <param name="pointerY">The vertical position of the pointer in the viewport, which the request of the policy carries.</param>
+	DropResult HandleDrop(DragPayload payload, DropHit hit, InputModifiers modifiers, TransferEffects allowedEffects, double pointerY = 0.0);
 
 	/// <summary>Advances the timers of a drag in; the adapter calls it from the frame timer that also scrolls the list.</summary>
 	void Tick();

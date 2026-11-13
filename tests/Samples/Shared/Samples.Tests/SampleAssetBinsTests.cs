@@ -1,4 +1,6 @@
 using System.IO;
+using Nickelony.Toolkit.DragDrop;
+using Nickelony.Toolkit.DragDrop.Adapters;
 using Nickelony.Toolkit.TreeList;
 
 #if AVALONIAEDIT
@@ -25,16 +27,16 @@ public sealed class SampleAssetBinsTests
 
 		bins.ModelsDrag.HandlePress(1, InputModifiers.None);
 
-		TreeListDragRequest request = bins.ModelsDrag.StartDrag()!;
-		TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
-		TreeListDropResult drop = bins.SlotsDrag.HandleDrop(payload, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+		SystemDragRequest request = bins.ModelsDrag.StartDrag()!;
+		DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+		DropResult drop = bins.SlotsDrag.HandleDrop(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
 
 		bins.ModelsDrag.HandleDragFinished(drop.Effect);
 		_ = await drop.Completion;
 	}
 
 	// Drags the slots at these rows within the slot list and drops them where the pointer is, as the user does with the mouse.
-	private static async Task<TransferResult> DragSlotsAsync(SampleWorkbench workbench, int[] rows, TreeListHit target)
+	private static async Task<TransferResult> DragSlotsAsync(SampleWorkbench workbench, int[] rows, DropHit target)
 	{
 		SampleAssetBins bins = workbench.Assets;
 
@@ -45,9 +47,9 @@ public sealed class SampleAssetBinsTests
 
 		bins.SlotsDrag.HandlePress(rows[^1], InputModifiers.None);
 
-		TreeListDragRequest request = bins.SlotsDrag.StartDrag()!;
-		TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
-		TreeListDropResult drop = bins.SlotsDrag.HandleDrop(payload, hit: target, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+		SystemDragRequest request = bins.SlotsDrag.StartDrag()!;
+		DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+		DropResult drop = bins.SlotsDrag.HandleDrop(payload, hit: target, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
 
 		bins.SlotsDrag.HandleDragFinished(drop.Effect);
 		return await drop.Completion;
@@ -71,11 +73,11 @@ public sealed class SampleAssetBinsTests
 
 				bins.ModelsDrag.HandlePress(1, InputModifiers.None);
 
-				TreeListDragRequest request = bins.ModelsDrag.StartDrag()!;
-				TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+				SystemDragRequest request = bins.ModelsDrag.StartDrag()!;
+				DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
 
-				TransferEffects effect = bins.SlotsDrag.HandleDragOver(payload, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
-				TreeListDropResult drop = bins.SlotsDrag.HandleDrop(payload, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+				TransferEffects effect = bins.SlotsDrag.HandleDragOver(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+				DropResult drop = bins.SlotsDrag.HandleDrop(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
 
 				bins.ModelsDrag.HandleDragFinished(drop.Effect);
 				TransferResult result = await drop.Completion;
@@ -108,11 +110,11 @@ public sealed class SampleAssetBinsTests
 				bins.Models.SelectRow(2, InputModifiers.None);
 				bins.ModelsDrag.HandlePress(2, InputModifiers.None);
 
-				TreeListDragRequest request = bins.ModelsDrag.StartDrag()!;
-				TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
-				TreeListHit aboveFirstSlot = new(RowIndex: 0, YFraction: 0.1, XOffset: 20.0, SegmentIndex: -1);
+				SystemDragRequest request = bins.ModelsDrag.StartDrag()!;
+				DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+				DropHit aboveFirstSlot = new(ItemIndex: 0, Fraction: 0.1, Offset: 20.0, SegmentIndex: -1);
 
-				TreeListDropResult drop = bins.SlotsDrag.HandleDrop(payload, hit: aboveFirstSlot, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+				DropResult drop = bins.SlotsDrag.HandleDrop(payload, hit: aboveFirstSlot, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
 
 				bins.ModelsDrag.HandleDragFinished(drop.Effect);
 				_ = await drop.Completion;
@@ -139,7 +141,7 @@ public sealed class SampleAssetBinsTests
 				CollectionAssert.AreEqual(new[] { "Existing slot", "Lara", "Wolf" }, bins.SlotItems.Select(slot => slot.Label).ToArray());
 
 				// Wolf goes above the first slot, and then the first two slots go below the last one.
-				TransferResult first = await DragSlotsAsync(workbench, rows: [2], target: new TreeListHit(RowIndex: 0, YFraction: 0.1, XOffset: 20.0, SegmentIndex: -1));
+				TransferResult first = await DragSlotsAsync(workbench, rows: [2], target: new DropHit(ItemIndex: 0, Fraction: 0.1, Offset: 20.0, SegmentIndex: -1));
 
 				Assert.AreEqual(TransferOutcome.Completed, first.Outcome);
 				Assert.AreEqual(TransferEffects.Move, first.Effect);
@@ -147,7 +149,7 @@ public sealed class SampleAssetBinsTests
 				CollectionAssert.AreEqual(new[] { "Wolf", "Existing slot", "Lara" }, bins.SlotItems.Select(slot => slot.Label).ToArray());
 				CollectionAssert.AreEqual(new[] { 12 }, bins.Slots.SelectedKeys.ToArray());
 
-				TransferResult second = await DragSlotsAsync(workbench, rows: [0, 1], target: new TreeListHit(RowIndex: 2, YFraction: 0.9, XOffset: 20.0, SegmentIndex: -1));
+				TransferResult second = await DragSlotsAsync(workbench, rows: [0, 1], target: new DropHit(ItemIndex: 2, Fraction: 0.9, Offset: 20.0, SegmentIndex: -1));
 
 				Assert.AreEqual(TransferOutcome.Completed, second.Outcome);
 
@@ -174,12 +176,12 @@ public sealed class SampleAssetBinsTests
 				bins.Slots.SelectRow(1, InputModifiers.None);
 				bins.SlotsDrag.HandlePress(1, InputModifiers.None);
 
-				TreeListDragRequest request = bins.SlotsDrag.StartDrag()!;
-				TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+				SystemDragRequest request = bins.SlotsDrag.StartDrag()!;
+				DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
 
 				// The lower half of the slot above the dragged one, and the upper half of the slot below it, both land where the slot is.
-				TransferEffects belowTheSlotAbove = bins.SlotsDrag.HandleDragOver(payload, hit: new TreeListHit(RowIndex: 0, YFraction: 0.9, XOffset: 20.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
-				TransferEffects aboveTheSlotBelow = bins.SlotsDrag.HandleDragOver(payload, hit: new TreeListHit(RowIndex: 2, YFraction: 0.1, XOffset: 20.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+				TransferEffects belowTheSlotAbove = bins.SlotsDrag.HandleDragOver(payload, hit: new DropHit(ItemIndex: 0, Fraction: 0.9, Offset: 20.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+				TransferEffects aboveTheSlotBelow = bins.SlotsDrag.HandleDragOver(payload, hit: new DropHit(ItemIndex: 2, Fraction: 0.1, Offset: 20.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
 
 				bins.SlotsDrag.HandleDragFinished(TransferEffects.None);
 				_ = await request.Session.Completion;
@@ -205,10 +207,10 @@ public sealed class SampleAssetBinsTests
 				bins.Models.SelectRow(0, InputModifiers.None);
 				bins.ModelsDrag.HandlePress(0, InputModifiers.None);
 
-				TreeListDragRequest request = bins.ModelsDrag.StartDrag()!;
-				TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+				SystemDragRequest request = bins.ModelsDrag.StartDrag()!;
+				DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
 
-				TransferEffects effect = bins.SlotsDrag.HandleDragOver(payload, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move, pointerY: 100.0, viewportHeight: 400.0);
+				TransferEffects effect = bins.SlotsDrag.HandleDragOver(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move, pointerY: 100.0, viewportHeight: 400.0);
 
 				bins.ModelsDrag.HandleDragFinished(TransferEffects.None);
 				_ = await request.Session.Completion;
@@ -233,16 +235,16 @@ public sealed class SampleAssetBinsTests
 				bins.Models.SelectRow(0, InputModifiers.None);
 				bins.ModelsDrag.HandlePress(0, InputModifiers.None);
 
-				TreeListDragRequest request = bins.ModelsDrag.StartDrag()!;
-				TreeListDragPayload models = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+				SystemDragRequest request = bins.ModelsDrag.StartDrag()!;
+				DragPayload models = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
 
-				TransferEffects overExplorer = workbench.Explorer.Coordinator.HandleDragOver(payload: models, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+				TransferEffects overExplorer = workbench.Explorer.Coordinator.HandleDragOver(payload: models, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
 
 				bins.ModelsDrag.HandleDragFinished(TransferEffects.None);
 				_ = await request.Session.Completion;
 
-				TreeListDragPayload files = workbench.DragHub.ReadPayload(null, [Path.Combine(directory.Path, "README.md")], null);
-				TransferEffects overSlots = bins.SlotsDrag.HandleDragOver(payload: files, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+				DragPayload files = workbench.DragHub.ReadPayload(null, [Path.Combine(directory.Path, "README.md")], null);
+				TransferEffects overSlots = bins.SlotsDrag.HandleDragOver(payload: files, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
 
 				Assert.AreEqual(TransferEffects.None, overExplorer);
 				Assert.AreEqual(TransferEffects.None, overSlots);

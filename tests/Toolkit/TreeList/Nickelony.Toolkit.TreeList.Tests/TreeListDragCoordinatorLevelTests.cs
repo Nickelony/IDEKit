@@ -24,15 +24,15 @@ public sealed class TreeListDragCoordinatorLevelTests
 	}
 
 	private TreeListDragCoordinator<FakeNode, string> CreateCoordinator(TreeListTestHost host, TreeListDragCoordinatorOptions options) =>
-		new(controller: host.Controller, hub: new TreeListDragHub(), sourcePolicy: _policy, dropPolicy: _policy, options);
+		new(controller: host.Controller, hub: new DragHub(), sourcePolicy: _policy, dropPolicy: _policy, options);
 
-	private static TreeListDragPayload ExternalFiles() => new TreeListDragHub().ReadPayload(null, ["x"], null);
+	private static DragPayload ExternalFiles() => new DragHub().ReadPayload(null, ["x"], null);
 
 	private static TransferEffects Over(TreeListDragCoordinator<FakeNode, string> coordinator, int row, double y, int level)
 	{
 		return coordinator.HandleDragOver(
 		payload: ExternalFiles(),
-		hit: new TreeListHit(RowIndex: row, YFraction: y, XOffset: level * 16.0, SegmentIndex: -1, PointerLevel: level),
+		hit: new DropHit(ItemIndex: row, Fraction: y, Offset: level * 16.0, SegmentIndex: -1, PointerLevel: level),
 		modifiers: InputModifiers.None,
 		allowedEffects: Both,
 		pointerY: 100.0,
@@ -48,19 +48,19 @@ public sealed class TreeListDragCoordinatorLevelTests
 
 		_ = Over(coordinator, row: 2, y: 0.9, level: 2);
 
-		Assert.AreEqual("leaf", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual("leaf", _policy.Decided[^1].Position.TargetKey);
 		Assert.AreEqual(DropPlacementKind.After, _policy.Decided[^1].Position.Placement);
 		Assert.AreEqual(2, _policy.Decided[^1].Position.Level);
 
 		_ = Over(coordinator, row: 2, y: 0.9, level: 1);
 
-		Assert.AreEqual("mid", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual("mid", _policy.Decided[^1].Position.TargetKey);
 		Assert.AreEqual(DropPlacementKind.After, _policy.Decided[^1].Position.Placement);
 		Assert.AreEqual(1, _policy.Decided[^1].Position.Level);
 
 		_ = Over(coordinator, row: 2, y: 0.9, level: 0);
 
-		Assert.AreEqual("top", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual("top", _policy.Decided[^1].Position.TargetKey);
 		Assert.AreEqual(0, _policy.Decided[^1].Position.Level);
 	}
 
@@ -73,13 +73,13 @@ public sealed class TreeListDragCoordinatorLevelTests
 		_ = Over(coordinator, row: 2, y: 0.9, level: 1);
 
 		Assert.AreEqual(DropIndicatorKind.Line, coordinator.State.Indicator);
-		Assert.AreEqual(2, coordinator.State.IndicatorRowIndex);
+		Assert.AreEqual(2, coordinator.State.IndicatorIndex);
 		Assert.IsTrue(coordinator.State.IsIndicatorBelow);
 		Assert.AreEqual(1, coordinator.State.IndicatorLevel);
 
 		_ = Over(coordinator, row: 2, y: 0.9, level: 0);
 
-		Assert.AreEqual(2, coordinator.State.IndicatorRowIndex);
+		Assert.AreEqual(2, coordinator.State.IndicatorIndex);
 		Assert.AreEqual(0, coordinator.State.IndicatorLevel);
 	}
 
@@ -91,18 +91,18 @@ public sealed class TreeListDragCoordinatorLevelTests
 
 		_ = Over(coordinator, row: 2, y: 0.9, level: 7);
 
-		Assert.AreEqual("leaf", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual("leaf", _policy.Decided[^1].Position.TargetKey);
 
 		_ = coordinator.HandleDragOver(
 			payload: ExternalFiles(),
-			hit: new TreeListHit(RowIndex: 2, YFraction: 0.9, XOffset: 0.0, SegmentIndex: -1),
+			hit: new DropHit(ItemIndex: 2, Fraction: 0.9, Offset: 0.0, SegmentIndex: -1),
 			modifiers: InputModifiers.None,
 			allowedEffects: Both,
 			pointerY: 100.0,
 			viewportHeight: 400.0
 		);
 
-		Assert.AreEqual("leaf", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual("leaf", _policy.Decided[^1].Position.TargetKey);
 		Assert.AreEqual(2, _policy.Decided[^1].Position.Level);
 	}
 
@@ -115,7 +115,7 @@ public sealed class TreeListDragCoordinatorLevelTests
 		// Row 3 is a top-level file after the folder: nothing is left of it to land beside.
 		_ = Over(coordinator, row: 3, y: 0.9, level: 0);
 
-		Assert.AreEqual("other", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual("other", _policy.Decided[^1].Position.TargetKey);
 		Assert.AreEqual(DropPlacementKind.After, _policy.Decided[^1].Position.Placement);
 	}
 
@@ -127,7 +127,7 @@ public sealed class TreeListDragCoordinatorLevelTests
 
 		_ = Over(coordinator, row: 2, y: 0.9, level: 0);
 
-		Assert.AreEqual("mid", _policy.Decided[^1].TargetKey);
+		Assert.AreEqual("mid", _policy.Decided[^1].Position.TargetKey);
 		Assert.AreEqual(DropPlacementKind.Inside, _policy.Decided[^1].Position.Placement);
 		Assert.IsTrue(_policy.Decided[^1].Position.IsBubbled);
 	}

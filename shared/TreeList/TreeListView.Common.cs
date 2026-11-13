@@ -63,7 +63,7 @@ public sealed partial class TreeListView : IDisposable
 	private readonly ITreeListController _controller;
 	private readonly ITreeListDragCoordinator? _coordinator;
 	private readonly Action<Exception>? _reportFault;
-	private readonly Func<Element, object?, TreeListDragRequest, Task<TransferEffects>> _startDrag;
+	private readonly Func<Element, object?, SystemDragRequest, Task<TransferEffects>> _startDrag;
 	private readonly TreeListInputHooks _hooks;
 	private readonly List<TreeListRowElement> _visuals = [];
 	private readonly TreeListDragPreview _preview = new();
@@ -120,7 +120,7 @@ public sealed partial class TreeListView : IDisposable
 		ITreeListController controller,
 		ITreeListDragCoordinator? dragCoordinator,
 		Action<Exception>? reportFault,
-		Func<Element, object?, TreeListDragRequest, Task<TransferEffects>> startDrag
+		Func<Element, object?, SystemDragRequest, Task<TransferEffects>> startDrag
 	)
 	{
 		ArgumentNullException.ThrowIfNull(controller);
@@ -448,7 +448,7 @@ public sealed partial class TreeListView : IDisposable
 
 	private void UpdateDropOverlay(TreeListViewLayout layout, double height)
 	{
-		TreeListDragState state = _coordinator?.State ?? TreeListDragState.Idle;
+		DropState state = _coordinator?.State ?? DropState.Idle;
 		_drop?.Update(state, layout, offset: _offset, height, pointerX: _pointerX, pointerY: _pointerY, theme: _theme);
 	}
 
@@ -593,7 +593,7 @@ public sealed partial class TreeListView : IDisposable
 		if (Math.Abs(input.X - _pressX) < thresholdX && Math.Abs(input.Y - _pressY) < thresholdY)
 			return;
 
-		TreeListDragRequest? request = _coordinator.StartDrag();
+		SystemDragRequest? request = _coordinator.StartDrag();
 		object? source = _pressSource;
 
 		_pressedRow = -1;
@@ -604,7 +604,7 @@ public sealed partial class TreeListView : IDisposable
 			_ = RunDragAsync(request, source, canvas);
 	}
 
-	private async Task RunDragAsync(TreeListDragRequest request, object? pressSource, Canvas canvas)
+	private async Task RunDragAsync(SystemDragRequest request, object? pressSource, Canvas canvas)
 	{
 		TransferEffects effect = TransferEffects.None;
 
@@ -677,7 +677,7 @@ public sealed partial class TreeListView : IDisposable
 		_pointerY = input.Y;
 		_tick ??= TreeListSeam.StartTimer(TimeSpan.FromMilliseconds(50.0), HandleTick);
 
-		TreeListDragPayload payload = _coordinator.Hub.ReadPayload(input.DescriptorText, input.Files, input.Text);
+		DragPayload payload = _coordinator.Hub.ReadPayload(input.DescriptorText, input.Files, input.Text);
 
 		TransferEffects effect = _coordinator.HandleDragOver(
 			payload,
@@ -706,8 +706,8 @@ public sealed partial class TreeListView : IDisposable
 
 		StopTick();
 
-		TreeListDragPayload payload = _coordinator.Hub.ReadPayload(input.DescriptorText, input.Files, input.Text);
-		TreeListDropResult result = _coordinator.HandleDrop(payload, hit: HitAt(input.X, input.Y), modifiers: input.Modifiers, allowedEffects: input.AllowedEffects);
+		DragPayload payload = _coordinator.Hub.ReadPayload(input.DescriptorText, input.Files, input.Text);
+		DropResult result = _coordinator.HandleDrop(payload, hit: HitAt(input.X, input.Y), modifiers: input.Modifiers, allowedEffects: input.AllowedEffects, pointerY: input.Y);
 
 		_ = ObserveAsync(result.Completion);
 		Refresh();
@@ -727,12 +727,12 @@ public sealed partial class TreeListView : IDisposable
 		}
 	}
 
-	private TreeListHit HitAt(double x, double y)
+	private DropHit HitAt(double x, double y)
 	{
 		int row = RowAt(y);
 
 		if (row < 0)
-			return TreeListHit.None;
+			return DropHit.None;
 
 		double rowHeight = RowHeight;
 		double indentWidth = IndentWidth;
@@ -744,7 +744,7 @@ public sealed partial class TreeListView : IDisposable
 		// The level is the indent column the pointer is in, so a pointer left of the row's own label asks for a shallower drop.
 		int level = indentWidth > 0.0 ? Math.Max(0, (int)(x / indentWidth)) : -1;
 
-		return new TreeListHit(RowIndex: row, YFraction: fraction, XOffset: x, SegmentIndex: visual?.GetSegmentAt(x, info, CurrentLayout()) ?? -1, PointerLevel: level);
+		return new DropHit(ItemIndex: row, fraction, Offset: x, SegmentIndex: visual?.GetSegmentAt(x, info, CurrentLayout()) ?? -1, PointerLevel: level);
 	}
 
 	private void HandleTick()

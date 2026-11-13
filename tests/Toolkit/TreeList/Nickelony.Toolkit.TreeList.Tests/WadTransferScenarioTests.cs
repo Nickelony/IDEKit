@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.TreeList.Tests;
 [TestClass]
 public sealed class WadTransferScenarioTests
 {
-	private readonly TreeListDragHub _hub = new();
+	private readonly DragHub _hub = new();
 	private readonly List<WadObject> _objects = [new(10, "Lara"), new(11, "Wolf"), new(12, "Bear")];
 	private readonly List<Slot> _slots = [new(10, "Existing", false)];
 
@@ -51,11 +51,11 @@ public sealed class WadTransferScenarioTests
 
 		sourceDrag.HandlePress(1, InputModifiers.None);
 
-		TreeListDragRequest request = sourceDrag.StartDrag()!;
-		TreeListDragPayload payload = _hub.ReadPayload(request.DescriptorText, [], null);
+		SystemDragRequest request = sourceDrag.StartDrag()!;
+		DragPayload payload = _hub.ReadPayload(request.DescriptorText, [], null);
 
-		TransferEffects effect = targetDrag.HandleDragOver(payload, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
-		TreeListDropResult drop = targetDrag.HandleDrop(payload, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy);
+		TransferEffects effect = targetDrag.HandleDragOver(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
+		DropResult drop = targetDrag.HandleDrop(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy);
 
 		sourceDrag.HandleDragFinished(drop.Effect);
 		TransferResult result = await drop.Completion;
@@ -89,10 +89,10 @@ public sealed class WadTransferScenarioTests
 		sourceTree.SelectRow(0, InputModifiers.None);
 		sourceDrag.HandlePress(0, InputModifiers.None);
 
-		TreeListDragRequest request = sourceDrag.StartDrag()!;
-		TreeListDragPayload payload = _hub.ReadPayload(request.DescriptorText, [], null);
+		SystemDragRequest request = sourceDrag.StartDrag()!;
+		DragPayload payload = _hub.ReadPayload(request.DescriptorText, [], null);
 
-		TransferEffects effect = targetDrag.HandleDragOver(payload, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects effect = targetDrag.HandleDragOver(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
 
 		Assert.AreEqual(TransferEffects.Copy, request.AllowedEffects);
 		Assert.AreEqual(TransferEffects.None, effect);
@@ -103,9 +103,9 @@ public sealed class WadTransferScenarioTests
 	{
 		(TreeListController<Slot, int> targetTree, TreeListDragCoordinator<Slot, int> targetDrag, _) = CreateTargetTree();
 		using TreeListController<Slot, int> targetDisposable = targetTree;
-		TreeListDragPayload files = _hub.ReadPayload(null, ["C:\\a.wad"], null);
+		DragPayload files = _hub.ReadPayload(null, ["C:\\a.wad"], null);
 
-		TransferEffects effect = targetDrag.HandleDragOver(payload: files, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects effect = targetDrag.HandleDragOver(payload: files, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
 
 		Assert.AreEqual(TransferEffects.None, effect);
 	}
@@ -122,10 +122,10 @@ public sealed class WadTransferScenarioTests
 		sourceTree.SelectRow(0, InputModifiers.None);
 		sourceDrag.HandlePress(0, InputModifiers.None);
 
-		TreeListDragRequest request = sourceDrag.StartDrag()!;
-		TreeListDragPayload payload = new TreeListDragHub().ReadPayload(request.DescriptorText, [], null);
+		SystemDragRequest request = sourceDrag.StartDrag()!;
+		DragPayload payload = new DragHub().ReadPayload(request.DescriptorText, [], null);
 
-		TransferEffects effect = targetDrag.HandleDragOver(payload, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects effect = targetDrag.HandleDragOver(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
 		sourceDrag.HandleDragFinished(TransferEffects.None);
 		await request.Session.Completion;
 
@@ -138,39 +138,41 @@ public sealed class WadTransferScenarioTests
 
 	private sealed record Slot(int Id, string Label, bool IsEmpty);
 
-	private sealed class ObjectSourcePolicy : ITreeListDragSourcePolicy<WadObject, int>
+	private sealed class ObjectSourcePolicy : IDragSourcePolicy
 	{
 		public List<TransferResult> Completed { get; } = [];
 
 		public string SourceKind => "wad";
 
-		public TransferEffects GetAllowedEffects(IReadOnlyList<WadObject> items) => TransferEffects.Copy;
+		public IReadOnlyList<object> GetItems(DragSourceRequest request) => request.Items;
 
-		public string? GetDragLabel(IReadOnlyList<WadObject> items) => null;
+		public TransferEffects GetAllowedEffects(IReadOnlyList<object> items) => TransferEffects.Copy;
 
-		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<WadObject> items) => [];
+		public string? GetDragLabel(IReadOnlyList<object> items) => null;
 
-		public void HandleDragCompleted(TreeListDragSession session, TransferResult result) => Completed.Add(result);
+		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => [];
+
+		public void HandleDragCompleted(DragSession session, TransferResult result) => Completed.Add(result);
 	}
 
-	private sealed class SlotDropPolicy(List<Slot> slots, DelegateTreeListSource<Slot, int> source) : ITreeListDropPolicy<Slot, int>
+	private sealed class SlotDropPolicy(List<Slot> slots, DelegateTreeListSource<Slot, int> source) : IDropPolicy
 	{
 		public string? LastSourceKind { get; private set; }
 
 		public TransferEffects PreferredEffect { get; set; } = TransferEffects.Copy;
 
-		public DropDecision Decide(DropOffer<Slot, int> offer)
+		public DropDecision Decide(DropRequest request)
 		{
-			if (offer.Payload.Session is not { SourceKind: "wad" } || !offer.Payload.TryGetItems(out IReadOnlyList<WadObject> _))
+			if (request.Payload.Session is not { SourceKind: "wad" } || !request.Payload.TryGetItems(out IReadOnlyList<WadObject> _))
 				return DropDecision.Reject("Only wad objects can be dropped here.");
 
-			LastSourceKind = offer.Payload.Session.SourceKind;
+			LastSourceKind = request.Payload.Session.SourceKind;
 			return DropDecision.Accept(PreferredEffect);
 		}
 
-		public Task<TransferResult> DropAsync(DropOffer<Slot, int> offer, DropDecision decision, CancellationToken cancellationToken)
+		public Task<TransferResult> DropAsync(DropRequest request, DropDecision decision, CancellationToken cancellationToken)
 		{
-			_ = offer.Payload.TryGetItems(out IReadOnlyList<WadObject> objects);
+			_ = request.Payload.TryGetItems(out IReadOnlyList<WadObject> objects);
 			List<object> newKeys = [];
 
 			foreach (WadObject wadObject in objects)

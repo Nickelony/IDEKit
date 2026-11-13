@@ -11,6 +11,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Element = System.Windows.FrameworkElement;
+using EngineDragDrop = System.Windows.DragDrop;
 using WpfBrush = System.Windows.Media.Brush;
 
 namespace Nickelony.Toolkit.TreeList.Wpf;
@@ -250,11 +251,11 @@ internal static class TreeListSeam
 		};
 	}
 
-	internal static Task<TransferEffects> StartDragAsync(Element source, object? pressSource, TreeListDragRequest request)
+	internal static Task<TransferEffects> StartDragAsync(Element source, object? pressSource, SystemDragRequest request)
 	{
 		DataObject data = new();
 
-		data.SetData(TreeListDragHub.DescriptorFormatName, request.DescriptorText);
+		data.SetData(DragHub.DescriptorFormatName, request.DescriptorText);
 
 		if (request.FilePaths.Count > 0)
 		{
@@ -264,7 +265,7 @@ internal static class TreeListSeam
 
 		data.SetText(request.FilePaths.Count > 0 ? string.Join(Environment.NewLine, request.FilePaths) : request.Label);
 
-		DragDropEffects result = DragDrop.DoDragDrop(source, data, ToDragDropEffects(request.AllowedEffects));
+		DragDropEffects result = EngineDragDrop.DoDragDrop(source, data, ToDragDropEffects(request.AllowedEffects));
 		return Task.FromResult(ToTransferEffects(result));
 	}
 
@@ -336,7 +337,7 @@ internal static class TreeListSeam
 	{
 		Point position = e.GetPosition(surface);
 		IDataObject data = e.Data;
-		string? descriptor = data.GetDataPresent(TreeListDragHub.DescriptorFormatName) ? data.GetData(TreeListDragHub.DescriptorFormatName) as string : null;
+		string? descriptor = data.GetDataPresent(DragHub.DescriptorFormatName) ? data.GetData(DragHub.DescriptorFormatName) as string : null;
 		string[] files = data.GetDataPresent(DataFormats.FileDrop) && data.GetData(DataFormats.FileDrop) is string[] dropped ? dropped : [];
 		string? text = data.GetDataPresent(DataFormats.UnicodeText) ? data.GetData(DataFormats.UnicodeText) as string : null;
 

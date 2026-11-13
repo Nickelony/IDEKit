@@ -3,9 +3,9 @@ namespace Nickelony.Toolkit.TreeList.Files.Tests;
 [TestClass]
 public sealed class FileTreePolicyTests
 {
-	private static TreeListHit Over(int row, double y = 0.5) => new(RowIndex: row, YFraction: y, XOffset: 10.0, SegmentIndex: -1);
+	private static DropHit Over(int row, double y = 0.5) => new(ItemIndex: row, Fraction: y, Offset: 10.0, SegmentIndex: -1);
 
-	private static TreeListDragPayload ExternalFiles(params string[] paths) => new TreeListDragHub().ReadPayload(null, paths, null);
+	private static DragPayload ExternalFiles(params string[] paths) => new DragHub().ReadPayload(null, paths, null);
 
 	[TestMethod]
 	public async Task TheTree_ListsTheFoldersAndFilesOfTheRootAndExpandsAFolder()
@@ -235,14 +235,14 @@ public sealed class FileTreePolicyTests
 		using FileTreeTestHost host = new();
 		_ = host.Tree.AddFolder("target");
 		host.Source.Refresh();
-		TreeListDragPayload payload = ExternalFiles("C:\\outside\\a.txt");
+		DragPayload payload = ExternalFiles("C:\\outside\\a.txt");
 
 		TransferEffects effect = host.Coordinator.HandleDragOver(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy | TransferEffects.Move, pointerY: 100.0, viewportHeight: 400.0);
 
 		Assert.AreEqual(TransferEffects.Copy, effect);
-		Assert.AreEqual(DropIndicatorKind.Row, host.Coordinator.State.Indicator);
+		Assert.AreEqual(DropIndicatorKind.Item, host.Coordinator.State.Indicator);
 
-		StringAssert.Contains(host.Coordinator.State.Text, "Copy a.txt to target");
+		StringAssert.Contains(host.Coordinator.State.Hint, "Copy a.txt to target");
 	}
 
 	[TestMethod]
@@ -251,7 +251,7 @@ public sealed class FileTreePolicyTests
 		using FileTreeTestHost host = new();
 		_ = host.Tree.AddFolder("target");
 		host.Source.Refresh();
-		TreeListDragPayload payload = new TreeListDragHub().ReadPayload(null, [], "just text");
+		DragPayload payload = new DragHub().ReadPayload(null, [], "just text");
 
 		TransferEffects effect = host.Coordinator.HandleDragOver(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
 
@@ -269,15 +269,15 @@ public sealed class FileTreePolicyTests
 		host.Controller.SelectRow(1, InputModifiers.None);
 		host.Coordinator.HandlePress(1, InputModifiers.None);
 
-		TreeListDragRequest request = host.Coordinator.StartDrag()!;
-		TreeListDragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
+		SystemDragRequest request = host.Coordinator.StartDrag()!;
+		DragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
 
 		const TransferEffects Both = TransferEffects.Move | TransferEffects.Copy;
 
 		TransferEffects plain = host.Coordinator.HandleDragOver(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
 		TransferEffects control = host.Coordinator.HandleDragOver(payload, hit: Over(0), modifiers: InputModifiers.Control, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
 
-		TreeListDropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: Both);
+		DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: Both);
 		host.Coordinator.HandleDragFinished(drop.Effect);
 		TransferResult result = await drop.Completion;
 
@@ -299,7 +299,7 @@ public sealed class FileTreePolicyTests
 		_ = host.Tree.AddFolder("target");
 		host.Source.Refresh();
 
-		TreeListDropResult drop = host.Coordinator.HandleDrop(payload: ExternalFiles(outside), hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy);
+		DropResult drop = host.Coordinator.HandleDrop(payload: ExternalFiles(outside), hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy);
 		TransferResult result = await drop.Completion;
 
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
@@ -322,13 +322,13 @@ public sealed class FileTreePolicyTests
 		host.Controller.SelectRow(1, InputModifiers.None);
 		host.Coordinator.HandlePress(1, InputModifiers.None);
 
-		TreeListDragRequest request = host.Coordinator.StartDrag()!;
-		TreeListDragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
+		SystemDragRequest request = host.Coordinator.StartDrag()!;
+		DragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
 
 		TransferEffects effect = host.Coordinator.HandleDragOver(payload, hit: Over(1), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
 
 		Assert.AreEqual(TransferEffects.None, effect);
-		StringAssert.Contains(host.Coordinator.State.Text, "already");
+		StringAssert.Contains(host.Coordinator.State.Hint, "already");
 	}
 
 	[TestMethod]
@@ -341,7 +341,7 @@ public sealed class FileTreePolicyTests
 		host.Controller.SelectRow(0, InputModifiers.None);
 		host.Coordinator.HandlePress(0, InputModifiers.None);
 
-		TreeListDragRequest? request = host.Coordinator.StartDrag();
+		SystemDragRequest? request = host.Coordinator.StartDrag();
 
 		CollectionAssert.AreEqual(new[] { file }, request?.FilePaths.ToArray());
 
@@ -370,9 +370,9 @@ public sealed class FileTreePolicyTests
 		host.Controller.SelectRow(1, InputModifiers.None);
 		host.Coordinator.HandlePress(1, InputModifiers.None);
 
-		TreeListDragRequest request = host.Coordinator.StartDrag()!;
-		TreeListDragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
-		TreeListDropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy);
+		SystemDragRequest request = host.Coordinator.StartDrag()!;
+		DragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
+		DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy);
 
 		host.Coordinator.HandleDragFinished(drop.Effect);
 		_ = await drop.Completion;

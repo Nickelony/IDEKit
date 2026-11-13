@@ -6,6 +6,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+		<ProjectReference Include="..\..\DragDrop\Nickelony.Toolkit.DragDrop\Nickelony.Toolkit.DragDrop.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

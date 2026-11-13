@@ -24,10 +24,11 @@ Styles.Add(new StyleInclude(theme) { Source = theme });
 A view over a controller, with a hub that the trees which exchange items share:
 
 ```csharp
+using Nickelony.Toolkit.DragDrop;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Avalonia;
 
-var hub = new TreeListDragHub();
+var hub = new DragHub();
 var coordinator = new TreeListDragCoordinator<Item, string>(controller, hub, sourcePolicy, dropPolicy);
 
 var view = new TreeListView(controller, coordinator)
@@ -42,7 +43,7 @@ var view = new TreeListView(controller, coordinator)
 - **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless controls with a Light, Dark and `HighContrast` entry for each key of `TreeListResourceKeys`, and a style or a theme of either type restyles the list. A list whose theme is not included logs one warning that names the address to include. `ViewTheme` still colors the drop indicator and the drag preview.
 - **High contrast is a variant that the host selects.** Fluent has none, so the host assigns `ThemeVariantResolver.Resolve(requested, PlatformSettings)` of `Nickelony.Toolkit.Theming.Avalonia` to `RequestedThemeVariant`.
 - **Rows are drawn by the view, with text.** An icon is a string that `IconGlyphs` returns for the icon key of a row, such as an emoji or a glyph of an icon font; a host that wants images draws its own rows.
-- **A drag out and a drop in go through the coordinator.** Trees that share one `TreeListDragHub` exchange items across windows and item types, and a tree with its own hub stays apart. The view hands the operating system exactly one effect.
+- **A drag out and a drop in go through the coordinator.** Trees that share one `DragHub` exchange items across windows and item types, and a tree with its own hub stays apart. The view hands the operating system exactly one effect.
 - **Cut, copy and paste go through `TreeListFileClipboard`.** The view turns Control or Command with X, C and V into clipboard keys of the controller, and the clipboard reads and fills the files of the system clipboard, with the cut flag of a Windows file manager and of GNOME and KDE file managers; macOS has no cut flag, so a cut there pastes as a copy unless the file service made the cut itself.
 - **The list is a tree to assistive technology.** Its rows on screen are tree items with a name, a selection and an expand state, and the peer of a row nests under the peer of the nearest row above it with a smaller depth, because Avalonia has no automation property for the level and a screen reader derives it from the nesting. The list keeps the focus on itself, because Avalonia lets no peer be the focused element, so a screen reader hears of a row through its selection.
 - **The preview follows the pointer over any window and application on Windows, macOS and X11.** The view reads the position of the pointer on a timer, because the system owns the pointer during a drag. Native Wayland tells a client the pointer only over its own windows, so there the preview is a layer in the window of the list, and the drop indicator carries the feedback elsewhere.

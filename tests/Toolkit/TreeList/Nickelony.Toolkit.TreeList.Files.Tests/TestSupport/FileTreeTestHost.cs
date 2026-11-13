@@ -22,7 +22,7 @@ internal sealed class FileTreeTestHost : IDisposable
 			reportFault: Faults.Add
 		);
 
-		Hub = new TreeListDragHub();
+		Hub = new DragHub();
 		Coordinator = new TreeListDragCoordinator<FileTreeItem, string>(Controller, Hub, sourcePolicy: Policy, dropPolicy: Policy, reportFault: Faults.Add);
 	}
 
@@ -36,7 +36,7 @@ internal sealed class FileTreeTestHost : IDisposable
 
 	public TreeListController<FileTreeItem, string> Controller { get; }
 
-	public TreeListDragHub Hub { get; }
+	public DragHub Hub { get; }
 
 	public TreeListDragCoordinator<FileTreeItem, string> Coordinator { get; }
 

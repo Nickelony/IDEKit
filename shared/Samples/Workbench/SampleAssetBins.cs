@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.DragDrop;
 using Nickelony.Toolkit.TreeList;
 
 namespace Nickelony.Samples;
@@ -8,7 +9,7 @@ namespace Nickelony.Samples;
 /// </summary>
 /// <remarks>
 /// The reference list is read-only, so it offers a copy and nothing else. The list being edited also reorders its own slots by drag, with the index
-/// fix-up of <see cref="DropIndexOperations"/>. Both lists share one <see cref="TreeListDragHub"/> with the explorer, and the explorer rejects
+/// fix-up of <see cref="DropIndexOperations"/>. Both lists share one <see cref="DragHub"/> with the explorer, and the explorer rejects
 /// a model and a slot, as the bins reject a file.
 /// </remarks>
 internal sealed class SampleAssetBins : IDisposable
@@ -23,7 +24,7 @@ internal sealed class SampleAssetBins : IDisposable
 	/// <param name="hub">Holds the drag that starts in one list for the other.</param>
 	/// <param name="report">Receives the outcome of each copy out of the reference list.</param>
 	/// <param name="reportFault">Receives the fault of a callback that a list contains.</param>
-	internal SampleAssetBins(TreeListDragHub hub, Action<string> report, Action<Exception> reportFault)
+	internal SampleAssetBins(DragHub hub, Action<string> report, Action<Exception> reportFault)
 	{
 		var modelSource = new DelegateTreeListSource<SampleModel, int>(model => model.Id, () => _models);
 		_slotSource = new DelegateTreeListSource<SampleSlot, int>(slot => slot.Id, () => _slots);
@@ -74,61 +75,65 @@ internal sealed class SampleAssetBins : IDisposable
 		Slots.Dispose();
 	}
 
-	private sealed class ModelSourcePolicy(Action<string> report) : ITreeListDragSourcePolicy<SampleModel, int>
+	private sealed class ModelSourcePolicy(Action<string> report) : IDragSourcePolicy
 	{
 		public string SourceKind => ModelsKind;
 
-		public TransferEffects GetAllowedEffects(IReadOnlyList<SampleModel> items) => TransferEffects.Copy;
+		public IReadOnlyList<object> GetItems(DragSourceRequest request) => request.Items;
 
-		public string? GetDragLabel(IReadOnlyList<SampleModel> items) => null;
+		public TransferEffects GetAllowedEffects(IReadOnlyList<object> items) => TransferEffects.Copy;
 
-		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<SampleModel> items) => [];
+		public string? GetDragLabel(IReadOnlyList<object> items) => null;
 
-		public void HandleDragCompleted(TreeListDragSession session, TransferResult result)
+		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => [];
+
+		public void HandleDragCompleted(DragSession session, TransferResult result)
 		{
 			if (result.Outcome == TransferOutcome.Completed)
 				report($"Copied {result.NewKeys.Count} {(result.NewKeys.Count == 1 ? "model" : "models")} into the slots");
 		}
 	}
 
-	private sealed class SlotSourcePolicy(Action<string> report) : ITreeListDragSourcePolicy<SampleSlot, int>
+	private sealed class SlotSourcePolicy(Action<string> report) : IDragSourcePolicy
 	{
 		public string SourceKind => SlotsKind;
 
-		public TransferEffects GetAllowedEffects(IReadOnlyList<SampleSlot> items) => TransferEffects.Move;
+		public IReadOnlyList<object> GetItems(DragSourceRequest request) => request.Items;
 
-		public string? GetDragLabel(IReadOnlyList<SampleSlot> items) => null;
+		public TransferEffects GetAllowedEffects(IReadOnlyList<object> items) => TransferEffects.Move;
 
-		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<SampleSlot> items) => [];
+		public string? GetDragLabel(IReadOnlyList<object> items) => null;
 
-		public void HandleDragCompleted(TreeListDragSession session, TransferResult result)
+		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => [];
+
+		public void HandleDragCompleted(DragSession session, TransferResult result)
 		{
 			if (result.Outcome == TransferOutcome.Completed)
 				report($"Moved {result.NewKeys.Count} {(result.NewKeys.Count == 1 ? "slot" : "slots")}");
 		}
 	}
 
-	private sealed class SlotDropPolicy(List<SampleSlot> slots, DelegateTreeListSource<SampleSlot, int> source) : ITreeListDropPolicy<SampleSlot, int>
+	private sealed class SlotDropPolicy(List<SampleSlot> slots, DelegateTreeListSource<SampleSlot, int> source) : IDropPolicy
 	{
-		public DropDecision Decide(DropOffer<SampleSlot, int> offer)
+		public DropDecision Decide(DropRequest request)
 		{
-			if (offer.IsSameTree && offer.Payload.Session is { SourceKind: SlotsKind } moving)
+			if (request.IsSameTarget && request.Payload.Session is { SourceKind: SlotsKind } moving)
 			{
-				return DropIndexOperations.IsNoOp(GetInsertIndex(offer.Position), GetIndexes(moving))
+				return DropIndexOperations.IsNoOp(GetInsertIndex(request.Position), GetIndexes(moving))
 					? DropDecision.Reject("The slots stay where they are.")
 					: DropDecision.Accept(TransferEffects.Move);
 			}
 
-			return offer.Payload.Session is { SourceKind: ModelsKind } && offer.Payload.TryGetItems(out IReadOnlyList<SampleModel> _)
+			return request.Payload.Session is { SourceKind: ModelsKind } && request.Payload.TryGetItems(out IReadOnlyList<SampleModel> _)
 				? DropDecision.Accept(TransferEffects.Copy)
 				: DropDecision.Reject("Only reference models can be dropped here.");
 		}
 
-		public Task<TransferResult> DropAsync(DropOffer<SampleSlot, int> offer, DropDecision decision, CancellationToken cancellationToken)
+		public Task<TransferResult> DropAsync(DropRequest request, DropDecision decision, CancellationToken cancellationToken)
 		{
-			return offer.IsSameTree && offer.Payload.Session is { SourceKind: SlotsKind } moving
-				? Task.FromResult(Reorder(moving, GetInsertIndex(offer.Position)))
-				: Task.FromResult(Copy(offer));
+			return request.IsSameTarget && request.Payload.Session is { SourceKind: SlotsKind } moving
+				? Task.FromResult(Reorder(moving, GetInsertIndex(request.Position)))
+				: Task.FromResult(Copy(request));
 		}
 
 		// The drop lands where the pointer was: before or after the slot it was over, or at the end.
@@ -140,10 +145,10 @@ internal sealed class SampleAssetBins : IDisposable
 			return slots.Count;
 		}
 
-		private int[] GetIndexes(TreeListDragSession moving) =>
+		private int[] GetIndexes(DragSession moving) =>
 			[.. moving.Keys.OfType<int>().Select(id => slots.FindIndex(slot => slot.Id == id)).Where(index => index >= 0).Order()];
 
-		private TransferResult Reorder(TreeListDragSession moving, int insertIndex)
+		private TransferResult Reorder(DragSession moving, int insertIndex)
 		{
 			int[] indexes = GetIndexes(moving);
 
@@ -162,12 +167,12 @@ internal sealed class SampleAssetBins : IDisposable
 			return TransferResult.Completed(TransferEffects.Move, [.. moved.Select(slot => (object)slot.Id)]);
 		}
 
-		private TransferResult Copy(DropOffer<SampleSlot, int> offer)
+		private TransferResult Copy(DropRequest request)
 		{
-			_ = offer.Payload.TryGetItems(out IReadOnlyList<SampleModel> models);
+			_ = request.Payload.TryGetItems(out IReadOnlyList<SampleModel> models);
 			List<object> newKeys = [];
 
-			int index = GetInsertIndex(offer.Position);
+			int index = GetInsertIndex(request.Position);
 
 			foreach (SampleModel model in models)
 			{

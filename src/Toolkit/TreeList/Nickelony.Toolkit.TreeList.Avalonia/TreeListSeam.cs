@@ -12,6 +12,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Element = Avalonia.Controls.Control;
+using EngineDragDrop = Avalonia.Input.DragDrop;
 using AvaloniaBrush = Avalonia.Media.IBrush;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
@@ -29,7 +30,7 @@ internal static class TreeListSeam
 	private const double PreviewOffset = TreeListPreviewOverlay.Offset;
 	private const double DragThreshold = 4.0;
 
-	private static readonly DataFormat<string> s_descriptorFormat = DataFormat.CreateStringApplicationFormat(TreeListDragHub.DescriptorFormatName);
+	private static readonly DataFormat<string> s_descriptorFormat = DataFormat.CreateStringApplicationFormat(DragHub.DescriptorFormatName);
 
 	// Windows file managers tell a cut from a copy with the preferred drop effect, and Linux file managers with their own formats.
 	private static readonly DataFormat<byte[]> s_preferredDropEffect = DataFormat.CreateBytesPlatformFormat("Preferred DropEffect");
@@ -109,8 +110,8 @@ internal static class TreeListSeam
 			moved(onScreen.X, onScreen.Y);
 		}
 
-		top.AddHandler(DragDrop.DragOverEvent, Handle, handledEventsToo: true);
-		return new Subscription(() => top.RemoveHandler(DragDrop.DragOverEvent, Handle));
+		top.AddHandler(EngineDragDrop.DragOverEvent, Handle, handledEventsToo: true);
+		return new Subscription(() => top.RemoveHandler(EngineDragDrop.DragOverEvent, Handle));
 	}
 
 	internal static void CapturePointer(Element element, object? source)
@@ -311,12 +312,12 @@ internal static class TreeListSeam
 		surface.PointerCaptureLost += (_, _) => hooks.CaptureLost();
 		surface.PointerWheelChanged += (_, e) => hooks.Wheel(e.Delta.Y > 0.0 ? -1 : 1);
 
-		DragDrop.SetAllowDrop(surface, true);
-		DragDrop.AddDragEnterHandler(surface, (_, e) => HandleDragOver(e, surface, hooks));
-		DragDrop.AddDragOverHandler(surface, (_, e) => HandleDragOver(e, surface, hooks));
-		DragDrop.AddDragLeaveHandler(surface, (_, _) => hooks.DragLeave());
+		EngineDragDrop.SetAllowDrop(surface, true);
+		EngineDragDrop.AddDragEnterHandler(surface, (_, e) => HandleDragOver(e, surface, hooks));
+		EngineDragDrop.AddDragOverHandler(surface, (_, e) => HandleDragOver(e, surface, hooks));
+		EngineDragDrop.AddDragLeaveHandler(surface, (_, _) => hooks.DragLeave());
 
-		DragDrop.AddDropHandler(
+		EngineDragDrop.AddDropHandler(
 			surface,
 
 			(_, e) =>
@@ -327,7 +328,7 @@ internal static class TreeListSeam
 		);
 	}
 
-	internal static async Task<TransferEffects> StartDragAsync(Element source, object? pressSource, TreeListDragRequest request)
+	internal static async Task<TransferEffects> StartDragAsync(Element source, object? pressSource, SystemDragRequest request)
 	{
 		if (pressSource is not PointerPressedEventArgs pressed)
 			return TransferEffects.None;
@@ -348,7 +349,7 @@ internal static class TreeListSeam
 			}
 		}
 
-		DragDropEffects result = await DragDrop.DoDragDropAsync(pressed, data, ToDragDropEffects(request.AllowedEffects)).ConfigureAwait(true);
+		DragDropEffects result = await EngineDragDrop.DoDragDropAsync(pressed, data, ToDragDropEffects(request.AllowedEffects)).ConfigureAwait(true);
 		return ToTransferEffects(result);
 	}
 

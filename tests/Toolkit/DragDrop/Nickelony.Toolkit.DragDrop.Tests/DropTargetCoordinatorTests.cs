@@ -1,0 +1,480 @@
+namespace Nickelony.Toolkit.DragDrop.Tests;
+
+[TestClass]
+public sealed class DropTargetCoordinatorTests
+{
+	private const TransferEffects Both = TransferEffects.Move | TransferEffects.Copy;
+
+	private readonly ScriptedDropPolicy _policy = new();
+	private readonly RecordingLayout _layout = new();
+	private readonly FakeTimeProvider _clock = new();
+	private readonly List<Exception> _faults = [];
+	private readonly List<TransferResult> _transferred = [];
+
+	public DropTargetCoordinatorTests() => _layout.Keys.AddRange(["a", "b", "c"]);
+
+	private DropTargetCoordinator CreateCoordinator(bool withPolicy = true) =>
+		new(layout: _layout, policy: withPolicy ? _policy : null, handleTransferred: _transferred.Add, options: null, timeProvider: _clock, reportFault: _faults.Add);
+
+	private static DragPayload ExternalFiles() => new DragHub().ReadPayload(null, ["x"], null);
+
+	private static DropTargetRequest Over(
+		DragPayload payload,
+		object? key,
+		DropPlacementKind placement = DropPlacementKind.Inside,
+		InputModifiers modifiers = InputModifiers.None,
+		TransferEffects allowed = Both
+	)
+	{
+		return new(payload, Position: new DropPosition(key, placement, Level: 1), modifiers, AllowedEffects: allowed);
+	}
+
+	private static (DragHub Hub, DragPayload Payload, DragSourceCoordinator Source, SystemDragRequest Request) StartDrag(
+		TransferEffects allowed = Both,
+		params object[] items
+	)
+	{
+		DragHub hub = new();
+		DragSourceCoordinator source = new(hub, new ScriptedSourcePolicy { AllowedEffects = allowed });
+		SystemDragRequest request = source.Begin(source: "list", items, itemType: typeof(string), firstItemLabel: "first")!;
+
+		return (hub, hub.ReadPayload(request.DescriptorText, [], null), source, request);
+	}
+
+	// A deferred answer resumes on a pool thread when the test has no synchronization context, so the test waits for what it shows.
+	private static void WaitFor(Func<bool> condition) =>
+		Assert.IsTrue(SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(5.0)), "The expected state did not arrive.");
+
+	[TestMethod]
+	public void HandleDragOver_AsksThePolicyOnceForEachPlace()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		DragPayload payload = ExternalFiles();
+
+		_ = coordinator.HandleDragOver(Over(payload, "a"));
+		_ = coordinator.HandleDragOver(Over(payload, "a"));
+
+		Assert.HasCount(1, _policy.Decided);
+
+		_ = coordinator.HandleDragOver(Over(payload, "a", DropPlacementKind.Before));
+		_ = coordinator.HandleDragOver(Over(payload, key: "a", placement: DropPlacementKind.Before, modifiers: InputModifiers.Control));
+
+		Assert.HasCount(3, _policy.Decided);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_AsksThePolicyAgain_WhenTheListOrTheInsertIndexChanged()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		DragPayload payload = ExternalFiles();
+
+		List<string> first = [];
+		List<string> second = [];
+
+		_ = coordinator.HandleDragOver(Over(payload, "a") with { TargetList = first, InsertIndex = 1 });
+		_ = coordinator.HandleDragOver(Over(payload, "a") with { TargetList = first, InsertIndex = 1 });
+		_ = coordinator.HandleDragOver(Over(payload, "a") with { TargetList = second, InsertIndex = 1 });
+		_ = coordinator.HandleDragOver(Over(payload, "a") with { TargetList = second, InsertIndex = 2 });
+
+		Assert.HasCount(3, _policy.Decided);
+		Assert.AreSame(second, _policy.Decided[2].TargetList);
+		Assert.AreEqual(2, _policy.Decided[2].InsertIndex);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_HandsThePolicyTheRequestOfTheControl()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "b", DropPlacementKind.After) with { PointerX = 12.0, PointerY = 34.0, TargetItem = "item-b" });
+
+		DropRequest request = _policy.Decided[0];
+
+		Assert.AreEqual(12.0, request.PointerX);
+		Assert.AreEqual(34.0, request.PointerY);
+		Assert.AreEqual("b", request.Position.TargetKey);
+		Assert.IsTrue(request.TryGetTargetItem(out string? item));
+		Assert.AreEqual("item-b", item);
+		Assert.IsFalse(request.TryGetTargetItem(out int _));
+	}
+
+	[TestMethod]
+	public void HandleDragOver_ReturnsTheEffectOfAnAcceptingPolicy_AndPublishesTheHint()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Copy) with { Hint = "Copy here" };
+
+		TransferEffects effect = coordinator.HandleDragOver(Over(ExternalFiles(), "a"));
+
+		Assert.AreEqual(TransferEffects.Copy, effect);
+		Assert.IsTrue(coordinator.State.IsAccepted);
+		Assert.AreEqual(TransferEffects.Copy, coordinator.State.Effect);
+		Assert.AreEqual("Copy here", coordinator.State.Hint);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_WhenThePolicyRejects_ShowsTheReasonAndNoIndicator()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		_policy.DecideAnswer = _ => DropDecision.Reject("Not here.");
+
+		TransferEffects effect = coordinator.HandleDragOver(Over(ExternalFiles(), "a"));
+
+		Assert.AreEqual(TransferEffects.None, effect);
+		Assert.AreEqual("Not here.", coordinator.State.Hint);
+		Assert.AreEqual(DropIndicatorKind.None, coordinator.State.Indicator);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_OfATargetWithoutAPolicy_AcceptsNothing()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator(withPolicy: false);
+
+		TransferEffects effect = coordinator.HandleDragOver(Over(ExternalFiles(), "a"));
+
+		Assert.AreEqual(TransferEffects.None, effect);
+		Assert.IsFalse(coordinator.State.IsAccepted);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_WhenThePolicyThrows_RejectsAndReportsTheFault()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		_policy.DecideAnswer = _ => throw new InvalidOperationException("broken");
+
+		TransferEffects effect = coordinator.HandleDragOver(Over(ExternalFiles(), "a"));
+
+		Assert.AreEqual(TransferEffects.None, effect);
+		Assert.AreEqual("broken", coordinator.State.Hint);
+		Assert.HasCount(1, _faults);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_RefusesAnEffectThatTheSourceDoesNotAllow()
+	{
+		(_, DragPayload payload, _, _) = StartDrag(allowed: TransferEffects.Move, "x");
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Copy);
+
+		TransferEffects effect = coordinator.HandleDragOver(Over(payload, "a"));
+
+		Assert.AreEqual(TransferEffects.None, effect);
+		Assert.AreEqual("The source does not allow that effect.", coordinator.State.Hint);
+		Assert.AreEqual(TransferEffects.Move, _policy.Decided[0].AllowedEffects);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_OnADraggedItem_IsRefusedBeforeThePolicyIsAsked()
+	{
+		(_, DragPayload payload, DragSourceCoordinator source, _) = StartDrag(items: "b");
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		TransferEffects overItself = coordinator.HandleDragOver(Over(payload, "b") with { IsSameTarget = true });
+
+		Assert.AreEqual(TransferEffects.None, overItself);
+		Assert.AreEqual("An item cannot be dropped into itself.", coordinator.State.Hint);
+		Assert.IsEmpty(_policy.Decided);
+
+		_layout.InsideDragged.Add("c");
+		TransferEffects overDescendant = coordinator.HandleDragOver(Over(payload, "c") with { IsSameTarget = true });
+
+		Assert.AreEqual(TransferEffects.None, overDescendant);
+		Assert.IsEmpty(_policy.Decided);
+		Assert.IsNotNull(source.Hub.Active);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_OnADraggedItemOfAnotherTarget_AsksThePolicy()
+	{
+		(_, DragPayload payload, _, _) = StartDrag(items: "b");
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		TransferEffects effect = coordinator.HandleDragOver(Over(payload, "b") with { IsSameTarget = false });
+
+		Assert.AreEqual(TransferEffects.Move, effect);
+		Assert.HasCount(1, _policy.Decided);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_BeforeAnItem_DrawsALineAtItsStartEdge()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "b", DropPlacementKind.Before));
+
+		Assert.AreEqual(DropIndicatorKind.Line, coordinator.State.Indicator);
+		Assert.AreEqual(1, coordinator.State.IndicatorIndex);
+		Assert.IsFalse(coordinator.State.IsIndicatorBelow);
+		Assert.AreEqual(1, coordinator.State.IndicatorLevel);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_AfterAnItem_DrawsTheLineBelowItsSubtree()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		_layout.SubtreeCounts["a"] = 3;
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "a", DropPlacementKind.After));
+
+		Assert.AreEqual(DropIndicatorKind.Line, coordinator.State.Indicator);
+		Assert.AreEqual(2, coordinator.State.IndicatorIndex);
+		Assert.IsTrue(coordinator.State.IsIndicatorBelow);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_InsideAnItem_HighlightsTheItemOrItsSubtree()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "b"));
+
+		Assert.AreEqual(DropIndicatorKind.Item, coordinator.State.Indicator);
+		Assert.AreEqual(1, coordinator.State.IndicatorIndex);
+
+		_layout.SubtreeCounts["c"] = 4;
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "c"));
+
+		Assert.AreEqual(DropIndicatorKind.Subtree, coordinator.State.Indicator);
+		Assert.AreEqual(4, coordinator.State.IndicatorCount);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_OnTheTopLevel_HighlightsTheTarget()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), key: null));
+
+		Assert.AreEqual(DropIndicatorKind.Target, coordinator.State.Indicator);
+	}
+
+	[TestMethod]
+	public void HandleDragOver_ReportsTheAutoScrollStepOfTheRequest()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "a") with { AutoScrollStep = -7.0 });
+
+		Assert.AreEqual(-7.0, coordinator.State.AutoScrollStep);
+	}
+
+	[TestMethod]
+	public void StateChanged_IsRaisedOnlyWhenTheStateChanges()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		int raised = 0;
+
+		coordinator.StateChanged += (_, _) => raised++;
+		DragPayload payload = ExternalFiles();
+
+		_ = coordinator.HandleDragOver(Over(payload, "a"));
+		_ = coordinator.HandleDragOver(Over(payload, "a"));
+
+		Assert.AreEqual(1, raised);
+
+		coordinator.HandleDragLeave();
+
+		Assert.AreEqual(2, raised);
+		Assert.AreSame(DropState.Idle, coordinator.State);
+	}
+
+	[TestMethod]
+	public void ADeferredDecision_RefusesTheDropAtFirst_AndShowsTheAnswerOnceItArrives()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		TaskCompletionSource<DropDecision> answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		_policy.DecideAnswer = _ => DropDecision.Defer(_ => answer.Task) with { Hint = "Reading" };
+
+		TransferEffects effect = coordinator.HandleDragOver(Over(ExternalFiles(), "a"));
+
+		Assert.AreEqual(TransferEffects.None, effect);
+		Assert.AreEqual("Reading", coordinator.State.Hint);
+
+		answer.SetResult(DropDecision.Accept(TransferEffects.Move) with { Hint = "Move into a" });
+		WaitFor(() => coordinator.State.IsAccepted);
+
+		Assert.AreEqual("Move into a", coordinator.State.Hint);
+		Assert.AreEqual(DropIndicatorKind.Item, coordinator.State.Indicator);
+	}
+
+	[TestMethod]
+	public void ADeferredDecision_IsCanceledWhenThePointerMovesToAnotherPlace()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		CancellationToken token = default;
+		TaskCompletionSource<DropDecision> answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		_policy.DecideAnswer = request =>
+			request.Position.TargetKey is "a"
+				? DropDecision.Defer(cancellation =>
+				{
+					token = cancellation;
+					return answer.Task;
+				})
+				: DropDecision.Reject("Nothing here.");
+
+		DragPayload payload = ExternalFiles();
+
+		_ = coordinator.HandleDragOver(Over(payload, "a"));
+		_ = coordinator.HandleDragOver(Over(payload, "b"));
+
+		Assert.IsTrue(token.IsCancellationRequested);
+
+		answer.SetResult(DropDecision.Accept(TransferEffects.Move));
+		Thread.Sleep(100);
+
+		Assert.AreEqual("Nothing here.", coordinator.State.Hint);
+	}
+
+	[TestMethod]
+	public void ADeferredDecision_IsCanceledWhenThePointerLeaves()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		CancellationToken token = default;
+
+		_policy.DecideAnswer = _ => DropDecision.Defer(cancellation =>
+		{
+			token = cancellation;
+			return new TaskCompletionSource<DropDecision>().Task;
+		});
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "a"));
+		coordinator.HandleDragLeave();
+
+		Assert.IsTrue(token.IsCancellationRequested);
+	}
+
+	[TestMethod]
+	public void Tick_ExpandsAHoveredCollapsedContainerAfterTheDelay()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		_layout.Expandable.Add("b");
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandsTarget = true };
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "b"));
+		_clock.Advance(TimeSpan.FromMilliseconds(400.0));
+		coordinator.Tick();
+
+		Assert.IsEmpty(_layout.Expanded);
+
+		_clock.Advance(TimeSpan.FromMilliseconds(200.0));
+
+		coordinator.Tick();
+		coordinator.Tick();
+
+		CollectionAssert.AreEqual(new object[] { "b" }, _layout.Expanded);
+	}
+
+	[TestMethod]
+	public void Tick_AfterThePointerMovedToAnotherContainer_RestartsTheDelay()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		_layout.Expandable.UnionWith(["a", "b"]);
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandsTarget = true };
+		DragPayload payload = ExternalFiles();
+
+		_ = coordinator.HandleDragOver(Over(payload, "a"));
+		_clock.Advance(TimeSpan.FromMilliseconds(400.0));
+		_ = coordinator.HandleDragOver(Over(payload, "b"));
+		_clock.Advance(TimeSpan.FromMilliseconds(400.0));
+		coordinator.Tick();
+
+		Assert.IsEmpty(_layout.Expanded);
+	}
+
+	[TestMethod]
+	public void Tick_AfterTheDragLeft_ExpandsNothing()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		_layout.Expandable.Add("b");
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandsTarget = true };
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "b"));
+		coordinator.HandleDragLeave();
+		_clock.Advance(TimeSpan.FromSeconds(2.0));
+		coordinator.Tick();
+
+		Assert.IsEmpty(_layout.Expanded);
+	}
+
+	[TestMethod]
+	public async Task HandleDrop_Accepted_StartsTheWorkAfterTheCallbackReturned_AndReportsTheKeys()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		TaskCompletionSource<TransferResult> work = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		_policy.DropWork = _ => work.Task;
+
+		DropResult drop = coordinator.HandleDrop(Over(ExternalFiles(), "a"));
+
+		Assert.AreEqual(TransferEffects.Move, drop.Effect);
+		Assert.IsFalse(drop.Completion.IsCompleted);
+
+		work.SetResult(TransferResult.Completed(TransferEffects.Move, ["new"]));
+		TransferResult result = await drop.Completion;
+
+		Assert.HasCount(1, _policy.Dropped);
+		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
+		Assert.HasCount(1, _transferred);
+
+		CollectionAssert.AreEqual(new object[] { "new" }, _transferred[0].NewKeys.ToArray());
+		Assert.AreSame(DropState.Idle, coordinator.State);
+	}
+
+	[TestMethod]
+	public async Task HandleDrop_ThatBroughtNoKeys_LeavesTheSelectionAlone()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		DropResult drop = coordinator.HandleDrop(Over(ExternalFiles(), "a"));
+		_ = await drop.Completion;
+
+		Assert.IsEmpty(_transferred);
+	}
+
+	[TestMethod]
+	public async Task HandleDrop_OfASessionOfTheHub_CompletesTheSessionOnce()
+	{
+		(_, DragPayload payload, DragSourceCoordinator source, SystemDragRequest request) = StartDrag(items: "x");
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		DropResult drop = coordinator.HandleDrop(Over(payload, "a"));
+		source.HandleDragFinished(drop.Effect);
+
+		TransferResult result = await request.Session.Completion;
+
+		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
+		Assert.AreSame(drop.Completion.Result, result);
+		Assert.IsNull(source.Hub.Active);
+	}
+
+	[TestMethod]
+	public async Task HandleDrop_Refused_ReturnsNoEffectAndRunsNothing()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		_policy.DecideAnswer = _ => DropDecision.Reject("No.");
+
+		DropResult drop = coordinator.HandleDrop(Over(ExternalFiles(), "a"));
+		TransferResult result = await drop.Completion;
+
+		Assert.AreEqual(TransferEffects.None, drop.Effect);
+		Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
+		Assert.IsEmpty(_policy.Dropped);
+	}
+
+	[TestMethod]
+	public async Task HandleDrop_WhenThePolicyThrows_CompletesWithAFailureAndReportsIt()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+		_policy.DropWork = _ => throw new InvalidOperationException("disk full");
+
+		DropResult drop = coordinator.HandleDrop(Over(ExternalFiles(), "a"));
+		TransferResult result = await drop.Completion;
+
+		Assert.AreEqual(TransferOutcome.Failed, result.Outcome);
+		Assert.AreEqual("disk full", result.Message);
+		Assert.HasCount(1, _faults);
+	}
+}

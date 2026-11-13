@@ -40,8 +40,8 @@ A window asks for the rows of its viewport when `StateChanged` is raised and rep
 ## Remarks
 
 - **Keys, not indexes, identify an item.** A key is unique in the tree and stable across reloads, and a `Replaced` change moves the state of a renamed item to its new key.
-- **A tree that accepts drops names its rules in a policy.** `ITreeListDropPolicy` decides and carries out a drop, so a tree of one item type can take the items of another, and the target reports the keys to select.
-- **A `TreeListDragHub` is an instance a host shares among the trees that exchange items.** No static state decides who can drop on whom.
+- **A tree that accepts drops names its rules in a policy.** `IDropPolicy` of `Nickelony.Toolkit.DragDrop` decides and carries out a drop, so a tree of one item type can take the items of another, and the target reports the keys to select.
+- **A `DragHub` is an instance a host shares among the trees that exchange items.** No static state decides who can drop on whom.
 - **A drop returns exactly one effect** to the operating system, because the system applies its own modifier rules to a set of several.
 - **The controller belongs to the thread that created it.** A source may load children on another thread, and the answer comes back through the captured synchronization context.
 

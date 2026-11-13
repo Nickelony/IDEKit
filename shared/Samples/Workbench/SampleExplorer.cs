@@ -1,5 +1,6 @@
 using System.IO;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.DragDrop;
 using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TreeList;
@@ -33,7 +34,7 @@ internal sealed class SampleExplorer : IDisposable
 		IWritableFileTreeFileSystem fileSystem,
 		IReadOnlyList<IFileOperationParticipant> participants,
 		IFileTrash trash,
-		TreeListDragHub hub,
+		DragHub hub,
 		IUiDispatcher dispatcher,
 		Action<Exception> reportFault
 	)
