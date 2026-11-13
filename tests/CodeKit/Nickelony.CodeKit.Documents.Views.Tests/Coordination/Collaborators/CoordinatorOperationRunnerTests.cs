@@ -34,7 +34,7 @@ public sealed class CoordinatorOperationRunnerTests
 			);
 
 			Operations = new CoordinatorOperationRunner(owner: this, SyncRoot, stopGate: Gate, attachedChanges: changes);
-			Teardown = new CoordinatorTeardown(SyncRoot, stopGate: Gate, views: Tracker, dispatch: new ViewDispatcher(Dispatch), attachedChanges: changes);
+			Teardown = new CoordinatorTeardown(SyncRoot, lifetime: new CancellationTokenSource(), stopGate: Gate, views: Tracker, dispatch: new ViewDispatcher(Dispatch), attachedChanges: changes);
 			ChangeRaised += (_, change) => Changes.Add(change);
 		}
 

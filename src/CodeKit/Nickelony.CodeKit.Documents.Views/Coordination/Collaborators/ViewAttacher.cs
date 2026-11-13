@@ -412,7 +412,7 @@ internal sealed class ViewAttacher
 
 							section.Call(
 								view,
-								start: () => view.OpenAsync(attached),
+								start: token => view.OpenAsync(attached, token),
 								completed: openResult => result = RegisterOpenedView(section, view, opened: attached, openResult),
 								unavailable: unavailable => new DocumentViewOpenResult(DocumentViewOpenOutcome.Unavailable, unavailable)
 							);
@@ -686,7 +686,7 @@ internal sealed class ViewAttacher
 
 		section.Call(
 			view,
-			start: () => CloseAsync(view),
+			start: () => CloseAsync(view, section.Lifetime),
 
 			completed: failure =>
 			{
@@ -785,11 +785,11 @@ internal sealed class ViewAttacher
 	private readonly record struct OpenStateProbe(bool HoldsState, DocumentOperationFailure? Failure);
 
 	// Closes the view, answering the failure of a close that threw, synchronously or through its task.
-	private static async ValueTask<DocumentOperationFailure?> CloseAsync(IDocumentView view)
+	private static async ValueTask<DocumentOperationFailure?> CloseAsync(IDocumentView view, CancellationToken cancellationToken)
 	{
 		try
 		{
-			await view.CloseAsync().ConfigureAwait(false);
+			await view.CloseAsync(cancellationToken).ConfigureAwait(false);
 			return null;
 		}
 		catch (Exception exception)
@@ -802,7 +802,7 @@ internal sealed class ViewAttacher
 	{
 		try
 		{
-			await ViewSection.RunAsync(_dispatch, section => section.Call(view, start: () => view.CloseAsync(), completed: () => { }, unavailable: _ => { })).ConfigureAwait(false);
+			await ViewSection.RunAsync(_dispatch, section => section.Call(view, start: () => view.CloseAsync(section.Lifetime), completed: () => { }, unavailable: _ => { })).ConfigureAwait(false);
 		}
 		catch (Exception)
 		{

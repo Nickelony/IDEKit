@@ -57,19 +57,19 @@ internal sealed class MarkdownPreviewView : IDocumentView
 	/// <summary>The control the window shows in the tab of the preview.</summary>
 	internal Border Content { get; } = new() { Padding = new Thickness(left: 12, top: 8, right: 12, bottom: 8) };
 
-	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 	{
 		Show(snapshot);
 		return ValueTask.FromResult(new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened));
 	}
 
-	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 	{
 		Show(snapshot);
 		return ValueTask.FromResult(new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed));
 	}
 
-	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change)
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default)
 	{
 		Show(change.Snapshot);
 		DocumentRenamed?.Invoke(this, EventArgs.Empty);
@@ -77,7 +77,7 @@ internal sealed class MarkdownPreviewView : IDocumentView
 		return ValueTask.FromResult(new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated));
 	}
 
-	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result)
+	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result, CancellationToken cancellationToken = default)
 	{
 		if (result.Snapshot is { } snapshot)
 			Show(snapshot);
@@ -85,7 +85,7 @@ internal sealed class MarkdownPreviewView : IDocumentView
 		return ValueTask.FromResult(new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied));
 	}
 
-	public ValueTask CloseAsync()
+	public ValueTask CloseAsync(CancellationToken cancellationToken = default)
 	{
 		DocumentKey = null;
 		Content.Child = null;

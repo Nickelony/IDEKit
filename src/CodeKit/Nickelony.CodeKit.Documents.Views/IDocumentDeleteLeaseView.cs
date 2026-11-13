@@ -19,13 +19,17 @@ namespace Nickelony.CodeKit.Documents.Views;
 public interface IDocumentDeleteLeaseView : IDocumentView
 {
 	/// <summary>Enters the view's delete lease for an in-flight file delete, directory delete, or directory move.</summary>
+	/// <param name="cancellationToken">A token that can cancel the entry, which the coordinator cancels when it stops.</param>
 	/// <returns>
 	/// <see cref="DocumentViewDeleteLeaseOutcome.Entered"/>, or <see cref="DocumentViewDeleteLeaseOutcome.Failed"/> from a view that cannot enter
 	/// the lease.
 	/// </returns>
-	ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync();
+	ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default);
 
 	/// <summary>Releases one entry of the view's delete lease after its operation completed or was abandoned.</summary>
+	/// <param name="cancellationToken">
+	/// A token that the coordinator cancels when it stops, and that no caller token cancels, because every entry is released once.
+	/// </param>
 	/// <returns>
 	/// <see cref="DocumentViewDeleteLeaseOutcome.Released"/>, or <see cref="DocumentViewDeleteLeaseOutcome.Failed"/> from a view that cannot release
 	/// the lease.
@@ -34,5 +38,5 @@ public interface IDocumentDeleteLeaseView : IDocumentView
 	/// Releasing a lease that is not held is a no-op that reports <see cref="DocumentViewDeleteLeaseOutcome.Released"/>. The coordinator releases
 	/// each entry once, whatever the outcome of its operation.
 	/// </remarks>
-	ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync();
+	ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync(CancellationToken cancellationToken = default);
 }

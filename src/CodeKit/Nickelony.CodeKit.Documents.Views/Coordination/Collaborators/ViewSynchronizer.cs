@@ -29,11 +29,11 @@ internal sealed class ViewSynchronizer
 	}
 
 	// Start the call inside a dispatched action. A view that throws, synchronously or through its task, answers with the failed outcome.
-	private static async ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(IDocumentView view, DocumentMutationResult result)
+	private static async ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(IDocumentView view, DocumentMutationResult result, CancellationToken cancellationToken)
 	{
 		try
 		{
-			return await view.AcknowledgeApplyAsync(result).ConfigureAwait(false);
+			return await view.AcknowledgeApplyAsync(result, cancellationToken).ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
@@ -44,11 +44,11 @@ internal sealed class ViewSynchronizer
 		}
 	}
 
-	private static async ValueTask<DocumentViewRefreshResult> RefreshAsync(IDocumentView view, DocumentSnapshot snapshot)
+	private static async ValueTask<DocumentViewRefreshResult> RefreshAsync(IDocumentView view, DocumentSnapshot snapshot, CancellationToken cancellationToken)
 	{
 		try
 		{
-			return await view.RefreshAsync(snapshot).ConfigureAwait(false);
+			return await view.RefreshAsync(snapshot, cancellationToken).ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
@@ -59,11 +59,15 @@ internal sealed class ViewSynchronizer
 		}
 	}
 
-	private static async ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(IDocumentView view, DocumentViewIdentityChange change)
+	private static async ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(
+		IDocumentView view,
+		DocumentViewIdentityChange change,
+		CancellationToken cancellationToken
+	)
 	{
 		try
 		{
-			return await view.AcknowledgeIdentityAsync(change).ConfigureAwait(false);
+			return await view.AcknowledgeIdentityAsync(change, cancellationToken).ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
@@ -175,7 +179,7 @@ internal sealed class ViewSynchronizer
 
 			section.Call(
 				view,
-				start: () => ProbeAndRefreshAsync(view, snapshot),
+				start: token => ProbeAndRefreshAsync(view, snapshot, token),
 
 				completed: attempt =>
 				{
@@ -211,12 +215,12 @@ internal sealed class ViewSynchronizer
 	}
 
 	// A view that holds unpublished state is skipped, and any other view is refreshed, in one call.
-	private static async ValueTask<ProbedRefreshResult> ProbeAndRefreshAsync(IDocumentView view, DocumentSnapshot snapshot)
+	private static async ValueTask<ProbedRefreshResult> ProbeAndRefreshAsync(IDocumentView view, DocumentSnapshot snapshot, CancellationToken cancellationToken)
 	{
 		if (ProbeUnpublishedState(view, out DocumentOperationFailure? probeFailure) is { } stateKind)
 			return new ProbedRefreshResult(stateKind, probeFailure, Refresh: null);
 
-		return new ProbedRefreshResult(Skipped: null, ProbeFailure: null, await RefreshAsync(view, snapshot).ConfigureAwait(false));
+		return new ProbedRefreshResult(Skipped: null, ProbeFailure: null, await RefreshAsync(view, snapshot, cancellationToken).ConfigureAwait(false));
 	}
 
 	// What a view answered to a probe and a refresh: either the state that kept the refresh from running, or the result of the refresh.
@@ -353,7 +357,7 @@ internal sealed class ViewSynchronizer
 	{
 		section.Call(
 			view,
-			start: () => AcknowledgeApplyAsync(view, result),
+			start: token => AcknowledgeApplyAsync(view, result, token),
 
 			completed: acknowledgment =>
 			{
@@ -568,7 +572,7 @@ internal sealed class ViewSynchronizer
 	{
 		section.Call(
 			view,
-			start: () => AcknowledgeIdentityAsync(view, change),
+			start: token => AcknowledgeIdentityAsync(view, change, token),
 
 			completed: acknowledgment =>
 			{

@@ -22,6 +22,7 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 	private readonly List<(string Member, int Count, TaskCompletionSource Signal)> _startWaiters = [];
 	private readonly Queue<DocumentViewOpenResult> _openResults = new();
 	private readonly List<string> _calls = [];
+	private readonly Dictionary<string, CancellationToken> _tokens = new(StringComparer.Ordinal);
 	private readonly List<(string What, int ThreadId)> _touches = [];
 
 	private EventHandler<ApplyRequestedEventArgs>? _applyRequested;
@@ -32,6 +33,18 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 	private int _releaseCount;
 
 	private bool _rejectsLease;
+
+	/// <summary>Whether a call that waits at its gate ends with a cancellation when the token it received is canceled.</summary>
+	/// <remarks>It is off by default, so a call stays pending until the test resumes it, as a view that ignores its token does.</remarks>
+	internal bool HonorsCancellation { get; set; }
+
+	/// <summary>Returns the token the latest call of a member received, or the default token when the member was not called.</summary>
+	/// <param name="member">The member, as <c>nameof</c> names it.</param>
+	internal CancellationToken TokenOf(string member)
+	{
+		lock (_lock)
+			return _tokens.GetValueOrDefault(member);
+	}
 
 	public event EventHandler<ApplyRequestedEventArgs>? ApplyRequested
 	{
@@ -193,9 +206,9 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		return true;
 	}
 
-	public async ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
+	public async ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 	{
-		await PauseAsync(nameof(OpenAsync)).ConfigureAwait(false);
+		await PauseAsync(nameof(OpenAsync), cancellationToken).ConfigureAwait(false);
 
 		DocumentViewOpenResult result;
 
@@ -209,9 +222,9 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		return result;
 	}
 
-	public async ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot)
+	public async ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 	{
-		await PauseAsync(nameof(RefreshAsync)).ConfigureAwait(false);
+		await PauseAsync(nameof(RefreshAsync), cancellationToken).ConfigureAwait(false);
 
 		DocumentViewRefreshOutcome outcome = DocumentViewRefreshOutcome.Refreshed;
 
@@ -227,9 +240,9 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		return new DocumentViewRefreshResult(outcome);
 	}
 
-	public async ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change)
+	public async ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default)
 	{
-		await PauseAsync(nameof(AcknowledgeIdentityAsync)).ConfigureAwait(false);
+		await PauseAsync(nameof(AcknowledgeIdentityAsync), cancellationToken).ConfigureAwait(false);
 
 		if (!IsOlder(change.Snapshot))
 			Adopt(change.Snapshot);
@@ -238,9 +251,9 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		return new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated);
 	}
 
-	public async ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result)
+	public async ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result, CancellationToken cancellationToken = default)
 	{
-		await PauseAsync(nameof(AcknowledgeApplyAsync)).ConfigureAwait(false);
+		await PauseAsync(nameof(AcknowledgeApplyAsync), cancellationToken).ConfigureAwait(false);
 
 		if (result.Snapshot is { } snapshot && !IsOlder(snapshot))
 			Adopt(snapshot);
@@ -249,9 +262,9 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		return new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied);
 	}
 
-	public async ValueTask CloseAsync()
+	public async ValueTask CloseAsync(CancellationToken cancellationToken = default)
 	{
-		await PauseAsync(nameof(CloseAsync)).ConfigureAwait(false);
+		await PauseAsync(nameof(CloseAsync), cancellationToken).ConfigureAwait(false);
 
 		lock (_lock)
 			_held = null;
@@ -260,9 +273,9 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		End(nameof(CloseAsync));
 	}
 
-	public async ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync()
+	public async ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default)
 	{
-		await PauseAsync(nameof(EnterDeleteLeaseAsync)).ConfigureAwait(false);
+		await PauseAsync(nameof(EnterDeleteLeaseAsync), cancellationToken).ConfigureAwait(false);
 
 		DocumentViewDeleteLeaseResult result = _rejectsLease
 			? new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Failed)
@@ -275,9 +288,9 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		return result;
 	}
 
-	public async ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync()
+	public async ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync(CancellationToken cancellationToken = default)
 	{
-		await PauseAsync(nameof(ReleaseDeleteLeaseAsync)).ConfigureAwait(false);
+		await PauseAsync(nameof(ReleaseDeleteLeaseAsync), cancellationToken).ConfigureAwait(false);
 
 		Interlocked.Increment(ref _releaseCount);
 
@@ -290,7 +303,7 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 
 	public async ValueTask PublishPendingEditsAsync(CancellationToken cancellationToken = default)
 	{
-		await PauseAsync(nameof(PublishPendingEditsAsync)).ConfigureAwait(false);
+		await PauseAsync(nameof(PublishPendingEditsAsync), cancellationToken).ConfigureAwait(false);
 
 		EventHandler<ApplyRequestedEventArgs>? handler;
 		DocumentSnapshot? held;
@@ -307,13 +320,14 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		End(nameof(PublishPendingEditsAsync));
 	}
 
-	private ValueTask PauseAsync(string member)
+	private ValueTask PauseAsync(string member, CancellationToken cancellationToken)
 	{
 		TaskCompletionSource? gate = null;
 
 		lock (_lock)
 		{
 			_calls.Add($"{member}:start");
+			_tokens[member] = cancellationToken;
 			_touches.Add((member, Environment.CurrentManagedThreadId));
 
 			_starts[member] = _starts.GetValueOrDefault(member) + 1;
@@ -338,7 +352,7 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 			}
 		}
 
-		return gate is null ? ValueTask.CompletedTask : new ValueTask(gate.Task);
+		return gate is null ? ValueTask.CompletedTask : new ValueTask(HonorsCancellation ? gate.Task.WaitAsync(cancellationToken) : gate.Task);
 	}
 
 	private TaskCompletionSource TakeWaiting(string member, bool newest)

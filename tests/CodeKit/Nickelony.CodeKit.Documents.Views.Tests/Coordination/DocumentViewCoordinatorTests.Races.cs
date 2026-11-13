@@ -260,13 +260,13 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		public int RefreshCount { get; private set; }
 
-		public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
+		public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 		{
 			Adopt(snapshot);
 			return new ValueTask<DocumentViewOpenResult>(new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened));
 		}
 
-		public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot)
+		public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 		{
 			RefreshCount++;
 			Adopt(snapshot);
@@ -274,13 +274,13 @@ public sealed partial class DocumentViewCoordinatorTests
 			return new ValueTask<DocumentViewRefreshResult>(new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed));
 		}
 
-		public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change)
+		public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default)
 		{
 			Adopt(change.Snapshot);
 			return new ValueTask<DocumentViewIdentityResult>(new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated));
 		}
 
-		public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result)
+		public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result, CancellationToken cancellationToken = default)
 		{
 			if (result.Snapshot is not null)
 				Adopt(result.Snapshot);
@@ -288,7 +288,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			return new ValueTask<DocumentViewApplyResult>(new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied));
 		}
 
-		public ValueTask CloseAsync()
+		public ValueTask CloseAsync(CancellationToken cancellationToken = default)
 		{
 			CloseCount++;
 			DocumentKey = null;

@@ -127,7 +127,7 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 
 	public int SubscriberCount => _applyRequested?.GetInvocationList().Length ?? 0;
 
-	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(OpenAsync));
 
@@ -141,7 +141,7 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 		return new ValueTask<DocumentViewOpenResult>(OpenResult);
 	}
 
-	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(RefreshAsync));
 
@@ -151,7 +151,7 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 		return ThrowOnRefresh ? throw new InvalidOperationException("The refresh failed.") : new ValueTask<DocumentViewRefreshResult>(RefreshResult);
 	}
 
-	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change)
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(AcknowledgeIdentityAsync));
 		LastIdentityChange = change;
@@ -161,7 +161,7 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 			: new ValueTask<DocumentViewIdentityResult>(IdentityResult);
 	}
 
-	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result)
+	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(AcknowledgeApplyAsync));
 		LastApplyResult = result;
@@ -171,7 +171,7 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 			: new ValueTask<DocumentViewApplyResult>(ApplyResult);
 	}
 
-	public ValueTask CloseAsync()
+	public ValueTask CloseAsync(CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(CloseAsync));
 		CloseCount++;

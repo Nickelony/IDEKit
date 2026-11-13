@@ -145,7 +145,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The view is disposed.</exception>
-	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
@@ -170,7 +170,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// A view with no open document, or a disposed one, reports <see cref="DocumentViewRefreshOutcome.Failed"/>, and a snapshot older
 	/// than the one the view holds is ignored.
 	/// </remarks>
-	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 		return new ValueTask<DocumentViewRefreshResult>(RefreshCore(snapshot));
@@ -205,7 +205,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// Text the user typed meanwhile stays pending against the renamed document, merged with a change another writer made meanwhile,
 	/// as an overtaken publication is. A view with no open document, or a disposed one, reports <see cref="DocumentViewIdentityOutcome.Failed"/>.
 	/// </remarks>
-	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change)
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(change);
 		return new ValueTask<DocumentViewIdentityResult>(AcknowledgeIdentityCore(change));
@@ -254,7 +254,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// or a disposed one, reports <see cref="DocumentViewApplyOutcome.Failed"/>.
 	/// </para>
 	/// </remarks>
-	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result)
+	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(result);
 		return new ValueTask<DocumentViewApplyResult>(AcknowledgeApplyCore(result));
@@ -371,7 +371,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// The view forgets a publication that awaits its acknowledgment, a conflict and its <see cref="SavedText"/>,
 	/// which raises <see cref="SavedTextChanged"/> when it had one, and retries a read-only restore that a lease release left pending.
 	/// </remarks>
-	public ValueTask CloseAsync()
+	public ValueTask CloseAsync(CancellationToken cancellationToken = default)
 	{
 		_publishDebouncer?.Cancel();
 		_synchronized = null;
@@ -392,7 +392,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// The first entry saves <see cref="IsReadOnly"/> and sets it, and a nested entry only counts. A view with no open document,
 	/// or a disposed one, reports a failure and leaves the editor alone.
 	/// </remarks>
-	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync()
+	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default)
 	{
 		if (_isDisposed)
 			return new ValueTask<DocumentViewDeleteLeaseResult>(FailedLease("The view is disposed."));
@@ -406,7 +406,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// the editor read-only. A release counts down even when the restore throws, and the next release of the last entry or <see cref="CloseAsync"/>
 	/// retries the restore. A disposed view reports a failure.
 	/// </remarks>
-	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync() =>
+	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync(CancellationToken cancellationToken = default) =>
 		new(_isDisposed ? FailedLease("The view is disposed.") : _leases.Release());
 
 	/// <remarks>

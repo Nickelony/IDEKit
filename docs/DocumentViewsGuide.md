@@ -75,7 +75,7 @@ public sealed class PreviewView : IDocumentView
     public bool HasPendingEdits => false;
     public bool HasConflict => false;
 
-    public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
+    public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
     {
         DocumentKey = snapshot.DocumentKey; // show snapshot.Content
         return ValueTask.FromResult(new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened));
@@ -83,7 +83,7 @@ public sealed class PreviewView : IDocumentView
 
     // RefreshAsync, AcknowledgeIdentityAsync, and AcknowledgeApplyAsync adopt a snapshot the same way.
 
-    public ValueTask CloseAsync()
+    public ValueTask CloseAsync(CancellationToken cancellationToken = default)
     {
         DocumentKey = null;
         return ValueTask.CompletedTask;
@@ -103,6 +103,9 @@ public sealed class PreviewView : IDocumentView
   above. A view whose editor applies it later returns a task that completes then, and
   [the section on views that complete later](#views-that-complete-later) states what the coordinator keeps
   closed meanwhile.
+- **Every call takes a token.** A view that waits on anything outside the call, such as a remote editor, passes the
+  token on and ends the call with an `OperationCanceledException` when it is canceled; a view that finishes inside
+  the call ignores it. The section on views that complete later says when the coordinator cancels it.
 
 ### An editor view
 
@@ -470,6 +473,19 @@ completes later orders its own calls: it ignores a snapshot older than the one i
 does, and it keeps text typed while a call runs. It also closes a document that an open adopts after a
 cancellation closed the view. Each call must complete, because a task that never completes holds its operation
 and a stop.
+
+Each call takes a token so that a view that waits learns the coordinator stops waiting for it:
+
+- **The stop cancels every token.** `StopAsync` cancels the token of the coordinator before it waits for the active
+  operations, so a view that passes its token on ends the call, and the operation and the stop end with it. A view
+  that ignores the token still holds the stop.
+- **The caller of an operation that can be canceled cancels the token of the calls it waits for.** An attach
+  cancels the token of `OpenAsync` when the caller cancels the token of the attach. A call that finishes a change
+  the store already made, such as `RefreshAsync` or `AcknowledgeApplyAsync`, receives the stop alone, because a view
+  that abandoned it would diverge from the document.
+- **A close receives the stop alone.** `CloseAsync` and `ReleaseDeleteLeaseAsync` run to their end whatever the caller
+  does. A close during the stop receives a canceled token, and a view that observes it releases what it holds without
+  waiting for anything that can be skipped.
 
 Each step that checks a state and then acts on it stays closed while a call is pending:
 

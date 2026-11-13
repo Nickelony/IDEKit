@@ -15,18 +15,23 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 internal sealed class CoordinatorTeardown
 {
 	private readonly object _syncRoot;
+	private readonly CancellationTokenSource _lifetime;
 	private readonly StopGate<Task> _stopGate;
 	private readonly ViewTracker _views;
 	private readonly ViewDispatcher _dispatch;
 	private readonly AttachedDocumentChangeForwarder _attachedChanges;
 
 	/// <param name="syncRoot">The coordinator's lock, which orders the stop gate and the view tracker.</param>
+	/// <param name="lifetime">
+	/// The source of the token that every view call observes, which the stop cancels before it waits for the operations.
+	/// </param>
 	/// <param name="stopGate">The coordinator's stop gate, which tracks the active operations.</param>
 	/// <param name="views">The tracker of the registered views, which the teardown drains.</param>
 	/// <param name="dispatch">The delegate that runs actions where view access is legal.</param>
 	/// <param name="attachedChanges">The forwarder that raises the close of each attached document after its views closed.</param>
 	internal CoordinatorTeardown(
 		object syncRoot,
+		CancellationTokenSource lifetime,
 		StopGate<Task> stopGate,
 		ViewTracker views,
 		ViewDispatcher dispatch,
@@ -34,6 +39,7 @@ internal sealed class CoordinatorTeardown
 	)
 	{
 		_syncRoot = syncRoot;
+		_lifetime = lifetime;
 		_stopGate = stopGate;
 		_views = views;
 		_dispatch = dispatch;
@@ -67,8 +73,24 @@ internal sealed class CoordinatorTeardown
 			}
 		}
 
+		CancelLifetime();
+
 		_ = StopCoreAsync(activeOperations, completion);
 		return stopTask;
+	}
+
+	// The view calls of the active operations learn that the coordinator stops, so a view that waits on a remote editor ends its call and the
+	// operation can end. A callback that throws must not keep the stop from running; the teardown has no logger to report it through.
+	private void CancelLifetime()
+	{
+		try
+		{
+			_lifetime.Cancel();
+		}
+		catch (AggregateException)
+		{
+			// The stop goes on.
+		}
 	}
 
 	private async Task StopCoreAsync(IReadOnlyList<Task> activeOperations, TaskCompletionSource completion)
@@ -107,6 +129,10 @@ internal sealed class CoordinatorTeardown
 		{
 			completion.TrySetException(exception);
 		}
+		finally
+		{
+			_lifetime.Dispose();
+		}
 	}
 
 	// Whatever one view throws, from its event accessor, its dispatcher or its close, must not fault the memoized stop task for later callers,
@@ -124,7 +150,7 @@ internal sealed class CoordinatorTeardown
 
 		try
 		{
-			section.Call(view, start: () => CloseContainedAsync(view), completed: () => { }, unavailable: _ => { });
+			section.Call(view, start: () => CloseContainedAsync(view, section.Lifetime), completed: () => { }, unavailable: _ => { });
 		}
 		catch (Exception)
 		{
@@ -133,11 +159,11 @@ internal sealed class CoordinatorTeardown
 	}
 
 	// A view whose close throws, synchronously or through its task, is contained for the same reason as a throwing event accessor.
-	private static async ValueTask CloseContainedAsync(IDocumentView view)
+	private static async ValueTask CloseContainedAsync(IDocumentView view, CancellationToken cancellationToken)
 	{
 		try
 		{
-			await view.CloseAsync().ConfigureAwait(false);
+			await view.CloseAsync(cancellationToken).ConfigureAwait(false);
 		}
 		catch (Exception)
 		{

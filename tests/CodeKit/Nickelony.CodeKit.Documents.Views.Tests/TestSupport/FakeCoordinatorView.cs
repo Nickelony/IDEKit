@@ -198,7 +198,8 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 
 	public void SetText(string text) => Text = text;
 
-	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot) => new(OpenCore(snapshot));
+	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default) =>
+		new(OpenCore(snapshot));
 
 	private DocumentViewOpenResult OpenCore(DocumentSnapshot snapshot)
 	{
@@ -218,7 +219,8 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		return new DocumentViewOpenResult(OpenOutcome, OpenFailure);
 	}
 
-	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot) => new(Refresh(snapshot));
+	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default) =>
+		new(Refresh(snapshot));
 
 	private DocumentViewRefreshResult Refresh(DocumentSnapshot snapshot)
 	{
@@ -248,7 +250,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		return new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed);
 	}
 
-	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change) => new(AcknowledgeIdentity(change));
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default) => new(AcknowledgeIdentity(change));
 
 	private DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change)
 	{
@@ -267,7 +269,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		return new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated);
 	}
 
-	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync()
+	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default)
 	{
 		OnDeleteLeaseEntered?.Invoke();
 
@@ -281,7 +283,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		return new ValueTask<DocumentViewDeleteLeaseResult>(result);
 	}
 
-	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync()
+	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync(CancellationToken cancellationToken = default)
 	{
 		DeleteLeaseReleaseCount++;
 
@@ -295,7 +297,8 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		return new ValueTask<DocumentViewDeleteLeaseResult>(result);
 	}
 
-	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result) => new(AcknowledgeApply(result));
+	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result, CancellationToken cancellationToken = default) =>
+		new(AcknowledgeApply(result));
 
 	private DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result)
 	{
@@ -318,7 +321,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		return new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied);
 	}
 
-	public ValueTask CloseAsync()
+	public ValueTask CloseAsync(CancellationToken cancellationToken = default)
 	{
 		// Closing detaches the view from its document, matching the interface contract.
 		CloseCount++;

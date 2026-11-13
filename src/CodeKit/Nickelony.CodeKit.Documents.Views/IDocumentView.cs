@@ -17,7 +17,11 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// Delete operations and directory moves ask views that implement <see cref="IDocumentDeleteLeaseView"/> to enter and always release a delete lease.
 /// </para>
 /// <para>
-/// A call returns a task so that a view whose editor applies a snapshot asynchronously need not block. The coordinator starts
+/// A call returns a task so that a view whose editor applies a snapshot asynchronously need not block,
+/// and it takes a token so that such a view learns that the coordinator stops waiting for it. The token of a call is canceled when the caller
+/// of the operation cancels its own token, where the operation can be canceled, and when the coordinator stops. A call that must finish
+/// a change the store has already made receives the stop alone, because a view that abandoned it would diverge from the document. A view that waits
+/// on anything outside the call, such as a remote editor, passes the token on and ends the call when it is canceled. The coordinator starts
 /// the call on the thread of its dispatcher, or on the dispatcher of a view that implements <see cref="IDocumentDispatcherView"/>,
 /// and awaits the task without blocking. A view that finishes inside the call returns a completed task, and the coordinator then treats the call
 /// as a synchronous one. The coordinator does not serialize the calls to one view: when operations overlap, it can start a call before an earlier
@@ -37,7 +41,7 @@ public interface IDocumentView
 	/// <summary>Raised when the view requests that edited content be published to the document.</summary>
 	/// <remarks>
 	/// Raise the event with the view instance as the sender; the coordinator identifies the publishing view from it. The event request
-	/// must identify the view's current document key, id, and version. The raise has no synchronous completion channel:
+	/// must identify the view's current document key, URI, and version. The raise has no synchronous completion channel:
 	/// the coordinator applies the replacement and acknowledges the outcome through <see cref="AcknowledgeApplyAsync"/>, with the current
 	/// state when the store rejects the replacement. A failure thrown by the apply path itself is recorded as unsynchronized view state,
 	/// reported with <c>DocumentViewOperationFailureCodes.ViewApplyFailed</c> and the exception detail, and blocks the operations that destroy
@@ -62,33 +66,43 @@ public interface IDocumentView
 
 	/// <summary>Attaches the view to a document snapshot and makes that snapshot its current content.</summary>
 	/// <param name="snapshot">The document snapshot to attach.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the open, which is canceled when the caller of the attach cancels its token and when the coordinator stops.
+	/// </param>
 	/// <returns>An open outcome; return <see cref="DocumentViewOpenOutcome.AlreadyOpen"/> when the view is already attached.</returns>
-	ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot);
+	ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default);
 
 	/// <summary>Refreshes the view from a document snapshot.</summary>
 	/// <param name="snapshot">The document snapshot to refresh from.</param>
+	/// <param name="cancellationToken">A token that can cancel the refresh, which the coordinator cancels when it stops.</param>
 	/// <remarks>
 	/// The view may return <see cref="DocumentViewRefreshOutcome.MarkedStale"/> when it cannot apply the snapshot immediately.
 	/// </remarks>
-	ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot);
+	ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default);
 
 	/// <summary>Applies a document identity change, such as a rename or directory move, to the view.</summary>
 	/// <param name="change">The identity change to apply.</param>
+	/// <param name="cancellationToken">A token that can cancel the acknowledgment, which the coordinator cancels when it stops.</param>
 	/// <remarks>
 	/// The view should update its document URI and content from <see cref="DocumentViewIdentityChange.Snapshot"/> before reporting success.
 	/// A successful result also clears the coordinator's unsynchronized state for the view.
 	/// </remarks>
-	ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change);
+	ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default);
 
 	/// <summary>Acknowledges the result of applying a logical document mutation to the view.</summary>
 	/// <param name="result">The mutation result the view should adopt.</param>
+	/// <param name="cancellationToken">A token that can cancel the acknowledgment, which the coordinator cancels when it stops.</param>
 	/// <remarks>
 	/// Used when a mutation published by the view, or a coordinator-initiated discard, becomes the document state. A non-applied acknowledgment
 	/// leaves the view unsynchronized.
 	/// </remarks>
-	ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result);
+	ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result, CancellationToken cancellationToken = default);
 
 	/// <summary>Closes the view and detaches it from its current document.</summary>
+	/// <param name="cancellationToken">
+	/// A token that the coordinator cancels when it stops, and that no caller token cancels, because a close must run to its end.
+	/// A view that observes the cancellation releases what it holds without waiting for anything that can be skipped, and still completes.
+	/// </param>
 	/// <remarks>
 	/// <para>
 	/// Closing a view does not detach it from the coordinator; the owner must call <c>IDocumentViewCoordinator.DetachView</c>.
@@ -98,5 +112,5 @@ public interface IDocumentView
 	/// may have closed a view itself, so an implementation must tolerate a repeat close without faulting or double-releasing resources.
 	/// </para>
 	/// </remarks>
-	ValueTask CloseAsync();
+	ValueTask CloseAsync(CancellationToken cancellationToken = default);
 }

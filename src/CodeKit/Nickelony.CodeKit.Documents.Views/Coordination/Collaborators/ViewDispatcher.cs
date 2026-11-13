@@ -39,12 +39,23 @@ internal sealed class ViewDispatcher
 	/// Wraps an action so that it carries the stop mark of the operation that hands it to a dispatcher, or <see langword="null"/> to hand
 	/// it over as it is.
 	/// </param>
-	internal ViewDispatcher(ViewActionDispatcher onCoordinator, IUiDispatcher? coordinatorDispatcher = null, Func<Action, Action>? carry = null)
+	/// <param name="lifetimeToken">The token that is canceled when the coordinator starts to stop, which every view call observes.</param>
+	internal ViewDispatcher(
+		ViewActionDispatcher onCoordinator,
+		IUiDispatcher? coordinatorDispatcher = null,
+		Func<Action, Action>? carry = null,
+		CancellationToken lifetimeToken = default
+	)
 	{
 		_onCoordinator = onCoordinator;
 		_coordinatorDispatcher = coordinatorDispatcher;
 		_carry = carry ?? (action => action);
+
+		Lifetime = lifetimeToken;
 	}
+
+	/// <summary>The token that is canceled when the coordinator starts to stop.</summary>
+	internal CancellationToken Lifetime { get; }
 
 	/// <summary>Runs an action on the coordinator's dispatcher.</summary>
 	/// <param name="action">The action that reads or changes the coordinator's state.</param>

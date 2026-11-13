@@ -62,7 +62,10 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		// runs on a dispatcher of its own gets its calls through the same mark.
 		Task DispatchViewActionAsync(Action action) => dispatcher.InvokeAsync(stopGate.Carry(action));
 
-		var dispatch = new ViewDispatcher(DispatchViewActionAsync, dispatcher, stopGate.Carry);
+		// The view calls observe this token, and the stop cancels it before it waits for the operations that are active.
+		var lifetime = new CancellationTokenSource();
+
+		var dispatch = new ViewDispatcher(onCoordinator: DispatchViewActionAsync, coordinatorDispatcher: dispatcher, carry: stopGate.Carry, lifetimeToken: lifetime.Token);
 
 		_views = new ViewTracker(owner: this, syncRoot: stateLock, stopGate, options: _store.Options, onApplyRequested: HandleApplyRequested);
 
@@ -84,6 +87,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 
 		_teardown = new CoordinatorTeardown(
 			syncRoot: stateLock,
+			lifetime,
 			stopGate,
 			views: _views,
 			dispatch,

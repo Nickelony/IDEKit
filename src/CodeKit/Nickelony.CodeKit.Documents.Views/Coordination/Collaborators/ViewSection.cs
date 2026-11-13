@@ -21,10 +21,18 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 internal sealed class ViewSection
 {
 	private readonly ViewDispatcher _dispatch;
+	private readonly CancellationToken _cancellationToken;
 	private readonly Queue<CallEntry> _calls = new();
 	private readonly Queue<Action> _steps = new();
 
-	private ViewSection(ViewDispatcher dispatch) => _dispatch = dispatch;
+	private ViewSection(ViewDispatcher dispatch, CancellationToken cancellationToken)
+	{
+		_dispatch = dispatch;
+		_cancellationToken = cancellationToken;
+	}
+
+	/// <summary>The token that is canceled when the coordinator starts to stop, for a call that no caller may cancel.</summary>
+	internal CancellationToken Lifetime => _dispatch.Lifetime;
 
 	/// <summary>
 	/// Whether the code that runs now was resumed after a view call that had not completed, so a state it read before the call may have changed.
@@ -38,16 +46,35 @@ internal sealed class ViewSection
 	/// The dispatch that runs the section on the coordinator's dispatcher and starts the calls where the views may run.
 	/// </param>
 	/// <param name="section">The section code, which runs in a dispatched action.</param>
-	/// <param name="cancellationToken">A token that can cancel the wait for a view call that has not completed.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the wait for a view call that has not completed, and that the calls of the section observe, linked with the lifetime
+	/// of the coordinator.
+	/// </param>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> was canceled while a view call had not completed.
 	/// </exception>
 	internal static async Task RunAsync(ViewDispatcher dispatch, Action<ViewSection> section, CancellationToken cancellationToken = default)
 	{
-		ViewSection viewSection = new(dispatch);
+		CancellationTokenSource? linked = cancellationToken.CanBeCanceled
+			? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, dispatch.Lifetime)
+			: null;
 
-		await dispatch.InvokeAsync(() => section(viewSection)).ConfigureAwait(false);
-		await viewSection.DrainAsync(cancellationToken).ConfigureAwait(false);
+		try
+		{
+			ViewSection viewSection = new(dispatch, linked?.Token ?? dispatch.Lifetime);
+
+			await dispatch.InvokeAsync(() => section(viewSection)).ConfigureAwait(false);
+			await viewSection.DrainAsync(cancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			// A call the section abandoned keeps the token, so the cancellation that ended the wait reaches the view even when the wait ended
+			// before the link propagated it.
+			if (cancellationToken.IsCancellationRequested)
+				linked?.Cancel();
+
+			linked?.Dispose();
+		}
 	}
 
 	/// <summary>Starts a call to a view where its members may run, and runs <paramref name="completed"/> with its result.</summary>
@@ -65,6 +92,28 @@ internal sealed class ViewSection
 	/// </remarks>
 	internal void Call<T>(IDocumentView view, Func<ValueTask<T>> start, Action<T> completed, Func<DocumentOperationFailure, T> unavailable) =>
 		Call(_dispatch.StartAsync(view, start, unavailable), completed);
+
+	/// <summary>Starts a call to a view that observes the token of the section, and runs <paramref name="completed"/> with its result.</summary>
+	/// <typeparam name="T">The result type of the call.</typeparam>
+	/// <param name="view">The view the call is for.</param>
+	/// <param name="start">The call, which receives the token of the section and touches only the members of <paramref name="view"/>.</param>
+	/// <param name="completed">The continuation, which runs inside a dispatched action of the coordinator's dispatcher.</param>
+	/// <param name="unavailable">
+	/// Builds the result that <paramref name="completed"/> receives when the dispatcher of <paramref name="view"/> refuses the call, from the failure
+	/// that says so.
+	/// </param>
+	/// <remarks>
+	/// The token of the section is canceled when the token that started the section is canceled and when the coordinator starts to stop.
+	/// </remarks>
+	internal void Call<T>(
+		IDocumentView view,
+		Func<CancellationToken, ValueTask<T>> start,
+		Action<T> completed,
+		Func<DocumentOperationFailure, T> unavailable
+	)
+	{
+		Call(view, start: () => start(_cancellationToken), completed, unavailable);
+	}
 
 	/// <summary>Starts a call to a view where its members may run, and runs <paramref name="completed"/> after it.</summary>
 	/// <param name="view">The view the call is for.</param>

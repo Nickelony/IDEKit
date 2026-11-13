@@ -181,7 +181,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 
 			section.Call(
 				view,
-				start: () => ReleaseLeaseAsync(view),
+				start: () => ReleaseLeaseAsync(view, section.Lifetime),
 
 				completed: release =>
 				{
@@ -240,11 +240,11 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	// A lease release that reports any outcome but Released or throws is a failure; a thrown call gets the
 	// delete-lease failure code with its exception detail, while a reported outcome without a detail stays
 	// null because the view chose to report none.
-	private static async ValueTask<(bool Failed, DocumentOperationFailure? Failure)> ReleaseLeaseAsync(IDocumentDeleteLeaseView view)
+	private static async ValueTask<(bool Failed, DocumentOperationFailure? Failure)> ReleaseLeaseAsync(IDocumentDeleteLeaseView view, CancellationToken cancellationToken)
 	{
 		try
 		{
-			DocumentViewDeleteLeaseResult lease = await view.ReleaseDeleteLeaseAsync().ConfigureAwait(false);
+			DocumentViewDeleteLeaseResult lease = await view.ReleaseDeleteLeaseAsync(cancellationToken).ConfigureAwait(false);
 			return lease.Outcome == DocumentViewDeleteLeaseOutcome.Released ? (false, null) : (true, lease.Failure);
 		}
 		catch (Exception exception)
@@ -255,11 +255,11 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 
 	// A thrown entry gets the delete-lease failure code with its exception detail, so the reported issue explains the failure instead of being a
 	// code-less entry.
-	private static async ValueTask<DocumentViewDeleteLeaseResult> EnterLeaseAsync(IDocumentDeleteLeaseView view)
+	private static async ValueTask<DocumentViewDeleteLeaseResult> EnterLeaseAsync(IDocumentDeleteLeaseView view, CancellationToken cancellationToken)
 	{
 		try
 		{
-			return await view.EnterDeleteLeaseAsync().ConfigureAwait(false);
+			return await view.EnterDeleteLeaseAsync(cancellationToken).ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
@@ -289,7 +289,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 
 			section.Call(
 				view: leaseView,
-				start: () => EnterLeaseAsync(leaseView),
+				start: token => EnterLeaseAsync(leaseView, token),
 
 				completed: lease =>
 				{
