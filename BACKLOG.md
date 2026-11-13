@@ -307,6 +307,21 @@ the profile that adds members to the identifier would be additive.
 Done when a document of a multi-targeted project lists its contexts, a chosen context reaches the hover, completion and diagnostic requests of
 that document, and the Roslyn guide states how a host switches it, checked by a live test against a server.
 
+### ROSLYN-35 - Razor files through the Roslyn server, with their HTML on an HTML server
+**P3 · feature**
+
+The Roslyn server hosts Razor when it starts with Razor's extension, as the C# extension of Visual Studio Code starts it. Razor then answers
+the C# and the components of a `.razor` or `.cshtml` file, and leaves the markup to the client: it sends each open file's HTML with the C#
+blanked out (`razor/updateHtml`), so offsets stay the file's own, and forwards its HTML questions (completion, completion resolve, hover and
+others) for the client to answer. The Roslyn package does neither, so a host shows a Razor file with C# answers only. Passenger keeps each
+file's HTML as a virtual document on an HTML language server (`vscode-html-language-server`) and relays each forwarded question to it, which
+also answers the CSS of a `<style>` and the JavaScript of a `<script>` (`src/Passenger.Lsp/RazorHtml.cs`, the Razor handlers in
+`LanguageServer.cs`, `IsRazor` in `RoslynSession.cs`). Our version would start the server with Razor's extension, send
+`razor/documentClosed` on close, and serve Razor's messages by method name with a relay to a second server for the same file.
+
+Done when a Razor sample file shows C# completion inside `@code`, HTML completion in its markup and CSS hover inside a `<style>`, and a host
+without an HTML server keeps Razor's own answers, checked by a live test against a server.
+
 ### ABS-6 - Measure the full-text-per-request hand-off
 **P3 · perf · measurement-gated**
 
