@@ -282,31 +282,36 @@ binding surface and a sample.
   check reviews it. Status: `c61055450` (confirmed against the Roslyn server of the C# extension 2.160.4: the
   resolved item carries `roslyn.client.completionComplexEdit`, the profile edit replaces the listed one, and a
   commit by Enter or Tab waits for the resolve).
-- [ ] **3.21 new** Messages outside the standard set, and a TCP transport (Passenger comparison of 2026-11-12,
+- [x] **3.21 new** Messages outside the standard set, and a TCP transport (Passenger comparison of 2026-11-12,
   decision D14). `LanguageServerClientHooks` gains a handler for a server request or notification by method
   name, with the raw parameters and the host's answer, so a host can serve the extension messages of Razor,
   ESLint, TypeScript or Godot servers; an unhandled request gets method-not-found. A TCP transport beside
   stdio starts a server on a port or attaches to one that listens (Passenger
   `src/Passenger.Lsp/ServerStart.cs`). Done when a fake server's custom request reaches the hook and its
-  answer reaches the server, and a TCP server passes the transport tests stdio passes.
+  answer reaches the server, and a TCP server passes the transport tests stdio passes. Status: `3e13053f2`.
 - [ ] **3.22 new** Restart a stopped server on request (Passenger comparison of 2026-11-12, decision D14): a
   provider member resets the restart budget of PROVIDER-63 and starts the server again after
   `RestartLimitReached`, so a host offers a restart without recreating the provider (Passenger
   `ServerRestarts.Forget`). Done when a test exhausts the budget, calls it, and the provider serves requests
   again.
-- [ ] **3.23 new** Roslyn auto-insert and the extension recipe (Passenger comparison of 2026-11-12, decision
+- [x] **3.23 new** Roslyn auto-insert and the extension recipe (Passenger comparison of 2026-11-12, decision
   D14). A typed `textDocument/_vs_onAutoInsert` runs after a typed character the server lists, so `///` above
   a member writes the documentation skeleton (Passenger `RoslynSession.AutoInsertAsync`); the Roslyn guide
   shows how a host loads a Roslyn extension assembly through `Launch.ServerArguments` and talks to it with
   `SendDocumentRequestAsync`. Done when typing `///` in the Roslyn sample writes the skeleton, confirmed
-  against a real server.
-- [ ] **3.24 new** Several servers on one document (Passenger comparison of 2026-11-12, decision D14): a
+  against a real server. Status: `e424f5193` (confirmed against the Roslyn server of the C# extension 2.160.4;
+  the skeleton is written without its tab stops, which ROSLYN-34 tracks).
+- [x] **3.24 new** Several servers on one document (Passenger comparison of 2026-11-12, decision D14): a
   composite provider that routes each feature to the servers that offer it and merges the answers where the
   protocol allows (completion, diagnostics, code actions, symbols, hover), designed first in the provider
   guide, and settling before 1.0 whether the one-provider shape of the controllers holds (read Passenger
   `src/Passenger.Lsp/RazorHtml.cs` and `src/Passenger.App/Web/Eslint.cs`). Done when a document served by two
   fake servers shows both servers' diagnostics and completions, and a server that leaves a feature unanswered
-  hides nothing of the other's.
+  hides nothing of the other's. Status: `c34c3562d` (`CompositeLanguageServerFeatureProvider` over ordered
+  members, with lists joined, first answers taken and resolve sent back to the offering member; the
+  one-provider shape of the controllers holds, because the composite is the provider contract; the sibling
+  feature contracts stay one member per controller; a later route by region is an added option, stated in the
+  provider guide).
 - [ ] **3.25 new** Nested snippet placeholders and mirrors (Passenger comparison of 2026-11-12, decision D14):
   a snippet session of our own (anchored ranges, nested and touching tab stops, mirrors, multi-line defaults)
   replaces the plain-text fallback in both bindings (Passenger `src/Passenger.Editor/Snippet.cs`,
@@ -491,10 +496,12 @@ binding surface and a sample.
   engine-free, over the view coordinator: pinned tabs kept left and spared by close-others, a tab MRU, split
   right and down, one document in several groups, and the close rules; the samples move onto it (Passenger
   `src/Passenger.App/Editors/EditorGroup.cs`).
-- [ ] **5.14 new** Problems and output (Passenger comparison of 2026-11-12, decision D14): a problems model
+- [x] **5.14 new** Problems and output (Passenger comparison of 2026-11-12, decision D14): a problems model
   that groups by source, project and file with counts, keeps its rows on their text through edits and filters
   them (Passenger `ProblemsModel.cs`), and an output-link scanner that turns `file(line,col)`, stack frames,
-  URLs and paths in output text into navigation targets (Passenger `ConsoleLinks.cs`).
+  URLs and paths in output text into navigation targets (Passenger `ConsoleLinks.cs`). Status: `9e2959fb1`
+  (`ProblemTracker` and `OutputLinkScanner` in `Nickelony.CodeKit.Editor`; the WPF sample driven live with
+  real input, the Avalonia sample by headless pointer tests).
 - [ ] **5.15 new** Merge and diff comforts (Passenger comparison of 2026-11-12, decision D14): word-level
   resolution of simple conflicts (Passenger `ThreeWayMerge.ResolveSimply`), bands joining changes across
   panes, the side editors of the merge view kept level, find inside a diff, and jump to source. Runs after
@@ -503,16 +510,16 @@ binding surface and a sample.
   filter that matches the whole folder from a file index, not only loaded rows, and file nesting by name rules
   (`Counter.razor` over `Counter.razor.cs`) whose dependents follow a rename (Passenger `ExplorerFilter.cs`,
   `FileNesting.cs`).
-- [ ] **5.17 new** Cross-file undo (Passenger comparison of 2026-11-12, decision D14): one undo takes back a
+- [x] **5.17 new** Cross-file undo (Passenger comparison of 2026-11-12, decision D14): one undo takes back a
   workspace edit across files, renames, moves and created files included, only while every file is as the edit
   left it, through `CommandRunnerOptions.UndoScopeFactory` (Passenger
-  `src/Passenger.App/Editors/CommandHistory.cs`).
-- [ ] **5.18 new** Autosave and draft recovery (Passenger comparison of 2026-11-12, decision D14): an autosave
+  `src/Passenger.App/Editors/CommandHistory.cs`). Status: `1e5b49756`.
+- [x] **5.18 new** Autosave and draft recovery (Passenger comparison of 2026-11-12, decision D14): an autosave
   policy (focus loss, idle, before close) and drafts of unsaved documents written so a crash loses no typing
-  and the next start offers them back (Passenger `MainWindow.Autosave.cs`).
-- [ ] **5.19 new** Binary files (Passenger comparison of 2026-11-12, decision D14): the document store opens a
+  and the next start offers them back (Passenger `MainWindow.Autosave.cs`). Status: `3308e6d0c`.
+- [x] **5.19 new** Binary files (Passenger comparison of 2026-11-12, decision D14): the document store opens a
   file whose first 8,000 bytes hold a NUL as read-only bytes or refuses it with a failure code a host shows,
-  instead of decoding it as text (Passenger `src/Passenger.Text/FileText.cs`).
+  instead of decoding it as text (Passenger `src/Passenger.Text/FileText.cs`). Status: `2c8e4f387`.
 
 ### Phase 6 - The application toolkit
 
