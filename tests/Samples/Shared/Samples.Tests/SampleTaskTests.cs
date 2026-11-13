@@ -158,7 +158,8 @@ public sealed class SampleTaskTests
 
 			async workbench =>
 			{
-				workbench.Tabs.ActivePane = null;
+				await RunAsync(workbench, SampleCommandIds.CloseAllTabs);
+				Assert.IsNull(workbench.Tabs.ActivePane);
 
 				await RunAsync(workbench, SampleCommandIds.TaskCheckFile);
 
