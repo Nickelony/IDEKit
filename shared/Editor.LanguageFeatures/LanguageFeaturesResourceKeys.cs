@@ -1,8 +1,10 @@
 #if AVALONIAEDIT
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using ResourceKey = string;
 #else
 using System.Windows;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using ResourceKey = System.Windows.ComponentResourceKey;
 #endif // AVALONIAEDIT
@@ -57,11 +59,25 @@ public static class LanguageFeaturesResourceKeys
 	/// <summary>The thickness of the border of the frame of the completion window.</summary>
 	public static ResourceKey CompletionPresenterWindowBorderThickness { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowBorderThickness));
 
+	/// <summary>The background of the code-action menu.</summary>
+	public static ResourceKey CodeActionPresenterMenuBackground { get; } = Create(typeof(CodeActionPresenter), nameof(CodeActionPresenterMenuBackground));
+
+	/// <summary>The color of the text in the code-action menu that an item does not color itself.</summary>
+	public static ResourceKey CodeActionPresenterMenuForeground { get; } = Create(typeof(CodeActionPresenter), nameof(CodeActionPresenterMenuForeground));
+
+	/// <summary>The border brush of the code-action menu.</summary>
+	public static ResourceKey CodeActionPresenterMenuBorderBrush { get; } = Create(typeof(CodeActionPresenter), nameof(CodeActionPresenterMenuBorderBrush));
+
 #if AVALONIAEDIT
 	/// <summary>
 	/// The style class that the presenter adds to the completion list of a window, which the theme selects to give the list the keys of the window.
 	/// </summary>
 	public static string CompletionPresenterWindowStyleClass { get; } = "nickelony-completion-window";
+
+	/// <summary>
+	/// The style class that the presenter adds to a code-action menu, which the theme selects to give the menu the keys of the menu.
+	/// </summary>
+	public static string CodeActionPresenterMenuStyleClass { get; } = "nickelony-code-action-menu";
 
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.LanguageFeatures.Avalonia/Themes/Generic.axaml");
@@ -86,6 +102,9 @@ public static class LanguageFeaturesResourceKeys
 	/// of this assembly never reaches an engine type.
 	/// </summary>
 	public static ResourceKey CompletionPresenterWindowStyle { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowStyle));
+
+	/// <summary>The style of the code-action menu, which the presenter applies to the menu with <c>SetResourceReference</c>.</summary>
+	public static ResourceKey CodeActionPresenterMenuStyle { get; } = Create(typeof(CodeActionPresenter), nameof(CodeActionPresenterMenuStyle));
 
 	/// <summary>The style of the completion tooltip, which the presenter applies like the style of the window.</summary>
 	public static ResourceKey CompletionPresenterTooltipStyle { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipStyle));

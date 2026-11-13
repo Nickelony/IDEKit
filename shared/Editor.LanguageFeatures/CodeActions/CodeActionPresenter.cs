@@ -27,7 +27,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 /// <summary>
 /// Presents the actions of a <see cref="CodeActionController"/> in a text area: an indicator margin and a menu anchored at the indicator
-/// or at a host position; the menu is a themed context menu unless <see cref="CodeActionPresentationOptions.MenuFactory"/> replaces it.
+/// or at a host position; the menu is a context menu unless <see cref="CodeActionPresentationOptions.MenuFactory"/> replaces it.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -55,11 +55,6 @@ public sealed class CodeActionPresenter : IDisposable
 	private readonly CodeActionMenuOptions _menuOptions;
 	private readonly ICodeActionMenu _menu;
 
-	// The default menu, or null when the presentation options replace it; only the default menu takes a theme.
-	private readonly CodeActionMenuPresenter? _themedMenu;
-
-	private CodeActionMenuTheme _menuTheme;
-
 	// The action set the open menu was created for; compared by reference, because every publish creates a new snapshot.
 	private IReadOnlyList<CodeAction>? _shownActions;
 	private Point? _shownAnchor;
@@ -68,12 +63,12 @@ public sealed class CodeActionPresenter : IDisposable
 	/// <param name="textArea">The text area the margin and the menu belong to.</param>
 	/// <param name="controller">The controller whose actions the presenter shows.</param>
 	/// <param name="presentation">
-	/// The menu theme and menu presentation options, or <see langword="null"/> for <see cref="CodeActionPresentationOptions.Default"/>.
+	/// The menu presentation options, or <see langword="null"/> for <see cref="CodeActionPresentationOptions.Default"/>.
 	/// </param>
-	/// <param name="hooks">The optional hooks that restyle the menu and its items, or <see langword="null"/> for the plain themed menu.</param>
+	/// <param name="hooks">The optional hooks that restyle the menu and its items, or <see langword="null"/> for the plain menu.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/> or <paramref name="controller"/> is <see langword="null"/>, or the theme or the menu options
-	/// of <paramref name="presentation"/> are <see langword="null"/>.
+	/// <paramref name="textArea"/> or <paramref name="controller"/> is <see langword="null"/>, or the menu options of <paramref name="presentation"/>
+	/// are <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
 	public CodeActionPresenter(
@@ -92,16 +87,10 @@ public sealed class CodeActionPresenter : IDisposable
 		textArea.Dispatcher.VerifyAccess();
 
 		if (presentation.MenuFactory is { } menuFactory)
-		{
 			_menu = menuFactory(textArea) ?? throw new InvalidOperationException("The menu factory of the presentation options returned null.");
-		}
 		else
-		{
-			_themedMenu = new CodeActionMenuPresenter(textArea, presentation, configureMenu: hooks?.ConfigureMenu, configureMenuItem: hooks?.ConfigureMenuItem);
-			_menu = _themedMenu;
-		}
+			_menu = new CodeActionMenuPresenter(textArea, presentation, configureMenu: hooks?.ConfigureMenu, configureMenuItem: hooks?.ConfigureMenuItem);
 
-		_menuTheme = presentation.MenuTheme;
 		_textArea = textArea;
 		_dispatcher = UiDispatcher.From(textArea.Dispatcher);
 		_controller = controller;
@@ -121,29 +110,6 @@ public sealed class CodeActionPresenter : IDisposable
 
 	/// <summary>Indicates whether a menu created by this presenter is open.</summary>
 	public bool IsMenuOpen => _menu.IsOpen;
-
-	/// <summary>The colors of the actions menu; they start as <see cref="CodeActionPresentationOptions.MenuTheme"/>.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text area.</exception>
-	/// <remarks>
-	/// A host that switches themes assigns the new one: the next menu takes it, and a menu that is open keeps its colors.
-	/// A menu that <see cref="CodeActionPresentationOptions.MenuFactory"/> created does not take the theme.
-	/// </remarks>
-	public CodeActionMenuTheme MenuTheme
-	{
-		get => _menuTheme;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-
-			_dispatcher.VerifyAccess();
-
-			_menuTheme = value;
-
-			if (_themedMenu is not null)
-				_themedMenu.Theme = value;
-		}
-	}
 
 	/// <summary>Opens the actions menu for the current context, anchored at the indicator line, when actions are available.</summary>
 	/// <returns>

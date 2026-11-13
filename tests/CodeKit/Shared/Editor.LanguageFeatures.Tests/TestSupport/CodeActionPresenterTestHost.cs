@@ -93,23 +93,11 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	/// <summary>Holds the optional additional menu-item configuration applied after the recorded one.</summary>
 	internal Action<MenuItem, CodeAction>? ConfigureMenuItem { get; set; }
 
-	/// <summary>Creates the fixed test theme for actions menus.</summary>
-	/// <returns>The test theme.</returns>
-	internal static CodeActionMenuTheme CreateTheme()
-	{
-		return new()
-		{
-			BorderBrush = Brushes.Gray,
-			Background = Brushes.Black,
-			Foreground = Brushes.White,
-		};
-	}
-
 	/// <summary>Creates the fixed test presentation inputs for actions menus.</summary>
 	/// <param name="menuOptions">The menu presentation options, or <see langword="null"/> for the defaults.</param>
 	/// <returns>The test presentation.</returns>
 	internal static CodeActionPresentationOptions CreatePresentation(CodeActionMenuOptions? menuOptions = null) =>
-		new() { MenuTheme = CreateTheme(), MenuOptions = menuOptions ?? CodeActionMenuOptions.Default };
+		new() { MenuOptions = menuOptions ?? CodeActionMenuOptions.Default };
 
 	/// <summary>Creates a code-action item for tests.</summary>
 	/// <param name="title">The action title.</param>

@@ -7,12 +7,10 @@ using Nickelony.Toolkit.LocalPaths;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
-using Nickelony.CodeKit.Editor.Avalonia.Media;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
-using Nickelony.CodeKit.Editor.Wpf.Media;
 #endif
 
 namespace Nickelony.Samples;
@@ -38,14 +36,12 @@ internal sealed class SampleCodeActions : IDisposable
 	/// <param name="provider">Answers the code-action requests.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="applyEditAsync">Applies an action's edit to every document it names.</param>
-	/// <param name="theme">The look of the menu.</param>
 	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
 	internal SampleCodeActions(
 		TextEditor editor,
 		ICodeActionProvider provider,
 		DocumentUri documentUri,
 		Func<WorkspaceEdit, Task> applyEditAsync,
-		SampleTheme theme,
 		ILogger? logger = null
 	)
 	{
@@ -60,7 +56,7 @@ internal sealed class SampleCodeActions : IDisposable
 			logger: logger
 		);
 
-		_presenter = new CodeActionPresenter(editor.TextArea, _controller, new CodeActionPresentationOptions { MenuTheme = MenuThemeOf(theme) });
+		_presenter = new CodeActionPresenter(editor.TextArea, _controller);
 		editor.TextArea.LeftMargins.Insert(0, _presenter.Margin);
 	}
 
@@ -71,25 +67,12 @@ internal sealed class SampleCodeActions : IDisposable
 		return _presenter.TryOpenMenu();
 	}
 
-	/// <summary>Switches the look of the next menu.</summary>
-	internal void ApplyTheme(SampleTheme theme) => _presenter.MenuTheme = MenuThemeOf(theme);
-
 	public void Dispose()
 	{
 		_editor.TextArea.LeftMargins.Remove(_presenter.Margin);
 
 		_presenter.Dispose();
 		_controller.Dispose();
-	}
-
-	private static CodeActionMenuTheme MenuThemeOf(SampleTheme theme)
-	{
-		return new()
-		{
-			Background = theme.Surface.ToBrush(),
-			Foreground = theme.Foreground.ToBrush(),
-			BorderBrush = theme.Border.ToBrush(),
-		};
 	}
 
 	private CodeActionRequest BuildRequest(CodeActionSelection selection) => new(_documentUri, selection.GetText(), selection.Range);

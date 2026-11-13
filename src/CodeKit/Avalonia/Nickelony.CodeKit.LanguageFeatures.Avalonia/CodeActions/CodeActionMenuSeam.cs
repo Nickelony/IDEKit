@@ -14,6 +14,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 /// </remarks>
 internal static class CodeActionMenuSeam
 {
+	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='ApplyStyle']/*"/>
+	/// <remarks>
+	/// A style that selects the type would restyle every context menu of the host, so the menu takes a style class that the theme selects.
+	/// </remarks>
+	internal static void ApplyStyle(ContextMenu menu) => menu.Classes.Add(LanguageFeaturesResourceKeys.CodeActionPresenterMenuStyleClass);
+
 	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='ApplyPlacement']/*"/>
 	internal static void ApplyPlacement(ContextMenu menu, Control placementTarget, Point anchor)
 	{

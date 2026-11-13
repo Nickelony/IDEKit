@@ -91,6 +91,11 @@ public sealed partial class LooklessParityGuardTests
 		),
 
 		(
+			"Nickelony.CodeKit.LanguageFeatures: CodeActionPresenterMenuStyle",
+			"The WPF style of the code-action menu, which the presenter applies by key because a style of this assembly never reaches a platform type; Avalonia selects the style class that the presenter adds to the menu."
+		),
+
+		(
 			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterWindowStyle",
 			"The WPF style of the frame of the completion window, which the popup applies by key because a style of this assembly never reaches an engine type; Avalonia selects the style class that the completion presenter adds to the completion list."
 		)

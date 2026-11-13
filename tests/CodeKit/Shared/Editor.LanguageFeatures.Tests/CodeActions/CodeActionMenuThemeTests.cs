@@ -1,58 +1,112 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 #if AVALONIAEDIT
+using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
+using Brush = Avalonia.Media.IBrush;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIAEDIT
 
-/// <summary>Pins the validation of the host-side code-action menu theme, which rejects a missing brush where it is assigned.</summary>
+/// <summary>Covers the look of the code-action menu: the Light values of its keys, a host override of a key and a switch of the theme variant.</summary>
 [STATestClass]
+#if !AVALONIAEDIT
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif
 public sealed class CodeActionMenuThemeTests
 {
+	private static Color ColorOf(Brush? brush) =>
+#if AVALONIAEDIT
+		((ISolidColorBrush)brush!).Color;
+#else
+		((SolidColorBrush)brush!).Color;
+#endif
+
 	[TestMethod]
-	public void PresentationOptions_NullMembers_ThrowAtAssignment()
+	public void TryOpenMenu_GivesTheMenuTheLightValuesOfItsKeys()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => CodeActionPresentationOptions.Default with { MenuTheme = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => CodeActionPresentationOptions.Default with { MenuOptions = null! });
+		using var host = CreateHost();
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		Open(controller, presenter);
+
+		ContextMenu menu = host.Menus[^1];
+
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(menu.Background));
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(menu.Foreground));
+		Assert.AreEqual(Color.FromRgb(0xA0, 0xA0, 0xA0), ColorOf(menu.BorderBrush));
 	}
 
 	[TestMethod]
-	public void Theme_NullBrushes_ThrowAtAssignment()
+	public void TryOpenMenu_WithAKeyOverriddenOnTheHostWindow_TakesTheOverride()
 	{
-		// The theme self-validates, so the failure site is the offending object initializer instead of the
-		// presenter constructor (matching the options records).
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new CodeActionMenuTheme
-			{
-				BorderBrush = null!,
-				Background = Brushes.Black,
-				Foreground = Brushes.White,
-			}
-		);
+		using var host = CreateHost();
 
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new CodeActionMenuTheme
-			{
-				BorderBrush = Brushes.Gray,
-				Background = null!,
-				Foreground = Brushes.White,
-			}
-		);
+		Brush background = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
+		host.HostWindow.Resources[LanguageFeaturesResourceKeys.CodeActionPresenterMenuBackground] = background;
 
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new CodeActionMenuTheme
-			{
-				BorderBrush = Brushes.Gray,
-				Background = Brushes.Black,
-				Foreground = null!,
-			}
-		);
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		Open(controller, presenter);
+
+		Assert.AreSame(background, host.Menus[^1].Background);
+	}
+
+	[TestMethod]
+	public void TryOpenMenu_ThenASwitchToDark_RestylesTheOpenMenu()
+	{
+		using var host = CreateHost();
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		Open(controller, presenter);
+
+		ContextMenu menu = host.Menus[^1];
+
+#if AVALONIAEDIT
+		host.HostWindow.RequestedThemeVariant = ThemeVariant.Dark;
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+#else
+		host.HostWindow.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = LanguageFeaturesResourceKeys.DarkThemeUri });
+		TestHost.PumpDispatcher(host.HostWindow.Dispatcher, DispatcherPriority.Background);
+#endif
+
+		Assert.IsTrue(presenter.IsMenuOpen);
+		Assert.AreEqual(Color.FromRgb(0x25, 0x25, 0x26), ColorOf(menu.Background));
+		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(menu.Foreground));
+		Assert.AreEqual(Color.FromRgb(0x55, 0x55, 0x55), ColorOf(menu.BorderBrush));
+
+		presenter.CloseMenu();
+	}
+
+	private static CodeActionPresenterTestHost CreateHost()
+	{
+		return new()
+		{
+			RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+		};
+	}
+
+	private static void Open(CodeActionController controller, CodeActionPresenter presenter)
+	{
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
 	}
 }

@@ -1,6 +1,6 @@
 <!--
 	The theme of the package: a host adds this file once to the styles of its application. It merges the file of each control and styles the completion
-	list of the engine for the style class that the completion presenter adds, so a completion list of the host that never asks is left alone.
+	list of the engine and the code-action menu for the style classes that the presenters add, so a list or a menu of the host that never asks is left alone.
 -->
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ae="using:AvaloniaEdit.CodeCompletion">
 	<Styles.Resources>
@@ -8,6 +8,7 @@
 			<ResourceDictionary.MergedDictionaries>
 				<ResourceInclude Source="/Themes/FeaturePopupChrome.axaml" />
 				<ResourceInclude Source="/Themes/CompletionPresenter.axaml" />
+				<ResourceInclude Source="/Themes/CodeActionPresenter.axaml" />
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Styles.Resources>
@@ -17,5 +18,11 @@
 		<Setter Property="Foreground" Value="{DynamicResource CompletionPresenterWindowForeground}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource CompletionPresenterWindowBorderBrush}" />
 		<Setter Property="BorderThickness" Value="{DynamicResource CompletionPresenterWindowBorderThickness}" />
+	</Style>
+
+	<Style Selector="ContextMenu.nickelony-code-action-menu">
+		<Setter Property="Background" Value="{DynamicResource CodeActionPresenterMenuBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource CodeActionPresenterMenuForeground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource CodeActionPresenterMenuBorderBrush}" />
 	</Style>
 </Styles>

@@ -20,16 +20,6 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuHooks.Configure
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuHooks.ConfigureMenu.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuHooks.ConfigureMenuItem.get -> System.Action<System.Windows.Controls.MenuItem!, Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuHooks.ConfigureMenuItem.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.Background.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.Background.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.BorderBrush.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.BorderBrush.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.CodeActionMenuTheme() -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.Equals(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.Foreground.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.Foreground.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions!
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.CodeActionPresentationOptions() -> void
@@ -38,16 +28,12 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.MenuFactory.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.MenuOptions.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions!
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.MenuOptions.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.MenuTheme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.MenuTheme.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.CloseMenu() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.CodeActionPresenter(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController! controller, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions? presentation = null, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuHooks? hooks = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.IsMenuOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.Margin.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMargin!
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.MenuTheme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme!
-Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.MenuTheme.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.TryOpenMenu() -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.TryOpenMenu(int lineNumber, System.Windows.Point anchor) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu
@@ -207,9 +193,6 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.ShowHeader
 Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.StickyScrollStrip() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.TabSize.get -> int
 Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.TabSize.set -> void
-override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.Equals(object? obj) -> bool
-override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.GetHashCode() -> int
-override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.ToString() -> string!
@@ -219,9 +202,6 @@ override Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentatio
 override Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.ToString() -> string!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme? left, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme? left, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions? right) -> bool
@@ -345,3 +325,7 @@ static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.Compl
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderThickness.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CodeActionPresenterMenuBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CodeActionPresenterMenuBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CodeActionPresenterMenuForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CodeActionPresenterMenuStyle.get -> System.Windows.ComponentResourceKey!

@@ -127,7 +127,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 		using var codeActionPresenter = new CodeActionPresenter(
 			editor.TextArea,
 			codeActions,
-			presentation: new CodeActionPresentationOptions { MenuTheme = CodeActionMenuTheme.Default }
+			presentation: CodeActionPresentationOptions.Default
 		);
 
 		editor.TextArea.LeftMargins.Add(codeActionPresenter.Margin);

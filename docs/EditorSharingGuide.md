@@ -291,9 +291,8 @@ causes:
 - **The tooltip pipeline is not shared at all**: the tooltip presenter lives in the WPF binding only, because
   AvaloniaEdit's window shows its own tooltip.
 
-The engine-typed **public** members that stay on purpose are the engine-typed themes (for example
-`CodeActionMenuTheme`), the margin `*Property` fields, the diagnostics renderer, the Markdown facade, and
-the framework-typed host hooks; none can be re-shaped neutrally without losing the host-facing capability it
+The engine-typed **public** members that stay on purpose are the margin `*Property` fields, the diagnostics
+renderer, the Markdown facade, and the framework-typed host hooks; none can be re-shaped neutrally without losing the host-facing capability it
 exists for.
 
 The drawing and measurement pairs share their documentation blocks through `shared/docs/` fragments

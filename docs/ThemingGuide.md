@@ -13,7 +13,7 @@ high contrast, and how it overrides a few keys. [The design note](LooklessContro
 | `Nickelony.Toolkit.TreeList.Wpf`, `Nickelony.Toolkit.TreeList.Avalonia` | `TreeListView`, `TreeListRowElement` | `TreeListResourceKeys` |
 | `Nickelony.Toolkit.DragDrop.Wpf`, `Nickelony.Toolkit.DragDrop.Avalonia` | `DropLine`, `DropHighlight`, `DropHint`, `DragPreview` | `DragDropResourceKeys` |
 | `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `FindBar`, the find matches and the editor surface | `EditorResourceKeys` |
-| `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, the completion window and the WPF completion tooltip | `LanguageFeaturesResourceKeys` |
+| `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, the completion window, the WPF completion tooltip and the code-action menu | `LanguageFeaturesResourceKeys` |
 | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | The colors of rendered Markdown, which no control owns | `MarkdownResourceKeys` |
 
 Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys` class. Its
@@ -95,7 +95,10 @@ keyed styles with `SetResourceReference`, one for the border that frames the lis
 the style class `CompletionPresenterWindowStyleClass` to the completion list of AvaloniaEdit. The keys that start with
 `CompletionPresenterWindow` give the frame its colors and border, and `CompletionPresenterTooltip` gives the WPF tooltip its
 colors, border and padding. The side and the offset of the tooltip are the options `TooltipPlacement` and
-`TooltipHorizontalOffset` of `CompletionPresentationOptions`, because they decide layout.
+`TooltipHorizontalOffset` of `CompletionPresentationOptions`, because they decide layout. The code-action menu does the same
+with the keys that start with `CodeActionPresenterMenu`, the keyed style `CodeActionPresenterMenuStyle` in WPF and the style
+class `CodeActionPresenterMenuStyleClass` in Avalonia. The items of the menu keep the styling of the platform, so the highlight
+of an item follows the platform menu highlight.
 
 Rendered Markdown is no control either. An emitter writes a resource reference to a key of `MarkdownResourceKeys` on each
 element it creates while the `MarkdownRenderTheme` sets no color, so the content follows the variant of the hover, the

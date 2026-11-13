@@ -1,0 +1,15 @@
+<!--
+	The keyed style of the code-action menu. A style of this assembly never reaches a platform type by itself, so the presenter sets the style
+	by key when it creates the menu. The items keep their own styling, so the highlight of an item follows the menu highlight of the platform.
+-->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:keys="clr-namespace:Nickelony.CodeKit.LanguageFeatures.Wpf"
+>
+	<Style x:Key="{x:Static keys:LanguageFeaturesResourceKeys.CodeActionPresenterMenuStyle}" TargetType="{x:Type ContextMenu}">
+		<Setter Property="Background" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CodeActionPresenterMenuBackground}}" />
+		<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CodeActionPresenterMenuForeground}}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CodeActionPresenterMenuBorderBrush}}" />
+	</Style>
+</ResourceDictionary>

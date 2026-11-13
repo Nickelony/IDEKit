@@ -27,7 +27,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 #endif
 
 /// <summary>
-/// Creates and manages the single code-action menu of a text area: standard menu items over the themed chrome, anchored at the requested point,
+/// Creates and manages the single code-action menu of a text area: standard menu items in a keyed menu style, anchored at the requested point,
 /// with focus restored to the editor after closing.
 /// </summary>
 /// <remarks>
@@ -38,7 +38,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// </para>
 /// <para>
 /// The item containers are the standard <see cref="MenuItem"/> ones, so the selection highlight follows the platform menu highlight
-/// like the package's other windows; the theme supplies the menu chrome colors only. The optional item hook receives every created container
+/// like the package's other windows; the keyed style supplies the menu chrome colors only. The optional item hook receives every created container
 /// before the menu opens, so a host can restyle an item without replacing the menu pipeline.
 /// </para>
 /// </remarks>
@@ -54,7 +54,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 	private bool _isDisposed;
 
 	/// <param name="textArea">The text area the menu belongs to and focus returns to.</param>
-	/// <param name="presentation">The menu theme and menu presentation options.</param>
+	/// <param name="presentation">The menu presentation options.</param>
 	/// <param name="configureMenu">The optional host hook invoked before a menu opens.</param>
 	/// <param name="configureMenuItem">The optional host hook invoked for every created item.</param>
 	internal CodeActionMenuPresenter(
@@ -65,7 +65,6 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 	)
 	{
 		_textArea = textArea;
-		Theme = presentation.MenuTheme;
 
 		_maxHeight = presentation.MenuOptions.MaxHeight;
 		_configureMenu = configureMenu;
@@ -74,9 +73,6 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 
 	/// <inheritdoc/>
 	public bool IsOpen => _menu is not null;
-
-	/// <summary>The colors of the next menu; a menu that is open keeps the colors it opened with.</summary>
-	internal CodeActionMenuTheme Theme { get; set; }
 
 	/// <inheritdoc/>
 	/// <returns>
@@ -90,14 +86,9 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 
 		Close();
 
-		var menu = new ContextMenu
-		{
-			MaxHeight = _maxHeight,
-			Background = Theme.Background,
-			Foreground = Theme.Foreground,
-			BorderBrush = Theme.BorderBrush,
-		};
+		var menu = new ContextMenu { MaxHeight = _maxHeight };
 
+		CodeActionMenuSeam.ApplyStyle(menu);
 		CodeActionMenuSeam.ApplyPlacement(menu, _textArea, anchor);
 
 		AddItems(menu.Items, actions, invoked);

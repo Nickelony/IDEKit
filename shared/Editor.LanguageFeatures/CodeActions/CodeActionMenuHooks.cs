@@ -26,8 +26,8 @@ public sealed class CodeActionMenuHooks
 {
 	/// <summary>The optional hook that configures the actions menu before it opens.</summary>
 	/// <remarks>
-	/// The presenter applies the <see cref="CodeActionMenuTheme"/> chrome and creates the menu items before invoking the hook, so the hook
-	/// can override any value it set - for example the menu font - and style whatever the theme does not cover. An exception it throws propagates
+	/// The presenter styles the menu by key and creates the menu items before invoking the hook, so the hook can override
+	/// any value the style sets - for example the menu font - and style whatever the theme does not cover. An exception it throws propagates
 	/// to the <see cref="CodeActionPresenter.TryOpenMenu()"/> caller before the menu is tracked or shown.
 	/// </remarks>
 	public Action<ContextMenu>? ConfigureMenu { get; init; }

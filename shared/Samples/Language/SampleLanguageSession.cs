@@ -106,7 +106,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		}
 
 		if (features.CodeActions is { } codeActions)
-			CodeActions = new SampleCodeActions(editor, provider: codeActions, documentUri: _documentUri, applyEditAsync, theme, logger);
+			CodeActions = new SampleCodeActions(editor, provider: codeActions, documentUri: _documentUri, applyEditAsync, logger);
 
 		SignatureHelp = new SampleSignatureHelp(editor, provider: features.SignatureHelp, documentUri: _documentUri, theme, logger);
 
@@ -296,7 +296,6 @@ internal sealed class SampleLanguageSession : IDisposable
 #endif
 		Hover?.ApplyTheme(theme);
 		SignatureHelp.ApplyTheme(theme);
-		CodeActions?.ApplyTheme(theme);
 		SemanticTokens?.ApplyTheme(theme);
 		Folding?.ApplyTheme(theme);
 		Breadcrumbs?.ApplyTheme(theme);

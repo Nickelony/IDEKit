@@ -1,0 +1,25 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of the code-action menu. The style that gives the keys to the menu is in Generic.axaml,
+	because it selects the style class that the presenter adds.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="CodeActionPresenterMenuBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="CodeActionPresenterMenuForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="CodeActionPresenterMenuBorderBrush" Color="#A0A0A0" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="CodeActionPresenterMenuBackground" Color="#252526" />
+			<SolidColorBrush x:Key="CodeActionPresenterMenuForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="CodeActionPresenterMenuBorderBrush" Color="#555555" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="CodeActionPresenterMenuBackground" Color="#000000" />
+			<SolidColorBrush x:Key="CodeActionPresenterMenuForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="CodeActionPresenterMenuBorderBrush" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

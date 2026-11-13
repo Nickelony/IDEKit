@@ -174,6 +174,8 @@ public sealed class BindingParityGuardTests
 		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipStyle.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
 		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterWindowStyle.get", "WPF applies a keyed style to the frame of the completion window, and Avalonia selects the style class that the presenter adds."),
 		("LanguageFeatures: Avalonia only: LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass.get", "Avalonia selects a style class that the presenter adds to the completion list, and WPF applies a keyed style."),
+		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CodeActionPresenterMenuStyle.get", "WPF applies a keyed style to the code-action menu, and Avalonia selects the style class that the presenter adds."),
+		("LanguageFeatures: Avalonia only: LanguageFeaturesResourceKeys.CodeActionPresenterMenuStyleClass.get", "Avalonia selects a style class that the presenter adds to the menu, and WPF applies a keyed style."),
 		("LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadius.get", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
 		("LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadius.set", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
 		("LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadiusProperty", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),

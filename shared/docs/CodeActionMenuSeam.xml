@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <doc>
 	<members>
+		<member name="ApplyStyle">
+			<summary>Gives the menu the keyed look of the code-action menu.</summary>
+			<param name="menu">The menu to style.</param>
+		</member>
+
 		<member name="ApplyPlacement">
 			<summary>Places the menu at <paramref name="anchor" /> relative to <paramref name="placementTarget" />.</summary>
 			<param name="menu">The menu to place.</param>

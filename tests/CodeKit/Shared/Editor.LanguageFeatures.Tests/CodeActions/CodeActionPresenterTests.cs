@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIAEDIT
 
 /// <summary>
-/// Covers the code-action presenter: opening the themed menu for the controller's actions, anchoring it, closing it when the published
+/// Covers the code-action presenter: opening the menu for the controller's actions, anchoring it, closing it when the published
 /// set goes stale, and the guards of its public members. The controller coordination is covered by the controller tests, which run without an editor.
 /// </summary>
 [STATestClass]
@@ -34,37 +34,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed class CodeActionPresenterTests
 {
 	[TestMethod]
-	public void MenuTheme_AssignedAfterConstruction_ColorsTheNextMenu()
-	{
-		using var host = new CodeActionPresenterTestHost
-		{
-			RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
-		};
-
-		using CodeActionController controller = host.CreateController();
-		using CodeActionPresenter presenter = host.CreatePresenter(controller);
-
-		var theme = new CodeActionMenuTheme
-		{
-			Background = Brushes.Navy,
-			Foreground = Brushes.Yellow,
-			BorderBrush = Brushes.Red,
-		};
-
-		// A theme switch assigns the theme in place, so the presenter and its margin stay where they are.
-		presenter.MenuTheme = theme;
-
-		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
-
-		Assert.IsTrue(presenter.TryOpenMenu());
-		Assert.AreSame(theme, presenter.MenuTheme);
-		Assert.AreSame(Brushes.Navy, host.Menus[^1].Background);
-		Assert.AreSame(Brushes.Yellow, host.Menus[^1].Foreground);
-		Assert.AreSame(Brushes.Red, host.Menus[^1].BorderBrush);
-	}
-
-	[TestMethod]
-	public void TryOpenMenu_WithActions_OpensTheMenuWithTheThemeAndItems()
+	public void TryOpenMenu_WithActions_OpensTheMenuWithTheKeyedLookAndItems()
 	{
 		using var host = new CodeActionPresenterTestHost
 		{
@@ -87,9 +57,6 @@ public sealed class CodeActionPresenterTests
 		ContextMenu menu = host.Menus[^1];
 
 		Assert.AreSame(host.Editor.TextArea, menu.PlacementTarget);
-		Assert.AreSame(Brushes.Black, menu.Background);
-		Assert.AreSame(Brushes.White, menu.Foreground);
-		Assert.AreSame(Brushes.Gray, menu.BorderBrush);
 		Assert.AreEqual(CodeActionMenuOptions.Default.MaxHeight, menu.MaxHeight);
 
 		CodeActionTestHelpers.AssertMenuDismissesOnOutsideInteraction(menu);
@@ -816,14 +783,14 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithoutPresentation_UsesTheDefaultPresentation()
+	public void Constructor_WithoutPresentation_CreatesAPresenterWithNoOpenMenu()
 	{
 		using var host = new CodeActionPresenterTestHost();
 
 		using CodeActionController controller = host.CreateController();
 		using var presenter = new CodeActionPresenter(host.Editor.TextArea, controller);
 
-		Assert.AreEqual(CodeActionPresentationOptions.Default.MenuTheme, presenter.MenuTheme);
+		Assert.IsFalse(presenter.IsMenuOpen);
 	}
 
 	[TestMethod]

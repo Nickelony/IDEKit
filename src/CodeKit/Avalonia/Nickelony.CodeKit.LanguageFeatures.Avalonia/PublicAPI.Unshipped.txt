@@ -20,16 +20,6 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuHooks.Conf
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuHooks.ConfigureMenu.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuHooks.ConfigureMenuItem.get -> System.Action<Avalonia.Controls.MenuItem!, Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuHooks.ConfigureMenuItem.init -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.Background.get -> Avalonia.Media.IBrush!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.Background.init -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.BorderBrush.get -> Avalonia.Media.IBrush!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.BorderBrush.init -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.CodeActionMenuTheme() -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.Equals(Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.Foreground.get -> Avalonia.Media.IBrush!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.Foreground.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.CodeActionPresentationOptions() -> void
@@ -38,16 +28,12 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOp
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.MenuFactory.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.MenuOptions.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.MenuOptions.init -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.MenuTheme.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.MenuTheme.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.CloseMenu() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.CodeActionPresenter(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController! controller, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions? presentation = null, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuHooks? hooks = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.IsMenuOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.Margin.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMargin!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.MenuTheme.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.MenuTheme.set -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.TryOpenMenu() -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.TryOpenMenu(int lineNumber, Avalonia.Point anchor) -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.ICodeActionMenu
@@ -189,9 +175,6 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.StickyScrollStrip.ShowH
 Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.StickyScrollStrip.StickyScrollStrip() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.StickyScrollStrip.TabSize.get -> int
 Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll.StickyScrollStrip.TabSize.set -> void
-override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.Equals(object? obj) -> bool
-override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.GetHashCode() -> int
-override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.ToString() -> string!
@@ -201,9 +184,6 @@ override Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresen
 override Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverPresentationOptions.ToString() -> string!
-static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.Default.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme!
-static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.operator !=(Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme? left, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme.operator ==(Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme? left, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuTheme? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions? right) -> bool
@@ -315,3 +295,7 @@ static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderThickness.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterWindowForeground.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CodeActionPresenterMenuBackground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CodeActionPresenterMenuBorderBrush.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CodeActionPresenterMenuForeground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CodeActionPresenterMenuStyleClass.get -> string!

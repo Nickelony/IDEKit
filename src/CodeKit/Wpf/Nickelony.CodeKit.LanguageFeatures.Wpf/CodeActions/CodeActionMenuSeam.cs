@@ -14,6 +14,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// </remarks>
 internal static class CodeActionMenuSeam
 {
+	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='ApplyStyle']/*"/>
+	/// <remarks>
+	/// A style of this assembly never reaches a platform type by itself, so the menu takes the keyed style by resource reference.
+	/// </remarks>
+	internal static void ApplyStyle(ContextMenu menu) =>
+		menu.SetResourceReference(FrameworkElement.StyleProperty, LanguageFeaturesResourceKeys.CodeActionPresenterMenuStyle);
+
 	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='ApplyPlacement']/*"/>
 	internal static void ApplyPlacement(ContextMenu menu, UIElement placementTarget, Point anchor)
 	{

@@ -19,4 +19,9 @@
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground}" Color="{x:Static SystemColors.InfoColor}" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground}" Color="{x:Static SystemColors.InfoTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+
+	<!-- CodeActionPresenter -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionPresenterMenuBackground}" Color="{x:Static SystemColors.MenuColor}" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionPresenterMenuForeground}" Color="{x:Static SystemColors.MenuTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionPresenterMenuBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
 </ResourceDictionary>

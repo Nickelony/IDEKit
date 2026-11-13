@@ -128,20 +128,6 @@ public sealed class CodeActionPresenterMenuFactoryTests
 	}
 
 	[TestMethod]
-	public void MenuTheme_IsKeptButNeverReachesTheReplacementMenu()
-	{
-		using CodeActionPresenterTestHost host = CreateHost();
-		using CodeActionController controller = host.CreateController();
-		using var menu = new RecordingMenu();
-		using CodeActionPresenter presenter = CreatePresenter(host, controller, menu);
-
-		CodeActionMenuTheme theme = CodeActionPresenterTestHost.CreateTheme();
-		presenter.MenuTheme = theme;
-
-		Assert.AreSame(theme, presenter.MenuTheme);
-	}
-
-	[TestMethod]
 	public void Constructor_FactoryReturnsNull_Throws()
 	{
 		using CodeActionPresenterTestHost host = CreateHost();
