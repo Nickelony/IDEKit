@@ -704,21 +704,34 @@ binding surface and a sample.
   buttons with modifiers (side, middle, double click) and double-tapped modifiers bind through the key binding
   service with its contexts and conflict rules (Passenger `src/Passenger.Editor/Keymap.cs`). Keymap presets
   stay host data, because command ids belong to the host.
-- [ ] **6.24 new** Settings that evolve (Passenger comparison of 2026-11-12, decision D14): upgrade steps per
+- [x] **6.24 new** Settings that evolve (Passenger comparison of 2026-11-12, decision D14): upgrade steps per
   document version, per-property clamping on read, and a merge of set-valued lists written by two processes
-  (Passenger `src/Passenger.App/State/StateDocument.cs`, `Settings/SettingsStore.cs`).
+  (Passenger `src/Passenger.App/State/StateDocument.cs`, `Settings/SettingsStore.cs`). Status: `2789d72bf`
+  (`JsonDocumentStoreOptions.Upgrades`, `MismatchPolicy` and `ConflictPolicy.Merge` with `SetProperties`).
 - [ ] **6.25 new** The login-shell environment for `Subprocess` (Passenger comparison of 2026-11-12, decision
   D14): on macOS a host started from Finder reads the login shell's environment once, so a language server or
-  tool on the terminal's `PATH` is found (Passenger `src/Passenger.Core/ShellEnvironment.cs`).
+  tool on the terminal's `PATH` is found (Passenger `src/Passenger.Core/ShellEnvironment.cs`). Status:
+  `3d7048aa8` (`LoginShellEnvironmentReader` in `Nickelony.Toolkit.Subprocess`; the Avalonia sample reads the
+  login shell at start). A macOS run from the Finder must show `LoginShellEnvironmentReader.IsNeeded` true, a
+  result of outcome `Read` whose `PATH` holds the folders of the terminal (`/opt/homebrew/bin`, `dotnet`), and
+  a language server found by its bare name after `ApplyToCurrentProcess`; the same run from a terminal must
+  show `NotNeeded`. Windows is covered by the no-op tests; the macOS and Linux run is the owner's.
 - [ ] **6.26 new** Window and file helpers (Passenger comparison of 2026-11-12, decision D14): request the
   user's attention (Dock bounce, taskbar flash, X11 urgency), fit saved window bounds to the screens that
   exist now, and name the processes that hold a file when a move or delete is refused on Windows (Passenger
-  `Attention.cs`, `WindowFit.cs`, `FileHolders.cs`).
-- [ ] **6.27 new** Shared work and an error list (Passenger comparison of 2026-11-12, decision D14): a keyed
+  `Attention.cs`, `WindowFit.cs`, `FileHolders.cs`). Status: `cefe9457a` (new packages
+  `Nickelony.Toolkit.Windowing`, `.Wpf` and `.Avalonia`; `FileHolderLocator` in
+  `Nickelony.Toolkit.AtomicFiles`). The fit rules and the native attention call need no UI framework and live
+  in the core; the adapters exist because a toolkit alone reads the bounds of its window, lists its screens
+  and gives the native handle. The holders are a file-operation answer, so they sit beside the atomic write
+  and the folder swap and not in a window package. No sample shows the fit or the flash: neither is visible
+  without a saved bounds file and a background task.
+- [x] **6.27 new** Shared work and an error list (Passenger comparison of 2026-11-12, decision D14): a keyed
   single-flight gate in `Nickelony.Toolkit.AsyncCoordination` whose concurrent callers share one result
   (Passenger `SharedWork.cs`), and an unhandled-error list that counts repeats as one entry (Passenger
-  `IdeErrors.cs`).
-- [ ] **6.28 new** Application updates with Velopack (owner decision of 2026-11-12: Tomb Editor adopts
+  `IdeErrors.cs`). Status: `29e17a538` (`KeyedSingleFlightGate` and `ErrorTracker` in
+  `Nickelony.Toolkit.AsyncCoordination`).
+- [x] **6.28 new** Application updates with Velopack (owner decision of 2026-11-12: Tomb Editor adopts
   Velopack, and the library builds no updater of its own). Velopack replaces the whole `current` folder and
   kills the processes still running in it, so the library adds the two generic pieces it lacks: a close
   request through `Nickelony.Toolkit.SingleInstance` that asks every running executable of an install to save
@@ -728,7 +741,11 @@ binding surface and a sample.
   four executables in one package, user data moved out of the install folder, packing in CI, and the close
   request before `ApplyUpdatesAndRestart`. No package takes a Velopack reference. Done when a sample with two
   executables closes both through the request and refuses the apply while one keeps unsaved work, and a failed
-  component swap leaves the old folder working.
+  component swap leaves the old folder working. Status: `34ccb2edc` (`SingleInstanceCloser` and
+  `handleCloseRequest` in `Nickelony.Toolkit.SingleInstance`, `AtomicFolderReplacer` in
+  `Nickelony.Toolkit.AtomicFiles`, `docs/ApplicationUpdatesGuide.md`). The two executables of the done-when
+  are two instances of one small fake executable under `tests/Toolkit`, started as processes by the tests, and
+  not a sample, because the request has no UI to show and the samples stay UI hosts.
 
 ### Phase 7 - Agent support
 
