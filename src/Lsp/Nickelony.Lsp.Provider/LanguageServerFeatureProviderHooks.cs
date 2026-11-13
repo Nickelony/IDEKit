@@ -83,4 +83,15 @@ public sealed class LanguageServerFeatureProviderHooks
 	/// one at a time on a thread-pool thread in the order the server sent the events, and a hook that throws is logged.
 	/// </remarks>
 	public Action<JsonElement>? TelemetryEvent { get; init; }
+
+	/// <summary>
+	/// Answers the requests, and receives the notifications, that the server sends under a method name the client does not handle,
+	/// keyed by that name; <see langword="null"/> means none.
+	/// </summary>
+	/// <remarks>
+	/// The members of <see cref="LanguageServerClientHooks.ServerMessages"/> apply unchanged: the handler receives the raw parameters
+	/// and returns the result, the extension messages of a server such as Razor or ESLint go through here, and a request whose method has no handler
+	/// gets the JSON-RPC error <c>MethodNotFound</c>.
+	/// </remarks>
+	public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? ServerMessages { get; init; }
 }

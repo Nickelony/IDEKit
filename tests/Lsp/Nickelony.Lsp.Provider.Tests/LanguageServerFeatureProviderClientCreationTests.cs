@@ -154,7 +154,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	[TestMethod]
 	public void Constructor_WithANonDefaultLaunch_HandsTheLaunchSettingsToTheClientTransport()
 	{
-		var launch = new StdioLanguageServerTransportOptions
+		var launch = new LanguageServerLaunchOptions
 		{
 			ServerArguments = ["--stdio", "--probe"],
 			EnvironmentVariables = new Dictionary<string, string> { ["PROBE_VARIABLE"] = "probe" },
@@ -162,7 +162,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.CreateProfile() with { Launch = launch });
 
-		StdioLanguageServerTransportOptions handedOver = RequireSpecification(provider).Launch;
+		LanguageServerLaunchOptions handedOver = RequireSpecification(provider).Launch;
 
 		Assert.AreSame(launch, handedOver);
 		Assert.AreSequenceEqual(["--stdio", "--probe"], [.. handedOver.ServerArguments]);

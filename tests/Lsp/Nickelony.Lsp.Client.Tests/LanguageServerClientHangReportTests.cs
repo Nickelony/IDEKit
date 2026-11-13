@@ -77,7 +77,7 @@ public sealed class LanguageServerClientHangReportTests
 			transport: new StdioLanguageServerTransport(
 				"dotnet",
 
-				new StdioLanguageServerTransportOptions
+				new LanguageServerLaunchOptions
 				{
 					ServerArguments =
 					[
@@ -159,7 +159,7 @@ public sealed class LanguageServerClientHangReportTests
 			transport: new StdioLanguageServerTransport(
 				"dotnet",
 
-				new StdioLanguageServerTransportOptions
+				new LanguageServerLaunchOptions
 				{
 					ServerArguments =
 					[

@@ -35,7 +35,7 @@ the connection whose streams the protocol runs over.
 
 The client takes its transport as a constructor argument and asks it for a new connection on every session
 start. `StdioLanguageServerTransport` launches an executable as a child process and runs the protocol over its
-standard streams. Its `StdioLanguageServerTransportOptions` hold the launch settings: the arguments, the working
+standard streams. Its `LanguageServerLaunchOptions` hold the launch settings: the arguments, the working
 directory (the executable's directory unless set), the environment variables, and the child-process lifetime
 guard.
 
@@ -47,8 +47,21 @@ after the host is gone.
 A guard reports a failure to bind in its `ChildProcessBindResult`, and the transport logs it at the debug level and
 keeps the connection.
 
+`TcpLanguageServerTransport` runs the protocol over a TCP socket. It comes in two forms:
+
+- `Attach(port)` connects to a server that already listens. It tries once, because a refusal then means nothing listens.
+- `Launch(serverExecutablePath, port, launch)` starts the server with the same `LanguageServerLaunchOptions` as the stdio
+  transport and connects once it listens. The arguments in `launch` name the port, because the transport knows no
+  command line of a server. It retries a refused connection until the server listens, exits, or `ListenTimeout` of
+  `TcpLanguageServerTransportOptions` passes, which ends the start with a `TimeoutException`.
+
+`TcpLanguageServerTransportOptions.Host` defaults to the IPv4 loopback address. A server the transport starts is watched,
+read for standard error and ended like a stdio server, and the transport discards its standard output, because the protocol
+does not run over it. An attached server has no process, so the end of the stream ends the connection, and teardown sends
+`shutdown` and `exit` and closes the socket without ending a process the transport did not start.
+
 Supply a custom `ILanguageServerTransport` to reach a server over another channel, for example one the host already
-spawned, a local socket, or an in-memory pair; such a client names no executable at all.
+spawned, a local socket other than TCP, or an in-memory pair; such a client names no executable at all.
 
 A transport receives a `LanguageServerConnectRequest`, which carries the client's logger, and returns an
 `ILanguageServerConnection` (the read and write streams plus the optional server process). What to connect to
@@ -73,7 +86,7 @@ lets a timeout elapse without waiting; the disposal budget of the whole client r
 
 These terms name the parts of that picture:
 
-- A **transport** opens a connection: `ILanguageServerTransport` and `StdioLanguageServerTransport` are transports.
+- A **transport** opens a connection: `ILanguageServerTransport`, `StdioLanguageServerTransport` and `TcpLanguageServerTransport` are transports.
 - A **connection** is the live link of one session: the streams and the optional server process that one
   `ConnectAsync` call returned. Its **connection generation** numbers it from `1` upward, and a host passes the
   generation it observed to `TryMarkConnectionUnhealthy`, so a late call cannot invalidate a newer session.
@@ -81,7 +94,7 @@ These terms name the parts of that picture:
 ```csharp
 var stdio = new StdioLanguageServerTransport(
     serverExecutablePath,
-    StdioLanguageServerTransportOptions.Default with { ServerArguments = ["--stdio"] });
+    LanguageServerLaunchOptions.Default with { ServerArguments = ["--stdio"] });
 
 await using var client = new LanguageServerClient([workspaceRootDirectoryPath], stdio);
 
@@ -90,7 +103,7 @@ await using var attached = new LanguageServerClient([workspaceRootDirectoryPath]
 ```
 
 The client's startup-failure log names the transport through its `ToString`, which for the stdio transport
-includes the executable path.
+includes the executable path and for the TCP transport the address.
 
 ## Capability negotiation
 
@@ -363,6 +376,7 @@ await using var client = new LanguageServerClient(
 | `ApplyWorkspaceEdit` | `workspace/applyEdit` | the client answers that it did not apply the edit |
 | `ShowDocument` | `window/showDocument` | the client advertises no support and answers a request as not shown |
 | `TelemetryEvent` | `telemetry/event` | the logger receives the event at debug level |
+| `ServerMessages` | a request or notification under a method name the host registers | a request is answered with `MethodNotFound`, and a notification is ignored |
 
 - A set `Progress` hook advertises `window.workDoneProgress`, a set `ApplyWorkspaceEdit` hook advertises
   `workspace.applyEdit`, and a set `ShowDocument` hook advertises `window.showDocument`; without the hook the client
@@ -391,10 +405,19 @@ await using var client = new LanguageServerClient(
   `ShowMessage` or `ShowMessageRequest` message, and the server hears the reason of an unset `ApplyWorkspaceEdit`
   hook, not the exception text. A message from a connection generation that does not accept server messages is
   dropped.
+- `ServerMessages` maps a method name to a handler that receives the raw `params` as a `JsonElement`, a JSON `null` when the
+  message carries none, and returns the result as a `JsonElement?`. It serves the extension messages of servers such as
+  Razor, ESLint or Godot, and the same handler serves a request and a notification, because the server drops the result of
+  a notification.
+  - A name the client answers itself, such as `workspace/applyEdit`, is rejected when the hooks are built, because a host
+    hook or the provider framework serves it. So is a name that starts with `rpc.`.
+  - Handlers run on a thread-pool thread, and their calls can overlap, so a host that needs the order of the
+    notifications queues them. The token is canceled when the server cancels the request or the client is disposed.
+  - A handler that throws is logged, and the server hears the JSON-RPC error `InternalError` without the exception text.
 - A `$/progress` notification whose value is not a `begin`, `report` or `end` report, such as a
   [partial result](#partial-results), does not reach the hook.
 - The provider framework offers the same hooks as shared models in `LanguageServerFeatureProviderHooks`, so a
-  host that drives a provider never sees the wire types.
+  host that drives a provider never sees the wire types. Its `ServerMessages` is the member above, unchanged.
 
 ## Bounds on server output
 

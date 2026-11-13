@@ -119,7 +119,7 @@ public static class RoslynLanguageServerProfileFactory
 			DiagnosticMappingPolicy = s_diagnosticMappingPolicy,
 			ServerLineTerminators = LineTerminatorMode.Unicode,
 			ClientCapabilities = ClientCapabilities,
-			Launch = StdioLanguageServerTransportOptions.Default with { ServerArguments = ServerArgumentsBuilder.Build(serverOptions) },
+			Launch = LanguageServerLaunchOptions.Default with { ServerArguments = ServerArgumentsBuilder.Build(serverOptions) },
 
 			Hooks = new LanguageServerProfileHooks
 			{

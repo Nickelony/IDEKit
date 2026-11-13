@@ -28,6 +28,7 @@ public sealed class ClientHooksFactoryTests
 		Assert.IsNull(hooks.ApplyWorkspaceEdit);
 		Assert.IsNull(hooks.ShowDocument);
 		Assert.IsNull(hooks.TelemetryEvent);
+		Assert.IsNull(hooks.ServerMessages);
 	}
 
 	[TestMethod]
@@ -165,6 +166,19 @@ public sealed class ClientHooksFactoryTests
 	{
 		Action<System.Text.Json.JsonElement> hook = static _ => { };
 		Assert.AreSame(hook, Create(new LanguageServerFeatureProviderHooks { TelemetryEvent = hook }).TelemetryEvent);
+	}
+
+	[TestMethod]
+	public void ServerMessages_PassesTheHostHandlersThrough()
+	{
+		var handlers = new Dictionary<string, Func<System.Text.Json.JsonElement, CancellationToken, Task<System.Text.Json.JsonElement?>>>
+		{
+			["razor/provideDynamicFileInfo"] = static (_, _) => Task.FromResult<System.Text.Json.JsonElement?>(null),
+		};
+
+		LanguageServerClientHooks hooks = Create(new LanguageServerFeatureProviderHooks { ServerMessages = handlers });
+
+		Assert.AreSame(handlers["razor/provideDynamicFileInfo"], Assert.ContainsSingle(hooks.ServerMessages!).Value);
 	}
 
 	[TestMethod]

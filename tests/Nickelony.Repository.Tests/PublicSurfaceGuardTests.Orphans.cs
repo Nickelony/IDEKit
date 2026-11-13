@@ -8,6 +8,16 @@ public sealed partial class PublicSurfaceGuardTests
 		"unconsumed public types",
 
 		(
+			"Lsp.Client: TcpLanguageServerTransport",
+			"scenario: A host reaches a server that listens on a port, or starts one on a port, through this transport instead of stdio (ClientGuide)."
+		),
+
+		(
+			"Lsp.Client: TcpLanguageServerTransportOptions",
+			"scenario: A host sets the address of a TCP server, or the time a server it started may take to listen (ClientGuide)."
+		),
+
+		(
 			"CodeKit.Editor: FindReplaceOperations",
 			"adopter: tomb-gate4 FindReplaceService runs the find-and-replace primitives over the text of its scripting editors."
 		),

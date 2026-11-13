@@ -8,7 +8,7 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// The provider keeps the specification of the client it created, so a test reads what the constructor handed the client.
 /// </remarks>
-internal sealed record ClientSpecification(LanguageServerClientOptions Options, StdioLanguageServerTransportOptions Launch)
+internal sealed record ClientSpecification(LanguageServerClientOptions Options, LanguageServerLaunchOptions Launch)
 {
 	/// <summary>Maps the members of <paramref name="profile"/> that the client consumes.</summary>
 	/// <param name="profile">The profile whose hooks, client capabilities and launch settings the client takes.</param>

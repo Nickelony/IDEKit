@@ -142,6 +142,9 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
   whether it is for an external program such as a web browser, and the selection. A host that opens a tab for the
   document answers `true`; a host that confines the server refuses a URI it does not open. `TelemetryEvent` receives
   the JSON payload of each telemetry event.
+- `ServerMessages` maps the method name of an extension message that the server sends, such as one of the Razor or ESLint
+  servers, to a handler that receives the raw parameters and returns the result; the
+  [client guide](ClientGuide.md#host-hooks) owns its rules.
 - `ApplyWorkspaceEdit` receives a `WorkspaceEdit` that names its documents by `DocumentUri`, and a host that
   tracks its documents applies it with `WorkspaceEditApplier`. The edit states no document version, so the applier
   plans it against the text its documents hold.

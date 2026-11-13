@@ -24,6 +24,8 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 public sealed class LanguageServerClientHooks
 {
+	private IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? _serverMessages;
+
 	/// <summary>Receives a <c>window/showMessage</c> notification, or <see langword="null"/> to log it.</summary>
 	public Action<WindowMessageParams>? ShowMessage { get; init; }
 
@@ -76,4 +78,32 @@ public sealed class LanguageServerClientHooks
 	/// one at a time on a thread-pool thread in the order the server sent the notifications, and a hook that throws is logged.
 	/// </remarks>
 	public Action<JsonElement>? TelemetryEvent { get; init; }
+
+	/// <summary>
+	/// Answers the requests, and receives the notifications, that the server sends under a method name the client
+	/// does not handle itself, keyed by that name; the dictionary is copied on assignment, and <see langword="null"/> means none.
+	/// </summary>
+	/// <exception cref="ArgumentException">
+	/// A key is empty or whitespace-only, starts with <c>rpc.</c> or names a method the client answers itself, or a handler
+	/// is <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// A handler receives the raw <c>params</c> of the message, a JSON <c>null</c> when the message carries none, and returns the result
+	/// of the request: <see langword="null"/> answers JSON <c>null</c>. The server drops the result of a notification,
+	/// so the same handler serves both. The extension messages of servers such as Razor, ESLint or Godot go through here. A request whose method
+	/// has no handler gets the JSON-RPC error <c>MethodNotFound</c>.
+	/// </para>
+	/// <para>
+	/// A handler runs on a thread-pool thread, and calls can overlap, so a host that needs the order of the notifications
+	/// queues them itself. The token is canceled when the server cancels the request or the client is disposed. A handler that throws is logged,
+	/// and the server hears the JSON-RPC error <c>InternalError</c> without the exception text. A message from a connection that does not accept
+	/// server messages is dropped and answered with <see langword="null"/>.
+	/// </para>
+	/// </remarks>
+	public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? ServerMessages
+	{
+		get => _serverMessages;
+		init => _serverMessages = value is null ? null : ServerMessageHandlerValidation.Copy(value, nameof(ServerMessages));
+	}
 }

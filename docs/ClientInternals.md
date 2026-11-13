@@ -51,7 +51,8 @@ returns:
 
 1. `Create` makes the session with the next connection generation.
 2. `AttachJsonRpc` adds the message handler, the RPC target and the JSON-RPC instance,
-   and subscribes to the exit of the server process.
+   registers the host handlers of `LanguageServerClientHooks.ServerMessages` on that instance, one `HostServerMessageTarget`
+   for each method name, and subscribes to the exit of the server process.
 3. `StartListening` starts the JSON-RPC listener and the standard-error loop.
 
 `StartupCoordinator` runs these steps itself, because it checks for disposal after creating the session
@@ -250,7 +251,7 @@ member names, for the payloads the client serializes itself.
 
 The transport binds the server process to an `IChildProcessLifetimeGuard` of `Nickelony.Toolkit.Subprocess`,
 which on Windows places the process in a job object with kill-on-close, so a host crash does not strand the
-server. The guard is injectable (`StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory`);
+server. The guard is injectable (`LanguageServerLaunchOptions.ChildProcessLifetimeGuardFactory`);
 non-Windows platforms default to a documented no-op, and a host passes `PlatformChildProcessGuard.WithWatchdog` to get the watchdog. The guard has no logger: it reports a failure in its
 `ChildProcessBindResult`, and the transport logs a `Failed` outcome at the debug level and carries on, so a
 server without a guard still runs.
@@ -279,7 +280,7 @@ A test reaches an internal point of the client in one of the three ways that
 [rule T1](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#tests) defines.
 
 - `StdioLanguageServerTransport` takes its child-process lifetime guard through
-  `StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory`, and the platform guard of
+  `LanguageServerLaunchOptions.ChildProcessLifetimeGuardFactory`, and the platform guard of
   `Nickelony.Toolkit.Subprocess` serves every transport that sets none and nothing disposes it.
 - A test of the client passes a guard of its own, and a test of the job object creates its own and disposes
   it, which releases only that job.

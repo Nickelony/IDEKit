@@ -1,10 +1,13 @@
 using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-// Minimal stdio LSP fake server for the real-process client tests. Supports --exit-immediately (crash before
-// the handshake) and --capabilities <json> (script the advertised capabilities).
+// Minimal LSP fake server for the real-process client tests. It speaks over stdio, or over one TCP connection on the loopback
+// port after --tcp-port. Supports --exit-immediately (crash before the handshake) and --capabilities <json> (script the
+// advertised capabilities).
 
 Console.Error.WriteLine("fake-server stderr marker");
 
@@ -38,10 +41,57 @@ int logFileArgumentIndex = Array.IndexOf(args, "--log-file");
 if (logFileArgumentIndex >= 0 && logFileArgumentIndex + 1 < args.Length)
 	logFile = args[logFileArgumentIndex + 1];
 
+// --tcp-port <port> listens on the loopback port and speaks the protocol over the first connection instead of stdio, after the delay
+// that --listen-delay-ms <milliseconds> names. A server that already listens is the case where a client attaches.
+// --request-after-initialized <method> <paramsJson> sends that request to the client once it sent initialized, and the log file
+// receives the client's answer as a line that starts with "response ".
+int? tcpPort = null;
+int tcpPortArgumentIndex = Array.IndexOf(args, "--tcp-port");
+
+if (tcpPortArgumentIndex >= 0 && tcpPortArgumentIndex + 1 < args.Length)
+	tcpPort = int.Parse(args[tcpPortArgumentIndex + 1], CultureInfo.InvariantCulture);
+
+int listenDelayMilliseconds = 0;
+int listenDelayArgumentIndex = Array.IndexOf(args, "--listen-delay-ms");
+
+if (listenDelayArgumentIndex >= 0 && listenDelayArgumentIndex + 1 < args.Length)
+	listenDelayMilliseconds = int.Parse(args[listenDelayArgumentIndex + 1], CultureInfo.InvariantCulture);
+
+string? requestMethod = null;
+string requestParametersJson = "null";
+int requestArgumentIndex = Array.IndexOf(args, "--request-after-initialized");
+
+if (requestArgumentIndex >= 0 && requestArgumentIndex + 2 < args.Length)
+{
+	requestMethod = args[requestArgumentIndex + 1];
+	requestParametersJson = args[requestArgumentIndex + 2];
+}
+
 bool initialized = false;
 
-using Stream stdin = Console.OpenStandardInput();
-using Stream stdout = Console.OpenStandardOutput();
+Stream stdin;
+Stream stdout;
+
+TcpListener? listener = null;
+TcpClient? tcpClient = null;
+
+if (tcpPort is int port)
+{
+	if (listenDelayMilliseconds > 0)
+		await Task.Delay(listenDelayMilliseconds);
+
+	listener = new TcpListener(IPAddress.Loopback, port);
+	listener.Start();
+	Console.Error.WriteLine("fake-server listening");
+
+	tcpClient = await listener.AcceptTcpClientAsync();
+	stdin = stdout = tcpClient.GetStream();
+}
+else
+{
+	stdin = Console.OpenStandardInput();
+	stdout = Console.OpenStandardOutput();
+}
 
 while (true)
 {
@@ -74,6 +124,13 @@ while (true)
 	if (logFile is not null && method is not null)
 		File.AppendAllText(logFile, method + "\n");
 
+	if (logFile is not null && method is null && message.Contains("\"id\":9001", StringComparison.Ordinal))
+		File.AppendAllText(logFile, "response " + message + "\n");
+
+	// A response to a request of the server needs no answer.
+	if (method is null)
+		continue;
+
 	if (hangAfterInitialize && initialized)
 	{
 		if (answerPing && method == "example/ping" && id is int pingId)
@@ -95,6 +152,17 @@ while (true)
 
 			if (id is int initializeId)
 				await WriteMessageAsync(stdout, $"{{\"jsonrpc\":\"2.0\",\"id\":{initializeId},\"result\":{{\"capabilities\":{capabilitiesJson}}}}}");
+
+			break;
+
+		case "initialized":
+			if (requestMethod is not null)
+			{
+				await WriteMessageAsync(
+					stdout,
+					$"{{\"jsonrpc\":\"2.0\",\"id\":9001,\"method\":\"{requestMethod}\",\"params\":{requestParametersJson}}}"
+				);
+			}
 
 			break;
 

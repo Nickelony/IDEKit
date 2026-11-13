@@ -99,7 +99,8 @@ requests: a message to show, a question with actions, work-done progress and an 
 to apply. The provider constructor takes them before the options, and they apply to the client the provider
 creates. The provider hands the host the shared models (`WindowMessage`, `WorkDoneProgress`, `WorkspaceEdit`)
 instead of the wire payloads, and a hook that the host leaves unset keeps the client's default and does not
-advertise the capability. The
+advertise the capability. `ServerMessages` is the exception: an extension message has no shared model, so its handlers
+take the raw parameters, as the [client guide](ClientGuide.md#host-hooks) describes. The
 [consumer integration guide](ConsumerIntegration.md#server-messages) shows the host side.
 
 ## Document synchronization

@@ -201,7 +201,7 @@ public sealed class LanguageServerProfileTests
 	[TestMethod]
 	public void Launch_DefaultsToTheDefaultStdioOptionsAndRejectsNull()
 	{
-		Assert.AreSame(StdioLanguageServerTransportOptions.Default, CreateProfile().Launch);
+		Assert.AreSame(LanguageServerLaunchOptions.Default, CreateProfile().Launch);
 		Assert.ThrowsExactly<ArgumentNullException>(() => CreateProfile() with { Launch = null! });
 	}
 
@@ -210,7 +210,7 @@ public sealed class LanguageServerProfileTests
 	{
 		LanguageServerProfile packaged = CreateProfile() with
 		{
-			Launch = StdioLanguageServerTransportOptions.Default with { ServerArguments = ["--stdio"] },
+			Launch = LanguageServerLaunchOptions.Default with { ServerArguments = ["--stdio"] },
 		};
 
 		LanguageServerProfile hosted = packaged with

@@ -22,7 +22,7 @@ public sealed class LuaLanguageServerProfileFactoryTests
 		Assert.AreEqual("lua", profile.LanguageId);
 		Assert.AreEqual("Lua", profile.LanguageDisplayName);
 		Assert.AreEqual("Lua language server", profile.ServerDisplayName);
-		Assert.AreSame(StdioLanguageServerTransportOptions.Default, profile.Launch);
+		Assert.AreSame(LanguageServerLaunchOptions.Default, profile.Launch);
 		Assert.AreSame(LuaLanguageServerProfileFactory.ClientCapabilities, profile.ClientCapabilities);
 
 		DiagnosticMappingPolicy? policy = profile.DiagnosticMappingPolicy;

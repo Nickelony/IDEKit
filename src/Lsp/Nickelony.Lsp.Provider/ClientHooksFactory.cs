@@ -51,6 +51,7 @@ internal static class ClientHooksFactory
 			LogTrace = hooks.LogTrace is { } logTrace ? parameters => LogTrace(logTrace, parameters) : null,
 			Progress = hooks.Progress is null && observeProgress is null ? null : parameters => ReportProgress(parameters, observeProgress, hooks.Progress),
 			TelemetryEvent = hooks.TelemetryEvent,
+			ServerMessages = hooks.ServerMessages,
 
 			ShowDocument = hooks.ShowDocument is { } showDocument
 				? (parameters, cancellationToken) => ShowDocumentAsync(hook: showDocument, parameters, authority, positions, cancellationToken)

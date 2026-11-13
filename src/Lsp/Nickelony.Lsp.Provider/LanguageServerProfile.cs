@@ -33,7 +33,7 @@ public sealed record LanguageServerProfile
 	private readonly IReadOnlyList<string> _documentSchemes = Array.AsReadOnly(["file"]);
 
 	private readonly LineTerminatorMode _serverLineTerminators = LineTerminatorMode.Standard;
-	private readonly StdioLanguageServerTransportOptions _launch = StdioLanguageServerTransportOptions.Default;
+	private readonly LanguageServerLaunchOptions _launch = LanguageServerLaunchOptions.Default;
 	private readonly LanguageServerProfileHooks _hooks = LanguageServerProfileHooks.Default;
 	private readonly LanguageServerClientCapabilitiesOptions _clientCapabilities = LanguageServerClientCapabilitiesOptions.Default;
 
@@ -279,7 +279,7 @@ public sealed record LanguageServerProfile
 
 	/// <summary>
 	/// The launch settings of the language-server process, for a client that the provider creates;
-	/// <see cref="StdioLanguageServerTransportOptions.Default"/> by default.
+	/// <see cref="LanguageServerLaunchOptions.Default"/> by default.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -287,7 +287,7 @@ public sealed record LanguageServerProfile
 	/// for example <c>profile with { Launch = profile.Launch with { EnvironmentVariables = variables } }</c>, so the package's arguments stay
 	/// in place.
 	/// </remarks>
-	public StdioLanguageServerTransportOptions Launch
+	public LanguageServerLaunchOptions Launch
 	{
 		get => _launch;
 		init

@@ -127,5 +127,9 @@ internal static class JsonRpcFrameTestHelpers
 	internal static string BuildNotification(string method, string paramsJson) =>
 		BuildFrame("{\"jsonrpc\":\"2.0\",\"method\":" + JsonSerializer.Serialize(method) + ",\"params\":" + paramsJson + "}");
 
+	/// <summary>Builds the frame for a message the caller wrote in full, such as a request that carries no <c>params</c> member.</summary>
+	/// <param name="payload">The raw JSON of the message.</param>
+	internal static string BuildRawFrame(string payload) => BuildFrame(payload);
+
 	private static string BuildFrame(string payload) => "Content-Length: " + Encoding.UTF8.GetByteCount(payload) + "\r\n\r\n" + payload;
 }

@@ -1,12 +1,12 @@
 namespace Nickelony.Lsp.Client.Tests;
 
 [TestClass]
-public sealed class StdioLanguageServerTransportOptionsTests
+public sealed class LanguageServerLaunchOptionsTests
 {
 	[TestMethod]
 	public void Default_HasTheDocumentedDefaults()
 	{
-		StdioLanguageServerTransportOptions defaults = StdioLanguageServerTransportOptions.Default;
+		LanguageServerLaunchOptions defaults = LanguageServerLaunchOptions.Default;
 
 		Assert.IsEmpty(defaults.ServerArguments);
 		Assert.IsNull(defaults.ServerWorkingDirectory);
@@ -21,7 +21,7 @@ public sealed class StdioLanguageServerTransportOptionsTests
 		var arguments = new List<string> { "--log=debug" };
 		var variables = new Dictionary<string, string> { ["VAR"] = "value" };
 
-		StdioLanguageServerTransportOptions configured = StdioLanguageServerTransportOptions.Default with
+		LanguageServerLaunchOptions configured = LanguageServerLaunchOptions.Default with
 		{
 			ServerArguments = arguments,
 			EnvironmentVariables = variables,
@@ -34,7 +34,7 @@ public sealed class StdioLanguageServerTransportOptionsTests
 		Assert.AreEqual("--log=debug", configured.ServerArguments[0]);
 		Assert.AreEqual("value", configured.EnvironmentVariables["VAR"]);
 
-		StdioLanguageServerTransportOptions nulled = StdioLanguageServerTransportOptions.Default with
+		LanguageServerLaunchOptions nulled = LanguageServerLaunchOptions.Default with
 		{
 			// The options normalize null collections to empty instances.
 			ServerArguments = null!,
@@ -47,7 +47,7 @@ public sealed class StdioLanguageServerTransportOptionsTests
 
 	[TestMethod]
 	public void ServerArgumentsWithNullEntry_Throws() =>
-		Assert.ThrowsExactly<ArgumentException>(() => StdioLanguageServerTransportOptions.Default with { ServerArguments = ["--log=debug", null!] });
+		Assert.ThrowsExactly<ArgumentException>(() => LanguageServerLaunchOptions.Default with { ServerArguments = ["--log=debug", null!] });
 
 	[TestMethod]
 	public void EnvironmentVariablesWithCasingOnlyDuplicates_UseTheConfiguredComparer()
@@ -55,7 +55,7 @@ public sealed class StdioLanguageServerTransportOptionsTests
 		var variables = new Dictionary<string, string> { ["VAR"] = "first", ["var"] = "second" };
 
 		// The default ordinal comparer is host-neutral, so the two spellings stay distinct variables.
-		StdioLanguageServerTransportOptions caseSensitive = StdioLanguageServerTransportOptions.Default with
+		LanguageServerLaunchOptions caseSensitive = LanguageServerLaunchOptions.Default with
 		{
 			EnvironmentVariables = variables,
 		};
@@ -65,7 +65,7 @@ public sealed class StdioLanguageServerTransportOptionsTests
 		// A host on a case-insensitive platform opts in explicitly, which rejects sibling entries that differ only
 		// in casing instead of letting one silently overwrite the other in the child process environment.
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			StdioLanguageServerTransportOptions.Default with
+			LanguageServerLaunchOptions.Default with
 			{
 				EnvironmentVariableNameComparer = StringComparer.OrdinalIgnoreCase,
 				EnvironmentVariables = variables,
@@ -74,7 +74,7 @@ public sealed class StdioLanguageServerTransportOptionsTests
 
 		// The comparer re-validates variables that were assigned before it, so the assignment order cannot change the outcome.
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			StdioLanguageServerTransportOptions.Default with
+			LanguageServerLaunchOptions.Default with
 			{
 				EnvironmentVariables = variables,
 				EnvironmentVariableNameComparer = StringComparer.OrdinalIgnoreCase,
@@ -85,11 +85,11 @@ public sealed class StdioLanguageServerTransportOptionsTests
 	[TestMethod]
 	public void ServerWorkingDirectory_RejectsBlankValues()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => StdioLanguageServerTransportOptions.Default with { ServerWorkingDirectory = " " });
+		Assert.ThrowsExactly<ArgumentException>(() => LanguageServerLaunchOptions.Default with { ServerWorkingDirectory = " " });
 
 		Assert.AreEqual(
 			TestPaths.Root,
-			(StdioLanguageServerTransportOptions.Default with { ServerWorkingDirectory = TestPaths.Root }).ServerWorkingDirectory
+			(LanguageServerLaunchOptions.Default with { ServerWorkingDirectory = TestPaths.Root }).ServerWorkingDirectory
 		);
 	}
 
@@ -97,7 +97,7 @@ public sealed class StdioLanguageServerTransportOptionsTests
 	public void EnvironmentVariableNameComparer_RejectsNull()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			StdioLanguageServerTransportOptions.Default with
+			LanguageServerLaunchOptions.Default with
 			{
 				EnvironmentVariableNameComparer = null!,
 			}

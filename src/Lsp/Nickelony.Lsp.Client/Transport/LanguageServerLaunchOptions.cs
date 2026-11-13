@@ -4,21 +4,22 @@ using Nickelony.Toolkit.Subprocess;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Describes how <see cref="StdioLanguageServerTransport"/> launches the language-server process.</summary>
+/// <summary>Describes how a transport launches the language-server process.</summary>
 /// <remarks>
-/// Record equality compares the collection members by reference and the factory by delegate equality, so two content-equal instances built
-/// from equal-but-distinct collections are not equal.
+/// <see cref="StdioLanguageServerTransport"/> always launches its server with these settings,
+/// and <see cref="TcpLanguageServerTransport"/> does when it starts a server. Record equality compares the collection members by reference
+/// and the factory by delegate equality, so two content-equal instances built from equal-but-distinct collections are not equal.
 /// </remarks>
 /// <example>
 /// <code>
-/// var launch = StdioLanguageServerTransportOptions.Default with
+/// var launch = LanguageServerLaunchOptions.Default with
 /// {
 ///     ServerArguments = ["--stdio"],
 ///     EnvironmentVariables = new Dictionary&lt;string, string&gt; { ["LOG_LEVEL"] = "debug" }
 /// };
 /// </code>
 /// </example>
-public sealed record StdioLanguageServerTransportOptions
+public sealed record LanguageServerLaunchOptions
 {
 	// Frozen so the shared default cannot be mutated through an IReadOnlyDictionary cast, which would change the
 	// environment variables of every transport that uses the default.
@@ -28,7 +29,7 @@ public sealed record StdioLanguageServerTransportOptions
 	/// <remarks>
 	/// A host overrides only the members it needs with a <c>with</c> expression.
 	/// </remarks>
-	public static StdioLanguageServerTransportOptions Default { get; } = new();
+	public static LanguageServerLaunchOptions Default { get; } = new();
 
 	private IReadOnlyList<string> _serverArguments = [];
 	private string? _serverWorkingDirectory;

@@ -39,7 +39,7 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
 - **Provider contract** - the interface a host codes against, with its capability snapshot and failure
   payloads, in `Nickelony.Lsp.Provider.Abstractions`, so a host takes it without the client.
 - **Real LSP client** - process hosting, `initialize` handshake, capability negotiation,
-  JSON-RPC over stdio via [StreamJsonRpc](https://github.com/microsoft/vs-streamjsonrpc), over the message types
+  JSON-RPC over stdio or TCP via [StreamJsonRpc](https://github.com/microsoft/vs-streamjsonrpc), over the message types
   of `Nickelony.Lsp.Protocol`.
 - **Lifecycle and recovery** - restart-on-crash at the provider layer, connection generation fencing, graceful
   shutdown, and workspace re-sync after restart.

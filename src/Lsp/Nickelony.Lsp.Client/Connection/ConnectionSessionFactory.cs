@@ -185,6 +185,15 @@ internal sealed class ConnectionSessionFactory
 
 		var jsonRpc = new JsonRpc(messageHandler, rpcTarget);
 
+		HostServerMessageTarget.Register(
+			jsonRpc,
+			hooks: _context.Hooks,
+			canAcceptServerMessagesForGeneration: _context.CanAcceptServerMessagesForGeneration,
+			connectionGeneration: session.ConnectionGeneration,
+			logger: _logger,
+			lifetime: _context.Lifetime
+		);
+
 		jsonRpc.Disconnected += (_, eventArgs) => _handleJsonRpcDisconnected(session, eventArgs);
 		return jsonRpc;
 	}

@@ -29,7 +29,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
-				new StdioLanguageServerTransportOptions { ServerArguments = [fakeServerAssemblyPath] }
+				new LanguageServerLaunchOptions { ServerArguments = [fakeServerAssemblyPath] }
 			),
 
 			hooks: null,
@@ -82,7 +82,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
-				new StdioLanguageServerTransportOptions { ServerArguments = [fakeServerAssemblyPath, "--capabilities", """{"textDocumentSync":2}"""] }
+				new LanguageServerLaunchOptions { ServerArguments = [fakeServerAssemblyPath, "--capabilities", """{"textDocumentSync":2}"""] }
 			),
 
 			hooks: null,
@@ -129,7 +129,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
-				new StdioLanguageServerTransportOptions { ServerArguments = [fakeServerAssemblyPath, "--capabilities", """{"textDocumentSync":2}"""] }
+				new LanguageServerLaunchOptions { ServerArguments = [fakeServerAssemblyPath, "--capabilities", """{"textDocumentSync":2}"""] }
 			),
 
 			hooks: null,
@@ -170,7 +170,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
-				new StdioLanguageServerTransportOptions { ServerArguments = [GetFakeServerAssemblyPath(), "--capabilities", """{"textDocumentSync":2}"""] }
+				new LanguageServerLaunchOptions { ServerArguments = [GetFakeServerAssemblyPath(), "--capabilities", """{"textDocumentSync":2}"""] }
 			),
 
 			options: LanguageServerClientOptions.Default with { InitializeRequestTimeout = TimeSpan.FromSeconds(30), ShutdownRequestTimeout = TimeSpan.FromSeconds(10) }
@@ -219,7 +219,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
-				new StdioLanguageServerTransportOptions { ServerArguments = [fakeServerAssemblyPath, "--exit-immediately"] }
+				new LanguageServerLaunchOptions { ServerArguments = [fakeServerAssemblyPath, "--exit-immediately"] }
 			),
 
 			hooks: null,

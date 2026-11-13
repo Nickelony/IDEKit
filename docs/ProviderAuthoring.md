@@ -150,7 +150,7 @@ public static class MyLanguageServerProfileFactory
 
             ClientCapabilities = LanguageServerClientCapabilitiesOptions.Default with { CodeActionKinds = ["quickfix"] },
 
-            Launch = StdioLanguageServerTransportOptions.Default with { ServerArguments = ["--stdio"] },
+            Launch = LanguageServerLaunchOptions.Default with { ServerArguments = ["--stdio"] },
 
             Hooks = new LanguageServerProfileHooks
             {
