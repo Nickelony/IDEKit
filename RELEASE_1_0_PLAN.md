@@ -59,6 +59,7 @@ and the executor writes the design into the guide that owns the topic.
 | D14 | The Passenger comparison of 2026-11-12 comes forward under D1: items 3.20 to 3.25, 4.19 to 4.28, 5.12 to 5.19, 6.22 to 6.27 and 7.8, and 6.28 (updates through Velopack) by the owner's decision; UTF-32 files, Roslyn project contexts and a local history stay (section 5). | The plan pulls every entry forward unless it is low-value; each of these is something a modern editor or IDE has. |
 | D15 | Docking, Git and a terminal are new families after 1.0, and multiple carets wait for an engine that has them. | Each is a new family as large as DAP (D3) and additive; a host docks our panels in AvalonDock (WPF) or Dock (Avalonia) today; multiple carets need an engine of our own (the 2.0 study). |
 | D16 | Plugins come after 1.0; 1.0 only makes them additive (6.29). | The registry study found one change that breaks later, the untyped catalog event; every other registry is sealed or has a sibling-interface seam. Key bindings keep context tokens, availability and the dispatcher chain instead of `when` expressions, because a plugin registers code and needs no condition written as data. |
+| D17 | The scout's API-shaping rows land before 1.0 (3.26, 3.27, the popup names of 6.17 and the design of 6.30), and four rows for the hosts too (4.29, 4.30, 5.20, 6.31); the rest waits in the backlog. | A change to `Diagnostic` and to the edit model breaks hosts after 1.0, the popups and generators are rewritten now, and the four host rows serve script editors with no server and compilers whose output is the only diagnostics. |
 
 ## 4. Phases
 
@@ -322,6 +323,20 @@ binding surface and a sample.
   source. Status: `00d8348ec` and `9e7b909be` (an engine-free `SnippetSession` that keeps every stop on its
   text, and one shared session per binding over `CodeEditor`; both samples driven live with the nested `class`
   snippet; a choice placeholder inserts its first choice, and its list is EDITOR-207).
+- [ ] **3.26 new** Diagnostic detail (feature scout of 2026-11-13, decision D17): the CodeKit `Diagnostic`
+  carries the tags (`Unnecessary`, `Deprecated`), the related information and the code-description link that
+  `DiagnosticPayload` already parses; the client advertises `tagSupport`, `relatedInformation` and
+  `codeDescriptionSupport`; the bindings fade an unnecessary range and strike a deprecated one through theme
+  keys, the hover lists the related locations and links the code, and `ProblemEntry` carries both. It changes
+  the public `Diagnostic` shape, so it lands before 1.0. Done when an unused `using` fades and an obsolete
+  call is struck through in both samples, confirmed against a real Roslyn server, and a related location in
+  the hover navigates.
+- [ ] **3.27 new** Change annotations (feature scout of 2026-11-13, decision D17): the workspace edit model of
+  `Nickelony.CodeKit.Documents.Views` keeps the change annotations of an LSP edit (label, description,
+  `needsConfirmation`) on each edit, and an edit that needs confirmation applies only after a host hook
+  accepts it; the client advertises `changeAnnotationSupport` only when the host supplies that hook. The
+  preview view is EDITOR-209 after 1.0. Done when a test refuses an annotated edit through the hook and
+  nothing changes, an accepted one applies whole, and a host without the hook advertises no support.
 
 ### Phase 4 - The editing experience
 
@@ -426,6 +441,17 @@ binding surface and a sample.
   anchors navigate inside the rendered document with GitHub's slug rule, relative links resolve against the
   document's folder, and images load through a host resolver (the open folder by default) instead of the
   placeholder.
+- [ ] **4.29 new** Language configuration (feature scout of 2026-11-13, decision D17): a reader of the
+  `language-configuration.json` format of Visual Studio Code (comments, brackets, auto-closing and surrounding
+  pairs, folding markers, indentation and on-enter rules, word pattern) that feeds the comment syntax,
+  auto-closing, indentation policy and folding the editor has, and a language registry that maps file
+  extensions and names to a grammar and a configuration, so a host adds a language without code. Done when the
+  sample's Lua is served from a grammar and a configuration file alone in both heads.
+- [ ] **4.30 new** Providers that need no server (feature scout of 2026-11-13, decision D17): word completion
+  from the document and the open files, folding by indentation and by bracket pairs, an outline from host
+  regular expressions, and occurrence highlighting of the word at the caret, over the existing provider
+  interfaces; the sample's own in-process providers move onto them where they match. Done when a document with
+  no server shows each of them in both samples.
 
 ### Phase 5 - The IDE surfaces around the editor
 
@@ -527,6 +553,13 @@ binding surface and a sample.
 - [x] **5.19 new** Binary files (Passenger comparison of 2026-11-12, decision D14): the document store opens a
   file whose first 8,000 bytes hold a NUL as read-only bytes or refuses it with a failure code a host shows,
   instead of decoding it as text (Passenger `src/Passenger.Text/FileText.cs`). Status: `2c8e4f387`.
+- [ ] **5.20 new** Problem matchers and tasks (feature scout of 2026-11-13, decision D17): a matcher that
+  turns the output of a tool into problems (a pattern for severity, file, line, column, code and message,
+  multi-line patterns, and the start and end markers of a background task), and task definitions with
+  variables such as `${file}` and `${workspaceFolder}` run through `Subprocess`, with the problems reaching
+  `ProblemTracker` through a bridge that keeps the Toolkit part free of CodeKit. Done when the sample runs a
+  compiler-like tool whose output becomes grouped problems that navigate, and a background task's problems are
+  replaced on each run.
 
 ### Phase 6 - The application toolkit
 
@@ -801,6 +834,16 @@ binding surface and a sample.
   `CommandsChangedEventArgs`; `MutableCommandCatalog.Register` returns a handle, and its validation is shared
   with `CommandCatalog`; the commands guide states the id rules; no sample builds commands at run time, so
   tests are its consumer).
+- [ ] **6.30 new** Inline widget host, design only (feature scout of 2026-11-13, decision D17): a design note
+  for a host of any control between the lines of an editor (the view zones of Visual Studio Code), the seam
+  that peek, inline chat and inline rename build on, written before 6.18 because the seam reshapes
+  `ReviewBlockGenerator` and `CodeLensGenerator`; a spike per engine measures the height reservation and the
+  scroll. The build is EDITOR-208 after 1.0. Done when the note is reviewed and the brief of 6.18 names the
+  constraints it sets.
+- [ ] **6.31 new** Key binding editor control (feature scout of 2026-11-13, decision D17): a lookless control
+  per engine over `Nickelony.Toolkit.Settings.KeyBindings` with the command list and its search, a shortcut
+  recorder, conflicts reported through validation, and reset; the key binding windows of the samples move onto
+  it. Done when both samples use it and the lane gate of 6.16 holds for it.
 
 ### Phase 7 - Agent support
 
