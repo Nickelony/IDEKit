@@ -824,6 +824,18 @@ binding surface and a sample.
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up.
 - [ ] **9.2** Drive every sample by hand through the samples connection and file what feels wrong.
 - [ ] **9.3** Phase gate.
+- [ ] **9.4 new** A public API skeleton sweep (owner decision of 2026-11-13). One Opus reviewer reads the
+  whole public surface as a newcomer would: every package, namespace and public type. It checks that each file
+  sits in the project and namespace whose name says what it holds, that a namespace holds what its name
+  promises and nothing else, that a type's name says what the type is, and that logic in an existing class
+  that serves another concern would read better extracted, or moved to the package that owns that concern. It
+  proposes a move, a rename or an extraction only where the gain in clarity or separation of concerns is real
+  and lasting, and states for each the cost in churn (files, baselines, docs, tomb-gate4 breaks) against the
+  gain, so no finding is churn with little benefit. A proposal that adds a package goes to the owner first,
+  under the rule of 2026-11-08 and decision D4. It runs beside the reviewers of 9.1, once phases 3 to 8 are
+  merged, and its accepted findings join the fix plan of 9.1, before the documentation pass of phase 10. Done
+  when each finding is accepted, rejected with a reason, or answered by the owner, and the accepted ones are
+  merged with their baselines and docs.
 
 ### Phase 10 - Documentation and release
 
