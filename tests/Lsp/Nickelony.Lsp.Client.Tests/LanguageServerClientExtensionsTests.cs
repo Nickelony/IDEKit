@@ -557,6 +557,8 @@ public sealed class LanguageServerClientExtensionsTests
 
 		public Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 
+		public Task StopAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+
 		public bool TryMarkConnectionUnhealthy(long connectionGeneration) => throw new NotSupportedException();
 
 		public bool TryMarkConnectionUnresponsive(long connectionGeneration) => throw new NotSupportedException();

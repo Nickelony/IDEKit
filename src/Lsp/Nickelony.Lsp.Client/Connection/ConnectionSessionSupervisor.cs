@@ -50,6 +50,23 @@ internal sealed class ConnectionSessionSupervisor
 			await _sessionTeardown.DisposeSessionAsync(session).ConfigureAwait(false);
 	}
 
+	/// <summary>Detaches the active connection session, announces its loss when it was ready, and disposes it.</summary>
+	/// <returns>A task that completes when the session is disposed; a client without an active session completes at once.</returns>
+	/// <remarks>
+	/// The announcement comes before the teardown, as it does for a session that failed, so a host learns of the loss without waiting
+	/// for the graceful shutdown.
+	/// </remarks>
+	internal async Task StopActiveSessionAsync()
+	{
+		if (_connectionState.ActiveSession is not { } session || !_connectionState.TryDetachSpecificActiveSession(session, out bool wasReady))
+			return;
+
+		if (wasReady)
+			_raiseConnectionUnavailable(session.ConnectionGeneration);
+
+		await _sessionTeardown.DisposeSessionAsync(session).ConfigureAwait(false);
+	}
+
 	/// <summary>Handles unexpected server process exit for one connection session.</summary>
 	/// <param name="session">The session whose process exited.</param>
 	internal void HandleProcessExited(ConnectionSession session)

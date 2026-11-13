@@ -99,10 +99,11 @@ internal sealed class ProviderLifecycleCoordinator
 	/// </remarks>
 	internal bool IsConnectionReady => !_disposal.IsDisposed && _client is { } client && IsStartReady(client);
 
-	/// <summary>Whether the provider disposed its client because the server was restarted more often than the options allow.</summary>
+	/// <summary>Whether the provider ended its session because the server was restarted more often than the options allow.</summary>
 	/// <remarks>
-	/// The refusal fails the provider for good, so no member may call the client from then on. The budget is exhausted when the refusal is decided,
-	/// shortly before the client is disposed, so a member that reads this flag as set never reaches a client that is still starting its disposal.
+	/// The refusal fails the provider until <see cref="RestartServerAsync"/> clears it, so no member may call the client meanwhile.
+	/// The budget is exhausted when the refusal is decided, shortly before the session is ended, so a member that reads this flag as set
+	/// never reaches a client that is still ending its session.
 	/// </remarks>
 	internal bool HasEndedClient => _restartBudget.IsExhausted;
 
@@ -232,6 +233,61 @@ internal sealed class ProviderLifecycleCoordinator
 			if (startLockHeld)
 				_startLock.Release();
 		}
+	}
+
+	/// <summary>Ends the session if one runs, forgets the failures that stopped the provider, and starts the server again.</summary>
+	/// <param name="cancellationToken">A token that can cancel the wait and the start.</param>
+	/// <returns><see langword="true"/> when the connection is ready; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the call completes.</exception>
+	/// <remarks>
+	/// <para>
+	/// The restart takes its turn with the starts through the startup lock, so it never ends the session of a start that is running.
+	/// The restart budget and the count of failed starts are cleared inside the lock, so the start that follows is admitted and a failure
+	/// of it is reported again. That start is a restart like any other, so the tracked documents are replayed on the new session and the restart
+	/// is recorded against the budget.
+	/// </para>
+	/// <para>
+	/// The provider is not restarted when it was disposed or has no client; it returns <see langword="false"/> then.
+	/// </para>
+	/// </remarks>
+	internal async Task<bool> RestartServerAsync(CancellationToken cancellationToken)
+	{
+		if (_disposal.IsDisposed || _client is not { } client)
+			return false;
+
+		using var disposeAwareCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _disposal.Token);
+
+		try
+		{
+			await _startLock.WaitAsync(disposeAwareCts.Token).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (_disposal.IsDisposed && !cancellationToken.IsCancellationRequested)
+		{
+			return false;
+		}
+
+		try
+		{
+			_restartBudget.Reset();
+			_startupState.ResetStartupFailures();
+
+			// The client ends a session that was marked unhealthy, which a start would end as well, and a ready one, which a restart on request ends.
+			// The start below finds the client down, so it replays the tracked documents on the new session.
+			await client.StopAsync(disposeAwareCts.Token).ConfigureAwait(false);
+
+			_startupState.InvalidateStartupSucceeded();
+			SetProviderState(LanguageServerFeatureProviderState.Unavailable, notifyCapabilitiesChanged: true);
+		}
+		catch (OperationCanceledException) when (_disposal.IsDisposed)
+		{
+			return false;
+		}
+		finally
+		{
+			_startLock.Release();
+		}
+
+		return await EnsureConnectionStartedAsync(cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -397,9 +453,10 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <summary>Moves the provider to the failed state when the consecutive start failures reached the hard threshold.</summary>
 	/// <returns><see langword="true"/> when the latch is set, so no start may run; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The failure count is the whole latch state: a failed start attempt raises it and only a successful start resets it, so a provider
-	/// that reached the threshold stays failed until it is recreated. A start reads the latch before it takes the startup lock, so a latched
-	/// provider never queues, and again under the lock, because the start that a waiting caller queued behind may be the one that reached it.
+	/// The failure count is the whole latch state: a failed start attempt raises it and only a successful start
+	/// or <see cref="RestartServerAsync"/> resets it, so a provider that reached the threshold stays failed until one of them runs. A start reads
+	/// the latch before it takes the startup lock, so a latched provider never queues, and again under the lock, because the start that a waiting
+	/// caller queued behind may be the one that reached it.
 	/// </remarks>
 	private bool TryLatchHardFailure()
 	{
@@ -652,7 +709,7 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <param name="restartsInWindow">The restarts inside the restart window.</param>
 	/// <remarks>
 	/// The refused start was the one that would have replaced the last session, which the client keeps until a start replaces it, so a server
-	/// that hung or lost its connection would run on. The provider is failed for good, so it disposes the client it owns to end that session.
+	/// that hung would run on. The provider stops the client to end that session, and leaves the client usable for <see cref="RestartServerAsync"/>.
 	/// </remarks>
 	private async Task RegisterRestartLimitReachedAsync(ILanguageServerClient client, int restartsInWindow)
 	{
@@ -661,7 +718,7 @@ internal sealed class ProviderLifecycleCoordinator
 
 		try
 		{
-			await client.DisposeAsync().ConfigureAwait(false);
+			await client.StopAsync(_disposal.Token).ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
@@ -682,7 +739,8 @@ internal sealed class ProviderLifecycleCoordinator
 	/// or <see langword="null"/> for a start that the client reported as not ready. A failed tracked-document replay is recorded
 	/// here as well, so a start that succeeds but cannot reopen the documents the replay still owes reaches the latch instead of reporting ready.
 	/// Once the counter reaches <see cref="LanguageServerFeatureProviderOptions.HardStartupFailureThreshold"/>, the provider enters
-	/// <see cref="LanguageServerFeatureProviderState.Failed"/> and stops attempting to start until it is recreated.
+	/// <see cref="LanguageServerFeatureProviderState.Failed"/> and stops attempting to start until <see cref="RestartServerAsync"/> runs
+	/// or it is recreated.
 	/// </remarks>
 	private void RegisterFailedStartupAttempt(Exception? exception = null)
 	{

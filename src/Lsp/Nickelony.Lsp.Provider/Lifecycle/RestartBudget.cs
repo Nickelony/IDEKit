@@ -4,7 +4,7 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// A restart is a start that follows a session which exited or lost its connection, and the caller records only those: the first start and the start
 /// that replaces a session the provider ended itself are no restarts. Once a restart is refused, the budget stays exhausted, which makes the failed
-/// state last until the provider is recreated.
+/// state last until <see cref="Reset"/> clears it or the provider is recreated.
 /// </remarks>
 internal sealed class RestartBudget
 {
@@ -34,6 +34,16 @@ internal sealed class RestartBudget
 		{
 			lock (_syncRoot)
 				return _isExhausted;
+		}
+	}
+
+	/// <summary>Forgets the recorded restarts and clears the exhausted state, so the next restart is admitted.</summary>
+	internal void Reset()
+	{
+		lock (_syncRoot)
+		{
+			_restartTimestamps.Clear();
+			_isExhausted = false;
 		}
 	}
 

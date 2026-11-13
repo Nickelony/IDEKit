@@ -34,6 +34,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	private int _sendRequestCount;
 	private int _startCallCount;
+	private int _stopCallCount;
 	private int _disposeCallCount;
 	private int _simulatedDidCloseDisposalRaceCount;
 
@@ -499,6 +500,21 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		IsReady = true;
 
 		return LanguageServerStartupResult.Ready;
+	}
+
+	/// <summary>How many times <see cref="StopAsync"/> was called.</summary>
+	public int StopCallCount => Volatile.Read(ref _stopCallCount);
+
+	/// <inheritdoc/>
+	public Task StopAsync(CancellationToken cancellationToken)
+	{
+		Interlocked.Increment(ref _stopCallCount);
+		ObjectDisposedException.ThrowIf(IsDisposed, this);
+
+		if (IsReady)
+			RaiseConnectionUnavailable(ConnectionGeneration);
+
+		return Task.CompletedTask;
 	}
 
 	/// <inheritdoc/>

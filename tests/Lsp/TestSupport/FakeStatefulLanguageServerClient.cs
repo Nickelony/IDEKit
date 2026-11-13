@@ -231,6 +231,9 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public int StartCallCount { get; private set; }
 	public int MarkConnectionUnhealthyCallCount { get; private set; }
 	public int DisposeCallCount { get; private set; }
+
+	/// <summary>How many times <see cref="StopAsync"/> was called, whether or not a connection existed.</summary>
+	public int StopCallCount { get; private set; }
 	public int TimedOutHoverRequestsRemaining { get; set; }
 	public int ConnectionChangedRequestFailuresRemaining { get; set; }
 
@@ -319,6 +322,18 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		BeforeReturningStartResult?.Invoke();
 
 		return StartResult ? LanguageServerStartupResult.Ready : LanguageServerStartupResult.NotReady;
+	}
+
+	public Task StopAsync(CancellationToken cancellationToken)
+	{
+		ThrowIfDisposed();
+		StopCallCount++;
+
+		// A stopped client holds no session, so a start issues the next generation, and a ready session is announced as lost like the real one.
+		if (IsReady)
+			DetachConnection();
+
+		return Task.CompletedTask;
 	}
 
 	private void MarkConnectionUnhealthy()

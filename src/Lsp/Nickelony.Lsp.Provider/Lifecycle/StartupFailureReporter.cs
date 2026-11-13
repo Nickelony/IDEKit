@@ -102,7 +102,7 @@ internal sealed class StartupFailureReporter
 	internal void ReportRestartLimitReached(int restartsInWindow)
 	{
 		_logger.LogError(
-			"{DisplayName} language server for workspace '{Workspace}' restarted {Count} times within {Window}; the limit of {Limit} restarts is reached, so language features are disabled until the provider is recreated.",
+			"{DisplayName} language server for workspace '{Workspace}' restarted {Count} times within {Window}; the limit of {Limit} restarts is reached, so language features are disabled until the server is restarted.",
 			_providerDisplayName,
 			_workspaceRootsDisplayText,
 			restartsInWindow,
@@ -114,7 +114,7 @@ internal sealed class StartupFailureReporter
 			return;
 
 		string message =
-			$"The {_providerDisplayName} language server was restarted more often than the limit of {_options.MaxServerRestarts} restarts within {_options.ServerRestartWindow} allows, so language features are disabled until the provider is recreated.";
+			$"The {_providerDisplayName} language server was restarted more often than the limit of {_options.MaxServerRestarts} restarts within {_options.ServerRestartWindow} allows, so language features are disabled until the server is restarted.";
 
 		_events.RaiseStartupFailed(
 			new StartupFailure(ProviderFailureCodes.RestartLimitReached, message, isPersistent: true)

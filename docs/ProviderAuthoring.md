@@ -269,8 +269,8 @@ open/update, first workspace-change forwarding) through one serialized startup p
 - An update skipped this way is dropped, and the next update carries the content.
 - Consecutive-failure counting uses the hard failure threshold from `LanguageServerFeatureProviderOptions`,
   where a start that the client reports as not ready and an unexpected startup exception both count.
-- Once the latch engages, the reported failed state holds until the provider is recreated and is not downgraded by
-  a later connection fault.
+- Once the latch engages, the reported failed state holds until `RestartServerAsync` clears the count or the provider is
+  recreated, and a later connection fault does not downgrade it.
 
 The profile supplies the failure messages: `TransientStartupFailureMessage`, `PersistentStartupFailureMessage`
 and `MissingClientFailureMessage`. They default to sentences built from `ServerDisplayName` and

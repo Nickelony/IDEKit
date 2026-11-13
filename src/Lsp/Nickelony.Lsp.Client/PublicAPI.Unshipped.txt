@@ -31,6 +31,7 @@ Nickelony.Lsp.Client.ILanguageServerClient.SemanticTokensRefreshRequested -> Sys
 Nickelony.Lsp.Client.ILanguageServerClient.SendNotificationAsync(string! method, object? parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.ILanguageServerClient.SendRequestAsync<TResult>(string! method, object! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
 Nickelony.Lsp.Client.ILanguageServerClient.SetTraceAsync(Nickelony.Lsp.Protocol.TraceValue value, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Lsp.Client.ILanguageServerClient.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.ILanguageServerClient.TryMarkConnectionUnhealthy(long connectionGeneration) -> bool
 Nickelony.Lsp.Client.ILanguageServerClient.TryMarkConnectionUnresponsive(long connectionGeneration) -> bool
 Nickelony.Lsp.Client.ILanguageServerClient.WorkspaceFolders.get -> Nickelony.Lsp.Client.WorkspaceFoldersSnapshot!
@@ -60,6 +61,7 @@ Nickelony.Lsp.Client.LanguageServerClient.SemanticTokensRefreshRequested -> Syst
 Nickelony.Lsp.Client.LanguageServerClient.SendNotificationAsync(string! method, object? parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.LanguageServerClient.SendRequestAsync<TResult>(string! method, object! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
 Nickelony.Lsp.Client.LanguageServerClient.SetTraceAsync(Nickelony.Lsp.Protocol.TraceValue value, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Lsp.Client.LanguageServerClient.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.LanguageServerClient.TryMarkConnectionUnhealthy(long connectionGeneration) -> bool
 Nickelony.Lsp.Client.LanguageServerClient.TryMarkConnectionUnresponsive(long connectionGeneration) -> bool
 Nickelony.Lsp.Client.LanguageServerClient.WorkspaceFolders.get -> Nickelony.Lsp.Client.WorkspaceFoldersSnapshot!

@@ -134,6 +134,27 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </remarks>
 	Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken);
 
+	/// <summary>Ends the current connection and leaves the client able to start another one.</summary>
+	/// <param name="cancellationToken">A token that can cancel the wait for a start that is running.</param>
+	/// <returns>A task that completes when the connection is released.</returns>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> is canceled while the call waits for a start that is running.
+	/// </exception>
+	/// <exception cref="ObjectDisposedException">The client has been disposed.</exception>
+	/// <remarks>
+	/// <para>
+	/// The connection ends the way disposal ends it: the <c>shutdown</c> request
+	/// and the <c>exit</c> notification go out, a process that stays is terminated, and the streams are released. A session that was marked
+	/// unhealthy is ended too, which a start would otherwise do when it replaces the session. <see cref="ConnectionUnavailable"/> is raised
+	/// when the connection was ready, and <see cref="NegotiatedCapabilities"/> reads <see cref="NegotiatedServerCapabilities.None"/> afterwards.
+	/// </para>
+	/// <para>
+	/// A call without a connection completes at once. A call takes its turn with the starts, so it never ends the session of a start that is running.
+	/// The next <see cref="EnsureStartedAsync"/> opens a new connection with the next connection generation.
+	/// </para>
+	/// </remarks>
+	Task StopAsync(CancellationToken cancellationToken);
+
 	/// <summary>Marks one specific connection generation unhealthy only when it is still the active generation.</summary>
 	/// <param name="connectionGeneration">The observed connection generation to invalidate.</param>
 	/// <returns>

@@ -306,13 +306,33 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <remarks>
 	/// A server that is not running keeps the level for its next start, which sends it in <c>initialize</c>, and a restart starts its new
 	/// session with the level set last. A provider that has no server, or was disposed, ignores the call, and so does one whose connection fails
-	/// under the call, because the client keeps the level for the next session, or whose client the provider ended after the restart limit.
+	/// under the call, because the client keeps the level for the next session, or whose session the provider ended after the restart limit.
 	/// </remarks>
 	public Task SetTraceAsync(ServerTraceMode level, CancellationToken cancellationToken = default)
 	{
 		Protocol.TraceValue value = ServerTraceModeConversion.ToProtocol(level);
 		return IsClientEnded || _client is not { } client ? Task.CompletedTask : SetTraceCoreAsync(client, value, cancellationToken);
 	}
+
+	/// <summary>Restarts the language server on request, also when the provider stopped starting it after repeated failures.</summary>
+	/// <param name="cancellationToken">A token that can cancel the restart.</param>
+	/// <returns><see langword="true"/> when the server is ready afterwards; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the call completes.</exception>
+	/// <remarks>
+	/// <para>
+	/// The call ends the running session, clears the restart budget and the count of failed starts that had put
+	/// the provider in its <see cref="LanguageServerFeatureProviderState.Failed"/> state, and starts the server again. The documents the provider
+	/// tracks are opened on the new session, and a failure of the new start is reported to <see cref="StartupFailed"/> again. A host offers
+	/// this as a restart command after it learned of a persistent <see cref="StartupFailure"/> from the server, without recreating the provider.
+	/// </para>
+	/// <para>
+	/// The call takes its turn with the other starts. Requests in flight on the ended session fail like those of a server that exited.
+	/// A provider that has no server, because its executable path was blank, or that was disposed returns <see langword="false"/>, and only a new
+	/// provider with a valid path recovers the first one.
+	/// </para>
+	/// </remarks>
+	public Task<bool> RestartServerAsync(CancellationToken cancellationToken = default) =>
+		Composition.Lifecycle.RestartServerAsync(cancellationToken);
 
 	private async Task SetTraceCoreAsync(ILanguageServerClient client, Protocol.TraceValue value, CancellationToken cancellationToken)
 	{
@@ -363,9 +383,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 	private bool IsDisposed => Composition.Disposal.IsDisposed;
 
-	/// <summary>Whether the client is gone for good, because the provider was disposed or disposed the client after the restart limit.</summary>
+	/// <summary>Whether the provider gave up on the client, because it was disposed or ended the session after the restart limit.</summary>
 	/// <remarks>
-	/// A member that calls the client directly returns its fallback when this is set, since the client refuses a call after its disposal.
+	/// A member that calls the client directly returns its fallback when this is set, since the client refuses a call after its disposal
+	/// and has no session after the limit. A restart on request clears the limit.
 	/// </remarks>
 	private bool IsClientEnded => IsDisposed || Composition.Lifecycle.HasEndedClient;
 

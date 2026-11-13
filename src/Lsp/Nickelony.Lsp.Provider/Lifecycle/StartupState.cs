@@ -106,6 +106,19 @@ internal sealed class StartupState
 		}
 	}
 
+	/// <summary>
+	/// Forgets the failed start attempts and the failures reported for them, so the hard-failure latch opens and a later failure is reported again.
+	/// </summary>
+	internal void ResetStartupFailures()
+	{
+		lock (_syncRoot)
+		{
+			_consecutiveStartupFailures = 0;
+			_transientStartupFailureReported = false;
+			_persistentStartupFailureReported = false;
+		}
+	}
+
 	/// <summary>Claims the one-time right to report a startup failure of the given persistence.</summary>
 	/// <param name="isPersistentFailure">Whether the failure is persistent for this provider instance.</param>
 	/// <returns><see langword="true"/> when the failure has not been reported yet; otherwise, <see langword="false"/>.</returns>

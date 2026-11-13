@@ -124,7 +124,7 @@ public sealed record LanguageServerFeatureProviderOptions
 
 	/// <summary>
 	/// The number of consecutive startup failures after which the provider enters the failed state and stops attempting to start
-	/// until it is recreated; defaults to 3.
+	/// until <c>RestartServerAsync</c> clears the count or it is recreated; defaults to 3.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
 	/// <remarks>
@@ -144,7 +144,7 @@ public sealed record LanguageServerFeatureProviderOptions
 
 	/// <summary>
 	/// The number of times the provider restarts a server that started and then died within <see cref="ServerRestartWindow"/> before it enters
-	/// the failed state and stops starting the server until it is recreated; defaults to 3.
+	/// the failed state and stops starting the server until <c>RestartServerAsync</c> clears the count or it is recreated; defaults to 3.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
 	/// <remarks>
@@ -152,7 +152,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// so a server that starts and then crashes never reaches it. This limit counts the starts that succeeded after the previous
 	/// session exited or lost its connection, and not the first start, a replay that resumes on a ready client, or the starts that follow
 	/// a session the provider ended itself because its requests timed out. The start after the last allowed restart is refused, and the provider
-	/// reports it with the failure code <see cref="ProviderFailureCodes.RestartLimitReached"/>. The refusal also disposes the provider's client,
+	/// reports it with the failure code <see cref="ProviderFailureCodes.RestartLimitReached"/>. The refusal also stops the provider's client,
 	/// which ends the process of the last session.
 	/// </remarks>
 	public int MaxServerRestarts

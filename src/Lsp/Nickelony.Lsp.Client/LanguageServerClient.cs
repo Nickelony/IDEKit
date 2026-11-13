@@ -70,6 +70,9 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	public Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken) =>
 		Composition.Startup.EnsureStartedAsync(cancellationToken);
 
+	/// <inheritdoc/>
+	public Task StopAsync(CancellationToken cancellationToken) => Composition.Startup.StopAsync(cancellationToken);
+
 	/// <summary>Marks one specific connection generation unhealthy only when it is still the active generation.</summary>
 	/// <param name="connectionGeneration">
 	/// The observed connection generation to invalidate, as reported by <see cref="ConnectionGeneration"/>.

@@ -172,6 +172,10 @@ persistent when the failure threshold is reached. `StartupFailure.Message` is pr
 Branch on `StartupFailure.Code`, one of the `ProviderFailureCodes` values, and not on the message: a failed start is
 `StartFailed`, a provider with no client is `ClientUnavailable`, and a server that started and died more often
 than `MaxServerRestarts` allows within `ServerRestartWindow` is `RestartLimitReached`, which is persistent.
+A host that offers a restart after a persistent failure calls `RestartServerAsync` on the provider: it ends the running session,
+clears the restart budget and the count of failed starts, and starts the server again with the tracked documents opened on the new
+session, so the provider is not recreated. The call returns whether the server is ready afterwards, and a failure of the new
+start is reported again.
 `Exception` holds the exception that the failed attempt raised, when there was one. A host that words the failure
 itself reads `ServerDisplayName`, `LanguageDisplayName`, `IsPersistent` and `ConsecutiveFailures` instead of showing
 the message, and it leaves the failure messages of the profile at their defaults, because a blank message suppresses
@@ -268,6 +272,8 @@ the shape differs.
   - A caller that detects a failure on a captured generation invalidates it with
     `TryMarkConnectionUnhealthy` so it cannot invalidate a newer connection; a generation already
     reported by `ConnectionUnavailable` must not be invalidated again.
+  - `StopAsync` ends the current connection with the shutdown sequence, raises `ConnectionUnavailable` for a ready one, and
+    leaves the client able to start another; only disposal ends the client.
 - **Connection failures are classified by one base type.**
   - Every failure caused by the connection not being usable derives from
     `LanguageServerConnectionException` (itself an `IOException`), so one `catch` covers "no ready

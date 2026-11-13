@@ -15,7 +15,7 @@ public static class ProviderFailureCodes
 
 	/// <summary>The server started and died more often than the provider allows within its restart window.</summary>
 	/// <remarks>
-	/// The failure is persistent: the provider starts no more until it is recreated.
+	/// The failure is persistent: the provider starts no more until the host restarts the server on request or recreates the provider.
 	/// </remarks>
 	public const string RestartLimitReached = "RestartLimitReached";
 

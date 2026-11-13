@@ -77,7 +77,7 @@ The reference implementation is [`Nickelony.Lsp.Lua`](https://github.com/Nickelo
 ## Remarks
 
 - **Startup is lazy and every failure has a fallback.** The first request, open or update starts the server, and a close or a save never does; a provider constructed with no server path still constructs, reports a persistent startup failure, and returns each request's documented fallback value.
-- **A hard startup failure is final.** After `HardStartupFailureThreshold` consecutive startup failures the provider stays in its failed state until it is recreated.
+- **A hard startup failure lasts until a restart on request.** After `HardStartupFailureThreshold` consecutive startup failures, or `MaxServerRestarts` restarts in `ServerRestartWindow`, the provider stays in its failed state until `RestartServerAsync` starts the server again or the provider is recreated.
 - **The profile's `Launch` holds the process settings.** The provider launches the executable through a
   `StdioLanguageServerTransport` with them, so a host overrides one setting with
   `profile with { Launch = profile.Launch with { EnvironmentVariables = variables } }` and keeps the package's

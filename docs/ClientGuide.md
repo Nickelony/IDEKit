@@ -553,8 +553,9 @@ A malformed protocol payload follows a per-feature tolerance policy:
   methods and handles every server-to-client method itself.
 - **A payload a host builds itself is serialized with `LspSerialization.ForPayloads()`.** The client normalizes only
   the payloads it builds (capabilities, initialization options, settings).
-- **There is no restart or orderly stop method.** A restart is `EnsureStartedAsync` again after the connection was marked
-  unhealthy (the documented restart contract), and stopping is disposal.
+- **A restart is `EnsureStartedAsync` again, and `StopAsync` is the orderly stop.** After the connection was marked unhealthy,
+  `EnsureStartedAsync` replaces the session (the documented restart contract). `StopAsync` ends the connection with the
+  shutdown sequence and leaves the client able to start another, while disposal ends the client for good.
 - **Completion snippets stay raw.** The client forwards `insertTextFormat`, `insertTextMode` and the snippet text
   untouched, so tabstop expansion and indentation stay the consuming host's commit-time concern.
 - **`ConnectionUnavailable` reports only the lost generation.** A runtime connection loss exposes no cause. A

@@ -261,6 +261,39 @@ internal sealed class StartupCoordinator
 		}
 	}
 
+	/// <summary>Ends the active session, taking its turn with the starts.</summary>
+	/// <param name="cancellationToken">A token that can cancel the wait for the start gate.</param>
+	/// <returns>A task that completes when the session is released.</returns>
+	internal async Task StopAsync(CancellationToken cancellationToken)
+	{
+		_lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
+
+		using var disposeAwareCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token);
+
+		// The gate keeps the call from ending the session of a start that is running. Disposal owns every session by then, so it ends the wait.
+		try
+		{
+			await _startLock.WaitAsync(disposeAwareCts.Token).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (_lifetime.Token.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+		{
+			return;
+		}
+		catch (ObjectDisposedException) when (_lifetime.Token.IsCancellationRequested)
+		{
+			return;
+		}
+
+		try
+		{
+			await _sessionSupervisor.StopActiveSessionAsync().ConfigureAwait(false);
+		}
+		finally
+		{
+			_startLock.Release();
+		}
+	}
+
 	// The session was invalidated while the handshake completed, which is a disposal, a bound the server exceeded, a lost connection or an
 	// exited server. Only a lost connection waits for the exit code, and never under a disposal.
 	private async Task<LanguageServerStartupResult> FailInvalidatedHandshakeAsync(ConnectionSession session)

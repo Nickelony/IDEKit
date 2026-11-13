@@ -65,7 +65,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 	}
 
 	[TestMethod]
-	public async Task AServerThatDiesAfterEveryStart_IsTornDownOnceTheRestartLimitIsSpent()
+	public async Task AServerThatDiesAfterEveryStart_HasItsSessionEndedOnceTheRestartLimitIsSpent()
 	{
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = CreateProvider(client, new FakeTimeProvider(), maxRestarts: 1);
@@ -75,18 +75,20 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 			await RequestAsync(provider).ConfigureAwait(false);
 			client.RaiseConnectionUnavailable(client.ConnectionGeneration);
 
-			Assert.AreEqual(0, client.DisposeCallCount, "A start that the budget admits leaves the client alone.");
+			Assert.AreEqual(0, client.StopCallCount, "A start that the budget admits leaves the client alone.");
 		}
 
-		// The third start is refused. The client keeps the last session until a start replaces it, so only the disposal ends its process.
+		// The third start is refused. The client keeps the last session until a start replaces it, so only stopping the client ends its process,
+		// and the client stays usable for a restart on request.
 		await RequestAsync(provider).ConfigureAwait(false);
 
 		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
-		Assert.AreEqual(1, client.DisposeCallCount);
+		Assert.AreEqual(1, client.StopCallCount);
+		Assert.AreEqual(0, client.DisposeCallCount);
 	}
 
 	[TestMethod]
-	public async Task OnceTheRestartLimitEndedTheClient_TheMembersThatReachTheClientReturnTheirFallback()
+	public async Task OnceTheRestartLimitEndedTheSession_TheMembersThatReachTheClientReturnTheirFallback()
 	{
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = CreateProvider(client, new FakeTimeProvider(), maxRestarts: 1);
@@ -98,15 +100,153 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		}
 
 		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
-		Assert.AreEqual(1, client.DisposeCallCount);
+		Assert.AreEqual(1, client.StopCallCount);
 
-		// The disposed client refuses a call, as the real one does, so the members must not forward to it.
+		// The provider gave up on the session, so the members must not forward to the client.
 		Assert.IsFalse(await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, TestContext.CancellationToken).ConfigureAwait(false));
 		Assert.IsFalse(await provider.RemoveWorkspaceFolderAsync(TestPaths.Root, TestContext.CancellationToken).ConfigureAwait(false));
 
 		await provider.SetTraceAsync(ServerTraceMode.Verbose, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsNull(await RequestAsync(provider).ConfigureAwait(false));
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_AfterTheRestartLimitIsSpent_StartsTheServerAndServesRequestsAgain()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = CreateProvider(client, new FakeTimeProvider(), maxRestarts: 1);
+
+		for (int attempt = 0; attempt < 3; attempt++)
+		{
+			await RequestAsync(provider).ConfigureAwait(false);
+			client.RaiseConnectionUnavailable(client.ConnectionGeneration);
+		}
+
+		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
+		Assert.IsNull(await RequestAsync(provider).ConfigureAwait(false));
+
+		bool restarted = await provider.RestartServerAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsTrue(restarted);
+		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
+		Assert.IsTrue(provider.IsAvailable);
+		Assert.AreEqual(3, client.StartCallCount, "The first start, the one restart the limit allowed, and the restart on request run.");
+
+		await AssertServesARequestAsync(client, provider).ConfigureAwait(false);
+		Assert.AreEqual(0, client.DisposeCallCount);
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_AfterTheRestartLimitIsSpent_AppliesTheLimitAgainToTheNewServer()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = CreateProvider(client, new FakeTimeProvider(), maxRestarts: 1);
+
+		var failures = new List<StartupFailedEventArgs>();
+		provider.StartupFailed += (_, eventArgs) => failures.Add(eventArgs);
+
+		for (int attempt = 0; attempt < 3; attempt++)
+		{
+			await RequestAsync(provider).ConfigureAwait(false);
+			client.RaiseConnectionUnavailable(client.ConnectionGeneration);
+		}
+
+		Assert.IsTrue(await provider.RestartServerAsync(TestContext.CancellationToken).ConfigureAwait(false));
+
+		// The restart on request is recorded, so the new server may not die more than the limit of one before the limit is spent again.
+		client.RaiseConnectionUnavailable(client.ConnectionGeneration);
+		await RequestAsync(provider).ConfigureAwait(false);
+		client.RaiseConnectionUnavailable(client.ConnectionGeneration);
+		await RequestAsync(provider).ConfigureAwait(false);
+
+		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
+		Assert.HasCount(2, failures, "The failure is reported again after the restart on request, because the restart cleared the report.");
+		Assert.AreEqual(ProviderFailureCodes.RestartLimitReached, failures[1].Failure.Code);
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_AfterTheStartFailuresReachedTheThreshold_StartsTheServerOnceItCanStart()
+	{
+		using var client = new FakeStatefulLanguageServerClient { StartResult = false };
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			client,
+			options: new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 2 }
+		);
+
+		for (int attempt = 0; attempt < 4; attempt++)
+			await RequestAsync(provider).ConfigureAwait(false);
+
+		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
+		Assert.AreEqual(2, client.StartCallCount, "The latch stopped the starts after the second failure.");
+
+		client.StartResult = true;
+
+		Assert.IsTrue(await provider.RestartServerAsync(TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
+
+		await AssertServesARequestAsync(client, provider).ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_WhenTheServerStillDoesNotStart_ReportsTheFailureAgainAndReturnsFalse()
+	{
+		using var client = new FakeStatefulLanguageServerClient { StartResult = false };
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			client,
+			options: new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 1 }
+		);
+
+		var failures = new List<StartupFailedEventArgs>();
+		provider.StartupFailed += (_, eventArgs) => failures.Add(eventArgs);
+
+		await RequestAsync(provider).ConfigureAwait(false);
+
+		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
+		Assert.HasCount(1, failures);
+
+		Assert.IsFalse(await provider.RestartServerAsync(TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
+		Assert.HasCount(2, failures);
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_OnAReadyProvider_EndsTheSessionAndOpensTheTrackedDocumentsOnTheNewOne()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = CreateProvider(client, new FakeTimeProvider(), maxRestarts: 3);
+
+		DocumentUri document = TestDocumentUris.Of(TestPaths.Script("restart.lua"));
+
+		provider.OpenDocument(document, "local x = 1");
+
+		await AssertServesARequestAsync(client, provider).ConfigureAwait(false);
+
+		long firstGeneration = client.ConnectionGeneration;
+		int opensBefore = client.GetSentMethodCount("textDocument/didOpen");
+
+		Assert.IsTrue(await provider.RestartServerAsync(TestContext.CancellationToken).ConfigureAwait(false));
+
+		Assert.AreEqual(1, client.StopCallCount);
+		Assert.AreEqual(firstGeneration + 1, client.ConnectionGeneration);
+		Assert.AreEqual(opensBefore + 1, client.GetSentMethodCount("textDocument/didOpen"), "The tracked document is opened on the new session.");
+		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_AfterDisposal_ReturnsFalseAndStartsNothing()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		LanguageServerFeatureProvider provider = CreateProvider(client, new FakeTimeProvider(), maxRestarts: 3);
+
+		provider.Dispose();
+
+		Assert.IsFalse(await provider.RestartServerAsync(TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.AreEqual(0, client.StartCallCount);
 	}
 
 	[TestMethod]
@@ -259,6 +399,16 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 			options: new LanguageServerFeatureProviderOptions { MaxServerRestarts = maxRestarts },
 			timeProvider: time
 		);
+	}
+
+	// The fake answers a hover request with nothing, so a served request shows in the traffic that reached the server.
+	private async Task AssertServesARequestAsync(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider)
+	{
+		int hoversBefore = client.GetSentMethodCount("textDocument/hover");
+
+		await RequestAsync(provider).ConfigureAwait(false);
+
+		Assert.AreEqual(hoversBefore + 1, client.GetSentMethodCount("textDocument/hover"));
 	}
 
 	private Task<HoverInformation?> RequestAsync(LanguageServerFeatureProvider provider)
