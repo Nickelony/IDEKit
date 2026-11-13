@@ -630,7 +630,7 @@ binding surface and a sample.
   m45 green at `3636dde14`. Open: the owner's live WPF switch into a Windows high-contrast theme for the
   message box, the quick pick and the tree list; TREELIST-12 holds the tree list's high-contrast colors until
   then.
-- [ ] **6.21 new** One editor contract (owner decision of 2026-11-12, scoped to what it cleans up now, not to
+- [x] **6.21 new** One editor contract (owner decision of 2026-11-12, scoped to what it cleans up now, not to
   a future engine swap). A contract in `Nickelony.CodeKit.Editor` merges the editor seams that describe one
   editor (`ITextEditTarget`, `IEditorNavigationTarget`, `IEditorContextDocument`, `IChangeNotificationSource`,
   `ITextEditVersionSource`; a seam that also serves a target with no editor stays, and its doc says why), and
@@ -646,7 +646,11 @@ binding surface and a sample.
   no converted entry point names an engine type, the merged seams and the converted members are in the
   baselines, the moved bodies are compiled once, the shared binding tests reach the converted members through
   the contract, the guides that show an engine-typed call of a converted member are rewritten, and the
-  tomb-gate4 breaks are listed.
+  tomb-gate4 breaks are listed. Status: `654e7456f`, `ce5034a5d` and `239da2008` with `a06183b0a` (the
+  abstract `CodeEditor` in `Nickelony.CodeKit.Editor`, `TextEditor.GetCodeEditor()` and its adapter per
+  binding, `IEditorNavigationTarget` merged; engine-typed baseline lines 95 to 63 in the editor bindings and
+  63 to 49 in the WPF language features; the pointer and typed-text factories wait for EDITOR-196); gate m52c
+  green.
 - [ ] **6.17 new** Lookless editor surfaces, the second lane, which starts once 6.16 and 6.21 are merged:
   `FeaturePopupChrome` (the frame of hover and signature help), the completion popup frame and the completion
   styles, the completion tooltip, the code-action menu, the find bar, the breadcrumb bar and the sticky-scroll
