@@ -1,0 +1,156 @@
+using Nickelony.CodeKit.Editor.FindReplace;
+#if AVALONIAEDIT
+using Avalonia.Media;
+using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
+using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
+
+#else
+using System.Windows.Media;
+using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf.FindReplace;
+
+namespace Nickelony.CodeKit.Editor.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>Covers the find bar as a lookless control: its template finds every part, its look comes from keys, and its state lives in the bar.</summary>
+[STATestClass]
+public sealed class FindBarThemeTests
+{
+	private static Color ColorOf(Brush? brush) =>
+#if AVALONIAEDIT
+		((ISolidColorBrush)brush!).Color;
+#else
+		((SolidColorBrush)brush!).Color;
+#endif
+
+	private static Brush CreateBrush(Color color) => new SolidColorBrush(color);
+
+	[TestMethod]
+	public void Realize_FindsThePartsOfTheDefaultTemplate()
+	{
+		var bar = new FindBar(TestHost.CreateEditor("foo"));
+
+		using (TestHost.Realize(bar))
+		{
+			Assert.IsNotNull(bar.FindBoxPart);
+			Assert.IsNotNull(bar.ReplaceBoxPart);
+			Assert.IsNotNull(bar.MatchCasePart);
+			Assert.IsNotNull(bar.SummaryPart);
+			Assert.AreEqual(1, bar.TemplateApplyCount);
+		}
+	}
+
+	[TestMethod]
+	public void Realize_GivesTheBarAndItsBoxesTheLightValuesOfTheirKeys()
+	{
+		var bar = new FindBar(TestHost.CreateEditor("foo"));
+
+		using (TestHost.Realize(bar))
+		{
+			Assert.AreEqual(Color.FromRgb(0xF3, 0xF3, 0xF3), ColorOf(bar.Background));
+			Assert.AreEqual(Color.FromRgb(0x1F, 0x1F, 0x1F), ColorOf(bar.Foreground));
+			Assert.AreEqual(Color.FromRgb(0xC8, 0xC8, 0xC8), ColorOf(bar.BorderBrush));
+			Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(bar.FindBoxPart!.Background));
+		}
+	}
+
+	[TestMethod]
+	public void Realize_WithAKeyOverriddenOnTheBar_ChangesThePartWithoutATemplate()
+	{
+		Brush input = CreateBrush(Color.FromRgb(0x12, 0x34, 0x56));
+		Brush background = CreateBrush(Color.FromRgb(0x65, 0x43, 0x21));
+
+		var bar = new FindBar(TestHost.CreateEditor("foo"));
+
+		bar.Resources[EditorResourceKeys.FindBarInputBackground] = input;
+		bar.Resources[EditorResourceKeys.FindBarBackground] = background;
+
+		using (TestHost.Realize(bar))
+		{
+			Assert.AreSame(input, bar.FindBoxPart!.Background);
+			Assert.AreSame(input, bar.ReplaceBoxPart!.Background);
+			Assert.AreSame(background, bar.Background);
+		}
+	}
+
+	[TestMethod]
+	public void Realize_AfterTheQueryWasSetOnABarWithoutATemplate_MovesTheQueryIntoTheBoxes()
+	{
+		var bar = new FindBar(TestHost.CreateEditor("foo bar foo"));
+
+		bar.Query = new FindQuery("foo", MatchCase: true);
+		bar.ReplaceText = "baz";
+		bar.PreserveCase = true;
+
+		using (TestHost.Realize(bar))
+		{
+			Assert.AreEqual("foo", bar.FindBoxPart!.Text);
+			Assert.AreEqual("baz", bar.ReplaceBoxPart!.Text);
+			Assert.IsTrue(bar.MatchCasePart!.IsChecked);
+			Assert.AreEqual(new FindQuery("foo", MatchCase: true), bar.Query);
+			Assert.IsTrue(bar.PreserveCase);
+		}
+	}
+
+	[TestMethod]
+	public void Open_AndSearching_NeverAppliesTheTemplateAgain()
+	{
+		TextEditor editor = TestHost.CreateEditor("foo bar foo");
+		var bar = new FindBar(editor);
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+
+			bar.FindNext();
+			bar.FindNext();
+
+			bar.FindPrevious();
+
+			bar.Close();
+			bar.Open(showReplace: false);
+
+			Assert.AreEqual(1, bar.TemplateApplyCount);
+		}
+	}
+
+	[TestMethod]
+	public void Open_WithShowReplace_RaisesTheStateTheTemplateTriggersOn()
+	{
+		var bar = new FindBar(TestHost.CreateEditor("foo"));
+
+		using (TestHost.Realize(bar))
+		{
+			Assert.IsFalse(bar.IsReplaceVisible);
+
+			bar.Open(showReplace: true);
+
+			Assert.IsTrue(bar.IsReplaceVisible);
+		}
+	}
+
+	[TestMethod]
+	public void Query_WithNoMatch_ShowsTheProblemStateAndTheText()
+	{
+		var bar = new FindBar(TestHost.CreateEditor("foo"));
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("zzz");
+
+			Assert.IsTrue(bar.HasProblem);
+			Assert.AreEqual("No results", bar.SummaryText);
+			Assert.AreEqual("No results", bar.SummaryPart!.Text);
+
+			bar.Query = new FindQuery("foo");
+
+			Assert.IsFalse(bar.HasProblem);
+		}
+	}
+}

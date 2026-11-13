@@ -1,11 +1,13 @@
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using Element = Avalonia.Controls.Control;
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.Wpf.Themes;
 using Element = System.Windows.UIElement;
 #endif // AVALONIAEDIT
 
@@ -27,6 +29,8 @@ internal static class DiffEditorOperations
 		editor.Document = new TextDocument();
 		editor.IsReadOnly = isReadOnly;
 		editor.ShowLineNumbers = true;
+
+		EditorSurface.ApplyStyle(editor);
 	}
 
 	// The text is replaced as a new document would be: the undo history is gone and the caret is at the start.

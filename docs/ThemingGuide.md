@@ -12,6 +12,7 @@ high contrast, and how it overrides a few keys. [The design note](LooklessContro
 | `Nickelony.Toolkit.QuickPick.Wpf`, `Nickelony.Toolkit.QuickPick.Avalonia` | `QuickPickBox` | `QuickPickResourceKeys` |
 | `Nickelony.Toolkit.TreeList.Wpf`, `Nickelony.Toolkit.TreeList.Avalonia` | `TreeListView`, `TreeListRowElement` | `TreeListResourceKeys` |
 | `Nickelony.Toolkit.DragDrop.Wpf`, `Nickelony.Toolkit.DragDrop.Avalonia` | `DropLine`, `DropHighlight`, `DropHint`, `DragPreview` | `DragDropResourceKeys` |
+| `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `FindBar`, the find matches and the editor surface | `EditorResourceKeys` |
 
 Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys` class. Its
 properties are the keys, named exactly as the key string and typed `ComponentResourceKey` in WPF and `string` in Avalonia,
@@ -76,6 +77,22 @@ element, and sets the values in the resources of the preview, so an override on 
 preview, and a variant switch reaches the next drag. Avalonia also gives the preview window the theme variant of the
 source. A key that a host reads in its own template of the preview, and that is no key of the package, resolves through
 the application resources and the theme dictionaries.
+
+## The text editor and the drawn surfaces
+
+The engine colors its text editor from the colors of the system, and a style of another assembly never reaches an engine type
+by itself. `EditorSurface.ApplyStyle(editor)` therefore styles an editor, its text area and its text view with the keys that
+start with `EditorSurface`. WPF applies three keyed styles with `SetResourceReference`, which a host does the same way for an
+editor it creates (`EditorResourceKeys.EditorSurfaceStyle`, `EditorSurfaceTextAreaStyle` and `EditorSurfaceTextViewStyle`).
+Avalonia adds the style class `EditorResourceKeys.EditorSurfaceStyleClass`, so an editor that never asks keeps the look of the
+engine.
+
+A renderer, a colorizer, a generator or a margin is no element and so cannot refer to a resource. It reads its brushes and
+pens through a `ThemeResourceSource<T>` of `Nickelony.Toolkit.Theming.Wpf` or `Nickelony.Toolkit.Theming.Avalonia`, which
+resolves the key through the control it draws on and raises one event when a switch of the variant or an override changes it.
+The surface keeps the value in a field and invalidates its layer on the event, so no draw call looks a resource up. A brush
+that a host assigns to the surface outranks the key, and assigning `null` returns to it. The source holds a fallback, so a
+host that never included an Avalonia theme still sees the surface.
 
 ## What stays out
 

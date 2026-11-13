@@ -28,6 +28,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Editor.Wpf: FindMatchRenderer",
+			"scenario: A host that finds in an editor of its own, with a controller it drives itself, adds the renderer to the text view and gets the fills of the matches from the keys (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor.Avalonia: FindMatchRenderer",
+			"scenario: A host that finds in an editor of its own, with a controller it drives itself, adds the renderer to the text view and gets the fills of the matches from the keys (EditorGuide)."
+		),
+
+		(
 			"CodeKit.Editor: FindReplaceOperations",
 			"adopter: tomb-gate4 FindReplaceService runs the find-and-replace primitives over the text of its scripting editors."
 		),

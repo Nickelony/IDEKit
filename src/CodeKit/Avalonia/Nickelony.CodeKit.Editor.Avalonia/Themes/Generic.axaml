@@ -1,0 +1,36 @@
+<!--
+	The theme of the package: a host adds this file once to the styles of its application. It merges the file of each control and styles the text
+	editor, its text area and its text view for the style class that EditorSurface.ApplyStyle adds, so an editor of the host that never asks is left alone.
+-->
+<Styles
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:ae="using:AvaloniaEdit"
+	xmlns:aeEditing="using:AvaloniaEdit.Editing"
+	xmlns:aeRendering="using:AvaloniaEdit.Rendering"
+>
+	<Styles.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceInclude Source="/Themes/EditorSurface.axaml" />
+				<ResourceInclude Source="/Themes/FindBar.axaml" />
+				<ResourceInclude Source="/Themes/FindMatchRenderer.axaml" />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</Styles.Resources>
+
+	<Style Selector="ae|TextEditor.nickelony-editor-surface">
+		<Setter Property="Background" Value="{DynamicResource EditorSurfaceBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource EditorSurfaceForeground}" />
+		<Setter Property="LineNumbersForeground" Value="{DynamicResource EditorSurfaceLineNumbersForeground}" />
+	</Style>
+
+	<Style Selector="aeEditing|TextArea.nickelony-editor-surface">
+		<Setter Property="SelectionBrush" Value="{DynamicResource EditorSurfaceSelectionBrush}" />
+	</Style>
+
+	<Style Selector="aeRendering|TextView.nickelony-editor-surface">
+		<Setter Property="CurrentLineBackground" Value="{DynamicResource EditorSurfaceCurrentLineBackground}" />
+		<Setter Property="LinkTextForegroundBrush" Value="{DynamicResource EditorSurfaceLinkForeground}" />
+	</Style>
+</Styles>

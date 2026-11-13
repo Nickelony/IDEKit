@@ -1,213 +1,160 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
-using Avalonia.Media;
 using Avalonia.Threading;
-using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+using Nickelony.Toolkit.Theming.Avalonia;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 
-public partial class FindBar : Border
+public partial class FindBar : TemplatedControl
 {
-	private static readonly IBrush s_problemBrush = BrushAndPenFactory.CreateBrush(Color.FromRgb(0xE0, 0x6C, 0x60));
+	/// <summary>Identifies the <see cref="IsReplaceVisible"/> styled property.</summary>
+	public static readonly DirectProperty<FindBar, bool> IsReplaceVisibleProperty = AvaloniaProperty.RegisterDirect<FindBar, bool>(
+		nameof(IsReplaceVisible),
+		bar => bar.IsReplaceVisible
+	);
 
-	private readonly TextBox _findBox = new() { Width = 220 };
-	private readonly TextBox _replaceBox = new() { Width = 220 };
+	/// <summary>Identifies the <see cref="HasProblem"/> styled property.</summary>
+	public static readonly DirectProperty<FindBar, bool> HasProblemProperty = AvaloniaProperty.RegisterDirect<FindBar, bool>(
+		nameof(HasProblem),
+		bar => bar.HasProblem
+	);
 
-	private readonly ToggleButton _matchCase = CreateToggle("Aa", "Match case (Alt+C)");
-	private readonly ToggleButton _matchWholeWord = CreateToggle("W", "Match whole word (Alt+W)");
-	private readonly ToggleButton _useRegex = CreateToggle(".*", "Use regular expression (Alt+R)");
-	private readonly ToggleButton _preserveCase = CreateToggle("AB", "Preserve case (Alt+P)");
-	private readonly ToggleButton _selectionScope = CreateToggle("Sel", "Find in selection (Alt+L)");
-	private readonly ToggleButton _replaceToggle = CreateToggle("▸", "Show replace");
+	private bool _isReplaceVisible;
+	private bool _hasProblem;
 
-	private readonly TextBlock _summary = new() { MinWidth = 64, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(left: 6, top: 0, right: 6, bottom: 0) };
-	private readonly StackPanel _replaceRow = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(left: 26, top: 3, right: 0, bottom: 0) };
-
-	/// <summary>The brush of the text and the glyphs of the bar, which the controls of the bar inherit.</summary>
-	public IBrush? Foreground
+	static FindBar()
 	{
-		get => TextElement.GetForeground(this);
-		set => TextElement.SetForeground(this, value);
+		FocusableProperty.OverrideDefaultValue<FindBar>(false);
+
+		IsReplaceVisibleProperty.Changed.AddClassHandler<FindBar>(static (bar, e) => bar.PseudoClasses.Set(":replace-visible", e.NewValue is true));
+		HasProblemProperty.Changed.AddClassHandler<FindBar>(static (bar, e) => bar.PseudoClasses.Set(":has-problem", e.NewValue is true));
 	}
 
-	private string FindText
+	/// <summary>
+	/// Whether the replace box and its buttons are shown; a WPF template triggers on it, and an Avalonia theme selects <c>:replace-visible</c>.
+	/// </summary>
+	public bool IsReplaceVisible => _isReplaceVisible;
+
+	/// <summary>
+	/// Whether the match counter reports a problem, such as no results or an invalid pattern; a template colors the counter for it.
+	/// </summary>
+	public bool HasProblem => _hasProblem;
+
+	/// <inheritdoc/>
+	protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
 	{
-		get => _findBox.Text ?? string.Empty;
-		set => _findBox.Text = value;
+		base.OnApplyTemplate(e);
+
+		AttachParts(
+			new PartSet
+			{
+				FindBox = e.NameScope.Find<TextBox>(FindInputPartName),
+				ReplaceBox = e.NameScope.Find<TextBox>(ReplaceInputPartName),
+				MatchCase = e.NameScope.Find<ToggleButton>(MatchCasePartName),
+				MatchWholeWord = e.NameScope.Find<ToggleButton>(MatchWholeWordPartName),
+				UseRegex = e.NameScope.Find<ToggleButton>(UseRegexPartName),
+				PreserveCase = e.NameScope.Find<ToggleButton>(PreserveCasePartName),
+				SelectionScope = e.NameScope.Find<ToggleButton>(SelectionScopePartName),
+				ReplaceToggle = e.NameScope.Find<ToggleButton>(ReplaceTogglePartName),
+				Summary = e.NameScope.Find<TextBlock>(SummaryPartName),
+				Previous = e.NameScope.Find<Control>(PreviousPartName),
+				Next = e.NameScope.Find<Control>(NextPartName),
+				Close = e.NameScope.Find<Control>(ClosePartName),
+				Replace = e.NameScope.Find<Control>(ReplacePartName),
+				ReplaceAll = e.NameScope.Find<Control>(ReplaceAllPartName),
+			}
+		);
 	}
 
-	private string ReplaceInput
+	/// <inheritdoc/>
+	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
 	{
-		get => _replaceBox.Text ?? string.Empty;
-		set => _replaceBox.Text = value;
+		base.OnAttachedToVisualTree(e);
+		MissingTemplateReporter.ReportIfMissing(this, EditorResourceKeys.ThemeUri);
 	}
 
-	private bool MatchCaseOn
+	private void SetReplaceVisible(bool isVisible) => SetAndRaise(IsReplaceVisibleProperty, ref _isReplaceVisible, isVisible);
+
+	private void SetHasProblem(bool hasProblem) => SetAndRaise(HasProblemProperty, ref _hasProblem, hasProblem);
+
+	private void SetSummaryToolTip(string? toolTip)
 	{
-		get => _matchCase.IsChecked == true;
-		set => _matchCase.IsChecked = value;
+		if (_summary is not null)
+			ToolTip.SetTip(_summary, toolTip);
 	}
 
-	private bool MatchWholeWordOn
+	// The tooltips name the keys that the bar handles, so they belong to the behavior and not to the template.
+	private void DescribeParts(PartSet parts)
 	{
-		get => _matchWholeWord.IsChecked == true;
-		set => _matchWholeWord.IsChecked = value;
-	}
+		(Control? Part, string ToolTip)[] described =
+		[
+			(_findBox, "Find"),
+			(_replaceBox, "Replace"),
+			(_matchCase, "Match case (Alt+C)"),
+			(_matchWholeWord, "Match whole word (Alt+W)"),
+			(_useRegex, "Use regular expression (Alt+R)"),
+			(_preserveCase, "Preserve case (Alt+P)"),
+			(_selectionScope, "Find in selection (Alt+L)"),
+			(_replaceToggle, "Show replace"),
+			(parts.Previous, "Previous match (Shift+Enter)"),
+			(parts.Next, "Next match (Enter)"),
+			(parts.Close, "Close (Esc)"),
+			(parts.Replace, "Replace (Enter)"),
+			(parts.ReplaceAll, "Replace all (Ctrl+Alt+Enter)"),
+		];
 
-	private bool UseRegexOn
-	{
-		get => _useRegex.IsChecked == true;
-		set => _useRegex.IsChecked = value;
-	}
-
-	private bool PreserveCaseOn
-	{
-		get => _preserveCase.IsChecked == true;
-		set => _preserveCase.IsChecked = value;
-	}
-
-	private bool SelectionScopeOn
-	{
-		get => _selectionScope.IsChecked == true;
-		set => _selectionScope.IsChecked = value;
-	}
-
-	private static ToggleButton CreateToggle(string text, string toolTip)
-	{
-		var toggle = new ToggleButton
+		foreach ((Control? part, string toolTip) in described)
 		{
-			Content = text,
-			MinWidth = 26,
-			Margin = new Thickness(1),
-			Padding = new Thickness(left: 4, top: 2, right: 4, bottom: 2),
-		};
-
-		ToolTip.SetTip(toggle, toolTip);
-
-		return toggle;
+			if (part is not null)
+				ToolTip.SetTip(part, toolTip);
+		}
 	}
 
-	private static Button CreateButton(string text, string toolTip)
+	// Avalonia raises TextChanged later than it sets the text, so the bar follows the property instead.
+	private void SubscribeText(TextBox? box, Action edited)
 	{
-		var button = new Button
-		{
-			Content = text,
-			MinWidth = 26,
-			Margin = new Thickness(1),
-			Padding = new Thickness(left: 4, top: 2, right: 4, bottom: 2),
-		};
+		if (box is null)
+			return;
 
-		ToolTip.SetTip(button, toolTip);
-
-		return button;
-	}
-
-	private void BuildContent()
-	{
-		HorizontalAlignment = HorizontalAlignment.Right;
-		VerticalAlignment = VerticalAlignment.Top;
-		Margin = new Thickness(left: 0, top: 0, right: 18, bottom: 0);
-		Padding = new Thickness(4);
-		BorderThickness = new Thickness(1);
-		Background = BrushAndPenFactory.CreateBrush(Color.FromRgb(0xF3, 0xF3, 0xF3));
-		BorderBrush = BrushAndPenFactory.CreateBrush(Color.FromRgb(0xC8, 0xC8, 0xC8));
-		Foreground = BrushAndPenFactory.CreateBrush(Color.FromRgb(0x1F, 0x1F, 0x1F));
-
-		ToolTip.SetTip(_findBox, "Find");
-		ToolTip.SetTip(_replaceBox, "Replace");
-
-		Button previous = CreateButton("↑", "Previous match (Shift+Enter)");
-		Button next = CreateButton("↓", "Next match (Enter)");
-		Button close = CreateButton("✕", "Close (Esc)");
-		Button replace = CreateButton("Replace", "Replace (Enter)");
-		Button replaceAll = CreateButton("All", "Replace all (Ctrl+Alt+Enter)");
-
-		previous.Click += (_, _) => HandleStepClicked(forward: false);
-		next.Click += (_, _) => HandleStepClicked(forward: true);
-		close.Click += (_, _) => Close();
-		replace.Click += (_, _) => HandleReplaceClicked(all: false);
-		replaceAll.Click += (_, _) => HandleReplaceClicked(all: true);
-
-		_findBox.PropertyChanged += (_, e) =>
+		void Handler(object? sender, AvaloniaPropertyChangedEventArgs e)
 		{
 			if (e.Property == TextBox.TextProperty)
-				HandleQueryEdited();
-		};
+				edited();
+		}
 
-		_replaceBox.PropertyChanged += (_, e) =>
-		{
-			if (e.Property == TextBox.TextProperty)
-				HandleReplaceEdited();
-		};
-
-		foreach (ToggleButton toggle in new[] { _matchCase, _matchWholeWord, _useRegex, _preserveCase })
-			toggle.Click += (_, _) => HandleToggleClicked();
-
-		_selectionScope.Click += (_, _) =>
-		{
-			HandleScopeToggled();
-			FocusQueryBox(selectAll: false);
-		};
-
-		_replaceToggle.Click += (_, _) => ShowReplaceRow(_replaceToggle.IsChecked == true);
-
-		var topRow = new StackPanel { Orientation = Orientation.Horizontal };
-
-		foreach (Control element in new Control[] { _replaceToggle, _findBox, _matchCase, _matchWholeWord, _useRegex, _summary, previous, next, _selectionScope, close })
-			topRow.Children.Add(element);
-
-		foreach (Control element in new Control[] { _replaceBox, _preserveCase, replace, replaceAll })
-			_replaceRow.Children.Add(element);
-
-		_replaceRow.IsVisible = false;
-
-		var layout = new StackPanel();
-
-		layout.Children.Add(topRow);
-		layout.Children.Add(_replaceRow);
-
-		Child = layout;
+		box.PropertyChanged += Handler;
+		_partSubscriptions.Add(new ActionSubscription(() => box.PropertyChanged -= Handler));
 	}
 
-	private void ShowBar(bool isShown) => IsVisible = isShown;
-
-	private void ShowReplaceRow(bool isShown)
+	private void SubscribeClick(Control? part, Action clicked)
 	{
-		_replaceRow.IsVisible = isShown;
-		_replaceToggle.IsChecked = isShown;
-		_replaceToggle.Content = isShown ? "▾" : "▸";
+		if (part is not Button button)
+			return;
+
+		void Handler(object? sender, RoutedEventArgs e) => clicked();
+
+		button.Click += Handler;
+		_partSubscriptions.Add(new ActionSubscription(() => button.Click -= Handler));
 	}
 
-	private void FocusQueryBox(bool selectAll)
+	private void ShowBar(bool isShown)
 	{
-		_findBox.Focus();
+		IsVisible = isShown;
 
-		if (selectAll)
-			_findBox.SelectAll();
-	}
-
-	private void ShowSummary(string text, bool isProblem, string? toolTip)
-	{
-		_summary.Text = text;
-
-		ToolTip.SetTip(_summary, toolTip);
-
-		if (isProblem)
-			_summary.Foreground = s_problemBrush;
-		else
-			_summary.ClearValue(TextBlock.ForegroundProperty);
+		// An invisible control may not have its template yet. Applying it now gives the boxes a place to take the focus.
+		if (isShown)
+			ApplyTemplate();
 	}
 
 	private static void PostRefresh(Action refresh) => Dispatcher.UIThread.Post(refresh, DispatcherPriority.Background);
 
 	private void AttachKeyHandlers()
 	{
-		AddHandler(KeyDownEvent, (_, e) => e.Handled |= HandleKeyEvent(e, _replaceBox.IsKeyboardFocusWithin ? KeySourceKind.ReplaceBox : KeySourceKind.FindBox), RoutingStrategies.Tunnel);
+		AddHandler(KeyDownEvent, (_, e) => e.Handled |= HandleKeyEvent(e, _replaceBox?.IsKeyboardFocusWithin == true ? KeySourceKind.ReplaceBox : KeySourceKind.FindBox), RoutingStrategies.Tunnel);
 		_editor.TextArea.AddHandler(KeyDownEvent, (_, e) => e.Handled |= HandleKeyEvent(e, KeySourceKind.Editor), RoutingStrategies.Tunnel);
 	}
 

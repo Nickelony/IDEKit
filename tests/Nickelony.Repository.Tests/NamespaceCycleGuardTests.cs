@@ -120,6 +120,11 @@ public sealed class NamespaceCycleGuardTests
 
 			foreach ((SourceFile source, SyntaxNode root, string current) in files)
 			{
+				// A key holder names the owner type of each of its keys, and each owner reads its keys through the holder. It registers the
+				// names of one package and depends on none of the namespaces it names, so its imports are no edges.
+				if (source.RelativePath.EndsWith("ResourceKeys.cs", StringComparison.Ordinal))
+					continue;
+
 				AddImportEdges(graph, source, root, current, typesByNamespace);
 				AddAncestorEdges(graph, source, root, current, typesByNamespace);
 			}

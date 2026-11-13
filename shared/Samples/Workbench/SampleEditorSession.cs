@@ -6,10 +6,12 @@ using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.CodeKit.Editor.Wpf.Themes;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 #endif
 
@@ -65,6 +67,10 @@ internal sealed class SampleEditorSession : IDisposable
 	)
 	{
 		Editor = editor;
+
+		// The colors of the editor surface are keys of the editor theme, which follow the theme of the application.
+		EditorSurface.ApplyStyle(editor);
+
 		Kind = SampleFiles.KindOf(documentId);
 		DocumentId = documentId;
 
@@ -79,7 +85,7 @@ internal sealed class SampleEditorSession : IDisposable
 
 		Breadcrumbs = new BreadcrumbBar { FontSize = 12.0 };
 		Editing = new SampleEditingFeatures(editor, Kind) { LiteralLines = () => (_highlighting as TextMateHighlighter)?.LinesInsideStrings };
-		Search = new SampleSearch(editor, theme);
+		Search = new SampleSearch(editor);
 		LineStatus = new SampleLineStatus(editor, bookmarkStore);
 		Overview = new SampleOverview(editor, theme, LineStatus, Search);
 		IndentationGuides = new SampleIndentationGuides(editor);
@@ -305,13 +311,7 @@ internal sealed class SampleEditorSession : IDisposable
 
 	private void ApplyEditorColors(SampleTheme theme)
 	{
-		Editor.Background = theme.Background.ToBrush();
-		Editor.Foreground = theme.Foreground.ToBrush();
-		Editor.LineNumbersForeground = theme.LineNumber.ToBrush();
-		Editor.TextArea.SelectionBrush = theme.Selection.ToBrush();
-
 		LineStatus.ApplyTheme(theme);
-		Search.ApplyTheme(theme);
 		Overview.ApplyTheme(theme);
 		IndentationGuides.ApplyTheme(theme);
 		BracketPairs.ApplyTheme(theme);

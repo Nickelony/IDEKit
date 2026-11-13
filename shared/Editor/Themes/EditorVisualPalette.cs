@@ -81,15 +81,6 @@ public sealed record EditorVisualPalette
 	/// <summary>The fill of the current find match, or <see langword="null"/> to keep the renderer's brush.</summary>
 	public Brush? CurrentFindMatchBrush { get; init; }
 
-	/// <summary>The background of the find bar, or <see langword="null"/> to keep the bar's brush.</summary>
-	public Brush? FindBarBackground { get; init; }
-
-	/// <summary>The text brush of the find bar, or <see langword="null"/> to keep the bar's brush.</summary>
-	public Brush? FindBarForeground { get; init; }
-
-	/// <summary>The border of the find bar, or <see langword="null"/> to keep the bar's brush.</summary>
-	public Brush? FindBarBorderBrush { get; init; }
-
 	/// <summary>The background of the overview ruler, or <see langword="null"/> to keep the ruler's brush.</summary>
 	public Brush? OverviewRulerBackground { get; init; }
 
@@ -212,25 +203,6 @@ public sealed record EditorVisualPalette
 
 		if (CurrentFindMatchBrush is { } currentBrush)
 			renderer.CurrentMatchBrush = currentBrush;
-	}
-
-	/// <summary>
-	/// Assigns <see cref="FindBarBackground"/>, <see cref="FindBarForeground"/> and <see cref="FindBarBorderBrush"/> to the bar when they are set.
-	/// </summary>
-	/// <param name="bar">The find bar whose brushes the palette sets.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="bar"/> is <see langword="null"/>.</exception>
-	public void Apply(FindBar bar)
-	{
-		ArgumentNullException.ThrowIfNull(bar);
-
-		if (FindBarBackground is { } background)
-			bar.Background = background;
-
-		if (FindBarForeground is { } foreground)
-			bar.Foreground = foreground;
-
-		if (FindBarBorderBrush is { } border)
-			bar.BorderBrush = border;
 	}
 
 	/// <summary>

@@ -78,10 +78,12 @@ and is composite.
   because a type selector in our include would restyle every instance of the engine control in the host.
 - **The text editor is a hosted engine control.** Its colors are look: the background, the foreground, the
   selection, the line numbers, the current line, the link text and AvalonEdit's static folding placeholder
-  brush. The Editor package owns their keys and ships the keyed style that sets them on `TextEditor` and
-  `TextArea`. Every place that creates an editor applies it, including the editors inside the diff and merge
-  panels. The folding presenter reads the placeholder key through a source (section 7), because the engine holds
-  that brush statically and a style cannot reach it.
+  brush. The Editor package owns their keys, which start with `EditorSurface`, the name of the public type that
+  owns them, and ships the keyed style that sets them. WPF ships one style for each of the editor, its text area
+  and its text view, because a style cannot set a property of a nested element, and Avalonia adds one style class
+  to the same three. `EditorSurface.ApplyStyle` applies them, and every place that creates an editor calls it,
+  including the editors inside the diff and merge panels. The folding presenter reads the placeholder key through
+  a source (section 7), because the engine holds that brush statically and a style cannot reach it.
 - **A drawn control is not a composite one.** A margin, a renderer or the overview ruler has no template,
   because a template would add elements to a surface that exists to paint pixels itself.
 
@@ -288,6 +290,10 @@ Each package that holds a lookless control declares one static class, `{Package}
 - **XAML refers to a key with `x:Static`**, so a theme file and the code share one declaration, and a WPF host
   never builds a `ComponentResourceKey` by hand.
 - **The parity guard reads the holder as the one declaration of the key set**, as it reads the part constants.
+  A key that only one engine defines, such as the WPF styles of the text editor, is a row of its allow-list.
+- **The namespace-cycle guard does not count the imports of a holder.** The holder names the owner type of each
+  key and each owner reads its keys through the holder, so in a package with a namespace for each feature it is a
+  registry and no dependency.
 - **A shared test reaches a key through the holder.**
 - **The holder also exposes the `Uri` of the package's theme files**, so a host's include spells no pack or
   `avares://` string (section 6.3).
@@ -421,6 +427,9 @@ drawn object that is not an element (a renderer, a colorizer, a generator).
 - **The source caches the resolved brush and raises one change event.** The surface reads the cached value in
   its render pass, its colorizer call or its generator call, and invalidates its layer when the event fires.
   No render pass calls a resource lookup.
+- **The source is generic over the type of its value and has no `Dispose`.** The element holds it weakly, so a
+  source that nothing references is collected with the surface that owned it, and no drawn type has to become
+  disposable to release a subscription.
 - **A public brush or pen property of a drawn type stays as a local override.** A value set by the host wins,
   and an unset value falls back to the resolved resource.
 - **A key that resolves to nothing falls back to the built-in sample color.** A host that forgot an Avalonia

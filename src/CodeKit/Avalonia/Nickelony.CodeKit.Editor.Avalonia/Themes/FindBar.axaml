@@ -1,0 +1,187 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of FindBar, the keys that are the same in every variant, and the control theme of the control:
+	a frame over a row with the query box, the switches, the counter and the step buttons, and a second row with the replace box. The flat look of
+	the buttons is a style of the template, which the parts select through the class "flat".
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.CodeKit.Editor.Avalonia.FindReplace"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="FindBarBackground" Color="#F3F3F3" />
+			<SolidColorBrush x:Key="FindBarForeground" Color="#1F1F1F" />
+			<SolidColorBrush x:Key="FindBarBorderBrush" Color="#C8C8C8" />
+			<SolidColorBrush x:Key="FindBarInputBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FindBarInputForeground" Color="#1F1F1F" />
+			<SolidColorBrush x:Key="FindBarInputBorderBrush" Color="#C8C8C8" />
+			<SolidColorBrush x:Key="FindBarButtonBackgroundHover" Color="#E0E0E0" />
+			<SolidColorBrush x:Key="FindBarButtonForegroundHover" Color="#1F1F1F" />
+			<SolidColorBrush x:Key="FindBarButtonBackgroundPressed" Color="#CFCFCF" />
+			<SolidColorBrush x:Key="FindBarButtonForegroundPressed" Color="#1F1F1F" />
+			<SolidColorBrush x:Key="FindBarToggleBackgroundChecked" Color="#BFDCF5" />
+			<SolidColorBrush x:Key="FindBarToggleForegroundChecked" Color="#1F1F1F" />
+			<SolidColorBrush x:Key="FindBarSummaryForegroundProblem" Color="#C42B1C" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="FindBarBackground" Color="#252526" />
+			<SolidColorBrush x:Key="FindBarForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="FindBarBorderBrush" Color="#454545" />
+			<SolidColorBrush x:Key="FindBarInputBackground" Color="#3C3C3C" />
+			<SolidColorBrush x:Key="FindBarInputForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="FindBarInputBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="FindBarButtonBackgroundHover" Color="#3A3D41" />
+			<SolidColorBrush x:Key="FindBarButtonForegroundHover" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FindBarButtonBackgroundPressed" Color="#4A4D51" />
+			<SolidColorBrush x:Key="FindBarButtonForegroundPressed" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FindBarToggleBackgroundChecked" Color="#094771" />
+			<SolidColorBrush x:Key="FindBarToggleForegroundChecked" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FindBarSummaryForegroundProblem" Color="#F48771" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="FindBarBackground" Color="#000000" />
+			<SolidColorBrush x:Key="FindBarForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FindBarBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FindBarInputBackground" Color="#000000" />
+			<SolidColorBrush x:Key="FindBarInputForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FindBarInputBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FindBarButtonBackgroundHover" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="FindBarButtonForegroundHover" Color="#000000" />
+			<SolidColorBrush x:Key="FindBarButtonBackgroundPressed" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="FindBarButtonForegroundPressed" Color="#000000" />
+			<SolidColorBrush x:Key="FindBarToggleBackgroundChecked" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="FindBarToggleForegroundChecked" Color="#000000" />
+			<SolidColorBrush x:Key="FindBarSummaryForegroundProblem" Color="#FFFF00" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<Thickness x:Key="FindBarBorderThickness">1</Thickness>
+	<Thickness x:Key="FindBarPadding">4</Thickness>
+	<CornerRadius x:Key="FindBarCornerRadius">4</CornerRadius>
+
+	<ControlTheme x:Key="{x:Type local:FindBar}" TargetType="local:FindBar">
+		<Setter Property="HorizontalAlignment" Value="Right" />
+		<Setter Property="VerticalAlignment" Value="Top" />
+		<Setter Property="Margin" Value="0,0,18,0" />
+		<Setter Property="Background" Value="{DynamicResource FindBarBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource FindBarForeground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource FindBarBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource FindBarBorderThickness}" />
+		<Setter Property="Padding" Value="{DynamicResource FindBarPadding}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource FindBarCornerRadius}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+					<StackPanel>
+						<StackPanel Orientation="Horizontal">
+							<ToggleButton Name="PART_ReplaceToggle" Classes="flat" />
+							<TextBox Name="PART_FindInput" Classes="input" />
+							<ToggleButton Name="PART_MatchCase" Classes="flat" Content="Aa" />
+							<ToggleButton Name="PART_MatchWholeWord" Classes="flat" Content="W" />
+							<ToggleButton Name="PART_UseRegex" Classes="flat" Content=".*" />
+							<TextBlock Name="PART_Summary" MinWidth="64" Margin="6,0,6,0" VerticalAlignment="Center" />
+							<Button Name="PART_Previous" Classes="flat" Content="↑" />
+							<Button Name="PART_Next" Classes="flat" Content="↓" />
+							<ToggleButton Name="PART_SelectionScope" Classes="flat" Content="Sel" />
+							<Button Name="PART_Close" Classes="flat" Content="✕" />
+						</StackPanel>
+						<StackPanel Name="ReplaceRow" Margin="26,3,0,0" Orientation="Horizontal">
+							<TextBox Name="PART_ReplaceInput" Classes="input" />
+							<ToggleButton Name="PART_PreserveCase" Classes="flat" Content="AB" />
+							<Button Name="PART_Replace" Classes="flat" Content="Replace" />
+							<Button Name="PART_ReplaceAll" Classes="flat" Content="All" />
+						</StackPanel>
+					</StackPanel>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^ /template/ StackPanel#ReplaceRow">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+
+		<Style Selector="^:replace-visible /template/ StackPanel#ReplaceRow">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+
+		<Style Selector="^ /template/ ToggleButton#PART_ReplaceToggle">
+			<Setter Property="Content" Value="▸" />
+		</Style>
+
+		<Style Selector="^:replace-visible /template/ ToggleButton#PART_ReplaceToggle">
+			<Setter Property="Content" Value="▾" />
+		</Style>
+
+		<Style Selector="^:has-problem /template/ TextBlock#PART_Summary">
+			<Setter Property="Foreground" Value="{DynamicResource FindBarSummaryForegroundProblem}" />
+		</Style>
+
+		<Style Selector="^ /template/ TextBox.input">
+			<Setter Property="Width" Value="220" />
+			<Setter Property="Background" Value="{DynamicResource FindBarInputBackground}" />
+			<Setter Property="Foreground" Value="{DynamicResource FindBarInputForeground}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource FindBarInputBorderBrush}" />
+			<Setter Property="CaretBrush" Value="{DynamicResource FindBarInputForeground}" />
+			<Setter Property="VerticalContentAlignment" Value="Center" />
+		</Style>
+
+		<Style Selector="^ /template/ Button.flat">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="Foreground" Value="{DynamicResource FindBarForeground}" />
+			<Setter Property="MinWidth" Value="26" />
+			<Setter Property="Margin" Value="1" />
+			<Setter Property="Padding" Value="4,2,4,2" />
+			<Setter Property="Template">
+				<ControlTemplate>
+					<Border Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+						<ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+					</Border>
+				</ControlTemplate>
+			</Setter>
+		</Style>
+
+		<Style Selector="^ /template/ Button.flat:pointerover">
+			<Setter Property="Background" Value="{DynamicResource FindBarButtonBackgroundHover}" />
+			<Setter Property="Foreground" Value="{DynamicResource FindBarButtonForegroundHover}" />
+		</Style>
+
+		<Style Selector="^ /template/ Button.flat:pressed">
+			<Setter Property="Background" Value="{DynamicResource FindBarButtonBackgroundPressed}" />
+			<Setter Property="Foreground" Value="{DynamicResource FindBarButtonForegroundPressed}" />
+		</Style>
+
+		<Style Selector="^ /template/ ToggleButton.flat">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="Foreground" Value="{DynamicResource FindBarForeground}" />
+			<Setter Property="MinWidth" Value="26" />
+			<Setter Property="Margin" Value="1" />
+			<Setter Property="Padding" Value="4,2,4,2" />
+			<Setter Property="Template">
+				<ControlTemplate>
+					<Border Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+						<ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+					</Border>
+				</ControlTemplate>
+			</Setter>
+		</Style>
+
+		<Style Selector="^ /template/ ToggleButton.flat:pointerover">
+			<Setter Property="Background" Value="{DynamicResource FindBarButtonBackgroundHover}" />
+			<Setter Property="Foreground" Value="{DynamicResource FindBarButtonForegroundHover}" />
+		</Style>
+
+		<Style Selector="^ /template/ ToggleButton.flat:pressed">
+			<Setter Property="Background" Value="{DynamicResource FindBarButtonBackgroundPressed}" />
+			<Setter Property="Foreground" Value="{DynamicResource FindBarButtonForegroundPressed}" />
+		</Style>
+
+		<Style Selector="^ /template/ ToggleButton.flat:checked">
+			<Setter Property="Background" Value="{DynamicResource FindBarToggleBackgroundChecked}" />
+			<Setter Property="Foreground" Value="{DynamicResource FindBarToggleForegroundChecked}" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

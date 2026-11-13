@@ -1,0 +1,37 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of EditorSurface, which the styles of Generic.axaml read for an editor that carries the
+	style class of EditorSurface.ApplyStyle.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="EditorSurfaceBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="EditorSurfaceForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForeground" Color="#6E7681" />
+			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#ADD6FF" />
+			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#F2F2F2" />
+			<SolidColorBrush x:Key="EditorSurfaceLinkForeground" Color="#0066CC" />
+			<SolidColorBrush x:Key="EditorSurfaceFoldingPlaceholderBrush" Color="#808080" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="EditorSurfaceBackground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="EditorSurfaceForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForeground" Color="#858585" />
+			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#264F78" />
+			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#2A2D2E" />
+			<SolidColorBrush x:Key="EditorSurfaceLinkForeground" Color="#4DA3FF" />
+			<SolidColorBrush x:Key="EditorSurfaceFoldingPlaceholderBrush" Color="#A0A0A0" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="EditorSurfaceBackground" Color="#000000" />
+			<SolidColorBrush x:Key="EditorSurfaceForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForeground" Color="#CCCCCC" />
+			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#661AEBFF" />
+			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#33FFFFFF" />
+			<SolidColorBrush x:Key="EditorSurfaceLinkForeground" Color="#FFFF00" />
+			<SolidColorBrush x:Key="EditorSurfaceFoldingPlaceholderBrush" Color="#CCCCCC" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

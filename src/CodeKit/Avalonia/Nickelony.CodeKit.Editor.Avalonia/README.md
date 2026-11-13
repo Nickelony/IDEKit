@@ -10,7 +10,7 @@
 The binding provides programmatic edits, line operations, configurable auto-closing, navigation, line comments,
 bookmarks, change markers, offset clamping, diagnostic underlines, and the adapter that gives a control the `CodeEditor`
 contract of `Nickelony.CodeKit.Editor`. It targets `net8.0` and depends on `Avalonia.AvaloniaEdit`,
-`Nickelony.CodeKit.Editor` and `Nickelony.CodeKit.Text`.
+`Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.Text` and `Nickelony.Toolkit.Theming.Avalonia`.
 
 ## Getting started
 
@@ -57,12 +57,26 @@ var store = new BookmarkWorkspaceStore(workspace);
 bookmarks.RestoreFrom(store, documentUri);               // on load, for the new document
 ```
 
+An Avalonia control gets its look from a theme that the host includes once. Include the theme of the package, select the variant with
+`RequestedThemeVariant`, and style the editor, its text area and its text view with `EditorSurface.ApplyStyle`:
+
+```csharp
+Uri theme = EditorResourceKeys.ThemeUri;
+Application.Current.Styles.Add(new StyleInclude(theme) { Source = theme });
+
+EditorSurface.ApplyStyle(editor);
+```
+
 ## Remarks
 
 - The package needs the Avalonia and `Avalonia.AvaloniaEdit` majors that the
   [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) name.
 - The binding depends only on `Nickelony.CodeKit.Editor` and `Nickelony.CodeKit.Text` (plus AvaloniaEdit), so it takes no logging dependency
   and never pulls in the document store.
+- The look is a theme. `FindBar` is a lookless control, `EditorResourceKeys` declares the keys of the find bar, the find matches and the editor
+  surface, and a control theme or a style restyles it. A `FindBar` without the include draws no look and logs one warning
+  that names the address to include. High contrast is the `HighContrast` variant of `Nickelony.Toolkit.Theming.Avalonia`, which a host selects
+  while the platform asks for it.
 - The language-feature controllers ship separately as `Nickelony.CodeKit.LanguageFeatures.Avalonia`.
 - The [editor usage guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorUsageGuide.md)
   owns thread affinity, lifecycle, the edit-target contract and its no-document exception, bookmarks,

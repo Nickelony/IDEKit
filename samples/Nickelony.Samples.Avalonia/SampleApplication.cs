@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.Toolkit.DragDrop.Avalonia;
 using Nickelony.Toolkit.MessageBox.Avalonia;
 using Nickelony.Toolkit.QuickPick.Avalonia;
@@ -24,6 +25,10 @@ internal sealed class SampleApplication : Application
 
 		var editorThemeUri = new Uri(EditorThemeUri);
 		Styles.Add(new StyleInclude(editorThemeUri) { Source = editorThemeUri });
+
+		// The find bar and the colors of the editor surface are keys of the editor theme, which follow the variant of the application.
+		Uri editorSurfaceThemeUri = EditorResourceKeys.ThemeUri;
+		Styles.Add(new StyleInclude(editorSurfaceThemeUri) { Source = editorSurfaceThemeUri });
 
 		// The message box is a lookless control, so the application adds its theme once.
 		Uri messageBoxThemeUri = MessageBoxResourceKeys.ThemeUri;

@@ -1,195 +1,159 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
-using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
-public partial class FindBar : Border
+public partial class FindBar : Control
 {
-	private static readonly Brush s_problemBrush = BrushAndPenFactory.CreateBrush(Color.FromRgb(0xE0, 0x6C, 0x60));
+	/// <summary>Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.</summary>
+	public static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(FindBar));
 
-	private readonly TextBox _findBox = new() { Width = 220 };
-	private readonly TextBox _replaceBox = new() { Width = 220 };
+	private static readonly DependencyPropertyKey s_isReplaceVisiblePropertyKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(IsReplaceVisible),
+		propertyType: typeof(bool),
+		ownerType: typeof(FindBar),
+		typeMetadata: new FrameworkPropertyMetadata(false)
+	);
 
-	private readonly ToggleButton _matchCase = CreateToggle("Aa", "Match case (Alt+C)");
-	private readonly ToggleButton _matchWholeWord = CreateToggle("W", "Match whole word (Alt+W)");
-	private readonly ToggleButton _useRegex = CreateToggle(".*", "Use regular expression (Alt+R)");
-	private readonly ToggleButton _preserveCase = CreateToggle("AB", "Preserve case (Alt+P)");
-	private readonly ToggleButton _selectionScope = CreateToggle("Sel", "Find in selection (Alt+L)");
-	private readonly ToggleButton _replaceToggle = CreateToggle("▸", "Show replace");
+	private static readonly DependencyPropertyKey s_hasProblemPropertyKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(HasProblem),
+		propertyType: typeof(bool),
+		ownerType: typeof(FindBar),
+		typeMetadata: new FrameworkPropertyMetadata(false)
+	);
 
-	private readonly TextBlock _summary = new() { MinWidth = 64, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(left: 6, top: 0, right: 6, bottom: 0) };
-	private readonly StackPanel _replaceRow = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(left: 26, top: 3, right: 0, bottom: 0) };
+	/// <summary>Identifies the <see cref="IsReplaceVisible"/> dependency property.</summary>
+	public static readonly DependencyProperty IsReplaceVisibleProperty = s_isReplaceVisiblePropertyKey.DependencyProperty;
 
-	/// <summary>The brush of the text and the glyphs of the bar, which the controls of the bar inherit.</summary>
-	public Brush? Foreground
+	/// <summary>Identifies the <see cref="HasProblem"/> dependency property.</summary>
+	public static readonly DependencyProperty HasProblemProperty = s_hasProblemPropertyKey.DependencyProperty;
+
+	static FindBar()
 	{
-		get => TextElement.GetForeground(this);
-		set => TextElement.SetForeground(this, value);
+		DefaultStyleKeyProperty.OverrideMetadata(typeof(FindBar), new FrameworkPropertyMetadata(typeof(FindBar)));
+		FocusableProperty.OverrideMetadata(typeof(FindBar), new FrameworkPropertyMetadata(false));
 	}
 
-	private string FindText
+	/// <summary>The corner radius of the bar, which the default theme reads from <see cref="EditorResourceKeys.FindBarCornerRadius"/>.</summary>
+	public CornerRadius CornerRadius
 	{
-		get => _findBox.Text;
-		set => _findBox.Text = value;
+		get => (CornerRadius)GetValue(CornerRadiusProperty);
+		set => SetValue(CornerRadiusProperty, value);
 	}
 
-	private string ReplaceInput
+	/// <summary>
+	/// Whether the replace box and its buttons are shown; a WPF template triggers on it, and an Avalonia theme selects <c>:replace-visible</c>.
+	/// </summary>
+	public bool IsReplaceVisible => (bool)GetValue(IsReplaceVisibleProperty);
+
+	/// <summary>
+	/// Whether the match counter reports a problem, such as no results or an invalid pattern; a template colors the counter for it.
+	/// </summary>
+	public bool HasProblem => (bool)GetValue(HasProblemProperty);
+
+	/// <inheritdoc/>
+	public override void OnApplyTemplate()
 	{
-		get => _replaceBox.Text;
-		set => _replaceBox.Text = value;
+		base.OnApplyTemplate();
+
+		AttachParts(
+			new PartSet
+			{
+				FindBox = GetTemplateChild(FindInputPartName) as TextBox,
+				ReplaceBox = GetTemplateChild(ReplaceInputPartName) as TextBox,
+				MatchCase = GetTemplateChild(MatchCasePartName) as ToggleButton,
+				MatchWholeWord = GetTemplateChild(MatchWholeWordPartName) as ToggleButton,
+				UseRegex = GetTemplateChild(UseRegexPartName) as ToggleButton,
+				PreserveCase = GetTemplateChild(PreserveCasePartName) as ToggleButton,
+				SelectionScope = GetTemplateChild(SelectionScopePartName) as ToggleButton,
+				ReplaceToggle = GetTemplateChild(ReplaceTogglePartName) as ToggleButton,
+				Summary = GetTemplateChild(SummaryPartName) as TextBlock,
+				Previous = GetTemplateChild(PreviousPartName) as Control,
+				Next = GetTemplateChild(NextPartName) as Control,
+				Close = GetTemplateChild(ClosePartName) as Control,
+				Replace = GetTemplateChild(ReplacePartName) as Control,
+				ReplaceAll = GetTemplateChild(ReplaceAllPartName) as Control,
+			}
+		);
 	}
 
-	private bool MatchCaseOn
+	private void SetReplaceVisible(bool isVisible) => SetValue(s_isReplaceVisiblePropertyKey, isVisible);
+
+	private void SetHasProblem(bool hasProblem) => SetValue(s_hasProblemPropertyKey, hasProblem);
+
+	private void SetSummaryToolTip(string? toolTip)
 	{
-		get => _matchCase.IsChecked == true;
-		set => _matchCase.IsChecked = value;
+		if (_summary is not null)
+			_summary.ToolTip = toolTip;
 	}
 
-	private bool MatchWholeWordOn
+	// The tooltips name the keys that the bar handles, so they belong to the behavior and not to the template.
+	private void DescribeParts(PartSet parts)
 	{
-		get => _matchWholeWord.IsChecked == true;
-		set => _matchWholeWord.IsChecked = value;
-	}
+		(Control? Part, string ToolTip)[] described =
+		[
+			(_findBox, "Find"),
+			(_replaceBox, "Replace"),
+			(_matchCase, "Match case (Alt+C)"),
+			(_matchWholeWord, "Match whole word (Alt+W)"),
+			(_useRegex, "Use regular expression (Alt+R)"),
+			(_preserveCase, "Preserve case (Alt+P)"),
+			(_selectionScope, "Find in selection (Alt+L)"),
+			(_replaceToggle, "Show replace"),
+			(parts.Previous, "Previous match (Shift+Enter)"),
+			(parts.Next, "Next match (Enter)"),
+			(parts.Close, "Close (Esc)"),
+			(parts.Replace, "Replace (Enter)"),
+			(parts.ReplaceAll, "Replace all (Ctrl+Alt+Enter)"),
+		];
 
-	private bool UseRegexOn
-	{
-		get => _useRegex.IsChecked == true;
-		set => _useRegex.IsChecked = value;
-	}
-
-	private bool PreserveCaseOn
-	{
-		get => _preserveCase.IsChecked == true;
-		set => _preserveCase.IsChecked = value;
-	}
-
-	private bool SelectionScopeOn
-	{
-		get => _selectionScope.IsChecked == true;
-		set => _selectionScope.IsChecked = value;
-	}
-
-	private static ToggleButton CreateToggle(string text, string toolTip)
-	{
-		return new()
+		foreach ((Control? part, string toolTip) in described)
 		{
-			Content = text,
-			ToolTip = toolTip,
-			MinWidth = 26,
-			Margin = new Thickness(1),
-			Padding = new Thickness(left: 4, top: 2, right: 4, bottom: 2),
-		};
+			if (part is not null)
+				part.ToolTip = toolTip;
+		}
 	}
 
-	private static Button CreateButton(string text, string toolTip)
+	private void SubscribeText(TextBox? box, Action edited)
 	{
-		return new()
-		{
-			Content = text,
-			ToolTip = toolTip,
-			MinWidth = 26,
-			Margin = new Thickness(1),
-			Padding = new Thickness(left: 4, top: 2, right: 4, bottom: 2),
-		};
+		if (box is null)
+			return;
+
+		TextChangedEventHandler handler = (_, _) => edited();
+
+		box.TextChanged += handler;
+		_partSubscriptions.Add(new ActionSubscription(() => box.TextChanged -= handler));
 	}
 
-	private void BuildContent()
+	private void SubscribeClick(Control? part, Action clicked)
 	{
-		HorizontalAlignment = HorizontalAlignment.Right;
-		VerticalAlignment = VerticalAlignment.Top;
-		Margin = new Thickness(left: 0, top: 0, right: 18, bottom: 0);
-		Padding = new Thickness(4);
-		BorderThickness = new Thickness(1);
-		Background = BrushAndPenFactory.CreateBrush(Color.FromRgb(0xF3, 0xF3, 0xF3));
-		BorderBrush = BrushAndPenFactory.CreateBrush(Color.FromRgb(0xC8, 0xC8, 0xC8));
-		Foreground = BrushAndPenFactory.CreateBrush(Color.FromRgb(0x1F, 0x1F, 0x1F));
+		if (part is not ButtonBase button)
+			return;
 
-		_findBox.ToolTip = "Find";
-		_replaceBox.ToolTip = "Replace";
+		RoutedEventHandler handler = (_, _) => clicked();
 
-		Button previous = CreateButton("↑", "Previous match (Shift+Enter)");
-		Button next = CreateButton("↓", "Next match (Enter)");
-		Button close = CreateButton("✕", "Close (Esc)");
-		Button replace = CreateButton("Replace", "Replace (Enter)");
-		Button replaceAll = CreateButton("All", "Replace all (Ctrl+Alt+Enter)");
-
-		previous.Click += (_, _) => HandleStepClicked(forward: false);
-		next.Click += (_, _) => HandleStepClicked(forward: true);
-		close.Click += (_, _) => Close();
-		replace.Click += (_, _) => HandleReplaceClicked(all: false);
-		replaceAll.Click += (_, _) => HandleReplaceClicked(all: true);
-
-		_findBox.TextChanged += (_, _) => HandleQueryEdited();
-		_replaceBox.TextChanged += (_, _) => HandleReplaceEdited();
-
-		foreach (ToggleButton toggle in new[] { _matchCase, _matchWholeWord, _useRegex, _preserveCase })
-			toggle.Click += (_, _) => HandleToggleClicked();
-
-		_selectionScope.Click += (_, _) =>
-		{
-			HandleScopeToggled();
-			FocusQueryBox(selectAll: false);
-		};
-
-		_replaceToggle.Click += (_, _) => ShowReplaceRow(_replaceToggle.IsChecked == true);
-
-		var topRow = new StackPanel { Orientation = Orientation.Horizontal };
-
-		foreach (UIElement element in new UIElement[] { _replaceToggle, _findBox, _matchCase, _matchWholeWord, _useRegex, _summary, previous, next, _selectionScope, close })
-			topRow.Children.Add(element);
-
-		foreach (UIElement element in new UIElement[] { _replaceBox, _preserveCase, replace, replaceAll })
-			_replaceRow.Children.Add(element);
-
-		_replaceRow.Visibility = Visibility.Collapsed;
-
-		var layout = new StackPanel();
-
-		layout.Children.Add(topRow);
-		layout.Children.Add(_replaceRow);
-
-		Child = layout;
+		button.Click += handler;
+		_partSubscriptions.Add(new ActionSubscription(() => button.Click -= handler));
 	}
 
-	private void ShowBar(bool isShown) => Visibility = isShown ? Visibility.Visible : Visibility.Collapsed;
-
-	private void ShowReplaceRow(bool isShown)
+	private void ShowBar(bool isShown)
 	{
-		_replaceRow.Visibility = isShown ? Visibility.Visible : Visibility.Collapsed;
-		_replaceToggle.IsChecked = isShown;
-		_replaceToggle.Content = isShown ? "▾" : "▸";
-	}
+		Visibility = isShown ? Visibility.Visible : Visibility.Collapsed;
 
-	private void FocusQueryBox(bool selectAll)
-	{
-		_findBox.Focus();
-
-		if (selectAll)
-			_findBox.SelectAll();
-	}
-
-	private void ShowSummary(string text, bool isProblem, string? toolTip)
-	{
-		_summary.Text = text;
-		_summary.ToolTip = toolTip;
-
-		if (isProblem)
-			_summary.Foreground = s_problemBrush;
-		else
-			_summary.ClearValue(TextBlock.ForegroundProperty);
+		// A control that is collapsed is never measured, so its template waits for the first measure. Applying it now gives the boxes a place to take the focus.
+		if (isShown)
+			ApplyTemplate();
 	}
 
 	private void PostRefresh(Action refresh) => Dispatcher.BeginInvoke(DispatcherPriority.Background, refresh);
 
 	private void AttachKeyHandlers()
 	{
-		PreviewKeyDown += (_, e) => e.Handled |= HandleKeyEvent(e, _replaceBox.IsKeyboardFocusWithin ? KeySourceKind.ReplaceBox : KeySourceKind.FindBox);
+		PreviewKeyDown += (_, e) => e.Handled |= HandleKeyEvent(e, _replaceBox?.IsKeyboardFocusWithin == true ? KeySourceKind.ReplaceBox : KeySourceKind.FindBox);
 		_editor.TextArea.PreviewKeyDown += (_, e) => e.Handled |= HandleKeyEvent(e, KeySourceKind.Editor);
 	}
 

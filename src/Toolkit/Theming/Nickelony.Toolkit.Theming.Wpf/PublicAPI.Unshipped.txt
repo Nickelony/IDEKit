@@ -1,0 +1,5 @@
+#nullable enable
+Nickelony.Toolkit.Theming.Wpf.ThemeResourceSource<T>
+Nickelony.Toolkit.Theming.Wpf.ThemeResourceSource<T>.Changed -> System.EventHandler?
+Nickelony.Toolkit.Theming.Wpf.ThemeResourceSource<T>.ThemeResourceSource(System.Windows.FrameworkElement! owner, object! key, T fallback) -> void
+Nickelony.Toolkit.Theming.Wpf.ThemeResourceSource<T>.Value.get -> T

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<Description>WPF theming support for the lookless controls and the drawn surfaces of Nickelony.Toolkit: a source that resolves a theme resource for an object that is no element, caches it, and raises one event when a theme switch or an override changes it.</Description>
+		<PackageTags>wpf;theming;theme;resources;high-contrast;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Wpf</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Theming.Wpf.Tests" />
+	</ItemGroup>
+</Project>

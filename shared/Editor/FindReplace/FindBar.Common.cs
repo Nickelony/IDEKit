@@ -3,11 +3,15 @@ using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 #if AVALONIAEDIT
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 #else
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
@@ -45,15 +49,61 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// after each burst. Close the bar to stop that cost.
 /// </para>
 /// <para>
-/// The bar paints with its <c>Background</c>, <c>BorderBrush</c> and <see cref="Foreground"/>, which an <c>EditorVisualPalette</c> sets in one call.
-/// The call members run on the thread that owns the editor.
+/// The bar is a lookless control. Its default template names the parts <c>PART_FindInput</c>
+/// and <c>PART_ReplaceInput</c> (text boxes), <c>PART_MatchCase</c>, <c>PART_MatchWholeWord</c>, <c>PART_UseRegex</c>, <c>PART_PreserveCase</c>,
+/// <c>PART_SelectionScope</c> and <c>PART_ReplaceToggle</c> (toggle buttons), <c>PART_Previous</c>, <c>PART_Next</c>, <c>PART_Close</c>,
+/// <c>PART_Replace</c> and <c>PART_ReplaceAll</c> (buttons) and <c>PART_Summary</c> (a text block), and a template that lacks a part leaves
+/// its behavior off. The query, the replacement text and the switches live in the bar while the template lacks their parts, and move into the parts
+/// when the template is applied. The look is a key of <see cref="EditorResourceKeys"/> or a property of the control, and the states
+/// are <see cref="IsReplaceVisible"/> and <see cref="HasProblem"/>. The call members run on the thread that owns the editor.
 /// </para>
 /// </remarks>
 public partial class FindBar
 {
+	internal const string FindInputPartName = "PART_FindInput";
+	internal const string ReplaceInputPartName = "PART_ReplaceInput";
+	internal const string MatchCasePartName = "PART_MatchCase";
+	internal const string MatchWholeWordPartName = "PART_MatchWholeWord";
+	internal const string UseRegexPartName = "PART_UseRegex";
+	internal const string PreserveCasePartName = "PART_PreserveCase";
+	internal const string SelectionScopePartName = "PART_SelectionScope";
+	internal const string ReplaceTogglePartName = "PART_ReplaceToggle";
+	internal const string SummaryPartName = "PART_Summary";
+	internal const string PreviousPartName = "PART_Previous";
+	internal const string NextPartName = "PART_Next";
+	internal const string ClosePartName = "PART_Close";
+	internal const string ReplacePartName = "PART_Replace";
+	internal const string ReplaceAllPartName = "PART_ReplaceAll";
+
 	private readonly TextEditor _editor;
 	private readonly FindController _controller = new();
 	private readonly FindMatchRenderer _renderer;
+	private readonly List<IDisposable> _partSubscriptions = [];
+
+	private TextBox? _findBox;
+	private TextBox? _replaceBox;
+
+	private ToggleButton? _matchCase;
+	private ToggleButton? _matchWholeWord;
+	private ToggleButton? _useRegex;
+	private ToggleButton? _preserveCase;
+	private ToggleButton? _selectionScope;
+	private ToggleButton? _replaceToggle;
+
+	private TextBlock? _summary;
+
+	// The state of the boxes and the switches while the template lacks their parts; the parts take it over when the template is applied.
+	private string _findText = string.Empty;
+	private string _replaceInput = string.Empty;
+
+	private bool _matchCaseOn;
+	private bool _matchWholeWordOn;
+	private bool _useRegexOn;
+	private bool _preserveCaseOn;
+	private bool _selectionScopeOn;
+
+	private string _summaryText = string.Empty;
+	private string? _summaryToolTip;
 
 	private TextAnchor? _scopeStart;
 	private TextAnchor? _scopeEnd;
@@ -76,7 +126,6 @@ public partial class FindBar
 
 		editor.TextArea.TextView.BackgroundRenderers.Add(_renderer);
 
-		BuildContent();
 		ShowBar(false);
 
 		_controller.Changed += (_, _) => UpdateSummary();
@@ -104,6 +153,205 @@ public partial class FindBar
 
 	/// <summary>Whether the bar is shown.</summary>
 	public bool IsOpen => _isOpen;
+
+	/// <summary>The text of the match counter, which the template shows in its summary part.</summary>
+	internal string SummaryText => _summaryText;
+
+	/// <summary>The query box, or <see langword="null"/> while the template lacks it.</summary>
+	internal TextBox? FindBoxPart => _findBox;
+
+	/// <summary>The replace box, or <see langword="null"/> while the template lacks it.</summary>
+	internal TextBox? ReplaceBoxPart => _replaceBox;
+
+	/// <summary>The switch that matches case, or <see langword="null"/> while the template lacks it.</summary>
+	internal ToggleButton? MatchCasePart => _matchCase;
+
+	/// <summary>The text block of the match counter, or <see langword="null"/> while the template lacks it.</summary>
+	internal TextBlock? SummaryPart => _summary;
+
+	/// <summary>The number of times the template was applied, which stays at one while the bar opens, searches and closes.</summary>
+	internal int TemplateApplyCount { get; private set; }
+
+	private string FindText
+	{
+		get => _findBox is null ? _findText : _findBox.Text ?? string.Empty;
+		set
+		{
+			_findText = value;
+
+			if (_findBox is not null)
+				_findBox.Text = value;
+		}
+	}
+
+	private string ReplaceInput
+	{
+		get => _replaceBox is null ? _replaceInput : _replaceBox.Text ?? string.Empty;
+		set
+		{
+			_replaceInput = value;
+
+			if (_replaceBox is not null)
+				_replaceBox.Text = value;
+		}
+	}
+
+	private bool MatchCaseOn
+	{
+		get => _matchCase is null ? _matchCaseOn : _matchCase.IsChecked == true;
+		set => SetSwitch(_matchCase, ref _matchCaseOn, value);
+	}
+
+	private bool MatchWholeWordOn
+	{
+		get => _matchWholeWord is null ? _matchWholeWordOn : _matchWholeWord.IsChecked == true;
+		set => SetSwitch(_matchWholeWord, ref _matchWholeWordOn, value);
+	}
+
+	private bool UseRegexOn
+	{
+		get => _useRegex is null ? _useRegexOn : _useRegex.IsChecked == true;
+		set => SetSwitch(_useRegex, ref _useRegexOn, value);
+	}
+
+	private bool PreserveCaseOn
+	{
+		get => _preserveCase is null ? _preserveCaseOn : _preserveCase.IsChecked == true;
+		set => SetSwitch(_preserveCase, ref _preserveCaseOn, value);
+	}
+
+	private bool SelectionScopeOn
+	{
+		get => _selectionScope is null ? _selectionScopeOn : _selectionScope.IsChecked == true;
+		set => SetSwitch(_selectionScope, ref _selectionScopeOn, value);
+	}
+
+	private static void SetSwitch(ToggleButton? part, ref bool state, bool value)
+	{
+		state = value;
+
+		if (part is not null)
+			part.IsChecked = value;
+	}
+
+	// Takes the parts of a template. The boxes and the switches take the state the bar kept, and the bar takes the clicks and the edits of the parts.
+	private void AttachParts(PartSet parts)
+	{
+		DetachParts();
+
+		TemplateApplyCount++;
+
+		_findBox = parts.FindBox;
+		_replaceBox = parts.ReplaceBox;
+		_matchCase = parts.MatchCase;
+		_matchWholeWord = parts.MatchWholeWord;
+		_useRegex = parts.UseRegex;
+		_preserveCase = parts.PreserveCase;
+		_selectionScope = parts.SelectionScope;
+		_replaceToggle = parts.ReplaceToggle;
+		_summary = parts.Summary;
+
+		Assign(() =>
+		{
+			FindText = _findText;
+			ReplaceInput = _replaceInput;
+			MatchCaseOn = _matchCaseOn;
+			MatchWholeWordOn = _matchWholeWordOn;
+			UseRegexOn = _useRegexOn;
+			PreserveCaseOn = _preserveCaseOn;
+			SelectionScopeOn = _selectionScopeOn;
+		});
+
+		if (_summary is not null)
+			_summary.Text = _summaryText;
+
+		SetSummaryToolTip(_summaryToolTip);
+		DescribeParts(parts);
+
+		if (_replaceToggle is not null)
+			_replaceToggle.IsChecked = IsReplaceVisible;
+
+		SubscribeText(_findBox, HandleQueryEdited);
+		SubscribeText(_replaceBox, HandleReplaceEdited);
+
+		foreach (ToggleButton? toggle in new[] { _matchCase, _matchWholeWord, _useRegex, _preserveCase })
+			SubscribeClick(toggle, HandleToggleClicked);
+
+		SubscribeClick(
+			_selectionScope,
+
+			() =>
+			{
+				HandleScopeToggled();
+				FocusQueryBox(selectAll: false);
+			}
+		);
+
+		SubscribeClick(_replaceToggle, () => ShowReplaceRow(_replaceToggle?.IsChecked == true));
+		SubscribeClick(parts.Previous, () => HandleStepClicked(forward: false));
+		SubscribeClick(parts.Next, () => HandleStepClicked(forward: true));
+		SubscribeClick(parts.Close, Close);
+		SubscribeClick(parts.Replace, () => HandleReplaceClicked(all: false));
+		SubscribeClick(parts.ReplaceAll, () => HandleReplaceClicked(all: true));
+	}
+
+	// Gives the state of the parts back to the bar before a new template replaces them.
+	private void DetachParts()
+	{
+		foreach (IDisposable subscription in _partSubscriptions)
+			subscription.Dispose();
+
+		_partSubscriptions.Clear();
+
+		_findText = FindText;
+		_replaceInput = ReplaceInput;
+		_matchCaseOn = MatchCaseOn;
+		_matchWholeWordOn = MatchWholeWordOn;
+		_useRegexOn = UseRegexOn;
+		_preserveCaseOn = PreserveCaseOn;
+		_selectionScopeOn = SelectionScopeOn;
+
+		_findBox = null;
+		_replaceBox = null;
+		_matchCase = null;
+		_matchWholeWord = null;
+		_useRegex = null;
+		_preserveCase = null;
+		_selectionScope = null;
+		_replaceToggle = null;
+		_summary = null;
+	}
+
+	private void ShowReplaceRow(bool isShown)
+	{
+		SetReplaceVisible(isShown);
+
+		if (_replaceToggle is not null)
+			_replaceToggle.IsChecked = isShown;
+	}
+
+	private void FocusQueryBox(bool selectAll)
+	{
+		if (_findBox is null)
+			return;
+
+		_findBox.Focus();
+
+		if (selectAll)
+			_findBox.SelectAll();
+	}
+
+	private void ShowSummary(string text, bool isProblem, string? toolTip)
+	{
+		_summaryText = text;
+		_summaryToolTip = toolTip;
+
+		if (_summary is not null)
+			_summary.Text = text;
+
+		SetSummaryToolTip(toolTip);
+		SetHasProblem(isProblem);
+	}
 
 	/// <summary>The query in the boxes and switches of the bar, which the bar keeps while it is closed.</summary>
 	/// <remarks>
@@ -598,6 +846,38 @@ public partial class FindBar
 		HandleQueryEdited();
 
 		return true;
+	}
+
+	/// <summary>The parts of one template, each <see langword="null"/> where the template lacks it.</summary>
+	private sealed class PartSet
+	{
+		internal TextBox? FindBox { get; init; }
+
+		internal TextBox? ReplaceBox { get; init; }
+
+		internal ToggleButton? MatchCase { get; init; }
+
+		internal ToggleButton? MatchWholeWord { get; init; }
+
+		internal ToggleButton? UseRegex { get; init; }
+
+		internal ToggleButton? PreserveCase { get; init; }
+
+		internal ToggleButton? SelectionScope { get; init; }
+
+		internal ToggleButton? ReplaceToggle { get; init; }
+
+		internal TextBlock? Summary { get; init; }
+
+		internal Control? Previous { get; init; }
+
+		internal Control? Next { get; init; }
+
+		internal Control? Close { get; init; }
+
+		internal Control? Replace { get; init; }
+
+		internal Control? ReplaceAll { get; init; }
 	}
 
 	/// <summary>The control a key stroke reached, which decides what Enter does.</summary>

@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.Theming.Avalonia
 
-**What the lookless Avalonia controls of the Toolkit share:** the warning that names the theme to include when a control has no template, and the HighContrast theme variant that follows the contrast preference of the platform.
+**What the lookless Avalonia controls and the drawn surfaces of the Toolkit share:** the warning that names the theme to include when a control has no template, the HighContrast theme variant that follows the contrast preference of the platform, and a source that resolves a theme resource for an object that is no element.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Theming.Avalonia.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Theming.Avalonia)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -22,10 +22,21 @@ application.RequestedThemeVariant = ThemeVariantResolver.Resolve(ThemeVariant.Li
 
 `Resolve` returns `ThemeVariantResolver.HighContrast` when the platform reports a high-contrast preference and the variant you asked for otherwise. Call it again when `PlatformSettings.ColorValuesChanged` is raised to follow a change while the application runs.
 
+A renderer or a margin reads a brush of the theme through the control it draws on, and redraws when the theme changes:
+
+```csharp
+var source = new ThemeResourceSource<IBrush>(textView, "FindMatchRendererMatchBrush", fallback: Brushes.Gold);
+
+source.Changed += (_, _) => textView.InvalidateLayer(KnownLayer.Background);
+
+// In the draw call: source.Value, with no resource lookup.
+```
+
 ## Remarks
 
 - **A lookless control without its theme logs one warning for its type.** The message names the `avares://` address to add to the styles of the application, because an Avalonia control that finds no theme draws nothing and says nothing.
 - **The HighContrast variant inherits Dark.** A theme dictionary that lacks a key in its `HighContrast` entry falls back to the `Dark` entry.
+- **The source resolves the key through an element of the tree.** A switch of the theme variant and an override in the resources of an ancestor or of the application reach it, and `Value` is the fallback until the element is attached and while no resource of the type answers. The element reaches the source weakly, so a source that nothing references is collected.
 - **The package ships no theme and no key.** Each package that holds a lookless control ships its own.
 
 The [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) owns what a host includes and overrides.

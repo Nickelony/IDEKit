@@ -98,25 +98,6 @@ public abstract class EditorVisualPaletteTestsBase
 	}
 
 	[TestMethod]
-	public void Apply_ToAFindBar_AssignsTheBarBrushes()
-	{
-		EditorVisualPalette palette = new()
-		{
-			FindBarBackground = new SolidColorBrush(Colors.Black),
-			FindBarForeground = new SolidColorBrush(Colors.White),
-			FindBarBorderBrush = new SolidColorBrush(Colors.Gray),
-		};
-
-		var bar = new FindBar(new TextEditor());
-
-		palette.Apply(bar);
-
-		Assert.AreSame(palette.FindBarBackground, bar.Background);
-		Assert.AreSame(palette.FindBarForeground, bar.Foreground);
-		Assert.AreSame(palette.FindBarBorderBrush, bar.BorderBrush);
-	}
-
-	[TestMethod]
 	public void Apply_ToAnIndentationGuideRenderer_AssignsTheGuidePen()
 	{
 		EditorVisualPalette palette = new() { IndentationGuidePen = CreatePen(Colors.Gray) };

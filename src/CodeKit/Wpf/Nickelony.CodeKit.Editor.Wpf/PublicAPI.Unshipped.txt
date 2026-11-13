@@ -333,8 +333,6 @@ Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Controller.get -> Nickelony.Cod
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.FindBar(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.FindNext() -> bool
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.FindPrevious() -> bool
-Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Foreground.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Foreground.set -> void
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.HandlesEditorKeys.get -> bool
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.HandlesEditorKeys.set -> void
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.IsOpen.get -> bool
@@ -352,16 +350,9 @@ Nickelony.CodeKit.Editor.Wpf.FindReplace.FindMatchRenderer.FindMatchRenderer(Nic
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindMatchRenderer.Layer.get -> ICSharpCode.AvalonEdit.Rendering.KnownLayer
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindMatchRenderer.MatchBrush.get -> System.Windows.Media.Brush!
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindMatchRenderer.MatchBrush.set -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar! bar) -> void
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.FindReplace.FindMatchRenderer! renderer) -> void
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.CurrentFindMatchBrush.get -> System.Windows.Media.Brush?
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.CurrentFindMatchBrush.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.FindBarBackground.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.FindBarBackground.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.FindBarBorderBrush.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.FindBarBorderBrush.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.FindBarForeground.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.FindBarForeground.init -> void
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.FindMatchBrush.get -> System.Windows.Media.Brush?
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.FindMatchBrush.init -> void
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.LimitsToSelection.get -> bool
@@ -495,3 +486,43 @@ static Nickelony.CodeKit.Editor.Wpf.TextEditorExtensions.GetCodeEditor(this ICSh
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.GetLineNumber(int offset) -> int
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.GetLineOffset(int lineNumber) -> int
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.GetText(int offset, int length) -> string!
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.CornerRadius.get -> System.Windows.CornerRadius
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.CornerRadius.set -> void
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.HasProblem.get -> bool
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.IsReplaceVisible.get -> bool
+override Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.OnApplyTemplate() -> void
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DarkThemeUri.get -> System.Uri!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceCurrentLineBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceFoldingPlaceholderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceLineNumbersForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceLinkForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceSelectionBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceTextAreaStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceTextViewStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarBorderThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarButtonBackgroundHover.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarButtonBackgroundPressed.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarButtonForegroundHover.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarButtonForegroundPressed.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarCornerRadius.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarInputBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarInputBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarInputForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarPadding.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarSummaryForegroundProblem.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarToggleBackgroundChecked.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarToggleForegroundChecked.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindMatchRendererCurrentMatchBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindMatchRendererMatchBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.LightThemeUri.get -> System.Uri!
+static Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.ApplyStyle(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
+static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.CornerRadiusProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.HasProblemProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.IsReplaceVisibleProperty -> System.Windows.DependencyProperty!
+Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface

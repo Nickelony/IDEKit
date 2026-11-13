@@ -73,7 +73,20 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.FileEnumeration", ["Toolkit.LocalPaths"]),
 		("Toolkit.FileSearch", ["Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.TextFiles"]),
 		("Toolkit.FileWatching", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.AsyncCoordination", "Toolkit.AsyncCoordination.{Engine}", "Toolkit.LocalPaths", "Toolkit.TextDiff"]),
+
+		(
+			"CodeKit.Editor.{Engine}",
+
+			[
+				"CodeKit.Text",
+				"CodeKit.Editor",
+				"Toolkit.AsyncCoordination",
+				"Toolkit.AsyncCoordination.{Engine}",
+				"Toolkit.LocalPaths",
+				"Toolkit.TextDiff",
+				"Toolkit.Theming.{Engine}",
+			]
+		),
 
 		(
 			"CodeKit.LanguageFeatures.{Engine}",
@@ -105,7 +118,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.DragDrop.{Engine}", ["Toolkit.DragDrop", "Toolkit.Theming.Avalonia"]),
 		("Toolkit.TreeList.{Engine}", ["Toolkit.TreeList", "Toolkit.DragDrop", "Toolkit.DragDrop.{Engine}", "Toolkit.Theming.Avalonia"]),
 		("Toolkit.TreeList.Files", ["Toolkit.TreeList", "Toolkit.DragDrop", "Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.LocalPaths"]),
-		("Toolkit.Theming.Avalonia", []),
+		("Toolkit.Theming.{Engine}", []),
 		("Toolkit.Windowing", []),
 		("Toolkit.Windowing.{Engine}", ["Toolkit.Windowing"]),
 		("Toolkit.MessageBox", []),

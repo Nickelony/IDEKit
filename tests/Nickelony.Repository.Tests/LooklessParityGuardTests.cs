@@ -41,6 +41,26 @@ public sealed partial class LooklessParityGuardTests
 		)
 	);
 
+	// A key that only the WPF theme defines, keyed "{package}: {key}": Avalonia reaches the same part of the look another way.
+	private static readonly AllowList s_wpfOnlyKeys = new(
+		"WPF-only keys",
+
+		(
+			"Nickelony.CodeKit.Editor: EditorSurfaceStyle",
+			"The WPF style of the text editor, which the code that creates an editor applies by key because a style of this assembly never reaches an engine type; Avalonia selects the style class that EditorSurface.ApplyStyle adds."
+		),
+
+		(
+			"Nickelony.CodeKit.Editor: EditorSurfaceTextAreaStyle",
+			"The WPF style of the text area of an editor, applied by key like the style of the editor; Avalonia styles the text area through the same style class."
+		),
+
+		(
+			"Nickelony.CodeKit.Editor: EditorSurfaceTextViewStyle",
+			"The WPF style of the text view of an editor, applied by key like the style of the editor; Avalonia styles the text view through the same style class."
+		)
+	);
+
 	[TestMethod]
 	public void EveryLooklessPackageHasAnAvaloniaTwinAndAKeyHolder()
 	{
@@ -82,6 +102,16 @@ public sealed partial class LooklessParityGuardTests
 					continue;
 				}
 
+				if (s_wpfOnlyKeys.Allows(entry))
+				{
+					CheckEngine(package, engine: "WPF", key, definitions: wpf, variants: [], violations);
+
+					if (avalonia.ContainsKey(key))
+						violations.Add($"{entry}: the key is listed as WPF-only and the Avalonia theme files define it.");
+
+					continue;
+				}
+
 				CheckEngine(package, engine: "WPF", key, definitions: wpf, variants: s_wpfVariants, violations);
 				CheckEngine(package, engine: "Avalonia", key, definitions: avalonia, variants: s_avaloniaVariants, violations);
 
@@ -105,6 +135,7 @@ public sealed partial class LooklessParityGuardTests
 		}
 
 		violations.AddRange(s_undefinedKeys.UnmatchedMessages(Guard));
+		violations.AddRange(s_wpfOnlyKeys.UnmatchedMessages(Guard));
 
 		Assert.IsEmpty(violations, Report("Keys", violations));
 	}
@@ -117,7 +148,7 @@ public sealed partial class LooklessParityGuardTests
 
 		foreach (LooklessPackage package in Packages())
 		{
-			foreach (string file in Directory.EnumerateFiles(package.SharedHome, "*.Common.cs"))
+			foreach (string file in Directory.EnumerateFiles(package.SharedHome, "*.Common.cs", SearchOption.AllDirectories))
 			{
 				string type = Path.GetFileName(file)[..^".Common.cs".Length];
 				Dictionary<string, string> constants = PartConstantsOf(file);
@@ -172,7 +203,7 @@ public sealed partial class LooklessParityGuardTests
 				HashSet<string> triggers = [.. StateTriggers(wpfFile, type)];
 
 				string avaloniaText = File.Exists(avaloniaFile) ? File.ReadAllText(avaloniaFile) : string.Empty;
-				string code = File.ReadAllText(Path.Combine(package.AvaloniaProject, type + ".cs"));
+				string code = File.ReadAllText(AvaloniaCodeFile(package, type));
 
 				foreach (string state in triggers)
 				{
@@ -252,6 +283,19 @@ public sealed partial class LooklessParityGuardTests
 		Assert.IsEmpty(violations, Report("Theme files", violations));
 	}
 
+	// The Avalonia project of a WPF project: its sibling folder in the Toolkit family, and the same name in the Avalonia folder beside the Wpf folder in the CodeKit family.
+	private static string AvaloniaTwin(string wpfProject)
+	{
+		string name = Path.GetFileName(wpfProject)[..^".Wpf".Length] + ".Avalonia";
+		string parent = Path.GetDirectoryName(wpfProject)!;
+
+		return Path.GetFileName(parent) == "Wpf" ? Path.Combine(Path.GetDirectoryName(parent)!, "Avalonia", name) : Path.Combine(parent, name);
+	}
+
+	// The control file of the Avalonia project: directly in the project folder, or in the folder of its slice.
+	private static string AvaloniaCodeFile(LooklessPackage package, string type) =>
+		Directory.EnumerateFiles(package.AvaloniaProject, type + ".cs", SearchOption.AllDirectories).First(file => !file.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal));
+
 	private static string Report(string subject, IReadOnlyList<string> violations) =>
 		$"{subject} of a lookless package leave their parity:" + Environment.NewLine + string.Join(Environment.NewLine, violations);
 
@@ -295,7 +339,7 @@ public sealed partial class LooklessParityGuardTests
 			if (!wpfProject.EndsWith(".Wpf", StringComparison.Ordinal))
 				continue;
 
-			string avaloniaProject = wpfProject[..^".Wpf".Length] + ".Avalonia";
+			string avaloniaProject = AvaloniaTwin(wpfProject);
 			string csproj = Directory.GetFiles(wpfProject, "*.csproj").Single();
 
 			Match home = Regex.Match(File.ReadAllText(csproj), @"shared\\(?<home>[\w.]+)\\");

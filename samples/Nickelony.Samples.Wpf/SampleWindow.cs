@@ -12,6 +12,7 @@ using ICSharpCode.AvalonEdit.Editing;
 using Microsoft.Win32;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Markdown.Wpf;
@@ -45,6 +46,7 @@ internal sealed class SampleWindow : Window
 	private ResourceDictionary? _treeListClassic;
 	private ResourceDictionary? _dragDropDark;
 	private ResourceDictionary? _dragDropClassic;
+	private readonly Dictionary<Uri, ResourceDictionary> _variantDictionaries = [];
 
 	private readonly SampleEditorGroups _groups;
 	private readonly TabControl _lists = new();
@@ -412,6 +414,8 @@ internal sealed class SampleWindow : Window
 		ApplyTreeListVariant(application);
 		ApplyDragDropVariant(application);
 
+		ApplyVariant(application, EditorResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Editor.Wpf"));
+
 		// The Fluent rows are sized for touch, so the lists take a compact style based on the row style of the theme in force.
 		var rowStyle = new Style(typeof(ListBoxItem), application.TryFindResource(typeof(ListBoxItem)) as Style);
 
@@ -487,6 +491,32 @@ internal sealed class SampleWindow : Window
 		else if (Workbench.Tabs.Theme.IsDark && !SystemParameters.HighContrast)
 			application.Resources.MergedDictionaries.Add(dark);
 	}
+
+	// A package of the editor shows Light until its Dark dictionary is merged into the application, and it follows the system colors under high
+	// contrast and under NICKELONY_SAMPLE_HIGH_CONTRAST, the way the Toolkit controls do.
+	private void ApplyVariant(Application application, Uri darkUri, Uri classicUri)
+	{
+		ResourceDictionary dark = VariantDictionary(darkUri);
+		ResourceDictionary classic = VariantDictionary(classicUri);
+
+		application.Resources.MergedDictionaries.Remove(dark);
+		application.Resources.MergedDictionaries.Remove(classic);
+
+		if (Environment.GetEnvironmentVariable("NICKELONY_SAMPLE_HIGH_CONTRAST") is not null)
+			application.Resources.MergedDictionaries.Add(classic);
+		else if (Workbench.Tabs.Theme.IsDark && !SystemParameters.HighContrast)
+			application.Resources.MergedDictionaries.Add(dark);
+	}
+
+	private ResourceDictionary VariantDictionary(Uri source)
+	{
+		if (!_variantDictionaries.TryGetValue(source, out ResourceDictionary? dictionary))
+			_variantDictionaries[source] = dictionary = new ResourceDictionary { Source = source };
+
+		return dictionary;
+	}
+
+	private static Uri ClassicUri(string assembly) => new($"pack://application:,,,/{assembly};component/Themes/Classic.xaml");
 
 	private void ShowServers() => _servers.Text = $"{Workbench.Servers.LuaFeaturesDescription}    {Workbench.Servers.RoslynDescription}";
 

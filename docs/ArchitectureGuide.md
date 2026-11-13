@@ -382,10 +382,12 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   a row reads and the shared half of the box are one source that both compile, because their images and brushes are toolkit
   types, and the theme files stay per engine. `QuickPickRowKind` names what a row shows in `Nickelony.Toolkit.QuickPick`,
   which references no UI framework. The Avalonia package references `Nickelony.Toolkit.Theming.Avalonia`.
-- The warning that a lookless Avalonia control logs when its theme is not included, and the HighContrast theme variant, are
-  in `Nickelony.Toolkit.Theming.Avalonia`. It is a `Toolkit` leaf because the controls of the `Toolkit` packages and of the
-  editor bindings both need it and a `Toolkit` package references no `CodeKit` package. It ships no theme and no key, since
-  a key has one home, the package of its owner type.
+- The warning that a lookless Avalonia control logs when its theme is not included, the HighContrast theme variant, and the
+  `ThemeResourceSource` that a drawn surface reads its theme resources through are in `Nickelony.Toolkit.Theming.Avalonia`
+  and `Nickelony.Toolkit.Theming.Wpf`, the second of which holds the source only. They are `Toolkit` leaves because the
+  controls of the `Toolkit` packages and of the editor bindings both need them and a `Toolkit` package references no `CodeKit`
+  package. They ship no theme and no key, since a key has one home, the package of its owner type. The editor bindings
+  reference the leaf of their engine.
 - The spacing panels of `Nickelony.Toolkit.SpacedPanels.Wpf` reference no other package and have no Avalonia counterpart,
   because Avalonia 12 spaces its grid, stack, dock, uniform and wrap panels natively with the same property names.
 - The session, the payload, the hub, the policies and the coordinators of a drag and drop, which any control can take part in,

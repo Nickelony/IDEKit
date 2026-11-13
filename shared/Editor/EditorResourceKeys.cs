@@ -1,9 +1,13 @@
 #if AVALONIAEDIT
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
+using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using ResourceKey = string;
 #else
 using System.Windows;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
+using Nickelony.CodeKit.Editor.Wpf.FindReplace;
+using Nickelony.CodeKit.Editor.Wpf.Themes;
 using ResourceKey = System.Windows.ComponentResourceKey;
 #endif // AVALONIAEDIT
 
@@ -17,13 +21,96 @@ namespace Nickelony.CodeKit.Editor.Wpf;
 
 #endif // AVALONIAEDIT
 
-/// <summary>The resource keys of the editor look, which a host overrides in the resources of the editor or of an ancestor.</summary>
+/// <summary>The resource keys of the editor theme, and the addresses of the theme files.</summary>
 /// <remarks>
+/// <para>
 /// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named exactly as its key string.
-/// A value that no resource defines falls back to the default that the property documents.
+/// A theme file and the code both refer to a key through this class, so a host overrides one without spelling it. A value that no resource
+/// defines falls back to the default that the property documents.
+/// </para>
+/// <para>
+/// The keys of <see cref="EditorSurface"/> style the text editor, its text area and its text view, which the engine owns and the theme
+/// can reach only through a style. WPF names the three styles with the keys that end in <c>Style</c>, and Avalonia selects the style class
+/// <c>EditorSurfaceStyleClass</c> that <see cref="EditorSurface.ApplyStyle"/> adds.
+/// </para>
 /// </remarks>
 public static class EditorResourceKeys
 {
+	/// <summary>The background of the text editor.</summary>
+	public static ResourceKey EditorSurfaceBackground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceBackground));
+
+	/// <summary>The color of the text of the text editor that no colorizer styles.</summary>
+	public static ResourceKey EditorSurfaceForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceForeground));
+
+	/// <summary>The color of the line numbers.</summary>
+	public static ResourceKey EditorSurfaceLineNumbersForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceLineNumbersForeground));
+
+	/// <summary>The fill of the selected text.</summary>
+	public static ResourceKey EditorSurfaceSelectionBrush { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionBrush));
+
+	/// <summary>The background of the line with the caret, which the editor shows while its option to highlight the current line is on.</summary>
+	public static ResourceKey EditorSurfaceCurrentLineBackground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineBackground));
+
+	/// <summary>The color of the text of a link that the pointer can follow.</summary>
+	public static ResourceKey EditorSurfaceLinkForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceLinkForeground));
+
+	/// <summary>The color of the text that stands for a folded block, which the engine holds in one static brush that a style cannot reach.</summary>
+	public static ResourceKey EditorSurfaceFoldingPlaceholderBrush { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceFoldingPlaceholderBrush));
+
+	/// <summary>The background of the find bar.</summary>
+	public static ResourceKey FindBarBackground { get; } = Create(typeof(FindBar), nameof(FindBarBackground));
+
+	/// <summary>The color of the text and the glyphs of the find bar.</summary>
+	public static ResourceKey FindBarForeground { get; } = Create(typeof(FindBar), nameof(FindBarForeground));
+
+	/// <summary>The border brush of the find bar.</summary>
+	public static ResourceKey FindBarBorderBrush { get; } = Create(typeof(FindBar), nameof(FindBarBorderBrush));
+
+	/// <summary>The thickness of the border of the find bar.</summary>
+	public static ResourceKey FindBarBorderThickness { get; } = Create(typeof(FindBar), nameof(FindBarBorderThickness));
+
+	/// <summary>The space between the border of the find bar and its boxes.</summary>
+	public static ResourceKey FindBarPadding { get; } = Create(typeof(FindBar), nameof(FindBarPadding));
+
+	/// <summary>The corner radius of the find bar.</summary>
+	public static ResourceKey FindBarCornerRadius { get; } = Create(typeof(FindBar), nameof(FindBarCornerRadius));
+
+	/// <summary>The background of the query box and the replace box.</summary>
+	public static ResourceKey FindBarInputBackground { get; } = Create(typeof(FindBar), nameof(FindBarInputBackground));
+
+	/// <summary>The color of the text of the query box and the replace box.</summary>
+	public static ResourceKey FindBarInputForeground { get; } = Create(typeof(FindBar), nameof(FindBarInputForeground));
+
+	/// <summary>The border brush of the query box and the replace box.</summary>
+	public static ResourceKey FindBarInputBorderBrush { get; } = Create(typeof(FindBar), nameof(FindBarInputBorderBrush));
+
+	/// <summary>The background of a button or a switch of the find bar while the pointer is over it.</summary>
+	public static ResourceKey FindBarButtonBackgroundHover { get; } = Create(typeof(FindBar), nameof(FindBarButtonBackgroundHover));
+
+	/// <summary>The color of the glyph of a button or a switch of the find bar while the pointer is over it.</summary>
+	public static ResourceKey FindBarButtonForegroundHover { get; } = Create(typeof(FindBar), nameof(FindBarButtonForegroundHover));
+
+	/// <summary>The background of a button or a switch of the find bar while it is pressed.</summary>
+	public static ResourceKey FindBarButtonBackgroundPressed { get; } = Create(typeof(FindBar), nameof(FindBarButtonBackgroundPressed));
+
+	/// <summary>The color of the glyph of a button or a switch of the find bar while it is pressed.</summary>
+	public static ResourceKey FindBarButtonForegroundPressed { get; } = Create(typeof(FindBar), nameof(FindBarButtonForegroundPressed));
+
+	/// <summary>The background of a switch of the find bar while it is on.</summary>
+	public static ResourceKey FindBarToggleBackgroundChecked { get; } = Create(typeof(FindBar), nameof(FindBarToggleBackgroundChecked));
+
+	/// <summary>The color of the glyph of a switch of the find bar while it is on.</summary>
+	public static ResourceKey FindBarToggleForegroundChecked { get; } = Create(typeof(FindBar), nameof(FindBarToggleForegroundChecked));
+
+	/// <summary>The color of the match counter while it reports a problem, such as no results or an invalid pattern.</summary>
+	public static ResourceKey FindBarSummaryForegroundProblem { get; } = Create(typeof(FindBar), nameof(FindBarSummaryForegroundProblem));
+
+	/// <summary>The fill of every find match.</summary>
+	public static ResourceKey FindMatchRendererMatchBrush { get; } = Create(typeof(FindMatchRenderer), nameof(FindMatchRendererMatchBrush));
+
+	/// <summary>The fill of the current find match.</summary>
+	public static ResourceKey FindMatchRendererCurrentMatchBrush { get; } = Create(typeof(FindMatchRenderer), nameof(FindMatchRendererCurrentMatchBrush));
+
 	/// <summary>
 	/// The opacity of the text that a diagnostic tags as unnecessary; a number from <c>0</c> to <c>1</c> that defaults to <c>0.5</c>.
 	/// </summary>
@@ -35,6 +122,31 @@ public static class EditorResourceKeys
 	/// </summary>
 	public static ResourceKey DiagnosticTagColorizerDeprecatedStrikeBrush { get; } =
 		Create(typeof(DiagnosticTagColorizer), nameof(DiagnosticTagColorizerDeprecatedStrikeBrush));
+
+#if AVALONIAEDIT
+	/// <summary>The style class that <see cref="EditorSurface.ApplyStyle"/> adds to an editor, its text area and its text view.</summary>
+	public static string EditorSurfaceStyleClass { get; } = "nickelony-editor-surface";
+
+	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
+	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.Editor.Avalonia/Themes/Generic.axaml");
+#else
+	/// <summary>
+	/// The style of the text editor, which a host applies to an editor of its own with <c>SetResourceReference</c> on its <c>Style</c>.
+	/// </summary>
+	public static ResourceKey EditorSurfaceStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceStyle));
+
+	/// <summary>The style of the text area of the editor.</summary>
+	public static ResourceKey EditorSurfaceTextAreaStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceTextAreaStyle));
+
+	/// <summary>The style of the text view of the editor.</summary>
+	public static ResourceKey EditorSurfaceTextViewStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceTextViewStyle));
+
+	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
+	public static Uri LightThemeUri { get; } = new("pack://application:,,,/Nickelony.CodeKit.Editor.Wpf;component/Themes/Light.xaml");
+
+	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
+	public static Uri DarkThemeUri { get; } = new("pack://application:,,,/Nickelony.CodeKit.Editor.Wpf;component/Themes/Dark.xaml");
+#endif // AVALONIAEDIT
 
 	// A key starts with the name of its owner, so the owner of a key can be read from the key itself.
 	private static ResourceKey Create(Type owner, string id)

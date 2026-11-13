@@ -162,6 +162,17 @@ public sealed class BindingParityGuardTests
 			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip to theme."
 		),
 
+		("Editor: Wpf only: EditorResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
+		("Editor: Wpf only: EditorResourceKeys.LightThemeUri.get", "A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."),
+		("Editor: Avalonia only: EditorResourceKeys.ThemeUri.get", "An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."),
+		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceStyle.get", "WPF applies a keyed style to the editor, and Avalonia selects the style class that EditorSurface.ApplyStyle adds."),
+		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceTextAreaStyle.get", "WPF applies a keyed style to the text area, and Avalonia selects the same style class."),
+		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceTextViewStyle.get", "WPF applies a keyed style to the text view, and Avalonia selects the same style class."),
+		("Editor: Avalonia only: EditorResourceKeys.EditorSurfaceStyleClass.get", "Avalonia selects a style class that the code creating the editor adds, and WPF applies keyed styles."),
+		("Editor: Wpf only: FindReplace.FindBar.CornerRadius.get", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
+		("Editor: Wpf only: FindReplace.FindBar.CornerRadius.set", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
+		("Editor: Wpf only: FindReplace.FindBar.CornerRadiusProperty", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
+		("Editor: Avalonia only: FindReplace.FindBar.OnAttachedToVisualTree", "Avalonia reports a missing template when the control is attached, and a WPF control finds its theme in the assembly."),
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.HitTestCore", "A WPF margin hit-tests through HitTestCore."),
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnMouseLeftButtonDown", "A WPF margin takes a click through OnMouseLeftButtonDown."),
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnMouseLeave", "A WPF margin follows the pointer through OnMouseLeave."),

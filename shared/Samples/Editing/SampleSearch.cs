@@ -6,12 +6,10 @@ using Nickelony.Toolkit.Commands;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
-using Nickelony.CodeKit.Editor.Avalonia.Themes;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.FindReplace;
-using Nickelony.CodeKit.Editor.Wpf.Themes;
 #endif
 
 namespace Nickelony.Samples;
@@ -23,31 +21,17 @@ internal sealed class SampleSearch
 	private readonly FindController _controller = new();
 
 	/// <param name="editor">The editor whose text is searched.</param>
-	/// <param name="theme">The look of the find bar and its match highlights.</param>
-	internal SampleSearch(TextEditor editor, SampleTheme theme)
+	internal SampleSearch(TextEditor editor)
 	{
 		_editor = editor;
 
-		// The bar is routed by the sample's key bindings, so a person can rebind its strokes.
+		// The bar is routed by the sample's key bindings, so a person can rebind its strokes. Its look and the one of its match highlights are
+		// keys of the editor theme, which follow the theme of the application.
 		Bar = new FindBar(editor) { HandlesEditorKeys = false };
-
-		ApplyTheme(theme);
 	}
 
 	/// <summary>The find bar of the editor, which the window puts over the editor.</summary>
 	internal FindBar Bar { get; }
-
-	/// <summary>Gives the find bar and its match highlights the colors of the theme.</summary>
-	internal void ApplyTheme(SampleTheme theme)
-	{
-		EditorVisualPalette palette = SampleVisualPalettes.Create(theme);
-		FindMatchRenderer renderer = Bar.Renderer;
-
-		palette.Apply(Bar);
-		palette.Apply(renderer);
-
-		_editor.TextArea.TextView.InvalidateLayer(renderer.Layer);
-	}
 
 	/// <summary>Opens the find bar on the editor, starting from the search of the workbench, and focuses its query box.</summary>
 	internal void OpenBar(SampleSearchOptions search, string replacement, bool showReplace)

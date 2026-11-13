@@ -44,9 +44,6 @@ internal static class SampleVisualPalettes
 			// A find match tints the editor background with the warning color, and the current match takes it fuller.
 			FindMatchBrush = ArgbColor.Blend(theme.Background, theme.Warning, 0.35).ToBrush(),
 			CurrentFindMatchBrush = ArgbColor.Blend(theme.Background, theme.Warning, 0.7).ToBrush(),
-			FindBarBackground = theme.Surface.ToBrush(),
-			FindBarForeground = theme.Foreground.ToBrush(),
-			FindBarBorderBrush = theme.Border.ToBrush(),
 			// The ruler sits beside the editor, so it takes the editor background a step toward the text, and its viewport band is a veil of the text color.
 			OverviewRulerBackground = ArgbColor.Blend(theme.Background, theme.Foreground, 0.06).ToBrush(),
 			OverviewViewportBrush = new ArgbColor(A: 48, R: theme.Foreground.R, G: theme.Foreground.G, B: theme.Foreground.B).ToBrush(),

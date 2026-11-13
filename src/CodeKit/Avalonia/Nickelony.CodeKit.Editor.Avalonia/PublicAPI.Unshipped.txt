@@ -333,8 +333,6 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Controller.get -> Nickelon
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindBar(AvaloniaEdit.TextEditor! editor) -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindNext() -> bool
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindPrevious() -> bool
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Foreground.get -> Avalonia.Media.IBrush?
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Foreground.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HandlesEditorKeys.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HandlesEditorKeys.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsOpen.get -> bool
@@ -352,16 +350,9 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.FindMatchRendere
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.Layer.get -> AvaloniaEdit.Rendering.KnownLayer
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.MatchBrush.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.MatchBrush.set -> void
-Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar! bar) -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer! renderer) -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.CurrentFindMatchBrush.get -> Avalonia.Media.IBrush?
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.CurrentFindMatchBrush.init -> void
-Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.FindBarBackground.get -> Avalonia.Media.IBrush?
-Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.FindBarBackground.init -> void
-Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.FindBarBorderBrush.get -> Avalonia.Media.IBrush?
-Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.FindBarBorderBrush.init -> void
-Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.FindBarForeground.get -> Avalonia.Media.IBrush?
-Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.FindBarForeground.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.FindMatchBrush.get -> Avalonia.Media.IBrush?
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.FindMatchBrush.init -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.LimitsToSelection.get -> bool
@@ -495,3 +486,38 @@ static Nickelony.CodeKit.Editor.Avalonia.TextEditorExtensions.GetCodeEditor(this
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.GetLineNumber(int offset) -> int
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.GetLineOffset(int lineNumber) -> int
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.GetText(int offset, int length) -> string!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HasProblem.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsReplaceVisible.get -> bool
+override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnApplyTemplate(Avalonia.Controls.Primitives.TemplateAppliedEventArgs! e) -> void
+override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs! e) -> void
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceBackground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceCurrentLineBackground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceFoldingPlaceholderBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceForeground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceLineNumbersForeground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceLinkForeground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceSelectionBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceStyleClass.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarBackground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarBorderBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarBorderThickness.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarButtonBackgroundHover.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarButtonBackgroundPressed.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarButtonForegroundHover.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarButtonForegroundPressed.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarCornerRadius.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarForeground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarInputBackground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarInputBorderBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarInputForeground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarPadding.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarSummaryForegroundProblem.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarToggleBackgroundChecked.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarToggleForegroundChecked.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindMatchRendererCurrentMatchBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindMatchRendererMatchBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.ThemeUri.get -> System.Uri!
+static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.ApplyStyle(AvaloniaEdit.TextEditor! editor) -> void
+static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HasProblemProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar!, bool>!
+static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsReplaceVisibleProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar!, bool>!
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface

@@ -329,6 +329,12 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
 
 ## Theming the visuals
 
+The editor itself, the find bar and the find matches take their colors from keys of `EditorResourceKeys`, which the
+[theming guide](ThemingGuide.md) explains: `EditorSurface.ApplyStyle(editor)` styles an editor, its text area and its
+text view, and a host that creates an editor of its own calls it once. The find bar needs no call, because it is a
+lookless control with a default theme. The margins, the renderers and the colorizers below start with sample colors,
+which an `EditorVisualPalette` replaces.
+
 `BookmarkMargin`, `ChangeMarkerMargin`, `FoldingChevronMargin`, `DiagnosticsRenderer`,
 `IndentationGuideRenderer` and `BracketPairColorizer` start with sample colors, so they show without configuration.
 `EditorVisualPalette` in `Nickelony.CodeKit.Editor.Wpf.Themes` (`...Avalonia.Themes` for Avalonia) holds

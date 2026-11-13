@@ -10,7 +10,7 @@
 The binding provides programmatic edits, line operations, configurable auto-closing, navigation, line comments,
 bookmarks, change markers, offset clamping, diagnostic underlines, and the adapter that gives a control the `CodeEditor`
 contract of `Nickelony.CodeKit.Editor`. It targets `net8.0-windows` (WPF) and depends on AvalonEdit,
-`Nickelony.CodeKit.Editor` and `Nickelony.CodeKit.Text`.
+`Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.Text` and `Nickelony.Toolkit.Theming.Wpf`.
 
 ## Getting started
 
@@ -54,10 +54,22 @@ var store = new BookmarkWorkspaceStore(workspace);
 bookmarks.RestoreFrom(store, documentUri);               // on load, for the new document
 ```
 
+The Light theme needs no include. For Dark, merge the dictionary into the resources of the application; the editor, its text area and
+its text view take their colors from the keys once `EditorSurface.ApplyStyle(editor)` has styled them:
+
+```csharp
+Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = EditorResourceKeys.DarkThemeUri });
+
+EditorSurface.ApplyStyle(editor);
+```
+
 ## Remarks
 
 - The binding depends only on `Nickelony.CodeKit.Editor` and `Nickelony.CodeKit.Text` (plus AvalonEdit), so it takes no logging dependency
   and never pulls in the document store.
+- The look is a theme. `FindBar` is a lookless control, `EditorResourceKeys` declares the keys of the find bar, the find matches and the editor
+  surface, and a style or a template of the bar restyles it. High contrast needs no code: WPF loads `Themes/Classic.xaml`, which reads every
+  key from `SystemColors`, and a merged `Dark.xaml` outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
 - The language-feature controllers ship separately as `Nickelony.CodeKit.LanguageFeatures.Wpf`.
 - The [editor usage guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorUsageGuide.md)
   owns thread affinity, lifecycle, the edit-target contract and its no-document exception, bookmarks,

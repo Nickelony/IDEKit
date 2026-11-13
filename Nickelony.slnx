@@ -117,6 +117,7 @@
 
 	<Folder Name="/src/Toolkit/Theming/">
 		<Project Path="src/Toolkit/Theming/Nickelony.Toolkit.Theming.Avalonia/Nickelony.Toolkit.Theming.Avalonia.csproj" />
+		<Project Path="src/Toolkit/Theming/Nickelony.Toolkit.Theming.Wpf/Nickelony.Toolkit.Theming.Wpf.csproj" />
 	</Folder>
 
 	<Folder Name="/src/Toolkit/TreeList/">
@@ -264,6 +265,7 @@
 
 	<Folder Name="/tests/Toolkit/Theming/">
 		<Project Path="tests/Toolkit/Theming/Nickelony.Toolkit.Theming.Avalonia.Tests/Nickelony.Toolkit.Theming.Avalonia.Tests.csproj" />
+		<Project Path="tests/Toolkit/Theming/Nickelony.Toolkit.Theming.Wpf.Tests/Nickelony.Toolkit.Theming.Wpf.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/TreeList/">

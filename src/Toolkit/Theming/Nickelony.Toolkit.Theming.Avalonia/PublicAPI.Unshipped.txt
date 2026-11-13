@@ -1,5 +1,9 @@
 #nullable enable
 Nickelony.Toolkit.Theming.Avalonia.MissingTemplateReporter
+Nickelony.Toolkit.Theming.Avalonia.ThemeResourceSource<T>
+Nickelony.Toolkit.Theming.Avalonia.ThemeResourceSource<T>.Changed -> System.EventHandler?
+Nickelony.Toolkit.Theming.Avalonia.ThemeResourceSource<T>.ThemeResourceSource(Avalonia.Controls.Control! owner, string! key, T fallback) -> void
+Nickelony.Toolkit.Theming.Avalonia.ThemeResourceSource<T>.Value.get -> T
 Nickelony.Toolkit.Theming.Avalonia.ThemeVariantResolver
 static Nickelony.Toolkit.Theming.Avalonia.MissingTemplateReporter.ReportIfMissing(Avalonia.Controls.Primitives.TemplatedControl! control, System.Uri! includeUri) -> void
 static Nickelony.Toolkit.Theming.Avalonia.ThemeVariantResolver.HighContrast.get -> Avalonia.Styling.ThemeVariant!
