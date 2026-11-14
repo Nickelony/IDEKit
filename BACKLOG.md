@@ -457,6 +457,27 @@ Done when a selection that spans a line with a lens row has its border and round
 rows only, a squiggle on the line above a lens row is drawn whole, an indent guide shows in the row, and the
 code lens generator paints no backdrop, in both bindings.
 
+### EDITOR-231 - Answer the auto-closing scope from the TextMate tokens
+**Value 55 · M · feature · Nickelony.CodeKit.TextMate.Wpf/Avalonia**
+
+Whether a typed quote or bracket closes depends on `AutoClosingOptions.GetScopeAt`, which tells a string
+literal or a comment from plain code. The default, `AutoClosingScopeProbe`, scans from the start of the text
+through the caret's line with the comment delimiters and string literal styles of a `CommentSyntax`, so it
+misses what a grammar knows: character literals and lifetimes (`'a'` in C#, `'a` in Rust), raw and
+interpolated strings, regular expression literals, and embedded languages. Visual Studio Code answers the same
+question from the token types of its TextMate tokenizer. The TextMate binding already tokenizes each line for
+highlighting, and the samples serve Lua from a grammar file, but nothing connects those tokens to
+`GetScopeAt`.
+
+A scope source over the tokens of a line maps the comment, string and regular expression scopes of the grammar
+to `AutoClosingScopeKinds`, reads the line state the highlighter already holds instead of scanning from the
+start, and a host that loads a grammar passes it as `GetScopeAt`, with the probe as the fallback for a
+language without one.
+
+Done when, with a grammar loaded, an apostrophe typed after a C# character literal or inside an interpolated
+string follows the grammar's scopes in both bindings, the Lua sample uses the token source, and a language
+without a grammar keeps the probe.
+
 ### ROSLYN-34 - Put the caret inside the documentation skeleton
 **Value 50 · M · feature · Nickelony.Lsp.Roslyn**
 
