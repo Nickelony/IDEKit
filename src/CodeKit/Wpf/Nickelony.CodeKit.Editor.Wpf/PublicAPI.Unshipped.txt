@@ -522,8 +522,11 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindMatchRendererCurrentM
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindMatchRendererMatchBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.LightThemeUri.get -> System.Uri!
 static Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.ApplyStyle(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
+static Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.GetLineHeightRatio(ICSharpCode.AvalonEdit.TextEditor! editor) -> double
+static Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.SetLineHeightRatio(ICSharpCode.AvalonEdit.TextEditor! editor, double value) -> void
 static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.CornerRadiusProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.HasProblemProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.IsReplaceVisibleProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.LineHeightRatioProperty -> System.Windows.DependencyProperty!
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface
 override Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!

@@ -61,6 +61,7 @@ its text view take their colors from the keys once `EditorSurface.ApplyStyle(edi
 Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = EditorResourceKeys.DarkThemeUri });
 
 EditorSurface.ApplyStyle(editor);
+EditorSurface.SetLineHeightRatio(editor, 1.35); // a line is at least 1.35 times the font size tall
 ```
 
 ## Remarks

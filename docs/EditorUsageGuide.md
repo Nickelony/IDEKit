@@ -362,6 +362,20 @@ textView.Redraw();
 - `CodeActionMargin` is not a palette member, because it lives in the language-features binding. It starts with a
   neutral gray icon rather than a sample color, and a host sets `IconBrush` on the `CodeActionPresenter.Margin` it gets.
 
+## Line height
+
+`EditorSurface.SetLineHeightRatio(editor, 1.35)` makes a line at least 1.35 times the font size tall, which is the height that
+Visual Studio Code gives a line on Windows. The engines take the height of a line from the font, so a font with a small line
+spacing draws lines that sit close together. A font whose own line is already taller keeps it, and `0`, the default, leaves
+the height to the engine.
+
+- **WPF** adds the height with a composite font family on the text area of the editor, so the editor's own `FontFamily` stays
+  what the host set. The line number margin inherits the family of the text area, so its numbers share the height. A family
+  that has no name (a composite the host built) or a base address keeps its own height.
+- **Avalonia** sets `LineHeightFactor` of the options of the editor while the ratio is set, and puts the factor back that the
+  options held when the ratio is cleared.
+- **Both engines** follow a later change of the font family or the font size, which a host makes when its settings change.
+
 ## Indentation
 
 `PolicyIndentationStrategy` bridges an `IIndentationPolicy` of `Editor` onto the engine's indentation strategy:

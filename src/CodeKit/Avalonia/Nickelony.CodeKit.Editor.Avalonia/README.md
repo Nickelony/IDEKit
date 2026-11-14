@@ -65,6 +65,7 @@ Uri theme = EditorResourceKeys.ThemeUri;
 Application.Current.Styles.Add(new StyleInclude(theme) { Source = theme });
 
 EditorSurface.ApplyStyle(editor);
+EditorSurface.SetLineHeightRatio(editor, 1.35); // a line is at least 1.35 times the font size tall
 ```
 
 ## Remarks
