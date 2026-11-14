@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
@@ -10,8 +9,6 @@ namespace Nickelony.CodeKit.Editor.Wpf.Gutter;
 
 internal sealed partial class ActiveLineNumberMargin : LineNumberMargin
 {
-	private partial Brush GetTextBrush() => (Brush)(TextView?.GetValue(TextElement.ForegroundProperty) ?? GetValue(Control.ForegroundProperty));
-
 	private partial Brush GetNumberBrush() => (Brush)GetValue(Control.ForegroundProperty);
 
 	/// <inheritdoc/>

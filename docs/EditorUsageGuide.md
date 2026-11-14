@@ -375,7 +375,7 @@ IDisposable gutter = EditorGutter.Apply(editor, new EditorGutterOptions { TextPa
 
 - **The line numbers are padded and the caret line is marked.** The call replaces the line number margin of the engine with
   one that has `LineNumberLeftPadding` and `LineNumberRightPadding` around the numbers and draws the number of the caret line
-  in a stronger color. While no theme defines that color, the number takes the color of the text of the editor.
+  in the stronger color of the key `EditorSurfaceLineNumbersForegroundActive`.
 - **The dotted line goes, and a spacer holds the text padding.** The spacer is the last margin of the gutter and is
   `TextPadding` wide; `KeepSeparator` keeps the dotted line, and a `TextPadding` of `0` adds no spacer.
 - **The shape survives what the engine and the host do to the list.** A toggle of `ShowLineNumbers` creates a new line number

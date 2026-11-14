@@ -1,7 +1,6 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
@@ -10,8 +9,6 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Gutter;
 
 internal sealed partial class ActiveLineNumberMargin : LineNumberMargin
 {
-	private partial IBrush GetTextBrush() => TextView?.GetValue(TextElement.ForegroundProperty) ?? GetNumberBrush();
-
 	private partial IBrush GetNumberBrush() => GetValue(TextBlock.ForegroundProperty) ?? Brushes.Gray;
 
 	/// <inheritdoc/>

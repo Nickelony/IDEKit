@@ -10,6 +10,7 @@
 			<SolidColorBrush x:Key="EditorSurfaceBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="EditorSurfaceForeground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForeground" Color="#6E7681" />
+			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForegroundActive" Color="#171184" />
 			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#ADD6FF" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#F2F2F2" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBorderBrush" Color="#EEEEEE" />
@@ -22,6 +23,7 @@
 			<SolidColorBrush x:Key="EditorSurfaceBackground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="EditorSurfaceForeground" Color="#D4D4D4" />
 			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForeground" Color="#858585" />
+			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForegroundActive" Color="#CCCCCC" />
 			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#264F78" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#2A2D2E" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBorderBrush" Color="#282828" />
@@ -34,6 +36,7 @@
 			<SolidColorBrush x:Key="EditorSurfaceBackground" Color="#000000" />
 			<SolidColorBrush x:Key="EditorSurfaceForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForeground" Color="#CCCCCC" />
+			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForegroundActive" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#661AEBFF" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#33FFFFFF" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBorderBrush" Color="#F38518" />

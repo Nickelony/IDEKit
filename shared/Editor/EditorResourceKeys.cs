@@ -59,6 +59,9 @@ public static class EditorResourceKeys
 	/// <summary>The color of the line numbers.</summary>
 	public static ResourceKey EditorSurfaceLineNumbersForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceLineNumbersForeground));
 
+	/// <summary>The color of the number of the line with the caret, which stands out from the other line numbers.</summary>
+	public static ResourceKey EditorSurfaceLineNumbersForegroundActive { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceLineNumbersForegroundActive));
+
 	/// <summary>The fill of the selected text.</summary>
 	public static ResourceKey EditorSurfaceSelectionBrush { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionBrush));
 

@@ -516,3 +516,4 @@ static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMargi
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceCurrentLineBorderBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceCurrentLineBorderThickness.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceSelectionCornerRadius.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceLineNumbersForegroundActive.get -> string!

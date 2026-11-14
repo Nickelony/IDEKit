@@ -9,6 +9,7 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceBackground}" Color="#1E1E1E" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceForeground}" Color="#D4D4D4" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceLineNumbersForeground}" Color="#858585" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceLineNumbersForegroundActive}" Color="#CCCCCC" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionBrush}" Color="#264F78" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineBackground}" Color="#2A2D2E" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineBorderBrush}" Color="#282828" />

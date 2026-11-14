@@ -523,3 +523,4 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerWarningBrush
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceCurrentLineBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceCurrentLineBorderThickness.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceSelectionCornerRadius.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceLineNumbersForegroundActive.get -> System.Windows.ComponentResourceKey!

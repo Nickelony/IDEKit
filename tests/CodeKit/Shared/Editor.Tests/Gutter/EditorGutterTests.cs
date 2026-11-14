@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
+using Avalonia.Styling;
 using Nickelony.CodeKit.Editor.Avalonia.Gutter;
 using Brush = Avalonia.Media.IBrush;
 using EngineElement = Avalonia.Controls.Control;
@@ -27,7 +28,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIAEDIT
 
-/// <summary>Covers the gutter call: the margins it replaces, and the shape it keeps while the engine and the host change the list of margins.</summary>
+/// <summary>
+/// Covers the gutter call: the margins it replaces, and the shape it keeps while the engine and the host change the list of margins.
+/// </summary>
 [STATestClass]
 public sealed class EditorGutterTests
 {
@@ -39,6 +42,13 @@ public sealed class EditorGutterTests
 
 		return editor;
 	}
+
+	private static Color ColorOf(Brush brush) =>
+#if AVALONIAEDIT
+		((ISolidColorBrush)brush).Color;
+#else
+		((SolidColorBrush)brush).Color;
+#endif
 
 	private static void Settle(TextEditor editor) => TestHost.PumpDispatcher(editor.Dispatcher, DispatcherPriority.Background);
 
@@ -367,13 +377,10 @@ public sealed class EditorGutterTests
 #if !AVALONIAEDIT
 	[TestCategory(TestCategories.InteractiveWindow)]
 #endif
-	public void TheLineNumberOfTheCaretLine_WithoutAThemeColor_TakesTheColorOfTheText()
+	public void TheLineNumberOfTheCaretLine_TakesTheKeyOfTheCaretLine_AndFollowsTheVariant()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("first\nsecond\nthird", editor => editor.ShowLineNumbers = true);
 		using HostWindow _ = hostWindow;
-
-		Brush text = new SolidColorBrush(Color.FromRgb(0x65, 0x43, 0x21));
-		editor.Foreground = text;
 
 		EditorGutter.Apply(editor);
 		Settle(editor);
@@ -382,8 +389,18 @@ public sealed class EditorGutterTests
 
 		editor.TextArea.Caret.Line = 2;
 
-		Assert.AreSame(text, margin.GetBrush(lineNumber: 2));
-		Assert.AreNotSame(text, margin.GetBrush(lineNumber: 1));
+		Assert.AreEqual(Color.FromRgb(0x17, 0x11, 0x84), ColorOf(margin.GetBrush(lineNumber: 2)));
+		Assert.AreNotEqual(Color.FromRgb(0x17, 0x11, 0x84), ColorOf(margin.GetBrush(lineNumber: 1)));
+
+#if AVALONIAEDIT
+		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+#else
+		hostWindow.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = EditorResourceKeys.DarkThemeUri });
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+#endif
+
+		Assert.AreEqual(Color.FromRgb(0xCC, 0xCC, 0xCC), ColorOf(margin.GetBrush(lineNumber: 2)));
 	}
 
 	[TestMethod]
@@ -396,7 +413,7 @@ public sealed class EditorGutterTests
 		using HostWindow _ = hostWindow;
 
 		Brush active = new SolidColorBrush(Color.FromRgb(0xAB, 0xCD, 0xEF));
-		hostWindow.Resources[ActiveLineNumberMargin.ActiveForegroundKey] = active;
+		hostWindow.Resources[EditorResourceKeys.EditorSurfaceLineNumbersForegroundActive] = active;
 
 		EditorGutter.Apply(editor);
 		Settle(editor);
@@ -412,7 +429,7 @@ public sealed class EditorGutterTests
 	// A render of the hosted editor: the numbers start right of their left padding, and the number of the caret line is darker than the others.
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
-	public void TheLineNumbers_AreDrawnRightOfTheirPadding_AndTheCaretLineInTheTextColor()
+	public void TheLineNumbers_AreDrawnRightOfTheirPadding_AndTheCaretLineInTheStrongerColor()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(
 			"first\nsecond\nthird",
