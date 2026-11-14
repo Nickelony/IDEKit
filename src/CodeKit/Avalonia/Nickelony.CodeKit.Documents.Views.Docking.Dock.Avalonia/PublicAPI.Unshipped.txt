@@ -33,7 +33,7 @@ Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.EditorDockPresenter
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.EditorDockPresenter.AddPanel(Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel! panel) -> void
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.EditorDockPresenter.CapturePanels() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState!>!
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.EditorDockPresenter.Dispose() -> void
-Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.EditorDockPresenter.EditorDockPresenter(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout! layout, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser! closer, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.EditorDockPresenterHooks! hooks) -> void
+Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.EditorDockPresenter.EditorDockPresenter(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout! layout, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser! closer, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.EditorDockPresenterHooks! hooks, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.EditorDockPresenter.HidePanel(string! id) -> void
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.EditorDockPresenter.IsPanelVisible(string! id) -> bool
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.EditorDockPresenter.Refresh() -> void

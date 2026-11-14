@@ -54,7 +54,12 @@ synchronizer.Realize();   // show the layout once the wiring is done
 - **A size that is not a number reads as an equal share.** A snapshot of the library may carry the proportion of a dock that no layout
   pass has measured, and the synchronizer never writes one.
 - **The edits that `Realize` makes are not proposals.** A library event that arrives while the synchronizer applies a change is ignored.
-- **A library that shows no pane is realized, not read.** A reconcile before the first realize shows the layout instead of emptying it.
+- **A library that shows no pane anywhere is realized, not read.** A reconcile before the first realize shows the layout instead of
+  emptying it. A main area with no pane beside a window that has one is a change to read, and the main area keeps an empty group.
+- **A pane that took over the group of another pane stands for it.** A drop or a float of the only tab of a group makes a new pane for the
+  group, and the pane that the library keeps empty is dropped from the arrangement.
+- **A reconcile that fails is logged and the layout is shown over the library.** No exception leaves the posted call. The synchronizer
+  and the presenter take an optional `ILogger` that receives the fault.
 
 ## Closing a window
 

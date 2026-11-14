@@ -75,6 +75,77 @@ public sealed class EditorDockGestureTests
 	}
 
 	[TestMethod]
+	public async Task TheOnlyDocumentOfADockThatTheLibraryFloats_FloatsTheGroupAndKeepsItsIdentity()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+			EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+
+			DockTestHost.Settle();
+
+			EditorGroup group = b.Group!;
+
+			scene.Factory.FloatDockable(scene.DocumentOf("b"));
+			DockTestHost.Settle();
+
+			Assert.AreSame(group, b.Group);
+			Assert.AreSame(group, Assert.ContainsSingle(scene.Layout.FloatingAreas).Root);
+			Assert.AreEqual("[a] [b]", scene.ShowGroups());
+			Assert.HasCount(2, scene.DocumentDocks);
+		});
+	}
+
+	[TestMethod]
+	public async Task TheOnlyDocumentOfADockThatTheLibraryMovesToANewDock_KeepsItsGroup()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+			EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+
+			DockTestHost.Settle();
+
+			EditorGroup group = b.Group!;
+
+			scene.Factory.NewHorizontalDocumentDock(scene.DocumentOf("b"));
+			DockTestHost.Settle();
+
+			Assert.AreSame(group, b.Group);
+			Assert.HasCount(2, scene.Layout.Groups);
+			Assert.AreEqual("[a] [b]", scene.ShowGroups());
+			Assert.HasCount(2, scene.DocumentDocks, "The emptied dock of the library is gone.");
+		});
+	}
+
+	[TestMethod]
+	public async Task TheOnlyDockOfTheMainAreaThatTheLibraryFloats_LeavesTheMainAreaWithAnEmptyGroup()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+
+			DockTestHost.Settle();
+
+			EditorGroup group = a.Group!;
+
+			scene.Factory.FloatDockable(scene.DocumentOf("a"));
+			DockTestHost.Settle();
+
+			Assert.AreSame(group, a.Group);
+			Assert.AreSame(group, Assert.ContainsSingle(scene.Layout.FloatingAreas).Root);
+			Assert.AreEqual("[] [a]", scene.ShowGroups());
+			Assert.HasCount(2, scene.DocumentDocks);
+		});
+	}
+
+	[TestMethod]
 	public async Task ADocumentThatTheLibraryCloses_ClosesItsTabThroughTheCloser()
 	{
 		await HeadlessTestHelpers.RunAsync(async () =>

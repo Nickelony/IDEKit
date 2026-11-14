@@ -66,7 +66,7 @@ Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.Main.get -> Nickelony.
 Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.Main.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingSynchronizer
 Nickelony.CodeKit.Documents.Views.Docking.DockingSynchronizer.Dispose() -> void
-Nickelony.CodeKit.Documents.Views.Docking.DockingSynchronizer.DockingSynchronizer(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout! layout, Nickelony.CodeKit.Documents.Views.Docking.IDockingTarget! target, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher) -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingSynchronizer.DockingSynchronizer(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout! layout, Nickelony.CodeKit.Documents.Views.Docking.IDockingTarget! target, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingSynchronizer.Hold() -> System.IDisposable!
 Nickelony.CodeKit.Documents.Views.Docking.DockingSynchronizer.Map.get -> Nickelony.CodeKit.Documents.Views.Docking.DockingMap!
 Nickelony.CodeKit.Documents.Views.Docking.DockingSynchronizer.Realize() -> void

@@ -13,6 +13,7 @@
 		<PackageReference Include="Avalonia" />
 		<PackageReference Include="Dock.Avalonia" />
 		<PackageReference Include="Dock.Model.Avalonia" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
 	</ItemGroup>
 
 	<ItemGroup>

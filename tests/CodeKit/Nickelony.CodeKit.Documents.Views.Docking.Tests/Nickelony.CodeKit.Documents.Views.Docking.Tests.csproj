@@ -16,6 +16,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
 		<Compile Include="..\..\TestSupport\TestDocumentUris.cs" Link="TestSupport\TestDocumentUris.cs" />
 	</ItemGroup>
 

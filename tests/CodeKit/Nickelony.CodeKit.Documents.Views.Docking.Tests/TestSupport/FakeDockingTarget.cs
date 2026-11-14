@@ -8,8 +8,9 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.Tests;
 /// when a person drags a tab, and realized from a snapshot the way an adapter realizes it.
 /// </summary>
 /// <remarks>
-/// A gesture edits the model and raises <see cref="Changed"/>, which a test connects to the synchronizer. The model removes an empty pane and a
-/// split left with one child, and it nests a split of the orientation of its parent the way a drop does, so the layout has to normalize it.
+/// A gesture edits the model and raises <see cref="Changed"/>, which a test connects to the synchronizer. The model removes an empty pane, unless
+/// <see cref="KeepsEmptyPanes"/> says it keeps it, and a split left with one child, and it nests a split of the orientation of its parent the way
+/// a drop does, so the layout has to normalize it.
 /// </remarks>
 internal sealed class FakeDockingTarget : IDockingTarget
 {
@@ -30,8 +31,17 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	/// <summary>The gestures that <see cref="Realize"/> runs raise <see cref="Changed"/> too, as the events of a real library do.</summary>
 	public bool RaisesChangedWhileRealizing { get; set; }
 
+	/// <summary>A pane that loses its last document stays in its window, as a document dock of Dock does when it is not collapsable.</summary>
+	public bool KeepsEmptyPanes { get; set; }
+
+	/// <summary>Makes <see cref="Describe"/> throw, as a library does that cannot be read.</summary>
+	public bool FailsToDescribe { get; set; }
+
 	public DockingSnapshot Describe()
 	{
+		if (FailsToDescribe)
+			throw new InvalidOperationException("The library cannot be read.");
+
 		return new DockingSnapshot
 		{
 			Main = DescribeWindow(Main),
@@ -323,7 +333,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 		if (ReferenceEquals(pane.Selected, document))
 			pane.Selected = pane.Documents.LastOrDefault();
 
-		if (pane.Documents.Count == 0)
+		if (pane.Documents.Count == 0 && !KeepsEmptyPanes)
 			Remove(pane);
 	}
 

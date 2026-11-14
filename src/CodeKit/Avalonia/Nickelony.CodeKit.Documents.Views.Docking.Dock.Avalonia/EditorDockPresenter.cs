@@ -46,8 +46,9 @@ public sealed class EditorDockPresenter : IDisposable
 	/// <param name="closer">The closer that applies the close rules and asks about unsaved text.</param>
 	/// <param name="dispatcher">The dispatcher of the UI thread.</param>
 	/// <param name="hooks">The host's answers for the title, the content and the unsaved marker of a tab.</param>
-	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-	public EditorDockPresenter(EditorLayout layout, EditorTabCloser closer, IUiDispatcher dispatcher, EditorDockPresenterHooks hooks)
+	/// <param name="logger">Receives a reconcile of the library that failed, or <see langword="null"/> to log nothing.</param>
+	/// <exception cref="ArgumentNullException">An argument other than <paramref name="logger"/> is <see langword="null"/>.</exception>
+	public EditorDockPresenter(EditorLayout layout, EditorTabCloser closer, IUiDispatcher dispatcher, EditorDockPresenterHooks hooks, ILogger? logger = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(closer);
@@ -77,7 +78,7 @@ public sealed class EditorDockPresenter : IDisposable
 		_factory.InitLayout(root);
 
 		_control = new DockControl { Factory = _factory, Layout = root, InitializeFactory = true };
-		_synchronizer = new DockingSynchronizer(layout, _target, dispatcher);
+		_synchronizer = new DockingSynchronizer(layout, target: _target, dispatcher, logger);
 		_coalescer = new DockingCloseCoalescer(closer, dispatcher);
 
 		_factory.Hold = _synchronizer.Hold;

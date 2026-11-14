@@ -31,6 +31,14 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 			}
 		}
 
+		// A pane that took over the group of another pane, as the pane that a drop made does for a tab that was alone in its group, is the one
+		// that stands for the group now. The pane it replaced is empty and has no group.
+		foreach ((DockingPaneSnapshot pane, EditorGroup group) in placed.ToArray())
+		{
+			if (!ReferenceEquals(map.KeyOf(group), pane.Key))
+				_ = placed.Remove(pane);
+		}
+
 		foreach ((DockingPaneSnapshot pane, EditorGroup group) in placed)
 		{
 			if (layout.Groups.Contains(group))
@@ -156,10 +164,13 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 
 		EditorAreaArrangement mainArea = layout.Capture().Arrangement.Main;
 
-		if (main is not null)
-			mainArea = mainArea with { Root = main };
+		// A library that shows no known pane in the main area, such as one whose only dock moved into a window, leaves the groups of the layout that
+		// no window shows, or an empty group when there are none, because the main area always holds a group.
+		main ??=
+			DockingArrangementTree.Without(mainArea.Root, [.. floating.SelectMany(static area => DockingArrangementTree.GroupIds(area.Root))])
+			?? new EditorArrangementNode { GroupId = "dock-" + Guid.NewGuid().ToString("N") };
 
-		layout.Arrange(new EditorArrangement { Main = mainArea, Floating = floating });
+		layout.Arrange(new EditorArrangement { Main = mainArea with { Root = main }, Floating = floating });
 
 		foreach ((DockingAreaSnapshot window, string id) in created)
 		{

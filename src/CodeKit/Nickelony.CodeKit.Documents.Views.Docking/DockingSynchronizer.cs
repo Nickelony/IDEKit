@@ -22,6 +22,7 @@ public sealed class DockingSynchronizer : IDisposable
 	private readonly EditorLayout _layout;
 	private readonly IDockingTarget _target;
 	private readonly IUiDispatcher _dispatcher;
+	private readonly ILogger _logger;
 	private readonly DockingSnapshotApplier _applier;
 
 	private int _holds;
@@ -34,10 +35,11 @@ public sealed class DockingSynchronizer : IDisposable
 	/// <param name="layout">The layout that owns the arrangement.</param>
 	/// <param name="target">The surface over the docking library.</param>
 	/// <param name="dispatcher">The dispatcher of the thread that owns the layout and the library, on which a requested reconcile runs.</param>
+	/// <param name="logger">Receives a reconcile that failed, or <see langword="null"/> to log nothing.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="layout"/>, <paramref name="target"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
 	/// </exception>
-	public DockingSynchronizer(EditorLayout layout, IDockingTarget target, IUiDispatcher dispatcher)
+	public DockingSynchronizer(EditorLayout layout, IDockingTarget target, IUiDispatcher dispatcher, ILogger? logger = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(target);
@@ -46,6 +48,7 @@ public sealed class DockingSynchronizer : IDisposable
 		_layout = layout;
 		_target = target;
 		_dispatcher = dispatcher;
+		_logger = logger ?? NullLogger.Instance;
 		_applier = new DockingSnapshotApplier(layout, Map);
 
 		layout.Changed += HandleLayoutChanged;
@@ -56,7 +59,13 @@ public sealed class DockingSynchronizer : IDisposable
 
 	/// <summary>Reads what the library shows, applies it to the layout, and makes the library equal the layout when they differ.</summary>
 	/// <remarks>
+	/// <para>
 	/// A call that arrives while the synchronizer is applying a change, or after it was disposed, does nothing.
+	/// </para>
+	/// <para>
+	/// A reconcile that fails is logged, and the layout is shown over the library, because the layout is the source of truth and a failed read leaves
+	/// the library as the only part that can be wrong. No exception leaves the call, so a posted reconcile cannot end the dispatcher.
+	/// </para>
 	/// </remarks>
 	public void Reconcile()
 	{
@@ -67,23 +76,11 @@ public sealed class DockingSynchronizer : IDisposable
 
 		try
 		{
-			DockingSnapshot shown = _target.Describe();
-
-			// A library that shows no pane has not been realized yet, so its state says nothing about the layout.
-			if (shown.Main.Root.Pane is null && shown.Main.Root.Children is null)
-			{
-				Map.Prune(_layout);
-				_target.Realize(DockingSnapshotBuilder.Build(_layout, Map), Map);
-
-				return;
-			}
-
-			_applier.Apply(shown);
-
-			DockingSnapshot wanted = DockingSnapshotBuilder.Build(_layout, Map);
-
-			if (!wanted.Matches(shown))
-				_target.Realize(wanted, Map);
+			ReconcileCore();
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			ShowLayoutAfterFault(exception);
 		}
 		finally
 		{
@@ -164,6 +161,47 @@ public sealed class DockingSynchronizer : IDisposable
 	}
 
 	private void HandleLayoutChanged(object? sender, EventArgs e) => Realize();
+
+	private void ReconcileCore()
+	{
+		DockingSnapshot shown = _target.Describe();
+
+		// A library that shows no pane anywhere has not been realized yet, so its state says nothing about the layout. A main area with no pane
+		// beside a window that has one is the library moving the only dock of the main area, which is a change to read.
+		if (!ShowsPane(shown))
+		{
+			Map.Prune(_layout);
+			_target.Realize(DockingSnapshotBuilder.Build(_layout, Map), Map);
+
+			return;
+		}
+
+		_applier.Apply(shown);
+
+		DockingSnapshot wanted = DockingSnapshotBuilder.Build(_layout, Map);
+
+		if (!wanted.Matches(shown))
+			_target.Realize(wanted, Map);
+	}
+
+	private void ShowLayoutAfterFault(Exception fault)
+	{
+		_logger.LogError(fault, "A reconcile of the docking library failed, so the layout is shown over the library.");
+
+		try
+		{
+			Map.Prune(_layout);
+			_target.Realize(DockingSnapshotBuilder.Build(_layout, Map), Map);
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			_logger.LogError(exception, "The layout could not be shown over the docking library.");
+		}
+	}
+
+	private static bool ShowsPane(DockingSnapshot shown) => HasPane(shown.Main.Root) || shown.Floating.Any(static window => HasPane(window.Root));
+
+	private static bool HasPane(DockingNodeSnapshot node) => node.Pane is not null || (node.Children?.Any(HasPane) ?? false);
 
 	private void RunPosted()
 	{

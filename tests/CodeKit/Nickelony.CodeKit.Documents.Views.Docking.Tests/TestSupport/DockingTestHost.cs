@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -6,12 +7,13 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.Tests;
 /// <summary>An editor layout, a fake docking library and the synchronizer between them, wired the way an adapter wires them.</summary>
 internal sealed class DockingTestHost : IDisposable
 {
-	public DockingTestHost()
+	/// <param name="logger">The logger of the synchronizer, or <see langword="null"/> to log nothing.</param>
+	public DockingTestHost(ILogger? logger = null)
 	{
 		Layout = new EditorLayout();
 		Target = new FakeDockingTarget();
 		Dispatcher = new FakeQueuedDispatcher();
-		Synchronizer = new DockingSynchronizer(Layout, Target, Dispatcher);
+		Synchronizer = new DockingSynchronizer(Layout, Target, Dispatcher, logger);
 
 		Target.Changed += Synchronizer.RequestReconcile;
 		Layout.TabClosed += (_, e) => Closed.Add(e);

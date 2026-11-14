@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.Toolkit.Windowing;
 
@@ -189,6 +190,99 @@ public sealed class DockingSynchronizerTests
 		Assert.AreSame(a.Group, scene.Layout.Root);
 		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
 		Assert.AreSame(scene.Target.Floating[0], scene.Map.KeyOf(group.Area));
+	}
+
+	[TestMethod]
+	public void ATabAloneInItsGroupThatDropsOnAnEdge_WhileTheLibraryKeepsTheEmptiedPane_KeepsItsGroup()
+	{
+		using var scene = new DockingTestHost();
+
+		scene.Target.KeepsEmptyPanes = true;
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+
+		EditorGroup first = a.Group!;
+
+		scene.Target.DropOnEdge(scene.DocumentOf(a), scene.PaneOf(b.Group!), EditorSplitKind.Right);
+		scene.Settle();
+
+		Assert.AreSame(first, a.Group);
+		Assert.HasCount(2, scene.Layout.Groups);
+		Assert.AreEqual("cols([*b] [*a])", scene.ShowLayout());
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show(), "The library lost the emptied pane.");
+	}
+
+	[TestMethod]
+	public void ATabAloneInItsGroupThatFloats_WhileTheLibraryKeepsTheEmptiedPane_FloatsItsGroup()
+	{
+		using var scene = new DockingTestHost();
+
+		scene.Target.KeepsEmptyPanes = true;
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+
+		EditorGroup first = a.Group!;
+		var bounds = new WindowBounds(X: 10, Y: 20, Width: 300, Height: 200);
+
+		_ = scene.Target.FloatDocument(scene.DocumentOf(a), bounds);
+
+		scene.Settle();
+
+		EditorArea area = Assert.ContainsSingle(scene.Layout.FloatingAreas);
+
+		Assert.AreSame(first, a.Group);
+		Assert.AreSame(first, area.Root);
+		Assert.AreEqual(bounds, area.Bounds);
+		Assert.AreSame(b.Group, scene.Layout.MainArea.Root);
+		Assert.AreEqual("[*b] | window [*a]", scene.Target.Show());
+	}
+
+	[TestMethod]
+	public void TheOnlyPaneOfTheMainAreaThatMovesIntoAWindow_LeavesTheMainAreaWithAnEmptyGroup()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorGroup first = a.Group!;
+
+		_ = scene.Target.FloatPane(scene.PaneOf(first));
+
+		scene.Settle();
+
+		EditorArea area = Assert.ContainsSingle(scene.Layout.FloatingAreas);
+
+		Assert.AreSame(first, area.Root);
+		Assert.AreSame(first, a.Group);
+		Assert.AreEqual("[] | window [*a]", scene.ShowLayout());
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.IsEmpty(scene.Layout.MainArea.Groups.Single().Tabs);
+	}
+
+	[TestMethod]
+	public void AReconcileThatFails_IsLoggedAndTheLayoutIsShownOverTheLibrary()
+	{
+		using var logger = new RecordingLogger();
+		using var scene = new DockingTestHost(logger);
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		_ = scene.Target.AllPanes().Single().Documents.Remove(scene.DocumentOf(b));
+
+		scene.Target.FailsToDescribe = true;
+		scene.Synchronizer.RequestReconcile();
+
+		int realized = scene.Target.RealizeCount;
+
+		scene.Settle();
+
+		Assert.IsTrue(logger.HasEntryAtLeast(LogLevel.Error));
+		Assert.AreEqual(realized + 1, scene.Target.RealizeCount);
+		Assert.AreEqual("[a *b]", scene.Target.Show(), "The library shows the tab it lost.");
+		Assert.IsTrue(a.IsOpen);
+		Assert.IsTrue(b.IsOpen);
 	}
 
 	[TestMethod]
