@@ -890,7 +890,13 @@ binding surface and a sample.
   per engine over AvalonDock and Dock that keeps the editor layout and the library's layout in step both ways,
   with floating windows. Done when both samples dock their editor groups and panels in the library of their
   engine, a document floated into its own window and docked back keeps its tab state, the close rules and the
-  preview tab hold in a floating window, and a saved layout restores.
+  preview tab hold in a floating window, and a saved layout restores. Status: steps 1, 2 and 4 and the
+  Avalonia half of step 5 of section 9 of `docs/DockingDesign.md` are merged: `7594ad1e8` (the model change:
+  areas, splits of any number of parts, `Arrange`, whole-group moves, `Capture` and `Restore`, the close of a
+  set), `c5108e2c0` (`Nickelony.CodeKit.Documents.Views.Docking` with headless replay tests) and `09e3a9c80`
+  (`Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia` over Dock 12.1.0.13; the Avalonia sample docks
+  its groups and panels and restores them, driven live with real input). Waits for 2026-11-26, when AvalonDock
+  5.0.2 is allowed: the AvalonDock adapter (step 3) and the WPF half of step 5.
 - [x] **6.34 (MSGBOX-2, THEMING-1)** The Avalonia message box takes a `TopLevel?` owner, and a helper follows
   a change of the contrast preference (triage of 2026-11-13). The owner parameter changes type, so it lands
   before 1.0. Status: `e6187d4ff` (`TopLevel?` owner through a `MessageBoxOwner` alias;
