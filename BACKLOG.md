@@ -224,7 +224,8 @@ no documentation comment.
 ## Plan for 1.1
 
 The debug adapter family as the headline, the comforts that the hosts build by hand today, the jump history of
-go to definition, and the check that a document shows its diagnostics when it opens.
+go to definition, the diagnostics and code lenses that show when a document opens, and a Problems list that
+keeps the problems of files the host has not opened.
 
 ### DAP-1 - A debug adapter family
 **Value 80 · XL · feature · Nickelony.Dap (a new family)**
@@ -337,6 +338,30 @@ Editor is a hand-written tree of sources and items with no next or previous resu
 
 Done when the sample shows its references and its search results in the control in both bindings, next and previous result move through the
 entries across files and wrap, and the current entry stays when the list refreshes with the same location.
+
+### PROVIDER-72 - List a document that is tracked only for a request
+**Value 70 · M · design · Nickelony.Lsp.Provider**
+
+A request about a file the host has not opened, such as a hover, mirrors that file to the server until its request lease and the
+idle trim release it. While it is mirrored, `DiagnosticsSource` treats it as tracked: a published payload takes the tracked path,
+and a workspace report for it is skipped, so the file leaves the workspace set although the documents say that only the host
+opening a document removes it. The host never opened the file, so it lists the file's diagnostics nowhere. The change decides
+tracked by the host's open lease and not by the tracker holding a record, which the tracker has no query for today.
+
+Done when a test sends a request about an unopened file that a workspace report lists, and the file stays in
+`GetWorkspaceDiagnostics` until the host opens it.
+
+### PROVIDER-73 - Return a closed document to the workspace set without waiting for the next answer
+**Value 68 · M · design · Nickelony.Lsp.Provider**
+
+A document that the host opens leaves the workspace set with its result id, and the workspace pull sends no id for it from then on.
+When the host closes the document, it returns with the next answer of the pull, which a server that holds the request open sends
+when something changes in the workspace. A server that does not treat the close as a change keeps the document out of the list until
+the next change elsewhere. The change restarts the pull when a document that the workspace pull listed is closed, so the request
+that goes out carries no id for it and the server answers with a full report at once.
+
+Done when a test closes a document that an earlier pull listed, with a server that holds the request open, and the document is listed
+again without any other change.
 
 ### STATUS-1 - A status item model and a lookless status bar
 **Value 66 · L · feature · Nickelony.Toolkit (new package)**
@@ -499,20 +524,8 @@ mirrors in one undo step, and Escape keeps the first choice.
 
 ## Plan for 1.3
 
-Correct diagnostics and workspace sets, the key binding editor, and the remaining editor, merge and Markdown
-comforts.
-
-### PROVIDER-72 - List a document that is tracked only for a request
-**Value 55 · M · design · Nickelony.Lsp.Provider**
-
-A request about a file the host has not opened, such as a hover, mirrors that file to the server until its request lease and the
-idle trim release it. While it is mirrored, `DiagnosticsSource` treats it as tracked: a published payload takes the tracked path,
-and a workspace report for it is skipped, so the file leaves the workspace set although the documents say that only the host
-opening a document removes it. The host never opened the file, so it lists the file's diagnostics nowhere. The change decides
-tracked by the host's open lease and not by the tracker holding a record, which the tracker has no query for today.
-
-Done when a test sends a request about an unopened file that a workspace report lists, and the file stays in
-`GetWorkspaceDiagnostics` until the host opens it.
+The diagnostics version and the remaining workspace sets, the key binding editor, and the remaining editor,
+merge and Markdown comforts.
 
 ### WS-67 - Walk the cloud placeholders of a synced folder
 **Value 55 · M · platform · Nickelony.Toolkit.FileWatching**
@@ -562,18 +575,6 @@ Three failures appeared now and then in a parallel run of the solution tests and
 reproduced in a stress run of the WPF and Avalonia suites.
 
 Done when 20 parallel runs of the solution tests show none of the three, and then this entry is deleted.
-
-### PROVIDER-73 - Return a closed document to the workspace set without waiting for the next answer
-**Value 50 · M · design · Nickelony.Lsp.Provider**
-
-A document that the host opens leaves the workspace set with its result id, and the workspace pull sends no id for it from then on.
-When the host closes the document, it returns with the next answer of the pull, which a server that holds the request open sends
-when something changes in the workspace. A server that does not treat the close as a change keeps the document out of the list until
-the next change elsewhere. The change restarts the pull when a document that the workspace pull listed is closed, so the request
-that goes out carries no id for it and the server answers with a full report at once.
-
-Done when a test closes a document that an earlier pull listed, with a server that holds the request open, and the document is listed
-again without any other change.
 
 ### EDITOR-226 - Problem counts above the scroll bar and annotations after a line
 **Value 45 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
