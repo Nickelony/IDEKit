@@ -508,7 +508,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		Assert.IsNotNull(command);
 
-		Assert.IsTrue(RoslynCodeLensCommands.TryReadPeekReferences(command, out _, out TextPosition position));
+		Assert.IsTrue(RoslynClientCommandReader.TryReadPeekReferences(command, out _, out TextPosition position));
 		Assert.AreEqual(new TextPosition(Line: 4, Character: 9), position, "The position is the name of the declaration.");
 		Assert.IsFalse(await ((ICodeActionCommandRunner)provider).TryRunAsync(command, TestContext.CancellationToken), "The provider runs only what the server executes.");
 	}

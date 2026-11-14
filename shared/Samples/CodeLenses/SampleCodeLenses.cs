@@ -65,7 +65,7 @@ internal sealed class SampleCodeLenses : IDisposable
 			return true;
 		}
 
-		if (RoslynCodeLensCommands.TryReadPeekReferences(command, out _, out TextPosition position))
+		if (RoslynClientCommandReader.TryReadPeekReferences(command, out _, out TextPosition position))
 		{
 			FindReferencesAt(OffsetOf(position), runCommand);
 			return true;

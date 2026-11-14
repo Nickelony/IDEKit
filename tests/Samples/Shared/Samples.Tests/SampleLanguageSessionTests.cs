@@ -517,7 +517,7 @@ public sealed class SampleLanguageSessionTests
 
 			// The server lists the command with the document and the position of the name, and executes nothing for it.
 			object[] arguments = [JsonSerializer.SerializeToElement("file:///peek.lua"), JsonSerializer.SerializeToElement(new { line = 1, character = 15 })];
-			var lens = new CodeLens(new TextRange(0, 0), "1 reference", new CodeActionCommand("1 reference", RoslynCodeLensCommands.PeekReferences, arguments));
+			var lens = new CodeLens(new TextRange(0, 0), "1 reference", new CodeActionCommand("1 reference", RoslynClientCommandReader.PeekReferences, arguments));
 
 			Assert.IsTrue(await lenses.RunAsync(lens));
 			Assert.AreEqual(editor.Text.IndexOf("b()", StringComparison.Ordinal), editor.CaretOffset, "The caret goes to the name of the declaration.");

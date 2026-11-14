@@ -10,10 +10,10 @@ namespace Nickelony.Lsp.Roslyn;
 /// The reference count of a declaration carries the command <see cref="PeekReferences"/>, which the server's <c>executeCommandProvider</c>
 /// does not list, because the client shows the references itself. The lens keeps the command, so the host's run hook receives it and reads it here.
 /// </remarks>
-public static class RoslynCodeLensCommands
+public static class RoslynClientCommandReader
 {
 	/// <summary>The name of the command of a reference-count lens, which asks the client to show the references of the declaration.</summary>
-	public const string PeekReferences = "roslyn.client.peekReferences";
+	public static string PeekReferences { get; } = "roslyn.client.peekReferences";
 
 	/// <summary>Reads the declaration that a <see cref="PeekReferences"/> command asks the client to show the references of.</summary>
 	/// <param name="command">The command of a lens.</param>

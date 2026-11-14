@@ -237,7 +237,7 @@ server's `executeCommandProvider`, because the client shows the references itsel
 
 - **The lens keeps the command,** so a click reaches the host's run hook of the [lens controller](EditorLanguageFeaturesGuide.md#code-lenses).
   `ICodeActionCommandRunner` answers `false` for it, because the server executes nothing for it.
-- **`RoslynCodeLensCommands.TryReadPeekReferences` reads the position** of the declaration from the command. A host then finds the
+- **`RoslynClientCommandReader.TryReadPeekReferences` reads the position** of the declaration from the command. A host then finds the
   references at that position through its own references feature, as the sample does.
 
 ## Auto-insert
