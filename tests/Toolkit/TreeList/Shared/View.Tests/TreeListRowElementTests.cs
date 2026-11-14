@@ -127,12 +127,24 @@ public sealed class TreeListRowElementTests
 		AssertValue(TreeListResourceKeys.TreeListRowElementBackgroundSelected, "HighContrast", Color.FromRgb(0x1A, 0xEB, 0xFF));
 		AssertValue(TreeListResourceKeys.TreeListRowElementForegroundSelected, "HighContrast", Color.FromRgb(0x00, 0x00, 0x00));
 		AssertValue(TreeListResourceKeys.TreeListViewBackground, "HighContrast", Color.FromRgb(0x00, 0x00, 0x00));
+		AssertValue(TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive, "HighContrast", Color.FromRgb(0x66, 0x66, 0x66));
 #else
 		AssertValue(TreeListResourceKeys.TreeListRowElementForeground, "Classic", SystemColors.WindowTextColor);
 		AssertValue(TreeListResourceKeys.TreeListRowElementSecondaryForeground, "Classic", SystemColors.GrayTextColor);
 		AssertValue(TreeListResourceKeys.TreeListRowElementBackgroundSelected, "Classic", SystemColors.HighlightColor);
 		AssertValue(TreeListResourceKeys.TreeListRowElementForegroundSelected, "Classic", SystemColors.HighlightTextColor);
 		AssertValue(TreeListResourceKeys.TreeListViewBackground, "Classic", SystemColors.WindowColor);
+
+		// A selected row without the focus keeps the text color, so its fill is that color, translucent, over the window; the control color equals the window in a black theme.
+		ResourceDictionary classic = new() { Source = new Uri("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Classic.xaml") };
+		SolidColorBrush inactive = (SolidColorBrush)classic[TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive];
+
+		Assert.AreEqual(SystemColors.WindowTextColor, inactive.Color);
+		Assert.AreEqual(0.45, inactive.Opacity);
+
+		// The warning border reads Highlight, which differs from the error border (WindowText) and from the focus border (HotTrack) in a black and a white theme.
+		AssertValue(TreeListResourceKeys.TreeListViewEditBorderBrushError, "Classic", SystemColors.WindowTextColor);
+		AssertValue(TreeListResourceKeys.TreeListViewEditBorderBrushWarning, "Classic", SystemColors.HighlightColor);
 #endif // AVALONIATREELIST
 	}
 

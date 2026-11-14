@@ -26,7 +26,7 @@
 			<SolidColorBrush x:Key="TreeListRowElementForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="TreeListRowElementSecondaryForeground" Color="#3FF23F" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelected" Color="#1AEBFF" />
-			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelectedInactive" Color="#404040" />
+			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelectedInactive" Color="#666666" />
 			<SolidColorBrush x:Key="TreeListRowElementForegroundSelected" Color="#000000" />
 			<SolidColorBrush x:Key="TreeListRowElementBorderBrushCurrent" Color="#FFFF00" />
 		</ResourceDictionary>

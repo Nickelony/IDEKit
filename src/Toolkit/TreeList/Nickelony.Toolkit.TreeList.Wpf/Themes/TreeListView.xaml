@@ -31,6 +31,9 @@
 									BorderBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrush}}"
 									BorderThickness="1"
 									Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}"
+									SelectionBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelected}}"
+									SelectionOpacity="1"
+									SelectionTextBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}}"
 									Visibility="Collapsed"
 								/>
 								<Border
@@ -51,6 +54,9 @@
 									BorderBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrush}}"
 									BorderThickness="1"
 									Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}"
+									SelectionBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelected}}"
+									SelectionOpacity="1"
+									SelectionTextBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}}"
 									Visibility="Collapsed"
 								/>
 							</Canvas>
