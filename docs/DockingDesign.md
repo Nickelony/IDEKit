@@ -52,7 +52,7 @@ The **Basis** column says how a fact is known:
 | Dock | Measured | The layout is an `IRootDock` that holds `IProportionalDock`s (an orientation and any number of children split by splitters, each with a `Proportion`), `IDocumentDock`s of `IDocument`s and `IToolDock`s of `ITool`s. A floating window is an `IDockWindow` in `IRootDock.Windows` with a `Layout` root of its own and its `X`, `Y`, `Width`, `Height` and `WindowState`. Floating the only document of a dock moved the dock itself into the window. | A split has any number of children, and a group keeps its identity when it floats whole (section 4). |
 | Dock | Measured | Every edit raises factory events. A move raised `DockableRemoved`, `DockableUndocked`, `DockableAdded`, `DockableMoved` and `DockableDocked` with the `DockOperation` (`Fill`, `Bottom`, `Window` and the like). A float added `WindowAdded` and `WindowOpened`. A move back with `MoveDockable` raised `WindowClosing`, `WindowClosed` and `WindowRemoved`. | The adapter learns every library edit from the factory (section 3.2). |
 | Dock | Measured | The manager validates a drop with `bExecute` false and then executes with it true. A factory that implements `IDockDropPolicy` vetoes either call with `CanDrop(source, target, operation)`: a veto on hover returned false after one call, and an allowed drop called it four more times. A factory that implements `IDockOperationObserver` got one scope for the execution, completed once. `CanFloat` of a dockable set to false made a float do nothing, and `DockableClosing` and `WindowClosing` carry a cancel. | A rule of the layout can veto before a drop, and the reconcile of a drop runs when the scope completes (section 3.2). |
-| Dock | Source | A drag that reorders tabs calls `factory.MoveDockable` directly and passes neither the drop policy nor the observer. The factory operations (`MoveDockable`, `SwapDockable`, `FloatDockable`, `CloseDockable`, `SplitToDock`, `RemoveDockable` and the others) are `virtual`. | The adapter's factory overrides the operations and treats each as a proposal (sections 3.2 and 5.3). |
+| Dock | Source | A drag that reorders tabs calls `factory.MoveDockable` directly and passes neither the drop policy nor the observer. The factory operations (`MoveDockable`, `SwapDockable`, `FloatDockable`, `CloseDockable`, `SplitToDock`, `RemoveDockable` and the others) are `virtual`. | The adapter overrides none of them: it follows their events, and a reorder that the drop policy never saw is repaired by the reconcile (sections 3.2 and 5.3). |
 | Dock | Measured | A drop on an edge is made of three calls: an empty `IDocumentDock` is created, `MoveDockable(owner, newDock, dockable, null)` moves the document into it, and `SplitToDock(dock, newDock, operation)` splits. The result was a nested vertical `IProportionalDock` holding the two docks. | The adapter builds a split the same way (section 5.3). |
 | Dock | Measured | `FloatDockable` added the window to the model and opened nothing until `DockControl.InitializeFactory` installed a host window locator. `DockAsDocument` turns a tool into a document, so it changed nothing on a document. | The adapter sets `InitializeFactory` (section 5.3). |
 | Dock | Measured | `Dock.Serializer.SystemTextJson.DockSerializer` and the compatible `Dock.Serializer.DockSerializer`, each with the default list type and with `AvaloniaList<>`, wrote a layout of `Dock.Model.Avalonia` objects and failed to read it back (`$.Window.Resources`, an `IResourceDictionary`). A layout of `Dock.Model.Inpc` objects round-tripped, floating window and bounds included. `DockState` was not tried. | The editor layout never goes through it, and the panel path needs its own check (section 7). |
@@ -94,9 +94,9 @@ into operations of the layout, and the layout decides.
 1. **The adapter learns that the library changed, and waits for the gesture to end.** AvalonDock raises
    `Updated` on `LayoutRoot`. Its drag runs a Win32 move loop that pumps the dispatcher, so a posted reconcile
    would see a half-floated window: the adapter holds while any `LayoutFloatingWindowControl.IsDragging` is
-   true or the left button is pressed, and reconciles after the drop. Dock reports through the overridden
-   operations of its factory; a drop reconciles when the scope of `IDockOperationObserver` completes, and any
-   other operation reconciles in one posted call after it returned.
+   true or the left button is pressed, and reconciles after the drop. Dock reports through the events of its
+   factory; a drop reconciles when the scope of `IDockOperationObserver` completes, and any other operation
+   reconciles in one posted call after its events were raised.
 2. **It reads what the library shows**, as a description with no library type in it: the areas with their
    bounds, the groups with the strip order of their tabs and the active tab, and the splits with their sizes.
 3. **It derives the operations** that turn the layout into that description, by the algorithm of section 3.3,
@@ -106,11 +106,11 @@ into operations of the layout, and the layout decides.
 4. **It makes the library equal the layout** when the result differs, such as a merged tab or a tab put back
    before the pin border. A flag keeps the edits of the adapter from being read as new proposals.
 
-- **Dock vetoes before the drop.** The adapter's factory implements `IDockDropPolicy` and asks the layout
-  whether the equivalent operation is allowed, so a rule that forbids a drop shows no target. A reorder
-  bypasses the policy, so the factory also overrides the operations themselves (`MoveDockable`,
-  `FloatDockable`, `CloseDockable`, `SplitToDock` and the others): each override asks the layout, calls the
-  base operation when the layout allows it, and schedules the reconcile.
+- **Dock vetoes before the drop.** The adapter's factory implements `IDockDropPolicy` and refuses a drop that
+  would leave the editor area, so such a drop shows no target. The rules of the layout, such as the pin border,
+  are not asked. A reorder bypasses the policy, and so does every call of the library that is no drop, so the
+  adapter overrides no operation and repairs the library in the reconcile that the events of the operation
+  request.
 - **AvalonDock repairs after the drop.** Its drop targets raise nothing to cancel, so only the cancel of
   `ContentFloating` and the flags `CanFloat` and `CanClose` act early. `CanMove` blocks the drag of a tab
   altogether, a reorder of pinned tabs included, so the adapter never sets it to keep a pin border and repairs
@@ -136,14 +136,16 @@ matches on the `Id` of a library element, which a drop of Dock creates on its ow
    the pane has no group yet, *floated* when the pane stands in a window that has no area, and *lost* when the
    library does not show it any more.
 2. **Apply the tab operations**, in this order. Reordered and moved tabs go through `Move(tab, group, index)`.
-   The tabs of a new pane become one group: the first goes through `MoveToNewGroup(tab, beside, Right)` with
-   its old group as `beside`, which gives the pane its id, and the others join it with `Move`. A new window
-   floats its first tab with `Float(tab, bounds)`, or its whole group with `Float(group, bounds)` when the
-   pane held every tab of a known group, which keeps the identity of the group. A lost tab is put back by step
-   4.
-3. **Arrange.** The adapter builds an `EditorArrangement` from the description, with the ids that steps 1 and
-   2 gave to the new panes and windows, and calls `Arrange`. That one call sets the final shape: the order of
-   the groups, the splits with any number of parts, their sizes, and the bounds of each window. A drop of a
+   The tabs of a new pane become one group, whether the pane stands in the main area or in a new window: the
+   first goes through `MoveToNewGroup(tab, beside, Right)` with its old group as `beside`, which keeps the
+   identity of the group when the tab was alone in it, and the others join it with `Move`. A lost tab is put
+   back by step 4.
+3. **Arrange.** The adapter builds an `EditorArrangement` from the description, with the id of the group of
+   each pane and a fresh id for each new window, and calls `Arrange`. That one call sets the final shape: the
+   order of the groups, the splits with any number of parts, their sizes, the floating area of each window and
+   its bounds. A pane that took over the group of another pane, as a drop does for a tab that was alone in its
+   group, stands for the group, and the empty pane it replaced drops out. A group or an area that the layout
+   gained after the library last drew has no pane or window, so it keeps its place in the layout. A drop of a
    window that inserts a subtree of several panes is the same case, because every pane of the subtree is a
    group of the arrangement.
 4. **Compare and repair.** The layout may differ from the description, because it merged a tab, kept a pin
@@ -341,7 +343,8 @@ Why the model needs it without AvalonDock or Dock: dragging a tab to the edge of
 `Split` makes a second tab for the document and leaves the first. Done with `Split` and a close, a move loses
 the pin and the tag and asks the closer about unsaved text. Moving a group keeps its tabs, order of use and
 identity, which dock back and a menu command "move group right" need in any view. A group that holds only the tab it is
-moved beside stays where it is, and a group moved beside itself changes nothing.
+moved beside stays where it is, and a group moved beside itself changes nothing. `Select` shows a tab in its group
+without making the group active, which a view needs for a pane that has no focus.
 
 ### 4.5 Arrange
 
@@ -350,8 +353,9 @@ moved beside stays where it is, and a group moved beside itself changes nothing.
 - **A group named by the target keeps its tabs** and takes the place the target gives it, in any area. Areas
   match by id, and a floating area that the layout lacks is created.
 - **A group the target omits merges its tabs** into the first group of the main area, by the usual merge rule,
-  and leaves. A group id the layout lacks is created empty. An arrangement may hold empty groups, which stay
-  until a tab arrives or the next arrangement drops them.
+  and leaves. When the omitted group was the active one, the first group becomes the active group and shows the
+  tab the omitted group showed. A group id the layout lacks is created empty. An arrangement may hold empty
+  groups, which stay until a tab arrives or the next arrangement drops them.
 - **The result is normalized** as section 4.3 says, and `MainArea` keeps a group. The call raises `Changed`
   once, and `TabClosed` only for a tab that merged into a group that already showed its document.
 - **A target the layout cannot read changes nothing.** A node that is both a group and a split or neither, a
@@ -476,9 +480,9 @@ the library shows and reports that it changed. The packages and their order are 
   the control that showed it when the document moves. `Dock.Model.Inpc` reads back its own serialization, but
   it draws a document from a `Context` through a template, so a view held in a tab would need a recycling
   template. Only the panel serializer of section 7 pays for that choice.
-- **The factory is a subclass** of `Dock.Model.Avalonia.Factory` that implements `IDockDropPolicy` and
-  `IDockOperationObserver` and overrides the virtual operations (section 3.2), and the control sets
-  `InitializeFactory`.
+- **The factory is a subclass** of `Dock.Model.Avalonia.Factory` that implements `IDockDropPolicy`,
+  `IDockOperationObserver` and `IDockWindowClosePolicy` and overrides no operation (section 3.2), and the control
+  sets `InitializeFactory`.
 - **The drop policy keeps a document in the editor area.** A document may drop on a document dock or on a
   document, a panel may only reorder inside its own tool dock, and every target at the edge of the whole layout is
   refused. The reconcile waits while the observer reports one drop, because the first call of a drop leaves the
@@ -507,14 +511,21 @@ the library shows and reports that it changed. The packages and their order are 
 - **The adapter drives the window state.** Writing the maximized flag of either library left the window
   unchanged in the measurements, so the adapter maximizes the window and reads `WindowState` back into
   `EditorArea.IsMaximized`.
-- **Bounds go through the windowing adapters.** `WindowBounds` holds the pixels of the virtual desktop, and
-  the libraries keep device-independent units that depend on the monitor. The adapter reads the bounds of the
-  window it shows with `GetBounds` and fits wanted bounds with `FitToScreens` of
-  `Nickelony.Toolkit.Windowing.Wpf` or `.Avalonia` before a restored window shows, and it gives the library
-  the numbers of the window and never converts by hand.
+- **Bounds of an open window go through the windowing adapters.** `WindowBounds` holds the pixels of the virtual
+  desktop, and the libraries keep device-independent units that depend on the monitor. The adapter reads the
+  bounds of a window that is open with `GetBounds` and fits wanted bounds with `FitToScreens` of
+  `Nickelony.Toolkit.Windowing.Wpf` or `.Avalonia`, so a restored window opens on a monitor that exists. A
+  window that has no host window yet has only the numbers of the model, which the Dock adapter reads and writes
+  as the same pixels and corrects through the host window once it opens.
+- **A person who resizes or moves a window raises no event of the library.** An edge resize, a snap and a move
+  by the window system change the host window only, so the Dock adapter asks for a reconcile on the `Resized`
+  and `PositionChanged` events of the host window, and the layout takes the new bounds before its next change
+  would put the window back.
 - **`EditorArea.Tag` is the host's.** The adapter keeps its own map from an area to its window.
 - **Focus follows the library.** The active content of AvalonDock and the focused dockable of Dock become
-  `EditorLayout.Activate`, so `ActiveGroup` is the group of the window that has the focus.
+  `EditorLayout.Activate`, so `ActiveGroup` is the group of the window that has the focus. A panel that has the
+  focus is no focused pane: the snapshot reports none, the layout keeps its active group, and a realize leaves
+  the focus of the panel alone while the editor area shows the document it showed when the panel took the focus.
 
 ## 6. Tool windows
 

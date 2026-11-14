@@ -22,10 +22,11 @@ library into operations of the layout and makes the library equal the layout aga
 5. **It makes the library equal the layout** through `IDockingTarget.Realize` when the two differ, such as a merged tab or a tab put back
    before the pin border.
 
-A change of the layout reaches the library through `Realize` without a reconcile. A library edit that arrives while a reconcile is
-pending or held waits for it, because that reconcile reads the library first and repairs it afterward. A `Realize` that a hold refuses asks
-for the reconcile that runs when the last hold ends, and a group or a floating area that the layout gained after the library last drew
-keeps its place in the layout through the reconcile, because the library has no pane or window for it yet.
+A change of the layout reaches the library through `Realize` without a reconcile. A library edit that arrives
+while a reconcile is pending or held waits for it, because that reconcile reads the library first and repairs
+it afterward. A `Realize` that a hold refuses asks for the reconcile that runs when the last hold ends, and a
+group or a floating area that the layout gained after the library last drew keeps its place in the layout
+through the reconcile, because the library has no pane or window for it yet.
 
 ## The surface of an engine package
 
@@ -56,15 +57,17 @@ synchronizer.Realize();   // show the layout once the wiring is done
 - **A size that is not a number reads as an equal share.** A snapshot of the library may carry the proportion of a dock that no layout
   pass has measured, and the synchronizer never writes one.
 - **The edits that `Realize` makes are not proposals.** A library event that arrives while the synchronizer applies a change is ignored.
-- **A library that shows no pane anywhere is realized, not read.** A reconcile before the first realize shows the layout instead of
-  emptying it. A main area with no pane beside a window that has one is a change to read, and the main area keeps an empty group.
-- **A library with no focused pane has no opinion about the active group.** `DockingSnapshot.ActivePaneKey` is `null` while a panel has
-  the focus, and the synchronizer then neither compares the active group nor realizes the layout for it, so a click in a panel leaves the
-  editor area as it is.
-- **A pane that took over the group of another pane stands for it.** A drop or a float of the only tab of a group makes a new pane for the
-  group, and the pane that the library keeps empty is dropped from the arrangement.
-- **A reconcile that fails is logged and the layout is shown over the library.** No exception leaves the posted call. The synchronizer
-  and the presenter take an optional `ILogger` that receives the fault.
+- **A library that shows no pane anywhere is realized, not read.** A reconcile before the first realize shows
+  the layout instead of emptying it. A main area with no pane beside a window that has one is a change to read,
+  and the main area keeps an empty group.
+- **A library with no focused pane has no opinion about the active group.** `DockingSnapshot.ActivePaneKey` is
+  `null` while a panel has the focus, and the synchronizer then neither compares the active group nor realizes
+  the layout for it, so a click in a panel leaves the editor area as it is.
+- **A pane that took over the group of another pane stands for it.** A drop or a float of the only tab of a
+  group makes a new pane for the group, and the pane that the library keeps empty is dropped from the
+  arrangement.
+- **A reconcile that fails is logged and the layout is shown over the library.** No exception leaves the posted
+  call. The synchronizer and the presenter take an optional `ILogger` that receives the fault.
 
 ## Closing a window
 
@@ -101,8 +104,8 @@ window.Content = dock.Root;
   of the whole layout, because the layout owns the editor area.
 - **A close goes through the closer.** The presenter cancels each close of a document or a window and runs it
   through the `EditorTabCloser`, so the question about unsaved text comes first. A window that a drop emptied
-  closes without closing a tab, and a window that closes together with its owner closes none either. A close that
-  faults, such as a hook that throws, is logged and leaves its tabs open.
+  closes without closing a tab, and a window that closes together with its owner closes none either. A close
+  that faults, such as a hook that throws, is logged and leaves its tabs open.
 - **A floating window keeps the bounds a person gives it.** The library raises no event for an edge resize or
   a snap of the window system, so the presenter asks for a reconcile on the `Resized` and `PositionChanged`
   events of the host window, and the layout takes the new bounds before the next change would put the window
@@ -112,8 +115,9 @@ window.Content = dock.Root;
   leave the tabs open and the layout saves as it was.
 - **Panels belong to the host.** A panel is no tab of the layout. The host gives its side, its share and whether it
   is shown, and the drop overlays let a panel only reorder inside its own tool dock. `CapturePanels` returns
-  `DockedPanelState` records in the order of the tabs of each dock and `RestorePanels` puts them back, because the serializers of Dock fail to read back
-  a layout of its Avalonia models. A host saves them beside the `EditorLayoutState` of `EditorLayout.Capture`.
-- **The presenter turns the document selector off.** Ctrl+Tab stays with the key bindings of the host. The switch is
-  `DockSettings.SelectorEnabled`, which holds for the whole process, and `Dispose` restores the value that the presenter
-  found.
+  `DockedPanelState` records in the order of the tabs of each dock and `RestorePanels` puts them back, because
+  the serializers of Dock fail to read back a layout of its Avalonia models. A host saves them beside the
+  `EditorLayoutState` of `EditorLayout.Capture`.
+- **The presenter turns the document selector off.** Ctrl+Tab stays with the key bindings of the host. The
+  switch is `DockSettings.SelectorEnabled`, which holds for the whole process, and `Dispose` restores the value
+  that the presenter found.
