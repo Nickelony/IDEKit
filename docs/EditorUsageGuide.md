@@ -323,9 +323,13 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
 - Assigning a pen does not redraw, so invalidate the view after it, for example with `TextView.Redraw()`.
 - `DiagnosticsRenderer.GeometryOptions` sets the shape of the underline of each severity and the layout of a squiggle:
   `ShapeSelector` maps a severity to `UnderlineShapeKind.Squiggle` or `Straight`, and `SquiggleAmplitude`,
-  `SquiggleStep` (at least `MinSquiggleStep`), `SquiggleInset` and `StraightInset` size them. The defaults
+  `SquigglePeriod` (at least `MinSquigglePeriod`), `SquiggleInset` and `StraightInset` size them. The defaults
   draw a squiggle for an error, a warning and an information and a straight line for a hint, and the pens keep
   the colors and the thickness. Assigning options redraws the layer.
+- The default squiggle has the period, the height and the starting phase of the one that Visual Studio Code draws, and the
+  sample pens are 1 unit thick as that one is. A pen that is thicker needs a larger `SquiggleInset`, because the
+  inset keeps the stroke, with the miter tip of each trough, inside the line box. The wave stops where it meets the
+  right edge of the range instead of closing, so a miter join never draws a spike at its end.
 
 ## Theming the visuals
 

@@ -8,13 +8,14 @@ namespace Nickelony.CodeKit.Editor.Diagnostics;
 /// </summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression; each option validates itself when assigned.
-/// The defaults draw a squiggle for an error, a warning and an information, and a straight line for a hint. The options leave the colors
-/// and the thickness to the pens of the renderer, so a theme stays in the pens. Distances are in device-independent units.
+/// The defaults draw a squiggle for an error, a warning and an information, and a straight line for a hint. The squiggle has the period
+/// and the height of the one that Visual Studio Code draws, for a pen 1 unit thick. The options leave the colors and the thickness to the pens
+/// of the renderer, so a theme stays in the pens. Distances are in device-independent units.
 /// </remarks>
 public sealed record UnderlineGeometryOptions
 {
-	private double _squiggleAmplitude = 1.6;
-	private double _squiggleStep = 4.0;
+	private double _squiggleAmplitude = 1.35;
+	private double _squigglePeriod = 6.0;
 	private double _squiggleInset = 0.7;
 	private double _straightInset = 1.0;
 
@@ -23,35 +24,40 @@ public sealed record UnderlineGeometryOptions
 	/// <summary>The options with every member at its default.</summary>
 	public static UnderlineGeometryOptions Default { get; } = new();
 
-	/// <summary>The height of each stroke of a squiggle above and below its baseline; defaults to 1.6.</summary>
+	/// <summary>The distance from the baseline of a squiggle to its crests and its troughs; defaults to 1.35.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite and positive.</exception>
+	/// <remarks>
+	/// A rectangle too short for the wave shrinks it to fit. The steeper the wave, which a larger amplitude or a shorter period makes,
+	/// the longer the miter tip that a pen with a miter join draws at each crest and trough.
+	/// </remarks>
 	public double SquiggleAmplitude
 	{
 		get => _squiggleAmplitude;
 		init => _squiggleAmplitude = NumericValidation.FinitePositive(value, nameof(SquiggleAmplitude));
 	}
 
-	/// <summary>The horizontal length of one full wave of a squiggle; defaults to 4.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite or is less than <see cref="MinSquiggleStep"/>.</exception>
+	/// <summary>The horizontal length of one full wave of a squiggle, from crest to crest; defaults to 6.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite or is less than <see cref="MinSquigglePeriod"/>.</exception>
 	/// <remarks>
-	/// The renderer adds two points for each step of an underline's width, so a step near zero would build a figure of millions of points.
+	/// The renderer adds a point for each half period of an underline's width, so a period near zero would build a figure of millions of points.
 	/// </remarks>
-	public double SquiggleStep
+	public double SquigglePeriod
 	{
-		get => _squiggleStep;
+		get => _squigglePeriod;
 		init =>
-			_squiggleStep = double.IsFinite(value) && value >= MinSquiggleStep
+			_squigglePeriod = double.IsFinite(value) && value >= MinSquigglePeriod
 				? value
-				: throw new ArgumentOutOfRangeException(nameof(SquiggleStep), value, $"The squiggle step must be finite and at least {MinSquiggleStep}.");
+				: throw new ArgumentOutOfRangeException(nameof(SquigglePeriod), value, $"The squiggle period must be finite and at least {MinSquigglePeriod}.");
 	}
 
-	/// <summary>The shortest squiggle step the options accept, in device-independent units.</summary>
-	public static double MinSquiggleStep => 0.5;
+	/// <summary>The shortest squiggle period the options accept, in device-independent units.</summary>
+	public static double MinSquigglePeriod => 1.0;
 
 	/// <summary>The distance the lowest point of a squiggle keeps above the bottom of the line box; defaults to 0.7.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite and non-negative.</exception>
 	/// <remarks>
-	/// The inset keeps the down stroke from bleeding into the leading of the next line.
+	/// The inset keeps the stroke from bleeding into the leading of the next line, so it covers half the thickness of the pen and the miter tip
+	/// of a trough; the default fits a pen 1 unit thick.
 	/// </remarks>
 	public double SquiggleInset
 	{

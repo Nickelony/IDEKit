@@ -266,8 +266,8 @@ Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquiggleAmplitude.
 Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquiggleAmplitude.init -> void
 Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquiggleInset.get -> double
 Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquiggleInset.init -> void
-Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquiggleStep.get -> double
-Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquiggleStep.init -> void
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquigglePeriod.get -> double
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquigglePeriod.init -> void
 Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.StraightInset.get -> double
 Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.StraightInset.init -> void
 Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.UnderlineGeometryOptions() -> void
@@ -779,7 +779,7 @@ static Nickelony.CodeKit.Editor.Comments.LineCommentRequest.operator !=(Nickelon
 static Nickelony.CodeKit.Editor.Comments.LineCommentRequest.operator ==(Nickelony.CodeKit.Editor.Comments.LineCommentRequest left, Nickelony.CodeKit.Editor.Comments.LineCommentRequest right) -> bool
 static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.Default.get -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions!
 static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.DefaultShapeOf(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity severity) -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
-static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.MinSquiggleStep.get -> double
+static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.MinSquigglePeriod.get -> double
 static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.operator !=(Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? left, Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? right) -> bool
 static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.operator ==(Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? left, Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? right) -> bool
 static Nickelony.CodeKit.Editor.Diff.DiffHighlightMap.Create(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Diff.DiffLineSpan>! lineSpans, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Diff.DiffWordSpan>! wordSpans) -> Nickelony.CodeKit.Editor.Diff.DiffHighlightMap!

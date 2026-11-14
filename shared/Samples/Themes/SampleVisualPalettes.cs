@@ -15,7 +15,10 @@ namespace Nickelony.Samples;
 /// <summary>Builds the palette that gives the underlines and the gutter markers of the sample the colors of a theme.</summary>
 internal static class SampleVisualPalettes
 {
-	private const double UnderlineThickness = 1.4;
+	// The default squiggle layout is sized for a pen this thick, so the stroke stays inside its line.
+	private const double SquiggleThickness = 1.0;
+
+	private const double HintThickness = 1.4;
 
 	/// <summary>Creates the palette of a theme, which a margin or the renderer of an editor takes through its <c>Apply</c> overload.</summary>
 	/// <param name="theme">The theme whose colors the palette carries.</param>
@@ -24,11 +27,11 @@ internal static class SampleVisualPalettes
 	{
 		return new EditorVisualPalette
 		{
-			ErrorPen = new Pen(theme.Error.ToBrush(), UnderlineThickness),
-			WarningPen = new Pen(theme.Warning.ToBrush(), UnderlineThickness),
-			InformationPen = new Pen(theme.Keyword.ToBrush(), UnderlineThickness),
+			ErrorPen = new Pen(theme.Error.ToBrush(), SquiggleThickness),
+			WarningPen = new Pen(theme.Warning.ToBrush(), SquiggleThickness),
+			InformationPen = new Pen(theme.Keyword.ToBrush(), SquiggleThickness),
 			// The dash lengths are multiples of the thickness, so a hint reads as dots beside the solid squiggles.
-			HintPen = new Pen(theme.LineNumber.ToBrush(), UnderlineThickness) { DashStyle = new DashStyle([1.0, 3.0], 0.0) },
+			HintPen = new Pen(theme.LineNumber.ToBrush(), HintThickness) { DashStyle = new DashStyle([1.0, 3.0], 0.0) },
 			BookmarkBrush = theme.Function.ToBrush(),
 			ChangeMarkerBrush = theme.Keyword.ToBrush(),
 			// The guides sit between the line numbers and the background, so they read as dim in either theme.

@@ -1,5 +1,6 @@
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 using Nickelony.CodeKit.Text.Diagnostics;
@@ -38,6 +39,8 @@ public sealed class DiagnosticsRendererTests : DiagnosticsRendererTestsBase
 
 		return drawing.Children.Count == 0 ? null : drawing;
 	}
+
+	protected override void ApplyLineHeightFactor(TextEditor editor, double factor) => editor.Options.LineHeightFactor = factor;
 
 	protected override Pen CreateFrozenPen(Color color)
 	{

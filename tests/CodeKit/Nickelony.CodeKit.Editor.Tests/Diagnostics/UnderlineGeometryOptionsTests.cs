@@ -11,8 +11,8 @@ public sealed class UnderlineGeometryOptionsTests
 	{
 		UnderlineGeometryOptions options = UnderlineGeometryOptions.Default;
 
-		Assert.AreEqual(1.6, options.SquiggleAmplitude);
-		Assert.AreEqual(4.0, options.SquiggleStep);
+		Assert.AreEqual(1.35, options.SquiggleAmplitude);
+		Assert.AreEqual(6.0, options.SquigglePeriod);
 		Assert.AreEqual(0.7, options.SquiggleInset);
 		Assert.AreEqual(1.0, options.StraightInset);
 	}
@@ -46,22 +46,22 @@ public sealed class UnderlineGeometryOptionsTests
 	[DataRow(-1.0)]
 	[DataRow(double.NaN)]
 	[DataRow(double.PositiveInfinity)]
-	public void SquiggleAmplitudeAndStep_ThatAreNotFiniteAndPositive_Throw(double value)
+	public void SquiggleAmplitudeAndPeriod_ThatAreNotFiniteAndPositive_Throw(double value)
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => UnderlineGeometryOptions.Default with { SquiggleAmplitude = value });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => UnderlineGeometryOptions.Default with { SquiggleStep = value });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => UnderlineGeometryOptions.Default with { SquigglePeriod = value });
 	}
 
 	[TestMethod]
 	[DataRow(double.Epsilon)]
 	[DataRow(1e-4)]
-	[DataRow(0.4999)]
-	public void SquiggleStep_ShorterThanTheMinimum_Throws(double value) =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => UnderlineGeometryOptions.Default with { SquiggleStep = value });
+	[DataRow(0.9999)]
+	public void SquigglePeriod_ShorterThanTheMinimum_Throws(double value) =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => UnderlineGeometryOptions.Default with { SquigglePeriod = value });
 
 	[TestMethod]
-	public void SquiggleStep_AtTheMinimum_IsAccepted() =>
-		Assert.AreEqual(UnderlineGeometryOptions.MinSquiggleStep, (UnderlineGeometryOptions.Default with { SquiggleStep = UnderlineGeometryOptions.MinSquiggleStep }).SquiggleStep);
+	public void SquigglePeriod_AtTheMinimum_IsAccepted() =>
+		Assert.AreEqual(UnderlineGeometryOptions.MinSquigglePeriod, (UnderlineGeometryOptions.Default with { SquigglePeriod = UnderlineGeometryOptions.MinSquigglePeriod }).SquigglePeriod);
 
 	[TestMethod]
 	[DataRow(-0.1)]

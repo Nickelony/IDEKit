@@ -88,8 +88,8 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		Assert.AreEqual(2, renderer.GeometryBuildCount);
 
-		// The first wave rises and the last one falls by the new amplitude, so the bounds grow by twice the change.
-		Assert.AreEqual(before.Height + (2.0 * (4.0 - 1.6)), after.Height, delta: 0.01);
+		// A crest and a trough lie the amplitude from the baseline, so the bounds grow by twice the change.
+		Assert.AreEqual(before.Height + (2.0 * (4.0 - UnderlineGeometryOptions.Default.SquiggleAmplitude)), after.Height, delta: 0.01);
 	}
 
 	[TestMethod]

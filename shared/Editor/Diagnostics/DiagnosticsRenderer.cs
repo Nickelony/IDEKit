@@ -46,6 +46,9 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// <summary>The width below which an underline rectangle is widened, so a rectangle that would render as a hairline stays visible.</summary>
 	internal const double MinimumRenderableRectangleWidth = 2.0;
 
+	// The thickness that the default squiggle layout is sized for: the inset of a squiggle covers half of it and the miter tip of a trough.
+	private const double SampleSquiggleThickness = 1.0;
+
 	private static readonly Brush s_errorBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 224, r: 220, g: 76, b: 60));
 	private static readonly Brush s_warningBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 224, r: 226, g: 165, b: 44));
 	private static readonly Brush s_informationBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 224, r: 88, g: 170, b: 255));
@@ -90,19 +93,19 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// <remarks>
 	/// Assign <see cref="ErrorPen"/> for the host's own theme.
 	/// </remarks>
-	public static Pen SampleErrorPen { get; } = BrushAndPenFactory.CreatePen(s_errorBrush, 1.4);
+	public static Pen SampleErrorPen { get; } = BrushAndPenFactory.CreatePen(s_errorBrush, SampleSquiggleThickness);
 
 	/// <summary>The sample pen the renderer installs by default for warning underlines.</summary>
 	/// <remarks>
 	/// Assign <see cref="WarningPen"/> for the host's own theme.
 	/// </remarks>
-	public static Pen SampleWarningPen { get; } = BrushAndPenFactory.CreatePen(s_warningBrush, 1.4);
+	public static Pen SampleWarningPen { get; } = BrushAndPenFactory.CreatePen(s_warningBrush, SampleSquiggleThickness);
 
 	/// <summary>The sample pen the renderer installs by default for information underlines.</summary>
 	/// <remarks>
 	/// Assign <see cref="InformationPen"/> for the host's own theme.
 	/// </remarks>
-	public static Pen SampleInformationPen { get; } = BrushAndPenFactory.CreatePen(s_informationBrush, 1.4);
+	public static Pen SampleInformationPen { get; } = BrushAndPenFactory.CreatePen(s_informationBrush, SampleSquiggleThickness);
 
 	/// <summary>The sample pen the renderer installs by default for hint underlines.</summary>
 	/// <remarks>

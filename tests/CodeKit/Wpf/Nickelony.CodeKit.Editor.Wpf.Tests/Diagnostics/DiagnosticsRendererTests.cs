@@ -97,6 +97,20 @@ public sealed class DiagnosticsRendererTests : DiagnosticsRendererTestsBase
 		return visual.Drawing;
 	}
 
+	protected override void ApplyLineHeightFactor(TextEditor editor, double factor)
+	{
+		// The text formatter takes the line height from the family's line spacing, and only a family without a name of its own accepts one,
+		// so the named family becomes the target of a composite family. Half of the added height moves above the text.
+		FontFamily named = editor.FontFamily;
+
+		var family = new FontFamily { LineSpacing = named.LineSpacing * factor };
+
+		family.FamilyMaps.Add(new FontFamilyMap { Target = named.Source });
+		family.Baseline = named.Baseline + ((family.LineSpacing - named.LineSpacing) / 2.0);
+
+		editor.FontFamily = family;
+	}
+
 	protected override Pen CreateFrozenPen(Color color)
 	{
 		var brush = new SolidColorBrush(color);
