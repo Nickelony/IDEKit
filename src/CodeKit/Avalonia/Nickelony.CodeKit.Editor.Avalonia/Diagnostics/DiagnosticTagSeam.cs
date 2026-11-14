@@ -1,17 +1,11 @@
-using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
-using AvaloniaEdit.Rendering;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 
-/// <summary>Gives the shared tag colorizer its Avalonia resource lookup, brush fade and strike decoration.</summary>
+/// <summary>Gives the shared tag colorizer its Avalonia brush fade and strike decoration.</summary>
 internal static class DiagnosticTagSeam
 {
-	/// <summary>Finds the resource of a key through the text view, or returns <see langword="null"/> when none defines it.</summary>
-	internal static object? FindResource(TextView textView, string key) =>
-		textView.TryFindResource(key, textView.ActualThemeVariant, out object? value) ? value : null;
-
 	/// <summary>
 	/// Returns a brush whose opacity is scaled by <paramref name="opacity"/>; a brush that is not a solid color is returned as it is.
 	/// </summary>

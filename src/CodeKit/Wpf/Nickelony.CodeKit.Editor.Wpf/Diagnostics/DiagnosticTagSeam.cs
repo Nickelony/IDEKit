@@ -1,15 +1,11 @@
 using System.Windows;
 using System.Windows.Media;
-using ICSharpCode.AvalonEdit.Rendering;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 
-/// <summary>Gives the shared tag colorizer its WPF resource lookup, brush fade and strike decoration.</summary>
+/// <summary>Gives the shared tag colorizer its WPF brush fade and strike decoration.</summary>
 internal static class DiagnosticTagSeam
 {
-	/// <summary>Finds the resource of a key through the text view, or returns <see langword="null"/> when none defines it.</summary>
-	internal static object? FindResource(TextView textView, ComponentResourceKey key) => textView.TryFindResource(key);
-
 	/// <summary>Returns a frozen copy of a brush whose opacity is scaled by <paramref name="opacity"/>.</summary>
 	internal static Brush Fade(Brush brush, double opacity)
 	{

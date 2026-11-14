@@ -1,14 +1,19 @@
 using System.Runtime.CompilerServices;
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Text.Diagnostics;
 #if AVALONIAEDIT
 using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
 #endif // AVALONIAEDIT
 
@@ -33,8 +38,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// The fade scales the opacity
 /// of the foreground that the text already has, by the <see cref="EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity"/> resource,
 /// and a brush that is not a solid color keeps its look where the engine cannot scale it. The strike takes
-/// the <see cref="EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush"/> resource, and replaces any other decoration
-/// of the text. The colorizer reads the resources through the text view when it draws a tagged line, so an override or a variant switch reaches
+/// the <see cref="EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush"/> resource, and replaces any other decoration of the text.
+/// The colorizer resolves the resources through the text view and redraws it when one changes, so an override or a variant switch reaches
 /// the next pass. <see cref="ApplySegments"/> moves the colorizer behind the other line transformers of the view, because one that runs later sets
 /// the foreground again.
 /// </para>
@@ -48,7 +53,14 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 {
 	private const double DefaultUnnecessaryOpacity = 0.5;
 
+	// A resource cannot be null, so this brush stands for "no resource defines the strike brush" and is never drawn.
+	private static readonly Brush s_unsetStrikeBrush = new ArgbColor(A: 0, R: 0, G: 0, B: 0).ToBrush();
+
 	private readonly TextView _textView;
+
+	// The resources, which a host may define and no theme does; the sources hold the value that a pass reads.
+	private readonly ThemeResourceSource<double> _opacitySource;
+	private readonly ThemeResourceSource<Brush> _strikeSource;
 
 	// The boundaries of the tagged runs of one line, reused across lines because a pass runs on one thread.
 	private readonly List<int> _boundaries = [];
@@ -66,7 +78,14 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 	public DiagnosticTagColorizer(TextView textView)
 	{
 		ArgumentNullException.ThrowIfNull(textView);
+
 		_textView = textView;
+
+		_opacitySource = new ThemeResourceSource<double>(textView, EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity, DefaultUnnecessaryOpacity);
+		_strikeSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush, s_unsetStrikeBrush);
+
+		_opacitySource.Changed += (_, _) => _textView.Redraw();
+		_strikeSource.Changed += (_, _) => _textView.Redraw();
 	}
 
 	/// <summary>Replaces the tagged text with the tagged segments of a set and redraws the view.</summary>
@@ -175,7 +194,7 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 				continue;
 
 			if (tags.HasFlag(DiagnosticTags.Deprecated))
-				strike ??= DiagnosticTagSeam.CreateStrike(DiagnosticTagSeam.FindResource(_textView, EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush) as Brush);
+				strike ??= DiagnosticTagSeam.CreateStrike(ReferenceEquals(_strikeSource.Value, s_unsetStrikeBrush) ? null : _strikeSource.Value);
 
 			ChangeLinePart(runStart, runEnd, element => ApplyTags(element, tags, opacity, strike));
 		}
@@ -230,11 +249,7 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 		return _fadedBrushes.GetValue(brush, original => DiagnosticTagSeam.Fade(original, opacity));
 	}
 
-	private double ResolveUnnecessaryOpacity()
-	{
-		object? value = DiagnosticTagSeam.FindResource(_textView, EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity);
-		return value is double opacity && opacity is >= 0.0 and <= 1.0 ? opacity : DefaultUnnecessaryOpacity;
-	}
+	private double ResolveUnnecessaryOpacity() => _opacitySource.Value is >= 0.0 and <= 1.0 and var opacity ? opacity : DefaultUnnecessaryOpacity;
 
 	/// <summary>The anchored span of one tagged diagnostic, whose offsets the collection moves with the edits of its document.</summary>
 	private sealed class TagSegment(DiagnosticTags tags) : TextSegment
