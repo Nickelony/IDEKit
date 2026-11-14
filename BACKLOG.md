@@ -176,21 +176,6 @@ state take one `LocalPathComparisonPolicy` as well and need the same decision.
 Done when a test with a case-sensitive volume below a case-insensitive default reports two changes for two files that differ
 only by case, and a watch specification matches a file name by the rule of the volume that holds the file.
 
-### TREELIST-12 - Confirm the high-contrast look of the tree list on a high-contrast desktop
-**Value 40 · M · platform · Nickelony.Toolkit.TreeList**
-
-The WPF list gets its high-contrast look from `Themes/Classic.xaml`, which reads `SystemColors`, and the Avalonia list from a fixed
-`HighContrast` palette. Neither was seen under a real high-contrast theme. A selected row of a list without the keyboard focus reads
-`ControlColor`, which can equal the window color in a black high-contrast theme and leave the row without a fill, and the outlines of an
-error and a warning of the rename box read `WindowText` and `GrayText`. The drop indicator and the drag preview read the keys of
-`DragDropResourceKeys`: the WPF `Classic.xaml` gives the line and the outline the `HotTrack` color, the fill a translucent `HotTrack`, the
-hint `Highlight` and `HighlightText`, and the preview `Window` and `WindowText` with a frame, and the Avalonia `HighContrast` entries are
-fixed colors that follow the same mapping.
-
-Done when a drive of the WPF sample under a high-contrast Windows theme, and of the Avalonia sample under the same theme, shows the
-rows, the selection with and without the focus, the focused row, the rename box with an error and a warning, the filter box with no
-match, and a drag with its line, highlight, hint and preview, each readable, and the mapping is changed where one is not.
-
 ### WS-60 - Run the file-link tests of the document store and the atomic writer
 **Value 35 · S · test · Nickelony.CodeKit.Documents**
 
