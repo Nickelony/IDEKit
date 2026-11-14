@@ -721,6 +721,21 @@ Editor is a hand-written tree of sources and items with no next or previous resu
 Done when the sample shows its references and its search results in the control in both bindings, next and previous result move through the
 entries across files and wrap, and the current entry stays when the list refreshes with the same location.
 
+### EDITOR-224 - Start a range past an inlay hint that stands at its first offset
+**P3 · design**
+
+An inlay hint stands in front of the character at its offset and owns no offset, and `VisualLine.GetVisualColumn` resolves an offset that a
+zero-length element touches to the near side of that element. A range that ends at the hint stops in front of it, and a range that starts
+there starts in front of it too, so the hint is drawn inside the range: `TextEditor.Select(offset, length)` starts its fill at the hint that
+precedes the selected text, and the renderers that draw a range of offsets with `BackgroundGeometryBuilder` do the same. A selection that the
+caret keys or the mouse make keeps the visual columns of its ends, and a drag into a hint ends in front of it.
+
+A renderer of this repository can start its range at the far side of a hint that stands at the first offset by giving the segment the visual
+column past the hint, and the selection of a double click can carry the same columns.
+
+Done when a test selects the word that follows a hint and draws a find match and a document highlight for it, and in the rendered bitmap each
+fill starts at the word and not at the hint, on both engines.
+
 ### EDITOR-110 - Re-enable the completion tooltip when AvaloniaEdit exposes it
 **P3 · feature · trigger-gated**
 
@@ -811,6 +826,18 @@ refreshed set still holds an action of the same title. A WPF context menu focuse
 one does after its popup shows, so the replacement has to give a focused item back explicitly in each engine.
 
 Done when a refresh moves no keyboard focus to the editor, keeps the highlighted action by title, and a test on each engine covers both.
+
+### INTEL-55 - Pin that a document shows its diagnostics when it opens
+**P3 · testing**
+
+A sample window showed the diagnostics of a document only after its next edit. Against the Roslyn language server, the WPF head showed the
+squiggles and the problem rows without an edit after a cold start that restores the project, after a start on a restored project, after
+closing and opening the tab again and after opening a second file while the server runs, and the Avalonia head did after a cold start. The
+in-process Lua providers show theirs on the first turn of the window. The state in which a document stays without them is not known, and a
+pull that runs before the server has loaded the project and a refresh that arrives while no document is open are the places to look.
+
+Done when a test opens a document against the real server without editing it and waits for `DiagnosticsController.Current` to hold the
+error, once for each state above, and the run that shows the missing diagnostics names the state in which they stayed away.
 
 ### EDITOR-213 - Offer the quick fixes of a diagnostic in its hover
 **P3 · feature**

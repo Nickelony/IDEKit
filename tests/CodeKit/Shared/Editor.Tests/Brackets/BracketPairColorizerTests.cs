@@ -197,6 +197,32 @@ public sealed class BracketPairColorizerTests
 	}
 
 	[TestMethod]
+	public void TheColors_OfABracket_LeaveAnElementWithoutTextAtItsOffsetPlain()
+	{
+		(TextEditor editor, BracketPairColorizer colorizer, HostWindow window) = CreateHosted("f(a)");
+
+		using (window)
+		using (colorizer)
+		{
+			// An inlay hint stands in front of the closing bracket and holds no text, so the colors of the bracket are not its colors.
+			editor.TextArea.TextView.ElementGenerators.Add(new ElementWithoutTextGenerator(offset: 3));
+
+			colorizer.IsPairColoringEnabled = true;
+			colorizer.IsMatchHighlightEnabled = true;
+			editor.CaretOffset = 4;
+
+			editor.TextArea.TextView.EnsureVisualLines();
+
+			VisualLine line = editor.TextArea.TextView.GetVisualLine(1) ?? throw new InvalidOperationException("The visual line is not available.");
+			VisualLineElementTextRunProperties hint = line.Elements.Single(element => element.DocumentLength == 0).TextRunProperties;
+
+			Assert.AreEqual(Brushes.Gray, GetPropertiesAt(editor, 3).BackgroundBrush, "The closing bracket takes the match background.");
+			Assert.AreNotEqual(Brushes.Gray, hint.BackgroundBrush);
+			Assert.AreNotEqual(Brushes.Gold, hint.ForegroundBrush);
+		}
+	}
+
+	[TestMethod]
 	public void MatchHighlight_FollowsAnEditThatMovesThePair()
 	{
 		(TextEditor editor, BracketPairColorizer colorizer, HostWindow window) = CreateHosted("(a)");
@@ -341,4 +367,16 @@ public sealed class BracketPairColorizerTests
 
 	[TestMethod]
 	public void Constructor_NullTextArea_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new BracketPairColorizer(null!));
+
+	/// <summary>Puts one zero-length element with a label at an offset, as an inlay hint does.</summary>
+	private sealed class ElementWithoutTextGenerator(int offset) : VisualLineElementGenerator
+	{
+		public override int GetFirstInterestedOffset(int startOffset)
+		{
+			bool isInThisLine = offset >= CurrentContext.VisualLine.FirstDocumentLine.Offset && offset <= CurrentContext.VisualLine.LastDocumentLine.EndOffset;
+			return isInThisLine && startOffset <= offset ? offset : -1;
+		}
+
+		public override VisualLineElement ConstructElement(int elementOffset) => new FormattedTextElement("hint", 0);
+	}
 }

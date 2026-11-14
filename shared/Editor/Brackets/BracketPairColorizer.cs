@@ -266,6 +266,10 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 
 				element =>
 				{
+					// The range reaches an element without text that stands at the bracket, such as an inlay hint, and its colors are not the bracket's.
+					if (element.DocumentLength == 0)
+						return;
+
 					if (foreground is not null)
 						element.TextRunProperties.SetForegroundBrush(foreground);
 
