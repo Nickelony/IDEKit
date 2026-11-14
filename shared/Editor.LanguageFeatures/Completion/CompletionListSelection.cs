@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Input;
 using AvaloniaEdit.CodeCompletion;
@@ -15,8 +15,8 @@ using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using System.Windows.Controls;
 using PointerClickArgs = System.Windows.Input.MouseButtonEventArgs;
-#endif // AVALONIAEDIT
-#if AVALONIAEDIT
+#endif // AVALONIA
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 

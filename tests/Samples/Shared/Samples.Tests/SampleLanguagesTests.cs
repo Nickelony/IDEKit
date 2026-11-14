@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Editor.Scanning;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

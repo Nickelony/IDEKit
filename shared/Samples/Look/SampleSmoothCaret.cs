@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using Nickelony.CodeKit.Editor.Media;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -23,7 +23,7 @@ using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using EngineBrush = System.Windows.Media.Brush;
 using EngineElement = System.Windows.FrameworkElement;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 namespace Nickelony.Samples;
 
@@ -75,7 +75,7 @@ internal sealed class SampleSmoothCaret : IDisposable
 		_textArea.Caret.PositionChanged += HandleCaretMoved;
 		_textArea.TextView.VisualLinesChanged += HandleCaretMoved;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		_textArea.GotFocus += HandleFocusChanged;
 		_textArea.LostFocus += HandleFocusChanged;
 #else
@@ -101,7 +101,7 @@ internal sealed class SampleSmoothCaret : IDisposable
 		_textArea.Caret.PositionChanged -= HandleCaretMoved;
 		_textArea.TextView.VisualLinesChanged -= HandleCaretMoved;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		_textArea.GotFocus -= HandleFocusChanged;
 		_textArea.LostFocus -= HandleFocusChanged;
 #else
@@ -114,7 +114,7 @@ internal sealed class SampleSmoothCaret : IDisposable
 	}
 
 	private bool IsFocused =>
-#if AVALONIAEDIT
+#if AVALONIA
 		_textArea.IsFocused;
 #else
 		_textArea.IsKeyboardFocused;
@@ -126,7 +126,7 @@ internal sealed class SampleSmoothCaret : IDisposable
 		_blinkStart = _clock.Elapsed;
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	private void HandleFocusChanged(object? sender, RoutedEventArgs? e) => UpdateRunning();
 #else
 	private void HandleFocusChanged(object? sender, KeyboardFocusChangedEventArgs? e) => UpdateRunning();
@@ -223,7 +223,7 @@ internal sealed class SampleSmoothCaret : IDisposable
 
 		internal bool IsCaretVisible { get; set; }
 
-#if AVALONIAEDIT
+#if AVALONIA
 		/// <inheritdoc/>
 		public override void Render(DrawingContext drawingContext) => Draw(drawingContext);
 #else

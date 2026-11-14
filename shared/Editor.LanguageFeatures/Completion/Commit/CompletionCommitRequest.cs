@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.Text;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 #else
@@ -9,7 +9,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 

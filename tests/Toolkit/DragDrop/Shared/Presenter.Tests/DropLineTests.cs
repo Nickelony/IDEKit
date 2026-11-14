@@ -1,4 +1,4 @@
-#if AVALONIADRAGDROP
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -15,7 +15,7 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the lookless insertion line: the default template is applied once, the theme gives the Light, Dark and high-contrast values, a key set
@@ -93,11 +93,11 @@ public sealed class DropLineTests
 		using IDisposable scope = TestHost.Realize(line);
 
 		Color expected =
-#if AVALONIADRAGDROP
+#if AVALONIA
 			Color.FromRgb(0xFF, 0xFF, 0x00);
 #else
 			SystemColors.HotTrackColor;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 		Assert.AreEqual(
 			expected,

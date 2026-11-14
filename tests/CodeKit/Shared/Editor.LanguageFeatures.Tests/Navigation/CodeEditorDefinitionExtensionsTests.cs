@@ -2,7 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.Editor;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Editing;
@@ -24,10 +24,10 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed partial class CodeEditorDefinitionExtensionsTests

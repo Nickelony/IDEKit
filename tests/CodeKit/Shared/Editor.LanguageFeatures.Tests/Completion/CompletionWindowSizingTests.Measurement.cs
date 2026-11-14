@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -16,7 +16,7 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHe
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 public sealed partial class CompletionWindowSizingTests
 {

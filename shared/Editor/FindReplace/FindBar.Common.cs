@@ -2,7 +2,7 @@ using System.Globalization;
 using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -16,9 +16,9 @@ using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 

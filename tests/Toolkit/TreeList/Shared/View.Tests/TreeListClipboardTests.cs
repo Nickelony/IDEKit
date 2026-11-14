@@ -1,4 +1,4 @@
-#if AVALONIATREELIST
+#if AVALONIA
 using Avalonia.Input;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
@@ -8,13 +8,13 @@ using System.Windows.Input;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the clipboard keys of the view and the files clipboard of the toolkit, the half of cut, copy and paste that only a toolkit can do.
 /// </summary>
 [STATestClass]
-#if !AVALONIATREELIST
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class TreeListClipboardTests
@@ -48,7 +48,7 @@ public sealed class TreeListClipboardTests
 		Assert.IsNull(TreeListSeam.MapKey(Key.F, InputModifiers.Control | InputModifiers.Alt));
 	}
 
-#if AVALONIATREELIST
+#if AVALONIA
 	[TestMethod]
 	public void MapKey_OfFWithCommand_GivesTheFilterKey() => Assert.AreEqual(TreeListKeyKind.Filter, TreeListSeam.MapKey(Key.F, InputModifiers.Meta));
 
@@ -58,7 +58,7 @@ public sealed class TreeListClipboardTests
 	[DataRow(Key.V, TreeListKeyKind.Paste)]
 	public void MapKey_OfALetterWithCommand_GivesTheClipboardKey(Key letter, TreeListKeyKind expected) =>
 		Assert.AreEqual(expected, TreeListSeam.MapKey(letter, InputModifiers.Meta));
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 	[TestMethod]
 	public void AClipboardKey_ReachesTheSubscriberOfTheController_AndIsPassedOnWithoutOne()

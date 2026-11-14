@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextDiff;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 #else
@@ -10,7 +10,7 @@ using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 

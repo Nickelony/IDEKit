@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentHighlights;
 #else

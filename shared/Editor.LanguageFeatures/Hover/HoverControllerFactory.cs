@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
@@ -13,7 +13,7 @@ using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 

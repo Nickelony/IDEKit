@@ -138,7 +138,7 @@ instead: its app builder (`AvaloniaTestApp.BuildAvaloniaApp`) enables the Skia r
 a `RenderTargetBitmap` and scan real pixels.
 
 The AvaloniaEdit render tests therefore assert like the WPF ones instead of reporting inconclusive. A scenario that
-observes a behavior only WPF has is compiled for WPF alone behind `#if !AVALONIAEDIT`, with the divergence stated in a
+observes a behavior only WPF has is compiled for WPF alone behind `#if !AVALONIA`, with the divergence stated in a
 comment. The Skia package is a test-only dependency and never flows into a shipped package.
 
 ## Log assertions

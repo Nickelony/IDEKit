@@ -1,4 +1,4 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -21,7 +21,7 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the lookless content of a box: the default template finds every part, the theme gives the Light and Dark values, a key set by the host
@@ -60,9 +60,9 @@ public sealed class MessageBoxContentTests
 
 		int applications = 0;
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		content.TemplateApplied += (_, _) => applications++;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 		using IDisposable scope = TestHost.Realize(content);
 
@@ -76,12 +76,12 @@ public sealed class MessageBoxContentTests
 
 		Assert.AreSequenceEqual(parts, new object?[] { content.IconHostPart, content.IconGlyphPart, content.IconPicturePart, content.MessagePart, content.ButtonsPart });
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		Assert.AreEqual(1, applications, "A rebind sets properties and never applies the template again.");
 #else
 		Assert.IsFalse(content.ApplyTemplate(), "The template of a control that is realized is not applied again.");
 		Assert.AreEqual(0, applications);
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	[TestMethod]
@@ -307,7 +307,7 @@ public sealed class MessageBoxContentTests
 
 	private static void AssertDarkValues(object key, Color expected)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		var content = new MessageBoxContent();
 
 		using IDisposable scope = TestHost.Realize(content);
@@ -319,7 +319,7 @@ public sealed class MessageBoxContentTests
 		var dark = new ResourceDictionary { Source = MessageBoxResourceKeys.DarkThemeUri };
 
 		Assert.AreEqual(expected, ColorOf((Brush?)dark[key]));
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	private static (object Geometry, object Brush) KeysOf(MessageBoxIcon icon)
@@ -335,29 +335,29 @@ public sealed class MessageBoxContentTests
 
 	private static object? Lookup(MessageBoxContent content, object key)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		content.TryFindResource(key, content.ActualThemeVariant, out object? value);
 		return value;
 #else
 		return content.TryFindResource(key);
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	private static bool IsShown(Element element)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return element.IsVisible;
 #else
 		return element.Visibility == Visibility.Visible;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	private static Color ColorOf(Brush? brush)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return ((ISolidColorBrush)brush!).Color;
 #else
 		return ((SolidColorBrush)brush!).Color;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 }

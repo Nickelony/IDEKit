@@ -1,4 +1,4 @@
-#if AVALONIAQUICKPICK
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -18,7 +18,7 @@ using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the lookless box of a quick pick: the default template finds every part, the theme gives the Light, Dark and high-contrast values,
@@ -39,9 +39,9 @@ public sealed class QuickPickBoxTests
 		Assert.IsNotNull(box.BusyBar);
 		Assert.IsNotNull(box.List);
 
-#if !AVALONIAQUICKPICK
+#if !AVALONIA
 		Assert.IsNull(PresentationSource.FromVisual(box), "A WPF box is realized with no window.");
-#endif // !AVALONIAQUICKPICK
+#endif // !AVALONIA
 	}
 
 	[TestMethod]
@@ -50,9 +50,9 @@ public sealed class QuickPickBoxTests
 		var box = new QuickPickBox();
 		int applications = 0;
 
-#if AVALONIAQUICKPICK
+#if AVALONIA
 		box.TemplateApplied += (_, _) => applications++;
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 
 		using IDisposable scope = TestHost.Realize(box);
 
@@ -66,12 +66,12 @@ public sealed class QuickPickBoxTests
 
 		Assert.AreSequenceEqual(parts, new object?[] { box.Input, box.PlaceholderPart, box.BusyBar, box.List });
 
-#if AVALONIAQUICKPICK
+#if AVALONIA
 		Assert.AreEqual(1, applications, "A rebind sets properties and never applies the template again.");
 #else
 		Assert.IsFalse(box.ApplyTemplate(), "The template of a control that is realized is not applied again.");
 		Assert.AreEqual(0, applications);
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 	}
 
 	[TestMethod]
@@ -100,7 +100,7 @@ public sealed class QuickPickBoxTests
 	[TestMethod]
 	public void TheHighContrastTheme_FollowsTheSystemColorsInWpfAndHasAFixedPaletteInAvalonia()
 	{
-#if AVALONIAQUICKPICK
+#if AVALONIA
 		var box = new QuickPickBox();
 
 		using IDisposable scope = TestHost.Realize(box);
@@ -119,7 +119,7 @@ public sealed class QuickPickBoxTests
 		Assert.AreEqual(SystemColors.HighlightColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected]));
 		Assert.AreEqual(SystemColors.HighlightTextColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxRowForegroundSelected]));
 		Assert.AreEqual(SystemColors.HighlightColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxBusyBarForeground]));
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 	}
 
 	[TestMethod]
@@ -318,7 +318,7 @@ public sealed class QuickPickBoxTests
 
 	private static void AssertDarkValue(object key, Color expected)
 	{
-#if AVALONIAQUICKPICK
+#if AVALONIA
 		var box = new QuickPickBox();
 
 		using IDisposable scope = TestHost.Realize(box);
@@ -330,33 +330,33 @@ public sealed class QuickPickBoxTests
 		var dark = new ResourceDictionary { Source = QuickPickResourceKeys.DarkThemeUri };
 
 		Assert.AreEqual(expected, ColorOf((Brush?)dark[key]));
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 	}
 
-#if AVALONIAQUICKPICK
+#if AVALONIA
 	private static Color HighContrastColorOf(QuickPickBox box, object key)
 	{
 		box.TryFindResource(key, ThemeVariantResolver.HighContrast, out object? value);
 		return ColorOf((IBrush?)value);
 	}
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 
 	private static object? Lookup(QuickPickBox box, object key)
 	{
-#if AVALONIAQUICKPICK
+#if AVALONIA
 		box.TryFindResource(key, box.ActualThemeVariant, out object? value);
 		return value;
 #else
 		return box.TryFindResource(key);
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 	}
 
 	private static Color ColorOf(Brush? brush)
 	{
-#if AVALONIAQUICKPICK
+#if AVALONIA
 		return ((ISolidColorBrush)brush!).Color;
 #else
 		return ((SolidColorBrush)brush!).Color;
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 	}
 }

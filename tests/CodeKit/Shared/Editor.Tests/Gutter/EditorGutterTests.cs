@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -26,7 +26,7 @@ using EngineElement = System.Windows.UIElement;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the gutter call: the margins it replaces, and the shape it keeps while the engine and the host change the list of margins.
@@ -44,7 +44,7 @@ public sealed class EditorGutterTests
 	}
 
 	private static Color ColorOf(Brush brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush).Color;
 #else
 		((SolidColorBrush)brush).Color;
@@ -58,11 +58,11 @@ public sealed class EditorGutterTests
 
 	private static EngineElement NewMargin() => new Border { Width = 5.0 };
 
-#if AVALONIAEDIT
+#if AVALONIA
 	private static Thickness MarginOf(EngineElement element) => element.Margin;
 #else
 	private static Thickness MarginOf(EngineElement element) => ((FrameworkElement)element).Margin;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	[TestMethod]
 	public void Apply_ReplacesTheLineNumberMarginAndTheDottedLine_AndPadsTheNumbers()
@@ -353,7 +353,7 @@ public sealed class EditorGutterTests
 
 	// The line number margin takes its color from the editor, as the margin of the engine does, so a style that colors the numbers reaches the new margin.
 	[TestMethod]
-#if !AVALONIAEDIT
+#if !AVALONIA
 	[TestCategory(TestCategories.InteractiveWindow)]
 #endif
 	public void TheLineNumberMargin_TakesTheColorTheEditorHoldsForLineNumbers()
@@ -374,7 +374,7 @@ public sealed class EditorGutterTests
 	}
 
 	[TestMethod]
-#if !AVALONIAEDIT
+#if !AVALONIA
 	[TestCategory(TestCategories.InteractiveWindow)]
 #endif
 	public void TheLineNumberOfTheCaretLine_TakesTheKeyOfTheCaretLine_AndFollowsTheVariant()
@@ -392,7 +392,7 @@ public sealed class EditorGutterTests
 		Assert.AreEqual(Color.FromRgb(0x17, 0x11, 0x84), ColorOf(margin.GetBrush(lineNumber: 2)));
 		Assert.AreNotEqual(Color.FromRgb(0x17, 0x11, 0x84), ColorOf(margin.GetBrush(lineNumber: 1)));
 
-#if AVALONIAEDIT
+#if AVALONIA
 		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else
@@ -404,7 +404,7 @@ public sealed class EditorGutterTests
 	}
 
 	[TestMethod]
-#if !AVALONIAEDIT
+#if !AVALONIA
 	[TestCategory(TestCategories.InteractiveWindow)]
 #endif
 	public void TheLineNumberOfTheCaretLine_WithAThemeColor_TakesTheThemeColor()
@@ -425,7 +425,7 @@ public sealed class EditorGutterTests
 		Assert.AreSame(active, margin.GetBrush(lineNumber: 3));
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	// A render of the hosted editor: the numbers start right of their left padding, and the number of the caret line is darker than the others.
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
@@ -550,5 +550,5 @@ public sealed class EditorGutterTests
 
 		return (leftmost, darkest);
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 }

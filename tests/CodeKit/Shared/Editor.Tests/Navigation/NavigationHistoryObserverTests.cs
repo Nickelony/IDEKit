@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
@@ -18,7 +18,7 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the observer in its binding: the caret moves and the document changes that reach the history, the focus rule, the observed document

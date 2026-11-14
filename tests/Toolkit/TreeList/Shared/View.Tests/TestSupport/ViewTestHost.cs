@@ -1,4 +1,4 @@
-#if AVALONIATREELIST
+#if AVALONIA
 using Avalonia;
 using Avalonia.Layout;
 
@@ -9,15 +9,15 @@ using System.Windows;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 /// <summary>Owns the nodes, the controller, the coordinator and the view of one tree under test, laid out at a fixed size.</summary>
 internal sealed class ViewTestHost : IDisposable
 {
 	public const double RowHeight = 22.0;
 
-#if AVALONIATREELIST
+#if AVALONIA
 	private readonly HostWindow _window;
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 	public ViewTestHost(
 		IReadOnlyList<FakeViewNode> roots,
@@ -28,10 +28,10 @@ internal sealed class ViewTestHost : IDisposable
 		DropZonePolicy zonePolicy = DropZonePolicy.Sorted
 	)
 	{
-#if !AVALONIATREELIST
+#if !AVALONIA
 		// A WPF test thread has no synchronization context until a frame runs, and the continuations of the controller expect the one of the UI thread.
 		SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher));
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 		Roots = [.. roots];
 		EditPolicy = new ScriptedEditPolicy();
@@ -60,7 +60,7 @@ internal sealed class ViewTestHost : IDisposable
 			startDrag: (_, _, request) => startDrag is null ? Task.FromResult(TransferEffects.None) : startDrag(request)
 		);
 
-#if AVALONIATREELIST
+#if AVALONIA
 		// An Avalonia control gets its template when a visual root holds it, so the view stands in a window of the headless platform.
 		View.HorizontalAlignment = HorizontalAlignment.Left;
 		View.VerticalAlignment = VerticalAlignment.Top;
@@ -74,7 +74,7 @@ internal sealed class ViewTestHost : IDisposable
 
 		View.Measure(new Size(width, height));
 		View.Arrange(new Rect(x: 0.0, y: 0.0, width, height));
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 		View.Refresh();
 	}
@@ -105,7 +105,7 @@ internal sealed class ViewTestHost : IDisposable
 
 	public void Release(int row, InputModifiers modifiers = InputModifiers.None) => View.HandleReleased(Pointer(100.0, RowY(row), modifiers));
 
-#if AVALONIATREELIST
+#if AVALONIA
 	/// <summary>The window of the headless platform that holds the view.</summary>
 	public HostWindow Window => _window;
 
@@ -119,15 +119,15 @@ internal sealed class ViewTestHost : IDisposable
 		View.Refresh();
 	}
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 	/// <summary>Runs the layout pass that follows a change of the rows, as the dispatcher does before the next frame.</summary>
 	public void UpdateLayout() => View.UpdateLayout();
 
 	public void Dispose()
 	{
-#if AVALONIATREELIST
+#if AVALONIA
 		_window.Dispose();
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 		View.Dispose();
 		Coordinator.Dispose();

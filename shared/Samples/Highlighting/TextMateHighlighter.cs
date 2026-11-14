@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using Nickelony.CodeKit.Editor.Overview;
 using TextMateSharp.Grammars;
 using TextMateSharp.Registry;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.TextMate.Avalonia;
 #else

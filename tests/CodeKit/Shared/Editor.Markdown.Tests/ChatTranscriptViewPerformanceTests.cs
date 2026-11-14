@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using Nickelony.CodeKit.Markdown.Transcripts;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Threading;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
@@ -10,14 +10,14 @@ using System.Windows.Threading;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Measures the stream of an answer into a transcript view: every chunk updates the children of the message in view and no chunk applies
 /// a template again, so the number of applied templates follows the elements in view and the time follows the text that arrived.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class ChatTranscriptViewPerformanceTests

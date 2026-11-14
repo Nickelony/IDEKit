@@ -6,7 +6,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -28,9 +28,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 

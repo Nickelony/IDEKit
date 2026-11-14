@@ -11,7 +11,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.FileSearch;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Tasks;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 #else
 using ICSharpCode.AvalonEdit.Document;

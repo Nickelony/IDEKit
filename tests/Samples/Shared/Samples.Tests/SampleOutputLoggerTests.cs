@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.Testing;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

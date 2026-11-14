@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -40,20 +40,20 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers where the drawn surfaces of the language features get their colors: the keys of the text view they draw on, the Dark variant,
 /// a key overridden in the resources of the window, and the style or brush that a host assigns.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class DrawnSurfaceKeyTests
 {
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
@@ -61,7 +61,7 @@ public sealed class DrawnSurfaceKeyTests
 
 	private static void SwitchToDark(HostWindow hostWindow)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else

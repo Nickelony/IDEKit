@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Folding;
 using Nickelony.CodeKit.Editor.Indentation;
@@ -14,7 +14,7 @@ using Nickelony.CodeKit.Editor.LineEditing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [STATestClass]
 public sealed class CodeEditorLineEditingExtensionsTests

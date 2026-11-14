@@ -1,11 +1,11 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using ResourceKey = string;
 #else
 using System.Windows;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 
@@ -13,7 +13,7 @@ namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The resource keys of the document-view theme, and the addresses of the theme files.</summary>
 /// <remarks>
@@ -61,7 +61,7 @@ public static class DocumentViewsResourceKeys
 	/// <summary>The color of the text of the selected document of the list.</summary>
 	public static ResourceKey ChangeReviewPanelListItemForegroundSelected { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListItemForegroundSelected));
 
-#if AVALONIAEDIT
+#if AVALONIA
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.Documents.Views.Avalonia/Themes/Generic.axaml");
 #else
@@ -70,7 +70,7 @@ public static class DocumentViewsResourceKeys
 
 	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.CodeKit.Documents.Views.Wpf;component/Themes/Dark.xaml");
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	// A key starts with the name of its owner, so the owner of a key can be read from the key itself.
 	private static ResourceKey Create(Type owner, string id)
@@ -78,10 +78,10 @@ public static class DocumentViewsResourceKeys
 		if (!id.StartsWith(owner.Name, StringComparison.Ordinal))
 			throw new ArgumentException($"The key '{id}' does not start with the name of its owner '{owner.Name}'.", nameof(id));
 
-#if AVALONIAEDIT
+#if AVALONIA
 		return id;
 #else
 		return new ComponentResourceKey(owner, id);
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 }

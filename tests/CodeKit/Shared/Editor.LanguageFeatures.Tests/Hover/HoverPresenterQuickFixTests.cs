@@ -2,7 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using AvaloniaEdit;
@@ -19,7 +19,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the quick-fix row of the hover popup: that it joins the popup of a diagnostic only when the host answers that the diagnostic
@@ -27,7 +27,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 /// replaces the popup with the quick fixes at the place the popup had.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class HoverPresenterQuickFixTests

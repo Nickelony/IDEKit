@@ -1,4 +1,4 @@
-#if AVALONIATREELIST
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
@@ -7,9 +7,9 @@ using Element = Avalonia.Controls.Control;
 using System.Windows;
 using System.Windows.Controls;
 using Element = System.Windows.FrameworkElement;
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
-#if AVALONIATREELIST
+#if AVALONIA
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 

@@ -4,7 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 #else
@@ -21,7 +21,7 @@ internal sealed class SampleCompletion : IDisposable
 {
 	private readonly CompletionScopeTracker? _scopes;
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	// The look of the Markdown in the completion tooltip, which a theme switch replaces.
 	private SampleTheme _theme;
 #endif
@@ -43,7 +43,7 @@ internal sealed class SampleCompletion : IDisposable
 		ILogger? logger = null
 	)
 	{
-#if !AVALONIAEDIT
+#if !AVALONIA
 		_theme = theme;
 #endif
 		_scopes = codeSyntax is { } syntax ? new CompletionScopeTracker(editor.Document, syntax) : null;
@@ -52,7 +52,7 @@ internal sealed class SampleCompletion : IDisposable
 		CompletionItemAdapterHooks? itemHooks =
 			provider is ICodeActionCommandRunner runner ? new CompletionItemAdapterHooks { RunCommandAsync = command => runner.TryRunAsync(command) } : null;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		CompletionPresenterHooks hooks = new() { ItemAdapter = itemHooks };
 #else
 		// The documentation of a library function and of a server's item is Markdown, so the tooltip renders it as the hover does.
@@ -87,7 +87,7 @@ internal sealed class SampleCompletion : IDisposable
 	/// <summary>Asks the provider for items at the caret and shows the window when it answers any.</summary>
 	internal Task<bool> RequestAsync() => Controller.RequestAsync();
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	/// <summary>Switches the look of the Markdown that the next tooltip renders; the window and the tooltip follow the theme variant themselves.</summary>
 	internal void ApplyTheme(SampleTheme theme) => _theme = theme;
 #endif

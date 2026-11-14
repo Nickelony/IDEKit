@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
@@ -20,11 +20,11 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies the wiring of the inline completion controller to a text area: what it draws, what a key does and what an edit keeps.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class InlineCompletionControllerFactoryTests
@@ -65,7 +65,7 @@ public sealed class InlineCompletionControllerFactoryTests
 
 	private static void Press(TextEditor editor, Key key)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		editor.TextArea.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = KeyModifiers.None });
 #else
 		editor.TextArea.RaiseEvent(

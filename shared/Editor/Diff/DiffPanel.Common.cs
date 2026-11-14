@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.TextDiff;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Media;
@@ -19,9 +19,9 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
 

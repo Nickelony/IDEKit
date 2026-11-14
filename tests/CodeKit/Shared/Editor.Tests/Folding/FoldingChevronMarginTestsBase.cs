@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -18,7 +18,7 @@ using Nickelony.CodeKit.Editor.Wpf.Folding;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The shared <see cref="FoldingChevronMargin"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>
@@ -78,7 +78,7 @@ public abstract class FoldingChevronMarginTestsBase
 		var pen = new FoldingChevronMargin().ChevronPen;
 
 		Assert.AreEqual(1.4, pen.Thickness);
-#if AVALONIAEDIT
+#if AVALONIA
 		Assert.AreEqual(Color.FromArgb(a: 0xB4, r: 0x80, g: 0x80, b: 0x80), ((ISolidColorBrush)pen.Brush!).Color);
 #else
 		Assert.AreEqual(Color.FromArgb(a: 0xB4, r: 0x80, g: 0x80, b: 0x80), ((SolidColorBrush)pen.Brush).Color);

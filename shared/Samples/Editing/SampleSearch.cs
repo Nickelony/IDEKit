@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.Commands;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.FindReplace;

@@ -27,7 +27,7 @@
 		<Compile Include="..\..\..\TestSupport\Wpf\TestDispatcherShutdown.cs" Link="TestSupport\TestDispatcherShutdown.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\DispatcherTestHelpers.cs" Link="TestSupport\DispatcherTestHelpers.cs" />
 		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
-		<!-- Shared dispatcher tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIAASYNCCOORDINATION define. -->
+		<!-- Shared dispatcher tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIA define. -->
 		<Compile Include="..\Shared\Dispatcher.Tests\**\*.cs" LinkBase="." />
 	</ItemGroup>
 

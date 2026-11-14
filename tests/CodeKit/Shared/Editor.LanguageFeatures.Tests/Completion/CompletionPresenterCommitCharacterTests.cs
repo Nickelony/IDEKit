@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
@@ -28,11 +28,11 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies the commit-character input policy of the completion controller.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class CompletionPresenterCommitCharacterTests

@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
 

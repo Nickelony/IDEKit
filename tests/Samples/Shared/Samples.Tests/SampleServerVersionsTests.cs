@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
@@ -16,7 +16,7 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers how the sample tells an editor which of its texts a language server received, so the tokens of the server follow the typing since.

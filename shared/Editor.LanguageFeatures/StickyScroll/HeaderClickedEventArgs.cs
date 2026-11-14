@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
 

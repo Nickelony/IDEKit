@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -18,7 +18,7 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the adapter that gives the editor contract over the control of the engine: the one adapter of a control, what it reads of the document,

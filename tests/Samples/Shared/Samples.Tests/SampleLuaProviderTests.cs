@@ -17,7 +17,7 @@ using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit;
@@ -16,9 +16,9 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 

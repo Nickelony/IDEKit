@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else

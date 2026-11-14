@@ -1,4 +1,4 @@
-#if AVALONIAKEYBINDINGS
+#if AVALONIA
 using PlatformModifierKeys = Avalonia.Input.KeyModifiers;
 
 namespace Nickelony.Toolkit.KeyBindings.Avalonia;
@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
 public static partial class KeyCodeConversion
 {
-#if AVALONIAKEYBINDINGS
+#if AVALONIA
 	private const PlatformModifierKeys PlatformMeta = PlatformModifierKeys.Meta;
 #else
 	private const PlatformModifierKeys PlatformMeta = PlatformModifierKeys.Windows;

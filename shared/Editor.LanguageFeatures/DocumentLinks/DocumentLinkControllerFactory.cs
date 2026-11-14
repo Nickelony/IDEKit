@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
@@ -14,9 +14,9 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks;
 
@@ -78,7 +78,7 @@ public static class DocumentLinkControllerFactory
 		IDocumentLinkProvider provider,
 		Func<DocumentUri, CancellationToken, Task<bool>> tryOpenAsync,
 		Action<DocumentLinkColorizer>? configureColorizer = null,
-#if AVALONIAEDIT
+#if AVALONIA
 		PointerModifiers? modifiers = null,
 #else
 		PointerModifiers modifiers = PointerModifiers.Control,
@@ -97,7 +97,7 @@ public static class DocumentLinkControllerFactory
 		// The wiring subscribes to the text area, so the thread check comes first and a call from another thread touches nothing.
 		dispatcher.VerifyAccess();
 
-#if AVALONIAEDIT
+#if AVALONIA
 		PointerModifiers openingModifiers = modifiers ?? TextAreaNavigationExtensions.CommandModifiers(OperatingSystem.IsMacOS());
 #else
 		PointerModifiers openingModifiers = modifiers;

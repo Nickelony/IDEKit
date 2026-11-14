@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.Markdown.Transcripts;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
@@ -15,9 +15,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 
@@ -68,7 +68,7 @@ public sealed partial class ChatTranscriptView
 	private readonly Dictionary<ChatMessage, ChatMessageElement> _realized = [];
 	private readonly HashSet<ChatMessage> _dirty = [];
 	private readonly ScrollTailFollower _follower = new();
-#if AVALONIAEDIT
+#if AVALONIA
 	private readonly ItemsControl _items = new();
 #else
 	private readonly MessageList _items = new();
@@ -89,7 +89,7 @@ public sealed partial class ChatTranscriptView
 	{
 		_items.ItemsSource = _messages;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		_items.ItemsPanel = new FuncTemplate<Panel?>(() => new VirtualizingStackPanel());
 		_items.ItemTemplate = new FuncDataTemplate<ChatMessage>((_, _) => new ChatMessageElement(), supportsRecycling: false);
 
@@ -116,7 +116,7 @@ public sealed partial class ChatTranscriptView
 
 		_scroll =(ScrollViewer)_items.Template.FindName("PART_Scroll", _items);
 		_scroll.ScrollChanged += (_, e) => HandleScrollChanged(offset: _scroll.VerticalOffset, viewport: _scroll.ViewportHeight, extent: _scroll.ExtentHeight, extentChange: e.ExtentHeightChange);
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	}
 
@@ -218,7 +218,7 @@ public sealed partial class ChatTranscriptView
 
 	/// <summary>Whether the end of the transcript is in view now.</summary>
 	internal bool IsAtEnd =>
-#if AVALONIAEDIT
+#if AVALONIA
 		_scroll.Offset.Y + _scroll.Viewport.Height >= _scroll.Extent.Height - 2.0;
 #else
 		_scroll.VerticalOffset + _scroll.ViewportHeight >= _scroll.ExtentHeight - 2.0;
@@ -232,7 +232,7 @@ public sealed partial class ChatTranscriptView
 	/// <summary>The part that shows the list of messages, or <see langword="null"/> while the template lacks it.</summary>
 	internal ContentPresenter? MessagesHostPart => _messagesHost;
 
-#if AVALONIAEDIT
+#if AVALONIA
 	private object MessagesContent => _scroll;
 #else
 	private object MessagesContent => _items;
@@ -248,7 +248,7 @@ public sealed partial class ChatTranscriptView
 	/// <summary>Scrolls to the start of the transcript, as the person does by dragging the scroll bar up.</summary>
 	internal void ScrollUp()
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		_scroll.ScrollToHome();
 #else
 		_scroll.ScrollToTop();
@@ -297,7 +297,7 @@ public sealed partial class ChatTranscriptView
 			return;
 		}
 
-#if AVALONIAEDIT
+#if AVALONIA
 		_ = TopLevel.GetTopLevel(this)?.Clipboard?.SetValueAsync(DataFormat.Text, codeBlock.Code);
 #else
 		try
@@ -308,7 +308,7 @@ public sealed partial class ChatTranscriptView
 		{
 			// Another process holds the clipboard, and the person can press the button again.
 		}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 
 	private void CountTemplate() => TemplateApplyCount++;
@@ -394,7 +394,7 @@ public sealed partial class ChatTranscriptView
 		});
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	// The list creates an element for each message in view and hands it the message as its data context, so the element needs no template.
 	private sealed class MessageList : ItemsControl
 	{
@@ -410,11 +410,11 @@ public sealed partial class ChatTranscriptView
 				container.DataContext = item;
 		}
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	private void Post(Action action)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		Dispatcher.UIThread.Post(action, DispatcherPriority.Background);
 #else
 		Dispatcher.BeginInvoke(DispatcherPriority.Background, action);

@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Brackets;
 using Nickelony.CodeKit.Editor.Scanning;
@@ -12,7 +12,7 @@ using Nickelony.CodeKit.Editor.Scanning;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [STATestClass]
 public sealed class CodeEditorBracketExtensionsTests

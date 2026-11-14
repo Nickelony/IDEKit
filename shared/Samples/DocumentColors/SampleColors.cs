@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors;
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentColors;
 #else

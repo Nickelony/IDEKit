@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Media;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
@@ -13,9 +13,9 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
 

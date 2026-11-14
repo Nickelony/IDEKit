@@ -3,7 +3,7 @@ using System.Collections.Specialized;
 using Nickelony.Toolkit.DragDrop;
 using Nickelony.Toolkit.DragDrop.Adapters;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

@@ -7,7 +7,7 @@ using Nickelony.CodeKit.TextMate;
 using TextMateSharp.Grammars;
 using TextMateSharp.Model;
 using ModelRange = TextMateSharp.Model.Range;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
@@ -19,9 +19,9 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using SolidBrush = System.Windows.Media.SolidColorBrush;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.TextMate.Avalonia;
 

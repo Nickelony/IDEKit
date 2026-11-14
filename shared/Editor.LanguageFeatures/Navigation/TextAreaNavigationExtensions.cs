@@ -8,7 +8,7 @@ using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -24,9 +24,9 @@ using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 
@@ -91,7 +91,7 @@ public static class TextAreaNavigationExtensions
 		DocumentUri documentUri,
 		IDefinitionProvider provider,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync = null,
-#if AVALONIAEDIT
+#if AVALONIA
 		KeyModifiers? modifiers = null,
 #else
 		ModifierKeys modifiers = ModifierKeys.Control,
@@ -104,7 +104,7 @@ public static class TextAreaNavigationExtensions
 
 		ArgumentNullException.ThrowIfNull(documentUri);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		PointerModifiers navigationModifiers = modifiers ?? CommandModifiers(OperatingSystem.IsMacOS());
 #else
 		PointerModifiers navigationModifiers = modifiers;
@@ -120,7 +120,7 @@ public static class TextAreaNavigationExtensions
 		);
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	/// <summary>The modifier that a platform's command gestures hold: Meta, the Command key, on macOS, and Control elsewhere.</summary>
 	internal static KeyModifiers CommandModifiers(bool isMacOS) => isMacOS ? KeyModifiers.Meta : KeyModifiers.Control;
 #endif

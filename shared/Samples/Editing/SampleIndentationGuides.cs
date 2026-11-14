@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;

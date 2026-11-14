@@ -1,12 +1,12 @@
 using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.Markdown.Model;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 #else
 using System.Windows;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 

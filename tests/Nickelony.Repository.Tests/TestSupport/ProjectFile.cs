@@ -49,9 +49,8 @@ internal sealed class ProjectFile
 	internal IReadOnlyList<string> ProjectReferences { get; }
 
 	/// <summary>
-	/// The conditional-compilation symbols of the project: the ones its file sets, <c>AVALONIAEDIT</c> for an Avalonia editor project,
-	/// and <c>AVALONIA</c> followed by the group folder in capitals for an Avalonia adapter project, whose engine <c>Directory.Build.targets</c>
-	/// turns into the symbol.
+	/// The conditional-compilation symbols of the project: the ones its file sets, and <c>AVALONIA</c> for a project whose
+	/// <c>EditorEngine</c> or <c>AdapterEngine</c> is <c>Avalonia</c>, which <c>Directory.Build.targets</c> turns into the symbol.
 	/// </summary>
 	internal IReadOnlyList<string> DefineConstants { get; }
 
@@ -106,12 +105,8 @@ internal sealed class ProjectFile
 
 		string? adapterEngine = document.Descendants("AdapterEngine").Select(item => item.Value.Trim()).FirstOrDefault(value => value.Length > 0);
 
-		if (editorEngine == "Avalonia")
-			defines.Add("AVALONIAEDIT");
-
-		// Directory.Build.targets names the symbol after the folder that holds the project folder, which is the adapter group.
-		if (adapterEngine == "Avalonia")
-			defines.Add("AVALONIA" + Path.GetFileName(Path.GetDirectoryName(directory))!.ToUpperInvariant());
+		if (editorEngine == "Avalonia" || adapterEngine == "Avalonia")
+			defines.Add("AVALONIA");
 
 		HashSet<string> sources = new(StringComparer.Ordinal);
 

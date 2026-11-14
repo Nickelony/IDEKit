@@ -1,4 +1,4 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -14,9 +14,9 @@ using System.Windows.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Element = System.Windows.FrameworkElement;
 using PathShape = System.Windows.Shapes.Path;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
@@ -24,7 +24,7 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>The icon, the message and the buttons of a message box, as a lookless control that both presentations of the box show.</summary>
 /// <remarks>
@@ -166,11 +166,11 @@ public sealed partial class MessageBoxContent
 
 	private static void SetShown(Element element, bool shown)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		element.IsVisible = shown;
 #else
 		element.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	private void AttachParts(Element? iconHost, PathShape? iconGlyph, Image? iconPicture, ContentPresenter? messagePresenter, Panel? buttonsPanel)

@@ -1,12 +1,12 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Input;
 #else
 using System.Windows.Controls;
 using System.Windows.Input;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
@@ -14,7 +14,7 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>
 /// The layer that shows a message box inside the window of its owner: it dims the window behind the box, draws the caption and the frame

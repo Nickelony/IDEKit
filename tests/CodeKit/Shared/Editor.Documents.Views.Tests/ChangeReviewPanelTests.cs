@@ -7,7 +7,7 @@ using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -29,10 +29,10 @@ using Nickelony.CodeKit.Editor.Wpf.Diff;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class ChangeReviewPanelTests
@@ -243,14 +243,14 @@ public sealed class ChangeReviewPanelTests
 	}
 
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
 #endif
 
 	private static bool IsShown(Control control) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		control.IsVisible;
 #else
 		control.Visibility == Visibility.Visible;

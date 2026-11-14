@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors;
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -19,9 +19,9 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentColors;
 

@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using TextMateSharp.Model;
 using ModelRange = TextMateSharp.Model.Range;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Threading;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
@@ -13,7 +13,7 @@ using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using System.Windows.Threading;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.TextMate.Avalonia;
 
@@ -335,7 +335,7 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 	/// <returns>The queued dispatcher operation.</returns>
 	private static DispatcherOperation? QueueRedraw(TextView textView, Action action)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		return textView.Dispatcher.InvokeAsync(action, DispatcherPriority.Normal);
 #else
 		return textView.Dispatcher.BeginInvoke(action);
@@ -368,7 +368,7 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 	/// <param name="length">The length of the redraw range.</param>
 	private static void RedrawTextRange(TextView textView, int offset, int length)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		// The range overload has no priority argument; the caller already runs on the UI
 		// thread because the redraw was queued through the dispatcher.
 		textView.Redraw(offset, length);

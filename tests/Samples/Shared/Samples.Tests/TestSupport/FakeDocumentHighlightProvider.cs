@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.Text;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

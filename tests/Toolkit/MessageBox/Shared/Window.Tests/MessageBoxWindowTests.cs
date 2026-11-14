@@ -1,4 +1,4 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using Avalonia.Controls;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
@@ -8,7 +8,7 @@ using System.Windows;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the window of the message box from one source for both toolkits: the buttons of a preset set with their captions and keys,
@@ -189,7 +189,7 @@ public sealed class MessageBoxWindowTests
 		Assert.IsNull(MessageBoxWindow.ChooseOwner([], mainWindow: null));
 	}
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 	[TestMethod]
 	public void ChooseOwner_TakesTheMainWindowOnceItIsShown()
 	{
@@ -206,7 +206,7 @@ public sealed class MessageBoxWindowTests
 			main.Close();
 		}
 	}
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 	[TestMethod]
 	public void TheStatics_RejectANullMessageAndUndefinedValues()

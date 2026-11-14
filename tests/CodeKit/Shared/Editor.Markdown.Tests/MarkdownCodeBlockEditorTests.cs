@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using AvaloniaEdit.Highlighting;
@@ -15,7 +15,7 @@ using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Pins the engine-neutral code-block editor scenarios: the scrolling policy a standalone editor follows, the line-ending normalization,

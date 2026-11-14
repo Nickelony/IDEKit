@@ -1,11 +1,11 @@
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 #else
 using System.Windows;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 

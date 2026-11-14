@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
@@ -12,7 +12,7 @@ using System.Windows.Input;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 

@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding;
@@ -18,7 +18,7 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies that the presenter turns the folds of a controller into the sections of the editor's folding manager.</summary>
 [STATestClass]

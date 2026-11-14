@@ -3,7 +3,7 @@ using Nickelony.Toolkit.DragDrop;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Files;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
@@ -13,7 +13,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 /// <summary>Drives cut, copy and paste in the explorer of the real window through the keys of its controller and a clipboard in memory.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class SampleExplorerClipboardTests

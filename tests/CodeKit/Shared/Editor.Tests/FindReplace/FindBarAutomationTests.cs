@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.FindReplace;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -14,7 +14,7 @@ using Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers what the find bar reports to assistive technology: a group with a name, and a name and a role for each field and button.</summary>
 [STATestClass]
@@ -58,14 +58,14 @@ public sealed class FindBarAutomationTests
 	}
 
 	private static Control PartOf(FindBar bar, string name) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		bar.GetVisualDescendants().OfType<Control>().Single(element => element.Name == name);
 #else
 		(Control)bar.Template.FindName(name, bar);
 #endif
 
 	private static AutomationPeer PeerOf(Control element) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		ControlAutomationPeer.CreatePeerForElement(element);
 #else
 		UIElementAutomationPeer.CreatePeerForElement(element);

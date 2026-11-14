@@ -1,4 +1,4 @@
-#if !AVALONIAEDIT
+#if !AVALONIA
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -33,4 +33,4 @@ internal static class MenuTemplateTestHelpers
 		return null;
 	}
 }
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA

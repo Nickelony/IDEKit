@@ -1,12 +1,12 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 #else
 using System.Windows.Controls;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 

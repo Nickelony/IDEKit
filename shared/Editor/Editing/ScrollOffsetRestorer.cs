@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using AvaloniaEdit;
@@ -6,7 +6,7 @@ using AvaloniaEdit;
 using ICSharpCode.AvalonEdit;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Editing;
 
@@ -25,7 +25,7 @@ internal static class ScrollOffsetRestorer
 	/// <param name="verticalOffset">The distance from the top of the text, in device-independent units.</param>
 	internal static void Restore(TextEditor editor, double horizontalOffset, double verticalOffset)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		// The editor's own ScrollToVerticalOffset and ScrollToHorizontalOffset only apply its template and scroll nothing, so the offset goes
 		// to the text view, which is the scrollable that the editor's scroll viewer shows.
 		((IScrollable)editor.TextArea.TextView).Offset = new Vector(horizontalOffset, verticalOffset);

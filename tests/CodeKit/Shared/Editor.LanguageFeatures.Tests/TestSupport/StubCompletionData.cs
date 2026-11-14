@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
@@ -20,7 +20,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Provides a minimal completion item for tests that never exercise completion insertion; the item can opt
@@ -34,7 +34,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 internal sealed class StubCompletionData(
 	string text,
 	object? description = null,
-#if AVALONIAEDIT
+#if AVALONIA
 	IImage? image = null,
 #else
 	ImageSource? image = null,
@@ -43,7 +43,7 @@ internal sealed class StubCompletionData(
 ) : ICompletionData, ICompletionPreselection, ICompletionCommitCharacters
 {
 	/// <inheritdoc/>
-#if AVALONIAEDIT
+#if AVALONIA
 	public IImage? Image => image;
 #else
 	public ImageSource? Image => image;

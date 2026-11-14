@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Diff;
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 
@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Lines that the document does not hold, drawn as one block next to a line of the document.</summary>
 /// <param name="Line">

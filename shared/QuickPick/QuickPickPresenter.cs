@@ -1,5 +1,5 @@
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
-#if AVALONIAQUICKPICK
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -11,9 +11,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using IconImage = System.Windows.Media.ImageSource;
 using PlacementTarget = System.Windows.UIElement;
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 
-#if AVALONIAQUICKPICK
+#if AVALONIA
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
 

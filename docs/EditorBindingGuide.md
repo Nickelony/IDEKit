@@ -436,12 +436,12 @@ Dependency-respecting order (each step builds on the previous):
    desktop-convention display text) or the
    host's own command code.
 
-**A third engine.** The `#if AVALONIAEDIT` header of a shared file selects between two values, the Avalonia branch
+**A third engine.** The `#if AVALONIA` header of a shared file selects between two values, the Avalonia branch
 and the WPF `#else`, so a shared file does not compile for a third engine as it stands. A third engine takes these
 steps:
 
 1. Add its binding and test projects. Each states its name once in `<EditorEngine>`, and `Directory.Build.targets`
-   defines a symbol for the new value, as it defines `AVALONIAEDIT` for `Avalonia`.
+   defines a symbol for the new value, as it defines `AVALONIA` for `Avalonia`.
 2. Give every shared file a third branch: an `#elif` for the new symbol between the two branches of its header, or,
    where the body diverges, an own file of the new project by the
    [sharing order](EditorSharingGuide.md#2-the-shared-source-shape-lever-b).

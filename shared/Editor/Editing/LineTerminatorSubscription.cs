@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -13,7 +13,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Editing;
 
@@ -64,7 +64,7 @@ internal sealed class LineTerminatorSubscription : IDisposable
 		editor.TextArea.TextEntering += HandleTextEntering;
 		editor.TextArea.TextEntered += HandleTextEntered;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		editor.TextArea.TextPasted += HandleTextPasted;
 #else
 		DataObject.AddPastingHandler(editor.TextArea, HandlePasting);
@@ -111,7 +111,7 @@ internal sealed class LineTerminatorSubscription : IDisposable
 		_editor.TextArea.TextEntering -= HandleTextEntering;
 		_editor.TextArea.TextEntered -= HandleTextEntered;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		_editor.TextArea.TextPasted -= HandleTextPasted;
 #else
 		DataObject.RemovePastingHandler(_editor.TextArea, HandlePasting);
@@ -123,7 +123,7 @@ internal sealed class LineTerminatorSubscription : IDisposable
 
 	private void HandleTextEntering(object? sender, EventArgs e) => BeginWatching();
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 	private void HandleTextPasted(object? sender, TextEventArgs e)
 	{
@@ -156,7 +156,7 @@ internal sealed class LineTerminatorSubscription : IDisposable
 		_ = _editor.Dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(() => HandleTextEntered(sender: null, EventArgs.Empty)));
 	}
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	private void BeginWatching()
 	{

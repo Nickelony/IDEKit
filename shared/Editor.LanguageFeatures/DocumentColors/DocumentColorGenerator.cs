@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -20,9 +20,9 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentColors;
 
@@ -159,7 +159,7 @@ public sealed class DocumentColorGenerator : VisualLineElementGenerator
 		// up, so the focus that the click gives back to the editor cannot dismiss it.
 		bool isPressed = false;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		swatch.Cursor = new Cursor(StandardCursorType.Hand);
 
 		swatch.PointerPressed += (_, e) =>
@@ -195,7 +195,7 @@ public sealed class DocumentColorGenerator : VisualLineElementGenerator
 			e.Handled = true;
 			ColorActivated?.Invoke(this, new ColorActivatedEventArgs(color));
 		};
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 		return swatch;
 	}

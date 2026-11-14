@@ -1,13 +1,13 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using Avalonia.Controls;
 using IconImage = Avalonia.Media.IImage;
 #else
 using System.Media;
 using System.Windows;
 using IconImage = System.Windows.Media.ImageSource;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
@@ -15,7 +15,7 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>Carries what a message box says and does beyond its message, buttons and icon: its texts, its images and the way it shows.</summary>
 /// <remarks>
@@ -117,7 +117,7 @@ public sealed record MessageBoxWindowOptions
 	/// </summary>
 	public bool Topmost { get; init; }
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 	/// <summary>
 	/// Whether the title bar shows the icon of the owner; defaults to <see langword="true"/>. It applies to the window presentation only.
 	/// </summary>
@@ -127,7 +127,7 @@ public sealed record MessageBoxWindowOptions
 	/// Whether the title bar shows the icon of the owner; defaults to <see langword="false"/>. It applies to the window presentation only.
 	/// </summary>
 	public bool ShowTitleBarIcon { get; init; }
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 	/// <summary>
 	/// The key of a style for the window in place of the window style that <see cref="MessageBoxResourceKeys"/> names;
@@ -140,7 +140,7 @@ public sealed record MessageBoxWindowOptions
 	/// </remarks>
 	public string? WindowStyleOverrideKey { get; init; }
 
-#if !AVALONIAMESSAGEBOX
+#if !AVALONIA
 	/// <summary>Whether the icon is the path icon instead of the system icon or an override; defaults to <see langword="false"/>.</summary>
 	public bool UsePathIcons { get; init; }
 
@@ -164,5 +164,5 @@ public sealed record MessageBoxWindowOptions
 	/// The sound plays only while <see cref="PlaysSound"/> is <see langword="true"/>, and it plays for a box without an icon too.
 	/// </remarks>
 	public SystemSound? SoundOverride { get; init; }
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 }

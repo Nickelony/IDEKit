@@ -1,11 +1,11 @@
 using System.Collections;
-#if AVALONIADRAGDROP
+#if AVALONIA
 using Element = Avalonia.Controls.Control;
 #else
 using Element = System.Windows.FrameworkElement;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 

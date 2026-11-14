@@ -5,7 +5,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.QuickPick;
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

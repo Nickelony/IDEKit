@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Threading;
 using AvaloniaEdit.CodeCompletion;
@@ -25,7 +25,7 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHe
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the completion window's initial-selection policy and the close-when-empty behavior: which item becomes selected for the window query,

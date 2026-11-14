@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia;
@@ -13,7 +13,7 @@ using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
 

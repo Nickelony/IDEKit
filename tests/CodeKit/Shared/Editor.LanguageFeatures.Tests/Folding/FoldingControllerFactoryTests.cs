@@ -1,6 +1,6 @@
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Folding;
@@ -22,7 +22,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Folding;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies that the factory wires a folding controller to a real text area: the folding manager and its margin, the edit notifications,

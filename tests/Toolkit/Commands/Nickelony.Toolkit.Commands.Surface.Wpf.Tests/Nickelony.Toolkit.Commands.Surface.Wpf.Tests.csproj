@@ -26,7 +26,7 @@
 		<Compile Include="..\..\..\TestSupport\Wpf\TestDispatcherShutdown.cs" Link="TestSupport\TestDispatcherShutdown.cs" />
 		<Compile Include="..\TestSupport\TestSurfaceCatalogs.cs" Link="TestSupport\TestSurfaceCatalogs.cs" />
 		<Compile Include="..\TestSupport\FakeNotifyingCatalog.cs" Link="TestSupport\FakeNotifyingCatalog.cs" />
-		<!-- Shared emitter tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIACOMMANDS define. -->
+		<!-- Shared emitter tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIA define. -->
 		<Compile Include="..\Shared\Emitter.Tests\**\*.cs" LinkBase="." />
 	</ItemGroup>
 

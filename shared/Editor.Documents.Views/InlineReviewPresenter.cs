@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextDiff;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
@@ -22,7 +22,7 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Shows the pending hunks of one document of a <see cref="ChangeReviewSession"/> inside the open editor of that document.</summary>
 /// <remarks>

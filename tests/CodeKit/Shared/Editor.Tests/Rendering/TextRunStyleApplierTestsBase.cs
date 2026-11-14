@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -25,12 +25,12 @@ using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The shared <see cref="TextRunStyleApplier"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>
 /// A binding supplies the engine-specific operations through the hooks below: reading a font
-/// family's display name and creating a typeface from a family name. The typeface overload call itself is split by the <c>AVALONIAEDIT</c> define,
+/// family's display name and creating a typeface from a family name. The typeface overload call itself is split by the <c>AVALONIA</c> define,
 /// because Avalonia passes the typeface as a <c>Typeface?</c> value. The two <see langword="null"/>-typeface scenarios are compiled
 /// for WPF only, because Avalonia's <c>Typeface</c> is a value type that its overloads take by value without a <see langword="null"/> check.
 /// The <c>FontWeights</c>/<c>FontStyles</c>/<c>FontStretches</c> aliases map the named font values onto Avalonia's
@@ -277,7 +277,7 @@ public abstract class TextRunStyleApplierTestsBase
 		);
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	// Avalonia's Typeface is a value type, so its Apply overload takes the typeface by value and has no null check to pin.
 	[TestMethod]
 	public void Apply_WithNullTypeface_Throws()
@@ -295,7 +295,7 @@ public abstract class TextRunStyleApplierTestsBase
 			)
 		);
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void CreateTypeface_WithBoldAndItalic_AppliesTraitsAndPreservesBaseFamilyAndStretch()
@@ -346,7 +346,7 @@ public abstract class TextRunStyleApplierTestsBase
 		Assert.AreEqual(baseTypeface.Stretch, derived.Stretch);
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	// Avalonia's Typeface is a value type, so its CreateTypeface takes the base typeface by value and has no null check to pin.
 	[TestMethod]
 	public void CreateTypeface_WithNullBaseTypeface_Throws()
@@ -358,7 +358,7 @@ public abstract class TextRunStyleApplierTestsBase
 			)
 		);
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	private sealed class StructStyleApplyingTransformer(TextRunStyle style) : DocumentColorizingTransformer
 	{
@@ -405,7 +405,7 @@ public abstract class TextRunStyleApplierTestsBase
 		}
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	private static void ApplyWithTypeface(VisualLineElement element, TextRunStyle style, Typeface? typeface) =>
 		TextRunStyleApplier.Apply(element, style, typeface.GetValueOrDefault());
 #else

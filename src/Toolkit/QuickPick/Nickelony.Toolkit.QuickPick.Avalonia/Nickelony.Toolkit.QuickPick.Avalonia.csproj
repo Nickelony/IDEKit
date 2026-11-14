@@ -18,7 +18,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- Shared with the WPF adapter; the AVALONIAQUICKPICK define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<!-- Shared with the WPF adapter; the AVALONIA define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
 		<Compile Include="..\..\..\..\shared\QuickPick\**\*.cs" LinkBase="." />
 	</ItemGroup>
 

@@ -15,7 +15,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The view is one source with the Avalonia adapter; the AVALONIATREELIST define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<!-- The view is one source with the Avalonia adapter; the AVALONIA define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
 		<Compile Include="..\..\..\..\shared\TreeList\**\*.cs" LinkBase="." />
 	</ItemGroup>
 

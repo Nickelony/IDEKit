@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -12,7 +12,7 @@ using ICSharpCode.AvalonEdit.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Provides document-position and viewport helpers shared by the editor test classes.</summary>
 internal static class DocumentTestHelpers

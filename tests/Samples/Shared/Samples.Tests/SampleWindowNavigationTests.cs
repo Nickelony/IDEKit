@@ -1,7 +1,7 @@
 using System.IO;
 using Nickelony.CodeKit.Text;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
@@ -10,7 +10,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class SampleWindowNavigationTests

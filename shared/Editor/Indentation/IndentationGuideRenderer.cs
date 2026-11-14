@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Editor.Media;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
@@ -24,9 +24,9 @@ using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
 using Brush = System.Windows.Media.Brush;
 using Pen = System.Windows.Media.Pen;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Indentation;
 

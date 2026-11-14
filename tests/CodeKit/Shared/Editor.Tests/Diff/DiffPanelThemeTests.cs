@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Diff;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Media;
@@ -16,7 +16,7 @@ using Nickelony.CodeKit.Editor.Wpf.Diff;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the diff panel as a lookless control: its template finds every part, its look comes from keys, and its state lives in the panel.
@@ -25,14 +25,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 public sealed class DiffPanelThemeTests
 {
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
 #endif
 
 	private static bool IsShown(ContentPresenter host) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		host.IsVisible;
 #else
 		host.Visibility == Visibility.Visible;

@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using Nickelony.CodeKit.Editor.Media;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Data;
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
@@ -14,9 +14,9 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
 
@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Keeps the current-line border of a text view in step with the keys of the editor theme, until a host assigns a border of its own.
@@ -46,9 +46,9 @@ internal sealed class CurrentLineBorderFollower
 	private readonly ThemeResourceSource<Brush> _brushSource;
 	private readonly ThemeResourceSource<double> _thicknessSource;
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	private Pen? _assigned;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	private CurrentLineBorderFollower(TextView textView)
 	{
@@ -72,7 +72,7 @@ internal sealed class CurrentLineBorderFollower
 		// A host that sets a border keeps it, whichever of the two set it first.
 		Pen pen = new(_brushSource.Value, Math.Max(0.0, _thicknessSource.Value));
 
-#if AVALONIAEDIT
+#if AVALONIA
 		_textView.SetValue(TextView.CurrentLineBorderProperty, pen, BindingPriority.Style);
 #else
 		// SetCurrentValue leaves a value that ReadLocalValue reports, so only a value other than the one assigned here is the host's.
@@ -86,6 +86,6 @@ internal sealed class CurrentLineBorderFollower
 
 		_assigned = pen;
 		_textView.SetCurrentValue(TextView.CurrentLineBorderProperty, pen);
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 }

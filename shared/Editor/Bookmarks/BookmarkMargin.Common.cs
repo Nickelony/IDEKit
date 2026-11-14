@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.Editor.Media;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
@@ -12,7 +12,7 @@ using Nickelony.CodeKit.Editor.Wpf.Media;
 using Brush = System.Windows.Media.Brush;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 

@@ -1,10 +1,10 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 #else
 using System.Windows.Media;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 
@@ -40,14 +40,14 @@ public sealed class DerivedTypefaceCache
 	/// </exception>
 	public Typeface GetOrAdd(TextRunStyle style, Typeface baseTypeface)
 	{
-#if !AVALONIAEDIT
+#if !AVALONIA
 		ArgumentNullException.ThrowIfNull(baseTypeface);
 #endif
 		(bool IsBold, bool IsItalic, Typeface BaseTypeface) key = (style.IsBold, style.IsItalic, baseTypeface);
 
 		// The binding's typeface type is a value type in one binding and a reference type in the other,
 		// so the cached value is declared per binding to satisfy the nullable analysis.
-#if AVALONIAEDIT
+#if AVALONIA
 		if (_entries.TryGetValue(key, out Typeface cachedTypeface))
 #else
 		if (_entries.TryGetValue(key, out Typeface? cachedTypeface))

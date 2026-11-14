@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
@@ -13,9 +13,9 @@ using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
 
@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The text run style that a generator or a colorizer draws with until a host assigns one, whose foreground is a theme key.</summary>
 /// <remarks>

@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextDiff;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
@@ -17,7 +17,7 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Shows a <see cref="ChangeReviewSession"/> in a <see cref="DiffPanel"/> and lets the person accept or reject each hunk or all of them.

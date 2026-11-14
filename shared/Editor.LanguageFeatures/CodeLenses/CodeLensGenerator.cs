@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
@@ -24,9 +24,9 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
 
@@ -184,7 +184,7 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 			var block = new TextBlock { Text = lens.Title, Foreground = style.Foreground, Margin = new Thickness(left: 0.0, top: 0.0, right: 16.0, bottom: 0.0) };
 
 			if (style.IsItalic)
-#if AVALONIAEDIT
+#if AVALONIA
 				block.FontStyle = FontStyle.Italic;
 #else
 				block.FontStyle = FontStyles.Italic;
@@ -192,7 +192,7 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 
 			if (lens.Command is not null)
 			{
-#if AVALONIAEDIT
+#if AVALONIA
 				block.Cursor = new Cursor(StandardCursorType.Hand);
 				block.PointerPressed += (_, e) => Activate(lens, e);
 #else
@@ -227,7 +227,7 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 		return row;
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	// Avalonia adds the line gap of the font to a line that holds an inline object, half above and half below, and puts the baseline of its text
 	// half a gap under the ascent, so a row that ignores the gap sits half a gap too low and its line is a gap too tall.
 	private static double LineGapOf(TextView textView)
@@ -243,9 +243,9 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 	}
 #else
 	private static double LineGapOf(TextView textView) => 0.0;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 	private void Activate(CodeLens lens, PointerPressedEventArgs e)
 	{
 		if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
@@ -260,7 +260,7 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 		e.Handled = true;
 		LensActivated?.Invoke(this, new LensActivatedEventArgs(lens));
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	/// <summary>The anchored offset of one lens, which the collection moves with the edits of its document.</summary>
 	private sealed class LensSegment(CodeLens lens) : TextSegment

@@ -181,27 +181,32 @@ public sealed class BuildTargetsGuardTests
 	}
 
 	[TestMethod]
-	public void TheBuildFileDerivesTheEditorEngineGroups()
+	public void TheBuildFileDefinesTheAvaloniaSymbolForEveryEngineProperty()
 	{
-		const string avalonia = "'$(EditorEngine)' == 'Avalonia'";
-
-		XElement[] groups = [.. BuildTargets.Load().Root!.Elements().Where(group => BuildTargets.ConditionHolds(group, avalonia))];
+		const string editorAvalonia = "'$(EditorEngine)' == 'Avalonia'";
+		const string adapterAvalonia = "'$(AdapterEngine)' == 'Avalonia'";
 
 		Assert.IsTrue(
-			groups.Any(group =>
-				group.Name.LocalName == "PropertyGroup"
-				&& group
-					.Elements("DefineConstants")
-					.Any(define => define.Value.Split(';', StringSplitOptions.TrimEntries).Contains("AVALONIAEDIT", StringComparer.Ordinal))
-			),
+			BuildTargets
+				.Load()
+				.Root!.Elements()
+				.Where(group => BuildTargets.ConditionHolds(group, editorAvalonia, adapterAvalonia))
+				.Any(group =>
+					group.Name.LocalName == "PropertyGroup"
+					&& group
+						.Elements("DefineConstants")
+						.Any(define => define.Value.Split(';', StringSplitOptions.TrimEntries).Contains("AVALONIA", StringComparer.Ordinal))
+				),
 
-			$"Directory.Build.targets holds no property group with the condition {avalonia} that defines AVALONIAEDIT, which the project model of the guards mirrors."
+			$"Directory.Build.targets holds no property group with the conditions {editorAvalonia} or {adapterAvalonia} that defines AVALONIA, which the project model of the guards mirrors."
 		);
+
+		XElement[] editorGroups = [.. BuildTargets.Load().Root!.Elements().Where(group => BuildTargets.ConditionHolds(group, editorAvalonia))];
 
 		foreach (string package in new[] { "Avalonia.Headless", "Avalonia.Skia", "Avalonia.Themes.Fluent" })
 		{
 			Assert.IsTrue(
-				groups.Any(group =>
+				editorGroups.Any(group =>
 					group.Name.LocalName == "ItemGroup"
 					&& BuildTargets.ConditionHolds(group, "'$(IsTestProject)' == 'true'")
 					&& group.Elements("PackageReference").Any(item => (string?)item.Attribute("Include") == package)
@@ -210,36 +215,6 @@ public sealed class BuildTargetsGuardTests
 				$"Directory.Build.targets gives no Avalonia test project the package {package}, which the project model of the guards mirrors."
 			);
 		}
-	}
-
-	[TestMethod]
-	public void TheBuildFileDerivesTheAdapterEngineSymbol()
-	{
-		const string avalonia = "'$(AdapterEngine)' == 'Avalonia'";
-
-		XElement[] groups = [.. BuildTargets.Load().Root!.Elements().Where(group => BuildTargets.ConditionHolds(group, avalonia))];
-
-		Assert.IsTrue(
-			groups.Any(group =>
-				group.Name.LocalName == "PropertyGroup"
-				&& group
-					.Elements("DefineConstants")
-					.Any(define => define.Value.Contains("AVALONIA$(AdapterGroup.ToUpperInvariant())", StringComparison.Ordinal))
-			),
-
-			$"Directory.Build.targets holds no property group with the condition {avalonia} that defines AVALONIA followed by the group in capitals, which the project model of the guards mirrors."
-		);
-
-		Assert.IsTrue(
-			groups.Any(group =>
-				group.Name.LocalName == "PropertyGroup"
-				&& group
-					.Elements("AdapterGroup")
-					.Any(element => element.Value.Contains("GetDirectoryName($(MSBuildProjectDirectory))", StringComparison.Ordinal))
-			),
-
-			"Directory.Build.targets does not derive AdapterGroup from the folder that holds the project folder, which the project model of the guards mirrors."
-		);
 	}
 
 	/// <summary>The engine of a library, which its name states: a name that ends in <c>.Wpf</c> or <c>.Avalonia</c> is typed to that engine.</summary>

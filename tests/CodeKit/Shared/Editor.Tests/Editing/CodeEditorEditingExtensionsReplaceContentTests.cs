@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Editing;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
@@ -13,7 +13,7 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers how <c>ReplaceContent</c> keeps the caret, the selection and the anchors of an editor that another view of the document changed.

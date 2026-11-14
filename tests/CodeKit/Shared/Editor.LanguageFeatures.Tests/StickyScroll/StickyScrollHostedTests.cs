@@ -4,7 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -33,7 +33,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies that the factory keeps the caret line out of the pinned rows and follows the font of the editor, and that the colors of the strip follow the theme variant. The editor is shown
@@ -54,7 +54,7 @@ public sealed class StickyScrollHostedTests
 
 	private static void ScrollTextView(TextEditor editor, double offset)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		((IScrollable)editor.TextArea.TextView).Offset = new Vector(0.0, offset);
 #else
 		((IScrollInfo)editor.TextArea.TextView).SetVerticalOffset(offset);
@@ -64,7 +64,7 @@ public sealed class StickyScrollHostedTests
 	private static void MoveCaretToLine(TextEditor editor, int lineIndex) => editor.TextArea.Caret.Line = lineIndex + 1;
 
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
@@ -229,7 +229,7 @@ public sealed class StickyScrollHostedTests
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(scenario.Strip.Background));
 		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(((TextBlock)row.Child!).Foreground));
 
-#if AVALONIAEDIT
+#if AVALONIA
 		scenario.HostWindow.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else
@@ -243,7 +243,7 @@ public sealed class StickyScrollHostedTests
 		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(((TextBlock)row.Child!).Foreground));
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	[TestMethod]
 	public void Create_GivesTheStripItsTemplateThroughTheLogicalParentOfTheTextView()
 	{
@@ -265,7 +265,7 @@ public sealed class StickyScrollHostedTests
 
 		Assert.IsNull(scenario.Strip.GetLogicalParent());
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	[TestMethod]
 	public void Dispose_StopsFollowingTheFontOfTheEditor()

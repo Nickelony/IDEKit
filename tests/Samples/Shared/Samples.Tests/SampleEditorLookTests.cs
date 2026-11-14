@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using AvaloniaEdit.Editing;
 #else
@@ -8,7 +8,7 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
@@ -106,7 +106,7 @@ public sealed class SampleEditorLookTests
 
 	// The text view reads its font from the template of the editor, so the height is only real in an editor that sits in a window.
 	[TestMethod]
-#if !AVALONIAEDIT
+#if !AVALONIA
 	[TestCategory(TestCategories.InteractiveWindow)]
 #endif
 	public async Task TheModernLook_GivesALineAtLeastTheHeightOfMonaco_AndSwitchingItOffLeavesTheHeightTheEngineDrawsByItself()
@@ -143,7 +143,7 @@ public sealed class SampleEditorLookTests
 		);
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	// The style of the editor gives the scroll bars no column of their own, so the text takes the whole width of the scroll viewer.
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
@@ -176,6 +176,6 @@ public sealed class SampleEditorLookTests
 
 		return (viewer.ActualWidth, presenter.ActualWidth);
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 }

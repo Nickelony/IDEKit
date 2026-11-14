@@ -1,4 +1,4 @@
-#if AVALONIAQUICKPICK
+#if AVALONIA
 using Avalonia.Controls;
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia.Tests;

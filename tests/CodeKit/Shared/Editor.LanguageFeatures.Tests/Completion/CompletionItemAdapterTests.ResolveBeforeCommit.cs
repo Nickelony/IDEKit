@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -20,7 +20,7 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the commit of an item that a server completes in the resolved item: its edit with a caret, the commit that waits for the resolve,
@@ -355,10 +355,10 @@ public sealed partial class CompletionItemAdapterTests
 
 	private static EventArgs TypedCharacter(TextEditor editor, string text)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		return new TextInputEventArgs { Text = text };
 #else
 		return new TextCompositionEventArgs(Keyboard.PrimaryDevice, new TextComposition(InputManager.Current, editor.TextArea, text));
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 }

@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia.Tests;
@@ -16,7 +16,7 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf.Tests;
 #endif
 
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class EditorDocumentViewTests

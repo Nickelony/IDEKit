@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.Text;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Media;
@@ -22,17 +22,17 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the strip of the pinned headers as a lookless control: its template, its keys, its host part and a switch of the theme variant.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class StickyScrollStripTests
 {
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
@@ -40,7 +40,7 @@ public sealed class StickyScrollStripTests
 
 	private static void SwitchToDark(Control element)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		TopLevel.GetTopLevel(element)!.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else
@@ -52,7 +52,7 @@ public sealed class StickyScrollStripTests
 	}
 
 	private static ContentPresenter FindPart(Control control, string name) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		control.GetVisualDescendants().OfType<ContentPresenter>().Single(part => part.Name == name);
 #else
 		(ContentPresenter)control.Template.FindName(name, control);

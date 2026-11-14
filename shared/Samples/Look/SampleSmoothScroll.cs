@@ -1,5 +1,5 @@
 using System.Diagnostics;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -12,7 +12,7 @@ using System.Windows;
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
 using Nickelony.Toolkit.Theming.Wpf;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 namespace Nickelony.Samples;
 
@@ -41,7 +41,7 @@ internal sealed class SampleSmoothScroll : IDisposable
 	private double _current;
 	private double _target;
 
-#if AVALONIAEDIT
+#if AVALONIA
 	private ScrollViewer? _scrollViewer;
 #endif
 
@@ -51,7 +51,7 @@ internal sealed class SampleSmoothScroll : IDisposable
 		_editor = editor;
 		_timer = new SampleFrameTimer(HandleFrame);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		_editor.AddHandler(InputElement.PointerWheelChangedEvent, HandleWheel, RoutingStrategies.Tunnel);
 #else
 		_editor.PreviewMouseWheel += HandleWheel;
@@ -62,14 +62,14 @@ internal sealed class SampleSmoothScroll : IDisposable
 	{
 		_timer.Stop();
 
-#if AVALONIAEDIT
+#if AVALONIA
 		_editor.RemoveHandler(InputElement.PointerWheelChangedEvent, HandleWheel);
 #else
 		_editor.PreviewMouseWheel -= HandleWheel;
 #endif
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	private void HandleWheel(object? sender, PointerWheelEventArgs e)
 	{
 		// A modifier belongs to a zoom or a horizontal scroll, which the engine keeps, and a user who turned animation effects off keeps its jump.
@@ -102,7 +102,7 @@ internal sealed class SampleSmoothScroll : IDisposable
 	private double CurrentOffset => _editor.VerticalOffset;
 
 	private void ScrollTo(double offset) => _editor.ScrollToVerticalOffset(offset);
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	private void Glide(double distance)
 	{

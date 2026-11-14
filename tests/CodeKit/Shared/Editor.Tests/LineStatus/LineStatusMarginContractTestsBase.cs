@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -18,7 +18,7 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The shared contract every <see cref="LineStatusMarginBase"/> margin satisfies.</summary>
 /// <remarks>
@@ -130,7 +130,7 @@ public abstract class LineStatusMarginContractTestsBase
 
 		using var host = new HostedMarginTestHost(editor, margin);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		Bitmap bitmap = TestBitmapRendering.RenderToBitmap(editor);
 #else
 		BitmapSource bitmap = TestBitmapRendering.RenderToBitmap(editor);
@@ -152,7 +152,7 @@ public abstract class LineStatusMarginContractTestsBase
 
 		using var host = new HostedMarginTestHost(editor, margin);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		Bitmap bitmap = TestBitmapRendering.RenderToBitmap(editor);
 #else
 		BitmapSource bitmap = TestBitmapRendering.RenderToBitmap(editor);

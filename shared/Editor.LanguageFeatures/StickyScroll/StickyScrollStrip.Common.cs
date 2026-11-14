@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
@@ -8,9 +8,9 @@ using Avalonia.Media;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
 
@@ -151,7 +151,7 @@ public sealed partial class StickyScrollStrip
 
 	private void SetShown(bool isShown)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		IsVisible = isShown;
 #else
 		Visibility = isShown ? Visibility.Visible : Visibility.Collapsed;
@@ -179,7 +179,7 @@ public sealed partial class StickyScrollStrip
 		if (EditorFontFamily is { } fontFamily)
 			((TextBlock)row.Child).FontFamily = fontFamily;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		// The press is handled so the text area does not start a selection under the row, and the release is the click.
 		row.PointerPressed += (_, e) => e.Handled = true;
 
@@ -196,7 +196,7 @@ public sealed partial class StickyScrollStrip
 			e.Handled = true;
 			HeaderClicked?.Invoke(this, new HeaderClickedEventArgs(header));
 		};
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 		return row;
 	}

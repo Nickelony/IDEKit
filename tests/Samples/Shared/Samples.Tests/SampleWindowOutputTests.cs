@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.Testing;
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
@@ -10,7 +10,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 /// <summary>Covers what the libraries log: the warnings and the errors reach the Output tab, and a lower level does not.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class SampleWindowOutputTests

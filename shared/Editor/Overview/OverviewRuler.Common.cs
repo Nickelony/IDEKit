@@ -5,7 +5,7 @@ using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.Editor.Overview;
 using Nickelony.CodeKit.Text.Diagnostics;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
@@ -21,9 +21,9 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Overview;
 

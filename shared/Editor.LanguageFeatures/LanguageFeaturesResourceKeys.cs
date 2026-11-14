@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
@@ -25,9 +25,9 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
 
@@ -35,7 +35,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The resource keys of the language-feature theme, and the addresses of the theme files.</summary>
 /// <remarks>
@@ -159,7 +159,7 @@ public static class LanguageFeaturesResourceKeys
 	/// <summary>The color of the text and of the underline of a document link.</summary>
 	public static ResourceKey DocumentLinkColorizerForeground { get; } = Create(typeof(DocumentLinkColorizer), nameof(DocumentLinkColorizerForeground));
 
-#if AVALONIAEDIT
+#if AVALONIA
 	/// <summary>
 	/// The style class that the presenter adds to the completion list of a window, which the theme selects to give the list the keys of the window.
 	/// </summary>
@@ -217,7 +217,7 @@ public static class LanguageFeaturesResourceKeys
 
 	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.CodeKit.LanguageFeatures.Wpf;component/Themes/Dark.xaml");
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	// A key starts with the name of its owner, so the owner of a key can be read from the key itself.
 	private static ResourceKey Create(Type owner, string id)
@@ -225,10 +225,10 @@ public static class LanguageFeaturesResourceKeys
 		if (!id.StartsWith(owner.Name, StringComparison.Ordinal))
 			throw new ArgumentException($"The key '{id}' does not start with the name of its owner '{owner.Name}'.", nameof(id));
 
-#if AVALONIAEDIT
+#if AVALONIA
 		return id;
 #else
 		return new ComponentResourceKey(owner, id);
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 }

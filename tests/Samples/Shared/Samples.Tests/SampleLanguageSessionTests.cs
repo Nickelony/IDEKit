@@ -14,7 +14,7 @@ using Nickelony.Lsp.Lua;
 using Nickelony.Lsp.Provider;
 using Nickelony.Lsp.Roslyn;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
@@ -29,7 +29,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the language session of a sample editor that no window shows: the diagnostics it pulls or has pushed, and the formatting it applies.

@@ -1,4 +1,4 @@
-#if AVALONIALOCALIZATION
+#if AVALONIA
 using Avalonia.Data;
 using Avalonia.Markup.Xaml;
 #else
@@ -7,7 +7,7 @@ using System.Windows.Markup;
 using System.Xaml;
 #endif
 
-#if AVALONIALOCALIZATION
+#if AVALONIA
 
 namespace Nickelony.Toolkit.Localization.Avalonia;
 
@@ -57,7 +57,7 @@ public sealed class LocalizeExtension : MarkupExtension
 
 		var binding = new Binding($"[{ResolveKey(localizer, serviceProvider)}]") { Mode = BindingMode.OneWay, Source = localizer };
 
-#if AVALONIALOCALIZATION
+#if AVALONIA
 		return binding;
 #else
 		return binding.ProvideValue(serviceProvider);

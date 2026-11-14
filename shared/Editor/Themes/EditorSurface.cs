@@ -1,12 +1,12 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using AvaloniaEdit;
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
 
@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Gives a text editor the look of the editor theme: its background, text, selection, line numbers, current line and links.</summary>
 /// <remarks>
@@ -32,7 +32,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 /// </remarks>
 public static class EditorSurface
 {
-#if AVALONIAEDIT
+#if AVALONIA
 	/// <summary>Identifies the <c>LineHeightRatio</c> attached property.</summary>
 	public static readonly AttachedProperty<double> LineHeightRatioProperty = AvaloniaProperty.RegisterAttached<TextEditor, double>(
 		name: "LineHeightRatio",
@@ -61,7 +61,7 @@ public static class EditorSurface
 
 		validateValueCallback: value => IsValidLineHeightRatio((double)value)
 	);
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	/// <summary>Applies the style of the editor theme to an editor, its text area and its text view.</summary>
 	/// <param name="editor">The editor to style; the call has no effect on an editor that was styled already.</param>
@@ -70,7 +70,7 @@ public static class EditorSurface
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		AddStyleClass(editor);
 		AddStyleClass(editor.TextArea);
 		AddStyleClass(editor.TextArea.TextView);
@@ -78,22 +78,22 @@ public static class EditorSurface
 		editor.SetResourceReference(FrameworkElement.StyleProperty, EditorResourceKeys.EditorSurfaceStyle);
 		editor.TextArea.SetResourceReference(FrameworkElement.StyleProperty, EditorResourceKeys.EditorSurfaceTextAreaStyle);
 		editor.TextArea.TextView.SetResourceReference(FrameworkElement.StyleProperty, EditorResourceKeys.EditorSurfaceTextViewStyle);
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 		CurrentLineBorderFollower.Follow(editor.TextArea.TextView);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		ScrollBarResourceFollower.Follow(editor);
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	private static void AddStyleClass(StyledElement element)
 	{
 		if (!element.Classes.Contains(EditorResourceKeys.EditorSurfaceStyleClass))
 			element.Classes.Add(EditorResourceKeys.EditorSurfaceStyleClass);
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	/// <summary>Gets the least height of a line of the editor as a multiple of its font size, or <c>0</c> while the engine decides.</summary>
 	/// <param name="editor">The editor to read.</param>

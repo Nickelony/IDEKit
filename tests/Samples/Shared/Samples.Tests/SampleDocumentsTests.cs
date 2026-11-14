@@ -4,7 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
@@ -18,7 +18,7 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the document store of the sample without a window: an edit to a file that no tab shows.</summary>
 [STATestClass]

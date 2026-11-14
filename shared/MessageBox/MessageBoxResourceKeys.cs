@@ -1,11 +1,11 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using ResourceKey = string;
 #else
 using System.Windows;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>The resource keys of the message box theme, and the addresses of the theme files.</summary>
 /// <remarks>
@@ -88,7 +88,7 @@ public static class MessageBoxResourceKeys
 	public static ResourceKey MessageBoxOverlayCaptionForeground { get; } =
 		Create(typeof(MessageBoxOverlay), nameof(MessageBoxOverlayCaptionForeground));
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 	/// <summary>
 	/// The style class that every button of a message box carries, which a host styles to look apart from its other buttons; the theme styles none.
 	/// </summary>
@@ -119,7 +119,7 @@ public static class MessageBoxResourceKeys
 
 	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.Toolkit.MessageBox.Wpf;component/Themes/Dark.xaml");
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 	// A key starts with the name of its owner, so the owner of a key can be read from the key itself.
 	private static ResourceKey Create(Type owner, string id)
@@ -127,10 +127,10 @@ public static class MessageBoxResourceKeys
 		if (!id.StartsWith(owner.Name, StringComparison.Ordinal))
 			throw new ArgumentException($"The key '{id}' does not start with the name of its owner '{owner.Name}'.", nameof(id));
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return id;
 #else
 		return new ComponentResourceKey(owner, id);
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 }

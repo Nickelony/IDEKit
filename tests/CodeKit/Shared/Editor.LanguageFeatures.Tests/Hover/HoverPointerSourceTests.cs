@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using System.Runtime.CompilerServices;
 using Avalonia;
 using AvaloniaEdit;
@@ -18,7 +18,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies that the pointer source tracks the pointer events of a real text area and resolves the tracked position through its mapping

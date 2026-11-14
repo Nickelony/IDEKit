@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -8,7 +8,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Pins the validation of the code-action presentation options, which reject a missing member where it is assigned.</summary>
 [STATestClass]

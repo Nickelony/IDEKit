@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.Commands.Surface;
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

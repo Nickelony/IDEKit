@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Text.Editing;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 #else
 using ICSharpCode.AvalonEdit;

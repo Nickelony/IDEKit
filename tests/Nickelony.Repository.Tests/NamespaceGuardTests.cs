@@ -271,16 +271,8 @@ public sealed class NamespaceGuardTests
 
 		return kind switch
 		{
-			SharedHomeKind.Editor or SharedHomeKind.Sample => ("AVALONIAEDIT", defined, undefined),
-			SharedHomeKind.KeyBindings => ("AVALONIAKEYBINDINGS", defined, undefined),
-			SharedHomeKind.QuickPick => ("AVALONIAQUICKPICK", defined, undefined),
-			SharedHomeKind.AsyncCoordination => ("AVALONIAASYNCCOORDINATION", defined, undefined),
-			SharedHomeKind.Localization => ("AVALONIALOCALIZATION", defined, undefined),
-			SharedHomeKind.Commands => ("AVALONIACOMMANDS", defined, undefined),
-			SharedHomeKind.MessageBox => ("AVALONIAMESSAGEBOX", defined, undefined),
-			SharedHomeKind.TreeList => ("AVALONIATREELIST", defined, undefined),
-			SharedHomeKind.DragDrop => ("AVALONIADRAGDROP", defined, undefined),
-			_ => (null, homeNamespace, homeNamespace),
+			SharedHomeKind.Neutral => (null, homeNamespace, homeNamespace),
+			_ => ("AVALONIA", defined, undefined),
 		};
 	}
 

@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Diff;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
@@ -15,9 +15,9 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
 
@@ -181,7 +181,7 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 	private Brush GetWordBrush(DiffHighlightKind kind) => kind == DiffHighlightKind.Added ? AddedWordBrush : RemovedWordBrush;
 
 	private static double GetViewWidth(TextView textView) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		textView.Bounds.Width;
 #else
 		textView.ActualWidth;

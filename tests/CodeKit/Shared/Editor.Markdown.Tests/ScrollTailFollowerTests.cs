@@ -1,10 +1,10 @@
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 
 #else
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the rule that keeps the end of a growing list in view until the person scrolls away from it.</summary>
 [TestClass]

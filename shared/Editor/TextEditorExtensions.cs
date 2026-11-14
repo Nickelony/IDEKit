@@ -1,11 +1,11 @@
 using System.Runtime.CompilerServices;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 #else
 using ICSharpCode.AvalonEdit;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia;
 

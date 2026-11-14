@@ -1,4 +1,4 @@
-#if AVALONIACOMMANDS
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
@@ -15,7 +15,7 @@ using Toolbar = System.Windows.Controls.ToolBar;
 
 namespace Nickelony.Toolkit.Commands.Surface.Wpf.Tests;
 
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the controls the emitter writes from a surface: the menus, the separators, the submenus, the access keys, the shortcut text,
@@ -26,7 +26,7 @@ public sealed class CommandSurfaceEmitterTests
 {
 	private static string ShortcutOf(MenuItem item)
 	{
-#if AVALONIACOMMANDS
+#if AVALONIA
 		var header = (DockPanel)item.Header!;
 		return header.Children.OfType<TextBlock>().Single(child => child is not AccessText).Text ?? string.Empty;
 #else
@@ -36,7 +36,7 @@ public sealed class CommandSurfaceEmitterTests
 
 	private static string HeaderOf(MenuItem item)
 	{
-#if AVALONIACOMMANDS
+#if AVALONIA
 		return item.Header is DockPanel header ? header.Children.OfType<AccessText>().Single().Text! : (string)item.Header!;
 #else
 		return (string)item.Header;
@@ -46,18 +46,18 @@ public sealed class CommandSurfaceEmitterTests
 	// A command that reports a change tells its control through the dispatcher, so the test lets the queued work run first.
 	private static void Flush()
 	{
-#if AVALONIACOMMANDS
+#if AVALONIA
 		Dispatcher.UIThread.RunJobs();
 #else
 		Dispatcher.CurrentDispatcher.Invoke(static () => { }, DispatcherPriority.ContextIdle);
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 	}
 
 	private static bool IsActive(Control control)
 	{
 		Flush();
 
-#if AVALONIACOMMANDS
+#if AVALONIA
 		return control.IsEffectivelyEnabled;
 #else
 		return control.IsEnabled;
@@ -68,7 +68,7 @@ public sealed class CommandSurfaceEmitterTests
 
 	private static IReadOnlyList<object> ControlsOf(Toolbar toolbar)
 	{
-#if AVALONIACOMMANDS
+#if AVALONIA
 		return [.. toolbar.Children];
 #else
 		return [.. toolbar.Items.Cast<object>()];

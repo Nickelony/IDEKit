@@ -1,5 +1,5 @@
 using Nickelony.Toolkit.Commands;
-#if AVALONIAASYNCCOORDINATION
+#if AVALONIA
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests;

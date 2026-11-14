@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
@@ -17,9 +17,9 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentHighlights;
 

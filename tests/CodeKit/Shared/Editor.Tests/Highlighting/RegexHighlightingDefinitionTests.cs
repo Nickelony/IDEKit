@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using System.Text.RegularExpressions;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
@@ -25,7 +25,7 @@ using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [TestClass]
 public sealed partial class RegexHighlightingDefinitionTests

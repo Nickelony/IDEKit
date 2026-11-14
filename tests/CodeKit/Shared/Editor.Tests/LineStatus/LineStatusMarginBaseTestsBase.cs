@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit;
@@ -22,7 +22,7 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The shared <see cref="LineStatusMarginBase"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>
@@ -326,7 +326,7 @@ public abstract class LineStatusMarginBaseTestsBase
 		Assert.IsTrue(margin.IsInvalidationQueued);
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	// WPF's InvalidateVisual invalidates the arrange pass of the element, so IsArrangeValid shows that the margin reacted. Avalonia's schedules a
 	// render only, and the arrange pass stays valid whether or not the margin reacted.
 	[TestMethod]
@@ -393,7 +393,7 @@ public abstract class LineStatusMarginBaseTestsBase
 		Assert.IsGreaterThan(0, raisedCount, "The premise: the scroll must raise ScrollOffsetChanged.");
 		Assert.IsFalse(arrangeValidInHandler, "The margin must invalidate its arrange when the scroll offset changes.");
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	private static TextDocument CreateDocument(int lineCount) => new(string.Join("\r\n", Enumerable.Repeat("line", lineCount)));
 

@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
-#if AVALONIAEDIT
+#if AVALONIA
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;

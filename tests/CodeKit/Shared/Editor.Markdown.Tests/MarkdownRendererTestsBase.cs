@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Media;
@@ -14,7 +14,7 @@ using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The renderer scenarios that run identically across the editor bindings, declared once over the hooks below.</summary>
 /// <remarks>

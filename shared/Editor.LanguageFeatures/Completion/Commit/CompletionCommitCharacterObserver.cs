@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
@@ -10,7 +10,7 @@ using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Editing;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
 #endif
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 

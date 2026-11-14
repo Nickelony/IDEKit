@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentColors;
@@ -18,11 +18,11 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentColors;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies the wiring of the document color controller to an editor: what it asks for, what it draws and how it writes a presentation.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class DocumentColorControllerFactoryTests

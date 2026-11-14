@@ -4,7 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using System.Runtime.CompilerServices;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -16,9 +16,9 @@ using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 using System.Windows.Input;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
@@ -342,14 +342,14 @@ internal sealed class CompletionSnippetSession
 		}
 
 		private static bool IsShift(KeyEventArgs e) =>
-#if AVALONIAEDIT
+#if AVALONIA
 			e.KeyModifiers == KeyModifiers.Shift;
 #else
 			e.KeyboardDevice.Modifiers == ModifierKeys.Shift;
 #endif
 
 		private static bool IsShiftOrNothing(KeyEventArgs e) =>
-#if AVALONIAEDIT
+#if AVALONIA
 			e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift;
 #else
 			e.KeyboardDevice.Modifiers is ModifierKeys.None or ModifierKeys.Shift;

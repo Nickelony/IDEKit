@@ -1,11 +1,11 @@
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-#if AVALONIAASYNCCOORDINATION
+#if AVALONIA
 using Avalonia.Threading;
 #else
 using System.Windows.Threading;
 #endif
 
-#if AVALONIAASYNCCOORDINATION
+#if AVALONIA
 
 namespace Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
@@ -28,7 +28,7 @@ public sealed class UiDispatcher : IUiDispatcher
 
 	private UiDispatcher(Dispatcher dispatcher) => _dispatcher = dispatcher;
 
-#if AVALONIAASYNCCOORDINATION
+#if AVALONIA
 	/// <summary>An adapter over the current UI thread's dispatcher.</summary>
 	public static UiDispatcher FromCurrent() => new(Dispatcher.UIThread);
 #else
@@ -51,7 +51,7 @@ public sealed class UiDispatcher : IUiDispatcher
 	private static string NotOnTheUiThreadMessage =>
 		"FromCurrent adapts the dispatcher of the calling thread, and this thread-pool thread owns none. "
 		+ "Call FromCurrent on the UI thread, or pass the dispatcher of the UI thread to From.";
-#endif // AVALONIAASYNCCOORDINATION
+#endif // AVALONIA
 
 	/// <summary>Returns an adapter over the given dispatcher.</summary>
 	/// <param name="dispatcher">The dispatcher to adapt; must not be <see langword="null"/>.</param>
@@ -126,7 +126,7 @@ public sealed class UiDispatcher : IUiDispatcher
 	{
 		ArgumentNullException.ThrowIfNull(callback);
 
-#if AVALONIAASYNCCOORDINATION
+#if AVALONIA
 		_dispatcher.Post(callback, ToDispatcherPriority(priority));
 #else
 		_dispatcher.BeginInvoke(ToDispatcherPriority(priority), callback);
@@ -139,7 +139,7 @@ public sealed class UiDispatcher : IUiDispatcher
 		ArgumentNullException.ThrowIfNull(callback);
 		ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero);
 
-#if AVALONIAASYNCCOORDINATION
+#if AVALONIA
 		var timer = new DispatcherTimer(delay, DispatcherPriority.Background, _dispatcher);
 #else
 		var timer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = delay };
@@ -161,7 +161,7 @@ public sealed class UiDispatcher : IUiDispatcher
 			return;
 		}
 
-#if AVALONIAASYNCCOORDINATION
+#if AVALONIA
 		await _dispatcher.InvokeAsync(callback).GetTask().ConfigureAwait(false);
 #else
 		await _dispatcher.InvokeAsync(callback).Task.ConfigureAwait(false);

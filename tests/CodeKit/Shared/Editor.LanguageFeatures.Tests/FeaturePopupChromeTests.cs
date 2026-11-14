@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Hover;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -18,17 +18,17 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the frame of the hover and signature-help popups as a lookless control: its template, its keys and a switch of the theme variant.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class FeaturePopupChromeTests
 {
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
@@ -90,7 +90,7 @@ public sealed class FeaturePopupChromeTests
 
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(chrome.Background));
 
-#if AVALONIAEDIT
+#if AVALONIA
 		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else
@@ -103,7 +103,7 @@ public sealed class FeaturePopupChromeTests
 		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(chrome.Foreground));
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	[TestMethod]
 	public void Show_GivesTheFrameOfAnOpenPopupItsTemplateThroughTheLogicalParentOfThePopup()
 	{
@@ -115,5 +115,5 @@ public sealed class FeaturePopupChromeTests
 
 		Assert.IsNotNull(presenter.Popup.Chrome.Template, "The frame of a popup outside the logical tree would draw no look.");
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 }

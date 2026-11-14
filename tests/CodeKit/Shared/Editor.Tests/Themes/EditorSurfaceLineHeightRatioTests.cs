@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniaEdit;
@@ -14,11 +14,11 @@ using Nickelony.CodeKit.Editor.Wpf.Themes;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the line height ratio of the editor surface: the height of a line follows the ratio and the font family, and clearing it gives the engine's height back.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class EditorSurfaceLineHeightRatioTests
@@ -163,7 +163,7 @@ public sealed class EditorSurfaceLineHeightRatioTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => EditorSurface.GetLineHeightRatio(null!));
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	// The extra height lands half above the text and half below, so the text keeps the middle of its line.
 	[TestMethod]
 	public void SetLineHeightRatio_CentersTheTextInItsLine()
@@ -212,5 +212,5 @@ public sealed class EditorSurfaceLineHeightRatioTests
 
 		Assert.AreEqual(engine, HeightOf(editor, hostWindow), 0.01);
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 }

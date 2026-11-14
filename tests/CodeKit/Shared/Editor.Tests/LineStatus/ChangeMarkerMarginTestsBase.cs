@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -24,7 +24,7 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The shared <see cref="ChangeMarkerMargin"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>

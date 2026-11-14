@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Diagnostics;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 
@@ -11,7 +11,7 @@ using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [TestClass]
 public sealed class UnderlineFigureBuilderTests

@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -24,17 +24,17 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHe
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the look of the completion window frame: the Light values of its keys, a host override of a key and a switch of the theme variant.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class CompletionWindowThemeTests
 {
 	private static Color ColorOf(object? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
@@ -72,7 +72,7 @@ public sealed class CompletionWindowThemeTests
 
 			Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(frame.Background));
 
-#if AVALONIAEDIT
+#if AVALONIA
 			opened.Host.RequestedThemeVariant = ThemeVariant.Dark;
 			TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else

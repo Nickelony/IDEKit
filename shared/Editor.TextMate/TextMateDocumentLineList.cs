@@ -1,13 +1,13 @@
 using System.Diagnostics;
 using TextMateSharp.Grammars;
 using TextMateSharp.Model;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 #else
 using ICSharpCode.AvalonEdit.Document;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.TextMate.Avalonia;
 

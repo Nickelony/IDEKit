@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.TextMate;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
@@ -12,9 +12,9 @@ using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using System.Windows;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.TextMate.Avalonia;
 
@@ -94,7 +94,7 @@ internal sealed class TextMateThemeStyleResolver
 		foreach (TextDecoration decoration in s_strikethroughDecorations)
 			decorations.Add(decoration);
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 		decorations.Freeze();
 #endif
 		return decorations;
@@ -102,7 +102,7 @@ internal sealed class TextMateThemeStyleResolver
 
 	private static TextDecorationCollection CloneTextDecorations(TextDecorationCollection source)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		// The decoration collection is a plain list with no freeze or clone; copy it so the shared
 		// value is owned by this type instead of aliasing the toolkit's static instance.
 		var clone = new TextDecorationCollection(source);

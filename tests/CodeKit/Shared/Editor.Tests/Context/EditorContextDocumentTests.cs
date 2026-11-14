@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Threading;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Context;
@@ -16,14 +16,14 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers what an editor gives the editor context in its binding: the text, the caret, the selection with a selection across lines, the lines on
 /// screen, the members the host supplies, and the change notice for the caret, the selection, the text and the scroll position.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class EditorContextDocumentTests

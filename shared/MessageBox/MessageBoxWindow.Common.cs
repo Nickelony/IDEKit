@@ -1,13 +1,13 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using Avalonia.Controls;
 using MessageBoxOwner = Avalonia.Controls.TopLevel;
 #else
 using System.Windows;
 using System.Windows.Controls;
 using MessageBoxOwner = System.Windows.Window;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
@@ -15,7 +15,7 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>
 /// A message box: a question with an icon, a message and a row of buttons, which answers with the outcome of the button the person chose.

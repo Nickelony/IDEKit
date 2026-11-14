@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Overview;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -27,13 +27,13 @@ using Nickelony.CodeKit.Editor.Wpf.Overview;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the overview ruler over a hosted editor: where its marks sit with a fold in the text, and what a click or a drag scrolls to.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class OverviewRulerTests
@@ -43,7 +43,7 @@ public sealed class OverviewRulerTests
 	private static string Lines(int count) => string.Join("\r\n", Enumerable.Range(1, count).Select(line => $"line {line}"));
 
 	private static double ViewportHeightOf(TextEditor editor) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		editor.TextArea.TextView.Bounds.Height;
 #else
 		editor.TextArea.TextView.ActualHeight;
@@ -278,14 +278,14 @@ public sealed class OverviewRulerTests
 	}
 
 	private static void RaiseCaptureLost(OverviewRuler ruler) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		ruler.RaiseEvent(new PointerCaptureLostEventArgs(ruler, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true)));
 #else
 		ruler.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, timestamp: 0) { RoutedEvent = Mouse.LostMouseCaptureEvent });
 #endif
 
 	private static void ScrollOffsetTo(TextEditor editor, double verticalOffset) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((IScrollable)editor.TextArea.TextView).Offset = new Vector(0.0, verticalOffset);
 #else
 		editor.ScrollToVerticalOffset(verticalOffset);

@@ -1,19 +1,19 @@
 using System.Diagnostics;
 
-#if AVALONIAQUICKPICK
+#if AVALONIA
 namespace Nickelony.Toolkit.QuickPick.Avalonia.Tests;
 
 #else
 namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 
 /// <summary>
 /// Measures the keystroke of a quick pick over a long list: a keystroke replaces the rows of the list, so the list templates
 /// its visible containers again, and the count of realized containers must not follow the number of rows.
 /// </summary>
 [STATestClass]
-#if !AVALONIAQUICKPICK
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class QuickPickPresenterPerformanceTests

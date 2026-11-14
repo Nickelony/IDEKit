@@ -2,7 +2,7 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.KeyBindings;
 using Nickelony.Toolkit.Settings.KeyBindings;
 using KeyModifiers = Nickelony.Toolkit.KeyBindings.KeyModifiers;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using Nickelony.Toolkit.KeyBindings.Avalonia;
 using FocusScope = Avalonia.Input.InputElement;
@@ -81,7 +81,7 @@ internal sealed class SampleKeyBindings
 		]);
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	/// <summary>The gate that ignores the repeat of a key still held, because Avalonia reports no auto-repeat flag. The window sets it.</summary>
 	internal KeyRepeatGate? RepeatGate { get; set; }
 #endif
@@ -131,7 +131,7 @@ internal sealed class SampleKeyBindings
 			return true;
 		}
 
-#if AVALONIAEDIT
+#if AVALONIA
 		return _chain.HandleKeyDown(e, context: null, RepeatGate) != KeyStrokeDispatchOutcome.NotHandled;
 #else
 		return _chain.HandleKeyDown(e, context: null) != KeyStrokeDispatchOutcome.NotHandled;
@@ -142,7 +142,7 @@ internal sealed class SampleKeyBindings
 	/// <param name="e">The key-up event of the window.</param>
 	internal bool HandleKeyUp(KeyEventArgs e) => _doubleTaps.HandleKeyUp(e) is { } stroke && Dispatch(stroke) != KeyStrokeDispatchOutcome.NotHandled;
 
-#if AVALONIAEDIT
+#if AVALONIA
 	/// <summary>Dispatches a press of a mouse button as a gesture, such as the middle button or a click with Control held.</summary>
 	/// <param name="e">The pointer-pressed event of the window.</param>
 	internal bool HandlePointerPressed(PointerPressedEventArgs e)
@@ -158,7 +158,7 @@ internal sealed class SampleKeyBindings
 		_doubleTaps.HandleOtherInput();
 		return _chain.HandleMouseDown(e, context: null) != KeyStrokeDispatchOutcome.NotHandled;
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	/// <summary>Abandons a chord in progress.</summary>
 	internal void CancelPendingChords() => _chain.CancelPendingChord();

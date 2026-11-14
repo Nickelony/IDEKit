@@ -2,7 +2,7 @@ using System.IO;
 using Nickelony.Lsp.Lua;
 using Nickelony.Lsp.Provider;
 using Nickelony.Testing;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
@@ -16,7 +16,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Folds a Lua script in the language session of the sample from the ranges of a real Lua language server.</summary>
 /// <remarks>

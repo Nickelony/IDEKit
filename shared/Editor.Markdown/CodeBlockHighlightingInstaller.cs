@@ -1,10 +1,10 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using EditorControl = AvaloniaEdit.TextEditor;
 #else
 using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 

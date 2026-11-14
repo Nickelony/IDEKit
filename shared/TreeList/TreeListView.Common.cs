@@ -1,4 +1,4 @@
-#if AVALONIATREELIST
+#if AVALONIA
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -10,9 +10,9 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using Nickelony.Toolkit.Theming.Wpf;
 using Element = System.Windows.FrameworkElement;
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
-#if AVALONIATREELIST
+#if AVALONIA
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 

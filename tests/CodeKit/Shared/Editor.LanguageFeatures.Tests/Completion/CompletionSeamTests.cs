@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using AvaloniaEdit;
@@ -20,13 +20,13 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHe
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the completion seam members that both bindings declare: the activation policy, the window width, and the width measurement.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class CompletionSeamTests
@@ -43,7 +43,7 @@ public sealed class CompletionSeamTests
 			var frame = GetFrameElement(completionWindow);
 
 			Assert.AreEqual(123.0, frame.MaxHeight);
-#if AVALONIAEDIT
+#if AVALONIA
 			Assert.IsTrue(frame.Classes.Contains(LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass));
 #else
 			Assert.IsNotNull(frame.Style);
@@ -121,7 +121,7 @@ public sealed class CompletionSeamTests
 			Assert.IsGreaterThanOrEqualTo(tall, capped);
 		}
 	}
-#if AVALONIAEDIT
+#if AVALONIA
 
 	[TestMethod]
 	public void MeasureRequiredWidth_Avalonia_LeavesTheOverlayLayerAsItFoundIt()
@@ -180,7 +180,7 @@ public sealed class CompletionSeamTests
 			Assert.AreEqual(SystemParameters.VerticalScrollBarWidth, capped - tall, 0.5);
 		}
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	private static double MeasureWidth(CompletionPopup window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight = 300.0) =>
 		CompletionSeam.MeasureRequiredWidth(window, textArea, items, maxHeight);

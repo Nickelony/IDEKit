@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.Markdown.Model;
 using Nickelony.CodeKit.Markdown.Planning;
 using Nickelony.CodeKit.Text.Validation;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -18,9 +18,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 

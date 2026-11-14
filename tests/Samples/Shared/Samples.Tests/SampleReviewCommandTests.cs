@@ -3,7 +3,7 @@ using System.Text.Json;
 using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.Testing;
 using Nickelony.Toolkit.Commands;
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

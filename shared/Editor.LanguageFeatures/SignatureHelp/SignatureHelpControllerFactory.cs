@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
@@ -14,7 +14,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 

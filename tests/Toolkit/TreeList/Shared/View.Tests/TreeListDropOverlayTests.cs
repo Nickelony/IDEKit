@@ -1,4 +1,4 @@
-#if AVALONIATREELIST
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -17,14 +17,14 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies that the view draws its drop indicator with the lookless controls of the drag and drop package: it places them where the coordinator says,
 /// their templates stay while the pointer moves, and a key that the host sets on the view reaches them.
 /// </summary>
 [STATestClass]
-#if !AVALONIATREELIST
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class TreeListDropOverlayTests
@@ -137,32 +137,32 @@ public sealed class TreeListDropOverlayTests
 
 	private static bool IsShown(Element element)
 	{
-#if AVALONIATREELIST
+#if AVALONIA
 		return element.IsVisible;
 #else
 		return element.Visibility == Visibility.Visible;
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 	}
 
 	// The root of the template is created with the template, so the same object before and after a run of moves shows that none was applied in between.
 	private static object TemplateRootOf(Element control)
 	{
-#if AVALONIATREELIST
+#if AVALONIA
 		return control.GetVisualChildren().First();
 #else
 		// A WPF control that no window shows gets its template when something asks for it, and the call changes nothing for a control that has one.
 		_ = control.ApplyTemplate();
 
 		return VisualTreeHelper.GetChild(control, 0);
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 	}
 
 	private static Color ColorOf(object? brush)
 	{
-#if AVALONIATREELIST
+#if AVALONIA
 		return ((ISolidColorBrush)brush!).Color;
 #else
 		return ((SolidColorBrush)brush!).Color;
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 	}
 }

@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using SharedControl = Avalonia.Controls.Control;
 
@@ -11,7 +11,7 @@ using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Pins the engine-neutral, viewer-level theme propagation shared by both editor bindings: the theme's flow direction and size limits reach the outer

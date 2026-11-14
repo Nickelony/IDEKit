@@ -1,5 +1,5 @@
 using TextMateSharp.Model;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using static Nickelony.CodeKit.TextMate.Avalonia.Tests.TextMateRunStyleTestHelpers;
 #else
@@ -7,7 +7,7 @@ using ICSharpCode.AvalonEdit.Document;
 using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
 

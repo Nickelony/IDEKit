@@ -1,4 +1,4 @@
-#if AVALONIATREELIST
+#if AVALONIA
 using Avalonia;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
@@ -8,7 +8,7 @@ using System.Windows;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 /// <summary>An item of the trees of the view tests: a name that is also its key, and children.</summary>
 internal sealed class FakeViewNode(string name, params FakeViewNode[] children)
 {

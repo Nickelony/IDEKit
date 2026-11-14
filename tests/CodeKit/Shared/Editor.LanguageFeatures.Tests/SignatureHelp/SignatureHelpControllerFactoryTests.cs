@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
@@ -15,7 +15,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies that the factory builds a signature help controller over a real text area: the caret read, the engine dispatcher, and the creation rules.

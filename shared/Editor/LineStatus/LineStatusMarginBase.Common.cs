@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.Text.Validation;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
@@ -11,7 +11,7 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 
@@ -97,7 +97,7 @@ public abstract partial class LineStatusMarginBase
 	protected internal abstract void DrawMarker(DrawingContext drawingContext, VisualLine visualLine, double visualTop);
 
 	/// <inheritdoc/>
-#if AVALONIAEDIT
+#if AVALONIA
 	protected override void OnTextViewChanged(TextView? oldTextView, TextView? newTextView)
 #else
 	protected override void OnTextViewChanged(TextView oldTextView, TextView newTextView)

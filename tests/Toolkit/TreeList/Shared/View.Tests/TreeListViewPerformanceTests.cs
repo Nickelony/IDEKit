@@ -1,11 +1,11 @@
-#if AVALONIATREELIST
+#if AVALONIA
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 
 #else
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 /// <summary>
 /// Measures the frames of a tree list view that rebind every row on screen, so a change to how a row is styled shows up as a slower frame.
@@ -16,7 +16,7 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.Performance)]
-#if !AVALONIATREELIST
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class TreeListViewPerformanceTests

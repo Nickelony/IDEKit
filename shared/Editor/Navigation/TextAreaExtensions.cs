@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -12,9 +12,9 @@ using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using System.Windows;
 using PointOrigin = System.Windows.UIElement;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Navigation;
 
@@ -101,7 +101,7 @@ public static class TextAreaExtensions
 			textView.EnsureVisualLines();
 		}
 
-#if AVALONIAEDIT
+#if AVALONIA
 		if (origin.TranslatePoint(point, textView) is not { } viewPoint)
 			return false;
 #else

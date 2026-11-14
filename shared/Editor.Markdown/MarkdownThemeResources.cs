@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Markdown;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -12,9 +12,9 @@ using Nickelony.CodeKit.Editor.Wpf.Media;
 using System.Windows;
 using System.Windows.Media;
 using MarkdownBrush = System.Windows.Media.SolidColorBrush;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 
@@ -47,7 +47,7 @@ internal sealed class MarkdownThemeResources
 {
 	private static readonly ConditionalWeakTable<MarkdownRenderTheme, MarkdownThemeResources> s_resources = [];
 
-#if AVALONIAEDIT
+#if AVALONIA
 	private static readonly FontFamily s_defaultBodyFontFamily = FontFamily.Default;
 #else
 	private static readonly FontFamily s_defaultBodyFontFamily = SystemFonts.MessageFontFamily;
@@ -172,7 +172,7 @@ internal sealed class MarkdownThemeResources
 	/// <param name="property">The brush property to set.</param>
 	/// <param name="kind">The kind of the color.</param>
 	/// <returns><paramref name="element"/>, so a call wraps the expression that creates it.</returns>
-#if AVALONIAEDIT
+#if AVALONIA
 	internal TElement Apply<TElement>(TElement element, AvaloniaProperty property, MarkdownColorKind kind)
 		where TElement : StyledElement
 	{
@@ -198,5 +198,5 @@ internal sealed class MarkdownThemeResources
 
 		return element;
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 }

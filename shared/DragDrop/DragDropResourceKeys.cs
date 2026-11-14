@@ -1,11 +1,11 @@
-#if AVALONIADRAGDROP
+#if AVALONIA
 using ResourceKey = string;
 #else
 using System.Windows;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf;
 
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 /// <summary>The resource keys of the drag and drop theme, and the addresses of the theme files.</summary>
 /// <remarks>
@@ -73,7 +73,7 @@ public static class DragDropResourceKeys
 	/// <summary>The opacity of the preview that follows the pointer, as a <c>double</c> between 0 and 1.</summary>
 	public static ResourceKey DragPreviewOpacity { get; } = Create(typeof(DragPreview), nameof(DragPreviewOpacity));
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.Toolkit.DragDrop.Avalonia/Themes/Generic.axaml");
 #else
@@ -82,7 +82,7 @@ public static class DragDropResourceKeys
 
 	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.Toolkit.DragDrop.Wpf;component/Themes/Dark.xaml");
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 	/// <summary>The keys the preview window cannot find through its own resources, which the presenter reads on the source element.</summary>
 	internal static IReadOnlyList<ResourceKey> PreviewKeys { get; } =
@@ -119,10 +119,10 @@ public static class DragDropResourceKeys
 		if (!id.StartsWith(owner.Name, StringComparison.Ordinal))
 			throw new ArgumentException($"The key '{id}' does not start with the name of its owner '{owner.Name}'.", nameof(id));
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 		return id;
 #else
 		return new ComponentResourceKey(owner, id);
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 	}
 }

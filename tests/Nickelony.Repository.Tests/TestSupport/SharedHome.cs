@@ -5,34 +5,34 @@ namespace Nickelony.Repository.Tests;
 /// <summary>How the namespace of a file under a shared home is chosen.</summary>
 internal enum SharedHomeKind
 {
-	/// <summary>An editor-binding namespace, chosen by the AVALONIAEDIT symbol.</summary>
+	/// <summary>An editor-binding namespace, chosen by the AVALONIA symbol.</summary>
 	Editor,
 
-	/// <summary>A key-binding adapter namespace, chosen by the AVALONIAKEYBINDINGS symbol.</summary>
+	/// <summary>A key-binding adapter namespace, chosen by the AVALONIA symbol.</summary>
 	KeyBindings,
 
-	/// <summary>A quick-pick toolkit namespace, chosen by the AVALONIAQUICKPICK symbol.</summary>
+	/// <summary>A quick-pick toolkit namespace, chosen by the AVALONIA symbol.</summary>
 	QuickPick,
 
-	/// <summary>A UI-dispatcher adapter namespace, chosen by the AVALONIAASYNCCOORDINATION symbol.</summary>
+	/// <summary>A UI-dispatcher adapter namespace, chosen by the AVALONIA symbol.</summary>
 	AsyncCoordination,
 
-	/// <summary>A localization adapter namespace, chosen by the AVALONIALOCALIZATION symbol.</summary>
+	/// <summary>A localization adapter namespace, chosen by the AVALONIA symbol.</summary>
 	Localization,
 
-	/// <summary>A command-surface adapter namespace, chosen by the AVALONIACOMMANDS symbol.</summary>
+	/// <summary>A command-surface adapter namespace, chosen by the AVALONIA symbol.</summary>
 	Commands,
 
-	/// <summary>A message box adapter namespace, chosen by the AVALONIAMESSAGEBOX symbol.</summary>
+	/// <summary>A message box adapter namespace, chosen by the AVALONIA symbol.</summary>
 	MessageBox,
 
-	/// <summary>A tree list adapter namespace, chosen by the AVALONIATREELIST symbol.</summary>
+	/// <summary>A tree list adapter namespace, chosen by the AVALONIA symbol.</summary>
 	TreeList,
 
-	/// <summary>A drag and drop adapter namespace, chosen by the AVALONIADRAGDROP symbol.</summary>
+	/// <summary>A drag and drop adapter namespace, chosen by the AVALONIA symbol.</summary>
 	DragDrop,
 
-	/// <summary>A sample-head namespace, chosen by the AVALONIAEDIT symbol.</summary>
+	/// <summary>A sample-head namespace, chosen by the AVALONIA symbol.</summary>
 	Sample,
 
 	/// <summary>One namespace for every file, whatever the symbols.</summary>

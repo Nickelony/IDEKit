@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;

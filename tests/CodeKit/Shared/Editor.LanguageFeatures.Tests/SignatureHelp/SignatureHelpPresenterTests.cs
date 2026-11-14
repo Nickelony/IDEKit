@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
@@ -17,14 +17,14 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the signature-help popup over a shown editor: where it anchors, the closes it owns and reports, the typed text it survives, and the refusal
 /// while its window is inactive.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class SignatureHelpPresenterTests
@@ -172,7 +172,7 @@ public sealed class SignatureHelpPresenterTests
 
 		host.Presenter.Show(s_answer, 6);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		Assert.AreSame(host.Editor.TextArea, ((ILogical)host.Presenter.Popup.Popup).LogicalParent);
 #else
 		Assert.IsTrue(host.Presenter.Popup.Popup.AllowsTransparency);

@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using EditorControl = AvaloniaEdit.TextEditor;
 using SharedControl = Avalonia.Controls.Control;
@@ -12,7 +12,7 @@ using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 public abstract partial class MarkdownRendererTestsBase
 {

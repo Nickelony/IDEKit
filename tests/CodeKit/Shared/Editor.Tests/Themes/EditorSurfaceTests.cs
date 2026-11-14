@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -17,19 +17,19 @@ using Nickelony.CodeKit.Editor.Wpf.Themes;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the style of the editor surface: the colors of an editor come from keys, and a switch of the variant restyles the editor.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class EditorSurfaceTests
 {
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
@@ -74,7 +74,7 @@ public sealed class EditorSurfaceTests
 
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(editor.Background));
 
-#if AVALONIAEDIT
+#if AVALONIA
 		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else
@@ -108,12 +108,12 @@ public sealed class EditorSurfaceTests
 		EditorSurface.ApplyStyle(editor);
 
 		// The engine paints selected text in the highlight-text color and outlines the selection, which is white text on the pale Light fill.
-#if AVALONIAEDIT
+#if AVALONIA
 		Assert.IsNull(editor.TextArea.SelectionForeground);
 #else
 		// Under high contrast WPF loads Classic.xaml, which paints the selected text in the system highlight-text color on an opaque fill.
 		Assert.AreEqual(SystemParameters.HighContrast, editor.TextArea.SelectionForeground is not null);
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 		Assert.IsNull(editor.TextArea.SelectionBorder);
 	}
 
@@ -146,7 +146,7 @@ public sealed class EditorSurfaceTests
 		Assert.AreEqual(Color.FromRgb(0xEE, 0xEE, 0xEE), ColorOf(light.Brush));
 		Assert.AreEqual(1.0, light.Thickness);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else

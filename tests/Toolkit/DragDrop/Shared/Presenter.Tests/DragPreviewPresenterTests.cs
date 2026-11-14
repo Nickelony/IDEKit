@@ -1,4 +1,4 @@
-#if AVALONIADRAGDROP
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
@@ -16,14 +16,14 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 /// <summary>
 /// Covers how the drag preview asks the system where the pointer is, what it follows when the system does not say, and how it takes its look
 /// from the source of the drag.
 /// </summary>
 [STATestClass]
-#if !AVALONIADRAGDROP
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class DragPreviewPresenterTests
@@ -154,11 +154,11 @@ public sealed class DragPreviewPresenterTests
 	[TestMethod]
 	public void AShownPreview_DrawsItsModelWithTheTemplateOfTheHost()
 	{
-#if AVALONIADRAGDROP
+#if AVALONIA
 		FuncDataTemplate<DragPreviewModel> template = new((model, _) => new TextBlock { Text = model!.Label });
 #else
 		DataTemplate template = new() { DataType = typeof(DragPreviewModel) };
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 		DragPreviewPresenter preview = new((object handle, out double x, out double y) =>
 		{
@@ -201,14 +201,14 @@ public sealed class DragPreviewPresenterTests
 	{
 		Border source = new();
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 		ThemeVariantScope ancestor = new() { RequestedThemeVariant = ThemeVariant.Dark, Child = source };
 #else
 		StackPanel ancestor = new();
 
 		ancestor.Children.Add(source);
 		ancestor.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = DragDropResourceKeys.DarkThemeUri });
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 		using IDisposable scope = TestHost.ShowInHostWindow(ancestor);
 
@@ -224,9 +224,9 @@ public sealed class DragPreviewPresenterTests
 
 		Assert.AreEqual(Color.FromArgb(a: 0xF0, r: 0x3C, g: 0x3C, b: 0x3C), DragDropLookTestHelpers.ColorOf(preview.Preview!.Background));
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 		Assert.AreEqual(ThemeVariant.Dark, ((Window)preview.Handle!).RequestedThemeVariant, "A variant scope above the source does not reach a separate window, so the window takes the variant.");
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 		preview.Close();
 	}

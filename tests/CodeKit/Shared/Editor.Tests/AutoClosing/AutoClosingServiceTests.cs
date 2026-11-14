@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Input;
 using AvaloniaEdit;
@@ -31,11 +31,11 @@ using KeyModifiers = System.Windows.Input.ModifierKeys;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies the editor application half of auto-closing above the Editor resolver tests.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class AutoClosingServiceTests

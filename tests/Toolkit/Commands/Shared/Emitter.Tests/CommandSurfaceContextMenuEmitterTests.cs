@@ -1,4 +1,4 @@
-#if AVALONIACOMMANDS
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
@@ -15,7 +15,7 @@ using Host = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.Commands.Surface.Wpf.Tests;
 
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 
 /// <summary>Verifies the context menus the emitter writes: they fill as they open, follow the commands while open, and open from the menu key.</summary>
 [STATestClass]
@@ -23,7 +23,7 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 {
 	private static string HeaderOf(MenuItem item)
 	{
-#if AVALONIACOMMANDS
+#if AVALONIA
 		return item.Header is DockPanel header ? header.Children.OfType<AccessText>().Single().Text! : (string)item.Header!;
 #else
 		return (string)item.Header;
@@ -32,21 +32,21 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 
 	private static string ShortcutOf(MenuItem item)
 	{
-#if AVALONIACOMMANDS
+#if AVALONIA
 		var header = (DockPanel)item.Header!;
 		return header.Children.OfType<TextBlock>().Single(child => child is not AccessText).Text ?? string.Empty;
 #else
 		return item.InputGestureText;
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 	}
 
 	private static void Flush()
 	{
-#if AVALONIACOMMANDS
+#if AVALONIA
 		Dispatcher.UIThread.RunJobs();
 #else
 		Dispatcher.CurrentDispatcher.Invoke(static () => { }, DispatcherPriority.ContextIdle);
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 	}
 
 	// The control that owns the menu takes the keys, as the editor of a window does.
@@ -58,22 +58,22 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 
 	private static void Open(ContextMenu menu, Button owner)
 	{
-#if AVALONIACOMMANDS
+#if AVALONIA
 		owner.RaiseEvent(new ContextRequestedEventArgs());
 #else
 		menu.PlacementTarget = owner;
 		menu.IsOpen = true;
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 		Flush();
 	}
 
 	private static void Close(ContextMenu menu)
 	{
-#if AVALONIACOMMANDS
+#if AVALONIA
 		menu.Close();
 #else
 		menu.IsOpen = false;
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 		Flush();
 	}
 
@@ -265,14 +265,14 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 
 	private static bool IsEnabled(MenuItem item)
 	{
-#if AVALONIACOMMANDS
+#if AVALONIA
 		return item.IsEffectivelyEnabled;
 #else
 		return item.IsEnabled;
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 	}
 
-#if AVALONIACOMMANDS
+#if AVALONIA
 	[TestMethod]
 	public void CreateContextMenu_TheMenuKey_OpensTheMenuOfTheFocusedControl()
 	{
@@ -299,5 +299,5 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 
 		Close(menu);
 	}
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 }

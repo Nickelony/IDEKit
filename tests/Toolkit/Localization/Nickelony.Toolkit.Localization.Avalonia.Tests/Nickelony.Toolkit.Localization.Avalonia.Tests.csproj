@@ -29,7 +29,7 @@
 		<Compile Include="..\..\..\TestSupport\Avalonia\DispatcherTestHelpers.cs" Link="TestSupport\DispatcherTestHelpers.cs" />
 		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
 		<Compile Include="..\TestSupport\FakeLocalizationFileSource.cs" Link="TestSupport\FakeLocalizationFileSource.cs" />
-		<!-- Shared extension tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIALOCALIZATION define. -->
+		<!-- Shared extension tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIA define. -->
 		<Compile Include="..\Shared\Extension.Tests\**\*.cs" LinkBase="." />
 	</ItemGroup>
 

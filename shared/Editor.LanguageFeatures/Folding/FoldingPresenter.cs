@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Folding;
@@ -19,9 +19,9 @@ using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding;
 

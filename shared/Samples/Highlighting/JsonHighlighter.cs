@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Nickelony.CodeKit.Editor.Highlighting;
 using Nickelony.CodeKit.Editor.Media;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Highlighting;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;

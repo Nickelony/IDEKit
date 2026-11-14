@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Text.Editing;
@@ -12,7 +12,7 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [TestClass]
 public sealed class DocumentChangeConversionTests

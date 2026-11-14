@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.CodeKit.Text;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -16,11 +16,11 @@ using Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the find bar over a hosted editor: the moves between matches, the selection scope and the replacements.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class FindBarTests

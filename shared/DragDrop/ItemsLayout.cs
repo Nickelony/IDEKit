@@ -1,13 +1,13 @@
 using System.Collections;
-#if AVALONIADRAGDROP
+#if AVALONIA
 using LayoutOrientation = Avalonia.Layout.Orientation;
 using Element = Avalonia.Controls.Control;
 #else
 using LayoutOrientation = System.Windows.Controls.Orientation;
 using Element = System.Windows.FrameworkElement;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 

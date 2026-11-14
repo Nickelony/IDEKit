@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
@@ -21,7 +21,7 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the range and on-type formatting of the editor binding: what the requests carry, how an answer lands, and when it is dropped.

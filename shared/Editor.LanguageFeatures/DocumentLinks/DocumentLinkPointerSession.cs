@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
@@ -14,9 +14,9 @@ using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks;
 

@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -14,9 +14,9 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using FontWeights = System.Windows.FontWeights;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 

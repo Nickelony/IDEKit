@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Text;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 
@@ -11,7 +11,7 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [TestClass]
 public sealed class UnsavedChangesTrackerFollowTests

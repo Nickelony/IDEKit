@@ -1,4 +1,4 @@
-#if AVALONIATREELIST
+#if AVALONIA
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 
 #else

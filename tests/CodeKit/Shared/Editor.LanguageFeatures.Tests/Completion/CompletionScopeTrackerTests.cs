@@ -1,7 +1,7 @@
 using System.Text;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
@@ -13,7 +13,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [TestClass]
 public sealed class CompletionScopeTrackerTests

@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.CodeKit.Text;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
@@ -24,7 +24,7 @@ using Nickelony.CodeKit.Editor.LineEditing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [STATestClass]
 public sealed class CodeEditorLineTerminatorExtensionsTests
@@ -457,7 +457,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	// Runs the engine's paste command with the text on the clipboard, and returns once the command and the conversion that follows it ran.
 	private static void Paste(TextEditor editor, string text)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
 		TopLevel.GetTopLevel(editor)!.Clipboard!.SetTextAsync(text).GetAwaiter().GetResult();
@@ -473,7 +473,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 		textArea.Selection.ReplaceSelectionWithText(TextUtilities.NormalizeNewLines(text, newLine));
 		DispatcherTestHelpers.PumpUntilIdle();
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 
 	[TestMethod]

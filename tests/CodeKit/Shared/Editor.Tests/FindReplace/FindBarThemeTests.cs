@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.FindReplace;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
@@ -14,14 +14,14 @@ using Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the find bar as a lookless control: its template finds every part, its look comes from keys, and its state lives in the bar.</summary>
 [STATestClass]
 public sealed class FindBarThemeTests
 {
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;

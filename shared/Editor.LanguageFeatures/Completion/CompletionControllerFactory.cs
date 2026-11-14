@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
@@ -15,9 +15,9 @@ using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 

@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.FindReplace;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -18,17 +18,17 @@ using Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers where the match renderer gets its fills: the keys of the text view it draws on, and the brush a host assigns.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class FindMatchRendererThemeTests
 {
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
@@ -87,7 +87,7 @@ public sealed class FindMatchRendererThemeTests
 
 		var renderer = new FindMatchRenderer(new FindController(), editor.TextArea.TextView);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else

@@ -1,12 +1,12 @@
 using Nickelony.Toolkit.FuzzyMatching;
 
-#if AVALONIAQUICKPICK
+#if AVALONIA
 namespace Nickelony.Toolkit.QuickPick.Avalonia.Tests;
 
 #else
 namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies what a row model hands to the template of a row: the text of each kind, the runs at the highlight ranges,

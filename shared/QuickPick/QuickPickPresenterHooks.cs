@@ -1,10 +1,10 @@
-#if AVALONIAQUICKPICK
+#if AVALONIA
 using IconImage = Avalonia.Media.IImage;
 #else
 using IconImage = System.Windows.Media.ImageSource;
 #endif
 
-#if AVALONIAQUICKPICK
+#if AVALONIA
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
 

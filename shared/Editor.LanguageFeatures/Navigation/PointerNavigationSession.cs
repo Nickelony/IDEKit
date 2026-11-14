@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -20,9 +20,9 @@ using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 

@@ -1,4 +1,4 @@
-#if AVALONIADRAGDROP
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -15,7 +15,7 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the lookless hint beside the pointer: the default template draws the text and is applied once, the theme gives the Light,
@@ -89,13 +89,13 @@ public sealed class DropHintTests
 		object? background = DragDropLookTestHelpers.HighContrastValue(hint, DragDropResourceKeys.DropHintBackground);
 		object? foreground = DragDropLookTestHelpers.HighContrastValue(hint, DragDropResourceKeys.DropHintForeground);
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 		Assert.AreEqual(Color.FromRgb(0x1A, 0xEB, 0xFF), DragDropLookTestHelpers.ColorOf(background));
 		Assert.AreEqual(Colors.Black, DragDropLookTestHelpers.ColorOf(foreground));
 #else
 		Assert.AreEqual(SystemColors.HighlightColor, DragDropLookTestHelpers.ColorOf(background));
 		Assert.AreEqual(SystemColors.HighlightTextColor, DragDropLookTestHelpers.ColorOf(foreground));
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 	}
 
 	[TestMethod]
@@ -123,7 +123,7 @@ public sealed class DropHintTests
 
 		Assert.AreEqual(TransferEffects.Copy, hint.DropEffect);
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 		Assert.IsTrue(hint.Classes.Contains(":copy"));
 		Assert.IsFalse(hint.Classes.Contains(":move"));
 
@@ -136,7 +136,7 @@ public sealed class DropHintTests
 
 		Assert.IsFalse(hint.Classes.Contains(":move"));
 		Assert.IsFalse(hint.Classes.Contains(":link"));
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 		Assert.ThrowsExactly<ArgumentException>(() => hint.DropEffect = (TransferEffects)0x40);
 	}

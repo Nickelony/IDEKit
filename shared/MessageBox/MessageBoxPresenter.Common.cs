@@ -1,4 +1,4 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using Avalonia.Controls;
 using IconImage = Avalonia.Media.IImage;
 using MessageBoxOwner = Avalonia.Controls.TopLevel;
@@ -6,9 +6,9 @@ using MessageBoxOwner = Avalonia.Controls.TopLevel;
 using System.Windows;
 using IconImage = System.Windows.Media.ImageSource;
 using MessageBoxOwner = System.Windows.Window;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
@@ -16,7 +16,7 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>
 /// Builds the content of a message box from its options and shows it in the chosen presentation, so a window and an overlay answer by one path.

@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -19,17 +19,17 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the look of the code-action menu: the Light values of its keys, a host override of a key and a switch of the theme variant.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class CodeActionMenuThemeTests
 {
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
@@ -80,7 +80,7 @@ public sealed class CodeActionMenuThemeTests
 
 		ContextMenu menu = host.Menus[^1];
 
-#if AVALONIAEDIT
+#if AVALONIA
 		host.HostWindow.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else
@@ -96,7 +96,7 @@ public sealed class CodeActionMenuThemeTests
 		presenter.CloseMenu();
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	// The platform menu draws a gutter for icons in a fixed color, which would stay light on a dark menu, so the keyed style replaces its template.
 	[TestMethod]
 	public void TryOpenMenu_DrawsNoGutterOfThePlatformMenu()
@@ -115,7 +115,7 @@ public sealed class CodeActionMenuThemeTests
 		presenter.CloseMenu();
 	}
 
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	private static CodeActionPresenterTestHost CreateHost()
 	{

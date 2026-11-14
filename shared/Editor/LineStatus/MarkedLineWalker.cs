@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
 #else
@@ -6,7 +6,7 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 

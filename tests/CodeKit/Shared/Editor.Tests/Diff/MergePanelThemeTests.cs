@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Diff;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -17,7 +17,7 @@ using Nickelony.CodeKit.Editor.Wpf.Diff;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the merge panel as a lookless control: its template finds every part, its look comes from keys, and its state lives in the panel.
@@ -26,7 +26,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 public sealed class MergePanelThemeTests
 {
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
@@ -35,7 +35,7 @@ public sealed class MergePanelThemeTests
 	// A WPF control that no window shows is never visible, so the visibility of its own parts is what shows or hides a pane.
 	private static bool IsShown(ContentPresenter host, MergePanel panel)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		return host.IsEffectivelyVisible;
 #else
 		for (DependencyObject? current = host; current is not null && !ReferenceEquals(current, panel); current = VisualTreeHelper.GetParent(current))

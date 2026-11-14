@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Highlighting;
 using EditorControl = AvaloniaEdit.TextEditor;
 
@@ -10,7 +10,7 @@ using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 public abstract partial class MarkdownRendererTestsBase
 {

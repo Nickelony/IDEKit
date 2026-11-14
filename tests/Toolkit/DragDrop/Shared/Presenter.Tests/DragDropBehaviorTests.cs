@@ -1,4 +1,4 @@
-#if AVALONIADRAGDROP
+#if AVALONIA
 using Avalonia.Controls;
 using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
 
@@ -10,14 +10,14 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the built-in handler of the attached behavior on list boxes: the press and the threshold, the place a drop lands, the effect by keys,
 /// the hover that a leave ends, the scroll, the keys and the hub.
 /// </summary>
 [STATestClass]
-#if !AVALONIADRAGDROP
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class DragDropBehaviorTests

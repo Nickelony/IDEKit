@@ -5,7 +5,7 @@ using Nickelony.CodeKit.Documents.Views.TreeList;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.DragDrop;
 using Nickelony.Toolkit.TreeList;
-#if AVALONIAEDIT
+#if AVALONIA
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
 using Nickelony.Toolkit.AsyncCoordination.Wpf;

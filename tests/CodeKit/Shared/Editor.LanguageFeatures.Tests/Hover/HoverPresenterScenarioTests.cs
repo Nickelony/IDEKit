@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
@@ -15,11 +15,11 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers a hover controller from the factory that shows its hovers through a presenter over a shown editor.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class HoverPresenterScenarioTests

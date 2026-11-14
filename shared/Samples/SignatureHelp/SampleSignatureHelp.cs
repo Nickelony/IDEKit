@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
@@ -13,7 +13,7 @@ using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using PopupContent = System.Windows.FrameworkElement;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 namespace Nickelony.Samples;
 

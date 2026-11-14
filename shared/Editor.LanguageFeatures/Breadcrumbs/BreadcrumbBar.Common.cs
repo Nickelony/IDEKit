@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -12,9 +12,9 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using FontWeights = System.Windows.FontWeights;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 
@@ -216,7 +216,7 @@ public sealed partial class BreadcrumbBar
 	{
 		ContextMenu menu = CreateMenu(segment);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
 		menu.Open(anchor);
 #else

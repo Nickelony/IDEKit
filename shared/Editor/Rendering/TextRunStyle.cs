@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Brush = Avalonia.Media.IBrush;
 #else
@@ -7,7 +7,7 @@ using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 

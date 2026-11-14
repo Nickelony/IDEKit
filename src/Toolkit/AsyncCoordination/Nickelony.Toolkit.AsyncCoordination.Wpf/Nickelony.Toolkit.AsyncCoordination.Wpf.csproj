@@ -13,7 +13,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The adapter is one source with the Avalonia package; the AVALONIAASYNCCOORDINATION define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<!-- The adapter is one source with the Avalonia package; the AVALONIA define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
 		<Compile Include="..\..\..\..\shared\AsyncCoordination\**\*.cs" LinkBase="." />
 	</ItemGroup>
 </Project>

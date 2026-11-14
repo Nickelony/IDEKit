@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Diagnostics;
-#if AVALONIAEDIT
+#if AVALONIA
 using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls.Primitives;
@@ -29,7 +29,7 @@ using Pen = System.Windows.Media.Pen;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 // The cached underline geometry: each scenario moves one input of the cache key and leaves the others as they were.
 public abstract partial class DiagnosticsRendererTestsBase
@@ -343,7 +343,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 	private static void ScrollWithoutLayout(TextView textView, double horizontalOffset, double verticalOffset)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		((IScrollable)textView).Offset = new Vector(horizontalOffset, verticalOffset);
 #else
 		var scrollInfo = (IScrollInfo)textView;

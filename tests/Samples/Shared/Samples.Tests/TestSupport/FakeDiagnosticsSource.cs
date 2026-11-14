@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.Toolkit.LocalPaths;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

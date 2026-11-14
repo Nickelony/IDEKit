@@ -1,6 +1,6 @@
 using System.Collections;
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 #else
 namespace Nickelony.Toolkit.DragDrop.Wpf;

@@ -1,7 +1,7 @@
 using System.IO;
 using Nickelony.Toolkit.KeyBindings;
 using Nickelony.Toolkit.Settings.KeyBindings;
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

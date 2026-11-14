@@ -1,4 +1,4 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
@@ -21,7 +21,7 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies that each look property of the content reaches the template: the table below names a property, the change that sets
@@ -154,7 +154,7 @@ public sealed class MessageBoxContentPropertyTests
 		Assert.AreEqual(MessageBoxIcon.None, content.Icon);
 		Assert.IsNull(content.IconImage);
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		Assert.AreEqual(100.0, content.MinButtonWidth);
 		Assert.AreEqual(0.0, content.MinButtonHeight);
 		Assert.AreEqual(16.0, content.IconToMessageSpacing);
@@ -164,7 +164,7 @@ public sealed class MessageBoxContentPropertyTests
 		Assert.AreEqual(23.0, content.MinButtonHeight);
 		Assert.AreEqual(12.0, content.IconToMessageSpacing);
 		Assert.AreEqual(6.0, content.ButtonSpacing);
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	private static PropertyCase[] BuildCases()
@@ -205,38 +205,38 @@ public sealed class MessageBoxContentPropertyTests
 
 	private static Element ParentOf(Element element)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return (Element)element.GetVisualParent()!;
 #else
 		return (Element)VisualTreeHelper.GetParent(element);
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	private static double SpacingOf(Element panel)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return ((StackPanel)panel).Spacing;
 #else
 		return ((SpacedStackPanel)panel).Spacing;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	private static Orientation OrientationOf(Element panel)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return ((StackPanel)panel).Orientation;
 #else
 		return ((SpacedStackPanel)panel).Orientation;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	private static Color ColorOf(object? brush)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return ((ISolidColorBrush)brush!).Color;
 #else
 		return ((SolidColorBrush)brush!).Color;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	private sealed record PropertyCase(string Property, Action<MessageBoxContent> Change, Action<MessageBoxContent> Verify);

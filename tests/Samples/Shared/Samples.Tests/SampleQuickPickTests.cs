@@ -8,7 +8,7 @@ using Nickelony.Testing;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.KeyBindings;
 using Nickelony.Toolkit.QuickPick;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 
 namespace Nickelony.Samples.Avalonia.Tests;

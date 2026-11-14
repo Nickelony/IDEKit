@@ -1,11 +1,11 @@
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
-#if AVALONIAEDIT
+#if AVALONIA
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 #else
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 

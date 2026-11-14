@@ -1,4 +1,4 @@
-#if AVALONIATREELIST
+#if AVALONIA
 using Avalonia;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
@@ -8,7 +8,7 @@ using System.Windows;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 /// <summary>A drag policy over <see cref="FakeViewNode"/> that accepts every drop and records what it saw.</summary>
 internal sealed class ScriptedViewPolicy : IDragSourcePolicy, IDropPolicy
 {

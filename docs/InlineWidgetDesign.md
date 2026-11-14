@@ -130,7 +130,7 @@ another line by an edit, and when a fold changes.
 ### 4.1 Packages and names
 
 The host is `InlineWidgetPresenter` in `Nickelony.CodeKit.Editor.Wpf` and `Nickelony.CodeKit.Editor.Avalonia`,
-from one shared source under `shared/Editor/InlineWidgets/` with an `#if AVALONIAEDIT` header, as the [editor
+from one shared source under `shared/Editor/InlineWidgets/` with an `#if AVALONIA` header, as the [editor
 sharing guide](EditorSharingGuide.md) says. The presenter role is the vocabulary's: it maps neutral state onto
 toolkit surfaces and owns their lifetime. The container of a widget is `InlineWidgetChrome`, a lookless
 `ContentControl`; the name avoids `Frame`, which the vocabulary gives to the render frame of the minimap. The

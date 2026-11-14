@@ -82,8 +82,8 @@ public sealed class ProjectNamingGuardTests
 				);
 			}
 
-			if (document.Descendants("DefineConstants").Any(item => item.Value.Contains("AVALONIAEDIT", StringComparison.Ordinal)))
-				violations.Add($"{project.RelativePath}: defines AVALONIAEDIT itself. State <EditorEngine>Avalonia</EditorEngine> instead.");
+			if (document.Descendants("DefineConstants").Any(item => item.Value.Contains("AVALONIA", StringComparison.Ordinal)))
+				violations.Add($"{project.RelativePath}: defines AVALONIA itself. State <EditorEngine>Avalonia</EditorEngine> instead.");
 		}
 
 		Assert.IsEmpty(violations, "Editor engines:" + Environment.NewLine + string.Join(Environment.NewLine, violations));

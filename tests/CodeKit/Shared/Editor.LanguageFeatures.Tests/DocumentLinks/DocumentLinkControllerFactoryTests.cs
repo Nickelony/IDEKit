@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks;
@@ -17,7 +17,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies the wiring of the document link controller to a text area: what it asks, when, and what it underlines.</summary>
 /// <remarks>

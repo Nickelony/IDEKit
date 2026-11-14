@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 using Nickelony.CodeKit.Editor.Indentation;
@@ -12,7 +12,7 @@ using Nickelony.CodeKit.Editor.Wpf.Indentation;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the conversion of an editor's indentation that leaves the lines of a multi-line string alone.</summary>
 [STATestClass]

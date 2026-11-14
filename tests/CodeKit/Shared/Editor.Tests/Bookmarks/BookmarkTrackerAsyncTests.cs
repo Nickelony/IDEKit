@@ -1,7 +1,7 @@
 using System.IO;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 using static Nickelony.CodeKit.Editor.Avalonia.Tests.DocumentTestHelpers;
@@ -15,7 +15,7 @@ using static Nickelony.CodeKit.Editor.Wpf.Tests.DocumentTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [TestClass]
 public sealed class BookmarkTrackerAsyncTests

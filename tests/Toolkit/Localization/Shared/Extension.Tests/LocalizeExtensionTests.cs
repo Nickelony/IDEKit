@@ -1,4 +1,4 @@
-#if AVALONIALOCALIZATION
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
@@ -14,7 +14,7 @@ using System.Xaml;
 
 namespace Nickelony.Toolkit.Localization.Wpf.Tests;
 
-#endif // AVALONIALOCALIZATION
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the markup extension of the adapter: the key scope, the binding to the localizer, and that the bound text follows a language switch,
@@ -122,7 +122,7 @@ public sealed class LocalizeExtensionTests
 
 		var block = new TextBlock();
 
-#if AVALONIALOCALIZATION
+#if AVALONIA
 		block.Bind(TextBlock.TextProperty, (global::Avalonia.Data.Binding)value);
 #else
 		BindingOperations.SetBinding(block, TextBlock.TextProperty, (Binding)value);
@@ -135,7 +135,7 @@ public sealed class LocalizeExtensionTests
 
 	private static void Flush()
 	{
-#if AVALONIALOCALIZATION
+#if AVALONIA
 		Dispatcher.UIThread.RunJobs();
 #else
 		Dispatcher.CurrentDispatcher.Invoke(static () => { }, DispatcherPriority.ContextIdle);
@@ -154,7 +154,7 @@ public sealed class LocalizeExtensionTests
 	{
 		public object RootObject => root;
 
-#if AVALONIALOCALIZATION
+#if AVALONIA
 		public object IntermediateRootObject => root;
 #endif
 	}

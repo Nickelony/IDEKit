@@ -62,14 +62,14 @@ table lists them.
 // Avoid
 ## Shared editor source
 
-Shared editor source is one body under `shared/Editor/`, linked into both bindings, with an `#if AVALONIAEDIT`
+Shared editor source is one body under `shared/Editor/`, linked into both bindings, with an `#if AVALONIA`
 header that selects the engine `using` and the file-scoped namespace.
 ```
 
 ```markdown
 // Prefer
 - Shared editor source is one body linked into both bindings.
-- The [editor sharing guide](EditorSharingGuide.md) owns the `#if AVALONIAEDIT` header and the namespace rules.
+- The [editor sharing guide](EditorSharingGuide.md) owns the `#if AVALONIA` header and the namespace rules.
 ```
 
 ## [Pages](https://github.com/Nickelony/Toolkit/blob/main/AGENTS.md#pages) - link each target where it is published

@@ -1,4 +1,4 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using System.Reflection;
 using Avalonia.Controls;
 
@@ -10,7 +10,7 @@ using System.Windows;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the options record of a box: every option has the documented default, a <c>with</c> expression copies the record, and an option
@@ -118,7 +118,7 @@ public sealed class MessageBoxWindowOptionsTests
 			[nameof(MessageBoxWindowOptions.ShowInTaskbar)] = Is(false),
 			[nameof(MessageBoxWindowOptions.Topmost)] = Is(false),
 			[nameof(MessageBoxWindowOptions.WindowStyleOverrideKey)] = Is(null),
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 			[nameof(MessageBoxWindowOptions.ShowTitleBarIcon)] = Is(true),
 #else
 			[nameof(MessageBoxWindowOptions.ShowTitleBarIcon)] = Is(false),
@@ -126,7 +126,7 @@ public sealed class MessageBoxWindowOptionsTests
 			[nameof(MessageBoxWindowOptions.OwnerHandle)] = Is((nint)0),
 			[nameof(MessageBoxWindowOptions.PlaysSound)] = Is(true),
 			[nameof(MessageBoxWindowOptions.SoundOverride)] = Is(null),
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 		};
 
 		return expected;

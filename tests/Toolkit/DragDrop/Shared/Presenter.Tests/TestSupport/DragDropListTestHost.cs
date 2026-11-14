@@ -1,5 +1,5 @@
 using System.Collections.ObjectModel;
-#if AVALONIADRAGDROP
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
@@ -18,7 +18,7 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 /// <summary>
 /// Owns a window with one or more list boxes under the drag and drop behavior, and drives their pointer, drag and drop inputs through the attacher,
@@ -30,18 +30,18 @@ namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 internal sealed class DragDropListTestHost : IDisposable
 {
 	private TaskCompletionSource<TransferEffects> _drag = new();
-#if !AVALONIADRAGDROP
+#if !AVALONIA
 	private readonly SynchronizationContext? _previousContext = SynchronizationContext.Current;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 	private readonly List<DragDropAttacher> _attachers = [];
 
 	internal DragDropListTestHost(int listCount = 1, int itemCount = 4, Func<int, string>? name = null, double listHeight = 160.0)
 	{
-#if !AVALONIADRAGDROP
+#if !AVALONIA
 		// A frame of the dispatcher installs its synchronization context only while it runs, and the work after a drop resumes on the context that the drop saw.
 		SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher));
 
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 		StackPanel panel = new();
 
 		for (int index = 0; index < listCount; index++)
@@ -59,11 +59,11 @@ internal sealed class DragDropListTestHost : IDisposable
 
 			_attachers.Add(DragDropBehavior.Attach(box, startDrag: (_, _, request) => StartDrag(list, request)));
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 			panel.Children.Add(box);
 #else
 			_ = panel.Children.Add(box);
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 		}
 
 		Panel = panel;
@@ -71,7 +71,7 @@ internal sealed class DragDropListTestHost : IDisposable
 	}
 
 	private static ListSelectionMode Multiple =>
-#if AVALONIADRAGDROP
+#if AVALONIA
 		ListSelectionMode.Multiple;
 #else
 		ListSelectionMode.Extended;
@@ -171,22 +171,22 @@ internal sealed class DragDropListTestHost : IDisposable
 
 	/// <summary>Gets the height of a list.</summary>
 	internal double GetHeight(int list) =>
-#if AVALONIADRAGDROP
+#if AVALONIA
 		Lists[list].Bounds.Height;
 #else
 		Lists[list].ActualHeight;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 	/// <summary>Gets how far the list is scrolled along its vertical axis.</summary>
 	internal double GetScrollOffset(int list)
 	{
 		ScrollViewer viewer = TestHost.FindVisualDescendants<ScrollViewer>(Lists[list]).First();
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 		return viewer.Offset.Y;
 #else
 		return viewer.VerticalOffset;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 	}
 
 	public void Dispose()
@@ -198,9 +198,9 @@ internal sealed class DragDropListTestHost : IDisposable
 
 		Window.Dispose();
 
-#if !AVALONIADRAGDROP
+#if !AVALONIA
 		SynchronizationContext.SetSynchronizationContext(_previousContext);
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 	}
 
 	private Task<TransferEffects> StartDrag(int list, SystemDragRequest request)
@@ -214,9 +214,9 @@ internal sealed class DragDropListTestHost : IDisposable
 	}
 
 	private static bool IsVisible(Element element) =>
-#if AVALONIADRAGDROP
+#if AVALONIA
 		element.IsVisible;
 #else
 		element.Visibility == Visibility.Visible;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 }

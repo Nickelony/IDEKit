@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using System.Runtime.CompilerServices;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -18,7 +18,7 @@ using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers how a <see cref="BookmarkTracker"/> built over a text area reacts to the area showing another document.</summary>
 [STATestClass]

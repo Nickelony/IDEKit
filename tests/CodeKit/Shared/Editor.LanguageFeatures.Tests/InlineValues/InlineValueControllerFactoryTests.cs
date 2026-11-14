@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.InlineValues;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues;
@@ -17,11 +17,11 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies the wiring of the inline value controller to a text area: which lines it asks for, when, and what it draws.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class InlineValueControllerFactoryTests

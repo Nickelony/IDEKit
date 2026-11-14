@@ -1,5 +1,5 @@
 using TextMateSharp.Model;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniaEdit.Rendering;
@@ -13,9 +13,9 @@ using System.Windows.Threading;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
 using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
 
@@ -26,7 +26,7 @@ namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 #endif
 
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class TextMateColorizerTests
@@ -253,7 +253,7 @@ public sealed class TextMateColorizerTests
 				// shutdown after acceptance produces; later attempts are merely recorded.
 				if (pendingOperation is null)
 				{
-#if AVALONIAEDIT
+#if AVALONIA
 					pendingOperation = Dispatcher.UIThread.InvokeAsync(action, DispatcherPriority.Background, TestContext.CancellationToken);
 #else
 					pendingOperation = Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, action);
@@ -452,7 +452,7 @@ public sealed class TextMateColorizerTests
 	/// The operation carries a no-op: the captured action is what the test runs, and running it here as well would double-count redraws.
 	/// </remarks>
 	private static DispatcherOperation PendingNoOpOperation()
-#if AVALONIAEDIT
+#if AVALONIA
 		=> Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background);
 
 	public required TestContext TestContext { get; set; }

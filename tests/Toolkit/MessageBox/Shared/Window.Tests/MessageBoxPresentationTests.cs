@@ -1,4 +1,4 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Automation.Peers;
@@ -14,7 +14,7 @@ using System.Windows.Input;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the two presentations of a box from one source: the window and the overlay show one content and answer by one path, so the same button,
@@ -164,11 +164,11 @@ public sealed class MessageBoxPresentationTests
 
 			MessageBoxOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 			AutomationPeer peer = ControlAutomationPeer.CreatePeerForElement(overlay);
 #else
 			AutomationPeer peer = UIElementAutomationPeer.CreatePeerForElement(overlay);
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 			Assert.AreEqual("Unsaved changes", peer.GetName());
 			Assert.AreEqual(AutomationControlType.Window, peer.GetAutomationControlType());
@@ -283,26 +283,26 @@ public sealed class MessageBoxPresentationTests
 
 	private static byte AlphaOf(object? brush)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return ((global::Avalonia.Media.ISolidColorBrush)brush!).Color.A;
 #else
 		return ((System.Windows.Media.SolidColorBrush)brush!).Color.A;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	private static object ColorBrush()
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.FromRgb(0x34, 0x12, 0x56));
 #else
 		return new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x34, 0x12, 0x56));
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 	private static global::Avalonia.Media.Color ColorOf(global::Avalonia.Media.IBrush? brush) =>
 		((global::Avalonia.Media.ISolidColorBrush)brush!).Color;
 #else
 	private static System.Windows.Media.Color ColorOf(System.Windows.Media.Brush? brush) => ((System.Windows.Media.SolidColorBrush)brush!).Color;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 }

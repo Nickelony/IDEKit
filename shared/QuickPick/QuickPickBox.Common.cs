@@ -1,12 +1,12 @@
-#if AVALONIAQUICKPICK
+#if AVALONIA
 using Avalonia.Controls;
 using Nickelony.Toolkit.Theming.Avalonia;
 #else
 using System.Windows.Controls;
 using Nickelony.Toolkit.Theming.Wpf;
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 
-#if AVALONIAQUICKPICK
+#if AVALONIA
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
@@ -14,7 +14,7 @@ namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 
 /// <summary>
 /// The frame, the input, the placeholder, the busy bar and the list of a quick pick, as a lookless control that a presenter shows in a popup.

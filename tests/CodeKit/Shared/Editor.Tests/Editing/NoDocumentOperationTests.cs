@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.CodeKit.Editor.Formatting;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.AutoClosing;
@@ -28,7 +28,7 @@ using static Nickelony.CodeKit.Editor.Wpf.Tests.EditingTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies the documented no-document behavior of the editor helpers.</summary>
 /// <remarks>

@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using FontStretches = Avalonia.Media.FontStretch;
@@ -17,7 +17,7 @@ using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Pins the key of the derived typeface cache: each input of the derivation decides on its own whether an entry is reused, so a typeface derived
@@ -186,7 +186,7 @@ public sealed class DerivedTypefaceCacheTests
 		Assert.IsLessThanOrEqualTo(DerivedTypefaceCache.MaxEntryCount, cache.Count);
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	[TestMethod]
 	public void GetOrAdd_NullBaseTypeface_Throws()
 	{
@@ -203,7 +203,7 @@ public sealed class DerivedTypefaceCacheTests
 	// A typeface is a class in one binding and a struct in the other, so sameness is reference identity for the class and equality for the struct.
 	private static void AssertSameTypeface(Typeface expected, Typeface actual)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		Assert.AreEqual(expected, actual);
 #else
 		Assert.AreSame(expected, actual);

@@ -5,7 +5,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 using Nickelony.CodeKit.Text.Validation;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -26,9 +26,9 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ImageSource = System.Windows.Media.ImageSource;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
@@ -52,7 +52,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <c>foo(a, b)</c> with the filter text <c>foo</c>, therefore matches a query for <c>foo</c>. The decorated label stays the displayed content.
 /// </para>
 /// </remarks>
-#if AVALONIAEDIT
+#if AVALONIA
 public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCharacters, ICompletionPreselection
 #else
 public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCharacters, ICompletionPreselection, INotifyPropertyChanged
@@ -188,14 +188,14 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// <inheritdoc/>
 	public bool IsPreselected => Item.IsPreselected;
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	// Never raised, because no property changes; WPF's binding otherwise keeps a deprecated item and its closed popup alive in a static table.
 	event PropertyChangedEventHandler? INotifyPropertyChanged.PropertyChanged
 	{
 		add { }
 		remove { }
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException">

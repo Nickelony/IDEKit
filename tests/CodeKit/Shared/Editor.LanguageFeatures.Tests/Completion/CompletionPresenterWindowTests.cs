@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
@@ -25,7 +25,7 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHe
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the completion window's sizing and host-configuration hooks; the initial-selection policy lives
@@ -33,7 +33,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 /// the host-composition branches.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed partial class CompletionPresenterWindowTests
@@ -104,7 +104,7 @@ public sealed partial class CompletionPresenterWindowTests
 		}
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	[TestMethod]
 	public void OpenOrRefresh_ThrowingConfigureTooltip_ClosesCreatedWindowAndKeepsStateClosed()
 	{
@@ -127,7 +127,7 @@ public sealed partial class CompletionPresenterWindowTests
 			Assert.IsFalse(session.Controller.CurrentPresentation.IsListVisible);
 		}
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void OpenOrRefresh_EqualMinAndMaxWidth_PinsTheWindowWidth()

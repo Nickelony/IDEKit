@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Gutter;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
@@ -6,7 +6,7 @@ using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.Gutter;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 namespace Nickelony.Samples;
 

@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.CodeKit.Editor.Comments;
@@ -16,7 +16,7 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies the editor application half of block-comment editing: the batch edit, the undo step and the selection restore.</summary>
 /// <remarks>

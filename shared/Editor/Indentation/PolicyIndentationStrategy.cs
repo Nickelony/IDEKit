@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Indentation;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Indentation;
@@ -11,7 +11,7 @@ using ICSharpCode.AvalonEdit.Indentation;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Indentation;
 

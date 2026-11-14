@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Editing;
 using PopupContent = Avalonia.Controls.Control;
 #else
@@ -8,7 +8,7 @@ using ICSharpCode.AvalonEdit.Editing;
 using PopupContent = System.Windows.UIElement;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 

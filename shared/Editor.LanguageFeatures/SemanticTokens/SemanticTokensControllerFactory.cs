@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
@@ -10,7 +10,7 @@ using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 

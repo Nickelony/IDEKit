@@ -2,7 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using AvaloniaEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
@@ -12,9 +12,9 @@ using System.Windows;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PopupContent = System.Windows.UIElement;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 
@@ -281,9 +281,9 @@ public sealed class HoverPresenter : IDisposable
 	}
 
 	private bool IsPointerOverTextArea() =>
-#if AVALONIAEDIT
+#if AVALONIA
 		_textArea.IsPointerOver;
 #else
 		_textArea.IsMouseOver;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 }

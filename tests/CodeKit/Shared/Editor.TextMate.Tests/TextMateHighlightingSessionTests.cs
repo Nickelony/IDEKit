@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Editor.Overview;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
@@ -12,7 +12,7 @@ using ICSharpCode.AvalonEdit.Rendering;
 using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
 

@@ -1,4 +1,4 @@
-#if AVALONIADRAGDROP
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -15,7 +15,7 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the lookless highlight of a drop: the default template is applied once, the theme gives the Light, Dark and high-contrast values,
@@ -86,14 +86,14 @@ public sealed class DropHighlightTests
 		object? fill = DragDropLookTestHelpers.HighContrastValue(highlight, DragDropResourceKeys.DropHighlightBackground);
 		object? outline = DragDropLookTestHelpers.HighContrastValue(highlight, DragDropResourceKeys.DropHighlightBorderBrush);
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 		Assert.AreEqual(Color.FromArgb(a: 0x66, r: 0xFF, g: 0xFF, b: 0x00), DragDropLookTestHelpers.ColorOf(fill));
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0x00), DragDropLookTestHelpers.ColorOf(outline));
 #else
 		Assert.AreEqual(SystemColors.HotTrackColor, DragDropLookTestHelpers.ColorOf(fill));
 		Assert.AreEqual(0.4, ((SolidColorBrush)fill!).Opacity, "The fill is translucent, so the rows under it stay readable.");
 		Assert.AreEqual(SystemColors.HotTrackColor, DragDropLookTestHelpers.ColorOf(outline));
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 	}
 
 	[TestMethod]

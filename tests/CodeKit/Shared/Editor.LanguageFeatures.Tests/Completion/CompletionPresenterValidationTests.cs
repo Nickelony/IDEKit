@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
@@ -20,11 +20,11 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies the argument validation of the completion presenter and its presentation options.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class CompletionPresenterValidationTests
@@ -41,7 +41,7 @@ public sealed class CompletionPresenterValidationTests
 
 		Assert.IsTrue(options.AcceptOnCommitCharacters);
 		Assert.AreEqual(TimeSpan.FromMilliseconds(250.0), options.CommitResolveTimeout);
-#if !AVALONIAEDIT
+#if !AVALONIA
 		Assert.AreEqual(TimeSpan.FromMilliseconds(120.0), options.TooltipResolveDelay);
 		Assert.AreEqual(PlacementMode.Right, options.TooltipPlacement);
 		Assert.AreEqual(10.0, options.TooltipHorizontalOffset);
@@ -68,7 +68,7 @@ public sealed class CompletionPresenterValidationTests
 		Assert.AreEqual(TimeSpan.Zero, options.CommitResolveTimeout);
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	[TestMethod]
 	public void PresentationOptions_NonFiniteTooltipHorizontalOffset_ThrowsAtAssignment()
 	{
@@ -101,7 +101,7 @@ public sealed class CompletionPresenterValidationTests
 		CompletionPresentationOptions options = CompletionPresentationOptions.Default with { TooltipResolveDelay = TimeSpan.Zero };
 		Assert.AreEqual(TimeSpan.Zero, options.TooltipResolveDelay);
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void Constructor_MaxWidthBelowMinWidth_ThrowsArgumentOutOfRangeException()
@@ -144,7 +144,7 @@ public sealed class CompletionPresenterValidationTests
 	public void ApplyDirective_OffEditorThread_ThrowsInvalidOperationException() =>
 		AssertOffEditorThreadThrows(completion => completion.ApplyDirective(CompletionSessionDirective.NoMatches));
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	[TestMethod]
 	public void CancelTooltipUpdate_OffEditorThread_ThrowsInvalidOperationException() =>
 		AssertOffEditorThreadThrows(completion => completion.CancelTooltipUpdate());

@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.Markdown.Transcripts;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
@@ -16,9 +16,9 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Element = System.Windows.FrameworkElement;
 using Run = System.Windows.Documents.Run;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 
@@ -74,7 +74,7 @@ internal sealed partial class ChatMessageElement
 	{
 		Content = _content;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		AttachedToVisualTree += (_, _) => Realize();
 		DetachedFromVisualTree += (_, _) => Unrealize();
 #else
@@ -107,7 +107,7 @@ internal sealed partial class ChatMessageElement
 	internal string OpenCodeText => string.Concat(_openCodeRuns.Select(run => run.Text));
 
 	// A content control has no automation peer of its own kind, so a screen reader could not reach the buttons of the message that it holds.
-#if AVALONIAEDIT
+#if AVALONIA
 	protected override AutomationPeer OnCreateAutomationPeer() => new ControlAutomationPeer(this);
 #else
 	protected override AutomationPeer OnCreateAutomationPeer() => new FrameworkElementAutomationPeer(this);
@@ -222,7 +222,7 @@ internal sealed partial class ChatMessageElement
 
 	private ChatTranscriptView? FindOwner()
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		return this.FindAncestorOfType<ChatTranscriptView>();
 #else
 		for (DependencyObject? current = VisualTreeHelper.GetParent(this); current is not null; current = VisualTreeHelper.GetParent(current))
@@ -283,7 +283,7 @@ internal sealed partial class ChatMessageElement
 		if (_stop is null)
 			return;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		_stop.IsVisible = message.State == ChatMessageState.Streaming;
 #else
 		_stop.Visibility = message.State == ChatMessageState.Streaming ? Visibility.Visible : Visibility.Collapsed;
@@ -401,7 +401,7 @@ internal sealed partial class ChatMessageElement
 			_openCodeRuns.Add(run);
 			_lastRunLength = text.Length;
 
-#if AVALONIAEDIT
+#if AVALONIA
 			(_openCode.Inlines ??= []).Add(run);
 #else
 			_openCode.Inlines.Add(run);

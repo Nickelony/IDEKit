@@ -6,7 +6,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Provider;
 using Nickelony.Testing;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

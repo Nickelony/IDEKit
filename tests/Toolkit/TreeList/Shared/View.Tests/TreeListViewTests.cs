@@ -1,17 +1,17 @@
-#if AVALONIATREELIST
+#if AVALONIA
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 
 #else
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the tree list view in its toolkit package: the rows it realizes, its scrolling, clicks, keys, rename box and drag and drop.
 /// </summary>
 [STATestClass]
-#if !AVALONIATREELIST
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class TreeListViewTests

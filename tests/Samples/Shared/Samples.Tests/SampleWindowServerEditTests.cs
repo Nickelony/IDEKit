@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
@@ -15,7 +15,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 /// Drives an edit that a language server asks for through the real window, as the server does while it runs the command of a quick fix.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class SampleWindowServerEditTests

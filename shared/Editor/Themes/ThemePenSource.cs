@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
@@ -13,9 +13,9 @@ using Brush = System.Windows.Media.Brush;
 using Owner = System.Windows.FrameworkElement;
 using Pen = System.Windows.Media.Pen;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
 
@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>A pen for a drawn surface, built from the brush and the thickness that theme keys resolve to.</summary>
 /// <remarks>
@@ -94,7 +94,7 @@ internal sealed class ThemePenSource
 		// A thickness that a host overrides with a negative number draws as no stroke instead of failing the draw.
 		double thickness = Math.Max(0.0, _thickness?.Value ?? _fixedThickness);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		return _dashPattern is null
 			? BrushAndPenFactory.CreatePen(_brush.Value, thickness)
 			: BrushAndPenFactory.CreateDashedPen(_brush.Value, thickness, _dashPattern);
@@ -113,6 +113,6 @@ internal sealed class ThemePenSource
 			pen.Freeze();
 
 		return pen;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 }

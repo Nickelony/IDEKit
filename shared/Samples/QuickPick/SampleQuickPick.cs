@@ -12,7 +12,7 @@ using Nickelony.Toolkit.QuickPick;
 using Nickelony.Toolkit.QuickPick.Commands;
 using Nickelony.Toolkit.QuickPick.Files;
 using Nickelony.Toolkit.Settings.QuickPick;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
@@ -26,7 +26,7 @@ using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.QuickPick.Wpf;
 using IconImage = System.Windows.Media.ImageSource;
 using PlacementTarget = System.Windows.UIElement;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 namespace Nickelony.Samples;
 
@@ -410,7 +410,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 				: s_symbolColors.TryGetValue(category, out ArgbColor symbolColor) ? symbolColor
 				: s_categoryColors[category.Sum(character => character) % s_categoryColors.Length];
 
-#if AVALONIAEDIT
+#if AVALONIA
 			icon = new DrawingImage(
 				new GeometryDrawing { Brush = color.ToBrush(), Geometry = new EllipseGeometry(new Rect(x: 2.0, y: 2.0, width: 12.0, height: 12.0)) }
 			);

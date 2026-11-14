@@ -5,7 +5,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.Text;
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 

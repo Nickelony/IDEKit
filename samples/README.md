@@ -3,7 +3,7 @@
 Two runnable editors show the packages working together: a WPF host over AvalonEdit and an Avalonia host over
 AvaloniaEdit. Both compile the same source from
 [`shared/Samples`](https://github.com/Nickelony/Toolkit/tree/main/shared/Samples), which selects the
-engine with `#if AVALONIAEDIT`, so each head holds only its windows and its start-up code.
+engine with `#if AVALONIA`, so each head holds only its windows and its start-up code.
 
 ```powershell
 dotnet run --project samples/Nickelony.Samples.Wpf

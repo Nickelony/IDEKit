@@ -72,7 +72,7 @@ of packages in `src/Toolkit/DragDrop/`, by the pattern of the quick pick and the
 | `Nickelony.Toolkit.DragDrop.Avalonia` | The same, from the same shared source. | The core and `Nickelony.Toolkit.Theming.Avalonia` |
 
 - **The engine packages compile one shared source.** `shared/DragDrop/` holds each file under an
-  `#if AVALONIADRAGDROP` header, which `Directory.Build.targets` derives from the `<AdapterEngine>` of the
+  `#if AVALONIA` header, which `Directory.Build.targets` derives from the `<AdapterEngine>` of the
   project. The theme files, the interop for the cursor position and the registration of the properties stay per
   engine.
 - **The tree list references the core and the engine packages.** `Nickelony.Toolkit.TreeList` takes the core for

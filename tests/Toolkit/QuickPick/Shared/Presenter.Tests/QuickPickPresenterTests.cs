@@ -1,4 +1,4 @@
-#if AVALONIAQUICKPICK
+#if AVALONIA
 using Avalonia.Input;
 using Avalonia.Media;
 
@@ -10,7 +10,7 @@ using System.Windows.Media;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the quick-pick presenter in its toolkit package: the window that opens and closes with the session, the keys, the rows it draws
@@ -18,7 +18,7 @@ namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 /// which run without a toolkit.
 /// </summary>
 [STATestClass]
-#if !AVALONIAQUICKPICK
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class QuickPickPresenterTests
@@ -683,7 +683,7 @@ public sealed class QuickPickPresenterTests
 		Assert.IsFalse(provider.AcceptRequests[0].OpensToSide);
 	}
 
-#if AVALONIAQUICKPICK
+#if AVALONIA
 	// WPF reads the keyboard state of the system for a click, which a test cannot hold down.
 	[TestMethod]
 	public void Click_OnARowWithControlHeld_AcceptsWithTheSideFlag()
@@ -698,7 +698,7 @@ public sealed class QuickPickPresenterTests
 		Assert.AreEqual("beta", provider.AcceptRequests[0].Item.Key);
 		Assert.IsTrue(provider.AcceptRequests[0].OpensToSide);
 	}
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 
 	[TestMethod]
 	public void Click_OnTheSeparatorOfAGroup_DoesNothing()

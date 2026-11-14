@@ -1,10 +1,10 @@
-#if AVALONIATREELIST
+#if AVALONIA
 using Element = Avalonia.Controls.Control;
 #else
 using Element = System.Windows.FrameworkElement;
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
-#if AVALONIATREELIST
+#if AVALONIA
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 

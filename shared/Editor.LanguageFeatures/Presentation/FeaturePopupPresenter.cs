@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -18,9 +18,9 @@ using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Brush = System.Windows.Media.Brush;
 using PopupContent = System.Windows.UIElement;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
 
@@ -83,13 +83,13 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		// A popup the toolkit closes by itself counts as a close on its own.
 		Popup.Closed += (_, _) => Close(raiseDismissed: true);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		_chrome.PointerEntered += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
 		_chrome.PointerExited += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
 #else
 		_chrome.MouseEnter += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
 		_chrome.MouseLeave += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 
 	/// <summary>Raised when the popup closed on its own, and not through <see cref="Hide"/>.</summary>
@@ -102,11 +102,11 @@ internal sealed class FeaturePopupPresenter : IDisposable
 	internal bool IsOpen { get; private set; }
 
 	/// <summary>Whether the pointer is over the frame of the popup.</summary>
-#if AVALONIAEDIT
+#if AVALONIA
 	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? _chrome.IsPointerOver;
 #else
 	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? _chrome.IsMouseOver;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	/// <summary>
 	/// The point below the line that the popup is placed at, in the coordinate space of the text area, or <see langword="null"/> while it is closed.
@@ -256,7 +256,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		var position = new TextViewPosition(document.GetLocation(Math.Clamp(offset, 0, document.TextLength)));
 		Point visual = textView.GetVisualPosition(position, VisualYPosition.LineBottom) - textView.ScrollOffset;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		Point anchor = textView.TranslatePoint(visual, _textArea) ?? visual;
 #else
 		Point anchor = textView.TranslatePoint(visual, _textArea);

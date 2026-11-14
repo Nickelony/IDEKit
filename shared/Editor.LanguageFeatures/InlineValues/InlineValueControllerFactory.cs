@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues;
 using Nickelony.CodeKit.LanguageFeatures.InlineValues;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
@@ -13,9 +13,9 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues;
 

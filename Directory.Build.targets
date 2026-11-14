@@ -5,30 +5,20 @@
 	</PropertyGroup>
 
 	<!--
-		Editor engine: an editor binding project and its test project state their engine once, as EditorEngine
-		(Wpf or Avalonia). The shared source of an Avalonia project selects its branch with AVALONIAEDIT, and an
-		Avalonia test project takes the headless test packages.
+		Engine: an editor binding project and its test project state their engine once, as EditorEngine (Wpf or Avalonia). A
+		toolkit adapter project (key bindings, quick pick, UI dispatcher) and its test project state theirs as AdapterEngine. The
+		shared source of an Avalonia project selects its branch with AVALONIA, and a project states one of the two properties.
 	-->
-	<PropertyGroup Condition="'$(EditorEngine)' == 'Avalonia'">
-		<DefineConstants>$(DefineConstants);AVALONIAEDIT</DefineConstants>
+	<PropertyGroup Condition="'$(EditorEngine)' == 'Avalonia' or '$(AdapterEngine)' == 'Avalonia'">
+		<DefineConstants>$(DefineConstants);AVALONIA</DefineConstants>
 	</PropertyGroup>
 
+	<!-- An Avalonia editor test project takes the headless test packages. -->
 	<ItemGroup Condition="'$(EditorEngine)' == 'Avalonia' and '$(IsTestProject)' == 'true'">
 		<PackageReference Include="Avalonia.Headless" />
 		<PackageReference Include="Avalonia.Skia" />
 		<PackageReference Include="Avalonia.Themes.Fluent" />
 	</ItemGroup>
-
-	<!--
-		Adapter engine: a toolkit adapter project (key bindings, quick pick, UI dispatcher) and its test project state their engine
-		once, as AdapterEngine (Wpf or Avalonia). The shared source of an adapter group selects its Avalonia branch with AVALONIA and
-		the name of the group in capitals, which is the name of the folder that holds the project folder (AVALONIAQUICKPICK below
-		src/Toolkit/QuickPick/), so a new adapter group needs no define of its own.
-	-->
-	<PropertyGroup Condition="'$(AdapterEngine)' == 'Avalonia'">
-		<AdapterGroup>$([System.IO.Path]::GetFileName('$([System.IO.Path]::GetDirectoryName($(MSBuildProjectDirectory)))'))</AdapterGroup>
-		<DefineConstants>$(DefineConstants);AVALONIA$(AdapterGroup.ToUpperInvariant())</DefineConstants>
-	</PropertyGroup>
 
 	<!--
 		Package-boundary guard: no package of the CodeKit, Lsp or Toolkit family may reference the document store package,

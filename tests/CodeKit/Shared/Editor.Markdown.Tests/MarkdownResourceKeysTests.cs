@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -11,7 +11,7 @@ using System.Windows.Media;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Pins the keys of the Markdown theme: each key resolves to a color of the Light theme, and each variant of the theme gives it another one.</summary>
 [STATestClass]
@@ -34,7 +34,7 @@ public sealed class MarkdownResourceKeysTests
 		foreach (object key in Keys())
 		{
 			object? resolved =
-#if AVALONIAEDIT
+#if AVALONIA
 				Application.Current!.TryGetResource(key, ThemeVariant.Light, out object? found) ? found : null;
 #else
 				new Border().TryFindResource(key);
@@ -52,7 +52,7 @@ public sealed class MarkdownResourceKeysTests
 			Assert.IsNotNull(MarkdownResourceKeys.KeyOf(kind));
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	[TestMethod]
 	public void ThemeUri_NamesTheThemeFileOfThePackage() =>
 		StringAssert.EndsWith(MarkdownResourceKeys.ThemeUri.ToString(), "/Themes/Generic.axaml");
@@ -63,5 +63,5 @@ public sealed class MarkdownResourceKeysTests
 		StringAssert.EndsWith(MarkdownResourceKeys.LightThemeUri.ToString(), "/Themes/Light.xaml");
 		StringAssert.EndsWith(MarkdownResourceKeys.DarkThemeUri.ToString(), "/Themes/Dark.xaml");
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 }

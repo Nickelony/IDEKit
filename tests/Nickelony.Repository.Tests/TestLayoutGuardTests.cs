@@ -445,7 +445,7 @@ public sealed class TestLayoutGuardTests
 	}
 
 	[TestMethod]
-	public void TheSharedReadmeNamesEachHomeTheProjectsThatCompileItAndItsDefine()
+	public void TheSharedReadmeNamesEachHomeAndTheProjectsThatCompileIt()
 	{
 		List<string> violations = [];
 		HashSet<string> named = new(StringComparer.Ordinal);
@@ -457,7 +457,6 @@ public sealed class TestLayoutGuardTests
 			string[] cells = line.Split('|', StringSplitOptions.TrimEntries);
 
 			string folder = "shared/" + cells[1].Trim('`').TrimEnd('/');
-			string define = cells[3].Trim('`');
 
 			string[] namedProjects =
 			[
@@ -488,13 +487,13 @@ public sealed class TestLayoutGuardTests
 			}
 
 			if (
-				define != "none"
+				namedProjects.Length > 0
 				&& !RepositoryModel
 					.SourcePathsUnder(folder)
-					.Any(path => RepositoryModel.Source(path).Text.Contains($"#if {define}", StringComparison.Ordinal))
+					.Any(path => RepositoryModel.Source(path).Text.Contains("#if AVALONIA", StringComparison.Ordinal))
 			)
 			{
-				violations.Add($"{folder}: no file of the home opens an #if {define} block, which the readme names as its define.");
+				violations.Add($"{folder}: no file of the home opens an #if AVALONIA block, so no project of the home selects an engine branch.");
 			}
 		}
 

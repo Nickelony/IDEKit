@@ -4,7 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Media;
 using AvaloniaEdit;
@@ -23,7 +23,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies that the factory installs the strip in a real text view and connects it to the controller. The choice of the headers is covered

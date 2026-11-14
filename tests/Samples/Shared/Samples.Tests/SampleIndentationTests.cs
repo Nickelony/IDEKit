@@ -1,7 +1,7 @@
 using System.IO;
 using Nickelony.CodeKit.Editor.Indentation;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

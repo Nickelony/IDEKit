@@ -19,30 +19,20 @@ public sealed class EngineParityGuardTests
 {
 	private const string Guard = nameof(EngineParityGuardTests);
 
-	// The seams of each family: the folder of the WPF half and of the Avalonia half, and the symbol that selects the Avalonia branch. A CodeKit
-	// feature holds both halves side by side, so each WPF project of CodeKit pairs with the Avalonia project of the same name, where either half
-	// holds a seam.
-	private static readonly (string WpfRoot, string AvaloniaRoot, string AvaloniaSymbol)[] s_families =
+	// The symbol that selects the Avalonia branch of a seam.
+	private const string AvaloniaSymbol = "AVALONIA";
+
+	// The seams of each family: its name and the folders of the WPF half and of the Avalonia half. A CodeKit feature holds both halves side by
+	// side, so each WPF project of CodeKit pairs with the Avalonia project of the same name, where either half holds a seam.
+	private static readonly (string Family, string WpfRoot, string AvaloniaRoot)[] s_families =
 	[
 		.. CodeKitFamilies(),
 
-		(
-			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/",
-			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/",
-			"AVALONIAQUICKPICK"
-		),
+		("QuickPick", "src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/", "src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/"),
 
-		(
-			"src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Wpf/",
-			"src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Avalonia/",
-			"AVALONIATREELIST"
-		),
+		("TreeList", "src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Wpf/", "src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Avalonia/"),
 
-		(
-			"src/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop.Wpf/",
-			"src/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop.Avalonia/",
-			"AVALONIADRAGDROP"
-		),
+		("DragDrop", "src/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop.Wpf/", "src/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop.Avalonia/"),
 	];
 
 	// A member only one half declares, keyed "{pair}: {half} only: {member}", where the pair is the type name and the half is Wpf or Avalonia.
@@ -54,7 +44,7 @@ public sealed class EngineParityGuardTests
 		List<string> violations = [];
 		Dictionary<string, (int Pairs, List<string> Roots)> compared = new(StringComparer.Ordinal);
 
-		foreach ((string wpfRoot, string avaloniaRoot, string avaloniaSymbol) in s_families)
+		foreach ((string familyName, string wpfRoot, string avaloniaRoot) in s_families)
 		{
 			string[] wpfSeams = [.. SeamsUnder(wpfRoot)];
 			string[] avaloniaSeams = [.. SeamsUnder(avaloniaRoot)];
@@ -68,9 +58,9 @@ public sealed class EngineParityGuardTests
 
 			int pairs = wpfByKey.Keys.Intersect(avaloniaByKey.Keys, StringComparer.Ordinal).Count();
 
-			(int Pairs, List<string> Roots) family = compared.GetValueOrDefault(avaloniaSymbol, (0, []));
+			(int Pairs, List<string> Roots) family = compared.GetValueOrDefault(familyName, (0, []));
 			family.Roots.Add($"{wpfRoot} ({wpfSeams.Length} seams) and {avaloniaRoot} ({avaloniaSeams.Length} seams)");
-			compared[avaloniaSymbol] = (family.Pairs + pairs, family.Roots);
+			compared[familyName] = (family.Pairs + pairs, family.Roots);
 
 			foreach (string key in wpfByKey.Keys.Union(avaloniaByKey.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal))
 			{
@@ -86,16 +76,16 @@ public sealed class EngineParityGuardTests
 				}
 
 				string type = System.IO.Path.GetFileNameWithoutExtension(wpf);
-				Compare(type, wpf: MemberNames(wpf, type, symbols: []), avalonia: MemberNames(avalonia, type, symbols: [avaloniaSymbol]), violations);
+				Compare(type, wpf: MemberNames(wpf, type, symbols: []), avalonia: MemberNames(avalonia, type, symbols: [AvaloniaSymbol]), violations);
 			}
 		}
 
-		foreach ((string symbol, (int pairs, List<string> roots)) in compared)
+		foreach ((string familyName, (int pairs, List<string> roots)) in compared)
 		{
 			if (pairs == 0)
 			{
 				violations.Add(
-					$"The {symbol} family holds {string.Join("; ", roots)}, and no seam has a twin, so the guard compares nothing. "
+					$"The {familyName} family holds {string.Join("; ", roots)}, and no seam has a twin, so the guard compares nothing. "
 						+ $"If a folder was renamed, update the roots in {nameof(s_families)}."
 				);
 			}
@@ -106,7 +96,7 @@ public sealed class EngineParityGuardTests
 		Assert.IsEmpty(violations, "Seam halves differ:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
 
-	private static IEnumerable<(string WpfRoot, string AvaloniaRoot, string AvaloniaSymbol)> CodeKitFamilies()
+	private static IEnumerable<(string Family, string WpfRoot, string AvaloniaRoot)> CodeKitFamilies()
 	{
 		return RepositoryModel
 			.Projects.Where(project =>
@@ -116,7 +106,7 @@ public sealed class EngineParityGuardTests
 			.Select(project => (Wpf: project.RelativeDirectory, Avalonia: project.RelativeDirectory[..^".Wpf".Length] + ".Avalonia"))
 			.Where(pair => HoldsSeam(pair.Wpf) || HoldsSeam(pair.Avalonia))
 			.OrderBy(pair => pair.Wpf, StringComparer.Ordinal)
-			.Select(pair => (pair.Wpf + "/", pair.Avalonia + "/", "AVALONIAEDIT"));
+			.Select(pair => ("CodeKit", pair.Wpf + "/", pair.Avalonia + "/"));
 	}
 
 	// A project folder that holds no seam has no C# file of its own when its source is linked from shared/, and the model rejects such a folder.

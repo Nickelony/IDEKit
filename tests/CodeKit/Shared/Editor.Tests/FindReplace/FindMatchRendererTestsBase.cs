@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.FindReplace;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
@@ -15,7 +15,7 @@ using Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The shared <see cref="FindMatchRenderer"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>

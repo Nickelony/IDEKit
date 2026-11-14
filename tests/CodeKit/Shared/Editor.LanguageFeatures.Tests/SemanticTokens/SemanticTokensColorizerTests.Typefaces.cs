@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
@@ -23,7 +23,7 @@ using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 public sealed partial class SemanticTokensColorizerTests
 {
@@ -117,7 +117,7 @@ public sealed partial class SemanticTokensColorizerTests
 
 	private static void AssertSameTypeface(Typeface expected, Typeface actual)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		Assert.AreEqual(expected, actual);
 #else
 		Assert.AreSame(expected, actual);

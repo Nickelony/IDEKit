@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
@@ -8,7 +8,7 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Rendering;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Navigation;
 
@@ -80,7 +80,7 @@ public static partial class TextEditorNavigationExtensions
 	{
 		TextView textView = textEditor.TextArea.TextView;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		if (textEditor.TranslatePoint(point, textView) is not Point textViewPoint || !new Rect(textView.Bounds.Size).Contains(textViewPoint))
 			return false;
 #else

@@ -2,7 +2,7 @@ using System.IO;
 using Nickelony.Testing;
 using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.Samples.Avalonia.Tests;

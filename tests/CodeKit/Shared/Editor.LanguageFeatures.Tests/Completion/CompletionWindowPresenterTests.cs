@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit;
@@ -21,11 +21,11 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHe
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the completion window presenter's lifecycle and closure reporting.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class CompletionWindowPresenterTests
@@ -74,7 +74,7 @@ public sealed class CompletionWindowPresenterTests
 			var frame = GetFrameElement(window);
 
 			Assert.AreEqual(250.0, frame.MaxHeight);
-#if AVALONIAEDIT
+#if AVALONIA
 			Assert.IsTrue(frame.Classes.Contains(LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass));
 #else
 			Assert.IsNotNull(frame.Style);

@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using SharedControl = Avalonia.Controls.Control;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;

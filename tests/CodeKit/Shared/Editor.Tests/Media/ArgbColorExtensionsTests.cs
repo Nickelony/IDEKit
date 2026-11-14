@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
@@ -13,7 +13,7 @@ using Nickelony.CodeKit.Editor.Wpf.Media;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Pins the conversion of the engine-free color to the engine's color and to a shareable brush.</summary>
 [TestClass]
@@ -35,7 +35,7 @@ public sealed class ArgbColorExtensionsTests
 	{
 		var argb = new ArgbColor(A: 0xFF, R: 0x0A, G: 0x0B, B: 0x0C);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		ImmutableSolidColorBrush brush = argb.ToBrush();
 #else
 		SolidColorBrush brush = argb.ToBrush();

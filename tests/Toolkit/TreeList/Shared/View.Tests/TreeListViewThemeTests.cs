@@ -1,4 +1,4 @@
-#if AVALONIATREELIST
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Media;
 using Brush = Avalonia.Media.IBrush;
@@ -14,7 +14,7 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the lookless frame of the list: the default template finds every part, the theme gives the Light values, a key set by the host wins
@@ -167,10 +167,10 @@ public sealed class TreeListViewThemeTests
 
 	private static Color ColorOf(Brush? brush)
 	{
-#if AVALONIATREELIST
+#if AVALONIA
 		return ((ISolidColorBrush)brush!).Color;
 #else
 		return ((SolidColorBrush)brush!).Color;
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 	}
 }

@@ -1,7 +1,7 @@
 using System.IO;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Views;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Nickelony.CodeKit.Editor.Avalonia.Media;

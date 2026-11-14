@@ -1,7 +1,7 @@
 using System.Text;
 using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.CodeKit.Editor.Media;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
@@ -38,7 +38,7 @@ using LogicalDirection = System.Windows.Documents.LogicalDirection;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Draws lines that the document does not hold as a read-only block above or below a line of the document, without changing the text.
@@ -180,7 +180,7 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		return canvas;
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	// Avalonia adds the line gap of the font to a line that holds an inline object, half above and half below, and puts the baseline of its text
 	// half a gap under the ascent, so a row that ignores the gap sits half a gap too low and its line is a gap too tall.
 	private static double LineGapOf(TextView textView)
@@ -196,7 +196,7 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 	}
 #else
 	private static double LineGapOf(TextView textView) => 0.0;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	private Border CreateRow(string text, Brush tint, double lineHeight)
 	{
@@ -210,13 +210,13 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		var backdrop = new Border();
 
 		// The colors of the editor follow its own variant, so the rows follow them and need no rebuild when only the editor's colors change.
-#if AVALONIAEDIT
+#if AVALONIA
 		label.Bind(TextBlock.ForegroundProperty, _editor.GetObservable(TemplatedControl.ForegroundProperty));
 		backdrop.Bind(Border.BackgroundProperty, _editor.GetObservable(TemplatedControl.BackgroundProperty));
 #else
 		label.SetBinding(TextBlock.ForegroundProperty, new Binding(nameof(TextEditor.Foreground)) { Source = _editor });
 		backdrop.SetBinding(Border.BackgroundProperty, new Binding(nameof(TextEditor.Background)) { Source = _editor });
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 		label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 

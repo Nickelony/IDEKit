@@ -17,5 +17,5 @@ with one wildcard, so a dropped include fails the guard instead of silently remo
 
 ## Scenarios without an Avalonia counterpart
 
-A shared scenario that observes a WPF-only behavior is compiled behind `#if !AVALONIAEDIT`, with a comment that states
+A shared scenario that observes a WPF-only behavior is compiled behind `#if !AVALONIA`, with a comment that states
 the divergence, because a placeholder that reports inconclusive is skipped in every run and pins nothing.

@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Documents.Views.Review;
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 
@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Carries how the action behind an icon of an <see cref="InlineReviewPresenter"/> ended.</summary>
 /// <param name="result">How the action ended.</param>

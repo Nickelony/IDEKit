@@ -1,4 +1,4 @@
-#if AVALONIACOMMANDS
+#if AVALONIA
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -14,9 +14,9 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using Toolbar = System.Windows.Controls.ToolBar;
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 
-#if AVALONIACOMMANDS
+#if AVALONIA
 
 namespace Nickelony.Toolkit.Commands.Surface.Avalonia;
 
@@ -24,7 +24,7 @@ namespace Nickelony.Toolkit.Commands.Surface.Avalonia;
 
 namespace Nickelony.Toolkit.Commands.Surface.Wpf;
 
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 
 /// <summary>Writes the menus and the toolbars of a <see cref="CommandSurface"/> as controls that follow the surface.</summary>
 /// <remarks>
@@ -57,7 +57,7 @@ public static class CommandSurfaceEmitter
 		var menu = new Menu();
 		var subscription = new SurfaceSubscription(surface, current => FillMenu(menu, surface, subscription: current, createIcon));
 
-#if AVALONIACOMMANDS
+#if AVALONIA
 		menu.AddHandler(MenuItem.SubmenuOpenedEvent, new EventHandler<RoutedEventArgs>((_, _) => surface.Refresh()));
 
 		menu.AttachedToVisualTree += (_, _) => subscription.Attach();
@@ -67,7 +67,7 @@ public static class CommandSurfaceEmitter
 
 		menu.Loaded += (_, _) => subscription.Attach();
 		menu.Unloaded += (_, _) => subscription.Detach();
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 
 		subscription.Attach();
 
@@ -85,7 +85,7 @@ public static class CommandSurfaceEmitter
 		ArgumentNullException.ThrowIfNull(surface);
 		ArgumentNullException.ThrowIfNull(name);
 
-#if AVALONIACOMMANDS
+#if AVALONIA
 		var toolbar = new Toolbar { Orientation = Orientation.Horizontal, Spacing = 2 };
 #else
 		var toolbar = new Toolbar();
@@ -93,13 +93,13 @@ public static class CommandSurfaceEmitter
 
 		var subscription = new SurfaceSubscription(surface, current => FillToolbar(toolbar, surface, name, subscription: current, createIcon));
 
-#if AVALONIACOMMANDS
+#if AVALONIA
 		toolbar.AttachedToVisualTree += (_, _) => subscription.Attach();
 		toolbar.DetachedFromVisualTree += (_, _) => subscription.Detach();
 #else
 		toolbar.Loaded += (_, _) => subscription.Attach();
 		toolbar.Unloaded += (_, _) => subscription.Detach();
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 
 		subscription.Attach();
 
@@ -126,7 +126,7 @@ public static class CommandSurfaceEmitter
 		ArgumentNullException.ThrowIfNull(surface);
 		ArgumentNullException.ThrowIfNull(getEntries);
 
-#if AVALONIACOMMANDS
+#if AVALONIA
 		var menu = new ContextMenu();
 		var session = new ContextMenuSession(menu, surface, getEntries, createIcon);
 
@@ -137,7 +137,7 @@ public static class CommandSurfaceEmitter
 		var session = new ContextMenuSession(menu, surface, getEntries, createIcon);
 
 		menu.Session = session;
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 
 		return menu;
 	}
@@ -152,7 +152,7 @@ public static class CommandSurfaceEmitter
 
 	private static void FillToolbar(Toolbar toolbar, CommandSurface surface, string name, SurfaceSubscription subscription, Func<string, object?>? createIcon)
 	{
-#if AVALONIACOMMANDS
+#if AVALONIA
 		toolbar.Children.Clear();
 #else
 		toolbar.Items.Clear();
@@ -165,7 +165,7 @@ public static class CommandSurfaceEmitter
 
 		foreach (SurfaceEntry entry in surfaceToolbar.Entries)
 		{
-#if AVALONIACOMMANDS
+#if AVALONIA
 			toolbar.Children.Add(CreateToolbarControl(entry, subscription, createIcon));
 #else
 			toolbar.Items.Add(CreateToolbarControl(entry, subscription, createIcon));
@@ -201,7 +201,7 @@ public static class CommandSurfaceEmitter
 		if (command.IconId is { } iconId && createIcon?.Invoke(iconId) is { } icon)
 			item.Icon = icon;
 
-#if AVALONIACOMMANDS
+#if AVALONIA
 		// The shortcut and the title share one header, because the Avalonia menu item shows the text of a key gesture and not a host's text.
 		var shortcut = new TextBlock { Margin = new Thickness(left: 32, top: 0, right: 0, bottom: 0), Opacity = 0.6, VerticalAlignment = VerticalAlignment.Center };
 		var title = new AccessText { VerticalAlignment = VerticalAlignment.Center };
@@ -244,7 +244,7 @@ public static class CommandSurfaceEmitter
 			item.IsEnabled = command.IsEnabled;
 			item.ToolTip = command.IsEnabled ? null : command.DisabledReason;
 		}
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 
 		Show();
 		subscription.Watch(command, (_, _) => Show());
@@ -256,7 +256,7 @@ public static class CommandSurfaceEmitter
 	{
 		if (entry is not SurfaceCommand command)
 		{
-#if AVALONIACOMMANDS
+#if AVALONIA
 			return new Border
 			{
 				Width = 1,
@@ -285,7 +285,7 @@ public static class CommandSurfaceEmitter
 			subscription.Watch(command, (_, _) => ShowToggle());
 
 			// A toggle button flips itself on a click, so the state of the command is written back once the click is done.
-#if AVALONIACOMMANDS
+#if AVALONIA
 			toggle.Click += (_, _) => Dispatcher.UIThread.Post(ShowToggle);
 #else
 			toggle.Click += (_, _) => toggle.Dispatcher.BeginInvoke(ShowToggle, DispatcherPriority.Background);
@@ -307,7 +307,7 @@ public static class CommandSurfaceEmitter
 		string shortcut = command.ShortcutText.Length > 0 ? $" ({command.ShortcutText})" : string.Empty;
 		string tip = command.Title + shortcut;
 
-#if AVALONIACOMMANDS
+#if AVALONIA
 		ToolTip.SetTip(control, tip);
 #else
 		control.ToolTip = tip;
@@ -360,7 +360,7 @@ public static class CommandSurfaceEmitter
 			menu.Items.Add(CreateEntry(entry, subscription, createIcon));
 	}
 
-#if !AVALONIACOMMANDS
+#if !AVALONIA
 	// WPF has no event before a ContextMenu opens, so the menu fills itself as its IsOpen turns true, ahead of the popup that measures it. It ends
 	// its stay as IsOpen turns false, because the Closed event waits for the popup to finish closing.
 	private sealed class EmittedContextMenu : ContextMenu
@@ -383,7 +383,7 @@ public static class CommandSurfaceEmitter
 				Session?.End();
 		}
 	}
-#endif // AVALONIACOMMANDS
+#endif // AVALONIA
 
 	// The surface and its commands outlive a window, so every handler an emitted control registers on them goes through here, and a control that
 	// leaves its window releases them all. Attaching again writes the control from the surface, because it missed the changes made while it was away.

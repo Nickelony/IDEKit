@@ -1,12 +1,12 @@
 using Nickelony.CodeKit.Editor.Media;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 #else
 using System.Windows.Media;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Media;
 
@@ -24,7 +24,7 @@ public static class ArgbColorExtensions
 	/// <returns>The engine color with the same alpha and channel values.</returns>
 	public static Color ToColor(this ArgbColor color) => Color.FromArgb(a: color.A, r: color.R, g: color.G, b: color.B);
 
-#if AVALONIAEDIT
+#if AVALONIA
 	/// <summary>Converts the color to an immutable brush.</summary>
 	/// <param name="color">The color of the brush.</param>
 	/// <returns>An immutable solid-color brush, because Avalonia has no <c>Freeze</c>.</returns>

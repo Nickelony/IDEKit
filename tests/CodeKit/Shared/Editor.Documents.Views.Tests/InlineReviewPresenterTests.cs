@@ -8,7 +8,7 @@ using Nickelony.CodeKit.Editor.Media;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextDiff;
 using Nickelony.Toolkit.TextFiles;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -36,10 +36,10 @@ using LogicalDirection = System.Windows.Documents.LogicalDirection;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class InlineReviewPresenterTests
@@ -57,7 +57,7 @@ public sealed class InlineReviewPresenterTests
 
 	private static ArgbColor ColorOf(Brush brush)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		Color color = ((ISolidColorBrush)brush).Color;
 #else
 		Color color = ((SolidColorBrush)brush).Color;
@@ -67,7 +67,7 @@ public sealed class InlineReviewPresenterTests
 
 	private static void SwitchToDark(HostWindow window)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		window.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else
@@ -471,7 +471,7 @@ public sealed class InlineReviewPresenterTests
 	}
 
 	private static void Pump() =>
-#if AVALONIAEDIT
+#if AVALONIA
 		TestHost.PumpDispatcher(Dispatcher.UIThread, DispatcherPriority.Background);
 #else
 		TestHost.PumpDispatcher(Dispatcher.CurrentDispatcher, DispatcherPriority.Background);
@@ -481,7 +481,7 @@ public sealed class InlineReviewPresenterTests
 	private static double TopOfRowIn(RowAboveFirstLineGenerator generator, TextView textView)
 	{
 		Canvas row = generator.Row ?? throw new InvalidOperationException("The generator built no row.");
-#if AVALONIAEDIT
+#if AVALONIA
 		return (row.TranslatePoint(new Point(0.0, 0.0), textView) ?? throw new InvalidOperationException("The row is not in the text view.")).Y;
 #else
 		return row.TranslatePoint(new Point(0.0, 0.0), textView).Y;

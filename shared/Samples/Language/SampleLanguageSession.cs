@@ -4,7 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
@@ -284,7 +284,7 @@ internal sealed class SampleLanguageSession : IDisposable
 	{
 		_theme = theme;
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 		Completion?.ApplyTheme(theme);
 #endif
 		Hover?.ApplyTheme(theme);

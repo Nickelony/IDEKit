@@ -4,7 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
@@ -25,11 +25,11 @@ using LogicalDirection = System.Windows.Documents.LogicalDirection;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies that the generator draws a row of lenses above a line of a laid-out text view, and that the controller wires it to a text area.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class CodeLensGeneratorTests
@@ -78,7 +78,7 @@ public sealed class CodeLensGeneratorTests
 	public void ALensLine_IsExactlyOneRowTallerThanAPlainLine_AndItsTextStartsOneRowDown() =>
 		AssertTheRowAddsExactlyOneLineHeight(configureEditor: null);
 
-#if AVALONIAEDIT
+#if AVALONIA
 	[TestMethod]
 	public void ALensLine_OfAFontWithALineGap_IsExactlyOneRowTallerThanAPlainLine()
 	{
@@ -95,7 +95,7 @@ public sealed class CodeLensGeneratorTests
 			created.FontSize = 14.0;
 		});
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	private static void AssertTheRowAddsExactlyOneLineHeight(Action<TextEditor>? configureEditor)
 	{
@@ -275,7 +275,7 @@ public sealed class CodeLensGeneratorTests
 		}
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	[TestMethod]
 	public void APressOnALensWithACommand_RaisesLensActivated_AndOneOnALensWithoutACommandDoesNot()
 	{
@@ -307,7 +307,7 @@ public sealed class CodeLensGeneratorTests
 			Assert.AreSame(withCommand, Assert.ContainsSingle(activated));
 		}
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void LensActivatedEventArgs_CarryTheLens()

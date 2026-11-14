@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
@@ -17,7 +17,7 @@ using Brush = System.Windows.Media.Brush;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>A configurable <see cref="ISemanticTokenStyleResolver"/> test double shared by the semantic-token and wiring tests.</summary>
 internal sealed class StubSemanticTokenStyleResolver : ISemanticTokenStyleResolver

@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
@@ -24,14 +24,14 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the choice of the items that size a completion window, the clamp of the measured width, and the bound on the number of items
 /// that one measurement lays out; the measured widths themselves are pinned in the <c>CompletionWindowSizingTests.Measurement.cs</c> partial.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed partial class CompletionWindowSizingTests
@@ -137,7 +137,7 @@ public sealed partial class CompletionWindowSizingTests
 	[TestMethod]
 	public void SelectWidestItems_TextBlockWhoseTextWasSetThroughInlines_FallsBackToTheFilterText()
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		var contentBlock = new TextBlock();
 		contentBlock.Inlines!.Add(new Run("a very long item name"));
 
@@ -210,7 +210,7 @@ public sealed partial class CompletionWindowSizingTests
 	/// </summary>
 	private sealed class RichContentCompletionData(string filterText, object content) : ICompletionData
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		public IImage? Image => null;
 #else
 		public ImageSource? Image => null;
@@ -220,7 +220,7 @@ public sealed partial class CompletionWindowSizingTests
 
 		public object Content => content;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		public object? Description => null;
 #else
 		public object Description => null!;
@@ -239,7 +239,7 @@ public sealed partial class CompletionWindowSizingTests
 
 		public int ImageReadCount { get; private set; }
 
-#if AVALONIAEDIT
+#if AVALONIA
 		public IImage? Image
 #else
 		public ImageSource? Image
@@ -263,7 +263,7 @@ public sealed partial class CompletionWindowSizingTests
 			}
 		}
 
-#if AVALONIAEDIT
+#if AVALONIA
 		public object? Description => null;
 #else
 		public object Description => null!;

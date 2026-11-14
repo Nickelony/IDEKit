@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues;
 using Nickelony.CodeKit.LanguageFeatures.InlineValues;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues;
 #else

@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using FontStretches = Avalonia.Media.FontStretch;
@@ -17,7 +17,7 @@ using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [STATestClass]
 public sealed class TextRunStyleTests
@@ -72,7 +72,7 @@ public sealed class TextRunStyleTests
 		Assert.AreEqual(FontStyles.Italic, italic.Style);
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	// Avalonia's Typeface is a value type, so its CreateTypeface takes the base typeface by value and has no null check to pin.
 	[TestMethod]
 	public void CreateTypeface_NullBaseTypeface_Throws() =>

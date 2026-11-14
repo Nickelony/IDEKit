@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Zoom;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 
@@ -13,17 +13,17 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [STATestClass]
 public sealed class WheelZoomSubscriptionTests
 {
 	// The delta that one notch of the wheel reports in the engine.
-#if AVALONIAEDIT
+#if AVALONIA
 	private const double Notch = 1.0;
 #else
 	private const double Notch = 120.0;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	private static TextEditor CreateEditor(double fontSize)
 	{
@@ -102,7 +102,7 @@ public sealed class WheelZoomSubscriptionTests
 		Assert.AreEqual(18.0, editor.FontSize);
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	[TestMethod]
 	public void AWheelTurnWithoutCtrl_ChangesNothingAndStaysUnhandled()
 	{
@@ -121,7 +121,7 @@ public sealed class WheelZoomSubscriptionTests
 		Assert.AreEqual(14.0, editor.FontSize);
 		Assert.IsFalse(wheel.Handled);
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void Dispose_CalledTwice_IsHarmless()

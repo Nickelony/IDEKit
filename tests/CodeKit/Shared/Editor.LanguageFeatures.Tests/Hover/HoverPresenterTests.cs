@@ -1,5 +1,5 @@
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -33,14 +33,14 @@ using Nickelony.CodeKit.Text.Diagnostics;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the hover popup over a shown editor: where it anchors, the closes it owns, the refusal while its window is inactive, and the chrome
 /// its toolkit needs.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class HoverPresenterTests
@@ -313,7 +313,7 @@ public sealed class HoverPresenterTests
 
 		host.Presenter.Show(new HoverInformation("hover"), null, 0);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		// A popup outside the logical tree takes no control themes, so a code block of the content would render as an empty frame.
 		Assert.AreSame(host.Editor.TextArea, ((ILogical)host.Presenter.Popup.Popup).LogicalParent);
 #else

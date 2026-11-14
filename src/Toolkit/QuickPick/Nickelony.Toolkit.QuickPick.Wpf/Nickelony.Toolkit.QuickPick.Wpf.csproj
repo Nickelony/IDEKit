@@ -14,7 +14,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The window is one source with the Avalonia adapter; the AVALONIAQUICKPICK define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<!-- The window is one source with the Avalonia adapter; the AVALONIA define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
 		<Compile Include="..\..\..\..\shared\QuickPick\**\*.cs" LinkBase="." />
 	</ItemGroup>
 

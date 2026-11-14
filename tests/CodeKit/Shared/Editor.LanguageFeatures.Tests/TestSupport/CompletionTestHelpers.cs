@@ -2,7 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Media;
 using AvaloniaEdit;
@@ -23,7 +23,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Creates editors, presenters, and completion controllers for tests.</summary>
 internal static class CompletionTestHelpers
@@ -50,7 +50,7 @@ internal static class CompletionTestHelpers
 		new()
 		{
 			WindowOptions = windowOptions ?? CompletionWindowOptions.Default,
-#if !AVALONIAEDIT
+#if !AVALONIA
 			TooltipResolveDelay = TimeSpan.FromMilliseconds(1.0),
 #endif
 		};
@@ -193,7 +193,7 @@ internal static class CompletionTestHelpers
 	/// <param name="description">The item description, or <see langword="null"/> for none.</param>
 	internal static StubCompletionData CreateItem(string text, string? description = "A description that must wrap.") => new(text, description);
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	/// <summary>Resolves the editor's completion tooltip of a window for tooltip-state assertions.</summary>
 	internal static ToolTip GetCompletionTooltip(CompletionPopup completionWindow) => completionWindow.Tooltip;
 #endif

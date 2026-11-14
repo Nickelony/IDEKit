@@ -1,7 +1,7 @@
 using System.IO;
 using Nickelony.CodeKit.Documents.Views.Tabs;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

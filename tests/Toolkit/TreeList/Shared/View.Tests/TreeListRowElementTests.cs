@@ -1,4 +1,4 @@
-#if AVALONIATREELIST
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -17,7 +17,7 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the lookless row of the list: the default template finds every part, the theme gives the Light, Dark and high-contrast values,
@@ -122,7 +122,7 @@ public sealed class TreeListRowElementTests
 	[TestMethod]
 	public void TheHighContrastTheme_ReadsTheSystemColorsInWpf_AndGivesAFixedPaletteInAvalonia()
 	{
-#if AVALONIATREELIST
+#if AVALONIA
 		AssertValue(TreeListResourceKeys.TreeListRowElementForeground, "HighContrast", Color.FromRgb(0xFF, 0xFF, 0xFF));
 		AssertValue(TreeListResourceKeys.TreeListRowElementBackgroundSelected, "HighContrast", Color.FromRgb(0x1A, 0xEB, 0xFF));
 		AssertValue(TreeListResourceKeys.TreeListRowElementForegroundSelected, "HighContrast", Color.FromRgb(0x00, 0x00, 0x00));
@@ -151,7 +151,7 @@ public sealed class TreeListRowElementTests
 		// The warning border reads Highlight, which differs from the error border (WindowText) and from the focus border (HotTrack) in a black and a white theme.
 		AssertValue(TreeListResourceKeys.TreeListViewEditBorderBrushError, "Classic", SystemColors.WindowTextColor);
 		AssertValue(TreeListResourceKeys.TreeListViewEditBorderBrushWarning, "Classic", SystemColors.HighlightColor);
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 	}
 
 	[TestMethod]
@@ -276,7 +276,7 @@ public sealed class TreeListRowElementTests
 
 	private static void AssertValue(object key, string variant, Color expected)
 	{
-#if AVALONIATREELIST
+#if AVALONIA
 		using ViewTestHost host = new([]);
 		TreeListRowElement row = new(host.View);
 
@@ -291,24 +291,24 @@ public sealed class TreeListRowElementTests
 		Uri address = variant == "Dark" ? TreeListResourceKeys.DarkThemeUri : new Uri("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Classic.xaml");
 
 		Assert.AreEqual(expected, ColorOf((Brush?)new ResourceDictionary { Source = address }[key]));
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 	}
 
 	private static bool IsItalic(TreeListRowElement row)
 	{
-#if AVALONIATREELIST
+#if AVALONIA
 		return row.FontStyle == FontStyle.Italic;
 #else
 		return row.FontStyle == FontStyles.Italic;
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 	}
 
 	private static Color ColorOf(Brush? brush)
 	{
-#if AVALONIATREELIST
+#if AVALONIA
 		return ((ISolidColorBrush)brush!).Color;
 #else
 		return ((SolidColorBrush)brush!).Color;
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 	}
 }

@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -14,7 +14,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers how a completion item of the sample commits into an editor that no window shows.</summary>
 [STATestClass]

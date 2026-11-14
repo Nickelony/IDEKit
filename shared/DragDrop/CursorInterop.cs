@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 #else
@@ -27,13 +27,13 @@ internal static class CursorInterop
 		x = 0.0;
 		y = 0.0;
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 		if (OperatingSystem.IsMacOS())
 			return MacCursorInterop.TryGetPosition(out x, out y);
 
 		if (OperatingSystem.IsLinux())
 			return X11CursorInterop.TryGetPosition(out x, out y);
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 		if (!OperatingSystem.IsWindows() || !GetCursorPos(out NativePoint point))
 			return false;

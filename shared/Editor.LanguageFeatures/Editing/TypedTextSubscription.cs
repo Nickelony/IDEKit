@@ -1,5 +1,5 @@
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit.Document;
@@ -12,9 +12,9 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 
@@ -83,7 +83,7 @@ internal sealed class TypedTextSubscription : IDisposable
 	// applies the input and marks it handled, so the capture sees the document as it was before the input.
 	private static ActionSubscription SubscribePreviewStage(TextArea textArea, Action<string?> capture)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		void Handler(object? _, TextInputEventArgs e) => capture(e.Text);
 		textArea.AddHandler(routedEvent: InputElement.TextInputEvent, Handler, routes: RoutingStrategies.Tunnel, handledEventsToo: true);
 

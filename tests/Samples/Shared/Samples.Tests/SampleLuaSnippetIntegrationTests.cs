@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.Lsp.Lua;
 using Nickelony.Lsp.Provider;
 using Nickelony.Testing;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -17,7 +17,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Commits the function snippet of a real Lua language server into an indented line and steps through its tabstops.</summary>
 /// <remarks>

@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 using Nickelony.CodeKit.Editor.Avalonia.Brackets;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
@@ -23,9 +23,9 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 using Nickelony.CodeKit.Editor.Wpf.Overview;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia;
 
@@ -33,7 +33,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia;
 
 namespace Nickelony.CodeKit.Editor.Wpf;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The resource keys of the editor theme, and the addresses of the theme files.</summary>
 /// <remarks>
@@ -287,7 +287,7 @@ public static class EditorResourceKeys
 	/// <summary>The thickness of the stroke of the fold chevrons, as a <c>double</c> in device-independent pixels.</summary>
 	public static ResourceKey FoldingChevronMarginThickness { get; } = Create(typeof(FoldingChevronMargin), nameof(FoldingChevronMarginThickness));
 
-#if AVALONIAEDIT
+#if AVALONIA
 	/// <summary>The style class that <see cref="EditorSurface.ApplyStyle"/> adds to an editor, its text area and its text view.</summary>
 	public static string EditorSurfaceStyleClass { get; } = "nickelony-editor-surface";
 
@@ -311,7 +311,7 @@ public static class EditorResourceKeys
 
 	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.CodeKit.Editor.Wpf;component/Themes/Dark.xaml");
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	// A key starts with the name of its owner, so the owner of a key can be read from the key itself.
 	private static ResourceKey Create(Type owner, string id)
@@ -319,10 +319,10 @@ public static class EditorResourceKeys
 		if (!id.StartsWith(owner.Name, StringComparison.Ordinal))
 			throw new ArgumentException($"The key '{id}' does not start with the name of its owner '{owner.Name}'.", nameof(id));
 
-#if AVALONIAEDIT
+#if AVALONIA
 		return id;
 #else
 		return new ComponentResourceKey(owner, id);
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 }

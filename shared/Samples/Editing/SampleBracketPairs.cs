@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Brackets;
 using Nickelony.CodeKit.Editor.Scanning;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Brackets;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;

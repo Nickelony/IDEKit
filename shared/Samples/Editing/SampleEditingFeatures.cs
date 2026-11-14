@@ -9,7 +9,7 @@ using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit;
@@ -23,7 +23,7 @@ using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 namespace Nickelony.Samples;
 
@@ -79,7 +79,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 		ApplyKind(kind);
 
 		_editor.TextArea.TextEntering += (_, e) => _autoClosing.ApplyTextEntering(_editor, e, _autoClosingOptions);
-#if AVALONIAEDIT
+#if AVALONIA
 		_editor.AddHandler(
 			InputElement.KeyDownEvent,
 			(_, e) => _autoClosing.TryDeletePair(_editor, e, _autoClosingOptions),

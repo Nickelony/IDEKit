@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
@@ -8,7 +8,7 @@ using Nickelony.CodeKit.Editor.Wpf.Rendering;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the fade of a drawn surface: it follows the elapsed time on a smoothstep curve and turns back from where it got.</summary>
 [STATestClass]

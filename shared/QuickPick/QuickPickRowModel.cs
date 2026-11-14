@@ -1,10 +1,10 @@
-#if AVALONIAQUICKPICK
+#if AVALONIA
 using IconImage = Avalonia.Media.IImage;
 #else
 using IconImage = System.Windows.Media.ImageSource;
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 
-#if AVALONIAQUICKPICK
+#if AVALONIA
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 
-#endif // AVALONIAQUICKPICK
+#endif // AVALONIA
 
 /// <summary>
 /// What the template of a row of a <see cref="QuickPickBox"/> binds to: the text, the highlight runs, the icon and the states of one row.

@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
@@ -42,7 +42,7 @@ internal sealed class SampleBreadcrumbs : IDisposable
 	/// <summary>Shows or hides a bar, which an editor without symbols leaves hidden.</summary>
 	internal static void SetShown(BreadcrumbBar bar, bool isShown)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		bar.IsVisible = isShown;
 #else
 		bar.Visibility = isShown ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;

@@ -30,7 +30,7 @@
 		<Compile Include="..\..\..\TestSupport\Wpf\TestDispatcherShutdown.cs" Link="TestSupport\TestDispatcherShutdown.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\TestWindowActivation.cs" Link="TestSupport\TestWindowActivation.cs" />
 		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
-		<!-- Shared conversion tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIAKEYBINDINGS define. -->
+		<!-- Shared conversion tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIA define. -->
 		<Compile Include="..\Shared\Conversion.Tests\**\*.cs" LinkBase="." />
 	</ItemGroup>
 

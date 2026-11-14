@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia;
@@ -9,7 +9,7 @@ using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 

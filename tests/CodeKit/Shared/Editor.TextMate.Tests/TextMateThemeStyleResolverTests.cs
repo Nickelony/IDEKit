@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using static Nickelony.CodeKit.TextMate.Avalonia.Tests.TextMateRunStyleTestHelpers;
@@ -10,7 +10,7 @@ using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
 

@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 namespace Nickelony.Toolkit.DragDrop.Avalonia.Tests;
 #else
 namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 /// <summary>A node of the trees the tests drag in: a group holds a list of children, and a leaf holds none.</summary>
 /// <param name="name">The name of the node.</param>

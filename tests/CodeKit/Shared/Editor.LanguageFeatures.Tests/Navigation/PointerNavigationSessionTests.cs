@@ -1,6 +1,6 @@
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -22,10 +22,10 @@ using PointerModifiers = System.Windows.Input.ModifierKeys;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class PointerNavigationSessionTests
@@ -335,7 +335,7 @@ public sealed class PointerNavigationSessionTests
 		Assert.ThrowsExactly<ArgumentException>(() => textArea.AttachPointerNavigation(TestDocumentUris.Of(" "), provider));
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	[TestMethod]
 	public void CommandModifiers_AreMetaOnMacOSAndControlElsewhere()
 	{
@@ -366,7 +366,7 @@ public sealed class PointerNavigationSessionTests
 			}
 		}
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	private static DefinitionLocation LocationAt(int oneBasedLine, int oneBasedColumn = 1, DocumentUri? documentUri = null)
 	{
@@ -390,7 +390,7 @@ public sealed class PointerNavigationSessionTests
 			tryNavigateCrossFileDefinitionAsync: navigateToDocumentAsync,
 			modifiers,
 			textOffsetFromPoint: _ => clickedOffset(),
-#if AVALONIAEDIT
+#if AVALONIA
 			heldModifiers: null
 #else
 			heldModifiers: () => _held
@@ -402,7 +402,7 @@ public sealed class PointerNavigationSessionTests
 	{
 		_held = modifiers;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		return TestPointerPressEvents.RaiseLeftPress(textArea, modifiers);
 #else
 		return TestPointerPressEvents.RaiseLeftPress(textArea);

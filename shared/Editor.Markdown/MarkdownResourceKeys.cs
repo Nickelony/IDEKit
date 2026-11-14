@@ -1,11 +1,11 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using ResourceKey = string;
 #else
 using System.Windows;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 
@@ -13,7 +13,7 @@ namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 namespace Nickelony.CodeKit.Markdown.Wpf;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The resource keys of the Markdown theme, and the addresses of the theme files.</summary>
 /// <remarks>
@@ -64,7 +64,7 @@ public static class MarkdownResourceKeys
 	/// <summary>The corner radius of the frame of a message, as a <c>CornerRadius</c>.</summary>
 	public static ResourceKey ChatTranscriptViewMessageCornerRadius { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageCornerRadius));
 
-#if AVALONIAEDIT
+#if AVALONIA
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.Markdown.Avalonia/Themes/Generic.axaml");
 #else
@@ -73,7 +73,7 @@ public static class MarkdownResourceKeys
 
 	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.CodeKit.Markdown.Wpf;component/Themes/Dark.xaml");
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	/// <summary>The key of the color of a kind, which the render refers to while its theme sets no color of that kind.</summary>
 	internal static ResourceKey KeyOf(MarkdownColorKind kind)
@@ -95,10 +95,10 @@ public static class MarkdownResourceKeys
 		if (!id.StartsWith(owner.Name, StringComparison.Ordinal))
 			throw new ArgumentException($"The key '{id}' does not start with the name of its owner '{owner.Name}'.", nameof(id));
 
-#if AVALONIAEDIT
+#if AVALONIA
 		return id;
 #else
 		return new ComponentResourceKey(owner, id);
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 }

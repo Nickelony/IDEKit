@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit.Document;
@@ -15,9 +15,9 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions;
 
@@ -126,7 +126,7 @@ public static class InlineCompletionControllerFactory
 			controller?.HandleDocumentReplaced();
 		}
 
-#if AVALONIAEDIT
+#if AVALONIA
 		void HandleKeyDown(object? sender, KeyEventArgs e)
 		{
 			e.Handled |= controller is not null
@@ -154,7 +154,7 @@ public static class InlineCompletionControllerFactory
 					isPlain: Keyboard.Modifiers == ModifierKeys.None
 				);
 		}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 		void Detach()
 		{
@@ -163,7 +163,7 @@ public static class InlineCompletionControllerFactory
 
 			if (handleKeys)
 			{
-#if AVALONIAEDIT
+#if AVALONIA
 				textArea.RemoveHandler(InputElement.KeyDownEvent, (EventHandler<KeyEventArgs>)HandleKeyDown);
 #else
 				textArea.PreviewKeyDown -= HandleKeyDown;
@@ -195,7 +195,7 @@ public static class InlineCompletionControllerFactory
 
 		if (handleKeys)
 		{
-#if AVALONIAEDIT
+#if AVALONIA
 			textArea.AddHandler(InputElement.KeyDownEvent, (EventHandler<KeyEventArgs>)HandleKeyDown, RoutingStrategies.Tunnel);
 #else
 			// An instance handler runs after the class handlers of the text area, which hand the key to a stacked input handler such as a completion window.

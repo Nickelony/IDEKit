@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -34,20 +34,20 @@ using Nickelony.CodeKit.Editor.Wpf.Overview;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers where the drawn surfaces get their colors: the keys of the text view or of the element they draw on, the Dark variant, a key overridden
 /// in the resources of the window, and the brush or pen that a host assigns.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class DrawnSurfaceKeyTests
 {
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
@@ -56,7 +56,7 @@ public sealed class DrawnSurfaceKeyTests
 	private static Color ColorOf(Pen pen) => ColorOf(pen.Brush);
 
 	private static Pen CreatePen(Brush brush, double thickness) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		new SolidPen(brush, thickness);
 #else
 		new Pen(brush, thickness);
@@ -64,7 +64,7 @@ public sealed class DrawnSurfaceKeyTests
 
 	private static void SwitchToDark(HostWindow hostWindow)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else

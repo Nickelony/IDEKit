@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Document;
@@ -17,7 +17,7 @@ using ICSharpCode.AvalonEdit.Document;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies that the selection of a text editor grows and shrinks along the ranges of a provider.</summary>
 /// <remarks>

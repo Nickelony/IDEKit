@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
@@ -12,7 +12,7 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the per-document insertion tracker in isolation: what it records, how a recorded closing text follows edits, and when a recorded entry

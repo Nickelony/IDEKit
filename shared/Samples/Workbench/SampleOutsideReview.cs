@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using Nickelony.CodeKit.Documents.Views.Avalonia;
 #else
 using Nickelony.CodeKit.Documents.Views.Wpf;

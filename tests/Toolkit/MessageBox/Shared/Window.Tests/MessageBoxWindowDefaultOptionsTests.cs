@@ -1,4 +1,4 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using Avalonia.Layout;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
@@ -8,7 +8,7 @@ using System.Windows;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the options a host sets once for every box: the default is swapped as a whole, a box reads it once when it is created, and a <c>with</c>

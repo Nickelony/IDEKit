@@ -72,7 +72,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The sample body is shared with the Avalonia head; the AVALONIAEDIT define that Directory.Build.targets sets for it selects the other engine. -->
+		<!-- The sample body is shared with the Avalonia head; the AVALONIA define that Directory.Build.targets sets for it selects the other engine. -->
 		<Compile Include="..\..\shared\Samples\**\*.cs" LinkBase="." />
 	</ItemGroup>
 

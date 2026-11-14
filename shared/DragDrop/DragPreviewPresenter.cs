@@ -1,12 +1,12 @@
-#if AVALONIADRAGDROP
+#if AVALONIA
 using Element = Avalonia.Controls.Control;
 using PreviewTemplate = Avalonia.Controls.Templates.IDataTemplate;
 #else
 using Element = System.Windows.FrameworkElement;
 using PreviewTemplate = System.Windows.DataTemplate;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 

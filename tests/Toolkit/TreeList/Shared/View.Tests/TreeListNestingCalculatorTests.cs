@@ -1,11 +1,11 @@
-#if AVALONIATREELIST
+#if AVALONIA
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 
 #else
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 /// <summary>Covers how the rows on screen nest under each other, which is how a screen reader learns the level of a row.</summary>
 [TestClass]

@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -14,9 +14,9 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Navigation;
 
@@ -72,7 +72,7 @@ public sealed class NavigationHistoryObserver : IDisposable
 
 		editor.DocumentChanged += HandleEditorDocumentChanged;
 		editor.TextArea.Caret.PositionChanged += HandleCaretPositionChanged;
-#if AVALONIAEDIT
+#if AVALONIA
 		editor.TextArea.GotFocus += HandleGotFocus;
 #else
 		editor.TextArea.GotKeyboardFocus += HandleGotFocus;
@@ -126,7 +126,7 @@ public sealed class NavigationHistoryObserver : IDisposable
 
 		_editor.DocumentChanged -= HandleEditorDocumentChanged;
 		_editor.TextArea.Caret.PositionChanged -= HandleCaretPositionChanged;
-#if AVALONIAEDIT
+#if AVALONIA
 		_editor.TextArea.GotFocus -= HandleGotFocus;
 #else
 		_editor.TextArea.GotKeyboardFocus -= HandleGotFocus;

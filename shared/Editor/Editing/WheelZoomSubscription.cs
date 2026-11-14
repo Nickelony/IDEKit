@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Zoom;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit;
@@ -8,7 +8,7 @@ using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Editing;
 
@@ -49,7 +49,7 @@ public sealed class WheelZoomSubscription : IDisposable
 		_options = options ?? WheelZoomOptions.Default;
 
 		// A WPF wheel reports 120 for one notch, and an Avalonia wheel reports 1.
-#if AVALONIAEDIT
+#if AVALONIA
 		_accumulator = new WheelZoomAccumulator(notchSize: 1.0);
 		_editor.AddHandler(InputElement.PointerWheelChangedEvent, HandlePointerWheel, RoutingStrategies.Tunnel);
 #else
@@ -92,14 +92,14 @@ public sealed class WheelZoomSubscription : IDisposable
 
 		_isDisposed = true;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		_editor.RemoveHandler(InputElement.PointerWheelChangedEvent, HandlePointerWheel);
 #else
 		_editor.PreviewMouseWheel -= HandleMouseWheel;
 #endif
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	private void HandlePointerWheel(object? sender, PointerWheelEventArgs e)
 	{
 		if (e.KeyModifiers != KeyModifiers.Control)
@@ -119,5 +119,5 @@ public sealed class WheelZoomSubscription : IDisposable
 
 		e.Handled = true;
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 }

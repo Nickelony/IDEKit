@@ -1,7 +1,7 @@
 using System.IO;
 using Nickelony.CodeKit.Markdown;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Markdown.Avalonia;
 using PopupContent = Avalonia.Controls.Control;
@@ -87,7 +87,7 @@ internal static class SampleMarkdown
 
 		// The renderer never disposes what an installer adds, so the highlighting ends when the block leaves the tree. A hidden tab or a theme
 		// switch that rebuilds the chrome takes the block out and puts it back, so the highlighting starts again when it returns.
-#if AVALONIAEDIT
+#if AVALONIA
 		editor.AttachedToVisualTree += (_, _) => highlighter ??= new TextMateHighlighter(editor, languageId, theme);
 
 		editor.DetachedFromVisualTree += (_, _) =>

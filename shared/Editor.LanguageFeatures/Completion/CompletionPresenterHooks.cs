@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using AvaloniaEdit.CodeCompletion;
 using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
@@ -10,7 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
@@ -59,7 +59,7 @@ public sealed class CompletionPresenterHooks
 	/// </remarks>
 	public Action<CompletionPopup>? ConfigureWindow { get; init; }
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	/// <summary>The hook that configures the completion tooltip after the presenter styles and places it.</summary>
 	/// <remarks>
 	/// The presenter applies the keyed tooltip style and the <see cref="CompletionPresentationOptions.TooltipPlacement"/>
@@ -93,7 +93,7 @@ public sealed class CompletionPresenterHooks
 	/// </remarks>
 	public CompletionItemAdapterHooks? ItemAdapter { get; init; }
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	/// <summary>The hook that resolves the selected item's description asynchronously.</summary>
 	/// <remarks>
 	/// <para>
@@ -127,7 +127,7 @@ public sealed class CompletionPresenterHooks
 	/// </para>
 	/// </remarks>
 	public Func<string, UIElement?>? BuildMarkdownContent { get; init; }
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	/// <summary>The hook that supplies the display text and detail that decide which items size the window.</summary>
 	/// <remarks>

@@ -5,7 +5,7 @@ TextMate syntax highlighting to an editor for a host. Both are a thin layer over
 ships no tokenizer, no grammar data, and no host-specific concepts - a host supplies the token theme and the
 grammar.
 
-The wiring is the same in either binding; the engine-specific lines sit behind `#if AVALONIAEDIT` in the
+The wiring is the same in either binding; the engine-specific lines sit behind `#if AVALONIA` in the
 shared sources. The tier model is in the [editor binding guide](EditorBindingGuide.md), and the shared-source
 rules are in the [editor sharing guide](EditorSharingGuide.md). A running version of the session wiring is
 [`TextMateHighlighter`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Highlighting/TextMateHighlighter.cs).

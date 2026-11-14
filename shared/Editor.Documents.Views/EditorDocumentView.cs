@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents.Views;
 using Nickelony.CodeKit.Editor.Editing;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
@@ -14,7 +14,7 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Shows one document in a <see cref="TextEditor"/> and keeps the editor text in step with the document store through the view coordinator.

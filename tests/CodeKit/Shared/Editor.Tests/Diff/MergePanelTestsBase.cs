@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.TextDiff;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using AvaloniaEdit.Highlighting;
 using AvaloniaEdit.Rendering;
@@ -16,7 +16,7 @@ using Nickelony.CodeKit.Editor.Wpf.Diff;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The <see cref="MergePanel"/> scenarios that run identically across the editor bindings.</summary>
 public abstract class MergePanelTestsBase

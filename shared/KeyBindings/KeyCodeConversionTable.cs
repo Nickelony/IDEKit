@@ -1,4 +1,4 @@
-#if AVALONIAKEYBINDINGS
+#if AVALONIA
 using Avalonia.Input;
 
 namespace Nickelony.Toolkit.KeyBindings.Avalonia;

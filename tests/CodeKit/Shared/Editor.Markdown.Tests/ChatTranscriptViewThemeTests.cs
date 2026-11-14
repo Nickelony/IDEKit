@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Markdown.Transcripts;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Media;
@@ -17,20 +17,20 @@ using System.Windows.Threading;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the transcript view as a lookless control: its template finds its part, its look and the look of a message come from keys, and a switch
 /// of the theme variant restyles the messages that are on show with no render of a block.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class ChatTranscriptViewThemeTests
 {
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
@@ -44,7 +44,7 @@ public sealed class ChatTranscriptViewThemeTests
 
 	private static void SwitchToDark(HostWindow window)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		window.RequestedThemeVariant = ThemeVariant.Dark;
 #else
 		window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = MarkdownResourceKeys.DarkThemeUri });

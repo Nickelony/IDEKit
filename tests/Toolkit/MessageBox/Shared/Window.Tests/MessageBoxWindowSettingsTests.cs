@@ -1,4 +1,4 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using Avalonia.Controls;
 using IconImage = Avalonia.Media.IImage;
 
@@ -10,7 +10,7 @@ using IconImage = System.Windows.Media.ImageSource;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies that each setting of <see cref="MessageBoxWindowOptions"/> reaches the box: the images of the icons,
@@ -66,12 +66,12 @@ public sealed class MessageBoxWindowSettingsTests
 			InformationIconOverride = icon == MessageBoxIcon.Information ? image : null,
 		};
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		Assert.AreSame(image, MessageBoxPresenter.CreateContent("Text", icon, options).IconImage);
 #else
 		// A WPF box that draws the glyphs ignores the overrides, so the box that loads images is the one to read.
 		Assert.AreSame(image, MessageBoxPresenter.CreateContent("Text", icon, options with { UsePathIcons = false }).IconImage);
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 		foreach (MessageBoxIcon other in new[] { MessageBoxIcon.Question, MessageBoxIcon.Error, MessageBoxIcon.Warning, MessageBoxIcon.Information }.Where(other => other != icon))
 			Assert.AreNotSame(image, MessageBoxPresenter.CreateContent("Text", other, options).IconImage);
@@ -196,14 +196,14 @@ public sealed class MessageBoxWindowSettingsTests
 
 	private static MessageBoxWindowOptions PathIcons(MessageBoxWindowOptions options)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return options;
 #else
 		return options with { UsePathIcons = true };
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
-#if !AVALONIAMESSAGEBOX
+#if !AVALONIA
 	[TestMethod]
 	public void UsePathIcons_DrawsTheGlyph_AndTheDefaultLoadsTheSystemIcon()
 	{
@@ -214,5 +214,5 @@ public sealed class MessageBoxWindowSettingsTests
 	[TestMethod]
 	public void TheDefaultIcon_IsTheGlyph() =>
 		Assert.IsNull(MessageBoxPresenter.CreateContent("Text", MessageBoxIcon.Question, MessageBoxWindowOptions.Default).IconImage);
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 }

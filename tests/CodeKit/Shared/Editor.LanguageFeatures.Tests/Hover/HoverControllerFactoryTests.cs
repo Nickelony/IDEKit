@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using AvaloniaEdit;
@@ -22,7 +22,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies that the factory builds a hover controller over a real text area: the pointer source, the engine dispatcher, and the creation rules.
@@ -392,7 +392,7 @@ public sealed class HoverControllerFactoryTests
 	// The text view raises ScrollOffsetChanged when its offset changes, which a hidden editor allows through the engine's scroll interface.
 	private static void ScrollTextView(TextEditor editor, double offset)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		((IScrollable)editor.TextArea.TextView).Offset = new Vector(0.0, offset);
 #else
 		// A text view outside a scroll viewer keeps its vertical offset at zero until it is allowed to scroll.

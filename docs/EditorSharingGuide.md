@@ -87,12 +87,12 @@ Placement rules a new binding follows:
   conversion of `ArgbColor` in the base binding's `Media` namespace.
 - `UiDispatcher` is a single shared file, not a sibling pair: the toolkit `using`, `FromCurrent`, `Post`, the
   timer constructor, and the task of `InvokeCoreAsync` are the only toolkit-specific sites, so they sit behind
-  `#if AVALONIAASYNCCOORDINATION`, and `Nickelony.Toolkit.AsyncCoordination.Wpf` and
+  `#if AVALONIA`, and `Nickelony.Toolkit.AsyncCoordination.Wpf` and
   `Nickelony.Toolkit.AsyncCoordination.Avalonia` link the one file from `shared/AsyncCoordination/`.
 - The editor bindings that need a dispatcher reference those packages and hold no copy of `UiDispatcher`.
 - `TextEditorNavigationExtensions.TryMoveCaretToMousePosition` has a different signature in each binding, so each
   binding keeps its overload in an own file, a `partial` half of the shared static class, rather than behind
-  `#if AVALONIAEDIT` in the shared file.
+  `#if AVALONIA` in the shared file.
 - WPF reads the ambient mouse position; Avalonia exposes none, so its overload takes the `PointerEventArgs` that
   carries the position. Both overloads call the shared `TryMoveCaretToPointInTextView`, which holds the rule that the
   position must lie in the text view.
@@ -102,48 +102,41 @@ Placement rules a new binding follows:
 A shared file opens with an `#if` block for the engine `using` and one for the file-scoped namespace. A binding
 project states its engine once, as `<EditorEngine>Wpf</EditorEngine>` or `<EditorEngine>Avalonia</EditorEngine>`, and
 `Directory.Build.targets`, which MSBuild imports after the project body, derives the rest from it: it defines
-`AVALONIAEDIT` for an Avalonia project, so the AvalonEdit projects compile the `#else` branch.
+`AVALONIA` for an Avalonia project, so the AvalonEdit projects compile the `#else` branch.
 
 ```csharp
 using Nickelony.CodeKit.Text;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 #else
 using ICSharpCode.AvalonEdit.Document;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.CodeKit.Editor.Avalonia.Text;
 #else
 namespace Nickelony.CodeKit.Editor.Wpf.Text;
 #endif
 ```
 
-The toolkit adapters use the same header with symbols of their own. An adapter project and its test project state
-`<AdapterEngine>Wpf</AdapterEngine>` or `<AdapterEngine>Avalonia</AdapterEngine>` once, and `Directory.Build.targets`
-defines `AVALONIA` followed by the name of the group folder in capitals for an Avalonia project, so a new adapter group
-needs no define of its own. Each project links its home with one wildcard `<Compile>` item, and the WPF project
-compiles the `#else` branch:
+The toolkit adapters use the same header and the same symbol. An adapter project and its test project state
+`<AdapterEngine>Wpf</AdapterEngine>` or `<AdapterEngine>Avalonia</AdapterEngine>` once, and
+`Directory.Build.targets` defines `AVALONIA` for an Avalonia project, so a new adapter group needs no define
+of its own. Each project links its home with one wildcard `<Compile>` item, and the WPF project compiles the
+`#else` branch. A project states one of the two engine properties, never both, so the one symbol means the
+same engine in every file it compiles. None of the adapter projects states an editor engine, because they
+reference no editor.
 
-- `AVALONIAKEYBINDINGS` selects the toolkit `using` and the namespace of a file under `shared/KeyBindings/`.
-- `AVALONIAQUICKPICK` selects them for the window under `shared/QuickPick/`, which both toolkits compile.
-- `AVALONIAASYNCCOORDINATION` selects them for the one source of `UiDispatcher` under `shared/AsyncCoordination/`.
-- `AVALONIACOMMANDS` selects them for the one source of `CommandSurfaceEmitter` under `shared/Commands/`.
-- `AVALONIAMESSAGEBOX` selects them for the one source of `MessageBoxWindowOptions` and `MessageBoxResourceKeys`, and for the shared
-  half of `MessageBoxContent`, `MessageBoxOverlay`, `MessageBoxWindow` and `MessageBoxPresenter`, under `shared/MessageBox/`;
-  each package keeps the toolkit half of each type in its own file and the theme files of the controls in its `Themes` folder.
-- `AVALONIADRAGDROP` selects them for the one source of the preview presenter, the system drag and the drop input under `shared/DragDrop/`; each
-  package keeps its seam, which is the one file that names the `DragDrop` class of its engine, and its interop for the cursor and the preview window.
-- `AVALONIATREELIST` selects them for the one source of `TreeListResourceKeys`, the boxes and the drop overlay, and for the shared
-  half of `TreeListView` and `TreeListRowElement`, under `shared/TreeList/`; each package keeps the engine half of each type in its
-  own file and the theme files of the controls in its `Themes` folder.
-- `AVALONIALOCALIZATION` selects them for the one source of `LocalizeExtension` under `shared/Localization/`.
+A home under `shared/` may share only part of a type:
 
-None of these projects states an editor engine, because they reference no editor.
+- **MessageBox and TreeList.** The shared half of each control sits under `shared/`; each package keeps the toolkit
+  half of each type in its own file and the theme files of the controls in its `Themes` folder.
+- **DragDrop.** Each package keeps its seam, which is the one file that names the `DragDrop` class of its engine,
+  and its interop for the cursor and the preview window.
 
 The header is one of several mechanisms. Take the first of these that fits, in this order:
 
-1. Only the engine namespace and the product namespace differ: a header alias. The `#if AVALONIAEDIT` header
+1. Only the engine namespace and the product namespace differ: a header alias. The `#if AVALONIA` header
    holds the engine `using`, the aliases and the file-scoped namespace.
 2. One or two isolated differences: a body `#if`. A site is at most 8 lines, and a file holds at most 15 lines
    of body `#if` in all; `StructureReportTests` lists the files past 15.
@@ -191,7 +184,7 @@ Rules for a shared file:
 - A **public member that only one engine has** goes into a partial half of its type, as an own file in that
   binding.
 - A sealed options or hooks record cannot take a partial property before C# 13, so it declares the
-  member behind `#if !AVALONIAEDIT` in the shared file (`CompletionPresentationOptions.TooltipPlacement`,
+  member behind `#if !AVALONIA` in the shared file (`CompletionPresentationOptions.TooltipPlacement`,
   `CompletionPresenterHooks.ConfigureTooltip`), and the binding parity allow-list names it with its reason.
 - Such a declaration-level block is outside the 15-line measure of step 2, which counts member bodies.
 - A **doc comment cannot be split** by a preprocessor directive: Roslyn reports `CS1587` ("XML comment is
@@ -354,7 +347,7 @@ the same relative path, so a per-binding subclass sits beside its shared base:
 ```
 
 The AvaloniaEdit test projects state `<EditorEngine>Avalonia</EditorEngine>` exactly like the mirror libraries, which
-defines `AVALONIAEDIT` and adds the Avalonia test packages, and the shared body opens with the same `#if AVALONIAEDIT`
+defines `AVALONIA` and adds the Avalonia test packages, and the shared body opens with the same `#if AVALONIA`
 header (lever B, section 2). The header carries the binding's `using`
 set and file-scoped `namespace`. What the test suites cannot share directly lives in the project file, as
 `Using` items with an `Alias`, so every file of the project reads the same way:
@@ -373,7 +366,7 @@ Only the WPF build carries the interactive-window category, wrapped at the class
 
 ```csharp
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class ...
@@ -408,19 +401,19 @@ rather than adding a region at each call:
 
 The presenter tests of the quick-pick windows share their body the same way, under
 `tests/Toolkit/QuickPick/Shared/Presenter.Tests/`, which `Nickelony.Toolkit.QuickPick.Wpf.Tests` and
-`Nickelony.Toolkit.QuickPick.Avalonia.Tests` compile with the `AVALONIAQUICKPICK` header.
+`Nickelony.Toolkit.QuickPick.Avalonia.Tests` compile with the `AVALONIA` header.
 
 The tests of the UI-dispatcher adapters share their body under `tests/Toolkit/AsyncCoordination/Shared/Dispatcher.Tests/`, which
 `Nickelony.Toolkit.AsyncCoordination.Wpf.Tests` and `Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests` compile with the
-`AVALONIAASYNCCOORDINATION` header.
+`AVALONIA` header.
 
 The conversion tests of the key-binding adapters share their body under
 `tests/Toolkit/KeyBindings/Shared/Conversion.Tests/`, which `Nickelony.Toolkit.KeyBindings.Wpf.Tests` and
-`Nickelony.Toolkit.KeyBindings.Avalonia.Tests` compile with the `AVALONIAKEYBINDINGS` header. The class is
+`Nickelony.Toolkit.KeyBindings.Avalonia.Tests` compile with the `AVALONIA` header. The class is
 partial, and each project holds the engine half that names its own keys.
 
 The tests of the sample heads share their body under `tests/Samples/Shared/Samples.Tests/`, which
-`Nickelony.Samples.Wpf.Tests` and `Nickelony.Samples.Avalonia.Tests` compile with the `AVALONIAEDIT` header. Each
+`Nickelony.Samples.Wpf.Tests` and `Nickelony.Samples.Avalonia.Tests` compile with the `AVALONIA` header. Each
 project declares `SampleTestHost` in its `TestSupport\` folder with the members that differ by head: `RunAsync`,
 which starts the dispatcher a test runs on (a headless session on Avalonia, a pumped frame on WPF), and
 `CloseWindowAsync`.
@@ -490,11 +483,11 @@ A scenario whose body genuinely differs stays as its own test in the subclass: a
 `FrameworkPropertyMetadata` flag read against an Avalonia behavioral check, or an Avalonia-only value-type
 case. A scenario that observes a behavior only one engine has, such as the null-typeface checks (Avalonia's
 `Typeface` is a value type) or the arrange invalidation of a margin (Avalonia's `InvalidateVisual` schedules a
-render only), is compiled for that engine behind `#if !AVALONIAEDIT`, with a comment that states the divergence.
+render only), is compiled for that engine behind `#if !AVALONIA`, with a comment that states the divergence.
 The other binding holds no placeholder test, because a test that reports inconclusive in every run pins nothing.
 
 The base carries only the bodies that are the same modulo the hooks, and the header aliases (`Brush`,
-`FontWeights`/`FontStyles`/`FontStretches`, `Pen`, `TestHost`) live in its `#if AVALONIAEDIT` header exactly
+`FontWeights`/`FontStyles`/`FontStretches`, `Pen`, `TestHost`) live in its `#if AVALONIA` header exactly
 as in a lever-B file.
 
 Rules that keep a shared base honest:
@@ -520,7 +513,7 @@ The optional-integration packages follow the same levers, with new shared trees:
   its brush, typeface, and text decorations.
 - `shared/Editor.TextMate/` holds the TextMate sources that name an engine type, one body compiled into both
   `Nickelony.CodeKit.TextMate.Wpf` and `Nickelony.CodeKit.TextMate.Avalonia` behind the
-  `AVALONIAEDIT` header; its divergences are the toolkit `Brush`/`Typeface` aliases, a localized dispatcher
+  `AVALONIA` header; its divergences are the toolkit `Brush`/`Typeface` aliases, a localized dispatcher
   adapter, and the WPF freeze/clone of the shared decoration values.
 - `tests/CodeKit/Shared/Editor.TextMate.Tests/` shares the suite the same way, so both suites run one body, and
   `Nickelony.CodeKit.TextMate.Tests/` runs the ranking, selector, and color rules once in the neutral project.

@@ -1,11 +1,11 @@
-#if AVALONIATREELIST
+#if AVALONIA
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 
 #else
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 [TestClass]
 public sealed class ClipboardDropEffectsTests

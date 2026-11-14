@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using System.Collections.ObjectModel;
 using System.IO;
 using AvaloniaEdit.Document;
@@ -18,7 +18,7 @@ using static Nickelony.CodeKit.Editor.Wpf.Tests.DocumentTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [TestClass]
 public sealed class BookmarkTrackerTests : IDisposable

@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.Lsp.Provider;
 using Nickelony.Lsp.Roslyn;
 using Nickelony.Testing;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 
@@ -15,7 +15,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Writes the documentation comment skeleton in the language session of the sample when the third slash is typed, from the answer of a real Roslyn language server.</summary>
 /// <remarks>

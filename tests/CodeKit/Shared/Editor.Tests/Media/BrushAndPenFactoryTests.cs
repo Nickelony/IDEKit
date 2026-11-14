@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
@@ -16,7 +16,7 @@ using Brush = System.Windows.Media.Brush;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Pins what the brush and pen factory produces in each engine: the color of a brush from a color, and the thickness, round caps and dash pattern
@@ -88,7 +88,7 @@ public sealed class BrushAndPenFactoryTests
 		Assert.AreEqual("thickness", exception.ParamName);
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	[TestMethod]
 	public void CreatePen_OverAMutableBrush_ReturnsAMutablePen()
 	{
@@ -99,5 +99,5 @@ public sealed class BrushAndPenFactoryTests
 		Assert.IsFalse(pen is ImmutablePen);
 		Assert.AreSame(brush, pen.Brush);
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 }

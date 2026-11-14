@@ -1,4 +1,4 @@
-#if !AVALONIAMESSAGEBOX
+#if !AVALONIA
 using System.Media;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
@@ -41,4 +41,4 @@ public sealed class MessageBoxWindowSoundTests
 		Assert.IsNull(MessageBoxPresenter.ChooseSound(MessageBoxIcon.Error, options));
 	}
 }
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA

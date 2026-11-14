@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -31,17 +31,17 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the breadcrumb bar as a lookless control: its template, its keys, its host part, its segments and a switch of the theme variant.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class BreadcrumbBarTests
 {
 	private static Color ColorOf(Brush? brush) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		((ISolidColorBrush)brush!).Color;
 #else
 		((SolidColorBrush)brush!).Color;
@@ -49,7 +49,7 @@ public sealed class BreadcrumbBarTests
 
 	private static void SwitchToDark(HostWindow window)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		window.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else
@@ -59,7 +59,7 @@ public sealed class BreadcrumbBarTests
 	}
 
 	private static double Height(BreadcrumbBar bar) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		bar.Bounds.Height;
 #else
 		bar.ActualHeight;
@@ -67,14 +67,14 @@ public sealed class BreadcrumbBarTests
 
 	// The height of the bar and the top of the text view, which moves when the bar changes its height.
 	private static (double Height, double Top) Measure(BreadcrumbBar bar, TextEditor editor, DockPanel panel) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		(bar.Bounds.Height, editor.TextArea.TextView.TranslatePoint(default, panel)!.Value.Y);
 #else
 		(bar.ActualHeight, editor.TextArea.TextView.TranslatePoint(default, panel).Y);
 #endif
 
 	private static ContentPresenter FindPart(Control control, string name) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		control.GetVisualDescendants().OfType<ContentPresenter>().Single(part => part.Name == name);
 #else
 		(ContentPresenter)control.Template.FindName(name, control);
@@ -321,7 +321,7 @@ public sealed class BreadcrumbBarTests
 		ContextMenu menu = bar.CreateMenu(new DocumentSymbolPathSegment(second, [first, second]));
 
 		Assert.AreEqual(2, menu.Items.Count);
-#if AVALONIAEDIT
+#if AVALONIA
 		Assert.IsTrue(menu.Classes.Contains(LanguageFeaturesResourceKeys.BreadcrumbBarMenuStyleClass));
 #else
 		Assert.IsNotNull(menu.Style);
@@ -329,7 +329,7 @@ public sealed class BreadcrumbBarTests
 #endif
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	// The platform menu draws a gutter for icons in a fixed color, which would stay light on a dark menu, so the keyed style replaces its template.
 	[TestMethod]
 	public void CreateMenu_DrawsNoGutterOfThePlatformMenu()
@@ -341,7 +341,7 @@ public sealed class BreadcrumbBarTests
 		Assert.IsTrue(MenuTemplateTestHelpers.ShowsOnlyItems(menu), "The platform template wraps the items in a grid that draws the gutter.");
 	}
 
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	private sealed class FixedSymbolProvider(DocumentSymbol symbol) : IDocumentSymbolProvider
 	{

@@ -2,7 +2,7 @@ using System.IO;
 using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.KeyBindings;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -16,7 +16,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 /// <summary>Drives the explorer, the tabs, the second views of a document and the file operations of the sample through its real window.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class SampleWindowWorkspaceTests

@@ -1,4 +1,4 @@
-#if AVALONIADRAGDROP
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -15,7 +15,7 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the lookless drag preview: the default template draws the label of the model and is applied once, the theme gives the Light,
@@ -92,7 +92,7 @@ public sealed class DragPreviewTests
 		object? frame = DragDropLookTestHelpers.HighContrastValue(preview, DragDropResourceKeys.DragPreviewBorderBrush);
 		object? thickness = DragDropLookTestHelpers.HighContrastValue(preview, DragDropResourceKeys.DragPreviewBorderThickness);
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 		Assert.AreEqual(Colors.Black, DragDropLookTestHelpers.ColorOf(background));
 		Assert.AreEqual(Colors.White, DragDropLookTestHelpers.ColorOf(foreground));
 		Assert.AreEqual(Colors.White, DragDropLookTestHelpers.ColorOf(frame));
@@ -100,7 +100,7 @@ public sealed class DragPreviewTests
 		Assert.AreEqual(SystemColors.WindowColor, DragDropLookTestHelpers.ColorOf(background));
 		Assert.AreEqual(SystemColors.WindowTextColor, DragDropLookTestHelpers.ColorOf(foreground));
 		Assert.AreEqual(SystemColors.WindowTextColor, DragDropLookTestHelpers.ColorOf(frame));
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 		Assert.AreEqual(new Thickness(1.0), (Thickness)thickness!, "Only high contrast frames the preview, so it stays apart from the windows it passes over.");
 	}

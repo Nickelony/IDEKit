@@ -2,7 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;

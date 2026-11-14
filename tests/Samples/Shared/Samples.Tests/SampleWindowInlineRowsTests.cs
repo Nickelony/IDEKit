@@ -1,5 +1,5 @@
 using System.IO;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Rendering;
 
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -13,7 +13,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 /// <summary>Covers the rows that a line of the sample editor reserves above its text: a code lens and the removed lines of an inline review.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class SampleWindowInlineRowsTests

@@ -1,7 +1,7 @@
 using System.IO;
 using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.Toolkit.Commands;
-#if AVALONIAEDIT
+#if AVALONIA
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -11,7 +11,7 @@ using Nickelony.CodeKit.Editor.Wpf.Diff;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers how the sample reviews a write of another program to the file of an open document, inline in the tab.</summary>
 [STATestClass]

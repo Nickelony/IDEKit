@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using AvaloniaEdit;
 
@@ -10,7 +10,7 @@ using ICSharpCode.AvalonEdit;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Hosts an editor together with a left margin in a test host window and asserts the layout precondition every margin
@@ -30,7 +30,7 @@ internal sealed class HostedMarginTestHost : IDisposable
 	/// </summary>
 	/// <param name="editor">The editor to host.</param>
 	/// <param name="margin">The margin to add to the editor's left margins.</param>
-#if AVALONIAEDIT
+#if AVALONIA
 	public HostedMarginTestHost(TextEditor editor, Control margin)
 #else
 	public HostedMarginTestHost(TextEditor editor, UIElement margin)

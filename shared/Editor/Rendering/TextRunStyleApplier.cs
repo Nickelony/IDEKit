@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
 using FontStyles = Avalonia.Media.FontStyle;
@@ -9,9 +9,9 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 
@@ -78,7 +78,7 @@ public static class TextRunStyleApplier
 	public static void Apply(VisualLineElement element, TextRunStyle style, Typeface typeface)
 	{
 		ArgumentNullException.ThrowIfNull(element);
-#if !AVALONIAEDIT
+#if !AVALONIA
 		ArgumentNullException.ThrowIfNull(typeface);
 #endif
 		VisualLineElementTextRunProperties properties = element.TextRunProperties;
@@ -105,7 +105,7 @@ public static class TextRunStyleApplier
 	/// </remarks>
 	public static Typeface CreateTypeface(Typeface baseTypeface, TextRunStyle style)
 	{
-#if !AVALONIAEDIT
+#if !AVALONIA
 		ArgumentNullException.ThrowIfNull(baseTypeface);
 #endif
 		FontStyle fontStyle = style.IsItalic ? FontStyles.Italic : baseTypeface.Style;

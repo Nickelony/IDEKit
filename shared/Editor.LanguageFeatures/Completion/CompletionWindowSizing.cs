@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using AvaloniaEdit.CodeCompletion;
 #else
@@ -7,7 +7,7 @@ using ICSharpCode.AvalonEdit.CodeCompletion;
 using System.Windows.Controls;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 

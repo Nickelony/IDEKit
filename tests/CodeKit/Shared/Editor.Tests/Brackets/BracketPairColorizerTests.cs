@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Brackets;
 using Nickelony.CodeKit.Editor.Scanning;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -20,10 +20,10 @@ using Brush = System.Windows.Media.Brush;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class BracketPairColorizerTests

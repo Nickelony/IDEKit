@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -20,9 +20,9 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
 
@@ -132,7 +132,7 @@ public static class StickyScrollControllerFactory
 
 		void SetVerticalOffset(double top)
 		{
-#if AVALONIAEDIT
+#if AVALONIA
 			((IScrollable)textView).Offset = new Vector(textView.ScrollOffset.X, top);
 #else
 			((IScrollInfo)textView).SetVerticalOffset(top);
@@ -185,7 +185,7 @@ public static class StickyScrollControllerFactory
 			dispatcher.Post(RevealCaret, UiDispatcherPriority.Background);
 		}
 
-#if AVALONIAEDIT
+#if AVALONIA
 		void HandleEditorPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
 		{
 			if (e.Property == TemplatedControl.FontFamilyProperty || e.Property == TemplatedControl.FontSizeProperty)
@@ -199,7 +199,7 @@ public static class StickyScrollControllerFactory
 			DependencyPropertyDescriptor.FromProperty(Control.FontFamilyProperty, typeof(TextEditor)),
 			DependencyPropertyDescriptor.FromProperty(Control.FontSizeProperty, typeof(TextEditor)),
 		];
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 		void Detach()
 		{
@@ -212,7 +212,7 @@ public static class StickyScrollControllerFactory
 
 			if (editor is not null)
 			{
-#if AVALONIAEDIT
+#if AVALONIA
 				editor.PropertyChanged -= HandleEditorPropertyChanged;
 #else
 				foreach (DependencyPropertyDescriptor property in editorStyleProperties)
@@ -221,14 +221,14 @@ public static class StickyScrollControllerFactory
 			}
 
 			textView.Layers.Remove(strip);
-#if AVALONIAEDIT
+#if AVALONIA
 			((ISetLogicalParent)strip).SetParent(null);
 #endif
 		}
 
 		textView.InsertLayer(strip, KnownLayer.Caret, LayerInsertionPosition.Above);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		// A layer of the text view has no logical parent, so it would get no template and take no theme variant until the text view is its parent.
 		((ISetLogicalParent)strip).SetParent(textView);
 #endif
@@ -242,7 +242,7 @@ public static class StickyScrollControllerFactory
 
 		if (editor is not null)
 		{
-#if AVALONIAEDIT
+#if AVALONIA
 			editor.PropertyChanged += HandleEditorPropertyChanged;
 #else
 			foreach (DependencyPropertyDescriptor property in editorStyleProperties)

@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Text;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -11,7 +11,7 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Indentation;
 
@@ -47,7 +47,7 @@ public sealed class PasteReindentSubscription : IDisposable
 
 	private bool _isDisposed;
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	private int _changeCountBeforePaste;
 	private string? _pastedText;
 #endif
@@ -67,7 +67,7 @@ public sealed class PasteReindentSubscription : IDisposable
 		editor.DocumentChanged += HandleDocumentChanged;
 		Watch(editor.Document);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		editor.TextArea.TextPasted += HandleTextPasted;
 #else
 		DataObject.AddPastingHandler(editor.TextArea, HandlePasting);
@@ -95,7 +95,7 @@ public sealed class PasteReindentSubscription : IDisposable
 		_editor.DocumentChanged -= HandleDocumentChanged;
 		Watch(null);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		_editor.TextArea.TextPasted -= HandleTextPasted;
 #else
 		DataObject.RemovePastingHandler(_editor.TextArea, HandlePasting);
@@ -122,7 +122,7 @@ public sealed class PasteReindentSubscription : IDisposable
 		_lastInsertionLength = e.InsertionLength;
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	private void HandleTextPasted(object? sender, TextEventArgs e) => Reindent(e.Text);
 #else
 	private void HandlePasting(object sender, DataObjectPastingEventArgs e)
@@ -142,7 +142,7 @@ public sealed class PasteReindentSubscription : IDisposable
 			})
 		);
 	}
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 	private void Reindent(string? pastedText)
 	{

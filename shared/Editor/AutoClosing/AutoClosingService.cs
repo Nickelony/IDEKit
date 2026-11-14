@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -16,9 +16,9 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 using System.Windows.Input;
 using ModifierKeys = System.Windows.Input.ModifierKeys;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 
@@ -102,7 +102,7 @@ public sealed class AutoClosingService : IAutoClosingService
 			return AppliedAutoClosing.None;
 
 		// The editor carries the entered text on a nullable property, so a null value resolves no action.
-#if AVALONIAEDIT
+#if AVALONIA
 		if (e.Text is not { } inputText)
 			return AppliedAutoClosing.None;
 #else
@@ -141,7 +141,7 @@ public sealed class AutoClosingService : IAutoClosingService
 		ArgumentNullException.ThrowIfNull(options);
 
 		if (e.Handled || e.Key != Key.Back
-#if AVALONIAEDIT
+#if AVALONIA
 			|| (e.KeyModifiers & (ModifierKeys.Control | ModifierKeys.Alt)) != 0)
 #else
 			|| (e.KeyboardDevice.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt)) != 0)

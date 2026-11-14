@@ -1,10 +1,10 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Nickelony.Toolkit.Theming.Avalonia;
 #else
 using Nickelony.Toolkit.Theming.Wpf;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 

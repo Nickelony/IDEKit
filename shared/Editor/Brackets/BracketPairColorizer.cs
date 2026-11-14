@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.Brackets;
 using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Editor.Scanning;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
@@ -18,9 +18,9 @@ using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Brackets;
 

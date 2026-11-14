@@ -1,14 +1,14 @@
 using System.Runtime.CompilerServices;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Editing;
 using PointerModifiers = Avalonia.Input.KeyModifiers;
 #else
 using ICSharpCode.AvalonEdit.Editing;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 

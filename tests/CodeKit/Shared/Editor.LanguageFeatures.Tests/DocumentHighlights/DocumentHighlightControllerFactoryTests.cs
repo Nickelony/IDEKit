@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
@@ -19,7 +19,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies the wiring of the document highlight controller to a text area: what it asks, when, and what it draws.</summary>
 /// <remarks>

@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.Formatting;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else

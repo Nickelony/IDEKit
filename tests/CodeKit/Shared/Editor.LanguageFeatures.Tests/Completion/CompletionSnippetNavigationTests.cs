@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Input;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -18,11 +18,11 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies the keys that step through the tabstops of a committed snippet, in an editor shown in a window.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class CompletionSnippetNavigationTests
@@ -598,10 +598,10 @@ public sealed class CompletionSnippetNavigationTests
 
 	private static EventArgs TypedCharacter(TextEditor editor, string text)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		return new TextInputEventArgs { Text = text };
 #else
 		return new TextCompositionEventArgs(Keyboard.PrimaryDevice, new TextComposition(InputManager.Current, editor.TextArea, text));
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 }

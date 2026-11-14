@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.IO;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -8,7 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
@@ -23,7 +23,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.Performance)]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class SampleEditorLookPerformanceTests
@@ -90,7 +90,7 @@ public sealed class SampleEditorLookPerformanceTests
 		return best.TotalMilliseconds / FramesPerSample;
 	}
 
-#if AVALONIAEDIT
+#if AVALONIA
 	private static void ScrollTo(SamplePane pane, double offset)
 	{
 		// The editor's own ScrollToVerticalOffset does nothing in this engine, so the scroll viewer of its template moves.
@@ -108,5 +108,5 @@ public sealed class SampleEditorLookPerformanceTests
 	private static void ScrollTo(SamplePane pane, double offset) => pane.Editor.ScrollToVerticalOffset(offset);
 
 	private static void Flush(SampleWindow window) => window.UpdateLayout();
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 }

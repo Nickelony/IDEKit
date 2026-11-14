@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
@@ -13,14 +13,14 @@ using Element = System.Windows.UIElement;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Reads the name, the role and the children of an element through the automation API of the engine, as a screen reader does.</summary>
 internal static class AutomationTestHelpers
 {
 	/// <summary>Creates the automation peer of an element.</summary>
 	internal static AutomationPeer PeerOf(Element element) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		ControlAutomationPeer.CreatePeerForElement(element);
 #else
 		UIElementAutomationPeer.CreatePeerForElement(element);
@@ -77,7 +77,7 @@ internal static class AutomationTestHelpers
 	/// <summary>Reads the names of the children of a list that report themselves as selected.</summary>
 	internal static string[] SelectedChildNames(AutomationPeer list)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		return [.. ((ISelectionProvider)list).GetSelection().Select(item => item.GetName())];
 #else
 		Assert.IsInstanceOfType<ISelectionProvider>(list.GetPattern(PatternInterface.Selection));
@@ -88,11 +88,11 @@ internal static class AutomationTestHelpers
 				.Where(child => child.GetPattern(PatternInterface.SelectionItem) is ISelectionItemProvider { IsSelected: true })
 				.Select(child => child.GetName()),
 		];
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 	}
 
 	private static IReadOnlyList<AutomationPeer> ChildrenOf(AutomationPeer peer) =>
-#if AVALONIAEDIT
+#if AVALONIA
 		peer.GetChildren();
 #else
 		peer.GetChildren() ?? [];

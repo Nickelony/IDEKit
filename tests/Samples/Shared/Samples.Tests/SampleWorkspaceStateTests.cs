@@ -2,7 +2,7 @@ using System.IO;
 using System.Text.Json;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

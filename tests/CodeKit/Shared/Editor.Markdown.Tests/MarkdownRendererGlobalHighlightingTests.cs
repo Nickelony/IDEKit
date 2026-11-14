@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Highlighting;
 using EditorControl = AvaloniaEdit.TextEditor;
 
@@ -10,7 +10,7 @@ using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Pins the resolution of host-registered highlighting definitions for Markdown code blocks.</summary>
 /// <remarks>

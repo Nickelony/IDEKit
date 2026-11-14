@@ -1,4 +1,4 @@
-#if AVALONIATREELIST
+#if AVALONIA
 using Avalonia.Controls;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
@@ -9,11 +9,11 @@ using System.Windows.Controls;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 /// <summary>Covers the files clipboard of the toolkit against the clipboard of the operating system or, headless, the one of the test platform.</summary>
 [STATestClass]
-#if !AVALONIATREELIST
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class TreeListFileClipboardTests
@@ -63,7 +63,7 @@ public sealed class TreeListFileClipboardTests
 
 	private sealed class ClipboardHost : IDisposable
 	{
-#if AVALONIATREELIST
+#if AVALONIA
 		private readonly HostWindow _window = new() { Width = 200.0, Height = 100.0, Content = new Border() };
 
 		public ClipboardHost()
@@ -77,7 +77,7 @@ public sealed class TreeListFileClipboardTests
 		public ClipboardHost() => Clipboard = new TreeListFileClipboard(new Border());
 
 		public void Dispose() { }
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 
 		public TreeListFileClipboard Clipboard { get; }
 	}

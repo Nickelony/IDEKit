@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -16,7 +16,7 @@ using Nickelony.CodeKit.Editor.Wpf.Navigation;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies the point-to-offset and point-to-caret mapping of the editor navigation operations.</summary>
 /// <remarks>
@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// width is the binding's own because the AvaloniaEdit default font is wider.
 /// </remarks>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class TextEditorNavigationExtensionsTests

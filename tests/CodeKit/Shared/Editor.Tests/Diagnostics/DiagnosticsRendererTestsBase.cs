@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit;
@@ -24,7 +24,7 @@ using Pen = System.Windows.Media.Pen;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>The shared <see cref="DiagnosticsRenderer"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>

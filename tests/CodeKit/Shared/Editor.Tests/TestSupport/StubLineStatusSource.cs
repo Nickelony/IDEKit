@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 using Nickelony.CodeKit.Editor.Bookmarks;
@@ -16,7 +16,7 @@ using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// A line-status source test double with fixed line numbers that also supports bookmark toggling and optional change notifications, so the bookmark

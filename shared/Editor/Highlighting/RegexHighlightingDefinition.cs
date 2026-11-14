@@ -1,13 +1,13 @@
 using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
 using Nickelony.CodeKit.Editor.Highlighting;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Highlighting;
 #else
 using ICSharpCode.AvalonEdit.Highlighting;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Highlighting;
 

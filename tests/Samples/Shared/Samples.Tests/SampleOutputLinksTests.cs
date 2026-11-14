@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Editor.Output;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
@@ -13,7 +13,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 /// <summary>Covers how a character of the Output tab finds its link and how following the link opens a file or reports a web address.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class SampleOutputLinksTests

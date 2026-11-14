@@ -7,7 +7,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.CodeKit.Text;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Automation;
 using Avalonia.Controls;
 using AvaloniaEdit.CodeCompletion;
@@ -40,14 +40,14 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHe
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers what each editor popup and bar reports to assistive technology through the automation API of the engine: a name and a role that a screen
 /// reader announces, and the text or the items below them.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class AutomationIdentityTests
@@ -200,7 +200,7 @@ public sealed class AutomationIdentityTests
 
 			var gap = bar.Segments.Children[0];
 
-#if AVALONIAEDIT
+#if AVALONIA
 			Assert.AreEqual(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView(gap));
 #else
 			Assert.IsTrue(PeerOf(gap).IsOffscreen());
@@ -248,7 +248,7 @@ public sealed class AutomationIdentityTests
 	{
 		var list = window.CompletionList.ListBox;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		window.CompletionList.UpdateLayout();
 		DispatcherTestHelpers.PumpUntil(() => list.ContainerFromIndex(1) is not null);
 #else

@@ -1,4 +1,4 @@
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -27,7 +27,7 @@ using IconImage = System.Windows.Media.ImageSource;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 /// <summary>Opens, clicks and awaits the message boxes of the shared tests, one body for both toolkits.</summary>
 internal static class MessageBoxWindowTestHelpers
@@ -35,11 +35,11 @@ internal static class MessageBoxWindowTestHelpers
 	/// <summary>Returns the options without the sound of the icon, so a test run stays quiet; the Avalonia window plays none.</summary>
 	internal static MessageBoxWindowOptions Quiet(MessageBoxWindowOptions options)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return options;
 #else
 		return options with { PlaysSound = false };
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	/// <summary>Creates the window of a box without presenting it, with the content that the options and the icon build.</summary>
@@ -47,11 +47,11 @@ internal static class MessageBoxWindowTestHelpers
 	{
 		MessageBoxContent content = MessageBoxPresenter.CreateContent(message, icon, options);
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return new MessageBoxWindow(content, caption, options);
 #else
 		return new MessageBoxWindow(content, caption, options, sound: MessageBoxPresenter.ChooseSound(icon, options));
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	/// <summary>Creates a quiet window with a text message and presents it as a window that does not block.</summary>
@@ -123,7 +123,7 @@ internal static class MessageBoxWindowTestHelpers
 	)
 		where TOutcome : struct
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return MessageBoxPresenter.PresentAsync(owner, message: "Save the changes?", caption, icon, buttons, options: Quiet(options), isModal: false, out content);
 #else
 		try
@@ -136,7 +136,7 @@ internal static class MessageBoxWindowTestHelpers
 			Assert.Inconclusive($"The WPF window test requires an interactive window station: {exception.Message}");
 			throw;
 		}
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	/// <summary>Shows an owner window that an overlay box can show in; an environment without a window station is inconclusive.</summary>
@@ -144,7 +144,7 @@ internal static class MessageBoxWindowTestHelpers
 	{
 		var owner = new Window { Width = 400, Height = 300 };
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		owner.Show();
 		Dispatcher.UIThread.RunJobs();
 #else
@@ -158,7 +158,7 @@ internal static class MessageBoxWindowTestHelpers
 			Assert.Inconclusive($"The WPF window test requires an interactive window station: {exception.Message}");
 			throw;
 		}
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 		return owner;
 	}
@@ -166,7 +166,7 @@ internal static class MessageBoxWindowTestHelpers
 	/// <summary>Finds the overlay that holds the content, once the layer has laid it out.</summary>
 	internal static MessageBoxOverlay? OverlayOf(MessageBoxContent content)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return content.FindAncestorOfType<MessageBoxOverlay>();
 #else
 		DependencyObject? current = content;
@@ -175,30 +175,30 @@ internal static class MessageBoxWindowTestHelpers
 			current = VisualTreeHelper.GetParent(current);
 
 		return current as MessageBoxOverlay;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	/// <summary>Returns the overlays that the owner window holds.</summary>
 	internal static IReadOnlyList<MessageBoxOverlay> OverlaysIn(Window owner)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return OverlayLayer.GetOverlayLayer(owner)!.Children.OfType<MessageBoxOverlay>().ToArray();
 #else
 		AdornerDecorator decorator = Nickelony.Testing.WpfToolkitTestHost.FindVisualDescendants<AdornerDecorator>(owner).First();
 		Adorner[] adorners = decorator.AdornerLayer.GetAdorners(decorator.Child) ?? [];
 
 		return [.. adorners.OfType<MessageBoxOverlayAdorner>().Select(adorner => (MessageBoxOverlay)VisualTreeHelper.GetChild(adorner, 0))];
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	/// <summary>Returns the window that holds the content, or <see langword="null"/> when the content is not in a window of its own.</summary>
 	internal static MessageBoxWindow? WindowOf(MessageBoxContent content)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return TopLevel.GetTopLevel(content) as MessageBoxWindow;
 #else
 		return Window.GetWindow(content) as MessageBoxWindow;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	/// <summary>
@@ -206,7 +206,7 @@ internal static class MessageBoxWindowTestHelpers
 	/// </summary>
 	internal static bool RaiseKey(Element element, Key key)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		var args = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, Source = element };
 
 		element.RaiseEvent(args);
@@ -227,25 +227,25 @@ internal static class MessageBoxWindowTestHelpers
 		element.RaiseEvent(bubble);
 
 		return bubble.Handled;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	/// <summary>Raises the click of a button the way a press would.</summary>
 	internal static void Click(Button button)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 #else
 		button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	/// <summary>Waits for the task of a box that answered, with the dispatcher pumped where the toolkit needs it.</summary>
 	internal static T Await<T>(Task<T> task)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		Dispatcher.UIThread.RunJobs();
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 		Assert.IsTrue(task.Wait(TimeSpan.FromSeconds(5.0)), "The box did not answer.");
 
 		return task.Result;
@@ -275,7 +275,7 @@ internal static class MessageBoxWindowTestHelpers
 
 			MessageBoxWindow Find() => owner.OwnedWindows.OfType<MessageBoxWindow>().Single();
 
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 			Task<TOutcome> task = show(owner);
 			MessageBoxWindow box = Find();
 
@@ -295,7 +295,7 @@ internal static class MessageBoxWindowTestHelpers
 			);
 
 			Task<TOutcome> task = show(owner);
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 
 			return (value, Await(task));
 		}
@@ -308,7 +308,7 @@ internal static class MessageBoxWindowTestHelpers
 	/// <summary>Creates a one-pixel image, a new one on every call.</summary>
 	internal static IconImage CreateImage()
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return new WriteableBitmap(size: new PixelSize(1, 1), dpi: new Vector(96.0, 96.0), format: PixelFormat.Bgra8888, alphaFormat: AlphaFormat.Premul);
 #else
 		BitmapSource image = BitmapSource.Create(pixelWidth: 1, pixelHeight: 1, dpiX: 96.0, dpiY: 96.0, pixelFormat: PixelFormats.Bgra32, palette: null, pixels: new byte[4], stride: 4);
@@ -316,32 +316,32 @@ internal static class MessageBoxWindowTestHelpers
 		image.Freeze();
 
 		return image;
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	/// <summary>Creates a style for the window, a new one on every call.</summary>
 	internal static Style CreateWindowStyle()
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return new Style(selector => selector.OfType<Window>());
 #else
 		return new Style(typeof(Window));
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	/// <summary>Creates a style for a button, a new one on every call.</summary>
 	internal static Style CreateButtonStyle()
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		return new Style(selector => selector.OfType<Button>());
 #else
 		return new Style(typeof(Button));
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 
 	private static void Show(MessageBoxWindow window, Window? owner)
 	{
-#if AVALONIAMESSAGEBOX
+#if AVALONIA
 		window.ShowWindow(owner, isModal: false);
 #else
 		try
@@ -354,6 +354,6 @@ internal static class MessageBoxWindowTestHelpers
 			Assert.Inconclusive($"The WPF window test requires an interactive window station: {exception.Message}");
 			throw;
 		}
-#endif // AVALONIAMESSAGEBOX
+#endif // AVALONIA
 	}
 }

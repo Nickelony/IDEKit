@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
 

@@ -1,6 +1,6 @@
 using System.IO;
 using Nickelony.Toolkit.Commands;
-#if AVALONIAEDIT
+#if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else

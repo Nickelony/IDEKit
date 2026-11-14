@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Threading;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
@@ -12,11 +12,11 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Covers the scroll call that the editing and navigation code puts a view back with.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class ScrollOffsetRestorerTests

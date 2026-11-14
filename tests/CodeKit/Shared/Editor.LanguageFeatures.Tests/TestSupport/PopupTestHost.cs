@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using AvaloniaEdit;
@@ -14,7 +14,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Shows an editor with a second focusable control beside it in a window, which the feature popup tests open their popups over.</summary>
 /// <remarks>
@@ -53,7 +53,7 @@ internal sealed class PopupTestHost : IDisposable
 	/// <summary>Returns the rectangle a popup is placed below, in the coordinate space of its text area.</summary>
 	public static Rect AnchorOf(FeaturePopupPresenter popup)
 	{
-#if AVALONIAEDIT
+#if AVALONIA
 		return popup.Popup.PlacementRect!.Value;
 #else
 		return popup.Popup.PlacementRectangle;

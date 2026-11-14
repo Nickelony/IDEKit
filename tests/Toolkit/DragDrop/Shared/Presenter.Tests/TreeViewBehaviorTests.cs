@@ -1,10 +1,10 @@
-#if AVALONIADRAGDROP
+#if AVALONIA
 namespace Nickelony.Toolkit.DragDrop.Avalonia.Tests;
 
 #else
 namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the built-in handler on a tree view: a drop before, after and inside a node lands in the list of the right parent,
@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 /// between a tree and a list.
 /// </summary>
 [STATestClass]
-#if !AVALONIADRAGDROP
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class TreeViewBehaviorTests
@@ -212,9 +212,9 @@ public sealed class TreeViewBehaviorTests
 	}
 
 	private static bool IsShown(DropHighlight highlight) =>
-#if AVALONIADRAGDROP
+#if AVALONIA
 		highlight.IsVisible;
 #else
 		highlight.Visibility == System.Windows.Visibility.Visible;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 }

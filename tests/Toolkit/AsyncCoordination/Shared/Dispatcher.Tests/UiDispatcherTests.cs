@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-#if AVALONIAASYNCCOORDINATION
+#if AVALONIA
 using Avalonia.Threading;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
@@ -12,7 +12,7 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.Toolkit.AsyncCoordination.Wpf.Tests;
 
-#endif // AVALONIAASYNCCOORDINATION
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the adapter that maps the neutral dispatcher interface and its priorities onto the dispatcher of the UI toolkit: the argument guards,
@@ -24,7 +24,7 @@ namespace Nickelony.Toolkit.AsyncCoordination.Wpf.Tests;
 [STATestClass]
 public sealed class UiDispatcherTests
 {
-#if AVALONIAASYNCCOORDINATION
+#if AVALONIA
 	private static Dispatcher ToolkitDispatcher => Dispatcher.UIThread;
 #else
 	private static Dispatcher ToolkitDispatcher => Dispatcher.CurrentDispatcher;
@@ -42,7 +42,7 @@ public sealed class UiDispatcherTests
 		dispatcher.VerifyAccess();
 	}
 
-#if !AVALONIAASYNCCOORDINATION
+#if !AVALONIA
 	[TestMethod]
 	public void FromCurrent_OnAThreadPoolThreadWithNoDispatcher_ThrowsInvalidOperationException()
 	{
@@ -116,7 +116,7 @@ public sealed class UiDispatcherTests
 		bool hasAccess = RunOnAnotherThread(static () => UiDispatcher.FromCurrent().CheckAccess());
 		Assert.IsTrue(hasAccess);
 	}
-#endif // !AVALONIAASYNCCOORDINATION
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void Members_NullCallback_ThrowArgumentNullException()
@@ -210,7 +210,7 @@ public sealed class UiDispatcherTests
 		Assert.AreEqual(dispatcherThreadId, runThreadId);
 	}
 
-#if !AVALONIAASYNCCOORDINATION
+#if !AVALONIA
 	[TestMethod]
 	public void Invoke_AfterTheDispatcherShutDown_ThrowsOperationCanceledExceptionAndNeverRunsTheCallback()
 	{
@@ -249,7 +249,7 @@ public sealed class UiDispatcherTests
 		Assert.IsInstanceOfType<OperationCanceledException>(failure);
 		Assert.IsFalse(ran);
 	}
-#endif // !AVALONIAASYNCCOORDINATION
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void Invoke_FromAnotherThreadWithAResult_ReturnsItToTheCaller()
@@ -509,7 +509,7 @@ public sealed class UiDispatcherTests
 			TestHost.PumpDispatcher(ToolkitDispatcher, DispatcherPriority.Background);
 	}
 
-#if !AVALONIAASYNCCOORDINATION
+#if !AVALONIA
 	// A pumping dispatcher thread that has run its shutdown to the end, so a call marshaled to it cannot run.
 	private static Dispatcher StartAndShutDownDispatcherThread()
 	{
@@ -532,7 +532,7 @@ public sealed class UiDispatcherTests
 
 		return dispatcher;
 	}
-#endif // !AVALONIAASYNCCOORDINATION
+#endif // !AVALONIA
 
 	private static Exception? Capture(Action action)
 	{

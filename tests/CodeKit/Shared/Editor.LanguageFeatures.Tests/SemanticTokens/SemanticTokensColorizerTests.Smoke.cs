@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using System.Diagnostics;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -18,7 +18,7 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 public sealed partial class SemanticTokensColorizerTests
 {

@@ -1,11 +1,11 @@
 using System.Diagnostics;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Threading;
 #else
 using System.Windows.Threading;
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 

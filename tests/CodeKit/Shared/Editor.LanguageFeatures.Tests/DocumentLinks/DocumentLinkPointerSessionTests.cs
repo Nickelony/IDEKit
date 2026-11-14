@@ -4,7 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks;
@@ -24,10 +24,10 @@ using PointerModifiers = System.Windows.Input.ModifierKeys;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class DocumentLinkPointerSessionTests
@@ -263,7 +263,7 @@ public sealed class DocumentLinkPointerSessionTests
 			tryNavigateCrossFileDefinitionAsync: null,
 			PointerModifiers.Control,
 			textOffsetFromPoint: _ => clickedOffset(),
-#if AVALONIAEDIT
+#if AVALONIA
 			heldModifiers: null
 #else
 			heldModifiers: () => _held
@@ -275,7 +275,7 @@ public sealed class DocumentLinkPointerSessionTests
 	{
 		_held = modifiers;
 
-#if AVALONIAEDIT
+#if AVALONIA
 		return TestPointerPressEvents.RaiseLeftPress(textArea, modifiers);
 #else
 		return TestPointerPressEvents.RaiseLeftPress(textArea);
@@ -333,7 +333,7 @@ public sealed class DocumentLinkPointerSessionTests
 				controller,
 				PointerModifiers.Control,
 				textOffsetFromPoint: _ => clickedOffset(),
-#if AVALONIAEDIT
+#if AVALONIA
 				heldModifiers: null,
 #else
 				heldModifiers: () => test._held,

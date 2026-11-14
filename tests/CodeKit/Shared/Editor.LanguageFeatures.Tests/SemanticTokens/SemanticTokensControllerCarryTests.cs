@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Editing;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
@@ -31,11 +31,11 @@ using Brush = System.Windows.Media.Brush;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Drives a controller whose source computes a set for an earlier text than the one the editor shows when the set arrives.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class SemanticTokensControllerCarryTests

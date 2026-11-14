@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
@@ -20,7 +20,7 @@ using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 public abstract partial class MarkdownRendererTestsBase
 {
@@ -66,7 +66,7 @@ public abstract partial class MarkdownRendererTestsBase
 		Assert.AreEqual(ArgbColor.FromRgb(0x00, 0x66, 0xCC), GetLinkLooks(content).Single().Foreground);
 		Assert.AreEqual(ArgbColor.FromRgb(0xF0, 0xF0, 0xF0), GetSolidBackground(FindInlineCodeBorder(content)));
 
-#if AVALONIAEDIT
+#if AVALONIA
 		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else
@@ -86,7 +86,7 @@ public abstract partial class MarkdownRendererTestsBase
 
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(content);
 
-#if AVALONIAEDIT
+#if AVALONIA
 		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else

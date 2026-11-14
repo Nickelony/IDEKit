@@ -86,7 +86,7 @@ public sealed class StructureReportTests
 	{
 		SortedDictionary<int, int> ranges = [];
 
-		foreach (string[] symbols in new[] { ["AVALONIAEDIT"], Array.Empty<string>() })
+		foreach (string[] symbols in new[] { ["AVALONIA"], Array.Empty<string>() })
 		{
 			SyntaxTree tree = source.Tree(symbols);
 
@@ -94,7 +94,7 @@ public sealed class StructureReportTests
 			{
 				if (
 					trivia.GetStructure() is not IfDirectiveTriviaSyntax directive
-					|| !directive.Condition.ToString().Contains("AVALONIAEDIT", StringComparison.Ordinal)
+					|| !directive.Condition.ToString().Contains("AVALONIA", StringComparison.Ordinal)
 					|| !IsInsideBody(trivia)
 				)
 				{

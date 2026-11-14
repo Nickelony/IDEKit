@@ -1,11 +1,11 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text.Validation;
-#if !AVALONIAEDIT
+#if !AVALONIA
 using System.Windows.Controls.Primitives;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
@@ -33,7 +33,7 @@ public sealed record CompletionPresentationOptions
 	private readonly CompletionWindowOptions _windowOptions = CompletionWindowOptions.Default;
 
 	private readonly TimeSpan _commitResolveTimeout = TimeSpan.FromMilliseconds(250.0);
-#if !AVALONIAEDIT
+#if !AVALONIA
 	private readonly TimeSpan _tooltipResolveDelay = TimeSpan.FromMilliseconds(120.0);
 
 	private readonly double _tooltipHorizontalOffset = 10.0;
@@ -50,7 +50,7 @@ public sealed record CompletionPresentationOptions
 		init => _windowOptions = value ?? throw new ArgumentNullException(nameof(WindowOptions));
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	/// <summary>The side of the item list the tooltip is placed on; defaults to <see cref="PlacementMode.Right"/>.</summary>
 	/// <remarks>
 	/// The presenter anchors the tooltip to the item list, not to the completion window, and applies the placement unconditionally.
@@ -77,7 +77,7 @@ public sealed record CompletionPresentationOptions
 		get => _tooltipResolveDelay;
 		init => _tooltipResolveDelay = NumericValidation.NonNegative(value, nameof(TooltipResolveDelay));
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	/// <summary>Whether the engine narrows the list of the window against the typed word, <see langword="true"/> by default.</summary>
 	/// <remarks>

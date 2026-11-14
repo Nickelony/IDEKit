@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -20,11 +20,11 @@ using LogicalDirection = System.Windows.Documents.LogicalDirection;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>Verifies that the generator draws a swatch in front of each color of a laid-out text view, and that the caret crosses it.</summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class DocumentColorGeneratorTests
@@ -141,7 +141,7 @@ public sealed class DocumentColorGeneratorTests
 		}
 	}
 
-#if !AVALONIAEDIT
+#if !AVALONIA
 	[TestMethod]
 	public void AClickOnASwatch_RaisesColorActivated_WhenTheButtonIsReleased_AndAReleaseAloneDoesNot()
 	{
@@ -195,7 +195,7 @@ public sealed class DocumentColorGeneratorTests
 			Assert.AreEqual(System.Windows.Media.Color.FromArgb(a: 255, r: 255, g: 128, b: 0), brush.Color);
 		}
 	}
-#endif // !AVALONIAEDIT
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void ColorActivatedEventArgs_CarryTheColor() => Assert.AreEqual(s_orange, new ColorActivatedEventArgs(s_orange).Color);

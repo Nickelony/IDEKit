@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
@@ -16,7 +16,7 @@ using static Nickelony.CodeKit.Editor.Wpf.Tests.EditingTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Verifies the auto-closing helper's behavior on an editor without a document when the input is delivered through a real host window.
@@ -25,7 +25,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// The non-hosted no-document cases live in <see cref="NoDocumentOperationTests"/>.
 /// </remarks>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class NoDocumentHostedBehaviorTests

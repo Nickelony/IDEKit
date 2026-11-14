@@ -1,5 +1,5 @@
 using System.Collections.ObjectModel;
-#if AVALONIADRAGDROP
+#if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
@@ -14,7 +14,7 @@ using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 /// <summary>
 /// Owns a window with a tree view of <see cref="FakeNode"/> items, and optionally a list box beside it under the same hub, and drives their pointer,
@@ -26,16 +26,16 @@ namespace Nickelony.Toolkit.DragDrop.Wpf.Tests;
 internal sealed class DragDropTreeTestHost : IDisposable
 {
 	private TaskCompletionSource<TransferEffects> _drag = new();
-#if !AVALONIADRAGDROP
+#if !AVALONIA
 	private readonly SynchronizationContext? _previousContext = SynchronizationContext.Current;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 	internal DragDropTreeTestHost(bool withList = false)
 	{
-#if !AVALONIADRAGDROP
+#if !AVALONIA
 		// A frame of the dispatcher installs its synchronization context only while it runs, and the work after a drop resumes on the context that the drop saw.
 		SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher));
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 		FakeNode a = new("a", isGroup: true);
 		FakeNode b = new("b", isGroup: true);
@@ -49,7 +49,7 @@ internal sealed class DragDropTreeTestHost : IDisposable
 
 		Tree = new TreeView { ItemsSource = Roots, Height = 320.0 };
 
-#if AVALONIADRAGDROP
+#if AVALONIA
 		Tree.DataTemplates.Add(new FuncTreeDataTemplate<FakeNode>((node, _) => new TextBlock { Text = node.Name }, node => node.Children ?? []));
 #else
 		HierarchicalDataTemplate template = new(typeof(FakeNode)) { ItemsSource = new Binding(nameof(FakeNode.Children)) };
@@ -59,7 +59,7 @@ internal sealed class DragDropTreeTestHost : IDisposable
 
 		template.VisualTree = text;
 		Tree.ItemTemplate = template;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 
 		DragDropBehavior.SetIsDragSource(Tree, true);
 		DragDropBehavior.SetIsDropTarget(Tree, true);
@@ -201,9 +201,9 @@ internal sealed class DragDropTreeTestHost : IDisposable
 
 		Window.Dispose();
 
-#if !AVALONIADRAGDROP
+#if !AVALONIA
 		SynchronizationContext.SetSynchronizationContext(_previousContext);
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 	}
 
 	private static FakeNode? FindIn(IEnumerable<FakeNode> nodes, string name)
@@ -230,17 +230,17 @@ internal sealed class DragDropTreeTestHost : IDisposable
 
 	private static void AddChild(StackPanel panel, Control child)
 	{
-#if AVALONIADRAGDROP
+#if AVALONIA
 		panel.Children.Add(child);
 #else
 		_ = panel.Children.Add(child);
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 	}
 
 	private static bool IsVisible(Control element) =>
-#if AVALONIADRAGDROP
+#if AVALONIA
 		element.IsVisible;
 #else
 		element.Visibility == Visibility.Visible;
-#endif // AVALONIADRAGDROP
+#endif // AVALONIA
 }

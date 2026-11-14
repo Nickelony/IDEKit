@@ -1,4 +1,4 @@
-#if AVALONIATREELIST
+#if AVALONIA
 using Avalonia;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
@@ -8,7 +8,7 @@ using System.Windows;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-#endif // AVALONIATREELIST
+#endif // AVALONIA
 /// <summary>An edit policy that accepts every name and records the texts it validated and committed.</summary>
 internal sealed class ScriptedEditPolicy : ITreeListEditPolicy<FakeViewNode, string>
 {

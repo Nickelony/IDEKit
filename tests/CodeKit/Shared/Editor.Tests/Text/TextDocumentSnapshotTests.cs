@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.CodeKit.Text;
@@ -12,7 +12,7 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 [TestClass]
 public sealed class TextDocumentSnapshotTests
@@ -100,7 +100,7 @@ public sealed class TextDocumentSnapshotTests
 				thrown = exception;
 			}
 		});
-#if AVALONIAEDIT
+#if AVALONIA
 
 		// Avalonia has no apartment model and SetApartmentState is unsupported on non-Windows platforms, so
 		// the reader is a plain background thread: the snapshot's thread-agnostic read is what this test pins.

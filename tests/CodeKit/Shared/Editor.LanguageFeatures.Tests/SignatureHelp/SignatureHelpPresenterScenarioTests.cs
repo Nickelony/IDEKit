@@ -1,4 +1,4 @@
-#if AVALONIAEDIT
+#if AVALONIA
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using AvaloniaEdit;
@@ -27,14 +27,14 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionInputTestHel
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers a controller that the presenter overload of the factory wires to a shown popup: the caret that moves inside the call
 /// and out of it, the popup that closes on its own, and the answers that arrive after a dismissal.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class SignatureHelpPresenterScenarioTests

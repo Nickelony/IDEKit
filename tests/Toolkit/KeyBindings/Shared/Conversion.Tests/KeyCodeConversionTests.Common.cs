@@ -1,4 +1,4 @@
-#if AVALONIAKEYBINDINGS
+#if AVALONIA
 using Avalonia.Input;
 using PlatformModifierKeys = Avalonia.Input.KeyModifiers;
 
@@ -10,7 +10,7 @@ using PlatformModifierKeys = System.Windows.Input.ModifierKeys;
 
 namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
-#endif // AVALONIAKEYBINDINGS
+#endif // AVALONIA
 
 /// <summary>Pins the key and modifier conversions of the adapter <see cref="KeyCodeConversion"/>, which both toolkits share.</summary>
 /// <remarks>
@@ -20,7 +20,7 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 [TestClass]
 public sealed partial class KeyCodeConversionTests
 {
-#if AVALONIAKEYBINDINGS
+#if AVALONIA
 	private const PlatformModifierKeys PlatformMeta = PlatformModifierKeys.Meta;
 #else
 	private const PlatformModifierKeys PlatformMeta = PlatformModifierKeys.Windows;

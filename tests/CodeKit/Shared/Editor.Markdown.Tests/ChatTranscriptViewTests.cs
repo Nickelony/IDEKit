@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Markdown.Transcripts;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -15,7 +15,7 @@ using RoutedEventArgs = System.Windows.RoutedEventArgs;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the transcript view in its binding: that a streamed answer renders each closed block once and the open block no more than once for each
@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 /// and that the end stays in view while the answer grows until the person scrolls up.
 /// </summary>
 [STATestClass]
-#if !AVALONIAEDIT
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class ChatTranscriptViewTests

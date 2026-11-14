@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Media;
-#if AVALONIAEDIT
+#if AVALONIA
 using Avalonia.Media;
 using MarkdownBrush = Avalonia.Media.ISolidColorBrush;
 
@@ -11,7 +11,7 @@ using MarkdownBrush = System.Windows.Media.SolidColorBrush;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif // AVALONIAEDIT
+#endif // AVALONIA
 
 /// <summary>
 /// Pins the derived-brush math of <see cref="MarkdownThemeResources"/>: the code background and border are blended from the theme's surface,
