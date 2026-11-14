@@ -114,6 +114,42 @@ public sealed class DockingCloseCoalescerTests
 	}
 
 	[TestMethod]
+	public async Task AnAreaThatLeftTheLayoutBeforeTheTurnEnds_AddsNoTabToTheSet()
+	{
+		var layout = new EditorLayout();
+		var dispatcher = new FakeQueuedDispatcher();
+		var sets = new List<IReadOnlyList<EditorTab>>();
+
+		var coalescer = new DockingCloseCoalescer(
+			closeTabsAsync: tabs =>
+			{
+				sets.Add(tabs);
+				return Task.FromResult(new EditorTabCloseResult(EditorTabCloseOutcome.Closed, tabs));
+			},
+
+			closeAreaAsync: _ => throw new InvalidOperationException("The set holds more than the area."),
+			dispatcher
+		);
+
+		EditorTab a = layout.Open(DockingTestHost.Uri("a"));
+		EditorTab b = layout.Open(DockingTestHost.Uri("b"));
+		EditorTab c = layout.Open(DockingTestHost.Uri("c"));
+
+		EditorArea area = layout.Float(c);
+
+		_ = coalescer.CloseAsync(area);
+
+		Task<EditorTabCloseResult> closing = coalescer.CloseAsync(b);
+
+		layout.MoveGroup((EditorGroup)area.Root, a.Group!, EditorSplitKind.Right);
+		dispatcher.Pump();
+
+		Assert.IsTrue((await closing).Succeeded);
+		Assert.AreSame(b, Assert.ContainsSingle(Assert.ContainsSingle(sets)), "The tab of the group that moved on stays open.");
+		Assert.IsTrue(c.IsOpen);
+	}
+
+	[TestMethod]
 	public async Task AFaultOfTheCloser_ReachesTheTask_AndTheNextTurnStartsANewBatch()
 	{
 		var layout = new EditorLayout();

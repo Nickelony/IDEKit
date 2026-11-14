@@ -559,6 +559,54 @@ public sealed class EditorTabCloserTests
 	}
 
 	[TestMethod]
+	public async Task CloseAreaAsync_AnAreaThatLeftTheLayout_ClosesNothingInTheAreaItsGroupMovedTo()
+	{
+		await using var scene = new Scene();
+
+		EditorTab a = await scene.OpenAsync("a");
+		EditorTab b = await scene.OpenAsync("b");
+
+		scene.Layout.Pin(b);
+
+		EditorArea area = scene.Layout.Float(b);
+		var floated = (EditorGroup)area.Root;
+
+		scene.Layout.MoveGroup(floated, a.Group!, EditorSplitKind.Right);
+
+		Assert.IsEmpty(scene.Layout.FloatingAreas);
+		Assert.IsEmpty(area.Groups);
+
+		EditorTabCloseResult result = await scene.Closer.CloseAreaAsync(area, includePinned: true, TestContext.CancellationToken);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.IsEmpty(result.ClosedTabs);
+		Assert.IsTrue(a.IsOpen);
+		Assert.IsTrue(b.IsOpen);
+	}
+
+	[TestMethod]
+	public async Task CloseAreaAsync_AnAreaOfAnotherLayout_ClosesNothing()
+	{
+		await using var scene = new Scene();
+
+		EditorTab a = await scene.OpenAsync("a");
+		EditorTab b = await scene.OpenAsync("b");
+
+		var other = new EditorLayout();
+
+		EditorTab foreign = other.Open(a.DocumentUri, tag: "foreign");
+		EditorArea area = other.MainArea;
+
+		EditorTabCloseResult result = await scene.Closer.CloseAreaAsync(area, includePinned: true, TestContext.CancellationToken);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.IsEmpty(result.ClosedTabs);
+		Assert.IsTrue(foreign.IsOpen);
+		Assert.IsTrue(a.IsOpen);
+		Assert.IsTrue(b.IsOpen);
+	}
+
+	[TestMethod]
 	public async Task CloseAreaAsync_KeepsThePinnedTabsUnlessAskedToCloseThem()
 	{
 		await using var scene = new Scene();

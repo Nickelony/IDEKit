@@ -415,6 +415,7 @@ public sealed partial class EditorLayoutTests
 		layout.MoveGroup(floated, group, EditorSplitKind.Right);
 
 		Assert.IsEmpty(layout.FloatingAreas, "A group that was the whole of a floating area closes the area.");
+		Assert.IsEmpty(area.Groups, "An area that left the layout lists no group, though the group it held lives on in another area.");
 		Assert.AreSame(floated, b.Group);
 		Assert.AreSame(layout.MainArea, floated.Area);
 		Assert.AreEqual("a p", Names(group));

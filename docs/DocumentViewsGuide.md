@@ -1224,6 +1224,8 @@ async Task<EditorTabCloseDecision> ConfirmCloseAsync(EditorTab tab, Cancellation
 - **A set of tabs and a window close as one operation.** `CloseAsync` with a list of tabs and `CloseAreaAsync` ask once for
   each unsaved document, one at a time, and a `Keep` answer stops the rest, so a host that closes a window never keeps
   closing after a person kept a document.
+- **A window that left the layout closes no tab.** `CloseAreaAsync` of an area that docked back, or that belongs to
+  another layout, closes nothing, because the tabs of its group stand in another area now.
 - **Operations run one after another.** The host is asked on the dispatcher thread, never twice at once, and a token
   that is canceled or a closer that is disposed ends the operation as `Canceled` with the tabs closed so far.
 

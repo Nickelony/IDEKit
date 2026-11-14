@@ -34,7 +34,10 @@ public sealed class EditorArea
 	public EditorLayoutNode Root { get; internal set; }
 
 	/// <summary>Every group of the area, from the first child of each split to the last, which is left to right and top to bottom.</summary>
-	public IReadOnlyList<EditorGroup> Groups => [.. EditorTree.EnumerateGroups(Root)];
+	/// <remarks>
+	/// An area that left the layout lists none, though <see cref="Root"/> still names the group it held, which may live on in another area.
+	/// </remarks>
+	public IReadOnlyList<EditorGroup> Groups => IsLive ? [.. EditorTree.EnumerateGroups(Root)] : [];
 
 	/// <summary>Whether the area is a window of its own, as opposed to <see cref="EditorLayout.MainArea"/>.</summary>
 	public bool IsFloating { get; }

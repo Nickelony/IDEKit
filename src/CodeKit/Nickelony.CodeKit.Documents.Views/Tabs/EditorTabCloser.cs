@@ -120,13 +120,14 @@ public sealed class EditorTabCloser : IDisposable
 	/// <exception cref="ObjectDisposedException">The closer was disposed before the call.</exception>
 	/// <remarks>
 	/// The close follows <see cref="CloseAsync(IReadOnlyList{EditorTab}, CancellationToken)"/>: the host is asked once for each unsaved document,
-	/// in the order of the groups of the area, and a <see cref="EditorTabCloseDecision.Keep"/> answer stops the rest. An area whose pinned tabs stay
-	/// open stays in the layout.
+	/// in the order of the groups of the area, and a <see cref="EditorTabCloseDecision.Keep"/> answer stops the rest. An area whose pinned tabs
+	/// stay open stays in the layout. An area that left the layout, or that belongs to another layout, closes no tab, because its groups may live
+	/// on in another area.
 	/// </remarks>
 	public Task<EditorTabCloseResult> CloseAreaAsync(EditorArea area, bool includePinned = false, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(area);
-		return RunAsync(() => ChooseTabs(area.Groups.SelectMany(static group => group.Tabs), includePinned), cancellationToken);
+		return RunAsync(() => ChooseInArea(area, includePinned), cancellationToken);
 	}
 
 	/// <summary>Closes the other tabs of the group of a tab, the pinned ones excepted.</summary>
@@ -205,6 +206,9 @@ public sealed class EditorTabCloser : IDisposable
 
 	private static IReadOnlyList<EditorTab> ChooseInGroupOf(EditorTab tab, Func<EditorTab, EditorTab, bool> choose) =>
 		tab.Group is { } group ? ChooseTabs(group.Tabs.Where(other => choose(other, tab)), includePinned: false) : [];
+
+	private IReadOnlyList<EditorTab> ChooseInArea(EditorArea area, bool includePinned) =>
+		ReferenceEquals(area.Owner, _layout) ? ChooseTabs(area.Groups.SelectMany(static group => group.Tabs), includePinned) : [];
 
 	private IEnumerable<EditorTab> TabsOf(EditorGroup? group) => (group is null ? _layout.Groups : [group]).SelectMany(each => each.Tabs);
 
