@@ -103,6 +103,10 @@ internal sealed class DockTestHost : IAsyncDisposable
 	/// <summary>The dock that holds the root node of the editor layout.</summary>
 	public IProportionalDock Area => Factory.Find(static dockable => dockable.Id == "editor-area").OfType<IProportionalDock>().Distinct().Single();
 
+	/// <summary>The root dock of the library, which holds the focused dockable.</summary>
+	public IRootDock RootDock =>
+		Presenter.Root is DockControl { Layout: IRootDock root } ? root : throw new InvalidOperationException("The dock has no root.");
+
 	/// <summary>The floating windows of the library.</summary>
 	public IReadOnlyList<IDockWindow> Windows => Presenter.Root is DockControl { Layout: IRootDock root } ? [.. root.Windows ?? []] : [];
 

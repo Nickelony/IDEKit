@@ -16,13 +16,20 @@ public sealed record DockingSnapshot
 	/// <summary>The floating windows, in no order that the synchronizer relies on, because it pairs a window with its area by key.</summary>
 	public IReadOnlyList<DockingAreaSnapshot> Floating { get; init; } = [];
 
-	/// <summary>The pane that has the focus, or <see langword="null"/> while none has it.</summary>
+	/// <summary>
+	/// The pane that has the focus, or <see langword="null"/> while none has it, such as while a panel does. A library that reports none leaves
+	/// the active group of the layout as it is.
+	/// </summary>
 	public object? ActivePaneKey { get; init; }
 
-	// Compares a snapshot of the layout with a snapshot of the library: when they match, nothing needs realizing.
+	// Compares a snapshot of the layout with a snapshot of the library: when they match, nothing needs realizing. A library that reports no focused
+	// pane, because a panel has the focus, has no opinion about the active group.
 	internal bool Matches(DockingSnapshot shown)
 	{
-		if (!ReferenceEquals(ActivePaneKey, shown.ActivePaneKey) || !Main.Matches(shown.Main) || Floating.Count != shown.Floating.Count)
+		if (shown.ActivePaneKey is not null && !ReferenceEquals(ActivePaneKey, shown.ActivePaneKey))
+			return false;
+
+		if (!Main.Matches(shown.Main) || Floating.Count != shown.Floating.Count)
 			return false;
 
 		foreach (DockingAreaSnapshot area in Floating)

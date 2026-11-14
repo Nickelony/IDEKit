@@ -394,6 +394,28 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
+	public void TheFocusMovingToAPanel_RealizesNothingAndKeepsTheActiveGroup()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+
+		scene.Settle();
+
+		int realized = scene.Target.RealizeCount;
+
+		scene.Target.FocusPanel();
+		scene.Settle();
+		scene.Target.FocusPanel();
+		scene.Settle();
+
+		Assert.AreEqual(realized, scene.Target.RealizeCount, "The editor area is not rebuilt because a panel has the focus.");
+		Assert.AreSame(b.Group, scene.Layout.ActiveGroup);
+		Assert.AreSame(b, scene.Layout.ActiveTab);
+	}
+
+	[TestMethod]
 	public void ARestoreThatDropsMissingDocuments_ShowsOnlyWhatRemainsInTheLibrary()
 	{
 		var source = new EditorLayout();

@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using Dock.Model.Avalonia.Controls;
 using Dock.Model.Controls;
 using Dock.Model.Core;
@@ -118,6 +119,32 @@ public sealed class EditorDockPresenterTests
 			DockTestHost.Settle();
 
 			Assert.AreSame(scene.DocumentOf("a"), scene.DockOf("a").ActiveDockable);
+		});
+	}
+
+	[TestMethod]
+	public async Task TheFocusMovingToAPanel_KeepsTheDocksOfTheEditorAreaAndTheFocusOfThePanel()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+
+			_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+
+			scene.Presenter.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left });
+			DockTestHost.Settle();
+
+			IDockable split = Assert.ContainsSingle(scene.Area.VisibleDockables!);
+			Tool tool = Assert.ContainsSingle(scene.Tools);
+
+			scene.Factory.SetFocusedDockable(scene.RootDock, tool);
+			DockTestHost.Settle();
+
+			Assert.AreSame(split, Assert.ContainsSingle(scene.Area.VisibleDockables!), "The docks of the editor area are not replaced by a click in a panel.");
+			Assert.AreSame(tool, scene.RootDock.FocusedDockable);
+			Assert.AreEqual("[a] [b]", scene.ShowGroups());
 		});
 	}
 

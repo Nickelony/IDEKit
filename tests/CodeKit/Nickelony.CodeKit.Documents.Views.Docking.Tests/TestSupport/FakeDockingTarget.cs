@@ -187,6 +187,13 @@ internal sealed class FakeDockingTarget : IDockingTarget
 		Raise();
 	}
 
+	/// <summary>Moves the focus to a panel, which no pane of the editor area has then.</summary>
+	public void FocusPanel()
+	{
+		Focused = null;
+		Raise();
+	}
+
 	public void ResizeSplit(Split split, params double[] sizes)
 	{
 		split.Sizes.Clear();
