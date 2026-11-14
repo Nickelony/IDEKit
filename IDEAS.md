@@ -177,6 +177,27 @@ An engine-free peek session in `Nickelony.CodeKit.LanguageFeatures.Controllers` 
 locations and the selected one. It builds on the inline widget host. Seen in Visual Studio Code, Visual Studio
 and Rider.
 
+### Read layered image documents as one flattened image
+Value 60
+
+Tomb Editor imports a `.psd` file as a texture map and reloads it when the file is saved, through `bzPSD`, a
+`System.Drawing` decoder. A reader of its own would return the flattened pixels of a layered document as a raster
+image, such as the `RasterImage` of `Nickelony.Toolkit.NativeIcons`, so a host imports the working file of a
+paint program with no export step. The formats differ in cost:
+
+| Format | What the file holds | Cost |
+| --- | --- | --- |
+| `.psd` and `.psb` | A documented layout with a flattened copy of the image, written while Maximize Compatibility is on, which a flag in the image resources reports | Small: the header, the PackBits or raw image data, RGB, grayscale and CMYK at 8, 16 and 32 bits |
+| `.xcf` (GIMP) | A documented layout with no flattened copy, so the reader blends the layers itself: 64 by 64 tiles in RLE or zlib, offsets, opacity, masks, groups and depths from 8-bit to 32-bit float | Large; a layer with a GIMP 3 non-destructive filter needs GEGL, so the reader reports it instead of drawing it wrong |
+| `.af` and `.afphoto` (Affinity) | An undocumented serialized document of vector and raster layers with live filters; a small preview thumbnail is the one known bitmap | Unknown until a study of sample files shows whether full-size pixels are stored |
+
+The XCF coder of ImageMagick (`coders/xcf.c`, under the Apache-2.0-derived ImageMagick license, which allows a
+port with its notice) is a reference for the tile and layer decoding; which XCF versions and depths it covers needs
+checking before it is followed. Magick.NET itself is no option, because it ships native binaries.
+
+A save writes the file while the watcher fires, so a reload retries a sharing violation as the shared retry of
+`Nickelony.Toolkit.AtomicFiles` does and waits for the debounce of `Nickelony.Toolkit.FileWatching`.
+
 ### A prompt composer and an inline chat prompt
 Value 50
 
