@@ -29,7 +29,7 @@ public sealed partial class EditorLayoutTests
 			}
 		);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreEqual(EditorSplitOrientation.Rows, root.Orientation);
 		Assert.AreSequenceEqual(new[] { gc, ga, gb }, root.Children);
@@ -244,7 +244,7 @@ public sealed partial class EditorLayoutTests
 			}
 		);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreSequenceEqual(new[] { a.Group, b.Group, c.Group }, root.Children);
 		Assert.AreSequenceEqual(new[] { 0.5, 0.125, 0.375 }, root.Sizes);

@@ -55,7 +55,7 @@ internal sealed class DockingTestHost : IDisposable
 	public string ShowLayout()
 	{
 		string floating = string.Concat(Layout.FloatingAreas.Select(area => $" | window {Text(area.Root)}"));
-		return Text(Layout.Root) + floating;
+		return Text(Layout.MainArea.Root) + floating;
 	}
 
 	public void Dispose() => Synchronizer.Dispose();

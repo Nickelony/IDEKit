@@ -11,7 +11,7 @@ public sealed partial class EditorLayoutTests
 	{
 		var layout = new EditorLayout();
 
-		Assert.AreSame(layout.Root, layout.ActiveGroup);
+		Assert.AreSame(layout.MainArea.Root, layout.ActiveGroup);
 		Assert.AreSame(layout.ActiveGroup, Assert.ContainsSingle(layout.Groups));
 		Assert.IsNull(layout.ActiveTab);
 		Assert.IsEmpty(layout.ActiveGroup.Tabs);
@@ -208,7 +208,7 @@ public sealed partial class EditorLayoutTests
 		layout.Remove(beside);
 		layout.Move(b, a.Group!);
 
-		Assert.AreSame(a.Group, layout.Root);
+		Assert.AreSame(a.Group, layout.MainArea.Root);
 		Assert.AreSame(a.Group, Assert.ContainsSingle(layout.Groups));
 		Assert.AreEqual("a b", Names(a.Group!));
 		Assert.AreSame(a.Group, layout.ActiveGroup);
@@ -244,7 +244,7 @@ public sealed partial class EditorLayoutTests
 		EditorTab a = layout.Open(Uri("a"), tag: "first");
 		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "second");
 
-		var split = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+		var split = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreEqual(EditorSplitOrientation.Columns, split.Orientation);
 		Assert.AreSequenceEqual(new[] { a.Group, beside.Group }, split.Children);
@@ -268,7 +268,7 @@ public sealed partial class EditorLayoutTests
 		EditorTab a = layout.Open(Uri("a"));
 		layout.Split(a, EditorSplitKind.Down);
 
-		Assert.AreEqual(EditorSplitOrientation.Rows, Assert.IsInstanceOfType<EditorSplit>(layout.Root).Orientation);
+		Assert.AreEqual(EditorSplitOrientation.Rows, Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root).Orientation);
 	}
 
 	[TestMethod]
@@ -294,7 +294,7 @@ public sealed partial class EditorLayoutTests
 		EditorTab right = layout.Split(a, EditorSplitKind.Right, tag: "right");
 		EditorTab below = layout.Split(right, EditorSplitKind.Down, tag: "below");
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 		var nested = Assert.IsInstanceOfType<EditorSplit>(root.Children[1]);
 
 		Assert.AreEqual(EditorSplitOrientation.Columns, root.Orientation);
@@ -316,7 +316,7 @@ public sealed partial class EditorLayoutTests
 		EditorTab b = layout.Split(a, EditorSplitKind.Right);
 		EditorTab c = layout.Split(a, EditorSplitKind.Right);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreSequenceEqual(new[] { a.Group, c.Group, b.Group }, root.Children);
 		Assert.AreSequenceEqual(new[] { 0.25, 0.25, 0.5 }, root.Sizes);
@@ -332,7 +332,7 @@ public sealed partial class EditorLayoutTests
 		EditorTab left = layout.Split(a, EditorSplitKind.Left);
 		EditorTab up = layout.Split(a, EditorSplitKind.Up);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 		var column = Assert.IsInstanceOfType<EditorSplit>(root.Children[1]);
 
 		Assert.AreEqual(EditorSplitOrientation.Columns, root.Orientation);
@@ -351,10 +351,10 @@ public sealed partial class EditorLayoutTests
 		EditorTab below = layout.Split(right, EditorSplitKind.Down);
 
 		layout.Split(a, EditorSplitKind.Down);
-		AssertParents(layout.Root, parent: null);
+		AssertParents(layout.MainArea.Root, parent: null);
 
 		layout.Remove(below);
-		AssertParents(layout.Root, parent: null);
+		AssertParents(layout.MainArea.Root, parent: null);
 
 		static void AssertParents(EditorLayoutNode node, EditorSplit? parent)
 		{
@@ -443,7 +443,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.Remove(below);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreSequenceEqual(new[] { a.Group, right.Group }, root.Children);
 		Assert.AreSame(root, right.Group!.Parent);
@@ -451,7 +451,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.Remove(right);
 
-		Assert.AreSame(a.Group, layout.Root);
+		Assert.AreSame(a.Group, layout.MainArea.Root);
 		Assert.IsNull(a.Group!.Parent);
 		Assert.AreSame(a.Group, layout.ActiveGroup);
 		Assert.AreSame(a, layout.ActiveTab);

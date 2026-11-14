@@ -269,7 +269,7 @@ public sealed partial class EditorLayoutTests
 		);
 
 		// g3 has no state and no tab, so it leaves, and the sizes of the rest scale to one.
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.HasCount(2, root.Children);
 		Assert.AreEqual(1.0 / 3, root.Sizes[0], 1e-9);
@@ -338,7 +338,7 @@ public sealed partial class EditorLayoutTests
 		EditorTab below = layout.Split(tab: right, kind: EditorSplitKind.Down, tag: "below", documentUri: Uri("below"));
 		EditorTab floated = layout.Split(tab: below, kind: EditorSplitKind.Right, tag: "float", documentUri: Uri("float"));
 
-		layout.SetSizes(Assert.IsInstanceOfType<EditorSplit>(layout.Root), [3, 1]);
+		layout.SetSizes(Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root), [3, 1]);
 
 		window = layout.Float(floated, new WindowBounds(X: 100, Y: 120, Width: 640, Height: 480));
 		window.IsMaximized = true;

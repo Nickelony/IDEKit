@@ -470,7 +470,6 @@ Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Pin(Nickelony.CodeKit.Docume
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Remove(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.RenameDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Restore(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState! state, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestorer! restorer) -> void
-Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Root.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutNode!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Select(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.SetSizes(Nickelony.CodeKit.Documents.Views.Tabs.EditorSplit! split, System.Collections.Generic.IReadOnlyList<double>! sizes) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.SetTag(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, object? tag) -> void

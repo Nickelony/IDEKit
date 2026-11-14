@@ -78,9 +78,6 @@ public sealed class EditorLayout
 	/// <summary>The areas that stand in windows of their own, in the order they were created.</summary>
 	public IReadOnlyList<EditorArea> FloatingAreas => [.. _floating];
 
-	/// <summary>The arrangement of <see cref="MainArea"/>: one group, or the split that holds every group.</summary>
-	public EditorLayoutNode Root => MainArea.Root;
-
 	/// <summary>Every group of every area, the main area first, each from the first child of a split to the last.</summary>
 	/// <remarks>
 	/// A host that draws the main area from this list draws <see cref="EditorArea.Groups"/> of <see cref="MainArea"/> instead.

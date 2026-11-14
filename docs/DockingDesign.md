@@ -202,7 +202,6 @@ public sealed class EditorLayout
 {
     public EditorArea MainArea { get; }
     public IReadOnlyList<EditorArea> FloatingAreas { get; }
-    public EditorLayoutNode Root { get; }                               // the root of MainArea
     public IReadOnlyList<EditorGroup> Groups { get; }                   // main area, then floating areas
 
     public EditorTab Split(

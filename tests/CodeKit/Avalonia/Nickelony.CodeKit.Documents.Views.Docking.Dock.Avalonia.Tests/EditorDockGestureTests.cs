@@ -49,7 +49,7 @@ public sealed class EditorDockGestureTests
 
 			Assert.AreEqual("[a] [b]", scene.ShowGroups());
 
-			EditorSplit split = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root);
+			EditorSplit split = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.MainArea.Root);
 
 			Assert.AreEqual(EditorSplitOrientation.Columns, split.Orientation);
 		});

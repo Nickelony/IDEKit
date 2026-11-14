@@ -12,7 +12,6 @@ public sealed partial class EditorLayoutTests
 
 		Assert.IsFalse(layout.MainArea.IsFloating);
 		Assert.IsEmpty(layout.FloatingAreas);
-		Assert.AreSame(layout.MainArea.Root, layout.Root);
 		Assert.AreSame(layout.ActiveGroup, Assert.ContainsSingle(layout.MainArea.Groups));
 		Assert.AreSame(layout.MainArea, layout.ActiveGroup.Area);
 		Assert.IsFalse(string.IsNullOrEmpty(layout.MainArea.Id));
@@ -134,7 +133,7 @@ public sealed partial class EditorLayoutTests
 		Assert.AreEqual(id, group.Id);
 		Assert.AreSame(area, group.Area);
 		Assert.AreSame(layout.MainArea, a.Group!.Area);
-		Assert.AreSame(a.Group, layout.Root, "The group that was left alone takes the room.");
+		Assert.AreSame(a.Group, layout.MainArea.Root, "The group that was left alone takes the room.");
 	}
 
 	[TestMethod]
@@ -158,7 +157,7 @@ public sealed partial class EditorLayoutTests
 		Assert.AreEqual("a b c", Names(group));
 		Assert.AreSequenceEqual(new[] { c, a, b }, group.RecentTabs);
 		Assert.AreSame(c, group.ActiveTab);
-		Assert.AreSame(beside.Group, layout.Root);
+		Assert.AreSame(beside.Group, layout.MainArea.Root);
 		Assert.AreSame(beside.Group, layout.MainArea.Root);
 	}
 
@@ -243,7 +242,7 @@ public sealed partial class EditorLayoutTests
 		layout.Remove(b);
 
 		Assert.IsEmpty(layout.FloatingAreas);
-		Assert.AreSame(layout.Root, layout.ActiveGroup, "The focus falls back to a group that is left.");
+		Assert.AreSame(layout.MainArea.Root, layout.ActiveGroup, "The focus falls back to a group that is left.");
 		Assert.AreSame(a, layout.ActiveTab);
 		Assert.IsNotNull(area);
 	}
@@ -314,7 +313,7 @@ public sealed partial class EditorLayoutTests
 		Assert.AreSame(b, layout.ActiveTab);
 		Assert.IsEmpty(closed);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreEqual(EditorSplitOrientation.Columns, root.Orientation);
 		Assert.AreSequenceEqual(new[] { created, a.Group }, root.Children);
@@ -335,7 +334,7 @@ public sealed partial class EditorLayoutTests
 
 		Assert.AreNotSame(source, created);
 		Assert.AreSequenceEqual(new[] { a.Group, created }, layout.Groups);
-		Assert.AreEqual(EditorSplitOrientation.Rows, Assert.IsInstanceOfType<EditorSplit>(layout.Root).Orientation);
+		Assert.AreEqual(EditorSplitOrientation.Rows, Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root).Orientation);
 		Assert.AreSame(b, created.ActiveTab);
 	}
 
@@ -351,7 +350,7 @@ public sealed partial class EditorLayoutTests
 		layout.Changed += (_, _) => changed++;
 
 		Assert.AreSame(group, layout.MoveToNewGroup(a, group, EditorSplitKind.Right));
-		Assert.AreSame(group, layout.Root);
+		Assert.AreSame(group, layout.MainArea.Root);
 		Assert.AreEqual(0, changed);
 	}
 
@@ -371,7 +370,7 @@ public sealed partial class EditorLayoutTests
 		Assert.AreSame(area, created.Area);
 		Assert.AreSame(created, c.Group);
 		Assert.IsInstanceOfType<EditorSplit>(area.Root);
-		Assert.AreSame(a.Group, layout.Root);
+		Assert.AreSame(a.Group, layout.MainArea.Root);
 	}
 
 	[TestMethod]
@@ -388,7 +387,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.MoveGroup(moved, c.Group!, EditorSplitKind.Right);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreSequenceEqual(new[] { b.Group, c.Group, moved }, root.Children);
 		Assert.AreEqual(id, moved.Id);
@@ -427,7 +426,7 @@ public sealed partial class EditorLayoutTests
 
 		Assert.AreSame(floated, again.Root);
 		Assert.AreSame(b, floated.ActiveTab);
-		Assert.AreSame(group, layout.Root);
+		Assert.AreSame(group, layout.MainArea.Root);
 	}
 
 	[TestMethod]
@@ -476,7 +475,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.MoveGroup(a2.Group!, a.Group!, kind: null);
 
-		Assert.AreSame(layout.Root, a.Group, "The group that merged left the layout.");
+		Assert.AreSame(layout.MainArea.Root, a.Group, "The group that merged left the layout.");
 		Assert.AreEqual("x y a b c", Names(a.Group!));
 		Assert.IsFalse(a2.IsOpen, "The tab of a document that the target shows closes.");
 		Assert.AreSame(a2, Assert.ContainsSingle(closed).Tab);
@@ -500,7 +499,7 @@ public sealed partial class EditorLayoutTests
 		layout.MoveGroup(a.Group!, a.Group!, kind: null);
 
 		Assert.AreEqual(0, changed);
-		Assert.AreSame(a.Group, layout.Root);
+		Assert.AreSame(a.Group, layout.MainArea.Root);
 	}
 
 	[TestMethod]

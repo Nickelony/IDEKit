@@ -144,7 +144,7 @@ internal sealed class SampleEditorGroups
 	// The strips go into new grids only when the arrangement changed, so a drag of a splitter holds while tabs open and close.
 	private void Arrange(IReadOnlyList<EditorGroup> groups)
 	{
-		string shape = Describe(_layout.Root);
+		string shape = Describe(_layout.MainArea.Root);
 
 		if (shape != _shape)
 		{
@@ -157,7 +157,7 @@ internal sealed class SampleEditorGroups
 
 			_grids.Clear();
 
-			_host.Content = Build(_layout.Root);
+			_host.Content = Build(_layout.MainArea.Root);
 		}
 
 		ApplySizes();

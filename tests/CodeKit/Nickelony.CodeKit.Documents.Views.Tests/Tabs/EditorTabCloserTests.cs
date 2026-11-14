@@ -214,7 +214,7 @@ public sealed class EditorTabCloserTests
 
 		Assert.AreSequenceEqual(new[] { a, b }, result.ClosedTabs);
 		Assert.IsTrue(beside.IsOpen);
-		Assert.AreSame(beside.Group, scene.Layout.Root);
+		Assert.AreSame(beside.Group, scene.Layout.MainArea.Root);
 	}
 
 	[TestMethod]

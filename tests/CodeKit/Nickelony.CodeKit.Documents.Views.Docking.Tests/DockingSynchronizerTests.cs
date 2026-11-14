@@ -55,7 +55,7 @@ public sealed class DockingSynchronizerTests
 		Assert.AreSame(first, a.Group);
 		Assert.IsTrue(b.IsPinned);
 		Assert.AreEqual("b", b.Tag);
-		Assert.AreEqual(EditorSplitOrientation.Columns, Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root).Orientation);
+		Assert.AreEqual(EditorSplitOrientation.Columns, Assert.IsInstanceOfType<EditorSplit>(scene.Layout.MainArea.Root).Orientation);
 		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
 	}
 
@@ -133,7 +133,7 @@ public sealed class DockingSynchronizerTests
 		scene.Target.DockWindowOnEdge(window, scene.PaneOf(a.Group!), EditorSplitKind.Right);
 		scene.Settle();
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root);
+		var root = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.MainArea.Root);
 
 		Assert.IsEmpty(scene.Layout.FloatingAreas);
 		Assert.AreSequenceEqual(new[] { a.Group, b.Group, c.Group }, root.Children, "The subtree joins the columns of the main area.");
@@ -187,7 +187,7 @@ public sealed class DockingSynchronizerTests
 		Assert.AreSame(group, b.Group);
 		Assert.AreEqual(id, group.Id);
 		Assert.IsTrue(group.Area.IsFloating);
-		Assert.AreSame(a.Group, scene.Layout.Root);
+		Assert.AreSame(a.Group, scene.Layout.MainArea.Root);
 		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
 		Assert.AreSame(scene.Target.Floating[0], scene.Map.KeyOf(group.Area));
 	}
@@ -323,7 +323,7 @@ public sealed class DockingSynchronizerTests
 		scene.Target.ResizeSplit(split, 3, 1);
 		scene.Settle();
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root);
+		var root = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.MainArea.Root);
 
 		Assert.AreEqual(0.75, root.Sizes[0], 1e-9);
 		Assert.AreEqual(0.25, root.Sizes[1], 1e-9);
@@ -337,14 +337,14 @@ public sealed class DockingSynchronizerTests
 		EditorTab a = scene.Open("a");
 
 		scene.Layout.Split(a, EditorSplitKind.Right, tag: "b");
-		scene.Layout.SetSizes(Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root), [3, 1]);
+		scene.Layout.SetSizes(Assert.IsInstanceOfType<EditorSplit>(scene.Layout.MainArea.Root), [3, 1]);
 
 		var split = Assert.IsInstanceOfType<FakeDockingTarget.Split>(scene.Target.Main.Root);
 
 		scene.Target.ResizeSplit(split, double.NaN, double.NaN);
 		scene.Settle();
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root);
+		var root = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.MainArea.Root);
 
 		Assert.AreEqual(0.5, root.Sizes[0], 1e-9);
 		Assert.AreEqual(0.5, root.Sizes[1], 1e-9);
@@ -498,7 +498,7 @@ public sealed class DockingSynchronizerTests
 		scene.Settle();
 
 		Assert.HasCount(2, scene.Layout.Groups);
-		Assert.AreEqual(EditorSplitOrientation.Rows, Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root).Orientation);
+		Assert.AreEqual(EditorSplitOrientation.Rows, Assert.IsInstanceOfType<EditorSplit>(scene.Layout.MainArea.Root).Orientation);
 	}
 
 	[TestMethod]
