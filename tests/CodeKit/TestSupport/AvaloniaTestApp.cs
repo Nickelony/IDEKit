@@ -39,9 +39,10 @@ public sealed class AvaloniaTestApp : Application
 		Uri nickelonyEditorThemeUri = EditorResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(nickelonyEditorThemeUri) { Source = nickelonyEditorThemeUri });
 
-		// The themes of the language-feature and Markdown bindings join when the test project references them.
+		// The themes of the language-feature, Markdown and document-view bindings join when the test project references them.
 		IncludeIfReferenced("avares://Nickelony.CodeKit.LanguageFeatures.Avalonia/Themes/Generic.axaml");
 		IncludeIfReferenced("avares://Nickelony.CodeKit.Markdown.Avalonia/Themes/Generic.axaml");
+		IncludeIfReferenced("avares://Nickelony.CodeKit.Documents.Views.Avalonia/Themes/Generic.axaml");
 	}
 
 	private void IncludeIfReferenced(string themeAddress)

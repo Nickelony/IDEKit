@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-A host that opens documents through the coordinator takes this package for the editor side, and a host with another editor control derives its own view from `DocumentTextViewBase`. It references `Nickelony.CodeKit.Editor.Avalonia`, `Nickelony.CodeKit.Documents.Views` and `Nickelony.Toolkit.AsyncCoordination.Avalonia`.
+A host that opens documents through the coordinator takes this package for the editor side, and a host with another editor control derives its own view from `DocumentTextViewBase`. It references `Nickelony.CodeKit.Editor.Avalonia`, `Nickelony.CodeKit.Documents.Views`, `Nickelony.Toolkit.AsyncCoordination.Avalonia` and `Nickelony.Toolkit.Theming.Avalonia`.
 
 ## Getting started
 
@@ -24,6 +24,18 @@ var view = new EditorDocumentView("main.lua #1", editor, publishDelay: TimeSpan.
 
 DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(path, DocumentOpenOptions.Default, view);
 ```
+
+The `ChangeReviewPanel` is a lookless control whose look comes from a theme that the host includes once. Include the theme of the package, and select
+the variant with `RequestedThemeVariant`:
+
+```csharp
+Uri theme = DocumentViewsResourceKeys.ThemeUri;
+Application.Current.Styles.Add(new StyleInclude(theme) { Source = theme });
+```
+
+A panel without the include draws no look and logs one warning that names the address to include. High contrast is the `HighContrast` variant of
+`Nickelony.Toolkit.Theming.Avalonia`, which a host selects while the platform asks for it. The tints and the icons of a review are the keys of
+`EditorResourceKeys` that start with `DiffPanel`, which the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) explains.
 
 ## Remarks
 

@@ -934,6 +934,13 @@ that closes its window when the person decided everything listens to `Resolved`.
 the session, so a decision made through an inline presenter or a command shows in the panel too, and a click on a
 hunk of texts the session has left behind decides nothing and shows the review again.
 
+The panel is a lookless control, so its default template names the parts `PART_AcceptAllButton`,
+`PART_RejectAllButton`, `PART_RestoreButton`, `PART_PreviousButton`, `PART_NextButton`, `PART_DocumentList` and
+`PART_DiffHost`, and `StatusText` and `HasSeveralDocuments` are the properties that a template binds or triggers on.
+Its colors are the keys of `DocumentViewsResourceKeys`, and the [theming guide](ThemingGuide.md) says how a host
+includes the theme and overrides a key. The tints and icons of the diff, and of an inline presenter, are the
+`DiffPanel` keys of `EditorResourceKeys`, so one override colors both.
+
 `InlineReviewPresenter` of the same packages shows one document of a session inside the editor that holds it, so the
 person decides in the text itself:
 

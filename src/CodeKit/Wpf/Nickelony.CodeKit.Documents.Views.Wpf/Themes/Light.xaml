@@ -1,0 +1,20 @@
+<!-- Every key of the package with its Light value, except the ones that are the same in every variant. A section heads each control. -->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.CodeKit.Documents.Views.Wpf"
+>
+	<!-- ChangeReviewPanel -->
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelBackground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonBackground}" Color="#F3F3F3" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonBorderBrush}" Color="#C8C8C8" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover}" Color="#E0E0E0" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListBackground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListBorderBrush}" Color="#C8C8C8" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListItemBackgroundSelected}" Color="#CCE4F7" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListItemForegroundSelected}" Color="#1E1E1E" />
+</ResourceDictionary>

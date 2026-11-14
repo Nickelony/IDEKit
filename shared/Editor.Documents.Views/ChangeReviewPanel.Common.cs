@@ -3,19 +3,15 @@ using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextDiff;
 #if AVALONIAEDIT
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
-using Element = Avalonia.Controls.Control;
+using Avalonia.Controls.Presenters;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 
 #else
-using System.Windows;
 using System.Windows.Controls;
-using Element = System.Windows.UIElement;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
@@ -37,16 +33,46 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// The panel follows a decision that was made elsewhere, such as in an inline presenter or by a command, and it awaits on the context of the thread
 /// that owns it. A click on a hunk of texts that the session has left behind decides nothing and shows the review again.
 /// </para>
+/// <para>
+/// The panel is a lookless control. It creates its <see cref="DiffPanel"/> itself, so a test or a host
+/// configures the editors without a template, and the default template names these parts: <c>PART_DiffHost</c> (a content presenter that shows
+/// the diff panel), <c>PART_DocumentList</c> (a list box), and <c>PART_AcceptAllButton</c>, <c>PART_RejectAllButton</c>, <c>PART_RestoreButton</c>,
+/// <c>PART_PreviousButton</c> and <c>PART_NextButton</c> (buttons). A template that lacks
+/// a part leaves its behavior off. The state is <see cref="HasSeveralDocuments"/>: a WPF template triggers on it, and an Avalonia
+/// theme selects <c>:has-several-documents</c>, and a template shows <see cref="StatusText"/> by binding it. The look is a key
+/// of <see cref="DocumentViewsResourceKeys"/> or a standard property of the control.
+/// </para>
 /// </remarks>
-public sealed class ChangeReviewPanel : Grid
+public sealed partial class ChangeReviewPanel
 {
+	/// <summary>The name that assistive technology reads for a panel that the host did not name.</summary>
+	internal const string AutomationName = "Change review";
+
+	internal const string AcceptAllButtonPartName = "PART_AcceptAllButton";
+	internal const string RejectAllButtonPartName = "PART_RejectAllButton";
+	internal const string RestoreButtonPartName = "PART_RestoreButton";
+	internal const string PreviousButtonPartName = "PART_PreviousButton";
+	internal const string NextButtonPartName = "PART_NextButton";
+	internal const string DocumentListPartName = "PART_DocumentList";
+	internal const string DiffHostPartName = "PART_DiffHost";
+
+	private const string UndoAcceptedCaption = "_Undo accepted";
+	private const string UndoRejectedCaption = "_Undo rejected";
+
 	private readonly DiffPanel _diff = new() { IsModifiedReadOnly = true };
-	private readonly ListBox _documents = new();
-	private readonly TextBlock _status = new();
-	private readonly Button _restore = CreateButton("_Undo accepted");
 	private readonly UiDispatcher _dispatcher;
 
+	private Button? _acceptAll;
+	private Button? _rejectAll;
+	private Button? _restore;
+	private Button? _previous;
+	private Button? _next;
+
+	private ListBox? _documents;
+	private ContentPresenter? _diffHost;
+
 	private ChangeReviewSession? _session;
+	private int _selectedIndex = -1;
 	private bool _isUpdatingList;
 
 	// What the panel shows now: the list the session gave, and the document of that list whose texts the diff panel holds.
@@ -57,32 +83,7 @@ public sealed class ChangeReviewPanel : Grid
 	public ChangeReviewPanel()
 	{
 		_dispatcher = UiDispatcher.From(Dispatcher);
-
-		RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-		RowDefinitions.Add(new RowDefinition { Height = new GridLength(1.0, GridUnitType.Star) });
-		ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-		ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
-
-		StackPanel toolbar = CreateToolbar();
-
-		SetRow(toolbar, 0);
-		SetColumn(toolbar, 0);
-		SetColumnSpan(toolbar, 2);
-
-		SetRow(_documents, 1);
-		SetColumn(_documents, 0);
-
-		SetRow(_diff, 1);
-		SetColumn(_diff, 1);
-
-		_documents.MinWidth = 160.0;
-
-		_documents.SelectionChanged += (_, _) => HandleSelectionChanged();
 		_diff.HunkActionRequested += HandleHunkActionRequested;
-
-		Children.Add(toolbar);
-		Children.Add(_documents);
-		Children.Add(_diff);
 	}
 
 	/// <summary>Raised after the person settled the last pending hunk of the review.</summary>
@@ -122,8 +123,29 @@ public sealed class ChangeReviewPanel : Grid
 		}
 	}
 
-	/// <summary>The status line the panel shows beside the buttons.</summary>
-	internal string StatusText => _status.Text ?? string.Empty;
+	/// <summary>The number of times the template was applied, which stays at one while the panel shows other reviews and other documents.</summary>
+	internal int TemplateApplyCount { get; private set; }
+
+	/// <summary>The button that accepts every pending hunk, or <see langword="null"/> while the template lacks it.</summary>
+	internal Button? AcceptAllPart => _acceptAll;
+
+	/// <summary>The button that rejects every pending hunk, or <see langword="null"/> while the template lacks it.</summary>
+	internal Button? RejectAllPart => _rejectAll;
+
+	/// <summary>The button that restores the texts of the review, or <see langword="null"/> while the template lacks it.</summary>
+	internal Button? RestorePart => _restore;
+
+	/// <summary>The button that moves to the previous change, or <see langword="null"/> while the template lacks it.</summary>
+	internal Button? PreviousPart => _previous;
+
+	/// <summary>The button that moves to the next change, or <see langword="null"/> while the template lacks it.</summary>
+	internal Button? NextPart => _next;
+
+	/// <summary>The list of the reviewed documents, or <see langword="null"/> while the template lacks it.</summary>
+	internal ListBox? DocumentListPart => _documents;
+
+	/// <summary>The part that shows the diff panel, or <see langword="null"/> while the template lacks it.</summary>
+	internal ContentPresenter? DiffHostPart => _diffHost;
 
 	/// <summary>Accepts every pending hunk of every document.</summary>
 	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
@@ -143,52 +165,110 @@ public sealed class ChangeReviewPanel : Grid
 	/// <returns>A task that completes once the panel shows the result.</returns>
 	public Task RefreshAsync() => RunAsync(static (session, cancellationToken) => session.RefreshAsync(cancellationToken));
 
-	private static Button CreateButton(string caption)
-	{
-		return new()
-		{
-			Content = caption,
-			Padding = new Thickness(left: 10, top: 2, right: 10, bottom: 2),
-			Margin = new Thickness(left: 0, top: 0, right: 6, bottom: 0),
-		};
-	}
-
 	private static string NameOf(DocumentUri documentUri) =>
 		documentUri.LocalPath is { } path ? System.IO.Path.GetFileName(path) : documentUri.ToString();
 
-	private static void SetVisible(Element element, bool isVisible) =>
-#if AVALONIAEDIT
-		element.IsVisible = isVisible;
-#else
-		element.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
-#endif
-
-	private StackPanel CreateToolbar()
+	private static string DescribeStatus(IReadOnlyList<ChangeReviewDocument> documents, ChangeReviewResult? result)
 	{
-		var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6) };
+		int pending = documents.Sum(document => document.Diff.Hunks.Count);
 
-		Button acceptAll = CreateButton("_Accept all");
-		Button rejectAll = CreateButton("_Reject all");
-		Button previous = CreateButton("_Previous change");
-		Button next = CreateButton("_Next change");
+		string state = pending == 0 ? "No change is left to review." : $"{pending} change(s) to review in {documents.Count(document => !document.IsResolved)} file(s).";
 
-		acceptAll.Click += (_, _) => _ = AcceptAllAsync();
-		rejectAll.Click += (_, _) => _ = RejectAllAsync();
-		_restore.Click += (_, _) => _ = RestoreAsync();
-		previous.Click += (_, _) => _diff.GoToPreviousChange();
-		next.Click += (_, _) => _diff.GoToNextChange();
-
-		_status.VerticalAlignment = VerticalAlignment.Center;
-
-		toolbar.Children.Add(acceptAll);
-		toolbar.Children.Add(rejectAll);
-		toolbar.Children.Add(_restore);
-		toolbar.Children.Add(previous);
-		toolbar.Children.Add(next);
-		toolbar.Children.Add(_status);
-
-		return toolbar;
+		return result?.Outcome switch
+		{
+			ChangeReviewOutcome.Rebased => $"A file changed, so the review was recomputed. {state}",
+			ChangeReviewOutcome.Blocked => $"A file has edits that are not published yet, so nothing changed. {state}",
+			ChangeReviewOutcome.Failed => $"The store refused the change. {state}",
+			ChangeReviewOutcome.DocumentClosed => $"A file was closed, so it left the review. {state}",
+			ChangeReviewOutcome.UnknownHunk => $"That change was already settled. {state}",
+			_ => state,
+		};
 	}
+
+	private void CountTemplate() => TemplateApplyCount++;
+
+	// A part is wired once and unwired when the template changes, and the panel gives the parts of a new template the state it holds. The diff panel has
+	// one parent, so the host of an earlier template lets it go before the new host takes it.
+	private void AttachParts(
+		Button? acceptAll,
+		Button? rejectAll,
+		Button? restore,
+		Button? previous,
+		Button? next,
+		ListBox? documents,
+		ContentPresenter? diffHost
+	)
+	{
+		DetachParts();
+
+		_acceptAll = acceptAll;
+		_rejectAll = rejectAll;
+		_restore = restore;
+		_previous = previous;
+		_next = next;
+		_documents = documents;
+		_diffHost = diffHost;
+
+		if (acceptAll is not null)
+			acceptAll.Click += HandleAcceptAllClick;
+
+		if (rejectAll is not null)
+			rejectAll.Click += HandleRejectAllClick;
+
+		if (restore is not null)
+			restore.Click += HandleRestoreClick;
+
+		if (previous is not null)
+			previous.Click += HandlePreviousClick;
+
+		if (next is not null)
+			next.Click += HandleNextClick;
+
+		if (documents is not null)
+			documents.SelectionChanged += HandleListSelectionChanged;
+
+		if (diffHost is not null)
+			diffHost.Content = _diff;
+
+		IReadOnlyList<ChangeReviewDocument> shown = _shownDocuments ?? [];
+
+		ApplyDocumentList(shown);
+		UpdateRestore(shown);
+	}
+
+	private void DetachParts()
+	{
+		if (_acceptAll is not null)
+			_acceptAll.Click -= HandleAcceptAllClick;
+
+		if (_rejectAll is not null)
+			_rejectAll.Click -= HandleRejectAllClick;
+
+		if (_restore is not null)
+			_restore.Click -= HandleRestoreClick;
+
+		if (_previous is not null)
+			_previous.Click -= HandlePreviousClick;
+
+		if (_next is not null)
+			_next.Click -= HandleNextClick;
+
+		if (_documents is not null)
+			_documents.SelectionChanged -= HandleListSelectionChanged;
+
+		if (_diffHost is not null)
+			_diffHost.Content = null;
+	}
+
+	private void HandleAcceptAllClick(object? sender, EventArgs e) => _ = AcceptAllAsync();
+
+	private void HandleRejectAllClick(object? sender, EventArgs e) => _ = RejectAllAsync();
+
+	private void HandleRestoreClick(object? sender, EventArgs e) => _ = RestoreAsync();
+
+	private void HandlePreviousClick(object? sender, EventArgs e) => _diff.GoToPreviousChange();
+
+	private void HandleNextClick(object? sender, EventArgs e) => _diff.GoToNextChange();
 
 	private void HandleHunkActionRequested(object? sender, HunkActionRequestedEventArgs e)
 	{
@@ -232,10 +312,14 @@ public sealed class ChangeReviewPanel : Grid
 			_dispatcher.Post(Show);
 	}
 
-	private void HandleSelectionChanged()
+	private void HandleListSelectionChanged(object? sender, EventArgs e)
 	{
-		if (!_isUpdatingList)
-			ShowSelectedDocument();
+		if (_isUpdatingList || _documents is null)
+			return;
+
+		_selectedIndex = _documents.SelectedIndex;
+
+		ShowSelectedDocument();
 	}
 
 	private async Task RunAsync(Func<ChangeReviewSession, CancellationToken, Task<ChangeReviewResult>> action)
@@ -255,14 +339,14 @@ public sealed class ChangeReviewPanel : Grid
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{
-			_status.Text = $"The review failed: {exception.Message}";
+			SetStatusText($"The review failed: {exception.Message}");
 		}
 	}
 
 	private void ShowSession(bool selectFirstPending, ChangeReviewResult? result = null)
 	{
 		IReadOnlyList<ChangeReviewDocument> documents = _session?.Documents ?? [];
-		int selected = _documents.SelectedIndex;
+		int selected = _selectedIndex;
 
 		_shownDocuments = documents;
 
@@ -279,31 +363,48 @@ public sealed class ChangeReviewPanel : Grid
 			selected = first >= 0 ? first : Math.Min(0, documents.Count - 1);
 		}
 
+		_selectedIndex = selected;
+
+		ApplyDocumentList(documents);
+		SetHasSeveralDocuments(documents.Count > 1);
+		UpdateRestore(documents);
+
+		ShowSelectedDocument();
+		SetStatusText(DescribeStatus(documents, result));
+	}
+
+	// The list part shows the documents and the selection that the panel holds, and the panel keeps both while the template lacks the part.
+	private void ApplyDocumentList(IReadOnlyList<ChangeReviewDocument> documents)
+	{
+		if (_documents is not { } list)
+			return;
+
 		_isUpdatingList = true;
 
 		try
 		{
-			_documents.ItemsSource = documents.Select(document => $"{NameOf(document.DocumentUri)} ({document.Diff.Hunks.Count})").ToList();
-			_documents.SelectedIndex = selected;
+			list.ItemsSource = documents.Select(document => $"{NameOf(document.DocumentUri)} ({document.Diff.Hunks.Count})").ToList();
+			list.SelectedIndex = _selectedIndex;
 		}
 		finally
 		{
 			_isUpdatingList = false;
 		}
+	}
 
-		SetVisible(_documents, documents.Count > 1);
+	// Restoring gives a document its original text, so it does something only where the document differs from it.
+	private void UpdateRestore(IReadOnlyList<ChangeReviewDocument> documents)
+	{
+		if (_restore is not { } restore)
+			return;
 
-		// Restoring gives a document its original text, so it does something only where the document differs from it.
-		_restore.IsEnabled = documents.Any(document => !string.Equals(document.OriginalText, document.CurrentText, StringComparison.Ordinal));
-		_restore.Content = documents.Any(document => document.IsApplied) ? "_Undo rejected" : "_Undo accepted";
-
-		ShowSelectedDocument();
-		_status.Text = DescribeStatus(documents, result);
+		restore.IsEnabled = documents.Any(document => !string.Equals(document.OriginalText, document.CurrentText, StringComparison.Ordinal));
+		restore.Content = documents.Any(document => document.IsApplied) ? UndoRejectedCaption : UndoAcceptedCaption;
 	}
 
 	private void ShowSelectedDocument()
 	{
-		int index = _documents.SelectedIndex;
+		int index = _selectedIndex;
 
 		if (_session is not { } session || index < 0 || index >= session.Documents.Count)
 		{
@@ -321,22 +422,5 @@ public sealed class ChangeReviewPanel : Grid
 
 		_diff.OriginalText = document.BeforeText;
 		_diff.ModifiedText = document.AfterText;
-	}
-
-	private static string DescribeStatus(IReadOnlyList<ChangeReviewDocument> documents, ChangeReviewResult? result)
-	{
-		int pending = documents.Sum(document => document.Diff.Hunks.Count);
-
-		string state = pending == 0 ? "No change is left to review." : $"{pending} change(s) to review in {documents.Count(document => !document.IsResolved)} file(s).";
-
-		return result?.Outcome switch
-		{
-			ChangeReviewOutcome.Rebased => $"A file changed, so the review was recomputed. {state}",
-			ChangeReviewOutcome.Blocked => $"A file has edits that are not published yet, so nothing changed. {state}",
-			ChangeReviewOutcome.Failed => $"The store refused the change. {state}",
-			ChangeReviewOutcome.DocumentClosed => $"A file was closed, so it left the review. {state}",
-			ChangeReviewOutcome.UnknownHunk => $"That change was already settled. {state}",
-			_ => state,
-		};
 	}
 }

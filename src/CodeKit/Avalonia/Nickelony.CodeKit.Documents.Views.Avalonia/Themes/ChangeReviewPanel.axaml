@@ -1,0 +1,116 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of ChangeReviewPanel, and the control theme of the panel: a toolbar of buttons with the status
+	line, and under it the list of the reviewed documents beside the diff panel. The list shows while the review holds more than one document. The flat
+	look of the buttons and the look of the list are styles of the template, which read the colors of the panel by key.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.CodeKit.Documents.Views.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="ChangeReviewPanelBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ChangeReviewPanelForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonBackground" Color="#F3F3F3" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonBorderBrush" Color="#C8C8C8" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonBackgroundHover" Color="#E0E0E0" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonForegroundHover" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListBorderBrush" Color="#C8C8C8" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListItemBackgroundSelected" Color="#CCE4F7" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListItemForegroundSelected" Color="#1E1E1E" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="ChangeReviewPanelBackground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="ChangeReviewPanelForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonBackground" Color="#3C3C3C" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonBackgroundHover" Color="#4A4D51" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonForegroundHover" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListBackground" Color="#252526" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListBorderBrush" Color="#454545" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListItemBackgroundSelected" Color="#094771" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListItemForegroundSelected" Color="#FFFFFF" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="ChangeReviewPanelBackground" Color="#000000" />
+			<SolidColorBrush x:Key="ChangeReviewPanelForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonBackground" Color="#000000" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonBackgroundHover" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="ChangeReviewPanelButtonForegroundHover" Color="#000000" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListBackground" Color="#000000" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListItemBackgroundSelected" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListItemForegroundSelected" Color="#000000" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<ControlTheme x:Key="{x:Type local:ChangeReviewPanel}" TargetType="local:ChangeReviewPanel">
+		<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelForeground}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Grid Background="{TemplateBinding Background}" RowDefinitions="Auto,*" ColumnDefinitions="Auto,*">
+					<Grid.Styles>
+						<Style Selector="Button.toolbar">
+							<Setter Property="Margin" Value="0,0,6,0" />
+							<Setter Property="Padding" Value="10,2,10,2" />
+							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelButtonBackground}" />
+							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelButtonForeground}" />
+							<Setter Property="BorderBrush" Value="{DynamicResource ChangeReviewPanelButtonBorderBrush}" />
+							<Setter Property="BorderThickness" Value="1" />
+							<Setter Property="CornerRadius" Value="3" />
+						</Style>
+						<Style Selector="Button.toolbar:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.toolbar:pressed /template/ ContentPresenter#PART_ContentPresenter">
+							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelButtonBackgroundHover}" />
+							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelButtonForegroundHover}" />
+							<Setter Property="BorderBrush" Value="{DynamicResource ChangeReviewPanelButtonBorderBrush}" />
+						</Style>
+						<Style Selector="Button.toolbar:disabled">
+							<Setter Property="Opacity" Value="0.5" />
+						</Style>
+						<Style Selector="ListBox.documents">
+							<Setter Property="MinWidth" Value="160" />
+							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelListBackground}" />
+							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelListForeground}" />
+							<Setter Property="BorderBrush" Value="{DynamicResource ChangeReviewPanelListBorderBrush}" />
+							<Setter Property="BorderThickness" Value="1" />
+						</Style>
+						<Style Selector="ListBox.documents ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelListItemBackgroundSelected}" />
+							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelListItemForegroundSelected}" />
+						</Style>
+					</Grid.Styles>
+
+					<StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="6" Orientation="Horizontal">
+						<Button Name="PART_AcceptAllButton" Classes="toolbar" Content="_Accept all" />
+						<Button Name="PART_RejectAllButton" Classes="toolbar" Content="_Reject all" />
+						<Button Name="PART_RestoreButton" Classes="toolbar" Content="_Undo accepted" />
+						<Button Name="PART_PreviousButton" Classes="toolbar" Content="_Previous change" />
+						<Button Name="PART_NextButton" Classes="toolbar" Content="_Next change" />
+						<TextBlock VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding StatusText}" />
+					</StackPanel>
+
+					<ListBox Name="PART_DocumentList" Grid.Row="1" Grid.Column="0" Classes="documents" IsVisible="False" />
+
+					<ContentPresenter Name="PART_DiffHost" Grid.Row="1" Grid.Column="1" />
+				</Grid>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^:has-several-documents /template/ ListBox#PART_DocumentList">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

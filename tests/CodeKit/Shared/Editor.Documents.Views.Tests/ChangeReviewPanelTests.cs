@@ -10,8 +10,10 @@ using Nickelony.Toolkit.TextFiles;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Brush = Avalonia.Media.IBrush;
 using AvaloniaEdit.Rendering;
-using Element = Avalonia.Controls.Control;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 
@@ -20,8 +22,8 @@ namespace Nickelony.CodeKit.Documents.Views.Avalonia.Tests;
 #else
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
-using Element = System.Windows.UIElement;
 using Nickelony.CodeKit.Documents.Views.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
 
@@ -188,21 +190,25 @@ public sealed class ChangeReviewPanelTests
 		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
-		Button undo = FindButton(panel, "Undo");
 
-		Assert.IsFalse(undo.IsEnabled);
+		using (TestHost.Realize(panel))
+		{
+			Button undo = panel.RestorePart!;
 
-		panel.AcceptAllAsync().GetAwaiter().GetResult();
+			Assert.IsFalse(undo.IsEnabled);
 
-		Assert.IsTrue(undo.IsEnabled);
+			panel.AcceptAllAsync().GetAwaiter().GetResult();
 
-		host.Type(host.First, "ONE\ntwo\nthree typed\nfour\nFIVE\n");
-		host.Type(host.Second, "alpha typed\nbeta\ngamma\n");
+			Assert.IsTrue(undo.IsEnabled);
 
-		panel.RefreshAsync().GetAwaiter().GetResult();
+			host.Type(host.First, "ONE\ntwo\nthree typed\nfour\nFIVE\n");
+			host.Type(host.Second, "alpha typed\nbeta\ngamma\n");
 
-		Assert.AreEqual(2, host.Session.Documents[0].AcceptedHunkCount, "The acceptances still hold.");
-		Assert.IsFalse(undo.IsEnabled, "A refresh takes the typed text as the original text, so a restore would change nothing.");
+			panel.RefreshAsync().GetAwaiter().GetResult();
+
+			Assert.AreEqual(2, host.Session.Documents[0].AcceptedHunkCount, "The acceptances still hold.");
+			Assert.IsFalse(undo.IsEnabled, "A refresh takes the typed text as the original text, so a restore would change nothing.");
+		}
 	}
 
 	[TestMethod]
@@ -234,6 +240,161 @@ public sealed class ChangeReviewPanelTests
 		Assert.AreEqual(1, host.Session.Documents[0].AcceptedHunkCount);
 		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\n", panel.DiffPanel.OriginalText, "The panel shows the review as the session has it now.");
 		Assert.Contains("already settled", panel.StatusText);
+	}
+
+	private static Color ColorOf(Brush? brush) =>
+#if AVALONIAEDIT
+		((ISolidColorBrush)brush!).Color;
+#else
+		((SolidColorBrush)brush!).Color;
+#endif
+
+	private static bool IsShown(Control control) =>
+#if AVALONIAEDIT
+		control.IsVisible;
+#else
+		control.Visibility == Visibility.Visible;
+#endif
+
+	private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+	[TestMethod]
+	public void Realize_FindsThePartsOfTheDefaultTemplate_AndShowsTheDiffPanelInItsHost()
+	{
+		var panel = new ChangeReviewPanel();
+
+		using (TestHost.Realize(panel))
+		{
+			Assert.IsNotNull(panel.AcceptAllPart);
+			Assert.IsNotNull(panel.RejectAllPart);
+			Assert.IsNotNull(panel.RestorePart);
+			Assert.IsNotNull(panel.PreviousPart);
+			Assert.IsNotNull(panel.NextPart);
+			Assert.IsNotNull(panel.DocumentListPart);
+			Assert.AreSame(panel.DiffPanel, panel.DiffHostPart!.Content);
+			Assert.AreEqual(1, panel.TemplateApplyCount);
+		}
+	}
+
+	[TestMethod]
+	public void Realize_GivesThePanelAndItsButtonsTheLightValuesOfTheirKeys()
+	{
+		var panel = new ChangeReviewPanel();
+
+		using (TestHost.Realize(panel))
+		{
+			Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(panel.Background));
+			Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(panel.Foreground));
+			Assert.AreEqual(Color.FromRgb(0xF3, 0xF3, 0xF3), ColorOf(panel.AcceptAllPart!.Background));
+			Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(panel.DocumentListPart!.Background));
+		}
+	}
+
+	[TestMethod]
+	public void Realize_WithAKeyOverriddenOnThePanel_ChangesAPartWithoutATemplate()
+	{
+		Brush button = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
+		var panel = new ChangeReviewPanel();
+
+		panel.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonBackground] = button;
+
+		using (TestHost.Realize(panel))
+			Assert.AreSame(button, panel.AcceptAllPart!.Background);
+	}
+
+	[TestMethod]
+	public void Session_OfTwoDocuments_ShowsTheListAndTheStatusInTheParts()
+	{
+		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel();
+
+		using (TestHost.Realize(panel))
+		{
+			Assert.IsFalse(panel.HasSeveralDocuments);
+			Assert.IsFalse(IsShown(panel.DocumentListPart!));
+
+			panel.Session = host.Session;
+
+			Assert.IsTrue(panel.HasSeveralDocuments);
+			Assert.IsTrue(IsShown(panel.DocumentListPart!));
+			Assert.AreEqual(2, panel.DocumentListPart!.Items.Count);
+			Assert.AreEqual(0, panel.DocumentListPart.SelectedIndex);
+			Assert.IsTrue(TestHost.FindVisualDescendants<TextBlock>(panel).Any(block => block.Text == panel.StatusText));
+			Assert.AreEqual(1, panel.TemplateApplyCount);
+		}
+	}
+
+	[TestMethod]
+	public void Session_AssignedBeforeTheTemplateIsApplied_GivesThePartsTheirStateWhenItIs()
+	{
+		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+
+		using (TestHost.Realize(panel))
+		{
+			Assert.AreEqual(2, panel.DocumentListPart!.Items.Count);
+			Assert.AreEqual(0, panel.DocumentListPart.SelectedIndex);
+			Assert.IsFalse(panel.RestorePart!.IsEnabled);
+			Assert.AreEqual(FirstText, panel.DiffPanel.OriginalText);
+		}
+	}
+
+	[TestMethod]
+	public void SelectingADocumentInTheList_ShowsItInTheDiffPanel()
+	{
+		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+
+		using (TestHost.Realize(panel))
+		{
+			panel.DocumentListPart!.SelectedIndex = 1;
+
+			Assert.AreEqual(SecondText, panel.DiffPanel.OriginalText);
+			Assert.AreEqual(SecondProposal, panel.DiffPanel.ModifiedText);
+		}
+	}
+
+	[TestMethod]
+	public void TheButtons_WhenClicked_AcceptAndRejectTheReview()
+	{
+		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+
+		using (TestHost.Realize(panel))
+		{
+			Click(panel.AcceptAllPart!);
+
+			Assert.AreEqual(FirstProposal, host.ContentOf(host.First));
+			Assert.AreEqual(SecondProposal, host.ContentOf(host.Second));
+
+			Click(panel.RestorePart!);
+
+			Assert.AreEqual(FirstText, host.ContentOf(host.First));
+			Assert.AreEqual(SecondText, host.ContentOf(host.Second));
+		}
+	}
+
+	[TestMethod]
+	public void ShowingOtherReviews_NeverAppliesTheTemplateAgain()
+	{
+		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel();
+
+		using (TestHost.Realize(panel))
+		{
+			for (int round = 0; round < 10; round++)
+			{
+				panel.Session = host.Session;
+				panel.Session = null;
+			}
+
+			Assert.AreEqual(1, panel.TemplateApplyCount);
+		}
 	}
 
 	[TestMethod]
@@ -268,23 +429,6 @@ public sealed class ChangeReviewPanelTests
 
 		Assert.AreEqual(FirstProposal, host.ContentOf(host.First));
 		Assert.AreEqual(SecondProposal, host.ContentOf(host.Second));
-	}
-
-	private static Button FindButton(ChangeReviewPanel panel, string captionPart)
-	{
-		foreach (Element child in panel.Children)
-		{
-			if (child is StackPanel toolbar)
-			{
-				foreach (Element item in toolbar.Children)
-				{
-					if (item is Button { Content: string caption } button && caption.Contains(captionPart, StringComparison.Ordinal))
-						return button;
-				}
-			}
-		}
-
-		throw new AssertFailedException($"The panel has no button with '{captionPart}'.");
 	}
 
 	// Two open files, each with a view that holds its text, a coordinator whose dispatcher runs each action inline, and a review of both.

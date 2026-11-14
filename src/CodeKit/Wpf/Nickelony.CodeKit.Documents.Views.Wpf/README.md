@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-A host that opens documents through the coordinator takes this package for the editor side, and a host with another editor control derives its own view from `DocumentTextViewBase`. It references `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Documents.Views` and `Nickelony.Toolkit.AsyncCoordination.Wpf`.
+A host that opens documents through the coordinator takes this package for the editor side, and a host with another editor control derives its own view from `DocumentTextViewBase`. It references `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Documents.Views`, `Nickelony.Toolkit.AsyncCoordination.Wpf` and `Nickelony.Toolkit.Theming.Wpf`.
 
 ## Getting started
 
@@ -24,6 +24,17 @@ var view = new EditorDocumentView("main.lua #1", editor, publishDelay: TimeSpan.
 
 DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(path, DocumentOpenOptions.Default, view);
 ```
+
+The `ChangeReviewPanel` is a lookless control, and the Light theme needs no include. For Dark, merge the dictionary into the resources of the
+application, next to the ones of the editor package:
+
+```csharp
+Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = DocumentViewsResourceKeys.DarkThemeUri });
+```
+
+High contrast needs no code: WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`, and a merged `Dark.xaml` outranks it, so a
+host merges no variant while `SystemParameters.HighContrast` is set. The tints and the icons of a review are the keys of `EditorResourceKeys` that
+start with `DiffPanel`, which the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) explains.
 
 ## Remarks
 

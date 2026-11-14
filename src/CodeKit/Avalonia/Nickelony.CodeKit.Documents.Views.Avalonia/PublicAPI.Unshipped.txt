@@ -20,3 +20,21 @@ Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter.Resolved -> Sys
 Nickelony.CodeKit.Documents.Views.Avalonia.ReviewActionCompletedEventArgs
 Nickelony.CodeKit.Documents.Views.Avalonia.ReviewActionCompletedEventArgs.Result.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult!
 Nickelony.CodeKit.Documents.Views.Avalonia.ReviewActionCompletedEventArgs.ReviewActionCompletedEventArgs(Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult! result) -> void
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.HasSeveralDocuments.get -> bool
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.StatusText.get -> string!
+Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelBackground.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonBackground.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonBorderBrush.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonForeground.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelForeground.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListBackground.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListBorderBrush.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListForeground.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListItemBackgroundSelected.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListItemForegroundSelected.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ThemeUri.get -> System.Uri!
+static readonly Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.HasSeveralDocumentsProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel!, bool>!
+static readonly Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.StatusTextProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel!, string!>!
