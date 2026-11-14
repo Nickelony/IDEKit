@@ -1,0 +1,90 @@
+namespace Nickelony.CodeKit.Documents.Views.Tabs;
+
+/// <summary>Checks that an arrangement can be read, so a layout applies all of it or none of it.</summary>
+internal static class EditorArrangementValidation
+{
+	/// <summary>Checks an arrangement and lists the ids of its groups in layout order, the main area first.</summary>
+	/// <param name="arrangement">The arrangement to check.</param>
+	/// <param name="mainAreaId">The id the main area keeps when the arrangement names none.</param>
+	/// <returns>The group ids, none of them repeated.</returns>
+	/// <exception cref="ArgumentException">
+	/// A node is both a group and a split or neither, a split has fewer than two children or sizes that do not match them, a group or an area id
+	/// is named twice, an id is empty, or the main area has a place of its own.
+	/// </exception>
+	internal static IReadOnlyList<string> Validate(EditorArrangement arrangement, string mainAreaId)
+	{
+		if (arrangement.Main is not { } main || arrangement.Floating is not { } floating)
+			throw Unreadable("The arrangement holds no main area or no list of floating areas.");
+
+		if (main.Bounds is not null || main.IsMaximized)
+			throw Unreadable("The main area is the host's window, so it takes no bounds.");
+
+		HashSet<string> areaIds = new(StringComparer.Ordinal);
+
+		if (!areaIds.Add(RequireId(main.Id ?? mainAreaId)))
+			throw Unreadable("An area id is named twice.");
+
+		foreach (EditorAreaArrangement area in floating)
+		{
+			if (area is null)
+				throw Unreadable("The list of floating areas holds a null area.");
+
+			if (area.Id is not null && !areaIds.Add(RequireId(area.Id)))
+				throw Unreadable($"The area id '{area.Id}' is named twice.");
+		}
+
+		List<string> groupIds = [];
+		HashSet<string> seen = new(StringComparer.Ordinal);
+
+		foreach (EditorAreaArrangement area in (EditorAreaArrangement[])[main, .. floating])
+			ValidateNode(area.Root, seen, groupIds);
+
+		return groupIds;
+	}
+
+	internal static bool IsGroup(EditorArrangementNode node) =>
+		node.GroupId is not null && node.Orientation is null && node.Children is null && node.Sizes is null;
+
+	private static void ValidateNode(EditorArrangementNode? node, HashSet<string> seen, List<string> groupIds)
+	{
+		if (node is null)
+			throw Unreadable("An arrangement node is null.");
+
+		if (IsGroup(node))
+		{
+			string id = RequireId(node.GroupId);
+
+			if (!seen.Add(id))
+				throw Unreadable($"The group id '{id}' is named twice.");
+
+			groupIds.Add(id);
+			return;
+		}
+
+		if (node.GroupId is not null || node.Orientation is not { } orientation || node.Children is not { } children)
+			throw Unreadable("A node is both a group and a split, or neither.");
+
+		if (!Enum.IsDefined(orientation))
+			throw Unreadable("A split has an orientation that no member names.");
+
+		if (children.Count < 2)
+			throw Unreadable("A split holds at least two children.");
+
+		if (node.Sizes is { } sizes)
+		{
+			if (sizes.Count != children.Count)
+				throw Unreadable("A split needs one size for each child.");
+
+			if (sizes.Any(static size => !double.IsFinite(size) || size <= 0))
+				throw Unreadable("A size must be positive and finite.");
+		}
+
+		foreach (EditorArrangementNode? child in children)
+			ValidateNode(child, seen, groupIds);
+	}
+
+	private static string RequireId(string? id) =>
+		string.IsNullOrWhiteSpace(id) ? throw Unreadable("An id must not be empty.") : id;
+
+	private static ArgumentException Unreadable(string message) => new(message);
+}

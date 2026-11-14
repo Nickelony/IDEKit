@@ -4,7 +4,7 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
 [TestClass]
-public sealed class EditorLayoutTests
+public sealed partial class EditorLayoutTests
 {
 	[TestMethod]
 	public void ANewLayout_HoldsOneEmptyActiveGroup()
@@ -246,9 +246,9 @@ public sealed class EditorLayoutTests
 
 		var split = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
 
-		Assert.AreEqual(EditorSplitKind.Right, split.Kind);
-		Assert.AreSame(a.Group, split.First);
-		Assert.AreSame(beside.Group, split.Second);
+		Assert.AreEqual(EditorSplitOrientation.Columns, split.Orientation);
+		Assert.AreSequenceEqual(new[] { a.Group, beside.Group }, split.Children);
+		Assert.AreSequenceEqual(new[] { 0.5, 0.5 }, split.Sizes);
 		Assert.AreSame(split, a.Group!.Parent);
 		Assert.AreSame(split, beside.Group!.Parent);
 		Assert.IsNull(split.Parent);
@@ -268,7 +268,7 @@ public sealed class EditorLayoutTests
 		EditorTab a = layout.Open(Uri("a"));
 		layout.Split(a, EditorSplitKind.Down);
 
-		Assert.AreEqual(EditorSplitKind.Down, Assert.IsInstanceOfType<EditorSplit>(layout.Root).Kind);
+		Assert.AreEqual(EditorSplitOrientation.Rows, Assert.IsInstanceOfType<EditorSplit>(layout.Root).Orientation);
 	}
 
 	[TestMethod]
@@ -286,7 +286,7 @@ public sealed class EditorLayoutTests
 	}
 
 	[TestMethod]
-	public void Split_AGroupThatIsHalfOfASplit_NestsANewSplitInItsPlace()
+	public void Split_AGroupInASplitOfTheOtherOrientation_NestsANewSplitInItsPlace()
 	{
 		var layout = new EditorLayout();
 
@@ -295,14 +295,50 @@ public sealed class EditorLayoutTests
 		EditorTab below = layout.Split(right, EditorSplitKind.Down, tag: "below");
 
 		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
-		var nested = Assert.IsInstanceOfType<EditorSplit>(root.Second);
+		var nested = Assert.IsInstanceOfType<EditorSplit>(root.Children[1]);
 
-		Assert.AreSame(a.Group, root.First);
-		Assert.AreEqual(EditorSplitKind.Down, nested.Kind);
-		Assert.AreSame(right.Group, nested.First);
-		Assert.AreSame(below.Group, nested.Second);
+		Assert.AreEqual(EditorSplitOrientation.Columns, root.Orientation);
+		Assert.AreSame(a.Group, root.Children[0]);
+		Assert.AreEqual(EditorSplitOrientation.Rows, nested.Orientation);
+		Assert.AreSequenceEqual(new[] { right.Group, below.Group }, nested.Children);
 		Assert.AreSame(root, nested.Parent);
+		Assert.AreSequenceEqual(new[] { 0.5, 0.5 }, root.Sizes);
+		Assert.AreSequenceEqual(new[] { 0.5, 0.5 }, nested.Sizes);
 		Assert.AreSequenceEqual(new[] { a.Group, right.Group, below.Group }, layout.Groups);
+	}
+
+	[TestMethod]
+	public void Split_AGroupInASplitOfTheSameOrientation_AddsASiblingThatSharesItsRoom()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"));
+		EditorTab b = layout.Split(a, EditorSplitKind.Right);
+		EditorTab c = layout.Split(a, EditorSplitKind.Right);
+
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+
+		Assert.AreSequenceEqual(new[] { a.Group, c.Group, b.Group }, root.Children);
+		Assert.AreSequenceEqual(new[] { 0.25, 0.25, 0.5 }, root.Sizes);
+		Assert.AreSequenceEqual(new[] { a.Group, c.Group, b.Group }, layout.Groups);
+	}
+
+	[TestMethod]
+	public void Split_ToTheLeftOrUp_PutsTheNewGroupFirst()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"));
+		EditorTab left = layout.Split(a, EditorSplitKind.Left);
+		EditorTab up = layout.Split(a, EditorSplitKind.Up);
+
+		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
+		var column = Assert.IsInstanceOfType<EditorSplit>(root.Children[1]);
+
+		Assert.AreEqual(EditorSplitOrientation.Columns, root.Orientation);
+		Assert.AreSame(left.Group, root.Children[0]);
+		Assert.AreEqual(EditorSplitOrientation.Rows, column.Orientation);
+		Assert.AreSequenceEqual(new[] { up.Group, a.Group }, column.Children);
 	}
 
 	[TestMethod]
@@ -326,8 +362,8 @@ public sealed class EditorLayoutTests
 
 			if (node is EditorSplit split)
 			{
-				AssertParents(split.First, split);
-				AssertParents(split.Second, split);
+				foreach (EditorLayoutNode child in split.Children)
+					AssertParents(child, split);
 			}
 		}
 	}
@@ -409,8 +445,7 @@ public sealed class EditorLayoutTests
 
 		var root = Assert.IsInstanceOfType<EditorSplit>(layout.Root);
 
-		Assert.AreSame(a.Group, root.First);
-		Assert.AreSame(right.Group, root.Second);
+		Assert.AreSequenceEqual(new[] { a.Group, right.Group }, root.Children);
 		Assert.AreSame(root, right.Group!.Parent);
 		Assert.AreSame(right.Group, layout.ActiveGroup, "The group used most recently takes the focus.");
 

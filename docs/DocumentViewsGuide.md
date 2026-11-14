@@ -1150,17 +1150,52 @@ layout.Split(tab, EditorSplitKind.Right, tag: beside);
   close gives the group to the tab shown most recently before the closed one, and `ActivateRecent` steps along the
   list: 1 shows the tab shown before the active one, which is what Ctrl+Tab does, and -1 shows the one shown least
   recently.
-- **Splits nest.** `Split` replaces a group with an `EditorSplit` of columns (`EditorSplitKind.Right`) or rows
-  (`Down`), `Root` is the group or the split that holds every group, and `Groups` lists them left to right and top to
-  bottom. The new group shows the document of the tab by default, and a host that opens something else beside it,
-  such as a preview, names that document in `documentUri`. A group that loses its last tab leaves the layout and its
-  sibling takes its room, and the active group becomes the one shown most recently. The only group stays, even when it
-  is empty.
+- **A split holds any number of groups.** `Split` puts a new group on one of the four sides of a group
+  (`EditorSplitKind.Right`, `Down`, `Left` or `Up`). A group in a split of the same orientation gets the new group as a
+  sibling and shares its room with it, so three columns are one `EditorSplit` of three `Children`, and a group in a split
+  of the other orientation is replaced by a split of the two. `Sizes` holds the share of each child, which `SetSizes`
+  keeps when a person drags a splitter, so a redraw and a restart show them. A group that loses its last tab leaves the
+  layout and its share goes to the other children in proportion to theirs, and the only group of the main area stays,
+  even when it is empty. The new group shows the document of the tab by default, and a host that opens something else
+  beside it, such as a preview, names that document in `documentUri`.
+- **A window of groups is an area.** `MainArea` is the one the host draws in its window, and each `EditorArea` of
+  `FloatingAreas` is a window that holds a group or a split of groups, with its `Bounds` in the pixels of the virtual
+  desktop and its `IsMaximized` flag. `Float` takes a tab, or a whole group, out of its area into a new floating area and
+  keeps its pin, its preview state, its tag, and the identity of a group that floats whole. A floating area that loses
+  its last group leaves the layout. `Root` is the arrangement of the main area, `Groups` lists the groups of every area,
+  and `ActiveGroup` may stand in a floating area.
+- **A tab or a group moves whole.** `MoveToNewGroup` moves a tab itself beside a group on any side, so no tab closes and
+  nothing asks about unsaved text, and `MoveGroup` moves a group, with its tabs, its order of use and its id, beside
+  another group, into another area, or, with a `null` kind, into the strip of its target by the rule of `Move`.
+- **`Arrange` reshapes the groups and keeps every tab.** An `EditorArrangement` holds an `EditorAreaArrangement` for each
+  area, made of `EditorArrangementNode`s that name a group by `EditorGroup.Id` or split nodes. A group it omits merges its
+  tabs into the first group of the main area, a group id the layout lacks is created empty, and a floating area is matched
+  by its id, so it keeps its `Tag`. An arrangement that cannot be read throws `ArgumentException` and changes nothing.
 - **One notification per operation.** `TabClosed` names each tab that left, and `IsLastTabOfDocument` tells the host
   that no group shows the document any more, so it can release the document. `Changed` follows once. A tab that
   moves to another group closes nothing, and a tab that moves into a group that already shows its document closes.
 - **A rename follows.** `RenameDocument` gives the tabs of a document in every group its new URI, which the
   [identity changes](#identity-changes) of the coordinator report.
+- **A host stores the layout as plain records.** `Capture` writes an `EditorLayoutState` with an `EditorGroupState` for
+  each group and an `EditorTabState` for each tab, which the host serializes with its own context, and `Restore` rebuilds
+  the layout from it:
+
+```csharp
+EditorLayoutState state = layout.Capture();           // save it as editor-layout.json
+
+// at the next start, after the host made the views of the documents that remain
+layout.Restore(
+    state,
+    (saved, groupId) => store.Exists(saved.Document)
+        ? EditorTabRestoreDecision.Keep(MakeView(saved.Document))
+        : EditorTabRestoreDecision.Drop);
+```
+
+  `Restore` keeps the ids of the groups and areas, drops a document that the restorer drops together with the groups and
+  windows that held only it, and replaces the old layout without asking about unsaved text, so every old tab closes and
+  `TabClosed` reports it. A state it cannot read throws `ArgumentException` and changes nothing. A host that makes a view
+  lazily answers `Keep()` and calls `SetTag` later, which raises `Changed`, and a floating window that was saved on a
+  screen that is gone is fitted with `WindowFitPlanner` (see the [windowing guide](WindowingGuide.md)) before it shows.
 
 `EditorTabCloser` applies the close rules over the layout and the coordinator, and asks the host before the last
 tab of an unsaved document goes:
@@ -1172,6 +1207,7 @@ await closer.CloseOthersAsync(tab);        // the unpinned tabs of its group, bu
 await closer.CloseToTheRightAsync(tab);    // the unpinned tabs after it
 await closer.CloseSavedAsync();            // the unpinned tabs whose documents have no unsaved changes
 EditorTabCloseResult result = await closer.CloseAllAsync(group);
+await closer.CloseAreaAsync(floatingArea);   // the tabs of a window, as one operation
 
 // Saves or drops the changes of tab.DocumentUri, which only the host knows how to do, then answers.
 async Task<EditorTabCloseDecision> ConfirmCloseAsync(EditorTab tab, CancellationToken cancellationToken) =>
@@ -1182,8 +1218,11 @@ async Task<EditorTabCloseDecision> ConfirmCloseAsync(EditorTab tab, Cancellation
   holds pending edits. A tab whose document another tab still shows closes without a question.
 - **`Keep` stops the close at that tab.** The tabs closed before it stay closed, the ones after it stay open, and the
   result is `Declined` with the `DeclinedTab`. The default answer is `Keep`, so an answer nothing set loses no text.
-- **`CloseAsync` closes any tab, pinned or not.** The other rules spare the pinned tabs, and `CloseAllAsync` closes
-  them only with `includePinned`.
+- **`CloseAsync` closes any tab, pinned or not.** The other rules spare the pinned tabs, and `CloseAllAsync` and
+  `CloseAreaAsync` close them only with `includePinned`.
+- **A set of tabs and a window close as one operation.** `CloseAsync` with a list of tabs and `CloseAreaAsync` ask once for
+  each unsaved document, one at a time, and a `Keep` answer stops the rest, so a host that closes a window never keeps
+  closing after a person kept a document.
 - **Operations run one after another.** The host is asked on the dispatcher thread, never twice at once, and a token
   that is canceled or a closer that is disposed ends the operation as `Canceled` with the tabs closed so far.
 

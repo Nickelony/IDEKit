@@ -323,7 +323,7 @@ CodeKit packages:
   CodeKit.Markdown                      -> CodeKit.Text, CodeKit.Editor, Markdig, Logging
   CodeKit.TextMate                      -> CodeKit.Editor, Logging
   CodeKit.Documents                     -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.FileWatching, Toolkit.LocalPaths, Toolkit.TextFiles
-  CodeKit.Documents.Views               -> CodeKit.Text, CodeKit.LanguageFeatures, CodeKit.Documents, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.TextDiff
+  CodeKit.Documents.Views               -> CodeKit.Text, CodeKit.LanguageFeatures, CodeKit.Documents, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.Windowing
   CodeKit.Documents.Views.TreeList      -> CodeKit.Documents.Views, Toolkit.FileEnumeration, Toolkit.LocalPaths, Toolkit.TreeList.Files
 
 CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):

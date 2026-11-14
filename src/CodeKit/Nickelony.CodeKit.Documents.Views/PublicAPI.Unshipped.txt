@@ -382,49 +382,133 @@ Nickelony.CodeKit.Documents.Views.IDocumentView.HasPendingEdits.get -> bool
 Nickelony.CodeKit.Documents.Views.IDocumentView.OpenAsync(Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult!>
 Nickelony.CodeKit.Documents.Views.IDocumentView.RefreshAsync(Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult!>
 Nickelony.CodeKit.Documents.Views.IDocumentView.ViewId.get -> string!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArea
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArea.Bounds.get -> Nickelony.Toolkit.Windowing.WindowBounds?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArea.Bounds.set -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArea.Groups.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArea.Id.get -> string!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArea.IsFloating.get -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArea.IsMaximized.get -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArea.IsMaximized.set -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArea.Root.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutNode!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArea.Tag.get -> object?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArea.Tag.set -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement
+Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.Bounds.get -> Nickelony.Toolkit.Windowing.WindowBounds?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.Bounds.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.EditorAreaArrangement() -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.Equals(Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement? other) -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.Id.get -> string?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.Id.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.IsMaximized.get -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.IsMaximized.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.Root.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.Root.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement.EditorArrangement() -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement.Equals(Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement? other) -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement.Floating.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement.Floating.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement.Main.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement.Main.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.Children.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode!>?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.Children.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.EditorArrangementNode() -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.Equals(Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode? other) -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.GroupId.get -> string?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.GroupId.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.Orientation.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitOrientation?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.Orientation.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.Sizes.get -> System.Collections.Generic.IReadOnlyList<double>?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.Sizes.init -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup
 Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup.ActiveTab.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup.Area.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorArea!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup.GetRecentTab(int step) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup.Id.get -> string!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup.PinnedCount.get -> int
 Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup.RecentTabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!>!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup.Tabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.ActiveDocument.get -> string?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.ActiveDocument.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.EditorGroupState() -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.Equals(Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState? other) -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.Id.get -> string!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.Id.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.RecentDocuments.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.RecentDocuments.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.Tabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.Tabs.init -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Activate(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.ActivateRecent(int step) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab?
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.ActiveGroup.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.ActiveTab.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Arrange(Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement! arrangement) -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Capture() -> Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Changed -> System.EventHandler?
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.EditorLayout(Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy? identityPolicy = null) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.FindTab(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup? group = null) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab?
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.FindTabs(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Float(Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup! group, Nickelony.Toolkit.Windowing.WindowBounds? bounds = null) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorArea!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Float(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, Nickelony.Toolkit.Windowing.WindowBounds? bounds = null) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorArea!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.FloatingAreas.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorArea!>!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Groups.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup!>!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.KeepOpen(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.MainArea.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorArea!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Move(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup! group, int? index = null) -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.MoveGroup(Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup! group, Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup! target, Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind? kind) -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.MoveToNewGroup(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup! beside, Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind kind) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Open(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, object? tag = null, Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup? group = null, bool activate = true, int? index = null, bool isPreview = false) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Pin(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Remove(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.RenameDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Restore(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState! state, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestorer! restorer) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Root.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutNode!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.SetSizes(Nickelony.CodeKit.Documents.Views.Tabs.EditorSplit! split, System.Collections.Generic.IReadOnlyList<double>! sizes) -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.SetTag(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, object? tag) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Split(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind kind, object? tag = null, Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri = null) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.TabClosed -> System.EventHandler<Nickelony.CodeKit.Documents.Views.Tabs.TabClosedEventArgs!>?
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout.Unpin(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutNode
 Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutNode.Parent.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorSplit?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.ActiveGroupId.get -> string?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.ActiveGroupId.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.Arrangement.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.Arrangement.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.EditorLayoutState() -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.Equals(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState? other) -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.Groups.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.Groups.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.Version.get -> int
+Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.Version.init -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorSplit
-Nickelony.CodeKit.Documents.Views.Tabs.EditorSplit.First.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutNode!
-Nickelony.CodeKit.Documents.Views.Tabs.EditorSplit.Kind.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind
-Nickelony.CodeKit.Documents.Views.Tabs.EditorSplit.Second.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutNode!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorSplit.Children.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutNode!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorSplit.Orientation.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitOrientation
+Nickelony.CodeKit.Documents.Views.Tabs.EditorSplit.Sizes.get -> System.Collections.Generic.IReadOnlyList<double>!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind
 Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind.Down = 2 -> Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind
+Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind.Left = 3 -> Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind
 Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind.Right = 1 -> Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind
+Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind.Up = 4 -> Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitKind
+Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitOrientation
+Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitOrientation.Columns = 1 -> Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitOrientation
+Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitOrientation.Rows = 2 -> Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitOrientation
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTab
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.Group.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup?
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.IsOpen.get -> bool
-Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.IsPreview.get -> bool
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.IsPinned.get -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.IsPreview.get -> bool
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.Tag.get -> object?
-Nickelony.CodeKit.Documents.Views.Tabs.EditorTab.Tag.set -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseDecision
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseDecision.Close = 1 -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseDecision
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseDecision.Keep = 0 -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseDecision
@@ -433,6 +517,16 @@ Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseOutcome.Canceled = 3 -> Nic
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseOutcome.Closed = 1 -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseOutcome
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseOutcome.Declined = 2 -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseOutcome
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseOutcome
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.CloseAllAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup? group = null, bool includePinned = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.CloseAreaAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorArea! area, bool includePinned = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.CloseAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.CloseAsync(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!>! tabs, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.CloseOthersAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! keep, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.CloseSavedAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup? group = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.CloseToTheRightAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.Dispose() -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.EditorTabCloser(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout! layout, Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, System.Func<Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseDecision>!>! confirmCloseAsync, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher) -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult.ClosedTabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!>!
@@ -445,17 +539,25 @@ Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult.Equals(Nickelony.Cod
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseOutcome
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult.Succeeded.get -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.Equals(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision? other) -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.IsKept.get -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.Tag.get -> object?
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestorer
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.Document.get -> string!
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.Document.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.EditorTabState() -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.Equals(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? other) -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.IsPinned.get -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.IsPinned.init -> void
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.IsPreview.get -> bool
+Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.IsPreview.init -> void
 Nickelony.CodeKit.Documents.Views.Tabs.TabClosedEventArgs
 Nickelony.CodeKit.Documents.Views.Tabs.TabClosedEventArgs.IsLastTabOfDocument.get -> bool
 Nickelony.CodeKit.Documents.Views.Tabs.TabClosedEventArgs.Tab.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!
-Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser
-Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.CloseAllAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup? group = null, bool includePinned = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
-Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.CloseAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
-Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.CloseOthersAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! keep, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
-Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.CloseSavedAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup? group = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
-Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.CloseToTheRightAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
-Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.Dispose() -> void
-Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser.EditorTabCloser(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout! layout, Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, System.Func<Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseDecision>!>! confirmCloseAsync, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher) -> void
 Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistory
 Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistory.ApplyAsync(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit! edit, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult!>!
 Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistory.BeginStep(string! title) -> System.IDisposable!
@@ -761,8 +863,46 @@ override Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.
 override Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.ToString() -> string!
 static Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.operator !=(Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? left, Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.operator ==(Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? left, Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? right) -> bool
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.ToString() -> string!
 override Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.ToString() -> string!
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.operator !=(Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.operator ==(Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement.operator !=(Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement.operator ==(Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangement? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.operator !=(Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode.operator ==(Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorArrangementNode? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.operator !=(Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState.operator ==(Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorGroupState? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.operator !=(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState.operator ==(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult.operator !=(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult.operator ==(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.Drop.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision!
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.Keep(object? tag = null) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision!
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.operator !=(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.operator ==(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.operator !=(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.operator ==(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? right) -> bool
+virtual Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestorer.Invoke(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState! tab, string! groupId) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision!

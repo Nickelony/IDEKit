@@ -127,9 +127,10 @@ shows a complete editor view and its publish delay.
   text in a folder the host names, so a crash loses no typing, and `DocumentDraftRestorer` offers it back as unsaved
   changes unless the file changed since.
 - **Tabs and editor groups are state, not controls.** `EditorLayout` holds the groups, their tabs, the pinned tabs, the order
-  each group showed its tabs in and how the groups split, and `EditorTabCloser` applies the close rules and asks the
-  host before the last tab of an unsaved document goes. The host draws the strips and keeps the view of each tab in
-  `EditorTab.Tag`.
+  each group showed its tabs in, how the groups split into any number of parts, and the floating areas that stand in
+  windows of their own, and `EditorTabCloser` applies the close rules and asks the host before the last tab of an unsaved
+  document goes. The host draws the strips and keeps the view of each tab in `EditorTab.Tag`, and stores the layout with
+  `Capture` and `Restore`.
 - **A language server gets one copy of a document however many views show it.** `DocumentSynchronizer`
   opens a document on its target when the first view attaches and closes it when the last view detaches, so the
   host never calls the provider's document members itself.

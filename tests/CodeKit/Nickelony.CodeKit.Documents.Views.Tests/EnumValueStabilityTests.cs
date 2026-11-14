@@ -61,7 +61,12 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void EditorSplitKindValues_AreStable() => AssertPinnedValues((EditorSplitKind.Right, 1), (EditorSplitKind.Down, 2));
+	public void EditorSplitKindValues_AreStable() =>
+		AssertPinnedValues((EditorSplitKind.Right, 1), (EditorSplitKind.Down, 2), (EditorSplitKind.Left, 3), (EditorSplitKind.Up, 4));
+
+	[TestMethod]
+	public void EditorSplitOrientationValues_AreStable() =>
+		AssertPinnedValues((EditorSplitOrientation.Columns, 1), (EditorSplitOrientation.Rows, 2));
 
 	[TestMethod]
 	public void EditorTabCloseOutcomeValues_AreStable()

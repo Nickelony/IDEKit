@@ -53,7 +53,7 @@ public sealed class ProjectReferenceGuardTests
 
 		(
 			"CodeKit.Documents.Views",
-			["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths", "Toolkit.TextDiff"]
+			["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths", "Toolkit.TextDiff", "Toolkit.Windowing"]
 		),
 
 		("CodeKit.Documents.Views.TreeList", ["CodeKit.Documents.Views", "Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.TreeList.Files"]),

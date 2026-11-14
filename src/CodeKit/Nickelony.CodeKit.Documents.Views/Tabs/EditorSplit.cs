@@ -1,25 +1,36 @@
+using System.Collections.ObjectModel;
+
 namespace Nickelony.CodeKit.Documents.Views.Tabs;
 
-/// <summary>Two parts of an editor area side by side or one above the other, which a host lays out as a pair of panes.</summary>
+/// <summary>
+/// Two or more parts of an editor area side by side or one above the other, which a host lays out with a splitter between neighbors.
+/// </summary>
 /// <remarks>
-/// The layout replaces a split when a group splits or closes, so a host that draws the arrangement redraws
-/// it after each <see cref="EditorLayout.Changed"/>.
+/// <para>
+/// A split never holds a split of its own orientation, so three columns are one split of three children, and it never holds
+/// fewer than two children. The lists are live views that the layout replaces in place, so a host that draws the arrangement redraws
+/// it after each <see cref="EditorLayout.Changed"/> and copies a list before it changes the layout while it reads it.
+/// </para>
 /// </remarks>
 public sealed class EditorSplit : EditorLayoutNode
 {
-	internal EditorSplit(EditorSplitKind kind, EditorLayoutNode first, EditorLayoutNode second)
+	internal EditorSplit(EditorSplitOrientation orientation)
 	{
-		Kind = kind;
-		First = first;
-		Second = second;
+		Orientation = orientation;
+		Children = new ReadOnlyCollection<EditorLayoutNode>(ChildList);
+		Sizes = new ReadOnlyCollection<double>(SizeList);
 	}
 
-	/// <summary>Whether the parts are columns (<see cref="EditorSplitKind.Right"/>) or rows (<see cref="EditorSplitKind.Down"/>).</summary>
-	public EditorSplitKind Kind { get; }
+	/// <summary>Whether the children are columns or rows.</summary>
+	public EditorSplitOrientation Orientation { get; }
 
-	/// <summary>The left part of a pair of columns, or the upper part of a pair of rows.</summary>
-	public EditorLayoutNode First { get; internal set; }
+	/// <summary>The children from left to right for columns and from top to bottom for rows.</summary>
+	public IReadOnlyList<EditorLayoutNode> Children { get; }
 
-	/// <summary>The right part of a pair of columns, or the lower part of a pair of rows.</summary>
-	public EditorLayoutNode Second { get; internal set; }
+	/// <summary>The share of the split that each child takes, in the order of <see cref="Children"/>, which sum to 1.</summary>
+	public IReadOnlyList<double> Sizes { get; }
+
+	internal List<EditorLayoutNode> ChildList { get; } = [];
+
+	internal List<double> SizeList { get; } = [];
 }

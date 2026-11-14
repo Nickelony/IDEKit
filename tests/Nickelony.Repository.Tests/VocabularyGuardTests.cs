@@ -96,6 +96,13 @@ public sealed class VocabularyGuardTests
 				"Tab"
 			),
 
+			.. Nouns(
+				"The parts of an editor layout that a host arranges, named as docking editors name them: an area that holds groups, the arrangement that places the groups, and the orientation of a split.",
+				"Area",
+				"Arrangement",
+				"Orientation"
+			),
+
 			.. Nouns("A caret and a selection in a document that a navigation history keeps, named as editors name the places a person went to, which no table word names.", "Place"),
 			.. Nouns("The decision that keeps the end of a scrolled list in view while it grows, which no table word names.", "Follower"),
 			.. Nouns("What a command that reads the editor answers, named for the act of reading the state that a caller with no screen cannot see, which no table word names.", "Reading"),

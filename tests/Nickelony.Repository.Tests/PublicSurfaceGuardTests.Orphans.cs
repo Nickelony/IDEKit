@@ -1083,6 +1083,46 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views: EditorArea",
+			"scenario: A host that draws a floating window of groups reads the area of a group, its bounds and its maximized flag (DocumentViewsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: EditorArrangement",
+			"scenario: A host that offers layout presets or a reset of the layout hands an arrangement of group ids to Arrange (DocumentViewsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: EditorAreaArrangement",
+			"scenario: A host that offers layout presets or a reset of the layout hands an arrangement of group ids to Arrange (DocumentViewsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: EditorArrangementNode",
+			"scenario: A host that offers layout presets or a reset of the layout hands an arrangement of group ids to Arrange (DocumentViewsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: EditorLayoutState",
+			"scenario: A host that keeps the open tabs between runs serializes the state that Capture returns and hands it to Restore (DocumentViewsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: EditorGroupState",
+			"scenario: A host that keeps the open tabs between runs serializes the state that Capture returns and hands it to Restore (DocumentViewsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: EditorTabState",
+			"scenario: A host that keeps the open tabs between runs reads the saved tab that Restore hands to its restorer (DocumentViewsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: EditorTabRestoreDecision",
+			"scenario: The restorer of a host answers with it for each saved tab (DocumentViewsGuide)."
+		),
+
+		(
 			"CodeKit.Documents: DocumentReplacementFailureCodes",
 			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreGuide)."
 		),

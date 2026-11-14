@@ -264,14 +264,14 @@ public sealed record EditorTabState
     public bool IsPreview { get; init; }
 }
 
-public delegate EditorTabRestore EditorTabRestorer(EditorTabState tab, string groupId);
+public delegate EditorTabRestoreDecision EditorTabRestorer(EditorTabState tab, string groupId);
 
-public sealed record EditorTabRestore
+public sealed record EditorTabRestoreDecision                           // a host's answer is a Decision
 {
-    public bool IsKept { get; init; }
-    public object? Tag { get; init; }                                   // null: the host sets it later
-    public static EditorTabRestore Keep(object? tag = null);
-    public static EditorTabRestore Drop { get; }
+    public bool IsKept { get; }
+    public object? Tag { get; }                                         // null: the host sets it later
+    public static EditorTabRestoreDecision Keep(object? tag = null);
+    public static EditorTabRestoreDecision Drop { get; }
 }
 
 public sealed class EditorTabCloser
@@ -294,7 +294,8 @@ floating window as well.
 - **Both areas keep the rules.** A floating area that loses its last tab leaves the layout, and `MainArea`
   always holds a group, so floating its only group leaves a new empty one behind.
 - **`Bounds` and `IsMaximized` belong to floating areas.** The main area is the host's window, which the host
-  places itself, so its `Bounds` stays `null` and setting it throws.
+  places itself, so its `Bounds` stays `null` and setting it throws. Setting a value that differs raises `Changed`,
+  so a host that saves the layout on `Changed` sees a window that moved.
 - **`Groups` lists every group**, because find, rename and close all walk it and must see a floated tab. A
   host that draws the main area from `Groups` draws `MainArea.Groups` instead.
 - **`ActiveGroup` may stand in a floating area**, and the window of that area has the focus then.
@@ -340,7 +341,8 @@ was the whole of a floating area closes the area.
 Why the model needs it without AvalonDock or Dock: dragging a tab to the edge of a group moves that tab, and
 `Split` makes a second tab for the document and leaves the first. Done with `Split` and a close, a move loses
 the pin and the tag and asks the closer about unsaved text. Moving a group keeps its tabs, order of use and
-identity, which dock back and a menu command "move group right" need in any view.
+identity, which dock back and a menu command "move group right" need in any view. A group that holds only the tab it is
+moved beside stays where it is, and a group moved beside itself changes nothing.
 
 ### 4.5 Arrange
 
@@ -379,7 +381,7 @@ rebuilds the layout from them.
 
 - **`Restore` runs in four steps.** It creates the groups of `Groups` with their ids, asks the restorer for
   each tab, removes the groups that ended empty, prunes the arrangement of the removed ids, and arranges. The
-  restorer answers `EditorTabRestore.Drop` for a document that is gone and `Keep(tag)` for one that remains.
+  restorer answers `EditorTabRestoreDecision.Drop` for a document that is gone and `Keep(tag)` for one that remains.
 - **A null tag is valid.** A host that makes a view lazily answers `Keep()` and later calls `SetTag`, which
   stores the tag and raises `Changed`. `EditorTab.Tag` becomes read-only, so every change of a tag reaches a
   view that draws the layout.
@@ -389,7 +391,9 @@ rebuilds the layout from them.
 - **A state the layout cannot read changes nothing.** `Restore` throws `ArgumentException` for a version it
   does not know, the unreadable arrangements of section 4.5, a group state whose id the arrangement lacks, and
   a duplicate group id, and the host opens its defaults. It repairs what it can: missing sizes become equal
-  shares, and sizes that do not sum to 1 are normalized.
+  shares, sizes that do not sum to 1 are normalized, pinned tabs move first, a group keeps its first preview
+  tab, and a document text that is no URI or a second tab of one document in a group is dropped without asking
+  the restorer.
 - **`Bounds` reuses `WindowBounds`**, the pixel rectangle that `WindowFitPlanner` already fits to the monitors
   that exist, so a floating group saved on a monitor that is gone reopens on one that exists. The adapters
   convert between that rectangle and the numbers of a library through the windowing adapters (section 5.4).

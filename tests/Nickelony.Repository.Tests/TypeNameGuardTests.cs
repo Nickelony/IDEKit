@@ -330,6 +330,7 @@ public sealed class TypeNameGuardTests
 		("CompletionItemTag", "The LSP names this enumeration, and the model keeps the specification name."),
 		("DiagnosticTag", "The LSP names this enumeration, and the model keeps the specification name."),
 		("EditorTabCloseDecision", "A Decision word of the table: the host's answer to the question whether a tab with unsaved text may close."),
+		("EditorSplitOrientation", "Names the property the value sets: whether the children of a split stand side by side or one above the other, as the Orientation enums of WPF and Avalonia do."),
 		("FileChangeType", "The LSP names this enumeration, and the model keeps the specification name."),
 		("InsertTextFormat", "The LSP names this enumeration, and the model keeps the specification name."),
 		("MergeConflictState", "A State word of the table: where one conflict of a merge view stands, which is its condition and not a classification."),

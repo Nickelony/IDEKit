@@ -20,7 +20,8 @@ internal sealed class SampleEditorGroups
 	private readonly Dictionary<EditorGroup, TabControl> _controls = [];
 	private readonly Dictionary<EditorTab, TabItem> _items = [];
 	private readonly Dictionary<EditorGroup, int> _numbers = [];
-	private readonly List<Grid> _grids = [];
+	private readonly Dictionary<EditorSplit, Grid> _grids = [];
+	private readonly Dictionary<EditorSplit, int> _splitNumbers = [];
 	private readonly ContentControl _host = new();
 
 	private string _shape = string.Empty;
@@ -59,7 +60,7 @@ internal sealed class SampleEditorGroups
 
 		try
 		{
-			IReadOnlyList<EditorGroup> groups = _layout.Groups;
+			IReadOnlyList<EditorGroup> groups = _layout.MainArea.Groups;
 
 			foreach (EditorTab gone in _items.Keys.Where(tab => !tab.IsOpen).ToList())
 			{
@@ -151,13 +152,15 @@ internal sealed class SampleEditorGroups
 
 			_host.Content = null;
 
-			foreach (Grid grid in _grids)
+			foreach (Grid grid in _grids.Values)
 				grid.Children.Clear();
 
 			_grids.Clear();
 
 			_host.Content = Build(_layout.Root);
 		}
+
+		ApplySizes();
 
 		// With one strip there is nothing to tell apart, and with several the strip of the active group is outlined.
 		foreach ((EditorGroup group, TabControl control) in _controls)
@@ -171,10 +174,36 @@ internal sealed class SampleEditorGroups
 	{
 		return node switch
 		{
-			EditorSplit split => $"{split.Kind}({Describe(split.First)},{Describe(split.Second)})",
+			EditorSplit split => $"{split.Orientation}#{SplitNumber(split)}({string.Join(',', split.Children.Select(Describe))})",
 			EditorGroup group => $"{_numbers[group]}",
 			_ => string.Empty,
 		};
+	}
+
+	// A split that the layout replaced is another split even when its shape is the same, so each gets a number when it is first seen.
+	private int SplitNumber(EditorSplit split)
+	{
+		if (!_splitNumbers.TryGetValue(split, out int number))
+			_splitNumbers[split] = number = _splitNumbers.Count + 1;
+
+		return number;
+	}
+
+	// Sets the share of each child that the layout holds, which a change by anything but a splitter drag needs.
+	private void ApplySizes()
+	{
+		foreach ((EditorSplit split, Grid grid) in _grids)
+		{
+			bool isColumns = split.Orientation == EditorSplitOrientation.Columns;
+
+			for (int i = 0; i < split.Children.Count; i++)
+			{
+				if (isColumns)
+					grid.ColumnDefinitions[2 * i].Width = new GridLength(split.Sizes[i], GridUnitType.Star);
+				else
+					grid.RowDefinitions[2 * i].Height = new GridLength(split.Sizes[i], GridUnitType.Star);
+			}
+		}
 	}
 
 	private UIElement Build(EditorLayoutNode node)
@@ -183,13 +212,38 @@ internal sealed class SampleEditorGroups
 			return _controls[group];
 
 		var split = (EditorSplit)node;
-		bool isColumns = split.Kind == EditorSplitKind.Right;
-
-		UIElement first = Build(split.First);
-		UIElement second = Build(split.Second);
-
+		bool isColumns = split.Orientation == EditorSplitOrientation.Columns;
 		var grid = new Grid();
 
+		for (int i = 0; i < split.Children.Count; i++)
+		{
+			UIElement child = Build(split.Children[i]);
+
+			if (i > 0)
+				AddSplitter(grid, split, isColumns, index: 2 * i - 1);
+
+			if (isColumns)
+			{
+				grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(split.Sizes[i], GridUnitType.Star) });
+				Grid.SetColumn(child, 2 * i);
+			}
+			else
+			{
+				grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(split.Sizes[i], GridUnitType.Star) });
+				Grid.SetRow(child, 2 * i);
+			}
+
+			grid.Children.Add(child);
+		}
+
+		_grids[split] = grid;
+
+		return grid;
+	}
+
+	// A splitter sits between two children, in a thin fixed definition of its own between theirs.
+	private void AddSplitter(Grid grid, EditorSplit split, bool isColumns, int index)
+	{
 		var splitter = new GridSplitter
 		{
 			HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -199,29 +253,31 @@ internal sealed class SampleEditorGroups
 
 		if (isColumns)
 		{
-			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SplitterSize) });
-			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-			Grid.SetColumn(splitter, 1);
-			Grid.SetColumn(second, 2);
+			Grid.SetColumn(splitter, index);
 		}
 		else
 		{
-			grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 			grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(SplitterSize) });
-			grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-
-			Grid.SetRow(splitter, 1);
-			Grid.SetRow(second, 2);
+			Grid.SetRow(splitter, index);
 		}
 
-		grid.Children.Add(first);
 		grid.Children.Add(splitter);
-		grid.Children.Add(second);
 
-		_grids.Add(grid);
+		// A drag of the splitter changes the shares of the grid, which the layout keeps so that a redraw and a restart show them.
+		splitter.DragCompleted += (_, _) => KeepSizes(grid, split, isColumns);
+	}
 
-		return grid;
+	private void KeepSizes(Grid grid, EditorSplit split, bool isColumns)
+	{
+		IReadOnlyList<double> sizes =
+		[
+			.. Enumerable
+				.Range(0, split.Children.Count)
+				.Select(child => isColumns ? grid.ColumnDefinitions[2 * child].ActualWidth : grid.RowDefinitions[2 * child].ActualHeight),
+		];
+
+		if (sizes.All(static size => size > 0))
+			_layout.SetSizes(split, sizes);
 	}
 }

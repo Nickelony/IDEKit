@@ -221,10 +221,10 @@ public sealed class SampleTabGroupTests
 				Assert.HasCount(3, workbench.Tabs.Layout.Groups);
 
 				var root = Assert.IsInstanceOfType<EditorSplit>(workbench.Tabs.Layout.Root);
-				var nested = Assert.IsInstanceOfType<EditorSplit>(root.Second);
+				var nested = Assert.IsInstanceOfType<EditorSplit>(root.Children[1]);
 
-				Assert.AreEqual(EditorSplitKind.Right, root.Kind);
-				Assert.AreEqual(EditorSplitKind.Down, nested.Kind);
+				Assert.AreEqual(EditorSplitOrientation.Columns, root.Orientation);
+				Assert.AreEqual(EditorSplitOrientation.Rows, nested.Orientation);
 				Assert.AreEqual("sample.lua (3)", workbench.Tabs.ActivePane?.Title);
 			}
 		);

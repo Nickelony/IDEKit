@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
@@ -9,11 +10,11 @@ namespace Nickelony.CodeKit.Documents.Views.Tabs;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A rule chooses its tabs when it starts and spares the pinned tabs, except <see cref="CloseAsync"/>, which closes the tab it is given,
-/// and <see cref="CloseAllAsync"/> with <c>includePinned</c>. The closer closes the chosen tabs one at a time in strip order. A tab needs an answer
-/// from the host when no other tab shows its document and the document has unsaved changes, which the coordinator reports as a dirty snapshot
-/// or a view with pending edits. A tab whose document another tab still shows closes without a question, so closing one of two views of an unsaved
-/// document never asks.
+/// A rule chooses its tabs when it starts and spares the pinned tabs, except <c>CloseAsync</c>, which closes the tabs it is given,
+/// and <see cref="CloseAllAsync"/> and <see cref="CloseAreaAsync"/> with <c>includePinned</c>. The closer closes the chosen tabs one at a time
+/// in strip order, and the tabs of a set or an area as one operation. A tab needs an answer from the host when no other tab shows its document
+/// and the document has unsaved changes, which the coordinator reports as a dirty snapshot or a view with pending edits. A tab whose document
+/// another tab still shows closes without a question, so closing one of two views of an unsaved document never asks.
 /// </para>
 /// <para>
 /// The host saves or drops the changes inside its answer, because only it knows how, such as the file to give an untitled document.
@@ -29,6 +30,8 @@ namespace Nickelony.CodeKit.Documents.Views.Tabs;
 /// </remarks>
 public sealed class EditorTabCloser : IDisposable
 {
+	private const string OverloadJustification = "The overload takes a list where the other takes one tab, so a call with a tab or a list never binds to the wrong one.";
+
 	private readonly EditorLayout _layout;
 	private readonly IDocumentViewCoordinator _coordinator;
 	private readonly Func<EditorTab, CancellationToken, Task<EditorTabCloseDecision>> _confirmCloseAsync;
@@ -76,10 +79,54 @@ public sealed class EditorTabCloser : IDisposable
 	/// <returns>How the close ended.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The closer was disposed before the call.</exception>
+	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public Task<EditorTabCloseResult> CloseAsync(EditorTab tab, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(tab);
 		return RunAsync(() => [tab], cancellationToken);
+	}
+
+	/// <summary>Closes a set of tabs, pinned or not, as one operation.</summary>
+	/// <param name="tabs">The tabs to close, in the order they close; a tab that is closed already counts as closed.</param>
+	/// <param name="cancellationToken">A token that can cancel the close.</param>
+	/// <returns>How the close ended.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="tabs"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="tabs"/> holds a <see langword="null"/> tab.</exception>
+	/// <exception cref="ObjectDisposedException">The closer was disposed before the call.</exception>
+	/// <remarks>
+	/// The host is asked once for each unsaved document, one at a time, and a <see cref="EditorTabCloseDecision.Keep"/> answer stops the rest,
+	/// so closing the tabs of a window with one call asks in the order of <paramref name="tabs"/> and never keeps closing after a person
+	/// kept a document. The tabs after the one that stopped the close stay open.
+	/// </remarks>
+	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
+	public Task<EditorTabCloseResult> CloseAsync(IReadOnlyList<EditorTab> tabs, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(tabs);
+
+		if (tabs.Any(static tab => tab is null))
+			throw new ArgumentException("The tabs must not hold a null tab.", nameof(tabs));
+
+		EditorTab[] chosen = [.. tabs];
+
+		return RunAsync(() => chosen, cancellationToken);
+	}
+
+	/// <summary>Closes the tabs of an area as one operation, the pinned ones excepted unless a flag includes them.</summary>
+	/// <param name="area">The area whose tabs close, such as a floating window that a person closes.</param>
+	/// <param name="includePinned">Whether the pinned tabs close too.</param>
+	/// <param name="cancellationToken">A token that can cancel the close.</param>
+	/// <returns>How the close ended.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="area"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The closer was disposed before the call.</exception>
+	/// <remarks>
+	/// The close follows <see cref="CloseAsync(IReadOnlyList{EditorTab}, CancellationToken)"/>: the host is asked once for each unsaved document,
+	/// in the order of the groups of the area, and a <see cref="EditorTabCloseDecision.Keep"/> answer stops the rest. An area whose pinned tabs stay
+	/// open stays in the layout.
+	/// </remarks>
+	public Task<EditorTabCloseResult> CloseAreaAsync(EditorArea area, bool includePinned = false, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(area);
+		return RunAsync(() => ChooseTabs(area.Groups.SelectMany(static group => group.Tabs), includePinned), cancellationToken);
 	}
 
 	/// <summary>Closes the other tabs of the group of a tab, the pinned ones excepted.</summary>

@@ -464,13 +464,149 @@ public sealed class EditorTabCloserTests
 
 		EditorTab a = await scene.OpenAsync("a");
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseAsync((EditorTab)null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseAsync((IReadOnlyList<EditorTab>)null!));
+		Assert.ThrowsExactly<ArgumentException>(() => scene.Closer.CloseAsync([a, null!]));
+		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseAreaAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseOthersAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseToTheRightAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorTabCloser(layout: null!, coordinator: scene.Coordinator, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorTabCloser(layout: scene.Layout, coordinator: null!, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorTabCloser(layout: scene.Layout, coordinator: scene.Coordinator, confirmCloseAsync: null!, dispatcher: scene.Dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorTabCloser(layout: scene.Layout, coordinator: scene.Coordinator, confirmCloseAsync: Scene.NeverAsked, dispatcher: null!));
+		Assert.IsTrue(a.IsOpen);
+	}
+
+	[TestMethod]
+	public async Task CloseAsync_ASetOfTabs_AsksOncePerUnsavedDocumentInTheOrderGiven()
+	{
+		await using var scene = new Scene();
+
+		EditorTab a = await scene.OpenAsync("a", isDirty: true);
+		EditorTab b = await scene.OpenAsync("b", isDirty: true);
+		EditorTab clean = await scene.OpenAsync("clean");
+		EditorTab a2 = scene.Layout.Split(a, EditorSplitKind.Right, tag: "a2");
+
+		EditorTabCloseResult result = await scene.Closer.CloseAsync([b, a, clean, a2], TestContext.CancellationToken);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.AreSequenceEqual(new[] { b, a, clean, a2 }, result.ClosedTabs);
+		Assert.AreSequenceEqual(new[] { b, a2 }, scene.Asked, "The tab that goes last carries a document away, so only it is asked about.");
+		Assert.IsFalse(a.IsOpen);
+		Assert.IsFalse(a2.IsOpen);
+	}
+
+	[TestMethod]
+	public async Task CloseAsync_ASetOfTabs_StopsAtTheTabThatTheHostKeeps()
+	{
+		await using var scene = new Scene { Decision = EditorTabCloseDecision.Keep };
+
+		EditorTab a = await scene.OpenAsync("a");
+		EditorTab b = await scene.OpenAsync("b", isDirty: true);
+		EditorTab c = await scene.OpenAsync("c", isDirty: true);
+
+		EditorTabCloseResult result = await scene.Closer.CloseAsync([a, b, c], TestContext.CancellationToken);
+
+		Assert.AreEqual(EditorTabCloseOutcome.Declined, result.Outcome);
+		Assert.AreSame(b, result.DeclinedTab);
+		Assert.AreSame(a, Assert.ContainsSingle(result.ClosedTabs));
+		Assert.AreSame(b, Assert.ContainsSingle(scene.Asked), "The tabs after the declined one are not asked about.");
+		Assert.IsTrue(b.IsOpen);
+		Assert.IsTrue(c.IsOpen);
+	}
+
+	[TestMethod]
+	public async Task CloseAsync_AnEmptySetOrClosedTabs_ClosesNothing()
+	{
+		await using var scene = new Scene();
+
+		EditorTab a = await scene.OpenAsync("a");
+
+		scene.Layout.Remove(a);
+
+		Assert.IsEmpty((await scene.Closer.CloseAsync([], TestContext.CancellationToken)).ClosedTabs);
+
+		EditorTabCloseResult result = await scene.Closer.CloseAsync([a], TestContext.CancellationToken);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.IsEmpty(result.ClosedTabs);
+	}
+
+	[TestMethod]
+	public async Task CloseAreaAsync_ClosesEveryTabOfAFloatingAreaAndTheAreaLeaves()
+	{
+		await using var scene = new Scene();
+
+		EditorTab a = await scene.OpenAsync("a");
+		EditorTab b = await scene.OpenAsync("b", isDirty: true);
+		EditorTab c = await scene.OpenAsync("c", isDirty: true);
+
+		EditorArea area = scene.Layout.Float(b);
+
+		scene.Layout.Move(c, (EditorGroup)area.Root);
+
+		EditorGroup beside = scene.Layout.Split(tab: c, kind: EditorSplitKind.Right, tag: "beside", documentUri: c.DocumentUri).Group!;
+
+		Assert.AreSame(area, beside.Area);
+
+		EditorTabCloseResult result = await scene.Closer.CloseAreaAsync(area, cancellationToken: TestContext.CancellationToken);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.HasCount(3, result.ClosedTabs);
+		Assert.IsEmpty(scene.Layout.FloatingAreas);
+		Assert.AreSame(a, Assert.ContainsSingle(scene.Layout.Groups.SelectMany(group => group.Tabs)));
+		Assert.AreEqual(2, scene.Asked.Count, "One question for each unsaved document.");
+	}
+
+	[TestMethod]
+	public async Task CloseAreaAsync_KeepsThePinnedTabsUnlessAskedToCloseThem()
+	{
+		await using var scene = new Scene();
+
+		EditorTab a = await scene.OpenAsync("a");
+		EditorTab b = await scene.OpenAsync("b");
+		EditorTab c = await scene.OpenAsync("c");
+
+		scene.Layout.Pin(c);
+
+		EditorArea area = scene.Layout.Float(b);
+
+		scene.Layout.Move(c, (EditorGroup)area.Root);
+
+		EditorTabCloseResult kept = await scene.Closer.CloseAreaAsync(area, cancellationToken: TestContext.CancellationToken);
+
+		Assert.IsTrue(kept.Succeeded);
+		Assert.AreSame(b, Assert.ContainsSingle(kept.ClosedTabs));
+		Assert.AreSame(area, Assert.ContainsSingle(scene.Layout.FloatingAreas));
+		Assert.IsTrue(c.IsOpen);
+
+		EditorTabCloseResult all = await scene.Closer.CloseAreaAsync(area, includePinned: true, TestContext.CancellationToken);
+
+		Assert.AreSame(c, Assert.ContainsSingle(all.ClosedTabs));
+		Assert.IsEmpty(scene.Layout.FloatingAreas);
+		Assert.IsTrue(a.IsOpen);
+	}
+
+	[TestMethod]
+	public async Task CloseAreaAsync_StopsWhenTheHostKeepsAnUnsavedDocument()
+	{
+		await using var scene = new Scene { Decision = EditorTabCloseDecision.Keep };
+
+		EditorTab a = await scene.OpenAsync("a");
+		EditorTab b = await scene.OpenAsync("b", isDirty: true);
+		EditorTab c = await scene.OpenAsync("c");
+
+		EditorArea area = scene.Layout.Float(b);
+
+		scene.Layout.Move(c, (EditorGroup)area.Root);
+
+		EditorTabCloseResult result = await scene.Closer.CloseAreaAsync(area, cancellationToken: TestContext.CancellationToken);
+
+		Assert.AreEqual(EditorTabCloseOutcome.Declined, result.Outcome);
+		Assert.AreSame(b, result.DeclinedTab);
+		Assert.IsEmpty(result.ClosedTabs);
+		Assert.AreSame(area, Assert.ContainsSingle(scene.Layout.FloatingAreas));
+		Assert.IsTrue(c.IsOpen);
 		Assert.IsTrue(a.IsOpen);
 	}
 

@@ -123,6 +123,8 @@ a higher one does:
 - `Documents.Views` also references `LanguageFeatures`, because `WorkspaceEditApplier` applies a language-server
   `WorkspaceEdit` to the tracked documents and `DocumentSynchronizer` mirrors the documents that have a
   view to an `IDocumentSynchronizationTarget`, such as a language server.
+- `Documents.Views` also references `Nickelony.Toolkit.Windowing`, because a floating area of the `EditorLayout` keeps
+  its place as the `WindowBounds` that a host fits to the screens that exist.
 
 `Nickelony.CodeKit.Text` references only `Nickelony.Toolkit.TextDiff` and holds the text model that every package
 reads: snapshots, ranges, positions, line maps, the edit kernel, identifier boundaries, diagnostic spans and the

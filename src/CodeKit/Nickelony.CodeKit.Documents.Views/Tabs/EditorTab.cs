@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tabs;
 /// <summary>One tab of an <see cref="EditorGroup"/>: the document it shows, whether it is pinned and the host object that displays it.</summary>
 /// <remarks>
 /// A document has at most one tab in a group and any number of tabs across groups, each with a view of its own. The layout creates and changes a tab,
-/// so a host reads it and keeps its own view in <see cref="Tag"/>.
+/// so a host reads it and keeps its own view in <see cref="Tag"/>, which <see cref="EditorLayout.SetTag"/> changes.
 /// </remarks>
 public sealed class EditorTab
 {
@@ -20,9 +20,9 @@ public sealed class EditorTab
 	public DocumentUri DocumentUri { get; internal set; }
 
 	/// <summary>
-	/// The host's object for the tab, such as the view that displays the document, or <see langword="null"/> when the host keeps none.
+	/// The host's object for the tab, such as the view that displays the document, or <see langword="null"/> while the host keeps none.
 	/// </summary>
-	public object? Tag { get; set; }
+	public object? Tag { get; internal set; }
 
 	/// <summary>
 	/// Whether the tab stands among the pinned tabs, which come first in its group and which the closing of several tabs leaves open.
