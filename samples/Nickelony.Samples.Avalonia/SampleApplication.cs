@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
+using Dock.Avalonia.Themes.Fluent;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia;
@@ -25,6 +26,7 @@ internal sealed class SampleApplication : Application
 	public override void Initialize()
 	{
 		Styles.Add(new FluentTheme());
+		Styles.Add(new DockFluentTheme());
 
 		var editorThemeUri = new Uri(EditorThemeUri);
 		Styles.Add(new StyleInclude(editorThemeUri) { Source = editorThemeUri });

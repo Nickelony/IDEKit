@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using Avalonia;
 using Avalonia.Automation;
@@ -16,12 +17,14 @@ using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Markdown.Avalonia;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands.Surface.Avalonia;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using Nickelony.Toolkit.DragDrop;
 using Nickelony.Toolkit.DragDrop.Avalonia;
 using Nickelony.Toolkit.MessageBox;
@@ -32,6 +35,7 @@ using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Avalonia;
 using Nickelony.Toolkit.TreeList.Files;
+using DockSide = Avalonia.Controls.Dock;
 
 namespace Nickelony.Samples.Avalonia;
 
@@ -43,9 +47,11 @@ namespace Nickelony.Samples.Avalonia;
 /// The window lays out Avalonia controls over the workbench, whose collaborators own every feature, so the WPF head shows the same menus and rows.
 /// The window chrome takes the light or dark variant of the editor theme.
 /// </remarks>
+[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The window disposes the dock when it closes.")]
 internal sealed class SampleWindow : Window
 {
-	private readonly SampleEditorGroups _groups;
+	private readonly EditorDockPresenter _dock;
+	private readonly SampleDockState _dockState;
 	private readonly TabControl _lists = new();
 	private readonly ChatTranscriptView _chat = new();
 
@@ -108,7 +114,15 @@ internal sealed class SampleWindow : Window
 	internal SampleWindow(SampleWorkbench workbench)
 	{
 		Workbench = workbench;
-		_groups = new SampleEditorGroups(Workbench.Tabs.Layout, CreateTab, ConfigureGroup);
+
+		_dock = new EditorDockPresenter(
+			layout: Workbench.Tabs.Layout,
+			closer: Workbench.Tabs.Closer,
+			dispatcher: UiDispatcher.FromCurrent(),
+			hooks: new EditorDockPresenterHooks { TitleOf = TitleOf, ContentOf = CreateTabContent, IsModifiedOf = IsModified, AttachWindow = AttachKeyBindings }
+		);
+
+		_dockState = new SampleDockState(Workbench, _dock);
 
 		Title = "Nickelony sample (Avalonia)";
 		Width = 1280;
@@ -153,7 +167,7 @@ internal sealed class SampleWindow : Window
 
 		Border statusBar = CreateStatusBar();
 
-		DockPanel.SetDock(statusBar, Dock.Bottom);
+		DockPanel.SetDock(statusBar, DockSide.Bottom);
 
 		if (OperatingSystem.IsMacOS())
 		{
@@ -164,12 +178,14 @@ internal sealed class SampleWindow : Window
 		{
 			Menu menu = CreateMenu();
 
-			DockPanel.SetDock(menu, Dock.Top);
+			DockPanel.SetDock(menu, DockSide.Top);
 			layout.Children.Add(menu);
 		}
 
 		layout.Children.Add(statusBar);
 		layout.Children.Add(CreateBody());
+
+		_ = _dockState.RestoreAsync();
 
 		Content = layout;
 		Workbench.Commands.QuickPick.Attach(layout);
@@ -199,8 +215,12 @@ internal sealed class SampleWindow : Window
 	/// <summary>The menus that the indentation, the encoding and the line terminators of the status bar open, which a test reads.</summary>
 	internal IReadOnlyList<ContextMenu> StatusMenus => [_indentationMenu, _encodingMenu, _lineTerminatorMenu];
 
+	/// <summary>Stops the dock following the layout, which a test does before it disposes the workbench under the window.</summary>
+	internal void StopDock() => _dock.Dispose();
+
 	protected override void OnClosed(EventArgs e)
 	{
+		_dock.Dispose();
 		_nativeMenuSubscription?.Dispose();
 		Workbench.Commands.KeyBindings.RepeatGate?.Dispose();
 		_chordCancellation?.Dispose();
@@ -229,7 +249,15 @@ internal sealed class SampleWindow : Window
 			closes = await Workbench.Persister.ConfirmCloseAsync();
 
 			if (closes)
+			{
+				// The state is saved while the layout holds every tab, and the dock stops following the layout before the window closes, so the floating
+				// windows that close with this window close no tab and the saved state is the layout the next start gets back.
+				await _dockState.SaveAsync();
+
+				_dock.Dispose();
+
 				await Workbench.DisposeAsync();
+			}
 		}
 		finally
 		{
@@ -411,7 +439,7 @@ internal sealed class SampleWindow : Window
 		filter.TextChanged += (_, _) => Workbench.Panels.ProblemFilterText = filter.Text ?? string.Empty;
 
 		var panel = new DockPanel();
-		DockPanel.SetDock(filter, Dock.Top);
+		DockPanel.SetDock(filter, DockSide.Top);
 
 		panel.Children.Add(filter);
 		panel.Children.Add(_problems);
@@ -572,27 +600,11 @@ internal sealed class SampleWindow : Window
 			_caret.Text = string.Empty;
 	}
 
-	// The strips follow the groups of the layout: a new tab gets an item at its place in its group, a moved tab changes strips, and a closed tab or
-	// group loses its item or strip.
+	// The dock follows the layout by itself, so a change only has to give each document the title and the marker that the panes answer now.
 	private void SyncTabs()
 	{
-		_groups.Sync();
-
-		foreach (TabItem tab in _groups.Items)
-			UpdateHeader(tab);
-
+		_dock.Refresh();
 		SelectActiveTab();
-	}
-
-	// A strip tells the layout which tab the person chose, and its group becomes the active group.
-	private void ConfigureGroup(EditorGroup group, TabControl control)
-	{
-		control.SelectionChanged += (_, e) =>
-		{
-			// A selection change of a control inside a tab bubbles to the tabs, and only the tabs pick the tab.
-			if (!_groups.IsSyncing && e.Source == control && control.SelectedItem is TabItem { Tag: EditorTab tab })
-				Workbench.Tabs.Layout.Activate(tab);
-		};
 	}
 
 	// The bar of the symbol path sits above the editor, and it is hidden while the pane has no symbols. The find bar sits over the editor.
@@ -600,7 +612,7 @@ internal sealed class SampleWindow : Window
 	{
 		var content = new DockPanel();
 
-		DockPanel.SetDock(pane.Session.Breadcrumbs, Dock.Top);
+		DockPanel.SetDock(pane.Session.Breadcrumbs, DockSide.Top);
 
 		content.Children.Add(pane.Session.Breadcrumbs);
 
@@ -618,38 +630,25 @@ internal sealed class SampleWindow : Window
 		return content;
 	}
 
-	private TabItem CreateTab(EditorTab editorTab)
+	// A floating window has input of its own, so it routes its strokes to the same bindings as this window does.
+	private IDisposable AttachKeyBindings(Window window)
 	{
-		var tab = new TabItem { Tag = editorTab };
+		SampleKeyBindings keys = Workbench.Commands.KeyBindings;
 
-		// A press on a tab makes it the active one, also when its strip shows it already, so the menu and the commands that follow act on the
-		// tab that was pressed.
-		tab.AddHandler(
-			PointerPressedEvent,
+		window.AddHandler(KeyDownEvent, (_, e) => e.Handled |= keys.HandleKeyDown(e), RoutingStrategies.Tunnel);
+		window.AddHandler(KeyUpEvent, (_, e) => keys.HandleKeyUp(e), RoutingStrategies.Tunnel);
+		window.AddHandler(PointerPressedEvent, (_, e) => keys.HandlePointerPressed(e), RoutingStrategies.Bubble);
 
-			(_, e) =>
-			{
-				PointerPointProperties properties = e.GetCurrentPoint(tab).Properties;
+		return keys.CancelPendingChordsOnFocusLoss(window);
+	}
 
-				if (properties.IsLeftButtonPressed || properties.IsRightButtonPressed)
-					Workbench.Tabs.Layout.Activate(editorTab);
-			},
-
-			RoutingStrategies.Tunnel
-		);
-
-		tab.ContextMenu = CommandSurfaceEmitter.CreateContextMenu(Workbench.Commands.Surface, () => Workbench.Commands.TabContextMenu);
-
-		// A double click on a tab keeps it open.
-		tab.DoubleTapped += (_, _) =>
-		{
-			if (editorTab.IsOpen)
-				Workbench.Tabs.Layout.KeepOpen(editorTab);
-		};
-
+	// The control of a tab is made once, when the dock first shows the tab, and it stays the same while the document moves between groups and windows.
+	private Control CreateTabContent(EditorTab editorTab)
+	{
 		if (editorTab.Tag is SamplePane pane)
 		{
-			tab.Content = CreatePaneContent(pane);
+			Control content = CreatePaneContent(pane);
+
 			pane.Editor.ContextMenu = CreateEditorMenu();
 
 			// A right press puts the caret under the pointer before the menu opens, unless it lands inside the selection, so Cut and Copy keep
@@ -679,79 +678,31 @@ internal sealed class SampleWindow : Window
 
 			pane.Editor.TextArea.Caret.PositionChanged += (_, _) => ShowCaret();
 			pane.Editor.TextChanged += (_, _) => ShowFormatOfOtherView(pane);
-			pane.View.DirtyChanged += (_, _) => UpdateHeader(tab);
+			pane.View.DirtyChanged += (_, _) => _dock.Refresh();
 
-			// Every strip shows a selected tab, so a click into the editor of another group makes its pane the active one.
+			// Every group shows a selected tab, so a click into the editor of another group makes its pane the active one.
 			pane.Editor.TextArea.GotFocus += (_, _) => Workbench.Tabs.ActivePane = pane;
-		}
-		else if (editorTab.Tag is MarkdownPreviewView preview)
-		{
-			tab.Content = preview.Content;
+
+			return content;
 		}
 
-		CreateHeader(tab);
-
-		return tab;
+		return editorTab.Tag is MarkdownPreviewView preview ? preview.Content : new TextBlock { Text = "No view" };
 	}
 
-	// The header is made once, so a press on its close button is never lost to a header that a change of the layout replaced.
-	private void CreateHeader(TabItem tab)
+	// The tab shows a pin in front of the title of a pinned tab and a note behind the title of a preview tab, because the dock has no italic header.
+	private static string TitleOf(EditorTab editorTab)
 	{
-		var pin = new TextBlock { Text = "\U0001F4CC ", VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
-		var title = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
-
-		var close = new Button
+		string title = editorTab.Tag switch
 		{
-			Content = "×",
-			Padding = new Thickness(5, 0),
-			Margin = new Thickness(left: 6, top: 0, right: 0, bottom: 0),
-			Background = Brushes.Transparent,
-			BorderThickness = new Thickness(0),
-			VerticalAlignment = VerticalAlignment.Center,
+			SamplePane pane => pane.Title,
+			MarkdownPreviewView preview => preview.Title,
+			_ => "Preview",
 		};
 
-		close.Click += (_, e) =>
-		{
-			e.Handled = true;
-			CloseTab(tab);
-		};
-
-		var header = new StackPanel { Orientation = Orientation.Horizontal };
-
-		header.Children.Add(pin);
-		header.Children.Add(title);
-		header.Children.Add(close);
-
-		tab.Header = header;
+		return (editorTab.IsPinned ? "\U0001F4CC " : string.Empty) + title + (editorTab.IsPreview ? " (preview)" : string.Empty);
 	}
 
-	private static void UpdateHeader(TabItem tab)
-	{
-		if (tab.Tag is not EditorTab editorTab || tab.Header is not StackPanel { Children: [TextBlock pin, TextBlock text, ..] })
-			return;
-
-		(string title, bool isDirty) = editorTab.Tag switch
-		{
-			SamplePane pane => (pane.Title, pane.View.IsDirty),
-			MarkdownPreviewView preview => (preview.Title, false),
-			_ => ("Preview", false),
-		};
-
-		text.Text = isDirty ? $"{title} ●" : title;
-		pin.IsVisible = editorTab.IsPinned;
-
-		// A preview tab is in italics until it is kept open, as the editors that have such a tab show it.
-		text.FontStyle = editorTab.IsPreview ? FontStyle.Italic : FontStyle.Normal;
-
-		// The header holds no text a screen reader can read as the name of the tab, so the tab takes the title as its name.
-		AutomationProperties.SetName(tab, text.Text);
-	}
-
-	private void CloseTab(TabItem tab)
-	{
-		if (tab.Tag is EditorTab editorTab)
-			_ = Workbench.Persister.CloseAsync(editorTab);
-	}
+	private static bool IsModified(EditorTab editorTab) => editorTab.Tag is SamplePane pane && pane.View.IsDirty;
 
 	private void SelectActiveTab()
 	{
@@ -1185,7 +1136,7 @@ internal sealed class SampleWindow : Window
 		var shortcut = new TextBlock { Margin = new Thickness(left: 32, top: 0, right: 0, bottom: 0), Opacity = 0.6 };
 		var header = new DockPanel();
 
-		DockPanel.SetDock(shortcut, Dock.Right);
+		DockPanel.SetDock(shortcut, DockSide.Right);
 
 		header.Children.Add(shortcut);
 		header.Children.Add(new AccessText { Text = command.Caption });
@@ -1208,40 +1159,23 @@ internal sealed class SampleWindow : Window
 			shortcut.Text = Workbench.Commands.KeyBindings.GetDisplayText(command.Id);
 	}
 
-	private Grid CreateBody()
+	// The explorer, the outline and the lists are panels of the dock, and the dock draws the splitters that let each part take the room it needs.
+	private Control CreateBody()
 	{
 		var filter = new TextBox { PlaceholderText = "Filter the outline", Margin = new Thickness(left: 0, top: 0, right: 0, bottom: 4) };
 		filter.TextChanged += (_, _) => Workbench.Panels.OutlineFilter = filter.Text ?? string.Empty;
 
 		var outline = new DockPanel();
-		DockPanel.SetDock(filter, Dock.Top);
+		DockPanel.SetDock(filter, DockSide.Top);
 
 		outline.Children.Add(filter);
 		outline.Children.Add(_outline);
 
-		// The explorer sits above the outline, and splitters let each part of the window take the room it needs.
-		var side = new Grid { RowDefinitions = new RowDefinitions("Auto,*,5,Auto,*"), Margin = new Thickness(left: 6, top: 6, right: 0, bottom: 6) };
+		_dock.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = _explorer, Side = DockedPanelSide.Left, Size = 0.2 });
+		_dock.AddPanel(new DockedPanel { Id = "outline", Title = "Outline", Content = outline, Side = DockedPanelSide.Left, Size = 0.2 });
+		_dock.AddPanel(new DockedPanel { Id = "lists", Title = "Lists", Content = _lists, Side = DockedPanelSide.Bottom, Size = 0.25 });
 
-		AddToRow(side, CreateCaption("Explorer"), 0);
-		AddToRow(side, _explorer, 1);
-		AddToRow(side, new GridSplitter { ResizeDirection = GridResizeDirection.Rows }, 2);
-		AddToRow(side, CreateCaption("Outline"), 3);
-		AddToRow(side, outline, 4);
-
-		var editorArea = new Grid { RowDefinitions = new RowDefinitions("*,5,180"), Margin = new Thickness(left: 0, top: 6, right: 6, bottom: 6) };
-
-		AddToRow(editorArea, _groups.Root, 0);
-		AddToRow(editorArea, new GridSplitter { ResizeDirection = GridResizeDirection.Rows }, 1);
-		AddToRow(editorArea, _lists, 2);
-
-		var body = new Grid { ColumnDefinitions = new ColumnDefinitions("250,5,*") };
-		Grid.SetColumn(editorArea, 2);
-
-		body.Children.Add(side);
-		body.Children.Add(new GridSplitter { [Grid.ColumnProperty] = 1, ResizeDirection = GridResizeDirection.Columns });
-		body.Children.Add(editorArea);
-
-		return body;
+		return _dock.Root;
 	}
 
 	private static TextBlock CreateCaption(string text)
@@ -1265,11 +1199,11 @@ internal sealed class SampleWindow : Window
 	{
 		var bar = new DockPanel { Margin = new Thickness(8, 3) };
 
-		DockPanel.SetDock(_servers, Dock.Right);
-		DockPanel.SetDock(_caret, Dock.Right);
-		DockPanel.SetDock(_indentation, Dock.Right);
-		DockPanel.SetDock(_encoding, Dock.Right);
-		DockPanel.SetDock(_lineTerminator, Dock.Right);
+		DockPanel.SetDock(_servers, DockSide.Right);
+		DockPanel.SetDock(_caret, DockSide.Right);
+		DockPanel.SetDock(_indentation, DockSide.Right);
+		DockPanel.SetDock(_encoding, DockSide.Right);
+		DockPanel.SetDock(_lineTerminator, DockSide.Right);
 
 		bar.Children.Add(_servers);
 		bar.Children.Add(_caret);

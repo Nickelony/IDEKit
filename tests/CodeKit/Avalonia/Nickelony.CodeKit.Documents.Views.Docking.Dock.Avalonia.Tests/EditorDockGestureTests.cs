@@ -1,0 +1,212 @@
+using Dock.Model.Core;
+using Nickelony.CodeKit.Documents.Views.Tabs;
+
+namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.Tests;
+
+[TestClass]
+public sealed class EditorDockGestureTests
+{
+	[TestMethod]
+	public async Task ADocumentThatTheLibraryMovesToAnotherDock_MovesItsTabToThatGroup()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+			EditorTab b = scene.Open("b");
+			EditorTab c = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "c", documentUri: TestDocumentUris.Of("c"));
+
+			DockTestHost.Settle();
+
+			scene.Factory.MoveDockable(sourceDock: scene.DockOf("b"), targetDock: scene.DockOf("c"), sourceDockable: scene.DocumentOf("b"), targetDockable: scene.DocumentOf("c"));
+			DockTestHost.Settle();
+
+			Assert.AreSame(c.Group, b.Group);
+			Assert.AreNotSame(a.Group, b.Group);
+			Assert.AreEqual("[a] [b c]", scene.ShowGroups().Replace("[c b]", "[b c]", StringComparison.Ordinal));
+		});
+	}
+
+	[TestMethod]
+	public async Task ADocumentThatTheLibrarySplitsIntoANewDock_GetsAGroupBesideItsOldOne()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			_ = scene.Open("a");
+			_ = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			scene.Factory.NewHorizontalDocumentDock(scene.DocumentOf("b"));
+			DockTestHost.Settle();
+
+			Assert.AreEqual("[a] [b]", scene.ShowGroups());
+
+			EditorSplit split = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root);
+
+			Assert.AreEqual(EditorSplitOrientation.Columns, split.Orientation);
+		});
+	}
+
+	[TestMethod]
+	public async Task ADocumentThatTheLibraryFloats_FloatsItsTabIntoAnAreaOfItsOwn()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			_ = scene.Open("a");
+
+			EditorTab b = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			scene.Factory.FloatDockable(scene.DocumentOf("b"));
+			DockTestHost.Settle();
+
+			EditorArea area = Assert.ContainsSingle(scene.Layout.FloatingAreas);
+
+			Assert.AreSame(b.Group, area.Root);
+			Assert.AreEqual("[a] [b]", scene.ShowGroups());
+		});
+	}
+
+	[TestMethod]
+	public async Task ADocumentThatTheLibraryCloses_ClosesItsTabThroughTheCloser()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			_ = scene.Open("a");
+
+			EditorTab b = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			scene.Factory.CloseDockable(scene.DocumentOf("b"));
+
+			await HeadlessTestHelpers.WaitUntilAsync(
+				() =>
+				{
+					DockTestHost.Settle();
+					return !b.IsOpen;
+				},
+
+				"The tab did not close."
+			);
+
+			Assert.AreEqual("[a]", scene.ShowGroups());
+			Assert.HasCount(1, scene.Documents);
+		});
+	}
+
+	[TestMethod]
+	public async Task AFloatingWindow_IsHandedToTheHostOnce_AndTheAttachmentEndsWhenTheWindowCloses()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			_ = scene.Open("a");
+
+			EditorTab b = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			scene.Factory.FloatDockable(scene.DocumentOf("b"));
+			DockTestHost.Settle();
+
+			Assert.ContainsSingle(scene.Attached);
+			Assert.AreEqual(0, scene.Detached);
+
+			scene.Factory.CloseWindow(Assert.ContainsSingle(scene.Windows));
+
+			await HeadlessTestHelpers.WaitUntilAsync(
+				() =>
+				{
+					DockTestHost.Settle();
+					return scene.Detached == 1;
+				},
+
+				"The attachment of the window did not end."
+			);
+
+			Assert.IsFalse(b.IsOpen);
+			Assert.ContainsSingle(scene.Attached);
+		});
+	}
+
+	[TestMethod]
+	public async Task AWindowThatADropEmptied_IsLetThroughAndTheTabThatMovedOutStaysOpen()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+			EditorTab b = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			scene.Factory.FloatDockable(scene.DocumentOf("b"));
+			DockTestHost.Settle();
+
+			IDockWindow window = Assert.ContainsSingle(scene.Windows);
+
+			scene.Factory.MoveDockable(sourceDock: scene.DockOf("b"), targetDock: scene.DockOf("a"), sourceDockable: scene.DocumentOf("b"), targetDockable: scene.DocumentOf("a"));
+
+			Assert.IsTrue(scene.Factory.OnWindowClosing(window), "A window that no document stands in closes at once.");
+
+			await HeadlessTestHelpers.WaitUntilAsync(
+				() =>
+				{
+					DockTestHost.Settle();
+					return scene.Layout.FloatingAreas.Count == 0;
+				},
+
+				"The floating area did not go."
+			);
+
+			Assert.IsTrue(b.IsOpen);
+			Assert.AreSame(a.Group, b.Group);
+			Assert.AreEqual("[a b]", scene.ShowGroups());
+		});
+	}
+
+	[TestMethod]
+	public async Task AWindowThatTheLibraryCloses_ClosesTheTabsOfItsAreaAsOne()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			_ = scene.Open("a");
+
+			EditorTab b = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			scene.Factory.FloatDockable(scene.DocumentOf("b"));
+			DockTestHost.Settle();
+
+			scene.Factory.CloseWindow(Assert.ContainsSingle(scene.Windows));
+
+			await HeadlessTestHelpers.WaitUntilAsync(
+				() =>
+				{
+					DockTestHost.Settle();
+					return !b.IsOpen;
+				},
+
+				"The tab of the window did not close."
+			);
+
+			Assert.IsEmpty(scene.Layout.FloatingAreas);
+			Assert.AreEqual("[a]", scene.ShowGroups());
+		});
+	}
+}

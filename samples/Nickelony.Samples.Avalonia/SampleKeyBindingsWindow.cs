@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Nickelony.Toolkit.KeyBindings;
 using Nickelony.Toolkit.KeyBindings.Avalonia;
+using DockSide = Avalonia.Controls.Dock;
 
 namespace Nickelony.Samples.Avalonia;
 
@@ -103,7 +104,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 			var shortcut = new TextBlock { Text = _workbench.Commands.KeyBindings.GetDisplayText(descriptor.CommandId), Opacity = 0.7 };
 			var row = new DockPanel { Tag = descriptor.CommandId };
 
-			DockPanel.SetDock(shortcut, Dock.Right);
+			DockPanel.SetDock(shortcut, DockSide.Right);
 
 			row.Children.Add(shortcut);
 			row.Children.Add(new TextBlock { Text = _workbench.Commands.GetTitle(descriptor.CommandId) });

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Headless;
+using Avalonia.Threading;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -36,9 +37,14 @@ internal static partial class SampleTestHost
 		);
 	}
 
-	/// <summary>Disposes the workbench of the window and closes the window, so no watcher or timer outlives the test.</summary>
+	/// <summary>
+	/// Stops the dock of the window, disposes the workbench of the window and closes the window, so no watcher, timer or queued reconcile outlives
+	/// the test.
+	/// </summary>
 	internal static async Task CloseWindowAsync(SampleWindow window)
 	{
+		window.StopDock();
+
 		await window.Workbench.DisposeAsync();
 		window.Close();
 	}
@@ -49,4 +55,8 @@ internal static partial class SampleTestHost
 		public static AppBuilder BuildAvaloniaApp() =>
 			AppBuilder.Configure<SampleApplication>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 	}
+
+	// The dock realizes the controls of its documents and panels from jobs that it queues after the first layout, so one pass of the queue puts them in
+	// the tree.
+	static partial void Settle(SampleWindow window) => Dispatcher.UIThread.RunJobs();
 }

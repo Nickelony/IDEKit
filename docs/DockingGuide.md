@@ -62,3 +62,40 @@ A library asks to close a window through one request for each document in it, or
 asynchronous. The adapter cancels each request and hands it to a `DockingCloseCoalescer`, which closes everything that arrived in one
 dispatcher turn through the `EditorTabCloser`: a single window by area, and any other set by tab. The person is asked once for each
 unsaved document, and a `Keep` answer stops the rest.
+
+## The Dock adapter
+
+`Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia` is the engine package over `Dock.Avalonia` and
+`Dock.Model.Avalonia`. `EditorDockPresenter` wires the surface above, and its `Root` control goes into the window
+of the application, which adds the `DockFluentTheme` of `Dock.Avalonia.Themes.Fluent` to its styles.
+
+```csharp
+var dock = new EditorDockPresenter(
+    layout,
+    closer,
+    UiDispatcher.FromCurrent(),
+    new EditorDockPresenterHooks { TitleOf = tab => titles[tab], ContentOf = tab => editors[tab] }
+);
+
+dock.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = explorer, Side = DockedPanelSide.Left });
+
+window.Content = dock.Root;
+```
+
+- **The model of the layout.** One proportional dock holds the root node of the main area, and each floating area
+  is a window of Dock whose root holds the root node of that area. A group is a document dock, a split is a
+  proportional dock with a splitter between its children, and a tab is a document whose `Content` is the control
+  that `ContentOf` answers once. The control stays the same while the tab changes group or window, so an editor
+  keeps its text and its caret.
+- **A document stays in the editor area.** The drop overlays refuse a document dropped on a tool dock or on an edge
+  of the whole layout, because the layout owns the editor area.
+- **A close goes through the closer.** The presenter cancels each close of a document or a window and runs it
+  through the `EditorTabCloser`, so the question about unsaved text comes first. A window that a drop emptied
+  closes without closing a tab, and a window that closes together with its owner closes none either.
+- **The host stops the presenter before its window closes.** `Dispose` ends the following of the layout, so the
+  windows that close with the application leave the tabs open and the layout saves as it was.
+- **Panels belong to the host.** A panel is no tab of the layout. The host gives its side, its share and whether it
+  is shown, and the drop overlays let a panel only reorder inside its own tool dock. `CapturePanels` returns
+  `DockedPanelState` records and `RestorePanels` puts them back, because the serializers of Dock fail to read back
+  a layout of its Avalonia models. A host saves them beside the `EditorLayoutState` of `EditorLayout.Capture`.
+- **The presenter turns the document selector off.** Ctrl+Tab stays with the key bindings of the host.

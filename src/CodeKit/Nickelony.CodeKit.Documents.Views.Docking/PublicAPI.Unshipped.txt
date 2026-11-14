@@ -35,6 +35,7 @@ Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.Children.get -> Sy
 Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.Children.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.DockingNodeSnapshot() -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.Equals(Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot? other) -> bool
+Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.GetShares() -> System.Collections.Generic.IReadOnlyList<double>!
 Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.Orientation.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorSplitOrientation?
 Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.Orientation.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.Pane.get -> Nickelony.CodeKit.Documents.Views.Docking.DockingPaneSnapshot?

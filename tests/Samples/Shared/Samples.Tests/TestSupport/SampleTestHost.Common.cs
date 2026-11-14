@@ -18,8 +18,14 @@ internal static partial class SampleTestHost
 		var window = new SampleWindow(workbench);
 		window.Show();
 
+		Settle(window);
+
 		return window;
 	}
+
+	/// <summary>Lets the window finish the work its engine queues after the first layout, so the controls a test reads exist.</summary>
+	/// <param name="window">The window that was shown.</param>
+	static partial void Settle(SampleWindow window);
 
 	/// <summary>
 	/// Runs the test body on a workbench over fresh sample files in the directory and disposes the workbench afterwards, even when the body fails.

@@ -1163,7 +1163,8 @@ layout.Split(tab, EditorSplitKind.Right, tag: beside);
   desktop and its `IsMaximized` flag. `Float` takes a tab, or a whole group, out of its area into a new floating area and
   keeps its pin, its preview state, its tag, and the identity of a group that floats whole. A floating area that loses
   its last group leaves the layout. `Root` is the arrangement of the main area, `Groups` lists the groups of every area,
-  and `ActiveGroup` may stand in a floating area.
+  and `ActiveGroup` may stand in a floating area. A host that draws the areas with a docking library takes
+  an adapter from the [docking guide](DockingGuide.md), which keeps the library and the layout in step.
 - **A tab or a group moves whole.** `MoveToNewGroup` moves a tab itself beside a group on any side, so no tab closes and
   nothing asks about unsaved text, and `MoveGroup` moves a group, with its tabs, its order of use and its id, beside
   another group, into another area, or, with a `null` kind, into the strip of its target by the rule of `Move`.

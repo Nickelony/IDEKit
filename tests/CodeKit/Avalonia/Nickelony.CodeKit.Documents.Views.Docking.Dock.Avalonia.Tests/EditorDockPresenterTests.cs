@@ -1,0 +1,143 @@
+using Dock.Model.Avalonia.Controls;
+using Dock.Model.Controls;
+using Dock.Model.Core;
+using Nickelony.CodeKit.Documents.Views.Tabs;
+
+namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.Tests;
+
+[TestClass]
+public sealed class EditorDockPresenterTests
+{
+	[TestMethod]
+	public async Task TheTabsOfTheLayout_AreTheDocumentsOfOneDocumentDockForEachGroup()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+
+			_ = scene.Open("b");
+			_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "c", documentUri: TestDocumentUris.Of("c"));
+
+			DockTestHost.Settle();
+
+			Assert.AreEqual("[a b] [c]", scene.ShowGroups());
+			Assert.HasCount(2, scene.DocumentDocks);
+			Assert.HasCount(3, scene.Documents);
+			Assert.AreSame(scene.DockOf("a"), scene.DockOf("b"));
+			Assert.AreNotSame(scene.DockOf("a"), scene.DockOf("c"));
+		});
+	}
+
+	[TestMethod]
+	public async Task ASplitOfTheLayout_IsAProportionalDockWithASplitterBetweenItsDocumentDocks()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+
+			_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Down, tag: "b", documentUri: TestDocumentUris.Of("b"));
+
+			DockTestHost.Settle();
+
+			IProportionalDock split = Assert.IsInstanceOfType<IProportionalDock>(Assert.ContainsSingle(scene.Area.VisibleDockables!));
+			IDockable[] children = [.. split.VisibleDockables!];
+
+			Assert.HasCount(3, children);
+			Assert.IsInstanceOfType<IDocumentDock>(children[0]);
+			Assert.IsInstanceOfType<IProportionalDockSplitter>(children[1]);
+			Assert.IsInstanceOfType<IDocumentDock>(children[2]);
+			Assert.AreEqual(Orientation.Vertical, split.Orientation);
+		});
+	}
+
+	[TestMethod]
+	public async Task TheContentOfATab_IsAskedForOnce_AndStaysWhenTheTabChangesGroup()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+			EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+
+			DockTestHost.Settle();
+
+			object? before = scene.DocumentOf("a").Content;
+
+			scene.Layout.Move(a, b.Group!);
+			DockTestHost.Settle();
+
+			Assert.AreEqual(2, scene.Created.Count);
+			Assert.AreSame(before, scene.DocumentOf("a").Content);
+			Assert.AreSame(scene.DockOf("a"), scene.DockOf("b"));
+		});
+	}
+
+	[TestMethod]
+	public async Task Refresh_GivesTheDocumentTheTitleAndTheUnsavedMarkerThatTheHostAnswersNow()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+
+			DockTestHost.Settle();
+
+			Assert.IsFalse(scene.DocumentOf("a").IsModified);
+
+			_ = scene.Modified.Add(a);
+
+			scene.Layout.SetTag(a, "renamed");
+			scene.Presenter.Refresh();
+
+			Assert.IsTrue(scene.DocumentOf("renamed").IsModified);
+		});
+	}
+
+	[TestMethod]
+	public async Task TheActiveTabOfTheLayout_IsTheActiveDocumentOfItsDock()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+
+			_ = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			Assert.AreSame(scene.DocumentOf("b"), scene.DockOf("b").ActiveDockable);
+
+			scene.Layout.Activate(a);
+			DockTestHost.Settle();
+
+			Assert.AreSame(scene.DocumentOf("a"), scene.DockOf("a").ActiveDockable);
+		});
+	}
+
+	[TestMethod]
+	public async Task AfterDispose_TheDockStopsFollowingTheLayout()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			_ = scene.Open("a");
+
+			DockTestHost.Settle();
+			scene.Presenter.Dispose();
+
+			_ = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			Assert.HasCount(1, scene.Documents);
+		});
+	}
+}

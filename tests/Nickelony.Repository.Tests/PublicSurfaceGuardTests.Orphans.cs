@@ -553,11 +553,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Windowing.Avalonia: WindowExtensions",
-			"extension: An Avalonia host fits its main window to the screens that exist now at start, reads the bounds at close, and asks for the attention of the user when a task ends in the background (WindowingGuide)."
-		),
-
-		(
 			"Toolkit.Settings: JsonDocumentConflictPolicy",
 			"scenario: Two processes of one application save the same settings file, and the host picks the policy that merges a save with the other's changes (SettingsGuide)."
 		),
@@ -1083,68 +1078,8 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.Documents.Views: EditorLayoutState",
-			"scenario: A host that keeps the open tabs between runs serializes the state that Capture returns and hands it to Restore (DocumentViewsGuide)."
-		),
-
-		(
-			"CodeKit.Documents.Views: EditorGroupState",
-			"scenario: A host that keeps the open tabs between runs serializes the state that Capture returns and hands it to Restore (DocumentViewsGuide)."
-		),
-
-		(
-			"CodeKit.Documents.Views: EditorTabState",
-			"scenario: A host that keeps the open tabs between runs reads the saved tab that Restore hands to its restorer (DocumentViewsGuide)."
-		),
-
-		(
 			"CodeKit.Documents.Views: EditorTabRestoreDecision",
 			"scenario: The restorer of a host answers with it for each saved tab (DocumentViewsGuide)."
-		),
-
-		(
-			"CodeKit.Documents.Views.Docking: DockingMap",
-			"scenario: An adapter over a docking library, or a host that wires one, uses it to keep the editor layout and the library in step (DockingGuide)."
-		),
-
-		(
-			"CodeKit.Documents.Views.Docking: DockingSnapshot",
-			"scenario: An adapter over a docking library, or a host that wires one, uses it to keep the editor layout and the library in step (DockingGuide)."
-		),
-
-		(
-			"CodeKit.Documents.Views.Docking: DockingAreaSnapshot",
-			"scenario: An adapter over a docking library, or a host that wires one, uses it to keep the editor layout and the library in step (DockingGuide)."
-		),
-
-		(
-			"CodeKit.Documents.Views.Docking: DockingNodeSnapshot",
-			"scenario: An adapter over a docking library, or a host that wires one, uses it to keep the editor layout and the library in step (DockingGuide)."
-		),
-
-		(
-			"CodeKit.Documents.Views.Docking: DockingPaneSnapshot",
-			"scenario: An adapter over a docking library, or a host that wires one, uses it to keep the editor layout and the library in step (DockingGuide)."
-		),
-
-		(
-			"CodeKit.Documents.Views.Docking: DockingTabSnapshot",
-			"scenario: An adapter over a docking library, or a host that wires one, uses it to keep the editor layout and the library in step (DockingGuide)."
-		),
-
-		(
-			"CodeKit.Documents.Views.Docking: IDockingTarget",
-			"scenario: An adapter over a docking library, or a host that wires one, uses it to keep the editor layout and the library in step (DockingGuide)."
-		),
-
-		(
-			"CodeKit.Documents.Views.Docking: DockingSynchronizer",
-			"scenario: An adapter over a docking library, or a host that wires one, uses it to keep the editor layout and the library in step (DockingGuide)."
-		),
-
-		(
-			"CodeKit.Documents.Views.Docking: DockingCloseCoalescer",
-			"scenario: An adapter over a docking library, or a host that wires one, uses it to keep the editor layout and the library in step (DockingGuide)."
 		),
 
 		(

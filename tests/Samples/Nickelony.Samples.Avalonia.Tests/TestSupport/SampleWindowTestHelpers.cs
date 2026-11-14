@@ -1,5 +1,7 @@
 using Avalonia.Controls;
-using Avalonia.LogicalTree;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Dock.Avalonia.Controls;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -18,8 +20,15 @@ internal static class SampleWindowTestHelpers
 			&& controller.GetRowSnapshot(controller.FindRowIndex(parent)) is { IsExpanded: true };
 	}
 
-	/// <summary>Finds the group of tabs that shows the editor of the pane.</summary>
-	internal static object? TabGroupOf(SamplePane pane) => pane.Editor.FindLogicalAncestorOfType<TabControl>();
+	/// <summary>Finds the group of tabs that shows the editor of the pane, which is the document dock of the dock control.</summary>
+	/// <remarks>
+	/// The dock puts a document in its tree from a queued job, so the queue runs once first.
+	/// </remarks>
+	internal static object? TabGroupOf(SamplePane pane)
+	{
+		Dispatcher.UIThread.RunJobs();
+		return pane.Editor.FindAncestorOfType<DocumentControl>()?.DataContext;
+	}
 
 	/// <summary>Reads the tool tip of the status line.</summary>
 	internal static object? StatusLineToolTip(SampleWindow window) => ToolTip.GetTip(window.StatusLine);

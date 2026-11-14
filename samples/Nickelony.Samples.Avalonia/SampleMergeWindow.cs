@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using AvaloniaEdit.Highlighting;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 using Nickelony.CodeKit.Editor.Diff;
+using DockSide = Avalonia.Controls.Dock;
 
 namespace Nickelony.Samples.Avalonia;
 
@@ -59,7 +60,7 @@ internal sealed class SampleMergeWindow : Window
 
 		var layout = new DockPanel();
 
-		DockPanel.SetDock(toolbar, Dock.Top);
+		DockPanel.SetDock(toolbar, DockSide.Top);
 
 		layout.Children.Add(toolbar);
 		layout.Children.Add(_panel);

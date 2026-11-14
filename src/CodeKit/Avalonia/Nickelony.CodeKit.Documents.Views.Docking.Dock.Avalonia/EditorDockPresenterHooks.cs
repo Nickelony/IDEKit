@@ -1,0 +1,28 @@
+using Avalonia.Controls;
+using Nickelony.CodeKit.Documents.Views.Tabs;
+
+namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
+
+/// <summary>The host's answers that a <see cref="EditorDockPresenter"/> needs to show a tab as a document of the dock.</summary>
+public sealed class EditorDockPresenterHooks
+{
+	/// <summary>Gives the text of the tab of a document, which the presenter reads again on <see cref="EditorDockPresenter.Refresh"/>.</summary>
+	public required Func<EditorTab, string> TitleOf { get; init; }
+
+	/// <summary>
+	/// Gives the control that a tab shows, which the presenter asks for once, when the dock first shows the tab. The control stays
+	/// the same while the document moves between panes and windows, so an editor keeps its text and its caret.
+	/// </summary>
+	public required Func<EditorTab, Control> ContentOf { get; init; }
+
+	/// <summary>
+	/// Tells whether the document of a tab has unsaved changes, which the dock marks in the tab; <see langword="null"/> marks none.
+	/// </summary>
+	public Func<EditorTab, bool>? IsModifiedOf { get; init; }
+
+	/// <summary>
+	/// Attaches what the host keeps on its own windows, such as its key dispatch, to a floating window as it opens. The presenter calls it on the UI
+	/// thread once for each window and disposes the handle it returns when the window closes; <see langword="null"/> attaches nothing.
+	/// </summary>
+	public Func<Window, IDisposable?>? AttachWindow { get; init; }
+}

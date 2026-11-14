@@ -329,6 +329,7 @@ public sealed class TypeNameGuardTests
 		("CompletionInsertTextFormat", "The LSP names this enumeration, and the model keeps the specification name."),
 		("CompletionItemTag", "The LSP names this enumeration, and the model keeps the specification name."),
 		("DiagnosticTag", "The LSP names this enumeration, and the model keeps the specification name."),
+		("DockedPanelSide", "Names the property the value sets: the edge of the editor area that a panel stands on, as the Dock enumeration of Avalonia names it."),
 		("EditorTabCloseDecision", "A Decision word of the table: the host's answer to the question whether a tab with unsaved text may close."),
 		("EditorSplitOrientation", "Names the property the value sets: whether the children of a split stand side by side or one above the other, as the Orientation enums of WPF and Avalonia do."),
 		("FileChangeType", "The LSP names this enumeration, and the model keeps the specification name."),

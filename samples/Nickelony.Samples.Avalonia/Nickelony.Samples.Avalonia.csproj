@@ -13,6 +13,7 @@
 	<ItemGroup>
 		<PackageReference Include="Avalonia.Desktop" />
 		<PackageReference Include="Avalonia.Themes.Fluent" />
+		<PackageReference Include="Dock.Avalonia.Themes.Fluent" />
 		<PackageReference Include="TextMateSharp.Grammars" />
 		<!-- With transitive pinning off, the language server client would bring the MessagePack release that the central pin exists to replace. -->
 		<PackageReference Include="MessagePack" />
@@ -35,6 +36,8 @@
 		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Documents.Views\Nickelony.CodeKit.Documents.Views.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Documents.Views.TreeList\Nickelony.CodeKit.Documents.Views.TreeList.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Avalonia\Nickelony.CodeKit.Documents.Views.Avalonia\Nickelony.CodeKit.Documents.Views.Avalonia.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Documents.Views.Docking\Nickelony.CodeKit.Documents.Views.Docking.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Avalonia\Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia\Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.Subprocess\Nickelony.Toolkit.Subprocess.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings\Nickelony.Toolkit.KeyBindings.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />

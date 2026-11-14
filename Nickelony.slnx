@@ -30,6 +30,7 @@
 		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia.csproj" />
 		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia/Nickelony.CodeKit.Markdown.Avalonia.csproj" />
 		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.Documents.Views.Avalonia/Nickelony.CodeKit.Documents.Views.Avalonia.csproj" />
+		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia/Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.csproj" />
 		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.TextMate.Avalonia/Nickelony.CodeKit.TextMate.Avalonia.csproj" />
 	</Folder>
 
@@ -176,6 +177,7 @@
 		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests/Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.csproj" />
 		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia.Tests/Nickelony.CodeKit.Markdown.Avalonia.Tests.csproj" />
 		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.Documents.Views.Avalonia.Tests/Nickelony.CodeKit.Documents.Views.Avalonia.Tests.csproj" />
+		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.Tests/Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.Tests.csproj" />
 		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.TextMate.Avalonia.Tests/Nickelony.CodeKit.TextMate.Avalonia.Tests.csproj" />
 	</Folder>
 

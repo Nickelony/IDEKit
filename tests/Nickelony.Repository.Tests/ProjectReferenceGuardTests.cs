@@ -57,6 +57,19 @@ public sealed class ProjectReferenceGuardTests
 		),
 
 		("CodeKit.Documents.Views.Docking", ["CodeKit.Documents.Views", "Toolkit.AsyncCoordination", "Toolkit.Windowing"]),
+
+		(
+			"CodeKit.Documents.Views.Docking.Dock.Avalonia",
+
+			[
+				"CodeKit.Documents.Views",
+				"CodeKit.Documents.Views.Docking",
+				"Toolkit.AsyncCoordination",
+				"Toolkit.Windowing",
+				"Toolkit.Windowing.Avalonia",
+			]
+		),
+
 		("CodeKit.Documents.Views.TreeList", ["CodeKit.Documents.Views", "Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.TreeList.Files"]),
 		("Toolkit.Subprocess", ["Toolkit.Subprocess.Windows"]),
 		("Toolkit.Subprocess.Windows", []),

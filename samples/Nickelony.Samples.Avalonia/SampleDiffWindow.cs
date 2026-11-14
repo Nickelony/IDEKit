@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 using Nickelony.CodeKit.Editor.Diff;
+using DockSide = Avalonia.Controls.Dock;
 
 namespace Nickelony.Samples.Avalonia;
 
@@ -43,7 +44,7 @@ internal sealed class SampleDiffWindow : Window
 
 		var layout = new DockPanel();
 
-		DockPanel.SetDock(toolbar, Dock.Top);
+		DockPanel.SetDock(toolbar, DockSide.Top);
 
 		layout.Children.Add(toolbar);
 		layout.Children.Add(_panel);
