@@ -145,7 +145,6 @@ internal sealed class MarkdownThemeResources
 		return kind switch
 		{
 			MarkdownColorKind.Foreground => Theme.Foreground is null,
-			MarkdownColorKind.SurfaceBackground => Theme.SurfaceBackground is null,
 			MarkdownColorKind.LinkForeground => Theme.LinkForeground is null,
 			MarkdownColorKind.Border or MarkdownColorKind.CodeBackground => Theme.SurfaceBackground is null,
 			MarkdownColorKind.MutedForeground => Theme.Foreground is null || Theme.SurfaceBackground is null,
@@ -160,7 +159,6 @@ internal sealed class MarkdownThemeResources
 		return kind switch
 		{
 			MarkdownColorKind.Foreground => Foreground,
-			MarkdownColorKind.SurfaceBackground => SurfaceBackground,
 			MarkdownColorKind.LinkForeground => LinkForeground,
 			MarkdownColorKind.Border => Border,
 			MarkdownColorKind.CodeBackground => CodeBackground,

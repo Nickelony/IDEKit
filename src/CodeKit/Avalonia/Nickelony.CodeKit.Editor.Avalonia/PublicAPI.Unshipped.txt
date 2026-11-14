@@ -418,7 +418,7 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelRemovedLine
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelRemovedWordBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceCurrentLineBackground.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceFoldingPlaceholderBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceForeground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceLineNumbersForeground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceLinkForeground.get -> string!
@@ -488,7 +488,7 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.BookmarkMarginIconBr
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.BracketPairColorizerDepth1Brush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.BracketPairColorizerDepth2Brush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.BracketPairColorizerDepth3Brush.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.BracketPairColorizerMatchBackground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.BracketPairColorizerMatchBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.BracketPairColorizerUnmatchedBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.ChangeMarkerMarginMarkerBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiagnosticsRendererErrorBrush.get -> string!
@@ -513,9 +513,9 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.OverviewRulerWarning
 static readonly Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ChevronPenProperty -> Avalonia.StyledProperty<Avalonia.Media.IPen?>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.ChangeMarkerMargin.MarkerBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush?>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.IconBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush?>!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceCurrentLineBorderBrush.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceCurrentLineBorderThickness.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceSelectionCornerRadius.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceCurrentLineOutlineBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceCurrentLineOutlineThickness.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceSelectionRadius.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceLineNumbersForegroundActive.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceScrollBarThickness.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceScrollBarThumbBackground.get -> string!

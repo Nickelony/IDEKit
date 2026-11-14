@@ -21,7 +21,6 @@ public sealed class MarkdownResourceKeysTests
 	{
 		return [
 			MarkdownResourceKeys.MarkdownRendererForeground,
-			MarkdownResourceKeys.MarkdownRendererSurfaceBackground,
 			MarkdownResourceKeys.MarkdownRendererLinkForeground,
 			MarkdownResourceKeys.MarkdownRendererBorderBrush,
 			MarkdownResourceKeys.MarkdownRendererCodeBackground,

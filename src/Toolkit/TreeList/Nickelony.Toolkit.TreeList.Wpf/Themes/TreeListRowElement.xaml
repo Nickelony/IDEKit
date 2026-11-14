@@ -35,7 +35,13 @@
 								Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementSecondaryForeground}}"
 								TextAlignment="Center"
 							/>
-							<TextBlock x:Name="PART_Icon" VerticalAlignment="Center" TextAlignment="Center" />
+							<ContentPresenter x:Name="PART_Icon" VerticalAlignment="Center">
+								<ContentPresenter.ContentTemplate>
+									<DataTemplate>
+										<TextBlock Text="{Binding}" TextAlignment="Center" />
+									</DataTemplate>
+								</ContentPresenter.ContentTemplate>
+							</ContentPresenter>
 							<StackPanel x:Name="PART_Label" VerticalAlignment="Center" Orientation="Horizontal" />
 						</StackPanel>
 					</Border>

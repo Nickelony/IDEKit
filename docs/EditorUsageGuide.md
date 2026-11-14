@@ -346,9 +346,9 @@ The editor itself, the find bar, the find matches and every drawn surface take t
 editor, its text area and its text view, and a host that creates an editor of its own calls it once. The find bar needs no
 call, because it is a lookless control with a default theme.
 
-`ApplyStyle` also gives the selection the corner radius `EditorSurfaceSelectionCornerRadius`, and it clears the foreground and
+`ApplyStyle` also gives the selection the corner radius `EditorSurfaceSelectionRadius`, and it clears the foreground and
 the border that the engine draws on a selection, so the selected text keeps its syntax colors. The line that holds the caret
-receives the border of the keys `EditorSurfaceCurrentLineBorderBrush` and `EditorSurfaceCurrentLineBorderThickness`, which
+receives the outline of the keys `EditorSurfaceCurrentLineOutlineBrush` and `EditorSurfaceCurrentLineOutlineThickness`, which
 the editor draws while `TextEditorOptions.HighlightCurrentLine` is on, an option that stays the host's. A border that the host
 assigns to the text view outranks the keys.
 
@@ -517,7 +517,7 @@ var colorizer = new BracketPairColorizer(editor.TextArea)
 - `PairBrushes` are used in turn by depth and repeat from the first when the nesting is deeper, `UnmatchedBrush`
   paints a bracket without a partner, and `MatchBackground` paints the bracket pair at the caret. The brushes are
   the keys `BracketPairColorizerDepth1Brush` to `BracketPairColorizerDepth3Brush`, `BracketPairColorizerUnmatchedBrush`
-  and `BracketPairColorizerMatchBackground`, and an assigned list or brush outranks them.
+  and `BracketPairColorizerMatchBrush`, and an assigned list or brush outranks them.
 - The scan runs once per document version, and an edit that changes no bracket's depth or partnership redraws
   the edited line only. A document longer than `MaxTextLength` shows no bracket colors.
 - Use the colorizer on the thread of its text view.

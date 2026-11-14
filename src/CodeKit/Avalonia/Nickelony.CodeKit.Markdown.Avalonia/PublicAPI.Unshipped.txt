@@ -10,7 +10,6 @@ static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRenderer
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererForeground.get -> string!
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererLinkForeground.get -> string!
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererMutedForeground.get -> string!
-static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererSurfaceBackground.get -> string!
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ThemeUri.get -> System.Uri!
 virtual Nickelony.CodeKit.Markdown.Avalonia.CodeBlockHighlightingInstaller.Invoke(AvaloniaEdit.TextEditor! editor, string? language) -> bool
 Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView

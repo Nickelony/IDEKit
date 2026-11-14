@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Nickelony.Toolkit.Theming.Avalonia;
 
@@ -77,7 +78,7 @@ public sealed partial class TreeListRowElement : TemplatedControl
 		AttachParts(
 			indent: e.NameScope.Find<Border>(IndentPartName),
 			expander: e.NameScope.Find<TextBlock>(ExpanderPartName),
-			icon: e.NameScope.Find<TextBlock>(IconPartName),
+			icon: e.NameScope.Find<ContentPresenter>(IconPartName),
 			label: e.NameScope.Find<StackPanel>(LabelPartName)
 		);
 	}

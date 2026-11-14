@@ -273,7 +273,12 @@ Examples: `QuickPickBoxBackground`, `QuickPickBoxRowBackgroundSelected`, `TreeLi
   (`MessageBoxContentButtonStyle`) is the case: the theme leaves the buttons to the style of the button type,
   and the guard lists the key with its reason.
 - **A pen is two keys.** `...Brush` and `...Thickness` build the pen on the drawn surface, which keeps a dash
-  pattern that the look does not change in code.
+  pattern that the look does not change in code. The current-line pen of the editor is
+  `EditorSurfaceCurrentLineOutlineBrush` and `EditorSurfaceCurrentLineOutlineThickness`.
+- **The last word of a key fixes its type.** `BorderThickness`, `Padding` and `Margin` are a `Thickness`,
+  `CornerRadius` is a `CornerRadius`, and a bare `Thickness` or `Radius` is a `double`, such as the thickness of a
+  pen or the radius of the selection. A host that writes another type gets the fallback with no message, so a
+  guard checks the type of every key in every theme file, and a summary of a key that is no brush states its type.
 - **An indexed look is a fixed set of keys.** The bracket-pair colorizer cycles its colors by depth, so it
   reads `BracketPairColorizerDepth1Brush` to `BracketPairColorizerDepth{N}Brush`, with N stated once on the
   colorizer. Its `PairBrushes` property stays as the local override for another count.

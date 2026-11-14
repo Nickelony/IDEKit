@@ -184,7 +184,7 @@ ratios are clamped on assignment, and `double.PositiveInfinity` expresses an unb
 body family selects each binding's own default font.
 
 `MarkdownRenderTheme.Default` sets no color. The emitters then refer to the keys of `MarkdownResourceKeys`
-(`MarkdownRendererForeground`, `...LinkForeground`, `...SurfaceBackground`, `...BorderBrush`, `...CodeBackground` and
+(`MarkdownRendererForeground`, `...LinkForeground`, `...BorderBrush`, `...CodeBackground` and
 `...MutedForeground`), so the rendered content follows the theme variant of whatever shows it, such as a hover or a
 transcript, and needs no render when the variant switches. A color a host sets is an explicit override that never
 follows the variant, and the border and the code background derive from an explicit surface through the blend ratios.

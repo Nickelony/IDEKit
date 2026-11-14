@@ -3,7 +3,6 @@
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="MarkdownRendererForeground" Color="#1E1E1E" />
-			<SolidColorBrush x:Key="MarkdownRendererSurfaceBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="MarkdownRendererLinkForeground" Color="#0066CC" />
 			<SolidColorBrush x:Key="MarkdownRendererBorderBrush" Color="#D9D9D9" />
 			<SolidColorBrush x:Key="MarkdownRendererCodeBackground" Color="#F0F0F0" />
@@ -12,7 +11,6 @@
 
 		<ResourceDictionary x:Key="Dark">
 			<SolidColorBrush x:Key="MarkdownRendererForeground" Color="#D4D4D4" />
-			<SolidColorBrush x:Key="MarkdownRendererSurfaceBackground" Color="#252526" />
 			<SolidColorBrush x:Key="MarkdownRendererLinkForeground" Color="#4DA3FF" />
 			<SolidColorBrush x:Key="MarkdownRendererBorderBrush" Color="#454545" />
 			<SolidColorBrush x:Key="MarkdownRendererCodeBackground" Color="#2D2D30" />
@@ -21,7 +19,6 @@
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
 			<SolidColorBrush x:Key="MarkdownRendererForeground" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="MarkdownRendererSurfaceBackground" Color="#000000" />
 			<SolidColorBrush x:Key="MarkdownRendererLinkForeground" Color="#FFFF00" />
 			<SolidColorBrush x:Key="MarkdownRendererBorderBrush" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="MarkdownRendererCodeBackground" Color="#000000" />

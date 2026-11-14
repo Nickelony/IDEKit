@@ -12,7 +12,6 @@ static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererCodeB
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererLinkForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererMutedForeground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererSurfaceBackground.get -> System.Windows.ComponentResourceKey!
 virtual Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller.Invoke(ICSharpCode.AvalonEdit.TextEditor! editor, string? language) -> bool
 Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView
 Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.ChatTranscriptView() -> void

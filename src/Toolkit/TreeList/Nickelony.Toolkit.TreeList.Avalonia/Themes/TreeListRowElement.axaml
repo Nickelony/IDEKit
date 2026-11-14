@@ -49,7 +49,7 @@
 					<StackPanel Orientation="Horizontal">
 						<Border Name="PART_Indent" />
 						<TextBlock Name="PART_Expander" VerticalAlignment="Center" TextAlignment="Center" />
-						<TextBlock Name="PART_Icon" VerticalAlignment="Center" TextAlignment="Center" />
+						<ContentPresenter Name="PART_Icon" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
 						<StackPanel Name="PART_Label" VerticalAlignment="Center" Orientation="Horizontal" />
 					</StackPanel>
 				</Border>

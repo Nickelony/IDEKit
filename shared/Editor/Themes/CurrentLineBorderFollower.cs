@@ -54,8 +54,8 @@ internal sealed class CurrentLineBorderFollower
 	{
 		_textView = textView;
 
-		_brushSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.EditorSurfaceCurrentLineBorderBrush, s_fallbackBrush);
-		_thicknessSource = new ThemeResourceSource<double>(textView, EditorResourceKeys.EditorSurfaceCurrentLineBorderThickness, FallbackThickness);
+		_brushSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.EditorSurfaceCurrentLineOutlineBrush, s_fallbackBrush);
+		_thicknessSource = new ThemeResourceSource<double>(textView, EditorResourceKeys.EditorSurfaceCurrentLineOutlineThickness, FallbackThickness);
 
 		_brushSource.Changed += (_, _) => Assign();
 		_thicknessSource.Changed += (_, _) => Assign();

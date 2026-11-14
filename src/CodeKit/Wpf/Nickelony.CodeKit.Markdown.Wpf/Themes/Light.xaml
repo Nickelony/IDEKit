@@ -6,7 +6,6 @@
 >
 	<!-- MarkdownRenderer -->
 	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererForeground}" Color="#1E1E1E" />
-	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererSurfaceBackground}" Color="#FFFFFF" />
 	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererLinkForeground}" Color="#0066CC" />
 	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererBorderBrush}" Color="#D9D9D9" />
 	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererCodeBackground}" Color="#F0F0F0" />

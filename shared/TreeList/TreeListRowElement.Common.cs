@@ -1,5 +1,6 @@
 #if AVALONIATREELIST
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
 using Element = Avalonia.Controls.Control;
 #else
@@ -26,9 +27,9 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// the rows with a style or a template of this type.
 /// </para>
 /// <para>
-/// The default template names these parts: <c>PART_Indent</c> (a border), <c>PART_Expander</c> and <c>PART_Icon</c> (text blocks)
-/// and <c>PART_Label</c> (a stack panel that the element fills with one text block for each segment of the label). A template that lacks a part
-/// leaves what the part shows out.
+/// The default template names these parts: <c>PART_Indent</c> (a border), <c>PART_Expander</c> (a text block), <c>PART_Icon</c> (a content presenter
+/// whose content is the glyph text) and <c>PART_Label</c> (a stack panel that the element fills with one text block for each segment of the label).
+/// A template that lacks a part leaves what the part shows out.
 /// </para>
 /// <para>
 /// The row is described by states: WPF templates trigger on the properties, and Avalonia themes
@@ -53,7 +54,7 @@ public sealed partial class TreeListRowElement
 	private Border? _indent;
 
 	private TextBlock? _expander;
-	private TextBlock? _icon;
+	private ContentPresenter? _icon;
 
 	private StackPanel? _label;
 
@@ -78,7 +79,7 @@ public sealed partial class TreeListRowElement
 
 	internal TextBlock? ExpanderPart => _expander;
 
-	internal TextBlock? IconPart => _icon;
+	internal ContentPresenter? IconPart => _icon;
 
 	internal StackPanel? LabelPart => _label;
 
@@ -150,7 +151,7 @@ public sealed partial class TreeListRowElement
 		return row.Descriptor.Segments.Count - 1;
 	}
 
-	private void AttachParts(Border? indent, TextBlock? expander, TextBlock? icon, StackPanel? label)
+	private void AttachParts(Border? indent, TextBlock? expander, ContentPresenter? icon, StackPanel? label)
 	{
 		_indent = indent;
 		_expander = expander;
@@ -180,7 +181,7 @@ public sealed partial class TreeListRowElement
 			_expander.Text = row.IsExpandable ? (row.IsExpanded ? s_expandedGlyph : s_collapsedGlyph) : string.Empty;
 
 		if (_icon is not null)
-			_icon.Text = _iconGlyph;
+			_icon.Content = _iconGlyph;
 
 		if (_label is not null)
 			ShowLabel(_label, row);

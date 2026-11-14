@@ -51,7 +51,7 @@
 		<Setter Property="SelectionBrush" Value="{DynamicResource EditorSurfaceSelectionBrush}" />
 		<Setter Property="SelectionForeground" Value="{x:Null}" />
 		<Setter Property="SelectionBorder" Value="{x:Null}" />
-		<Setter Property="SelectionCornerRadius" Value="{DynamicResource EditorSurfaceSelectionCornerRadius}" />
+		<Setter Property="SelectionCornerRadius" Value="{DynamicResource EditorSurfaceSelectionRadius}" />
 	</Style>
 
 	<Style Selector="aeRendering|TextView.nickelony-editor-surface">

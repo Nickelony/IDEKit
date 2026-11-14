@@ -14,9 +14,6 @@ internal enum MarkdownColorKind
 	/// <summary>The text of a paragraph, a heading, a list and code.</summary>
 	Foreground,
 
-	/// <summary>The surface that the code background and the border are derived from, which the transcript paints as a background.</summary>
-	SurfaceBackground,
-
 	/// <summary>The text of a link.</summary>
 	LinkForeground,
 

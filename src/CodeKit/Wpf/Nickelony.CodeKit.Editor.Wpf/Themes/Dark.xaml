@@ -15,10 +15,10 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundPressed}" Color="#66BFBFBF" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionBrush}" Color="#264F78" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineBackground}" Color="#2A2D2E" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineBorderBrush}" Color="#282828" />
-	<sys:Double x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineBorderThickness}">1</sys:Double>
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineOutlineBrush}" Color="#282828" />
+	<sys:Double x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineOutlineThickness}">1</sys:Double>
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceLinkForeground}" Color="#4DA3FF" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceFoldingPlaceholderBrush}" Color="#A0A0A0" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground}" Color="#A0A0A0" />
 
 	<!-- FindBar -->
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarBackground}" Color="#252526" />
@@ -81,7 +81,7 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerDepth2Brush}" Color="#DA70D6" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerDepth3Brush}" Color="#179FFF" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerUnmatchedBrush}" Color="#FF6464" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerMatchBackground}" Color="#40FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerMatchBrush}" Color="#40FFFFFF" />
 
 	<!-- BookmarkMargin -->
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BookmarkMarginIconBrush}" Color="#F0B450" />

@@ -293,6 +293,32 @@ public sealed partial class LooklessParityGuardTests
 	}
 
 	[TestMethod]
+	public void AKeyNamedForAStructHoldsThatStruct_AndAKeyNamedForAPenSizeHoldsADouble()
+	{
+		List<string> violations = [];
+		int checkedKeys = 0;
+
+		foreach (LooklessPackage package in Packages())
+		{
+			foreach ((string file, string key, string type) in TypedDefinitions(package))
+			{
+				string? expected = StructTypeOfName(key);
+
+				if (expected is null)
+					continue;
+
+				checkedKeys++;
+
+				if (type != expected)
+					violations.Add($"{package.Name}: {key} is a {type} in {Path.GetFileName(file)}, and its name says {expected}.");
+			}
+		}
+
+		Assert.IsGreaterThan(0, checkedKeys, "No size key was found, so the guard checks nothing.");
+		Assert.IsEmpty(violations, Report("Key types", violations));
+	}
+
+	[TestMethod]
 	public void AWpfPackageSelectsHighContrastByTheme()
 	{
 		List<string> violations = [];
@@ -498,7 +524,42 @@ public sealed partial class LooklessParityGuardTests
 	// A variant key is a literal name, or the x:Static of the variant that the theming package declares.
 	private static string VariantName(string key) => key.StartsWith('{') ? Regex.Match(key, @"\.(?<name>\w+)\}$").Groups["name"].Value : key;
 
-	private static IEnumerable<string> KeysDefinedIn(XElement scope)
+	// The type that the last word of a key promises, or null when the word promises none: a Thickness, a CornerRadius, or the Double of a pen size.
+	private static string? StructTypeOfName(string key)
+	{
+		if (key.EndsWith("BorderThickness", StringComparison.Ordinal) || key.EndsWith("Padding", StringComparison.Ordinal) || key.EndsWith("Margin", StringComparison.Ordinal))
+			return "Thickness";
+
+		if (key.EndsWith("CornerRadius", StringComparison.Ordinal))
+			return "CornerRadius";
+
+		return key.EndsWith("Thickness", StringComparison.Ordinal) || key.EndsWith("Radius", StringComparison.Ordinal) ? "Double" : null;
+	}
+
+	// Every key that a theme file of either engine defines, with the file and the local name of the element type that holds it.
+	private static IEnumerable<(string File, string Key, string Type)> TypedDefinitions(LooklessPackage package)
+	{
+		foreach (string file in Directory.EnumerateFiles(package.WpfThemes, "*.xaml"))
+		{
+			foreach ((string key, string type) in TypedKeysDefinedIn(XDocument.Load(file).Root!))
+				yield return (file, key, type);
+		}
+
+		foreach (string file in Directory.EnumerateFiles(package.AvaloniaThemes, "*.axaml").Where(file => Path.GetFileName(file) != "Generic.axaml"))
+		{
+			XElement root = XDocument.Load(file).Root!;
+
+			foreach (XElement scope in root.Elements().Where(element => element.Name.LocalName == "ResourceDictionary.ThemeDictionaries").SelectMany(element => element.Elements()).Append(root))
+			{
+				foreach ((string key, string type) in TypedKeysDefinedIn(scope))
+					yield return (file, key, type);
+			}
+		}
+	}
+
+	private static IEnumerable<string> KeysDefinedIn(XElement scope) => TypedKeysDefinedIn(scope).Select(definition => definition.Key);
+
+	private static IEnumerable<(string Key, string Type)> TypedKeysDefinedIn(XElement scope)
 	{
 		foreach (XElement element in scope.Elements().Where(element => !element.Name.LocalName.Contains('.', StringComparison.Ordinal)))
 		{
@@ -509,14 +570,14 @@ public sealed partial class LooklessParityGuardTests
 
 			if (!key.StartsWith('{'))
 			{
-				yield return key;
+				yield return (key, element.Name.LocalName);
 				continue;
 			}
 
 			Match holderKey = Regex.Match(key, @"ResourceKeys\.(?<name>\w+)\}$");
 
 			if (holderKey.Success)
-				yield return holderKey.Groups["name"].Value;
+				yield return (holderKey.Groups["name"].Value, element.Name.LocalName);
 		}
 	}
 

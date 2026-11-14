@@ -76,9 +76,10 @@ Application.Current.Styles.Add(new StyleInclude(theme) { Source = theme });
 - Controllers accept an optional `Microsoft.Extensions.Logging.ILogger` and default to `NullLogger`; a
   provider failure inside a controller-owned pipeline is logged and reported as a not-applied result
   instead of thrown.
-- A presenter that draws a window, a menu or a popup takes its look as one `presentation` argument, the
-  `...PresentationOptions` record of its feature, which holds the themes and the settings of the presenter; a host
-  restyles with `CompletionPresentationOptions.Default with { WindowTheme = ... }`.
+- A presenter that draws a window, a menu or a popup takes its settings as one `presentation` argument, the
+  `...PresentationOptions` record of its feature. Its look is a key of `LanguageFeaturesResourceKeys`, such as
+  `CompletionPresenterWindowBackground`, which a host overrides in the resources of its application; the
+  [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) lists them.
 - This binding builds no completion tooltip pipeline, because AvaloniaEdit publishes no completion tooltip
   member: it declares no `TooltipTheme` option, no `ConfigureTooltip`, `ResolveDescriptionAsync` or
   `BuildMarkdownContent` hook. AvaloniaEdit shows an item's `Description` in its own tooltip, so a

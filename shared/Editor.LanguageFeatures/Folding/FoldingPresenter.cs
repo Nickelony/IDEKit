@@ -42,7 +42,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Folding;
 /// the presenter before the text area shows another document.
 /// </para>
 /// <para>
-/// The text that stands for a folded block takes its color from <see cref="EditorResourceKeys.EditorSurfaceFoldingPlaceholderBrush"/>.
+/// The text that stands for a folded block takes its color from <see cref="EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground"/>.
 /// The engine holds that brush in one static member that no style reaches, so the presenter reads the key through the text view and assigns
 /// the member when the key changes. The member is shared by every editor of the process.
 /// </para>
@@ -71,7 +71,7 @@ internal sealed class FoldingPresenter : IDisposable
 		_textArea = textArea;
 		_manager = FoldingManager.Install(textArea);
 
-		_placeholderSource = new ThemeResourceSource<Brush>(textArea.TextView, EditorResourceKeys.EditorSurfaceFoldingPlaceholderBrush, s_fallbackPlaceholderBrush);
+		_placeholderSource = new ThemeResourceSource<Brush>(textArea.TextView, EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground, s_fallbackPlaceholderBrush);
 		_placeholderSource.Changed += (_, _) => ApplyPlaceholderBrush();
 
 		ApplyPlaceholderBrush();

@@ -6,7 +6,7 @@
 			<SolidColorBrush x:Key="BracketPairColorizerDepth2Brush" Color="#319331" />
 			<SolidColorBrush x:Key="BracketPairColorizerDepth3Brush" Color="#7B3814" />
 			<SolidColorBrush x:Key="BracketPairColorizerUnmatchedBrush" Color="#E54B4B" />
-			<SolidColorBrush x:Key="BracketPairColorizerMatchBackground" Color="#60808080" />
+			<SolidColorBrush x:Key="BracketPairColorizerMatchBrush" Color="#60808080" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
@@ -14,7 +14,7 @@
 			<SolidColorBrush x:Key="BracketPairColorizerDepth2Brush" Color="#DA70D6" />
 			<SolidColorBrush x:Key="BracketPairColorizerDepth3Brush" Color="#179FFF" />
 			<SolidColorBrush x:Key="BracketPairColorizerUnmatchedBrush" Color="#FF6464" />
-			<SolidColorBrush x:Key="BracketPairColorizerMatchBackground" Color="#40FFFFFF" />
+			<SolidColorBrush x:Key="BracketPairColorizerMatchBrush" Color="#40FFFFFF" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
@@ -22,7 +22,7 @@
 			<SolidColorBrush x:Key="BracketPairColorizerDepth2Brush" Color="#DA70D6" />
 			<SolidColorBrush x:Key="BracketPairColorizerDepth3Brush" Color="#87CEFA" />
 			<SolidColorBrush x:Key="BracketPairColorizerUnmatchedBrush" Color="#FF6B6B" />
-			<SolidColorBrush x:Key="BracketPairColorizerMatchBackground" Color="#66FFFFFF" />
+			<SolidColorBrush x:Key="BracketPairColorizerMatchBrush" Color="#66FFFFFF" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

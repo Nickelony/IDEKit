@@ -418,7 +418,7 @@ override Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.OnApplyTemplate() -> v
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DarkThemeUri.get -> System.Uri!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceCurrentLineBackground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceFoldingPlaceholderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceLineNumbersForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceLinkForeground.get -> System.Windows.ComponentResourceKey!
@@ -498,7 +498,7 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BookmarkMarginIconBrush.g
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerDepth1Brush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerDepth2Brush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerDepth3Brush.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerMatchBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerMatchBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerUnmatchedBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.ChangeMarkerMarginMarkerBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticsRendererErrorBrush.get -> System.Windows.ComponentResourceKey!
@@ -520,9 +520,9 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerHintBrush.ge
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerInformationBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerViewportBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerWarningBrush.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceCurrentLineBorderBrush.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceCurrentLineBorderThickness.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceSelectionCornerRadius.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceCurrentLineOutlineBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceCurrentLineOutlineThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceSelectionRadius.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceLineNumbersForegroundActive.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceScrollBarThickness.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceScrollBarThumbBackground.get -> System.Windows.ComponentResourceKey!

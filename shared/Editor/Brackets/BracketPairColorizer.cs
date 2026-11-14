@@ -104,7 +104,7 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 		];
 
 		_unmatchedSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.BracketPairColorizerUnmatchedBrush, s_fallbackUnmatchedBrush);
-		_matchBackgroundSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.BracketPairColorizerMatchBackground, s_fallbackMatchBackground);
+		_matchBackgroundSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.BracketPairColorizerMatchBrush, s_fallbackMatchBackground);
 
 		_themedPairBrushes = [.. _depthSources.Select(static source => source.Value)];
 
@@ -233,7 +233,7 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 
 	/// <summary>The background of the bracket at the caret and its partner.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.BracketPairColorizerMatchBackground"/>.
+	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.BracketPairColorizerMatchBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]

@@ -71,7 +71,9 @@ public static class EditorResourceKeys
 	/// <summary>The fill of the thumb of a scroll bar of the editor while it is dragged.</summary>
 	public static ResourceKey EditorSurfaceScrollBarThumbBackgroundPressed { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThumbBackgroundPressed));
 
-	/// <summary>The width of the vertical scroll bar of the editor and the height of the horizontal one, in device-independent pixels.</summary>
+	/// <summary>
+	/// The width of the vertical scroll bar of the editor and the height of the horizontal one, as a <c>double</c> in device-independent pixels.
+	/// </summary>
 	public static ResourceKey EditorSurfaceScrollBarThickness { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThickness));
 
 	/// <summary>The fill of the selected text.</summary>
@@ -80,20 +82,22 @@ public static class EditorResourceKeys
 	/// <summary>The background of the line with the caret, which the editor shows while its option to highlight the current line is on.</summary>
 	public static ResourceKey EditorSurfaceCurrentLineBackground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineBackground));
 
-	/// <summary>The corner radius of the selection, in device-independent pixels.</summary>
-	public static ResourceKey EditorSurfaceSelectionCornerRadius { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionCornerRadius));
+	/// <summary>The corner radius of the selection, as a <c>double</c> in device-independent pixels.</summary>
+	public static ResourceKey EditorSurfaceSelectionRadius { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionRadius));
 
-	/// <summary>The border brush of the line with the caret, which the editor shows while its option to highlight the current line is on.</summary>
-	public static ResourceKey EditorSurfaceCurrentLineBorderBrush { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineBorderBrush));
+	/// <summary>The outline brush of the line with the caret, which the editor shows while its option to highlight the current line is on.</summary>
+	public static ResourceKey EditorSurfaceCurrentLineOutlineBrush { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineOutlineBrush));
 
-	/// <summary>The thickness of the border of the line with the caret, in device-independent pixels; `0` draws no border.</summary>
-	public static ResourceKey EditorSurfaceCurrentLineBorderThickness { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineBorderThickness));
+	/// <summary>
+	/// The thickness of the outline of the line with the caret, as a <c>double</c> in device-independent pixels; <c>0</c> draws no outline.
+	/// </summary>
+	public static ResourceKey EditorSurfaceCurrentLineOutlineThickness { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineOutlineThickness));
 
 	/// <summary>The color of the text of a link that the pointer can follow.</summary>
 	public static ResourceKey EditorSurfaceLinkForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceLinkForeground));
 
 	/// <summary>The color of the text that stands for a folded block, which the engine holds in one static brush that a style cannot reach.</summary>
-	public static ResourceKey EditorSurfaceFoldingPlaceholderBrush { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceFoldingPlaceholderBrush));
+	public static ResourceKey EditorSurfaceFoldingPlaceholderForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceFoldingPlaceholderForeground));
 
 	/// <summary>The background of the find bar.</summary>
 	public static ResourceKey FindBarBackground { get; } = Create(typeof(FindBar), nameof(FindBarBackground));
@@ -104,13 +108,13 @@ public static class EditorResourceKeys
 	/// <summary>The border brush of the find bar.</summary>
 	public static ResourceKey FindBarBorderBrush { get; } = Create(typeof(FindBar), nameof(FindBarBorderBrush));
 
-	/// <summary>The thickness of the border of the find bar.</summary>
+	/// <summary>The thickness of the border of the find bar, as a <c>Thickness</c>.</summary>
 	public static ResourceKey FindBarBorderThickness { get; } = Create(typeof(FindBar), nameof(FindBarBorderThickness));
 
-	/// <summary>The space between the border of the find bar and its boxes.</summary>
+	/// <summary>The space between the border of the find bar and its boxes, as a <c>Thickness</c>.</summary>
 	public static ResourceKey FindBarPadding { get; } = Create(typeof(FindBar), nameof(FindBarPadding));
 
-	/// <summary>The corner radius of the find bar.</summary>
+	/// <summary>The corner radius of the find bar, as a <c>CornerRadius</c>.</summary>
 	public static ResourceKey FindBarCornerRadius { get; } = Create(typeof(FindBar), nameof(FindBarCornerRadius));
 
 	/// <summary>The background of the query box and the replace box.</summary>
@@ -191,7 +195,7 @@ public static class EditorResourceKeys
 	public static ResourceKey MergePanelResolvedLineBrush { get; } = Create(typeof(MergePanel), nameof(MergePanelResolvedLineBrush));
 
 	/// <summary>
-	/// The opacity of the text that a diagnostic tags as unnecessary; a number from <c>0</c> to <c>1</c> that defaults to <c>0.5</c>.
+	/// The opacity of the text that a diagnostic tags as unnecessary; a <c>double</c> from <c>0</c> to <c>1</c> that defaults to <c>0.5</c>.
 	/// </summary>
 	public static ResourceKey DiagnosticTagColorizerUnnecessaryOpacity { get; } =
 		Create(typeof(DiagnosticTagColorizer), nameof(DiagnosticTagColorizerUnnecessaryOpacity));
@@ -244,10 +248,10 @@ public static class EditorResourceKeys
 	/// <summary>The color of the indentation guide of the scope that holds the caret.</summary>
 	public static ResourceKey IndentationGuideRendererBrushActive { get; } = Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererBrushActive));
 
-	/// <summary>The thickness of an indentation guide, in device-independent pixels.</summary>
+	/// <summary>The thickness of an indentation guide, as a <c>double</c> in device-independent pixels.</summary>
 	public static ResourceKey IndentationGuideRendererThickness { get; } = Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererThickness));
 
-	/// <summary>The thickness of the indentation guide of the scope that holds the caret, in device-independent pixels.</summary>
+	/// <summary>The thickness of the indentation guide of the scope that holds the caret, as a <c>double</c> in device-independent pixels.</summary>
 	public static ResourceKey IndentationGuideRendererThicknessActive { get; } = Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererThicknessActive));
 
 	/// <summary>The color of a matched bracket at the outermost nesting depth, which the deeper depths follow in turn.</summary>
@@ -263,7 +267,7 @@ public static class EditorResourceKeys
 	public static ResourceKey BracketPairColorizerUnmatchedBrush { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerUnmatchedBrush));
 
 	/// <summary>The background of the bracket at the caret and its partner.</summary>
-	public static ResourceKey BracketPairColorizerMatchBackground { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerMatchBackground));
+	public static ResourceKey BracketPairColorizerMatchBrush { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerMatchBrush));
 
 	/// <summary>The fill of the bookmark icon.</summary>
 	public static ResourceKey BookmarkMarginIconBrush { get; } = Create(typeof(BookmarkMargin), nameof(BookmarkMarginIconBrush));
@@ -277,7 +281,7 @@ public static class EditorResourceKeys
 	/// <summary>The color of the fold chevrons.</summary>
 	public static ResourceKey FoldingChevronMarginBrush { get; } = Create(typeof(FoldingChevronMargin), nameof(FoldingChevronMarginBrush));
 
-	/// <summary>The thickness of the stroke of the fold chevrons, in device-independent pixels.</summary>
+	/// <summary>The thickness of the stroke of the fold chevrons, as a <c>double</c> in device-independent pixels.</summary>
 	public static ResourceKey FoldingChevronMarginThickness { get; } = Create(typeof(FoldingChevronMargin), nameof(FoldingChevronMarginThickness));
 
 #if AVALONIAEDIT
@@ -288,14 +292,15 @@ public static class EditorResourceKeys
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.Editor.Avalonia/Themes/Generic.axaml");
 #else
 	/// <summary>
-	/// The style of the text editor, which a host applies to an editor of its own with <c>SetResourceReference</c> on its <c>Style</c>.
+	/// The style of the text editor, a <c>Style</c> that <see cref="EditorSurface.ApplyStyle"/> applies; a host calls that method for an editor
+	/// of its own, because it also starts the followers that keep the keys that a style cannot hold, and overrides this key to change the style.
 	/// </summary>
 	public static ResourceKey EditorSurfaceStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceStyle));
 
-	/// <summary>The style of the text area of the editor.</summary>
+	/// <summary>The style of the text area of the editor, a <c>Style</c> whose target type is the text area of the engine.</summary>
 	public static ResourceKey EditorSurfaceTextAreaStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceTextAreaStyle));
 
-	/// <summary>The style of the text view of the editor.</summary>
+	/// <summary>The style of the text view of the editor, a <c>Style</c> whose target type is the text view of the engine.</summary>
 	public static ResourceKey EditorSurfaceTextViewStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceTextViewStyle));
 
 	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>

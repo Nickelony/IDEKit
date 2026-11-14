@@ -72,9 +72,10 @@ Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { So
 - Controllers accept an optional `Microsoft.Extensions.Logging.ILogger` and default to `NullLogger`; a
   provider failure inside a controller-owned pipeline is logged and reported as a not-applied result
   instead of thrown.
-- A presenter that draws a window, a menu or a popup takes its look as one `presentation` argument, the
-  `...PresentationOptions` record of its feature, which holds the themes and the settings of the presenter; a host
-  restyles with `CompletionPresentationOptions.Default with { WindowTheme = ... }`.
+- A presenter that draws a window, a menu or a popup takes its settings as one `presentation` argument, the
+  `...PresentationOptions` record of its feature. Its look is a key of `LanguageFeaturesResourceKeys`, such as
+  `CompletionPresenterWindowBackground`, which a host overrides in the resources of its application; the
+  [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) lists them.
 - The completion list is a `CompletionPopup`, a WPF `Popup` that never takes the keyboard focus from the editor, and
   `ConfigureWindow` hands it to the host. The
   [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup)

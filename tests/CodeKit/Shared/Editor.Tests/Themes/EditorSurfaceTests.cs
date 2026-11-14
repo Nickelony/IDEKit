@@ -122,7 +122,7 @@ public sealed class EditorSurfaceTests
 
 		Assert.AreEqual(3.0, editor.TextArea.SelectionCornerRadius);
 
-		hostWindow.Resources[EditorResourceKeys.EditorSurfaceSelectionCornerRadius] = 6.0;
+		hostWindow.Resources[EditorResourceKeys.EditorSurfaceSelectionRadius] = 6.0;
 
 		Assert.AreEqual(6.0, editor.TextArea.SelectionCornerRadius);
 	}

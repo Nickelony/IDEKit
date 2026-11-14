@@ -31,9 +31,6 @@ public static class MarkdownResourceKeys
 	/// <summary>The color of the text of paragraphs, headings, lists and code.</summary>
 	public static ResourceKey MarkdownRendererForeground { get; } = Create(typeof(MarkdownRenderer), nameof(MarkdownRendererForeground));
 
-	/// <summary>The surface that the code background and the border derive from, which a transcript paints behind a system message.</summary>
-	public static ResourceKey MarkdownRendererSurfaceBackground { get; } = Create(typeof(MarkdownRenderer), nameof(MarkdownRendererSurfaceBackground));
-
 	/// <summary>The color of the text of a link.</summary>
 	public static ResourceKey MarkdownRendererLinkForeground { get; } = Create(typeof(MarkdownRenderer), nameof(MarkdownRendererLinkForeground));
 
@@ -58,13 +55,13 @@ public static class MarkdownResourceKeys
 	/// <summary>The background of the frame of a notice that the system wrote.</summary>
 	public static ResourceKey ChatTranscriptViewMessageBackgroundSystem { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageBackgroundSystem));
 
-	/// <summary>The thickness of the border of the frame of a message.</summary>
+	/// <summary>The thickness of the border of the frame of a message, as a <c>Thickness</c>.</summary>
 	public static ResourceKey ChatTranscriptViewMessageBorderThickness { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageBorderThickness));
 
-	/// <summary>The space between the border of the frame of a message and its content.</summary>
+	/// <summary>The space between the border of the frame of a message and its content, as a <c>Thickness</c>.</summary>
 	public static ResourceKey ChatTranscriptViewMessagePadding { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessagePadding));
 
-	/// <summary>The corner radius of the frame of a message.</summary>
+	/// <summary>The corner radius of the frame of a message, as a <c>CornerRadius</c>.</summary>
 	public static ResourceKey ChatTranscriptViewMessageCornerRadius { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageCornerRadius));
 
 #if AVALONIAEDIT
@@ -84,7 +81,6 @@ public static class MarkdownResourceKeys
 		return kind switch
 		{
 			MarkdownColorKind.Foreground => MarkdownRendererForeground,
-			MarkdownColorKind.SurfaceBackground => MarkdownRendererSurfaceBackground,
 			MarkdownColorKind.LinkForeground => MarkdownRendererLinkForeground,
 			MarkdownColorKind.Border => MarkdownRendererBorderBrush,
 			MarkdownColorKind.CodeBackground => MarkdownRendererCodeBackground,

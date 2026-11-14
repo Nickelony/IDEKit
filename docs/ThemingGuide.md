@@ -86,15 +86,16 @@ the application resources and the theme dictionaries.
 
 The engine colors its text editor from the colors of the system, and a style of another assembly never reaches an engine type
 by itself. `EditorSurface.ApplyStyle(editor)` therefore styles an editor, its text area and its text view with the keys that
-start with `EditorSurface`. WPF applies three keyed styles with `SetResourceReference`, which a host does the same way for an
-editor it creates (`EditorResourceKeys.EditorSurfaceStyle`, `EditorSurfaceTextAreaStyle` and `EditorSurfaceTextViewStyle`).
-Avalonia adds the style class `EditorResourceKeys.EditorSurfaceStyleClass`, so an editor that never asks keeps the look of the
-engine. The style also sets what the keys cannot hold: the selection gets no foreground and no border of its own, so the
+start with `EditorSurface`. WPF applies three keyed styles (`EditorResourceKeys.EditorSurfaceStyle`,
+`EditorSurfaceTextAreaStyle` and `EditorSurfaceTextViewStyle`), and Avalonia adds the style class
+`EditorResourceKeys.EditorSurfaceStyleClass`. A host that creates an editor of its own calls `EditorSurface.ApplyStyle(editor)`
+and never applies the styles or the class by hand, because the call also starts the followers that keep the current-line outline
+(both engines) and the scroll bars (Avalonia) in step with the keys. An editor that never asks keeps the look of the engine. The style also sets what the keys cannot hold: the selection gets no foreground and no border of its own, so the
 selected text keeps its syntax colors, and the lines get the height ratio 1.35.
 
 A style cannot build the pen of the current-line border, because a pen needs two keys that follow a variant. `ApplyStyle`
-therefore keeps the `CurrentLineBorder` of the text view in step with `EditorSurfaceCurrentLineBorderBrush` and
-`EditorSurfaceCurrentLineBorderThickness`, and leaves a border that the host assigned to the text view alone.
+therefore keeps the `CurrentLineBorder` of the text view in step with `EditorSurfaceCurrentLineOutlineBrush` and
+`EditorSurfaceCurrentLineOutlineThickness`, and leaves a border that the host assigned to the text view alone.
 
 The scroll bars inside the editor are thin and float over the text instead of taking a column beside it. WPF puts implicit
 styles of the scroll bar and the scroll viewer in the resources of the editor style. Avalonia keeps the size and the thumb
@@ -149,15 +150,15 @@ every color key below, so a host overrides one by name as [Change a few keys](#c
 | `EditorSurface` | `EditorSurfaceScrollBarThumbBackground` | The fill of the thumb of a scroll bar of the editor |
 | `EditorSurface` | `EditorSurfaceScrollBarThumbBackgroundHover` | The fill of the thumb of a scroll bar of the editor while the pointer is over it |
 | `EditorSurface` | `EditorSurfaceScrollBarThumbBackgroundPressed` | The fill of the thumb of a scroll bar of the editor while it is dragged |
-| `EditorSurface` | `EditorSurfaceScrollBarThickness` | The width of the vertical scroll bar of the editor and the height of the horizontal one, in device-independent pixels |
+| `EditorSurface` | `EditorSurfaceScrollBarThickness` | The width of the vertical scroll bar of the editor and the height of the horizontal one, a `double` in device-independent pixels |
 | `EditorSurface` | `EditorSurfaceSelectionBrush` | The fill of the selected text |
 | `EditorSurface` | `EditorSurfaceCurrentLineBackground` | The background of the line with the caret, which the editor shows while its option to highlight the current line is on |
-| `EditorSurface` | `EditorSurfaceSelectionCornerRadius` | The corner radius of the selection, in device-independent pixels |
-| `EditorSurface` | `EditorSurfaceCurrentLineBorderBrush` | The border brush of the line with the caret, which the editor shows while its option to highlight the current line is on |
-| `EditorSurface` | `EditorSurfaceCurrentLineBorderThickness` | The thickness of the border of the line with the caret, in device-independent pixels; `0` draws no border |
+| `EditorSurface` | `EditorSurfaceSelectionRadius` | The corner radius of the selection, a `double` in device-independent pixels |
+| `EditorSurface` | `EditorSurfaceCurrentLineOutlineBrush` | The outline brush of the line with the caret, which the editor shows while its option to highlight the current line is on |
+| `EditorSurface` | `EditorSurfaceCurrentLineOutlineThickness` | The thickness of the outline of the line with the caret, a `double` in device-independent pixels; `0` draws no outline |
 | `EditorSurface` | `EditorSurfaceLinkForeground` | The color of the text of a link that the pointer can follow |
-| `EditorSurface` | `EditorSurfaceFoldingPlaceholderBrush` | The color of the text that stands for a folded block, which the engine holds in one static brush that a style cannot reach |
-| `EditorSurface` | `EditorSurfaceStyle` | The style of the text editor, which a host applies to an editor of its own with `SetResourceReference` on its `Style` |
+| `EditorSurface` | `EditorSurfaceFoldingPlaceholderForeground` | The color of the text that stands for a folded block, which the engine holds in one static brush that a style cannot reach |
+| `EditorSurface` | `EditorSurfaceStyle` | The style of the text editor, which `EditorSurface.ApplyStyle` applies; a host calls that method for an editor of its own |
 | `EditorSurface` | `EditorSurfaceTextAreaStyle` | The style of the text area of the editor |
 | `EditorSurface` | `EditorSurfaceTextViewStyle` | The style of the text view of the editor |
 | `OverviewRuler` | `OverviewRulerBackground` | The background of the overview ruler and its minimap, which shows behind the marks |
@@ -180,7 +181,7 @@ every color key below, so a host overrides one by name as [Change a few keys](#c
 | `BracketPairColorizer` | `BracketPairColorizerDepth2Brush` | The color of a matched bracket at the second nesting depth |
 | `BracketPairColorizer` | `BracketPairColorizerDepth3Brush` | The color of a matched bracket at the third nesting depth, after which the colors repeat from the first |
 | `BracketPairColorizer` | `BracketPairColorizerUnmatchedBrush` | The color of a bracket that has no partner |
-| `BracketPairColorizer` | `BracketPairColorizerMatchBackground` | The background of the bracket at the caret and its partner |
+| `BracketPairColorizer` | `BracketPairColorizerMatchBrush` | The background of the bracket at the caret and its partner |
 | `BookmarkMargin` | `BookmarkMarginIconBrush` | The fill of the bookmark icon |
 | `ChangeMarkerMargin` | `ChangeMarkerMarginMarkerBrush` | The fill of the bar that marks a changed line |
 | `LineStatusIconMarginBase` | `LineStatusIconMarginBaseIconBrush` | The fill of the icon of a line-status margin that has no key of its own |

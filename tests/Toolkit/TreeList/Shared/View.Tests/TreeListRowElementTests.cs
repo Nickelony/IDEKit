@@ -58,7 +58,7 @@ public sealed class TreeListRowElementTests
 
 		Assert.AreEqual(16.0, row.IndentPart!.Width);
 		Assert.AreEqual(char.ConvertFromUtf32(0x25BE), row.ExpanderPart!.Text);
-		Assert.AreEqual("#", row.IconPart!.Text);
+		Assert.AreEqual("#", row.IconPart!.Content);
 		Assert.AreEqual(1, row.LabelPart!.Children.Count);
 		Assert.AreEqual("file.cs", ((TextBlock)row.LabelPart.Children[0]).Text);
 	}
@@ -73,7 +73,7 @@ public sealed class TreeListRowElementTests
 
 		using IDisposable scope = TestHost.Realize(row);
 
-		Assert.AreEqual("#", row.IconPart!.Text);
+		Assert.AreEqual("#", row.IconPart!.Content);
 		Assert.AreEqual("file.cs", ((TextBlock)row.LabelPart!.Children[0]).Text);
 	}
 

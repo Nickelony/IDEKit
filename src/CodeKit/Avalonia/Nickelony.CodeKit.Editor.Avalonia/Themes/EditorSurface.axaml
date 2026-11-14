@@ -3,7 +3,7 @@
 	style class of EditorSurface.ApplyStyle.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
-	<x:Double x:Key="EditorSurfaceSelectionCornerRadius">3</x:Double>
+	<x:Double x:Key="EditorSurfaceSelectionRadius">3</x:Double>
 	<x:Double x:Key="EditorSurfaceScrollBarThickness">14</x:Double>
 
 	<ResourceDictionary.ThemeDictionaries>
@@ -17,10 +17,10 @@
 			<SolidColorBrush x:Key="EditorSurfaceScrollBarThumbBackgroundPressed" Color="#99000000" />
 			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#ADD6FF" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#F2F2F2" />
-			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBorderBrush" Color="#EEEEEE" />
-			<x:Double x:Key="EditorSurfaceCurrentLineBorderThickness">1</x:Double>
+			<SolidColorBrush x:Key="EditorSurfaceCurrentLineOutlineBrush" Color="#EEEEEE" />
+			<x:Double x:Key="EditorSurfaceCurrentLineOutlineThickness">1</x:Double>
 			<SolidColorBrush x:Key="EditorSurfaceLinkForeground" Color="#0066CC" />
-			<SolidColorBrush x:Key="EditorSurfaceFoldingPlaceholderBrush" Color="#808080" />
+			<SolidColorBrush x:Key="EditorSurfaceFoldingPlaceholderForeground" Color="#808080" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
@@ -33,10 +33,10 @@
 			<SolidColorBrush x:Key="EditorSurfaceScrollBarThumbBackgroundPressed" Color="#66BFBFBF" />
 			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#264F78" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#2A2D2E" />
-			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBorderBrush" Color="#282828" />
-			<x:Double x:Key="EditorSurfaceCurrentLineBorderThickness">1</x:Double>
+			<SolidColorBrush x:Key="EditorSurfaceCurrentLineOutlineBrush" Color="#282828" />
+			<x:Double x:Key="EditorSurfaceCurrentLineOutlineThickness">1</x:Double>
 			<SolidColorBrush x:Key="EditorSurfaceLinkForeground" Color="#4DA3FF" />
-			<SolidColorBrush x:Key="EditorSurfaceFoldingPlaceholderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="EditorSurfaceFoldingPlaceholderForeground" Color="#A0A0A0" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
@@ -49,10 +49,10 @@
 			<SolidColorBrush x:Key="EditorSurfaceScrollBarThumbBackgroundPressed" Color="#FFFFFFFF" />
 			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#661AEBFF" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#33FFFFFF" />
-			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBorderBrush" Color="#F38518" />
-			<x:Double x:Key="EditorSurfaceCurrentLineBorderThickness">1</x:Double>
+			<SolidColorBrush x:Key="EditorSurfaceCurrentLineOutlineBrush" Color="#F38518" />
+			<x:Double x:Key="EditorSurfaceCurrentLineOutlineThickness">1</x:Double>
 			<SolidColorBrush x:Key="EditorSurfaceLinkForeground" Color="#FFFF00" />
-			<SolidColorBrush x:Key="EditorSurfaceFoldingPlaceholderBrush" Color="#CCCCCC" />
+			<SolidColorBrush x:Key="EditorSurfaceFoldingPlaceholderForeground" Color="#CCCCCC" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

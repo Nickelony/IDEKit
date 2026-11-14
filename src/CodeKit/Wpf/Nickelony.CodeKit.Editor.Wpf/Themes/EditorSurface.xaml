@@ -12,7 +12,7 @@
 	xmlns:themes="clr-namespace:Nickelony.CodeKit.Editor.Wpf.Themes"
 	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
 >
-	<sys:Double x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionCornerRadius}">3</sys:Double>
+	<sys:Double x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionRadius}">3</sys:Double>
 	<sys:Double x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThickness}">14</sys:Double>
 
 	<Style x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceStyle}" TargetType="{x:Type ae:TextEditor}">
@@ -149,7 +149,7 @@
 		<Setter Property="SelectionBrush" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionBrush}}" />
 		<Setter Property="SelectionForeground" Value="{x:Null}" />
 		<Setter Property="SelectionBorder" Value="{x:Null}" />
-		<Setter Property="SelectionCornerRadius" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionCornerRadius}}" />
+		<Setter Property="SelectionCornerRadius" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionRadius}}" />
 	</Style>
 
 	<Style x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceTextViewStyle}" TargetType="{x:Type aeRendering:TextView}">
