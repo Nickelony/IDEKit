@@ -208,9 +208,9 @@ no documentation comment.
 
 ## Plan for 1.1
 
-The debug adapter family as the headline, the comforts that the hosts build by hand today, the jump history of
-go to definition, the diagnostics and code lenses that show when a document opens, and a Problems list that
-keeps the problems of files the host has not opened.
+The debug adapter family as the headline, the comforts that the hosts build by hand today, one undo history
+for every host, the jump history of go to definition, the diagnostics and code lenses that show when a
+document opens, and a Problems list that keeps the problems of files the host has not opened.
 
 ### DAP-1 - A debug adapter family
 **Value 80 · XL · feature · Nickelony.Dap (a new family)**
@@ -284,6 +284,36 @@ trim-whitespace and tab-conversion commands in an editor base class of its own.
 
 Done when each transform has a planner with tests over empty, single-line, multi-line and CRLF selections, a command per transform runs in
 both bindings as one undo step, and the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in both bindings.
+
+### UNDO-1 - A generic undo and redo history for an IDE, an editor and any application
+**Value 74 · L · design · Nickelony.Toolkit.UndoHistory (a new package)**
+
+Three undo models live side by side and none serves the others. `UndoHistory` of `Nickelony.Toolkit.TreeList`
+is engine-free and thread-safe, keeps a maximum depth and empties both lists at a barrier, but only the tree list
+uses it. Each editor document keeps the undo stack of its engine, so a workspace edit such as a rename across
+files is one step per document and not one step for the user. Tomb Editor's `UndoManager` groups several changes
+into one step, skips an entry whose objects are gone through a validity check, and builds the redo entry while
+the undo runs. A leaf package would hold one history for all of them:
+
+- **Entries** undo and redo synchronously or asynchronously, carry a description for an "Undo Rename" menu item,
+  report whether they are still valid, and can merge with the entry before them, so a slider drag or a run of
+  typing is one step.
+- **Groups** collect the entries of one user action into one step, opened as a scope that a nested action joins.
+- **Scopes** keep one history per context, such as a document, a tree or a level, and a global entry spans
+  scopes, as a workspace edit spans documents; the host decides which scope the focus selects.
+- **Engine stacks** stay where they are: an adapter per editor engine records a document's text changes as
+  entries of its scope instead of replacing the engine's undo.
+- **The saved point** marks the step that matches the file on disk, so a host reads whether a scope has unsaved
+  changes from the history.
+- **Failures** of an undo or a redo reach the host and set a barrier, because later entries would apply to a
+  state that is gone.
+
+The design note settles the scope model and the editor adapters before code, and the tree list moves onto the
+package in the same change.
+
+Done when the history has tests over groups, merges, scopes, barriers, the saved point and concurrent async
+entries, a rename across files undoes as one step in both sample heads, the tree list uses the package, and a
+Tomb Editor branch runs one of its undo types through it.
 
 ### TREELIST-13 - A solution view: named groups of project folders in one tree
 **Value 72 · L · feature · Nickelony.Toolkit.TreeList.Files**
@@ -612,7 +642,8 @@ mirrors in one undo step, and Escape keeps the first choice.
 ## Plan for 1.3
 
 The diagnostics version and the remaining workspace sets, the key binding editor, an anchored toast, a
-floating toolbox, and the remaining editor, merge and Markdown comforts.
+floating toolbox, taskbar progress, the file order of the file managers, and the remaining editor, merge and
+Markdown comforts.
 
 ### WS-67 - Walk the cloud placeholders of a synced folder
 **Value 55 · M · platform · Nickelony.Toolkit.FileWatching**
@@ -676,6 +707,19 @@ reproduced in a stress run of the WPF and Avalonia suites.
 
 Done when 20 parallel runs of the solution tests show none of the three, and then this entry is deleted.
 
+### WINDOW-1 - Show the progress of an operation on the taskbar button
+**Value 50 · M · feature · Nickelony.Toolkit.Windowing**
+
+`WindowAttentionHandle` flashes a window's taskbar button, but nothing shows progress there, so Tomb Editor
+keeps a `TaskbarProgress` of its own over the Windows taskbar list. The package would set a progress value and
+a state (normal, paused, error, indeterminate) on a window, on Windows through the taskbar list, on macOS through
+the progress of the dock tile, and on Linux through the launcher entry that KDE and other desktops read, and
+report where a platform shows nothing. A binding to `Nickelony.Toolkit.Operations` would show the progress of
+the running operations without host code.
+
+Done when the progress and each state show on the taskbar of Windows, the dock of macOS and a KDE panel, and an
+operation of the tracker drives it in both sample heads.
+
 ### EDITOR-226 - Problem counts above the scroll bar and annotations after a line
 **Value 45 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 
@@ -699,6 +743,17 @@ poorly too. Both were seen under the Night Sky theme in the live check of the sa
 
 Done when, under a high-contrast theme, every selected token reads at 4.5:1 against the selection fill in both
 bindings, and outside high contrast the selection keeps the syntax colors.
+
+### PATH-2 - Order file names as the file managers do
+**Value 45 · S · feature · Nickelony.Toolkit.LocalPaths**
+
+`FileTreeSource` and `FileListTracker` order names with `StringComparison.OrdinalIgnoreCase`, so `file10.txt`
+sorts before `file2.txt`, where Windows Explorer and the Finder show `file2.txt` first. A comparer in
+`Nickelony.Toolkit.LocalPaths` would compare runs of digits by their value and the rest by the case rule of
+the platform, as Tomb Editor's `NaturalComparer` does, and the file tree and the file picker would use it.
+
+Done when the comparer orders numbered, padded, mixed-case and Unicode names as Explorer does, with tests, and
+the file tree and the file picker of both sample heads use it.
 
 ### EDITOR-227 - Follow heading anchors and relative links, and load images, in rendered Markdown
 **Value 40 · M · feature · Nickelony.CodeKit.Markdown**
