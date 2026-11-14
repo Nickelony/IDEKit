@@ -15,7 +15,7 @@ high contrast, and how it overrides a few keys. [The design note](LooklessContro
 | `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `FindBar`, `DiffPanel`, `MergePanel`, the find matches, the tints and icons of a diff, a merge and an inline review, and the editor surface | `EditorResourceKeys` |
 | `Nickelony.CodeKit.Documents.Views.Wpf`, `Nickelony.CodeKit.Documents.Views.Avalonia` | `ChangeReviewPanel` | `DocumentViewsResourceKeys` |
 | `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, `BreadcrumbBar`, `StickyScrollStrip`, the completion window, the WPF completion tooltip, the code-action menu and the list of the breadcrumb siblings | `LanguageFeaturesResourceKeys` |
-| `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | The colors of rendered Markdown, which no control owns | `MarkdownResourceKeys` |
+| `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | `ChatTranscriptView` and the colors of rendered Markdown, which no other control owns | `MarkdownResourceKeys` |
 
 Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys` class. Its
 properties are the keys, named exactly as the key string and typed `ComponentResourceKey` in WPF and `string` in Avalonia,

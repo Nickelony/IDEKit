@@ -1,0 +1,49 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of ChatTranscriptView, and the control theme of the view: a frame with the background of the
+	transcript around one content presenter, which shows the list of messages that the view creates, with the scroll viewer that keeps the end in view.
+	The keys of the frame of a message are here too, because the element of a message belongs to the view.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.CodeKit.Markdown.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="ChatTranscriptViewBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ChatTranscriptViewMessageBorderBrush" Color="#D9D9D9" />
+			<SolidColorBrush x:Key="ChatTranscriptViewMessageBackgroundUser" Color="#F0F0F0" />
+			<SolidColorBrush x:Key="ChatTranscriptViewMessageBackgroundSystem" Color="#FFFFFF" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="ChatTranscriptViewBackground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="ChatTranscriptViewMessageBorderBrush" Color="#454545" />
+			<SolidColorBrush x:Key="ChatTranscriptViewMessageBackgroundUser" Color="#2D2D30" />
+			<SolidColorBrush x:Key="ChatTranscriptViewMessageBackgroundSystem" Color="#252526" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="ChatTranscriptViewBackground" Color="#000000" />
+			<SolidColorBrush x:Key="ChatTranscriptViewMessageBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ChatTranscriptViewMessageBackgroundUser" Color="#000000" />
+			<SolidColorBrush x:Key="ChatTranscriptViewMessageBackgroundSystem" Color="#000000" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<Thickness x:Key="ChatTranscriptViewMessageBorderThickness">1</Thickness>
+	<Thickness x:Key="ChatTranscriptViewMessagePadding">10,6,10,6</Thickness>
+	<CornerRadius x:Key="ChatTranscriptViewMessageCornerRadius">6</CornerRadius>
+
+	<ControlTheme x:Key="{x:Type local:ChatTranscriptView}" TargetType="local:ChatTranscriptView">
+		<Setter Property="Background" Value="{DynamicResource ChatTranscriptViewBackground}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+					<ContentPresenter Name="PART_MessagesHost" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

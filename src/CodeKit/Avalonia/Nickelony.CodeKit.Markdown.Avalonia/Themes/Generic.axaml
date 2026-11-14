@@ -4,6 +4,8 @@
 		<ResourceDictionary>
 			<ResourceDictionary.MergedDictionaries>
 				<ResourceInclude Source="/Themes/MarkdownRenderer.axaml" />
+				<ResourceInclude Source="/Themes/ChatTranscriptView.axaml" />
+				<ResourceInclude Source="/Themes/ChatMessageElement.axaml" />
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Styles.Resources>

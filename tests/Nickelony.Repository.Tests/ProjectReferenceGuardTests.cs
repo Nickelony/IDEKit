@@ -104,7 +104,7 @@ public sealed class ProjectReferenceGuardTests
 			]
 		),
 
-		("CodeKit.Markdown.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.Markdown"]),
+		("CodeKit.Markdown.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.Markdown", "Toolkit.Theming.Avalonia"]),
 		("CodeKit.TextMate.{Engine}", ["CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.TextMate", "Toolkit.AsyncCoordination.{Engine}"]),
 
 		(

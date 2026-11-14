@@ -3,6 +3,7 @@ using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.Markdown.Transcripts;
 #if AVALONIAEDIT
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -40,9 +41,22 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// The view keeps the end of the list in view while the answer grows, until the person scrolls up, and follows the end again when the person scrolls
 /// back down or sends a message. The view belongs to the thread of the elements, as does the transcript it shows.
 /// </para>
+/// <para>
+/// The view is a lookless control. It creates its list of messages and the scroll viewer
+/// around it itself, because they virtualize and keep the end in view, so a test or a host drives the view without a template. The default template
+/// names the part <c>PART_MessagesHost</c>, a content presenter that shows the list, and a template that lacks it shows no message.
+/// The background is the key <see cref="MarkdownResourceKeys.ChatTranscriptViewBackground"/>, and the frame, the colors and the metrics of a message
+/// are the keys that start with <c>ChatTranscriptViewMessage</c> and the Markdown keys. A switch of the theme variant restyles every message
+/// with no render, because an element of a message refers to a key and holds no brush.
+/// </para>
 /// </remarks>
-public sealed class ChatTranscriptView : UserControl
+public sealed partial class ChatTranscriptView
 {
+	/// <summary>The name that assistive technology reads for a view that the host did not name.</summary>
+	internal const string AutomationName = "Chat transcript";
+
+	internal const string MessagesHostPartName = "PART_MessagesHost";
+
 	private static readonly MarkdownRenderOptions s_defaultRenderOptions = new()
 	{
 		AllowScrolling = false,
@@ -61,6 +75,7 @@ public sealed class ChatTranscriptView : UserControl
 #endif
 	private readonly ScrollViewer _scroll;
 
+	private ContentPresenter? _messagesHost;
 	private ChatTranscript? _transcript;
 	private MarkdownRenderTheme _theme = MarkdownRenderTheme.Default;
 	private MarkdownRenderOptions _renderOptions = s_defaultRenderOptions;
@@ -80,7 +95,6 @@ public sealed class ChatTranscriptView : UserControl
 
 		_scroll = new ScrollViewer { Content = _items };
 
-		Content = _scroll;
 		_scroll.ScrollChanged += (_, e) => HandleScrollChanged(offset: _scroll.Offset.Y, viewport: _scroll.Viewport.Height, extent: _scroll.Extent.Height, extentChange: e.ExtentDelta.Y);
 #else
 		var scrollFactory = new FrameworkElementFactory(typeof(ScrollViewer), "PART_Scroll");
@@ -99,9 +113,8 @@ public sealed class ChatTranscriptView : UserControl
 		VirtualizingPanel.SetScrollUnit(_items, ScrollUnit.Pixel);
 
 		_items.ApplyTemplate();
-		Content = _items;
 
-		_scroll = (ScrollViewer)_items.Template.FindName("PART_Scroll", _items);
+		_scroll =(ScrollViewer)_items.Template.FindName("PART_Scroll", _items);
 		_scroll.ScrollChanged += (_, e) => HandleScrollChanged(offset: _scroll.VerticalOffset, viewport: _scroll.ViewportHeight, extent: _scroll.ExtentHeight, extentChange: e.ExtentHeightChange);
 #endif // AVALONIAEDIT
 
@@ -213,6 +226,18 @@ public sealed class ChatTranscriptView : UserControl
 
 	internal MarkdownThemeResources ThemeResources => MarkdownThemeResources.Resolve(_theme);
 
+	/// <summary>The number of times the template was applied, which stays at one while the transcript grows and scrolls.</summary>
+	internal int TemplateApplyCount { get; private set; }
+
+	/// <summary>The part that shows the list of messages, or <see langword="null"/> while the template lacks it.</summary>
+	internal ContentPresenter? MessagesHostPart => _messagesHost;
+
+#if AVALONIAEDIT
+	private object MessagesContent => _scroll;
+#else
+	private object MessagesContent => _items;
+#endif
+
 	/// <summary>Scrolls to the end of the transcript and keeps it in view while the transcript grows.</summary>
 	public void ScrollToEnd()
 	{
@@ -284,6 +309,20 @@ public sealed class ChatTranscriptView : UserControl
 			// Another process holds the clipboard, and the person can press the button again.
 		}
 #endif // AVALONIAEDIT
+	}
+
+	private void CountTemplate() => TemplateApplyCount++;
+
+	// The list has one parent, so the host of an earlier template lets it go before the host of the new template takes it.
+	private void AttachParts(ContentPresenter? messagesHost)
+	{
+		if (_messagesHost is not null)
+			_messagesHost.Content = null;
+
+		_messagesHost = messagesHost;
+
+		if (messagesHost is not null)
+			messagesHost.Content = MessagesContent;
 	}
 
 	private void HandleChanged(object? sender, MessagesChangedEventArgs e)

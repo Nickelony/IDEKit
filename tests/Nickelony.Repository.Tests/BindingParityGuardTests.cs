@@ -194,6 +194,7 @@ public sealed class BindingParityGuardTests
 		("Markdown: Wpf only: MarkdownResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
 		("Markdown: Wpf only: MarkdownResourceKeys.LightThemeUri.get", "A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."),
 		("Markdown: Avalonia only: MarkdownResourceKeys.ThemeUri.get", "An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."),
+		("Markdown: Wpf only: ChatTranscriptView.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.HitTestCore", "A WPF margin hit-tests through HitTestCore."),
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnMouseLeftButtonDown", "A WPF margin takes a click through OnMouseLeftButtonDown."),
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnMouseLeave", "A WPF margin follows the pointer through OnMouseLeave."),

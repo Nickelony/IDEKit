@@ -33,9 +33,11 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// The list creates the element for a message when the message scrolls into view and drops it when it scrolls away, so the element builds
 /// its children from the message when it joins the view and clears them when it leaves. While it is in view, the transcript view tells it to refresh
 /// after a change: it renders each block that closed since the last refresh once, and the block that still grows again. A code block that grows
-/// is not rendered again: the element adds the text that arrived to the text it shows.
+/// is not rendered again: the element adds the text that arrived to the text it shows. The element is a lookless control whose template draws
+/// the frame around the children, and the background follows the role of the message, which a WPF template triggers on and an Avalonia theme selects
+/// as <c>:user</c> and <c>:system</c>. The children refer to keys and hold no brush, so a switch of the theme variant restyles them with no render.
 /// </remarks>
-internal sealed class ChatMessageElement : Border
+internal sealed partial class ChatMessageElement
 {
 	// A run of the open code block grows until it holds this many characters, so adding text copies a bounded run and the runs stay few.
 	private const int MaxRunLength = 8192;
@@ -70,7 +72,7 @@ internal sealed class ChatMessageElement : Border
 	// The list creates the element for a message, and the message arrives as its data context.
 	internal ChatMessageElement()
 	{
-		Child = _content;
+		Content = _content;
 
 #if AVALONIAEDIT
 		AttachedToVisualTree += (_, _) => Realize();
@@ -80,6 +82,8 @@ internal sealed class ChatMessageElement : Border
 		Unloaded += (_, _) => Unrealize();
 #endif
 	}
+
+	private void CountTemplate() => TemplateApplyCount++;
 
 	private ChatTranscriptView Owner => _owner ?? throw new InvalidOperationException("The element is not in a view.");
 
@@ -96,10 +100,13 @@ internal sealed class ChatMessageElement : Border
 	/// </summary>
 	internal IReadOnlyList<(Button Button, string Name)> Buttons => _buttons;
 
+	/// <summary>The number of times the template was applied, which stays at one while the message streams and refreshes.</summary>
+	internal int TemplateApplyCount { get; private set; }
+
 	/// <summary>The code that the open code block shows now, or an empty string when none does.</summary>
 	internal string OpenCodeText => string.Concat(_openCodeRuns.Select(run => run.Text));
 
-	// A border has no automation peer, so a screen reader could not reach the buttons of the message that it holds.
+	// A content control has no automation peer of its own kind, so a screen reader could not reach the buttons of the message that it holds.
 #if AVALONIAEDIT
 	protected override AutomationPeer OnCreateAutomationPeer() => new ControlAutomationPeer(this);
 #else
@@ -129,9 +136,11 @@ internal sealed class ChatMessageElement : Border
 		_toolSignature = null;
 		_headerSignature = null;
 
-		ApplyStyle();
+		Role = Message.Role;
 
-		_header = new TextBlock { Foreground = Owner.ThemeResources.MutedForeground, FontFamily = Owner.ThemeResources.BodyFontFamily };
+		MarkdownThemeResources resources = Owner.ThemeResources;
+
+		_header = resources.Apply(new TextBlock { FontFamily = resources.BodyFontFamily }, TextBlock.ForegroundProperty, MarkdownColorKind.MutedForeground);
 		_content.Children.Add(CreateHeaderRow());
 
 		if (Message.Role == ChatRole.Assistant)
@@ -141,13 +150,17 @@ internal sealed class ChatMessageElement : Border
 		}
 		else
 		{
-			_plain = new TextBlock
-			{
-				Foreground = Owner.ThemeResources.Foreground,
-				FontFamily = Owner.ThemeResources.BodyFontFamily,
-				FontSize = Owner.MarkdownTheme.BodyFontSize,
-				TextWrapping = TextWrapping.Wrap,
-			};
+			_plain = resources.Apply(
+				new TextBlock
+				{
+					FontFamily = resources.BodyFontFamily,
+					FontSize = Owner.MarkdownTheme.BodyFontSize,
+					TextWrapping = TextWrapping.Wrap,
+				},
+
+				TextBlock.ForegroundProperty,
+				MarkdownColorKind.Foreground
+			);
 
 			_content.Children.Add(_plain);
 		}
@@ -220,24 +233,6 @@ internal sealed class ChatMessageElement : Border
 
 		return null;
 #endif
-	}
-
-	private void ApplyStyle()
-	{
-		MarkdownThemeResources resources = Owner.ThemeResources;
-
-		Margin = new Thickness(left: 8.0, top: 4.0, right: 8.0, bottom: 4.0);
-		Padding = new Thickness(left: 10.0, top: 6.0, right: 10.0, bottom: 6.0);
-		BorderThickness = new Thickness(1.0);
-		BorderBrush = resources.Border;
-		CornerRadius = new CornerRadius(6.0);
-
-		Background = Message.Role switch
-		{
-			ChatRole.User => resources.CodeBackground,
-			ChatRole.System => resources.SurfaceBackground,
-			_ => Brushes.Transparent,
-		};
 	}
 
 	private StackPanel CreateHeaderRow()
@@ -359,23 +354,31 @@ internal sealed class ChatMessageElement : Border
 
 		MarkdownThemeResources resources = Owner.ThemeResources;
 
-		_openCode = new TextBlock
-		{
-			Foreground = resources.Foreground,
-			FontFamily = resources.CodeFontFamily,
-			FontSize = Owner.MarkdownTheme.BodyFontSize,
-			TextWrapping = TextWrapping.NoWrap,
-		};
+		_openCode = resources.Apply(
+			new TextBlock
+			{
+				FontFamily = resources.CodeFontFamily,
+				FontSize = Owner.MarkdownTheme.BodyFontSize,
+				TextWrapping = TextWrapping.NoWrap,
+			},
+
+			TextBlock.ForegroundProperty,
+			MarkdownColorKind.Foreground
+		);
 
 		ShowOpenCode(block.Text);
 
-		return new Border
-		{
-			Background = resources.CodeBackground,
-			Margin = new Thickness(left: 0.0, top: 4.0, right: 0.0, bottom: 4.0),
-			Padding = new Thickness(6.0),
-			Child = _openCode,
-		};
+		return resources.Apply(
+			new Border
+			{
+				Margin = new Thickness(left: 0.0, top: 4.0, right: 0.0, bottom: 4.0),
+				Padding = new Thickness(6.0),
+				Child = _openCode,
+			},
+
+			Border.BackgroundProperty,
+			MarkdownColorKind.CodeBackground
+		);
 	}
 
 	// Adds text to the end of the open code block. The last run takes it while the run is short, and a run of its own holds what does not fit.
@@ -461,12 +464,11 @@ internal sealed class ChatMessageElement : Border
 		var panel = new StackPanel { Orientation = Orientation.Vertical };
 
 		panel.Children.Add(
-			new TextBlock
-			{
-				Text = $"{call.Name} - {labels.DescribeToolCallState(call.State)}",
-				Foreground = resources.Foreground,
-				FontFamily = resources.BodyFontFamily,
-			}
+			resources.Apply(
+				new TextBlock { Text = $"{call.Name} - {labels.DescribeToolCallState(call.State)}", FontFamily = resources.BodyFontFamily },
+				TextBlock.ForegroundProperty,
+				MarkdownColorKind.Foreground
+			)
 		);
 
 		panel.Children.Add(CreateDetail(Truncate(call.Arguments, 300), resources));
@@ -483,25 +485,33 @@ internal sealed class ChatMessageElement : Border
 			panel.Children.Add(row);
 		}
 
-		return new Border
-		{
-			BorderBrush = resources.Border,
-			BorderThickness = new Thickness(1.0),
-			Margin = new Thickness(left: 0.0, top: 4.0, right: 0.0, bottom: 0.0),
-			Padding = new Thickness(6.0),
-			Child = panel,
-		};
+		return resources.Apply(
+			new Border
+			{
+				BorderThickness = new Thickness(1.0),
+				Margin = new Thickness(left: 0.0, top: 4.0, right: 0.0, bottom: 0.0),
+				Padding = new Thickness(6.0),
+				Child = panel,
+			},
+
+			Border.BorderBrushProperty,
+			MarkdownColorKind.Border
+		);
 	}
 
 	private TextBlock CreateDetail(string text, MarkdownThemeResources resources)
 	{
-		return new()
-		{
-			Text = text,
-			Foreground = resources.MutedForeground,
-			FontFamily = resources.CodeFontFamily,
-			TextWrapping = TextWrapping.Wrap,
-		};
+		return resources.Apply(
+			new TextBlock
+			{
+				Text = text,
+				FontFamily = resources.CodeFontFamily,
+				TextWrapping = TextWrapping.Wrap,
+			},
+
+			TextBlock.ForegroundProperty,
+			MarkdownColorKind.MutedForeground
+		);
 	}
 
 	private void Decide(ChatToolCall call, bool approve)

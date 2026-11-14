@@ -11,4 +11,10 @@
 	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererBorderBrush}" Color="#D9D9D9" />
 	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererCodeBackground}" Color="#F0F0F0" />
 	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.MarkdownRendererMutedForeground}" Color="#737373" />
+
+	<!-- ChatTranscriptView -->
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.ChatTranscriptViewBackground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.ChatTranscriptViewMessageBorderBrush}" Color="#D9D9D9" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.ChatTranscriptViewMessageBackgroundUser}" Color="#F0F0F0" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.ChatTranscriptViewMessageBackgroundSystem}" Color="#FFFFFF" />
 </ResourceDictionary>

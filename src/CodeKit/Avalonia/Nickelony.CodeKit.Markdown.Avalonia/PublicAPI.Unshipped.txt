@@ -28,3 +28,10 @@ Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.Transcript.set -> void
 Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.MarkdownTheme.get -> Nickelony.CodeKit.Markdown.MarkdownRenderTheme!
 Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.MarkdownTheme.set -> void
 Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewBackground.get -> string!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewMessageBackgroundSystem.get -> string!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewMessageBackgroundUser.get -> string!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewMessageBorderBrush.get -> string!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewMessageBorderThickness.get -> string!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewMessageCornerRadius.get -> string!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewMessagePadding.get -> string!

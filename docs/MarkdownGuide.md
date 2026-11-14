@@ -279,6 +279,11 @@ transcript.Complete(answer);
 - **A long transcript renders the messages in view.** A message that scrolls out of view drops its elements
   and builds them again from the model when it scrolls back.
 - **The words are replaceable.** `ChatTranscriptLabels` holds the English defaults of the names and buttons.
+- **The view is a lookless control.** It creates its list of messages and the scroll viewer itself, so a host drives it with
+  no template, and its default template names the part `PART_MessagesHost`. The frame of a message is a lookless
+  element too, whose background follows the role of the message, and the keys that start with `ChatTranscriptView` in
+  `MarkdownResourceKeys` color both. The elements of a message refer to keys and hold no brush, so a switch of the
+  theme variant restyles a closed block with no render, as the [theming guide](ThemingGuide.md) describes.
 
 ## Wide content
 
