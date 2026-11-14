@@ -152,7 +152,7 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.Subprocess/PosixChildProcessGuard.cs: PosixChildProcessGuard.Bind",
+			"src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/PosixChildProcessGuard.cs: PosixChildProcessGuard.Bind",
 			"The implementation of the public guard contract is the entry point of the call, and it refuses a null process as the guard of Windows does."
 		)
 	);

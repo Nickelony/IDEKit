@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The model follows the `problemMatcher` and the tasks of Visual Studio Code, so a compiler whose output is the only source of its diagnostics shows its errors in a list that navigates to their place. The package runs the tool through [`Nickelony.Toolkit.Subprocess`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.Subprocess/README.md) and names no editor.
+The model follows the `problemMatcher` and the tasks of Visual Studio Code, so a compiler whose output is the only source of its diagnostics shows its errors in a list that navigates to their place. The package runs the tool through [`Nickelony.Toolkit.Subprocess`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/README.md) and names no editor.
 
 ## Getting started
 

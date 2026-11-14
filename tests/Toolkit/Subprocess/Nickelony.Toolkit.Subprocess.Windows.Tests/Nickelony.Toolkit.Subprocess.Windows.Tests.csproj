@@ -12,16 +12,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.Subprocess\Nickelony.Toolkit.Subprocess.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<Compile Include="..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
-		<Compile Include="..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
+		<ProjectReference Include="..\..\..\..\src\Toolkit\Subprocess\Nickelony.Toolkit.Subprocess.Windows\Nickelony.Toolkit.Subprocess.Windows.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
-		<Using Include="Nickelony.Testing" />
 	</ItemGroup>
 </Project>

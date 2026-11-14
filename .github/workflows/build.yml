@@ -72,8 +72,8 @@ jobs:
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileEnumeration.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileSearch.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.WorkspaceState.Tests
-          dotnet build tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests
-          dotnet build tests/Toolkit/Nickelony.Toolkit.Subprocess.Windows.Tests
+          dotnet build tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Tests
+          dotnet build tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Windows.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileWatching.Tests
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Tests
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests
@@ -156,11 +156,11 @@ jobs:
       # The tests that need a Windows job object or cmd.exe carry [OSCondition]; the others start /bin/sh.
       - name: Test Subprocess
         if: success() || failure()
-        run: dotnet test tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Subprocess.Windows
         if: success() || failure()
-        run: dotnet test tests/Toolkit/Nickelony.Toolkit.Subprocess.Windows.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Windows.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Provider.Abstractions
         if: success() || failure()

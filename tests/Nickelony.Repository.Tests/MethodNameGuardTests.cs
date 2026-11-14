@@ -30,12 +30,12 @@ public sealed class MethodNameGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.Subprocess/ProcessHandle.cs: ProcessHandle.RequireStandardError",
+			"src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/ProcessHandle.cs: ProcessHandle.RequireStandardError",
 			"The method returns the capture task that the handle started with the process, or throws when the stream was not redirected, and does no work of its own."
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.Subprocess/ProcessHandle.cs: ProcessHandle.RequireStandardOutput",
+			"src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/ProcessHandle.cs: ProcessHandle.RequireStandardOutput",
 			"The method returns the capture task that the handle started with the process, or throws when the stream was not redirected, and does no work of its own."
 		),
 

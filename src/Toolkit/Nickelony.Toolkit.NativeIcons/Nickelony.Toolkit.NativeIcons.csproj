@@ -7,7 +7,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.Toolkit.AtomicFiles\Nickelony.Toolkit.AtomicFiles.csproj" />
-		<ProjectReference Include="..\Nickelony.Toolkit.Subprocess\Nickelony.Toolkit.Subprocess.csproj" />
+		<ProjectReference Include="..\Subprocess\Nickelony.Toolkit.Subprocess\Nickelony.Toolkit.Subprocess.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

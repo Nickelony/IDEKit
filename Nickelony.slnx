@@ -64,8 +64,6 @@
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Operations/Nickelony.Toolkit.Operations.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.SingleInstance/Nickelony.Toolkit.SingleInstance.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.SpacedPanels.Wpf/Nickelony.Toolkit.SpacedPanels.Wpf.csproj" />
-		<Project Path="src/Toolkit/Nickelony.Toolkit.Subprocess/Nickelony.Toolkit.Subprocess.csproj" />
-		<Project Path="src/Toolkit/Nickelony.Toolkit.Subprocess.Windows/Nickelony.Toolkit.Subprocess.Windows.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Tasks/Nickelony.Toolkit.Tasks.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.TextDiff/Nickelony.Toolkit.TextDiff.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.TextFiles/Nickelony.Toolkit.TextFiles.csproj" />
@@ -124,6 +122,11 @@
 		<Project Path="src/Toolkit/Settings/Nickelony.Toolkit.Settings.KeyBindings/Nickelony.Toolkit.Settings.KeyBindings.csproj" />
 		<Project Path="src/Toolkit/Settings/Nickelony.Toolkit.Settings.QuickPick/Nickelony.Toolkit.Settings.QuickPick.csproj" />
 		<Project Path="src/Toolkit/Settings/Nickelony.Toolkit.Settings/Nickelony.Toolkit.Settings.csproj" />
+	</Folder>
+
+	<Folder Name="/src/Toolkit/Subprocess/">
+		<Project Path="src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Windows/Nickelony.Toolkit.Subprocess.Windows.csproj" />
+		<Project Path="src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/Nickelony.Toolkit.Subprocess.csproj" />
 	</Folder>
 
 	<Folder Name="/src/Toolkit/Theming/">
@@ -222,8 +225,6 @@
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests/Nickelony.Toolkit.SingleInstance.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests.FakeApplication/Nickelony.Toolkit.SingleInstance.Tests.FakeApplication.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.SpacedPanels.Wpf.Tests/Nickelony.Toolkit.SpacedPanels.Wpf.Tests.csproj" />
-		<Project Path="tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests/Nickelony.Toolkit.Subprocess.Tests.csproj" />
-		<Project Path="tests/Toolkit/Nickelony.Toolkit.Subprocess.Windows.Tests/Nickelony.Toolkit.Subprocess.Windows.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Tasks.Tests/Nickelony.Toolkit.Tasks.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.TextDiff.Tests/Nickelony.Toolkit.TextDiff.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.TextFiles.Tests/Nickelony.Toolkit.TextFiles.Tests.csproj" />
@@ -283,6 +284,11 @@
 		<Project Path="tests/Toolkit/Settings/Nickelony.Toolkit.Settings.KeyBindings.Tests/Nickelony.Toolkit.Settings.KeyBindings.Tests.csproj" />
 		<Project Path="tests/Toolkit/Settings/Nickelony.Toolkit.Settings.QuickPick.Tests/Nickelony.Toolkit.Settings.QuickPick.Tests.csproj" />
 		<Project Path="tests/Toolkit/Settings/Nickelony.Toolkit.Settings.Tests/Nickelony.Toolkit.Settings.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/Subprocess/">
+		<Project Path="tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Tests/Nickelony.Toolkit.Subprocess.Tests.csproj" />
+		<Project Path="tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Windows.Tests/Nickelony.Toolkit.Subprocess.Windows.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/Theming/">

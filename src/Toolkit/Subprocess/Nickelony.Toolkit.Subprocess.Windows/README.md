@@ -8,7 +8,7 @@ must not strand a child process after a crash.
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 It references no other package. A host that runs processes takes
-[`Nickelony.Toolkit.Subprocess`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.Subprocess/README.md),
+[`Nickelony.Toolkit.Subprocess`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/README.md),
 which brings this package and binds a child through `PlatformChildProcessGuard`; take this package alone to
 manage a job of its own.
 
