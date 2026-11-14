@@ -272,14 +272,16 @@ the few facts the signature does not carry. Install and a first successful comma
 ### Living documentation
 
 - The live set is `README.md`, the per-package `README.md` files, the `docs/` guides, `BACKLOG.md`, `IDEAS.md`,
-  `CONVENTIONS.md`, `REVIEWING.md`, and this file. These track the code, so update the affected one in the same
+  `EXTRACTIONS.md`, `CONVENTIONS.md`, `REVIEWING.md`, and this file. These track the code, so update the affected one in the same
   change that invalidates it.
 - `BACKLOG.md` is the record of open work that is planned, of high value, or that a current host benefits from:
   one issue-shaped entry per item, with no completed work and no process narration, deleted when the work lands.
   Each entry carries a value score from 0 to 100 and a size, and sits in the release group whose batch takes it;
   the header of `BACKLOG.md` defines the scale. `IDEAS.md` is the record of far-future possibilities: one short
   entry per idea, with a value score and no id, grouped by horizon and ordered by score. An idea moves to
-  `BACKLOG.md`, with an id, when a host needs it or a plan takes it. A plan or review that has
+  `BACKLOG.md`, with an id, when a host needs it or a plan takes it. `EXTRACTIONS.md` lists code of a host that
+  could move into the library, with its source and a value score, until the owner extracts it or sets it aside.
+  A plan or review that has
   served its purpose is deleted, not kept. Completed work appears in neither file, and nothing else in the tree
   records history.
 - A design note that outlives its originating wave is rewritten as durable rationale. The wave identifiers and
