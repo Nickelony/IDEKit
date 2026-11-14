@@ -206,6 +206,15 @@ items with state icons, `ILineStatusSource` margins for the gutter marks of a te
 expected against actual, `OutputLinkScanner` for the frames of a stack, and `ProblemTracker` for failures that
 show as problems. Seen in Visual Studio Code, Visual Studio, Rider and Fleet.
 
+### A chat panel over the host's own model
+Value 50
+
+`ChatTranscript` streams an answer that the host appends, and nothing connects it to a model. A small adapter
+over the `IChatClient` abstraction of `Microsoft.Extensions.AI`, which the .NET clients of OpenAI, Azure
+OpenAI, Ollama and Anthropic implement or adapt to, could stream an answer into the transcript, show its tool
+calls, and turn a code block into a change proposal, so a host plugs in any provider with its own API key and
+the packages reference no model vendor. With the prompt composer above, it makes a whole chat panel.
+
 ### Jump to the previous and next change inside an editor
 Value 45
 
@@ -228,6 +237,17 @@ presenter would show the edit as struck text and ghost text at its place (with t
 large edit), and the controller would own the jump, the accept and the dismiss, so a host with a model backs the
 provider and a host without one sees no change. Seen in Visual Studio Code and Visual Studio as an arrow in the
 margin and a diff preview, where Tab jumps and Tab again accepts.
+
+### Coding agents in a panel through the Agent Client Protocol
+Value 45
+
+The Agent Client Protocol, which Zed defined and JetBrains also hosts, is JSON-RPC over standard input and
+output between an editor and a coding agent, in the shape of the language server protocol. Adapters exist for
+Claude Code and Codex. A client family of our own could start the agent the user installed, under the user's
+own sign-in, show its conversation in `ChatTranscriptView`, its file edits as change proposals and its
+permission requests as prompts, so a subscription works without the host handling a token. The agent bridge
+already lets the same agents drive the editor from outside it. The adapters are young, and the terms of each
+vendor for driving its agent this way are checked before it ships.
 
 ### A language server over the editor contracts
 Value 40
