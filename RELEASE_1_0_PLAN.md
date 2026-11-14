@@ -790,8 +790,13 @@ binding surface and a sample.
   `6fc80bd8e` and `205f3682a` add the standard `TreeView` (before, after and inside a node, hover expansion,
   no drop into its own subtree). Every step was driven live in both engines with real input; the Windows
   high-contrast check stays with the owner's check of 6.16.
-- [ ] **6.9** Phase gate and Opus review. The review reads every template part name, visual state and resource
+- [x] **6.9** Phase gate and Opus review. The review reads every template part name, visual state and resource
   key of the lookless controls as frozen public API, since a rename after 1.0 breaks every host template.
+  Status: two Opus reviews (`temp/release-1-0/review-p6-1.md`, the lookless surface as frozen API;
+  `review-p6-2.md`, docking and the rest of phase 6), fixed in `aa7dea8d2` to `8b4d42e61` (part, state and key
+  names, missing-part warnings) and the docking lane up to `643eff124`, checked by a Sonnet and an Opus
+  follow-up, and their findings closed up to `7715d966c`; gate m72 green (25,544 passed). The Lows that wait
+  are THEMING-2 to THEMING-4.
 - [x] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids
   that still resolve, so stored key binding overrides and recents follow a rename; search aliases; titles that
   depend on context; an opt-in single run per command; context menus built from commands with the menu key;
