@@ -38,6 +38,9 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 	/// </summary>
 	internal bool IsRealizing { get; private set; }
 
+	/// <summary>The number of tabs that the target keeps a document for.</summary>
+	internal int DocumentCount => _documents.Count();
+
 	public DockingSnapshot Describe()
 	{
 		IDocumentDock? focused = FocusedPane();
@@ -63,6 +66,8 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 
 		try
 		{
+			ForgetClosedTabs();
+
 			SetChildren(area, BuildNode(wanted.Main.Root, map));
 
 			RealizeWindows(wanted, map);
@@ -254,6 +259,16 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 		dock.ActiveDockable = pane.ActiveIndex >= 0 && pane.ActiveIndex < documents.Count ? documents[pane.ActiveIndex] : documents.FirstOrDefault();
 
 		return dock;
+	}
+
+	// Drops the document of each tab that closed, so a host that keeps its closed tabs, such as a list of tabs to reopen, does not keep their controls alive.
+	private void ForgetClosedTabs()
+	{
+		foreach ((EditorTab tab, _) in _documents.ToArray())
+		{
+			if (!tab.IsOpen)
+				_ = _documents.Remove(tab);
+		}
 	}
 
 	private Document DocumentOf(EditorTab tab) =>

@@ -501,7 +501,9 @@ the library shows and reports that it changed. The packages and their order are 
   set `IsCollapsable` to false. Otherwise the adapter would read a dock that has left the tree and show a
   tab as lost.
 - **A tab keeps its document for its life.** The adapter makes the document of a tab once and asks the host for the
-  content once, even when a reconcile read the library at a moment that showed the document in no dock.
+  content once, even when a reconcile read the library at a moment that showed the document in no dock. The
+  next realize drops the document of a tab that closed, so a host that keeps its closed tabs, such as a list to
+  reopen, does not keep their controls alive.
 - **The library builds a split from a drop on an edge** by creating an empty `IDocumentDock`, moving the document
   into it with `MoveDockable`, and calling `SplitToDock` with that dock and the `DockOperation`. When the parent
   holds the same orientation, it inserts the new dock as a sibling instead of nesting it, so the adapter reads a
