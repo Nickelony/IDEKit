@@ -739,7 +739,7 @@ binding surface and a sample.
   strip get their template through `SetParent`. Status: `37439d643` to `ae1f346d9` (11 commits), merge fixes
   `38274dde6` and `beeb5705b`; `BreadcrumbBar.FileName` shows the file before the path, as VS Code
   does; the Windows high-contrast switch by hand stays the owner's check.
-- [ ] **6.18 new** Lookless panels, the third lane, which starts once 6.17 is merged: the diff, merge and
+- [x] **6.18 new** Lookless panels, the third lane, which starts once 6.17 is merged: the diff, merge and
   change-review panels and the chat transcript view, together with every consumer of `DiffTheme`, so that the
   record dies in the one lane that converts them all: `DiffHighlightRenderer`, `MergeRegionRenderer`,
   `DiffHunkMargin`, `MergeConflictMargin`, `ReviewBlockGenerator`, and the highlights and action margins of
@@ -748,7 +748,9 @@ binding surface and a sample.
   building a theme from its keys. The lane follows section 6 of `docs/InlineWidgetDesign.md`, so the review
   rows and the code lens stay movable onto the inline widget host after 1.0. Done when the lane gate of 6.16
   holds for these controls, no source file names `DiffTheme`, a variant switch restyles a closed chat block
-  with no re-render, and the chat-stream `Performance` test passes.
+  with no re-render, and the chat-stream `Performance` test passes. Status: `262820d11` to `e457b3d58`
+  (`DocumentViewsResourceKeys` is new; WPF high contrast is the Classic dictionary); the Avalonia chat-stream
+  cost was measured after the change only.
 - [ ] **6.19 new** The remaining drawn surfaces, the fourth lane, which starts once 6.18 is merged: the
   overview ruler and the minimap, squiggles, indent guides, the document-highlight renderer, the margins
   (bookmark, change marker, folding chevron, code action, and the line-status icon default), the bracket
