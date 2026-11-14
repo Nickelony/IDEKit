@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Avalonia is cross-platform, so this binding targets net8.0, not net8.0-windows. -->
+		<TargetFramework>net8.0</TargetFramework>
+		<Description>An AvaloniaEdit document view for the Nickelony.CodeKit.Documents.Views coordinator: it shows a tracked document in a TextEditor, publishes typing to the document store, and takes refreshes from it without moving the caret, on top of Nickelony.CodeKit.Editor.Avalonia.</Description>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<PackageTags>text-editor;editor;avaloniaedit;avalonia;document-store;nickelony</PackageTags>
+		<EditorEngine>Avalonia</EditorEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Avalonia and Avalonia.AvaloniaEdit are both direct references, versioned by Directory.Packages.props. -->
+		<PackageReference Include="Avalonia" />
+		<PackageReference Include="Avalonia.AvaloniaEdit" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Editor\Nickelony.CodeKit.Editor.Avalonia\Nickelony.CodeKit.Editor.Avalonia.csproj" />
+		<ProjectReference Include="..\..\Editor\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
+		<ProjectReference Include="..\Nickelony.CodeKit.Documents.Views\Nickelony.CodeKit.Documents.Views.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextDiff\Nickelony.Toolkit.TextDiff.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.Avalonia\Nickelony.Toolkit.AsyncCoordination.Avalonia.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Shared source: the wildcard links every file below shared/Editor.Documents.Views (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\Editor.Documents.Views\**\*.cs" LinkBase="." />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.CodeKit.Documents.Views.Avalonia.Tests" />
+	</ItemGroup>
+</Project>

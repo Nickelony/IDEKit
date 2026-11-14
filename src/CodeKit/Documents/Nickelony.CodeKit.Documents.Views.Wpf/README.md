@@ -1,0 +1,47 @@
+# Nickelony.CodeKit.Documents.Views.Wpf
+
+**The AvalonEdit document view** for the [`Nickelony.CodeKit.Documents.Views`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/README.md) coordinator, in the [`Nickelony.CodeKit`](https://github.com/Nickelony/Toolkit) family: it shows a tracked document in a `TextEditor`, publishes typing to the document store, and takes refreshes from it without moving the caret.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Documents.Views.Wpf.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Documents.Views.Wpf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+A host that opens documents through the coordinator takes this package for the editor side, and a host with another editor control derives its own view from `DocumentTextViewBase`. It references `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Documents.Views`, `Nickelony.Toolkit.AsyncCoordination.Wpf` and `Nickelony.Toolkit.Theming.Wpf`.
+
+## Getting started
+
+```powershell
+dotnet add package Nickelony.CodeKit.Documents.Views.Wpf --prerelease
+```
+
+```csharp
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.Wpf;
+
+// The host supplies the editor, the coordinator of its document store and the path of the file.
+var view = new EditorDocumentView("main.lua #1", editor, publishDelay: TimeSpan.FromMilliseconds(300));
+
+DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(path, DocumentOpenOptions.Default, view);
+```
+
+The `ChangeReviewPanel` is a lookless control, and the Light theme needs no include. For Dark, merge the dictionary into the resources of the
+application, next to the ones of the editor package:
+
+```csharp
+Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = DocumentViewsResourceKeys.DarkThemeUri });
+```
+
+High contrast needs no code: WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`, and a merged `Dark.xaml` outranks it, so a
+host merges no variant while `SystemParameters.HighContrast` is set. The tints and the icons of a review are the keys of `EditorResourceKeys` that
+start with `DiffPanel`, which the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) explains.
+
+## Remarks
+
+- **Publishing.** Typing is a pending edit. The view publishes it after the publish delay, or only when the coordinator asks when the delay is `null`.
+- **Refreshing.** A refresh replaces only the runs of lines that differ, so the caret, the selection and the scroll position stay on their text.
+- **Threads.** The view runs on the dispatcher of the thread that owns the editor, and one editor shows one view.
+
+## License
+
+MIT © 2018-2026 Kewin Kupilas.

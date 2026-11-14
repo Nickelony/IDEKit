@@ -909,7 +909,7 @@ Diagnostic? diagnostic = diagnostics.FindAt(offset);
 - A pushed set is shown at the offsets it carries, in the text as it is now: the controller does not map it through
   the edits made since its producer read the text.
 - A source therefore delivers only a set for the text that the host last reported, as the
-  [`IDiagnosticsSource` contract](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Diagnostics/IDiagnosticsSource.cs)
+  [`IDiagnosticsSource` contract](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures/Diagnostics/IDiagnosticsSource.cs)
   says. `ProjectDiagnosticsSource` drops the result of an analysis that a later change superseded, and the
   language-server provider drops a payload that names another document version than the one it tracks.
 - A set reaches the controller one dispatcher turn after its source raised it, so an edit handled in between shows

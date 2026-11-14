@@ -35,7 +35,8 @@
 
 - `src/CodeKit/` - the packages that only mean something next to a code editor (`Nickelony.CodeKit.*`): the
   engine-free text model, the editor logic, the language-feature packages, the document store, and the editor
-  bindings, which sit in `Wpf/` (AvalonEdit) and `Avalonia/` (AvaloniaEdit).
+  bindings. A folder holds one feature (`Editor/`, `Documents/`), with its engine-free packages and its WPF
+  (AvalonEdit) and Avalonia (AvaloniaEdit) bindings side by side.
 - `src/Lsp/` - the packages that speak the Language Server Protocol (`Nickelony.Lsp.*`): the message types, the
   client, the provider framework and the language packages.
 - `src/Toolkit/` - the packages that any application can take, with or without a code editor

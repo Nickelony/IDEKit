@@ -12,7 +12,8 @@ are the cross-platform Avalonia/AvaloniaEdit binding.
 They are the worked example of the shape this guide describes: every piece named in section 3 has a
 counterpart in both, and the binding test suites pin their behavior.
 
-The AvaloniaEdit binding lives in `src/CodeKit/Avalonia/` with its suites in `tests/CodeKit/Avalonia/`.
+The AvaloniaEdit binding is the `Nickelony.CodeKit.*.Avalonia` projects, each beside its WPF twin in the folder
+of its feature, such as `src/CodeKit/Editor/`, with its suites in the same folder of `tests/CodeKit/`.
 Its engine-neutral files are shared with the WPF binding ([editor sharing guide](EditorSharingGuide.md)), and
 its engine divergences are the pieces section 4 marks as intentionally per-binding:
 
@@ -460,17 +461,17 @@ Only the engine-shaped body forks; the neutral decision logic it drives stays in
 
 Test layering:
 
-- The neutral logic is already covered in `tests/CodeKit/Nickelony.CodeKit.Text.Tests`,
-  `tests/CodeKit/Nickelony.CodeKit.Editor.Tests` (`AutoClosing`, `Comments`, ...),
-  `tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Tests` and
-  `tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests`; a new binding does not re-test or
+- The neutral logic is already covered in `tests/CodeKit/Text/Nickelony.CodeKit.Text.Tests`,
+  `tests/CodeKit/Editor/Nickelony.CodeKit.Editor.Tests` (`AutoClosing`, `Comments`, ...),
+  `tests/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Tests` and
+  `tests/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests`; a new binding does not re-test or
   duplicate those suites.
 - Binding suites test only the adapters, factories and presenters: document
   application, edit targets, selection restoration, margin invalidation, and what the engine half of each
   feature reads and shows.
-  `tests/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf.Tests` and
-  `tests/CodeKit/Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf.Tests` are the reference suites, and
-  their `tests/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia*.Tests` mirror covers the same shape.
+  `tests/CodeKit/Editor/Nickelony.CodeKit.Editor.Wpf.Tests` and
+  `tests/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Wpf.Tests` are the reference suites, and
+  their `tests/CodeKit/Editor/Nickelony.CodeKit.Editor.Avalonia*.Tests` mirror covers the same shape.
 - Pin the toolkit UI thread: the AvalonEdit suites use MSTest `[STATestClass]` because WPF controls need
   STA. The AvaloniaEdit mirror runs its bodies on the Avalonia UI thread through the shared
   `AvaloniaTestHost` (`Avalonia.Headless`), whose `[AvaloniaTestClass]` dispatches each test method.

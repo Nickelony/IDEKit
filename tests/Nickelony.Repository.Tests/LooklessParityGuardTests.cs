@@ -394,13 +394,11 @@ public sealed partial class LooklessParityGuardTests
 		Assert.IsEmpty(violations, Report("Theme files", violations));
 	}
 
-	// The Avalonia project of a WPF project: its sibling folder in the Toolkit family, and the same name in the Avalonia folder beside the Wpf folder in the CodeKit family.
+	// The Avalonia project of a WPF project: its sibling folder, because both halves sit in the folder of their feature or group.
 	private static string AvaloniaTwin(string wpfProject)
 	{
 		string name = Path.GetFileName(wpfProject)[..^".Wpf".Length] + ".Avalonia";
-		string parent = Path.GetDirectoryName(wpfProject)!;
-
-		return Path.GetFileName(parent) == "Wpf" ? Path.Combine(Path.GetDirectoryName(parent)!, "Avalonia", name) : Path.Combine(parent, name);
+		return Path.Combine(Path.GetDirectoryName(wpfProject)!, name);
 	}
 
 	// The control file of the Avalonia project: directly in the project folder, or in the folder of its slice.

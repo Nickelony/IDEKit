@@ -50,7 +50,7 @@ public sealed class RecordEqualityGuardTests
 		"record members that the equality leaves out",
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Editor/Navigation/NavigationLocation.cs: NavigationLocation.*",
+			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Navigation/NavigationLocation.cs: NavigationLocation.*",
 			"Equals forwards to IsEquivalentTo, which compares every member under the caller's string comparison."
 		),
 
@@ -60,12 +60,12 @@ public sealed class RecordEqualityGuardTests
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Completion/CompletionRequest.cs: CompletionRequest.Snapshot",
+			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures/Completion/CompletionRequest.cs: CompletionRequest.Snapshot",
 			"Equality compares the text, which a request over a snapshot and a request over its text share."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Editing/WorkspaceEdit.cs: WorkspaceEdit.HasResourceOperations",
+			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures/Editing/WorkspaceEdit.cs: WorkspaceEdit.HasResourceOperations",
 			"The flag is derived from Changes, which the equality compares."
 		)
 	);

@@ -32,9 +32,9 @@ command and a runnable example.
 - To install the Roslyn language server that the Roslyn package launches for C# and Visual Basic, read the
   [Roslyn guide](RoslynGuide.md).
 - To host an editor control, read the [editor usage guide](EditorUsageGuide.md) and the
-  [WPF](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf/README.md)
+  [WPF](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Editor/Nickelony.CodeKit.Editor.Wpf/README.md)
   or
-  [Avalonia](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia/README.md)
+  [Avalonia](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Editor/Nickelony.CodeKit.Editor.Avalonia/README.md)
   package README.
 - To implement a provider for a new language, read the [provider authoring guide](ProviderAuthoring.md) and
   the [Provider package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Provider/README.md).
@@ -78,7 +78,7 @@ command and a runnable example.
 - To keep the settings of an application in a JSON file that is never overwritten when it cannot be read, read the
   [settings guide](SettingsGuide.md).
 - To track documents and their files without an editor, read the [document store guide](DocumentStoreGuide.md) and the
-  [Documents package README](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md).
+  [Documents package README](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Documents/Nickelony.CodeKit.Documents/README.md).
 - To keep the open tabs, the layout or the bookmarks of a project folder in one state folder and not in a file beside
   each document, read the [workspace state guide](WorkspaceStateGuide.md).
 - To give a file path one spelling and one identity, compare paths by a case rule and convert them to `file:` URIs,

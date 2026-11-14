@@ -15,7 +15,7 @@
 		<ProjectReference Include="..\..\..\src\Lsp\Nickelony.Lsp.Provider.Abstractions\Nickelony.Lsp.Provider.Abstractions.csproj" />
 		<ProjectReference Include="..\..\..\src\Lsp\Nickelony.Lsp.Client\Nickelony.Lsp.Client.csproj" />
 		<ProjectReference Include="..\..\..\src\Lsp\Nickelony.Lsp.Provider\Nickelony.Lsp.Provider.csproj" />
-		<ProjectReference Include="..\..\..\src\CodeKit\Nickelony.CodeKit.LanguageFeatures.Controllers\Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
+		<ProjectReference Include="..\..\..\src\CodeKit\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.Controllers\Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
 		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.FileWatching\Nickelony.Toolkit.FileWatching.csproj" />
 	</ItemGroup>
 

@@ -28,32 +28,32 @@ public sealed class TypeFileGuardTests
 		"type groups",
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents.Views/Coordination/Collaborators/LeasedOperationDescriptor.cs",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Coordination/Collaborators/LeasedOperationDescriptor.cs",
 			"A type with the enum that describes one of its members, the release mode of a delete lease."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/DocumentIdentity.cs",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/DocumentIdentity.cs",
 			"The key of a document instance and the identity of a request, which adds the document id and the version to that key, and which change together."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/DocumentMutation.cs",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/DocumentMutation.cs",
 			"The requests, the outcome and the result of the replace and discard operations, which share one outcome and one result."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/Store/Gating/OperationBegin.cs",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Store/Gating/OperationBegin.cs",
 			"The outcome, the pre-gate outcome and the result of beginning one operation, which the result reports together."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Markdown/Model/MarkdownBlock.cs",
+			"src/CodeKit/Markdown/Nickelony.CodeKit.Markdown/Model/MarkdownBlock.cs",
 			"A closed record hierarchy of the block model, with the item, row and cell records that a list and a table hold and the alignment of a column."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Markdown/Planning/MarkdownBlockPlan.cs",
+			"src/CodeKit/Markdown/Nickelony.CodeKit.Markdown/Planning/MarkdownBlockPlan.cs",
 			"A closed record hierarchy of the block plans, with the item, row and cell plans that a list and a table hold."
 		)
 	);

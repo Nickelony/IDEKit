@@ -348,7 +348,7 @@ internal collaborator, described under [Store collaborators](#store-collaborator
 
 ### Deletion policy
 
-The store's delete members follow the policy on [`IDocumentFileSystem.DeleteAsync`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/FileSystem/IDocumentFileSystem.cs).
+The store's delete members follow the policy on [`IDocumentFileSystem.DeleteAsync`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Documents/Nickelony.CodeKit.Documents/FileSystem/IDocumentFileSystem.cs).
 A host that needs recoverable deletion (a trash folder or the Windows Shell recycle bin) supplies a
 `DocumentFileSystemDecorator` instead. A file delete on a directory reports `DeleteFailed` with the
 `IsDirectory` failure code, and a directory delete on a file reports `DeleteFailed` with `NotDirectory`.

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral commands of a code editor for the command runner and its agent bridge: read the editor context, open a document, go to a position, select a range, reveal a line, run an editor command by id, read the diagnostics of a document or the workspace, list and search symbols, and propose a change for the person to review, over Nickelony.CodeKit.Editor, Nickelony.CodeKit.LanguageFeatures and Nickelony.Toolkit.Commands.</Description>
+		<PackageTags>text-editor;editor;commands;agents;mcp;nickelony</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Text\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
+		<ProjectReference Include="..\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
+		<ProjectReference Include="..\..\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Commands\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.CodeKit.Editor.Commands.Tests" />
+	</ItemGroup>
+</Project>

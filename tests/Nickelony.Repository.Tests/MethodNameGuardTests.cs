@@ -25,7 +25,7 @@ public sealed class MethodNameGuardTests
 		"task-returning methods without the Async suffix",
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/DocumentSymbols/DocumentSymbolQuickPickProvider.cs: DocumentSymbolQuickPickProvider.ShareOutline",
+			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/DocumentSymbols/DocumentSymbolQuickPickProvider.cs: DocumentSymbolQuickPickProvider.ShareOutline",
 			"The method starts the shared outline request when none is current and hands its task to the outline slot of the owner, which every query of the stay awaits."
 		),
 
@@ -60,7 +60,7 @@ public sealed class MethodNameGuardTests
 		"On methods that are no override or declared hook",
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/DocumentSymbols/DocumentSymbolQuickPickProvider.cs: DocumentSymbolQuickPickProvider.OnDeactivated",
+			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/DocumentSymbols/DocumentSymbolQuickPickProvider.cs: DocumentSymbolQuickPickProvider.OnDeactivated",
 			"The method implements the OnDeactivated hook that IQuickPickProvider declares and the quick-pick controller invokes."
 		)
 	);

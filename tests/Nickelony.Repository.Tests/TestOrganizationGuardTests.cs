@@ -98,7 +98,7 @@ public sealed class TestOrganizationGuardTests
 		("tests/TestSupport/TemporaryDirectory.cs: TemporaryDirectory", "A disposable scratch directory, named for the resource it owns."),
 
 		(
-			"tests/CodeKit/Nickelony.CodeKit.Documents.Tests/TestSupport/TestSignal.cs: TestSignal",
+			"tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Tests/TestSupport/TestSignal.cs: TestSignal",
 			"The one-shot wait that the file-system doubles of the store tests signal."
 		)
 	);

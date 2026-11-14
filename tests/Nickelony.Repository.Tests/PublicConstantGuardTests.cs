@@ -24,27 +24,27 @@ public sealed class PublicConstantGuardTests
 		"public constants",
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/Failures/DocumentOperationFailureCodes.cs: DocumentOperationFailureCodes.*",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Failures/DocumentOperationFailureCodes.cs: DocumentOperationFailureCodes.*",
 			"A failure code is a name that hosts match and that the library never changes; the set is open."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/Replacement/DocumentReplacementFailureCodes.cs: DocumentReplacementFailureCodes.*",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Replacement/DocumentReplacementFailureCodes.cs: DocumentReplacementFailureCodes.*",
 			"A failure code is a name that hosts match and that the library never changes; the set is open."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents.Views/DocumentViewOperationFailureCodes.cs: DocumentViewOperationFailureCodes.*",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/DocumentViewOperationFailureCodes.cs: DocumentViewOperationFailureCodes.*",
 			"A failure code is a name that hosts match and that the library never changes; the set is open."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures/SemanticTokens/SemanticTokenModifiers.cs: SemanticTokenModifiers.*",
+			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures/SemanticTokens/SemanticTokenModifiers.cs: SemanticTokenModifiers.*",
 			"The protocol fixes the name of each semantic token modifier."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures/SemanticTokens/SemanticTokenTypes.cs: SemanticTokenTypes.*",
+			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures/SemanticTokens/SemanticTokenTypes.cs: SemanticTokenTypes.*",
 			"The protocol fixes the name of each semantic token type."
 		),
 

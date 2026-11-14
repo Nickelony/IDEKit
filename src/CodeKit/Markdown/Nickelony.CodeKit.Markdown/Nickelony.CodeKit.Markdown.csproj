@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Engine-neutral Markdown content model and render settings: the Markdig-backed parse, the block and inline tree, and the theme and options that Nickelony.CodeKit.Markdown.Wpf and Nickelony.CodeKit.Markdown.Avalonia render with in their own UI toolkits.</Description>
+		<PackageTags>text-editor;editor;markdown;model;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Markdig" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Text\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
+		<ProjectReference Include="..\..\Editor\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.CodeKit.Markdown.Tests" />
+	</ItemGroup>
+</Project>

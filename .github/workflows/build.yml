@@ -79,18 +79,18 @@ jobs:
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Lua.Tests
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Tests
-          dotnet build tests/CodeKit/Nickelony.CodeKit.Documents.Tests
-          dotnet build tests/CodeKit/Nickelony.CodeKit.Text.Tests
-          dotnet build tests/CodeKit/Nickelony.CodeKit.Text.Roslyn.Tests
-          dotnet build tests/CodeKit/Nickelony.CodeKit.Editor.Tests
-          dotnet build tests/CodeKit/Nickelony.CodeKit.Editor.Commands.Tests
-          dotnet build tests/CodeKit/Nickelony.CodeKit.Editor.Tasks.Tests
-          dotnet build tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Tests
-          dotnet build tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests
-          dotnet build tests/CodeKit/Nickelony.CodeKit.Markdown.Tests
-          dotnet build tests/CodeKit/Nickelony.CodeKit.TextMate.Tests
-          dotnet build tests/CodeKit/Nickelony.CodeKit.Documents.Views.Tests
-          dotnet build tests/CodeKit/Nickelony.CodeKit.Documents.Views.TreeList.Tests
+          dotnet build tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Tests
+          dotnet build tests/CodeKit/Text/Nickelony.CodeKit.Text.Tests
+          dotnet build tests/CodeKit/Text/Nickelony.CodeKit.Text.Roslyn.Tests
+          dotnet build tests/CodeKit/Editor/Nickelony.CodeKit.Editor.Tests
+          dotnet build tests/CodeKit/Editor/Nickelony.CodeKit.Editor.Commands.Tests
+          dotnet build tests/CodeKit/Editor/Nickelony.CodeKit.Editor.Tasks.Tests
+          dotnet build tests/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Tests
+          dotnet build tests/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests
+          dotnet build tests/CodeKit/Markdown/Nickelony.CodeKit.Markdown.Tests
+          dotnet build tests/CodeKit/TextMate/Nickelony.CodeKit.TextMate.Tests
+          dotnet build tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Tests
+          dotnet build tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.TreeList.Tests
           dotnet build tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.Operations.Tests
@@ -194,53 +194,53 @@ jobs:
       # The file-link tests of this suite skip where the process may not create a link, which a Linux runner may.
       - name: Test Documents
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Documents.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Tests --no-build --filter "$TEST_FILTER"
 
       # The editor-engine-free packages, the toolkit leaves and the key-binding, quick-pick and document-view suites run here too. The
       # Avalonia and WPF binding suites need a desktop or the Windows targets and stay on the Windows job.
       - name: Test Text
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Text.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/Text/Nickelony.CodeKit.Text.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Text.Roslyn
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Text.Roslyn.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/Text/Nickelony.CodeKit.Text.Roslyn.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Editor
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Editor.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/Editor/Nickelony.CodeKit.Editor.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Editor.Commands
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Editor.Commands.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/Editor/Nickelony.CodeKit.Editor.Commands.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Editor.Tasks
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Editor.Tasks.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/Editor/Nickelony.CodeKit.Editor.Tasks.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test LanguageFeatures
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test LanguageFeatures.Controllers
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Markdown
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Markdown.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/Markdown/Nickelony.CodeKit.Markdown.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test TextMate
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Nickelony.CodeKit.TextMate.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/TextMate/Nickelony.CodeKit.TextMate.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Documents.Views
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Documents.Views.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Documents.Views.TreeList
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Documents.Views.TreeList.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.TreeList.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test AsyncCoordination
         if: success() || failure()

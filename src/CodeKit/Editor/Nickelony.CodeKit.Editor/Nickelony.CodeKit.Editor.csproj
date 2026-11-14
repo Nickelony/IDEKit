@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Host-independent editor engines and contracts over the text model of Nickelony.CodeKit.Text: comment scanning, auto-closing, indentation, find and replace, bookmarks and line status.</Description>
+		<PackageTags>text-editor;editor;text;utilities;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Text\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.AtomicFiles\Nickelony.Toolkit.AtomicFiles.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextDiff\Nickelony.Toolkit.TextDiff.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.WorkspaceState\Nickelony.Toolkit.WorkspaceState.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.CodeKit.Editor.Tests" />
+	</ItemGroup>
+</Project>

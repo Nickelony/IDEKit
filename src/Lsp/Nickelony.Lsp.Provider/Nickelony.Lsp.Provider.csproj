@@ -23,11 +23,11 @@
 		     CodeKit.Text supplies the text primitives this package needs (incremental text edits for
 		     MirroredDocumentTracker, the line map the response parsers and the semantic-token decoder use).
 		     CodeKit.LanguageFeatures supplies the editor payloads the response mapping converts protocol results into. -->
-		<ProjectReference Include="..\..\CodeKit\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
+		<ProjectReference Include="..\..\CodeKit\Text\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.FileWatching\Nickelony.Toolkit.FileWatching.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.FileEnumeration\Nickelony.Toolkit.FileEnumeration.csproj" />
-		<ProjectReference Include="..\..\CodeKit\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
+		<ProjectReference Include="..\..\CodeKit\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
 	</ItemGroup>
 </Project>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -18,11 +19,12 @@ public sealed class EngineParityGuardTests
 {
 	private const string Guard = nameof(EngineParityGuardTests);
 
-	// The seams of each family: the folder of the WPF half and of the Avalonia half, and the symbol that selects the Avalonia branch. The project
-	// folder of a seam ends in the engine name, so the first segment below a root names the engine.
+	// The seams of each family: the folder of the WPF half and of the Avalonia half, and the symbol that selects the Avalonia branch. A CodeKit
+	// feature holds both halves side by side, so each WPF project of CodeKit pairs with the Avalonia project of the same name, where either half
+	// holds a seam.
 	private static readonly (string WpfRoot, string AvaloniaRoot, string AvaloniaSymbol)[] s_families =
 	[
-		("src/CodeKit/Wpf/", "src/CodeKit/Avalonia/", "AVALONIAEDIT"),
+		.. CodeKitFamilies(),
 
 		(
 			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/",
@@ -50,15 +52,12 @@ public sealed class EngineParityGuardTests
 	public void EachSeamDeclaresTheMemberNamesOfItsTwin()
 	{
 		List<string> violations = [];
+		Dictionary<string, (int Pairs, List<string> Roots)> compared = new(StringComparer.Ordinal);
 
 		foreach ((string wpfRoot, string avaloniaRoot, string avaloniaSymbol) in s_families)
 		{
-			string[] wpfSeams = [.. RepositoryModel.SourcePathsUnder(wpfRoot).Where(path => path.EndsWith("Seam.cs", StringComparison.Ordinal))];
-
-			string[] avaloniaSeams =
-			[
-				.. RepositoryModel.SourcePathsUnder(avaloniaRoot).Where(path => path.EndsWith("Seam.cs", StringComparison.Ordinal)),
-			];
+			string[] wpfSeams = [.. SeamsUnder(wpfRoot)];
+			string[] avaloniaSeams = [.. SeamsUnder(avaloniaRoot)];
 
 			Dictionary<string, string> wpfByKey = wpfSeams.ToDictionary(path => SeamKey(path, wpfRoot, "Wpf"), StringComparer.Ordinal);
 
@@ -69,13 +68,9 @@ public sealed class EngineParityGuardTests
 
 			int pairs = wpfByKey.Keys.Intersect(avaloniaByKey.Keys, StringComparer.Ordinal).Count();
 
-			if (pairs == 0)
-			{
-				violations.Add(
-					$"{wpfRoot} holds {wpfSeams.Length} seams and {avaloniaRoot} holds {avaloniaSeams.Length}, and no seam has a twin, so the guard compares nothing. "
-						+ $"If a folder was renamed, update the roots in {nameof(s_families)}."
-				);
-			}
+			(int Pairs, List<string> Roots) family = compared.GetValueOrDefault(avaloniaSymbol, (0, []));
+			family.Roots.Add($"{wpfRoot} ({wpfSeams.Length} seams) and {avaloniaRoot} ({avaloniaSeams.Length} seams)");
+			compared[avaloniaSymbol] = (family.Pairs + pairs, family.Roots);
 
 			foreach (string key in wpfByKey.Keys.Union(avaloniaByKey.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal))
 			{
@@ -95,9 +90,47 @@ public sealed class EngineParityGuardTests
 			}
 		}
 
+		foreach ((string symbol, (int pairs, List<string> roots)) in compared)
+		{
+			if (pairs == 0)
+			{
+				violations.Add(
+					$"The {symbol} family holds {string.Join("; ", roots)}, and no seam has a twin, so the guard compares nothing. "
+						+ $"If a folder was renamed, update the roots in {nameof(s_families)}."
+				);
+			}
+		}
+
 		violations.AddRange(s_differences.UnmatchedMessages(Guard));
 
 		Assert.IsEmpty(violations, "Seam halves differ:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+	}
+
+	private static IEnumerable<(string WpfRoot, string AvaloniaRoot, string AvaloniaSymbol)> CodeKitFamilies()
+	{
+		return RepositoryModel
+			.Projects.Where(project =>
+				project.RelativeDirectory.StartsWith("src/CodeKit/", StringComparison.Ordinal)
+				&& project.Name.EndsWith(".Wpf", StringComparison.Ordinal)
+			)
+			.Select(project => (Wpf: project.RelativeDirectory, Avalonia: project.RelativeDirectory[..^".Wpf".Length] + ".Avalonia"))
+			.Where(pair => HoldsSeam(pair.Wpf) || HoldsSeam(pair.Avalonia))
+			.OrderBy(pair => pair.Wpf, StringComparer.Ordinal)
+			.Select(pair => (pair.Wpf + "/", pair.Avalonia + "/", "AVALONIAEDIT"));
+	}
+
+	// A project folder that holds no seam has no C# file of its own when its source is linked from shared/, and the model rejects such a folder.
+	private static IEnumerable<string> SeamsUnder(string root)
+	{
+		return HoldsSeam(root.TrimEnd('/'))
+			? RepositoryModel.SourcePathsUnder(root).Where(path => path.EndsWith("Seam.cs", StringComparison.Ordinal))
+			: [];
+	}
+
+	private static bool HoldsSeam(string projectFolder)
+	{
+		string directory = RepositoryPaths.Below(projectFolder.Split('/'));
+		return Directory.Exists(directory) && Directory.EnumerateFiles(directory, "*Seam.cs", SearchOption.AllDirectories).Any();
 	}
 
 	private static void Compare(string type, HashSet<string> wpf, HashSet<string> avalonia, List<string> violations)

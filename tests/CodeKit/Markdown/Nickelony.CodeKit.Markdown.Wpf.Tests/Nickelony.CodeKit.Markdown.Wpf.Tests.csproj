@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<EditorEngine>Wpf</EditorEngine>
+		<IsPackable>false</IsPackable>
+		<IsTestProject>true</IsTestProject>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="coverlet.collector" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" />
+		<PackageReference Include="MSTest.TestAdapter" />
+		<PackageReference Include="MSTest.TestFramework" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\..\src\CodeKit\Markdown\Nickelony.CodeKit.Markdown.Wpf\Nickelony.CodeKit.Markdown.Wpf.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Include="..\..\TestSupport\WpfTestHost.cs" Link="TestSupport\WpfTestHost.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfToolkitTestHost.cs" Link="TestSupport\WpfToolkitTestHost.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\HostWindow.cs" Link="TestSupport\HostWindow.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestClassAttribute.cs" Link="TestSupport\WpfTestClassAttribute.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestMethodAttribute.cs" Link="TestSupport\WpfTestMethodAttribute.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\TestDispatcherShutdown.cs" Link="TestSupport\TestDispatcherShutdown.cs" />
+		<Compile Include="..\..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
+		<!-- Shared binding tests: one body compiled into the AvalonEdit and AvaloniaEdit suites, with a
+		     per-binding namespace selected by the AVALONIAEDIT define. -->
+		<Compile Include="..\..\Shared\Editor.Markdown.Tests\**\*.cs" LinkBase="." />
+		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+		<Using Include="Nickelony.CodeKit.Markdown" />
+		<Using Include="Nickelony.CodeKit.Markdown.Model" />
+		<Using Include="Nickelony.CodeKit.Markdown.Planning" />
+		<Using Include="Nickelony.CodeKit.Testing" />
+		<Using Include="Nickelony.CodeKit.Testing.WpfTestHost" Alias="TestHost" />
+		<Using Include="Nickelony.Testing.WpfTestClassAttribute" Alias="STATestClassAttribute" />
+		<Using Include="Nickelony.Testing" />
+	</ItemGroup>
+</Project>

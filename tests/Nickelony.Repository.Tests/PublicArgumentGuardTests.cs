@@ -72,17 +72,17 @@ public sealed class PublicArgumentGuardTests
 		"unguarded public arguments",
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextRange(span)",
+			"src/CodeKit/Text/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextRange(span)",
 			"A Roslyn span is a value type, so it has no null to reject."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextPosition(position)",
+			"src/CodeKit/Text/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextPosition(position)",
 			"A Roslyn line position is a value type, so it has no null to reject, and the member rejects a null source and line map first."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextPositionRange(span)",
+			"src/CodeKit/Text/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextPositionRange(span)",
 			"A Roslyn line position span is a value type, so it has no null to reject, and the member rejects a null source first."
 		),
 
@@ -112,22 +112,22 @@ public sealed class PublicArgumentGuardTests
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateOffset(offsetDescription)",
+			"src/CodeKit/Text/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateOffset(offsetDescription)",
 			"The text only fills the message of the exception that the method throws."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateOffset(parameterName)",
+			"src/CodeKit/Text/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateOffset(parameterName)",
 			"The text only names the parameter in the exception that the method throws, and the exception accepts a null name."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateRange(parameterName)",
+			"src/CodeKit/Text/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateRange(parameterName)",
 			"The text only names the parameter in the exception that the method throws, and the exception accepts a null name."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateRange(rangeDescription)",
+			"src/CodeKit/Text/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateRange(rangeDescription)",
 			"The text only fills the message of the exception that the method throws."
 		),
 
@@ -137,7 +137,7 @@ public sealed class PublicArgumentGuardTests
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/Completion/CompletionWindowOptions.cs: CompletionWindowOptions.Validate(parameterName)",
+			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/Completion/CompletionWindowOptions.cs: CompletionWindowOptions.Validate(parameterName)",
 			"The text only names the parameter in the exception that the method throws, and the exception accepts a null name."
 		),
 

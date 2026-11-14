@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral bridge between the Nickelony.CodeKit.Documents document store and the file operations of Nickelony.Toolkit.TreeList.Files: a file system that moves and deletes through the view coordinator, so open documents are re-keyed and closed, and a participant that refuses the delete of unsaved text.</Description>
+		<PackageTags>text-editor;documents;document-store;file-explorer;tree;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.CodeKit.Documents.Views\Nickelony.CodeKit.Documents.Views.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\TreeList\Nickelony.Toolkit.TreeList.Files\Nickelony.Toolkit.TreeList.Files.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.FileEnumeration\Nickelony.Toolkit.FileEnumeration.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.CodeKit.Documents.Views.TreeList.Tests" />
+	</ItemGroup>
+</Project>

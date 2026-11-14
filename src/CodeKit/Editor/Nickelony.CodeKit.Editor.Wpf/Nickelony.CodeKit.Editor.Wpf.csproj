@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<EditorEngine>Wpf</EditorEngine>
+		<Description>AvalonEdit UI binding: editing, document, and status services for WPF text editors, built on Nickelony.CodeKit.Editor.</Description>
+		<PackageTags>text-editor;editor;avalonedit;wpf;nickelony</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="AvalonEdit" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Text\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
+		<ProjectReference Include="..\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.Wpf\Nickelony.Toolkit.AsyncCoordination.Wpf.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Theming\Nickelony.Toolkit.Theming.Wpf\Nickelony.Toolkit.Theming.Wpf.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextDiff\Nickelony.Toolkit.TextDiff.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Shared source: this one wildcard links every file below shared/Editor and keeps its folder, so a folder such as Bookmarks\ holds the project's own files beside the shared ones of shared/Editor/Bookmarks (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\Editor\**\*.cs" LinkBase="." />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.CodeKit.Editor.Wpf.Tests" />
+	</ItemGroup>
+</Project>

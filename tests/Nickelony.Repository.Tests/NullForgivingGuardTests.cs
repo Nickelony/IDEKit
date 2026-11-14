@@ -45,47 +45,47 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/Replacement/DocumentReplacementApplier.cs: DocumentReplacementApplier.ApplicationState.ApplyAsync: attempt.Failure!",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Replacement/DocumentReplacementApplier.cs: DocumentReplacementApplier.ApplicationState.ApplyAsync: attempt.Failure!",
 			"An attempt that holds no store result holds the failure that explains it."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/Store/Operations/DirectoryOperationRunner.cs: DirectoryOperationRunner.CreateDeleteAbortResult: exception!",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Store/Operations/DirectoryOperationRunner.cs: DirectoryOperationRunner.CreateDeleteAbortResult: exception!",
 			"The catch-all arm handles AbortReason.Faulted, which the faulting path raises together with its exception."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/Store/Operations/DirectoryOperationRunner.cs: DirectoryOperationRunner.CreateRenameAbortResult: exception!",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Store/Operations/DirectoryOperationRunner.cs: DirectoryOperationRunner.CreateRenameAbortResult: exception!",
 			"The catch-all arm handles AbortReason.Faulted, which the faulting path raises together with its exception."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Editor/Highlighting/IncrementalLineStateCache.cs: IncrementalLineStateCache.EnsureFirstLineStateCached: default!",
+			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Highlighting/IncrementalLineStateCache.cs: IncrementalLineStateCache.EnsureFirstLineStateCached: default!",
 			"The state of the first line is the documented default(TState), which a reference state type may leave null."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Editor/Highlighting/IncrementalLineStateCache.cs: IncrementalLineStateCache.GetLineStartState: default!",
+			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Highlighting/IncrementalLineStateCache.cs: IncrementalLineStateCache.GetLineStartState: default!",
 			"The state of a line at or below 1 is the documented default(TState), which a reference state type may leave null."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Editor/Themes/ThemeCatalog.cs: ThemeCatalog.TryGetTheme: resolved!",
+			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Themes/ThemeCatalog.cs: ThemeCatalog.TryGetTheme: resolved!",
 			"The constructor skips null themes, so a lookup that succeeds resolves a non-null theme."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/DocumentSymbols/SymbolQueryMatcher.cs: SymbolQueryMatcher.MatchesContainerWords: _whole!",
+			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/DocumentSymbols/SymbolQueryMatcher.cs: SymbolQueryMatcher.MatchesContainerWords: _whole!",
 			"The container matcher exists only for a non-empty query, which also has the whole-query matcher."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/DocumentSymbols/SymbolQueryMatcher.cs: SymbolQueryMatcher.TryMatch: _name!",
+			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/DocumentSymbols/SymbolQueryMatcher.cs: SymbolQueryMatcher.TryMatch: _name!",
 			"The name matcher is set together with the whole-query matcher, and the method returned earlier when that one is null."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Markdown/Model/MarkdownDocumentModelBuilder.cs: MarkdownDocumentModelBuilder.CreateImagePlaceholderText: image.Url!",
+			"src/CodeKit/Markdown/Nickelony.CodeKit.Markdown/Model/MarkdownDocumentModelBuilder.cs: MarkdownDocumentModelBuilder.CreateImagePlaceholderText: image.Url!",
 			"The other arm of the conditional rejects a null or blank Url."
 		),
 

@@ -23,22 +23,22 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Editor.Commands\Nickelony.CodeKit.Editor.Commands.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Editor.Tasks\Nickelony.CodeKit.Editor.Tasks.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Editor\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Editor\Nickelony.CodeKit.Editor.Commands\Nickelony.CodeKit.Editor.Commands.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Editor\Nickelony.CodeKit.Editor.Tasks\Nickelony.CodeKit.Editor.Tasks.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.Tasks\Nickelony.Toolkit.Tasks.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.FileWatching\Nickelony.Toolkit.FileWatching.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.FileSearch\Nickelony.Toolkit.FileSearch.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.WorkspaceState\Nickelony.Toolkit.WorkspaceState.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.LanguageFeatures.Controllers\Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Markdown\Nickelony.CodeKit.Markdown.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.TextMate\Nickelony.CodeKit.TextMate.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Documents\Nickelony.CodeKit.Documents.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.Controllers\Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Markdown\Nickelony.CodeKit.Markdown\Nickelony.CodeKit.Markdown.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\TextMate\Nickelony.CodeKit.TextMate\Nickelony.CodeKit.TextMate.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents\Nickelony.CodeKit.Documents.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Files\Nickelony.Toolkit.QuickPick.Files.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Documents.Views\Nickelony.CodeKit.Documents.Views.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Documents.Views.TreeList\Nickelony.CodeKit.Documents.Views.TreeList.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Wpf\Nickelony.CodeKit.Documents.Views.Wpf\Nickelony.CodeKit.Documents.Views.Wpf.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views\Nickelony.CodeKit.Documents.Views.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views.TreeList\Nickelony.CodeKit.Documents.Views.TreeList.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views.Wpf\Nickelony.CodeKit.Documents.Views.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.Subprocess\Nickelony.Toolkit.Subprocess.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings\Nickelony.Toolkit.KeyBindings.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />
@@ -59,10 +59,10 @@
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Provider.Abstractions\Nickelony.Lsp.Provider.Abstractions.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Lua\Nickelony.Lsp.Lua.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Roslyn\Nickelony.Lsp.Roslyn.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Wpf\Nickelony.CodeKit.Editor.Wpf\Nickelony.CodeKit.Editor.Wpf.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Wpf\Nickelony.CodeKit.LanguageFeatures.Wpf\Nickelony.CodeKit.LanguageFeatures.Wpf.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Wpf\Nickelony.CodeKit.Markdown.Wpf\Nickelony.CodeKit.Markdown.Wpf.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Wpf\Nickelony.CodeKit.TextMate.Wpf\Nickelony.CodeKit.TextMate.Wpf.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Editor\Nickelony.CodeKit.Editor.Wpf\Nickelony.CodeKit.Editor.Wpf.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.Wpf\Nickelony.CodeKit.LanguageFeatures.Wpf.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Markdown\Nickelony.CodeKit.Markdown.Wpf\Nickelony.CodeKit.Markdown.Wpf.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\TextMate\Nickelony.CodeKit.TextMate.Wpf\Nickelony.CodeKit.TextMate.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings.Wpf\Nickelony.Toolkit.KeyBindings.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.Wpf\Nickelony.Toolkit.AsyncCoordination.Wpf.csproj" />
 	</ItemGroup>

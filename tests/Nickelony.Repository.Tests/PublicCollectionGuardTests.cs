@@ -97,17 +97,17 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Text/Editing/PreparedTextEdits.cs: PreparedTextEdits.MapOffsets",
+			"src/CodeKit/Text/Nickelony.CodeKit.Text/Editing/PreparedTextEdits.cs: PreparedTextEdits.MapOffsets",
 			"The method hands the caller a new array that the caller owns."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Text/TextLineSplitter.cs: TextLineSplitter.Split",
+			"src/CodeKit/Text/Nickelony.CodeKit.Text/TextLineSplitter.cs: TextLineSplitter.Split",
 			"The method hands the caller a new array that the caller owns."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Text/TextLineSplitter.cs: TextLineSplitter.SplitIncludingTerminators",
+			"src/CodeKit/Text/Nickelony.CodeKit.Text/TextLineSplitter.cs: TextLineSplitter.SplitIncludingTerminators",
 			"The method hands the caller a new array that the caller owns."
 		),
 

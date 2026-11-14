@@ -595,7 +595,7 @@ callback of the files mode, whose doc names the threads it runs on.
 - **A blank query** sends nothing and lists nothing, because a server may answer it with every symbol of its
   workspace, as LuaLS does.
 - **The mode waits after typing** before it asks, as VS Code does, because each query costs a request per server; the
-  [`QueryDebounceDelay`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs)
+  [`QueryDebounceDelay`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs)
   option states the delay.
 - **Several servers.** The mode asks all providers at once and lists their symbols in the order of `getProviders`, each
   provider's symbols in the order it gave them.
@@ -610,13 +610,13 @@ callback of the files mode, whose doc names the threads it runs on.
   provider does while the server reports work-done progress, tells the mode that it is loading. A search that finds
   nothing then stays pending, which shows as the busy state, until the load ends, and asks again without another
   keystroke. The
-  [`LoadingWait`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs)
+  [`LoadingWait`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs)
   option bounds the wait, and a provider without the interface is asked once.
 - **A server that streams.** A provider that also implements `IWorkspaceSymbolStreamingProvider`, as the language-server
   provider does, reports the symbols that arrive before the server answers. The mode lists them through
   `QuickPickRequest.ReportInterimItems`, without a duplicate and in arrival order, and the answer replaces the list.
   A server may report one symbol at a time, so the mode lists the newest state once for each
-  [`InterimInterval`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs),
+  [`InterimInterval`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs),
   and zero lists each report. A provider that does not stream lists in its answer only.
 - **The failures.** A provider that throws costs its own symbols. After all providers answered, the failures of the
   listing reach `reportFault` one after another, in the order of the providers, on the dispatcher thread. A search that
@@ -643,7 +643,7 @@ Every text that a library mode shows is an option of its `...QuickPickOptions` t
 member, so a host localizes it. Each of those types carries the `Name` and `Placeholder` of its mode, every one
 but `GoToLineQuickPickOptions` its `EmptyText`, because the go to line mode always lists a row, and beside them the
 hints, the separators and the joiners that the type documents, as
-[`OpenEditorsQuickPickOptions`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/Navigation/OpenEditorsQuickPickOptions.cs)
+[`OpenEditorsQuickPickOptions`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/Navigation/OpenEditorsQuickPickOptions.cs)
 shows.
 
 The list of modes takes its hint and its empty row from `QuickPickControllerOptions.HelpModePlaceholder` and

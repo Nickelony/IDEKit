@@ -673,7 +673,7 @@ each change, and the source calls the analysis once the project has been quiet f
   runs twice at once.
 - **A raised set is current.** The source drops the result of a superseded run even if the run completes, so it
   raises a set only when no change was reported after the analysis started. The
-  [`IDiagnosticsSource` contract](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Diagnostics/IDiagnosticsSource.cs)
+  [`IDiagnosticsSource` contract](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures/Diagnostics/IDiagnosticsSource.cs)
   states this rule for every source.
 - **Each changed document raises once.** The source raises `DiagnosticsUpdated` on the dispatcher thread for each
   document whose diagnostics differ from the previous analysis, and a document that had diagnostics and has none

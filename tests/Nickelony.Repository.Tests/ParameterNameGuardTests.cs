@@ -24,7 +24,7 @@ public sealed class ParameterNameGuardTests
 		"tokens named for their job",
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents.Views/Coordination/Collaborators/ViewDispatcher.cs: ViewDispatcher..ctor(lifetimeToken)",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Coordination/Collaborators/ViewDispatcher.cs: ViewDispatcher..ctor(lifetimeToken)",
 			"The token is the lifetime of the coordinator, which every view call observes; it cancels no single call."
 		),
 

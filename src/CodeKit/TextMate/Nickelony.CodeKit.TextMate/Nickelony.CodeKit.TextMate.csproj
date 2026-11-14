@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Engine-neutral TextMate theme model and scope-ranking rule engine: the token theme and its rules, and a resolver that turns a token's scope stack into a color and font traits the way VS Code ranks theme rules, for Nickelony.CodeKit.TextMate.Wpf and Nickelony.CodeKit.TextMate.Avalonia.</Description>
+		<PackageTags>text-editor;editor;textmate;syntax-highlighting;theme;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Editor\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.CodeKit.TextMate.Tests" />
+	</ItemGroup>
+</Project>

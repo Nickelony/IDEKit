@@ -92,12 +92,12 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Rename/IRenameProvider.cs: IRenameProvider.PrepareRenameAsync",
+			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures/Rename/IRenameProvider.cs: IRenameProvider.PrepareRenameAsync",
 			"A member of a public interface is public without the keyword, and the default implementation rejects a null request as every implementer does."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents.Views/Coordination/WorkspaceEditApplier.cs: WorkspaceEditApplier..ctor",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Coordination/WorkspaceEditApplier.cs: WorkspaceEditApplier..ctor",
 			"The public constructor chains to this one, so the guard stands before the first statement that any caller reaches."
 		),
 

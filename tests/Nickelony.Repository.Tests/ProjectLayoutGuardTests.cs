@@ -7,7 +7,7 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>
 /// A project sits in the folder its id names: <c>src/{Family}/</c> for a package, <c>tests/{Family}/</c> for its test project,
-/// directly below <c>samples/</c> for a sample host, and directly below <c>benchmarks/</c> for a benchmark project. Inside <c>CodeKit</c> a project of an editor engine sits in that engine's folder,
+/// directly below <c>samples/</c> for a sample host, and directly below <c>benchmarks/</c> for a benchmark project. Inside <c>CodeKit</c> every project sits in the folder of its feature,
 /// and inside <c>Toolkit</c> a package of a group sits in the group's folder, so a reader finds a project from its id alone.
 /// </summary>
 [TestClass]
@@ -43,8 +43,8 @@ public sealed class ProjectLayoutGuardTests
 		}
 
 		Assert.IsTrue(
-			groups.Contains("Wpf") && groups.Contains("Avalonia") && groups.Count >= 5,
-			$"The group folders under src/CodeKit and src/Toolkit were not found (read: {string.Join(", ", groups.Order(StringComparer.Ordinal))}), so the guard checks no group."
+			groups.Contains("CodeKit/Editor") && groups.Contains("Toolkit/AsyncCoordination") && groups.Count >= 5,
+			$"The feature and group folders under src/CodeKit and src/Toolkit were not found (read: {string.Join(", ", groups.Order(StringComparer.Ordinal))}), so the guard checks no group."
 		);
 
 		IReadOnlyList<string> violations = LayoutViolations(projects, groups);
@@ -55,12 +55,12 @@ public sealed class ProjectLayoutGuardTests
 	[TestMethod]
 	public void ACleanLayoutIsAccepted()
 	{
-		HashSet<string> groups = new(["Wpf", "Avalonia", "QuickPick", "AsyncCoordination"], StringComparer.Ordinal);
+		HashSet<string> groups = new(["CodeKit/Editor", "Toolkit/QuickPick", "Toolkit/AsyncCoordination"], StringComparer.Ordinal);
 
 		(string, string)[] projects =
 		[
-			("Nickelony.CodeKit.Editor", "src/CodeKit/Nickelony.CodeKit.Editor"),
-			("Nickelony.CodeKit.Editor.Wpf.Tests", "tests/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf.Tests"),
+			("Nickelony.CodeKit.Editor", "src/CodeKit/Editor/Nickelony.CodeKit.Editor"),
+			("Nickelony.CodeKit.Editor.Wpf.Tests", "tests/CodeKit/Editor/Nickelony.CodeKit.Editor.Wpf.Tests"),
 			("Nickelony.Toolkit.QuickPick.Wpf", "src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf"),
 			("Nickelony.Toolkit.AsyncCoordination.Wpf", "src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Wpf"),
 
@@ -82,13 +82,14 @@ public sealed class ProjectLayoutGuardTests
 
 	[TestMethod]
 	[DataRow("Nickelony.Toolkit.LocalPaths", "src/CodeKit/Nickelony.Toolkit.LocalPaths", DisplayName = "a package below another family")]
-	[DataRow("Nickelony.CodeKit.Editor.Wpf", "src/CodeKit/Nickelony.CodeKit.Editor.Wpf", DisplayName = "an engine project outside its engine folder")]
+	[DataRow("Nickelony.CodeKit.Editor.Wpf", "src/CodeKit/Nickelony.CodeKit.Editor.Wpf", DisplayName = "an engine project outside its feature folder")]
+	[DataRow("Nickelony.CodeKit.Text", "src/CodeKit/Nickelony.CodeKit.Text", DisplayName = "a feature project directly below its family")]
 	[DataRow(
 		"Nickelony.CodeKit.Editor.Wpf",
-		"src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Wpf",
-		DisplayName = "an engine project in another engine's folder"
+		"src/CodeKit/Markdown/Nickelony.CodeKit.Editor.Wpf",
+		DisplayName = "an engine project in another feature's folder"
 	)]
-	[DataRow("Nickelony.CodeKit.Editor", "src/CodeKit/Wpf/Nickelony.CodeKit.Editor", DisplayName = "a neutral project in an engine folder")]
+	[DataRow("Nickelony.CodeKit.Editor", "src/CodeKit/Binding/Nickelony.CodeKit.Editor", DisplayName = "a project in a folder its id does not name")]
 	[DataRow(
 		"Nickelony.Toolkit.QuickPick.Files",
 		"src/Toolkit/Nickelony.Toolkit.QuickPick.Files",
@@ -110,7 +111,7 @@ public sealed class ProjectLayoutGuardTests
 	[DataRow("Nickelony.Lsp.Client", "src/Lsp/Client", DisplayName = "a folder that differs from the project name")]
 	public void APlantedViolationIsReported(string name, string directory)
 	{
-		HashSet<string> groups = new(["Wpf", "Avalonia", "QuickPick", "AsyncCoordination"], StringComparer.Ordinal);
+		HashSet<string> groups = new(["CodeKit/Editor", "Toolkit/QuickPick", "Toolkit/AsyncCoordination"], StringComparer.Ordinal);
 
 		IReadOnlyList<string> violations = LayoutViolations([(name, directory)], groups);
 
@@ -155,26 +156,25 @@ public sealed class ProjectLayoutGuardTests
 		return violations;
 	}
 
-	// A group folder holds the packages whose id names it; an engine folder holds the CodeKit projects of that engine.
+	// A feature folder holds the CodeKit projects whose id names it, and a group folder holds the Toolkit packages whose id names it.
+	// Every CodeKit project sits in its feature folder; a Toolkit package sits in its group folder only where other packages share the group.
 	private static string? GroupOf(string[] id, IReadOnlySet<string> groups)
 	{
-		string? candidate = id[1] switch
+		return id[1] switch
 		{
-			"CodeKit" => id.Last(segment => segment != "Tests") is "Wpf" or "Avalonia" ? id.Last(segment => segment != "Tests") : null,
-			"Toolkit" => id[2],
+			"CodeKit" => id[2],
+			"Toolkit" => groups.Contains($"Toolkit/{id[2]}") ? id[2] : null,
 			_ => null,
 		};
-
-		return candidate is not null && groups.Contains(candidate) ? candidate : null;
 	}
 
-	// The folders that sit between a family folder and its projects under src: the engine folders of CodeKit and the groups of Toolkit.
+	// The folders that sit between a family folder and its projects under src, as {Family}/{Folder}: the features of CodeKit and the groups of Toolkit.
 	private static IReadOnlySet<string> GroupFolders(IEnumerable<(string Name, string Directory)> projects)
 	{
 		return projects
 			.Select(project => project.Directory.Split('/'))
 			.Where(folders => folders is ["src", _, _, _])
-			.Select(folders => folders[2])
+			.Select(folders => $"{folders[1]}/{folders[2]}")
 			.ToHashSet(StringComparer.Ordinal);
 	}
 }

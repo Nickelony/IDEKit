@@ -54,7 +54,7 @@ public sealed partial class LooklessParityGuardTests
 				avaloniaLight[key] = color;
 		}
 
-		string[] roots = [RepositoryPaths.Below("shared"), RepositoryPaths.Below("src", "CodeKit", "Avalonia", "Nickelony.CodeKit.Editor.Avalonia", "Themes")];
+		string[] roots = [RepositoryPaths.Below("shared"), RepositoryPaths.Below("src", "CodeKit", "Editor", "Nickelony.CodeKit.Editor.Avalonia", "Themes")];
 
 		foreach (string file in roots.SelectMany(root => RepositoryModel.EnumerateFiles(root, "*.cs")))
 		{
