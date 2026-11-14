@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.Theming.Avalonia
 
-**What the lookless Avalonia controls and the drawn surfaces of the Toolkit share:** the warning that names the theme to include when a control has no template, the HighContrast theme variant that follows the contrast preference of the platform, and a source that resolves a theme resource for an object that is no element.
+**What the lookless Avalonia controls and the drawn surfaces of the Toolkit share:** the warning that names the theme to include when a control has no template, the HighContrast theme variant that follows the contrast preference of the platform, a source that resolves a theme resource for an object that is no element, and the preference of the user for animation.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Theming.Avalonia.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Theming.Avalonia)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -32,8 +32,18 @@ source.Changed += (_, _) => textView.InvalidateLayer(KnownLayer.Background);
 // In the draw call: source.Value, with no resource lookup.
 ```
 
+An animation starts only when the user wants motion, and jumps to its end value otherwise:
+
+```csharp
+if (MotionPreference.AreAnimationsEnabled)
+    StartFade();
+else
+    ShowFinalFrame();
+```
+
 ## Remarks
 
+- **Avalonia exposes no setting for animation.** `MotionPreference` reads the system setting on Windows and answers `true` elsewhere until you set `MotionPreference.AreAnimationsEnabledOverride`. The event is static, so unsubscribe when the owner goes away.
 - **A lookless control without its theme logs one warning for its type.** The message names the `avares://` address to add to the styles of the application, because an Avalonia control that finds no theme draws nothing and says nothing.
 - **The HighContrast variant inherits Dark.** A theme dictionary that lacks a key in its `HighContrast` entry falls back to the `Dark` entry.
 - **The source resolves the key through an element of the tree.** A switch of the theme variant and an override in the resources of an ancestor or of the application reach it, and `Value` is the fallback until the element is attached and while no resource of the type answers. The element reaches the source weakly, so a source that nothing references is collected.

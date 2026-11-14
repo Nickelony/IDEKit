@@ -6,10 +6,12 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
+using Nickelony.Toolkit.Theming.Avalonia;
 #else
 using System.Windows;
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
+using Nickelony.Toolkit.Theming.Wpf;
 #endif // AVALONIAEDIT
 
 namespace Nickelony.Samples;
@@ -70,8 +72,8 @@ internal sealed class SampleSmoothScroll : IDisposable
 #if AVALONIAEDIT
 	private void HandleWheel(object? sender, PointerWheelEventArgs e)
 	{
-		// A modifier belongs to a zoom or a horizontal scroll, which the engine keeps.
-		if (e.KeyModifiers != KeyModifiers.None || e.Delta.Y == 0.0)
+		// A modifier belongs to a zoom or a horizontal scroll, which the engine keeps, and a user who turned animation effects off keeps its jump.
+		if (e.KeyModifiers != KeyModifiers.None || e.Delta.Y == 0.0 || !MotionPreference.AreAnimationsEnabled)
 			return;
 
 		Glide(-e.Delta.Y * LinesPerNotch * _editor.TextArea.TextView.DefaultLineHeight);
@@ -90,7 +92,7 @@ internal sealed class SampleSmoothScroll : IDisposable
 #else
 	private void HandleWheel(object sender, MouseWheelEventArgs e)
 	{
-		if (Keyboard.Modifiers != ModifierKeys.None || e.Delta == 0)
+		if (Keyboard.Modifiers != ModifierKeys.None || e.Delta == 0 || !MotionPreference.AreAnimationsEnabled)
 			return;
 
 		Glide(-e.Delta / 120.0 * LinesPerNotch * _editor.TextArea.TextView.DefaultLineHeight);

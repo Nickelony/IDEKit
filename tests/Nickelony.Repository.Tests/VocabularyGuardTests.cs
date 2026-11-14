@@ -278,6 +278,7 @@ public sealed class VocabularyGuardTests
 				"Pipe",
 				"Placeholder",
 				"Placement",
+				"Preference",
 				"Preparation",
 				"Preselection",
 				"Reason",

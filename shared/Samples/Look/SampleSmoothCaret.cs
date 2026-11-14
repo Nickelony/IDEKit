@@ -9,6 +9,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.Toolkit.Theming.Avalonia;
 using EngineBrush = Avalonia.Media.IBrush;
 using EngineElement = Avalonia.Controls.Control;
 #else
@@ -19,6 +20,7 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.Theming.Wpf;
 using EngineBrush = System.Windows.Media.Brush;
 using EngineElement = System.Windows.FrameworkElement;
 #endif // AVALONIAEDIT
@@ -167,7 +169,8 @@ internal sealed class SampleSmoothCaret : IDisposable
 
 		if (_target is { } target && _layer.Shown is { } shown)
 		{
-			double follow = 1.0 - Math.Exp(-seconds / GlideSeconds);
+			// A user who turned animation effects off sees the caret jump to its new place.
+			double follow = MotionPreference.AreAnimationsEnabled ? 1.0 - Math.Exp(-seconds / GlideSeconds) : 1.0;
 
 			double x = Settle(shown.X, target.X, follow);
 			double y = Settle(shown.Y, target.Y, follow);

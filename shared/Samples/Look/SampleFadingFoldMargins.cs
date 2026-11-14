@@ -12,6 +12,7 @@ using AvaloniaEdit.Rendering;
 using AvaloniaEdit.Utils;
 using Nickelony.CodeKit.Editor.Avalonia.Folding;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+using Nickelony.Toolkit.Theming.Avalonia;
 #else
 using System.Windows;
 using System.Windows.Controls;
@@ -24,6 +25,7 @@ using ICSharpCode.AvalonEdit.Rendering;
 using ICSharpCode.AvalonEdit.Utils;
 using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
+using Nickelony.Toolkit.Theming.Wpf;
 #endif // AVALONIAEDIT
 
 namespace Nickelony.Samples;
@@ -185,6 +187,18 @@ internal sealed class SampleFadingFoldMargins : IDisposable
 		if (_direction == direction || (visible && _progress >= 1.0) || (!visible && _progress <= 0.0))
 			return;
 
+		// A user who turned animation effects off sees the chevrons appear and disappear at once.
+		if (!MotionPreference.AreAnimationsEnabled)
+		{
+			_direction = 0.0;
+			_timer.Stop();
+			_progress = visible ? 1.0 : 0.0;
+
+			ApplyProgress();
+
+			return;
+		}
+
 		_direction = direction;
 		_lastFrame = _clock.Elapsed;
 
@@ -199,16 +213,21 @@ internal sealed class SampleFadingFoldMargins : IDisposable
 		_lastFrame = now;
 		_progress = Math.Clamp(_progress + (_direction * seconds / FadeSeconds), 0.0, 1.0);
 
-		foreach (FadingChevronMargin replacement in _replacements.Values)
-		{
-			replacement.ExpandedOpacity = Eased(_progress);
-			replacement.InvalidateVisual();
-		}
+		ApplyProgress();
 
 		if ((_direction > 0.0 && _progress >= 1.0) || (_direction < 0.0 && _progress <= 0.0))
 		{
 			_direction = 0.0;
 			_timer.Stop();
+		}
+	}
+
+	private void ApplyProgress()
+	{
+		foreach (FadingChevronMargin replacement in _replacements.Values)
+		{
+			replacement.ExpandedOpacity = Eased(_progress);
+			replacement.InvalidateVisual();
 		}
 	}
 

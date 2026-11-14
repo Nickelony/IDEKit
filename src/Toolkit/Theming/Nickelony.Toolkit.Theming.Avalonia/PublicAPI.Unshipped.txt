@@ -9,3 +9,8 @@ static Nickelony.Toolkit.Theming.Avalonia.MissingTemplateReporter.ReportIfMissin
 static Nickelony.Toolkit.Theming.Avalonia.ThemeVariantResolver.Follow(Avalonia.Application! application, Avalonia.Styling.ThemeVariant! requested) -> System.IDisposable!
 static Nickelony.Toolkit.Theming.Avalonia.ThemeVariantResolver.HighContrast.get -> Avalonia.Styling.ThemeVariant!
 static Nickelony.Toolkit.Theming.Avalonia.ThemeVariantResolver.Resolve(Avalonia.Styling.ThemeVariant! requested, Avalonia.Platform.IPlatformSettings? platformSettings) -> Avalonia.Styling.ThemeVariant!
+Nickelony.Toolkit.Theming.Avalonia.MotionPreference
+static Nickelony.Toolkit.Theming.Avalonia.MotionPreference.AreAnimationsEnabled.get -> bool
+static Nickelony.Toolkit.Theming.Avalonia.MotionPreference.AreAnimationsEnabledOverride.get -> bool?
+static Nickelony.Toolkit.Theming.Avalonia.MotionPreference.AreAnimationsEnabledOverride.set -> void
+static Nickelony.Toolkit.Theming.Avalonia.MotionPreference.Changed -> System.EventHandler?

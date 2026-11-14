@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.Theming.Wpf
 
-**What the drawn surfaces of the Toolkit share in WPF:** a source that resolves a theme resource for an object that is no element, caches it, and raises one event when a switch of the theme variant or an override changes it.
+**What the drawn surfaces of the Toolkit share in WPF:** a source that resolves a theme resource for an object that is no element, caches it, and raises one event when a switch of the theme variant or an override changes it, and the preference of the user for animation.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Theming.Wpf.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Theming.Wpf)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -26,8 +26,18 @@ source.Changed += (_, _) => textView.InvalidateLayer(KnownLayer.Background);
 // In the draw call: source.Value, with no resource lookup.
 ```
 
+An animation starts only when the user wants motion, and jumps to its end value otherwise:
+
+```csharp
+if (MotionPreference.AreAnimationsEnabled)
+    StartFade();
+else
+    ShowFinalFrame();
+```
+
 ## Remarks
 
+- **`MotionPreference` reads `SystemParameters.ClientAreaAnimation`.** `MotionPreference.Changed` is static, so unsubscribe when the owner goes away.
 - **The source resolves the key through an element of the tree.** A merged dictionary, an override in the resources of an ancestor and an override in the resources of the application all reach it, and `Value` is the fallback while no resource of the type answers.
 - **The element holds the source weakly.** A source that nothing references is collected, so it needs no cleanup.
 - **The package ships no theme and no key.** Each package that holds a lookless control or a drawn surface ships its own.

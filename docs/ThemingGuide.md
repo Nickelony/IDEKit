@@ -120,6 +120,20 @@ The surface keeps the value in a field and invalidates its layer on the event, s
 that a host assigns to the surface outranks the key, and assigning `null` returns to it. The source holds a fallback, so a
 host that never included an Avalonia theme still sees the surface.
 
+## Follow the motion preference
+
+An animation that a package or a host runs reads `MotionPreference.AreAnimationsEnabled` when it starts, and jumps to
+its end value while the property is `false`. The type is in `Nickelony.Toolkit.Theming.Wpf` and
+`Nickelony.Toolkit.Theming.Avalonia`.
+
+- **WPF reads `SystemParameters.ClientAreaAnimation`.** `MotionPreference.Changed` is raised when the system reports a
+  change.
+- **Avalonia exposes no such setting.** Windows reads the system setting each time the property is read, and every other
+  platform answers `true` until the host sets `MotionPreference.AreAnimationsEnabledOverride` from a source of its own.
+  Setting the override raises `Changed`; a change of the Windows setting while the program runs reaches the next read.
+- **`Changed` is a static event.** A subscriber that outlives its owner keeps the owner alive, so it unsubscribes when the
+  owner goes away.
+
 ## What stays out
 
 - A package ships no fallback theme for a missing Avalonia include, because a theme loaded into a control's own

@@ -55,6 +55,16 @@ public sealed class TestSeamGuardTests
 		(
 			"shared/MessageBox/MessageBoxWindow.Common.cs: MessageBoxWindow.s_defaultOptions",
 			"The backing field of DefaultOptions, which holds the host's default and is read and written through volatile accesses."
+		),
+
+		(
+			"src/Toolkit/Theming/Nickelony.Toolkit.Theming.Avalonia/MotionPreference.cs: MotionPreference.AreAnimationsEnabledOverride",
+			"The answer a host sets once from a source of its own, because Avalonia exposes no setting for animation and a platform other than Windows has none to read."
+		),
+
+		(
+			"src/Toolkit/Theming/Nickelony.Toolkit.Theming.Avalonia/MotionPreference.cs: MotionPreference.s_override",
+			"The backing field of AreAnimationsEnabledOverride, which holds the host's answer."
 		)
 	);
 
