@@ -58,6 +58,8 @@
       href: TasksGuide.md
     - name: Windowing
       href: WindowingGuide.md
+    - name: Docking
+      href: DockingGuide.md
     - name: Single instance
       href: SingleInstanceGuide.md
     - name: Application updates
@@ -102,7 +104,7 @@
       href: DragDropDesign.md
     - name: Inline widgets
       href: InlineWidgetDesign.md
-    - name: Docking
+    - name: Docking design
       href: DockingDesign.md
     - name: Roslyn-backed providers
       href: RoslynProviderDesign.md

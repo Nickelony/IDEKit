@@ -1,0 +1,207 @@
+using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+
+namespace Nickelony.CodeKit.Documents.Views.Docking;
+
+/// <summary>Keeps an editor layout and a docking library in step both ways, with the layout as the source of truth.</summary>
+/// <remarks>
+/// <para>
+/// A library changes its own arrangement first, during a drag or a command, so each edit of the library is a proposal:
+/// <see cref="Reconcile"/> reads what the library shows, turns it into operations of the layout, which applies its rules, and makes the library
+/// show the layout again when the layout differs, such as a tab that merged or a pin border that held. A change of the layout reaches the library
+/// through <see cref="Realize"/> on its own. The edits that the synchronizer makes are not read as new proposals, and a library edit that arrives
+/// while a reconcile is pending or held waits for it, because that reconcile reads the library first and repairs it afterward.
+/// </para>
+/// <para>
+/// A synchronizer belongs to the thread of its library and of its layout. Call <see cref="Realize"/> once after the wiring so the library
+/// shows the layout, and dispose the synchronizer before the library.
+/// </para>
+/// </remarks>
+public sealed class DockingSynchronizer : IDisposable
+{
+	private readonly EditorLayout _layout;
+	private readonly IDockingTarget _target;
+	private readonly IUiDispatcher _dispatcher;
+	private readonly DockingSnapshotApplier _applier;
+
+	private int _holds;
+
+	private bool _isPosted;
+	private bool _isPending;
+	private bool _isApplying;
+	private bool _isDisposed;
+
+	/// <param name="layout">The layout that owns the arrangement.</param>
+	/// <param name="target">The surface over the docking library.</param>
+	/// <param name="dispatcher">The dispatcher of the thread that owns the layout and the library, on which a requested reconcile runs.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="layout"/>, <paramref name="target"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
+	/// </exception>
+	public DockingSynchronizer(EditorLayout layout, IDockingTarget target, IUiDispatcher dispatcher)
+	{
+		ArgumentNullException.ThrowIfNull(layout);
+		ArgumentNullException.ThrowIfNull(target);
+		ArgumentNullException.ThrowIfNull(dispatcher);
+
+		_layout = layout;
+		_target = target;
+		_dispatcher = dispatcher;
+		_applier = new DockingSnapshotApplier(layout, Map);
+
+		layout.Changed += HandleLayoutChanged;
+	}
+
+	/// <summary>The pairs of library objects and layout elements, which the target reads and binds.</summary>
+	public DockingMap Map { get; } = new();
+
+	/// <summary>Reads what the library shows, applies it to the layout, and makes the library equal the layout when they differ.</summary>
+	/// <remarks>
+	/// A call that arrives while the synchronizer is applying a change, or after it was disposed, does nothing.
+	/// </remarks>
+	public void Reconcile()
+	{
+		if (_isApplying || _isDisposed)
+			return;
+
+		_isApplying = true;
+
+		try
+		{
+			DockingSnapshot shown = _target.Describe();
+
+			// A library that shows no pane has not been realized yet, so its state says nothing about the layout.
+			if (shown.Main.Root.Pane is null && shown.Main.Root.Children is null)
+			{
+				Map.Prune(_layout);
+				_target.Realize(DockingSnapshotBuilder.Build(_layout, Map), Map);
+
+				return;
+			}
+
+			_applier.Apply(shown);
+
+			DockingSnapshot wanted = DockingSnapshotBuilder.Build(_layout, Map);
+
+			if (!wanted.Matches(shown))
+				_target.Realize(wanted, Map);
+		}
+		finally
+		{
+			_isApplying = false;
+		}
+	}
+
+	/// <summary>Makes the library show the layout, which a change of the layout needs and a start does once.</summary>
+	/// <remarks>
+	/// The call does nothing while a reconcile is pending, held or running, because that reconcile repairs the library after it read it.
+	/// </remarks>
+	public void Realize()
+	{
+		if (_isApplying || _isDisposed || _isPosted || _isPending || _holds > 0)
+			return;
+
+		_isApplying = true;
+
+		try
+		{
+			Map.Prune(_layout);
+
+			DockingSnapshot wanted = DockingSnapshotBuilder.Build(_layout, Map);
+
+			if (!wanted.Matches(_target.Describe()))
+				_target.Realize(wanted, Map);
+		}
+		finally
+		{
+			_isApplying = false;
+		}
+	}
+
+	/// <summary>Asks for a reconcile that runs once on the dispatcher after the call that raised the library event has returned.</summary>
+	/// <remarks>
+	/// Requests that arrive before it runs share it, and a request during a <see cref="Hold"/> waits for the release of the last hold.
+	/// A request that arrives while the synchronizer applies a change is the library reporting that change, and is ignored.
+	/// </remarks>
+	public void RequestReconcile()
+	{
+		if (_isApplying || _isDisposed)
+			return;
+
+		if (_holds > 0)
+		{
+			_isPending = true;
+			return;
+		}
+
+		if (_isPosted)
+			return;
+
+		_isPosted = true;
+
+		_dispatcher.Post(RunPosted);
+	}
+
+	/// <summary>
+	/// Holds every reconcile until the returned handle is disposed, such as while a person drags a window whose move loop pumps the dispatcher.
+	/// </summary>
+	/// <returns>
+	/// A handle that releases the hold; the reconcile that was requested meanwhile is requested again when the last hold is released.
+	/// </returns>
+	public IDisposable Hold()
+	{
+		_holds++;
+		return new HoldLease(this);
+	}
+
+	/// <summary>Stops following the layout.</summary>
+	public void Dispose()
+	{
+		if (_isDisposed)
+			return;
+
+		_isDisposed = true;
+		_layout.Changed -= HandleLayoutChanged;
+	}
+
+	private void HandleLayoutChanged(object? sender, EventArgs e) => Realize();
+
+	private void RunPosted()
+	{
+		_isPosted = false;
+
+		if (_holds > 0)
+		{
+			_isPending = true;
+			return;
+		}
+
+		_isPending = false;
+
+		Reconcile();
+	}
+
+	private void Release()
+	{
+		_holds--;
+
+		if (_holds == 0 && _isPending)
+		{
+			_isPending = false;
+			RequestReconcile();
+		}
+	}
+
+	private sealed class HoldLease(DockingSynchronizer owner) : IDisposable
+	{
+		private bool _isReleased;
+
+		public void Dispose()
+		{
+			if (_isReleased)
+				return;
+
+			_isReleased = true;
+			owner.Release();
+		}
+	}
+}

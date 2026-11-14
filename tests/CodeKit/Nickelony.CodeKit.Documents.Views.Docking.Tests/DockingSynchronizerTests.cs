@@ -1,0 +1,488 @@
+using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.Toolkit.Windowing;
+
+namespace Nickelony.CodeKit.Documents.Views.Docking.Tests;
+
+[TestClass]
+public sealed class DockingSynchronizerTests
+{
+	[TestMethod]
+	public void ALayoutThatChanges_IsShownInTheLibrary_WithTheViewsOfItsTabs()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		EditorTab beside = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "a2", documentUri: DockingTestHost.Uri("a2"));
+
+		Assert.AreEqual("cols([a *b] [*a2])", scene.Target.Show());
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.AreSame(beside.Group, scene.Map.GroupOf(scene.Map.KeyOf(beside.Group!)));
+		Assert.AreEqual("b", scene.DocumentOf(b).Title);
+	}
+
+	[TestMethod]
+	public void AChangeOfTheLayoutThatTheLibraryAlreadyShows_RealizesNothing()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		int realized = scene.Target.RealizeCount;
+
+		scene.Layout.SetTag(a, "a");
+		scene.Layout.Activate(a);
+
+		Assert.AreEqual(realized, scene.Target.RealizeCount);
+	}
+
+	[TestMethod]
+	public void ADropOnAnEdge_GivesTheTabAGroupOfItsOwnAndKeepsTheTab()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b", isPinned: true);
+
+		EditorGroup first = a.Group!;
+
+		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(first), EditorSplitKind.Right);
+		scene.Settle();
+
+		Assert.HasCount(2, scene.Layout.Groups);
+		Assert.AreSame(b, scene.Layout.Groups[1].ActiveTab);
+		Assert.AreSame(first, a.Group);
+		Assert.IsTrue(b.IsPinned);
+		Assert.AreEqual("b", b.Tag);
+		Assert.AreEqual(EditorSplitOrientation.Columns, Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root).Orientation);
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+	}
+
+	[TestMethod]
+	public void ADropIntoAPaneThatShowsTheDocument_MergesTheTabs_AndTheLibraryIsRepaired()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab a2 = scene.Layout.Split(a, EditorSplitKind.Right, tag: "a2");
+
+		scene.Closed.Clear();
+		scene.Target.MoveDocument(scene.DocumentOf(a2), scene.PaneOf(a.Group!), 1);
+		scene.Settle();
+
+		Assert.AreSame(a2, Assert.ContainsSingle(scene.Closed).Tab);
+		Assert.IsFalse(scene.Closed[0].IsLastTabOfDocument);
+		Assert.IsFalse(a2.IsOpen);
+		Assert.AreSame(a.Group, Assert.ContainsSingle(scene.Layout.Groups));
+		Assert.AreEqual("[*a]", scene.Target.Show(), "The library shows no second tab of the document.");
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+	}
+
+	[TestMethod]
+	public void AReorderAcrossThePinBorder_IsRepairedInTheLibraryAndChangesNothingInTheLayout()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a", isPinned: true);
+		EditorTab b = scene.Open("b");
+		EditorTab c = scene.Open("c");
+
+		scene.Target.MoveDocument(scene.DocumentOf(b), scene.PaneOf(a.Group!), 0);
+		scene.Settle();
+
+		Assert.AreEqual("a b c", string.Join(' ', a.Group!.Tabs.Select(tab => tab.Tag)));
+		Assert.IsTrue(a.IsPinned);
+		Assert.AreEqual("[a *b c]", scene.Target.Show(), "The library shows the pinned tab first again.");
+		Assert.AreSame(b, scene.Layout.ActiveTab, "The tab the library selected is the shown one.");
+		Assert.IsTrue(c.IsOpen);
+	}
+
+	[TestMethod]
+	public void AReorderThatTheRulesAllow_ChangesTheStripOfTheLayout()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+		EditorTab c = scene.Open("c");
+
+		scene.Target.MoveDocument(scene.DocumentOf(c), scene.PaneOf(a.Group!), 0);
+		scene.Settle();
+
+		Assert.AreEqual("c a b", string.Join(' ', a.Group!.Tabs.Select(tab => tab.Tag)));
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.IsTrue(b.IsOpen);
+	}
+
+	[TestMethod]
+	public void AWindowOfSeveralPanesDroppedOnAnEdge_InsertsItsWholeSubtree()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		EditorArea area = scene.Layout.Float(b);
+		EditorTab c = scene.Layout.Split(tab: b, kind: EditorSplitKind.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
+
+		Assert.AreEqual("[*a] | window cols([*b] [*c])", scene.Target.Show());
+
+		FakeDockingTarget.Window window = Assert.ContainsSingle(scene.Target.Floating);
+
+		scene.Target.DockWindowOnEdge(window, scene.PaneOf(a.Group!), EditorSplitKind.Right);
+		scene.Settle();
+
+		var root = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root);
+
+		Assert.IsEmpty(scene.Layout.FloatingAreas);
+		Assert.AreSequenceEqual(new[] { a.Group, b.Group, c.Group }, root.Children, "The subtree joins the columns of the main area.");
+		Assert.AreSame(scene.Layout.MainArea, b.Group!.Area);
+		Assert.AreEqual("cols([*a] [*b] [*c])", scene.Target.Show(), "The library shows the normalized split.");
+		Assert.IsNotNull(area);
+	}
+
+	[TestMethod]
+	public void ATabTornOutOfItsStrip_FloatsIntoANewAreaAndKeepsItsState()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b", isPinned: true);
+		EditorTab c = scene.Open("c");
+
+		var bounds = new WindowBounds(X: 30, Y: 40, Width: 500, Height: 400);
+
+		FakeDockingTarget.Window window = scene.Target.FloatDocument(scene.DocumentOf(b), bounds);
+
+		scene.Settle();
+
+		EditorArea area = Assert.ContainsSingle(scene.Layout.FloatingAreas);
+
+		Assert.AreSame(area, scene.Map.AreaOf(window));
+		Assert.AreEqual(bounds, area.Bounds);
+		Assert.AreSame(area, b.Group!.Area);
+		Assert.IsTrue(b.IsPinned);
+		Assert.AreEqual("b", b.Tag);
+		Assert.AreEqual("a c", string.Join(' ', a.Group!.Tabs.Select(tab => tab.Tag)));
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.IsTrue(c.IsOpen);
+	}
+
+	[TestMethod]
+	public void ATornOffTabThatWasAloneInItsGroup_KeepsTheIdentityOfTheGroup()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+
+		EditorGroup group = b.Group!;
+		string id = group.Id;
+
+		_ = scene.Target.FloatDocument(scene.DocumentOf(b));
+
+		scene.Settle();
+
+		Assert.AreSame(group, b.Group);
+		Assert.AreEqual(id, group.Id);
+		Assert.IsTrue(group.Area.IsFloating);
+		Assert.AreSame(a.Group, scene.Layout.Root);
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.AreSame(scene.Target.Floating[0], scene.Map.KeyOf(group.Area));
+	}
+
+	[TestMethod]
+	public void AFloatedPaneThatIsDockedBack_KeepsTheStateOfItsTab_AndTheAreaLeaves()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a", isPinned: true);
+		EditorTab b = scene.Open("b", isPreview: true);
+
+		_ = scene.Layout.Float(b);
+
+		Assert.AreEqual("[*a] | window [*b]", scene.Target.Show());
+
+		scene.Target.MoveDocument(scene.DocumentOf(b), scene.PaneOf(a.Group!), 1);
+		scene.Settle();
+
+		Assert.IsEmpty(scene.Layout.FloatingAreas);
+		Assert.AreSame(a.Group, b.Group);
+		Assert.IsTrue(b.IsPreview, "The tab is still the preview tab of its group.");
+		Assert.IsTrue(a.IsPinned);
+		Assert.AreEqual("b", b.Tag);
+		Assert.AreEqual("[a *b]", scene.Target.Show());
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+	}
+
+	[TestMethod]
+	public void ASplitterDrag_ChangesTheSizesOfTheSplit()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+
+		scene.Layout.Split(a, EditorSplitKind.Right, tag: "b");
+
+		var split = Assert.IsInstanceOfType<FakeDockingTarget.Split>(scene.Target.Main.Root);
+
+		scene.Target.ResizeSplit(split, 3, 1);
+		scene.Settle();
+
+		var root = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root);
+
+		Assert.AreEqual(0.75, root.Sizes[0], 1e-9);
+		Assert.AreEqual(0.25, root.Sizes[1], 1e-9);
+	}
+
+	[TestMethod]
+	public void AProportionThatIsNotANumber_ReadsAsAnEqualShare()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+
+		scene.Layout.Split(a, EditorSplitKind.Right, tag: "b");
+		scene.Layout.SetSizes(Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root), [3, 1]);
+
+		var split = Assert.IsInstanceOfType<FakeDockingTarget.Split>(scene.Target.Main.Root);
+
+		scene.Target.ResizeSplit(split, double.NaN, double.NaN);
+		scene.Settle();
+
+		var root = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root);
+
+		Assert.AreEqual(0.5, root.Sizes[0], 1e-9);
+		Assert.AreEqual(0.5, root.Sizes[1], 1e-9);
+	}
+
+	[TestMethod]
+	public void AWindowThatMoves_ChangesTheBoundsOfItsArea()
+	{
+		using var scene = new DockingTestHost();
+
+		scene.Open("a");
+
+		EditorTab b = scene.Open("b");
+		EditorArea area = scene.Layout.Float(b, new WindowBounds(X: 1, Y: 2, Width: 3, Height: 4));
+		int changed = 0;
+
+		scene.Layout.Changed += (_, _) => changed++;
+		scene.Target.SetBounds(Assert.ContainsSingle(scene.Target.Floating), new WindowBounds(X: 10, Y: 20, Width: 300, Height: 200));
+		scene.Settle();
+
+		Assert.AreEqual(new WindowBounds(X: 10, Y: 20, Width: 300, Height: 200), area.Bounds);
+		Assert.AreEqual(1, changed);
+	}
+
+	[TestMethod]
+	public void TheSelectedDocumentAndTheFocusedPane_BecomeTheActiveTabAndGroup()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+		EditorTab other = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "other", documentUri: DockingTestHost.Uri("other"));
+
+		Assert.AreSame(other.Group, scene.Layout.ActiveGroup);
+
+		scene.Target.Select(scene.DocumentOf(a));
+		scene.Settle();
+
+		Assert.AreSame(a.Group, scene.Layout.ActiveGroup);
+		Assert.AreSame(a, scene.Layout.ActiveTab);
+		Assert.IsTrue(b.IsOpen);
+
+		scene.Target.Focus(scene.PaneOf(other.Group!));
+		scene.Settle();
+
+		Assert.AreSame(other.Group, scene.Layout.ActiveGroup);
+	}
+
+	[TestMethod]
+	public void ARestoreThatDropsMissingDocuments_ShowsOnlyWhatRemainsInTheLibrary()
+	{
+		var source = new EditorLayout();
+
+		EditorTab a = source.Open(DockingTestHost.Uri("a"), tag: "a");
+		EditorTab b = source.Open(DockingTestHost.Uri("b"), tag: "b");
+		EditorTab c = source.Split(tab: a, kind: EditorSplitKind.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
+
+		_ = source.Float(b, new WindowBounds(X: 7, Y: 8, Width: 9, Height: 10));
+
+		EditorLayoutState state = source.Capture();
+
+		using var scene = new DockingTestHost();
+
+		scene.Layout.Restore(
+			state,
+			(tab, _) => tab.Document == DockingTestHost.Uri("b").ToString() ? EditorTabRestoreDecision.Drop : EditorTabRestoreDecision.Keep(tab.Document[(tab.Document.IndexOf(':') + 1)..])
+		);
+
+		Assert.IsEmpty(scene.Layout.FloatingAreas);
+		Assert.AreEqual("cols([*a] [*c])", scene.Target.Show());
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.IsNull(scene.Target.FindDocument("b"));
+		Assert.IsNotNull(c);
+
+		scene.Layout.Restore(state, (tab, _) => EditorTabRestoreDecision.Keep(tab.Document[(tab.Document.IndexOf(':') + 1)..]));
+
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.HasCount(1, scene.Target.Floating);
+		Assert.AreEqual(new WindowBounds(X: 7, Y: 8, Width: 9, Height: 10), scene.Target.Floating[0].Bounds);
+	}
+
+	[TestMethod]
+	public void AHold_DelaysTheReconcileUntilItIsReleased()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		IDisposable hold = scene.Synchronizer.Hold();
+
+		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(a.Group!), EditorSplitKind.Down);
+
+		Assert.AreEqual(0, scene.Dispatcher.QueuedCount, "A held reconcile posts nothing.");
+
+		scene.Settle();
+
+		Assert.HasCount(1, scene.Layout.Groups);
+
+		hold.Dispose();
+		hold.Dispose();
+
+		Assert.AreEqual(1, scene.Dispatcher.QueuedCount);
+
+		scene.Settle();
+
+		Assert.HasCount(2, scene.Layout.Groups);
+		Assert.AreEqual(EditorSplitOrientation.Rows, Assert.IsInstanceOfType<EditorSplit>(scene.Layout.Root).Orientation);
+	}
+
+	[TestMethod]
+	public void SeveralRequestsOfOneTurn_ShareOneReconcile()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(a.Group!), EditorSplitKind.Right);
+		scene.Target.Focus(scene.PaneOf(a.Group!));
+
+		Assert.AreEqual(1, scene.Dispatcher.QueuedCount);
+
+		scene.Settle();
+
+		Assert.AreEqual(0, scene.Dispatcher.QueuedCount);
+	}
+
+	[TestMethod]
+	public void TheEditsThatARealizeMakes_AreNotReadAsProposals()
+	{
+		using var scene = new DockingTestHost();
+
+		scene.Target.RaisesChangedWhileRealizing = true;
+
+		scene.Open("a");
+		scene.Open("b");
+
+		Assert.AreEqual(0, scene.Dispatcher.QueuedCount);
+		Assert.AreEqual("[a *b]", scene.Target.Show());
+	}
+
+	[TestMethod]
+	public void AChangeOfTheLayoutWhileAReconcileIsPending_ReachesTheLibraryThroughThatReconcile()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(a.Group!), EditorSplitKind.Right);
+
+		EditorTab c = scene.Layout.Open(DockingTestHost.Uri("c"), tag: "c", group: a.Group);
+
+		Assert.IsNull(scene.Map.KeyOf(c), "The library is not touched while its own edit waits to be read.");
+
+		scene.Settle();
+
+		Assert.AreSame(b, scene.Layout.Groups[1].ActiveTab);
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.IsNotNull(scene.Map.KeyOf(c));
+		Assert.AreEqual("cols([*a c] [*b])", scene.Target.Show(), "The tab the library selected stays the shown one.");
+	}
+
+	[TestMethod]
+	public void ALibraryThatShowsNothing_IsRealizedFromTheLayoutAndNeverReadAsAnEmptyLayout()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(DockingTestHost.Uri("a"), tag: "a");
+		EditorTab b = layout.Open(DockingTestHost.Uri("b"), tag: "b");
+
+		_ = layout.Float(b, new WindowBounds(X: 1, Y: 2, Width: 3, Height: 4));
+
+		var target = new FakeDockingTarget();
+		var dispatcher = new FakeQueuedDispatcher();
+
+		using var synchronizer = new DockingSynchronizer(layout, target, dispatcher);
+
+		synchronizer.Reconcile();
+
+		Assert.HasCount(1, layout.FloatingAreas);
+		Assert.AreEqual("[*a] | window [*b]", target.Show());
+		Assert.IsTrue(a.IsOpen);
+	}
+
+	[TestMethod]
+	public void ATabTheLibraryLost_IsShownAgain()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		FakeDockingTarget.Pane pane = scene.PaneOf(a.Group!);
+
+		_ = pane.Documents.Remove(scene.DocumentOf(b));
+
+		scene.Target.Focus(pane);
+		scene.Settle();
+
+		Assert.IsTrue(b.IsOpen);
+		Assert.AreEqual(2, scene.Target.AllPanes().Single().Documents.Count);
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+	}
+
+	[TestMethod]
+	public void ADisposedSynchronizer_FollowsNothing()
+	{
+		var scene = new DockingTestHost();
+
+		scene.Open("a");
+
+		int realized = scene.Target.RealizeCount;
+
+		scene.Dispose();
+		scene.Open("b");
+		scene.Synchronizer.RequestReconcile();
+		scene.Synchronizer.Reconcile();
+		scene.Synchronizer.Realize();
+
+		Assert.AreEqual(realized, scene.Target.RealizeCount);
+		Assert.AreEqual(0, scene.Dispatcher.QueuedCount);
+	}
+
+	[TestMethod]
+	public void NullArguments_Throw()
+	{
+		using var scene = new DockingTestHost();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DockingSynchronizer(null!, scene.Target, scene.Dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DockingSynchronizer(scene.Layout, null!, scene.Dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DockingSynchronizer(scene.Layout, scene.Target, null!));
+	}
+}

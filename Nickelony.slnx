@@ -2,6 +2,7 @@
 	<Folder Name="/src/" />
 
 	<Folder Name="/src/CodeKit/">
+		<Project Path="src/CodeKit/Nickelony.CodeKit.Documents.Views.Docking/Nickelony.CodeKit.Documents.Views.Docking.csproj" />
 		<Project Path="src/CodeKit/Nickelony.CodeKit.Documents.Views.TreeList/Nickelony.CodeKit.Documents.Views.TreeList.csproj" />
 		<Project Path="src/CodeKit/Nickelony.CodeKit.Documents.Views/Nickelony.CodeKit.Documents.Views.csproj" />
 		<Project Path="src/CodeKit/Nickelony.CodeKit.Documents/Nickelony.CodeKit.Documents.csproj" />
@@ -149,6 +150,7 @@
 	<Folder Name="/tests/CodeKit/">
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.Documents.Tests/Nickelony.CodeKit.Documents.Tests.csproj" />
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.Documents.Views.Tests/Nickelony.CodeKit.Documents.Views.Tests.csproj" />
+		<Project Path="tests/CodeKit/Nickelony.CodeKit.Documents.Views.Docking.Tests/Nickelony.CodeKit.Documents.Views.Docking.Tests.csproj" />
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.Documents.Views.TreeList.Tests/Nickelony.CodeKit.Documents.Views.TreeList.Tests.csproj" />
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.Editor.Commands.Tests/Nickelony.CodeKit.Editor.Commands.Tests.csproj" />
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.Editor.Tasks.Tests/Nickelony.CodeKit.Editor.Tasks.Tests.csproj" />
