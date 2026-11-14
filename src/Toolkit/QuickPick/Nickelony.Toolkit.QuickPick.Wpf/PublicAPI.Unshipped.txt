@@ -54,8 +54,8 @@ static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxBorderB
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxBusyBarForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxPlaceholderOpacity.get -> System.Windows.ComponentResourceKey!
-static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowBackgroundActive.get -> System.Windows.ComponentResourceKey!
-static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowForegroundActive.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowForegroundSelected.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowOpacityDisabled.get -> System.Windows.ComponentResourceKey!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.CornerRadiusProperty -> System.Windows.DependencyProperty!

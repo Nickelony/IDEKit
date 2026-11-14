@@ -49,8 +49,8 @@ static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxBo
 static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxBusyBarForeground.get -> string!
 static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxForeground.get -> string!
 static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxPlaceholderOpacity.get -> string!
-static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowBackgroundActive.get -> string!
-static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowForegroundActive.get -> string!
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected.get -> string!
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowForegroundSelected.get -> string!
 static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed.get -> string!
 static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowOpacityDisabled.get -> string!
 static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.ThemeUri.get -> System.Uri!

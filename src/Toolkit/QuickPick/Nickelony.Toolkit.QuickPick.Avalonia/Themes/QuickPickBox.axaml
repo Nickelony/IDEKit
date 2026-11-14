@@ -13,8 +13,8 @@
 			<SolidColorBrush x:Key="QuickPickBoxBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxForeground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="QuickPickBoxBorderBrush" Color="#A0A0A0" />
-			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundActive" Color="#0078D4" />
-			<SolidColorBrush x:Key="QuickPickBoxRowForegroundActive" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundSelected" Color="#0078D4" />
+			<SolidColorBrush x:Key="QuickPickBoxRowForegroundSelected" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxBusyBarForeground" Color="#0078D4" />
 		</ResourceDictionary>
 
@@ -22,8 +22,8 @@
 			<SolidColorBrush x:Key="QuickPickBoxBackground" Color="#252526" />
 			<SolidColorBrush x:Key="QuickPickBoxForeground" Color="#D4D4D4" />
 			<SolidColorBrush x:Key="QuickPickBoxBorderBrush" Color="#555555" />
-			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundActive" Color="#094F8B" />
-			<SolidColorBrush x:Key="QuickPickBoxRowForegroundActive" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundSelected" Color="#094F8B" />
+			<SolidColorBrush x:Key="QuickPickBoxRowForegroundSelected" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxBusyBarForeground" Color="#007FD4" />
 		</ResourceDictionary>
 
@@ -31,8 +31,8 @@
 			<SolidColorBrush x:Key="QuickPickBoxBackground" Color="#000000" />
 			<SolidColorBrush x:Key="QuickPickBoxForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxBorderBrush" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundActive" Color="#1AEBFF" />
-			<SolidColorBrush x:Key="QuickPickBoxRowForegroundActive" Color="#000000" />
+			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundSelected" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="QuickPickBoxRowForegroundSelected" Color="#000000" />
 			<SolidColorBrush x:Key="QuickPickBoxBusyBarForeground" Color="#1AEBFF" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
@@ -176,8 +176,8 @@
 										</ControlTemplate>
 									</Setter>
 									<Style Selector="^:selected /template/ ContentPresenter#RowPresenter">
-										<Setter Property="Background" Value="{DynamicResource QuickPickBoxRowBackgroundActive}" />
-										<Setter Property="Foreground" Value="{DynamicResource QuickPickBoxRowForegroundActive}" />
+										<Setter Property="Background" Value="{DynamicResource QuickPickBoxRowBackgroundSelected}" />
+										<Setter Property="Foreground" Value="{DynamicResource QuickPickBoxRowForegroundSelected}" />
 									</Style>
 								</ControlTheme>
 							</ListBox.ItemContainerTheme>

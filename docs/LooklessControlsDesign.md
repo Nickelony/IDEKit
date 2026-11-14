@@ -210,6 +210,8 @@ is the worked case:
 A part is named `PART_` followed by its role in Pascal case, with the same name in both engines: `PART_Input`,
 `PART_List`, `PART_BusyBar`. The constant is `{Role}PartName`. The default template names a type for each
 part, and a host's template may use any type that derives from it, so a host can swap a `TextBox` for its own.
+The role never ends in a type word such as `Button` or `Box`, because that word names the default type and not the
+role: the previous-match button of every control is `PART_Previous`, and a guard rejects a role with a type suffix.
 
 ### 5.2 States
 
@@ -233,7 +235,7 @@ engine reflects it:
   every template, and it buys transitions that no control here uses.
 - **A look that needs two states is a multi-trigger in WPF and a compound selector in Avalonia.** A selected row of
   the tree list looks one way while the list has the keyboard focus and another while it has none, so WPF reads
-  `IsSelected` and `IsActive` as the conditions of one `MultiTrigger`, and Avalonia selects `^:selected:active`. The
+  `IsSelected` and `IsSelectionActive` as the conditions of one `MultiTrigger`, and Avalonia selects `^:selected:selection-active`. The
   parity guard reads each property of a condition as a state of its own, and a state may stand alone or in a compound
   selector that starts at the control.
 
@@ -252,7 +254,7 @@ separator:
   `CornerRadius`, `Padding`, `Opacity`, `Brush`, `Thickness` or `Geometry`.
 - `{State}` is an optional state name in Pascal case.
 
-Examples: `QuickPickBoxBackground`, `QuickPickBoxRowBackgroundActive`, `TreeListRowElementBackgroundSelected`,
+Examples: `QuickPickBoxBackground`, `QuickPickBoxRowBackgroundSelected`, `TreeListRowElementBackgroundSelected`,
 `OverviewRulerErrorBrush`, `DiffPanelAddedLineBrush`.
 
 - **WPF wraps the string in `ComponentResourceKey(typeof({Owner}), id)`.** A plain string is not reachable,
@@ -403,7 +405,7 @@ Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary
 
 | Level | WPF | Avalonia | Reaches |
 | --- | --- | --- | --- |
-| One key, all variants | `Application.Resources[QuickPickResourceKeys.QuickPickBoxRowBackgroundActive] = brush` | `Application.Resources[QuickPickResourceKeys.QuickPickBoxRowBackgroundActive] = brush` | Every control of the application |
+| One key, all variants | `Application.Resources[QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected] = brush` | `Application.Resources[QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected] = brush` | Every control of the application |
 | One key, one variant | The key in a dictionary of the host's own, merged after ours | The key in the host's `Dark` entry of `ThemeDictionaries` | The variant |
 | One subtree | The key in the `Resources` of an ancestor | The key in the `Resources` of an ancestor, or a `ThemeVariantScope` | The controls below it |
 | One property | A `Style` for the type in the host's resources | A `Style` that selects the type | The controls the selector matches |

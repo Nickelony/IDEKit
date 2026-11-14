@@ -84,8 +84,8 @@ public sealed class QuickPickBoxTests
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(box.Background));
 		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(box.Foreground));
 		Assert.AreEqual(Color.FromRgb(0xA0, 0xA0, 0xA0), ColorOf(box.BorderBrush));
-		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), ColorOf((Brush?)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowBackgroundActive)));
-		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf((Brush?)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowForegroundActive)));
+		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), ColorOf((Brush?)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected)));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf((Brush?)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowForegroundSelected)));
 	}
 
 	[TestMethod]
@@ -94,7 +94,7 @@ public sealed class QuickPickBoxTests
 		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxBackground, Color.FromRgb(0x25, 0x25, 0x26));
 		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxForeground, Color.FromRgb(0xD4, 0xD4, 0xD4));
 		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxBorderBrush, Color.FromRgb(0x55, 0x55, 0x55));
-		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxRowBackgroundActive, Color.FromRgb(0x09, 0x4F, 0x8B));
+		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected, Color.FromRgb(0x09, 0x4F, 0x8B));
 	}
 
 	[TestMethod]
@@ -108,16 +108,16 @@ public sealed class QuickPickBoxTests
 		Assert.AreEqual(Colors.Black, HighContrastColorOf(box, QuickPickResourceKeys.QuickPickBoxBackground));
 		Assert.AreEqual(Colors.White, HighContrastColorOf(box, QuickPickResourceKeys.QuickPickBoxForeground));
 		Assert.AreEqual(Colors.White, HighContrastColorOf(box, QuickPickResourceKeys.QuickPickBoxBorderBrush));
-		Assert.AreEqual(Color.FromRgb(0x1A, 0xEB, 0xFF), HighContrastColorOf(box, QuickPickResourceKeys.QuickPickBoxRowBackgroundActive));
-		Assert.AreEqual(Colors.Black, HighContrastColorOf(box, QuickPickResourceKeys.QuickPickBoxRowForegroundActive));
+		Assert.AreEqual(Color.FromRgb(0x1A, 0xEB, 0xFF), HighContrastColorOf(box, QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected));
+		Assert.AreEqual(Colors.Black, HighContrastColorOf(box, QuickPickResourceKeys.QuickPickBoxRowForegroundSelected));
 #else
 		var classic = new ResourceDictionary { Source = new Uri("pack://application:,,,/Nickelony.Toolkit.QuickPick.Wpf;component/Themes/Classic.xaml") };
 
 		Assert.AreEqual(SystemColors.WindowColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxBackground]));
 		Assert.AreEqual(SystemColors.WindowTextColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxForeground]));
 		Assert.AreEqual(SystemColors.WindowFrameColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxBorderBrush]));
-		Assert.AreEqual(SystemColors.HighlightColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxRowBackgroundActive]));
-		Assert.AreEqual(SystemColors.HighlightTextColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxRowForegroundActive]));
+		Assert.AreEqual(SystemColors.HighlightColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected]));
+		Assert.AreEqual(SystemColors.HighlightTextColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxRowForegroundSelected]));
 		Assert.AreEqual(SystemColors.HighlightColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxBusyBarForeground]));
 #endif // AVALONIAQUICKPICK
 	}

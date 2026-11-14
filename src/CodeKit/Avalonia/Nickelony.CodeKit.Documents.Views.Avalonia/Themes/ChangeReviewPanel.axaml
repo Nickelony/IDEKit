@@ -94,11 +94,11 @@
 					</Grid.Styles>
 
 					<StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="6" Orientation="Horizontal">
-						<Button Name="PART_AcceptAllButton" Classes="toolbar" Content="_Accept all" />
-						<Button Name="PART_RejectAllButton" Classes="toolbar" Content="_Reject all" />
-						<Button Name="PART_RestoreButton" Classes="toolbar" Content="_Undo accepted" />
-						<Button Name="PART_PreviousButton" Classes="toolbar" Content="_Previous change" />
-						<Button Name="PART_NextButton" Classes="toolbar" Content="_Next change" />
+						<Button Name="PART_AcceptAll" Classes="toolbar" Content="_Accept all" />
+						<Button Name="PART_RejectAll" Classes="toolbar" Content="_Reject all" />
+						<Button Name="PART_Restore" Classes="toolbar" Content="_Undo accepted" />
+						<Button Name="PART_Previous" Classes="toolbar" Content="_Previous change" />
+						<Button Name="PART_Next" Classes="toolbar" Content="_Next change" />
 						<TextBlock VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding StatusText}" />
 					</StackPanel>
 

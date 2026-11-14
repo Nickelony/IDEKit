@@ -24,7 +24,7 @@
 							<ScrollBar x:Name="PART_ScrollBar" DockPanel.Dock="Right" Minimum="0" Orientation="Vertical" />
 							<Canvas x:Name="PART_Canvas" Background="Transparent" ClipToBounds="True">
 								<TextBox
-									x:Name="PART_RenameBox"
+									x:Name="PART_RenameInput"
 									Padding="2,0"
 									VerticalContentAlignment="Center"
 									Background="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBackground}}"
@@ -44,7 +44,7 @@
 									<TextBlock x:Name="PART_RenameMessage" Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}" />
 								</Border>
 								<TextBox
-									x:Name="PART_FilterBox"
+									x:Name="PART_FilterInput"
 									Padding="2,0"
 									VerticalContentAlignment="Center"
 									Background="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBackground}}"
@@ -58,17 +58,17 @@
 					</Border>
 					<ControlTemplate.Triggers>
 						<Trigger Property="HasEditError" Value="True">
-							<Setter TargetName="PART_RenameBox" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}}" />
+							<Setter TargetName="PART_RenameInput" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}}" />
 							<Setter TargetName="PART_RenameMessageFrame" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundError}}" />
 							<Setter TargetName="PART_RenameMessage" Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundError}}" />
 						</Trigger>
 						<Trigger Property="HasEditWarning" Value="True">
-							<Setter TargetName="PART_RenameBox" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushWarning}}" />
+							<Setter TargetName="PART_RenameInput" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushWarning}}" />
 							<Setter TargetName="PART_RenameMessageFrame" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundWarning}}" />
 							<Setter TargetName="PART_RenameMessage" Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundWarning}}" />
 						</Trigger>
 						<Trigger Property="HasNoMatches" Value="True">
-							<Setter TargetName="PART_FilterBox" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}}" />
+							<Setter TargetName="PART_FilterInput" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}}" />
 						</Trigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>

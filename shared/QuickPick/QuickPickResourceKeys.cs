@@ -32,17 +32,18 @@ public static class QuickPickResourceKeys
 	/// <summary>The border brush of the window and of its input.</summary>
 	public static ResourceKey QuickPickBoxBorderBrush { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxBorderBrush));
 
-	/// <summary>The background of the active row.</summary>
-	public static ResourceKey QuickPickBoxRowBackgroundActive { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxRowBackgroundActive));
+	/// <summary>The background of the selected row, which is the row the controller calls active.</summary>
+	public static ResourceKey QuickPickBoxRowBackgroundSelected { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxRowBackgroundSelected));
 
-	/// <summary>The text color of the active row.</summary>
-	public static ResourceKey QuickPickBoxRowForegroundActive { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxRowForegroundActive));
+	/// <summary>The text color of the selected row.</summary>
+	public static ResourceKey QuickPickBoxRowForegroundSelected { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxRowForegroundSelected));
 
 	/// <summary>The color of the bar that shows a slow query.</summary>
 	public static ResourceKey QuickPickBoxBusyBarForeground { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxBusyBarForeground));
 
 	/// <summary>
-	/// The opacity of the description, the detail, the trailing text, a separator and the empty row, so they stay readable on the active background.
+	/// The opacity of the description, the detail, the trailing text, a separator and the empty row, so they stay readable
+	/// on the selected background.
 	/// </summary>
 	public static ResourceKey QuickPickBoxRowOpacityDimmed { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxRowOpacityDimmed));
 

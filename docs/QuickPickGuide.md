@@ -687,7 +687,7 @@ overrides a key. The box adds these facts:
 
 | What a host changes | How |
 | --- | --- |
-| A color | A key of `QuickPickResourceKeys`, such as `QuickPickBoxRowBackgroundActive`, in the resources of the application or of an ancestor of the host |
+| A color | A key of `QuickPickResourceKeys`, such as `QuickPickBoxRowBackgroundSelected`, in the resources of the application or of an ancestor of the host |
 | An opacity of the dimmed text, of a disabled row or of the placeholder | `QuickPickBoxRowOpacityDimmed`, `QuickPickBoxRowOpacityDisabled` and `QuickPickBoxPlaceholderOpacity`, which are `double` resources |
 | The number of rows, the height of a row, the distance from the top of the host, the width | `MaxVisibleRows`, `RowHeight` and `TopOffset` of `Presenter.Box`, and its standard `Width` |
 | The frame | The standard `Background`, `BorderBrush`, `BorderThickness`, `CornerRadius` and `Padding` of `Presenter.Box` |

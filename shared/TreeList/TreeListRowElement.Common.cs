@@ -32,7 +32,7 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// </para>
 /// <para>
 /// The row is described by states: WPF templates trigger on the properties, and Avalonia themes
-/// select the pseudo-classes <c>:selected</c>, <c>:active</c>, <c>:current</c>, <c>:muted</c> and <c>:read-only</c>. A look is a key
+/// select the pseudo-classes <c>:selected</c>, <c>:selection-active</c>, <c>:current</c>, <c>:muted</c> and <c>:read-only</c>. A look is a key
 /// of <see cref="TreeListResourceKeys"/> or a standard property of the control.
 /// </para>
 /// </remarks>
@@ -98,7 +98,7 @@ public sealed partial class TreeListRowElement
 		Width = layout.Width;
 
 		IsSelected = row.IsSelected;
-		IsActive = listHasFocus;
+		IsSelectionActive = listHasFocus;
 		IsCurrent = row.IsFocused && listHasFocus;
 		IsMuted = row.Kind != TreeListRowKind.Item;
 		IsReadOnly = row.Descriptor.IsReadOnly;

@@ -174,14 +174,14 @@ public sealed class TreeListRowElementTests
 		row.Bind(row: Item(isSelected: true), layout: s_layout, listHasFocus: true, iconGlyph: string.Empty);
 
 		Assert.IsTrue(row.IsSelected);
-		Assert.IsTrue(row.IsActive);
+		Assert.IsTrue(row.IsSelectionActive);
 		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), ColorOf(row.Background));
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(row.Foreground));
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(row.ExpanderPart!.Foreground));
 
 		row.Bind(row: Item(isSelected: true), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
 
-		Assert.IsFalse(row.IsActive);
+		Assert.IsFalse(row.IsSelectionActive);
 		Assert.AreEqual(Color.FromRgb(0xE0, 0xE0, 0xE0), ColorOf(row.Background));
 		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(row.Foreground));
 

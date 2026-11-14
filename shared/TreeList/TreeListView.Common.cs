@@ -33,7 +33,7 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// </para>
 /// <para>
 /// The view is a lookless control. The default template names these parts: <c>PART_Canvas</c> (a canvas that holds the rows,
-/// the boxes and the drop indicator), <c>PART_ScrollBar</c> (a scroll bar), <c>PART_RenameBox</c> and <c>PART_FilterBox</c> (text boxes),
+/// the boxes and the drop indicator), <c>PART_ScrollBar</c> (a scroll bar), <c>PART_RenameInput</c> and <c>PART_FilterInput</c> (text boxes),
 /// <c>PART_RenameMessageFrame</c> (a border) and <c>PART_RenameMessage</c> (a text block). A template that lacks a part leaves
 /// its behavior off, and a template without the canvas shows no rows.
 /// </para>
@@ -53,10 +53,10 @@ public sealed partial class TreeListView : IDisposable
 {
 	internal const string CanvasPartName = "PART_Canvas";
 	internal const string ScrollBarPartName = "PART_ScrollBar";
-	internal const string RenameBoxPartName = "PART_RenameBox";
+	internal const string RenameInputPartName = "PART_RenameInput";
 	internal const string RenameMessageFramePartName = "PART_RenameMessageFrame";
 	internal const string RenameMessagePartName = "PART_RenameMessage";
-	internal const string FilterBoxPartName = "PART_FilterBox";
+	internal const string FilterInputPartName = "PART_FilterInput";
 
 	private const double WheelRows = 3.0;
 

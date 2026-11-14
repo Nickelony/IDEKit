@@ -88,10 +88,10 @@ public sealed partial class TreeListView : TemplatedControl
 		AttachParts(
 			canvas: e.NameScope.Find<Canvas>(CanvasPartName),
 			scrollBar: e.NameScope.Find<ScrollBar>(ScrollBarPartName),
-			renameBox: e.NameScope.Find<TextBox>(RenameBoxPartName),
+			renameBox: e.NameScope.Find<TextBox>(RenameInputPartName),
 			renameMessageFrame: e.NameScope.Find<Border>(RenameMessageFramePartName),
 			renameMessage: e.NameScope.Find<TextBlock>(RenameMessagePartName),
-			filterBox: e.NameScope.Find<TextBox>(FilterBoxPartName)
+			filterBox: e.NameScope.Find<TextBox>(FilterInputPartName)
 		);
 	}
 

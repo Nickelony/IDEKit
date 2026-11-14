@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 public sealed partial class TreeListRowElement : Control
 {
 	private static readonly DependencyPropertyKey s_isSelectedKey = RegisterState(nameof(IsSelected));
-	private static readonly DependencyPropertyKey s_isActiveKey = RegisterState(nameof(IsActive));
+	private static readonly DependencyPropertyKey s_isSelectionActiveKey = RegisterState(nameof(IsSelectionActive));
 	private static readonly DependencyPropertyKey s_isCurrentKey = RegisterState(nameof(IsCurrent));
 	private static readonly DependencyPropertyKey s_isMutedKey = RegisterState(nameof(IsMuted));
 	private static readonly DependencyPropertyKey s_isReadOnlyKey = RegisterState(nameof(IsReadOnly));
@@ -15,8 +15,8 @@ public sealed partial class TreeListRowElement : Control
 	/// <summary>Identifies the <see cref="IsSelected"/> dependency property.</summary>
 	public static readonly DependencyProperty IsSelectedProperty = s_isSelectedKey.DependencyProperty;
 
-	/// <summary>Identifies the <see cref="IsActive"/> dependency property.</summary>
-	public static readonly DependencyProperty IsActiveProperty = s_isActiveKey.DependencyProperty;
+	/// <summary>Identifies the <see cref="IsSelectionActive"/> dependency property.</summary>
+	public static readonly DependencyProperty IsSelectionActiveProperty = s_isSelectionActiveKey.DependencyProperty;
 
 	/// <summary>Identifies the <see cref="IsCurrent"/> dependency property.</summary>
 	public static readonly DependencyProperty IsCurrentProperty = s_isCurrentKey.DependencyProperty;
@@ -42,10 +42,10 @@ public sealed partial class TreeListRowElement : Control
 	}
 
 	/// <summary>Whether the list has the keyboard focus, which tells a selection that is in use from one that rests; the list sets it.</summary>
-	public bool IsActive
+	public bool IsSelectionActive
 	{
-		get => (bool)GetValue(IsActiveProperty);
-		private set => SetValue(s_isActiveKey, value);
+		get => (bool)GetValue(IsSelectionActiveProperty);
+		private set => SetValue(s_isSelectionActiveKey, value);
 	}
 
 	/// <summary>Whether the row is the focused one of the list, which the keyboard acts on; the list sets it.</summary>

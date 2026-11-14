@@ -11,8 +11,8 @@ public sealed partial class TreeListRowElement : TemplatedControl
 	/// <summary>Identifies the <see cref="IsSelected"/> styled property.</summary>
 	public static readonly StyledProperty<bool> IsSelectedProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsSelected));
 
-	/// <summary>Identifies the <see cref="IsActive"/> styled property.</summary>
-	public static readonly StyledProperty<bool> IsActiveProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsActive));
+	/// <summary>Identifies the <see cref="IsSelectionActive"/> styled property.</summary>
+	public static readonly StyledProperty<bool> IsSelectionActiveProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsSelectionActive));
 
 	/// <summary>Identifies the <see cref="IsCurrent"/> styled property.</summary>
 	public static readonly StyledProperty<bool> IsCurrentProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsCurrent));
@@ -26,7 +26,7 @@ public sealed partial class TreeListRowElement : TemplatedControl
 	static TreeListRowElement()
 	{
 		IsSelectedProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":selected", row.IsSelected));
-		IsActiveProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":active", row.IsActive));
+		IsSelectionActiveProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":selection-active", row.IsSelectionActive));
 		IsCurrentProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":current", row.IsCurrent));
 		IsMutedProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":muted", row.IsMuted));
 		IsReadOnlyProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":read-only", row.IsReadOnly));
@@ -42,10 +42,10 @@ public sealed partial class TreeListRowElement : TemplatedControl
 	}
 
 	/// <summary>Whether the list has the keyboard focus, which tells a selection that is in use from one that rests; the list sets it.</summary>
-	public bool IsActive
+	public bool IsSelectionActive
 	{
-		get => GetValue(IsActiveProperty);
-		private set => SetValue(IsActiveProperty, value);
+		get => GetValue(IsSelectionActiveProperty);
+		private set => SetValue(IsSelectionActiveProperty, value);
 	}
 
 	/// <summary>Whether the row is the focused one of the list, which the keyboard acts on; the list sets it.</summary>

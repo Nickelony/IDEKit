@@ -46,11 +46,11 @@ public sealed partial class ChangeReviewPanel : Control
 		CountTemplate();
 
 		AttachParts(
-			acceptAll: GetTemplateChild(AcceptAllButtonPartName) as Button,
-			rejectAll: GetTemplateChild(RejectAllButtonPartName) as Button,
-			restore: GetTemplateChild(RestoreButtonPartName) as Button,
-			previous: GetTemplateChild(PreviousButtonPartName) as Button,
-			next: GetTemplateChild(NextButtonPartName) as Button,
+			acceptAll: GetTemplateChild(AcceptAllPartName) as Button,
+			rejectAll: GetTemplateChild(RejectAllPartName) as Button,
+			restore: GetTemplateChild(RestorePartName) as Button,
+			previous: GetTemplateChild(PreviousPartName) as Button,
+			next: GetTemplateChild(NextPartName) as Button,
 			documents: GetTemplateChild(DocumentListPartName) as ListBox,
 			diffHost: GetTemplateChild(DiffHostPartName) as ContentPresenter
 		);

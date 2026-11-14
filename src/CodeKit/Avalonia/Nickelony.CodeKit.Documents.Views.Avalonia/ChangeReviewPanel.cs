@@ -42,11 +42,11 @@ public sealed partial class ChangeReviewPanel : TemplatedControl
 		CountTemplate();
 
 		AttachParts(
-			acceptAll: e.NameScope.Find<Button>(AcceptAllButtonPartName),
-			rejectAll: e.NameScope.Find<Button>(RejectAllButtonPartName),
-			restore: e.NameScope.Find<Button>(RestoreButtonPartName),
-			previous: e.NameScope.Find<Button>(PreviousButtonPartName),
-			next: e.NameScope.Find<Button>(NextButtonPartName),
+			acceptAll: e.NameScope.Find<Button>(AcceptAllPartName),
+			rejectAll: e.NameScope.Find<Button>(RejectAllPartName),
+			restore: e.NameScope.Find<Button>(RestorePartName),
+			previous: e.NameScope.Find<Button>(PreviousPartName),
+			next: e.NameScope.Find<Button>(NextPartName),
 			documents: e.NameScope.Find<ListBox>(DocumentListPartName),
 			diffHost: e.NameScope.Find<ContentPresenter>(DiffHostPartName)
 		);

@@ -6,7 +6,7 @@ Nickelony.Toolkit.TreeList.Wpf.TreeListFileClipboard.SetAsync(Nickelony.Toolkit.
 Nickelony.Toolkit.TreeList.Wpf.TreeListFileClipboard.TreeListFileClipboard(System.Windows.FrameworkElement! owner) -> void
 Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys
 Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement
-Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsActive.get -> bool
+Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsSelectionActive.get -> bool
 Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsCurrent.get -> bool
 Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsMuted.get -> bool
 Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsReadOnly.get -> bool
@@ -49,7 +49,7 @@ static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditBorde
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditMessageForegroundError.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditMessageForegroundWarning.get -> System.Windows.ComponentResourceKey!
-static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsActiveProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsSelectionActiveProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsCurrentProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsMutedProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsReadOnlyProperty -> System.Windows.DependencyProperty!

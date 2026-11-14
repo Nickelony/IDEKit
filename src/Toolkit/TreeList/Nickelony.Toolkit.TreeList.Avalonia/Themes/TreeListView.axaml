@@ -55,24 +55,24 @@
 					<DockPanel>
 						<ScrollBar Name="PART_ScrollBar" DockPanel.Dock="Right" AllowAutoHide="False" Minimum="0" Orientation="Vertical" Visibility="Visible" />
 						<Canvas Name="PART_Canvas" Background="Transparent" ClipToBounds="True">
-							<TextBox Name="PART_RenameBox" MinHeight="0" Padding="2,0" VerticalContentAlignment="Center" BorderThickness="1" IsVisible="False" />
+							<TextBox Name="PART_RenameInput" MinHeight="0" Padding="2,0" VerticalContentAlignment="Center" BorderThickness="1" IsVisible="False" />
 							<Border Name="PART_RenameMessageFrame" Padding="6,2" BorderThickness="1" IsVisible="False">
 								<TextBlock Name="PART_RenameMessage" />
 							</Border>
-							<TextBox Name="PART_FilterBox" MinHeight="0" Padding="2,0" VerticalContentAlignment="Center" BorderThickness="1" IsVisible="False" />
+							<TextBox Name="PART_FilterInput" MinHeight="0" Padding="2,0" VerticalContentAlignment="Center" BorderThickness="1" IsVisible="False" />
 						</Canvas>
 					</DockPanel>
 				</Border>
 			</ControlTemplate>
 		</Setter>
 
-		<Style Selector="^ /template/ TextBox#PART_RenameBox">
+		<Style Selector="^ /template/ TextBox#PART_RenameInput">
 			<Setter Property="Background" Value="{DynamicResource TreeListViewEditBackground}" />
 			<Setter Property="Foreground" Value="{DynamicResource TreeListViewEditForeground}" />
 			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrush}" />
 		</Style>
 
-		<Style Selector="^ /template/ TextBox#PART_FilterBox">
+		<Style Selector="^ /template/ TextBox#PART_FilterInput">
 			<Setter Property="Background" Value="{DynamicResource TreeListViewEditBackground}" />
 			<Setter Property="Foreground" Value="{DynamicResource TreeListViewEditForeground}" />
 			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrush}" />
@@ -87,7 +87,7 @@
 			<Setter Property="Foreground" Value="{DynamicResource TreeListViewEditForeground}" />
 		</Style>
 
-		<Style Selector="^:has-edit-error /template/ TextBox#PART_RenameBox">
+		<Style Selector="^:has-edit-error /template/ TextBox#PART_RenameInput">
 			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrushError}" />
 		</Style>
 
@@ -99,7 +99,7 @@
 			<Setter Property="Foreground" Value="{DynamicResource TreeListViewEditMessageForegroundError}" />
 		</Style>
 
-		<Style Selector="^:has-edit-warning /template/ TextBox#PART_RenameBox">
+		<Style Selector="^:has-edit-warning /template/ TextBox#PART_RenameInput">
 			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrushWarning}" />
 		</Style>
 
@@ -111,7 +111,7 @@
 			<Setter Property="Foreground" Value="{DynamicResource TreeListViewEditMessageForegroundWarning}" />
 		</Style>
 
-		<Style Selector="^:has-no-matches /template/ TextBox#PART_FilterBox">
+		<Style Selector="^:has-no-matches /template/ TextBox#PART_FilterInput">
 			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrushError}" />
 		</Style>
 	</ControlTheme>

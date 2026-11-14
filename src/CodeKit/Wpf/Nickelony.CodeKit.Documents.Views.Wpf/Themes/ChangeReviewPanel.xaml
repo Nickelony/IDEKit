@@ -85,11 +85,11 @@
 						</Grid.ColumnDefinitions>
 
 						<StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="6" Orientation="Horizontal">
-							<Button x:Name="PART_AcceptAllButton" Content="_Accept all" Style="{StaticResource ToolbarButton}" />
-							<Button x:Name="PART_RejectAllButton" Content="_Reject all" Style="{StaticResource ToolbarButton}" />
-							<Button x:Name="PART_RestoreButton" Content="_Undo accepted" Style="{StaticResource ToolbarButton}" />
-							<Button x:Name="PART_PreviousButton" Content="_Previous change" Style="{StaticResource ToolbarButton}" />
-							<Button x:Name="PART_NextButton" Content="_Next change" Style="{StaticResource ToolbarButton}" />
+							<Button x:Name="PART_AcceptAll" Content="_Accept all" Style="{StaticResource ToolbarButton}" />
+							<Button x:Name="PART_RejectAll" Content="_Reject all" Style="{StaticResource ToolbarButton}" />
+							<Button x:Name="PART_Restore" Content="_Undo accepted" Style="{StaticResource ToolbarButton}" />
+							<Button x:Name="PART_Previous" Content="_Previous change" Style="{StaticResource ToolbarButton}" />
+							<Button x:Name="PART_Next" Content="_Next change" Style="{StaticResource ToolbarButton}" />
 							<TextBlock VerticalAlignment="Center" Text="{TemplateBinding StatusText}" />
 						</StackPanel>
 

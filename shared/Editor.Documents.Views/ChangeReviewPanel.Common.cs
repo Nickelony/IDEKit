@@ -34,10 +34,10 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// that owns it. A click on a hunk of texts that the session has left behind decides nothing and shows the review again.
 /// </para>
 /// <para>
-/// The panel is a lookless control. It creates its <see cref="DiffPanel"/> itself, so a test or a host
-/// configures the editors without a template, and the default template names these parts: <c>PART_DiffHost</c> (a content presenter that shows
-/// the diff panel), <c>PART_DocumentList</c> (a list box), and <c>PART_AcceptAllButton</c>, <c>PART_RejectAllButton</c>, <c>PART_RestoreButton</c>,
-/// <c>PART_PreviousButton</c> and <c>PART_NextButton</c> (buttons). A template that lacks
+/// The panel is a lookless control. It creates its <see cref="DiffPanel"/> itself, so a test
+/// or a host configures the editors without a template, and the default template names these parts: <c>PART_DiffHost</c> (a content presenter
+/// that shows the diff panel), <c>PART_DocumentList</c> (a list box), and <c>PART_AcceptAll</c>, <c>PART_RejectAll</c>, <c>PART_Restore</c>,
+/// <c>PART_Previous</c> and <c>PART_Next</c> (buttons). A template that lacks
 /// a part leaves its behavior off. The state is <see cref="HasSeveralDocuments"/>: a WPF template triggers on it, and an Avalonia
 /// theme selects <c>:has-several-documents</c>, and a template shows <see cref="StatusText"/> by binding it. The look is a key
 /// of <see cref="DocumentViewsResourceKeys"/> or a standard property of the control.
@@ -48,11 +48,11 @@ public sealed partial class ChangeReviewPanel
 	/// <summary>The name that assistive technology reads for a panel that the host did not name.</summary>
 	internal const string AutomationName = "Change review";
 
-	internal const string AcceptAllButtonPartName = "PART_AcceptAllButton";
-	internal const string RejectAllButtonPartName = "PART_RejectAllButton";
-	internal const string RestoreButtonPartName = "PART_RestoreButton";
-	internal const string PreviousButtonPartName = "PART_PreviousButton";
-	internal const string NextButtonPartName = "PART_NextButton";
+	internal const string AcceptAllPartName = "PART_AcceptAll";
+	internal const string RejectAllPartName = "PART_RejectAll";
+	internal const string RestorePartName = "PART_Restore";
+	internal const string PreviousPartName = "PART_Previous";
+	internal const string NextPartName = "PART_Next";
 	internal const string DocumentListPartName = "PART_DocumentList";
 	internal const string DiffHostPartName = "PART_DiffHost";
 

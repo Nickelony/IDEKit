@@ -53,7 +53,7 @@
 						<MultiTrigger>
 							<MultiTrigger.Conditions>
 								<Condition Property="IsSelected" Value="True" />
-								<Condition Property="IsActive" Value="True" />
+								<Condition Property="IsSelectionActive" Value="True" />
 							</MultiTrigger.Conditions>
 							<Setter Property="Background" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelected}}" />
 							<Setter Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}}" />
@@ -62,7 +62,7 @@
 						<MultiTrigger>
 							<MultiTrigger.Conditions>
 								<Condition Property="IsCurrent" Value="True" />
-								<Condition Property="IsActive" Value="True" />
+								<Condition Property="IsSelectionActive" Value="True" />
 							</MultiTrigger.Conditions>
 							<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBorderBrushCurrent}}" />
 						</MultiTrigger>

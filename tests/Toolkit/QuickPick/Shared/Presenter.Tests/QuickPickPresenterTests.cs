@@ -838,7 +838,7 @@ public sealed class QuickPickPresenterTests
 		object container = TestQuickPickInput.ContainerOf(host.Presenter.List, 0);
 
 		host.Presenter.Box.Resources[QuickPickResourceKeys.QuickPickBoxBackground] = Brushes.Black;
-		host.Presenter.Box.Resources[QuickPickResourceKeys.QuickPickBoxRowBackgroundActive] = Brushes.Red;
+		host.Presenter.Box.Resources[QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected] = Brushes.Red;
 
 		DispatcherTestHelpers.PumpUntilIdle();
 

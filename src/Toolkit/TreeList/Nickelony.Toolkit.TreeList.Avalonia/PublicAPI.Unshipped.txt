@@ -6,7 +6,7 @@ Nickelony.Toolkit.TreeList.Avalonia.TreeListFileClipboard.SetAsync(Nickelony.Too
 Nickelony.Toolkit.TreeList.Avalonia.TreeListFileClipboard.TreeListFileClipboard(Avalonia.Controls.Control! owner) -> void
 Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys
 Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement
-Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsActive.get -> bool
+Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsSelectionActive.get -> bool
 Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsCurrent.get -> bool
 Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsMuted.get -> bool
 Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsReadOnly.get -> bool
@@ -46,7 +46,7 @@ static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEdit
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditForeground.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditMessageForegroundError.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditMessageForegroundWarning.get -> string!
-static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsActiveProperty -> Avalonia.StyledProperty<bool>!
+static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsSelectionActiveProperty -> Avalonia.StyledProperty<bool>!
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsCurrentProperty -> Avalonia.StyledProperty<bool>!
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsMutedProperty -> Avalonia.StyledProperty<bool>!
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.IsReadOnlyProperty -> Avalonia.StyledProperty<bool>!

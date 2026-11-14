@@ -31,6 +31,9 @@ public sealed partial class LooklessParityGuardTests
 
 	private static readonly string[] s_avaloniaVariants = ["Light", "Dark", "HighContrast"];
 
+	// The names of the control types that a default template gives a part; a role never ends in one, because a host may swap the type.
+	private static readonly string[] s_typeWords = ["TextBox", "ToggleButton", "CheckBox", "Button", "Box", "Panel", "Border", "Presenter", "TextBlock"];
+
 	// A key the holder declares that the theme files of an engine do not define, keyed "{package}: {key}".
 	private static readonly AllowList s_undefinedKeys = new(
 		"undefined keys",
@@ -217,6 +220,9 @@ public sealed partial class LooklessParityGuardTests
 				{
 					if (value != $"PART_{role}")
 						violations.Add($"{package.Name}: {type}.{role}PartName is '{value}', and a part is named 'PART_' and its role.");
+
+					if (s_typeWords.FirstOrDefault(word => role.EndsWith(word, StringComparison.Ordinal) && role.Length > word.Length) is { } typeWord)
+						violations.Add($"{package.Name}: {type}.{role}PartName ends in the type word '{typeWord}', and a part is named for its role and never for the type that the template gives it.");
 				}
 
 				HashSet<string> wpfNames = PartNames(Path.Combine(package.WpfThemes, type + ".xaml"), "Name");

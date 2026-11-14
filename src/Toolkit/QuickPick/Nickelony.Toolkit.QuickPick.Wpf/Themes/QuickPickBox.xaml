@@ -180,8 +180,8 @@
 													</Border>
 													<ControlTemplate.Triggers>
 														<Trigger Property="IsSelected" Value="True">
-															<Setter TargetName="Chrome" Property="Background" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowBackgroundActive}}" />
-															<Setter Property="TextElement.Foreground" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowForegroundActive}}" />
+															<Setter TargetName="Chrome" Property="Background" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected}}" />
+															<Setter Property="TextElement.Foreground" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowForegroundSelected}}" />
 														</Trigger>
 													</ControlTemplate.Triggers>
 												</ControlTemplate>
