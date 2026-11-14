@@ -573,6 +573,18 @@ measurement shows TextMateSharp does not bound a long line already.
 Done when both bindings show the counts and jump through the problems, an annotation a host adds after a line
 shows its hover, and a line past the TextMate budget keeps the editor responsive.
 
+### THEMING-5 - Read the selected editor text in high contrast whatever colored it
+**Value 45 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+In a Windows high-contrast theme the WPF editor fills a selection with `Highlight` and draws its text with
+`HighlightText`, but a token that the semantic colorizer draws (a call such as `print`, `require`, a link)
+keeps its own color above the selection foreground and reads poorly on the fill. The Avalonia editor still
+draws its high-contrast selection as a 40 percent tint with the syntax colors, so keywords under it read
+poorly too. Both were seen under the Night Sky theme in the live check of the samples.
+
+Done when, under a high-contrast theme, every selected token reads at 4.5:1 against the selection fill in both
+bindings, and outside high contrast the selection keeps the syntax colors.
+
 ### EDITOR-227 - Follow heading anchors and relative links, and load images, in rendered Markdown
 **Value 40 · M · feature · Nickelony.CodeKit.Markdown**
 

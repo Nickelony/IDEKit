@@ -661,47 +661,52 @@ binding surface and a sample.
   `aaf1c8dc8` (the Opus review applied: the editor as a hosted engine control, room for drag and drop, content
   that follows a variant switch, a HighContrast variant, `ThemeResourceSource` in the Toolkit leaf
   `Nickelony.Toolkit.Theming.Wpf` and `.Avalonia`, and the message box presentations).
-- [ ] **6.16 new** Lookless Toolkit controls, the first lookless lane, which starts once the review-fix lanes of
-  4.18, 5.11 and 7.6 are merged: the quick pick (`QuickPickBox`, a row model with one template for each kind of
-  row, the opacities as keys), the tree list's row, rename, filter and frame looks (`TreeListRowElement` public
-  with an internal constructor), and the message box (`MessageBoxContent`, plus `MessageBoxOverlay` and
-  `MessageBoxPresentationMode`, whose members are Automatic, Window and Overlay). Each ships a default theme
-  with Light, Dark and HighContrast variants per engine: WPF `Light.xaml`, `Dark.xaml` and `Classic.xaml`
-  (every key from `SystemColors` through `x:Static`), `ThemeInfo(SourceAssembly, SourceAssembly)` and the
-  empty `Aero2.NormalColor.xaml`, `Aero.NormalColor.xaml` and `AeroLite.NormalColor.xaml`; Avalonia a
-  `HighContrast` entry beside `Light` and `Dark`. The overlay shows the same content in the owner window's
-  overlay layer (the WPF adorner layer, the Avalonia `OverlayLayer`), dims the window behind it with
-  `MessageBoxOverlayBackground`, keeps focus inside the box, closes on Escape, reports a dialog to
-  automation and is shown with `ShowAsync` only; Automatic picks Window on WPF and on an Avalonia desktop
-  lifetime and Overlay on a lifetime with no windows; the window and the overlay share one result path
-  through the content. The lane adds `Nickelony.Toolkit.Theming.Avalonia` (one logged warning for each
-  control type whose include is missing, and the `HighContrast` variant; the WPF half and
-  `ThemeResourceSource` arrive in 6.17, because a public type ships with a consumer), the key holders, the
+- [x] **6.16 new** Lookless Toolkit controls, the first lookless lane, which starts once the review-fix lanes
+  of 4.18, 5.11 and 7.6 are merged: the quick pick (`QuickPickBox`, a row model with one template for each
+  kind of row, the opacities as keys), the tree list's row, rename, filter and frame looks
+  (`TreeListRowElement` public with an internal constructor), and the message box (`MessageBoxContent`, plus
+  `MessageBoxOverlay` and `MessageBoxPresentationMode`, whose members are Automatic, Window and Overlay). Each
+  ships a default theme with Light, Dark and HighContrast variants per engine: WPF `Light.xaml`, `Dark.xaml`
+  and `Classic.xaml` (every key from `SystemColors` through `x:Static`),
+  `ThemeInfo(SourceAssembly, SourceAssembly)` and the empty `Aero2.NormalColor.xaml`, `Aero.NormalColor.xaml`
+  and `AeroLite.NormalColor.xaml`; Avalonia a `HighContrast` entry beside `Light` and `Dark`. The overlay
+  shows the same content in the owner window's overlay layer (the WPF adorner layer, the Avalonia
+  `OverlayLayer`), dims the window behind it with `MessageBoxOverlayBackground`, keeps focus inside the box,
+  closes on Escape, reports a dialog to automation and is shown with `ShowAsync` only; Automatic picks Window
+  on WPF and on an Avalonia desktop lifetime and Overlay on a lifetime with no windows; the window and the
+  overlay share one result path through the content. The lane adds `Nickelony.Toolkit.Theming.Avalonia` (one
+  logged warning for each control type whose include is missing, and the `HighContrast` variant; the WPF half
+  and `ThemeResourceSource` arrive in 6.17, because a public type ships with a consumer), the key holders, the
   test helpers, the parity guard with its allow-list of engine-only keys and parts, and the vocabulary and
   naming rows; each new project also gets its `ProjectReferenceGuardTests` row, readme catalog entry and
   architecture-guide bullet. The message box keeps its options record for content and behavior and keeps
-  `WindowStyleOverrideKey`; its buttons take their style from a button-style key of `MessageBoxContent`, so a host
-  styles the message box buttons apart from the rest of its buttons; and the table of the original libraries in the message box guide maps every
-  original setting to a key, a property or `ConfigureContent` in the same change. The tree list's drop
-  indicator, drag preview and the `TreeListTheme` members they read stay as they are until 6.20. Lane rule: no
-  two lanes edit one package's theme files at the same time. Proven in the first commits of the lane: the WPF
-  realize path on a session with no desktop, highlight runs in a data template, and the tree-list property
-  churn, which stops the lane if a scroll frame grows past its `Performance` gate. Done when the lane gate
-  holds: every control of the lane is lookless or reads keys as `docs/LooklessControlsDesign.md` says; each
-  engine ships Light, Dark and HighContrast and the parity guard passes; the lane's records are deleted, the
-  `PublicAPI.Unshipped.txt` baselines list the removals and additions, and no presenter assigns a brush, a pen
-  or a look metric; the realize, default, override and template-count tests pass in each engine, a message box
-  test runs in both presentations, and a headless single-view Avalonia test shows that Automatic gives the
-  overlay; the `Performance` tests pass; the guides that name a deleted record are rewritten and each package
-  readme has its theme section (the include beside the install line, the high-contrast rule); the samples
-  show the lane in Light, Dark and HighContrast in each engine through the agent bridge, and a live WPF
-  high-contrast switch is checked by hand.
-  Status: every lane of the item is merged: `ca213e073`, `bce2940ce` and `2f68460c9` (the theming leaf, the
-  key holders, the parity guard, the message box), `fef265e66` to `d015e49cb` and `3636dde14` (the quick pick,
-  with one row template per kind in WPF), and `eb8318ba2`, `66f317295` and `61998e8f4` (the tree list); gate
-  m45 green at `3636dde14`. Open: the owner's live WPF switch into a Windows high-contrast theme for the
-  message box, the quick pick and the tree list; TREELIST-12 holds the tree list's high-contrast colors until
-  then.
+  `WindowStyleOverrideKey`; its buttons take their style from a button-style key of `MessageBoxContent`, so a
+  host styles the message box buttons apart from the rest of its buttons; and the table of the original
+  libraries in the message box guide maps every original setting to a key, a property or `ConfigureContent` in
+  the same change. The tree list's drop indicator, drag preview and the `TreeListTheme` members they read stay
+  as they are until 6.20. Lane rule: no two lanes edit one package's theme files at the same time. Proven in
+  the first commits of the lane: the WPF realize path on a session with no desktop, highlight runs in a data
+  template, and the tree-list property churn, which stops the lane if a scroll frame grows past its
+  `Performance` gate. Done when the lane gate holds: every control of the lane is lookless or reads keys as
+  `docs/LooklessControlsDesign.md` says; each engine ships Light, Dark and HighContrast and the parity guard
+  passes; the lane's records are deleted, the `PublicAPI.Unshipped.txt` baselines list the removals and
+  additions, and no presenter assigns a brush, a pen or a look metric; the realize, default, override and
+  template-count tests pass in each engine, a message box test runs in both presentations, and a headless
+  single-view Avalonia test shows that Automatic gives the overlay; the `Performance` tests pass; the guides
+  that name a deleted record are rewritten and each package readme has its theme section (the include beside
+  the install line, the high-contrast rule); the samples show the lane in Light, Dark and HighContrast in each
+  engine through the agent bridge, and a live WPF high-contrast switch is checked by hand. Status: every lane
+  of the item is merged: `ca213e073`, `bce2940ce` and `2f68460c9` (the theming leaf, the key holders, the
+  parity guard, the message box), `fef265e66` to `d015e49cb` and `3636dde14` (the quick pick, with one row
+  template per kind in WPF), and `eb8318ba2`, `66f317295` and `61998e8f4` (the tree list); gate m45 green at
+  `3636dde14`. Open: the owner's live WPF switch into a Windows high-contrast theme for the message box, the
+  quick pick and the tree list; TREELIST-12 holds the tree list's high-contrast colors until then. The owner
+  switched Windows into Night Sky and back on 2026-11-14 while the samples ran: WPF follows both ways live;
+  the fixes `07a28d69b` to `189706259` and `a93dfb461` close what the check
+  found (an unfocused selected tree row with no fill, the editor selection, the rename box, the diff tints,
+  the Avalonia message box buttons, and the Avalonia sample, which now follows the contrast live); TREELIST-12
+  is closed, and THEMING-5 holds the selected editor text that the semantic colors or the Avalonia tint leave
+  weak.
 - [x] **6.21 new** One editor contract (owner decision of 2026-11-12, scoped to what it cleans up now, not to
   a future engine swap). A contract in `Nickelony.CodeKit.Editor` merges the editor seams that describe one
   editor (`ITextEditTarget`, `IEditorNavigationTarget`, `IEditorContextDocument`, `IChangeNotificationSource`,
