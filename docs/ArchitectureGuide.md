@@ -27,7 +27,9 @@ The folder of a project follows its id, so a reader finds a project from its nam
 `src/{Family}/` and its test project in `tests/{Family}/`, a sample host sits directly below `samples/`, and the
 benchmark project sits directly below `benchmarks/`. A `CodeKit` project sits in the folder of its feature, the third
 segment of its id, so `Nickelony.CodeKit.Editor.Wpf` is in `src/CodeKit/Editor/` beside `Nickelony.CodeKit.Editor`,
-and a `Toolkit` package of a group sits in the folder of the group the same way. `ProjectLayoutGuardTests` keeps this.
+and a `Toolkit` package of a group sits in the folder of the group the same way. Two `Toolkit` packages that share the
+third segment of their id are a group, so each of them and its test project sits in that folder, whether or not the
+folder exists yet. `ProjectLayoutGuardTests` keeps this.
 
 The family decides which packages a package may reference. The `Repository` guard tests keep these rules:
 

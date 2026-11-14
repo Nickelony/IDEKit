@@ -9,6 +9,7 @@ namespace Nickelony.Repository.Tests;
 /// A project sits in the folder its id names: <c>src/{Family}/</c> for a package, <c>tests/{Family}/</c> for its test project,
 /// directly below <c>samples/</c> for a sample host, and directly below <c>benchmarks/</c> for a benchmark project. Inside <c>CodeKit</c> every project sits in the folder of its feature,
 /// and inside <c>Toolkit</c> a package of a group sits in the group's folder, so a reader finds a project from its id alone.
+/// Packages form a group when a folder of that name exists or when two of them share the third segment of their id.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -70,6 +71,13 @@ public sealed class ProjectLayoutGuardTests
 			),
 
 			("Nickelony.Toolkit.LocalPaths", "src/Toolkit/Nickelony.Toolkit.LocalPaths"),
+			("Nickelony.Toolkit.Subprocess", "src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess"),
+			("Nickelony.Toolkit.Subprocess.Windows", "src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Windows"),
+			("Nickelony.Toolkit.Subprocess.Tests", "tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Tests"),
+			("Nickelony.Toolkit.Subprocess.Windows.Tests", "tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Windows.Tests"),
+			("Nickelony.Toolkit.SingleInstance", "src/Toolkit/Nickelony.Toolkit.SingleInstance"),
+			("Nickelony.Toolkit.SingleInstance.Tests", "tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests"),
+			("Nickelony.Toolkit.SingleInstance.Tests.FakeApplication", "tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests.FakeApplication"),
 			("Nickelony.Lsp.Client.Tests.FakeServer", "tests/Lsp/Nickelony.Lsp.Client.Tests.FakeServer"),
 			("Nickelony.Samples.Wpf.Tests", "tests/Samples/Nickelony.Samples.Wpf.Tests"),
 			("Nickelony.Samples.Wpf", "samples/Nickelony.Samples.Wpf"),
@@ -118,12 +126,35 @@ public sealed class ProjectLayoutGuardTests
 		Assert.HasCount(1, violations, $"'{directory}' holds '{name}' against its id, and the guard did not report it exactly once.");
 	}
 
+	[TestMethod]
+	[DataRow(false, DisplayName = "two packages that share a group, with the group's folder absent")]
+	[DataRow(true, DisplayName = "two packages that share a group, with the group's folder present")]
+	public void TwoPackagesThatShareAGroupOutsideItsFolderAreReported(bool folderExists)
+	{
+		HashSet<string> groups = folderExists ? new(["Toolkit/Subprocess"], StringComparer.Ordinal) : [];
+
+		(string, string)[] projects =
+		[
+			("Nickelony.Toolkit.Subprocess", "src/Toolkit/Nickelony.Toolkit.Subprocess"),
+			("Nickelony.Toolkit.Subprocess.Windows", "src/Toolkit/Nickelony.Toolkit.Subprocess.Windows"),
+			("Nickelony.Toolkit.Subprocess.Tests", "tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests"),
+			("Nickelony.Toolkit.Subprocess.Windows.Tests", "tests/Toolkit/Nickelony.Toolkit.Subprocess.Windows.Tests"),
+		];
+
+		IReadOnlyList<string> violations = LayoutViolations(projects, groups);
+
+		Assert.HasCount(projects.Length, violations, "Every project of a group that sits outside the group's folder must be reported once.");
+	}
+
 	/// <summary>The checks of one project list: each entry gets the folder its id derives, or a message naming what differs.</summary>
 	private static IReadOnlyList<string> LayoutViolations(IEnumerable<(string Name, string Directory)> projects, IReadOnlySet<string> groups)
 	{
 		List<string> violations = [];
 
-		foreach ((string name, string directory) in projects)
+		(string Name, string Directory)[] all = [.. projects];
+		IReadOnlySet<string> sharedIds = SharedPackageGroups(all);
+
+		foreach ((string name, string directory) in all)
 		{
 			string[] folders = directory.Split('/');
 			string[] id = name.Split('.');
@@ -145,7 +176,7 @@ public sealed class ProjectLayoutGuardTests
 			}
 			else
 			{
-				string[] group = GroupOf(id, groups) is { } folder ? [folder] : [];
+				string[] group = GroupOf(id, groups, sharedIds) is { } folder ? [folder] : [];
 				expected = [folders[0], id[1], .. group, name];
 			}
 
@@ -157,15 +188,30 @@ public sealed class ProjectLayoutGuardTests
 	}
 
 	// A feature folder holds the CodeKit projects whose id names it, and a group folder holds the Toolkit packages whose id names it.
-	// Every CodeKit project sits in its feature folder; a Toolkit package sits in its group folder only where other packages share the group.
-	private static string? GroupOf(string[] id, IReadOnlySet<string> groups)
+	// Every CodeKit project sits in its feature folder; a Toolkit package sits in its group folder where the folder exists or where
+	// another package shares the third segment of its id, so a group cannot stay flat by never getting a folder.
+	private static string? GroupOf(string[] id, IReadOnlySet<string> groups, IReadOnlySet<string> sharedIds)
 	{
 		return id[1] switch
 		{
 			"CodeKit" => id[2],
-			"Toolkit" => groups.Contains($"Toolkit/{id[2]}") ? id[2] : null,
+			"Toolkit" => groups.Contains($"Toolkit/{id[2]}") || sharedIds.Contains(id[2]) ? id[2] : null,
 			_ => null,
 		};
+	}
+
+	// The third id segments that two or more Toolkit packages share. A test project is no package, and a package counts once
+	// however deep its folder, because a wrongly placed package belongs to its id's group all the same.
+	private static IReadOnlySet<string> SharedPackageGroups(IEnumerable<(string Name, string Directory)> projects)
+	{
+		return projects
+			.Where(project => project.Directory.StartsWith("src/", StringComparison.Ordinal) && !project.Name.EndsWith(".Tests", StringComparison.Ordinal))
+			.Select(project => project.Name.Split('.'))
+			.Where(id => id is ["Nickelony", "Toolkit", _, ..])
+			.GroupBy(id => id[2], StringComparer.Ordinal)
+			.Where(group => group.Select(id => string.Join('.', id)).Distinct(StringComparer.Ordinal).Count() >= 2)
+			.Select(group => group.Key)
+			.ToHashSet(StringComparer.Ordinal);
 	}
 
 	// The folders that sit between a family folder and its projects under src, as {Family}/{Folder}: the features of CodeKit and the groups of Toolkit.
