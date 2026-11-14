@@ -46,6 +46,25 @@ public abstract class FoldingChevronMarginTestsBase
 	/// <returns><see langword="true"/> when the margin handled the press; otherwise, <see langword="false"/>.</returns>
 	protected abstract bool Press(FoldingChevronMargin margin, double rowTop);
 
+	/// <summary>Moves the pointer over the text area of an editor, over its gutter or over its text, and lets the text area see the move.</summary>
+	/// <param name="editor">The editor whose text area receives the move.</param>
+	/// <param name="overGutter"><see langword="true"/> to move over the gutter; otherwise, <see langword="false"/> to move over the text.</param>
+	protected abstract void MovePointerOver(TextEditor editor, bool overGutter);
+
+	/// <summary>Raises the event that the text area of an editor gets when the pointer leaves it.</summary>
+	/// <param name="editor">The editor whose text area the pointer leaves.</param>
+	protected abstract void LeaveTextArea(TextEditor editor);
+
+	private static readonly TimeSpan s_fullFade = TimeSpan.FromSeconds(1.0);
+
+	/// <summary>Rests the pointer on the margin and lets the fade finish, so the chevrons of the expanded folds show in full.</summary>
+	/// <param name="margin">The margin to reveal.</param>
+	private static void Reveal(FoldingChevronMargin margin)
+	{
+		margin.TrackPointer();
+		margin.AdvanceFade(s_fullFade);
+	}
+
 	[TestMethod]
 	public void FoldingManager_Default_IsNull()
 	{
@@ -84,6 +103,20 @@ public abstract class FoldingChevronMarginTestsBase
 	private static Pen CreateUnthemedPen() => new(new SolidColorBrush(Colors.Red), 3.0);
 
 	[TestMethod]
+	public void ExpandedChevrons_Default_IsOnGutterHover() =>
+		Assert.AreEqual(FoldingChevronMode.OnGutterHover, new FoldingChevronMargin().ExpandedChevrons);
+
+	[TestMethod]
+	public void FadeDuration_Default_IsHalfASecond() => Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), new FoldingChevronMargin().FadeDuration);
+
+	[TestMethod]
+	public void FadeDuration_Negative_IsRefused()
+	{
+		var margin = new FoldingChevronMargin();
+		Assert.Throws<ArgumentException>(() => margin.FadeDuration = TimeSpan.FromMilliseconds(-1.0));
+	}
+
+	[TestMethod]
 	public void Draw_WithoutAFoldingManager_DrawsNothing()
 	{
 		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
@@ -95,7 +128,7 @@ public abstract class FoldingChevronMarginTestsBase
 	}
 
 	[TestMethod]
-	public void Draw_AnExpandedFold_DrawsNoChevronUntilThePointerRestsOnTheMargin()
+	public void Draw_AnExpandedFold_DrawsNoChevronUntilThePointerRestsOnTheGutter()
 	{
 		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
 		var margin = new FoldingChevronMargin();
@@ -106,7 +139,7 @@ public abstract class FoldingChevronMarginTestsBase
 
 		Assert.IsNull(Draw(margin));
 
-		margin.TrackPointer();
+		Reveal(margin);
 		DrawingGroup? drawing = Draw(margin);
 
 		Assert.IsNotNull(drawing);
@@ -143,7 +176,7 @@ public abstract class FoldingChevronMarginTestsBase
 		using var host = new HostedMarginTestHost(editor, margin);
 
 		margin.FoldingManager = InstallManager(editor, (5, 16), (16, 22));
-		margin.TrackPointer();
+		Reveal(margin);
 
 		DrawingGroup? drawing = Draw(margin);
 
@@ -151,8 +184,138 @@ public abstract class FoldingChevronMarginTestsBase
 		Assert.AreEqual(2, CountChevrons(drawing), "Each of the two folds shows its chevron.");
 
 		margin.ForgetPointer();
+		margin.AdvanceFade(s_fullFade);
 
 		Assert.IsNull(Draw(margin));
+	}
+
+	[TestMethod]
+	public void Draw_WhileTheFadeIsUnderway_DrawsTheChevronOfAnExpandedFold()
+	{
+		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var margin = new FoldingChevronMargin();
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		margin.FoldingManager = InstallManager(editor, (5, 16));
+		margin.TrackPointer();
+		margin.AdvanceFade(TimeSpan.FromMilliseconds(250.0));
+
+		DrawingGroup? drawing = Draw(margin);
+
+		Assert.IsNotNull(drawing);
+		Assert.AreEqual(1, CountChevrons(drawing));
+
+		margin.AdvanceFade(s_fullFade);
+	}
+
+	[TestMethod]
+	public void GetExpandedOpacity_WhenThePointerEntersAndLeavesTheGutter_FollowsTheFadeInBothDirections()
+	{
+		var margin = new FoldingChevronMargin();
+
+		margin.TrackPointer();
+
+		Assert.AreEqual(0.0, margin.GetExpandedOpacity());
+
+		margin.AdvanceFade(TimeSpan.FromMilliseconds(250.0));
+
+		Assert.AreEqual(expected: 0.5, actual: margin.GetExpandedOpacity(), delta: 1e-9, message: "Half of the default duration is half of the progress.");
+
+		margin.AdvanceFade(TimeSpan.FromMilliseconds(250.0));
+
+		Assert.AreEqual(1.0, margin.GetExpandedOpacity());
+
+		margin.ForgetPointer();
+		margin.AdvanceFade(TimeSpan.FromMilliseconds(250.0));
+
+		Assert.AreEqual(0.5, margin.GetExpandedOpacity(), delta: 1e-9);
+
+		margin.AdvanceFade(TimeSpan.FromMilliseconds(250.0));
+
+		Assert.AreEqual(0.0, margin.GetExpandedOpacity());
+	}
+
+	[TestMethod]
+	public void GetExpandedOpacity_WithAZeroFadeDuration_ShowsAndHidesAtOnce()
+	{
+		var margin = new FoldingChevronMargin { FadeDuration = TimeSpan.Zero };
+
+		margin.TrackPointer();
+
+		Assert.AreEqual(1.0, margin.GetExpandedOpacity());
+
+		margin.ForgetPointer();
+
+		Assert.AreEqual(0.0, margin.GetExpandedOpacity());
+	}
+
+	[TestMethod]
+	public void Draw_AnExpandedFold_WithTheChevronsAlways_DrawsItsChevronWithoutThePointer()
+	{
+		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var margin = new FoldingChevronMargin { ExpandedChevrons = FoldingChevronMode.Always };
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		margin.FoldingManager = InstallManager(editor, (5, 16));
+
+		DrawingGroup? drawing = Draw(margin);
+
+		Assert.IsNotNull(drawing);
+		Assert.AreEqual(1, CountChevrons(drawing));
+	}
+
+	[TestMethod]
+	public void Draw_WithTheChevronsNever_DrawsTheChevronOfACollapsedFoldOnly()
+	{
+		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var margin = new FoldingChevronMargin { ExpandedChevrons = FoldingChevronMode.Never };
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		FoldingManager manager = InstallManager(editor, (5, 16));
+
+		margin.FoldingManager = manager;
+		Reveal(margin);
+
+		Assert.IsNull(Draw(margin), "No expanded fold shows a chevron.");
+
+		manager.AllFoldings.First().IsFolded = true;
+		SettleLayout(editor);
+
+		DrawingGroup? drawing = Draw(margin);
+
+		Assert.IsNotNull(drawing);
+		Assert.AreEqual(1, CountChevrons(drawing), "The collapsed fold keeps its chevron.");
+	}
+
+	[TestMethod]
+	public void TheTextArea_WhenThePointerMovesOverTheGutterAndThenOverTheText_RevealsAndHidesTheChevrons()
+	{
+		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var margin = new FoldingChevronMargin();
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		margin.FoldingManager = InstallManager(editor, (5, 16));
+
+		MovePointerOver(editor, overGutter: true);
+		margin.AdvanceFade(s_fullFade);
+
+		Assert.AreEqual(1.0, margin.GetExpandedOpacity(), "A move anywhere over the gutter reveals the chevrons, not only a move over the margin.");
+
+		MovePointerOver(editor, overGutter: false);
+		margin.AdvanceFade(s_fullFade);
+
+		Assert.AreEqual(0.0, margin.GetExpandedOpacity(), "A move over the text hides them.");
+
+		MovePointerOver(editor, overGutter: true);
+		margin.AdvanceFade(s_fullFade);
+		LeaveTextArea(editor);
+		margin.AdvanceFade(s_fullFade);
+
+		Assert.AreEqual(0.0, margin.GetExpandedOpacity(), "The pointer that leaves the text area hides them.");
 	}
 
 	[TestMethod]
@@ -170,7 +333,7 @@ public abstract class FoldingChevronMarginTestsBase
 		editor.ScrollToLine(200);
 		SettleLayout(editor);
 
-		margin.TrackPointer();
+		Reveal(margin);
 
 		Assert.IsNull(Draw(margin));
 	}
@@ -185,7 +348,7 @@ public abstract class FoldingChevronMarginTestsBase
 		using var host = new HostedMarginTestHost(editor, margin);
 
 		margin.FoldingManager = InstallManager(editor, (6, 16));
-		margin.TrackPointer();
+		Reveal(margin);
 
 		DrawingGroup? drawing = Draw(margin);
 

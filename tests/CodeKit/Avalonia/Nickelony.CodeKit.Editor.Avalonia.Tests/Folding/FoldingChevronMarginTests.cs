@@ -1,8 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
+using AvaloniaEdit;
+using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Folding;
+using Nickelony.Toolkit.Theming.Avalonia;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
@@ -47,6 +51,67 @@ public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
 		margin.RaiseEvent(press);
 
 		return press.Handled;
+	}
+
+	protected override void MovePointerOver(TextEditor editor, bool overGutter)
+	{
+		TextArea textArea = editor.TextArea;
+		TopLevel root = TopLevel.GetTopLevel(textArea) ?? throw new InvalidOperationException("The text area is not in a window.");
+
+		double textViewLeft = textArea.TextView.TranslatePoint(new Point(0.0, 0.0), textArea)?.X ?? 0.0;
+		var point = new Point(overGutter ? Math.Max(1.0, textViewLeft / 2.0) : textViewLeft + 10.0, 5.0);
+
+		Point rootPosition =
+			textArea.TranslatePoint(point, root)
+			?? throw new InvalidOperationException("The text area is not in the coordinate space of its window.");
+
+		textArea.RaiseEvent(CreatePointerEvent(routedEvent: InputElement.PointerMovedEvent, source: textArea, root, rootPosition));
+	}
+
+	protected override void LeaveTextArea(TextEditor editor)
+	{
+		TextArea textArea = editor.TextArea;
+		TopLevel root = TopLevel.GetTopLevel(textArea) ?? throw new InvalidOperationException("The text area is not in a window.");
+
+		textArea.RaiseEvent(CreatePointerEvent(routedEvent: InputElement.PointerExitedEvent, source: textArea, root, rootPosition: new Point(-1.0, -1.0)));
+	}
+
+	private static PointerEventArgs CreatePointerEvent(RoutedEvent routedEvent, Control source, TopLevel root, Point rootPosition)
+	{
+		return new(
+			routedEvent,
+			source,
+			pointer: new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true),
+			rootVisual: root,
+			rootVisualPosition: rootPosition,
+			timestamp: 0UL,
+			properties: new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
+			modifiers: KeyModifiers.None
+		);
+	}
+
+	[TestMethod]
+	[DoNotParallelize]
+	public void TrackPointer_WhileTheSystemAsksForNoAnimation_ShowsAndHidesTheChevronsAtOnce()
+	{
+		MotionPreference.AreAnimationsEnabledOverride = false;
+
+		try
+		{
+			var margin = new FoldingChevronMargin();
+
+			margin.TrackPointer();
+
+			Assert.AreEqual(1.0, margin.GetExpandedOpacity());
+
+			margin.ForgetPointer();
+
+			Assert.AreEqual(0.0, margin.GetExpandedOpacity());
+		}
+		finally
+		{
+			MotionPreference.AreAnimationsEnabledOverride = null;
+		}
 	}
 
 	[TestMethod]

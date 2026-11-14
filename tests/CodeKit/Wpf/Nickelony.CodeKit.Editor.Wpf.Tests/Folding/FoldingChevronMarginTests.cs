@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Folding;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
@@ -39,6 +41,26 @@ public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
 			margin.RaiseEvent(press);
 			return press.Handled;
 		}
+	}
+
+	protected override void MovePointerOver(TextEditor editor, bool overGutter)
+	{
+		TextArea textArea = editor.TextArea;
+
+		double textViewLeft = textArea.TextView.TranslatePoint(new Point(0.0, 0.0), textArea).X;
+		var point = new Point(overGutter ? Math.Max(1.0, textViewLeft / 2.0) : textViewLeft + 10.0, 5.0);
+
+		using (TestCursor.MoveOver(textArea, point))
+		{
+			var move = new MouseEventArgs(Mouse.PrimaryDevice, Environment.TickCount) { RoutedEvent = Mouse.MouseMoveEvent };
+			textArea.RaiseEvent(move);
+		}
+	}
+
+	protected override void LeaveTextArea(TextEditor editor)
+	{
+		var leave = new MouseEventArgs(Mouse.PrimaryDevice, Environment.TickCount) { RoutedEvent = Mouse.MouseLeaveEvent };
+		editor.TextArea.RaiseEvent(leave);
 	}
 
 	[TestMethod]

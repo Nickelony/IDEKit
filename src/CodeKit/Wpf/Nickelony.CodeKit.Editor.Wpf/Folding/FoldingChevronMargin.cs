@@ -27,12 +27,45 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 		)
 	);
 
+	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='ExpandedChevronsProperty']/*"/>
+	public static readonly DependencyProperty ExpandedChevronsProperty = DependencyProperty.Register(
+		name: nameof(ExpandedChevrons),
+		propertyType: typeof(FoldingChevronMode),
+		ownerType: typeof(FoldingChevronMargin),
+		typeMetadata: new FrameworkPropertyMetadata(FoldingChevronMode.OnGutterHover, FrameworkPropertyMetadataOptions.AffectsRender)
+	);
+
+	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='FadeDurationProperty']/*"/>
+	public static readonly DependencyProperty FadeDurationProperty = DependencyProperty.Register(
+		name: nameof(FadeDuration),
+		propertyType: typeof(TimeSpan),
+		ownerType: typeof(FoldingChevronMargin),
+		typeMetadata: new PropertyMetadata(DefaultFadeDuration),
+		validateValueCallback: value => (TimeSpan)value >= TimeSpan.Zero
+	);
+
+	private TextArea? _gutterArea;
+
 	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='ChevronPen']/*"/>
 	[AllowNull]
 	public Pen ChevronPen
 	{
 		get => (Pen?)GetValue(ChevronPenProperty) ?? GetThemedChevronPen();
 		set => SetValue(ChevronPenProperty, value);
+	}
+
+	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='ExpandedChevrons']/*"/>
+	public FoldingChevronMode ExpandedChevrons
+	{
+		get => (FoldingChevronMode)GetValue(ExpandedChevronsProperty);
+		set => SetValue(ExpandedChevronsProperty, value);
+	}
+
+	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='FadeDuration']/*"/>
+	public TimeSpan FadeDuration
+	{
+		get => (TimeSpan)GetValue(FadeDurationProperty);
+		set => SetValue(FadeDurationProperty, value);
 	}
 
 	/// <inheritdoc/>
@@ -46,20 +79,6 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 	}
 
 	/// <inheritdoc/>
-	protected override void OnMouseMove(MouseEventArgs e)
-	{
-		base.OnMouseMove(e);
-		TrackPointer();
-	}
-
-	/// <inheritdoc/>
-	protected override void OnMouseLeave(MouseEventArgs e)
-	{
-		base.OnMouseLeave(e);
-		ForgetPointer();
-	}
-
-	/// <inheritdoc/>
 	protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
 	{
 		base.OnMouseLeftButtonDown(e);
@@ -70,10 +89,45 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A chevron shows only while the pointer rests on the margin, so a press anywhere on a fold's first row has to reach the margin.
+	/// A chevron may be hidden when it is pressed, so a press anywhere on a fold's first row has to reach the margin.
 	/// </remarks>
 	protected override HitTestResult HitTestCore(PointHitTestParameters hitTestParameters) =>
 		new PointHitTestResult(this, hitTestParameters.HitPoint);
 
 	private partial double GetRenderedWidth() => RenderSize.Width;
+
+	private partial void ListenToGutter(TextView? textView)
+	{
+		if (_gutterArea is not null)
+		{
+			_gutterArea.RemoveHandler(MouseMoveEvent, (MouseEventHandler)HandleGutterMouseMove);
+			_gutterArea.MouseLeave -= HandleGutterMouseLeave;
+		}
+
+		_gutterArea = FindTextArea(textView);
+
+		if (_gutterArea is null)
+			return;
+
+		// The text area sees every move over the gutter, whichever margin sits under the pointer and whether or not that margin handled it.
+		_gutterArea.AddHandler(MouseMoveEvent, (MouseEventHandler)HandleGutterMouseMove, handledEventsToo: true);
+		_gutterArea.MouseLeave += HandleGutterMouseLeave;
+	}
+
+	private void HandleGutterMouseMove(object sender, MouseEventArgs e)
+	{
+		if (_gutterArea is not { } textArea || TextView is not { } textView)
+			return;
+
+		HandleGutterPointer(e.GetPosition(textArea).X, textView.TranslatePoint(new Point(0.0, 0.0), textArea).X);
+	}
+
+	private void HandleGutterMouseLeave(object sender, MouseEventArgs e) => ForgetPointer();
+
+	private static partial void DrawFaded(DrawingContext drawingContext, Pen pen, StreamGeometry geometry, double opacity)
+	{
+		drawingContext.PushOpacity(opacity);
+		drawingContext.DrawGeometry(null, pen, geometry);
+		drawingContext.Pop();
+	}
 }

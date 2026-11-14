@@ -105,6 +105,7 @@ public sealed class VocabularyGuardTests
 
 			.. Nouns("A caret and a selection in a document that a navigation history keeps, named as editors name the places a person went to, which no table word names.", "Place"),
 			.. Nouns("The decision that keeps the end of a scrolled list in view while it grows, which no table word names.", "Follower"),
+			.. Nouns("The eased move of a value between 0 and 1 over a duration, with which a drawn surface fades a part of itself in and out, which no table word names.", "Transition"),
 			.. Nouns("What a command that reads the editor answers, named for the act of reading the state that a caller with no screen cannot see, which no table word names.", "Reading"),
 			.. Nouns("The row of segments that shows the symbol path of a caret, named as an editor's breadcrumb bar is, which no table word names.", "Bar"),
 			.. Nouns("The pattern of an .editorconfig section and the values of an .editorconfig file, named as the format names them, which no table word names.", "Glob", "Settings"),

@@ -1,13 +1,11 @@
 #if AVALONIAEDIT
 using Avalonia.Controls;
 using AvaloniaEdit.Editing;
-using Nickelony.CodeKit.Editor.Avalonia.Folding;
 #else
 using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.Editor.Wpf.Folding;
 #endif
 
 #if AVALONIAEDIT
@@ -106,63 +104,6 @@ public sealed class SampleEditorLookTests
 		);
 	}
 
-	[TestMethod]
-	public async Task TheModernLook_ReplacesTheChevronMarginOfTheLibrary_AndSwitchingItOffBringsItBack()
-	{
-		using var directory = new TemporaryDirectory("sample-");
-
-		await SampleTestHost.RunWorkbenchAsync(
-			directory,
-
-			async workbench =>
-			{
-				SamplePane pane = await workbench.Tabs.OpenAsync(workbench.Files.ReadmePath);
-				var margins = pane.Editor.TextArea.LeftMargins;
-
-				// Only a document with folds has a folding margin, and the headings of a Markdown file fold.
-				await SampleTestHost.WaitUntilAsync(() => margins.OfType<FoldingChevronMargin>().Any(), "The folding margin did not join the gutter.");
-
-				FoldingChevronMargin library = margins.OfType<FoldingChevronMargin>().Single();
-
-				Assert.IsFalse(IsShown(library));
-				Assert.AreEqual(1, margins.Count(IsFadingChevronMargin));
-
-				workbench.Commands.RunCommand(SampleCommandIds.ToggleModernLook);
-
-				Assert.IsTrue(IsShown(library));
-				Assert.AreEqual(0, margins.Count(IsFadingChevronMargin));
-			}
-		);
-	}
-
-	[TestMethod]
-	public async Task AFoldingMarginThatJoinsAfterTheLook_GetsItsReplacement_WithoutAChangeDuringTheGutterEvent()
-	{
-		using var directory = new TemporaryDirectory("sample-");
-
-		await SampleTestHost.RunWorkbenchAsync(
-			directory,
-
-			async workbench =>
-			{
-				SamplePane pane = await workbench.Tabs.OpenAsync(workbench.Files.ReadmePath);
-				var margins = pane.Editor.TextArea.LeftMargins;
-
-				await SampleTestHost.WaitUntilAsync(() => margins.Count(IsFadingChevronMargin) == 1, "The chevron margin was not replaced.");
-
-				// A new language session removes the folding margin and installs another one, each change inside the event of the gutter.
-				pane.Session.ReplaceLanguage(pane.Session.Features);
-
-				await SampleTestHost.WaitUntilAsync(
-					() => margins.Count(IsFadingChevronMargin) == 1 && margins.OfType<FoldingChevronMargin>().Count(margin => !IsShown(margin)) == 1,
-					"The new chevron margin was not replaced."
-				);
-
-				Assert.HasCount(1, margins.OfType<FoldingChevronMargin>().ToArray());
-			}
-		);
-	}
-
 	// The text view reads its font from the template of the editor, so the height is only real in an editor that sits in a window.
 	[TestMethod]
 #if !AVALONIAEDIT
@@ -244,11 +185,4 @@ public sealed class SampleEditorLookTests
 	}
 #endif // !AVALONIAEDIT
 
-	private static bool IsFadingChevronMargin(object margin) => margin.GetType().Name == "FadingChevronMargin";
-
-#if AVALONIAEDIT
-	private static bool IsShown(FoldingChevronMargin margin) => margin.IsVisible;
-#else
-	private static bool IsShown(FoldingChevronMargin margin) => margin.Visibility == Visibility.Visible;
-#endif
 }

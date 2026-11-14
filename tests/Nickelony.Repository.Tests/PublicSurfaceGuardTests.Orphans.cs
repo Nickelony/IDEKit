@@ -48,6 +48,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Editor.Wpf: FoldingChevronMode",
+			"scenario: A host that wants the chevrons of expanded folds on at all times or never sets ExpandedChevrons on the margin (EditorUsageGuide)."
+		),
+
+		(
+			"CodeKit.Editor.Avalonia: FoldingChevronMode",
+			"scenario: A host that wants the chevrons of expanded folds on at all times or never sets ExpandedChevrons on the margin (EditorUsageGuide)."
+		),
+
+		(
 			"CodeKit.LanguageFeatures.Wpf: FeaturePopupChrome",
 			"scenario: A host that builds a popup of its own shows its content in the frame of the hover and restyles the frame by key (EditorLanguageFeaturesGuide)."
 		),

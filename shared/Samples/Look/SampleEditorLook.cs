@@ -44,7 +44,6 @@ internal sealed class SampleEditorLook : IDisposable
 	private IDisposable? _gutter;
 
 	private SampleScrollBars? _scrollBars;
-	private SampleFadingFoldMargins? _foldChevrons;
 	private SampleSmoothCaret? _caret;
 	private SampleSmoothScroll? _smoothScroll;
 	private SampleSelectionHighlight? _selectionHighlight;
@@ -112,7 +111,6 @@ internal sealed class SampleEditorLook : IDisposable
 		_editor.Options.AllowScrollBelowDocument = true;
 
 		_scrollBars = new SampleScrollBars(_editor);
-		_foldChevrons = new SampleFadingFoldMargins(_editor);
 		_caret = new SampleSmoothCaret(_editor);
 		_smoothScroll = new SampleSmoothScroll(_editor);
 		_selectionHighlight = new SampleSelectionHighlight(_editor);
@@ -125,13 +123,11 @@ internal sealed class SampleEditorLook : IDisposable
 		_selectionHighlight?.Dispose();
 		_smoothScroll?.Dispose();
 		_caret?.Dispose();
-		_foldChevrons?.Dispose();
 		_scrollBars?.Dispose();
 
 		_selectionHighlight = null;
 		_smoothScroll = null;
 		_caret = null;
-		_foldChevrons = null;
 		_scrollBars = null;
 
 		_editor.Options.AllowScrollBelowDocument = _classicAllowScrollBelowDocument;
@@ -154,7 +150,6 @@ internal sealed class SampleEditorLook : IDisposable
 		textView.Redraw();
 
 		_scrollBars?.ApplyTheme(_theme);
-		_foldChevrons?.ApplyTheme(_theme);
 		_caret?.ApplyTheme(_theme);
 		_selectionHighlight?.ApplyTheme(_theme);
 	}

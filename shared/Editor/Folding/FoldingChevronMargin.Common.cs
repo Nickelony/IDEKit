@@ -4,18 +4,22 @@ using Nickelony.CodeKit.Editor.Media;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using AvaloniaEdit.Editing;
 using AvaloniaEdit.Folding;
 using AvaloniaEdit.Rendering;
 using AvaloniaEdit.Utils;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using Brush = Avalonia.Media.IBrush;
 using Pen = Avalonia.Media.IPen;
 #else
+using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Folding;
 using ICSharpCode.AvalonEdit.Rendering;
 using ICSharpCode.AvalonEdit.Utils;
 using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
 using System.Windows;
 using System.Windows.Controls;
@@ -43,15 +47,23 @@ public sealed partial class FoldingChevronMargin
 
 	private const double FallbackThickness = 1.4;
 
+	/// <summary>
+	/// The time of a full fade of the chevrons of the expanded folds, which is the transition of the folding controls of Visual Studio Code.
+	/// </summary>
+	internal static TimeSpan DefaultFadeDuration => TimeSpan.FromMilliseconds(500);
+
 	private static readonly Brush s_fallbackBrush = new ArgbColor(A: 0xB4, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 
 	// The pen of the keys, which an unset ChevronPen coerces to.
 	private readonly ThemePenSource _penSource;
 
+	// How much of the chevrons of the expanded folds shows, which follows whether the pointer rests on the gutter.
+	private readonly FadeTransition _fade;
+
 	private FoldingManager? _foldingManager;
 
-	// Whether the pointer rests on the margin, which shows the chevron of every fold that starts on a visible line.
-	private bool _isPointerOver;
+	// Whether the pointer rests anywhere on the gutter, which shows the chevron of every fold that starts on a visible line.
+	private bool _isPointerOverGutter;
 
 	/// <summary>
 	/// Creates a margin whose chevrons take the pen of the keys <see cref="EditorResourceKeys.FoldingChevronMarginBrush"/>
@@ -66,6 +78,8 @@ public sealed partial class FoldingChevronMargin
 			thicknessKey: EditorResourceKeys.FoldingChevronMarginThickness,
 			FallbackThickness
 		);
+
+		_fade = new FadeTransition(InvalidateVisual);
 
 		_penSource.Changed += (_, _) => CoerceValue(ChevronPenProperty);
 		CoerceValue(ChevronPenProperty);
@@ -93,6 +107,19 @@ public sealed partial class FoldingChevronMargin
 	/// <returns>The rendered width in device-independent units.</returns>
 	private partial double GetRenderedWidth();
 
+	/// <summary>
+	/// Follows the pointer over the text area that holds the text view, which is the whole gutter, and stops following the previous one.
+	/// </summary>
+	/// <param name="textView">The text view the margin is attached to, or <see langword="null"/> when it is attached to none.</param>
+	private partial void ListenToGutter(TextView? textView);
+
+	/// <summary>Draws a geometry with the pen at a fraction of its opacity.</summary>
+	/// <param name="drawingContext">The context to draw into.</param>
+	/// <param name="pen">The pen that strokes the geometry.</param>
+	/// <param name="geometry">The geometry to stroke.</param>
+	/// <param name="opacity">The opacity from above <c>0</c> to below <c>1</c>.</param>
+	private static partial void DrawFaded(DrawingContext drawingContext, Pen pen, StreamGeometry geometry, double opacity);
+
 	/// <inheritdoc/>
 	protected override Size MeasureOverride(Size availableSize)
 	{
@@ -119,39 +146,79 @@ public sealed partial class FoldingChevronMargin
 		double extent = Math.Clamp(width * ChevronExtentFactor, MinimumChevronExtent, MaxChevronExtent);
 
 		Pen pen = ChevronPen;
+		double expandedOpacity = GetExpandedOpacity();
 
 		foreach (VisualLine visualLine in textView.VisualLines)
 		{
 			FoldingSection? fold = FindFoldStartingOn(manager, visualLine);
 
-			// Only a fold that starts on a visible line has a chevron, and an expanded one shows it only while the pointer rests on the margin.
-			if (fold is null || (!fold.IsFolded && !_isPointerOver))
+			// Only a fold that starts on a visible line has a chevron, and a collapsed fold keeps its chevron so that it can be expanded again.
+			if (fold is null)
+				continue;
+
+			double opacity = fold.IsFolded ? 1.0 : expandedOpacity;
+
+			if (opacity <= 0.0)
 				continue;
 
 			double centerY = GetChevronCenterY(visualLine, textView, pixelSize);
 
-			DrawChevron(drawingContext, pen, centerX, centerY, extent, pointsRight: fold.IsFolded);
+			DrawChevron(drawingContext, pen, centerX, centerY, extent, pointsRight: fold.IsFolded, opacity);
 		}
 	}
 
-	/// <summary>Records that the pointer rests on the margin, which reveals the chevron of every expanded fold in the view.</summary>
+	/// <summary>Records that the pointer rests on the gutter, which reveals the chevron of every expanded fold in the view.</summary>
 	internal void TrackPointer()
 	{
-		if (_isPointerOver)
+		if (_isPointerOverGutter)
 			return;
 
-		_isPointerOver = true;
+		_isPointerOverGutter = true;
+		_fade.FadeTo(visible: true, FadeDuration);
 		InvalidateVisual();
 	}
 
 	/// <summary>Forgets the pointer, which hides the chevrons of the expanded folds.</summary>
 	internal void ForgetPointer()
 	{
-		if (!_isPointerOver)
+		if (!_isPointerOverGutter)
 			return;
 
-		_isPointerOver = false;
+		_isPointerOverGutter = false;
+		_fade.FadeTo(visible: false, FadeDuration);
 		InvalidateVisual();
+	}
+
+	/// <summary>Moves the fade of the chevrons on by a time, so a test passes time without waiting for the frames of the clock.</summary>
+	/// <param name="elapsed">The time that passed.</param>
+	internal void AdvanceFade(TimeSpan elapsed) => _fade.Advance(elapsed);
+
+	/// <summary>Reads how much of the chevrons of the expanded folds shows.</summary>
+	/// <returns>From <c>0</c>, hidden, to <c>1</c>, shown.</returns>
+	internal double GetExpandedOpacity()
+	{
+		return ExpandedChevrons switch
+		{
+			FoldingChevronMode.Always => 1.0,
+			FoldingChevronMode.Never => 0.0,
+			_ => _fade.Value,
+		};
+	}
+
+	/// <summary>Returns the text area that holds a text view, which owns the gutter that the margin sits in.</summary>
+	/// <param name="textView">The text view, or <see langword="null"/> when the margin is attached to none.</param>
+	/// <returns>The text area the text view serves; otherwise, <see langword="null"/>.</returns>
+	private static TextArea? FindTextArea(TextView? textView) => (textView as IServiceProvider)?.GetService(typeof(TextArea)) as TextArea;
+
+	/// <summary>Decides from the position of the pointer in the text area whether it rests on the gutter, which is left of the text view.</summary>
+	/// <param name="pointerX">The horizontal position of the pointer in the space of the text area.</param>
+	/// <param name="textViewLeft">The horizontal position of the left edge of the text view in the space of the text area.</param>
+	private void HandleGutterPointer(double pointerX, double textViewLeft)
+	{
+		if (pointerX < textViewLeft)
+			TrackPointer();
+		else
+			ForgetPointer();
 	}
 
 	/// <summary>Toggles the fold that starts on the line under the pointer.</summary>
@@ -190,7 +257,11 @@ public sealed partial class FoldingChevronMargin
 			newTextView.ScrollOffsetChanged += HandleVisualLinesChanged;
 		}
 
-		ForgetPointer();
+		ListenToGutter(newTextView);
+
+		_isPointerOverGutter = false;
+		_fade.Jump(progress: 0.0);
+		InvalidateVisual();
 	}
 
 	/// <summary>Returns the fold that starts on a visible line, or <see langword="null"/> when the line starts none.</summary>
@@ -228,7 +299,8 @@ public sealed partial class FoldingChevronMargin
 	/// <param name="centerY">The vertical center of the chevron.</param>
 	/// <param name="extent">Half the span of the arms, which is also how far the tip lies beyond them.</param>
 	/// <param name="pointsRight">Whether the chevron points right instead of down.</param>
-	private static void DrawChevron(DrawingContext drawingContext, Pen pen, double centerX, double centerY, double extent, bool pointsRight)
+	/// <param name="opacity">The opacity of the chevron from above <c>0</c> to <c>1</c>.</param>
+	private static void DrawChevron(DrawingContext drawingContext, Pen pen, double centerX, double centerY, double extent, bool pointsRight, double opacity)
 	{
 		double half = extent / 2.0;
 
@@ -250,7 +322,11 @@ public sealed partial class FoldingChevronMargin
 		}
 
 		StreamGeometrySeam.Freeze(geometry);
-		drawingContext.DrawGeometry(null, pen, geometry);
+
+		if (opacity >= 1.0)
+			drawingContext.DrawGeometry(null, pen, geometry);
+		else
+			DrawFaded(drawingContext, pen, geometry, opacity);
 	}
 
 	/// <summary>Resolves the visible line under a pointer position.</summary>

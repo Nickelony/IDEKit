@@ -521,3 +521,13 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceScrollB
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceScrollBarThumbBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundHover.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundPressed.get -> string!
+Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ExpandedChevrons.get -> Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode
+Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ExpandedChevrons.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.FadeDuration.get -> System.TimeSpan
+Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.FadeDuration.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode
+Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode.Always = 1 -> Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode
+Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode.Never = 2 -> Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode
+Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode.OnGutterHover = 0 -> Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode
+static readonly Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ExpandedChevronsProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode>!
+static readonly Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.FadeDurationProperty -> Avalonia.StyledProperty<System.TimeSpan>!

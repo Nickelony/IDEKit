@@ -274,7 +274,8 @@ after it changes.
 ## Folding margin
 
 `FoldingChevronMargin` replaces the margin an editor folding manager installs with one that shows a
-chevron on the first line of each fold while the pointer rests anywhere on it:
+chevron on the first line of each fold while the pointer rests anywhere on the gutter, which is every margin
+left of the text:
 
 ```csharp
 FoldingManager manager = FoldingManager.Install(editor.TextArea);
@@ -287,6 +288,11 @@ editor.TextArea.LeftMargins.Insert(index, new FoldingChevronMargin { FoldingMana
 
 - A chevron points down for an expanded fold and right for a collapsed one, and a collapsed fold keeps its
   chevron so it can be expanded again.
+- `ExpandedChevrons` is a `FoldingChevronMode` that chooses when an expanded fold shows its chevron:
+  `OnGutterHover`, the default, fades it in while the pointer rests on the gutter and out when the pointer
+  leaves, `Always` shows it at all times, and `Never` hides it.
+- `FadeDuration` is how long a full fade takes, 500 ms by default. `TimeSpan.Zero` shows and hides the chevrons
+  at once, and so does a system that has animation effects turned off, which `MotionPreference` reports.
 - Only a fold that starts on a visible line shows a chevron, so a fold above or below the view draws nothing.
 - A left press on a fold's first row toggles the fold, and a press on any other row stays unhandled, so the
   editor keeps the gesture.

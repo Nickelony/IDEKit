@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
@@ -22,7 +23,22 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 		coerce: static (margin, value) => value ?? ((FoldingChevronMargin)margin).GetThemedChevronPen()
 	);
 
-	static FoldingChevronMargin() => AffectsRender<FoldingChevronMargin>(ChevronPenProperty);
+	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='ExpandedChevronsProperty']/*"/>
+	public static readonly StyledProperty<FoldingChevronMode> ExpandedChevronsProperty = AvaloniaProperty.Register<FoldingChevronMargin, FoldingChevronMode>(
+		nameof(ExpandedChevrons),
+		defaultValue: FoldingChevronMode.OnGutterHover
+	);
+
+	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='FadeDurationProperty']/*"/>
+	public static readonly StyledProperty<TimeSpan> FadeDurationProperty = AvaloniaProperty.Register<FoldingChevronMargin, TimeSpan>(
+		nameof(FadeDuration),
+		defaultValue: DefaultFadeDuration,
+		validate: static value => value >= TimeSpan.Zero
+	);
+
+	private TextArea? _gutterArea;
+
+	static FoldingChevronMargin() => AffectsRender<FoldingChevronMargin>(ChevronPenProperty, ExpandedChevronsProperty);
 
 	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='ChevronPen']/*"/>
 	[AllowNull]
@@ -30,6 +46,20 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 	{
 		get => GetValue(ChevronPenProperty) ?? GetThemedChevronPen();
 		set => SetValue(ChevronPenProperty, value);
+	}
+
+	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='ExpandedChevrons']/*"/>
+	public FoldingChevronMode ExpandedChevrons
+	{
+		get => GetValue(ExpandedChevronsProperty);
+		set => SetValue(ExpandedChevronsProperty, value);
+	}
+
+	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='FadeDuration']/*"/>
+	public TimeSpan FadeDuration
+	{
+		get => GetValue(FadeDurationProperty);
+		set => SetValue(FadeDurationProperty, value);
 	}
 
 	/// <inheritdoc/>
@@ -47,20 +77,6 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 	}
 
 	/// <inheritdoc/>
-	protected override void OnPointerMoved(PointerEventArgs e)
-	{
-		base.OnPointerMoved(e);
-		TrackPointer();
-	}
-
-	/// <inheritdoc/>
-	protected override void OnPointerExited(PointerEventArgs e)
-	{
-		base.OnPointerExited(e);
-		ForgetPointer();
-	}
-
-	/// <inheritdoc/>
 	protected override void OnPointerPressed(PointerPressedEventArgs e)
 	{
 		base.OnPointerPressed(e);
@@ -75,4 +91,38 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 	}
 
 	private partial double GetRenderedWidth() => Bounds.Width;
+
+	private partial void ListenToGutter(TextView? textView)
+	{
+		if (_gutterArea is not null)
+		{
+			_gutterArea.RemoveHandler(PointerMovedEvent, HandleGutterPointerMoved);
+			_gutterArea.PointerExited -= HandleGutterPointerExited;
+		}
+
+		_gutterArea = FindTextArea(textView);
+
+		if (_gutterArea is null)
+			return;
+
+		// The text area sees every move over the gutter, whichever margin sits under the pointer and whether or not that margin handled it.
+		_gutterArea.AddHandler(routedEvent: PointerMovedEvent, handler: HandleGutterPointerMoved, routes: RoutingStrategies.Bubble, handledEventsToo: true);
+		_gutterArea.PointerExited += HandleGutterPointerExited;
+	}
+
+	private void HandleGutterPointerMoved(object? sender, PointerEventArgs e)
+	{
+		if (_gutterArea is not { } textArea || TextView is not { } textView)
+			return;
+
+		HandleGutterPointer(e.GetPosition(textArea).X, textView.TranslatePoint(new Point(0.0, 0.0), textArea)?.X ?? 0.0);
+	}
+
+	private void HandleGutterPointerExited(object? sender, PointerEventArgs e) => ForgetPointer();
+
+	private static partial void DrawFaded(DrawingContext drawingContext, IPen pen, StreamGeometry geometry, double opacity)
+	{
+		using (drawingContext.PushOpacity(opacity))
+			drawingContext.DrawGeometry(brush: null, pen, geometry);
+	}
 }

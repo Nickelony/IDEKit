@@ -528,3 +528,13 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceScrollBarThi
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceScrollBarThumbBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundHover.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundPressed.get -> System.Windows.ComponentResourceKey!
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.ExpandedChevrons.get -> Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMode
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.ExpandedChevrons.set -> void
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FadeDuration.get -> System.TimeSpan
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FadeDuration.set -> void
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMode
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMode.Always = 1 -> Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMode
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMode.Never = 2 -> Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMode
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMode.OnGutterHover = 0 -> Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMode
+static readonly Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.ExpandedChevronsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FadeDurationProperty -> System.Windows.DependencyProperty!

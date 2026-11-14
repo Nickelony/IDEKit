@@ -7,9 +7,10 @@
 
 		<member name="FoldingChevronMargin.Remarks">
 			<para>
-			  A chevron points down for an expanded fold and right for a collapsed one. An expanded fold shows its chevron only while the pointer
-			  rests anywhere on the margin, and a collapsed fold keeps its chevron visible so it can be expanded again. Only a fold that starts on
-			  a visible line has a chevron, so a fold above or below the view draws nothing.
+			  A chevron points down for an expanded fold and right for a collapsed one. By default an expanded fold fades its chevron in while the
+			  pointer rests anywhere on the gutter, which is every margin left of the text, and fades it out when the pointer leaves. A collapsed
+			  fold keeps its chevron visible so it can be expanded again. Only a fold that starts on a visible line has a chevron, so a fold above
+			  or below the view draws nothing.
 			</para>
 			<para>
 			  The margin reads the folds of <see cref="FoldingManager" />, so a host installs a manager and assigns it. A left press anywhere on
@@ -26,6 +27,30 @@
 			<summary>The folding manager whose folds the margin shows.</summary>
 			<remarks>
 			  A margin without a manager draws nothing. Assigning the manager the margin already has does nothing.
+			</remarks>
+		</member>
+
+		<member name="ExpandedChevronsProperty">
+			<summary>Identifies the <see cref="ExpandedChevrons" /> property.</summary>
+		</member>
+
+		<member name="ExpandedChevrons">
+			<summary>When the chevrons of expanded folds show.</summary>
+			<remarks>
+			  The default, <see cref="FoldingChevronMode.OnGutterHover" />, shows them while the pointer rests on the gutter. A collapsed fold
+			  shows its chevron in every mode.
+			</remarks>
+		</member>
+
+		<member name="FadeDurationProperty">
+			<summary>Identifies the <see cref="FadeDuration" /> property.</summary>
+		</member>
+
+		<member name="FadeDuration">
+			<summary>The time that the chevrons of expanded folds take to fade from hidden to shown, or back.</summary>
+			<remarks>
+			  <see cref="TimeSpan.Zero" /> shows and hides them at once, as does a system that has animation effects turned off. A fade that turns
+			  back continues from how far it got, and a duration that is negative is refused.
 			</remarks>
 		</member>
 
