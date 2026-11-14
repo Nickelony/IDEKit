@@ -45,8 +45,8 @@ public sealed class MessageBoxContentTests
 		using IDisposable scope = TestHost.Realize(content);
 
 		Assert.IsNotNull(content.IconHostPart);
-		Assert.IsNotNull(content.PathIconPart);
-		Assert.IsNotNull(content.ImageIconPart);
+		Assert.IsNotNull(content.IconGlyphPart);
+		Assert.IsNotNull(content.IconPicturePart);
 		Assert.IsNotNull(content.MessagePart);
 		Assert.IsNotNull(content.ButtonsPart);
 	}
@@ -66,7 +66,7 @@ public sealed class MessageBoxContentTests
 
 		using IDisposable scope = TestHost.Realize(content);
 
-		var parts = new object?[] { content.IconHostPart, content.PathIconPart, content.ImageIconPart, content.MessagePart, content.ButtonsPart };
+		var parts = new object?[] { content.IconHostPart, content.IconGlyphPart, content.IconPicturePart, content.MessagePart, content.ButtonsPart };
 
 		content.Icon = MessageBoxIcon.Error;
 		content.Message = "Other text";
@@ -74,7 +74,7 @@ public sealed class MessageBoxContentTests
 		content.ButtonSpacing = 3;
 		content.IconImage = MessageBoxWindowTestHelpers.CreateImage();
 
-		Assert.AreSequenceEqual(parts, new object?[] { content.IconHostPart, content.PathIconPart, content.ImageIconPart, content.MessagePart, content.ButtonsPart });
+		Assert.AreSequenceEqual(parts, new object?[] { content.IconHostPart, content.IconGlyphPart, content.IconPicturePart, content.MessagePart, content.ButtonsPart });
 
 #if AVALONIAMESSAGEBOX
 		Assert.AreEqual(1, applications, "A rebind sets properties and never applies the template again.");
@@ -142,10 +142,10 @@ public sealed class MessageBoxContentTests
 
 		(object geometryKey, object brushKey) = KeysOf(icon);
 
-		Assert.IsTrue(IsShown(content.PathIconPart!));
-		Assert.IsFalse(IsShown(content.ImageIconPart!));
-		Assert.AreSame(Lookup(content, geometryKey), content.PathIconPart!.Data);
-		Assert.AreEqual(ColorOf((Brush?)Lookup(content, brushKey)), ColorOf(content.PathIconPart.Fill));
+		Assert.IsTrue(IsShown(content.IconGlyphPart!));
+		Assert.IsFalse(IsShown(content.IconPicturePart!));
+		Assert.AreSame(Lookup(content, geometryKey), content.IconGlyphPart!.Data);
+		Assert.AreEqual(ColorOf((Brush?)Lookup(content, brushKey)), ColorOf(content.IconGlyphPart.Fill));
 	}
 
 	[TestMethod]
@@ -157,7 +157,7 @@ public sealed class MessageBoxContentTests
 
 		content.Icon = MessageBoxIcon.Error;
 
-		Assert.AreSame(Lookup(content, MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry), content.PathIconPart!.Data);
+		Assert.AreSame(Lookup(content, MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry), content.IconGlyphPart!.Data);
 	}
 
 	[TestMethod]
@@ -179,9 +179,9 @@ public sealed class MessageBoxContentTests
 		using IDisposable scope = TestHost.Realize(content);
 
 		Assert.IsTrue(IsShown(content.IconHostPart!));
-		Assert.IsTrue(IsShown(content.ImageIconPart!));
-		Assert.IsFalse(IsShown(content.PathIconPart!));
-		Assert.AreSame(image, content.ImageIconPart!.Source);
+		Assert.IsTrue(IsShown(content.IconPicturePart!));
+		Assert.IsFalse(IsShown(content.IconGlyphPart!));
+		Assert.AreSame(image, content.IconPicturePart!.Source);
 	}
 
 	[TestMethod]

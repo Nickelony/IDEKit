@@ -53,7 +53,7 @@
 			<ControlTemplate>
 				<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
 					<DockPanel>
-						<ScrollBar Name="PART_ScrollBar" DockPanel.Dock="Right" AllowAutoHide="False" Minimum="0" Orientation="Vertical" Visibility="Visible" />
+						<ScrollBar Name="PART_VerticalScroll" DockPanel.Dock="Right" AllowAutoHide="False" Minimum="0" Orientation="Vertical" Visibility="Visible" />
 						<Canvas Name="PART_Canvas" Background="Transparent" ClipToBounds="True">
 							<TextBox Name="PART_RenameInput" MinHeight="0" Padding="2,0" VerticalContentAlignment="Center" BorderThickness="1" IsVisible="False" />
 							<Border Name="PART_RenameMessageFrame" Padding="6,2" BorderThickness="1" IsVisible="False">

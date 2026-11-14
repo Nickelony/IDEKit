@@ -50,7 +50,7 @@ public sealed class TreeListViewThemeTests
 		using IDisposable scope = TestHost.Realize(view);
 
 		Assert.IsNotNull(view.CanvasPart);
-		Assert.IsNotNull(view.ScrollBarPart);
+		Assert.IsNotNull(view.VerticalScrollPart);
 		Assert.IsNotNull(view.RenameBox.EditBox);
 		Assert.IsNotNull(view.RenameBox.MessageFrame);
 		Assert.IsNotNull(view.RenameBox.MessageText);

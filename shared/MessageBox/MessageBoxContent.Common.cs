@@ -29,8 +29,8 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// <summary>The icon, the message and the buttons of a message box, as a lookless control that both presentations of the box show.</summary>
 /// <remarks>
 /// <para>
-/// The default template names these parts: <c>PART_IconHost</c> (a panel), <c>PART_PathIcon</c> (a path),
-/// <c>PART_ImageIcon</c> (an image), <c>PART_Message</c> (a content presenter) and <c>PART_Buttons</c> (a panel). A template that lacks a part leaves
+/// The default template names these parts: <c>PART_IconHost</c> (a panel), <c>PART_IconGlyph</c> (a path), <c>PART_IconPicture</c> (an image),
+/// <c>PART_Message</c> (a content presenter) and <c>PART_Buttons</c> (a panel). A template that lacks a part leaves
 /// its behavior off, and one that lacks <c>PART_Buttons</c> also logs one warning for the type, because a box with no buttons cannot answer.
 /// </para>
 /// <para>
@@ -45,16 +45,16 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 public sealed partial class MessageBoxContent
 {
 	internal const string IconHostPartName = "PART_IconHost";
-	internal const string PathIconPartName = "PART_PathIcon";
-	internal const string ImageIconPartName = "PART_ImageIcon";
+	internal const string IconGlyphPartName = "PART_IconGlyph";
+	internal const string IconPicturePartName = "PART_IconPicture";
 	internal const string MessagePartName = "PART_Message";
 	internal const string ButtonsPartName = "PART_Buttons";
 
 	private readonly List<Button> _buttons = [];
 
 	private Element? _iconHost;
-	private PathShape? _pathIcon;
-	private Image? _imageIcon;
+	private PathShape? _iconGlyph;
+	private Image? _iconPicture;
 	private ContentPresenter? _messagePresenter;
 	private Panel? _buttonsPanel;
 
@@ -69,9 +69,9 @@ public sealed partial class MessageBoxContent
 	/// <summary>The parts of the applied template, which a test reads; each is <see langword="null"/> while the template lacks it.</summary>
 	internal Element? IconHostPart => _iconHost;
 
-	internal PathShape? PathIconPart => _pathIcon;
+	internal PathShape? IconGlyphPart => _iconGlyph;
 
-	internal Image? ImageIconPart => _imageIcon;
+	internal Image? IconPicturePart => _iconPicture;
 
 	internal ContentPresenter? MessagePart => _messagePresenter;
 
@@ -173,13 +173,13 @@ public sealed partial class MessageBoxContent
 #endif // AVALONIAMESSAGEBOX
 	}
 
-	private void AttachParts(Element? iconHost, PathShape? pathIcon, Image? imageIcon, ContentPresenter? messagePresenter, Panel? buttonsPanel)
+	private void AttachParts(Element? iconHost, PathShape? iconGlyph, Image? iconPicture, ContentPresenter? messagePresenter, Panel? buttonsPanel)
 	{
 		DetachButtons();
 
 		_iconHost = iconHost;
-		_pathIcon = pathIcon;
-		_imageIcon = imageIcon;
+		_iconGlyph = iconGlyph;
+		_iconPicture = iconPicture;
 		_messagePresenter = messagePresenter;
 		_buttonsPanel = buttonsPanel;
 
@@ -211,13 +211,13 @@ public sealed partial class MessageBoxContent
 		if (_iconHost is not null)
 			SetShown(_iconHost, hasImage || hasGlyph);
 
-		if (_pathIcon is not null)
-			SetShown(_pathIcon, hasGlyph);
+		if (_iconGlyph is not null)
+			SetShown(_iconGlyph, hasGlyph);
 
-		if (_imageIcon is not null)
+		if (_iconPicture is not null)
 		{
-			_imageIcon.Source = IconImage;
-			SetShown(_imageIcon, hasImage);
+			_iconPicture.Source = IconImage;
+			SetShown(_iconPicture, hasImage);
 		}
 	}
 

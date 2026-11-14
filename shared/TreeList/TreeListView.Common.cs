@@ -35,7 +35,7 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// </para>
 /// <para>
 /// The view is a lookless control. The default template names these parts: <c>PART_Canvas</c> (a canvas that holds the rows,
-/// the boxes and the drop indicator), <c>PART_ScrollBar</c> (a scroll bar), <c>PART_RenameInput</c> and <c>PART_FilterInput</c> (text boxes),
+/// the boxes and the drop indicator), <c>PART_VerticalScroll</c> (a scroll bar), <c>PART_RenameInput</c> and <c>PART_FilterInput</c> (text boxes),
 /// <c>PART_RenameMessageFrame</c> (a border) and <c>PART_RenameMessage</c> (a text block). A template that lacks a part leaves
 /// its behavior off, and a template without the canvas shows no rows and logs one warning for the type.
 /// </para>
@@ -54,7 +54,7 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 public sealed partial class TreeListView : IDisposable
 {
 	internal const string CanvasPartName = "PART_Canvas";
-	internal const string ScrollBarPartName = "PART_ScrollBar";
+	internal const string VerticalScrollPartName = "PART_VerticalScroll";
 	internal const string RenameInputPartName = "PART_RenameInput";
 	internal const string RenameMessageFramePartName = "PART_RenameMessageFrame";
 	internal const string RenameMessagePartName = "PART_RenameMessage";
@@ -182,7 +182,7 @@ public sealed partial class TreeListView : IDisposable
 	/// </summary>
 	internal Canvas? CanvasPart => _canvas;
 
-	internal ScrollBar? ScrollBarPart => _scrollBar;
+	internal ScrollBar? VerticalScrollPart => _scrollBar;
 
 	/// <summary>The number of row elements in use, which stays near the height of the viewport however long the list is.</summary>
 	internal int RealizedRowCount => _visuals.Count(visual => visual.RowIndex >= 0);

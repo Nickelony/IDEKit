@@ -51,8 +51,8 @@
 									VerticalAlignment="{TemplateBinding VerticalIconAlignment}"
 									UseLayoutRounding="True"
 								>
-									<Path x:Name="PART_PathIcon" Stretch="Uniform" Visibility="Collapsed" />
-									<Image x:Name="PART_ImageIcon" Visibility="Collapsed" />
+									<Path x:Name="PART_IconGlyph" Stretch="Uniform" Visibility="Collapsed" />
+									<Image x:Name="PART_IconPicture" Visibility="Collapsed" />
 								</Grid>
 								<Border HorizontalAlignment="{TemplateBinding HorizontalMessageAlignment}" VerticalAlignment="{TemplateBinding VerticalMessageAlignment}">
 									<ContentPresenter x:Name="PART_Message" />
@@ -71,20 +71,20 @@
 					</Border>
 					<ControlTemplate.Triggers>
 						<Trigger Property="Icon" Value="Question">
-							<Setter TargetName="PART_PathIcon" Property="Data" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentQuestionIconGeometry}}" />
-							<Setter TargetName="PART_PathIcon" Property="Fill" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentQuestionIconBrush}}" />
+							<Setter TargetName="PART_IconGlyph" Property="Data" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentQuestionIconGeometry}}" />
+							<Setter TargetName="PART_IconGlyph" Property="Fill" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentQuestionIconBrush}}" />
 						</Trigger>
 						<Trigger Property="Icon" Value="Error">
-							<Setter TargetName="PART_PathIcon" Property="Data" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry}}" />
-							<Setter TargetName="PART_PathIcon" Property="Fill" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentErrorIconBrush}}" />
+							<Setter TargetName="PART_IconGlyph" Property="Data" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry}}" />
+							<Setter TargetName="PART_IconGlyph" Property="Fill" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentErrorIconBrush}}" />
 						</Trigger>
 						<Trigger Property="Icon" Value="Warning">
-							<Setter TargetName="PART_PathIcon" Property="Data" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentWarningIconGeometry}}" />
-							<Setter TargetName="PART_PathIcon" Property="Fill" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentWarningIconBrush}}" />
+							<Setter TargetName="PART_IconGlyph" Property="Data" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentWarningIconGeometry}}" />
+							<Setter TargetName="PART_IconGlyph" Property="Fill" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentWarningIconBrush}}" />
 						</Trigger>
 						<Trigger Property="Icon" Value="Information">
-							<Setter TargetName="PART_PathIcon" Property="Data" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentInformationIconGeometry}}" />
-							<Setter TargetName="PART_PathIcon" Property="Fill" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentInformationIconBrush}}" />
+							<Setter TargetName="PART_IconGlyph" Property="Data" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentInformationIconGeometry}}" />
+							<Setter TargetName="PART_IconGlyph" Property="Fill" Value="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentInformationIconBrush}}" />
 						</Trigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>

@@ -87,7 +87,7 @@ public sealed partial class TreeListView : Control
 
 		AttachParts(
 			canvas: GetTemplateChild(CanvasPartName) as Canvas,
-			scrollBar: GetTemplateChild(ScrollBarPartName) as ScrollBar,
+			scrollBar: GetTemplateChild(VerticalScrollPartName) as ScrollBar,
 			renameBox: GetTemplateChild(RenameInputPartName) as TextBox,
 			renameMessageFrame: GetTemplateChild(RenameMessageFramePartName) as Border,
 			renameMessage: GetTemplateChild(RenameMessagePartName) as TextBlock,

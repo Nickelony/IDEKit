@@ -184,9 +184,8 @@ and the standard `Background`, `Foreground`, `BorderBrush`, `BorderThickness` an
 one its toolkit has always had: a WPF box is compact with system icons, and an Avalonia box has wider buttons.
 
 A host that needs another structure retemplates: WPF sets `Template` of the content, and Avalonia sets `Theme` to a
-`ControlTheme` that declares its own template. A template that lacks a part (`PART_IconHost`, `PART_PathIcon`,
-`PART_ImageIcon`, `PART_Message` and `PART_Buttons` for the content) leaves the behavior of that part off and never throws.
-A template without `PART_Buttons` also logs one warning, because the box cannot answer without its buttons.
+`ControlTheme` that declares its own template. The remarks of `MessageBoxContent` list the parts that the default
+template names, and [the theming guide](ThemingGuide.md#include-a-theme) says what a template that lacks a part does.
 
 ## A native window as the owner
 

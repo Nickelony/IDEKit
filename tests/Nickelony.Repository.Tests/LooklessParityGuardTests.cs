@@ -32,7 +32,7 @@ public sealed partial class LooklessParityGuardTests
 	private static readonly string[] s_avaloniaVariants = ["Light", "Dark", "HighContrast"];
 
 	// The names of the control types that a default template gives a part; a role never ends in one, because a host may swap the type.
-	private static readonly string[] s_typeWords = ["TextBox", "ToggleButton", "CheckBox", "Button", "Box", "Panel", "Border", "Presenter", "TextBlock"];
+	private static readonly string[] s_typeWords = ["TextBox", "ToggleButton", "CheckBox", "Button", "Box", "Panel", "Border", "Presenter", "TextBlock", "ScrollBar", "Icon"];
 
 	// A key the holder declares that the theme files of an engine do not define, keyed "{package}: {key}".
 	private static readonly AllowList s_undefinedKeys = new(

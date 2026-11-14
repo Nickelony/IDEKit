@@ -48,7 +48,7 @@ These facts hold for the engine versions the repository pins. Each rule below re
 | Avalonia | A `Light` and a `Dark` entry of `ThemeDictionaries` follow `RequestedThemeVariant` of the application at once for shown controls, and `ThemeVariantScope` does the same for a subtree. A plain key in `Application.Resources` overrides both entries, and the resources of an element outrank the application's. | A variant is a dictionary entry, and an override is a plain key (section 6). |
 | Avalonia | A `ThemeVariant` created as `new ThemeVariant("HighContrast", ThemeVariant.Dark)` falls back to the `Dark` entry for a key it lacks. The platform reports `ContrastPreference` through `PlatformSettings.GetColorValues()`, and Fluent defines no high-contrast variant. The XAML converter of a variant reads the built-in variants only, so a custom entry is keyed `{x:Static}` of the variant object. | High contrast is a third variant that the host selects, and its entries are keyed by the variant of the theming package (section 6.2). |
 | Avalonia | `GetResourceObservable` on an element in the tree reports the new value after a variant switch. Subscribed before the element is attached, it reports `UnsetValue`, then the value on attach, then the Dark value after a switch to Dark. | A drawn surface follows a variant through an element in the tree, and the source reads `UnsetValue` as unresolved (section 7). |
-| Avalonia | A pseudo-class of the control selects a part in a theme, as in `^:active /template/ Border#PART_Frame`. | A state is a pseudo-class (section 5). |
+| Avalonia | A pseudo-class of the control selects a part in a theme, as in `^:selected:selection-active /template/ TextBlock#PART_Expander`. | A state is a pseudo-class (section 5). |
 | Both | Applying a template costs tens to hundreds of microseconds per control (measured on a development machine). | A template is applied per realized slot, never per keystroke or per inline element (section 12). |
 
 ## 3. Classification
@@ -175,9 +175,7 @@ diverge.
   control once the popup shows it, because an Avalonia control gets its template on attach, and it skips the behavior of a
   part that the template lacks.
 - **A missing part disables its behavior and never throws.** A host that retemplates in part keeps a working
-  control. A part the control cannot work without logs one warning for the type and the part, so a misspelled name
-  shows: `PART_Buttons` of the message box, `PART_Canvas` of the tree list, and `PART_Input` and `PART_List` of the
-  quick pick. `MissingTemplateReporter.ReportMissingPart` writes it to the Avalonia logger and to `Trace` in WPF.
+  control, and [the theming guide](ThemingGuide.md#include-a-theme) says which missing parts log a warning.
 - **A heavy child with a life of its own is created by the control and handed to a host part.** An editor
   exists before the template does, so a test or a host configures it without a template. The part is a
   `ContentPresenter` named `PART_{Role}Host`, and `DiffPanel` hands its three editors to such parts.
@@ -253,7 +251,7 @@ separator:
 - `{Element}` is an optional name for the part, item or mark that the value styles, such as `Input`, `Row` or
   `Error`.
 - `{Property}` is the property the value sets: `Background`, `Foreground`, `BorderBrush`, `BorderThickness`,
-  `CornerRadius`, `Padding`, `Opacity`, `Brush`, `Thickness` or `Geometry`.
+  `CornerRadius`, `Padding`, `Opacity`, `Brush`, `Thickness`, `Radius` or `Geometry`.
 - `{State}` is an optional state name in Pascal case.
 
 Examples: `QuickPickBoxBackground`, `QuickPickBoxRowBackgroundSelected`, `TreeListRowElementBackgroundSelected`,
@@ -278,9 +276,10 @@ Examples: `QuickPickBoxBackground`, `QuickPickBoxRowBackgroundSelected`, `TreeLi
   pattern that the look does not change in code. The current-line pen of the editor is
   `EditorSurfaceCurrentLineOutlineBrush` and `EditorSurfaceCurrentLineOutlineThickness`.
 - **The last word of a key fixes its type.** `BorderThickness`, `Padding` and `Margin` are a `Thickness`,
-  `CornerRadius` is a `CornerRadius`, and a bare `Thickness` or `Radius` is a `double`, such as the thickness of a
-  pen or the radius of the selection. A host that writes another type gets the fallback with no message, so a
-  guard checks the type of every key in every theme file, and a summary of a key that is no brush states its type.
+  `CornerRadius` is a `CornerRadius`, and a bare `Thickness` or `Radius` is a `double`, such as the thickness
+  of a pen or the radius of the selection. A host that writes another type gets the fallback with no message,
+  so a guard checks the type of every key in every theme file, and a summary of a key that is no brush
+  states its type.
 - **An indexed look is a fixed set of keys.** The bracket-pair colorizer cycles its colors by depth, so it
   reads `BracketPairColorizerDepth1Brush` to `BracketPairColorizerDepth{N}Brush`, with N stated once on the
   colorizer. Its `PairBrushes` property stays as the local override for another count.

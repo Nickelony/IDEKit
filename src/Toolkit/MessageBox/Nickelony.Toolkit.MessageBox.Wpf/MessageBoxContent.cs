@@ -356,8 +356,8 @@ public sealed partial class MessageBoxContent : Control
 
 		AttachParts(
 			iconHost: GetTemplateChild(IconHostPartName) as FrameworkElement,
-			pathIcon: GetTemplateChild(PathIconPartName) as PathShape,
-			imageIcon: GetTemplateChild(ImageIconPartName) as Image,
+			iconGlyph: GetTemplateChild(IconGlyphPartName) as PathShape,
+			iconPicture: GetTemplateChild(IconPicturePartName) as Image,
 			messagePresenter: GetTemplateChild(MessagePartName) as ContentPresenter,
 			buttonsPanel: GetTemplateChild(ButtonsPartName) as Panel
 		);

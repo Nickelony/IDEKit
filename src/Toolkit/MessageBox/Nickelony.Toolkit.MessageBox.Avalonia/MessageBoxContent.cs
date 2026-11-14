@@ -375,8 +375,8 @@ public sealed partial class MessageBoxContent : TemplatedControl
 
 		AttachParts(
 			iconHost: e.NameScope.Find<Control>(IconHostPartName),
-			pathIcon: e.NameScope.Find<PathShape>(PathIconPartName),
-			imageIcon: e.NameScope.Find<Image>(ImageIconPartName),
+			iconGlyph: e.NameScope.Find<PathShape>(IconGlyphPartName),
+			iconPicture: e.NameScope.Find<Image>(IconPicturePartName),
 			messagePresenter: e.NameScope.Find<ContentPresenter>(MessagePartName),
 			buttonsPanel: e.NameScope.Find<Panel>(ButtonsPartName)
 		);

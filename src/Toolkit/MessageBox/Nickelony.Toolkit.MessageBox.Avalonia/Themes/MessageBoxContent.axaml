@@ -78,8 +78,8 @@
 								HorizontalAlignment="{TemplateBinding HorizontalIconAlignment}"
 								VerticalAlignment="{TemplateBinding VerticalIconAlignment}"
 							>
-								<Path Name="PART_PathIcon" Stretch="Uniform" IsVisible="False" />
-								<Image Name="PART_ImageIcon" IsVisible="False" />
+								<Path Name="PART_IconGlyph" Stretch="Uniform" IsVisible="False" />
+								<Image Name="PART_IconPicture" IsVisible="False" />
 							</Grid>
 							<Border HorizontalAlignment="{TemplateBinding HorizontalMessageAlignment}" VerticalAlignment="{TemplateBinding VerticalMessageAlignment}">
 								<ContentPresenter Name="PART_Message" />
@@ -99,19 +99,19 @@
 			</ControlTemplate>
 		</Setter>
 
-		<Style Selector="^:question /template/ Path#PART_PathIcon">
+		<Style Selector="^:question /template/ Path#PART_IconGlyph">
 			<Setter Property="Data" Value="{DynamicResource MessageBoxContentQuestionIconGeometry}" />
 			<Setter Property="Fill" Value="{DynamicResource MessageBoxContentQuestionIconBrush}" />
 		</Style>
-		<Style Selector="^:error /template/ Path#PART_PathIcon">
+		<Style Selector="^:error /template/ Path#PART_IconGlyph">
 			<Setter Property="Data" Value="{DynamicResource MessageBoxContentErrorIconGeometry}" />
 			<Setter Property="Fill" Value="{DynamicResource MessageBoxContentErrorIconBrush}" />
 		</Style>
-		<Style Selector="^:warning /template/ Path#PART_PathIcon">
+		<Style Selector="^:warning /template/ Path#PART_IconGlyph">
 			<Setter Property="Data" Value="{DynamicResource MessageBoxContentWarningIconGeometry}" />
 			<Setter Property="Fill" Value="{DynamicResource MessageBoxContentWarningIconBrush}" />
 		</Style>
-		<Style Selector="^:information /template/ Path#PART_PathIcon">
+		<Style Selector="^:information /template/ Path#PART_IconGlyph">
 			<Setter Property="Data" Value="{DynamicResource MessageBoxContentInformationIconGeometry}" />
 			<Setter Property="Fill" Value="{DynamicResource MessageBoxContentInformationIconBrush}" />
 		</Style>

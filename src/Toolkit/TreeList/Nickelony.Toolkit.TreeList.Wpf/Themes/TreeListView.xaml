@@ -21,7 +21,7 @@
 						SnapsToDevicePixels="True"
 					>
 						<DockPanel>
-							<ScrollBar x:Name="PART_ScrollBar" DockPanel.Dock="Right" Minimum="0" Orientation="Vertical" />
+							<ScrollBar x:Name="PART_VerticalScroll" DockPanel.Dock="Right" Minimum="0" Orientation="Vertical" />
 							<Canvas x:Name="PART_Canvas" Background="Transparent" ClipToBounds="True">
 								<TextBox
 									x:Name="PART_RenameInput"

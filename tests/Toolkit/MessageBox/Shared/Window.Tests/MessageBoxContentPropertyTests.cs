@@ -172,7 +172,7 @@ public sealed class MessageBoxContentPropertyTests
 		return
 		[
 			Row(nameof(MessageBoxContent.Message), c => c.Message = "Changed", c => Assert.AreEqual("Changed", ((TextBlock)c.MessagePart!.Content!).Text)),
-			Row(nameof(MessageBoxContent.IconImage), c => c.IconImage = MessageBoxWindowTestHelpers.CreateImage(), c => Assert.IsNotNull(c.ImageIconPart!.Source)),
+			Row(nameof(MessageBoxContent.IconImage), c => c.IconImage = MessageBoxWindowTestHelpers.CreateImage(), c => Assert.IsNotNull(c.IconPicturePart!.Source)),
 			Row(nameof(MessageBoxContent.MaxIconWidth), c => c.MaxIconWidth = 40, c => Assert.AreEqual(40.0, c.IconHostPart!.Width)),
 			Row(nameof(MessageBoxContent.MaxIconHeight), c => c.MaxIconHeight = 41, c => Assert.AreEqual(41.0, c.IconHostPart!.Height)),
 			Row(nameof(MessageBoxContent.MinButtonWidth), c => c.MinButtonWidth = 111, c => Assert.IsTrue(c.Buttons.All(button => button.MinWidth == 111.0))),
