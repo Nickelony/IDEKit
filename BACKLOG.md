@@ -35,7 +35,7 @@ weighed by size.
 A batch never depends on a later one. An entry that needs another, or a condition, says so on a `Depends on`
 line, and an entry in Waiting on a trigger names its trigger on a `Trigger` line.
 
-No open entry outside Release work of 1.0 and Plan for 2.0 needs a breaking change under the
+No open entry outside the groups In the 1.0 plan and Plan for 2.0 needs a breaking change under the
 [evolution policy](docs/ArchitectureGuide.md#evolution-after-publication). Each of them adds public surface in
 an additive form, such as an overload, an init-only option, a default interface member, a sibling interface or
 a new tool of the agent bridge; or it fixes behavior that a document already states; or it touches tests,
@@ -44,10 +44,9 @@ An entry whose work needs a breaking change lands before publication and is dele
 to name the additive form. Plan for 2.0 is the exception: it holds the changes that need a breaking change, and
 they wait for a major version.
 
-## Release work of 1.0
+## In the 1.0 plan
 
-Work that the release phase of 1.0 owns, or that must land before publication because it gates the release or
-is a breaking change.
+Entries that open items of RELEASE_1_0_PLAN.md take; each is deleted as its item lands.
 
 ### REPO-14 - Repack the local feed and spot-check before publication
 **Value 100 · S · process · Repository**
@@ -73,6 +72,95 @@ socket queues the connection, so a ninth relay there may wait for a session inst
 `AnAgentBeyondTheLimit_WaitsUntilASessionEnds` runs on Windows only for that reason.
 
 Done when the `linux` job passes on a push and the guide states what a ninth relay does on Unix.
+
+### CORE-36 - Match a CRLF line break as one unit in a find regular expression
+**Value 65 · M · design · Nickelony.CodeKit.Editor**
+
+A find regular expression runs over the text as it is stored, so on CRLF text `\n` matches the LF of a line break
+alone, and `.` and a class such as `\s` match its CR. A match can then start or end between the CR and the LF, and a
+replacement leaves a lone CR or LF: replacing `\n` with a space turns `a\r\nb` into `a\r b`. The anchoring `$` of
+`FindReplaceOperations.BuildPattern` and of the search of `Nickelony.Toolkit.FileSearch` already skips that position.
+
+Done when both regular-expression builders keep a match from starting or ending between a CR and an LF and let `\n`
+match a whole CRLF, with the cases added to the shared table of `TestLineAnchors` and a test in the find controller
+and in the search of a folder.
+
+### EDITOR-213 - Offer the quick fixes of a diagnostic in its hover
+**Value 65 · M · feature · Nickelony.CodeKit.LanguageFeatures.Wpf/Avalonia**
+
+The hover over a diagnostic shows its message: `HoverPresenter` takes the hover and the diagnostic under the pointer and a host callback that
+builds the content. The code actions of that diagnostic are offered by the code action margin and menu, so a person who reads the message
+reaches its fix only by moving the caret there. Visual Studio Code, Visual Studio and Rider put a "Quick Fix..." link in the hover. A
+`CodeActionRequest` already carries the diagnostics as context and a kind filter, so the hover can ask the code action provider for the
+`quickfix` actions of the diagnostic's range, show the title of the preferred action and a link that opens the code action menu at the
+diagnostic, and apply an action through the path the menu uses. The request runs after the hover is shown and fills in the link when it
+answers, so the hover never waits for the server.
+
+Done when hovering an unused `using` in the sample shows the message and a quick fix link, the link opens the code action menu for that
+diagnostic and applying an action changes the text, and a diagnostic with no fix shows no link.
+
+### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
+**Value 55 · M · verification · Nickelony.Lsp.Provider**
+
+Depends on: a Linux and a macOS run of the `Integration` category, which the `linux` job deselects.
+
+A `FileWatchSupervisor` whose request sets a `RootRetryInterval`, as the provider does from `MissingRootRetryInterval`,
+reports a missing root and starts its watcher again when the root reappears. On Linux and macOS a deleted root may raise no `Error` event at all, which would leave a watcher that
+looks active and reports nothing. The integration test of a deleted real root ends inconclusive where the platform
+raises none, and no Linux or macOS run has shown which case holds.
+
+Two further failures of the native watchers have no handling of their own. On Linux the watches of a user can run out, and the watcher
+raises an error that does not say how to raise the limit. Passenger names `fs.inotify.max_user_watches` and the command that raises it
+(`src/Passenger.Workspace/FolderWatching.cs`). On macOS the queue of FSEvents drops changes without an error when a few hundred arrive
+within a second, and the watcher of .NET passes over it. Passenger takes 256 changes within one second as a burst that may have lost others
+and lists the folder again (`src/Passenger.App/Workspace/WatchedTree.cs`). `FileSystemWatcherSet` hands every `Error` of a native watcher to
+the supervisor as a watcher failure, which replaces the watcher and reconciles, and nothing detects the silent drop.
+
+Done when a Linux and a macOS run of the `Integration` category shows the test passing, or shows the platform raising
+no error and the supervisor then checks the existence of its root itself, and an exhausted inotify limit reaches the owner as a failure
+that names the setting and how to raise it, and a burst of changes on macOS that may have lost others triggers a reconciliation.
+
+### PROC-9 - Confirm the child guard of Linux and macOS
+**Value 55 · M · platform · Nickelony.Toolkit.Subprocess**
+
+Depends on: REPO-1, because the Linux job runs the tests; the macOS half waits for a Mac.
+
+No Linux or macOS run has executed the watchdog of `PlatformChildProcessGuard.WithWatchdog`. Its script ran
+only under the POSIX shell of Git for Windows, where the start time of the child is read from `/proc/<pid>/stat`,
+compared before every check, and the signals of a terminal and a process group are ignored. The start time field of
+`/proc/<pid>/stat` on Linux, the `ps -o lstart=` output on macOS, whose resolution is a second, the signals that the
+host and the watchdog receive together under `kill -- -<pgid>`, and the kill of the tree on a system whose `pgrep`
+lists the children, are written against the documented behavior of those systems.
+
+Done when the `PosixChildProcessGuardTests` pass on the Linux leg and on macOS, and a drive on each shows the
+start time of one process stable across lookups, the watchdog alive after a hang-up, interrupt, terminate and quit
+signal to its group, and the child ended after the host is killed. The tests that need a Linux or macOS system are the
+ones with an `OSCondition` for them.
+
+### TREELIST-7 - Confirm the file explorer on Linux and macOS
+**Value 55 · L · platform · Nickelony.Toolkit.TreeList**
+
+Depends on: REPO-1, because the Linux job runs the Files tests; the macOS half waits for a Mac.
+
+No Linux or macOS run has executed the file explorer. The name rules of `FileNamePolicy` for Linux and macOS, the watcher echo on
+inotify and FSEvents, the drag out of the tree to the file manager and the drop of files into it from the file manager, and the cut
+flag that `TreeListFileClipboard` writes and reads for the GNOME and KDE file managers, are written against the documented behavior of
+those systems and exercised on a Windows disk only. The same holds for the reads of the pointer that the drag preview uses, `CGEventGetLocation`
+on macOS and `XQueryPointer` under X11, and for the preview that native Wayland draws inside the window of the list.
+
+Done when the Files tests pass on the Linux leg, and a drive of the Avalonia sample on Linux and on macOS shows the drags within
+the tree, between two trees, from the file manager and to it, and a cut, copy and paste between the tree and the file manager, and
+shows the drag preview following the pointer outside the window on macOS and under X11 and inside the window on native Wayland.
+
+The explorer watches its folders through `FileTreeSource`, which reloads everything and starts a new watcher after a native error and raises
+`WatcherFailed`. Two failures of the native watchers need a check there too, as PROVIDER-59 describes. A Linux user whose inotify watches
+are used up gets a watcher error that does not say how to raise the limit. On macOS the FSEvents queue drops changes without an error when
+a few hundred arrive within a second, so the tree stays stale and nothing detects it. Passenger names `fs.inotify.max_user_watches` and the
+command that raises it (`src/Passenger.Workspace/FolderWatching.cs`), and lists the folders again after 256 changes within one second
+(`src/Passenger.App/Workspace/WatchedTree.cs`).
+
+Done when a drive on Linux with the inotify limit set low shows the failure naming the setting, and a drive on macOS that writes a few hundred
+files at once shows the tree listing them.
 
 ### REPO-37 - Look through the `///` blocks past the length aim
 **Value 45 · XL · docs · Repository**
@@ -116,6 +204,103 @@ Done when the nuget.org badge links resolve after publication, and the install l
 first stable version, because a stable README that keeps the flag installs the next preview once a later preview
 is published. The flag on `roslyn-language-server` belongs to that tool and stays.
 
+### PROVIDER-64 - Read workspace file paths under the case rule of their volume
+**Value 40 · M · design · Nickelony.Lsp.Provider**
+
+The workspace watchers, the snapshot trackers and the change buffers of the provider compare file paths under the
+`FileDefault` of `LanguageServerFeatureProviderOptions.DocumentIdentity`, whatever volumes the policy declares, while the
+documents, the lanes, the roots and the store's directory operations read the volume that holds each path. Below a
+case-insensitive default, a case-sensitive volume therefore coalesces two files that differ only by case into one change, and
+a watch specification matches their names without regard to case. The `Nickelony.Toolkit.FileWatching` types take one
+`LocalPathComparisonPolicy`, so the change either gives each root the policy of its volume or has the types take a path
+comparer that the identity supplies. The file list of the quick pick, the file enumeration filters and the keys of the workspace
+state take one `LocalPathComparisonPolicy` as well and need the same decision.
+
+Done when a test with a case-sensitive volume below a case-insensitive default reports two changes for two files that differ
+only by case, and a watch specification matches a file name by the rule of the volume that holds the file.
+
+### TREELIST-12 - Confirm the high-contrast look of the tree list on a high-contrast desktop
+**Value 40 · M · platform · Nickelony.Toolkit.TreeList**
+
+The WPF list gets its high-contrast look from `Themes/Classic.xaml`, which reads `SystemColors`, and the Avalonia list from a fixed
+`HighContrast` palette. Neither was seen under a real high-contrast theme. A selected row of a list without the keyboard focus reads
+`ControlColor`, which can equal the window color in a black high-contrast theme and leave the row without a fill, and the outlines of an
+error and a warning of the rename box read `WindowText` and `GrayText`. The drop indicator and the drag preview read the keys of
+`DragDropResourceKeys`: the WPF `Classic.xaml` gives the line and the outline the `HotTrack` color, the fill a translucent `HotTrack`, the
+hint `Highlight` and `HighlightText`, and the preview `Window` and `WindowText` with a frame, and the Avalonia `HighContrast` entries are
+fixed colors that follow the same mapping.
+
+Done when a drive of the WPF sample under a high-contrast Windows theme, and of the Avalonia sample under the same theme, shows the
+rows, the selection with and without the focus, the focused row, the rename box with an error and a warning, the filter box with no
+match, and a drag with its line, highlight, hint and preview, each readable, and the mapping is changed where one is not.
+
+### WS-60 - Run the file-link tests of the document store and the atomic writer
+**Value 35 · S · test · Nickelony.CodeKit.Documents**
+
+Depends on: REPO-1, because the first run of the Linux job is the first that may create links.
+
+`LocalDocumentFileSystemTests.Links.cs` writes through and moves a file symlink, and those tests skip where the process
+may not create a link, so no run has executed them. The `linux` job runs the Documents suite, and a Linux runner may
+create links, so its first run is the first that can pass or fail them. These tests have the same gap:
+
+- `AtomicFileWriterTests` covers the write-through of a link, a relative link, a dangling link and a link loop.
+- `FileStampReaderTests` covers the stamp of a link.
+- `SymbolicLinkResolverTests` covers the resolution of a link, a chain, a relative link, a dangling link and a loop.
+- `WorkspaceStateStoreFileTests` and `WorkspaceStateStoreRecoveryTests` cover the refusal of a linked state folder,
+  state file and recovery file.
+
+No local Windows run has been able to create a link; the hosted Windows runner may, because it runs as an
+administrator.
+
+Done when a run that may create links passes those tests.
+
+### ATOMIC-2 - Stage the content under the access control of the destination on Windows
+**Value 35 · S · platform · Nickelony.Toolkit.AtomicFiles**
+
+On Windows the writer stages the content in a file that takes the access control of its directory, and `File.Replace`
+merges the access control of the old file into it only at the publish. A destination whose access control removes
+an entry that the directory grants therefore has its new content readable through that entry from the first byte
+staged until the publish, and with `ignoreMetadataErrors` a merge that fails publishes the file that way. The
+guide states the second half and not the staging window. A Unix-like system creates the staged file with the mode of
+the destination, so the window exists on Windows only.
+
+Done when a test on Windows shows that the staged file carries the security descriptor of the destination before
+the first byte is written, or the guide states the window and the host action that closes it.
+
+### INTEL-54 - Refresh an open code-action menu in place
+**Value 30 · M · feature · Nickelony.CodeKit.LanguageFeatures.Controllers**
+
+With `RefreshesOpenMenu`, a newer set of actions closes the open menu and opens a new one at the same anchor. The close of the
+menu returns the keyboard focus to the element that had it before the menu opened, the new menu then takes it, and the new menu
+starts on its first item whichever action the user had highlighted.
+
+Replace the items of the open `ContextMenu` instead, so the focus never leaves the menu and the highlighted action stays when the
+refreshed set still holds an action of the same title. A WPF context menu focuses the first item only as it opens, and an Avalonia
+one does after its popup shows, so the replacement has to give a focused item back explicitly in each engine.
+
+Done when a refresh moves no keyboard focus to the editor, keeps the highlighted action by title, and a test on each engine covers both.
+
+### MSGBOX-2 - Let an Avalonia single-view host name the owner of a message box
+**Value 30 · S · api · Nickelony.Toolkit.MessageBox**
+
+`MessageBoxWindow.ShowAsync` takes a `Window?` owner. An application with a single-view lifetime has no `Window`, so it passes
+`null` and the box finds the main view through the lifetime. A host that shows several views, or a browser page with more than
+one top level, cannot name the one the overlay belongs to. Take a `TopLevel?` instead of the `Window?` in the Avalonia overloads,
+which a `Window` call still satisfies, and let the overlay of an owner that is no window use the same overlay layer.
+
+Done when a single-view test passes a view as the owner and the overlay appears in that view, and this entry is deleted.
+
+### THEMING-1 - Follow a change of the contrast preference while the application runs
+**Value 25 · S · api · Nickelony.Toolkit.Theming**
+
+`ThemeVariantResolver.Resolve` reads the contrast preference once, so a host assigns the variant again by hand when
+`PlatformSettings.ColorValuesChanged` is raised. Offer a small helper that subscribes to the event and assigns the resolved variant
+to `RequestedThemeVariant`, with the requested variant of the host as its input, so no host repeats the subscription. Additive: a
+new method on the resolver or a sibling type.
+
+Done when a headless test raises the event and sees the application take the `HighContrast` variant and leave it, and this entry
+is deleted.
+
 ### REPO-10 - Adopt the 120-column documentation width
 **Value 20 · S · docs · Repository**
 
@@ -128,8 +313,8 @@ no documentation comment.
 
 ## Plan for 1.1
 
-The comforts that the hosts build by hand today, the jump history of go to definition, the line-ending fix of
-find, and the check that a document shows its diagnostics when it opens.
+The comforts that the hosts build by hand today, the jump history of go to definition, and the check that a
+document shows its diagnostics when it opens.
 
 ### EDITOR-206 - Record the jumps of the definition navigation in the navigation history
 **Value 80 · M · feature · Nickelony.CodeKit.LanguageFeatures.Controllers**
@@ -202,18 +387,6 @@ by hand from a list of segments (caret position, selection length, zoom, syntax 
 Done when both samples draw their bar from the model, a click on the line and column item runs its command, the problem counts change with the
 diagnostics, and an item that a host adds or removes appears or goes without a restart.
 
-### CORE-36 - Match a CRLF line break as one unit in a find regular expression
-**Value 65 · M · design · Nickelony.CodeKit.Editor**
-
-A find regular expression runs over the text as it is stored, so on CRLF text `\n` matches the LF of a line break
-alone, and `.` and a class such as `\s` match its CR. A match can then start or end between the CR and the LF, and a
-replacement leaves a lone CR or LF: replacing `\n` with a space turns `a\r\nb` into `a\r b`. The anchoring `$` of
-`FindReplaceOperations.BuildPattern` and of the search of `Nickelony.Toolkit.FileSearch` already skips that position.
-
-Done when both regular-expression builders keep a match from starting or ending between a CR and an LF and let `\n`
-match a whole CRLF, with the cases added to the shared table of `TestLineAnchors` and a test in the find controller
-and in the search of a folder.
-
 ### EDITOR-218 - A named output channel model
 **Value 62 · L · feature · Nickelony.CodeKit.Editor**
 
@@ -231,8 +404,8 @@ follow toggle pauses on a scroll up and resumes at the end, and a channel never 
 
 ## Plan for 1.2
 
-Rich editor surfaces: the inline widget host, the preview of a workspace edit, quick fixes in hovers, folding,
-snippets and the drawing around inlay hints.
+Rich editor surfaces: the inline widget host, the preview of a workspace edit, folding, snippets and the
+drawing around inlay hints.
 
 ### EDITOR-208 - Build the inline widget host
 **Value 80 · XL · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
@@ -275,20 +448,6 @@ that exist.
 
 Done when a rename of the sample that changes several files opens the preview in both bindings, unchecking an edit or a file leaves its text
 unchanged after Apply while the rest applies, a created or renamed file shows as a row, and Cancel changes nothing.
-
-### EDITOR-213 - Offer the quick fixes of a diagnostic in its hover
-**Value 65 · M · feature · Nickelony.CodeKit.LanguageFeatures.Wpf/Avalonia**
-
-The hover over a diagnostic shows its message: `HoverPresenter` takes the hover and the diagnostic under the pointer and a host callback that
-builds the content. The code actions of that diagnostic are offered by the code action margin and menu, so a person who reads the message
-reaches its fix only by moving the caret there. Visual Studio Code, Visual Studio and Rider put a "Quick Fix..." link in the hover. A
-`CodeActionRequest` already carries the diagnostics as context and a kind filter, so the hover can ask the code action provider for the
-`quickfix` actions of the diagnostic's range, show the title of the preferred action and a link that opens the code action menu at the
-diagnostic, and apply an action through the path the menu uses. The request runs after the hover is shown and fills in the link when it
-answers, so the hover never waits for the server.
-
-Done when hovering an unused `using` in the sample shows the message and a quick fix link, the link opens the code action menu for that
-diagnostic and applying an action changes the text, and a diagnostic with no fix shows no link.
 
 ### EDITOR-225 - Fold by kind, fold documentation, keep the fold state and preview a collapsed fold
 **Value 55 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
@@ -354,29 +513,8 @@ mirrors in one undo step, and Escape keeps the first choice.
 
 ## Plan for 1.3
 
-Correct diagnostics and workspace sets, and the runs on Linux and macOS that the platform confirmations wait
-for.
-
-### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
-**Value 55 · M · verification · Nickelony.Lsp.Provider**
-
-Depends on: a Linux and a macOS run of the `Integration` category, which the `linux` job deselects.
-
-A `FileWatchSupervisor` whose request sets a `RootRetryInterval`, as the provider does from `MissingRootRetryInterval`,
-reports a missing root and starts its watcher again when the root reappears. On Linux and macOS a deleted root may raise no `Error` event at all, which would leave a watcher that
-looks active and reports nothing. The integration test of a deleted real root ends inconclusive where the platform
-raises none, and no Linux or macOS run has shown which case holds.
-
-Two further failures of the native watchers have no handling of their own. On Linux the watches of a user can run out, and the watcher
-raises an error that does not say how to raise the limit. Passenger names `fs.inotify.max_user_watches` and the command that raises it
-(`src/Passenger.Workspace/FolderWatching.cs`). On macOS the queue of FSEvents drops changes without an error when a few hundred arrive
-within a second, and the watcher of .NET passes over it. Passenger takes 256 changes within one second as a burst that may have lost others
-and lists the folder again (`src/Passenger.App/Workspace/WatchedTree.cs`). `FileSystemWatcherSet` hands every `Error` of a native watcher to
-the supervisor as a watcher failure, which replaces the watcher and reconciles, and nothing detects the silent drop.
-
-Done when a Linux and a macOS run of the `Integration` category shows the test passing, or shows the platform raising
-no error and the supervisor then checks the existence of its root itself, and an exhausted inotify limit reaches the owner as a failure
-that names the setting and how to raise it, and a burst of changes on macOS that may have lost others triggers a reconciliation.
+Correct diagnostics and workspace sets, the key binding editor, and the remaining editor, merge and Markdown
+comforts.
 
 ### PROVIDER-72 - List a document that is tracked only for a request
 **Value 55 · M · design · Nickelony.Lsp.Provider**
@@ -417,47 +555,15 @@ the mirrored one, which leaves only that window. Thread the producer's version t
 `DiagnosticsController.Current` and the version a pull read, as additive members, and stamp the answer with it; until then the stamp can run
 ahead of the text a set describes by the edits that the provider has not mirrored yet.
 
-### PROC-9 - Confirm the child guard of Linux and macOS
-**Value 55 · M · platform · Nickelony.Toolkit.Subprocess**
+### KEYS-36 - A key binding editor control
+**Value 55 · L · feature · Nickelony.Toolkit.KeyBindings**
 
-Depends on: REPO-1, because the Linux job runs the tests; the macOS half waits for a Mac.
+The samples edit key bindings in windows of their own over `Nickelony.Toolkit.Settings.KeyBindings`. A
+lookless control per engine shows the command list with its search, records a shortcut, reports a conflict
+through validation and resets a binding, so a host has a key binding editor without building one.
 
-No Linux or macOS run has executed the watchdog of `PlatformChildProcessGuard.WithWatchdog`. Its script ran
-only under the POSIX shell of Git for Windows, where the start time of the child is read from `/proc/<pid>/stat`,
-compared before every check, and the signals of a terminal and a process group are ignored. The start time field of
-`/proc/<pid>/stat` on Linux, the `ps -o lstart=` output on macOS, whose resolution is a second, the signals that the
-host and the watchdog receive together under `kill -- -<pgid>`, and the kill of the tree on a system whose `pgrep`
-lists the children, are written against the documented behavior of those systems.
-
-Done when the `PosixChildProcessGuardTests` pass on the Linux leg and on macOS, and a drive on each shows the
-start time of one process stable across lookups, the watchdog alive after a hang-up, interrupt, terminate and quit
-signal to its group, and the child ended after the host is killed. The tests that need a Linux or macOS system are the
-ones with an `OSCondition` for them.
-
-### TREELIST-7 - Confirm the file explorer on Linux and macOS
-**Value 55 · L · platform · Nickelony.Toolkit.TreeList**
-
-Depends on: REPO-1, because the Linux job runs the Files tests; the macOS half waits for a Mac.
-
-No Linux or macOS run has executed the file explorer. The name rules of `FileNamePolicy` for Linux and macOS, the watcher echo on
-inotify and FSEvents, the drag out of the tree to the file manager and the drop of files into it from the file manager, and the cut
-flag that `TreeListFileClipboard` writes and reads for the GNOME and KDE file managers, are written against the documented behavior of
-those systems and exercised on a Windows disk only. The same holds for the reads of the pointer that the drag preview uses, `CGEventGetLocation`
-on macOS and `XQueryPointer` under X11, and for the preview that native Wayland draws inside the window of the list.
-
-Done when the Files tests pass on the Linux leg, and a drive of the Avalonia sample on Linux and on macOS shows the drags within
-the tree, between two trees, from the file manager and to it, and a cut, copy and paste between the tree and the file manager, and
-shows the drag preview following the pointer outside the window on macOS and under X11 and inside the window on native Wayland.
-
-The explorer watches its folders through `FileTreeSource`, which reloads everything and starts a new watcher after a native error and raises
-`WatcherFailed`. Two failures of the native watchers need a check there too, as PROVIDER-59 describes. A Linux user whose inotify watches
-are used up gets a watcher error that does not say how to raise the limit. On macOS the FSEvents queue drops changes without an error when
-a few hundred arrive within a second, so the tree stays stale and nothing detects it. Passenger names `fs.inotify.max_user_watches` and the
-command that raises it (`src/Passenger.Workspace/FolderWatching.cs`), and lists the folders again after 256 changes within one second
-(`src/Passenger.App/Workspace/WatchedTree.cs`).
-
-Done when a drive on Linux with the inotify limit set low shows the failure naming the setting, and a drive on macOS that writes a few hundred
-files at once shows the tree listing them.
+Done when both samples use the control and it follows `docs/LooklessControlsDesign.md`, with a default theme
+in each variant.
 
 ### REPO-41 - Confirm that the WPF test-host races are gone
 **Value 50 · S · test · Repository**
@@ -482,68 +588,6 @@ that goes out carries no id for it and the server answers with a full report at 
 
 Done when a test closes a document that an earlier pull listed, with a server that holds the request open, and the document is listed
 again without any other change.
-
-### PROVIDER-64 - Read workspace file paths under the case rule of their volume
-**Value 40 · M · design · Nickelony.Lsp.Provider**
-
-The workspace watchers, the snapshot trackers and the change buffers of the provider compare file paths under the
-`FileDefault` of `LanguageServerFeatureProviderOptions.DocumentIdentity`, whatever volumes the policy declares, while the
-documents, the lanes, the roots and the store's directory operations read the volume that holds each path. Below a
-case-insensitive default, a case-sensitive volume therefore coalesces two files that differ only by case into one change, and
-a watch specification matches their names without regard to case. The `Nickelony.Toolkit.FileWatching` types take one
-`LocalPathComparisonPolicy`, so the change either gives each root the policy of its volume or has the types take a path
-comparer that the identity supplies. The file list of the quick pick, the file enumeration filters and the keys of the workspace
-state take one `LocalPathComparisonPolicy` as well and need the same decision.
-
-Done when a test with a case-sensitive volume below a case-insensitive default reports two changes for two files that differ
-only by case, and a watch specification matches a file name by the rule of the volume that holds the file.
-
-### WS-60 - Run the file-link tests of the document store and the atomic writer
-**Value 35 · S · test · Nickelony.CodeKit.Documents**
-
-Depends on: REPO-1, because the first run of the Linux job is the first that may create links.
-
-`LocalDocumentFileSystemTests.Links.cs` writes through and moves a file symlink, and those tests skip where the process
-may not create a link, so no run has executed them. The `linux` job runs the Documents suite, and a Linux runner may
-create links, so its first run is the first that can pass or fail them. These tests have the same gap:
-
-- `AtomicFileWriterTests` covers the write-through of a link, a relative link, a dangling link and a link loop.
-- `FileStampReaderTests` covers the stamp of a link.
-- `SymbolicLinkResolverTests` covers the resolution of a link, a chain, a relative link, a dangling link and a loop.
-- `WorkspaceStateStoreFileTests` and `WorkspaceStateStoreRecoveryTests` cover the refusal of a linked state folder,
-  state file and recovery file.
-
-No local Windows run has been able to create a link; the hosted Windows runner may, because it runs as an
-administrator.
-
-Done when a run that may create links passes those tests.
-
-### ATOMIC-2 - Stage the content under the access control of the destination on Windows
-**Value 35 · S · platform · Nickelony.Toolkit.AtomicFiles**
-
-On Windows the writer stages the content in a file that takes the access control of its directory, and `File.Replace`
-merges the access control of the old file into it only at the publish. A destination whose access control removes
-an entry that the directory grants therefore has its new content readable through that entry from the first byte
-staged until the publish, and with `ignoreMetadataErrors` a merge that fails publishes the file that way. The
-guide states the second half and not the staging window. A Unix-like system creates the staged file with the mode of
-the destination, so the window exists on Windows only.
-
-Done when a test on Windows shows that the staged file carries the security descriptor of the destination before
-the first byte is written, or the guide states the window and the host action that closes it.
-
-## Plan for 1.4
-
-The key binding editor, the remaining editor, merge and Markdown comforts, and the small gaps of the toolkit.
-
-### KEYS-36 - A key binding editor control
-**Value 55 · L · feature · Nickelony.Toolkit.KeyBindings**
-
-The samples edit key bindings in windows of their own over `Nickelony.Toolkit.Settings.KeyBindings`. A
-lookless control per engine shows the command list with its search, records a shortcut, reports a conflict
-through validation and resets a binding, so a host has a key binding editor without building one.
-
-Done when both samples use the control and it follows `docs/LooklessControlsDesign.md`, with a default theme
-in each variant.
 
 ### EDITOR-226 - Problem counts above the scroll bar and annotations after a line
 **Value 45 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
@@ -579,21 +623,6 @@ merge view scroll level; find works inside a diff; and a command jumps from a ch
 Done when a conflict whose sides change different words resolves with one command in both bindings, the bands
 follow the panes as they scroll, and jump to source opens the file at the change.
 
-### TREELIST-12 - Confirm the high-contrast look of the tree list on a high-contrast desktop
-**Value 40 · M · platform · Nickelony.Toolkit.TreeList**
-
-The WPF list gets its high-contrast look from `Themes/Classic.xaml`, which reads `SystemColors`, and the Avalonia list from a fixed
-`HighContrast` palette. Neither was seen under a real high-contrast theme. A selected row of a list without the keyboard focus reads
-`ControlColor`, which can equal the window color in a black high-contrast theme and leave the row without a fill, and the outlines of an
-error and a warning of the rename box read `WindowText` and `GrayText`. The drop indicator and the drag preview read the keys of
-`DragDropResourceKeys`: the WPF `Classic.xaml` gives the line and the outline the `HotTrack` color, the fill a translucent `HotTrack`, the
-hint `Highlight` and `HighlightText`, and the preview `Window` and `WindowText` with a frame, and the Avalonia `HighContrast` entries are
-fixed colors that follow the same mapping.
-
-Done when a drive of the WPF sample under a high-contrast Windows theme, and of the Avalonia sample under the same theme, shows the
-rows, the selection with and without the focus, the focused row, the rename box with an error and a warning, the filter box with no
-match, and a drag with its line, highlight, hint and preview, each readable, and the mapping is changed where one is not.
-
 ### TREELIST-8 - Follow a move that replaces a file, and copy unsaved text, in the document-store bridge
 **Value 35 · M · feature · Nickelony.CodeKit.Documents.Views.TreeList**
 
@@ -606,41 +635,7 @@ text of its source.
 Done when a move that replaces a file leaves one document at the new path and none at the old one, and a copy of a file with unsaved text
 holds that text.
 
-### INTEL-54 - Refresh an open code-action menu in place
-**Value 30 · M · feature · Nickelony.CodeKit.LanguageFeatures.Controllers**
-
-With `RefreshesOpenMenu`, a newer set of actions closes the open menu and opens a new one at the same anchor. The close of the
-menu returns the keyboard focus to the element that had it before the menu opened, the new menu then takes it, and the new menu
-starts on its first item whichever action the user had highlighted.
-
-Replace the items of the open `ContextMenu` instead, so the focus never leaves the menu and the highlighted action stays when the
-refreshed set still holds an action of the same title. A WPF context menu focuses the first item only as it opens, and an Avalonia
-one does after its popup shows, so the replacement has to give a focused item back explicitly in each engine.
-
-Done when a refresh moves no keyboard focus to the editor, keeps the highlighted action by title, and a test on each engine covers both.
-
-### MSGBOX-2 - Let an Avalonia single-view host name the owner of a message box
-**Value 30 · S · api · Nickelony.Toolkit.MessageBox**
-
-`MessageBoxWindow.ShowAsync` takes a `Window?` owner. An application with a single-view lifetime has no `Window`, so it passes
-`null` and the box finds the main view through the lifetime. A host that shows several views, or a browser page with more than
-one top level, cannot name the one the overlay belongs to. Take a `TopLevel?` instead of the `Window?` in the Avalonia overloads,
-which a `Window` call still satisfies, and let the overlay of an owner that is no window use the same overlay layer.
-
-Done when a single-view test passes a view as the owner and the overlay appears in that view, and this entry is deleted.
-
-### THEMING-1 - Follow a change of the contrast preference while the application runs
-**Value 25 · S · api · Nickelony.Toolkit.Theming**
-
-`ThemeVariantResolver.Resolve` reads the contrast preference once, so a host assigns the variant again by hand when
-`PlatformSettings.ColorValuesChanged` is raised. Offer a small helper that subscribes to the event and assigns the resolved variant
-to `RequestedThemeVariant`, with the requested variant of the host as its input, so no host repeats the subscription. Additive: a
-new method on the resolver or a sibling type.
-
-Done when a headless test raises the event and sees the application take the `HighContrast` variant and leave it, and this entry
-is deleted.
-
-## Plan for 1.5
+## Plan for 1.4
 
 Startup, allocation and file-system edges that no host has asked for yet, and test hygiene.
 
