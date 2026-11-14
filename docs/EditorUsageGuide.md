@@ -515,10 +515,13 @@ var colorizer = new BracketPairColorizer(editor.TextArea)
 - The scan runs once per document version, and an edit that changes no bracket's depth or partnership redraws
   the edited line only. A document longer than `MaxTextLength` shows no bracket colors.
 - Use the colorizer on the thread of its text view.
+- `codeEditor.MoveToMatchingBracket(syntax)` moves the caret to the partner of the bracket it touches, on the same
+  side, and returns `false` where the caret touches no bracket with a partner. The samples bind Ctrl+Shift+\.
 
 ## Line commands
 
-`ApplyLineEdit` duplicates, moves, joins or deletes the lines of the editor's selection:
+`ApplyLineEdit` duplicates, moves, joins, deletes or starts the lines of the editor's selection, deletes to the end of a
+line, or toggles case:
 
 ```csharp
 codeEditor.ApplyLineEdit(LineEditKind.MoveDown);
@@ -533,6 +536,13 @@ codeEditor.ApplyLineEdit(LineEditKind.MoveDown);
   Alt+Down to move, Shift+Alt+Up and Shift+Alt+Down to duplicate, Ctrl+J to join and Ctrl+Shift+K to delete.
 - An optional `ITextEditTarget` routes the edit through a host-owned target that holds the same content as the editor
   and applies the edit before it returns.
+- `InsertLineBelow` and `InsertLineAbove` start a line and put the caret on it. They take the indentation from the
+  `IIndentationPolicy` passed as `indentationPolicy`, with the editor's indentation settings as the unit, and
+  without a policy the new line copies the indentation of the line beside it. The samples bind Ctrl+Enter and
+  Ctrl+Shift+Enter.
+- `DeleteToLineEnd` removes the text from the caret to the end of the line, or the line break at the end of a line,
+  and `ToggleCase` turns the selected text, or the word at the caret, into upper case, or into lower case when it is
+  upper case already. The samples bind Ctrl+Shift+Delete and Ctrl+Shift+U, and cut the text to the clipboard first.
 - `LineEditKind` can grow, so a host `switch` over it keeps a default branch, and a new line command arrives as a new
   member:
 
@@ -577,6 +587,42 @@ codeEditor.ConvertLineTerminators(LineTerminatorStyle.Lf);
   `LineTerminatorStyle` gives the label for a status bar.
 - An optional `ITextEditTarget` routes the batch through a host-owned target that holds the same content as the
   editor.
+
+## Pasted blocks
+
+`PasteReindentSubscription` moves a block of lines that is pasted into an editor to the indentation of the place it was
+pasted at. Create it with the policy that the editor's indentation strategy uses:
+
+```csharp
+using var reindent = new PasteReindentSubscription(editor, policy);
+```
+
+- The re-indentation runs right after the paste of the engine, inside its undo step, so one undo takes back both. The
+  [editor guide](EditorGuide.md#indentation) states the rules of the target indentation.
+- The engines raise no event with the range that a paste inserted. The handler therefore re-indents only when the
+  last change of the document inserted the text of the paste, and leaves a paste that the engine turned into other
+  text as it is.
+- `IsEnabled` turns the re-indentation off and on, and `IndentationPolicy` takes the policy of another language. A
+  policy that answers `Keep` for the line keeps the paste.
+- A host with its own paste command inserts the text and then calls `codeEditor.ReindentPastedText(range, policy)`,
+  which takes the range that the paste inserted and is one edit batch.
+
+## Wheel zoom
+
+`WheelZoomSubscription` changes the font size of an editor with the mouse wheel while Ctrl is held, and the editor does
+not scroll:
+
+```csharp
+using var zoom = new WheelZoomSubscription(editor, new WheelZoomOptions { MaxFontSize = 40.0 });
+
+zoom.FontSizeChanged += (_, _) => settings.FontSize = editor.FontSize;
+```
+
+- One notch changes the size by `FontSizeStep` within the bounds of the options, and a trackpad adds its small steps
+  up to whole notches.
+- The handler listens before the editor does, and a host that keeps several editors at one size follows
+  `FontSizeChanged`. `ZoomBy` applies a wheel delta that a host with its own gesture produced.
+- The samples also bind Ctrl+=, Ctrl+- and Ctrl+0 to zoom in, zoom out and reset.
 
 ## Save pass
 

@@ -275,6 +275,15 @@ indentation, as the [editor conventions](#editor-conventions) state.
 - **A size is bounded.** `IndentationOperations.MaxSize` is the limit of the engines' own indentation size.
   `WhitespaceOperations`, `IndentationPlanner` and `IndentationDetector` reject a larger size or a non-positive one,
   while `CreateIndentationUnit` takes any size.
+- **A pasted block of lines moves to the indentation of its place.** `PasteReindentPlanner` reads a
+  `PasteReindentRequest`, which holds the text after the paste and the range the paste inserted, and edits the leading
+  whitespace of the pasted lines only. The lines keep their indentation relative to each other. The block takes the whitespace before the caret, or the indentation
+  of the line when code precedes the caret, or, at the start of a line, the indentation of the line the block pushes
+  down, otherwise the answer of the `IIndentationPolicy` for that line, otherwise the indentation of the line above.
+  A policy that answers `Keep` keeps the paste, and a paste of one line and blank lines stay as they are. The new
+  indentation is written in the style of the indentation unit. A block that starts at its first non-whitespace
+  character takes the shallowest of its later lines as its base, because the text does not say how deep its first
+  line was.
 
 ### How detection votes
 
@@ -304,6 +313,9 @@ indentation, as the [editor conventions](#editor-conventions) state.
 - **A caret touches the bracket after it, or else the one before it.** `FindAtCaret` follows that rule, and
   `FindFirstAtOrAfter` finds the first bracket of a line by a binary search, so a colorizer visits only the
   brackets of the line it paints.
+- **The caret can jump to the partner.** `CodeEditorBracketExtensions.MoveToMatchingBracket` lands on the same side
+  of the partner as the caret was on of the bracket it touched, so a second call goes back. A caret that touches no
+  bracket, or one without a partner, stays.
 
 ## Language configuration
 
@@ -369,11 +381,13 @@ LanguageConfiguration configuration = LanguageConfigurationParser.Parse(File.Rea
 
 ## Line commands
 
-`LineEditPlanner.TryPlan` plans the duplicate, move, join and delete line commands over a snapshot, the selection
-and the collapsed fold ranges, and returns a `LineEditPlan`: the edits with the caret and the selection to apply after them.
+`LineEditPlanner.TryPlan` plans the line commands of `LineEditKind` over a snapshot, the selection and the collapsed
+fold ranges, and returns a `LineEditPlan`: the edits with the caret and the selection to apply after them. The commands
+duplicate, move, join, delete and start lines, delete to the end of a line, and toggle case.
 
 - **A command acts on the lines the selection touches.** A selection that ends at the start of a line leaves that
-  line out, and a collapsed selection acts on the caret's line.
+  line out, and a collapsed selection acts on the caret's line. `DeleteToLineEnd` and `ToggleCase` are the two that
+  do not act on lines.
 - **A collapsed fold counts as one line.** `LineEditRequest.FoldedRanges` names the folds; a block that reaches
   into one takes the whole fold, and a move steps over a whole fold.
 - **A move keeps the block's text in place.** The planner deletes the stepped-over line and inserts it on the other
@@ -384,8 +398,18 @@ and the collapsed fold ranges, and returns a `LineEditPlan`: the edits with the 
   ends with whitespace. A line of whitespace only joins as nothing, and the caret lands on the last junction.
 - **A delete keeps the column.** The caret goes to the line that took the block's place, at the same column or at
   its end; a block that ends the text takes the terminator before it, so no empty last line remains.
+- **A new line takes the indentation of the line it starts beside.** `InsertLineBelow` starts the line below the last
+  line the selection touches, `InsertLineAbove` the line above the first, and the caret lands on it. With
+  `LineEditRequest.IndentationPolicy` and `IndentationUnit`, the policy answers as for a line that a line break creates
+  after the line above the new one, so a line below `then` is indented a level deeper and the `AppendText` of the answer
+  starts the line below. Without them, or after a `Keep`, the new line copies the indentation of the line beside it.
+- **`DeleteToLineEnd` acts from the caret.** It removes the text up to the end of the line, or the line break when
+  the caret is at the end of the line, so the next line joins it, and the selection plays no part.
+- **`ToggleCase` acts on the selected text, or on the word at the caret.** A word is letters, digits and
+  underscores. The text becomes upper case, or lower case when it is upper case already.
 - **A command that changes nothing reports `false`.** That covers a move above the first line or below the last, a
-  join on the last line and a delete in an empty text.
+  join on the last line, a delete in an empty text, a delete to the end of the text, and a toggle of text with no
+  letter.
 - **The set of commands can grow.** `LineEditKind` is open to new members, so a host that switches over it keeps a
   default branch, and `TryPlan` plans every member that the release defines.
 
@@ -406,6 +430,19 @@ and the collapsed fold ranges, and returns a `LineEditPlan`: the edits with the 
   overlap and a binding applies the pass as one undo step.
 - **The pass reads no `.editorconfig`.** `SavePassOptions` mirrors its `insert_final_newline`,
   `trim_trailing_whitespace` and `end_of_line` settings, and a host that reads them copies the ones that are set.
+
+## Wheel zoom
+
+`WheelZoomAccumulator` turns the deltas of a mouse wheel into whole zoom steps, and `WheelZoomOptions` bounds the
+font size they move:
+
+- **The accumulator takes the delta of one notch.** A wheel reports a notch as a fixed delta, 120 in WPF and 1 in
+  Avalonia, and `Add` returns a step for each whole notch. A trackpad reports many small deltas, so the rest of an
+  unfinished notch waits for the next event.
+- **A reversal acts at once.** A delta in the other direction than the waiting rest drops the rest, and a delta that
+  is not a finite number adds nothing.
+- **`WheelZoomOptions.Zoom` keeps a size between the bounds.** A size that a host set beyond them is never moved
+  further out, and a zoom toward the bounds brings it back by the step.
 
 ## Bookmarks
 

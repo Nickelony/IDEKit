@@ -268,10 +268,10 @@ and a test on both engines pins the recorded jump and the unchanged history for 
 ### EDITOR-214 - Text transforms and camel-hump word movement
 **Value 78 · L · feature · Nickelony.CodeKit.Editor**
 
-`LineEditPlanner` plans the line commands (`DuplicateUp`, `DuplicateDown`, `MoveUp`, `MoveDown`, `Join`, `Delete`), and the remarks of
-`LineEditKind` already expect more, such as sorting lines. No editor feature transforms the selected text: sort the lines ascending or
-descending, reverse them, remove duplicate lines, trim trailing whitespace, convert to upper case, lower case, title case, camelCase,
-snake_case or kebab-case, and swap two characters or two words, which Sublime Text, Rider, Visual Studio Code and Notepad++ offer. Each
+`LineEditPlanner` plans the line commands of `LineEditKind`, which turn the selected text, or the word at the caret, into upper or lower case
+with `ToggleCase`, and the remarks of `LineEditKind` already expect more, such as sorting lines. No editor feature does the other transforms
+of the selected text: sort the lines ascending or descending, reverse them, remove duplicate lines, trim trailing whitespace, convert to
+title case, camelCase, snake_case or kebab-case, and swap two characters or two words, which Sublime Text, Rider, Visual Studio Code and Notepad++ offer. Each
 transform is an engine-free planner in `Nickelony.CodeKit.Editor` that returns `TextEdit` values over a selection, so both bindings and the
 agent commands share it. The case conversions split an identifier at hump and separator boundaries with the one rule that the word movement
 uses. Movement by hump (`fooBarBaz` stops after `foo` and after `Bar`) is separate from the Ctrl+Left and Ctrl+Right of the engine, because

@@ -4,12 +4,14 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.LineEditing;
 
-/// <summary>Plans the line commands: duplicate, move, join and delete lines.</summary>
+/// <summary>Plans the line commands that <see cref="LineEditKind"/> names, such as duplicating, moving, joining and inserting lines.</summary>
 /// <remarks>
 /// <para>
-/// The planner is stateless and engine-free: a binding captures its document into a snapshot, calls <see cref="TryPlan"/>, prepares the edits
-/// against the snapshot and applies them as one undo step. The commands act on the lines the selection touches: a non-empty selection that ends
-/// at the start of a line excludes that line, and a collapsed selection acts on the caret's line.
+/// The planner is stateless and engine-free: a binding captures its document into a snapshot, calls <see cref="TryPlan"/>,
+/// prepares the edits against the snapshot and applies them as one undo step. The commands that work on lines act on the lines the selection touches:
+/// a non-empty selection that ends at the start of a line excludes that line, and a collapsed selection acts on the caret's line.
+/// <see cref="LineEditKind.DeleteToLineEnd"/> acts from the caret, and <see cref="LineEditKind.ToggleCase"/> acts on the selected text,
+/// or on the word at the caret when nothing is selected.
 /// </para>
 /// <para>
 /// A copy takes the terminator of the block's last line,
@@ -44,7 +46,11 @@ public static class LineEditPlanner
 		if (!Enum.IsDefined(request.Kind))
 			throw new ArgumentOutOfRangeException(nameof(request), request.Kind, "The line command is not a member of LineEditKind.");
 
-		var context = new PlanContext(snapshot, selection: request.Selection, foldedRanges: request.FoldedRanges, fallbackTerminator: request.FallbackTerminator);
+		var context = new PlanContext(snapshot, selection: request.Selection, foldedRanges: request.FoldedRanges, fallbackTerminator: request.FallbackTerminator)
+		{
+			IndentationPolicy = request.IndentationPolicy,
+			IndentationUnit = request.IndentationUnit,
+		};
 
 		LineEditPlan? planned = request.Kind switch
 		{
@@ -53,7 +59,12 @@ public static class LineEditPlanner
 			LineEditKind.MoveUp => context.MoveUp(),
 			LineEditKind.MoveDown => context.MoveDown(),
 			LineEditKind.Join => context.Join(),
-			_ => context.Delete(),
+			LineEditKind.Delete => context.Delete(),
+			LineEditKind.InsertLineBelow => context.InsertLineBelow(),
+			LineEditKind.InsertLineAbove => context.InsertLineAbove(),
+			LineEditKind.DeleteToLineEnd => context.DeleteToLineEnd(),
+			LineEditKind.ToggleCase => context.ToggleCase(),
+			_ => throw new ArgumentOutOfRangeException(nameof(request), request.Kind, "The line command has no plan."),
 		};
 
 		plan = planned ?? default;
@@ -70,6 +81,10 @@ public static class LineEditPlanner
 
 		private readonly int _firstLine;
 		private readonly int _lastLine;
+
+		internal IIndentationPolicy? IndentationPolicy { get; init; }
+
+		internal string? IndentationUnit { get; init; }
 
 		internal PlanContext(ITextSnapshot snapshot, EditorSelection selection, IReadOnlyList<TextRange>? foldedRanges, LineTerminatorStyle? fallbackTerminator)
 		{
@@ -273,6 +288,117 @@ public static class LineEditPlanner
 			}
 
 			return new LineEditPlan([new TextIncrementalEdit(removed, string.Empty)], new EditorSelection(caret, new TextRange(caret, 0)));
+		}
+
+		internal LineEditPlan? InsertLineBelow()
+		{
+			string indentation = IndentationOfNewLine(previousNumber: _lastLine, besideNumber: _lastLine, appendsText: true);
+			string text = TerminatorAtOrBefore(_lastLine) + indentation;
+
+			int offset = LineEnd(_lastLine);
+
+			return new LineEditPlan([Insert(offset, text)], CaretAt(offset + text.Length));
+		}
+
+		internal LineEditPlan? InsertLineAbove()
+		{
+			string indentation = IndentationOfNewLine(previousNumber: _firstLine - 1, besideNumber: _firstLine, appendsText: false);
+			int offset = LineStart(_firstLine);
+
+			return new LineEditPlan([Insert(offset, indentation + TerminatorAtOrBefore(_lastLine))], CaretAt(offset + indentation.Length));
+		}
+
+		internal LineEditPlan? DeleteToLineEnd()
+		{
+			int caret = _selection.CaretOffset;
+			int lineEnd = _snapshot.GetLineByOffset(caret).EndOffset;
+			int removedEnd = lineEnd;
+
+			// At the end of a line the line break goes, so the next line joins it.
+			if (caret == lineEnd)
+			{
+				int terminatorLength = LineTerminators.GetTerminatorLength(_snapshot, lineEnd);
+
+				if (terminatorLength == 0)
+					return null;
+
+				removedEnd += terminatorLength;
+			}
+
+			return new LineEditPlan([new TextIncrementalEdit(TextRange.FromBounds(caret, removedEnd), string.Empty)], CaretAt(caret));
+		}
+
+		internal LineEditPlan? ToggleCase()
+		{
+			TextRange range = _selection.Selection;
+
+			if (range.Length == 0)
+				range = FindWordAt(range.Offset);
+
+			if (range.Length == 0)
+				return null;
+
+			string text = _snapshot.GetText(range.Offset, range.Length);
+			string upper = text.ToUpperInvariant();
+			string toggled = string.Equals(text, upper, StringComparison.Ordinal) ? text.ToLowerInvariant() : upper;
+
+			// A text with no letter, or one whose case change would change its length, stays as it is.
+			if (string.Equals(text, toggled, StringComparison.Ordinal) || toggled.Length != text.Length)
+				return null;
+
+			return new LineEditPlan([new TextIncrementalEdit(range, toggled)], _selection);
+		}
+
+		private TextRange FindWordAt(int offset)
+		{
+			int start = offset;
+			int end = offset;
+
+			while (start > 0 && IsWordCharacter(_snapshot.GetCharAt(start - 1)))
+				start--;
+
+			while (end < _snapshot.TextLength && IsWordCharacter(_snapshot.GetCharAt(end)))
+				end++;
+
+			return TextRange.FromBounds(start, end);
+		}
+
+		private static bool IsWordCharacter(char character) => char.IsLetterOrDigit(character) || character == '_';
+
+		private static EditorSelection CaretAt(int offset) => new(offset, new TextRange(offset, 0));
+
+		// The indentation of a line that starts below or above a block: the policy answers as for a line that a line break creates after the
+		// previous line, and without a policy or after a Keep the line takes the indentation of the line it starts beside.
+		private string IndentationOfNewLine(int previousNumber, int besideNumber, bool appendsText)
+		{
+			string besideIndentation = LineTextOperations.GetLeadingWhitespace(TextOfLine(besideNumber));
+
+			if (IndentationPolicy is null || IndentationUnit is null || previousNumber < 1)
+				return besideIndentation;
+
+			ITextLine previous = _snapshot.GetLineByNumber(previousNumber);
+			string previousText = _snapshot.GetText(previous.Offset, previous.Length);
+
+			var request = new IndentationRequest(PreviousLineText: previousText, CurrentLineText: string.Empty, IndentationUnit, UseSmartIndent: true)
+			{
+				Snapshot = _snapshot,
+				PreviousLineOffset = previous.Offset,
+			};
+
+			EnterAction action = IndentationPolicy.GetEnterAction(in request);
+
+			if (action.Kind == EnterActionKind.Keep)
+				return besideIndentation;
+
+			string indentation = IndentationOperations.ApplyEnterIndent(LineTextOperations.GetLeadingWhitespace(previousText), IndentationUnit, action.Kind);
+
+			return appendsText ? indentation + action.AppendText : indentation;
+		}
+
+		private string TextOfLine(int number)
+		{
+			ITextLine line = _snapshot.GetLineByNumber(number);
+			return _snapshot.GetText(line.Offset, line.Length);
 		}
 
 		private static EditorSelection Shift(EditorSelection selection, int amount)

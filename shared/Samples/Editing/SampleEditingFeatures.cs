@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.Editor.AutoClosing;
+using Nickelony.CodeKit.Editor.Brackets;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.Editor.Indentation;
@@ -7,24 +8,27 @@ using Nickelony.CodeKit.Editor.Languages;
 using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
+using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
+using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
 #endif // AVALONIAEDIT
 
 namespace Nickelony.Samples;
 
 /// <summary>Wires typing assistance and text commands to one editor: auto-closing pairs, indentation, line comments and formatting.</summary>
-internal sealed class SampleEditingFeatures
+internal sealed class SampleEditingFeatures : IDisposable
 {
 	private static readonly CommentSyntax s_cSharpComments = new(
 		"//",
@@ -45,6 +49,11 @@ internal sealed class SampleEditingFeatures
 	private readonly BlockCommentService _blockComments = new();
 	private readonly DocumentFormatterService _formatting = new();
 
+	private readonly WheelZoomSubscription _zoom;
+	private readonly PasteReindentSubscription _pasteReindent;
+
+	private IIndentationPolicy _policy = new PreviousLineIndentationPolicy();
+	private bool _isPasteReindentEnabled = true;
 	private CommentSyntax _comments;
 	private IndentationDetection _detection;
 	private bool _isIndentationChosen;
@@ -61,6 +70,11 @@ internal sealed class SampleEditingFeatures
 	{
 		_editor = editor;
 		_codeEditor = editor.GetCodeEditor();
+
+		_zoom = new WheelZoomSubscription(editor);
+		_zoom.FontSizeChanged += (_, _) => Zoomed?.Invoke(this, EventArgs.Empty);
+
+		_pasteReindent = new PasteReindentSubscription(editor);
 
 		ApplyKind(kind);
 
@@ -113,6 +127,31 @@ internal sealed class SampleEditingFeatures
 			policy = new CommentContinuationPolicy(policy, syntax);
 
 		_editor.TextArea.IndentationStrategy = new PolicyIndentationStrategy(_editor.Options, policy);
+
+		// A paste, and a line that a command starts, take the indentation from the same policy as Enter.
+		_policy = policy;
+		_pasteReindent.IndentationPolicy = policy;
+	}
+
+	/// <summary>Stops the wheel zoom and the re-indentation of pastes.</summary>
+	public void Dispose()
+	{
+		_zoom.Dispose();
+		_pasteReindent.Dispose();
+	}
+
+	/// <summary>Raised after the mouse wheel with Ctrl held changed the font size of the editor.</summary>
+	internal event EventHandler? Zoomed;
+
+	/// <summary>Whether a pasted block of lines moves to the indentation of the place it was pasted at.</summary>
+	internal bool IsPasteReindentEnabled
+	{
+		get => _isPasteReindentEnabled;
+		set
+		{
+			_isPasteReindentEnabled = value;
+			_pasteReindent.IsEnabled = value;
+		}
 	}
 
 	private AutoClosingOptions CreateAutoClosingOptions()
@@ -157,9 +196,35 @@ internal sealed class SampleEditingFeatures
 	/// <summary>Wraps the selection in a block comment, or removes the block comment around it; a language with only line comments comments the lines.</summary>
 	internal void ToggleBlockComment() => _blockComments.ApplyEdit(_codeEditor, _comments);
 
-	/// <summary>Duplicates, moves, joins or deletes the lines of the selection as one undo step; a collapsed fold counts as one line.</summary>
+	/// <summary>
+	/// Duplicates, moves, joins, deletes or starts lines, deletes to the end of a line, or toggles case, as one undo step; a collapsed fold counts as one line.
+	/// </summary>
 	/// <returns>Whether the text changed.</returns>
-	internal bool EditLines(LineEditKind kind) => _codeEditor.ApplyLineEdit(kind);
+	internal bool EditLines(LineEditKind kind) => _codeEditor.ApplyLineEdit(kind, indentationPolicy: _policy);
+
+	/// <summary>Cuts the text from the caret to the end of its line, or the line break when the caret is at the end, to the clipboard.</summary>
+	/// <returns>Whether anything was cut.</returns>
+	internal bool CutToLineEnd()
+	{
+		int caret = _editor.CaretOffset;
+
+		var request = new LineEditRequest(_codeEditor.CreateSnapshot(), new EditorSelection(caret, new TextRange(caret, 0)), LineEditKind.DeleteToLineEnd);
+
+		if (!LineEditPlanner.TryPlan(request, out LineEditPlan plan))
+			return false;
+
+		// The engine cuts the selection to its clipboard and deletes it in one undo step, so the plan only says what to select.
+		TextRange range = plan.Edits[0].Range;
+
+		_editor.Select(range.Offset, range.Length);
+		_editor.Cut();
+
+		return true;
+	}
+
+	/// <summary>Moves the caret to the partner of the bracket it touches.</summary>
+	/// <returns>Whether the caret moved.</returns>
+	internal bool MoveToMatchingBracket() => _codeEditor.MoveToMatchingBracket(_scopeSyntax);
 
 	/// <summary>Trims the trailing whitespace of every line as one undo step.</summary>
 	internal void TrimTrailingWhitespace() => _formatting.FormatDocument(_codeEditor, TrimTrailingWhitespaceFormatter.Instance);

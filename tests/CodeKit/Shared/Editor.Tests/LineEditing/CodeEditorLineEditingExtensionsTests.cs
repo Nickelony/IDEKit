@@ -1,6 +1,7 @@
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Folding;
+using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Editor.LineEditing;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
@@ -8,6 +9,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Folding;
+using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Editor.LineEditing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
@@ -147,5 +149,118 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a", caret: 0);
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().ApplyLineEdit((LineEditKind)99));
+	}
+
+	[TestMethod]
+	public void ApplyLineEdit_InsertLineBelow_StartsALineAtTheIndentationOfTheCaretLineAndPutsTheCaretOnIt()
+	{
+		TextEditor editor = CreateEditor("  a\nb", caret: 3);
+
+		bool changed = editor.GetCodeEditor().ApplyLineEdit(LineEditKind.InsertLineBelow);
+
+		Assert.IsTrue(changed);
+		Assert.AreEqual("  a\n  \nb", editor.Text);
+		Assert.AreEqual(6, editor.CaretOffset);
+		Assert.AreEqual(0, editor.SelectionLength);
+	}
+
+	[TestMethod]
+	public void ApplyLineEdit_InsertLineAbove_PutsTheCaretOnTheNewLine()
+	{
+		TextEditor editor = CreateEditor("a\n\tb", caret: 4);
+
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.InsertLineAbove);
+
+		Assert.AreEqual("a\n\t\n\tb", editor.Text);
+		Assert.AreEqual(3, editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void ApplyLineEdit_InsertLineBelow_AsksThePolicyWithTheIndentationUnitOfTheEditor()
+	{
+		TextEditor editor = CreateEditor("if x then\nb", caret: 9);
+
+		editor.Options.IndentationSize = 2;
+		editor.Options.ConvertTabsToSpaces = true;
+
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.InsertLineBelow, indentationPolicy: new IndentingPolicy());
+
+		Assert.AreEqual("if x then\n  \nb", editor.Text);
+		Assert.AreEqual(12, editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void ApplyLineEdit_InsertLineBelow_WithTabsAsTheUnit_IndentsWithATab()
+	{
+		TextEditor editor = CreateEditor("if x then\nb", caret: 9);
+
+		editor.Options.ConvertTabsToSpaces = false;
+
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.InsertLineBelow, indentationPolicy: new IndentingPolicy());
+
+		Assert.AreEqual("if x then\n\t\nb", editor.Text);
+	}
+
+	[TestMethod]
+	public void ApplyLineEdit_InsertLineBelow_IsOneUndoStep()
+	{
+		TextEditor editor = CreateEditor("a\nb", caret: 0);
+
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.InsertLineBelow);
+		editor.Document.UndoStack.Undo();
+
+		Assert.AreEqual("a\nb", editor.Text);
+		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
+	}
+
+	[TestMethod]
+	public void ApplyLineEdit_DeleteToLineEnd_RemovesTheRestOfTheLineAndKeepsTheCaret()
+	{
+		TextEditor editor = CreateEditor("abcd\nef", caret: 2);
+
+		bool changed = editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DeleteToLineEnd);
+
+		Assert.IsTrue(changed);
+		Assert.AreEqual("ab\nef", editor.Text);
+		Assert.AreEqual(2, editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void ApplyLineEdit_DeleteToLineEndAtTheEndOfTheText_LeavesTheDocumentAndTheUndoStackUntouched()
+	{
+		TextEditor editor = CreateEditor("ab", caret: 2);
+
+		bool changed = editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DeleteToLineEnd);
+
+		Assert.IsFalse(changed);
+		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
+	}
+
+	[TestMethod]
+	public void ApplyLineEdit_ToggleCase_ChangesTheWordAtTheCaretAndKeepsTheCaret()
+	{
+		TextEditor editor = CreateEditor("say hello now", caret: 6);
+
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.ToggleCase);
+
+		Assert.AreEqual("say HELLO now", editor.Text);
+		Assert.AreEqual(6, editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void ApplyLineEdit_ToggleCase_OfASelection_KeepsTheSelection()
+	{
+		TextEditor editor = CreateEditor("ab CD ef", caret: 0, selectionLength: 5);
+
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.ToggleCase);
+
+		Assert.AreEqual("AB CD ef", editor.Text);
+		Assert.AreEqual(0, editor.SelectionStart);
+		Assert.AreEqual(5, editor.SelectionLength);
+	}
+
+	private sealed class IndentingPolicy : IIndentationPolicy
+	{
+		public EnterAction GetEnterAction(in IndentationRequest request) => EnterAction.Indent;
 	}
 }

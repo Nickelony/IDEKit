@@ -36,6 +36,11 @@ internal static class SampleCommandIds
 	internal const string MoveLinesDown = "edit.moveLinesDown";
 	internal const string JoinLines = "edit.joinLines";
 	internal const string DeleteLines = "edit.deleteLines";
+	internal const string InsertLineBelow = "edit.insertLineBelow";
+	internal const string InsertLineAbove = "edit.insertLineAbove";
+	internal const string CutToLineEnd = "edit.cutToLineEnd";
+	internal const string ToggleCase = "edit.toggleCase";
+	internal const string TogglePasteReindent = "edit.togglePasteReindent";
 	internal const string Format = "edit.format";
 	internal const string FormatSelection = "edit.formatSelection";
 	internal const string ExpandSelection = "edit.expandSelection";
@@ -63,6 +68,7 @@ internal static class SampleCommandIds
 	internal const string QuickOpen = "navigate.quickOpen";
 	internal const string GoToLine = "navigate.goToLine";
 	internal const string GoToSymbol = "navigate.goToSymbol";
+	internal const string GoToMatchingBracket = "navigate.matchingBracket";
 	internal const string GoToWorkspaceSymbol = "navigate.goToWorkspaceSymbol";
 	internal const string GoToDefinition = "navigate.goToDefinition";
 	internal const string FormerGoToDefinition = "navigate.definition";
@@ -82,6 +88,9 @@ internal static class SampleCommandIds
 	internal const string Preview = "view.preview";
 	internal const string ToggleTheme = "view.toggleTheme";
 	internal const string ToggleModernLook = "view.toggleModernLook";
+	internal const string ZoomIn = "view.zoomIn";
+	internal const string ZoomOut = "view.zoomOut";
+	internal const string ResetZoom = "view.resetZoom";
 	internal const string ToggleInlayHints = "view.toggleInlayHints";
 	internal const string ToggleInlineCompletions = "view.toggleInlineCompletions";
 	internal const string TriggerInlineCompletion = "edit.triggerInlineCompletion";

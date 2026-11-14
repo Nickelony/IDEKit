@@ -54,7 +54,11 @@ public sealed class EnumValueStabilityTests
 			(LineEditKind.MoveUp, 2),
 			(LineEditKind.MoveDown, 3),
 			(LineEditKind.Join, 4),
-			(LineEditKind.Delete, 5)
+			(LineEditKind.Delete, 5),
+			(LineEditKind.InsertLineBelow, 6),
+			(LineEditKind.InsertLineAbove, 7),
+			(LineEditKind.DeleteToLineEnd, 8),
+			(LineEditKind.ToggleCase, 9)
 		);
 	}
 

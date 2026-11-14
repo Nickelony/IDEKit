@@ -545,3 +545,15 @@ static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsReplaceV
 static readonly Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.LineHeightRatioProperty -> Avalonia.AttachedProperty<double>!
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface
 override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnCreateAutomationPeer() -> Avalonia.Automation.Peers.AutomationPeer!
+Nickelony.CodeKit.Editor.Avalonia.Editing.WheelZoomSubscription
+Nickelony.CodeKit.Editor.Avalonia.Editing.WheelZoomSubscription.Dispose() -> void
+Nickelony.CodeKit.Editor.Avalonia.Editing.WheelZoomSubscription.WheelZoomSubscription(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? options = null) -> void
+Nickelony.CodeKit.Editor.Avalonia.Editing.WheelZoomSubscription.FontSizeChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Avalonia.Editing.WheelZoomSubscription.ZoomBy(double delta) -> bool
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.Dispose() -> void
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.PasteReindentSubscription(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy? indentationPolicy = null) -> void
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.IndentationPolicy.get -> Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy?
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.IndentationPolicy.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.IsEnabled.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.IsEnabled.set -> void

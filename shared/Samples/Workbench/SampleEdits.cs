@@ -125,6 +125,16 @@ internal sealed class SampleEdits
 		return await PublishChangeAsync(pane);
 	}
 
+	internal async Task<ChangedDocument> CutToLineEndAsync(DocumentArguments arguments)
+	{
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+
+		if (!pane.Session.Editing.CutToLineEnd())
+			_statusBar.Report("There is nothing to cut to the end of the line");
+
+		return await PublishChangeAsync(pane);
+	}
+
 	internal async Task<ChangedDocument> TrimWhitespaceAsync(DocumentArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);

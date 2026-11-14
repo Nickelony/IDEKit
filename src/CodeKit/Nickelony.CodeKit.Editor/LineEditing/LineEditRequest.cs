@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 
@@ -26,4 +27,21 @@ public readonly record struct LineEditRequest(ITextSnapshot Snapshot, EditorSele
 	/// as <see langword="null"/>.
 	/// </remarks>
 	public LineTerminatorStyle? FallbackTerminator { get; init; }
+
+	/// <summary>
+	/// The policy that decides the indentation of a line that <see cref="LineEditKind.InsertLineBelow"/>
+	/// or <see cref="LineEditKind.InsertLineAbove"/> starts.
+	/// </summary>
+	/// <remarks>
+	/// The policy is asked as for a line that a line break creates, so a line below a block opener is indented
+	/// a level deeper. With <see langword="null"/>, or when the policy answers <see cref="EnterActionKind.Keep"/>, the new line takes the indentation
+	/// of the line it starts beside.
+	/// </remarks>
+	public IIndentationPolicy? IndentationPolicy { get; init; }
+
+	/// <summary>The text of one level of indentation, such as four spaces or a tab, which <see cref="IndentationPolicy"/> adds or removes.</summary>
+	/// <remarks>
+	/// With <see langword="null"/>, the policy is not asked.
+	/// </remarks>
+	public string? IndentationUnit { get; init; }
 }

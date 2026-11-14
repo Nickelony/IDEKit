@@ -262,6 +262,7 @@ internal sealed class SampleEditorSession : IDisposable
 		LineStatus.Dispose();
 		IndentationGuides.Dispose();
 		BracketPairs.Dispose();
+		Editing.Dispose();
 		_highlighting?.Dispose();
 	}
 

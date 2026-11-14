@@ -1361,7 +1361,6 @@ static Nickelony.CodeKit.Editor.Indentation.CodeEditorIndentationExtensions.Conv
 static Nickelony.CodeKit.Editor.Indentation.CodeEditorIndentationExtensions.ConvertIndentationToTabs(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode caretMode = Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode.Anchored, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Indentation.CodeEditorIndentationExtensions.DetectIndentation(this Nickelony.CodeKit.Editor.CodeEditor! editor, bool defaultInsertSpaces, int defaultSize) -> Nickelony.CodeKit.Editor.Indentation.IndentationDetection
 static Nickelony.CodeKit.Editor.Indentation.CodeEditorIndentationExtensions.ResizeIndentation(this Nickelony.CodeKit.Editor.CodeEditor! editor, int currentSize, int newSize, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
-static Nickelony.CodeKit.Editor.LineEditing.CodeEditorLineEditingExtensions.ApplyLineEdit(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.LineEditing.LineEditKind kind, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Navigation.CodeEditorNavigationExtensions.ApplyLocation(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Navigation.NavigationLocation location, Nickelony.CodeKit.Editor.Navigation.EditorFocusMode focus = Nickelony.CodeKit.Editor.Navigation.EditorFocusMode.Focus) -> void
 static Nickelony.CodeKit.Editor.Navigation.CodeEditorNavigationExtensions.CreateCaretLocation(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri, int lineNumber, int column) -> Nickelony.CodeKit.Editor.Navigation.NavigationLocation
 static Nickelony.CodeKit.Editor.Navigation.CodeEditorNavigationExtensions.CreateRangeLocation(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri, int startLineNumber, int startColumn, int endLineNumber, int endColumn) -> Nickelony.CodeKit.Editor.Navigation.NavigationLocation
@@ -1699,3 +1698,59 @@ static Nickelony.CodeKit.Editor.Formatting.SavePassRequest.operator !=(Nickelony
 static Nickelony.CodeKit.Editor.Formatting.SavePassRequest.operator ==(Nickelony.CodeKit.Editor.Formatting.SavePassRequest left, Nickelony.CodeKit.Editor.Formatting.SavePassRequest right) -> bool
 ~override Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Formatting.SavePassRequest.ToString() -> string
+Nickelony.CodeKit.Editor.Brackets.CodeEditorBracketExtensions
+Nickelony.CodeKit.Editor.Indentation.CodeEditorPasteExtensions
+Nickelony.CodeKit.Editor.Indentation.PasteReindentPlanner
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out Nickelony.CodeKit.Text.TextRange Pasted, out string! IndentationUnit, out int TabSize) -> void
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.Equals(Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest other) -> bool
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.IndentationPolicy.get -> Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy?
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.IndentationPolicy.init -> void
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.IndentationUnit.get -> string!
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.IndentationUnit.init -> void
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.PasteReindentRequest() -> void
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.PasteReindentRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, Nickelony.CodeKit.Text.TextRange Pasted, string! IndentationUnit, int TabSize) -> void
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.Pasted.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.Pasted.init -> void
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.Snapshot.init -> void
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.TabSize.get -> int
+Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.TabSize.init -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.DeleteToLineEnd = 8 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.InsertLineAbove = 7 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.InsertLineBelow = 6 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.ToggleCase = 9 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.IndentationPolicy.get -> Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy?
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.IndentationPolicy.init -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.IndentationUnit.get -> string?
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.IndentationUnit.init -> void
+Nickelony.CodeKit.Editor.Zoom.WheelZoomAccumulator
+Nickelony.CodeKit.Editor.Zoom.WheelZoomAccumulator.Add(double delta) -> int
+Nickelony.CodeKit.Editor.Zoom.WheelZoomAccumulator.Reset() -> void
+Nickelony.CodeKit.Editor.Zoom.WheelZoomAccumulator.WheelZoomAccumulator(double notchSize) -> void
+Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions
+Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions!
+Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.Equals(Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? other) -> bool
+Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.FontSizeStep.get -> double
+Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.FontSizeStep.init -> void
+Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.MaxFontSize.get -> double
+Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.MaxFontSize.init -> void
+Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.MinFontSize.get -> double
+Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.MinFontSize.init -> void
+Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.WheelZoomOptions() -> void
+Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.Zoom(double fontSize, int steps) -> double
+override Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.ToString() -> string!
+static Nickelony.CodeKit.Editor.Brackets.CodeEditorBracketExtensions.MoveToMatchingBracket(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> bool
+static Nickelony.CodeKit.Editor.Indentation.CodeEditorPasteExtensions.ReindentPastedText(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Text.TextRange pasted, Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy? indentationPolicy = null, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+static Nickelony.CodeKit.Editor.Indentation.PasteReindentPlanner.Plan(in Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest request) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+static Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.operator !=(Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest left, Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.operator ==(Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest left, Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest right) -> bool
+static Nickelony.CodeKit.Editor.LineEditing.CodeEditorLineEditingExtensions.ApplyLineEdit(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.LineEditing.LineEditKind kind, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null, Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy? indentationPolicy = null) -> bool
+static Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.Default.get -> Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions!
+static Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.operator !=(Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? left, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.operator ==(Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? left, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? right) -> bool
+~override Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.ToString() -> string

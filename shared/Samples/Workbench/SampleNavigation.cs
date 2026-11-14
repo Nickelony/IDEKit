@@ -294,6 +294,18 @@ internal sealed class SampleNavigation
 		return _queries.ReadSelection(new ReadSelectionArguments(pane.FilePath));
 	}
 
+	/// <summary>Moves the caret of a document to the partner of the bracket it touches.</summary>
+	/// <exception cref="CommandUnavailableException">The caret touches no bracket, or the bracket it touches has no partner.</exception>
+	internal SelectionReading GoToMatchingBracket(DocumentArguments arguments)
+	{
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+
+		if (!pane.Session.Editing.MoveToMatchingBracket())
+			throw new CommandUnavailableException($"The caret of {pane.Title} does not touch a bracket that has a partner.");
+
+		return _queries.ReadSelection(new ReadSelectionArguments(pane.FilePath));
+	}
+
 	internal SelectionReading GoToNextProblem(DocumentArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);

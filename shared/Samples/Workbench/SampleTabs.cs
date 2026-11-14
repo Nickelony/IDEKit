@@ -4,6 +4,7 @@ using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.Editor.Navigation;
+using Nickelony.CodeKit.Editor.Zoom;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -464,6 +465,44 @@ internal sealed class SampleTabs : IDisposable
 		_statusBar.Report(InlineValuesEnabled ? "Inline values on" : "Inline values off");
 	}
 
+	/// <summary>Whether the editors move a pasted block of lines to the indentation of the place it was pasted at.</summary>
+	internal bool PasteReindentEnabled { get; private set; } = true;
+
+	/// <summary>Turns the re-indentation of pasted text of every editor on or off, and of the editors that open later.</summary>
+	internal void TogglePasteReindent()
+	{
+		PasteReindentEnabled = !PasteReindentEnabled;
+
+		foreach (SamplePane pane in Panes)
+			pane.Session.Editing.IsPasteReindentEnabled = PasteReindentEnabled;
+
+		_statusBar.Report(PasteReindentEnabled ? "Re-indent on paste on" : "Re-indent on paste off");
+	}
+
+	/// <summary>Zooms the font of every editor by whole steps from the size of the active editor.</summary>
+	/// <param name="steps">The steps to zoom by: positive to zoom in, negative to zoom out.</param>
+	internal void Zoom(int steps) => SetFontSize(WheelZoomOptions.Default.Zoom(ActivePane?.Editor.FontSize ?? Settings.FontSize, steps));
+
+	/// <summary>Gives every editor the font size of the settings again.</summary>
+	internal void ResetZoom() => SetFontSize(Settings.FontSize);
+
+	private void SetFontSize(double size)
+	{
+		foreach (SamplePane pane in Panes)
+			pane.Editor.FontSize = size;
+
+		_statusBar.Report($"Zoom: font size {size:0.#}");
+	}
+
+	// The editor that the wheel zoomed has its size already, so the others follow it.
+	private void FollowZoom(TextEditor source)
+	{
+		foreach (SamplePane pane in Panes.Where(pane => !ReferenceEquals(pane.Editor, source)))
+			pane.Editor.FontSize = source.FontSize;
+
+		_statusBar.Report($"Zoom: font size {source.FontSize:0.#}");
+	}
+
 	/// <summary>Switches to the other theme of the catalog.</summary>
 	internal void ToggleTheme()
 	{
@@ -848,6 +887,9 @@ internal sealed class SampleTabs : IDisposable
 		session.DocumentColorsEnabled = DocumentColorsEnabled;
 		session.LinkedEditingEnabled = LinkedEditingEnabled;
 		session.InlineValuesEnabled = InlineValuesEnabled;
+
+		session.Editing.IsPasteReindentEnabled = PasteReindentEnabled;
+		session.Editing.Zoomed += (_, _) => FollowZoom(editor);
 
 		// The text shows how it indents, and the tab size of the settings serves where it shows nothing.
 		session.Editing.DetectIndentation(Settings.TabSize);

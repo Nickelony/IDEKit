@@ -964,6 +964,51 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command<DocumentArguments, ChangedDocument>(
+				id: SampleCommandIds.InsertLineBelow,
+				caption: "Insert line _below",
+				menu: "_Edit",
+				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.InsertLineBelow, "There is no line to start below"),
+				description: "Starts a new line below the caret line, or below the lines of the selection, at the indentation the language gives a line there, and puts the caret on it as one undo step. Answers the document after the change. A collapsed fold counts as one line."
+			),
+
+			Command<DocumentArguments, ChangedDocument>(
+				id: SampleCommandIds.InsertLineAbove,
+				caption: "Insert line _above",
+				menu: "_Edit",
+				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.InsertLineAbove, "There is no line to start above"),
+				description: "Starts a new line above the caret line, or above the lines of the selection, at the indentation the language gives a line there, and puts the caret on it as one undo step. Answers the document after the change. A collapsed fold counts as one line."
+			),
+
+			Command<DocumentArguments, ChangedDocument>(
+				id: SampleCommandIds.CutToLineEnd,
+				caption: "Cut to line _end",
+				menu: "_Edit",
+				run: _edits.CutToLineEndAsync,
+				description: "Cuts the text from the caret to the end of its line to the clipboard as one undo step, or the line break when the caret is at the end of the line, and answers the document after the change."
+			),
+
+			Command<DocumentArguments, ChangedDocument>(
+				id: SampleCommandIds.ToggleCase,
+				caption: "Toggle c_ase",
+				menu: "_Edit",
+				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.ToggleCase, "There is no letter to change"),
+				description: "Turns the selected text, or the word at the caret, into upper case, or into lower case when it is upper case already, as one undo step, and answers the document after the change."
+			),
+
+			WithChecked(
+				Command(
+					id: SampleCommandIds.TogglePasteReindent,
+					caption: "Re-indent pasted te_xt",
+					menu: "_Edit",
+					run: _tabs.TogglePasteReindent,
+					runsAnywhere: true,
+					description: "Turns on or off the re-indentation of pasted text in every editor: while it is on, a pasted block of lines moves to the indentation of the place it was pasted at and keeps the indentation of its lines relative to each other. On by default."
+				),
+
+				() => _tabs.PasteReindentEnabled
+			),
+
+			Command<DocumentArguments, ChangedDocument>(
 				id: SampleCommandIds.ConvertIndentationToSpaces,
 				caption: "Convert indentation to s_paces",
 				menu: "_Edit",
@@ -1182,6 +1227,14 @@ internal sealed partial class SampleCommands : IDisposable
 				menu: "_Navigate",
 				run: () => QuickPick.OpenSymbols(),
 				kind: CommandKind.Interactive
+			),
+
+			Command<DocumentArguments, SelectionReading>(
+				id: SampleCommandIds.GoToMatchingBracket,
+				caption: "Go to matching _bracket",
+				menu: "_Navigate",
+				run: arguments => Task.FromResult(_navigation.GoToMatchingBracket(arguments)),
+				description: "Moves the caret of a document to the partner of the round, square or curly bracket it touches, on the same side of it, and answers the selection. A caret that touches no bracket, or a bracket with no partner, is unavailable."
 			),
 
 			Command(
@@ -1411,6 +1464,33 @@ internal sealed partial class SampleCommands : IDisposable
 				),
 
 				() => _tabs.InlineValuesEnabled
+			),
+
+			Command(
+				id: SampleCommandIds.ZoomIn,
+				caption: "_Zoom in",
+				menu: "_View",
+				run: () => _tabs.Zoom(1),
+				runsAnywhere: true,
+				description: "Makes the font of every editor one step larger. Ctrl and the mouse wheel over an editor do the same, and a trackpad adds its small steps up to whole ones."
+			),
+
+			Command(
+				id: SampleCommandIds.ZoomOut,
+				caption: "Zoom _out",
+				menu: "_View",
+				run: () => _tabs.Zoom(-1),
+				runsAnywhere: true,
+				description: "Makes the font of every editor one step smaller. Ctrl and the mouse wheel over an editor do the same."
+			),
+
+			Command(
+				id: SampleCommandIds.ResetZoom,
+				caption: "_Reset zoom",
+				menu: "_View",
+				run: _tabs.ResetZoom,
+				runsAnywhere: true,
+				description: "Gives every editor the font size of the settings again."
 			),
 
 			Command(

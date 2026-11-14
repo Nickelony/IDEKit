@@ -24,4 +24,18 @@ public enum LineEditKind
 
 	/// <summary>Deletes the lines of the selection together with their terminators.</summary>
 	Delete = 5,
+
+	/// <summary>Starts a new line below the lines of the selection and puts the caret on it, at the indentation that the request asks for.</summary>
+	InsertLineBelow = 6,
+
+	/// <summary>Starts a new line above the lines of the selection and puts the caret on it, at the indentation that the request asks for.</summary>
+	InsertLineAbove = 7,
+
+	/// <summary>
+	/// Deletes the text from the caret to the end of its line, or the line break when the caret is at the end of the line, so the next line joins it.
+	/// </summary>
+	DeleteToLineEnd = 8,
+
+	/// <summary>Turns the selected text, or the word at the caret, into upper case, or into lower case when it is upper case already.</summary>
+	ToggleCase = 9,
 }

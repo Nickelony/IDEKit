@@ -550,3 +550,15 @@ static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.IsReplaceVisibl
 static readonly Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.LineHeightRatioProperty -> System.Windows.DependencyProperty!
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface
 override Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
+Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription
+Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription.Dispose() -> void
+Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription.WheelZoomSubscription(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? options = null) -> void
+Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription.FontSizeChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription.ZoomBy(double delta) -> bool
+Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription
+Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.Dispose() -> void
+Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.PasteReindentSubscription(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy? indentationPolicy = null) -> void
+Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.IndentationPolicy.get -> Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy?
+Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.IndentationPolicy.set -> void
+Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.IsEnabled.get -> bool
+Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.IsEnabled.set -> void

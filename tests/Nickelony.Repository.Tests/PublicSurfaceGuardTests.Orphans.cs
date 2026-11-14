@@ -753,18 +753,13 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.Editor: LineEditRequest",
-			"scenario: A host that edits the lines of a text it holds with no editor builds the request for LineEditPlanner (EditorGuide)."
+			"CodeKit.Editor: PasteReindentPlanner",
+			"scenario: A host with its own paste command, or one with no editor, plans the re-indentation of the block it inserted over the text after the paste (EditorGuide)."
 		),
 
 		(
-			"CodeKit.Editor: LineEditPlan",
-			"scenario: A host that edits the lines of a text it holds with no editor reads the edits and the selection from the plan of LineEditPlanner (EditorGuide)."
-		),
-
-		(
-			"CodeKit.Editor: LineEditPlanner",
-			"scenario: A host that edits the lines of a text it holds with no editor plans the command with it (EditorGuide)."
+			"CodeKit.Editor: PasteReindentRequest",
+			"scenario: A host with its own paste command, or one with no editor, builds the request that carries the text after the paste and the range the paste inserted (EditorGuide)."
 		),
 
 		(

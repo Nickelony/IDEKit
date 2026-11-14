@@ -14,6 +14,7 @@ global using Nickelony.CodeKit.Editor.Notifications;
 global using Nickelony.CodeKit.Editor.Overview;
 global using Nickelony.CodeKit.Editor.Scanning;
 global using Nickelony.CodeKit.Editor.Themes;
+global using Nickelony.CodeKit.Editor.Zoom;
 global using Nickelony.CodeKit.Text;
 global using Nickelony.CodeKit.Text.Editing;
 global using Nickelony.CodeKit.Text.Identifiers;
