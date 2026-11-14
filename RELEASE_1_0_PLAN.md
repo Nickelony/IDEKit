@@ -178,10 +178,10 @@ Toolkit:
   Lows), `71be211c6` to `99a4f06e7` with `da8f408cb` (the Lsp surface), and `6577d2e5b` to `4b10438fb` with
   `c4068a18a` (document identity: `DocumentUri` value equality, one identity policy, one semantic-token read,
   view cancellation); gate m46c green at `4b10438fb`; the tomb-gate4 break list is current.
-- [ ] **1.17 (CLIENT-53)** One event for every server refresh request (triage of 2026-11-13):
+- [x] **1.17 (CLIENT-53)** One event for every server refresh request (triage of 2026-11-13):
   `SemanticTokensRefreshRequested` and `DiagnosticRefreshRequested` fold into `ServerRefreshRequested` as two
   more `ServerRefreshKind` members and are deleted, as the entry says. It deletes public events, so it lands
-  before 1.0.
+  before 1.0. Status: `88b05dd86`; the dispatcher delivers pending refreshes in `ServerRefreshKind` order.
 - [x] **1.18 new** Open enum sets (Opus enum review of 2026-11-13): `DocumentSymbolKind` becomes a sealed
   class in the shape of `CompletionItemKind` (an identifier, the well-known kinds as static members, `Generic`
   and `Section`, `CreateCustom` and `FromIdentifier` keeping an unknown identifier as custom, and a JSON
@@ -452,24 +452,28 @@ binding surface and a sample.
   D14): a regular expression that runs past a short budget continues off the UI thread under a cap, Replace
   All refuses a result past a size bound with a reason, and a CRLF line break matches as one unit (Passenger
   `src/Passenger.Text/TextSearch.cs`).
-- [ ] **4.29 new** Language configuration (feature scout of 2026-11-13, decision D17): a reader of the
+- [x] **4.29 new** Language configuration (feature scout of 2026-11-13, decision D17): a reader of the
   `language-configuration.json` format of Visual Studio Code (comments, brackets, auto-closing and surrounding
   pairs, folding markers, indentation and on-enter rules, word pattern) that feeds the comment syntax,
   auto-closing, indentation policy and folding the editor has, and a language registry that maps file
   extensions and names to a grammar and a configuration, so a host adds a language without code. Done when the
-  sample's Lua is served from a grammar and a configuration file alone in both heads.
-- [ ] **4.30 new** Providers that need no server (feature scout of 2026-11-13, decision D17): word completion
+  sample's Lua is served from a grammar and a configuration file alone in both heads. Status: `6568eab82`
+  (namespace `Nickelony.CodeKit.Editor.Languages`, `TextMateGrammarReader`; the sample serves Lua from a
+  folder of files) and the layout `eaf1ac4ab`.
+- [x] **4.30 new** Providers that need no server (feature scout of 2026-11-13, decision D17): word completion
   from the document and the open files, folding by indentation and by bracket pairs, an outline from host
   regular expressions, and occurrence highlighting of the word at the caret, over the existing provider
   interfaces; the sample's own in-process providers move onto them where they match. Done when a document with
-  no server shows each of them in both samples.
-- [ ] **4.31 (EDITOR-213, INTEL-54)** Quick fixes in the diagnostic hover (owner decision of 2026-11-13): the
+  no server shows each of them in both samples. Status: `9296ceffe` (the providers live in
+  `Nickelony.CodeKit.LanguageFeatures.Controllers`; the sample takes the server or these, never both).
+- [x] **4.31 (EDITOR-213, INTEL-54)** Quick fixes in the diagnostic hover (owner decision of 2026-11-13): the
   hover of a diagnostic offers a "Quick Fix..." row that asks for the code actions of that diagnostic's range
   with the diagnostic in the request, not the caret's, and opens the code-action menu at the hover; the row
   comes through a hook of the hover presenter, because the host builds the popup content. Runs after 6.17 and
   3.26, which rewrite the hover. Done when hovering a fixable diagnostic away from the caret in both samples
   lists its fixes and applying one changes the text, and a diagnostic without fixes shows no row; the open
-  code-action menu refreshes in place when its actions change (INTEL-54).
+  code-action menu refreshes in place when its actions change (INTEL-54). Status: `062f3be30` (INTEL-54) and
+  `385d6632a` (EDITOR-213), driven in both heads with real Roslyn.
 
 ### Phase 5 - The IDE surfaces around the editor
 
@@ -882,9 +886,10 @@ binding surface and a sample.
   with floating windows. Done when both samples dock their editor groups and panels in the library of their
   engine, a document floated into its own window and docked back keeps its tab state, the close rules and the
   preview tab hold in a floating window, and a saved layout restores.
-- [ ] **6.34 (MSGBOX-2, THEMING-1)** The Avalonia message box takes a `TopLevel?` owner, and a helper follows
+- [x] **6.34 (MSGBOX-2, THEMING-1)** The Avalonia message box takes a `TopLevel?` owner, and a helper follows
   a change of the contrast preference (triage of 2026-11-13). The owner parameter changes type, so it lands
-  before 1.0.
+  before 1.0. Status: `e6187d4ff` (`TopLevel?` owner through a `MessageBoxOwner` alias;
+  `ThemeVariantResolver.Follow`).
 - [ ] **6.35 new** Modern editor look in the library (owner decision of 2026-11-14, D19): the pieces that
   section 9 of the look study (`temp/release-1-0/study-look.md`) assigns to the library, over the merged
   `EditorResourceKeys` and `EditorSurface`. First, on the merged build, the WPF text-area style that sets only
@@ -897,7 +902,10 @@ binding surface and a sample.
   highlight, the apply-and-revert machinery of the sample, host options such as `HighlightCurrentLine`, and a
   popup shadow stay out. Done when both samples get the look through the library calls, with only the caret
   and the wheel left in `shared/Samples/Look`, the theme keys hold parity in every variant, the ThemingGuide
-  key tables list the new keys, and tomb-gate4 needs no source change.
+  key tables list the new keys, and tomb-gate4 needs no source change. Status: the code-only pieces are
+  merged: `2bb459b1d` (`MotionPreference`), `30bc0ebda` (`EditorSurface.LineHeightRatio`), `fe8a06ef7`
+  (`EditorGutter.Apply`); the study's first piece is confirmed on WPF (white selected text and a 1 px border
+  on the Light selection). The theme pieces run with 6.19.
 
 ### Phase 7 - Agent support
 
