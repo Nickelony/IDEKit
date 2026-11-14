@@ -5,6 +5,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Media;
@@ -20,6 +21,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -293,6 +295,19 @@ public sealed class BreadcrumbBarTests
 			using (TestHost.ShowInHostWindow(named))
 				Assert.AreEqual(Height(withPath), Height(named), 0.01);
 		}
+	}
+
+	[TestMethod]
+	public void CreateMenu_ShowsAnUnderscoreOfASiblingNameAsItIs_AndNamesTheItem()
+	{
+		DocumentSymbol symbol = new("count_words", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
+
+		ContextMenu menu = new BreadcrumbBar().CreateMenu(new DocumentSymbolPathSegment(symbol, [symbol]));
+
+		var item = (MenuItem)menu.Items[0]!;
+
+		Assert.AreEqual("count_words", ((TextBlock)item.Header!).Text);
+		Assert.AreEqual("count_words", AutomationProperties.GetName(item));
 	}
 
 	[TestMethod]

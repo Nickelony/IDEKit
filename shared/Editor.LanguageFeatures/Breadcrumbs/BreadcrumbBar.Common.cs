@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 #if AVALONIAEDIT
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -7,6 +8,7 @@ using Avalonia.Layout;
 using FontWeights = Avalonia.Media.FontWeight;
 #else
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using FontWeights = System.Windows.FontWeights;
@@ -235,7 +237,10 @@ public sealed partial class BreadcrumbBar
 
 		foreach (DocumentSymbol sibling in segment.Siblings)
 		{
-			var item = new MenuItem { Header = sibling.Name };
+			// The header is a text element, so a name with an underscore is not read as an access key, and the item is named for assistive technology.
+			var item = new MenuItem { Header = new TextBlock { Text = sibling.Name } };
+
+			AutomationProperties.SetName(item, sibling.Name);
 
 			// The symbol of the segment stands out, so the list shows where the caret is among its siblings.
 			if (ReferenceEquals(sibling, segment.Symbol))
