@@ -550,7 +550,8 @@ other, and `FromCodePage(65001)` equals `TextEncoding.Utf8`. UTF-32 and UTF-7 ar
 A host that wants the encoding, the line ending, the indentation and the final newline that a project asks for reads them with
 `EditorConfigReader.Read` of the same package, which returns an `EditorConfigSettings` with an `IndentStyle`, an `EndOfLineStyle`
 and a `CharsetKind`, and leaves a setting `null` where no `.editorconfig` file sets it. The store applies none of them: a host maps them onto
-`DocumentOpenOptions` itself.
+`DocumentOpenOptions` itself, and a host with an editor applies the final newline, the trailing whitespace and
+the line ending to the text before a save with the [save pass](EditorUsageGuide.md#save-pass).
 
 The stateless `TextFileCodec` decodes and encodes strictly. An invalid sequence fails a decode, and a
 character the encoding cannot represent fails a save, both with the `InvalidEncoding` failure code. A Windows

@@ -22,6 +22,8 @@ Nickelony.Toolkit.TextFiles.EditorConfigSettings.InsertFinalNewline.get -> bool?
 Nickelony.Toolkit.TextFiles.EditorConfigSettings.InsertFinalNewline.init -> void
 Nickelony.Toolkit.TextFiles.EditorConfigSettings.TabWidth.get -> int?
 Nickelony.Toolkit.TextFiles.EditorConfigSettings.TabWidth.init -> void
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.TrimTrailingWhitespace.get -> bool?
+Nickelony.Toolkit.TextFiles.EditorConfigSettings.TrimTrailingWhitespace.init -> void
 Nickelony.Toolkit.TextFiles.EncodingUnavailableException
 Nickelony.Toolkit.TextFiles.EndOfLineStyle
 Nickelony.Toolkit.TextFiles.EndOfLineStyle.Cr = 2 -> Nickelony.Toolkit.TextFiles.EndOfLineStyle

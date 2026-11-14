@@ -164,6 +164,10 @@ internal sealed class SampleEditingFeatures
 	/// <summary>Trims the trailing whitespace of every line as one undo step.</summary>
 	internal void TrimTrailingWhitespace() => _formatting.FormatDocument(_codeEditor, TrimTrailingWhitespaceFormatter.Instance);
 
+	/// <summary>Applies the final newline, the trim that spares the caret's line and the line terminators of a save as one undo step.</summary>
+	/// <returns>Whether the text changed.</returns>
+	internal bool ApplySavePass(SavePassOptions options) => _codeEditor.ApplySavePass(options);
+
 	/// <summary>
 	/// Sets the editor's indentation to the one the text shows, and to spaces of <paramref name="defaultSize"/> columns for what it does not show.
 	/// </summary>

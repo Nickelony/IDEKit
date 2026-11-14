@@ -43,6 +43,7 @@ public sealed class EditorConfigReaderTests
 			end_of_line = crlf
 			charset = utf-8-bom
 			insert_final_newline = true
+			trim_trailing_whitespace = false
 			"""
 		);
 
@@ -54,6 +55,7 @@ public sealed class EditorConfigReaderTests
 		Assert.AreEqual(EndOfLineStyle.CrLf, settings.EndOfLine);
 		Assert.AreEqual(CharsetKind.Utf8Bom, settings.Charset);
 		Assert.IsTrue(settings.InsertFinalNewline);
+		Assert.IsFalse(settings.TrimTrailingWhitespace);
 	}
 
 	[TestMethod]
@@ -179,7 +181,7 @@ public sealed class EditorConfigReaderTests
 	{
 		using var directory = new TemporaryDirectory("editorconfig-");
 
-		Write(directory, ".editorconfig", "root = true\n[*]\nindent_style = mixed\nindent_size = many\nend_of_line = nl\ncharset = ebcdic\ninsert_final_newline = maybe\n");
+		Write(directory, ".editorconfig", "root = true\n[*]\nindent_style = mixed\nindent_size = many\nend_of_line = nl\ncharset = ebcdic\ninsert_final_newline = maybe\ntrim_trailing_whitespace = sometimes\n");
 
 		Assert.AreEqual(EditorConfigSettings.Empty, EditorConfigReader.Read(Write(directory, "a.txt", "x")));
 	}

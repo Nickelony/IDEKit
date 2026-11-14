@@ -120,7 +120,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Navigation identity and history** (`Editor.Navigation`): `NavigationLocation` and `NavigationHistory`.
 - **Line-status contracts** (`Editor.LineStatus`): `ILineStatusSource`.
 - **Change notifications** (`Editor.Notifications`): `IChangeNotificationSource`.
-- **Formatting** (`Editor.Formatting`): `IDocumentFormatter`.
+- **Formatting** (`Editor.Formatting`): `IDocumentFormatter`, and `SavePassPlanner` for the pass before a save.
 - **Indentation** (`Editor.Indentation`): `IIndentationPolicy`, with the measure of a line's indentation in `LineTextOperations`.
 - **Bookmarks** (`Editor.Bookmarks`): `IBookmarkSource` and `IBookmarkToggler`, with the persistence behind `IBookmarkStore`, which `BookmarkWorkspaceStore` and `BookmarkSidecarStore` implement.
 - **Highlighting** (`Editor.Highlighting`): `RegexHighlightingDefinitionOptions`, and `IncrementalLineStateCache` for the per-line state of a tokenizer.

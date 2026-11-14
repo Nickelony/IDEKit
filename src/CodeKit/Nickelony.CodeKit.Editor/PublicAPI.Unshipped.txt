@@ -1661,3 +1661,41 @@ static Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.operator ==(N
 static Nickelony.CodeKit.Editor.Languages.LanguageManifestParser.Parse(string! json, string! baseDirectory) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Languages.LanguageDefinition!>!
 static Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.operator !=(Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule? left, Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule? right) -> bool
 static Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.operator ==(Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule? left, Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule? right) -> bool
+Nickelony.CodeKit.Editor.Formatting.CodeEditorSavePassExtensions
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Formatting.SavePassOptions!
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.Equals(Nickelony.CodeKit.Editor.Formatting.SavePassOptions? other) -> bool
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.InsertFinalNewline.get -> bool
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.InsertFinalNewline.init -> void
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LineTerminator.get -> Nickelony.CodeKit.Text.LineTerminatorStyle?
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LineTerminator.init -> void
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.SavePassOptions() -> void
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.TrimTrailingWhitespace.get -> bool
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.TrimTrailingWhitespace.init -> void
+Nickelony.CodeKit.Editor.Formatting.SavePassPlanner
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.CaretOffsets.get -> System.Collections.Generic.IReadOnlyList<int>?
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.CaretOffsets.init -> void
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out Nickelony.CodeKit.Editor.Formatting.SavePassOptions! Options) -> void
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Equals(Nickelony.CodeKit.Editor.Formatting.SavePassRequest other) -> bool
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.FallbackTerminator.get -> Nickelony.CodeKit.Text.LineTerminatorStyle?
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.FallbackTerminator.init -> void
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Options.get -> Nickelony.CodeKit.Editor.Formatting.SavePassOptions!
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Options.init -> void
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.SavePassRequest() -> void
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.SavePassRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, Nickelony.CodeKit.Editor.Formatting.SavePassOptions! Options) -> void
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Snapshot.init -> void
+override Nickelony.CodeKit.Editor.Formatting.SavePassOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Formatting.SavePassOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Formatting.SavePassOptions.ToString() -> string!
+override Nickelony.CodeKit.Editor.Formatting.SavePassRequest.GetHashCode() -> int
+static Nickelony.CodeKit.Editor.Formatting.CodeEditorSavePassExtensions.ApplySavePass(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Formatting.SavePassOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+static Nickelony.CodeKit.Editor.Formatting.SavePassOptions.Default.get -> Nickelony.CodeKit.Editor.Formatting.SavePassOptions!
+static Nickelony.CodeKit.Editor.Formatting.SavePassOptions.operator !=(Nickelony.CodeKit.Editor.Formatting.SavePassOptions? left, Nickelony.CodeKit.Editor.Formatting.SavePassOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Formatting.SavePassOptions.operator ==(Nickelony.CodeKit.Editor.Formatting.SavePassOptions? left, Nickelony.CodeKit.Editor.Formatting.SavePassOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Formatting.SavePassPlanner.Plan(in Nickelony.CodeKit.Editor.Formatting.SavePassRequest request) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+static Nickelony.CodeKit.Editor.Formatting.SavePassRequest.operator !=(Nickelony.CodeKit.Editor.Formatting.SavePassRequest left, Nickelony.CodeKit.Editor.Formatting.SavePassRequest right) -> bool
+static Nickelony.CodeKit.Editor.Formatting.SavePassRequest.operator ==(Nickelony.CodeKit.Editor.Formatting.SavePassRequest left, Nickelony.CodeKit.Editor.Formatting.SavePassRequest right) -> bool
+~override Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Formatting.SavePassRequest.ToString() -> string

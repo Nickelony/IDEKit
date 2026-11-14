@@ -389,6 +389,24 @@ and the collapsed fold ranges, and returns a `LineEditPlan`: the edits with the 
 - **The set of commands can grow.** `LineEditKind` is open to new members, so a host that switches over it keeps a
   default branch, and `TryPlan` plans every member that the release defines.
 
+## Save pass
+
+`SavePassPlanner.Plan` plans what a save changes in a text, over a snapshot, and returns one batch of edits:
+
+- **The final newline ends a non-empty text.** It takes the style of `SavePassOptions.LineTerminator`, otherwise
+  the last terminator of the text, otherwise `SavePassRequest.FallbackTerminator`, otherwise
+  `Environment.NewLine`. An empty text stays empty, and a blank last line gets none, because the terminator before
+  it already ends the text.
+- **The trim removes spaces and tabs only**, as the [editor conventions](#editor-conventions) say, and it spares
+  every line that holds a caret of `SavePassRequest.CaretOffsets`, because a person who stopped there is still
+  typing and a trim would remove the whitespace under the caret.
+- **The line terminators convert as `LineTerminatorPlanner` converts them**, one edit per terminator of another
+  style. `Mixed` and `None` are rejected, because they name no single terminator.
+- **The three changes are one batch.** A line that needs more than one change gets one edit, so the edits never
+  overlap and a binding applies the pass as one undo step.
+- **The pass reads no `.editorconfig`.** `SavePassOptions` mirrors its `insert_final_newline`,
+  `trim_trailing_whitespace` and `end_of_line` settings, and a host that reads them copies the ones that are set.
+
 ## Bookmarks
 
 `IBookmarkStore` persists the one-based line numbers of bookmarks, which a bookmark model otherwise keeps in

@@ -35,13 +35,14 @@ File.WriteAllBytes(path, TextFileCodec.Encode(text, encoding, hasBom));
 
 ## Reading `.editorconfig`
 
-`EditorConfigReader.Read` gives the indentation, line ending, charset and final-newline settings that the
-`.editorconfig` files above a file set for it:
+`EditorConfigReader.Read` gives the indentation, line ending, charset, final-newline and trailing-whitespace
+settings that the `.editorconfig` files above a file set for it:
 
 ```csharp
 EditorConfigSettings settings = EditorConfigReader.Read(path);
 
-// settings.IndentStyle, IndentSize, TabWidth, EndOfLine, Charset and InsertFinalNewline are null where no file sets them.
+// settings.IndentStyle, IndentSize, TabWidth, EndOfLine, Charset, InsertFinalNewline and
+// TrimTrailingWhitespace are null where no file sets them.
 ```
 
 The reader walks up from the directory of the file to the first file with `root = true`, applies the files from the

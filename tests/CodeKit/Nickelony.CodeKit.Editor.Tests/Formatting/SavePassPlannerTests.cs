@@ -1,0 +1,111 @@
+namespace Nickelony.CodeKit.Editor.Tests;
+
+/// <summary>Verifies the pass before a save: the final newline, the trim that spares the caret's line, and the line terminators.</summary>
+[TestClass]
+public sealed class SavePassPlannerTests
+{
+	private static readonly SavePassOptions s_everything = new()
+	{
+		InsertFinalNewline = true,
+		TrimTrailingWhitespace = true,
+		LineTerminator = LineTerminatorStyle.CrLf,
+	};
+
+	private static string Run(string text, SavePassOptions options, int[]? carets = null, LineTerminatorStyle? fallback = null)
+	{
+		var snapshot = new StringTextSnapshot(text);
+		var request = new SavePassRequest(snapshot, options) { CaretOffsets = carets, FallbackTerminator = fallback };
+
+		return TextEditKernel.Prepare(snapshot, SavePassPlanner.Plan(request)).Edits.ApplyTo(text);
+	}
+
+	[TestMethod]
+	public void Plan_AFileWithTrailingSpacesNoFinalNewlineAndMixedEndings_GetsTheConfiguredResult() =>
+		Assert.AreEqual("a\r\nb\r\nc\r\nd\r\n", Run("a  \nb\t\r\nc \rd ", s_everything));
+
+	[TestMethod]
+	public void Plan_ALineThatHoldsTheCaret_KeepsItsTrailingWhitespace() =>
+		Assert.AreEqual("a\r\nb  \r\nc\r\n", Run("a  \nb  \nc  ", s_everything, carets: [5]));
+
+	[TestMethod]
+	public void Plan_ACaretAtTheEndOfALine_KeepsThatLine() =>
+		Assert.AreEqual("a\nb \n", Run("a \nb ", s_everything with { LineTerminator = null }, carets: [5]));
+
+	[TestMethod]
+	public void Plan_ACaretOutsideTheText_IsClampedToTheLastLine() =>
+		Assert.AreEqual("a\nb \n", Run("a \nb ", s_everything with { LineTerminator = null }, carets: [100]));
+
+	[TestMethod]
+	public void Plan_TheFinalNewline_TakesTheLastTerminatorOfTheText() =>
+		Assert.AreEqual("a\r\nb\r\n", Run("a\r\nb", new SavePassOptions { InsertFinalNewline = true }));
+
+	[TestMethod]
+	public void Plan_TheFinalNewlineOfATextWithNoTerminator_TakesTheFallbackThenThePlatform()
+	{
+		Assert.AreEqual("a\r", Run("a", new SavePassOptions { InsertFinalNewline = true }, fallback: LineTerminatorStyle.Cr));
+		Assert.AreEqual("a" + Environment.NewLine, Run("a", new SavePassOptions { InsertFinalNewline = true }));
+		Assert.AreEqual("a" + Environment.NewLine, Run("a", new SavePassOptions { InsertFinalNewline = true }, fallback: LineTerminatorStyle.Mixed));
+	}
+
+	[TestMethod]
+	public void Plan_TheFinalNewlineAfterATrimmedLastLine_ReplacesTheWhitespaceWithTheTerminator() =>
+		Assert.AreEqual("a\nb\n", Run("a\nb  ", s_everything with { LineTerminator = null }));
+
+	[TestMethod]
+	public void Plan_AnEmptyText_StaysEmpty() => Assert.AreEqual(string.Empty, Run(string.Empty, s_everything));
+
+	[TestMethod]
+	public void Plan_ATextOfWhitespaceOnly_IsTrimmedToNothingAndGetsNoFinalNewline() => Assert.AreEqual(string.Empty, Run("  \t", s_everything));
+
+	[TestMethod]
+	public void Plan_ABlankLastLine_IsNotGivenAnExtraTerminator() => Assert.AreEqual("a\r\n", Run("a\r\n  ", s_everything));
+
+	[TestMethod]
+	public void Plan_ATextThatEndsWithATerminatorAlready_GetsNoSecondOne() =>
+		Assert.AreEqual("a\n\n", Run("a\n\n", new SavePassOptions { InsertFinalNewline = true }));
+
+	[TestMethod]
+	public void Plan_TheLineTerminator_ConvertsEveryOtherStyleAndLeavesTheRest()
+	{
+		Assert.AreEqual("a\nb\nc\n", Run("a\r\nb\rc\n", new SavePassOptions { LineTerminator = LineTerminatorStyle.Lf }));
+		Assert.AreEqual("a\rb\r", Run("a\r\nb\n", new SavePassOptions { LineTerminator = LineTerminatorStyle.Cr }));
+	}
+
+	[TestMethod]
+	public void Plan_OnlyTheTrim_LeavesTheTerminatorsAndTheEndAlone() =>
+		Assert.AreEqual("a\r\nb\nc", Run("a \r\nb\t\nc  ", new SavePassOptions { TrimTrailingWhitespace = true }));
+
+	[TestMethod]
+	public void Plan_OnlySpacesAndTabsAreTrailingWhitespace() =>
+		Assert.AreEqual("a \n", Run("a  \n", new SavePassOptions { TrimTrailingWhitespace = true }));
+
+	[TestMethod]
+	public void Plan_TheDefaultOptions_PlanNothing() =>
+		Assert.IsEmpty(SavePassPlanner.Plan(new SavePassRequest(new StringTextSnapshot("a \r\nb"), SavePassOptions.Default)));
+
+	[TestMethod]
+	public void Plan_ATextThatHasTheFormAlready_PlansNothing() =>
+		Assert.IsEmpty(SavePassPlanner.Plan(new SavePassRequest(new StringTextSnapshot("a\r\nb\r\n"), s_everything)));
+
+	[TestMethod]
+	public void Plan_EveryEditIsOnePerLine_SoThePlanIsOneBatchThatKernelAccepts()
+	{
+		var snapshot = new StringTextSnapshot("a \r\nb \nc");
+		IReadOnlyList<TextIncrementalEdit> edits = SavePassPlanner.Plan(new SavePassRequest(snapshot, s_everything));
+
+		Assert.HasCount(3, edits);
+		Assert.HasCount(3, TextEditKernel.Prepare(snapshot, edits).Edits.Operations);
+	}
+
+	[TestMethod]
+	public void Plan_AMixedOrMissingTerminatorStyle_IsRejected()
+	{
+		var snapshot = new StringTextSnapshot("a");
+
+		Assert.ThrowsExactly<ArgumentException>(() => SavePassPlanner.Plan(new SavePassRequest(snapshot, new SavePassOptions { LineTerminator = LineTerminatorStyle.Mixed })));
+		Assert.ThrowsExactly<ArgumentException>(() => SavePassPlanner.Plan(new SavePassRequest(snapshot, new SavePassOptions { LineTerminator = LineTerminatorStyle.None })));
+	}
+
+	[TestMethod]
+	public void Plan_ADefaultRequest_IsRejected() => Assert.ThrowsExactly<ArgumentNullException>(() => SavePassPlanner.Plan(default));
+}

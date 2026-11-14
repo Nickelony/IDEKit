@@ -89,9 +89,7 @@ internal sealed class SampleDocumentPersister
 		if (pane.IsUntitled)
 			return await WriteUntitledAsync(pane);
 
-		// A Markdown line that ends in two spaces breaks, so the trimming leaves Markdown alone.
-		if (_tabs.Settings.TrimTrailingWhitespace && pane.Session.Kind != SampleDocumentKind.Markdown)
-			pane.Session.Editing.TrimTrailingWhitespace();
+		pane.Session.Editing.ApplySavePass(SampleSavePass.CreateOptions(pane.FilePath, pane.Session.Kind, _tabs.Settings));
 
 		DocumentCommitResult? committed = await _documents.CommitAsync(pane.FilePath, format);
 
@@ -133,9 +131,7 @@ internal sealed class SampleDocumentPersister
 		string title = pane.Title;
 		string newName = Path.GetFileName(path);
 
-		// A Markdown line that ends in two spaces breaks, so the trimming leaves Markdown alone.
-		if (_tabs.Settings.TrimTrailingWhitespace && SampleFiles.KindOf(path) != SampleDocumentKind.Markdown)
-			pane.Session.Editing.TrimTrailingWhitespace();
+		pane.Session.Editing.ApplySavePass(SampleSavePass.CreateOptions(path, SampleFiles.KindOf(path), _tabs.Settings));
 
 		DocumentSaveAsResult? saved = await _documents.SaveAsAsync(pane.FilePath, path);
 

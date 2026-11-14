@@ -142,6 +142,13 @@ public static class EditorConfigReader
 				"false" => false,
 				_ => null,
 			},
+
+			TrimTrailingWhitespace = properties.GetValueOrDefault("trim_trailing_whitespace")?.ToLowerInvariant() switch
+			{
+				"true" => true,
+				"false" => false,
+				_ => null,
+			},
 		};
 	}
 

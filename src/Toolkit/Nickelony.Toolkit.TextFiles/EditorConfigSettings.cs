@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.TextFiles;
 
-/// <summary>The indentation, line ending, charset and final-newline settings that the <c>.editorconfig</c> files of a path give a file.</summary>
+/// <summary>
+/// The indentation, line ending, charset, final-newline and trailing-whitespace settings that the <c>.editorconfig</c> files of a path give a file.
+/// </summary>
 /// <remarks>
 /// A setting that no file sets, or that a file sets to <c>unset</c>, is <see langword="null"/>, and so is a value the specification does not define,
 /// such as an indent size that is not a number.
@@ -33,4 +35,7 @@ public sealed record EditorConfigSettings
 
 	/// <summary>Whether the file ends with a line terminator, from <c>insert_final_newline</c>.</summary>
 	public bool? InsertFinalNewline { get; init; }
+
+	/// <summary>Whether a save removes the spaces and tabs at the end of each line, from <c>trim_trailing_whitespace</c>.</summary>
+	public bool? TrimTrailingWhitespace { get; init; }
 }

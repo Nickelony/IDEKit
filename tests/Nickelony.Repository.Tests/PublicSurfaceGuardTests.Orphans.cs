@@ -68,6 +68,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Editor: SavePassPlanner",
+			"scenario: A host with no editor control, such as a tool that saves an edited buffer, plans the final newline, the trim and the line terminators over the text it writes (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: SavePassRequest",
+			"scenario: A host with no editor control passes the text, the options and the carets of the pass before a save to the planner (EditorGuide)."
+		),
+
+		(
 			"Toolkit.KeyBindings.Wpf: KeyChordRecorderExtensions",
 			"extension: A WPF shortcut editor calls Record on the key-down event of its capture box (KeyBindingsGuide)."
 		),
@@ -893,22 +903,7 @@ public sealed partial class PublicSurfaceGuardTests
 		("Toolkit.TextDiff: MovedBlock", "scenario: DiffResult lists it for a host that shows a block of lines that moved (TextDiffGuide)."),
 
 		(
-			"Toolkit.TextFiles: EditorConfigReader",
-			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreGuide)."
-		),
-
-		(
-			"Toolkit.TextFiles: EditorConfigSettings",
-			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreGuide)."
-		),
-
-		(
 			"Toolkit.TextFiles: CharsetKind",
-			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreGuide)."
-		),
-
-		(
-			"Toolkit.TextFiles: EndOfLineStyle",
 			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreGuide)."
 		),
 

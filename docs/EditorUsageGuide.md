@@ -578,6 +578,38 @@ codeEditor.ConvertLineTerminators(LineTerminatorStyle.Lf);
 - An optional `ITextEditTarget` routes the batch through a host-owned target that holds the same content as the
   editor.
 
+## Save pass
+
+`ApplySavePass` brings the document to the form a save should write, as one undo step. Call it right before the
+host reads the text to save:
+
+```csharp
+EditorConfigSettings settings = EditorConfigReader.Read(path);
+
+codeEditor.ApplySavePass(
+    new SavePassOptions
+    {
+        InsertFinalNewline = settings.InsertFinalNewline ?? false,
+        TrimTrailingWhitespace = settings.TrimTrailingWhitespace ?? hostTrimSetting,
+        LineTerminator = settings.EndOfLine switch
+        {
+            EndOfLineStyle.CrLf => LineTerminatorStyle.CrLf,
+            EndOfLineStyle.Lf => LineTerminatorStyle.Lf,
+            EndOfLineStyle.Cr => LineTerminatorStyle.Cr,
+            _ => null,
+        },
+    }
+);
+```
+
+- The options mirror the `.editorconfig` settings of `Nickelony.Toolkit.TextFiles`, and `Nickelony.CodeKit.Editor`
+  takes no reference to that package, so the host maps them. A host without `.editorconfig` fills the options from
+  its own settings.
+- The call returns `false`, with the document and the undo stack untouched, when the text already has the form.
+- The caret and the selection stay on their text, also when the final newline lands behind the caret, and a line
+  that holds the caret or an end of the selection keeps its trailing whitespace.
+- The [editor guide](EditorGuide.md#save-pass) states the rules of the three changes.
+
 ## Highlighting
 
 `RegexHighlightingDefinition` builds a validated `RegexHighlightingRuleSet` from regex-based rules and
