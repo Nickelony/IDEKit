@@ -14,6 +14,7 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 /// </remarks>
 internal sealed class DockedPanelLayout
 {
+	private const double DefaultPanelShare = 0.2;
 	private const double MinPanelShare = 0.05;
 	private const double MaxPanelShare = 0.8;
 
@@ -45,6 +46,8 @@ internal sealed class DockedPanelLayout
 
 	internal void Add(DockedPanel panel)
 	{
+		Remember();
+
 		var tool = new Tool
 		{
 			Id = panel.Id,
@@ -55,7 +58,7 @@ internal sealed class DockedPanelLayout
 			CanPin = false,
 		};
 
-		_entries.Add(new Entry(Id: panel.Id, tool, Side: panel.Side, Size: panel.Size, IsVisible: true));
+		_entries.Add(new Entry(Id: panel.Id, tool, Side: panel.Side, Size: ClampShare(panel.Size, DefaultPanelShare), IsVisible: true));
 
 		Rebuild();
 	}
@@ -96,6 +99,10 @@ internal sealed class DockedPanelLayout
 
 	internal void Restore(IReadOnlyList<DockedPanelState> states)
 	{
+		Remember();
+
+		List<int> named = [];
+
 		foreach (DockedPanelState state in states)
 		{
 			int index = _entries.FindIndex(entry => entry.Id == state.Id);
@@ -105,29 +112,57 @@ internal sealed class DockedPanelLayout
 				_entries[index] = _entries[index] with
 				{
 					Side = state.Side,
-					Size = Math.Clamp(double.IsFinite(state.Size) ? state.Size : _entries[index].Size, MinPanelShare, MaxPanelShare),
+					Size = ClampShare(state.Size, _entries[index].Size),
 					IsVisible = state.IsVisible,
 				};
+
+				if (!named.Contains(index))
+					named.Add(index);
 			}
 		}
+
+		// The panels that the records name take the places of those panels in the order of the records, so a saved order of the tabs of a dock returns.
+		Entry[] byRecord = [.. named.Select(index => _entries[index])];
+
+		foreach ((int slot, Entry entry) in named.Order().Zip(byRecord))
+			_entries[slot] = entry;
 
 		Rebuild();
 	}
 
-	// Reads the share that a person gave a dock by dragging its splitter, because the model holds it as the proportion of the dock.
+	// Reads what a person changed in the docks: the share that a dragged splitter gave a dock, which the model holds as the proportion of the dock, and
+	// the order of the tabs of a dock, which a drag of a tab changes.
 	private void Remember()
 	{
 		foreach ((DockedPanelSide side, ToolDock dock) in _docks)
 		{
-			if (dock.VisibleDockables is not { Count: > 0 } || !double.IsFinite(dock.Proportion) || dock.Proportion <= 0)
+			if (dock.VisibleDockables is not { Count: > 0 } tools)
 				continue;
 
-			for (int i = 0; i < _entries.Count; i++)
+			if (double.IsFinite(dock.Proportion) && dock.Proportion > 0)
 			{
-				if (_entries[i].Side == side)
-					_entries[i] = _entries[i] with { Size = Math.Clamp(dock.Proportion, MinPanelShare, MaxPanelShare) };
+				for (int i = 0; i < _entries.Count; i++)
+				{
+					if (_entries[i].Side == side)
+						_entries[i] = _entries[i] with { Size = Math.Clamp(dock.Proportion, MinPanelShare, MaxPanelShare) };
+				}
 			}
+
+			RememberOrder(side, tools);
 		}
+	}
+
+	// Puts the shown panels of a side in the order that the tabs of its dock have, in the places those panels hold among the entries.
+	private void RememberOrder(DockedPanelSide side, IList<IDockable> tools)
+	{
+		int[] slots = [.. Enumerable.Range(0, _entries.Count).Where(index => _entries[index].Side == side && _entries[index].IsVisible)];
+		Entry[] ordered = [.. tools.OfType<Tool>().Select(tool => _entries.Find(entry => ReferenceEquals(entry.Tool, tool))).OfType<Entry>()];
+
+		if (ordered.Length != slots.Length)
+			return;
+
+		for (int i = 0; i < slots.Length; i++)
+			_entries[slots[i]] = ordered[i];
 	}
 
 	private void Rebuild()
@@ -138,7 +173,7 @@ internal sealed class DockedPanelLayout
 
 			dock.VisibleDockables = _factory.CreateList(tools);
 			dock.ActiveDockable = tools.FirstOrDefault();
-			dock.Proportion = _entries.Where(entry => entry.Side == side).Select(entry => entry.Size).DefaultIfEmpty(0.2).First();
+			dock.Proportion = _entries.Where(entry => entry.Side == side).Select(entry => entry.Size).DefaultIfEmpty(DefaultPanelShare).First();
 
 			foreach (IDockable tool in tools)
 				_factory.InitDockable(tool, dock);
@@ -151,6 +186,9 @@ internal sealed class DockedPanelLayout
 		SetChildren(_center, [_area, .. Shown(bottom)], areaShare: 1 - (Shown(bottom).Any() ? bottom.Proportion : 0));
 		SetChildren(parent: _frame, children: [.. Shown(left), _center, .. Shown(right)], areaShare: 1 - Share(left) - Share(right), centerOnly: true);
 	}
+
+	private static double ClampShare(double share, double fallback) =>
+		Math.Clamp(double.IsFinite(share) ? share : fallback, MinPanelShare, MaxPanelShare);
 
 	private static IEnumerable<ToolDock> Shown(ToolDock dock) => dock.VisibleDockables?.Count > 0 ? [dock] : [];
 

@@ -126,11 +126,17 @@ public sealed class EditorDockPresenter : IDisposable
 	public bool IsPanelVisible(string id) => _panels.IsVisible(id);
 
 	/// <summary>Reads where each panel stands, how much room it takes and whether it is shown.</summary>
-	/// <returns>One record for each panel, which a host saves and hands to <see cref="RestorePanels"/> at its next start.</returns>
+	/// <returns>
+	/// One record for each panel, in the order of the tabs of its dock, which a host saves and hands to <see cref="RestorePanels"/>
+	/// at its next start.
+	/// </returns>
 	public IReadOnlyList<DockedPanelState> CapturePanels() => _panels.Capture();
 
 	/// <summary>Moves the panels to the places a saved state names.</summary>
-	/// <param name="states">The records that <see cref="CapturePanels"/> returned; a record that names no panel is ignored.</param>
+	/// <param name="states">
+	/// The records that <see cref="CapturePanels"/> returned; a record that names no panel is ignored, and the panels the records name take the order
+	/// of the records among themselves.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="states"/> is <see langword="null"/>.</exception>
 	public void RestorePanels(IReadOnlyList<DockedPanelState> states)
 	{

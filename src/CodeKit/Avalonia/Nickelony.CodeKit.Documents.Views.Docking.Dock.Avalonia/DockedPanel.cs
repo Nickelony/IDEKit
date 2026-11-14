@@ -20,6 +20,9 @@ public sealed record DockedPanel
 	/// <summary>The edge the panel stands on until a restored state moves it.</summary>
 	public DockedPanelSide Side { get; init; } = DockedPanelSide.Left;
 
-	/// <summary>The share of the dock that the panel takes, between 0 and 1, until a restored state sets another.</summary>
+	/// <summary>The share of the dock that the panel takes until a restored state sets another.</summary>
+	/// <remarks>
+	/// A share outside the range that the dock allows is brought inside it, and one that is not a number takes the default.
+	/// </remarks>
 	public double Size { get; init; } = 0.2;
 }

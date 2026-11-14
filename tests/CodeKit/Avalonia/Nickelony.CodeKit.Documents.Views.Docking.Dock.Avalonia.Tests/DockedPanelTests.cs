@@ -79,6 +79,85 @@ public sealed class DockedPanelTests
 	}
 
 	[TestMethod]
+	public async Task TheOrderThatAPersonGivesTheTabsOfAToolDock_SurvivesARebuildAndIsCaptured()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			scene.Presenter.AddPanel(new DockedPanel { Id = "first", Title = "First", Content = new TextBlock() });
+			scene.Presenter.AddPanel(new DockedPanel { Id = "second", Title = "Second", Content = new TextBlock() });
+
+			DockTestHost.Settle();
+
+			Tool first = scene.Tools.Single(static tool => tool.Id == "first");
+			IList<IDockable> tabs = Assert.IsInstanceOfType<ToolDock>(first.Owner).VisibleDockables!;
+
+			tabs.RemoveAt(0);
+			tabs.Add(first);
+
+			scene.Presenter.AddPanel(new DockedPanel { Id = "third", Title = "Third", Content = new TextBlock() });
+			DockTestHost.Settle();
+
+			Assert.AreSequenceEqual(new[] { "second", "first", "third" }, scene.Tools.Select(static tool => tool.Id));
+			Assert.AreSequenceEqual(new[] { "second", "first", "third" }, scene.Presenter.CapturePanels().Select(static state => state.Id));
+		});
+	}
+
+	[TestMethod]
+	public async Task RestorePanels_PutsTheSavedOrderOfTheTabsOfADockBack()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			scene.Presenter.AddPanel(new DockedPanel { Id = "first", Title = "First", Content = new TextBlock() });
+			scene.Presenter.AddPanel(new DockedPanel { Id = "second", Title = "Second", Content = new TextBlock() });
+			scene.Presenter.AddPanel(new DockedPanel { Id = "bottom", Title = "Bottom", Content = new TextBlock(), Side = DockedPanelSide.Bottom });
+
+			scene.Presenter.RestorePanels(
+				[
+					new DockedPanelState { Id = "second", Side = DockedPanelSide.Left },
+					new DockedPanelState { Id = "first", Side = DockedPanelSide.Left },
+				]
+			);
+
+			DockTestHost.Settle();
+
+			Assert.AreSequenceEqual(new[] { "second", "first" }, scene.Tools.Where(static tool => tool.Id != "bottom").Select(static tool => tool.Id));
+			Assert.AreSequenceEqual(new[] { "second", "first", "bottom" }, scene.Presenter.CapturePanels().Select(static state => state.Id));
+		});
+	}
+
+	[TestMethod]
+	public async Task AnAddedPanelThatAsksForTooMuchRoom_IsKeptInTheBoundsOfARestoredOne()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			scene.Presenter.AddPanel(new DockedPanel { Id = "wide", Title = "Wide", Content = new TextBlock(), Side = DockedPanelSide.Left, Size = 5 });
+			DockTestHost.Settle();
+
+			Assert.AreEqual(0.8, Assert.IsInstanceOfType<ToolDock>(Assert.ContainsSingle(scene.Tools).Owner).Proportion, 1e-9);
+		});
+	}
+
+	[TestMethod]
+	public async Task AnAddedPanelWithNoSizeThatIsANumber_TakesTheDefaultShare()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			scene.Presenter.AddPanel(new DockedPanel { Id = "unmeasured", Title = "Unmeasured", Content = new TextBlock(), Side = DockedPanelSide.Left, Size = double.NaN });
+			DockTestHost.Settle();
+
+			Assert.AreEqual(0.2, Assert.IsInstanceOfType<ToolDock>(Assert.ContainsSingle(scene.Tools).Owner).Proportion, 1e-9);
+		});
+	}
+
+	[TestMethod]
 	public async Task APanelWithTheIdOfAnotherPanel_IsRefused()
 	{
 		await HeadlessTestHelpers.RunAsync(async () =>
