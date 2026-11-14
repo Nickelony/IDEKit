@@ -308,12 +308,14 @@ internal sealed class SampleFiles
 	/// <summary>The default folder of the sample under the user's temporary folder.</summary>
 	internal static SampleFiles CreateDefault() => new(Path.Combine(Path.GetTempPath(), "Nickelony.Samples"));
 
-	/// <summary>The language of a file, read from its extension.</summary>
+	/// <summary>The language of a file: the languages of the sample name Lua by their files, and the extension names the others.</summary>
 	internal static SampleDocumentKind KindOf(string path)
 	{
+		if (string.Equals(SampleLanguages.Shared.FindByPath(path)?.Id, SampleLanguages.LuaId, StringComparison.OrdinalIgnoreCase))
+			return SampleDocumentKind.Lua;
+
 		return Path.GetExtension(path).ToLowerInvariant() switch
 		{
-			".lua" => SampleDocumentKind.Lua,
 			".json" => SampleDocumentKind.Json,
 			".cs" => SampleDocumentKind.CSharp,
 			".vb" => SampleDocumentKind.VisualBasic,

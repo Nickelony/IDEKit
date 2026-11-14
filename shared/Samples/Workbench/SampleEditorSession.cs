@@ -269,7 +269,8 @@ internal sealed class SampleEditorSession : IDisposable
 	{
 		return kind switch
 		{
-			SampleDocumentKind.Lua => new TextMateHighlighter(editor, "lua", theme),
+			// The grammar of Lua is the file of the Languages folder; the grammars of the other languages come with TextMateSharp.
+			SampleDocumentKind.Lua => SampleLanguages.Shared.GrammarOf(SampleLanguages.LuaId) is { } lua ? new TextMateHighlighter(editor, lua, theme) : null,
 			SampleDocumentKind.CSharp => new TextMateHighlighter(editor, "csharp", theme),
 			SampleDocumentKind.VisualBasic => new TextMateHighlighter(editor, "vb", theme),
 			SampleDocumentKind.Markdown => new TextMateHighlighter(editor, "markdown", theme),

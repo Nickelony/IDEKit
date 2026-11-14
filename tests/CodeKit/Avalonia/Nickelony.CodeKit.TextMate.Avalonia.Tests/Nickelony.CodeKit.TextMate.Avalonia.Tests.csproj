@@ -26,6 +26,7 @@
 		<Compile Include="..\..\..\TestSupport\Avalonia\HostWindow.cs" Link="TestSupport\HostWindow.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaTestMethodAttribute.cs" Link="TestSupport\AvaloniaTestMethodAttribute.cs" />
 		<Compile Include="..\..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
+		<Compile Include="..\..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
 		<!-- Shared binding tests: one body compiled into the AvalonEdit and AvaloniaEdit suites, with a
 		     per-binding namespace, engine using, and test-class attribute selected by the AVALONIAEDIT define. -->
 		<Compile Include="..\..\Shared\Editor.TextMate.Tests\**\*.cs" LinkBase="." />

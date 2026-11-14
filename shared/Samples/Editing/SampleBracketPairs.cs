@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Brackets;
 using Nickelony.CodeKit.Editor.Scanning;
 #if AVALONIAEDIT
 using AvaloniaEdit;
@@ -26,6 +27,7 @@ internal sealed class SampleBracketPairs : IDisposable
 		_colorizer = new BracketPairColorizer(editor.TextArea)
 		{
 			Comments = SyntaxOf(kind),
+			Pairs = PairsOf(kind),
 			// The library starts with both features off.
 			IsPairColoringEnabled = true,
 			IsMatchHighlightEnabled = true,
@@ -36,7 +38,11 @@ internal sealed class SampleBracketPairs : IDisposable
 	internal void ApplyTheme(SampleTheme theme) => SampleVisualPalettes.Create(theme).Apply(_colorizer);
 
 	/// <summary>Follows a rename to another language, whose strings and comments hold other brackets.</summary>
-	internal void ApplyKind(SampleDocumentKind kind) => _colorizer.Comments = SyntaxOf(kind);
+	internal void ApplyKind(SampleDocumentKind kind)
+	{
+		_colorizer.Comments = SyntaxOf(kind);
+		_colorizer.Pairs = PairsOf(kind);
+	}
 
 	/// <summary>Runs the colorizer after the other transformers of the text view, so its colors win over theirs.</summary>
 	internal void MoveToEnd()
@@ -48,6 +54,10 @@ internal sealed class SampleBracketPairs : IDisposable
 	}
 
 	public void Dispose() => _colorizer.Dispose();
+
+	// A language with a configuration file brackets as the file says, and the others take the round, square and curly pairs.
+	private static IReadOnlyList<BracketPair> PairsOf(SampleDocumentKind kind) =>
+		SampleLanguages.Shared.ConfigurationOf(kind) is { Brackets.Count: > 0 } configuration ? configuration.Brackets : BracketOperations.StandardPairs;
 
 	private static CommentSyntax SyntaxOf(SampleDocumentKind kind)
 	{

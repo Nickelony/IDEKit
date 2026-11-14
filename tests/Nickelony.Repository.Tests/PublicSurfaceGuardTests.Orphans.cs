@@ -852,6 +852,21 @@ public sealed partial class PublicSurfaceGuardTests
 		("CodeKit.Editor: ContinuationMarkerProbe", "adopter: tomb-gate4 ErrorDetector calls EndsWithContinuationMarker."),
 
 		(
+			"CodeKit.Editor: LanguageFoldingRules",
+			"scenario: A host that folds a document builds its folding provider from the markers and the block rule that the Folding member of a LanguageConfiguration holds (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LanguageIndentationRules",
+			"scenario: A host that declares the indentation of a language in code, not in a file, sets the rules on the IndentationRules member of a LanguageConfiguration (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LanguageOnEnterRule",
+			"scenario: A host that declares the line-break rules of a language in code, not in a file, lists them on the OnEnterRules member of a LanguageConfiguration (EditorGuide)."
+		),
+
+		(
 			"CodeKit.Text: ITextEditVersionSource",
 			"adopter: tomb-gate4 TextEditorWorkspaceView implements it so a prepared batch can detect a stale document."
 		),

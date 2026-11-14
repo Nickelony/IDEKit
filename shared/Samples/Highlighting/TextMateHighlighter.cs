@@ -23,8 +23,14 @@ internal sealed class TextMateHighlighter : ISampleHighlighter
 	/// <param name="editor">The editor whose text the highlighting colors.</param>
 	/// <param name="languageId">The TextMate language identifier of the grammar, such as "lua".</param>
 	/// <param name="theme">The theme whose token rules color the text.</param>
-	internal TextMateHighlighter(TextEditor editor, string languageId, SampleTheme theme) =>
-		_session = TextMateHighlightingSession.Start(editor.TextArea.TextView, s_grammars.GetOrAdd(languageId, LoadGrammar), theme.TokenTheme);
+	internal TextMateHighlighter(TextEditor editor, string languageId, SampleTheme theme)
+		: this(editor, s_grammars.GetOrAdd(languageId, LoadGrammar), theme) { }
+
+	/// <param name="editor">The editor whose text the highlighting colors.</param>
+	/// <param name="grammar">The grammar of the language, for example one that a grammar file of the sample languages gave.</param>
+	/// <param name="theme">The theme whose token rules color the text.</param>
+	internal TextMateHighlighter(TextEditor editor, IGrammar grammar, SampleTheme theme) =>
+		_session = TextMateHighlightingSession.Start(editor.TextArea.TextView, grammar, theme.TokenTheme);
 
 	/// <summary>The colors of every line, which the minimap paints.</summary>
 	internal ILineColorSource ColorSource => _session;

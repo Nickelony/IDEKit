@@ -134,7 +134,8 @@ its editor context build on: the atomic write of a file, the local-path rules, t
 reader. The [editor guide](EditorGuide.md) owns the rules of each area, and the namespaces are the inventory:
 
 - The host-facing engines that bindings and hosts call, such as comment scanning and planning, auto-closing,
-  formatting and indentation, find and replace, highlighting rules, bookmarks, line status and navigation.
+  formatting and indentation, the language configuration and the catalog of languages, find and replace, highlighting
+  rules, bookmarks, line status and navigation.
 - The engine-free primitives that several editor packages share, such as color and change notifications.
 
 `Nickelony.CodeKit.Editor.Commands` holds the commands that serve the editor context, the navigation of the

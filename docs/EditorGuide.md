@@ -3,8 +3,8 @@
 `Nickelony.CodeKit.Editor` holds the editor-neutral engines that bindings and hosts call, over the text model of
 `Nickelony.CodeKit.Text`, whose conventions the [Text guide](TextGuide.md) owns. This guide covers the conventions
 of those engines, comment and string scanning, the behavior rules of auto-closing, find and replace,
-indentation, bookmarks, navigation history, problems, output links and the diff view, and the trade-offs the
-package accepts deliberately. The types of every other area document themselves.
+indentation, the language configuration, bookmarks, navigation history, problems, output links and the diff view,
+and the trade-offs the package accepts deliberately. The types of every other area document themselves.
 
 ## Editor conventions
 
@@ -304,6 +304,68 @@ indentation, as the [editor conventions](#editor-conventions) state.
 - **A caret touches the bracket after it, or else the one before it.** `FindAtCaret` follows that rule, and
   `FindFirstAtOrAfter` finds the first bracket of a line by a binary search, so a colorizer visits only the
   brackets of the line it paints.
+
+## Language configuration
+
+`LanguageConfigurationParser.Parse` reads the `language-configuration.json` format of Visual Studio Code into a
+`LanguageConfiguration`, so the comments, brackets, pairs, indentation rules, folding markers and words of a language
+come from a file that a language extension already ships. Each member feeds the feature that has it:
+
+```csharp
+LanguageConfiguration lua = LanguageConfigurationParser.Parse(File.ReadAllText("language-configuration.json"));
+
+CommentSyntax comments = lua.Comments;                      // the comment commands, the scope of auto-closing
+AutoClosingOptions pairs = lua.CreateAutoClosingOptions();  // the auto-closing service
+IIndentationPolicy indentation = lua.CreateIndentationPolicy();  // the indentation strategy of a binding
+```
+
+- **A pattern is a .NET pattern with a timeout.** A pattern is a string or an object with `pattern` and `flags`, and
+  the flags `i`, `m` and `s` become the matching options. A pattern that runs past its timeout does not match, because
+  these patterns run on the thread of the editor.
+- **A failure names the member.** `Parse` throws `FormatException` for text that is no JSON, a member of the wrong
+  shape or a pattern that .NET rejects, and the message holds the path of the member. A member that the editor has no
+  feature for, such as `colorizedBracketPairs`, is ignored.
+- **The on-enter rules decide before the indentation rules.** The policy tries `onEnterRules` in order and takes the
+  first rule whose patterns all match: `beforeText` reads the text before the caret, `afterText` the text after it, and
+  `previousLineText` the line above, which needs `IndentationRequest.Snapshot`. Otherwise `increaseIndentPattern` and
+  `indentNextLinePattern` read the line above, `decreaseIndentPattern` reads the new line, and a line that opens a block
+  next to a line that closes one gets `IndentOutdent`. The `removeText` member has no counterpart in `EnterAction`, and
+  the line after a line that matches `indentNextLinePattern` stays at that line's level.
+- **A host can build the rules in code.** `IndentationRules` is a `LanguageIndentationRules`, each entry of
+  `OnEnterRules` is a `LanguageOnEnterRule`, and `Folding` is a `LanguageFoldingRules` with the `MarkerStart` and
+  `MarkerEnd` patterns of a region and the `OffSide` flag, so a language with no file declares them in a `with`
+  expression on `LanguageConfiguration.Default`.
+- **The pairs keep their scope.** `notIn` becomes `AutoClosingPair.NotIn`, so a quote typed in a comment closes
+  nothing. `autoClosingPairs` falls back to `brackets` as the format says, and `surroundingPairs` sets
+  `AutoClosingPair.WrapSelection`. A pair that only `surroundingPairs` lists has no place in `AutoClosingPairs`,
+  because a pair there also closes.
+- **The string literals come from the quote pairs.** A pair whose two tokens are one quote names a string style, and
+  `stringLiterals`, a member that Visual Studio Code ignores, names the styles outright, such as `longBracket` for Lua.
+- **`Brackets` holds the pairs of one character.** A bracket such as `begin` and `end` colors nothing, because bracket
+  matching works on characters.
+
+### Languages by file name
+
+`LanguageManifestParser.Parse` reads the `package.json` of a Visual Studio Code extension, or any object that holds its
+`languages` and `grammars` arrays, into one `LanguageDefinition` per language: the extensions, the exact file names, the
+first-line pattern, and the absolute paths of the configuration and the grammar. `LanguageCatalog` finds the language
+of a file, so a host adds a language by dropping a folder of files in a place it reads:
+
+```csharp
+IReadOnlyList<LanguageDefinition> languages = LanguageManifestParser.Parse(File.ReadAllText(manifestPath), Path.GetDirectoryName(manifestPath)!);
+var catalog = new LanguageCatalog(languages);
+
+LanguageDefinition? language = catalog.FindByPath("scripts/sample.lua");
+LanguageConfiguration configuration = LanguageConfigurationParser.Parse(File.ReadAllText(language!.ConfigurationPath!));
+```
+
+- **An exact file name wins, then the longest extension, then the first line.** `.d.ts` beats `.ts`, the first-line
+  pattern serves a file with no extension, such as a script that starts with a shebang, and the name and the extension
+  ignore case.
+- **A definition listed later wins.** Two definitions that claim one extension leave the file to the later one, as an
+  extension that is installed later does in Visual Studio Code.
+- **The reader opens no file.** The host reads the configuration with `LanguageConfigurationParser` and the grammar with
+  the [TextMate binding](TextMateGuide.md#grammars-from-files).
 
 ## Line commands
 

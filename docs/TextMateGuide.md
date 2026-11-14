@@ -32,6 +32,22 @@ use TextMate highlighting never receives TextMateSharp. Hosts supply grammar dat
 through the `TextMateSharp.Grammars` package), so the bundled grammar set is not forced on a host that
 provides its own.
 
+## Grammars from files
+
+`TextMateGrammarReader.ReadFile` reads a `.tmLanguage.json` file, such as the one that a Visual Studio Code extension
+ships, into the `IGrammar` that `TextMateHighlightingSession.Start` takes, so a host adds a language with a grammar file
+and no grammar package. The path comes from a `LanguageDefinition` of `Nickelony.CodeKit.Editor`, which reads the manifest
+of the extension (see [languages by file name](EditorGuide.md#languages-by-file-name)):
+
+```csharp
+IGrammar grammar = TextMateGrammarReader.ReadFile(language.GrammarPath!);
+var session = TextMateHighlightingSession.Start(editor.TextArea.TextView, grammar, theme);
+```
+
+- **A grammar is read once.** It is immutable, so a host shares one between the editors of its language.
+- **A grammar that includes another file colors only its own scopes.** The reader resolves no included scope.
+- **A missing file throws `FileNotFoundException`.** A file that holds no grammar throws `InvalidDataException`.
+
 ## Session lifecycle
 
 `TextMateHighlightingSession.Start(view, grammar, theme)` creates the line list, model, resolver, and

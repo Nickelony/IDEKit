@@ -40,7 +40,7 @@ session.Dispose();
 - The package needs the Avalonia and `Avalonia.AvaloniaEdit` majors that the
   [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) name.
 - The package does not reference the `TextMateSharp.Grammars` package, so a host chooses its own grammar data,
-  for example from that package.
+  for example from that package, or a `.tmLanguage.json` file through `TextMateGrammarReader.ReadFile`.
 - The session inserts its colorizer first among the view's `LineTransformers`, so semantic tokens paint over
   the syntax colors, and disposing the session removes it. The session owns the model and line list it composes.
 - The paint path never drives the tokenizer: lines render uncolored until the model's background pass

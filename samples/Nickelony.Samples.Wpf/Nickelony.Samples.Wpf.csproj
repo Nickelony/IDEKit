@@ -75,4 +75,9 @@
 		<!-- The sample body is shared with the Avalonia head; the AVALONIAEDIT define that Directory.Build.targets sets for it selects the other engine. -->
 		<Compile Include="..\..\shared\Samples\**\*.cs" LinkBase="." />
 	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The languages of the sample are folders of files: a manifest, a language configuration and a grammar each, which the sample reads at run time. -->
+		<Content Include="..\..\shared\Samples\Languages\**\*" Link="Languages\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
 </Project>

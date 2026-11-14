@@ -71,4 +71,8 @@
 	<ItemGroup>
 		<Compile Include="..\..\shared\Samples\**\*.cs" LinkBase="." />
 	</ItemGroup>
+
+	<ItemGroup>
+		<Content Include="..\..\shared\Samples\Languages\**\*" Link="Languages\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
 </Project>

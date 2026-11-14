@@ -7,3 +7,5 @@ static Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.Start(Ava
 Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.GetLineColors(int lineIndex) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Overview.LineColorRun>?
 Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.LineColorsChanged -> System.EventHandler<Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs!>?
 Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.GetLinesInsideStrings() -> System.Collections.Generic.IReadOnlySet<int>?
+Nickelony.CodeKit.TextMate.Avalonia.TextMateGrammarReader
+static Nickelony.CodeKit.TextMate.Avalonia.TextMateGrammarReader.ReadFile(string! path) -> TextMateSharp.Grammars.IGrammar!

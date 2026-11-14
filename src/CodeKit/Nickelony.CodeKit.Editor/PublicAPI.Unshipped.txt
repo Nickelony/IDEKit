@@ -1553,3 +1553,111 @@ virtual Nickelony.CodeKit.Editor.Output.OutputLinkTarget.PrintMembers(System.Tex
 ~override Nickelony.CodeKit.Editor.Output.OutputLink.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Problems.ProblemCounts.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Problems.ProblemCounts.ToString() -> string
+Nickelony.CodeKit.Editor.Languages.LanguageCatalog
+Nickelony.CodeKit.Editor.Languages.LanguageCatalog.FindById(string! id) -> Nickelony.CodeKit.Editor.Languages.LanguageDefinition?
+Nickelony.CodeKit.Editor.Languages.LanguageCatalog.FindByPath(string! path, string? firstLine = null) -> Nickelony.CodeKit.Editor.Languages.LanguageDefinition?
+Nickelony.CodeKit.Editor.Languages.LanguageCatalog.LanguageCatalog(System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Languages.LanguageDefinition!>! languages) -> void
+Nickelony.CodeKit.Editor.Languages.LanguageCatalog.Languages.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Languages.LanguageDefinition!>!
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.<Clone>$() -> Nickelony.CodeKit.Editor.Languages.LanguageConfiguration!
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.AutoCloseBefore.get -> string?
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.AutoCloseBefore.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.AutoClosingPairs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!>!
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.AutoClosingPairs.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.Brackets.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Brackets.BracketPair>!
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.Brackets.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.Comments.get -> Nickelony.CodeKit.Editor.Scanning.CommentSyntax
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.Comments.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.CreateAutoClosingOptions() -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions!
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.CreateIndentationPolicy() -> Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy!
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.Equals(Nickelony.CodeKit.Editor.Languages.LanguageConfiguration? other) -> bool
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.Folding.get -> Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules?
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.Folding.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.IndentationRules.get -> Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules?
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.IndentationRules.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.LanguageConfiguration() -> void
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.OnEnterRules.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule!>!
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.OnEnterRules.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.WordPattern.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.WordPattern.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageConfigurationParser
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.<Clone>$() -> Nickelony.CodeKit.Editor.Languages.LanguageDefinition!
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.ConfigurationPath.get -> string?
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.ConfigurationPath.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.Equals(Nickelony.CodeKit.Editor.Languages.LanguageDefinition? other) -> bool
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.Extensions.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.FileNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.FileNames.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.FirstLinePattern.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.FirstLinePattern.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.GrammarPath.get -> string?
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.GrammarPath.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.GrammarScopeName.get -> string?
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.GrammarScopeName.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.Id.get -> string!
+Nickelony.CodeKit.Editor.Languages.LanguageDefinition.LanguageDefinition(string! id) -> void
+Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules
+Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.<Clone>$() -> Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules!
+Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.Equals(Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules? other) -> bool
+Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.LanguageFoldingRules() -> void
+Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.MarkerEnd.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.MarkerEnd.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.MarkerStart.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.MarkerStart.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.OffSide.get -> bool
+Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.OffSide.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules
+Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.<Clone>$() -> Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules!
+Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.DecreaseIndentPattern.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.DecreaseIndentPattern.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.Equals(Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules? other) -> bool
+Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.IncreaseIndentPattern.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.IncreaseIndentPattern.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.IndentNextLinePattern.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.IndentNextLinePattern.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.LanguageIndentationRules() -> void
+Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.UnindentedLinePattern.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.UnindentedLinePattern.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageManifestParser
+Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule
+Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.<Clone>$() -> Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule!
+Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.Action.get -> Nickelony.CodeKit.Editor.Indentation.EnterAction
+Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.Action.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.AfterText.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.AfterText.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.BeforeText.get -> System.Text.RegularExpressions.Regex!
+Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.BeforeText.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.Equals(Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule? other) -> bool
+Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.LanguageOnEnterRule(System.Text.RegularExpressions.Regex! beforeText) -> void
+Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.PreviousLineText.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.PreviousLineText.init -> void
+override Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.ToString() -> string!
+override Nickelony.CodeKit.Editor.Languages.LanguageDefinition.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Languages.LanguageDefinition.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Languages.LanguageDefinition.ToString() -> string!
+override Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.ToString() -> string!
+override Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.ToString() -> string!
+override Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.ToString() -> string!
+static Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.Default.get -> Nickelony.CodeKit.Editor.Languages.LanguageConfiguration!
+static Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.operator !=(Nickelony.CodeKit.Editor.Languages.LanguageConfiguration? left, Nickelony.CodeKit.Editor.Languages.LanguageConfiguration? right) -> bool
+static Nickelony.CodeKit.Editor.Languages.LanguageConfiguration.operator ==(Nickelony.CodeKit.Editor.Languages.LanguageConfiguration? left, Nickelony.CodeKit.Editor.Languages.LanguageConfiguration? right) -> bool
+static Nickelony.CodeKit.Editor.Languages.LanguageConfigurationParser.Parse(string! json) -> Nickelony.CodeKit.Editor.Languages.LanguageConfiguration!
+static Nickelony.CodeKit.Editor.Languages.LanguageDefinition.operator !=(Nickelony.CodeKit.Editor.Languages.LanguageDefinition? left, Nickelony.CodeKit.Editor.Languages.LanguageDefinition? right) -> bool
+static Nickelony.CodeKit.Editor.Languages.LanguageDefinition.operator ==(Nickelony.CodeKit.Editor.Languages.LanguageDefinition? left, Nickelony.CodeKit.Editor.Languages.LanguageDefinition? right) -> bool
+static Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.operator !=(Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules? left, Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules? right) -> bool
+static Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules.operator ==(Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules? left, Nickelony.CodeKit.Editor.Languages.LanguageFoldingRules? right) -> bool
+static Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.operator !=(Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules? left, Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules? right) -> bool
+static Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules.operator ==(Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules? left, Nickelony.CodeKit.Editor.Languages.LanguageIndentationRules? right) -> bool
+static Nickelony.CodeKit.Editor.Languages.LanguageManifestParser.Parse(string! json, string! baseDirectory) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Languages.LanguageDefinition!>!
+static Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.operator !=(Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule? left, Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule? right) -> bool
+static Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule.operator ==(Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule? left, Nickelony.CodeKit.Editor.Languages.LanguageOnEnterRule? right) -> bool

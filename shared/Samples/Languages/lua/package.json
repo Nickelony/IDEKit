@@ -1,0 +1,22 @@
+{
+	"name": "lua",
+	"license": "MIT",
+	"contributes": {
+		"languages": [
+			{
+				"id": "lua",
+				"extensions": [ ".lua" ],
+				"aliases": [ "Lua", "lua" ],
+				"firstLine": "^#!.*\\blua\\b",
+				"configuration": "./language-configuration.json"
+			}
+		],
+		"grammars": [
+			{
+				"language": "lua",
+				"scopeName": "source.lua",
+				"path": "./syntaxes/lua.tmLanguage.json"
+			}
+		]
+	}
+}

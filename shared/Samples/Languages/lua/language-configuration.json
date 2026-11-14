@@ -1,0 +1,49 @@
+{
+	// The language configuration of Lua, in the format of Visual Studio Code: the file of its Lua extension, with the changes that the sample
+	// wants. A quote stays out of a comment as well as a string, the strings that comment scanning must know are named, and the word pattern,
+	// the folding markers and the on-enter rule are added.
+	"comments": {
+		"lineComment": "--",
+		"blockComment": [ "--[[", "]]" ]
+	},
+	"brackets": [
+		["{", "}"],
+		["[", "]"],
+		["(", ")"]
+	],
+	"autoClosingPairs": [
+		["{", "}"],
+		["[", "]"],
+		["(", ")"],
+		{ "open": "\"", "close": "\"", "notIn": ["string", "comment"] },
+		{ "open": "'", "close": "'", "notIn": ["string", "comment"] }
+	],
+	"surroundingPairs": [
+		["{", "}"],
+		["[", "]"],
+		["(", ")"],
+		["\"", "\""],
+		["'", "'"]
+	],
+	// Not part of the format of Visual Studio Code, which ignores it: the string literals that comment scanning must skip, including long brackets.
+	"stringLiterals": ["double", "single", "longBracket"],
+	"wordPattern": "[A-Za-z_][A-Za-z0-9_]*",
+	"indentationRules": {
+		"increaseIndentPattern": "^((?!(\\-\\-)).)*((\\b(else|function|then|do|repeat)\\b((?!\\b(end|until)\\b).)*)|(\\{\\s*))$",
+		"decreaseIndentPattern": "^\\s*((\\b(elseif|else|end|until)\\b)|(\\})|(\\)))"
+	},
+	"folding": {
+		"markers": {
+			"start": "^\\s*--\\s*#?region\\b",
+			"end": "^\\s*--\\s*#?endregion\\b"
+		}
+	},
+	"onEnterRules": [
+		{
+			// A break between the opener and the closer of a block comment puts the closer on its own line.
+			"beforeText": "--\\[\\[\\s*$",
+			"afterText": "^\\s*\\]\\]",
+			"action": { "indent": "indentOutdent" }
+		}
+	]
+}

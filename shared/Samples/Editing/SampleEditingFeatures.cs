@@ -3,6 +3,7 @@ using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.Editor.Indentation;
+using Nickelony.CodeKit.Editor.Languages;
 using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
@@ -25,12 +26,6 @@ namespace Nickelony.Samples;
 /// <summary>Wires typing assistance and text commands to one editor: auto-closing pairs, indentation, line comments and formatting.</summary>
 internal sealed class SampleEditingFeatures
 {
-	private static readonly CommentSyntax s_luaComments = new(
-		"--",
-		new BlockCommentSyntax("--[[", "]]", allowNesting: true),
-		StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted | StringLiteralStyles.LongBracketQuoted
-	);
-
 	private static readonly CommentSyntax s_cSharpComments = new(
 		"//",
 		new BlockCommentSyntax("/*", "*/"),
@@ -50,11 +45,11 @@ internal sealed class SampleEditingFeatures
 	private readonly BlockCommentService _blockComments = new();
 	private readonly DocumentFormatterService _formatting = new();
 
-	private CommentSyntax _comments = s_luaComments;
+	private CommentSyntax _comments;
 	private IndentationDetection _detection;
 	private bool _isIndentationChosen;
 
-	private readonly AutoClosingOptions _autoClosingOptions;
+	private AutoClosingOptions _autoClosingOptions = AutoClosingOptions.Default;
 
 	private CommentSyntax _scopeSyntax;
 	private ITextSnapshot? _scopeSnapshot;
@@ -66,26 +61,6 @@ internal sealed class SampleEditingFeatures
 	{
 		_editor = editor;
 		_codeEditor = editor.GetCodeEditor();
-
-		_autoClosingOptions = new AutoClosingOptions
-		{
-			// A quote stays out of a string and a comment, so an apostrophe typed in a comment closes nothing.
-			Pairs =
-			[
-				AutoClosingPair.Parentheses,
-				AutoClosingPair.Brackets,
-				AutoClosingPair.Braces,
-				AutoClosingPair.DoubleQuotes with { NotIn = AutoClosingScopeKinds.StringLiteral | AutoClosingScopeKinds.Comment },
-				AutoClosingPair.SingleQuotes with { NotIn = AutoClosingScopeKinds.StringLiteral | AutoClosingScopeKinds.Comment },
-			],
-
-			// A closing character skips or deletes with its opener only when this service inserted the pair.
-			ClosingTextSkipTracking = AutoClosingTrackingMode.TrackedOnly,
-			PairDeletionTracking = AutoClosingTrackingMode.TrackedOnly,
-			// A pair wraps a selection when its WrapSelection is set.
-			SurroundMode = AutoClosingSurroundMode.LanguageDefined,
-			GetScopeAt = GetScopeAt,
-		};
 
 		ApplyKind(kind);
 
@@ -104,33 +79,63 @@ internal sealed class SampleEditingFeatures
 	/// <summary>
 	/// The comment and string syntax of a language, or <see langword="null"/> for a document that holds no code, such as JSON or Markdown.
 	/// </summary>
+	/// <remarks>The syntax of Lua is the one its language configuration file declares, and the syntax of the other languages is set in code.</remarks>
 	internal static CommentSyntax? CodeSyntaxOf(SampleDocumentKind kind)
 	{
 		return kind switch
 		{
-			SampleDocumentKind.Lua => s_luaComments,
+			SampleDocumentKind.Lua => SampleLanguages.Shared.ConfigurationOf(kind)?.Comments,
 			SampleDocumentKind.CSharp => s_cSharpComments,
 			SampleDocumentKind.VisualBasic => s_visualBasicComments,
 			_ => null,
 		};
 	}
 
-	/// <summary>Selects the comment syntax and the indentation rules of a language, which a rename to another extension changes.</summary>
+	/// <summary>Selects the comment syntax, the auto-closing pairs and the indentation rules of a language, which a rename to another extension changes.</summary>
 	internal void ApplyKind(SampleDocumentKind kind)
 	{
-		_comments = CodeSyntaxOf(kind) ?? s_luaComments;
+		LanguageConfiguration? configuration = SampleLanguages.Shared.ConfigurationOf(kind);
+
+		// The line comment commands work in any document, so a document that holds no code toggles the comments of Lua.
+		_comments = CodeSyntaxOf(kind) ?? SampleLanguages.Shared.ConfigurationOf(SampleDocumentKind.Lua)?.Comments ?? default;
 
 		// A Markdown or JSON document holds no code, so its text has no scopes to stay out of.
 		_scopeSyntax = CodeSyntaxOf(kind) ?? default;
 		_scopeProbe = null;
 
-		IIndentationPolicy policy = kind == SampleDocumentKind.Lua ? new LuaIndentationPolicy() : new PreviousLineIndentationPolicy();
+		// A language with a configuration file takes its pairs from the file, and the others keep the pairs set here.
+		_autoClosingOptions = configuration?.CreateAutoClosingOptions() ?? CreateAutoClosingOptions();
+
+		IIndentationPolicy policy = configuration?.CreateIndentationPolicy() ?? new PreviousLineIndentationPolicy();
 
 		// Enter continues a comment in a language that has comments, and a Markdown or JSON document has none.
 		if (CodeSyntaxOf(kind) is { } syntax)
 			policy = new CommentContinuationPolicy(policy, syntax);
 
 		_editor.TextArea.IndentationStrategy = new PolicyIndentationStrategy(_editor.Options, policy);
+	}
+
+	private AutoClosingOptions CreateAutoClosingOptions()
+	{
+		return new AutoClosingOptions
+		{
+			// A quote stays out of a string and a comment, so an apostrophe typed in a comment closes nothing.
+			Pairs =
+			[
+				AutoClosingPair.Parentheses,
+				AutoClosingPair.Brackets,
+				AutoClosingPair.Braces,
+				AutoClosingPair.DoubleQuotes with { NotIn = AutoClosingScopeKinds.StringLiteral | AutoClosingScopeKinds.Comment },
+				AutoClosingPair.SingleQuotes with { NotIn = AutoClosingScopeKinds.StringLiteral | AutoClosingScopeKinds.Comment },
+			],
+
+			// A closing character skips or deletes with its opener only when this service inserted the pair.
+			ClosingTextSkipTracking = AutoClosingTrackingMode.TrackedOnly,
+			PairDeletionTracking = AutoClosingTrackingMode.TrackedOnly,
+			// A pair wraps a selection when its WrapSelection is set.
+			SurroundMode = AutoClosingSurroundMode.LanguageDefined,
+			GetScopeAt = GetScopeAt,
+		};
 	}
 
 	private AutoClosingScopeKinds GetScopeAt(ITextSnapshot snapshot, int offset)
