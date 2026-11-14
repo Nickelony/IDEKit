@@ -62,6 +62,7 @@ and the executor writes the design into the guide that owns the topic.
 | D17 | The scout's API-shaping rows land before 1.0 (3.26, 3.27, the popup names of 6.17 and the design of 6.30), and four rows for the hosts too (4.29, 4.30, 5.20, 6.31); the rest waits in the backlog. | A change to `Diagnostic` and to the edit model breaks hosts after 1.0, the popups and generators are rewritten now, and the four host rows serve script editors with no server and compilers whose output is the only diagnostics. |
 | D18 | Adapters over AvalonDock and Dock land in 1.0 (6.32, 6.33); a docking family of our own stays after 1.0 (D15). | TombIDE adopts AvalonDock with floating windows, so a host needs them, and a floating group added to the editor layout after 1.0 would change what a host walking the layout sees. |
 | D19 | The modern editor look of the samples becomes a library feature where it suits the library (6.35); an own text engine is not needed for it. | The owner judged the prototype a significant improvement, and the look study reproduced every difference from Visual Studio Code with properties, margins, a text-view layer and theme keys in both engines. |
+| D20 | The additive features leave 1.0 for the backlog: 2.12, 2.13, the open half of 2.7, 4.23, 4.26 to 4.28, 5.15, 6.31 and the measurements of phase 8; 4.24 and the caret and wheel of 6.35 become ideas; 6.22, 6.25 and 6.26 are ticked with their macOS and X11 runs in REPO-43. 4.29 and 4.30 stay. | Each moved item adds public surface in an additive form or fixes behavior without a break, so a minor release carries it; 1.0 keeps the breaking changes, the lookless work, the editing and language comforts a host meets every day, and the release work (owner decision of 2026-11-14). |
 
 ## 4. Phases
 
@@ -214,9 +215,8 @@ Toolkit:
   child-process lifetime guard. Status: `e0df641c` (the `Nickelony.Toolkit.Subprocess.Windows` package),
   `95dc9a77` (the descendants end with the run), `a5aa9b91` (the POSIX watchdog guard; its tests need a Linux or
   macOS run).
-- [ ] **2.7 (ATOMIC-1, WS-2, WS-67)** The staged file takes the destination's mode; alias canonicalization on
-  Windows and macOS; the cloud placeholders of a synced folder. Status: ATOMIC-1 is done (`f7d516ca`; its Unix tests need a
-  Linux or macOS run); WS-2 and WS-67 are open.
+- [ ] **2.7 (ATOMIC-1)** The staged file takes the destination's mode. Status: ATOMIC-1 is done (`f7d516ca`;
+  its Unix tests need a Linux or macOS run); WS-2 and WS-67 moved to the backlog (D20).
 - [ ] **2.8 (WS-60)** Run the file-link tests of the store and the atomic writer. Status: waits for a run that
   may create links; this machine refuses one without administrator rights, so the first CI run decides it, as
   for 0.3.
@@ -228,10 +228,6 @@ Toolkit:
   the real-server test passes).
 - [x] **2.11 (EDITOR-28, KEYS-34)** Wide rendered Markdown content; forget the consumed press when focus
   moves. Status: `0a34b3d2` (opt-in horizontal scroll) and `088da53c`.
-- [ ] **2.12 (PROVIDER-71, PROVIDER-72, PROVIDER-73, PROVIDER-74, CLIENT-54)** Provider tracking and labels,
-  and the client's disposal clock (triage of 2026-11-13): each entry's done-when.
-- [ ] **2.13 (INTEL-53)** Name the document version of a pushed diagnostics set (triage of 2026-11-13). Runs
-  after 3.26, which changes the same event arguments.
 - [ ] **2.14 (ATOMIC-2, PROC-9)** Stage under the destination's access control on Windows; confirm the child
   guard on Linux and macOS (triage of 2026-11-13). The Linux and macOS half needs a CI run after the owner's
   push, recorded in a `Status:` line as in 2.5.
@@ -448,30 +444,10 @@ binding surface and a sample.
   jump to the matching brace, and start a new line above or below the caret (members of `LineEditKind` after
   4.20); and Ctrl+Wheel zoom of the editor font with an accumulator for trackpad steps. Each is a command in
   the samples with a binding test in each engine.
-- [ ] **4.23 new** Folding comforts (Passenger comparison of 2026-11-12, decision D14): collapse to
-  definitions, collapse and expand documentation comments, folds collapsed by default per `FoldingRangeKind`,
-  fold state kept across sessions through the workspace state, and a hover preview of the lines a collapsed
-  fold hides (Passenger `CodeEditor.Folding.cs`).
-- [ ] **4.24 new** Markup editing (Passenger comparison of 2026-11-12, decision D14): end-tag completion on
-  `>` and `</`, typing over a written end tag, and Enter indentation from the tags (HTML void elements and
-  implied ends) as an indentation policy and an auto-closing rule for XML and HTML (Passenger
-  `src/Passenger.Text/MarkupIndent.cs`, `EndTagTyping.cs`).
 - [ ] **4.25 new (CORE-36)** Find that never freezes the editor (Passenger comparison of 2026-11-12, decision
   D14): a regular expression that runs past a short budget continues off the UI thread under a cap, Replace
   All refuses a result past a size bound with a reason, and a CRLF line break matches as one unit (Passenger
   `src/Passenger.Text/TextSearch.cs`).
-- [ ] **4.26 new** User snippets and surround-with (Passenger comparison of 2026-11-12, decision D14): a
-  snippet store a host fills (user and language snippets with prefixes, in the shape of VS Code's snippet
-  files) offered in completion, and a surround-with command that wraps the selection through
-  `$TM_SELECTED_TEXT`. Postfix templates stay out, because they are language-specific.
-- [ ] **4.27 new** Overview and line-end additions (Passenger comparison of 2026-11-12, decision D14): problem
-  counts above the scrollbar that jump to the next problem, host-fed annotations after a line with their own
-  hover, and a TextMate time budget per line that colors a line past it plainly (measured in 8.2 first, in
-  case TextMateSharp bounds a line already).
-- [ ] **4.28 new** Markdown links and images (Passenger comparison of 2026-11-12, decision D14): `#heading`
-  anchors navigate inside the rendered document with GitHub's slug rule, relative links resolve against the
-  document's folder, and images load through a host resolver (the open folder by default) instead of the
-  placeholder.
 - [ ] **4.29 new** Language configuration (feature scout of 2026-11-13, decision D17): a reader of the
   `language-configuration.json` format of Visual Studio Code (comments, brackets, auto-closing and surrounding
   pairs, folding markers, indentation and on-enter rules, word pattern) that feeds the comment syntax,
@@ -573,10 +549,6 @@ binding surface and a sample.
   URLs and paths in output text into navigation targets (Passenger `ConsoleLinks.cs`). Status: `9e2959fb1`
   (`ProblemTracker` and `OutputLinkScanner` in `Nickelony.CodeKit.Editor`; the WPF sample driven live with
   real input, the Avalonia sample by headless pointer tests).
-- [ ] **5.15 new** Merge and diff comforts (Passenger comparison of 2026-11-12, decision D14): word-level
-  resolution of simple conflicts (Passenger `ThreeWayMerge.ResolveSimply`), bands joining changes across
-  panes, the side editors of the merge view kept level, find inside a diff, and jump to source. Runs after
-  6.18, which converts these panels.
 - [x] **5.16 new** Explorer filter and file nesting (Passenger comparison of 2026-11-12, decision D14): a
   filter that matches the whole folder from a file index, not only loaded rows, and file nesting by name rules
   (`Counter.razor` over `Counter.razor.cs`) whose dependents follow a rename (Passenger `ExplorerFilter.cs`,
@@ -805,7 +777,7 @@ binding surface and a sample.
   high-contrast check stays with the owner's check of 6.16.
 - [ ] **6.9** Phase gate and Opus review. The review reads every template part name, visual state and resource
   key of the lookless controls as frozen public API, since a rename after 1.0 breaks every host template.
-- [ ] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids
+- [x] **6.22 new** Command registry details (Passenger comparison of 2026-11-12, decision D14): former ids
   that still resolve, so stored key binding overrides and recents follow a rename; search aliases; titles that
   depend on context; an opt-in single run per command; context menus built from commands with the menu key;
   and the macOS native menu in the Avalonia surface (Passenger `AppActions.cs`, `ActionWork.cs`,
@@ -816,7 +788,7 @@ binding surface and a sample.
   Avalonia sample must show the platform menu bar and no in-window menu, with the menus File to Run, plain
   titles without access keys, a key gesture beside each single-stroke binding, a dimmed item with its reason
   as the tooltip for an unavailable command, and a bookmark item that reads Add or Remove for the caret line
-  each time a menu opens.
+  each time a menu opens. The macOS and X11 runs moved to REPO-43 (D20).
 - [x] **6.23 new** Mouse and modifier gestures (Passenger comparison of 2026-11-12, decision D14): mouse
   buttons with modifiers (side, middle, double click) and double-tapped modifiers bind through the key binding
   service with its contexts and conflict rules (Passenger `src/Passenger.Editor/Keymap.cs`). Keymap presets
@@ -827,15 +799,16 @@ binding surface and a sample.
   document version, per-property clamping on read, and a merge of set-valued lists written by two processes
   (Passenger `src/Passenger.App/State/StateDocument.cs`, `Settings/SettingsStore.cs`). Status: `2789d72bf`
   (`JsonDocumentStoreOptions.Upgrades`, `MismatchPolicy` and `ConflictPolicy.Merge` with `SetProperties`).
-- [ ] **6.25 new** The login-shell environment for `Subprocess` (Passenger comparison of 2026-11-12, decision
+- [x] **6.25 new** The login-shell environment for `Subprocess` (Passenger comparison of 2026-11-12, decision
   D14): on macOS a host started from Finder reads the login shell's environment once, so a language server or
   tool on the terminal's `PATH` is found (Passenger `src/Passenger.Core/ShellEnvironment.cs`). Status:
   `3d7048aa8` (`LoginShellEnvironmentReader` in `Nickelony.Toolkit.Subprocess`; the Avalonia sample reads the
   login shell at start). A macOS run from the Finder must show `LoginShellEnvironmentReader.IsNeeded` true, a
   result of outcome `Read` whose `PATH` holds the folders of the terminal (`/opt/homebrew/bin`, `dotnet`), and
   a language server found by its bare name after `ApplyToCurrentProcess`; the same run from a terminal must
-  show `NotNeeded`. Windows is covered by the no-op tests; the macOS and Linux run is the owner's.
-- [ ] **6.26 new** Window and file helpers (Passenger comparison of 2026-11-12, decision D14): request the
+  show `NotNeeded`. Windows is covered by the no-op tests; the macOS and Linux run is the owner's. The macOS
+  and X11 runs moved to REPO-43 (D20).
+- [x] **6.26 new** Window and file helpers (Passenger comparison of 2026-11-12, decision D14): request the
   user's attention (Dock bounce, taskbar flash, X11 urgency), fit saved window bounds to the screens that
   exist now, and name the processes that hold a file when a move or delete is refused on Windows (Passenger
   `Attention.cs`, `WindowFit.cs`, `FileHolders.cs`). Status: `cefe9457a` (new packages
@@ -844,7 +817,7 @@ binding surface and a sample.
   in the core; the adapters exist because a toolkit alone reads the bounds of its window, lists its screens
   and gives the native handle. The holders are a file-operation answer, so they sit beside the atomic write
   and the folder swap and not in a window package. No sample shows the fit or the flash: neither is visible
-  without a saved bounds file and a background task.
+  without a saved bounds file and a background task. The macOS and X11 runs moved to REPO-43 (D20).
 - [x] **6.27 new** Shared work and an error list (Passenger comparison of 2026-11-12, decision D14): a keyed
   single-flight gate in `Nickelony.Toolkit.AsyncCoordination` whose concurrent callers share one result
   (Passenger `SharedWork.cs`), and an unhandled-error list that counts repeats as one entry (Passenger
@@ -886,10 +859,6 @@ binding surface and a sample.
   scroll. The build is EDITOR-208 after 1.0. Done when the note is reviewed and the brief of 6.18 names the
   constraints it sets. Status: note `d262d90f2`, review fixes `d345859a4`, `CodeLensGenerator` internal with
   `CodeLensDisplayOptions` in `a37442f1d`; 6.18 and 6.19 cite section 6 (`303e16aa4`).
-- [ ] **6.31 new** Key binding editor control (feature scout of 2026-11-13, decision D17): a lookless control
-  per engine over `Nickelony.Toolkit.Settings.KeyBindings` with the command list and its search, a shortcut
-  recorder, conflicts reported through validation, and reset; the key binding windows of the samples move onto
-  it. Done when both samples use it and the lane gate of 6.16 holds for it.
 - [x] **6.32 new** Docking adapter design (owner decision of 2026-11-13, D18: TombIDE adopts AvalonDock with
   floating windows): a design note mapping the editor layout of 5.13 onto AvalonDock (WPF) and Dock
   (Avalonia): groups, splits and tabs to their document panes and documents, floating windows, tool windows
@@ -920,11 +889,11 @@ binding surface and a sample.
   `ShowLineNumbers` toggles and keeps margin indexes, with the caret-line number margin, and a reduced-motion
   source. With the 6.19 lane, which edits the same theme files: the selection radius and current-line border
   keys, the caret-line number key, thin overlay scroll bars, and the fade of the fold chevrons over the whole
-  gutter inside `FoldingChevronMargin`. Opt-in after that: the gliding caret once its idle cost is measured,
-  and the eased wheel only if a host asks. The occurrence highlight, the apply-and-revert machinery of the
-  sample, host options such as `HighlightCurrentLine`, and a popup shadow stay out. Done when both samples get
-  the look through the library calls instead of `shared/Samples/Look`, the theme keys hold parity in every
-  variant, the ThemingGuide key tables list the new keys, and tomb-gate4 needs no source change.
+  gutter inside `FoldingChevronMargin`. The gliding caret and the eased wheel are ideas (D20). The occurrence
+  highlight, the apply-and-revert machinery of the sample, host options such as `HighlightCurrentLine`, and a
+  popup shadow stay out. Done when both samples get the look through the library calls, with only the caret
+  and the wheel left in `shared/Samples/Look`, the theme keys hold parity in every variant, the ThemingGuide
+  key tables list the new keys, and tomb-gate4 needs no source change.
 
 ### Phase 7 - Agent support
 
@@ -974,13 +943,8 @@ binding surface and a sample.
 
 ### Phase 8 - Measure everything that waits on a measurement (D5)
 
-- [ ] **8.1** Text and Editor: CORE-1, CORE-2, CORE-3, CORE-7, CORE-18, CORE-30, EDITOR-7, EDITOR-16,
-  EDITOR-163, EDITOR-44, EDITOR-47, EDITOR-49, EDITOR-79.
-- [ ] **8.2** Language features and bindings: EDITOR-1, EDITOR-29, EDITOR-34, EDITOR-39, EDITOR-60, INTEL-7,
-  INTEL-9, INTEL-10, INTEL-12, ABS-6.
-- [ ] **8.3** Lsp: CLIENT-16, CLIENT-32, CLIENT-49, CLIENT-50, PROVIDER-14, PROVIDER-36.
-- [ ] **8.4** Documents and Toolkit: WS-4, WS-26, WS-30, WS-65, KEYS-13, KEYS-17, KEYS-18, PROC-3.
-- [ ] **8.5** Phase gate and Opus review.
+Moved after 1.0 by D20: each measurement entry names an additive fix, so it stays in the backlog with its
+gate.
 
 ### Phase 9 - The whole-codebase review
 
@@ -997,7 +961,7 @@ binding surface and a sample.
   and lasting, and states for each the cost in churn (files, baselines, docs, tomb-gate4 breaks) against the
   gain, so no finding is churn with little benefit. It also ranks the candidates for extraction into a package
   of their own, the entries of D4 included, by the gain in separation of concerns against the churn, and the
-  owner picks which land before 1.0. It runs beside the reviewers of 9.1, once phases 3 to 8 are merged, and
+  owner picks which land before 1.0. It runs beside the reviewers of 9.1, once phases 3 to 7 are merged, and
   its accepted findings join the fix plan of 9.1, before the documentation pass of phase 10. Done when each
   finding is accepted, rejected with a reason, or answered by the owner, and the accepted ones are merged with
   their baselines and docs.
@@ -1027,6 +991,10 @@ binding surface and a sample.
 | EDITOR-214, EDITOR-218 | Text transforms and an output channel model, each a planner or a model that breaks nothing; the scripting studio of Tomb Editor builds the matching commands and log pane by hand (feature scout of 2026-11-13). |
 | EDITOR-220 | A grouped-locations control on the tree list; additive, and the search results of the scripting studio of Tomb Editor are a hand-written tree. |
 | STATUS-1 | A new Toolkit leaf of its own; the scripting studio of Tomb Editor builds its status strip by hand. |
+| PROVIDER-71 to PROVIDER-74, CLIENT-54, INTEL-53, WS-2, WS-67 | Small provider, client and file-system fixes, each additive (D20). |
+| EDITOR-225 to EDITOR-229, KEYS-36 | Folding, overview, Markdown, merge and snippet comforts and the key binding editor control; each adds to the editor or the toolkit without a break (D20). |
+| The measurement entries of phase 8 | Each names an additive fix and keeps its gate in its entry (D5, D20). |
+| REPO-43 | The macOS and X11 runs of the menus, the login shell and the window helpers, which wait for a Mac (D20). |
 | D15 | Docking, Git, a terminal and multiple carets. |
 | D3 | The DAP family, as the headline of 1.1. |
 | V2-8, V2-10, PROVIDER-15 | Internal refactors that change nothing a host sees; any release can carry them. |

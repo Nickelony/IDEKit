@@ -188,6 +188,20 @@ ignore filters, classify each pair as identical, different, left only or right o
 the content through `LineDiffer`), report progress and cancel, and a `TreeList` shows the result and opens the
 diff of a pair. Seen in Visual Studio Code, Visual Studio, Rider and Notepad++.
 
+### End tags and indentation for markup
+
+Typing `>` after an opening tag could insert its end tag and `</` complete the open one, typing over a written
+end tag could step past it, and Enter could indent from the tags, with HTML void elements and implied ends, as
+an indentation policy and an auto-closing rule for XML and HTML. Passenger does it in `MarkupIndent.cs` and
+`EndTagTyping.cs`.
+
+### A gliding caret and eased wheel scrolling
+
+The modern look of the samples (`shared/Samples/Look`) draws a two-pixel caret that glides to its new place
+and eases each wheel notch, as the smooth caret and smooth scrolling options of Visual Studio Code do. Both
+would be opt-in: the caret layer takes over drawing of the caret, and the idle cost of its blink timer is
+unmeasured; the default wheel of Visual Studio Code moves at once.
+
 ## Highlighting and editor engines
 
 ### TextMate selector operators

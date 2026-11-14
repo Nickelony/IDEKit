@@ -86,6 +86,19 @@ reproduced in a stress run of the WPF and Avalonia suites.
 
 Done when 20 parallel runs of the solution tests show none of the three, and then this entry is deleted.
 
+### REPO-43 - Confirm the macOS and X11 halves of the window, shell and menu helpers
+**P3 · tests**
+
+The command menus with the macOS native menu, the login-shell environment of `Subprocess`, and the attention
+request and window fit of `Nickelony.Toolkit.Windowing` are built and tested on Windows, with fakes for the
+Unix paths. A macOS run of the Avalonia sample must show the platform menu bar with no in-window menu, plain
+titles, a key gesture beside each single-stroke binding and a dimmed unavailable item with its reason. Started
+from the Finder, `LoginShellEnvironmentReader.IsNeeded` is true and the read `PATH` holds the folders of the
+terminal, so a language server is found by its bare name; started from a terminal it reads `NotNeeded`. The
+attention request bounces the Dock, and on X11 it sets the urgency hint.
+
+Done when a macOS run and an X11 run show each of these, or each failure is fixed.
+
 ## Nickelony.Lsp.Client
 
 ### CLIENT-16 - Diagnostics delivery measurement
@@ -762,6 +775,52 @@ Done when the Avalonia binding shows a completion tooltip through the members ab
 renders as the built element in it, and the opt-in single-owner mode leaves `Description` unchanged for a
 host that does not select it.
 
+### EDITOR-225 - Fold by kind, fold documentation, keep the fold state and preview a collapsed fold
+**P3 · feature**
+
+The folding margin collapses and expands one fold at a time. Editors also collapse to the definitions of a
+file, collapse and expand every documentation comment, collapse the folds of a `FoldingRangeKind` (such as
+imports) when a file opens, keep the collapsed folds of a file across sessions through the workspace state,
+and show the lines a collapsed fold hides in a hover over its placeholder. Passenger does each of these in
+`CodeEditor.Folding.cs`.
+
+Done when each is a command or an option in both bindings, a file reopened in a new session shows the folds it
+closed with, and the hover over a collapsed fold shows its hidden lines.
+
+### EDITOR-226 - Problem counts above the scroll bar and annotations after a line
+**P3 · feature**
+
+The overview ruler marks the problems of a document, but nothing shows their counts or jumps to the next one,
+and a host has no way to draw its own text after the end of a line. A strip above the scroll bar shows the
+counts per severity and moves to the next problem on a click, and a host-fed annotation after a line draws its
+text and opens a hover of its own. A TextMate time budget per line colors a line past it plainly, if a
+measurement shows TextMateSharp does not bound a long line already.
+
+Done when both bindings show the counts and jump through the problems, an annotation a host adds after a line
+shows its hover, and a line past the TextMate budget keeps the editor responsive.
+
+### EDITOR-227 - Follow heading anchors and relative links, and load images, in rendered Markdown
+**P3 · feature**
+
+Rendered Markdown follows a link whose scheme the options allow and shows a placeholder for an image. A
+`#heading` link scrolls to the heading inside the rendered document by GitHub's slug rule, a relative link
+resolves against the folder of the document, and an image loads through a host resolver, the open folder by
+default, instead of the placeholder.
+
+Done when the sample's README preview follows a heading link and a relative link and shows an image in both
+bindings, and a resolver that refuses an image leaves the placeholder.
+
+### EDITOR-228 - Resolve simple conflicts by word and join changes across the panes of a diff
+**P3 · feature**
+
+The merge view resolves a conflict only by taking one side, and the diff panes show their changes side by side
+with no visual link. Word-level resolution takes a conflict whose sides change different words of a line
+(Passenger `ThreeWayMerge.ResolveSimply`); bands join each change across the panes; the side editors of the
+merge view scroll level; find works inside a diff; and a command jumps from a change to the source file.
+
+Done when a conflict whose sides change different words resolves with one command in both bindings, the bands
+follow the panes as they scroll, and jump to source opens the file at the change.
+
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### EDITOR-207 - Offer the choices of a snippet placeholder
@@ -853,6 +912,17 @@ answers, so the hover never waits for the server.
 Done when hovering an unused `using` in the sample shows the message and a quick fix link, the link opens the code action menu for that
 diagnostic and applying an action changes the text, and a diagnostic with no fix shows no link.
 
+### EDITOR-229 - User snippets and surround with
+**P3 · feature**
+
+Snippets come only from a completion provider. A snippet store that a host fills, with user and language
+snippets that have prefixes in the shape of the snippet files of Visual Studio Code, offers its snippets in
+completion, and a surround-with command wraps the selection through `$TM_SELECTED_TEXT`. Postfix templates
+stay out, because they are specific to a language.
+
+Done when a snippet file of the sample offers its prefixes in completion in both bindings, and surround with
+wraps the selection and leaves the caret at the first stop.
+
 ## Nickelony.Toolkit.QuickPick and Nickelony.Toolkit.QuickPick.Files
 
 ### CORE-30 - Bound the score matrix of a very long label
@@ -898,6 +968,16 @@ Measure it with `KeyBindingDispatchBenchmarks` before changing a path this small
 
 A proposal builds a full candidate snapshot and rebuilds the whole map set to answer a question; a structural pre-check could short-circuit
 the common "the chord is free" case. Measure the dry run on a large catalog with `KeyBindingServiceBenchmarks` before changing it.
+
+### KEYS-36 - A key binding editor control
+**P3 · feature**
+
+The samples edit key bindings in windows of their own over `Nickelony.Toolkit.Settings.KeyBindings`. A
+lookless control per engine shows the command list with its search, records a shortcut, reports a conflict
+through validation and resets a binding, so a host has a key binding editor without building one.
+
+Done when both samples use the control and it follows `docs/LooklessControlsDesign.md`, with a default theme
+in each variant.
 
 ## Nickelony.Toolkit.AtomicFiles
 
