@@ -233,10 +233,11 @@ the margin, shows the call stack and the variables of the stopped frame, steps, 
 definition, a declaration or an implementation, or hands the location in another document to the host's callback, and no path tells
 a `NavigationHistory`. A host records the jump itself, as `SampleNavigation` does: it calls `NavigationHistory.BeginJump` with the
 place the caret leaves before it navigates and completes the step once the caret moved or the callback reported that it showed the
-document. The shape is an optional history and origin on each entry point, so a host that passes the history once gets every jump,
-and a request that finds no location leaves the history as it was.
+document. The shape is an overload of each entry point that takes the history and the origin beside the published signature,
+because a new optional parameter changes the signature that a compiled host calls, and a request that finds no location leaves the
+history as it was.
 
-Done when each go-to entry point and the pointer navigation of both bindings completes a jump step through an optional history,
+Done when each go-to entry point and the pointer navigation of both bindings completes a jump step through the overload,
 and a test on both engines pins the recorded jump and the unchanged history for a request with no location.
 
 ### COLOR-1 - A multi-purpose lookless color picker in several modes and sizes
@@ -313,12 +314,13 @@ the undo runs. A leaf package would hold one history for all of them:
   entry. The history itself references no command package, so an application without the command runner uses it
   as the tree list does.
 
-The design note settles the scope model and the editor adapters before code, and the tree list moves onto the
-package in the same change.
+The design note settles the scope model and the editor adapters before code. The tree list keeps its own
+`UndoHistory`, because `FileOperationService` takes and returns it in public members; moving the tree list onto
+the package is UNDO-2, which waits for a major version.
 
 Done when the history has tests over groups, merges, scopes, barriers, the saved point and concurrent async
-entries, a rename across files undoes as one step in both sample heads, the tree list uses the package, and a
-Tomb Editor branch runs one of its undo types through it.
+entries, a rename across files undoes as one step in both sample heads, and a Tomb Editor branch runs one of its
+undo types through it.
 
 ### TREELIST-13 - A solution view: named groups of project folders in one tree
 **Value 72 · L · feature · Nickelony.Toolkit.TreeList.Files**
@@ -486,9 +488,9 @@ would hold them as lookless controls that read theme keys. Two additions come wi
 - **Ranking** of the suggestions and of the filtered items goes through `Nickelony.Toolkit.FuzzyMatching`, in
   place of the Levenshtein distance of DarkUI.
 
-`SearchableComboBox` has no Avalonia counterpart, so it may gain an Avalonia half later. Whether
-`Nickelony.Toolkit.SpacedPanels.Wpf` folds into this package, which exists for the same reason, is decided when
-the package is created.
+`SearchableComboBox` has no Avalonia counterpart, so it may gain an Avalonia half later.
+`Nickelony.Toolkit.SpacedPanels.Wpf` exists for the same reason, but folding it into this package after
+publication retires a published package, so the fold is decided before publication or waits for a major version.
 
 Done when each control has tests over its value rules and runs in the WPF sample head under the light, dark and
 high-contrast themes with keyboard alone, and a Tomb Editor branch replaces the DarkUI versions with them.
@@ -838,20 +840,17 @@ line-height ratio that `EditorSurface` owns.
 Done when the state guard reads both directions, the Classic check reads every value kind, the allow-list
 reason is true, and the guide and readmes list every key and the high-contrast rule once.
 
-### THEMING-6 - Tidy the high-contrast mechanisms of the editor key, the Avalonia holders and the message box buttons
+### THEMING-6 - Tidy the high-contrast mechanisms of the message box buttons and the selection test
 **Value 35 · S · design · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 
-A spot-check of the high-contrast fixes found three loose ends. `EditorSurfaceSelectionForeground` and
-`TreeListViewEditSelectionBrush` are WPF keys, but the shared holders also list them in the Avalonia binding,
-where nothing defines or reads them; allow-list rows of `LooklessParityGuardTests` keep them, against the
-rule that public surface nothing produces is deleted. The Avalonia message box gives its buttons a border
+A spot-check of the high-contrast fixes found loose ends. The Avalonia message box gives its buttons a border
 through a `:high-contrast` pseudo-class whose literal appears twice and is documented nowhere, and the border
 may not reach the hover, pressed and disabled states, because the Fluent button sets its presenter border from
 its own `ButtonBorderBrush*` keys there; a style on the box's button class with high-contrast entries for
 those keys would cover every state without the pseudo-class. The WPF test of the selection foreground compares
 against `SystemParameters.HighContrast`, so a normal desktop never evaluates the high-contrast trigger.
 
-Done when those keys exist only in WPF, the Avalonia message box buttons keep a visible border in every
+Done when the Avalonia message box buttons keep a visible border in every
 state under a high-contrast theme (checked live by the owner switching the theme), and a test evaluates the
 trigger.
 
@@ -923,11 +922,11 @@ captures reject, so only cheaper captures shorten that path.
 `LanguageServerFeatureProviderOptions.InitialDocumentVersion` accepts every value up to `int.MaxValue`, and each change of a
 document adds 1 to its tracked version in `TrackedDocumentState`, so a document that starts near `int.MaxValue` wraps to a
 negative version after a few changes. The version fences of the diagnostics and the semantic tokens then reject every payload of
-that document. The change either gives the option an upper bound that leaves room for the changes of a session, or makes the
+that document. An upper bound on the option would reject a value that the published option accepts, so the change makes the
 tracked version saturate or fail closed at `int.MaxValue`.
 
 Done when a document that starts at the largest accepted initial version keeps a version that never decreases across more
-changes than a session can send, or the option rejects a value that leaves too little room.
+changes than a session can send.
 
 ### CORE-5 - Retire the complexity probes of `TestMeasurements`
 **Value 25 · S · perf/test · Repository**
@@ -1533,6 +1532,19 @@ Done when each factory listed takes a `CodeEditor` and lives in an engine-free p
 the pointer-to-offset mapping exist once in the adapter of each binding, and the shared binding tests reach the factories through
 `GetCodeEditor()`.
 
+### UNDO-2 - Move the tree list onto the shared undo history
+**Value 40 · M · design · Nickelony.Toolkit.TreeList**
+
+`Nickelony.Toolkit.TreeList.UndoHistory` is public, and `FileOperationService` takes one in its constructor and
+returns it from `History`, so replacing it with the history of UNDO-1 changes members that a compiled host
+calls. Until then a file operation of the tree is a step of the tree's own history, so a rename in the tree and
+an edit in a document undo from two histories.
+
+Depends on UNDO-1, which lands after publication, so this waits for a major version.
+
+Done when the tree list's `UndoHistory` is deleted, `FileOperationService` records its steps in a scope of the
+shared history, and a rename in the tree and a text edit undo from one history in both sample heads.
+
 ### V2-1 - Move the stamped file operations into a Toolkit leaf
 **Value 35 · L · design · Nickelony.CodeKit.Documents**
 
@@ -1559,7 +1571,9 @@ Done when the tier rule is amended and the types live in `Nickelony.Toolkit.Text
 
 `ArgbColor` is an `Editor.Media` type, so `TextMate` and `Markdown` reference all of `Editor` for it. A
 neutral `Nickelony.Toolkit.Colors` would let both drop the reference. The move is a namespace and package
-change for the editor packages that name the type.
+change for the editor packages that name the type. COLOR-1 needs a neutral color value too, so this move before
+publication gives the picker `ArgbColor` from `Nickelony.Toolkit.Colors`; otherwise the picker carries a color
+type of its own beside `ArgbColor` until the move.
 
 Done when `TextMate` and `Markdown` do not reference `Editor`.
 
@@ -1583,6 +1597,19 @@ Done when every key follows one word per concept and the state last, and a guard
 host without an editor that wants named themes would need a Toolkit leaf, which moves a public type.
 
 Done when a host without an editor consumes the catalog from a Toolkit package.
+
+### THEMING-7 - Keep the WPF-only selection keys out of the Avalonia holders
+**Value 25 · S · design · Nickelony.CodeKit.Editor.Avalonia**
+
+`EditorSurfaceSelectionForeground` and `TreeListViewEditSelectionBrush` are WPF keys, but the shared holders
+also list them in `EditorResourceKeys` of the Avalonia editor binding and `TreeListResourceKeys` of the Avalonia
+tree list, where nothing defines or reads them. Allow-list rows of `LooklessParityGuardTests` keep them, against
+the rule that public surface nothing produces is deleted, and deleting a public key breaks a host theme that
+names it.
+
+Depends on: lands before publication or waits for a major version.
+
+Done when the keys exist only in WPF and their allow-list rows are gone.
 
 ### V2-4 - Split `CommandKit` and `QuickPick` into families of their own
 **Value 20 · L · design · Nickelony.Toolkit**

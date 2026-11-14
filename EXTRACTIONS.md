@@ -7,7 +7,8 @@ with the reason, so the question is not asked again.
 
 Each candidate names its source in the host's repository, the package it would join, and a `Value` score and a
 size on the scale that BACKLOG.md defines. The paths are accurate when written and drift with the host, so read
-the host's code before starting one.
+the host's code before starting one. A candidate whose extraction would change a published member says so,
+because it then lands before publication or waits for a major version.
 
 ## Leaning yes
 
@@ -35,7 +36,9 @@ default chords for the layout it finds. A cleaner shape for the library is a phy
 `code` of a browser keyboard event and the `PhysicalKey` of an Avalonia key event name a position: a binding
 marked positional matches the scan code whatever the layout, and the key binding editor shows the character
 that the active layout puts at that position. Layout detection then serves only to pick defaults, and most
-bindings never need it.
+bindings never need it. `KeyStroke` holds a `KeyCode` and the modifiers, and its text form is what the settings
+store, so after publication a position joins it as a new member whose default keeps today's matching and text,
+with a dispatch overload that carries the scan code; before publication the stroke is free to change shape.
 
 ### A faster profile for the PNG writer
 Value 35 · S · `Nickelony.Toolkit.NativeIcons`
@@ -140,7 +143,8 @@ Source: `Nickelony.Toolkit.NativeIcons` itself.
 `PngCodec`, `RasterImage`, `IconFileCodec`, `IcnsCodec`, `IconImage` and `IconImageSet`, with their internal
 PNG, DIB and resize code, stand apart from the executable resources, the bundle and theme writers and the host
 lookup, so a host that reads and writes ICO, ICNS and PNG could take them alone. The name stays narrow because
-the PNG code serves icons and is no general imaging library. It waits for a host that asks.
+the PNG code serves icons and is no general imaging library. The split moves public types to another package,
+which breaks a compiled host, so it lands before publication or waits for a major version.
 
 ### A vector icon registry for WPF
 Value 45 · S · `Nickelony.Toolkit.Icons.Wpf` (a new package)

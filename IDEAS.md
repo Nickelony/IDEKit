@@ -13,7 +13,9 @@ worth and not of what it costs, and each group is ordered by it, highest first. 
 - **Far future** need a new family or an engine of the library's own, or are worth little.
 
 An idea names the code it would build on, which is accurate when written and may drift, so read the code before
-starting one. An editor named in an idea is one that has the feature today.
+starting one. An editor named in an idea is one that has the feature today. An idea whose work would change a
+published member says so, because that work lands before publication or waits for a major version, and names
+the additive form where one exists.
 
 ## Next candidates for the backlog
 
@@ -131,7 +133,8 @@ live in a Toolkit leaf that an application with no editor uses for its own statu
 `IAudioCue`, would play named cues (error on the line, warning, folded region, task finished) that the host
 enables or disables. WPF raises a UI Automation notification through the window's peer
 (`AutomationPeer.RaiseNotificationEvent`), and Avalonia uses a live region, which needs a check against a real
-screen reader on Windows. The controllers take an optional announcer, so a host with none sees no change. Seen in
+screen reader on Windows. The controllers take an announcer through an overload or an options member, because a
+new optional parameter changes a published signature, so a host with none sees no change. Seen in
 Visual Studio Code, Visual Studio and Rider.
 
 ### Compare a document with its saved text, the clipboard or a file, and compare two folders
@@ -368,6 +371,7 @@ Value 30
 The comment scanner does not model interpolated-string holes, and the fixed-three dialects (Java text blocks,
 Kotlin, Swift) are approximations; both are documented. A host that needs tokenizer-accurate scanning is pointed
 at its own tokenizer today. A scanner that models the holes and the dialects would serve one without a tokenizer.
+It returns other spans for the same text, so the model is opt-in and the default keeps today's spans.
 
 ### More operations on the state folder
 Value 30
@@ -412,7 +416,9 @@ Value 55
 
 Multiple carets and a multibuffer, one editor that shows excerpts of several documents and edits them in place
 (the results view of Zed), need an editor engine of the library's own, because neither AvalonEdit nor
-AvaloniaEdit offers a model for them. They wait for such an engine.
+AvaloniaEdit offers a model for them. They wait for such an engine. The `CodeEditor` contract holds one caret
+and one selection (`CaretOffset`, `Selection`), so the change stays additive only as a list beside them whose
+first entry those members keep naming, as the `selection` and `selections` of the Visual Studio Code API do.
 
 ### Docking, Git and an integrated terminal
 Value 50
