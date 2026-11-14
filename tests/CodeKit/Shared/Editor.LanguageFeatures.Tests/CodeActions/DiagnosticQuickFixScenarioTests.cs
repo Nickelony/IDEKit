@@ -1,0 +1,162 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
+#if AVALONIAEDIT
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Nickelony.CodeKit.Editor.Avalonia;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
+using Nickelony.Testing;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
+
+#else
+using System.Windows;
+using System.Windows.Controls;
+using Nickelony.CodeKit.Editor.Wpf;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>
+/// Covers the quick fixes of a diagnostic over a real editor: that the factory serves an editor, and that a diagnostic away from the caret offers
+/// its fixes in a menu of the presenter and runs the chosen one without moving the caret.
+/// </summary>
+[STATestClass]
+#if !AVALONIAEDIT
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif
+public sealed class DiagnosticQuickFixScenarioTests
+{
+	private static readonly Diagnostic s_diagnostic = new(DiagnosticSeverity.Warning, "Second line", new TextRange(4, 3)) { Code = "W1" };
+
+	[TestMethod]
+	public void Create_NullArguments_Throw()
+	{
+		using var host = new CodeActionPresenterTestHost();
+
+		Func<CodeAction, CancellationToken, Task> execute = static (_, _) => Task.CompletedTask;
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			DiagnosticQuickFixControllerFactory.Create(editor: null!, provider: host, documentUri: CodeActionPresenterTestHost.DocumentUri, executeActionAsync: execute)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			DiagnosticQuickFixControllerFactory.Create(editor: host.Editor.GetCodeEditor(), provider: null!, documentUri: CodeActionPresenterTestHost.DocumentUri, executeActionAsync: execute)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			DiagnosticQuickFixControllerFactory.Create(editor: host.Editor.GetCodeEditor(), provider: host, documentUri: null!, executeActionAsync: execute)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			DiagnosticQuickFixControllerFactory.Create(editor: host.Editor.GetCodeEditor(), provider: host, documentUri: CodeActionPresenterTestHost.DocumentUri, executeActionAsync: null!)
+		);
+	}
+
+	[TestMethod]
+	public void Create_OffTheEditorThread_ThrowsInvalidOperationException()
+	{
+		using var host = new CodeActionPresenterTestHost();
+
+		Exception? failure = TestThreads.CaptureFailure(() =>
+			_ = DiagnosticQuickFixControllerFactory.Create(
+				editor: host.Editor.GetCodeEditor(),
+				provider: host,
+				documentUri: CodeActionPresenterTestHost.DocumentUri,
+				executeActionAsync: static (_, _) => Task.CompletedTask
+			)
+		);
+
+		Assert.IsInstanceOfType<InvalidOperationException>(failure);
+	}
+
+	[TestMethod]
+	public void DiagnosticAwayFromTheCaret_OffersItsQuickFixesInAMenuAndRunsTheChosenOne()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([
+					CodeActionPresenterTestHost.CreateItem("Trim it", isPreferred: true),
+					CodeActionPresenterTestHost.CreateItem("Remove the line"),
+				]),
+		};
+
+		using DiagnosticQuickFixController quickFixes = DiagnosticQuickFixControllerFactory.Create(
+			editor: host.Editor.GetCodeEditor(),
+			provider: host,
+			documentUri: CodeActionPresenterTestHost.DocumentUri,
+
+			executeActionAsync: (action, _) =>
+			{
+				host.Executed.Add(action);
+				return Task.CompletedTask;
+			}
+		);
+
+		using CodeActionPresenter presenter = host.CreatePresenter(quickFixes.Controller);
+
+		Assert.AreEqual(0, host.Editor.CaretOffset);
+
+		Assert.IsTrue(Run(quickFixes.RequestAsync(s_diagnostic)));
+
+		CodeActionRequest request = host.Requests.Single();
+
+		Assert.AreEqual(new TextRange(4, 3), request.Range);
+		Assert.AreSequenceEqual([s_diagnostic], [.. request.Diagnostics!]);
+		Assert.AreSequenceEqual(["quickfix"], [.. request.Only!]);
+
+		Assert.IsTrue(presenter.TryOpenMenu(new Point(12.0, 34.0)));
+
+		ContextMenu menu = host.Menus[^1];
+
+		Assert.AreEqual(2, menu.Items.Count);
+		Assert.AreEqual(12.0, menu.HorizontalOffset);
+		Assert.AreEqual(34.0, menu.VerticalOffset);
+
+		((MenuItem)menu.Items[1]!).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+		DispatcherTestHelpers.PumpUntil(() => host.Executed.Count == 1);
+
+		Assert.AreEqual("Remove the line", host.Executed.Single().Title);
+		Assert.AreEqual(0, host.Editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void DiagnosticAwayFromTheCaret_LeavesTheActionsOfTheCaretAlone()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (request, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem(request.Only is null ? "Caret action" : "Quick fix")]),
+		};
+
+		using CodeActionController caret = host.CreateController();
+
+		using DiagnosticQuickFixController quickFixes = DiagnosticQuickFixControllerFactory.Create(
+			editor: host.Editor.GetCodeEditor(),
+			provider: host,
+			documentUri: CodeActionPresenterTestHost.DocumentUri,
+			executeActionAsync: static (_, _) => Task.CompletedTask
+		);
+
+		CodeActionPresenterTestHost.RunToCompletion(caret.RequestAsync());
+		Assert.IsTrue(Run(quickFixes.RequestAsync(s_diagnostic)));
+
+		Assert.AreEqual("Caret action", caret.Actions.Single().Title);
+		Assert.AreEqual("Quick fix", quickFixes.Controller.Actions.Single().Title);
+		Assert.AreSequenceEqual([1], [.. caret.GetMarkedLineNumbers()]);
+		Assert.AreSequenceEqual([2], [.. quickFixes.Controller.GetMarkedLineNumbers()]);
+	}
+
+	private static bool Run(Task<bool> task)
+	{
+		DispatcherTestHelpers.PumpUntil(() => task.IsCompleted);
+		return task.GetAwaiter().GetResult();
+	}
+}

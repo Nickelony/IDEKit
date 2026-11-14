@@ -56,7 +56,12 @@ internal sealed class SampleCodeActions : IDisposable
 			logger: logger
 		);
 
-		_presenter = new CodeActionPresenter(editor.TextArea, _controller);
+		_presenter = new CodeActionPresenter(
+			editor.TextArea,
+			_controller,
+			presentation: new CodeActionPresentationOptions { MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true } }
+		);
+
 		editor.TextArea.LeftMargins.Insert(0, _presenter.Margin);
 	}
 
@@ -77,6 +82,11 @@ internal sealed class SampleCodeActions : IDisposable
 
 	private CodeActionRequest BuildRequest(CodeActionSelection selection) => new(_documentUri, selection.GetText(), selection.Range);
 
-	private Task ApplyAsync(CodeAction action, CancellationToken cancellationToken) =>
-		action.Edit is { } edit ? _applyEditAsync(edit) : Task.CompletedTask;
+	/// <summary>Applies the edit of an action, which an action that carries only a command has none of.</summary>
+	/// <param name="action">The action the controller handed to the hook.</param>
+	/// <param name="applyEditAsync">Applies an edit to every document it names.</param>
+	internal static Task ApplyAsync(CodeAction action, Func<WorkspaceEdit, Task> applyEditAsync) =>
+		action.Edit is { } edit ? applyEditAsync(edit) : Task.CompletedTask;
+
+	private Task ApplyAsync(CodeAction action, CancellationToken cancellationToken) => ApplyAsync(action, _applyEditAsync);
 }

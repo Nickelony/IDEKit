@@ -1,0 +1,131 @@
+using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.Editor;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+
+/// <summary>Finds and runs the quick fixes of one diagnostic, which need not be where the caret is.</summary>
+/// <remarks>
+/// <para>
+/// A hover over a diagnostic away from the caret has the diagnostic and no caret context, so the code-action controller of the caret
+/// cannot answer for it. This controller asks the provider for the <c>quickfix</c> actions of the range of one diagnostic, with that diagnostic
+/// in the request, and publishes them through <see cref="Controller"/>, a <see cref="CodeActionController"/> whose context is the diagnostic.
+/// A presenter shows the actions as it shows those of the caret, and the controller's guards run an action: it refuses one that is stale,
+/// resolves one that has no edit, and runs the command of one that has one.
+/// </para>
+/// <para>
+/// The diagnostic stays pinned until another diagnostic replaces it or the text changes,
+/// because a range addresses the text it was reported for. The controller reports the line the diagnostic starts on as its marked line,
+/// and publishes nothing while no diagnostic is pinned. The controller and the editor must be used on the editor's thread.
+/// </para>
+/// </remarks>
+public sealed class DiagnosticQuickFixController : IDisposable
+{
+	private const string QuickFixKind = "quickfix";
+
+	private readonly DiagnosticSelectionSource _source;
+	private readonly IUiDispatcher _dispatcher;
+	private readonly DocumentUri _documentUri;
+
+	private bool _isDisposed;
+
+	/// <param name="editor">The editor whose text the diagnostics address.</param>
+	/// <param name="provider">The provider that supplies the code actions for a request.</param>
+	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
+	/// <param name="executeActionAsync">
+	/// Applies the edit of the invoked action, as <see cref="CodeActionControllerHooks.ExecuteActionAsync"/> does.
+	/// </param>
+	/// <param name="dispatcher">The dispatcher of the editor's thread.</param>
+	/// <param name="logger">An optional logger for request failures.</param>
+	internal DiagnosticQuickFixController(
+		CodeEditor editor,
+		ICodeActionProvider provider,
+		DocumentUri documentUri,
+		Func<CodeAction, CancellationToken, Task> executeActionAsync,
+		IUiDispatcher dispatcher,
+		ILogger? logger
+	)
+	{
+		_dispatcher = dispatcher;
+		_documentUri = documentUri;
+		_source = new DiagnosticSelectionSource(editor);
+
+		try
+		{
+			Controller = new CodeActionController(
+				selectionSource: _source,
+				provider,
+				hooks: new CodeActionControllerHooks(BuildRequest, executeActionAsync),
+				dispatcher,
+				logger: logger
+			);
+		}
+		catch
+		{
+			// The controller takes over the source only when its constructor returns, so a constructor that throws leaves the release to this catch.
+			_source.Dispose();
+			throw;
+		}
+	}
+
+	/// <summary>The controller that publishes the quick fixes of the pinned diagnostic.</summary>
+	/// <remarks>
+	/// A <c>CodeActionPresenter</c> of a binding shows its actions. Its marked line is the line the pinned diagnostic starts on, so a host opens
+	/// the menu at its own position, as <c>TryOpenMenu(Point)</c> does. The controller is owned and disposed by this one.
+	/// </remarks>
+	public CodeActionController Controller { get; }
+
+	/// <summary>
+	/// Pins a diagnostic and asks the provider for its quick fixes, which replace the actions of a diagnostic that was pinned before.
+	/// </summary>
+	/// <param name="diagnostic">The diagnostic to find the quick fixes of, whose range addresses the current text of the editor.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>
+	/// A task that completes with <see langword="true"/> when the controller published at least one quick
+	/// fix for the diagnostic; otherwise, <see langword="false"/> because the diagnostic has none, the request failed or was canceled, or a newer
+	/// diagnostic or an edit superseded it.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="diagnostic"/> is <see langword="null"/>; the returned task faults.</exception>
+	/// <exception cref="InvalidOperationException">The caller is not on the editor's thread; the returned task faults.</exception>
+	/// <remarks>
+	/// The caller starts the request and reads the answer when the task completes, so showing the diagnostic never waits for the provider.
+	/// A failure of the provider is contained and logged, as the failure of the caret's controller is.
+	/// </remarks>
+	public async Task<bool> RequestAsync(Diagnostic diagnostic, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(diagnostic);
+
+		if (_isDisposed)
+			return false;
+
+		_dispatcher.VerifyAccess();
+
+		_source.Pin(diagnostic);
+
+		await Controller.RequestAsync(cancellationToken).ConfigureAwait(true);
+
+		// A newer diagnostic or an edit unpinned this one while the provider worked, and the actions that stand belong to what replaced it.
+		return !_isDisposed && !cancellationToken.IsCancellationRequested && ReferenceEquals(_source.Diagnostic, diagnostic) && Controller.HasActions;
+	}
+
+	/// <summary>Disposes the controller and releases the editor.</summary>
+	public void Dispose()
+	{
+		if (_isDisposed)
+			return;
+
+		_isDisposed = true;
+		Controller.Dispose();
+	}
+
+	private CodeActionRequest? BuildRequest(CodeActionSelection selection)
+	{
+		if (_source.Diagnostic is not { } diagnostic)
+			return null;
+
+		return new CodeActionRequest(_documentUri, selection.GetText(), diagnostic.Range) { Diagnostics = [diagnostic], Only = [QuickFixKind] };
+	}
+}

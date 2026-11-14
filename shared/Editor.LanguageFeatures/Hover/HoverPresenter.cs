@@ -40,6 +40,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// <see cref="HoverPresentationOptions.KeepOpenOverPopup"/> lets the pointer move onto the popup,
 /// and <see cref="HoverPresentationOptions.AnchorAtPointer"/> opens the popup under the pointer.
 /// </para>
+/// <para>
+/// With <see cref="HoverQuickFixHooks"/> the popup of a diagnostic asks the host after it showed whether the diagnostic has quick fixes,
+/// and adds a row below the content that opens them when it has; a popup without a diagnostic shows no row.
+/// </para>
 /// </remarks>
 public sealed class HoverPresenter : IDisposable
 {
@@ -48,8 +52,13 @@ public sealed class HoverPresenter : IDisposable
 
 	private readonly Func<HoverInformation?, Diagnostic?, PopupContent?> _buildContent;
 	private readonly TextArea _textArea;
+	private readonly HoverQuickFixHooks? _quickFixes;
+	private readonly string _quickFixLabel;
 	private readonly DispatcherDebouncer? _graceHide;
 	private readonly IDisposable? _pointerSubscription;
+
+	// The request of the quick fixes of the diagnostic that the popup shows, which the next show, a hide and a close supersede.
+	private CancellationTokenSource? _quickFixRequest;
 
 	// The latest pointer position over the text area, which an anchor at the pointer reads.
 	private Point? _pointer;
@@ -60,22 +69,29 @@ public sealed class HoverPresenter : IDisposable
 	/// to show nothing, which hides the popup. It is never called with both arguments <see langword="null"/>.
 	/// </param>
 	/// <param name="presentation">The presentation, or <see langword="null"/> for <see cref="HoverPresentationOptions.Default"/>.</param>
+	/// <param name="quickFixes">
+	/// The hooks that add the row of the quick fixes to the popup of a diagnostic, or <see langword="null"/> for a popup that shows none.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> or <paramref name="buildContent"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">A hook of <paramref name="quickFixes"/> is <see langword="null"/>.</exception>
 	public HoverPresenter(
 		TextArea textArea,
 		Func<HoverInformation?, Diagnostic?, PopupContent?> buildContent,
-		HoverPresentationOptions? presentation = null
+		HoverPresentationOptions? presentation = null,
+		HoverQuickFixHooks? quickFixes = null
 	)
 		: this(
 			textArea: textArea ?? throw new ArgumentNullException(nameof(textArea)),
 			buildContent: buildContent ?? throw new ArgumentNullException(nameof(buildContent)),
 			presentation,
+			quickFixes,
 			readsPointerOverPopup: null
 		) { }
 
 	/// <param name="textArea">The text area whose hovers the popup shows.</param>
 	/// <param name="buildContent">Builds the content for a hover, a diagnostic or both.</param>
 	/// <param name="presentation">The presentation, or <see langword="null"/> for the defaults.</param>
+	/// <param name="quickFixes">The hooks of the quick-fix row, or <see langword="null"/> for none.</param>
 	/// <param name="readsPointerOverPopup">
 	/// Replaces the engine's answer to whether the pointer is over the popup, or <see langword="null"/> to ask the engine.
 	/// </param>
@@ -83,15 +99,24 @@ public sealed class HoverPresenter : IDisposable
 		TextArea textArea,
 		Func<HoverInformation?, Diagnostic?, PopupContent?> buildContent,
 		HoverPresentationOptions? presentation,
+		HoverQuickFixHooks? quickFixes,
 		Func<bool>? readsPointerOverPopup
 	)
 	{
 		presentation ??= HoverPresentationOptions.Default;
 
+		if (quickFixes is { HasQuickFixesAsync: null } or { OpenQuickFixes: null })
+			throw new ArgumentException("A hook of the quick fixes is null.", nameof(quickFixes));
+
 		_buildContent = buildContent;
 		_textArea = textArea;
+		_quickFixes = quickFixes;
+		_quickFixLabel = presentation.QuickFixLabel;
 
 		Popup = new FeaturePopupPresenter(textArea, closesOnTextChange: true, readsPointerOverPopup);
+
+		// A popup that closes on its own, such as on an edit, leaves no content for the answer of a request to join.
+		Popup.Dismissed += (_, _) => CancelQuickFixRequest();
 
 		if (presentation.KeepOpenOverPopup)
 		{
@@ -144,17 +169,26 @@ public sealed class HoverPresenter : IDisposable
 		}
 
 		_graceHide?.Cancel();
+		CancelQuickFixRequest();
 
-		if (_pointer is { } pointer)
-			Popup.Show(content, pointer);
-		else
-			Popup.Show(content, anchor);
+		PopupContent shown = content;
+		PopupContent? panel = null;
+
+		if (_quickFixes is not null && diagnostic is not null)
+			shown = panel = HoverSeam.CreateQuickFixPanel(content);
+
+		bool isShown = _pointer is { } pointer ? Popup.Show(shown, pointer) : Popup.Show(shown, anchor);
+
+		// The request starts after the popup showed, so the hover never waits for the host.
+		if (isShown && panel is not null && diagnostic is not null && _quickFixes is { } hooks)
+			_ = FindQuickFixesAsync(hooks, diagnostic, panel);
 	}
 
 	/// <summary>Closes the popup; a call while it is closed does nothing.</summary>
 	public void Hide()
 	{
 		_graceHide?.Cancel();
+		CancelQuickFixRequest();
 		Popup.Hide();
 	}
 
@@ -163,7 +197,55 @@ public sealed class HoverPresenter : IDisposable
 	{
 		_graceHide?.Dispose();
 		_pointerSubscription?.Dispose();
+
+		CancelQuickFixRequest();
 		Popup.Dispose();
+	}
+
+	// The row joins the popup when the host answers that the diagnostic has quick fixes and the popup still shows the content that asked.
+	private async Task FindQuickFixesAsync(HoverQuickFixHooks hooks, Diagnostic diagnostic, PopupContent panel)
+	{
+		var request = new CancellationTokenSource();
+
+		_quickFixRequest = request;
+		CancellationToken token = request.Token;
+
+		try
+		{
+			if (!await hooks.HasQuickFixesAsync(diagnostic, token).ConfigureAwait(true))
+				return;
+
+			// The answer can complete on any thread, and the popup belongs to the thread of the text area.
+			await UiDispatcher
+				.From(_textArea.Dispatcher)
+				.InvokeAsync(() =>
+				{
+					if (!token.IsCancellationRequested && Popup.IsOpen)
+						HoverSeam.AddQuickFixLink(panel, textArea: _textArea, label: _quickFixLabel, invoked: () => OpenQuickFixes(hooks, diagnostic));
+				})
+				.ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+		catch (Exception)
+		{
+			// A host that fails to answer shows no row, and the popup has no logger: the controllers of the library log their own failures.
+		}
+	}
+
+	// The quick fixes replace the popup: it closes first, so the menu opens in the place the popup had.
+	private void OpenQuickFixes(HoverQuickFixHooks hooks, Diagnostic diagnostic)
+	{
+		if (Popup.Origin is not { } origin)
+			return;
+
+		Hide();
+		_ = hooks.OpenQuickFixes(diagnostic, origin);
+	}
+
+	private void CancelQuickFixRequest()
+	{
+		_quickFixRequest?.Cancel();
+		_quickFixRequest = null;
 	}
 
 	// A hide that the controller asks for while the pointer crosses to the popup waits for the pointer, and closes the popup when it never arrives.

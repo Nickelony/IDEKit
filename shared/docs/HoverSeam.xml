@@ -8,5 +8,19 @@
 			<param name="left">The handler that runs when the pointer leaves the text area.</param>
 			<returns>A subscription that removes the handlers when it is disposed.</returns>
 		</member>
+
+		<member name="CreateQuickFixPanel">
+			<summary>Creates the panel that stacks the content of a hover over the row of its quick fixes, which the row joins when it is known.</summary>
+			<param name="content">The content the host built.</param>
+			<returns>The panel, which the popup shows in place of the content.</returns>
+		</member>
+
+		<member name="AddQuickFixLink">
+			<summary>Adds the link that opens the quick fixes below the content of a panel from <see cref="CreateQuickFixPanel" />.</summary>
+			<param name="panel">The panel that <see cref="CreateQuickFixPanel" /> returned.</param>
+			<param name="textArea">The text area whose resources color the link, because the link takes the color of the key <c>FeaturePopupChromeLinkForeground</c> when a theme or a host defines it, and the text color of the frame otherwise.</param>
+			<param name="label">The text of the link.</param>
+			<param name="invoked">The callback that a pointer press, a key press or an invoke from assistive technology runs.</param>
+		</member>
 	</members>
 </doc>

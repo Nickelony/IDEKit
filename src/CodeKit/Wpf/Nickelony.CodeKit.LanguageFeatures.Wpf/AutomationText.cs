@@ -36,7 +36,8 @@ internal static class AutomationText
 				AppendLine(text, value);
 				return;
 
-			case TextBlock block:
+			// A text block built from inlines, such as a hyperlink, reports no text of its own, so its inlines are read as part of the tree.
+			case TextBlock block when !string.IsNullOrEmpty(block.Text):
 				AppendLine(text, block.Text);
 				return;
 

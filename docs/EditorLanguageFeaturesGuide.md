@@ -292,10 +292,18 @@ using var signatures = SignatureHelpControllerFactory.Create(
 
 The two popups share one frame, the lookless `FeaturePopupChrome`, whose look is a set of keys in
 `LanguageFeaturesResourceKeys`: a host overrides `FeaturePopupChromeMaxWidth` for a wider popup, and a switch of the
-theme variant restyles an open popup. `HoverPresentationOptions` holds the behavior only (`KeepOpenOverPopup` and
-`AnchorAtPointer`). The [theming guide](ThemingGuide.md) says how a host includes and overrides the theme.
+theme variant restyles an open popup. `HoverPresentationOptions` holds the behavior (`KeepOpenOverPopup` and
+`AnchorAtPointer`) and the text of the quick-fix row (`QuickFixLabel`). The [theming guide](ThemingGuide.md) says how a host includes and overrides the theme.
 `CompletionPresenter` and `CodeActionPresenter` take a `presentation` argument with their own bag, and the theme property of a presenter restyles it later. The options that time or steer requests stay in the
 options records of `Nickelony.CodeKit.LanguageFeatures.Controllers`.
+
+A diagnostic in the popup can offer its quick fixes. Pass `HoverQuickFixHooks` as the `quickFixes` argument of
+`HoverPresenter`: once the popup showed, the presenter asks `HasQuickFixesAsync` whether the diagnostic has any, and
+adds a row below the content that reads `HoverPresentationOptions.QuickFixLabel` (`Quick Fix...` by default) when the
+answer is `true`, so the hover never waits for the provider. Activating the row closes the popup and calls
+`OpenQuickFixes` with the position the popup had. A popup without a diagnostic, a diagnostic without quick fixes and a
+hook that throws show no row. The [quick fixes of a diagnostic](#quick-fixes-of-a-diagnostic) section shows the
+controller and the menu that answer both hooks.
 
 The presenters own the details every host gets wrong:
 
@@ -1516,6 +1524,43 @@ await codeActions.RequestAsync();
 
 On editor teardown, dispose the presenter and then the controller, and remove the margin from the text
 area. The presenter does not own the controller, and it leaves the margin in place when it is disposed.
+
+### Quick fixes of a diagnostic
+
+The controller of the caret answers for the caret, and a diagnostic can lie anywhere, such as under the pointer of a
+hover. `DiagnosticQuickFixControllerFactory.Create` makes a `DiagnosticQuickFixController` whose
+`RequestAsync(diagnostic)` pins the diagnostic and asks the provider for the `quickfix` actions of its range, with the
+diagnostic in the request, and completes with whether it published any. The actions are those of its `Controller`, a
+`CodeActionController` of its own, so the light bulb of the caret keeps its actions and a presenter over this controller
+shows the fixes in a menu at a position the host names:
+
+```csharp
+using DiagnosticQuickFixController quickFixes = DiagnosticQuickFixControllerFactory.Create(
+    editor.GetCodeEditor(), codeActionProvider, documentUri, ApplyCodeActionAsync);
+
+// The margin of this presenter stays out of the editor: the menu opens where the hover popup was.
+using var menu = new CodeActionPresenter(
+    editor.TextArea,
+    quickFixes.Controller,
+    new CodeActionPresentationOptions { MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true } });
+
+using var hoverPopup = new HoverPresenter(
+    editor.TextArea,
+    (hover, diagnostic) => RenderHover(hover, diagnostic),
+    quickFixes: new HoverQuickFixHooks(
+        HasQuickFixesAsync: quickFixes.RequestAsync,
+        OpenQuickFixes: (diagnostic, origin) => menu.TryOpenMenu(origin)));
+```
+
+- The diagnostic stays pinned until another diagnostic replaces it or the text changes, because its range addresses the text
+  it was reported for. An edit unpins it and clears what it published, and the controller refuses to run an action that
+  was offered for older text.
+- The marked line of `Controller` is the line the diagnostic starts on, and `TryOpenMenu(Point)` opens the menu without a
+  line, because no caret line belongs to these actions.
+- A newer request supersedes the one in flight: the older task completes with `false`, so a row never shows for a
+  diagnostic the popup has left.
+- A fix that the provider offers without an edit is resolved when the user chooses it, and its command runs after the
+  edit, as for the actions of the caret.
 
 ## Definition navigation
 

@@ -60,6 +60,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 	private IDisposable? _closing;
 	private TextDocument? _document;
 	private TextAnchor? _anchor;
+	private Rect? _placement;
 	private bool _isDisposed;
 
 	/// <param name="textArea">The text area the popup is placed against and whose events close it.</param>
@@ -107,6 +108,14 @@ internal sealed class FeaturePopupPresenter : IDisposable
 	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? _chrome.IsMouseOver;
 #endif // AVALONIAEDIT
 
+	/// <summary>
+	/// The point below the line that the popup is placed at, in the coordinate space of the text area, or <see langword="null"/> while it is closed.
+	/// </summary>
+	/// <remarks>
+	/// A menu that replaces the popup opens here, so it takes the place of the content it replaces.
+	/// </remarks>
+	internal Point? Origin => _placement?.BottomLeft;
+
 	/// <summary>The toolkit popup, which a test reads for its placement and its logical parent.</summary>
 	internal Popup Popup { get; }
 
@@ -148,7 +157,9 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		_chrome.Content = content;
 		_anchor = anchorOffset is { } offset ? document.CreateAnchor(Math.Clamp(offset, 0, document.TextLength)) : null;
 
-		PopupSeam.SetAnchor(Popup, _anchor is { } anchor ? AnchorBelow(document, anchor.Offset) : AnchorBelow(pointerAnchor ?? default));
+		_placement = _anchor is { } anchor ? AnchorBelow(document, anchor.Offset) : AnchorBelow(pointerAnchor ?? default);
+
+		PopupSeam.SetAnchor(Popup, _placement.Value);
 
 		if (IsOpen)
 			return true;
@@ -214,6 +225,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 		_document = null;
 		_anchor = null;
+		_placement = null;
 
 		Popup.IsOpen = false;
 		_chrome.Content = null;
@@ -229,7 +241,10 @@ internal sealed class FeaturePopupPresenter : IDisposable
 	private void HandleScrolled(object? sender, EventArgs e)
 	{
 		if (IsOpen && _anchor is not null && _textArea.Document is { } document)
-			PopupSeam.SetAnchor(Popup, AnchorBelow(document, _anchor.Offset));
+		{
+			_placement = AnchorBelow(document, _anchor.Offset);
+			PopupSeam.SetAnchor(Popup, _placement.Value);
+		}
 	}
 
 	// The pointer keeps its own height clear, so the popup opens under the arrow and not over it.

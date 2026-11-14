@@ -41,9 +41,7 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// Shows a definition in another document, or <see langword="null"/> to report such a definition as not navigated.
 	/// </param>
 	/// <param name="logger">Receives the controllers' contained failures, or <see langword="null"/> to log nothing.</param>
-	/// <param name="openLinkAsync">
-	/// Opens the target of a document link, or <see langword="null"/> to report such a target as not opened.
-	/// </param>
+	/// <param name="openLinkAsync">Opens the target of a document link, or <see langword="null"/> to report such a target as not opened.</param>
 	/// <param name="runCommand">Runs a command of the window by its id, or <see langword="null"/> to run none.</param>
 	internal SampleLanguageSession(
 		TextEditor editor,
@@ -90,6 +88,10 @@ internal sealed class SampleLanguageSession : IDisposable
 			);
 		}
 
+		// The quick fixes of a diagnostic come from the code actions of the same provider, and have nothing to show without a diagnostic.
+		if (features.CodeActions is { } quickFixProvider && Diagnostics is not null)
+			QuickFixes = new SampleQuickFixes(editor, provider: quickFixProvider, documentUri: _documentUri, applyEditAsync, logger);
+
 		// A diagnostic shows under the pointer without a hover provider, so a file that is only checked gets the popup too.
 		if (features.Hover is not null || Diagnostics is not null)
 		{
@@ -101,7 +103,8 @@ internal sealed class SampleLanguageSession : IDisposable
 				theme,
 				restDelay: hoverDelay,
 				navigateToDocumentAsync,
-				logger
+				logger,
+				quickFixes: QuickFixes?.Hooks
 			);
 		}
 
@@ -194,6 +197,12 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <summary>The light bulb and its menu, or <see langword="null"/> when the features offer no code action.</summary>
 	internal SampleCodeActions? CodeActions { get; }
 
+	/// <summary>
+	/// The quick fixes that the hover of a diagnostic opens, or <see langword="null"/> when the features offer no code action or produce
+	/// no diagnostic.
+	/// </summary>
+	internal SampleQuickFixes? QuickFixes { get; }
+
 	/// <summary>The underlined diagnostics, or <see langword="null"/> when the features produce none.</summary>
 	internal DiagnosticsController? Diagnostics { get; }
 
@@ -244,7 +253,9 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <summary>The swatches in front of the colors, or <see langword="null"/> when the features answer no document colors.</summary>
 	internal SampleColors? Colors { get; }
 
-	/// <summary>The edit of a name that goes into its linked occurrences, or <see langword="null"/> when the features answer no linked ranges.</summary>
+	/// <summary>
+	/// The edit of a name that goes into its linked occurrences, or <see langword="null"/> when the features answer no linked ranges.
+	/// </summary>
 	internal SampleLinkedEditing? Linked { get; }
 
 	/// <summary>The values of a debugger at the end of the lines, or <see langword="null"/> when the features answer no inline values.</summary>
@@ -272,7 +283,8 @@ internal sealed class SampleLanguageSession : IDisposable
 			theme: _theme,
 			restDelay: hoverDelay,
 			navigateToDocumentAsync: _navigateToDocumentAsync,
-			logger: _logger
+			logger: _logger,
+			quickFixes: QuickFixes?.Hooks
 		);
 	}
 
@@ -322,6 +334,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		CodeActions?.Dispose();
 		SignatureHelp.Dispose();
 		Hover?.Dispose();
+		QuickFixes?.Dispose();
 		Completion?.Dispose();
 		Diagnostics?.Dispose();
 	}

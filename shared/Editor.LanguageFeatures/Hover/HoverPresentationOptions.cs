@@ -14,6 +14,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// </remarks>
 public sealed record HoverPresentationOptions
 {
+	private readonly string _quickFixLabel = "Quick Fix...";
+
 	/// <summary>The presentation with the defaults.</summary>
 	public static HoverPresentationOptions Default { get; } = new();
 
@@ -35,4 +37,20 @@ public sealed record HoverPresentationOptions
 	/// at the range, because the pointer has no position yet.
 	/// </remarks>
 	public bool AnchorAtPointer { get; init; }
+
+	/// <summary>The text of the row that opens the quick fixes of a diagnostic; defaults to <c>Quick Fix...</c>.</summary>
+	/// <exception cref="ArgumentException">The assigned text is blank.</exception>
+	/// <remarks>
+	/// A host that shows its interface in another language assigns the translated text. The row shows only when the presenter
+	/// has <see cref="HoverQuickFixHooks"/>.
+	/// </remarks>
+	public string QuickFixLabel
+	{
+		get => _quickFixLabel;
+		init
+		{
+			ArgumentException.ThrowIfNullOrWhiteSpace(value);
+			_quickFixLabel = value;
+		}
+	}
 }

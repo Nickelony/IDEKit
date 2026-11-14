@@ -48,16 +48,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.LanguageFeatures.Wpf: CodeActionPresentationOptions",
-			"scenario: A host that replaces the menu of the code actions with its own passes a MenuFactory in the presentation options (EditorLanguageFeaturesGuide)."
-		),
-
-		(
-			"CodeKit.LanguageFeatures.Avalonia: CodeActionPresentationOptions",
-			"scenario: A host that replaces the menu of the code actions with its own passes a MenuFactory in the presentation options (EditorLanguageFeaturesGuide)."
-		),
-
-		(
 			"CodeKit.LanguageFeatures.Wpf: FeaturePopupChrome",
 			"scenario: A host that builds a popup of its own shows its content in the frame of the hover and restyles the frame by key (EditorLanguageFeaturesGuide)."
 		),

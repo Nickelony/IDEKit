@@ -565,6 +565,7 @@ public sealed class HoverPresenterTests
 				textArea: _host.Editor.TextArea,
 				buildContent: buildContent ?? (static (_, _) => new TextBlock { Text = "content" }),
 				presentation,
+				quickFixes: null,
 				readsPointerOverPopup
 			);
 		}

@@ -85,20 +85,6 @@ Done when both regular-expression builders keep a match from starting or ending 
 match a whole CRLF, with the cases added to the shared table of `TestLineAnchors` and a test in the find controller
 and in the search of a folder.
 
-### EDITOR-213 - Offer the quick fixes of a diagnostic in its hover
-**Value 65 · M · feature · Nickelony.CodeKit.LanguageFeatures.Wpf/Avalonia**
-
-The hover over a diagnostic shows its message: `HoverPresenter` takes the hover and the diagnostic under the pointer and a host callback that
-builds the content. The code actions of that diagnostic are offered by the code action margin and menu, so a person who reads the message
-reaches its fix only by moving the caret there. Visual Studio Code, Visual Studio and Rider put a "Quick Fix..." link in the hover. A
-`CodeActionRequest` already carries the diagnostics as context and a kind filter, so the hover can ask the code action provider for the
-`quickfix` actions of the diagnostic's range, show the title of the preferred action and a link that opens the code action menu at the
-diagnostic, and apply an action through the path the menu uses. The request runs after the hover is shown and fills in the link when it
-answers, so the hover never waits for the server.
-
-Done when hovering an unused `using` in the sample shows the message and a quick fix link, the link opens the code action menu for that
-diagnostic and applying an action changes the text, and a diagnostic with no fix shows no link.
-
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**
 

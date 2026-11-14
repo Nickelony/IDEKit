@@ -28,7 +28,7 @@ namespace Nickelony.Samples;
 /// <remarks>
 /// The controller asks for a hover once the pointer rests over the text, and the presenter places, hides and closes the popup, so this type
 /// only builds the content. The code of a diagnostic opens its documentation in the browser, and a related place of a diagnostic selects its text
-/// in this editor or opens its document.
+/// in this editor or opens its document. A diagnostic that has quick fixes gets a row below its text that opens them.
 /// </remarks>
 internal sealed class SampleHover : IDisposable
 {
@@ -53,6 +53,9 @@ internal sealed class SampleHover : IDisposable
 	/// Shows a related place of a diagnostic that lies in another document, or <see langword="null"/> to report such a place as not shown.
 	/// </param>
 	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
+	/// <param name="quickFixes">
+	/// The hooks that add a row to the popup of a diagnostic that opens its quick fixes, or <see langword="null"/> to show no row.
+	/// </param>
 	internal SampleHover(
 		TextEditor editor,
 		IHoverProvider? provider,
@@ -61,7 +64,8 @@ internal sealed class SampleHover : IDisposable
 		SampleTheme theme,
 		TimeSpan restDelay,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? navigateToDocumentAsync = null,
-		ILogger? logger = null
+		ILogger? logger = null,
+		HoverQuickFixHooks? quickFixes = null
 	)
 	{
 		_editor = editor;
@@ -69,7 +73,7 @@ internal sealed class SampleHover : IDisposable
 		_navigateToDocumentAsync = navigateToDocumentAsync;
 		_findDiagnostic = findDiagnostic;
 		_theme = theme;
-		_presenter = new HoverPresenter(editor.TextArea, BuildContent, new HoverPresentationOptions { KeepOpenOverPopup = true });
+		_presenter = new HoverPresenter(textArea: editor.TextArea, BuildContent, presentation: new HoverPresentationOptions { KeepOpenOverPopup = true }, quickFixes);
 
 		_controller = HoverControllerFactory.Create(
 			textArea: editor.TextArea,
