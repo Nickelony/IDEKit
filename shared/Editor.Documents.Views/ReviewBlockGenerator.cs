@@ -1,13 +1,19 @@
 using System.Text;
 using Nickelony.CodeKit.Editor.Diff;
+using Nickelony.CodeKit.Editor.Media;
 #if AVALONIAEDIT
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 using TextRun = Avalonia.Media.TextFormatting.TextRun;
 using Size = Avalonia.Size;
@@ -16,11 +22,15 @@ namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 
 #else
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
 using TextRun = System.Windows.Media.TextFormatting.TextRun;
 using Size = System.Windows.Size;
@@ -40,9 +50,11 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// to the document. The caret, the selection and the text of the document never see the rows.
 /// </para>
 /// <para>
-/// A row is tinted with the brush of its kind over the background of the editor, so the tint of a highlighted
-/// line beneath it does not show through. The owner assigns the blocks for the text the view shows now and clears them when the text changes,
-/// because a block names a line number.
+/// A row is tinted with the brush
+/// of its kind over the background of the editor, so the tint of a highlighted line beneath it does not show through. The tints are the keys
+/// <see cref="EditorResourceKeys.DiffPanelAddedLineBrush"/> and <see cref="EditorResourceKeys.DiffPanelRemovedLineBrush"/>,
+/// which the text view resolves, and a switch of the theme variant builds the rows again. The owner assigns the blocks for the text the view shows
+/// now and clears them when the text changes, because a block names a line number.
 /// </para>
 /// </remarks>
 internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
@@ -50,27 +62,38 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 	// The tint reaches at least this far, and a longer row reaches as far as its text does.
 	private const double MinimumRowWidth = 4096.0;
 
+	private static readonly Brush s_fallbackAddedBrush = new ArgbColor(A: 0x30, R: 0x2E, G: 0xA0, B: 0x43).ToBrush();
+	private static readonly Brush s_fallbackRemovedBrush = new ArgbColor(A: 0x30, R: 0xF8, G: 0x51, B: 0x49).ToBrush();
+
 	private readonly TextEditor _editor;
 
+	private readonly ThemeResourceSource<Brush> _addedTint;
+	private readonly ThemeResourceSource<Brush> _removedTint;
+
 	private Dictionary<int, ReviewBlock> _blocks = [];
-	private DiffTheme _theme = DiffTheme.Default;
 
 	/// <param name="editor">The editor whose text view shows the blocks, and whose font and colors the rows take.</param>
-	internal ReviewBlockGenerator(TextEditor editor) => _editor = editor;
+	internal ReviewBlockGenerator(TextEditor editor)
+	{
+		_editor = editor;
+
+		TextView textView = editor.TextArea.TextView;
+
+		_addedTint = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiffPanelAddedLineBrush, s_fallbackAddedBrush);
+		_removedTint = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiffPanelRemovedLineBrush, s_fallbackRemovedBrush);
+
+		_addedTint.Changed += HandleTintChanged;
+		_removedTint.Changed += HandleTintChanged;
+	}
 
 	/// <summary>The blocks on show, in the order of their lines.</summary>
 	internal IReadOnlyList<ReviewBlock> Blocks => [.. _blocks.Values.OrderBy(block => block.Line)];
 
-	/// <summary>The colors of the rows. Assigning them redraws the view.</summary>
-	internal DiffTheme Theme
-	{
-		get => _theme;
-		set
-		{
-			_theme = value;
-			_editor.TextArea.TextView.Redraw();
-		}
-	}
+	/// <summary>The tint of the rows that show added lines, as the text view resolves it now.</summary>
+	internal Brush AddedTint => _addedTint.Value;
+
+	/// <summary>The tint of the rows that show removed lines, as the text view resolves it now.</summary>
+	internal Brush RemovedTint => _removedTint.Value;
 
 	/// <summary>Replaces the blocks on show and redraws the view. A second block of one line is left out.</summary>
 	internal void SetBlocks(IReadOnlyList<ReviewBlock> blocks)
@@ -141,7 +164,7 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		double lineHeight = textView.DefaultLineHeight;
 		int rowCount = block.Lines.Count;
 
-		Brush tint = block.Kind == DiffHighlightKind.Added ? _theme.AddedLineBrush : _theme.RemovedLineBrush;
+		Brush tint = block.Kind == DiffHighlightKind.Added ? AddedTint : RemovedTint;
 		var rows = new StackPanel();
 
 		foreach (string text in block.Lines)
@@ -182,12 +205,22 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 			Text = ExpandTabs(text.TrimEnd('\r', '\n'), _editor.Options.IndentationSize),
 			FontFamily = _editor.FontFamily,
 			FontSize = _editor.FontSize,
-			Foreground = _editor.Foreground,
 		};
+
+		var backdrop = new Border();
+
+		// The colors of the editor follow its own variant, so the rows follow them and need no rebuild when only the editor's colors change.
+#if AVALONIAEDIT
+		label.Bind(TextBlock.ForegroundProperty, _editor.GetObservable(TemplatedControl.ForegroundProperty));
+		backdrop.Bind(Border.BackgroundProperty, _editor.GetObservable(TemplatedControl.BackgroundProperty));
+#else
+		label.SetBinding(TextBlock.ForegroundProperty, new Binding(nameof(TextEditor.Foreground)) { Source = _editor });
+		backdrop.SetBinding(Border.BackgroundProperty, new Binding(nameof(TextEditor.Background)) { Source = _editor });
+#endif // AVALONIAEDIT
 
 		label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 
-		var tinted = new Border
+		backdrop.Child = new Border
 		{
 			Background = tint,
 			Width = Math.Max(MinimumRowWidth, label.DesiredSize.Width),
@@ -195,8 +228,10 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 			Child = label,
 		};
 
-		return new Border { Background = _editor.Background, Child = tinted };
+		return backdrop;
 	}
+
+	private void HandleTintChanged(object? sender, EventArgs e) => _editor.TextArea.TextView.Redraw();
 
 	/// <summary>The block of one line, which holds no length in the document and one caret stop, on its far side.</summary>
 	/// <remarks>

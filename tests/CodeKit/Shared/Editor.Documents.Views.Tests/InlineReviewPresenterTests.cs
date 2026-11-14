@@ -4,27 +4,33 @@ using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.CodeKit.Editor.Diff;
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextDiff;
 using Nickelony.Toolkit.TextFiles;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
+using Brush = Avalonia.Media.IBrush;
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia.Tests;
 
 #else
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
 
@@ -48,6 +54,27 @@ public sealed class InlineReviewPresenterTests
 	};
 
 	public required TestContext TestContext { get; set; }
+
+	private static ArgbColor ColorOf(Brush brush)
+	{
+#if AVALONIAEDIT
+		Color color = ((ISolidColorBrush)brush).Color;
+#else
+		Color color = ((SolidColorBrush)brush).Color;
+#endif
+		return new ArgbColor(A: color.A, R: color.R, G: color.G, B: color.B);
+	}
+
+	private static void SwitchToDark(HostWindow window)
+	{
+#if AVALONIAEDIT
+		window.RequestedThemeVariant = ThemeVariant.Dark;
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+#else
+		window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = EditorResourceKeys.DarkThemeUri });
+		TestHost.PumpDispatcher(window.Dispatcher, DispatcherPriority.Background);
+#endif
+	}
 
 	[TestMethod]
 	public void AnAppliedChange_TintsTheAddedLines_AndShowsTheRemovedLinesAsABlockAboveThem()
@@ -318,6 +345,20 @@ public sealed class InlineReviewPresenterTests
 
 		// The engine draws every element from the top of the line, so the row stands below the removed line of the block, not over it.
 		Assert.AreEqual(expected: block - textView.DefaultLineHeight, actual: TopOfRowIn(rowGenerator, textView) - (first.VisualTop - textView.VerticalOffset), delta: 0.5, message: "The other row starts where the rows of the block end.");
+	}
+
+	[TestMethod]
+	public void TheBlockRows_AfterASwitchToDark_TakeTheDarkValueOfTheRemovedLineKeyOfTheDiffPanel()
+	{
+		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+
+		Assert.AreEqual(new ArgbColor(A: 0x30, R: 0xF8, G: 0x51, B: 0x49), ColorOf(host.Blocks.RemovedTint));
+
+		SwitchToDark(window);
+
+		Assert.AreEqual(new ArgbColor(A: 0x40, R: 0xF8, G: 0x51, B: 0x49), ColorOf(host.Blocks.RemovedTint));
 	}
 
 	[TestMethod]

@@ -17,8 +17,6 @@ Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter.ReviewActionCom
 Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter.Dispose() -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter.InlineReviewPresenter(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession! session, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter.Resolved -> System.EventHandler?
-Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter.Theme.get -> Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme!
-Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter.Theme.set -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.ReviewActionCompletedEventArgs
 Nickelony.CodeKit.Documents.Views.Avalonia.ReviewActionCompletedEventArgs.Result.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult!
 Nickelony.CodeKit.Documents.Views.Avalonia.ReviewActionCompletedEventArgs.ReviewActionCompletedEventArgs(Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult! result) -> void

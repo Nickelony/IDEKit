@@ -1,11 +1,13 @@
 #if AVALONIAEDIT
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+using Nickelony.CodeKit.Editor.Avalonia.Diff;
 using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using ResourceKey = string;
 #else
 using System.Windows;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
+using Nickelony.CodeKit.Editor.Wpf.Diff;
 using Nickelony.CodeKit.Editor.Wpf.FindReplace;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
 using ResourceKey = System.Windows.ComponentResourceKey;
@@ -110,6 +112,29 @@ public static class EditorResourceKeys
 
 	/// <summary>The fill of the current find match.</summary>
 	public static ResourceKey FindMatchRendererCurrentMatchBrush { get; } = Create(typeof(FindMatchRenderer), nameof(FindMatchRendererCurrentMatchBrush));
+
+	/// <summary>
+	/// The background of a line that the modified side of a diff added; a translucent fill, so the text and the selection show through.
+	/// </summary>
+	public static ResourceKey DiffPanelAddedLineBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelAddedLineBrush));
+
+	/// <summary>The background of a changed word on the modified side of a diff, which stands out from the tint of its line.</summary>
+	public static ResourceKey DiffPanelAddedWordBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelAddedWordBrush));
+
+	/// <summary>The background of a line that the original side of a diff has and the modified side lacks.</summary>
+	public static ResourceKey DiffPanelRemovedLineBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelRemovedLineBrush));
+
+	/// <summary>The background of a changed word on the original side of a diff.</summary>
+	public static ResourceKey DiffPanelRemovedWordBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelRemovedWordBrush));
+
+	/// <summary>The fill of the revert, stage, accept and reject icons in the gutters of a diff, a merge and an inline review.</summary>
+	public static ResourceKey DiffPanelActionIconBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelActionIconBrush));
+
+	/// <summary>The background of the lines of a conflict that a merge has no decision for.</summary>
+	public static ResourceKey MergePanelConflictLineBrush { get; } = Create(typeof(MergePanel), nameof(MergePanelConflictLineBrush));
+
+	/// <summary>The background of the lines of a conflict that a merge has a decision for.</summary>
+	public static ResourceKey MergePanelResolvedLineBrush { get; } = Create(typeof(MergePanel), nameof(MergePanelResolvedLineBrush));
 
 	/// <summary>
 	/// The opacity of the text that a diagnostic tags as unnecessary; a number from <c>0</c> to <c>1</c> that defaults to <c>0.5</c>.

@@ -1,0 +1,28 @@
+<!-- The Light, Dark and HighContrast values of the keys of DiffPanel, which the highlight renderer, the gutters of a diff and the rows of a review read. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="DiffPanelAddedLineBrush" Color="#302EA043" />
+			<SolidColorBrush x:Key="DiffPanelAddedWordBrush" Color="#702EA043" />
+			<SolidColorBrush x:Key="DiffPanelRemovedLineBrush" Color="#30F85149" />
+			<SolidColorBrush x:Key="DiffPanelRemovedWordBrush" Color="#70F85149" />
+			<SolidColorBrush x:Key="DiffPanelActionIconBrush" Color="#E0808080" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="DiffPanelAddedLineBrush" Color="#402EA043" />
+			<SolidColorBrush x:Key="DiffPanelAddedWordBrush" Color="#802EA043" />
+			<SolidColorBrush x:Key="DiffPanelRemovedLineBrush" Color="#40F85149" />
+			<SolidColorBrush x:Key="DiffPanelRemovedWordBrush" Color="#80F85149" />
+			<SolidColorBrush x:Key="DiffPanelActionIconBrush" Color="#E0A0A0A0" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="DiffPanelAddedLineBrush" Color="#591AEBFF" />
+			<SolidColorBrush x:Key="DiffPanelAddedWordBrush" Color="#B31AEBFF" />
+			<SolidColorBrush x:Key="DiffPanelRemovedLineBrush" Color="#59FFFF00" />
+			<SolidColorBrush x:Key="DiffPanelRemovedWordBrush" Color="#B3FFFF00" />
+			<SolidColorBrush x:Key="DiffPanelActionIconBrush" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

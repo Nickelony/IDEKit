@@ -74,8 +74,6 @@ Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.Draw(ICSharpCode.AvalonE
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.Highlights.get -> Nickelony.CodeKit.Editor.Diff.DiffHighlightMap!
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.Highlights.set -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.Layer.get -> ICSharpCode.AvalonEdit.Rendering.KnownLayer
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.Theme.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme!
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.Theme.set -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffHunkMargin
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffHunkMargin.DiffHunkMargin(System.Windows.Media.Geometry! icon, System.Func<Nickelony.Toolkit.TextDiff.DiffHunk!, Nickelony.Toolkit.TextDiff.LineSpan>! lines, System.Action<Nickelony.Toolkit.TextDiff.DiffHunk!>! activate) -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffHunkMargin.SetHunks(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextDiff.DiffHunk!>! hunks) -> void
@@ -103,22 +101,6 @@ Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.Refresh() -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.Result.get -> Nickelony.Toolkit.TextDiff.DiffResult!
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.RevertHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.StageHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> void
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.DiffTheme.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme!
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.DiffTheme.set -> void
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.<Clone>$() -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme!
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ActionIconBrush.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ActionIconBrush.init -> void
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.AddedLineBrush.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.AddedLineBrush.init -> void
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.AddedWordBrush.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.AddedWordBrush.init -> void
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.DiffTheme() -> void
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.Equals(Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? other) -> bool
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.RemovedLineBrush.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.RemovedLineBrush.init -> void
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.RemovedWordBrush.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.RemovedWordBrush.init -> void
 Nickelony.CodeKit.Editor.Wpf.Editing.DocumentChangeConversion
 Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys
 Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin
@@ -274,9 +256,6 @@ Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.WarningPen.get -> System
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.WarningPen.init -> void
 override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.OnIconClicked(ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, System.Windows.Point position) -> bool
-override Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.GetHashCode() -> int
-override Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ToString() -> string!
 override Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.ToString() -> string!
@@ -300,9 +279,6 @@ static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleErrorP
 static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleHintPen.get -> System.Windows.Media.Pen!
 static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleInformationPen.get -> System.Windows.Media.Pen!
 static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleWarningPen.get -> System.Windows.Media.Pen!
-static Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.Default.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme!
-static Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.operator !=(Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? left, Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? right) -> bool
-static Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.operator ==(Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? left, Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? right) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Editing.DocumentChangeConversion.ToTextChanges(ICSharpCode.AvalonEdit.Document.TextChangeEventArgs! change) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextChange>!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity.get -> System.Windows.ComponentResourceKey!
@@ -419,10 +395,6 @@ Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ClearTracks() -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.ConfigureEditors(System.Action<ICSharpCode.AvalonEdit.TextEditor!>! configure) -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.SyntaxHighlighting.get -> ICSharpCode.AvalonEdit.Highlighting.IHighlightingDefinition?
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.SyntaxHighlighting.set -> void
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ConflictLineBrush.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ConflictLineBrush.init -> void
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ResolvedLineBrush.get -> System.Windows.Media.Brush!
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ResolvedLineBrush.init -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.BaseEditor.get -> ICSharpCode.AvalonEdit.TextEditor!
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.BaseTitle.get -> string!
@@ -432,8 +404,6 @@ Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ConflictAtCaret.get -> Nickelony.To
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.CurrentEditor.get -> ICSharpCode.AvalonEdit.TextEditor!
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.CurrentTitle.get -> string!
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.CurrentTitle.set -> void
-Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.DiffTheme.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme!
-Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.DiffTheme.set -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.GetState(Nickelony.Toolkit.TextDiff.MergeSegment! conflict) -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.GoToNextConflict() -> bool
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.GoToPreviousConflict() -> bool
@@ -562,3 +532,10 @@ Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.IndentationPo
 Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.IndentationPolicy.set -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.IsEnabled.get -> bool
 Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.IsEnabled.set -> void
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiffPanelActionIconBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiffPanelAddedLineBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiffPanelAddedWordBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiffPanelRemovedLineBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiffPanelRemovedWordBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelConflictLineBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelResolvedLineBrush.get -> System.Windows.ComponentResourceKey!

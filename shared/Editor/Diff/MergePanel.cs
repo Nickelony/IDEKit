@@ -8,7 +8,6 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Highlighting;
-using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows;
 using System.Windows.Controls;
@@ -16,7 +15,6 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Highlighting;
-using Brush = System.Windows.Media.Brush;
 #endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
@@ -77,7 +75,6 @@ public sealed class MergePanel : Grid
 	private readonly MergeConflictMargin _currentMargin;
 	private readonly MergeConflictMargin _incomingMargin;
 
-	private DiffTheme _theme = DiffTheme.Default;
 	private MergeSession _session = new(ThreeWayMerger.Merge(string.Empty, string.Empty, string.Empty));
 
 	private bool _isApplyingEdit;
@@ -162,7 +159,6 @@ public sealed class MergePanel : Grid
 		_resultEditor.Document.Changed += HandleResultChanged;
 		_resultEditor.Document.TextChanged += (_, _) => ResultTextChanged?.Invoke(this, EventArgs.Empty);
 
-		ApplyTheme();
 		Load(_session.Result);
 	}
 
@@ -242,18 +238,6 @@ public sealed class MergePanel : Grid
 	{
 		get => _resultTitle.Text ?? string.Empty;
 		set => _resultTitle.Text = value ?? throw new ArgumentNullException(nameof(value));
-	}
-
-	/// <summary>The colors of the tints and the icons.</summary>
-	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public DiffTheme DiffTheme
-	{
-		get => _theme;
-		set
-		{
-			_theme = value ?? throw new ArgumentNullException(nameof(value));
-			ApplyTheme();
-		}
 	}
 
 	/// <summary>The syntax highlighting of the base, current, incoming and result editors.</summary>
@@ -507,27 +491,14 @@ public sealed class MergePanel : Grid
 	private IReadOnlyList<(int SegmentIndex, int Offset)> CreateConflicts(MergeSide side) =>
 		[.. _session.Result.Conflicts.Select(conflict => (conflict.Index, _session.GetSideRange(conflict.Index, side).Offset))];
 
-	private Brush GetBrush(MergeConflictState state) => state == MergeConflictState.Unresolved ? _theme.ConflictLineBrush : _theme.ResolvedLineBrush;
-
 	private void RefreshRegions()
 	{
 		IReadOnlyList<MergeRegion> regions = _session.GetConflictRegions();
 
-		_resultRegions.Regions = [.. regions.Select(region => (region.Range, GetBrush(region.State)))];
+		_resultRegions.Regions = [.. regions.Select(region => (region.Range, region.State))];
 
-		_currentRegions.Regions = [.. regions.Select(region => (_session.GetSideRange(region.SegmentIndex, MergeSide.Current), GetBrush(region.State)))];
-		_incomingRegions.Regions = [.. regions.Select(region => (_session.GetSideRange(region.SegmentIndex, MergeSide.Incoming), GetBrush(region.State)))];
-	}
-
-	private void ApplyTheme()
-	{
-		_currentWords.Theme = _theme;
-		_incomingWords.Theme = _theme;
-
-		_currentMargin.IconBrush = _theme.ActionIconBrush;
-		_incomingMargin.IconBrush = _theme.ActionIconBrush;
-
-		RefreshRegions();
+		_currentRegions.Regions = [.. regions.Select(region => (_session.GetSideRange(region.SegmentIndex, MergeSide.Current), region.State))];
+		_incomingRegions.Regions = [.. regions.Select(region => (_session.GetSideRange(region.SegmentIndex, MergeSide.Incoming), region.State))];
 	}
 
 	private void RaiseResolutionChanged() => ResolutionChanged?.Invoke(this, new ResolutionChangedEventArgs(_session.Result));

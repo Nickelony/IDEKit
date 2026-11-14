@@ -36,6 +36,8 @@ internal sealed class MergeConflictMargin : LineStatusIconMarginBase
 
 		IconGeometry = icon;
 		HoverPreviewOpacity = 0.0;
+
+		DiffEditorOperations.FollowActionIconBrush(this);
 	}
 
 	/// <summary>

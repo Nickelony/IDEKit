@@ -4,12 +4,16 @@ using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
 #endif // AVALONIAEDIT
 
@@ -28,23 +32,44 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// A line run fills whole lines, an empty line run draws a thin marker where the other side has lines this side lacks,
 /// and a word run paints the characters that differ inside a changed line. The renderer draws in <see cref="KnownLayer.Background"/>, so the text
 /// and the selection cover it. The host adds the renderer to the background renderers of the text view, and assigns <see cref="Highlights"/>
-/// when the diff changes.
+/// when the diff changes. The four fills are the keys of <see cref="EditorResourceKeys"/> that start with <c>DiffPanel</c> and end
+/// in <c>LineBrush</c> or <c>WordBrush</c>, which the text view resolves, so a switch of the theme variant redraws the view.
 /// </remarks>
 public sealed class DiffHighlightRenderer : IBackgroundRenderer
 {
 	private const double MarkerHeight = 2.0;
 
+	private static readonly Brush s_fallbackAddedLineBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x30, r: 0x2E, g: 0xA0, b: 0x43));
+	private static readonly Brush s_fallbackAddedWordBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x70, r: 0x2E, g: 0xA0, b: 0x43));
+	private static readonly Brush s_fallbackRemovedLineBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x30, r: 0xF8, g: 0x51, b: 0x49));
+	private static readonly Brush s_fallbackRemovedWordBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x70, r: 0xF8, g: 0x51, b: 0x49));
+
 	private readonly TextView _textView;
 
+	private readonly ThemeResourceSource<Brush> _addedLine;
+	private readonly ThemeResourceSource<Brush> _addedWord;
+	private readonly ThemeResourceSource<Brush> _removedLine;
+	private readonly ThemeResourceSource<Brush> _removedWord;
+
 	private DiffHighlightMap _highlights = DiffHighlightMap.Empty;
-	private DiffTheme _theme = DiffTheme.Default;
 
 	/// <param name="textView">The text view that the renderer draws in and redraws when its inputs change.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="textView"/> is <see langword="null"/>.</exception>
 	public DiffHighlightRenderer(TextView textView)
 	{
 		ArgumentNullException.ThrowIfNull(textView);
+
 		_textView = textView;
+
+		_addedLine = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiffPanelAddedLineBrush, s_fallbackAddedLineBrush);
+		_addedWord = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiffPanelAddedWordBrush, s_fallbackAddedWordBrush);
+		_removedLine = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiffPanelRemovedLineBrush, s_fallbackRemovedLineBrush);
+		_removedWord = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiffPanelRemovedWordBrush, s_fallbackRemovedWordBrush);
+
+		_addedLine.Changed += HandleBrushChanged;
+		_addedWord.Changed += HandleBrushChanged;
+		_removedLine.Changed += HandleBrushChanged;
+		_removedWord.Changed += HandleBrushChanged;
 	}
 
 	/// <summary>The runs to paint. Assigning them redraws the view.</summary>
@@ -59,20 +84,20 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 		}
 	}
 
-	/// <summary>The colors of the runs. Assigning them redraws the view.</summary>
-	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public DiffTheme Theme
-	{
-		get => _theme;
-		set
-		{
-			_theme = value ?? throw new ArgumentNullException(nameof(value));
-			_textView.InvalidateLayer(Layer);
-		}
-	}
-
 	/// <inheritdoc/>
 	public KnownLayer Layer => KnownLayer.Background;
+
+	/// <summary>The fill of an added line that the text view resolves now.</summary>
+	internal Brush AddedLineBrush => _addedLine.Value;
+
+	/// <summary>The fill of a changed word on the modified side that the text view resolves now.</summary>
+	internal Brush AddedWordBrush => _addedWord.Value;
+
+	/// <summary>The fill of a removed line that the text view resolves now.</summary>
+	internal Brush RemovedLineBrush => _removedLine.Value;
+
+	/// <summary>The fill of a changed word on the original side that the text view resolves now.</summary>
+	internal Brush RemovedWordBrush => _removedWord.Value;
 
 	/// <inheritdoc/>
 	public void Draw(TextView textView, DrawingContext drawingContext)
@@ -149,9 +174,11 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 		}
 	}
 
-	private Brush GetLineBrush(DiffHighlightKind kind) => kind == DiffHighlightKind.Added ? _theme.AddedLineBrush : _theme.RemovedLineBrush;
+	private void HandleBrushChanged(object? sender, EventArgs e) => _textView.InvalidateLayer(Layer);
 
-	private Brush GetWordBrush(DiffHighlightKind kind) => kind == DiffHighlightKind.Added ? _theme.AddedWordBrush : _theme.RemovedWordBrush;
+	private Brush GetLineBrush(DiffHighlightKind kind) => kind == DiffHighlightKind.Added ? AddedLineBrush : RemovedLineBrush;
+
+	private Brush GetWordBrush(DiffHighlightKind kind) => kind == DiffHighlightKind.Added ? AddedWordBrush : RemovedWordBrush;
 
 	private static double GetViewWidth(TextView textView) =>
 #if AVALONIAEDIT

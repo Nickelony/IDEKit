@@ -31,4 +31,15 @@
 	<!-- FindMatchRenderer -->
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindMatchRendererMatchBrush}" Color="#60E2A52C" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindMatchRendererCurrentMatchBrush}" Color="#B0F58220" />
+
+	<!-- DiffPanel -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedLineBrush}" Color="#302EA043" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedWordBrush}" Color="#702EA043" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelRemovedLineBrush}" Color="#30F85149" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelRemovedWordBrush}" Color="#70F85149" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelActionIconBrush}" Color="#E0808080" />
+
+	<!-- MergePanel -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelConflictLineBrush}" Color="#40D29922" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelResolvedLineBrush}" Color="#281F6FEB" />
 </ResourceDictionary>

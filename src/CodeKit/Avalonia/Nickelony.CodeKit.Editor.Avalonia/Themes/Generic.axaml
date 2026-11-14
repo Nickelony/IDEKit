@@ -15,6 +15,8 @@
 				<ResourceInclude Source="/Themes/EditorSurface.axaml" />
 				<ResourceInclude Source="/Themes/FindBar.axaml" />
 				<ResourceInclude Source="/Themes/FindMatchRenderer.axaml" />
+				<ResourceInclude Source="/Themes/DiffPanel.axaml" />
+				<ResourceInclude Source="/Themes/MergePanel.axaml" />
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Styles.Resources>

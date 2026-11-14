@@ -69,7 +69,6 @@ public sealed class DiffPanel : Grid
 	private readonly DispatcherTimer _refreshTimer = new() { Interval = s_refreshDelay };
 
 	private DiffOptions _options = new() { MaxComputationTime = TimeSpan.FromSeconds(1) };
-	private DiffTheme _theme = DiffTheme.Default;
 	private DiffLayoutMode _layout;
 	private DiffResult _result = LineDiffer.Compare(string.Empty, string.Empty);
 	private List<int> _inlineChangeStarts = [];
@@ -121,7 +120,6 @@ public sealed class DiffPanel : Grid
 		_refreshTimer.Tick += (_, _) => Refresh();
 
 		ApplyLayout();
-		ApplyTheme();
 	}
 
 	/// <summary>Raised after the original text changed, whether by the host, by a stage or by the pause that follows an edit.</summary>
@@ -205,18 +203,6 @@ public sealed class DiffPanel : Grid
 		{
 			_options = value ?? throw new ArgumentNullException(nameof(value));
 			Refresh();
-		}
-	}
-
-	/// <summary>The colors of the tints and the icons.</summary>
-	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public DiffTheme DiffTheme
-	{
-		get => _theme;
-		set
-		{
-			_theme = value ?? throw new ArgumentNullException(nameof(value));
-			ApplyTheme();
 		}
 	}
 
@@ -384,16 +370,6 @@ public sealed class DiffPanel : Grid
 
 		if (isInline)
 			ShowInlineDocument();
-	}
-
-	private void ApplyTheme()
-	{
-		_originalRenderer.Theme = _theme;
-		_modifiedRenderer.Theme = _theme;
-		_inlineRenderer.Theme = _theme;
-
-		_stageMargin.IconBrush = _theme.ActionIconBrush;
-		_revertMargin.IconBrush = _theme.ActionIconBrush;
 	}
 
 	private void ShowInlineDocument()

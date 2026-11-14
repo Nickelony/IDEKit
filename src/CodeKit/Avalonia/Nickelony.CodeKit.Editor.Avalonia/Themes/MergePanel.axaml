@@ -1,0 +1,19 @@
+<!-- The Light, Dark and HighContrast values of the keys of MergePanel, which the region renderer reads for the lines of a conflict. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="MergePanelConflictLineBrush" Color="#40D29922" />
+			<SolidColorBrush x:Key="MergePanelResolvedLineBrush" Color="#281F6FEB" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="MergePanelConflictLineBrush" Color="#50D29922" />
+			<SolidColorBrush x:Key="MergePanelResolvedLineBrush" Color="#382F81F7" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="MergePanelConflictLineBrush" Color="#66FF8000" />
+			<SolidColorBrush x:Key="MergePanelResolvedLineBrush" Color="#401AEBFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

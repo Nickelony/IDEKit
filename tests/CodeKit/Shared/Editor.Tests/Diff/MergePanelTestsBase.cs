@@ -363,23 +363,10 @@ public abstract class MergePanelTestsBase
 		Assert.Throws<ArgumentNullException>(() => panel.Load(null!));
 		Assert.Throws<ArgumentNullException>(() => panel.Load(null!, Current, Incoming));
 		Assert.Throws<ArgumentNullException>(() => panel.IncomingTitle = null!);
-		Assert.Throws<ArgumentNullException>(() => panel.DiffTheme = null!);
 		Assert.Throws<ArgumentNullException>(() => panel.Resolve(null!, MergeResolution.AcceptCurrent));
 		Assert.Throws<ArgumentException>(() => panel.Resolve(foreign, MergeResolution.AcceptCurrent));
 		Assert.Throws<ArgumentException>(() => panel.GetState(panel.Result.Segments[0]));
 		Assert.Throws<ArgumentOutOfRangeException>(() => panel.Resolve(panel.Result.Conflicts[0], (MergeResolution)99));
-	}
-
-	[TestMethod]
-	public void DiffTheme_CarriesTheConflictBrushes_AndRejectsNull()
-	{
-		DiffTheme theme = DiffTheme.Default;
-
-		Assert.IsNotNull(theme.ConflictLineBrush);
-		Assert.IsNotNull(theme.ResolvedLineBrush);
-
-		Assert.Throws<ArgumentNullException>(() => theme with { ConflictLineBrush = null! });
-		Assert.Throws<ArgumentNullException>(() => theme with { ResolvedLineBrush = null! });
 	}
 
 	[TestMethod]

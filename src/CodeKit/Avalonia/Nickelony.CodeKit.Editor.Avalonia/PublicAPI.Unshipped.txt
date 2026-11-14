@@ -74,8 +74,6 @@ Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHighlightRenderer.Draw(AvaloniaEdit.R
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHighlightRenderer.Highlights.get -> Nickelony.CodeKit.Editor.Diff.DiffHighlightMap!
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHighlightRenderer.Highlights.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHighlightRenderer.Layer.get -> AvaloniaEdit.Rendering.KnownLayer
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHighlightRenderer.Theme.get -> Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme!
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHighlightRenderer.Theme.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHunkMargin
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHunkMargin.DiffHunkMargin(Avalonia.Media.Geometry! icon, System.Func<Nickelony.Toolkit.TextDiff.DiffHunk!, Nickelony.Toolkit.TextDiff.LineSpan>! lines, System.Action<Nickelony.Toolkit.TextDiff.DiffHunk!>! activate) -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHunkMargin.SetHunks(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextDiff.DiffHunk!>! hunks) -> void
@@ -103,22 +101,6 @@ Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.Refresh() -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.Result.get -> Nickelony.Toolkit.TextDiff.DiffResult!
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.RevertHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.StageHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> void
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.DiffTheme.get -> Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme!
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.DiffTheme.set -> void
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.<Clone>$() -> Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme!
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.ActionIconBrush.get -> Avalonia.Media.IBrush!
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.ActionIconBrush.init -> void
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.AddedLineBrush.get -> Avalonia.Media.IBrush!
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.AddedLineBrush.init -> void
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.AddedWordBrush.get -> Avalonia.Media.IBrush!
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.AddedWordBrush.init -> void
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.DiffTheme() -> void
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.Equals(Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme? other) -> bool
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.RemovedLineBrush.get -> Avalonia.Media.IBrush!
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.RemovedLineBrush.init -> void
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.RemovedWordBrush.get -> Avalonia.Media.IBrush!
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.RemovedWordBrush.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Editing.DocumentChangeConversion
 Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin
@@ -274,9 +256,6 @@ Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.WarningPen.get -> A
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.WarningPen.init -> void
 override Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 override Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.OnIconClicked(AvaloniaEdit.Rendering.VisualLine! visualLine, Avalonia.Point position) -> bool
-override Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.GetHashCode() -> int
-override Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.ToString() -> string!
 override Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.Render(Avalonia.Media.DrawingContext! context) -> void
 override Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.GetHashCode() -> int
@@ -300,9 +279,6 @@ static Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.SampleE
 static Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.SampleHintPen.get -> Avalonia.Media.IPen!
 static Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.SampleInformationPen.get -> Avalonia.Media.IPen!
 static Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.SampleWarningPen.get -> Avalonia.Media.IPen!
-static Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.Default.get -> Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme!
-static Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.operator !=(Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme? left, Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme? right) -> bool
-static Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.operator ==(Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme? left, Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme? right) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Editing.DocumentChangeConversion.ToTextChanges(AvaloniaEdit.Document.TextChangeEventArgs! change) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextChange>!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity.get -> string!
@@ -419,10 +395,6 @@ Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ClearTracks() -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.ConfigureEditors(System.Action<AvaloniaEdit.TextEditor!>! configure) -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.SyntaxHighlighting.get -> AvaloniaEdit.Highlighting.IHighlightingDefinition?
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.SyntaxHighlighting.set -> void
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.ConflictLineBrush.get -> Avalonia.Media.IBrush!
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.ConflictLineBrush.init -> void
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.ResolvedLineBrush.get -> Avalonia.Media.IBrush!
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.ResolvedLineBrush.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.BaseEditor.get -> AvaloniaEdit.TextEditor!
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.BaseTitle.get -> string!
@@ -432,8 +404,6 @@ Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ConflictAtCaret.get -> Nickelo
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.CurrentEditor.get -> AvaloniaEdit.TextEditor!
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.CurrentTitle.get -> string!
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.CurrentTitle.set -> void
-Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.DiffTheme.get -> Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme!
-Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.DiffTheme.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.GetState(Nickelony.Toolkit.TextDiff.MergeSegment! conflict) -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.GoToNextConflict() -> bool
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.GoToPreviousConflict() -> bool
@@ -506,6 +476,11 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HasProblem.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsReplaceVisible.get -> bool
 override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnApplyTemplate(Avalonia.Controls.Primitives.TemplateAppliedEventArgs! e) -> void
 override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs! e) -> void
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelActionIconBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelAddedLineBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelAddedWordBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelRemovedLineBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelRemovedWordBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceCurrentLineBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceFoldingPlaceholderBrush.get -> string!
@@ -532,6 +507,8 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarToggleBackgro
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarToggleForegroundChecked.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindMatchRendererCurrentMatchBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindMatchRendererMatchBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelConflictLineBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelResolvedLineBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.ThemeUri.get -> System.Uri!
 static Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutter.Apply(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions? options = null) -> System.IDisposable!
 static Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.Default.get -> Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions!

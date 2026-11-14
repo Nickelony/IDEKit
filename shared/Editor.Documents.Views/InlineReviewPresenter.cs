@@ -6,6 +6,7 @@ using Nickelony.Toolkit.TextDiff;
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
@@ -15,6 +16,7 @@ namespace Nickelony.CodeKit.Documents.Views.Avalonia;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
@@ -37,6 +39,10 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// that a rename keeps, so the marks stay when the document is renamed. A second presenter over another editor of the same document follows
 /// the session too. The presenter belongs to the thread that owns the editor. The host disposes the presenter before the editor and the session.
 /// </para>
+/// <para>
+/// The tints and the icons take the keys of <see cref="EditorResourceKeys"/> that start with <c>DiffPanel</c>, the keys of the diff panel,
+/// so a switch of the theme variant restyles the marks of an open review.
+/// </para>
 /// </remarks>
 public sealed class InlineReviewPresenter : IDisposable
 {
@@ -57,8 +63,6 @@ public sealed class InlineReviewPresenter : IDisposable
 	private readonly DiffHunkMargin _rejectMargin;
 
 	private readonly ReviewBlockGenerator _blocks;
-
-	private DiffTheme _theme = DiffTheme.Default;
 
 	// The diff the marks show, which a click on a mark must still find in the session.
 	private DiffResult? _shownDiff;
@@ -103,8 +107,6 @@ public sealed class InlineReviewPresenter : IDisposable
 		editor.TextArea.LeftMargins.Add(_acceptMargin);
 		editor.TextArea.LeftMargins.Add(_rejectMargin);
 
-		ApplyTheme();
-
 		_session.DocumentsChanged += HandleDocumentsChanged;
 		_session.ReviewedDocumentChanged += HandleReviewedDocumentChanged;
 		_editor.Document.TextChanged += HandleTextChanged;
@@ -117,18 +119,6 @@ public sealed class InlineReviewPresenter : IDisposable
 
 	/// <summary>Raised on the thread of the editor after the action behind a click on an icon ended.</summary>
 	public event EventHandler<ReviewActionCompletedEventArgs>? ReviewActionCompleted;
-
-	/// <summary>The colors of the tints and the icons. The default is <see cref="DiffTheme.Default"/>.</summary>
-	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public DiffTheme Theme
-	{
-		get => _theme;
-		set
-		{
-			_theme = value ?? throw new ArgumentNullException(nameof(value));
-			ApplyTheme();
-		}
-	}
 
 	/// <summary>Removes the marks from the editor and stops following the session.</summary>
 	public void Dispose()
@@ -163,15 +153,6 @@ public sealed class InlineReviewPresenter : IDisposable
 			taken.Add(lines[index]);
 
 		return taken;
-	}
-
-	private void ApplyTheme()
-	{
-		_highlights.Theme = _theme;
-		_blocks.Theme = _theme;
-
-		_acceptMargin.IconBrush = _theme.ActionIconBrush;
-		_rejectMargin.IconBrush = _theme.ActionIconBrush;
 	}
 
 	// Shows the hunks of the document when the editor holds the text they were computed for, and hides every mark otherwise.

@@ -732,7 +732,9 @@ panel.Layout = DiffLayoutMode.Inline;
   `DiffUpdated`, and `Refresh` computes it at once.
 - **Lines and words are tinted.** `DiffHighlightRenderer` fills the changed lines of its text view and the changed
   words inside them. It paints a `DiffHighlightMap`, which the engine-free `Nickelony.CodeKit.Editor.Diff` namespace
-  reads from a diff, and `DiffTheme` holds the brushes.
+  reads from a diff. The fills are the keys of `EditorResourceKeys` that start with `DiffPanel`, which the text view
+  resolves, so a switch of the theme variant repaints the tints and a host overrides one key for every diff, merge
+  and inline review.
 - **A gutter offers one icon per hunk.** The `DiffHunkMargin` beside the modified editor reverts the hunk to the
   original lines, and the one beside the original editor stages it, which copies the modified lines into the original
   text. `RevertHunk` and `StageHunk` do the same from code. Each is one change of the document, so one undo step
@@ -788,7 +790,8 @@ string merged = panel.ResultText;
   result to the next or previous conflict that has no decision, wrap around the text, scroll the other editors to
   the same conflict, and return `false` once every conflict has a decision.
 - **Tints match the diff view.** The current and incoming editors tint the lines and words that each side changed
-  against the base, and every conflict is tinted by whether it has a decision. `DiffTheme` holds the brushes.
+  against the base, and every conflict is tinted by whether it has a decision. The conflict tints are the keys of
+  `EditorResourceKeys` that start with `MergePanel`, and the tints of the sides are the keys of the diff view.
 - **The same hooks as the diff view.** `SyntaxHighlighting` and `ConfigureEditors` reach every editor of the
   panel, and the titles above the editors are properties.
 

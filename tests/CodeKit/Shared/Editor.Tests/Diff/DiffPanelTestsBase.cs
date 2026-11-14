@@ -210,24 +210,8 @@ public abstract class DiffPanelTestsBase
 		Assert.Throws<ArgumentNullException>(() => panel.OriginalText = null!);
 		Assert.Throws<ArgumentNullException>(() => panel.ModifiedText = null!);
 		Assert.Throws<ArgumentNullException>(() => panel.Options = null!);
-		Assert.Throws<ArgumentNullException>(() => panel.DiffTheme = null!);
 		Assert.Throws<ArgumentNullException>(() => panel.RevertHunk(null!));
 		Assert.Throws<ArgumentNullException>(() => panel.StageHunk(null!));
-	}
-
-	[TestMethod]
-	public void DiffTheme_DefaultHasEveryBrush_AndRejectsNull()
-	{
-		DiffTheme theme = DiffTheme.Default;
-
-		Assert.IsNotNull(theme.AddedLineBrush);
-		Assert.IsNotNull(theme.AddedWordBrush);
-		Assert.IsNotNull(theme.RemovedLineBrush);
-		Assert.IsNotNull(theme.RemovedWordBrush);
-		Assert.IsNotNull(theme.ActionIconBrush);
-
-		Assert.Throws<ArgumentNullException>(() => theme with { AddedLineBrush = null! });
-		Assert.Throws<ArgumentNullException>(() => theme with { ActionIconBrush = null! });
 	}
 
 	[TestMethod]
