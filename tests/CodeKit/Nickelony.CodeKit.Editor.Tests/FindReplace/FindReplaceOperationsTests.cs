@@ -10,9 +10,38 @@ public sealed class FindReplaceOperationsTests
 	public void BuildPattern_LiteralTextIsEscaped() =>
 		Assert.AreEqual(@"a\.b", FindReplaceOperations.BuildPattern("a.b", useRegex: false, matchWholeWord: false));
 
+	// The guard that keeps a match from starting or ending between the CR and the LF of one line break.
+	private const string Guard = @"(?!(?<=\r)\n)";
+
+	private static string Guarded(string body) => Guard + "(?:" + body + ")" + Guard;
+
 	[TestMethod]
-	public void BuildPattern_RegexPassesThrough() =>
-		Assert.AreEqual("a.b", FindReplaceOperations.BuildPattern("a.b", useRegex: true, matchWholeWord: false));
+	public void BuildPattern_RegexIsGuardedAtBothEnds() =>
+		Assert.AreEqual(Guarded("a.b"), FindReplaceOperations.BuildPattern("a.b", useRegex: true, matchWholeWord: false));
+
+	[TestMethod]
+	public void BuildPattern_LiteralTextWithALineBreak_IsGuardedAndLiteralTextWithoutOneIsNot()
+	{
+		Assert.AreEqual(Guarded(@"a\r\nb"), FindReplaceOperations.BuildPattern("a\r\nb", useRegex: false, matchWholeWord: false));
+		Assert.AreEqual(Guarded(@"(?:\r\n|\n)b"), FindReplaceOperations.BuildPattern("\nb", useRegex: false, matchWholeWord: false));
+		Assert.AreEqual("ab", FindReplaceOperations.BuildPattern("ab", useRegex: false, matchWholeWord: false));
+	}
+
+	[TestMethod]
+	public void BuildPattern_ALineFeedOutsideAClass_MatchesAWholeCrlfAndAPairStaysAsTyped()
+	{
+		Assert.AreEqual(Guarded(@"a(?:\r\n|\n)+"), FindReplaceOperations.BuildPattern(@"a\n+", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual(Guarded(@"a\r\nb"), FindReplaceOperations.BuildPattern(@"a\r\nb", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual(Guarded(@"[\n]"), FindReplaceOperations.BuildPattern(@"[\n]", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual(Guarded(@"\\n"), FindReplaceOperations.BuildPattern(@"\\n", useRegex: true, matchWholeWord: false));
+	}
+
+	[TestMethod]
+	public void BuildPattern_ARegexMatch_NeverStartsOrEndsBetweenTheCrAndTheLfOfALineBreak()
+	{
+		var regex = new Regex(FindReplaceOperations.BuildPattern(".+", useRegex: true, matchWholeWord: false), RegexOptions.Multiline);
+		Assert.AreSequenceEqual(["ab", "cd"], [.. regex.Matches("ab\r\ncd\r\n").Select(match => match.Value)]);
+	}
 
 	[TestMethod]
 	public void BuildPattern_WholeWordWrapsPatternInBoundaries() =>
@@ -46,12 +75,12 @@ public sealed class FindReplaceOperationsTests
 	[TestMethod]
 	public void BuildPattern_ADollarOutsideAnAnchor_StaysAsTyped()
 	{
-		Assert.AreEqual(@"\$5", FindReplaceOperations.BuildPattern(@"\$5", useRegex: true, matchWholeWord: false));
-		Assert.AreEqual("[$]5", FindReplaceOperations.BuildPattern("[$]5", useRegex: true, matchWholeWord: false));
-		Assert.AreEqual("[^$]5", FindReplaceOperations.BuildPattern("[^$]5", useRegex: true, matchWholeWord: false));
-		Assert.AreEqual("[]$]5", FindReplaceOperations.BuildPattern("[]$]5", useRegex: true, matchWholeWord: false));
-		Assert.AreEqual("[a-z-[$]]5", FindReplaceOperations.BuildPattern("[a-z-[$]]5", useRegex: true, matchWholeWord: false));
-		Assert.AreEqual("(?#$)5", FindReplaceOperations.BuildPattern("(?#$)5", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual(Guarded(@"\$5"), FindReplaceOperations.BuildPattern(@"\$5", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual(Guarded("[$]5"), FindReplaceOperations.BuildPattern("[$]5", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual(Guarded("[^$]5"), FindReplaceOperations.BuildPattern("[^$]5", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual(Guarded("[]$]5"), FindReplaceOperations.BuildPattern("[]$]5", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual(Guarded("[a-z-[$]]5"), FindReplaceOperations.BuildPattern("[a-z-[$]]5", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual(Guarded("(?#$)5"), FindReplaceOperations.BuildPattern("(?#$)5", useRegex: true, matchWholeWord: false));
 		Assert.AreEqual(@"\$5", FindReplaceOperations.BuildPattern("$5", useRegex: false, matchWholeWord: false));
 	}
 
@@ -342,7 +371,7 @@ public sealed class FindReplaceOperationsTests
 	{
 		string pattern = FindReplaceOperations.BuildPattern("foo|bar", useRegex: true, matchWholeWord: true);
 
-		Assert.AreEqual(@"\b(?:foo|bar)\b", pattern);
+		Assert.AreEqual(@"\b(?:" + Guarded("foo|bar") + @")\b", pattern);
 		Assert.IsFalse(Regex.IsMatch("foobar", pattern));
 		Assert.IsTrue(Regex.IsMatch("foo bar", pattern));
 	}

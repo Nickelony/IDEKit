@@ -29,5 +29,19 @@ internal static class TestLineAnchors
 		("cost $5\r\n", "5$", "cost $[5]\r\n"),
 		("cost $5\r\n", "(?#$)5$", "cost $[5]\r\n"),
 		("a$b\r\n", @"[^$\s]$", "a$[b]\r\n"),
+		// A \n matches a whole CRLF as it matches a lone LF, so a replacement never leaves a lone CR or LF behind.
+		("a\r\nb\r\n", @"\n", "a[\r\n]b[\r\n]"),
+		("a\r\nb\n", @"\n", "a[\r\n]b[\n]"),
+		("a\r\nb", @"a\n", "[a\r\n]b"),
+		("a\r\nb", @"\nb", "a[\r\nb]"),
+		("a\r\n\r\nb", @"\n\n", "a[\r\n\r\n]b"),
+		("a\r\nb\r\n", @"\r\n", "a[\r\n]b[\r\n]"),
+		("a\r\nb\r\n", @"\r?\n", "a[\r\n]b[\r\n]"),
+		// . and a class can match the CR of a line break, but a match never ends between the CR and the LF, nor starts there.
+		("ab\r\ncd\r\n", ".+", "[ab]\r\n[cd]\r\n"),
+		("ab\r\ncd\r\n", @"\s+", "ab[\r\n]cd[\r\n]"),
+		("ab\r\ncd\r\n", @"[^c]+", "[ab\r\n]c[d\r\n]"),
+		("ab\r\ncd\r\n", "b.", "ab\r\ncd\r\n"),
+		("a\r\nb\r\n", @"a\r", "a\r\nb\r\n"),
 	];
 }

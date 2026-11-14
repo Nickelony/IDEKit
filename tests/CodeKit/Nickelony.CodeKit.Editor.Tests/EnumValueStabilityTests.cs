@@ -46,6 +46,17 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
+	public void FindFailureKindValues_AreStable()
+	{
+		AssertPinnedValues(
+			(FindFailureKind.None, 0),
+			(FindFailureKind.InvalidPattern, 1),
+			(FindFailureKind.TimedOut, 2),
+			(FindFailureKind.ResultTooLarge, 3)
+		);
+	}
+
+	[TestMethod]
 	public void LineEditingVocabularyValues_AreStable()
 	{
 		AssertPinnedValues(

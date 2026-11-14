@@ -73,18 +73,6 @@ socket queues the connection, so a ninth relay there may wait for a session inst
 
 Done when the `linux` job passes on a push and the guide states what a ninth relay does on Unix.
 
-### CORE-36 - Match a CRLF line break as one unit in a find regular expression
-**Value 65 · M · design · Nickelony.CodeKit.Editor**
-
-A find regular expression runs over the text as it is stored, so on CRLF text `\n` matches the LF of a line break
-alone, and `.` and a class such as `\s` match its CR. A match can then start or end between the CR and the LF, and a
-replacement leaves a lone CR or LF: replacing `\n` with a space turns `a\r\nb` into `a\r b`. The anchoring `$` of
-`FindReplaceOperations.BuildPattern` and of the search of `Nickelony.Toolkit.FileSearch` already skips that position.
-
-Done when both regular-expression builders keep a match from starting or ending between a CR and an LF and let `\n`
-match a whole CRLF, with the cases added to the shared table of `TestLineAnchors` and a test in the find controller
-and in the search of a folder.
-
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**
 

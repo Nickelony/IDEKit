@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Editor.FindReplace;
 
@@ -12,10 +14,15 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// raises <see cref="Changed"/> once. A host that shows a counter reads <see cref="Matches"/> and <see cref="CurrentIndex"/>.
 /// </para>
 /// <para>
+/// A search that runs past <see cref="MatchBudget"/> does not hold the calling thread: with a dispatcher, it continues on a pool thread
+/// under the cap of <see cref="MatchTimeout"/>, <see cref="IsSearching"/> is <see langword="true"/> meanwhile, and <see cref="Changed"/> is raised
+/// on the dispatcher when the search ends. A change of the query, the scope or the text ends a search that is running.
+/// </para>
+/// <para>
 /// A host keeps the controller in step with its editor: it assigns the text after an edit,
 /// reports the selection through <see cref="UpdateSelection"/>, selects what <see cref="MoveToNext"/> and <see cref="MoveToPrevious"/> return,
 /// and applies <see cref="GetReplaceCurrentEdit"/> or <see cref="GetReplaceAllEdits"/> as one batch, so a replace-all is one undo step and moves
-/// anchors per match. The class is not thread-safe.
+/// anchors per match. The class is not thread-safe: use it on the thread of its dispatcher.
 /// </para>
 /// </remarks>
 public sealed class FindController
@@ -24,6 +31,9 @@ public sealed class FindController
 
 	private static readonly IReadOnlyList<TextIncrementalEdit> s_noEdits = [];
 
+	private static readonly TimeSpan s_shortestAttempt = TimeSpan.FromMilliseconds(1);
+
+	private readonly IUiDispatcher? _dispatcher;
 	private readonly List<TextRange> _matches = [];
 
 	private FindQuery _query = FindQuery.Empty;
@@ -31,9 +41,25 @@ public sealed class FindController
 	private string _text = string.Empty;
 
 	private TextRange? _scope;
-	private TimeSpan _matchTimeout = TimeSpan.FromSeconds(1);
+
+	private TimeSpan _matchTimeout = TimeSpan.FromSeconds(5);
+	private TimeSpan _matchBudget = TimeSpan.FromMilliseconds(250);
 
 	private int _currentIndex = -1;
+
+	private int _generation;
+	private CancellationTokenSource? _background;
+
+	/// <summary>Creates a controller whose every search runs on the calling thread, under the cap of <see cref="MatchTimeout"/>.</summary>
+	public FindController()
+		: this(dispatcher: null) { }
+
+	/// <summary>Creates a controller whose slow searches continue off the thread of a dispatcher.</summary>
+	/// <param name="dispatcher">
+	/// The dispatcher that the controller is used on and that receives the end of a search that ran in the background,
+	/// or <see langword="null"/> to run every search on the calling thread.
+	/// </param>
+	public FindController(IUiDispatcher? dispatcher) => _dispatcher = dispatcher;
 
 	/// <summary>Raised after the matches, the current match or the failure changed.</summary>
 	public event EventHandler? Changed;
@@ -43,6 +69,13 @@ public sealed class FindController
 	/// The bound keeps a match list and its highlights cheap on a large text. A replace-all is not bound by it.
 	/// </remarks>
 	public static int MaxMatchCount { get; } = 20_000;
+
+	/// <summary>The most characters that the text may have after a replace-all; a replacement past it is refused.</summary>
+	/// <remarks>
+	/// A pattern that matches often, with a long replacement, would otherwise build a text that no editor holds.
+	/// <see cref="GetReplaceAllEdits"/> reports <see cref="FindFailureKind.ResultTooLarge"/> and returns no edit.
+	/// </remarks>
+	public static long MaxReplaceResultLength { get; } = 100_000_000;
 
 	/// <summary>What is searched for; the empty query finds nothing.</summary>
 	/// <exception cref="ArgumentNullException">The assigned query carries no text.</exception>
@@ -99,10 +132,11 @@ public sealed class FindController
 		}
 	}
 
-	/// <summary>The longest time one match attempt may take; a longer attempt reports <see cref="FindFailureKind.TimedOut"/>.</summary>
+	/// <summary>The cap of a search: the longest time one match attempt may take, and about the longest the walk over the matches may take.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned time is zero or negative.</exception>
 	/// <remarks>
-	/// The default is one second. The setting applies from the next evaluation.
+	/// A search that runs past the cap reports <see cref="FindFailureKind.TimedOut"/>. The default is five seconds, and the setting applies
+	/// from the next evaluation.
 	/// </remarks>
 	public TimeSpan MatchTimeout
 	{
@@ -113,6 +147,25 @@ public sealed class FindController
 			_matchTimeout = value;
 		}
 	}
+
+	/// <summary>How long a search may hold the calling thread before it continues in the background.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned time is zero or negative.</exception>
+	/// <remarks>
+	/// The default is 250 milliseconds. A controller without a dispatcher, and one whose budget is not shorter than <see cref="MatchTimeout"/>,
+	/// run the whole search on the calling thread. The setting applies from the next evaluation.
+	/// </remarks>
+	public TimeSpan MatchBudget
+	{
+		get => _matchBudget;
+		set
+		{
+			ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(value, TimeSpan.Zero);
+			_matchBudget = value;
+		}
+	}
+
+	/// <summary>Whether a search runs in the background, so <see cref="Matches"/> is empty until <see cref="Changed"/> is raised again.</summary>
+	public bool IsSearching { get; private set; }
 
 	/// <summary>The ranges of the matches in text order, at most <see cref="MaxMatchCount"/> of them.</summary>
 	public IReadOnlyList<TextRange> Matches => _matches;
@@ -206,7 +259,7 @@ public sealed class FindController
 	{
 		ArgumentNullException.ThrowIfNull(replacement);
 
-		if (_currentIndex < 0 || FailureKind != FindFailureKind.None)
+		if (_currentIndex < 0 || BlocksReplacement)
 			return null;
 
 		TextRange range = _matches[_currentIndex];
@@ -229,26 +282,56 @@ public sealed class FindController
 	/// <summary>Builds one edit per match of the query inside the scope.</summary>
 	/// <param name="replacement">The text that replaces each match, read as <see cref="GetReplaceCurrentEdit"/> reads it.</param>
 	/// <param name="preserveCase">Whether each replacement takes the case shape of its match, as <see cref="GetReplaceCurrentEdit"/> says.</param>
-	/// <returns>The edits in text order, which do not overlap; empty when the query finds nothing or the find failed.</returns>
+	/// <returns>
+	/// The edits in text order, which do not overlap; empty when the query finds nothing, the find failed, a search is still running, or the result
+	/// would be longer than <see cref="MaxReplaceResultLength"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="replacement"/> is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// <para>
 	/// The edits cover every match, also those past <see cref="MaxMatchCount"/>. A host applies them as one batch, so the replacement
 	/// is one undo step.
+	/// </para>
+	/// <para>
+	/// A result past <see cref="MaxReplaceResultLength"/> is refused with <see cref="FindFailureKind.ResultTooLarge"/>
+	/// and a reason in <see cref="FailureMessage"/>. The refusal leaves the matches and the current match alone, so a replacement of the current
+	/// match still works. The walk over the matches runs under the cap of <see cref="MatchTimeout"/> on the calling thread.
+	/// </para>
 	/// </remarks>
 	public IReadOnlyList<TextIncrementalEdit> GetReplaceAllEdits(string replacement, bool preserveCase = false)
 	{
 		ArgumentNullException.ThrowIfNull(replacement);
 
-		if (_query.Text.Length == 0 || FailureKind != FindFailureKind.None)
+		if (_query.Text.Length == 0 || IsSearching || BlocksReplacement)
 			return s_noEdits;
 
 		List<TextIncrementalEdit> edits = [];
+		long resultLength = _text.Length;
+		bool isTooLarge = false;
 
 		try
 		{
-			EnumerateMatches(
-				match => edits.Add(new TextIncrementalEdit(new TextRange(match.Index, match.Length), ReplacementFor(match, replacement, preserveCase))),
-				limit: int.MaxValue
+			Walk(
+				text: _text,
+				scope: _scope,
+				searchQuery: CreateSearchQuery(),
+				budget: _matchTimeout,
+				limit: int.MaxValue,
+
+				visit: match =>
+				{
+					string replaced = ReplacementFor(match, replacement, preserveCase);
+
+					resultLength += replaced.Length - match.Length;
+					isTooLarge = resultLength > MaxReplaceResultLength;
+
+					if (!isTooLarge)
+						edits.Add(new TextIncrementalEdit(new TextRange(match.Index, match.Length), replaced));
+
+					return !isTooLarge;
+				},
+
+				cancellationToken: CancellationToken.None
 			);
 		}
 		catch (RegexMatchTimeoutException)
@@ -257,21 +340,34 @@ public sealed class FindController
 			return s_noEdits;
 		}
 
-		return edits;
+		if (!isTooLarge)
+			return edits;
+
+		Fail(FindFailureKind.ResultTooLarge, $"Replace All would make the text longer than {MaxReplaceResultLength:N0} characters, so nothing was replaced.");
+
+		return s_noEdits;
 	}
 
-	private SearchQuery CreateSearchQuery()
+	// An invalid pattern and a timeout leave no matches to replace, while a refused replace-all leaves them.
+	private bool BlocksReplacement => FailureKind is FindFailureKind.InvalidPattern or FindFailureKind.TimedOut;
+
+	private SearchQuery CreateSearchQuery() => CreateSearchQuery(_query, _matchTimeout);
+
+	private static SearchQuery CreateSearchQuery(FindQuery query, TimeSpan attemptTimeout)
 	{
 		return new(
-			FindReplaceOperations.BuildPattern(_query.Text, _query.UseRegex, _query.MatchWholeWord),
-			FindReplaceOperations.BuildRegexOptions(_query.MatchCase),
-			_matchTimeout
+			FindReplaceOperations.BuildPattern(query.Text, query.UseRegex, query.MatchWholeWord),
+			FindReplaceOperations.BuildRegexOptions(query.MatchCase),
+			// A regular expression takes no timeout shorter than a millisecond.
+			attemptTimeout < s_shortestAttempt ? s_shortestAttempt : attemptTimeout
 		);
 	}
 
 	// Runs the query again over the text and keeps the current match when a match still starts at its offset.
 	private void Evaluate()
 	{
+		EndBackgroundSearch();
+
 		int currentOffset = _currentIndex < 0 ? -1 : _matches[_currentIndex].Offset;
 
 		_matches.Clear();
@@ -284,67 +380,222 @@ public sealed class FindController
 
 		if (_query.Text.Length > 0)
 		{
-			try
+			bool movesOffThread = _dispatcher is not null && _matchBudget < _matchTimeout;
+			TimeSpan limit = movesOffThread ? _matchBudget : _matchTimeout;
+
+			SearchOutcome outcome = Search(text: _text, scope: _scope, query: _query, attemptTimeout: limit, budget: limit, expiresSoftly: movesOffThread, cancellationToken: CancellationToken.None);
+
+			if (outcome.IsOverBudget && _dispatcher is { } dispatcher)
 			{
-				EnumerateMatches(match => _matches.Add(new TextRange(match.Index, match.Length)), limit: MaxMatchCount);
+				StartBackgroundSearch(dispatcher, currentOffset);
+				Changed?.Invoke(this, EventArgs.Empty);
+
+				return;
 			}
-			catch (RegexMatchTimeoutException)
-			{
-				DiscardMatches(FindFailureKind.TimedOut, TimedOutMessage);
-			}
-			catch (ArgumentException exception)
-			{
-				DiscardMatches(FindFailureKind.InvalidPattern, exception.Message);
-			}
+
+			Apply(outcome);
 		}
 
-		if (currentOffset >= 0)
-		{
-			int index = FirstIndexAtOrAfter(currentOffset);
-
-			if (index >= 0 && _matches[index].Offset == currentOffset)
-				_currentIndex = index;
-		}
+		RestoreCurrent(currentOffset);
 
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
 
-	private void DiscardMatches(FindFailureKind kind, string message)
+	// A search that ran past the budget continues on a pool thread under the cap, and its end comes back through the dispatcher.
+	private void StartBackgroundSearch(IUiDispatcher dispatcher, int currentOffset)
 	{
-		_matches.Clear();
+		var source = new CancellationTokenSource();
 
-		HasMoreMatches = false;
-		FailureKind = kind;
-		FailureMessage = message;
-	}
+		_background = source;
+		IsSearching = true;
 
-	// Calls the action for each match inside the scope in text order, and sets HasMoreMatches when the limit ended the walk early.
-	private void EnumerateMatches(Action<Match> action, int limit)
-	{
-		SearchQuery searchQuery = CreateSearchQuery();
+		int generation = _generation;
+		string text = _text;
+		TextRange? scope = _scope;
+		FindQuery query = _query;
+		TimeSpan cap = _matchTimeout;
 
-		int position = _scope is { } scope ? Math.Min(scope.Offset, _text.Length) : 0;
-		int end = _scope is { } bound ? Math.Min(bound.EndOffset, _text.Length) : _text.Length;
-		int count = 0;
-
-		while (position <= end)
+		_ = Task.Run(() =>
 		{
-			Match? match = FindReplaceOperations.FindNextMatch(_text, position, searchQuery);
+			SearchOutcome outcome;
 
-			if (match is null || match.Index + match.Length > end)
-				return;
-
-			if (count == limit)
+			try
 			{
-				HasMoreMatches = true;
+				outcome = Search(text, scope, query, attemptTimeout: cap, budget: cap, expiresSoftly: false, cancellationToken: source.Token);
+			}
+			catch (OperationCanceledException)
+			{
 				return;
 			}
 
-			action(match);
+			try
+			{
+				dispatcher.Post(() => CompleteBackgroundSearch(generation, currentOffset, outcome));
+			}
+			catch (OperationCanceledException)
+			{
+				// The dispatcher has shut down, so nobody is left to show the result to.
+			}
+			catch (InvalidOperationException)
+			{
+				// The dispatcher is shutting down.
+			}
+		});
+	}
+
+	private void CompleteBackgroundSearch(int generation, int currentOffset, SearchOutcome outcome)
+	{
+		// A change of the query, the scope or the text ended this search, and the search that replaced it reports for itself.
+		if (generation != _generation)
+			return;
+
+		_background = null;
+		IsSearching = false;
+
+		Apply(outcome);
+		RestoreCurrent(currentOffset);
+
+		Changed?.Invoke(this, EventArgs.Empty);
+	}
+
+	private void EndBackgroundSearch()
+	{
+		_generation++;
+		_background?.Cancel();
+		_background = null;
+
+		IsSearching = false;
+	}
+
+	private void Apply(SearchOutcome outcome)
+	{
+		if (outcome.FailureKind != FindFailureKind.None)
+		{
+			FailureKind = outcome.FailureKind;
+			FailureMessage = outcome.FailureMessage;
+
+			return;
+		}
+
+		_matches.AddRange(outcome.Matches);
+
+		HasMoreMatches = outcome.HasMoreMatches;
+	}
+
+	private void RestoreCurrent(int currentOffset)
+	{
+		if (currentOffset < 0)
+			return;
+
+		int index = FirstIndexAtOrAfter(currentOffset);
+
+		if (index >= 0 && _matches[index].Offset == currentOffset)
+			_currentIndex = index;
+	}
+
+	// Lists the matches inside the scope, up to the limit. A search that runs past the budget, or whose match attempt runs past the timeout, either
+	// reports IsOverBudget, which lets the caller continue elsewhere, or fails as TimedOut. The method reads no state of the controller, so it runs
+	// on any thread.
+	private static SearchOutcome Search(
+		string text,
+		TextRange? scope,
+		FindQuery query,
+		TimeSpan attemptTimeout,
+		TimeSpan budget,
+		bool expiresSoftly,
+		CancellationToken cancellationToken
+	)
+	{
+		List<TextRange> matches = [];
+		bool hasMore = false;
+
+		try
+		{
+			hasMore = Walk(
+				text,
+				scope,
+				searchQuery: CreateSearchQuery(query, attemptTimeout),
+				budget,
+				limit: MaxMatchCount,
+
+				visit: match =>
+				{
+					matches.Add(new TextRange(match.Index, match.Length));
+					return true;
+				},
+
+				cancellationToken
+			);
+		}
+		catch (RegexMatchTimeoutException)
+		{
+			return expiresSoftly ? SearchOutcome.OverBudget : SearchOutcome.Failed(FindFailureKind.TimedOut, TimedOutMessage);
+		}
+		catch (ArgumentException exception)
+		{
+			return SearchOutcome.Failed(FindFailureKind.InvalidPattern, exception.Message);
+		}
+
+		return new SearchOutcome(matches, HasMoreMatches: hasMore, FailureKind: FindFailureKind.None, FailureMessage: null, IsOverBudget: false);
+	}
+
+	// Calls the visitor for each match inside the scope in text order, and stops when it answers false. Answers whether the limit ended the walk
+	// early, and throws RegexMatchTimeoutException when the walk runs past the budget.
+	private static bool Walk(
+		string text,
+		TextRange? scope,
+		SearchQuery searchQuery,
+		TimeSpan budget,
+		int limit,
+		Func<Match, bool> visit,
+		CancellationToken cancellationToken
+	)
+	{
+		int position = scope is { } range ? Math.Min(range.Offset, text.Length) : 0;
+		int end = scope is { } bound ? Math.Min(bound.EndOffset, text.Length) : text.Length;
+		int count = 0;
+
+		var watch = Stopwatch.StartNew();
+
+		while (position <= end)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+
+			if (watch.Elapsed > budget)
+				throw new RegexMatchTimeoutException();
+
+			Match? match = FindReplaceOperations.FindNextMatch(text, position, searchQuery);
+
+			if (match is null || match.Index + match.Length > end)
+				return false;
+
+			if (count == limit)
+				return true;
+
+			if (!visit(match))
+				return false;
+
 			count++;
 
 			position = match.Length == 0 ? match.Index + 1 : match.Index + match.Length;
 		}
+
+		return false;
+	}
+
+	private readonly record struct SearchOutcome(
+		List<TextRange> Matches,
+		bool HasMoreMatches,
+		FindFailureKind FailureKind,
+		string? FailureMessage,
+		bool IsOverBudget
+	)
+	{
+		internal static SearchOutcome OverBudget =>
+			new(Matches: [], HasMoreMatches: false, FailureKind: FindFailureKind.None, FailureMessage: null, IsOverBudget: true);
+
+		internal static SearchOutcome Failed(FindFailureKind kind, string message) =>
+			new(Matches: [], HasMoreMatches: false, FailureKind: kind, FailureMessage: message, IsOverBudget: false);
 	}
 
 	private string ReplacementFor(Match match, string replacement, bool preserveCase)

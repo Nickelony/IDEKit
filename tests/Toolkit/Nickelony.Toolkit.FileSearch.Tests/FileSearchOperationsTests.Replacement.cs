@@ -61,6 +61,13 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
+	public void PlanReplacement_ALineFeedPattern_ReplacesAWholeCrlfSoNoLoneCharacterRemains()
+	{
+		var query = new FileSearchQuery(@"\n") { UseRegex = true };
+		Assert.AreEqual("a b c", Apply("a\r\nb\nc", FileSearchOperations.PlanReplacement("a\r\nb\nc", query, " ")));
+	}
+
+	[TestMethod]
 	public void PlanReplacement_ADollarAnchorOverCrlfLines_NamesEveryLineAndNoPositionInsideALineBreak()
 	{
 		var query = new FileSearchQuery(@"foo$") { UseRegex = true };

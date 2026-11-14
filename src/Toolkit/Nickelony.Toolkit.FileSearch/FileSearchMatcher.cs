@@ -17,13 +17,22 @@ internal static class FileSearchMatcher
 	// The end of a line: before a CRLF, before a lone LF, or at the end of the text, but not between the CR and the LF of one line break.
 	private const string LineEndAssertion = @"(?:(?=\r\n)|(?<!\r)(?=\n)|\z)";
 
+	// A line break of the text: a CRLF as one unit, or a lone LF.
+	private const string LineBreak = @"(?:\r\n|\n)";
+
+	// Holds everywhere but between the CR and the LF of one line break, so a match starts and ends outside it.
+	private const string LineBreakGuard = @"(?!(?<=\r)\n)";
+
 	/// <exception cref="ArgumentException">The pattern is empty or is not a valid regular expression.</exception>
 	internal static Regex CreateRegex(FileSearchQuery query)
 	{
 		if (string.IsNullOrEmpty(query.Pattern))
 			throw new ArgumentException("The pattern is empty.", nameof(query));
 
-		string pattern = query.UseRegex ? RewriteLineEndAnchors(query.Pattern) : Regex.Escape(query.Pattern);
+		string pattern = RewriteLineBreaks(query.UseRegex ? query.Pattern : Regex.Escape(query.Pattern));
+
+		if (query.UseRegex || query.Pattern.AsSpan().ContainsAny('\r', '\n'))
+			pattern = LineBreakGuard + "(?:" + pattern + ")" + LineBreakGuard;
 
 		if (query.MatchWholeWord)
 			pattern = query.UseRegex ? @"\b(?:" + pattern + @")\b" : @"\b" + pattern + @"\b";
@@ -33,11 +42,12 @@ internal static class FileSearchMatcher
 		return new Regex(pattern, options, MatchTimeout);
 	}
 
-	// .NET anchors a multiline $ only before a line feed, so it never holds at the end of a CRLF line. An escaped $, one inside a character
-	// class and one inside a group comment are text, and stay as they are.
-	private static string RewriteLineEndAnchors(string pattern)
+	// .NET anchors a multiline $ only before a line feed, so it never holds at the end of a CRLF line, and a \n matches the LF of a CRLF alone.
+	// The rewrite makes $ hold before a CRLF and \n match the whole CRLF. An escaped $, one inside a character class and one inside a group
+	// comment are text, and stay as they are, and so does a \r\n pair, which already names the whole line break.
+	private static string RewriteLineBreaks(string pattern)
 	{
-		if (!pattern.Contains('$', StringComparison.Ordinal))
+		if (pattern.AsSpan().IndexOfAny('$', '\\', '\n') < 0)
 			return pattern;
 
 		var builder = new StringBuilder(pattern.Length + 32);
@@ -49,7 +59,7 @@ internal static class FileSearchMatcher
 
 			if (character == '\\' && index + 1 < pattern.Length)
 			{
-				builder.Append(character).Append(pattern[++index]);
+				index = AppendEscape(builder, pattern, index, isInClass: classDepth > 0);
 			}
 			else if (classDepth > 0)
 			{
@@ -61,8 +71,46 @@ internal static class FileSearchMatcher
 
 				builder.Append(character);
 			}
-			else if (character == '[')
+			else
 			{
+				index = AppendOutsideClass(builder, pattern, index, ref classDepth);
+			}
+		}
+
+		return builder.ToString();
+	}
+
+	// Appends the escape at the index, and answers the index of its last character. A \n outside a class is a whole line break, and a \r\n pair
+	// names the whole line break already.
+	private static int AppendEscape(StringBuilder builder, string pattern, int index, bool isInClass)
+	{
+		char escaped = pattern[index + 1];
+
+		if (!isInClass && escaped == 'n')
+		{
+			builder.Append(LineBreak);
+			return index + 1;
+		}
+
+		if (!isInClass && escaped == 'r' && index + 3 < pattern.Length && pattern[index + 2] == '\\' && pattern[index + 3] == 'n')
+		{
+			builder.Append(@"\r\n");
+			return index + 3;
+		}
+
+		builder.Append('\\').Append(escaped);
+
+		return index + 1;
+	}
+
+	// Appends the character at the index, or the construct that it opens, and answers the index of its last character.
+	private static int AppendOutsideClass(StringBuilder builder, string pattern, int index, ref int classDepth)
+	{
+		char character = pattern[index];
+
+		switch (character)
+		{
+			case '[':
 				classDepth = 1;
 				builder.Append(character);
 
@@ -72,25 +120,32 @@ internal static class FileSearchMatcher
 
 				if (index + 1 < pattern.Length && pattern[index + 1] == ']')
 					builder.Append(pattern[++index]);
-			}
-			else if (character == '(' && string.CompareOrdinal(strA: pattern, indexA: index, strB: "(?#", indexB: 0, length: 3) == 0)
-			{
+
+				return index;
+
+			case '(' when string.CompareOrdinal(strA: pattern, indexA: index, strB: "(?#", indexB: 0, length: 3) == 0:
 				int end = pattern.IndexOf(')', index);
 				int length = end < 0 ? pattern.Length - index : end + 1 - index;
 
 				builder.Append(pattern, index, length);
-				index += length - 1;
-			}
-			else if (character == '$')
-			{
-				builder.Append(LineEndAssertion);
-			}
-			else
-			{
-				builder.Append(character);
-			}
-		}
 
-		return builder.ToString();
+				return index + length - 1;
+
+			case '$':
+				builder.Append(LineEndAssertion);
+				return index;
+
+			case '\n':
+				builder.Append(LineBreak);
+				return index;
+
+			case '\r' when index + 1 < pattern.Length && pattern[index + 1] == '\n':
+				builder.Append("\r\n");
+				return index + 1;
+
+			default:
+				builder.Append(character);
+				return index;
+		}
 	}
 }

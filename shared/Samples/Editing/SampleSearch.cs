@@ -63,6 +63,9 @@ internal sealed class SampleSearch
 
 		IReadOnlyList<TextIncrementalEdit> edits = controller.GetReplaceAllEdits(replacement);
 
+		// A replace-all that would make the text too long is refused with its reason, and so is one that ran too long.
+		_ = Require(controller);
+
 		if (edits.Count > 0)
 			_editor.GetCodeEditor().EditTarget.Apply(TextEditKernel.Prepare(new StringTextSnapshot(controller.Text), edits).Edits);
 
@@ -84,6 +87,7 @@ internal sealed class SampleSearch
 		{
 			FindFailureKind.None => controller,
 			FindFailureKind.TimedOut => throw new CommandUnavailableException("The search took too long. Use a simpler pattern."),
+			FindFailureKind.ResultTooLarge => throw new CommandUnavailableException(controller.FailureMessage ?? "The replacement would make the text too long."),
 			_ => throw new CommandUnavailableException($"The search pattern is not valid: {controller.FailureMessage}"),
 		};
 	}

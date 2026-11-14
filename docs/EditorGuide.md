@@ -169,14 +169,22 @@ own:
 
 - **A query matches exactly.** `FindQuery` carries the text and the case, whole-word and regular-expression
   switches, and the controller has no fuzzy matcher because a replacement must change what was matched.
-- **A regular expression anchors per line.** `^` and `$` match at each line of LF and CRLF text, and `$` never holds
-  between the CR and the LF of one line break. `FindReplaceOperations.BuildPattern` and `BuildRegexOptions` carry the
-  rule for a host that builds its own query, and the search of a folder in `Nickelony.Toolkit.FileSearch` follows it.
-  `.` and a class such as `\s` can still match a CR, so a pattern that must stop at the end of a line ends with `$`.
+- **A CRLF is one line break.** `^` and `$` match at each line of LF and CRLF text, `\n` outside a class matches a whole
+  CRLF, and a match never starts or ends between the CR and the LF of one line break, so a replacement never leaves a
+  lone CR or LF: replacing `\n` with a space turns `a\r\nb` into `a b`. `.` and a class such as `\s` can still match a
+  CR, and a match that would end behind it gives way. `FindReplaceOperations.BuildPattern` and `BuildRegexOptions` carry
+  the rule for a host that builds its own query, and the search of a folder in `Nickelony.Toolkit.FileSearch` follows it.
 - **A find that cannot run is reported, not thrown.** A malformed or runaway pattern sets `FailureKind` and
   `FailureMessage` and leaves `Matches` empty.
+- **A slow search continues off the UI thread.** A controller made with a dispatcher gives a search `MatchBudget` on
+  the calling thread. A search that runs past it continues on a pool thread under the cap of `MatchTimeout`, and
+  `IsSearching` is `true` and `Matches` empty until `Changed` is raised on the dispatcher. A change of the query, the
+  scope or the text ends the search that runs. A controller without a dispatcher runs the whole search under the cap.
 - **The match list is bounded.** `Matches` holds at most `MaxMatchCount` matches and `HasMoreMatches` says the text
   holds more; `GetReplaceAllEdits` still covers every match.
+- **A replace-all has a size bound.** `GetReplaceAllEdits` refuses a result that would pass `MaxReplaceResultLength`:
+  it returns no edit and sets `FailureKind` to `ResultTooLarge` with the reason in `FailureMessage`. The refusal
+  leaves the matches, so the current match still replaces, and the next change of the query or the text clears it.
 - **`MoveToNext` and `MoveToPrevious` wrap and leave the current match behind.** They take the editor selection, so
   repeated calls walk through the matches, and a zero-width match at the caret is skipped once it is current.
 - **A replacement is a batch of one edit per match.** `GetReplaceAllEdits` and `GetReplaceCurrentEdit` build

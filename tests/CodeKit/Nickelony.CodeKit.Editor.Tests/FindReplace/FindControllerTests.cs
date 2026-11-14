@@ -1,3 +1,6 @@
+using System.Collections.Concurrent;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+
 namespace Nickelony.CodeKit.Editor.Tests;
 
 [TestClass]
@@ -301,5 +304,284 @@ public sealed class FindControllerTests
 		PreparedTextEdits prepared = TextEditKernel.Prepare(new StringTextSnapshot("one two one"), controller.GetReplaceAllEdits("1")).Edits;
 
 		Assert.AreEqual("1 two 1", prepared.ApplyTo("one two one"));
+	}
+
+	// Backtracks for about as long as 2^22 steps take before its first alternative fails, so a search with a budget of a few milliseconds runs past it,
+	// and then finds the d at the end through the second alternative.
+	private const string SlowPattern = "(?:(a+)+c)|d";
+
+	private static readonly string s_slowText = new string('a', 22) + "b d";
+
+	[TestMethod]
+	public void GetReplaceAllEdits_ALineFeedPattern_ReplacesAWholeCrlfSoNoLoneCharacterRemains()
+	{
+		FindController controller = Create("a\r\nb\nc", @"\n", regex: true);
+
+		string replaced = TextEditKernel.Prepare(new StringTextSnapshot("a\r\nb\nc"), controller.GetReplaceAllEdits(" ")).Edits.ApplyTo("a\r\nb\nc");
+
+		Assert.AreEqual("a b c", replaced);
+	}
+
+	[TestMethod]
+	public void Matches_AMatchThatCouldEndBetweenTheCrAndTheLf_EndsBeforeTheCr() =>
+		Assert.AreSequenceEqual([new TextRange(0, 2), new TextRange(4, 2)], Create("ab\r\ncd", ".+", regex: true).Matches);
+
+	[TestMethod]
+	public void MatchBudget_AndTheTimeout_RejectANonPositiveTime()
+	{
+		var controller = new FindController();
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => controller.MatchBudget = TimeSpan.Zero);
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => controller.MatchTimeout = TimeSpan.FromSeconds(-1));
+		Assert.AreEqual(TimeSpan.FromMilliseconds(250), controller.MatchBudget);
+		Assert.AreEqual(TimeSpan.FromSeconds(5), controller.MatchTimeout);
+	}
+
+	[TestMethod]
+	public void Query_WithoutADispatcher_SearchesOnTheCallingThreadWhateverTheBudget()
+	{
+		var controller = new FindController { MatchBudget = TimeSpan.FromMilliseconds(5), Text = s_slowText };
+
+		controller.Query = new FindQuery(SlowPattern, UseRegex: true);
+
+		Assert.IsFalse(controller.IsSearching);
+		Assert.AreSequenceEqual([new TextRange(s_slowText.Length - 1, 1)], controller.Matches);
+	}
+
+	[TestMethod]
+	public void Query_ASearchPastTheBudget_ContinuesInTheBackgroundAndEndsOnTheDispatcher()
+	{
+		var dispatcher = new QueuedDispatcher();
+		var controller = new FindController(dispatcher) { MatchBudget = TimeSpan.FromMilliseconds(5), Text = s_slowText };
+
+		int raised = 0;
+
+		controller.Changed += (_, _) => raised++;
+		controller.Query = new FindQuery(SlowPattern, UseRegex: true);
+
+		Assert.IsTrue(controller.IsSearching);
+		Assert.IsEmpty(controller.Matches);
+		Assert.AreEqual(1, raised);
+
+		dispatcher.RunNext();
+
+		Assert.IsFalse(controller.IsSearching);
+		Assert.AreSequenceEqual([new TextRange(s_slowText.Length - 1, 1)], controller.Matches);
+		Assert.AreEqual(2, raised);
+		Assert.AreEqual(FindFailureKind.None, controller.FailureKind);
+	}
+
+	[TestMethod]
+	public void Query_AFastSearchOnADispatcher_EndsOnTheCallingThreadAtOnce()
+	{
+		var dispatcher = new QueuedDispatcher();
+		var controller = new FindController(dispatcher) { Text = "one two one" };
+
+		controller.Query = new FindQuery("one");
+
+		Assert.IsFalse(controller.IsSearching);
+		Assert.HasCount(2, controller.Matches);
+		Assert.AreEqual(0, dispatcher.PendingCount);
+	}
+
+	[TestMethod]
+	public void Query_AChangeOfTheTextWhileSearching_StartsTheSearchAgainOverTheNewText()
+	{
+		var dispatcher = new QueuedDispatcher();
+		var controller = new FindController(dispatcher) { MatchBudget = TimeSpan.FromMilliseconds(5), Text = s_slowText };
+
+		controller.Query = new FindQuery(SlowPattern, UseRegex: true);
+		controller.Text = s_slowText + " d";
+
+		Assert.IsTrue(controller.IsSearching);
+
+		dispatcher.RunAll();
+
+		Assert.IsFalse(controller.IsSearching);
+		Assert.HasCount(2, controller.Matches);
+	}
+
+	[TestMethod]
+	public void Query_AChangeWhileSearching_EndsTheSearchThatRunsAndTheLateResultIsDropped()
+	{
+		var dispatcher = new QueuedDispatcher();
+		var controller = new FindController(dispatcher) { MatchBudget = TimeSpan.FromMilliseconds(5), Text = s_slowText };
+
+		controller.Query = new FindQuery(SlowPattern, UseRegex: true);
+		controller.Query = new FindQuery("b");
+
+		Assert.IsFalse(controller.IsSearching);
+
+		dispatcher.RunAll();
+
+		Assert.AreSequenceEqual([new TextRange(22, 1)], controller.Matches);
+	}
+
+	[TestMethod]
+	public void Query_ChangedToTheEmptyQueryWhileSearching_ClearsTheSearch()
+	{
+		var dispatcher = new QueuedDispatcher();
+		var controller = new FindController(dispatcher) { MatchBudget = TimeSpan.FromMilliseconds(5), Text = s_slowText };
+
+		controller.Query = new FindQuery(SlowPattern, UseRegex: true);
+		controller.Query = FindQuery.Empty;
+
+		Assert.IsFalse(controller.IsSearching);
+
+		dispatcher.RunAll();
+
+		Assert.IsEmpty(controller.Matches);
+		Assert.AreEqual(FindFailureKind.None, controller.FailureKind);
+	}
+
+	[TestMethod]
+	public void Query_ARunawayPatternInTheBackground_ReportsATimeoutAtTheCap()
+	{
+		var dispatcher = new QueuedDispatcher();
+
+		var controller = new FindController(dispatcher)
+		{
+			MatchBudget = TimeSpan.FromMilliseconds(10),
+			MatchTimeout = TimeSpan.FromMilliseconds(300),
+			Text = new string('a', 40) + "b",
+		};
+
+		controller.Query = new FindQuery("(a+)+$", UseRegex: true);
+
+		Assert.IsTrue(controller.IsSearching);
+
+		dispatcher.RunNext();
+
+		Assert.IsFalse(controller.IsSearching);
+		Assert.AreEqual(FindFailureKind.TimedOut, controller.FailureKind);
+		Assert.IsEmpty(controller.Matches);
+	}
+
+	[TestMethod]
+	public void Query_ABudgetNotShorterThanTheCap_NeverMovesTheSearchToTheBackground()
+	{
+		var dispatcher = new QueuedDispatcher();
+
+		var controller = new FindController(dispatcher)
+		{
+			MatchBudget = TimeSpan.FromSeconds(1),
+			MatchTimeout = TimeSpan.FromMilliseconds(20),
+			Text = new string('a', 40) + "b",
+		};
+
+		controller.Query = new FindQuery("(a+)+$", UseRegex: true);
+
+		Assert.IsFalse(controller.IsSearching);
+		Assert.AreEqual(FindFailureKind.TimedOut, controller.FailureKind);
+		Assert.AreEqual(0, dispatcher.PendingCount);
+	}
+
+	[TestMethod]
+	public void Query_AnInvalidPatternWithAShortBudget_ReportsItWithoutASearchInTheBackground()
+	{
+		var dispatcher = new QueuedDispatcher();
+		var controller = new FindController(dispatcher) { MatchBudget = TimeSpan.FromMilliseconds(5), Text = "a" };
+
+		controller.Query = new FindQuery("(", UseRegex: true);
+
+		Assert.IsFalse(controller.IsSearching);
+		Assert.AreEqual(FindFailureKind.InvalidPattern, controller.FailureKind);
+	}
+
+	[TestMethod]
+	public void GetReplaceAllEdits_WhileASearchRuns_ReturnsNothing()
+	{
+		var dispatcher = new QueuedDispatcher();
+		var controller = new FindController(dispatcher) { MatchBudget = TimeSpan.FromMilliseconds(5), Text = s_slowText };
+
+		controller.Query = new FindQuery(SlowPattern, UseRegex: true);
+
+		Assert.IsEmpty(controller.GetReplaceAllEdits("b"));
+
+		dispatcher.RunAll();
+
+		Assert.HasCount(1, controller.GetReplaceAllEdits("b"));
+	}
+
+	[TestMethod]
+	public void GetReplaceAllEdits_PastTheSizeBound_IsRefusedWithAReasonAndLeavesTheMatches()
+	{
+		FindController controller = Create(new string('a', 50_000), "a");
+
+		controller.MoveToNext(new TextRange(0, 0));
+
+		IReadOnlyList<TextIncrementalEdit> edits = controller.GetReplaceAllEdits(new string('b', 2_100));
+
+		Assert.IsEmpty(edits);
+		Assert.AreEqual(FindFailureKind.ResultTooLarge, controller.FailureKind);
+		Assert.Contains("longer than", controller.FailureMessage!);
+		Assert.HasCount(FindController.MaxMatchCount, controller.Matches);
+
+		// The refusal poisons nothing else: the current match still replaces.
+		Assert.AreEqual(new TextIncrementalEdit(new TextRange(0, 1), "x"), controller.GetReplaceCurrentEdit("x"));
+	}
+
+	[TestMethod]
+	public void GetReplaceAllEdits_JustUnderTheSizeBound_ReplacesEveryMatch()
+	{
+		FindController controller = Create(new string('a', 50_000), "a");
+
+		Assert.HasCount(50_000, controller.GetReplaceAllEdits(new string('b', 1_999)));
+		Assert.AreEqual(FindFailureKind.None, controller.FailureKind);
+	}
+
+	[TestMethod]
+	public void GetReplaceAllEdits_ARefusalIsClearedByTheNextChange()
+	{
+		FindController controller = Create(new string('a', 50_000), "a");
+
+		controller.GetReplaceAllEdits(new string('b', 2_100));
+		controller.Query = new FindQuery("aa");
+
+		Assert.AreEqual(FindFailureKind.None, controller.FailureKind);
+		Assert.IsNull(controller.FailureMessage);
+	}
+
+	[TestMethod]
+	public void MaxReplaceResultLength_IsOneHundredMillionCharacters() => Assert.AreEqual(100_000_000L, FindController.MaxReplaceResultLength);
+
+	// A dispatcher that keeps what is posted to it, so a test decides when the end of a background search arrives.
+	private sealed class QueuedDispatcher : IUiDispatcher
+	{
+		private readonly BlockingCollection<Action> _posted = [];
+
+		public int PendingCount => _posted.Count;
+
+		public bool CheckAccess() => true;
+
+		public void VerifyAccess() { }
+
+		public void Invoke(Action callback) => callback();
+
+		public TResult Invoke<TResult>(Func<TResult> callback) => callback();
+
+		public Task InvokeAsync(Action callback)
+		{
+			callback();
+			return Task.CompletedTask;
+		}
+
+		public void Post(Action callback, UiDispatcherPriority priority = UiDispatcherPriority.Normal) => _posted.Add(callback);
+
+		public IDisposable Schedule(TimeSpan delay, Action callback) => throw new NotSupportedException();
+
+		// Waits for the next posted callback and runs it on the calling thread.
+		public void RunNext()
+		{
+			Assert.IsTrue(_posted.TryTake(out Action? callback, TimeSpan.FromSeconds(30)), "No callback was posted.");
+			callback();
+		}
+
+		// Runs the callbacks that the running searches post, until none arrives for a while.
+		public void RunAll()
+		{
+			while (_posted.TryTake(out Action? callback, TimeSpan.FromMilliseconds(1500)))
+				callback();
+		}
 	}
 }

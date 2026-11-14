@@ -1754,3 +1754,9 @@ static Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.operator !=(Nickelony.Code
 static Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.operator ==(Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? left, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? right) -> bool
 ~override Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.ToString() -> string
+Nickelony.CodeKit.Editor.FindReplace.FindController.FindController(Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher? dispatcher) -> void
+Nickelony.CodeKit.Editor.FindReplace.FindController.IsSearching.get -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindController.MatchBudget.get -> System.TimeSpan
+Nickelony.CodeKit.Editor.FindReplace.FindController.MatchBudget.set -> void
+Nickelony.CodeKit.Editor.FindReplace.FindFailureKind.ResultTooLarge = 3 -> Nickelony.CodeKit.Editor.FindReplace.FindFailureKind
+static Nickelony.CodeKit.Editor.FindReplace.FindController.MaxReplaceResultLength.get -> long

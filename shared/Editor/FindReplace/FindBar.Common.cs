@@ -79,7 +79,7 @@ public partial class FindBar
 	internal const string AutomationName = "Find and replace";
 
 	private readonly TextEditor _editor;
-	private readonly FindController _controller = new();
+	private readonly FindController _controller;
 	private readonly FindMatchRenderer _renderer;
 	private readonly List<IDisposable> _partSubscriptions = [];
 
@@ -117,6 +117,7 @@ public partial class FindBar
 	private bool _isSelecting;
 	private bool _isAssigning;
 	private bool _isRefreshPending;
+	private bool _isSelectNearestPending;
 
 	/// <param name="editor">The editor whose text the bar searches.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
@@ -125,13 +126,16 @@ public partial class FindBar
 		ArgumentNullException.ThrowIfNull(editor);
 
 		_editor = editor;
+
+		// A search that runs past its budget continues off the thread of the editor, and its end comes back there.
+		_controller = new FindController(editor.GetCodeEditor().Dispatcher);
 		_renderer = new FindMatchRenderer(_controller, editor.TextArea.TextView);
 
 		editor.TextArea.TextView.BackgroundRenderers.Add(_renderer);
 
 		ShowBar(false);
 
-		_controller.Changed += (_, _) => UpdateSummary();
+		_controller.Changed += (_, _) => HandleControllerChanged();
 
 		editor.TextChanged += (_, _) => HandleTextChanged();
 		editor.DocumentChanged += (_, _) => HandleDocumentChanged();
@@ -550,7 +554,17 @@ public partial class FindBar
 		return match is not null;
 	}
 
-	private void SelectNearest() => Reveal(_controller.MoveToNearest(_searchOrigin));
+	private void SelectNearest()
+	{
+		// A search that continues in the background has no matches yet, so the nearest one is selected when it ends.
+		if (_controller.IsSearching)
+		{
+			_isSelectNearestPending = true;
+			return;
+		}
+
+		Reveal(_controller.MoveToNearest(_searchOrigin));
+	}
 
 	private void Reveal(TextRange? match)
 	{
@@ -731,11 +745,35 @@ public partial class FindBar
 		_controller.UpdateSelection(ReadSelection());
 	}
 
+	private void HandleControllerChanged()
+	{
+		UpdateSummary();
+
+		if (_isSelectNearestPending && !_controller.IsSearching)
+		{
+			_isSelectNearestPending = false;
+			SelectNearest();
+		}
+	}
+
 	private void UpdateSummary()
 	{
+		if (_controller.IsSearching)
+		{
+			ShowSummary("Searching...", isProblem: false, null);
+			return;
+		}
+
 		if (_controller.FailureKind != FindFailureKind.None)
 		{
-			ShowSummary(_controller.FailureKind == FindFailureKind.TimedOut ? "Too slow" : "Invalid pattern", isProblem: true, _controller.FailureMessage);
+			string summary = _controller.FailureKind switch
+			{
+				FindFailureKind.TimedOut => "Too slow",
+				FindFailureKind.ResultTooLarge => "Too large",
+				_ => "Invalid pattern",
+			};
+
+			ShowSummary(summary, isProblem: true, _controller.FailureMessage);
 			return;
 		}
 
