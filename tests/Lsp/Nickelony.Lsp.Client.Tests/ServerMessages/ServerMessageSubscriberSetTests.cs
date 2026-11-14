@@ -41,54 +41,30 @@ public sealed class ServerMessageSubscriberSetTests
 	}
 
 	[TestMethod]
-	public async Task InvokeSemanticTokensRefreshRequested_ReachesOnlyTheSemanticTokensSubscribers()
+	public async Task InvokeServerRefreshRequested_NamesTheFeatureAndReachesOnlyTheRefreshSubscribers()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 		ServerMessageSubscriberSet subscribers = Create(logger);
 
-		int semanticTokensRefreshes = 0;
-		int diagnosticRefreshes = 0;
+		var kinds = new ConcurrentQueue<ServerRefreshKind>();
 		int diagnostics = 0;
 
-		subscribers.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref semanticTokensRefreshes));
-		subscribers.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref diagnosticRefreshes));
+		subscribers.AddServerRefreshSubscriber((_, args) => kinds.Enqueue(args.Kind));
 		subscribers.AddDiagnosticsSubscriber((_, _) => Interlocked.Increment(ref diagnostics));
 
-		subscribers.InvokeSemanticTokensRefreshRequested();
+		subscribers.InvokeServerRefreshRequested(ServerRefreshKind.SemanticTokens);
+		subscribers.InvokeServerRefreshRequested(ServerRefreshKind.Diagnostics);
 
-		await TestPolling
-			.UntilAsync(() => subscribers.IsIdle && Volatile.Read(ref semanticTokensRefreshes) == 1, TestPolling.DefaultTimeout)
-			.ConfigureAwait(false);
+		await TestPolling.UntilAsync(() => subscribers.IsIdle && kinds.Count == 2, TestPolling.DefaultTimeout).ConfigureAwait(false);
 
 		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
 
-		Assert.AreEqual(0, Volatile.Read(ref diagnosticRefreshes));
-		Assert.AreEqual(0, Volatile.Read(ref diagnostics));
-	}
+		Assert.AreSequenceEqual(
+			[ServerRefreshKind.SemanticTokens, ServerRefreshKind.Diagnostics],
+			[.. kinds],
+			SequenceOrder.InAnyOrder
+		);
 
-	[TestMethod]
-	public async Task InvokeDiagnosticRefreshRequested_ReachesOnlyTheDiagnosticRefreshSubscribers()
-	{
-		using var logger = new RecordingLogger(LogLevel.Debug);
-		ServerMessageSubscriberSet subscribers = Create(logger);
-
-		int semanticTokensRefreshes = 0;
-		int diagnosticRefreshes = 0;
-		int diagnostics = 0;
-
-		subscribers.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref semanticTokensRefreshes));
-		subscribers.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref diagnosticRefreshes));
-		subscribers.AddDiagnosticsSubscriber((_, _) => Interlocked.Increment(ref diagnostics));
-
-		subscribers.InvokeDiagnosticRefreshRequested();
-
-		await TestPolling
-			.UntilAsync(() => subscribers.IsIdle && Volatile.Read(ref diagnosticRefreshes) == 1, TestPolling.DefaultTimeout)
-			.ConfigureAwait(false);
-
-		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
-
-		Assert.AreEqual(0, Volatile.Read(ref semanticTokensRefreshes));
 		Assert.AreEqual(0, Volatile.Read(ref diagnostics));
 	}
 
@@ -103,33 +79,22 @@ public sealed class ServerMessageSubscriberSetTests
 		subscribers.AddDiagnosticsSubscriber(static (_, _) => throw new InvalidOperationException("diagnostics failure"));
 		subscribers.AddDiagnosticsSubscriber((_, _) => Interlocked.Increment(ref reached));
 
-		subscribers.AddSemanticTokensRefreshSubscriber(static (_, _) => throw new InvalidOperationException("semantic tokens failure"));
-		subscribers.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref reached));
-
-		subscribers.AddDiagnosticRefreshSubscriber(static (_, _) => throw new InvalidOperationException("diagnostic refresh failure"));
-		subscribers.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref reached));
+		subscribers.AddServerRefreshSubscriber(static (_, _) => throw new InvalidOperationException("refresh failure"));
+		subscribers.AddServerRefreshSubscriber((_, _) => Interlocked.Increment(ref reached));
 
 		subscribers.InvokeDiagnosticsPublished(
 			DiagnosticsDocumentKey.FromUri(Document),
 			ServerMessageTestHelpers.CreateDiagnostics(Document, "warning")
 		);
 
-		subscribers.InvokeSemanticTokensRefreshRequested();
-		subscribers.InvokeDiagnosticRefreshRequested();
+		subscribers.InvokeServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
-		await TestPolling.UntilAsync(() => subscribers.IsIdle && Volatile.Read(ref reached) == 3, TestPolling.DefaultTimeout).ConfigureAwait(false);
+		await TestPolling.UntilAsync(() => subscribers.IsIdle && Volatile.Read(ref reached) == 2, TestPolling.DefaultTimeout).ConfigureAwait(false);
 
 		string[] warnings = [.. logger.Logs.Where(static log => log.StartsWith("Warn|", StringComparison.Ordinal))];
 
 		Assert.IsTrue(warnings.Any(static log => log.Contains("Diagnostics handler threw") && log.Contains("diagnostics failure")));
-
-		Assert.IsTrue(
-			warnings.Any(static log => log.Contains("Semantic tokens refresh request handler threw") && log.Contains("semantic tokens failure"))
-		);
-
-		Assert.IsTrue(
-			warnings.Any(static log => log.Contains("Diagnostic refresh request handler threw") && log.Contains("diagnostic refresh failure"))
-		);
+		Assert.IsTrue(warnings.Any(static log => log.Contains("Server refresh request handler threw") && log.Contains("refresh failure")));
 	}
 
 	[TestMethod]
@@ -138,25 +103,29 @@ public sealed class ServerMessageSubscriberSetTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 		ServerMessageSubscriberSet subscribers = Create(logger);
 
-		int removedSemanticTokensRefreshes = 0;
-		int keptDiagnosticRefreshes = 0;
+		int removedRefreshes = 0;
+		int keptDiagnostics = 0;
 
-		void Removed(object? _1, EventArgs _2) => Interlocked.Increment(ref removedSemanticTokensRefreshes);
+		void Removed(object? _1, ServerRefreshRequestedEventArgs _2) => Interlocked.Increment(ref removedRefreshes);
 
-		subscribers.AddSemanticTokensRefreshSubscriber(Removed);
-		subscribers.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref keptDiagnosticRefreshes));
-		subscribers.RemoveSemanticTokensRefreshSubscriber(Removed);
+		subscribers.AddServerRefreshSubscriber(Removed);
+		subscribers.AddDiagnosticsSubscriber((_, _) => Interlocked.Increment(ref keptDiagnostics));
+		subscribers.RemoveServerRefreshSubscriber(Removed);
 
-		subscribers.InvokeSemanticTokensRefreshRequested();
-		subscribers.InvokeDiagnosticRefreshRequested();
+		subscribers.InvokeServerRefreshRequested(ServerRefreshKind.SemanticTokens);
+
+		subscribers.InvokeDiagnosticsPublished(
+			DiagnosticsDocumentKey.FromUri(Document),
+			ServerMessageTestHelpers.CreateDiagnostics(Document, "warning")
+		);
 
 		await TestPolling
-			.UntilAsync(() => subscribers.IsIdle && Volatile.Read(ref keptDiagnosticRefreshes) == 1, TestPolling.DefaultTimeout)
+			.UntilAsync(() => subscribers.IsIdle && Volatile.Read(ref keptDiagnostics) == 1, TestPolling.DefaultTimeout)
 			.ConfigureAwait(false);
 
 		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
 
-		Assert.AreEqual(0, Volatile.Read(ref removedSemanticTokensRefreshes));
+		Assert.AreEqual(0, Volatile.Read(ref removedRefreshes));
 	}
 
 	[TestMethod]
@@ -168,8 +137,7 @@ public sealed class ServerMessageSubscriberSetTests
 		int deliveries = 0;
 
 		subscribers.AddDiagnosticsSubscriber((_, _) => Interlocked.Increment(ref deliveries));
-		subscribers.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref deliveries));
-		subscribers.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref deliveries));
+		subscribers.AddServerRefreshSubscriber((_, _) => Interlocked.Increment(ref deliveries));
 
 		subscribers.Complete();
 
@@ -178,8 +146,8 @@ public sealed class ServerMessageSubscriberSetTests
 			ServerMessageTestHelpers.CreateDiagnostics(Document, "late")
 		);
 
-		subscribers.InvokeSemanticTokensRefreshRequested();
-		subscribers.InvokeDiagnosticRefreshRequested();
+		subscribers.InvokeServerRefreshRequested(ServerRefreshKind.SemanticTokens);
+		subscribers.InvokeServerRefreshRequested(ServerRefreshKind.Diagnostics);
 
 		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
 

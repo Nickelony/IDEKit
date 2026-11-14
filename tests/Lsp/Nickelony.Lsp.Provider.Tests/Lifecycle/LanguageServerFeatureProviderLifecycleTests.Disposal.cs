@@ -29,16 +29,12 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		Assert.AreEqual(1, client.DiagnosticsPublishedSubscriberCount);
-		Assert.AreEqual(1, client.SemanticTokensRefreshRequestedSubscriberCount);
-		Assert.AreEqual(1, client.DiagnosticRefreshRequestedSubscriberCount);
 		Assert.AreEqual(1, client.ServerRefreshRequestedSubscriberCount);
 		Assert.AreEqual(1, client.ConnectionUnavailableSubscriberCount);
 
 		provider.Dispose();
 
 		Assert.AreEqual(0, client.DiagnosticsPublishedSubscriberCount);
-		Assert.AreEqual(0, client.SemanticTokensRefreshRequestedSubscriberCount);
-		Assert.AreEqual(0, client.DiagnosticRefreshRequestedSubscriberCount);
 		Assert.AreEqual(0, client.ServerRefreshRequestedSubscriberCount);
 		Assert.AreEqual(0, client.ConnectionUnavailableSubscriberCount);
 	}
@@ -107,7 +103,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 	public void Dispose_WhenADetachFromTheClientThrows_LogsItAndStillRunsTheStepsAfterIt()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
-		using var client = new FakeLanguageServerClient { IsReady = false, ThrowOnSemanticTokensRefreshRequestedRemoval = true };
+		using var client = new FakeLanguageServerClient { IsReady = false, ThrowOnServerRefreshRequestedRemoval = true };
 
 		LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client, logger: logger);
 
@@ -118,12 +114,10 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 		// The throwing step is the second of the four detaches, so the first and the two after it show that each step has its own guard.
 		Assert.AreEqual(0, client.DiagnosticsPublishedSubscriberCount);
-		Assert.AreEqual(1, client.SemanticTokensRefreshRequestedSubscriberCount);
-		Assert.AreEqual(0, client.DiagnosticRefreshRequestedSubscriberCount);
-		Assert.AreEqual(0, client.ServerRefreshRequestedSubscriberCount);
+		Assert.AreEqual(1, client.ServerRefreshRequestedSubscriberCount);
 		Assert.AreEqual(0, client.ConnectionUnavailableSubscriberCount);
 
-		Assert.Contains(message => message.Contains("semantic tokens refresh subscription", StringComparison.Ordinal), logger.Messages);
+		Assert.Contains(message => message.Contains("server refresh subscription", StringComparison.Ordinal), logger.Messages);
 	}
 
 	[TestMethod]

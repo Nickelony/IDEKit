@@ -519,18 +519,6 @@ public sealed class LanguageServerClientExtensionsTests
 			remove { }
 		}
 
-		public event EventHandler? SemanticTokensRefreshRequested
-		{
-			add { }
-			remove { }
-		}
-
-		public event EventHandler? DiagnosticRefreshRequested
-		{
-			add { }
-			remove { }
-		}
-
 		public event EventHandler<ServerRefreshRequestedEventArgs>? ServerRefreshRequested
 		{
 			add { }

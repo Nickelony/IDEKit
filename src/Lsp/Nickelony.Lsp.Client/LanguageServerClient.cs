@@ -39,20 +39,6 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	}
 
 	/// <inheritdoc/>
-	public event EventHandler? SemanticTokensRefreshRequested
-	{
-		add => Composition.Subscribers.AddSemanticTokensRefreshSubscriber(value);
-		remove => Composition.Subscribers.RemoveSemanticTokensRefreshSubscriber(value);
-	}
-
-	/// <inheritdoc/>
-	public event EventHandler? DiagnosticRefreshRequested
-	{
-		add => Composition.Subscribers.AddDiagnosticRefreshSubscriber(value);
-		remove => Composition.Subscribers.RemoveDiagnosticRefreshSubscriber(value);
-	}
-
-	/// <inheritdoc/>
 	public event EventHandler<ServerRefreshRequestedEventArgs>? ServerRefreshRequested
 	{
 		add => Composition.Subscribers.AddServerRefreshSubscriber(value);

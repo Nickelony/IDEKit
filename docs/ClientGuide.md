@@ -536,9 +536,9 @@ A malformed protocol payload follows a per-feature tolerance policy:
   payload.
 - **Pull diagnostics is modeled at the wire level only.** The client ships the `textDocument/diagnostic` and
   `workspace/diagnostic` request payloads, the full and unchanged report shapes, and raises
-  `DiagnosticRefreshRequested`. `NegotiatedCapabilities.SupportsWorkspaceDiagnostics` reports the
-  `workspaceDiagnostics` option of `diagnosticProvider`, also when a registration states it. The request-and-apply
-  loop that refreshes a host's diagnostics cache lives in `Nickelony.Lsp.Provider`, which runs it for a
+  `ServerRefreshRequested` with the `Diagnostics` kind. `NegotiatedCapabilities.SupportsWorkspaceDiagnostics`
+  reports the `workspaceDiagnostics` option of `diagnosticProvider`, also when a registration states it. The
+  request-and-apply loop that refreshes a host's diagnostics cache lives in `Nickelony.Lsp.Provider`, which runs it for a
   server that advertises `diagnosticProvider` and pulls each source by its `identifier`.
 - **The `Lua` provider consumes push diagnostics only.** Its client capabilities advertise no pull support, and
   `textDocument/publishDiagnostics` is its only delivery model.

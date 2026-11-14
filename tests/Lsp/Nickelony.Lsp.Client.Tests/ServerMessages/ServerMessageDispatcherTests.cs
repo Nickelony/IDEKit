@@ -9,22 +9,23 @@ public sealed class ServerMessageDispatcherTests
 	private static readonly DiagnosticsDocumentKey s_secondDocument = DiagnosticsDocumentKey.FromUri("untitled:Second");
 
 	[TestMethod]
-	public async Task Run_DeliversTheSemanticTokensRefreshThenTheDiagnosticRefreshThenTheDiagnostics()
+	public async Task Run_DeliversTheRefreshRequestsThenTheDiagnostics()
 	{
 		var callbacks = new RecordingCallbacks();
 		ServerMessageDispatcher dispatcher = callbacks.CreateDispatcher();
 
 		dispatcher.QueueDiagnostics(s_firstDocument, Queued(1, "diagnostics"));
-		dispatcher.QueueDiagnosticRefreshRequested();
-		dispatcher.QueueSemanticTokensRefreshRequested();
+
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.Diagnostics);
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
 		await RunUntilIdleAsync(dispatcher).ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(["semantic", "refresh", "diagnostics:untitled:First:diagnostics"], [.. callbacks.Events]);
+		Assert.AreSequenceEqual(["server:SemanticTokens", "server:Diagnostics", "diagnostics:untitled:First:diagnostics"], [.. callbacks.Events]);
 	}
 
 	[TestMethod]
-	public async Task QueueServerRefreshRequested_DeliversOneRequestForEachFeatureAfterTheDiagnosticRefresh_AndCollapsesRepeats()
+	public async Task QueueServerRefreshRequested_DeliversOneRequestForEachFeatureInTheOrderOfTheKinds_AndCollapsesRepeats()
 	{
 		var callbacks = new RecordingCallbacks();
 		ServerMessageDispatcher dispatcher = callbacks.CreateDispatcher();
@@ -32,12 +33,12 @@ public sealed class ServerMessageDispatcherTests
 		for (int i = 0; i < 3; i++)
 			dispatcher.QueueServerRefreshRequested(ServerRefreshKind.InlayHints);
 
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.Diagnostics);
 		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.CodeLenses);
-		dispatcher.QueueDiagnosticRefreshRequested();
 
 		await RunUntilIdleAsync(dispatcher).ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(["refresh", "server:InlayHints", "server:CodeLenses"], [.. callbacks.Events]);
+		Assert.AreSequenceEqual(["server:InlayHints", "server:CodeLenses", "server:Diagnostics"], [.. callbacks.Events]);
 	}
 
 	[TestMethod]
@@ -49,12 +50,12 @@ public sealed class ServerMessageDispatcherTests
 		for (int i = 0; i < 3; i++)
 			dispatcher.QueueNegotiatedCapabilitiesChanged();
 
-		dispatcher.QueueDiagnosticRefreshRequested();
-		dispatcher.QueueSemanticTokensRefreshRequested();
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.Diagnostics);
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
 		await RunUntilIdleAsync(dispatcher).ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(["semantic", "refresh", "capabilities"], [.. callbacks.Events]);
+		Assert.AreSequenceEqual(["server:SemanticTokens", "server:Diagnostics", "capabilities"], [.. callbacks.Events]);
 	}
 
 	[TestMethod]
@@ -65,13 +66,13 @@ public sealed class ServerMessageDispatcherTests
 
 		for (int i = 0; i < 3; i++)
 		{
-			dispatcher.QueueSemanticTokensRefreshRequested();
-			dispatcher.QueueDiagnosticRefreshRequested();
+			dispatcher.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
+			dispatcher.QueueServerRefreshRequested(ServerRefreshKind.Diagnostics);
 		}
 
 		await RunUntilIdleAsync(dispatcher).ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(["semantic", "refresh"], [.. callbacks.Events]);
+		Assert.AreSequenceEqual(["server:SemanticTokens", "server:Diagnostics"], [.. callbacks.Events]);
 	}
 
 	[TestMethod]
@@ -82,11 +83,11 @@ public sealed class ServerMessageDispatcherTests
 
 		var loop = Task.Run(dispatcher.RunAsync);
 
-		dispatcher.QueueSemanticTokensRefreshRequested();
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
 		await TestPolling.UntilAsync(() => callbacks.Events.Count == 1 && dispatcher.IsIdle, TestPolling.DefaultTimeout).ConfigureAwait(false);
 
-		dispatcher.QueueSemanticTokensRefreshRequested();
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
 		await TestPolling.UntilAsync(() => callbacks.Events.Count == 2 && dispatcher.IsIdle, TestPolling.DefaultTimeout).ConfigureAwait(false);
 
@@ -137,8 +138,10 @@ public sealed class ServerMessageDispatcherTests
 		ServerMessageDispatcher dispatcher = callbacks.CreateDispatcher();
 
 		dispatcher.Complete();
-		dispatcher.QueueSemanticTokensRefreshRequested();
-		dispatcher.QueueDiagnosticRefreshRequested();
+
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.Diagnostics);
+
 		dispatcher.QueueDiagnostics(s_firstDocument, Queued(1, "late"));
 
 		Assert.IsTrue(dispatcher.IsIdle);
@@ -154,8 +157,9 @@ public sealed class ServerMessageDispatcherTests
 		var callbacks = new RecordingCallbacks();
 		ServerMessageDispatcher dispatcher = callbacks.CreateDispatcher();
 
-		dispatcher.QueueSemanticTokensRefreshRequested();
-		dispatcher.QueueDiagnosticRefreshRequested();
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.Diagnostics);
+
 		dispatcher.QueueDiagnostics(s_firstDocument, Queued(1, "queued"));
 
 		Assert.IsFalse(dispatcher.IsIdle);
@@ -194,21 +198,19 @@ public sealed class ServerMessageDispatcherTests
 		var dispatcher = new ServerMessageDispatcher(
 			canAcceptServerMessagesForGeneration: static _ => true,
 
-			invokeSemanticTokensRefreshRequested: () =>
+			invokeServerRefreshRequested: _ =>
 			{
 				deliveryEntered.TrySetResult();
 				releaseDelivery.Task.GetAwaiter().GetResult();
 			},
 
-			invokeDiagnosticRefreshRequested: static () => { },
-			invokeServerRefreshRequested: static _ => { },
 			invokeNegotiatedCapabilitiesChanged: static () => { },
 			invokeDiagnosticsPublished: static (_, _) => { },
 			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
 			lifetimeToken: CancellationToken.None
 		);
 
-		dispatcher.QueueSemanticTokensRefreshRequested();
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
 		var loop = Task.Run(dispatcher.RunAsync);
 
@@ -236,16 +238,14 @@ public sealed class ServerMessageDispatcherTests
 	{
 		var dispatcher = new ServerMessageDispatcher(
 			canAcceptServerMessagesForGeneration: static _ => true,
-			invokeSemanticTokensRefreshRequested: static () => throw new InvalidOperationException("Simulated delivery failure."),
-			invokeDiagnosticRefreshRequested: static () => { },
-			invokeServerRefreshRequested: static _ => { },
+			invokeServerRefreshRequested: static _ => throw new InvalidOperationException("Simulated delivery failure."),
 			invokeNegotiatedCapabilitiesChanged: static () => { },
 			invokeDiagnosticsPublished: static (_, _) => { },
 			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
 			lifetimeToken: CancellationToken.None
 		);
 
-		dispatcher.QueueSemanticTokensRefreshRequested();
+		dispatcher.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
 		var loop = Task.Run(dispatcher.RunAsync);
 
@@ -270,8 +270,6 @@ public sealed class ServerMessageDispatcherTests
 
 		var dispatcher = new ServerMessageDispatcher(
 			canAcceptServerMessagesForGeneration: static _ => true,
-			invokeSemanticTokensRefreshRequested: static () => { },
-			invokeDiagnosticRefreshRequested: static () => { },
 			invokeServerRefreshRequested: static _ => { },
 			invokeNegotiatedCapabilitiesChanged: static () => { },
 
@@ -342,8 +340,6 @@ public sealed class ServerMessageDispatcherTests
 		{
 			return new ServerMessageDispatcher(
 				canAcceptServerMessagesForGeneration: canAcceptServerMessagesForGeneration ?? (static _ => true),
-				invokeSemanticTokensRefreshRequested: () => Events.Enqueue("semantic"),
-				invokeDiagnosticRefreshRequested: () => Events.Enqueue("refresh"),
 				invokeServerRefreshRequested: kind => Events.Enqueue("server:" + kind),
 				invokeNegotiatedCapabilitiesChanged: () => Events.Enqueue("capabilities"),
 

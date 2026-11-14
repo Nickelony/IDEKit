@@ -7,20 +7,16 @@ namespace Nickelony.Lsp.Client;
 /// Delivers the coalesced refresh requests, capability-change notices and diagnostics payloads to the subscriber sets, one round at a time.
 /// </summary>
 /// <remarks>
-/// A round delivers the pending semantic-token refresh, then the pending diagnostic refresh, then the pending refreshes of the inlay hints,
-/// the code lenses and the inline values, then the pending capability-change notice, then the pending diagnostics of every document,
-/// and the dispatcher runs rounds until nothing is pending. Repeated refresh requests and notices collapse into one flag each, and a newer
-/// diagnostics payload for a document replaces the queued one. A round snapshots the whole pending set, which keeps it race-free against concurrent
-/// queue calls and stays cheap at the routing scale of one workspace.
+/// A round delivers the pending refreshes of the features in the order of <see cref="ServerRefreshKind"/>, then the pending capability-change notice,
+/// then the pending diagnostics of every document, and the dispatcher runs rounds until nothing is pending. Repeated refresh requests of one feature
+/// and repeated notices collapse into one flag each, and a newer diagnostics payload for a document replaces the queued one. A round snapshots
+/// the whole pending set, which keeps it race-free against concurrent queue calls and stays cheap at the routing scale of one workspace.
 /// </remarks>
 internal sealed class ServerMessageDispatcher
 {
 	private readonly Func<long, bool> _canAcceptServerMessagesForGeneration;
 
 	private readonly DrainWorker _worker;
-
-	private readonly Action _invokeSemanticTokensRefreshRequested;
-	private readonly Action _invokeDiagnosticRefreshRequested;
 
 	private readonly Action<ServerRefreshKind> _invokeServerRefreshRequested;
 	private readonly Action _invokeNegotiatedCapabilitiesChanged;
@@ -30,14 +26,10 @@ internal sealed class ServerMessageDispatcher
 
 	private readonly ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics> _pendingDiagnostics;
 
-	private int _pendingSemanticTokensRefresh;
-	private int _pendingDiagnosticRefresh;
 	private int _pendingServerRefresh;
 	private int _pendingNegotiatedCapabilitiesChange;
 
 	/// <param name="canAcceptServerMessagesForGeneration">Reports whether a connection generation still accepts server messages.</param>
-	/// <param name="invokeSemanticTokensRefreshRequested">Delivers one semantic-token refresh request to the subscribers.</param>
-	/// <param name="invokeDiagnosticRefreshRequested">Delivers one diagnostic refresh request to the subscribers.</param>
 	/// <param name="invokeServerRefreshRequested">Delivers the refresh request of one named feature to the subscribers.</param>
 	/// <param name="invokeNegotiatedCapabilitiesChanged">Delivers one notice of a changed capability set to the subscribers.</param>
 	/// <param name="invokeDiagnosticsPublished">Delivers one diagnostics payload to the subscribers.</param>
@@ -45,8 +37,6 @@ internal sealed class ServerMessageDispatcher
 	/// <param name="lifetimeToken">Signals client disposal to the dispatcher.</param>
 	internal ServerMessageDispatcher(
 		Func<long, bool> canAcceptServerMessagesForGeneration,
-		Action invokeSemanticTokensRefreshRequested,
-		Action invokeDiagnosticRefreshRequested,
 		Action<ServerRefreshKind> invokeServerRefreshRequested,
 		Action invokeNegotiatedCapabilitiesChanged,
 		Action<DiagnosticsDocumentKey, PublishDiagnosticsParams> invokeDiagnosticsPublished,
@@ -57,8 +47,6 @@ internal sealed class ServerMessageDispatcher
 		_canAcceptServerMessagesForGeneration = canAcceptServerMessagesForGeneration;
 		_pendingDiagnostics = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(documentKeyComparer);
 		_worker = new DrainWorker(DeliverRounds, lifetimeToken);
-		_invokeSemanticTokensRefreshRequested = invokeSemanticTokensRefreshRequested;
-		_invokeDiagnosticRefreshRequested = invokeDiagnosticRefreshRequested;
 		_invokeServerRefreshRequested = invokeServerRefreshRequested;
 		_invokeNegotiatedCapabilitiesChanged = invokeNegotiatedCapabilitiesChanged;
 		_invokeDiagnosticsPublished = invokeDiagnosticsPublished;
@@ -70,49 +58,9 @@ internal sealed class ServerMessageDispatcher
 	/// </summary>
 	internal bool IsIdle =>
 		_pendingDiagnostics.IsEmpty
-		&& Volatile.Read(ref _pendingSemanticTokensRefresh) == 0
-		&& Volatile.Read(ref _pendingDiagnosticRefresh) == 0
 		&& Volatile.Read(ref _pendingServerRefresh) == 0
 		&& Volatile.Read(ref _pendingNegotiatedCapabilitiesChange) == 0
 		&& !_worker.HasPassInFlight;
-
-	/// <summary>Queues a semantic tokens refresh request for background subscriber dispatch.</summary>
-	internal void QueueSemanticTokensRefreshRequested()
-	{
-		// A refresh request queued after the signal channel completed has no dispatcher left to drain it; drop it
-		// instead of retaining the pending flag for the remainder of the client's lifetime. The sibling
-		// QueueDiagnosticRefreshRequested applies the same guard.
-		if (_worker.IsCompleted)
-			return;
-
-		Interlocked.Exchange(ref _pendingSemanticTokensRefresh, 1);
-
-		if (!_worker.TrySignal())
-		{
-			// The signal channel completed concurrently, so no dispatcher will drain the pending flag; clear it
-			// instead of retaining it for the remainder of the client's lifetime.
-			Interlocked.Exchange(ref _pendingSemanticTokensRefresh, 0);
-		}
-	}
-
-	/// <summary>Queues a diagnostic refresh request for background subscriber dispatch.</summary>
-	internal void QueueDiagnosticRefreshRequested()
-	{
-		// A refresh request queued after the signal channel completed has no dispatcher left to drain it; drop it
-		// instead of retaining the pending flag for the remainder of the client's lifetime. The sibling
-		// QueueSemanticTokensRefreshRequested applies the same guard.
-		if (_worker.IsCompleted)
-			return;
-
-		Interlocked.Exchange(ref _pendingDiagnosticRefresh, 1);
-
-		if (!_worker.TrySignal())
-		{
-			// The signal channel completed concurrently, so no dispatcher will drain the pending flag; clear it
-			// instead of retaining it for the remainder of the client's lifetime.
-			Interlocked.Exchange(ref _pendingDiagnosticRefresh, 0);
-		}
-	}
 
 	/// <summary>Queues the refresh request of a feature for background subscriber dispatch.</summary>
 	/// <param name="kind">The feature the server asked the client to request again.</param>
@@ -171,8 +119,6 @@ internal sealed class ServerMessageDispatcher
 		// teardown will never deliver; then complete the wake signal and drop whatever is still queued.
 		_worker.Complete();
 
-		Interlocked.Exchange(ref _pendingSemanticTokensRefresh, 0);
-		Interlocked.Exchange(ref _pendingDiagnosticRefresh, 0);
 		Interlocked.Exchange(ref _pendingServerRefresh, 0);
 		Interlocked.Exchange(ref _pendingNegotiatedCapabilitiesChange, 0);
 
@@ -185,18 +131,6 @@ internal sealed class ServerMessageDispatcher
 		while (true)
 		{
 			bool dispatchedMessages = false;
-
-			if (Interlocked.Exchange(ref _pendingSemanticTokensRefresh, 0) != 0)
-			{
-				_invokeSemanticTokensRefreshRequested();
-				dispatchedMessages = true;
-			}
-
-			if (Interlocked.Exchange(ref _pendingDiagnosticRefresh, 0) != 0)
-			{
-				_invokeDiagnosticRefreshRequested();
-				dispatchedMessages = true;
-			}
 
 			if (Interlocked.Exchange(ref _pendingServerRefresh, 0) is var pendingKinds && pendingKinds != 0)
 			{
@@ -225,8 +159,6 @@ internal sealed class ServerMessageDispatcher
 
 			if (
 				!dispatchedMessages
-				&& Volatile.Read(ref _pendingSemanticTokensRefresh) == 0
-				&& Volatile.Read(ref _pendingDiagnosticRefresh) == 0
 				&& Volatile.Read(ref _pendingServerRefresh) == 0
 				&& Volatile.Read(ref _pendingNegotiatedCapabilitiesChange) == 0
 				&& _pendingDiagnostics.IsEmpty

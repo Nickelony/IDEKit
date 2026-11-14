@@ -164,13 +164,13 @@ published snapshot, so a stale value cannot invalidate a newer connection.
 
 ## `ServerMessageRouter`
 
-`ServerMessageRouter` routes the diagnostics payloads and refresh requests (semantic tokens and pull
-diagnostics) that the server sends to the client's subscribers through a chain of background loops.
+`ServerMessageRouter` routes the diagnostics payloads and refresh requests that the server sends to the
+client's subscribers through a chain of background loops.
 
 - `DiagnosticsCoalescer` keeps the newest payload per connection generation and document identity, which is
   the normalized local path for a file URI and the raw URI text for any other document, and it forwards a
   payload only while its generation still accepts server messages.
-- `ServerMessageDispatcher` delivers the semantic-token refresh, then the diagnostic refresh, then the pending
+- `ServerMessageDispatcher` delivers the pending refreshes in the order of `ServerRefreshKind`, then the pending
   diagnostics of every document, whose generation it checks again before delivery.
 - Repeated refresh requests collapse into one flag per kind, and a newer payload for a document replaces the
   queued one.

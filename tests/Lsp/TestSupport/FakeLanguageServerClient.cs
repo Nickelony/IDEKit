@@ -361,55 +361,37 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// <inheritdoc/>
 	public event EventHandler<DiagnosticsPublishedEventArgs>? DiagnosticsPublished;
 
-	/// <inheritdoc/>
-	public event EventHandler? SemanticTokensRefreshRequested
-	{
-		add => _semanticTokensRefreshRequested += value;
-		remove
-		{
-			if (ThrowOnSemanticTokensRefreshRequestedRemoval)
-				throw new InvalidOperationException("Removing a handler of SemanticTokensRefreshRequested failed.");
-
-			_semanticTokensRefreshRequested -= value;
-		}
-	}
-
-	private EventHandler? _semanticTokensRefreshRequested;
-
 	/// <summary>
-	/// Whether removing a handler of <see cref="SemanticTokensRefreshRequested"/> throws, simulating a host client whose event accessor fails
-	/// while the provider detaches from it.
+	/// Raises <see cref="ServerRefreshRequested"/> for the semantic tokens, so a provider test can drive the semantic-token refresh fan-out the way a server would.
 	/// </summary>
-	public bool ThrowOnSemanticTokensRefreshRequestedRemoval { get; set; }
+	public void RaiseSemanticTokensRefreshRequested() => RaiseServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
 	/// <summary>
-	/// Raises <see cref="SemanticTokensRefreshRequested"/>, so a provider test can drive the semantic-token refresh fan-out the way a server would.
-	/// </summary>
-	public void RaiseSemanticTokensRefreshRequested() => _semanticTokensRefreshRequested?.Invoke(this, EventArgs.Empty);
-
-	/// <inheritdoc/>
-	public event EventHandler? DiagnosticRefreshRequested
-	{
-		add => _diagnosticRefreshRequested += value;
-		remove => _diagnosticRefreshRequested -= value;
-	}
-
-	private EventHandler? _diagnosticRefreshRequested;
-
-	/// <summary>
-	/// Raises <see cref="DiagnosticRefreshRequested"/>, so a provider test can drive the pull-diagnostics refresh fan-out the way a pull-only
+	/// Raises <see cref="ServerRefreshRequested"/> for the pull diagnostics, so a provider test can drive the pull-diagnostics refresh fan-out the way a pull-only
 	/// server would.
 	/// </summary>
-	public void RaiseDiagnosticRefreshRequested() => _diagnosticRefreshRequested?.Invoke(this, EventArgs.Empty);
+	public void RaiseDiagnosticRefreshRequested() => RaiseServerRefreshRequested(ServerRefreshKind.Diagnostics);
 
 	/// <inheritdoc/>
 	public event EventHandler<ServerRefreshRequestedEventArgs>? ServerRefreshRequested
 	{
 		add => _serverRefreshRequested += value;
-		remove => _serverRefreshRequested -= value;
+		remove
+		{
+			if (ThrowOnServerRefreshRequestedRemoval)
+				throw new InvalidOperationException("Removing a handler of ServerRefreshRequested failed.");
+
+			_serverRefreshRequested -= value;
+		}
 	}
 
 	private EventHandler<ServerRefreshRequestedEventArgs>? _serverRefreshRequested;
+
+	/// <summary>
+	/// Whether removing a handler of <see cref="ServerRefreshRequested"/> throws, simulating a host client whose event accessor fails
+	/// while the provider detaches from it.
+	/// </summary>
+	public bool ThrowOnServerRefreshRequestedRemoval { get; set; }
 
 	/// <summary>Raises <see cref="ServerRefreshRequested"/> for one feature, so a provider test can drive the refresh fan-out the way a server would.</summary>
 	/// <param name="kind">The one feature the server asked about.</param>
@@ -447,12 +429,6 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	/// <summary>The number of handlers subscribed to <see cref="DiagnosticsPublished"/>.</summary>
 	public int DiagnosticsPublishedSubscriberCount => DiagnosticsPublished?.GetInvocationList().Length ?? 0;
-
-	/// <summary>The number of handlers subscribed to <see cref="SemanticTokensRefreshRequested"/>.</summary>
-	public int SemanticTokensRefreshRequestedSubscriberCount => _semanticTokensRefreshRequested?.GetInvocationList().Length ?? 0;
-
-	/// <summary>The number of handlers subscribed to <see cref="DiagnosticRefreshRequested"/>.</summary>
-	public int DiagnosticRefreshRequestedSubscriberCount => _diagnosticRefreshRequested?.GetInvocationList().Length ?? 0;
 
 	/// <summary>The number of handlers subscribed to <see cref="ConnectionUnavailable"/>.</summary>
 	public int ConnectionUnavailableSubscriberCount => _connectionUnavailable?.GetInvocationList().Length ?? 0;

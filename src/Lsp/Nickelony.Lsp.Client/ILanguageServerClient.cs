@@ -57,25 +57,7 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </remarks>
 	event EventHandler<DiagnosticsPublishedEventArgs>? DiagnosticsPublished;
 
-	/// <summary>Raised when the server requests a semantic token refresh for open documents.</summary>
-	/// <remarks>
-	/// Each subscribed handler runs independently on the thread pool. The active client is the sender,
-	/// and the event carries <see cref="System.EventArgs.Empty"/>. Repeated pending refresh requests may coalesce while a handler is still busy.
-	/// See the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md">consumer integration guide</see> for the shared
-	/// delivery contract.
-	/// </remarks>
-	event EventHandler? SemanticTokensRefreshRequested;
-
-	/// <summary>Raised when the server requests a pull-diagnostics refresh for open documents.</summary>
-	/// <remarks>
-	/// Each subscribed handler runs independently on the thread pool. The active client is the sender,
-	/// and the event carries <see cref="System.EventArgs.Empty"/>. Repeated pending refresh requests may coalesce while a handler is still busy.
-	/// See the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md">consumer integration guide</see> for the shared
-	/// delivery contract.
-	/// </remarks>
-	event EventHandler? DiagnosticRefreshRequested;
-
-	/// <summary>Raised when the server asks the client to request the inlay hints, the code lenses or the inline values again.</summary>
+	/// <summary>Raised when the server asks the client to request a feature again.</summary>
 	/// <remarks>
 	/// <para>
 	/// Each subscribed handler runs independently on the thread pool. The active client is the sender, and the event carries the one feature
@@ -83,7 +65,7 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// may coalesce while a handler is still busy.
 	/// </para>
 	/// <para>
-	/// A dynamic registration of one of the features raises the event as well, so a host asks again with the capability that now stands.
+	/// A dynamic registration of a feature that the event names raises it as well, so a host asks again with the capability that now stands.
 	/// </para>
 	/// </remarks>
 	event EventHandler<ServerRefreshRequestedEventArgs>? ServerRefreshRequested;

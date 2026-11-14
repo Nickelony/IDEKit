@@ -94,28 +94,12 @@ internal sealed class ClientRpcTarget
 	/// <summary>Acknowledges a semantic tokens refresh request and notifies the owner.</summary>
 	/// <returns>A completed task that resolves to <see langword="null"/>.</returns>
 	[JsonRpcMethod(LspMethodNames.SemanticTokensRefresh)]
-	public Task<object?> RefreshSemanticTokensAsync()
-	{
-		if (!_canAcceptServerMessagesForGeneration(_connectionGeneration))
-			return Task.FromResult<object?>(null);
-
-		_serverMessageRouter.QueueSemanticTokensRefreshRequested();
-
-		return Task.FromResult<object?>(null);
-	}
+	public Task<object?> RefreshSemanticTokensAsync() => AcknowledgeRefreshAsync(ServerRefreshKind.SemanticTokens);
 
 	/// <summary>Acknowledges a pull-diagnostics refresh request and notifies the owner.</summary>
 	/// <returns>A completed task that resolves to <see langword="null"/>.</returns>
 	[JsonRpcMethod(LspMethodNames.DiagnosticRefresh)]
-	public Task<object?> RefreshDiagnosticsAsync()
-	{
-		if (!_canAcceptServerMessagesForGeneration(_connectionGeneration))
-			return Task.FromResult<object?>(null);
-
-		_serverMessageRouter.QueueDiagnosticRefreshRequested();
-
-		return Task.FromResult<object?>(null);
-	}
+	public Task<object?> RefreshDiagnosticsAsync() => AcknowledgeRefreshAsync(ServerRefreshKind.Diagnostics);
 
 	/// <summary>Acknowledges an inlay hint refresh request and notifies the owner.</summary>
 	/// <returns>A completed task that resolves to <see langword="null"/>.</returns>
@@ -222,9 +206,9 @@ internal sealed class ClientRpcTarget
 	private void QueueRefreshFor(string method)
 	{
 		if (method == LspMethodNames.DocumentDiagnostic)
-			_serverMessageRouter.QueueDiagnosticRefreshRequested();
+			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKind.Diagnostics);
 		else if (method == LspMethodNames.SemanticTokens)
-			_serverMessageRouter.QueueSemanticTokensRefreshRequested();
+			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 		else if (method == LspMethodNames.InlayHint)
 			_serverMessageRouter.QueueServerRefreshRequested(ServerRefreshKind.InlayHints);
 		else if (method == LspMethodNames.CodeLens)

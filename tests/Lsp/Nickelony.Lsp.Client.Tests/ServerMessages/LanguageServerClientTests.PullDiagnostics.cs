@@ -191,7 +191,11 @@ public sealed partial class LanguageServerClientTests
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
-		client.DiagnosticRefreshRequested += (_, _) => refreshRequested.TrySetResult(true);
+		client.ServerRefreshRequested += (_, args) =>
+		{
+			if (args.Kind == ServerRefreshKind.Diagnostics)
+				refreshRequested.TrySetResult(true);
+		};
 
 		object? result = await rpcTarget.RefreshDiagnosticsAsync().ConfigureAwait(false);
 		Assert.IsNull(result);

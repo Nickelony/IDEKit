@@ -772,7 +772,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void QueueDiagnosticRefreshRequested_AfterTeardown_IsDroppedAndTheRouterStaysDrained()
+	public void QueueServerRefreshRequested_ForDiagnostics_AfterTeardown_IsDroppedAndTheRouterStaysDrained()
 	{
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
@@ -782,7 +782,7 @@ public sealed partial class LanguageServerClientTests
 		);
 
 		client.Composition.Router.CompleteSignalChannels();
-		client.Composition.Router.QueueDiagnosticRefreshRequested();
+		client.Composition.Router.QueueServerRefreshRequested(ServerRefreshKind.Diagnostics);
 
 		// The diagnostic-refresh flag queued after the signal channels completed must be cleared for the same reason
 		// as the diagnostics payload above.

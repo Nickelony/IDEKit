@@ -8,7 +8,7 @@ namespace Nickelony.Lsp.Testing;
 /// and records the traffic the provider produces.
 /// </summary>
 /// <remarks>
-/// The double completes sends and raises <see cref="DiagnosticsPublished"/> and <see cref="SemanticTokensRefreshRequested"/> synchronously,
+/// The double completes sends and raises <see cref="DiagnosticsPublished"/> and the semantic-token refresh of <see cref="ServerRefreshRequested"/> synchronously,
 /// so a provider test observes the trigger and its effects in one call instead of racing a delivery loop.
 /// <see cref="DeliverSemanticTokensRefreshConcurrently"/> switches the second one to the delivery of the real client for a test that needs
 /// its thread hop and its coalescing. Capability reads fall back to their unnegotiated defaults until a start succeeds, and again after the active
@@ -286,10 +286,6 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	}
 
 	public event EventHandler<DiagnosticsPublishedEventArgs>? DiagnosticsPublished;
-
-	public event EventHandler? SemanticTokensRefreshRequested;
-
-	public event EventHandler? DiagnosticRefreshRequested;
 
 	public event EventHandler<ServerRefreshRequestedEventArgs>? ServerRefreshRequested;
 
@@ -778,7 +774,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		DiagnosticsPublished?.Invoke(this, new DiagnosticsPublishedEventArgs(parameters));
 
 	/// <summary>
-	/// Raises <see cref="SemanticTokensRefreshRequested"/> on the calling thread, or through the delivery
+	/// Raises <see cref="ServerRefreshRequested"/> for the semantic tokens on the calling thread, or through the delivery
 	/// that <see cref="DeliverSemanticTokensRefreshConcurrently"/> installed.
 	/// </summary>
 	public void RaiseSemanticTokensRefreshRequested()
@@ -786,7 +782,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		if (_semanticTokensRefreshDelivery is { } delivery)
 			delivery.Raise();
 		else
-			SemanticTokensRefreshRequested?.Invoke(this, EventArgs.Empty);
+			RaiseServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 	}
 
 	/// <summary>
@@ -795,9 +791,9 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	/// </summary>
 	/// <returns>The delivery, whose counts and hold a test reads and drives.</returns>
 	public FakeCoalescingSignalDelivery DeliverSemanticTokensRefreshConcurrently() =>
-		_semanticTokensRefreshDelivery ??= new FakeCoalescingSignalDelivery(() => SemanticTokensRefreshRequested?.Invoke(this, EventArgs.Empty));
+		_semanticTokensRefreshDelivery ??= new FakeCoalescingSignalDelivery(() => RaiseServerRefreshRequested(ServerRefreshKind.SemanticTokens));
 
-	public void RaiseDiagnosticRefreshRequested() => DiagnosticRefreshRequested?.Invoke(this, EventArgs.Empty);
+	public void RaiseDiagnosticRefreshRequested() => RaiseServerRefreshRequested(ServerRefreshKind.Diagnostics);
 
 	public void RaiseServerRefreshRequested(ServerRefreshKind kind) =>
 		ServerRefreshRequested?.Invoke(this, new ServerRefreshRequestedEventArgs(kind));

@@ -15,4 +15,10 @@ public enum ServerRefreshKind
 
 	/// <summary>Inline values, requested again after <c>workspace/inlineValue/refresh</c>.</summary>
 	InlineValues,
+
+	/// <summary>Semantic tokens, requested again after <c>workspace/semanticTokens/refresh</c> or a dynamic registration of the feature.</summary>
+	SemanticTokens,
+
+	/// <summary>Pull diagnostics, requested again after <c>workspace/diagnostic/refresh</c> or a dynamic registration of the feature.</summary>
+	Diagnostics,
 }

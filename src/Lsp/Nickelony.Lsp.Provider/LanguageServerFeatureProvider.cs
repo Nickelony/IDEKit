@@ -165,8 +165,6 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 			if (_client is not null)
 			{
 				_client.DiagnosticsPublished += Composition.DiagnosticsSource.HandlePublished;
-				_client.SemanticTokensRefreshRequested += Composition.SemanticTokensSource.HandleRefreshRequested;
-				_client.DiagnosticRefreshRequested += Composition.DiagnosticsSource.HandleRefreshRequested;
 				_client.NegotiatedCapabilitiesChanged += Composition.DiagnosticsSource.HandleCapabilitiesChanged;
 				Composition.Events.CapabilitiesChanged += Composition.DiagnosticsSource.HandleCapabilitiesChanged;
 				_client.ServerRefreshRequested += HandleServerRefreshRequested;
@@ -660,8 +658,15 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		return new CreatedClient(client, specification, Hooks: clientHooks, trackedDocuments, progress);
 	}
 
-	private void HandleServerRefreshRequested(object? sender, ServerRefreshRequestedEventArgs eventArgs) =>
-		Composition.Events.RaiseFeatureRefreshRequested(ServerRefreshKindConversion.ToFeatureRefreshKind(eventArgs.Kind));
+	private void HandleServerRefreshRequested(object? sender, ServerRefreshRequestedEventArgs eventArgs)
+	{
+		if (eventArgs.Kind == ServerRefreshKind.SemanticTokens)
+			Composition.SemanticTokensSource.HandleRefreshRequested(sender, EventArgs.Empty);
+		else if (eventArgs.Kind == ServerRefreshKind.Diagnostics)
+			Composition.DiagnosticsSource.HandleRefreshRequested(sender, EventArgs.Empty);
+		else
+			Composition.Events.RaiseFeatureRefreshRequested(ServerRefreshKindConversion.ToFeatureRefreshKind(eventArgs.Kind));
+	}
 
 	private void HandleConnectionUnavailable(object? sender, ConnectionUnavailableEventArgs eventArgs)
 	{

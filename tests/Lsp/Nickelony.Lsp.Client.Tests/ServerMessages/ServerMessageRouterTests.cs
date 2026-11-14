@@ -111,7 +111,7 @@ public sealed class ServerMessageRouterTests
 	}
 
 	[TestMethod]
-	public async Task RefreshRequests_ReachOnlyTheSubscribersOfTheirKind_EvenWhenOneSubscriberThrows()
+	public async Task RefreshRequests_NameTheirFeature_EvenWhenOneSubscriberThrows()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
@@ -120,14 +120,21 @@ public sealed class ServerMessageRouterTests
 		int semanticTokensRefreshes = 0;
 		int diagnosticRefreshes = 0;
 
-		subscribers.AddSemanticTokensRefreshSubscriber(static (_, _) => throw new InvalidOperationException("Simulated subscriber failure."));
-		subscribers.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref semanticTokensRefreshes));
+		subscribers.AddServerRefreshSubscriber(static (_, _) => throw new InvalidOperationException("Simulated subscriber failure."));
 
-		subscribers.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref diagnosticRefreshes));
+		subscribers.AddServerRefreshSubscriber(
+			(_, args) =>
+			{
+				if (args.Kind == ServerRefreshKind.SemanticTokens)
+					Interlocked.Increment(ref semanticTokensRefreshes);
+				else if (args.Kind == ServerRefreshKind.Diagnostics)
+					Interlocked.Increment(ref diagnosticRefreshes);
+			}
+		);
 
 		router.EnsureServerMessageDispatcherRunning();
 
-		router.QueueSemanticTokensRefreshRequested();
+		router.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
 		await TestPolling
 			.UntilAsync(() => router.IsDrained && Volatile.Read(ref semanticTokensRefreshes) == 1, TestPolling.DefaultTimeout)
@@ -135,7 +142,7 @@ public sealed class ServerMessageRouterTests
 
 		Assert.AreEqual(0, Volatile.Read(ref diagnosticRefreshes));
 
-		router.QueueDiagnosticRefreshRequested();
+		router.QueueServerRefreshRequested(ServerRefreshKind.Diagnostics);
 
 		await TestPolling
 			.UntilAsync(() => router.IsDrained && Volatile.Read(ref diagnosticRefreshes) == 1, TestPolling.DefaultTimeout)
@@ -144,7 +151,7 @@ public sealed class ServerMessageRouterTests
 		Assert.AreEqual(1, Volatile.Read(ref semanticTokensRefreshes));
 
 		Assert.Contains(
-			log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("Semantic tokens refresh request handler threw"),
+			log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("Server refresh request handler threw"),
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
 		);
@@ -225,8 +232,9 @@ public sealed class ServerMessageRouterTests
 			router.CompleteSignalChannels();
 			subscribers.Complete();
 			router.QueueDiagnosticsPublished(connectionGeneration: 1, ServerMessageTestHelpers.CreateDiagnostics(SecondDocument, "late"));
-			router.QueueSemanticTokensRefreshRequested();
-			router.QueueDiagnosticRefreshRequested();
+
+			router.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
+			router.QueueServerRefreshRequested(ServerRefreshKind.Diagnostics);
 		}
 		finally
 		{

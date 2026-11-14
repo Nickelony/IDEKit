@@ -79,16 +79,6 @@ public sealed partial class LanguageServerFeatureProvider
 		{
 			RunDisposeStep("diagnostics subscription", () => client.DiagnosticsPublished -= Composition.DiagnosticsSource.HandlePublished);
 
-			RunDisposeStep(
-				"semantic tokens refresh subscription",
-				() => client.SemanticTokensRefreshRequested -= Composition.SemanticTokensSource.HandleRefreshRequested
-			);
-
-			RunDisposeStep(
-				"diagnostics refresh subscription",
-				() => client.DiagnosticRefreshRequested -= Composition.DiagnosticsSource.HandleRefreshRequested
-			);
-
 			RunDisposeStep("server refresh subscription", () => client.ServerRefreshRequested -= HandleServerRefreshRequested);
 
 			RunDisposeStep("connection subscription", () => client.ConnectionUnavailable -= HandleConnectionUnavailable);

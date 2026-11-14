@@ -34,8 +34,6 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 				observation._clientSubscribers =
 					client.DiagnosticsPublishedSubscriberCount
-					+ client.SemanticTokensRefreshRequestedSubscriberCount
-					+ client.DiagnosticRefreshRequestedSubscriberCount
 					+ client.ServerRefreshRequestedSubscriberCount
 					+ client.ConnectionUnavailableSubscriberCount;
 			};

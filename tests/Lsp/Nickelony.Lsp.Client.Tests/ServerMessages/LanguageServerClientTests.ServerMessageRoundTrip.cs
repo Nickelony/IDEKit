@@ -78,7 +78,7 @@ public sealed partial class LanguageServerClientTests
 		RecordingStream hostOutputStream = scripted.Server.Recording;
 
 		var refreshRequested = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-		client.SemanticTokensRefreshRequested += (_, _) => refreshRequested.TrySetResult(true);
+		client.ServerRefreshRequested += (_, _) => refreshRequested.TrySetResult(true);
 
 		// LuaLS sends its parameterless refresh requests with "params": null, which JSON-RPC allows to mean no parameters.
 		serverFrameStream.Push(JsonRpcFrameTestHelpers.BuildRequest(5, "workspace/semanticTokens/refresh", "null"));

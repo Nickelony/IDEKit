@@ -185,7 +185,14 @@ public sealed class ClientRpcTargetTests
 		using var fixture = new TestHost();
 		int refreshes = 0;
 
-		fixture.Host.Subscribers.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
+		fixture.Host.Subscribers.AddServerRefreshSubscriber(
+			(_, args) =>
+			{
+				if (args.Kind == ServerRefreshKind.SemanticTokens)
+					Interlocked.Increment(ref refreshes);
+			}
+		);
+
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		Assert.IsNull(await fixture.Target.RefreshSemanticTokensAsync().ConfigureAwait(false));
@@ -199,7 +206,14 @@ public sealed class ClientRpcTargetTests
 		using var fixture = new TestHost();
 		int refreshes = 0;
 
-		fixture.Host.Subscribers.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
+		fixture.Host.Subscribers.AddServerRefreshSubscriber(
+			(_, args) =>
+			{
+				if (args.Kind == ServerRefreshKind.SemanticTokens)
+					Interlocked.Increment(ref refreshes);
+			}
+		);
+
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 		fixture.CloseGate();
 
@@ -216,7 +230,14 @@ public sealed class ClientRpcTargetTests
 		using var fixture = new TestHost();
 		int refreshes = 0;
 
-		fixture.Host.Subscribers.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
+		fixture.Host.Subscribers.AddServerRefreshSubscriber(
+			(_, args) =>
+			{
+				if (args.Kind == ServerRefreshKind.Diagnostics)
+					Interlocked.Increment(ref refreshes);
+			}
+		);
+
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		Assert.IsNull(await fixture.Target.RefreshDiagnosticsAsync().ConfigureAwait(false));
@@ -230,7 +251,14 @@ public sealed class ClientRpcTargetTests
 		using var fixture = new TestHost();
 		int refreshes = 0;
 
-		fixture.Host.Subscribers.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
+		fixture.Host.Subscribers.AddServerRefreshSubscriber(
+			(_, args) =>
+			{
+				if (args.Kind == ServerRefreshKind.Diagnostics)
+					Interlocked.Increment(ref refreshes);
+			}
+		);
+
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 		fixture.CloseGate();
 

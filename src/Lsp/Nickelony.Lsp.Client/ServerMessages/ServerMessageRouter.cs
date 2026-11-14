@@ -41,8 +41,6 @@ internal sealed class ServerMessageRouter
 
 		ServerMessageDispatcher = new ServerMessageDispatcher(
 			canAcceptServerMessagesForGeneration,
-			invokeSemanticTokensRefreshRequested: subscribers.InvokeSemanticTokensRefreshRequested,
-			invokeDiagnosticRefreshRequested: subscribers.InvokeDiagnosticRefreshRequested,
 			invokeServerRefreshRequested: subscribers.InvokeServerRefreshRequested,
 			invokeNegotiatedCapabilitiesChanged: subscribers.InvokeNegotiatedCapabilitiesChanged,
 			invokeDiagnosticsPublished: subscribers.InvokeDiagnosticsPublished,
@@ -96,12 +94,6 @@ internal sealed class ServerMessageRouter
 	/// <param name="parameters">The diagnostics payload.</param>
 	internal void QueueDiagnosticsPublished(long connectionGeneration, PublishDiagnosticsParams parameters) =>
 		DiagnosticsCoalescer.Queue(connectionGeneration, parameters);
-
-	/// <summary>Queues a semantic tokens refresh request for background subscriber dispatch.</summary>
-	internal void QueueSemanticTokensRefreshRequested() => ServerMessageDispatcher.QueueSemanticTokensRefreshRequested();
-
-	/// <summary>Queues a diagnostic refresh request for background subscriber dispatch.</summary>
-	internal void QueueDiagnosticRefreshRequested() => ServerMessageDispatcher.QueueDiagnosticRefreshRequested();
 
 	/// <summary>Queues the refresh request of a feature for background subscriber dispatch.</summary>
 	/// <param name="kind">The feature the server asked the client to request again.</param>

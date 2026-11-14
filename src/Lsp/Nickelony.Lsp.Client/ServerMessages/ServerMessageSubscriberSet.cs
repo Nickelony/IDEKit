@@ -15,9 +15,6 @@ internal sealed class ServerMessageSubscriberSet
 
 	private readonly SequentialDiagnosticsSubscriberSet<EventHandler<DiagnosticsPublishedEventArgs>> _diagnosticsPublishedSubscribers;
 
-	private readonly SequentialSignalSubscriberSet<EventHandler> _semanticTokensRefreshSubscribers;
-	private readonly SequentialSignalSubscriberSet<EventHandler> _diagnosticRefreshSubscribers;
-
 	private readonly SequentialSignalSubscriberSet<EventHandler<ServerRefreshRequestedEventArgs>>[] _serverRefreshSubscribers;
 	private readonly SequentialSignalSubscriberSet<EventHandler> _negotiatedCapabilitiesChangedSubscribers;
 
@@ -37,16 +34,6 @@ internal sealed class ServerMessageSubscriberSet
 			logHandlerFailure: exception => logger.LogWarning(exception, "Diagnostics handler threw; later subscribers will still be notified."),
 			documentKeyComparer,
 			testHooks
-		);
-
-		_semanticTokensRefreshSubscribers = new(
-			handler => handler(eventSender, EventArgs.Empty),
-			exception => logger.LogWarning(exception, "Semantic tokens refresh request handler threw; later subscribers will still be notified.")
-		);
-
-		_diagnosticRefreshSubscribers = new(
-			handler => handler(eventSender, EventArgs.Empty),
-			exception => logger.LogWarning(exception, "Diagnostic refresh request handler threw; later subscribers will still be notified.")
 		);
 
 		// One set for each feature, so a handler receives one callback for each feature the server asked about and each callback names its feature.
@@ -79,8 +66,6 @@ internal sealed class ServerMessageSubscriberSet
 	/// </remarks>
 	internal bool IsIdle =>
 		_diagnosticsPublishedSubscribers.IsIdle
-		&& _semanticTokensRefreshSubscribers.IsIdle
-		&& _diagnosticRefreshSubscribers.IsIdle
 		&& _serverRefreshSubscribers.All(static subscribers => subscribers.IsIdle)
 		&& _negotiatedCapabilitiesChangedSubscribers.IsIdle;
 
@@ -92,22 +77,6 @@ internal sealed class ServerMessageSubscriberSet
 	/// <param name="handler">The subscriber to remove.</param>
 	internal void RemoveDiagnosticsSubscriber(EventHandler<DiagnosticsPublishedEventArgs>? handler) =>
 		_diagnosticsPublishedSubscribers.Remove(handler);
-
-	/// <summary>Adds one subscriber to the sequential semantic-token refresh signal set.</summary>
-	/// <param name="handler">The subscriber to add.</param>
-	internal void AddSemanticTokensRefreshSubscriber(EventHandler? handler) => _semanticTokensRefreshSubscribers.Add(handler);
-
-	/// <summary>Removes one subscriber from the sequential semantic-token refresh signal set.</summary>
-	/// <param name="handler">The subscriber to remove.</param>
-	internal void RemoveSemanticTokensRefreshSubscriber(EventHandler? handler) => _semanticTokensRefreshSubscribers.Remove(handler);
-
-	/// <summary>Adds one subscriber to the sequential diagnostic refresh signal set.</summary>
-	/// <param name="handler">The subscriber to add.</param>
-	internal void AddDiagnosticRefreshSubscriber(EventHandler? handler) => _diagnosticRefreshSubscribers.Add(handler);
-
-	/// <summary>Removes one subscriber from the sequential diagnostic refresh signal set.</summary>
-	/// <param name="handler">The subscriber to remove.</param>
-	internal void RemoveDiagnosticRefreshSubscriber(EventHandler? handler) => _diagnosticRefreshSubscribers.Remove(handler);
 
 	/// <summary>Adds one subscriber to the sequential refresh signal set of every feature.</summary>
 	/// <param name="handler">The subscriber to add.</param>
@@ -136,12 +105,6 @@ internal sealed class ServerMessageSubscriberSet
 	/// <summary>Dispatches one capability-change signal to every current subscriber.</summary>
 	internal void InvokeNegotiatedCapabilitiesChanged() => _negotiatedCapabilitiesChangedSubscribers.Dispatch();
 
-	/// <summary>Dispatches one semantic tokens refresh signal to every current subscriber.</summary>
-	internal void InvokeSemanticTokensRefreshRequested() => _semanticTokensRefreshSubscribers.Dispatch();
-
-	/// <summary>Dispatches one diagnostic refresh signal to every current subscriber.</summary>
-	internal void InvokeDiagnosticRefreshRequested() => _diagnosticRefreshSubscribers.Dispatch();
-
 	/// <summary>Dispatches one refresh signal for a feature to every current subscriber.</summary>
 	/// <param name="kind">The feature the server asked about.</param>
 	internal void InvokeServerRefreshRequested(ServerRefreshKind kind) => _serverRefreshSubscribers[(int)kind].Dispatch();
@@ -159,8 +122,6 @@ internal sealed class ServerMessageSubscriberSet
 	internal void Complete()
 	{
 		_diagnosticsPublishedSubscribers.Complete();
-		_semanticTokensRefreshSubscribers.Complete();
-		_diagnosticRefreshSubscribers.Complete();
 
 		foreach (SequentialSignalSubscriberSet<EventHandler<ServerRefreshRequestedEventArgs>> subscribers in _serverRefreshSubscribers)
 			subscribers.Complete();

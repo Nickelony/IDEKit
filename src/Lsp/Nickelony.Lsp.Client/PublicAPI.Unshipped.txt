@@ -19,7 +19,6 @@ Nickelony.Lsp.Client.ILanguageServerClient
 Nickelony.Lsp.Client.ILanguageServerClient.AddWorkspaceFolderAsync(string! directoryPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Lsp.Client.ILanguageServerClient.ConnectionGeneration.get -> long
 Nickelony.Lsp.Client.ILanguageServerClient.ConnectionUnavailable -> System.EventHandler<Nickelony.Lsp.Client.ConnectionUnavailableEventArgs!>?
-Nickelony.Lsp.Client.ILanguageServerClient.DiagnosticRefreshRequested -> System.EventHandler?
 Nickelony.Lsp.Client.ILanguageServerClient.DiagnosticsPublished -> System.EventHandler<Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs!>?
 Nickelony.Lsp.Client.ILanguageServerClient.EnsureStartedAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Client.LanguageServerStartupResult!>!
 Nickelony.Lsp.Client.ILanguageServerClient.IsReady.get -> bool
@@ -27,7 +26,6 @@ Nickelony.Lsp.Client.ILanguageServerClient.NegotiatedCapabilities.get -> Nickelo
 Nickelony.Lsp.Client.ILanguageServerClient.NegotiatedCapabilitiesChanged -> System.EventHandler?
 Nickelony.Lsp.Client.ILanguageServerClient.PushSettingsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.ILanguageServerClient.RemoveWorkspaceFolderAsync(string! directoryPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
-Nickelony.Lsp.Client.ILanguageServerClient.SemanticTokensRefreshRequested -> System.EventHandler?
 Nickelony.Lsp.Client.ILanguageServerClient.SendNotificationAsync(string! method, object? parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.ILanguageServerClient.SendRequestAsync<TResult>(string! method, object! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
 Nickelony.Lsp.Client.ILanguageServerClient.SetTraceAsync(Nickelony.Lsp.Protocol.TraceValue value, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
@@ -46,7 +44,6 @@ Nickelony.Lsp.Client.LanguageServerClient
 Nickelony.Lsp.Client.LanguageServerClient.AddWorkspaceFolderAsync(string! directoryPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Lsp.Client.LanguageServerClient.ConnectionGeneration.get -> long
 Nickelony.Lsp.Client.LanguageServerClient.ConnectionUnavailable -> System.EventHandler<Nickelony.Lsp.Client.ConnectionUnavailableEventArgs!>?
-Nickelony.Lsp.Client.LanguageServerClient.DiagnosticRefreshRequested -> System.EventHandler?
 Nickelony.Lsp.Client.LanguageServerClient.DiagnosticsPublished -> System.EventHandler<Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs!>?
 Nickelony.Lsp.Client.LanguageServerClient.Dispose() -> void
 Nickelony.Lsp.Client.LanguageServerClient.DisposeAsync() -> System.Threading.Tasks.ValueTask
@@ -57,7 +54,6 @@ Nickelony.Lsp.Client.LanguageServerClient.NegotiatedCapabilities.get -> Nickelon
 Nickelony.Lsp.Client.LanguageServerClient.NegotiatedCapabilitiesChanged -> System.EventHandler?
 Nickelony.Lsp.Client.LanguageServerClient.PushSettingsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.LanguageServerClient.RemoveWorkspaceFolderAsync(string! directoryPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
-Nickelony.Lsp.Client.LanguageServerClient.SemanticTokensRefreshRequested -> System.EventHandler?
 Nickelony.Lsp.Client.LanguageServerClient.SendNotificationAsync(string! method, object? parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.LanguageServerClient.SendRequestAsync<TResult>(string! method, object! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
 Nickelony.Lsp.Client.LanguageServerClient.SetTraceAsync(Nickelony.Lsp.Protocol.TraceValue value, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
@@ -443,8 +439,10 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlayHints.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlayHints.init -> void
 Nickelony.Lsp.Client.ServerRefreshKind
 Nickelony.Lsp.Client.ServerRefreshKind.CodeLenses = 1 -> Nickelony.Lsp.Client.ServerRefreshKind
+Nickelony.Lsp.Client.ServerRefreshKind.Diagnostics = 4 -> Nickelony.Lsp.Client.ServerRefreshKind
 Nickelony.Lsp.Client.ServerRefreshKind.InlayHints = 0 -> Nickelony.Lsp.Client.ServerRefreshKind
 Nickelony.Lsp.Client.ServerRefreshKind.InlineValues = 2 -> Nickelony.Lsp.Client.ServerRefreshKind
+Nickelony.Lsp.Client.ServerRefreshKind.SemanticTokens = 3 -> Nickelony.Lsp.Client.ServerRefreshKind
 Nickelony.Lsp.Client.ServerRefreshRequestedEventArgs
 Nickelony.Lsp.Client.ServerRefreshRequestedEventArgs.Kind.get -> Nickelony.Lsp.Client.ServerRefreshKind
 Nickelony.Lsp.Client.ServerRefreshRequestedEventArgs.ServerRefreshRequestedEventArgs(Nickelony.Lsp.Client.ServerRefreshKind kind) -> void

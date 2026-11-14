@@ -12,7 +12,7 @@ public sealed partial class LanguageServerClientTests
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
-		client.SemanticTokensRefreshRequested += (_, _) => refreshRequested.TrySetResult(true);
+		client.ServerRefreshRequested += (_, _) => refreshRequested.TrySetResult(true);
 
 		object? result = await rpcTarget.RefreshSemanticTokensAsync().ConfigureAwait(false);
 		Assert.IsNull(result);
@@ -32,7 +32,7 @@ public sealed partial class LanguageServerClientTests
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
-		client.SemanticTokensRefreshRequested += (_, _) =>
+		client.ServerRefreshRequested += (_, _) =>
 		{
 			handlerEntered.TrySetResult(true);
 			allowHandlerToFinish.Task.GetAwaiter().GetResult();
@@ -64,13 +64,13 @@ public sealed partial class LanguageServerClientTests
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
-		client.SemanticTokensRefreshRequested += (_, _) =>
+		client.ServerRefreshRequested += (_, _) =>
 		{
 			firstSubscriberEntered.TrySetResult(true);
 			allowFirstSubscriberToFinish.Task.GetAwaiter().GetResult();
 		};
 
-		client.SemanticTokensRefreshRequested += (_, _) => secondSubscriberObserved.TrySetResult(true);
+		client.ServerRefreshRequested += (_, _) => secondSubscriberObserved.TrySetResult(true);
 
 		object? result = await rpcTarget.RefreshSemanticTokensAsync().ConfigureAwait(false);
 
@@ -86,7 +86,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task InvokeSemanticTokensRefreshRequested_WhenSubscriberIsBusy_CoalescesPendingSignalsPerSubscriber()
+	public async Task InvokeServerRefreshRequested_WhenSubscriberIsBusy_CoalescesPendingSignalsPerSubscriber()
 	{
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
@@ -102,7 +102,7 @@ public sealed partial class LanguageServerClientTests
 
 		int invocationCount = 0;
 
-		client.SemanticTokensRefreshRequested += (_, _) =>
+		client.ServerRefreshRequested += (_, _) =>
 		{
 			int currentInvocation = Interlocked.Increment(ref invocationCount);
 
@@ -123,11 +123,11 @@ public sealed partial class LanguageServerClientTests
 			unexpectedThirdInvocation.TrySetResult(true);
 		};
 
-		client.Composition.Subscribers.InvokeSemanticTokensRefreshRequested();
+		client.Composition.Subscribers.InvokeServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 		await firstInvocationEntered.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
 
 		for (int i = 0; i < 10; i++)
-			client.Composition.Subscribers.InvokeSemanticTokensRefreshRequested();
+			client.Composition.Subscribers.InvokeServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
 		allowFirstInvocationToFinish.TrySetResult(true);
 		await secondInvocationEntered.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
@@ -156,7 +156,7 @@ public sealed partial class LanguageServerClientTests
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
-		client.SemanticTokensRefreshRequested += (_, _) =>
+		client.ServerRefreshRequested += (_, _) =>
 		{
 			int invocationCount = Interlocked.Increment(ref refreshRequestedCount);
 
@@ -207,7 +207,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task InvokeSemanticTokensRefreshRequested_AfterUnsubscribe_DoesNotDeliverQueuedCallbacks()
+	public async Task InvokeServerRefreshRequested_AfterUnsubscribe_DoesNotDeliverQueuedCallbacks()
 	{
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
@@ -237,15 +237,15 @@ public sealed partial class LanguageServerClientTests
 			unexpectedSecondInvocation.TrySetResult(true);
 		}
 
-		client.SemanticTokensRefreshRequested += Handler;
+		client.ServerRefreshRequested += Handler;
 
-		client.Composition.Subscribers.InvokeSemanticTokensRefreshRequested();
+		client.Composition.Subscribers.InvokeServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 		await firstInvocationEntered.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
 
-		client.SemanticTokensRefreshRequested -= Handler;
+		client.ServerRefreshRequested -= Handler;
 
 		for (int i = 0; i < 5; i++)
-			client.Composition.Subscribers.InvokeSemanticTokensRefreshRequested();
+			client.Composition.Subscribers.InvokeServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
 		allowFirstInvocationToFinish.TrySetResult(true);
 
@@ -268,7 +268,7 @@ public sealed partial class LanguageServerClientTests
 
 		await scripted.RestartAsync().ConfigureAwait(false);
 
-		client.SemanticTokensRefreshRequested += (_, _) => refreshRequestedCount++;
+		client.ServerRefreshRequested += (_, _) => refreshRequestedCount++;
 
 		ClientRpcTarget oldRpcTarget = CreateRpcTarget(client, staleGeneration);
 		object? result = await oldRpcTarget.RefreshSemanticTokensAsync().ConfigureAwait(false);
@@ -291,7 +291,7 @@ public sealed partial class LanguageServerClientTests
 		LanguageServerClient client = scripted.Client;
 		var refreshRequested = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		client.SemanticTokensRefreshRequested += (_, _) => refreshRequested.TrySetResult(true);
+		client.ServerRefreshRequested += (_, _) => refreshRequested.TrySetResult(true);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 		object? result = await rpcTarget.RefreshSemanticTokensAsync().ConfigureAwait(false);
@@ -309,7 +309,7 @@ public sealed partial class LanguageServerClientTests
 		LanguageServerClient client = scripted.Client;
 		int refreshRequestedCount = 0;
 
-		client.SemanticTokensRefreshRequested += (_, _) => refreshRequestedCount++;
+		client.ServerRefreshRequested += (_, _) => refreshRequestedCount++;
 
 		client.TryMarkConnectionUnhealthy(client.ConnectionGeneration);
 
@@ -327,7 +327,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void QueueSemanticTokensRefreshRequested_AfterTeardown_IsDroppedAndTheRouterStaysDrained()
+	public void QueueServerRefreshRequested_AfterTeardown_IsDroppedAndTheRouterStaysDrained()
 	{
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
@@ -337,7 +337,7 @@ public sealed partial class LanguageServerClientTests
 		);
 
 		client.Composition.Router.CompleteSignalChannels();
-		client.Composition.Router.QueueSemanticTokensRefreshRequested();
+		client.Composition.Router.QueueServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
 		// A refresh queued after the signal channels completed has no loop left to deliver it; it must be dropped
 		// instead of pinning the router out of its drained state for the remainder of the client's lifetime.

@@ -13,13 +13,16 @@ public sealed class ServerRefreshKindConversionTests
 		Assert.AreEqual(expected, ServerRefreshKindConversion.ToFeatureRefreshKind(kind));
 
 	[TestMethod]
-	public void ToFeatureRefreshKind_CoversEveryFeature()
+	public void ToFeatureRefreshKind_CoversEveryFeatureThatHasAHostFeature()
 	{
-		foreach (ServerRefreshKind kind in Enum.GetValues<ServerRefreshKind>())
+		foreach (ServerRefreshKind kind in Enum.GetValues<ServerRefreshKind>().Where(static kind => kind < ServerRefreshKind.SemanticTokens))
 			Assert.AreNotEqual(FeatureRefreshKinds.None, ServerRefreshKindConversion.ToFeatureRefreshKind(kind), kind.ToString());
 	}
 
 	[TestMethod]
-	public void ToFeatureRefreshKind_UndefinedFeature_ThrowsArgumentOutOfRangeException() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ServerRefreshKindConversion.ToFeatureRefreshKind((ServerRefreshKind)99));
+	[DataRow(ServerRefreshKind.SemanticTokens)]
+	[DataRow(ServerRefreshKind.Diagnostics)]
+	[DataRow((ServerRefreshKind)99)]
+	public void ToFeatureRefreshKind_AFeatureWithoutAHostFeature_ThrowsArgumentOutOfRangeException(ServerRefreshKind kind) =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ServerRefreshKindConversion.ToFeatureRefreshKind(kind));
 }

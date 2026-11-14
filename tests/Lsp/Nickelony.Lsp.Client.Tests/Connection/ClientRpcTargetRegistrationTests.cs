@@ -144,7 +144,14 @@ public sealed class ClientRpcTargetRegistrationTests
 		using var fixture = new TestHost();
 		var refreshed = new TaskCompletionSource();
 
-		fixture.Host.Subscribers.AddDiagnosticRefreshSubscriber((_, _) => refreshed.TrySetResult());
+		fixture.Host.Subscribers.AddServerRefreshSubscriber(
+			(_, args) =>
+			{
+				if (args.Kind == ServerRefreshKind.Diagnostics)
+					refreshed.TrySetResult();
+			}
+		);
+
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/diagnostic", """{ "identifier": "project" }""")]));
@@ -238,7 +245,14 @@ public sealed class ClientRpcTargetRegistrationTests
 		using var fixture = new TestHost();
 		var refreshed = new TaskCompletionSource();
 
-		fixture.Host.Subscribers.AddSemanticTokensRefreshSubscriber((_, _) => refreshed.TrySetResult());
+		fixture.Host.Subscribers.AddServerRefreshSubscriber(
+			(_, args) =>
+			{
+				if (args.Kind == ServerRefreshKind.SemanticTokens)
+					refreshed.TrySetResult();
+			}
+		);
+
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		fixture.Target.RegisterCapability(
