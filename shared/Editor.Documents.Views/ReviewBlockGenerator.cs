@@ -200,9 +200,10 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 
 	/// <summary>The block of one line, which holds no length in the document and one caret stop, on its far side.</summary>
 	/// <remarks>
-	/// Two elements that reserve height above one text line take the taller height, not the sum, so a block above the line adds
-	/// the rows that another zero-width element of the line, such as the row of a code lens, already reserves above the text. The block then stands
-	/// above that element, which keeps its place next to the text.
+	/// Two elements that reserve height above one text line take the taller height, not the sum, and the engine draws each of them from the top
+	/// of the line. A block above the line therefore adds the rows that another zero-width element of the line, such as the row of a code lens,
+	/// reserves above the text, and moves that element down by the rows of the block. The block then stands above that element, which keeps its place
+	/// next to the text.
 	/// </remarks>
 	private sealed class BlockElement(Canvas block, bool stacksAbove, double textBaseline) : InlineObjectElement(0, block)
 	{
@@ -214,7 +215,7 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		{
 			if (stacksAbove)
 			{
-				double reservedAbove = ReservedAbove(context.VisualLine);
+				double reservedAbove = StackBelow(context.VisualLine, blockRows: _ownBaseline - textBaseline);
 
 				block.Height = _ownHeight + reservedAbove;
 				TextBlock.SetBaselineOffset(block, _ownBaseline + reservedAbove);
@@ -242,8 +243,9 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 			return visualColumn > stop ? stop : -1;
 		}
 
-		// The height that the other zero-width elements of the line reserve above the text row, read from the baseline offset each gives its content.
-		private double ReservedAbove(VisualLine visualLine)
+		// Moves the other zero-width elements of the line below the rows of the block and returns the height they reserve above the text row, which each
+		// gives as the baseline offset of its content.
+		private double StackBelow(VisualLine visualLine, double blockRows)
 		{
 			double reserved = 0.0;
 
@@ -253,8 +255,11 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 				{
 					double baseline = TextBlock.GetBaselineOffset(inline.Element);
 
-					if (!double.IsNaN(baseline) && baseline > textBaseline)
-						reserved += baseline - textBaseline;
+					if (double.IsNaN(baseline) || baseline <= textBaseline)
+						continue;
+
+					reserved += baseline - textBaseline;
+					inline.Element.RenderTransform = new TranslateTransform { Y = blockRows };
 				}
 			}
 

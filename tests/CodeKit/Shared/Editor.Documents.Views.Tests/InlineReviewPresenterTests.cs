@@ -305,7 +305,9 @@ public sealed class InlineReviewPresenterTests
 
 		double block = textView.VisualLines.First(line => line.FirstDocumentLine.LineNumber == 1).Height;
 
-		textView.ElementGenerators.Add(new RowAboveFirstLineGenerator(textView));
+		var rowGenerator = new RowAboveFirstLineGenerator(textView);
+
+		textView.ElementGenerators.Add(rowGenerator);
 		textView.Redraw();
 		textView.EnsureVisualLines();
 
@@ -313,6 +315,9 @@ public sealed class InlineReviewPresenterTests
 
 		Assert.AreEqual(expected: block + textView.DefaultLineHeight, actual: first.Height, delta: 0.5, message: "The rows of the block and of the other element add up.");
 		Assert.AreEqual(expected: block, actual: first.GetTextLineVisualYPosition(first.TextLines[0], VisualYPosition.TextTop) - first.VisualTop, delta: 0.5, message: "The text starts below both rows.");
+
+		// The engine draws every element from the top of the line, so the row stands below the removed line of the block, not over it.
+		Assert.AreEqual(expected: block - textView.DefaultLineHeight, actual: TopOfRowIn(rowGenerator, textView) - (first.VisualTop - textView.VerticalOffset), delta: 0.5, message: "The other row starts where the rows of the block end.");
 	}
 
 	[TestMethod]
@@ -432,9 +437,21 @@ public sealed class InlineReviewPresenterTests
 #endif
 
 	// A document of a temporary file with an editor and its view, and a review of one change to it.
+	private static double TopOfRowIn(RowAboveFirstLineGenerator generator, TextView textView)
+	{
+		Canvas row = generator.Row ?? throw new InvalidOperationException("The generator built no row.");
+#if AVALONIAEDIT
+		return (row.TranslatePoint(new Point(0.0, 0.0), textView) ?? throw new InvalidOperationException("The row is not in the text view.")).Y;
+#else
+		return row.TranslatePoint(new Point(0.0, 0.0), textView).Y;
+#endif
+	}
+
 	/// <summary>Reserves one row above the text of the first line, as the row of a code lens does.</summary>
 	private sealed class RowAboveFirstLineGenerator(TextView textView) : VisualLineElementGenerator
 	{
+		internal Canvas? Row { get; private set; }
+
 		public override int GetFirstInterestedOffset(int startOffset)
 		{
 			DocumentLine line = CurrentContext.VisualLine.FirstDocumentLine;
@@ -447,6 +464,7 @@ public sealed class InlineReviewPresenterTests
 			var row = new Canvas { Width = 0.0, Height = lineHeight * 2.0, UseLayoutRounding = false };
 
 			TextBlock.SetBaselineOffset(row, lineHeight + textView.DefaultBaseline);
+			Row = row;
 
 			return new InlineObjectElement(0, row);
 		}
