@@ -137,30 +137,28 @@ internal sealed class SampleDockState
 		if (placed.Count == 0)
 			return;
 
-		EditorArrangementNode? main = Map(state.Arrangement.Main.Root, placed);
+		EditorAreaArrangement[] floating =
+		[
+			.. state.Arrangement.Floating
+				.Select(area => (Area: area, Root: Map(area.Root, id => placed.TryGetValue(id, out EditorGroup? group) ? group.Id : null)))
+				.Where(pair => pair.Root is not null)
+				.Select(pair => new EditorAreaArrangement
+				{
+					Root = pair.Root!,
+					Bounds = pair.Area.Bounds,
+					IsMaximized = pair.Area.IsMaximized,
+				}),
+		];
 
-		if (main is null)
-			return;
+		// A saved main area that kept no tab leaves the main area as it stands, without the groups that the windows take.
+		HashSet<string> taken = [.. floating.SelectMany(area => IdsOf(area.Root))];
 
-		layout.Arrange(
-			new EditorArrangement
-			{
-				Main = new EditorAreaArrangement { Root = main },
+		EditorArrangementNode main =
+			Map(state.Arrangement.Main.Root, id => placed.TryGetValue(id, out EditorGroup? group) ? group.Id : null)
+			?? Map(layout.Capture().Arrangement.Main.Root, id => taken.Contains(id) ? null : id)
+			?? new EditorArrangementNode { GroupId = "restored-main" };
 
-				Floating =
-				[
-					.. state.Arrangement.Floating
-						.Select(area => (Area: area, Root: Map(area.Root, placed)))
-						.Where(pair => pair.Root is not null)
-						.Select(pair => new EditorAreaArrangement
-						{
-							Root = pair.Root!,
-							Bounds = pair.Area.Bounds,
-							IsMaximized = pair.Area.IsMaximized,
-						}),
-				],
-			}
-		);
+		layout.Arrange(new EditorArrangement { Main = new EditorAreaArrangement { Root = main }, Floating = floating });
 
 		string? active = state.ActiveGroupId is { } id && placed.TryGetValue(id, out EditorGroup? activeGroup) ? activeGroup.Id : null;
 
@@ -168,11 +166,11 @@ internal sealed class SampleDockState
 			layout.Activate(activeTab);
 	}
 
-	// Gives the arrangement of the state the ids of the groups that now hold the tabs, and drops the groups that hold none.
-	private static EditorArrangementNode? Map(EditorArrangementNode node, Dictionary<string, EditorGroup> placed)
+	// Gives the arrangement the ids that the function answers, and drops the groups that it answers no id for.
+	private static EditorArrangementNode? Map(EditorArrangementNode node, Func<string, string?> rename)
 	{
 		if (node.GroupId is { } id)
-			return placed.TryGetValue(id, out EditorGroup? group) ? new EditorArrangementNode { GroupId = group.Id } : null;
+			return rename(id) is { } renamed ? new EditorArrangementNode { GroupId = renamed } : null;
 
 		List<EditorArrangementNode> children = [];
 		List<double> sizes = [];
@@ -180,7 +178,7 @@ internal sealed class SampleDockState
 
 		for (int i = 0; i < saved.Count; i++)
 		{
-			if (Map(saved[i], placed) is { } child)
+			if (Map(saved[i], rename) is { } child)
 			{
 				children.Add(child);
 				sizes.Add(node.Sizes is { } shares && i < shares.Count ? shares[i] : 1);
@@ -200,4 +198,6 @@ internal sealed class SampleDockState
 			},
 		};
 	}
+
+	private static IEnumerable<string> IdsOf(EditorArrangementNode node) => node.GroupId is { } id ? [id] : (node.Children ?? []).SelectMany(IdsOf);
 }
