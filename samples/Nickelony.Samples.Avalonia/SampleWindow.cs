@@ -119,7 +119,8 @@ internal sealed class SampleWindow : Window
 			layout: Workbench.Tabs.Layout,
 			closer: Workbench.Tabs.Closer,
 			dispatcher: UiDispatcher.FromCurrent(),
-			hooks: new EditorDockPresenterHooks { TitleOf = TitleOf, ContentOf = CreateTabContent, IsModifiedOf = IsModified, AttachWindow = AttachKeyBindings }
+			hooks: new EditorDockPresenterHooks { TitleOf = TitleOf, ContentOf = CreateTabContent, IsModifiedOf = IsModified, AttachWindow = AttachKeyBindings },
+			logger: Workbench.Logger
 		);
 
 		_dockState = new SampleDockState(Workbench, _dock);
