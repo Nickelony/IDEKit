@@ -44,6 +44,7 @@ else
 ## Remarks
 
 - **Avalonia exposes no setting for animation.** `MotionPreference` reads the system setting on Windows and answers `true` elsewhere until you set `MotionPreference.AreAnimationsEnabledOverride`. The event is static, so unsubscribe when the owner goes away.
+- **A template that lacks a part the control needs logs one warning for the type and the part**, through `MissingTemplateReporter.ReportMissingPart`.
 - **A lookless control without its theme logs one warning for its type.** The message names the `avares://` address to add to the styles of the application, because an Avalonia control that finds no theme draws nothing and says nothing.
 - **The HighContrast variant inherits Dark.** A theme dictionary that lacks a key in its `HighContrast` entry falls back to the `Dark` entry.
 - **The source resolves the key through an element of the tree.** A switch of the theme variant and an override in the resources of an ancestor or of the application reach it, and `Value` is the fallback until the element is attached and while no resource of the type answers. The element reaches the source weakly, so a source that nothing references is collected.

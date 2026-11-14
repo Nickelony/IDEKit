@@ -4,12 +4,14 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Nickelony.Toolkit.Theming.Avalonia;
 using Element = Avalonia.Controls.Control;
 using PathShape = Avalonia.Controls.Shapes.Path;
 #else
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Nickelony.Toolkit.Theming.Wpf;
 using Element = System.Windows.FrameworkElement;
 using PathShape = System.Windows.Shapes.Path;
 #endif // AVALONIAMESSAGEBOX
@@ -27,8 +29,9 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// <summary>The icon, the message and the buttons of a message box, as a lookless control that both presentations of the box show.</summary>
 /// <remarks>
 /// <para>
-/// The default template names these parts: <c>PART_IconHost</c> (a panel), <c>PART_PathIcon</c> (a path), <c>PART_ImageIcon</c> (an image),
-/// <c>PART_Message</c> (a content presenter) and <c>PART_Buttons</c> (a panel). A template that lacks a part leaves its behavior off.
+/// The default template names these parts: <c>PART_IconHost</c> (a panel), <c>PART_PathIcon</c> (a path),
+/// <c>PART_ImageIcon</c> (an image), <c>PART_Message</c> (a content presenter) and <c>PART_Buttons</c> (a panel). A template that lacks a part leaves
+/// its behavior off, and one that lacks <c>PART_Buttons</c> also logs one warning for the type, because a box with no buttons cannot answer.
 /// </para>
 /// <para>
 /// The icon kind is a state: WPF templates trigger on <see cref="Icon"/>, and Avalonia themes select
@@ -179,6 +182,9 @@ public sealed partial class MessageBoxContent
 		_imageIcon = imageIcon;
 		_messagePresenter = messagePresenter;
 		_buttonsPanel = buttonsPanel;
+
+		if (buttonsPanel is null)
+			MissingTemplateReporter.ReportMissingPart(this, ButtonsPartName);
 
 		UpdateIcon();
 		UpdateMessage();

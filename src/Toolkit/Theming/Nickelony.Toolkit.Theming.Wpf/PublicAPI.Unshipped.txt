@@ -1,8 +1,10 @@
 #nullable enable
+Nickelony.Toolkit.Theming.Wpf.MissingTemplateReporter
 Nickelony.Toolkit.Theming.Wpf.MotionPreference
 Nickelony.Toolkit.Theming.Wpf.ThemeResourceSource<T>
 Nickelony.Toolkit.Theming.Wpf.ThemeResourceSource<T>.Changed -> System.EventHandler?
 Nickelony.Toolkit.Theming.Wpf.ThemeResourceSource<T>.ThemeResourceSource(System.Windows.FrameworkElement! owner, object! key, T fallback) -> void
 Nickelony.Toolkit.Theming.Wpf.ThemeResourceSource<T>.Value.get -> T
+static Nickelony.Toolkit.Theming.Wpf.MissingTemplateReporter.ReportMissingPart(System.Windows.Controls.Control! control, string! partName) -> void
 static Nickelony.Toolkit.Theming.Wpf.MotionPreference.AreAnimationsEnabled.get -> bool
 static Nickelony.Toolkit.Theming.Wpf.MotionPreference.Changed -> System.EventHandler?

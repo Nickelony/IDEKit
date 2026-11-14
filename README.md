@@ -257,7 +257,7 @@ names the package a common host references. Each package name links to its folde
 | **Single instance** (UI-framework-neutral) | [`Nickelony.Toolkit.SingleInstance`](src/Toolkit/Nickelony.Toolkit.SingleInstance/), [`Nickelony.Toolkit.UserPipes`](src/Toolkit/Nickelony.Toolkit.UserPipes/) | A gate that lets the first instance of a desktop application own its name, lets a later instance hand its command line to the owner on Windows, Linux and macOS, and lets an updater ask every running executable of an install to save and exit, and the per-user named pipes that it and the agent bridge are built on. |
 | **Shell integration** (no editor) | [`Nickelony.Toolkit.FileAssociation`](src/Toolkit/Nickelony.Toolkit.FileAssociation/), [`Nickelony.Toolkit.Icons`](src/Toolkit/Nickelony.Toolkit.Icons/) | The association of a file extension with an application for the current user on Windows and Linux, with the `Info.plist` entries that macOS declares at build time instead, and the icons of an application on Windows, macOS and Linux, written from one image on any host, with the icon that the operating system shows for a file. |
 | **Windowing** (UI-framework-neutral) | [`Nickelony.Toolkit.Windowing`](src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/), [`Nickelony.Toolkit.Windowing.Wpf`](src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Wpf/), [`Nickelony.Toolkit.Windowing.Avalonia`](src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Avalonia/) | Where a window opens and how it asks for attention: a plan that fits saved window bounds to the screens that exist now, and a request that flashes the taskbar button, bounces the Dock icon or sets the urgency hint, with the adapters that apply both to a WPF or Avalonia window. |
-| **Theming** (WPF and Avalonia) | [`Nickelony.Toolkit.Theming.Wpf`](src/Toolkit/Theming/Nickelony.Toolkit.Theming.Wpf/), [`Nickelony.Toolkit.Theming.Avalonia`](src/Toolkit/Theming/Nickelony.Toolkit.Theming.Avalonia/) | What the lookless controls and the drawn surfaces of the Toolkit share: a source that resolves a theme resource for an object that is no element and raises one event when it changes, in both engines, and in Avalonia the warning that names the theme to include when a control has no template and the HighContrast theme variant that follows the contrast preference of the platform. |
+| **Theming** (WPF and Avalonia) | [`Nickelony.Toolkit.Theming.Wpf`](src/Toolkit/Theming/Nickelony.Toolkit.Theming.Wpf/), [`Nickelony.Toolkit.Theming.Avalonia`](src/Toolkit/Theming/Nickelony.Toolkit.Theming.Avalonia/) | What the lookless controls and the drawn surfaces of the Toolkit share: a source that resolves a theme resource for an object that is no element and raises one event when it changes, in both engines, the warning that names a part that a template lacks, and in Avalonia the warning that names the theme to include when a control has no template and the HighContrast theme variant that follows the contrast preference of the platform. |
 | **Settings** (UI-framework-neutral) | [`Nickelony.Toolkit.Settings`](src/Toolkit/Settings/Nickelony.Toolkit.Settings/), [`Nickelony.Toolkit.Settings.KeyBindings`](src/Toolkit/Settings/Nickelony.Toolkit.Settings.KeyBindings/), [`Nickelony.Toolkit.Settings.QuickPick`](src/Toolkit/Settings/Nickelony.Toolkit.Settings.QuickPick/) | A JSON settings file with defaults, a normalize step, upgrade steps per version, an atomic save that can merge with another process and a reload event, which never overwrites a file it cannot read, and the stores that keep the key-binding overrides and the quick-pick recent items in such a file. |
 | **Tasks** (UI-framework-neutral) | [`Nickelony.Toolkit.Tasks`](src/Toolkit/Nickelony.Toolkit.Tasks/) | A task runs a tool with variables such as `${file}` and `${workspaceFolder}` through the process runner, and problem matchers turn the lines of its output into problems with a file, a place, a severity and a code: single-line and multi-line patterns, a file location rule and the cycles of a background task. |
 | **UI-thread dispatch** (no editor) | [`Nickelony.Toolkit.AsyncCoordination.Wpf`](src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Wpf/), [`Nickelony.Toolkit.AsyncCoordination.Avalonia`](src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Avalonia/) | WPF and Avalonia adapters of the UI-dispatcher contract of `Nickelony.Toolkit.AsyncCoordination`, so the command runner and the other packages that take one marshal to the UI thread of an application with no code editor. |
@@ -376,7 +376,7 @@ Toolkit key-binding packages:
 
 Toolkit message box packages:
   Toolkit.MessageBox                    no references
-  Toolkit.MessageBox.Wpf                -> Toolkit.MessageBox, Toolkit.SpacedPanels.Wpf (WPF)
+  Toolkit.MessageBox.Wpf                -> Toolkit.MessageBox, Toolkit.SpacedPanels.Wpf, Toolkit.Theming.Wpf (WPF)
   Toolkit.MessageBox.Avalonia           -> Toolkit.MessageBox, Toolkit.Theming.Avalonia, Avalonia
 
 Toolkit theming packages:
@@ -393,7 +393,7 @@ Toolkit drag and drop packages:
 Toolkit tree list packages:
   Toolkit.TreeList                      -> Toolkit.AsyncCoordination, Toolkit.DragDrop
   Toolkit.TreeList.Files                -> Toolkit.TreeList, Toolkit.DragDrop, Toolkit.FileEnumeration, Toolkit.FileWatching, Toolkit.LocalPaths
-  Toolkit.TreeList.Wpf                  -> Toolkit.TreeList, Toolkit.DragDrop, Toolkit.DragDrop.Wpf (WPF)
+  Toolkit.TreeList.Wpf                  -> Toolkit.TreeList, Toolkit.DragDrop, Toolkit.DragDrop.Wpf, Toolkit.Theming.Wpf (WPF)
   Toolkit.TreeList.Avalonia             -> Toolkit.TreeList, Toolkit.DragDrop, Toolkit.DragDrop.Avalonia, Toolkit.Theming.Avalonia, Avalonia
 
 Toolkit windowing packages:
@@ -413,7 +413,7 @@ Toolkit settings packages:
 
 Toolkit quick-pick packages:
   Toolkit.QuickPick                     -> Toolkit.FuzzyMatching, Toolkit.AsyncCoordination, Toolkit.LocalPaths (UI-framework-neutral)
-  Toolkit.QuickPick.Wpf                 -> Toolkit.QuickPick, Toolkit.AsyncCoordination (WPF)
+  Toolkit.QuickPick.Wpf                 -> Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.Theming.Wpf (WPF)
   Toolkit.QuickPick.Avalonia            -> Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.Theming.Avalonia, Avalonia
   Toolkit.QuickPick.Files               -> Toolkit.FileEnumeration, Toolkit.FileWatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths
   Toolkit.QuickPick.Commands            -> Toolkit.Commands, Toolkit.QuickPick

@@ -2,11 +2,13 @@
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Nickelony.Toolkit.Theming.Avalonia;
 using Element = Avalonia.Controls.Control;
 #else
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using Nickelony.Toolkit.Theming.Wpf;
 using Element = System.Windows.FrameworkElement;
 #endif // AVALONIATREELIST
 
@@ -35,7 +37,7 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// The view is a lookless control. The default template names these parts: <c>PART_Canvas</c> (a canvas that holds the rows,
 /// the boxes and the drop indicator), <c>PART_ScrollBar</c> (a scroll bar), <c>PART_RenameInput</c> and <c>PART_FilterInput</c> (text boxes),
 /// <c>PART_RenameMessageFrame</c> (a border) and <c>PART_RenameMessage</c> (a text block). A template that lacks a part leaves
-/// its behavior off, and a template without the canvas shows no rows.
+/// its behavior off, and a template without the canvas shows no rows and logs one warning for the type.
 /// </para>
 /// <para>
 /// The look is a key of <see cref="TreeListResourceKeys"/> or a standard property of the control, and a host
@@ -343,6 +345,9 @@ public sealed partial class TreeListView : IDisposable
 
 		_canvas = canvas;
 		_scrollBar = scrollBar;
+
+		if (canvas is null)
+			MissingTemplateReporter.ReportMissingPart(this, CanvasPartName);
 
 		if (scrollBar is not null)
 			TreeListSeam.AttachScrollBar(scrollBar, HandleScrolled);

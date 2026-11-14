@@ -1,7 +1,9 @@
 #if AVALONIAQUICKPICK
 using Avalonia.Controls;
+using Nickelony.Toolkit.Theming.Avalonia;
 #else
 using System.Windows.Controls;
+using Nickelony.Toolkit.Theming.Wpf;
 #endif // AVALONIAQUICKPICK
 
 #if AVALONIAQUICKPICK
@@ -20,7 +22,8 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// <remarks>
 /// <para>
 /// The default template names these parts: <c>PART_Input</c> (a text box), <c>PART_Placeholder</c> (a text block),
-/// <c>PART_BusyBar</c> (a progress bar) and <c>PART_List</c> (a list box). A template that lacks a part leaves its behavior off.
+/// <c>PART_BusyBar</c> (a progress bar) and <c>PART_List</c> (a list box). A template that lacks a part leaves its behavior off, and one that lacks
+/// <c>PART_Input</c> or <c>PART_List</c> also logs one warning for the type and the part, because the box cannot work without them.
 /// </para>
 /// <para>
 /// The states are properties: WPF templates trigger on <see cref="IsBusy"/>, <see cref="HasRows"/> and <see cref="HasText"/>, and Avalonia themes
@@ -83,6 +86,12 @@ public sealed partial class QuickPickBox
 		_placeholder = placeholder;
 		_busyBar = busyBar;
 		_list = list;
+
+		if (input is null)
+			MissingTemplateReporter.ReportMissingPart(this, InputPartName);
+
+		if (list is null)
+			MissingTemplateReporter.ReportMissingPart(this, ListPartName);
 
 		if (_input is not null)
 			SubscribeInputText(_input);

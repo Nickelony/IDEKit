@@ -40,6 +40,7 @@ else
 - **`MotionPreference` reads `SystemParameters.ClientAreaAnimation`.** `MotionPreference.Changed` is static, so unsubscribe when the owner goes away.
 - **The source resolves the key through an element of the tree.** A merged dictionary, an override in the resources of an ancestor and an override in the resources of the application all reach it, and `Value` is the fallback while no resource of the type answers.
 - **The element holds the source weakly.** A source that nothing references is collected, so it needs no cleanup.
+- **A template that lacks a part the control needs writes one trace warning for the type and the part**, through `MissingTemplateReporter.ReportMissingPart`; the debugger shows it in its output window.
 - **The package ships no theme and no key.** Each package that holds a lookless control or a drawn surface ships its own.
 
 The [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) owns what a host includes and overrides.

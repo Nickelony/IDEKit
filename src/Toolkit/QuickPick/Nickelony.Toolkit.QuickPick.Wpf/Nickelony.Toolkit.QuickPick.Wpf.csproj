@@ -10,6 +10,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />
+		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Wpf\Nickelony.Toolkit.Theming.Wpf.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

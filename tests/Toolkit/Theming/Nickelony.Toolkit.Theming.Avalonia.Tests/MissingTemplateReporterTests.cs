@@ -62,6 +62,31 @@ public sealed class MissingTemplateReporterTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => MissingTemplateReporter.ReportIfMissing(new UnthemedControl(), null!));
 	}
 
+	[TestMethod]
+	public void ReportMissingPart_ForTwoControlsOfOneTypeAndPart_LogsOneWarning_AndAnotherPartLogsAnother()
+	{
+		using var sink = new RecordingLogSink();
+
+		MissingTemplateReporter.ReportMissingPart(new PartlessControl(), "PART_Example");
+		MissingTemplateReporter.ReportMissingPart(new PartlessControl(), "PART_Example");
+		MissingTemplateReporter.ReportMissingPart(new PartlessControl(), "PART_Other");
+
+		Assert.HasCount(2, sink.Warnings);
+
+		StringAssert.Contains(sink.Warnings[0], nameof(PartlessControl));
+		StringAssert.Contains(sink.Warnings[0], "PART_Example");
+		StringAssert.Contains(sink.Warnings[1], "PART_Other");
+	}
+
+	[TestMethod]
+	public void ReportMissingPart_ANullArgument_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => MissingTemplateReporter.ReportMissingPart(null!, "PART_Example"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => MissingTemplateReporter.ReportMissingPart(new PartlessControl(), null!));
+	}
+
+	private sealed class PartlessControl : TemplatedControl;
+
 	private abstract class ReportingControl : TemplatedControl
 	{
 		protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

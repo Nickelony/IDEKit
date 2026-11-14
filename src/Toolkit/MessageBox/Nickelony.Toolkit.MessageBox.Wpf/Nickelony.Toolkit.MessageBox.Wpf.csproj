@@ -11,6 +11,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.Toolkit.MessageBox\Nickelony.Toolkit.MessageBox.csproj" />
 		<ProjectReference Include="..\..\Nickelony.Toolkit.SpacedPanels.Wpf\Nickelony.Toolkit.SpacedPanels.Wpf.csproj" />
+		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Wpf\Nickelony.Toolkit.Theming.Wpf.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -11,6 +11,7 @@
 		<ProjectReference Include="..\..\DragDrop\Nickelony.Toolkit.DragDrop\Nickelony.Toolkit.DragDrop.csproj" />
 		<ProjectReference Include="..\..\DragDrop\Nickelony.Toolkit.DragDrop.Wpf\Nickelony.Toolkit.DragDrop.Wpf.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.TreeList\Nickelony.Toolkit.TreeList.csproj" />
+		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Wpf\Nickelony.Toolkit.Theming.Wpf.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
